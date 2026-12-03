@@ -52,6 +52,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
                     folderApp.setIconAppearance(this._getIconAppearance());
             }, this);
         }
+        this._queueSync();
     }
 
     destroy() {
@@ -91,6 +92,10 @@ export class TaskbarAppFolderModel extends EventEmitter {
 
     hasFolders() {
         return this.getFolders().length > 0;
+    }
+
+    canReorderFavorites() {
+        return global.settings.is_writable(FAVORITES_KEY);
     }
 
     collapse(apps) {
@@ -140,7 +145,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
     }
 
     createFolder(targetAppId, sourceAppId, name = this._defaultFolderName) {
-        if (targetAppId === sourceAppId ||
+        if (targetAppId === sourceAppId || !this.canReorderFavorites() ||
             !this._favorites.isFavorite(targetAppId) ||
             !this._favorites.isFavorite(sourceAppId))
             return null;
@@ -167,6 +172,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
     addApp(folderId, appId) {
         const folder = this.getFolder(folderId);
         if (!folder || folder.apps.includes(appId) ||
+            !this.canReorderFavorites() ||
             !this._favorites.isFavorite(appId))
             return false;
 

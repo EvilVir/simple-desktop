@@ -148,6 +148,7 @@ export class TaskbarAppFolderPopupController {
                 closePopupMenu(menu, false);
         }
         surface.wrapper.reactive = false;
+        Shell.util_set_hidden_from_pick(surface.wrapper, true);
         this._closingSurfaces.add(surface);
         this._animateOut(surface, animate, () => {
             if (surface.destroyed)
@@ -358,6 +359,7 @@ export class TaskbarAppFolderPopupController {
                 dragSignals: this._connectMemberDrag(surface, item),
             });
         }
+        this._taskbarController.syncAppFolderMemberOverlays();
         this._layoutCells(surface, list);
         surface.wrapper.connectObject('notify::allocation', () => {
             const box = surface.wrapper.allocation;
@@ -427,8 +429,13 @@ export class TaskbarAppFolderPopupController {
                 this._taskbarController.activateItem(item);
             return Clutter.EVENT_STOP;
         });
-        cell.connect('notify::hover', () =>
-            this._syncMemberHover(surface, cell, item));
+        // The whole cell counts as the item's hover area, so moving onto the
+        // label keeps its tooltip or preview.
+        item.track_hover = false;
+        cell.connect('notify::hover', () => {
+            item.hover = cell.hover;
+            this._syncMemberHover(surface, cell, item);
+        });
         return cell;
     }
 
@@ -441,20 +448,11 @@ export class TaskbarAppFolderPopupController {
             return;
         }
 
-        const columns = Math.min(
+        surface.list = list;
+        this._arrangeGrid(surface, Math.min(
             GRID_MAX_COLUMNS,
             Math.ceil(Math.sqrt(cells.length))
-        );
-        let row = null;
-        cells.forEach((cell, index) => {
-            if (index % columns === 0) {
-                row = new St.BoxLayout({
-                    style_class: 'simple-taskbar-app-folder-popup-grid-row',
-                });
-                list.add_child(row);
-            }
-            row.add_child(cell);
-        });
+        ));
         const itemWidth = Math.max(
             0,
             ...surface.members.map(({item}) =>
@@ -466,6 +464,26 @@ export class TaskbarAppFolderPopupController {
         );
         for (const cell of cells)
             cell.width = cellWidth;
+    }
+
+    _arrangeGrid(surface, columns) {
+        const list = surface.list;
+        for (const row of list.get_children()) {
+            for (const cell of row.get_children())
+                row.remove_child(cell);
+            row.destroy();
+        }
+        surface.columns = columns;
+        let row = null;
+        surface.members.forEach(({cell}, index) => {
+            if (index % columns === 0) {
+                row = new St.BoxLayout({
+                    style_class: 'simple-taskbar-app-folder-popup-grid-row',
+                });
+                list.add_child(row);
+            }
+            row.add_child(cell);
+        });
     }
 
     _syncTheme(surface) {
@@ -563,6 +581,17 @@ export class TaskbarAppFolderPopupController {
         const scrollView = surface.scrollView;
         scrollView.height = -1;
         wrapper.width = -1;
+        if (surface.layout === 'grid') {
+            const chrome = [wrapper, surface.content, surface.scrollView]
+                .map(actor => actor.get_theme_node())
+                .reduce((total, node) => total +
+                    node.get_horizontal_padding() +
+                    node.get_border_width(St.Side.LEFT) +
+                    node.get_border_width(St.Side.RIGHT), 0);
+            while (surface.columns > 1 &&
+                surface.list.get_preferred_width(-1)[1] + chrome > maxWidth)
+                this._arrangeGrid(surface, surface.columns - 1);
+        }
         const [, naturalHeight] = wrapper.get_preferred_height(-1);
         if (naturalHeight > maxHeight) {
             const [, scrollHeight] = scrollView.get_preferred_height(-1);
@@ -840,6 +869,7 @@ export class TaskbarAppFolderPopupController {
         surface.wrapper = null;
         surface.content = null;
         surface.scrollView = null;
+        surface.list = null;
         surface.sourceItem = null;
         surface.folderApp = null;
     }

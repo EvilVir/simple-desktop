@@ -132,11 +132,11 @@ export class TaskbarItemInteractionController {
         previews.hide();
         if (app._simpleTaskbarAppFolder) {
             this._toggleAppFolderPopup(item);
-            return;
+            return false;
         }
         if (app._simpleTaskbarLocation) {
             this._openNewWindow(app);
-            return;
+            return false;
         }
         const action = shifted
             ? this._settings.get_string('shift-middle-click-action')
@@ -145,7 +145,9 @@ export class TaskbarItemInteractionController {
             this._favorites.isFavorite(app.get_id())) {
             this._animatePinnedLaunch(item);
         }
+        const keepOpen = this._shouldKeepPreviewOpen(item, action);
         this._onAppClicked(item, app, action);
+        return keepOpen;
     }
 
     hover(item, hovering, styleItem = item, retainForPreview = true) {

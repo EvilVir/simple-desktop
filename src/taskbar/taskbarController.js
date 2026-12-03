@@ -538,12 +538,15 @@ export class TaskbarController {
         this.registerAuxiliaryItem(item);
         this._initializeItemAppearance(item);
         this.syncAppFolderMemberItem(item);
-        this._overlayController.sync();
         app.connectObject('windows-changed', () => {
             this._getPreviews().windowsChanged(app);
             this.syncAppFolderMemberItem(item);
         }, item);
         return item;
+    }
+
+    syncAppFolderMemberOverlays() {
+        this._overlayController.sync();
     }
 
     syncAppFolderMemberItem(item, animate = false) {
@@ -1611,8 +1614,11 @@ export class TaskbarController {
         );
     }
 
-    acceptDrop(source, _actor, _x, _y, _time) {
-        return this._dragController.acceptDrop(source);
+    acceptDrop(source, _actor, x, y, _time) {
+        return this._dragController.acceptDrop(
+            source,
+            panelIsVertical(this._settings) ? y : x
+        );
     }
 
     acceptTaskbarItemDrop(item, source = null) {

@@ -239,8 +239,12 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         if (signature === this._folderSignature) {
             for (const folder of folders) {
                 const row = this._folderRows.get(folder.id);
-                if (row && row.title !== folder.name)
-                    row.title = folder.name;
+                if (!row || row.title === folder.name)
+                    continue;
+
+                if (row._nameRow.text === row.title)
+                    row._nameRow.text = folder.name;
+                row.title = folder.name;
             }
             return;
         }
@@ -284,6 +288,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             this._renameFolder(folder.id, nameRow.text.trim());
         });
         row.add_row(nameRow);
+        row._nameRow = nameRow;
         return row;
     }
 

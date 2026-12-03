@@ -88,7 +88,7 @@ export class TaskbarAppMenu extends AppMenu {
         const currentFolder = enabled
             ? this._appFolderModel.getFolderForApp(appId)
             : null;
-        const folders = enabled
+        const folders = enabled && this._appFolderModel.canReorderFavorites()
             ? this._appFolderModel.getFolders().filter(folder =>
                 folder !== currentFolder
             )
