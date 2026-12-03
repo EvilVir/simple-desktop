@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {FOLDER_FALLBACK} from './interactionActions.js';
+
 export const PINNED_FOLDER_PREFIX = 'simple-taskbar-folder:';
 
 export const APP_FOLDER_ICON_STYLES = Object.freeze([
@@ -10,6 +12,7 @@ export const APP_FOLDER_ICON_STYLES = Object.freeze([
     'fan-pair',
     'row',
     'duo',
+    'center',
     'lead',
     'first',
 ]);
@@ -20,11 +23,16 @@ export function knownFolderStyle(style) {
     return APP_FOLDER_ICON_STYLES.includes(style) ? style : '';
 }
 
+// An unknown value reads as no override, like an unknown style.
+export function knownFolderFallback(fallback) {
+    return Object.values(FOLDER_FALLBACK).includes(fallback) ? fallback : '';
+}
+
 export function decodePinnedFolder(value) {
     return JSON.parse(value.slice(PINNED_FOLDER_PREFIX.length));
 }
 
-// Optional fields such as the icon style are kept after the required ones,
+// Optional fields such as the icon style and the fallback are kept after the required ones,
 // so entries written by other versions survive a decode and encode.
 export function encodePinnedFolder(id, name, apps, fields = {}) {
     return PINNED_FOLDER_PREFIX + JSON.stringify({id, name, apps, ...fields});
@@ -43,7 +51,8 @@ export function pinnedFolderIsValid(value) {
         typeof folder.name === 'string' &&
         Array.isArray(folder.apps) &&
         folder.apps.every(appId => typeof appId === 'string') &&
-        (folder.style === undefined || typeof folder.style === 'string');
+        (folder.style === undefined || typeof folder.style === 'string') &&
+        (folder.fallback === undefined || typeof folder.fallback === 'string');
 }
 
 export function pinnedItemIsValid(value) {

@@ -1392,6 +1392,7 @@
         <choice value="fan-pair"/>
         <choice value="row"/>
         <choice value="duo"/>
+        <choice value="center"/>
         <choice value="lead"/>
         <choice value="first"/>
       </choices>
@@ -1402,6 +1403,15 @@
       <range min="0" max="30"/>
       <default>8</default>
       <summary>Padding inside the application folder icon in percent of its size</summary>
+    </key>
+    <key name="app-folder-icon-cutout" type="b">
+      <default>false</default>
+      <summary>Cut transparent outlines around overlapping application folder icons</summary>
+    </key>
+    <key name="app-folder-icon-cutout-width" type="d">
+      <range min="0.25" max="2.0"/>
+      <default>0.75</default>
+      <summary>Width of the application folder icon outline in logical pixels</summary>
     </key>
     <key name="app-folder-icon-background-color" type="s">
       <default>'rgb(255,255,255)'</default>
@@ -1515,9 +1525,27 @@
       <summary>Duration in milliseconds of the application folder popup open and close animation</summary>
     </key>
     <key name="app-folder-popup-hover-animation" type="s">
-      <!-- Values: none, zoom, lift. Any other stored value reads as none. -->
+      <!-- Deprecated: read once to migrate to the two switches below, then reset. -->
       <default>'zoom'</default>
-      <summary>Hover animation of applications in the folder popup</summary>
+      <summary>Deprecated hover animation of applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-zoom-enabled" type="b">
+      <default>true</default>
+      <summary>Enlarge the application under the pointer in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-lift-enabled" type="b">
+      <default>false</default>
+      <summary>Raise the application under the pointer in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-gap" type="i">
+      <range min="0" max="48"/>
+      <default>8</default>
+      <summary>Distance in pixels between the folder icon and its popup</summary>
+    </key>
+    <key name="app-folder-popup-icon-size" type="i">
+      <range min="50" max="200"/>
+      <default>100</default>
+      <summary>Size of the applications in the folder popup as a percentage of the panel icon size</summary>
     </key>
     <key name="app-folder-popup-hover-animation-duration" type="i">
       <range min="0" max="1000"/>

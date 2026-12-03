@@ -432,10 +432,17 @@ export class TaskbarDragController {
             source === item._taskbarButton._delegate) {
             const targetApp = this._appFolderDropTarget.items[0]._taskbarApp;
             this._clearAppFolderDropTarget();
-            if (targetApp._simpleTaskbarAppFolder)
-                this._appFolderModel.addApp(targetApp.folderId, appId);
-            else
+            if (targetApp._simpleTaskbarAppFolder) {
+                // A running application that is not pinned is pinned by the drop.
+                const pinned = this._favorites.isFavorite(appId);
+                if (!pinned)
+                    this._favorites.addFavorite(appId);
+                if (!this._appFolderModel.addApp(targetApp.folderId, appId) &&
+                    !pinned)
+                    this._favorites.removeFavorite(appId);
+            } else {
                 this._appFolderModel.createFolder(targetApp.get_id(), appId);
+            }
             source._taskbarDropAccepted = true;
             return true;
         }
@@ -801,19 +808,27 @@ export class TaskbarDragController {
 
     _appFolderTargetAt(source, item, position) {
         const app = item._taskbarApp;
+        const pinned = this.isPinnedItem(item);
         if (this._draggingItem !== item ||
             source !== item._taskbarButton._delegate ||
             app._simpleTaskbarAppFolder ||
-            !this.isPinnedItem(item) ||
-            !this._favorites.isFavorite(app.get_id()) ||
             !global.settings.is_writable('favorite-apps'))
+            return null;
+
+        // A running application that is not pinned can only join a folder.
+        if (pinned && !this._favorites.isFavorite(app.get_id()))
+            return null;
+        if (!pinned && (!this._isRunningItem(item) ||
+            app.is_window_backed() || this._hidePinned()))
             return null;
 
         const vertical = panelIsVertical(this._settings);
         for (const group of this._groups()) {
             const first = group.items[0];
+            const firstIsFolder = first._taskbarApp._simpleTaskbarAppFolder;
             if (group.items.includes(item) || !this.isPinnedItem(first) ||
-                !first._taskbarApp._simpleTaskbarAppFolder &&
+                !pinned && !firstIsFolder ||
+                !firstIsFolder &&
                     !this._favorites.isFavorite(first._taskbarApp.get_id()))
                 continue;
 

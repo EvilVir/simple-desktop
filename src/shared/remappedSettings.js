@@ -49,6 +49,10 @@ export class RemappedSettings {
         return this._settings.get_int(this._settingKey(key));
     }
 
+    get_double(key) {
+        return this._settings.get_double(this._settingKey(key));
+    }
+
     get_strv(key) {
         return this._settings.get_strv(this._settingKey(key));
     }

@@ -9,7 +9,8 @@ import * as ShellEntry from 'resource:///org/gnome/shell/ui/shellEntry.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {closePopupMenu} from '../popupMenuUtils.js';
-import {knownFolderStyle} from '../shared/pinnedItemFormat.js';
+import {FOLDER_FALLBACK} from '../shared/interactionActions.js';
+import {knownFolderFallback, knownFolderStyle} from '../shared/pinnedItemFormat.js';
 
 function iconStyleChoices() {
     return [
@@ -20,8 +21,18 @@ function iconStyleChoices() {
         {value: 'fan-pair', label: _('Fan (Two Icons)')},
         {value: 'row', label: _('Row')},
         {value: 'duo', label: _('Duo')},
+        {value: 'center', label: _('Center Stack')},
         {value: 'lead', label: _('Lead')},
         {value: 'first', label: _('First Icon')},
+    ];
+}
+
+function fallbackChoices() {
+    return [
+        {value: '', label: _('Default')},
+        {value: FOLDER_FALLBACK.OPEN_POPUP, label: _('Open Folder')},
+        {value: FOLDER_FALLBACK.NONE, label: _('Nothing')},
+        {value: FOLDER_FALLBACK.LAUNCH_FIRST, label: _('Open First App')},
     ];
 }
 
@@ -78,6 +89,17 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         }));
         this.addMenuItem(this._styleItem);
 
+        this._fallbackItem = new PopupMenu.PopupSubMenuMenuItem(
+            _('When No Apps Are Running')
+        );
+        this._fallbackItems = fallbackChoices().map(({value, label}) => ({
+            value,
+            item: this._fallbackItem.menu.addAction(label, () => {
+                this._model.setFolderFallback(this._folderId, value);
+            }),
+        }));
+        this.addMenuItem(this._fallbackItem);
+
         this.addAction(_('Remove Folder'), () => {
             this._model.removeFolder(this._folderId);
         });
@@ -94,10 +116,20 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
                 ? PopupMenu.Ornament.CHECK
                 : PopupMenu.Ornament.NONE);
         }
+        const fallback = knownFolderFallback(
+            this._model.getFolder(this._folderId)?.fallback
+        );
+        for (const {value, item} of this._fallbackItems) {
+            item.setOrnament(value === fallback
+                ? PopupMenu.Ornament.CHECK
+                : PopupMenu.Ornament.NONE);
+        }
         super.open(animate);
     }
 
     destroy() {
+        this._fallbackItems = null;
+        this._fallbackItem = null;
         this._styleItems = null;
         this._styleItem = null;
         this._renameEntry = null;

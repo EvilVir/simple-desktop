@@ -20,6 +20,7 @@ import {
 } from '../shared/interactionActions.js';
 
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {knownFolderFallback} from '../shared/pinnedItemFormat.js';
 import {panelArrowSide, syncMenuArrowSide} from '../panel/panelMenuPositioner.js';
 import {openPopupMenu, pinnedPopupSource} from '../popupMenuUtils.js';
 
@@ -382,8 +383,9 @@ export class TaskbarItemInteractionController {
             this._clearFolderHover();
         if (action === FOLDER_ACTION.WINDOW_ACTION &&
             this._getInterestingWindows(app).length === 0) {
-            const fallback =
-                this._settings.get_string('app-folder-window-action-fallback');
+            const fallback = knownFolderFallback(
+                this._appFolderModel.getFolder(app.folderId)?.fallback
+            ) || this._settings.get_string('app-folder-window-action-fallback');
             if (fallback === FOLDER_FALLBACK.LAUNCH_FIRST) {
                 const first = app.getMemberApps()[0];
                 previews.hideTooltip();

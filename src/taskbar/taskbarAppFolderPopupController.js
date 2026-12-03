@@ -13,8 +13,11 @@ import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {dispatchItemButtonPress} from '../inputUtils.js';
-import {closePopupMenu, pinnedPopupSource} from '../popupMenuUtils.js';
-import {appFolderPopupHoverAnimation} from '../shared/appFolderPopupSettings.js';
+import {
+    closePopupMenu,
+    pinnedPopupSource,
+    restingStagePosition,
+} from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {NativeBlurSurface} from '../panel/nativeBlurSurface.js';
 import {gradientBackgroundStyle} from '../panel/panelBackgroundStyle.js';
@@ -22,7 +25,10 @@ import {panelUsesLightTheme} from '../themeUtils.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-layout',
-    'app-folder-popup-hover-animation',
+    'app-folder-popup-gap',
+    'app-folder-popup-icon-size',
+    'app-folder-popup-hover-zoom-enabled',
+    'app-folder-popup-hover-lift-enabled',
     'app-folder-popup-hover-animation-duration',
     'app-folder-popup-hover-zoom',
     'app-folder-popup-hover-lift',
@@ -40,7 +46,6 @@ const BLUR_SETTING_KEYS = Object.freeze([
     'app-folder-popup-blur-mode',
     'app-folder-popup-blur-radius',
 ]);
-const POPUP_GAP = 8;
 const POPUP_MARGIN = 8;
 const GRID_MAX_COLUMNS = 4;
 const GRID_CELL_MIN_WIDTH = 84;
@@ -66,6 +71,8 @@ export class TaskbarAppFolderPopupController {
         this._positionLaterId = 0;
         this._grab = null;
         this._followLaterId = 0;
+        this._followStill = 0;
+        this._raisedLaterId = 0;
         this._reopening = false;
     }
 
@@ -82,9 +89,8 @@ export class TaskbarAppFolderPopupController {
         if (surface?.sourceItem === item &&
             (surface.hoverOpened || surface.pinOnToggle)) {
             // The first click on a hover-opened popup keeps it open.
-            surface.hoverOpened = false;
             surface.pinOnToggle = false;
-            this._clearHoverClose(surface);
+            this._pin(surface);
         } else if (surface?.sourceItem === item)
             this.close();
         else
@@ -104,7 +110,8 @@ export class TaskbarAppFolderPopupController {
         const anchor = pinnedPopupSource(
             interactionItem?.get_stage() ? interactionItem : item
         );
-        this._open(item, {
+        this._open(item, (fromHover &&
+            this._taskbarController.getHoverAnimationIconRect(item)) || {
             x: anchor.x,
             y: anchor.y,
             width: anchor.width,
@@ -127,8 +134,10 @@ export class TaskbarAppFolderPopupController {
         const previews = this._getPreviewController();
         previews.hideTooltip(false);
         previews.hide();
-        if (!this._reopening)
-            this._taskbarController.holdHoverAnimations(fromHover);
+        // A popup opened by hover leaves the bar's hover animation running,
+        // so the popup follows it until a click keeps the popup open.
+        if (!this._reopening && !fromHover)
+            this._taskbarController.holdHoverAnimations();
 
         const surface = {
             sourceItem: item,
@@ -138,6 +147,8 @@ export class TaskbarAppFolderPopupController {
                 Main.layoutManager.primaryMonitor,
             wrapper: null,
             content: null,
+            overlay: null,
+            raised: new Map(),
             blur: null,
             scrollView: null,
             members: [],
@@ -183,6 +194,7 @@ export class TaskbarAppFolderPopupController {
         }
         this._clearRebuild();
         this._clearFollow();
+        this._clearRaisedSync();
         if (!this._reopening)
             this._taskbarController.releaseHoverAnimations();
         // A popup that closes after the pointer moved on must not take the
@@ -221,6 +233,7 @@ export class TaskbarAppFolderPopupController {
         }
         this._clearRebuild();
         this._clearFollow();
+        this._clearRaisedSync();
         for (const surface of [...this._closingSurfaces])
             this._destroySurface(surface);
         this._closingSurfaces = null;
@@ -321,6 +334,8 @@ export class TaskbarAppFolderPopupController {
         if (surface.hoverOpened &&
             (type === Clutter.EventType.MOTION ||
                 type === Clutter.EventType.LEAVE)) {
+            if (type === Clutter.EventType.MOTION)
+                this._resumeFollow(surface);
             this._syncHoverClose(surface, event);
             return Clutter.EVENT_PROPAGATE;
         }
@@ -336,8 +351,7 @@ export class TaskbarAppFolderPopupController {
             surface.pinOnToggle = surface.hoverOpened &&
                 !(surface.wrapper === target ||
                     surface.wrapper.contains(target));
-            surface.hoverOpened = false;
-            this._clearHoverClose(surface);
+            this._pin(surface);
             return Clutter.EVENT_PROPAGATE;
         }
 
@@ -345,15 +359,29 @@ export class TaskbarAppFolderPopupController {
         return Clutter.EVENT_PROPAGATE;
     }
 
+    // The first click on a hover-opened popup keeps it open, and from then on
+    // it holds the bar's hover animation like a popup opened by click.
+    _pin(surface) {
+        if (!surface.hoverOpened)
+            return;
+
+        surface.hoverOpened = false;
+        this._clearHoverClose(surface);
+        if (!this._reopening)
+            this._taskbarController.holdHoverAnimations();
+    }
+
     // A popup opened by hovering closes shortly after the pointer has left
-    // both the folder icon and the popup, which leaves room to cross the gap.
+    // the folder icon, the gap to the popup and the popup.
     _syncHoverClose(surface, event) {
+        const [x, y] = event.get_coords();
         const inside = surface.dragItem ||
             (event.type() === Clutter.EventType.MOTION &&
-                this._targetIsInside(
-                    surface,
-                    global.stage.get_event_actor(event)
-                ));
+                (this.isPointerInPopupRegion(x, y) ||
+                    this._targetIsInside(
+                        surface,
+                        global.stage.get_event_actor(event)
+                    )));
         if (inside) {
             this._clearHoverClose(surface);
             return;
@@ -412,9 +440,15 @@ export class TaskbarAppFolderPopupController {
     _buildSurface(surface) {
         const folderApp = surface.folderApp;
         const layout = this._settings.get_string('app-folder-popup-layout');
-        const hoverAnimation = appFolderPopupHoverAnimation(this._settings);
         surface.layout = layout;
-        surface.hoverAnimation = hoverAnimation;
+        surface.hoverZoom = this._settings.get_boolean(
+            'app-folder-popup-hover-zoom-enabled'
+        );
+        surface.hoverLift = this._settings.get_boolean(
+            'app-folder-popup-hover-lift-enabled'
+        );
+        surface.iconScale =
+            this._settings.get_int('app-folder-popup-icon-size') / 100;
         surface.showAppNames = this._settings.get_boolean(
             'app-folder-popup-show-app-names'
         );
@@ -426,8 +460,7 @@ export class TaskbarAppFolderPopupController {
         });
         surface.content = new St.BoxLayout({
             style_class: 'simple-taskbar-app-folder-popup-content ' +
-                `simple-taskbar-app-folder-popup-${layout} ` +
-                `simple-taskbar-app-folder-popup-hover-${hoverAnimation}`,
+                `simple-taskbar-app-folder-popup-${layout}`,
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_expand: true,
@@ -462,6 +495,15 @@ export class TaskbarAppFolderPopupController {
         });
         surface.content.add_child(surface.scrollView);
         surface.wrapper.add_child(surface.content);
+        // A hovered application is drawn here, above the scroll view's clip
+        // and above its neighbours.
+        surface.overlay = new Clutter.Actor({
+            layout_manager: new Clutter.FixedLayout(),
+            x_expand: true,
+            y_expand: true,
+            reactive: false,
+        });
+        surface.wrapper.add_child(surface.overlay);
         surface.wrapper._delegate = {
             acceptDrop: source => this._acceptMemberDrop(surface, source),
         };
@@ -476,6 +518,7 @@ export class TaskbarAppFolderPopupController {
                 folderApp
             );
             item.show(false);
+            this._scaleMemberIcon(surface, item);
             item._taskbarAppFolderPopupRect = () =>
                 this._previewAnchorRect(surface, item);
             const cell = this._createCell(surface, item, app);
@@ -510,9 +553,10 @@ export class TaskbarAppFolderPopupController {
             track_hover: true,
             x_expand: !grid,
         });
-        item.x_align = Clutter.ActorAlign.CENTER;
-        item.y_align = Clutter.ActorAlign.CENTER;
-        cell.add_child(item);
+        const content = this._memberContent(surface, item);
+        content.x_align = Clutter.ActorAlign.CENTER;
+        content.y_align = Clutter.ActorAlign.CENTER;
+        cell.add_child(content);
         if (surface.showAppNames) {
             const label = new St.Label({
                 style_class: 'simple-taskbar-app-folder-popup-label',
@@ -577,6 +621,7 @@ export class TaskbarAppFolderPopupController {
         if (surface.layout !== 'grid') {
             for (const cell of cells)
                 list.add_child(cell);
+            this._sizeMemberHolders(surface);
             if (surface.showAppNames)
                 surface.scrollView.set_style(`min-width: ${LIST_MIN_WIDTH}px;`);
             return;
@@ -586,13 +631,14 @@ export class TaskbarAppFolderPopupController {
             GRID_MAX_COLUMNS,
             Math.ceil(Math.sqrt(cells.length))
         ));
+        this._sizeMemberHolders(surface);
         if (!surface.showAppNames)
             return;
 
         const itemWidth = Math.max(
             0,
-            ...surface.members.map(({item}) =>
-                item.get_preferred_width(-1)[1])
+            ...surface.members.map(({cell}) =>
+                cell.get_first_child().get_preferred_width(-1)[1])
         );
         const cellWidth = Math.max(
             GRID_CELL_MIN_WIDTH,
@@ -716,20 +762,24 @@ export class TaskbarAppFolderPopupController {
             surface.monitor.index
         );
         const position = panelPosition(this._settings);
-        const left = workArea.x + POPUP_MARGIN;
-        const top = workArea.y + POPUP_MARGIN;
-        const right = workArea.x + workArea.width - POPUP_MARGIN;
-        const bottom = workArea.y + workArea.height - POPUP_MARGIN;
+        // The side next to the panel has no margin, so a small distance from
+        // the icon is not pushed out by the clamp.
+        const margin = side => side === position ? 0 : POPUP_MARGIN;
+        const left = workArea.x + margin('left');
+        const top = workArea.y + margin('top');
+        const right = workArea.x + workArea.width - margin('right');
+        const bottom = workArea.y + workArea.height - margin('bottom');
         let maxWidth = right - left;
         let maxHeight = bottom - top;
+        const gap = this._settings.get_int('app-folder-popup-gap');
         if (position === 'bottom')
-            maxHeight = Math.min(maxHeight, rect.y - POPUP_GAP - top);
+            maxHeight = Math.min(maxHeight, rect.y - gap - top);
         else if (position === 'top')
-            maxHeight = Math.min(maxHeight, bottom - (rect.y + rect.height + POPUP_GAP));
+            maxHeight = Math.min(maxHeight, bottom - (rect.y + rect.height + gap));
         else if (position === 'left')
-            maxWidth = Math.min(maxWidth, right - (rect.x + rect.width + POPUP_GAP));
+            maxWidth = Math.min(maxWidth, right - (rect.x + rect.width + gap));
         else
-            maxWidth = Math.min(maxWidth, rect.x - POPUP_GAP - left);
+            maxWidth = Math.min(maxWidth, rect.x - gap - left);
 
         const scrollView = surface.scrollView;
         scrollView.height = -1;
@@ -766,13 +816,13 @@ export class TaskbarAppFolderPopupController {
         if (position === 'bottom' || position === 'top') {
             x = centerX - width / 2;
             y = position === 'bottom'
-                ? rect.y - POPUP_GAP - height
-                : rect.y + rect.height + POPUP_GAP;
+                ? rect.y - gap - height
+                : rect.y + rect.height + gap;
         } else {
             y = centerY - height / 2;
             x = position === 'left'
-                ? rect.x + rect.width + POPUP_GAP
-                : rect.x - POPUP_GAP - width;
+                ? rect.x + rect.width + gap
+                : rect.x - gap - width;
         }
         x = Math.round(Math.clamp(x, left, Math.max(left, right - width)));
         y = Math.round(Math.clamp(y, top, Math.max(top, bottom - height)));
@@ -793,10 +843,11 @@ export class TaskbarAppFolderPopupController {
 
     // The folder icon may still be animating when the popup opens, so the
     // popup keeps following its visual rect until that has been still for a
-    // while.
+    // while. A popup opened by hover follows the icon back to its resting
+    // place and keeps following while the pointer moves.
     _followAnchor(surface) {
         this._clearFollow();
-        let still = 0;
+        this._followStill = 0;
         this._followLaterId = global.compositor.get_laters().add(
             Meta.LaterType.BEFORE_REDRAW,
             () => {
@@ -807,20 +858,39 @@ export class TaskbarAppFolderPopupController {
 
                 const rect = this._taskbarController.getHoverAnimationIconRect(
                     surface.sourceItem
-                );
+                ) ?? (surface.hoverOpened ? this._restingRect(surface) : null);
                 const anchor = surface.anchorRect;
                 if (rect && ['x', 'y', 'width', 'height'].some(property =>
                     Math.abs(rect[property] - anchor[property]) >= 0.5)) {
                     surface.anchorRect = rect;
                     this._positionSurface(surface);
-                    still = 0;
-                } else if (++still > 30) {
+                    this._followStill = 0;
+                } else if (++this._followStill > 30) {
                     this._followLaterId = 0;
                     return GLib.SOURCE_REMOVE;
                 }
                 return GLib.SOURCE_CONTINUE;
             }
         );
+    }
+
+    _resumeFollow(surface) {
+        if (this._followLaterId)
+            this._followStill = 0;
+        else
+            this._followAnchor(surface);
+    }
+
+    _restingRect(surface) {
+        const item = surface.sourceItem;
+        const [x, y] = restingStagePosition(item);
+        const [width, height] = item.get_transformed_size();
+        return {
+            x: Math.round(x),
+            y: Math.round(y),
+            width: Math.round(width),
+            height: Math.round(height),
+        };
     }
 
     _clearFollow() {
@@ -941,23 +1011,77 @@ export class TaskbarAppFolderPopupController {
         });
     }
 
+    // A member at another size than the bar's icons is scaled as a whole, so
+    // its highlight and padding grow with it. The holder reserves the scaled
+    // size in the layout once the item is on the stage.
+    _memberContent(surface, item) {
+        const scale = surface.iconScale;
+        if (scale === 1)
+            return item;
+
+        item.set_pivot_point(0, 0);
+        const holder = new Clutter.Actor({
+            layout_manager: new Clutter.FixedLayout(),
+        });
+        holder.add_child(item);
+        return holder;
+    }
+
+    _sizeMemberHolders(surface) {
+        if (surface.iconScale === 1)
+            return;
+
+        const scale = surface.iconScale;
+        for (const {item} of surface.members) {
+            // The container's preferred width follows its own scale.
+            item.set_scale(1, 1);
+            const [, width] = item.get_preferred_width(-1);
+            const [, height] = item.get_preferred_height(width);
+            item.set_size(width, height);
+            item.set_scale(scale, scale);
+            item.get_parent().set_size(
+                Math.ceil(width * scale),
+                Math.ceil(height * scale)
+            );
+        }
+    }
+
+    // The icon is rendered at the largest size it is shown at, so scaled up
+    // icons stay sharp.
+    _scaleMemberIcon(surface, item) {
+        const zoom = surface.hoverZoom
+            ? this._settings.get_int('app-folder-popup-hover-zoom') / 100
+            : 1;
+        const scale = surface.iconScale * zoom;
+        if (scale <= 1 || item._taskbarApp._simpleTaskbarMinimizedWindow)
+            return;
+
+        const size = this._taskbarController.getIconSize();
+        item._taskbarIcon.icon_size = Math.ceil(size * scale);
+        item._taskbarIcon.set_size(size, size);
+    }
+
     _syncMemberHover(surface, cell, item) {
-        // The whole item moves, so its highlight keeps the padding it has
-        // around the icon on the bar.
-        const actor = item._taskbarSlot;
-        const mode = surface.hoverAnimation;
-        if (mode !== 'zoom' && mode !== 'lift')
+        if (!surface.hoverZoom && !surface.hoverLift)
             return;
 
         const hovered = cell.hover && surface === this._surface;
+        const entry = hovered
+            ? this._raiseMember(surface, item)
+            : surface.raised.get(item);
+        if (!entry)
+            return;
+
+        entry.hovered = hovered;
+        const actor = entry.clone;
         const target = {};
-        if (mode === 'zoom') {
-            actor.set_pivot_point(0.5, 0.5);
+        if (surface.hoverZoom) {
             target.scale_x = hovered
                 ? this._settings.get_int('app-folder-popup-hover-zoom') / 100
                 : 1;
             target.scale_y = target.scale_x;
-        } else {
+        }
+        if (surface.hoverLift) {
             const position = panelPosition(this._settings);
             const vertical = position === 'left' || position === 'right';
             const sign = position === 'bottom' || position === 'right' ? -1 : 1;
@@ -973,6 +1097,7 @@ export class TaskbarAppFolderPopupController {
         if (!St.Settings.get().enable_animations || !actor.get_stage() ||
             duration === 0) {
             Object.assign(actor, target);
+            this._lowerMember(surface, item, entry);
             return;
         }
 
@@ -980,7 +1105,139 @@ export class TaskbarAppFolderPopupController {
             ...target,
             duration,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onComplete: () => this._lowerMember(surface, item, entry),
         });
+    }
+
+    // The slot is replaced by a clone in the overlay while it animates: the
+    // clone is neither clipped by the scroll view nor covered by the cells
+    // drawn after it. The slot stays in place, invisible but still hit.
+    _raiseMember(surface, item) {
+        let entry = surface.raised.get(item);
+        if (entry)
+            return entry;
+
+        const slot = item._taskbarSlot;
+        const [width, height] = slot.get_size();
+        const clone = new Clutter.Clone({
+            source: slot,
+            width,
+            height,
+            reactive: false,
+        });
+        clone.set_pivot_point(0.5, 0.5);
+        const container = new Clutter.Actor({
+            layout_manager: new Clutter.FixedLayout(),
+            width,
+            height,
+            reactive: false,
+        });
+        container.set_pivot_point(0.5, 0.5);
+        container.add_child(clone);
+        surface.overlay.add_child(container);
+        entry = {
+            slot,
+            clone,
+            container,
+            hovered: true,
+            opacity: slot.opacity,
+        };
+        slot.opacity = 0;
+        surface.raised.set(item, entry);
+        this._syncRaised(surface);
+        this._queueRaisedSync();
+        return entry;
+    }
+
+    _lowerMember(surface, item, entry) {
+        if (entry.hovered || surface.raised.get(item) !== entry)
+            return;
+
+        surface.raised.delete(item);
+        entry.slot.opacity = entry.opacity;
+        entry.container.destroy();
+    }
+
+    _syncRaised(surface) {
+        const wrapper = surface.wrapper;
+        for (const {slot, container} of surface.raised.values()) {
+            const [x, y] = slot.get_transformed_position();
+            const [width, height] = slot.get_transformed_size();
+            const [, left, top] = wrapper.transform_stage_point(x, y);
+            const [, right, bottom] =
+                wrapper.transform_stage_point(x + width, y + height);
+            container.set_position(
+                (left + right - container.width) / 2,
+                (top + bottom - container.height) / 2
+            );
+            container.set_scale(
+                (right - left) / container.width,
+                (bottom - top) / container.height
+            );
+        }
+    }
+
+    _queueRaisedSync() {
+        if (this._raisedLaterId)
+            return;
+
+        this._raisedLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                const surface = this._surface;
+                if (!surface || surface.raised.size === 0) {
+                    this._raisedLaterId = 0;
+                    return GLib.SOURCE_REMOVE;
+                }
+
+                this._syncRaised(surface);
+                return GLib.SOURCE_CONTINUE;
+            }
+        );
+    }
+
+    _clearRaisedSync() {
+        if (!this._raisedLaterId)
+            return;
+
+        global.compositor.get_laters().remove(this._raisedLaterId);
+        this._raisedLaterId = 0;
+    }
+
+    // The popup, with the gap to the folder icon and the icon itself, is the
+    // area in which the pointer still counts as being on the folder.
+    isPointerInPopupRegion(x, y) {
+        const surface = this._surface;
+        if (!surface?.wrapper)
+            return false;
+
+        const icon = surface.anchorRect;
+        const popup = {
+            x: surface.wrapper.x,
+            y: surface.wrapper.y,
+            width: surface.wrapper.width,
+            height: surface.wrapper.height,
+        };
+        const within = (left, top, right, bottom) =>
+            x >= left && x < right && y >= top && y < bottom;
+        if (within(icon.x, icon.y, icon.x + icon.width, icon.y + icon.height) ||
+            within(popup.x, popup.y, popup.x + popup.width, popup.y + popup.height))
+            return true;
+
+        const left = Math.min(icon.x, popup.x);
+        const right = Math.max(icon.x + icon.width, popup.x + popup.width);
+        const top = Math.min(icon.y, popup.y);
+        const bottom = Math.max(icon.y + icon.height, popup.y + popup.height);
+        switch (panelPosition(this._settings)) {
+            case 'bottom':
+                return within(left, popup.y + popup.height, right, icon.y);
+            case 'top':
+                return within(left, icon.y + icon.height, right, popup.y);
+            case 'left':
+                return within(icon.x + icon.width, top, popup.x, bottom);
+            default:
+                return within(popup.x + popup.width, top, icon.x, bottom);
+        }
     }
 
     _connectMemberDrag(surface, item) {
@@ -1235,6 +1492,7 @@ export class TaskbarAppFolderPopupController {
             this._abortMemberDrag(surface);
 
         surface.destroyed = true;
+        surface.raised.clear();
         if (surface.dragMonitor) {
             DND.removeDragMonitor(surface.dragMonitor);
             surface.dragMonitor = null;
@@ -1257,6 +1515,7 @@ export class TaskbarAppFolderPopupController {
         surface.wrapper.destroy();
         surface.wrapper = null;
         surface.content = null;
+        surface.overlay = null;
         surface.scrollView = null;
         surface.list = null;
         surface.sourceItem = null;

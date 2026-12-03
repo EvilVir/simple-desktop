@@ -8,10 +8,10 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {appFolderPopupHoverAnimation} from '../shared/appFolderPopupSettings.js';
 import {
     decodePinnedFolder,
     encodePinnedFolder,
+    knownFolderFallback,
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
@@ -37,6 +37,8 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-window-action-fallback',
     'app-folder-icon-style',
     'app-folder-icon-padding',
+    'app-folder-icon-cutout',
+    'app-folder-icon-cutout-width',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
@@ -44,7 +46,10 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-layout',
     'app-folder-popup-animation',
     'app-folder-popup-animation-duration',
-    'app-folder-popup-hover-animation',
+    'app-folder-popup-gap',
+    'app-folder-popup-icon-size',
+    'app-folder-popup-hover-zoom-enabled',
+    'app-folder-popup-hover-lift-enabled',
     'app-folder-popup-hover-animation-duration',
     'app-folder-popup-hover-zoom',
     'app-folder-popup-hover-lift',
@@ -81,6 +86,12 @@ function folderStyle(settings, id) {
     );
 }
 
+function folderFallback(settings, id) {
+    return knownFolderFallback(
+        readFolders(settings).find(folder => folder.id === id)?.fallback
+    );
+}
+
 function updateFolder(settings, id, change) {
     const values = settings.get_strv(APP_FOLDERS_KEY);
     const updated = values.map(value => {
@@ -106,6 +117,7 @@ function iconStyleChoices() {
         {value: 'fan-pair', label: _('Fan (Two Icons)')},
         {value: 'row', label: _('Row')},
         {value: 'duo', label: _('Duo')},
+        {value: 'center', label: _('Center Stack')},
         {value: 'lead', label: _('Lead')},
         {value: 'first', label: _('First Icon')},
     ];
@@ -236,6 +248,26 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             upper: 30,
             unit: '%',
         }, connectSettings);
+        iconGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-icon-cutout',
+            title: _('Outline Overlapping Icons'),
+            subtitle: _('Cut a transparent outline around front icons so the panel shows through'),
+        }));
+        const outlineWidthRow = addSliderRow(iconGroup, settings, {
+            key: 'app-folder-icon-cutout-width',
+            title: _('Outline Width'),
+            subtitle: _('Thickness of the transparent outline in pixels'),
+            lower: 0.25,
+            upper: 2,
+            step: 0.25,
+            digits: 2,
+            unit: 'px',
+        }, connectSettings);
+        const syncOutlineWidth = () => {
+            outlineWidthRow.sensitive = settings.get_boolean('app-folder-icon-cutout');
+        };
+        connectSettings(settings, 'changed::app-folder-icon-cutout', syncOutlineWidth);
+        syncOutlineWidth();
         addColorRow(iconGroup, settings, {
             key: 'app-folder-icon-background-color',
             title: _('Background Color'),
@@ -294,41 +326,30 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             step: 10,
             unit: 'ms',
         }, connectSettings);
-        addComboRow(popupGroup, settings, {
-            key: 'app-folder-popup-hover-animation',
-            title: _('Hover Animation'),
-            subtitle: _('Animation of the application under the pointer'),
-            choices: [
-                {value: 'none', label: _('None')},
-                {value: 'zoom', label: _('Zoom')},
-                {value: 'lift', label: _('Lift')},
-            ],
-            getValue: () => appFolderPopupHoverAnimation(settings),
+        addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-gap',
+            title: _('Distance From Icon'),
+            subtitle: _('Space between the folder icon and its popup'),
+            lower: 0,
+            upper: 48,
+            unit: 'px',
+        }, connectSettings);
+        addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-icon-size',
+            title: _('Icon Size'),
+            subtitle: _('Size of the applications compared to the panel icons'),
+            lower: 50,
+            upper: 200,
+            unit: '%',
         }, connectSettings);
         const hoverAnimationDurationRow = addSliderRow(popupGroup, settings, {
             key: 'app-folder-popup-hover-animation-duration',
             title: _('Hover Animation Duration'),
-            subtitle: _('How long the hover animation takes'),
+            subtitle: _('How long the hover animations take'),
             lower: 0,
             upper: 1000,
             step: 10,
             unit: 'ms',
-        }, connectSettings);
-        const hoverZoomRow = addSliderRow(popupGroup, settings, {
-            key: 'app-folder-popup-hover-zoom',
-            title: _('Zoom Size'),
-            subtitle: _('How much the application under the pointer is enlarged'),
-            lower: 100,
-            upper: 200,
-            unit: '%',
-        }, connectSettings);
-        const hoverLiftRow = addSliderRow(popupGroup, settings, {
-            key: 'app-folder-popup-hover-lift',
-            title: _('Lift Height'),
-            subtitle: _('How far the application under the pointer is raised'),
-            lower: 0,
-            upper: 24,
-            unit: 'px',
         }, connectSettings);
         popupGroup.add(createSwitchRow(settings, {
             key: 'app-folder-popup-show-app-names',
@@ -340,6 +361,40 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             title: _('Show Folder Name'),
             subtitle: _('Show the folder name at the top of the popup'),
         }));
+
+        const zoomGroup = addGroup({
+            title: _('Zoom'),
+        });
+        zoomGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-hover-zoom-enabled',
+            title: _('Zoom Applications'),
+            subtitle: _('Enlarge the application under the pointer'),
+        }));
+        const hoverZoomRow = addSliderRow(zoomGroup, settings, {
+            key: 'app-folder-popup-hover-zoom',
+            title: _('Zoom Size'),
+            subtitle: _('How much the application under the pointer is enlarged'),
+            lower: 100,
+            upper: 200,
+            unit: '%',
+        }, connectSettings);
+
+        const liftGroup = addGroup({
+            title: _('Lift'),
+        });
+        liftGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-hover-lift-enabled',
+            title: _('Lift Applications'),
+            subtitle: _('Raise the application under the pointer'),
+        }));
+        const hoverLiftRow = addSliderRow(liftGroup, settings, {
+            key: 'app-folder-popup-hover-lift',
+            title: _('Lift Height'),
+            subtitle: _('How far the application under the pointer is raised'),
+            lower: 0,
+            upper: 24,
+            unit: 'px',
+        }, connectSettings);
 
         const backgroundGroup = addGroup({
             title: _('Background'),
@@ -409,10 +464,13 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             blurRadiusRow.sensitive = blurEnabled;
             animationDurationRow.sensitive =
                 settings.get_string('app-folder-popup-animation') !== 'none';
-            const hover = appFolderPopupHoverAnimation(settings);
-            hoverAnimationDurationRow.sensitive = hover !== 'none';
-            hoverZoomRow.visible = hover === 'zoom';
-            hoverLiftRow.visible = hover === 'lift';
+            const zoom =
+                settings.get_boolean('app-folder-popup-hover-zoom-enabled');
+            const lift =
+                settings.get_boolean('app-folder-popup-hover-lift-enabled');
+            hoverAnimationDurationRow.sensitive = zoom || lift;
+            hoverZoomRow.sensitive = zoom;
+            hoverLiftRow.sensitive = lift;
         };
         connectSettings(
             settings,
@@ -434,11 +492,12 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             'changed::app-folder-popup-animation',
             syncSensitivity
         );
-        connectSettings(
-            settings,
-            'changed::app-folder-popup-hover-animation',
-            syncSensitivity
-        );
+        for (const key of [
+            'app-folder-popup-hover-zoom-enabled',
+            'app-folder-popup-hover-lift-enabled',
+        ]) {
+            connectSettings(settings, `changed::${key}`, syncSensitivity);
+        }
         syncSensitivity();
     }
 
@@ -517,6 +576,20 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             setValue: value => this._setFolderStyle(folder.id, value),
             addRow: styleRow => row.add_row(styleRow),
         }, this._dialogContent.connectSettings);
+        addComboRow(null, this._settings, {
+            key: APP_FOLDERS_KEY,
+            title: _('When No Apps Are Running'),
+            subtitle: _('Overrides the setting under Actions'),
+            choices: [
+                {value: '', label: _('Default')},
+                {value: 'open-popup', label: _('Open Folder')},
+                {value: 'none', label: _('Nothing')},
+                {value: 'launch-first', label: _('Open First App')},
+            ],
+            getValue: () => folderFallback(this._settings, folder.id),
+            setValue: value => this._setFolderFallback(folder.id, value),
+            addRow: fallbackRow => row.add_row(fallbackRow),
+        }, this._dialogContent.connectSettings);
         return row;
     }
 
@@ -541,6 +614,15 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
 
         updateFolder(settings, id, ({style: _style, ...folder}) =>
             style ? {...folder, style} : folder);
+    }
+
+    _setFolderFallback(id, fallback) {
+        const settings = this._settings;
+        if (!settings)
+            return;
+
+        updateFolder(settings, id, ({fallback: _fallback, ...folder}) =>
+            fallback ? {...folder, fallback} : folder);
     }
 
     _removeFolder(id) {
