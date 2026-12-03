@@ -17,6 +17,8 @@ export const NOTIFICATION_BADGE_SETTINGS = Object.freeze({
     position: 'notification-badge-position',
 });
 
+export const NOTIFICATION_BADGE_HIDDEN_APPS_KEY = 'notification-badge-hidden-apps';
+
 export const NOTIFICATION_BADGE_SETTING_KEYS = Object.freeze(
     Object.values(NOTIFICATION_BADGE_SETTINGS)
 );

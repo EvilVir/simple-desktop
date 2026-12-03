@@ -176,7 +176,7 @@ msgid "Minimize Window"
 msgstr "Ablak kis méretre állítása"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:55
+#: src/taskbar/taskbarAppMenu.js:56
 msgid "Quit"
 msgstr "Kilépés"
 
@@ -1487,7 +1487,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "A mindig felül, a rögzítés és a munkaterület-műveletek megjelenítése"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:231
+#: src/taskbar/taskbarAppMenu.js:252
 msgid "Kill Process"
 msgstr "Folyamat kilövése"
 
@@ -3144,55 +3144,55 @@ msgstr ""
 msgid "Cancel"
 msgstr "Mégse"
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:78
+#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:79
 msgid "Reset"
 msgstr "Visszaállítás"
 
-#: src/prefs/preferencesDialogs.js:79
+#: src/prefs/preferencesDialogs.js:80
 msgid "Restore the default settings"
 msgstr "Az alapértelmezett beállítások visszaállítása"
 
-#: src/prefs/preferencesDialogs.js:84
+#: src/prefs/preferencesDialogs.js:85
 msgid "Reset All Settings"
 msgstr "Minden beállítás visszaállítása"
 
-#: src/prefs/preferencesDialogs.js:85
+#: src/prefs/preferencesDialogs.js:86
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Alapértelmezések visszaállítása a rögzített tálcaalkalmazások vagy Start "
 "menü-elemek módosítása nélkül"
 
-#: src/prefs/preferencesDialogs.js:88
+#: src/prefs/preferencesDialogs.js:89
 msgid "Reset…"
 msgstr "Visszaállítás…"
 
-#: src/prefs/preferencesDialogs.js:102
+#: src/prefs/preferencesDialogs.js:103
 msgid "Set Custom Shortcut"
 msgstr "Egyéni gyorsbillentyű beállítása"
 
-#: src/prefs/preferencesDialogs.js:115
+#: src/prefs/preferencesDialogs.js:116
 msgid "Press a keyboard shortcut"
 msgstr "Nyomjon meg egy gyorsbillentyűt"
 
-#: src/prefs/preferencesDialogs.js:116
+#: src/prefs/preferencesDialogs.js:117
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr ""
 "Nyomja meg a Backspace-t a törléshez, vagy az Escape-et a megszakításhoz."
 
-#: src/prefs/preferencesDialogs.js:156
+#: src/prefs/preferencesDialogs.js:157
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "A gyorsbillentyűhöz módosítóbillentyű szükséges. Próbáljon egy másik "
 "gyorsbillentyűt."
 
-#: src/prefs/preferencesDialogs.js:170
+#: src/prefs/preferencesDialogs.js:171
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr ""
 "Ez a gyorsbillentyű már használatban van. Nyomjon meg egy másik "
 "gyorsbillentyűt."
 
-#: src/prefs/preferencesDialogs.js:185
+#: src/prefs/preferencesDialogs.js:186
 msgid "Choose a Folder"
 msgstr "Mappa kiválasztása"
 
@@ -3240,57 +3240,73 @@ msgstr "Egyéni vastagság"
 msgid "Fill thickness in pixels"
 msgstr "Kitöltés vastagsága képpontban"
 
-#: src/prefs/notificationBadgeDialog.js:23
-#: src/prefs/notificationBadgeDialog.js:34
+#: src/prefs/notificationBadgeDialog.js:28
+#: src/prefs/notificationBadgeDialog.js:39
 msgid "Notification Badge Options"
 msgstr "Értesítési jelvény beállításai"
 
-#: src/prefs/notificationBadgeDialog.js:42
+#: src/prefs/notificationBadgeDialog.js:47
 msgid "Size"
 msgstr "Méret"
 
-#: src/prefs/notificationBadgeDialog.js:43
+#: src/prefs/notificationBadgeDialog.js:48
 msgid "Make notification badges larger or smaller than their automatic size"
 msgstr ""
 "Az értesítési jelvények nagyobbak vagy kisebbek legyenek az automatikus "
 "méretüknél"
 
-#: src/prefs/notificationBadgeDialog.js:51
+#: src/prefs/notificationBadgeDialog.js:56
 msgid "Badge Size"
 msgstr "Jelvény mérete"
 
-#: src/prefs/notificationBadgeDialog.js:52
+#: src/prefs/notificationBadgeDialog.js:57
 msgid "Percentage of the automatic badge size"
 msgstr "Az automatikus jelvényméret százaléka"
 
-#: src/prefs/notificationBadgeDialog.js:61
+#: src/prefs/notificationBadgeDialog.js:66
 msgid "Position"
 msgstr "Pozíció"
 
-#: src/prefs/notificationBadgeDialog.js:62
+#: src/prefs/notificationBadgeDialog.js:67
 msgid "Choose which corner of the application icon shows the badge"
 msgstr ""
 "Válassza ki, hogy az alkalmazásikon melyik sarkában jelenjen meg a jelvény"
 
-#: src/prefs/notificationBadgeDialog.js:69
+#: src/prefs/notificationBadgeDialog.js:74
 msgid "Badge Position"
 msgstr "Jelvény pozíciója"
 
-#: src/prefs/notificationBadgeDialog.js:71
+#: src/prefs/notificationBadgeDialog.js:76
 msgid "Top Right"
 msgstr "Jobb felső"
 
-#: src/prefs/notificationBadgeDialog.js:72
+#: src/prefs/notificationBadgeDialog.js:77
 msgid "Top Left"
 msgstr "Bal felső"
 
-#: src/prefs/notificationBadgeDialog.js:73
+#: src/prefs/notificationBadgeDialog.js:78
 msgid "Bottom Right"
 msgstr "Jobb alsó"
 
-#: src/prefs/notificationBadgeDialog.js:74
+#: src/prefs/notificationBadgeDialog.js:79
 msgid "Bottom Left"
 msgstr "Bal alsó"
+
+#: src/prefs/notificationBadgeDialog.js:86
+msgid "Hidden Applications"
+msgstr "Rejtett alkalmazások"
+
+#: src/prefs/notificationBadgeDialog.js:87
+msgid "Applications that never show a notification badge"
+msgstr "Alkalmazások, amelyek soha nem jelenítenek meg értesítési jelvényt"
+
+#: src/prefs/notificationBadgeDialog.js:98
+msgid "No applications have hidden badges"
+msgstr "Egyik alkalmazás jelvénye sincs elrejtve"
+
+#: src/prefs/notificationBadgeDialog.js:119
+msgid "Show Badge Again"
+msgstr "Jelvény újbóli megjelenítése"
 
 #: src/prefs/profileTransfer.js:68
 msgid "The selected file is not a valid Simple Taskbar profile."
@@ -4463,55 +4479,59 @@ msgstr "A mappa nem nyitható meg"
 msgid "Rename…"
 msgstr "Átnevezés…"
 
-#: src/taskbar/taskbarAppMenu.js:60
+#: src/taskbar/taskbarAppMenu.js:61
 msgid "Close window"
 msgstr "Ablak bezárása"
 
-#: src/taskbar/taskbarAppMenu.js:175
+#: src/taskbar/taskbarAppMenu.js:75
+msgid "Show Notification Badge"
+msgstr "Értesítési jelvény megjelenítése"
+
+#: src/taskbar/taskbarAppMenu.js:196
 msgid "Window management"
 msgstr "Ablakkezelés"
 
-#: src/taskbar/taskbarAppMenu.js:182
+#: src/taskbar/taskbarAppMenu.js:203
 msgid "Always on Top"
 msgstr "Mindig felül"
 
-#: src/taskbar/taskbarAppMenu.js:199
+#: src/taskbar/taskbarAppMenu.js:220
 msgid "Always on Visible Workspace"
 msgstr "Mindig a látható munkaterületen"
 
-#: src/taskbar/taskbarAppMenu.js:220
+#: src/taskbar/taskbarAppMenu.js:241
 msgid "Move to Workspace on the Left"
 msgstr "Áthelyezés a bal oldali munkaterületre"
 
-#: src/taskbar/taskbarAppMenu.js:224
+#: src/taskbar/taskbarAppMenu.js:245
 msgid "Move to Workspace on the Right"
 msgstr "Áthelyezés a jobb oldali munkaterületre"
 
-#: src/taskbar/taskbarAppMenu.js:391
+#: src/taskbar/taskbarAppMenu.js:412
 msgid "Add to Folder"
 msgstr "Hozzáadás mappához"
 
-#: src/taskbar/taskbarAppMenu.js:395
+#: src/taskbar/taskbarAppMenu.js:416
 msgid "Remove from Folder"
 msgstr "Eltávolítás a mappából"
 
-#: src/taskbar/taskbarAppMenu.js:482
+#: src/taskbar/taskbarAppMenu.js:530
 msgid "Close all windows"
 msgstr "Összes ablak bezárása"
 
-#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:578 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Leválasztás a Dockról"
 
-#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:579 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Rögzítés a Dockhoz"
 
-#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:584 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Rögzítés törlése a tálcáról"
 
-#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:585 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Rögzítés a tálcára"
 

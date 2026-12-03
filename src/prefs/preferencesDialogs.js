@@ -41,6 +41,7 @@ export function confirmReset(window, createSettings) {
             'spotlight-displaced-input-source-keys',
             'start-menu-pinned-apps',
             'taskbar-app-folders',
+            'notification-badge-hidden-apps',
             'panel-profile-transition',
         ]);
         const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);

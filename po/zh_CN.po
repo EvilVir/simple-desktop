@@ -174,7 +174,7 @@ msgid "Minimize Window"
 msgstr "最小化窗口"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:55
+#: src/taskbar/taskbarAppMenu.js:56
 msgid "Quit"
 msgstr "退出"
 
@@ -1451,7 +1451,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "显示置顶、固定和工作区操作"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:231
+#: src/taskbar/taskbarAppMenu.js:252
 msgid "Kill Process"
 msgstr "强制结束进程"
 
@@ -3025,48 +3025,48 @@ msgstr ""
 msgid "Cancel"
 msgstr "取消"
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:78
+#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:79
 msgid "Reset"
 msgstr "重置"
 
-#: src/prefs/preferencesDialogs.js:79
+#: src/prefs/preferencesDialogs.js:80
 msgid "Restore the default settings"
 msgstr "恢复默认设置"
 
-#: src/prefs/preferencesDialogs.js:84
+#: src/prefs/preferencesDialogs.js:85
 msgid "Reset All Settings"
 msgstr "重置所有设置"
 
-#: src/prefs/preferencesDialogs.js:85
+#: src/prefs/preferencesDialogs.js:86
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr "恢复默认设置，且不更改已固定的任务栏应用或开始菜单项目"
 
-#: src/prefs/preferencesDialogs.js:88
+#: src/prefs/preferencesDialogs.js:89
 msgid "Reset…"
 msgstr "重置…"
 
-#: src/prefs/preferencesDialogs.js:102
+#: src/prefs/preferencesDialogs.js:103
 msgid "Set Custom Shortcut"
 msgstr "设置自定义快捷键"
 
-#: src/prefs/preferencesDialogs.js:115
+#: src/prefs/preferencesDialogs.js:116
 msgid "Press a keyboard shortcut"
 msgstr "按下键盘快捷键"
 
-#: src/prefs/preferencesDialogs.js:116
+#: src/prefs/preferencesDialogs.js:117
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "按退格键清除，或按 Esc 键取消。"
 
-#: src/prefs/preferencesDialogs.js:156
+#: src/prefs/preferencesDialogs.js:157
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr "该快捷键需要包含修饰键。请尝试其他快捷键。"
 
-#: src/prefs/preferencesDialogs.js:170
+#: src/prefs/preferencesDialogs.js:171
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "该快捷键已被使用。请尝试其他快捷键。"
 
-#: src/prefs/preferencesDialogs.js:185
+#: src/prefs/preferencesDialogs.js:186
 msgid "Choose a Folder"
 msgstr "选择一个文件夹"
 
@@ -3114,54 +3114,70 @@ msgstr "自定义粗细"
 msgid "Fill thickness in pixels"
 msgstr "填充粗细（像素）"
 
-#: src/prefs/notificationBadgeDialog.js:23
-#: src/prefs/notificationBadgeDialog.js:34
+#: src/prefs/notificationBadgeDialog.js:28
+#: src/prefs/notificationBadgeDialog.js:39
 msgid "Notification Badge Options"
 msgstr "通知徽章选项"
 
-#: src/prefs/notificationBadgeDialog.js:42
+#: src/prefs/notificationBadgeDialog.js:47
 msgid "Size"
 msgstr "大小"
 
-#: src/prefs/notificationBadgeDialog.js:43
+#: src/prefs/notificationBadgeDialog.js:48
 msgid "Make notification badges larger or smaller than their automatic size"
 msgstr "让通知徽章比自动大小更大或更小"
 
-#: src/prefs/notificationBadgeDialog.js:51
+#: src/prefs/notificationBadgeDialog.js:56
 msgid "Badge Size"
 msgstr "徽章大小"
 
-#: src/prefs/notificationBadgeDialog.js:52
+#: src/prefs/notificationBadgeDialog.js:57
 msgid "Percentage of the automatic badge size"
 msgstr "自动徽章大小的百分比"
 
-#: src/prefs/notificationBadgeDialog.js:61
+#: src/prefs/notificationBadgeDialog.js:66
 msgid "Position"
 msgstr "位置"
 
-#: src/prefs/notificationBadgeDialog.js:62
+#: src/prefs/notificationBadgeDialog.js:67
 msgid "Choose which corner of the application icon shows the badge"
 msgstr "选择徽章显示在应用图标的哪个角"
 
-#: src/prefs/notificationBadgeDialog.js:69
+#: src/prefs/notificationBadgeDialog.js:74
 msgid "Badge Position"
 msgstr "徽章位置"
 
-#: src/prefs/notificationBadgeDialog.js:71
+#: src/prefs/notificationBadgeDialog.js:76
 msgid "Top Right"
 msgstr "右上"
 
-#: src/prefs/notificationBadgeDialog.js:72
+#: src/prefs/notificationBadgeDialog.js:77
 msgid "Top Left"
 msgstr "左上"
 
-#: src/prefs/notificationBadgeDialog.js:73
+#: src/prefs/notificationBadgeDialog.js:78
 msgid "Bottom Right"
 msgstr "右下"
 
-#: src/prefs/notificationBadgeDialog.js:74
+#: src/prefs/notificationBadgeDialog.js:79
 msgid "Bottom Left"
 msgstr "左下"
+
+#: src/prefs/notificationBadgeDialog.js:86
+msgid "Hidden Applications"
+msgstr "已隐藏的应用"
+
+#: src/prefs/notificationBadgeDialog.js:87
+msgid "Applications that never show a notification badge"
+msgstr "从不显示通知角标的应用"
+
+#: src/prefs/notificationBadgeDialog.js:98
+msgid "No applications have hidden badges"
+msgstr "没有应用隐藏了角标"
+
+#: src/prefs/notificationBadgeDialog.js:119
+msgid "Show Badge Again"
+msgstr "重新显示角标"
 
 #: src/prefs/profileTransfer.js:68
 msgid "The selected file is not a valid Simple Taskbar profile."
@@ -4286,55 +4302,59 @@ msgstr "无法打开文件夹"
 msgid "Rename…"
 msgstr "重命名…"
 
-#: src/taskbar/taskbarAppMenu.js:60
+#: src/taskbar/taskbarAppMenu.js:61
 msgid "Close window"
 msgstr "关闭窗口"
 
-#: src/taskbar/taskbarAppMenu.js:175
+#: src/taskbar/taskbarAppMenu.js:75
+msgid "Show Notification Badge"
+msgstr "显示通知角标"
+
+#: src/taskbar/taskbarAppMenu.js:196
 msgid "Window management"
 msgstr "窗口管理"
 
-#: src/taskbar/taskbarAppMenu.js:182
+#: src/taskbar/taskbarAppMenu.js:203
 msgid "Always on Top"
 msgstr "置顶"
 
-#: src/taskbar/taskbarAppMenu.js:199
+#: src/taskbar/taskbarAppMenu.js:220
 msgid "Always on Visible Workspace"
 msgstr "总在可见工作区"
 
-#: src/taskbar/taskbarAppMenu.js:220
+#: src/taskbar/taskbarAppMenu.js:241
 msgid "Move to Workspace on the Left"
 msgstr "移至左侧工作区"
 
-#: src/taskbar/taskbarAppMenu.js:224
+#: src/taskbar/taskbarAppMenu.js:245
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/taskbarAppMenu.js:391
+#: src/taskbar/taskbarAppMenu.js:412
 msgid "Add to Folder"
 msgstr "添加到文件夹"
 
-#: src/taskbar/taskbarAppMenu.js:395
+#: src/taskbar/taskbarAppMenu.js:416
 msgid "Remove from Folder"
 msgstr "从文件夹中移除"
 
-#: src/taskbar/taskbarAppMenu.js:482
+#: src/taskbar/taskbarAppMenu.js:530
 msgid "Close all windows"
 msgstr "关闭所有窗口"
 
-#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:578 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "从 Dock 取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:579 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "固定到 Dock"
 
-#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:584 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "从任务栏取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:585 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "固定到任务栏"
 

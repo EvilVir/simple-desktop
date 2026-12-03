@@ -8,6 +8,7 @@ import {
     iconRenderScale,
 } from '../shared/applicationAnimations.js';
 import {
+    NOTIFICATION_BADGE_HIDDEN_APPS_KEY,
     NOTIFICATION_BADGE_POSITION,
     NOTIFICATION_BADGE_SETTINGS,
     NOTIFICATION_BADGE_SETTING_KEYS,
@@ -66,6 +67,8 @@ export class TaskbarOverlayController {
         );
         this._settings.connectObject(
             'changed::show-notification-badges',
+            () => this._syncNotificationBadges(),
+            'changed::notification-badge-hidden-apps',
             () => this._syncNotificationBadges(),
             'changed::show-progress-bars',
             () => this._syncProgressBars(),
@@ -163,13 +166,18 @@ export class TaskbarOverlayController {
         if (!this._settings.get_boolean('show-notification-badges'))
             return;
 
+        const hiddenApps = new Set(
+            this._settings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY)
+        );
         for (const [appId, target] of this._overlayTargets()) {
             const app = target._taskbarApp;
             const count = app._simpleTaskbarAppFolder
                 ? app.getMemberIds().reduce((total, memberId) =>
-                    total + this._overlayModel.getCount(memberId), 0)
+                    hiddenApps.has(memberId)
+                        ? total
+                        : total + this._overlayModel.getCount(memberId), 0)
                 : this._overlayModel.getCount(appId);
-            if (count <= 0)
+            if (count <= 0 || hiddenApps.has(appId))
                 continue;
 
             target._taskbarNotificationBadgeLabel.text =

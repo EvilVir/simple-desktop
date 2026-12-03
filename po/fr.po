@@ -179,7 +179,7 @@ msgid "Minimize Window"
 msgstr "Minimiser la fenêtre"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:55
+#: src/taskbar/taskbarAppMenu.js:56
 msgid "Quit"
 msgstr "Quitter"
 
@@ -1528,7 +1528,7 @@ msgstr ""
 "Afficher les actions de premier plan, d’épinglage et d’espaces de travail"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:231
+#: src/taskbar/taskbarAppMenu.js:252
 msgid "Kill Process"
 msgstr "Tuer le processus"
 
@@ -3227,52 +3227,52 @@ msgstr ""
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:78
+#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:79
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: src/prefs/preferencesDialogs.js:79
+#: src/prefs/preferencesDialogs.js:80
 msgid "Restore the default settings"
 msgstr "Restaurer les réglages par défaut"
 
-#: src/prefs/preferencesDialogs.js:84
+#: src/prefs/preferencesDialogs.js:85
 msgid "Reset All Settings"
 msgstr "Réinitialiser tous les réglages"
 
-#: src/prefs/preferencesDialogs.js:85
+#: src/prefs/preferencesDialogs.js:86
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Restaurer les valeurs par défaut sans modifier les applications épinglées à "
 "la barre des tâches ni les éléments du menu Démarrer"
 
-#: src/prefs/preferencesDialogs.js:88
+#: src/prefs/preferencesDialogs.js:89
 msgid "Reset…"
 msgstr "Réinitialiser…"
 
-#: src/prefs/preferencesDialogs.js:102
+#: src/prefs/preferencesDialogs.js:103
 msgid "Set Custom Shortcut"
 msgstr "Définir un raccourci personnalisé"
 
-#: src/prefs/preferencesDialogs.js:115
+#: src/prefs/preferencesDialogs.js:116
 msgid "Press a keyboard shortcut"
 msgstr "Veuillez saisir un raccourci clavier"
 
-#: src/prefs/preferencesDialogs.js:116
+#: src/prefs/preferencesDialogs.js:117
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Appuyez sur Retour arrière pour l’effacer ou Échap pour annuler."
 
-#: src/prefs/preferencesDialogs.js:156
+#: src/prefs/preferencesDialogs.js:157
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "Ce raccourci requiert une touche modificatrice. Veuillez essayer un autre "
 "raccourci."
 
-#: src/prefs/preferencesDialogs.js:170
+#: src/prefs/preferencesDialogs.js:171
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Ce raccourci est déjà utilisé. Veuillez saisir un autre raccourci."
 
-#: src/prefs/preferencesDialogs.js:185
+#: src/prefs/preferencesDialogs.js:186
 msgid "Choose a Folder"
 msgstr "Sélectionner un dossier"
 
@@ -3320,56 +3320,72 @@ msgstr "Épaisseur personnalisée"
 msgid "Fill thickness in pixels"
 msgstr "Épaisseur du remplissage en pixels"
 
-#: src/prefs/notificationBadgeDialog.js:23
-#: src/prefs/notificationBadgeDialog.js:34
+#: src/prefs/notificationBadgeDialog.js:28
+#: src/prefs/notificationBadgeDialog.js:39
 msgid "Notification Badge Options"
 msgstr "Options des badges de notification"
 
-#: src/prefs/notificationBadgeDialog.js:42
+#: src/prefs/notificationBadgeDialog.js:47
 msgid "Size"
 msgstr "Taille"
 
-#: src/prefs/notificationBadgeDialog.js:43
+#: src/prefs/notificationBadgeDialog.js:48
 msgid "Make notification badges larger or smaller than their automatic size"
 msgstr ""
 "Rendre les badges de notification plus grands ou plus petits que leur taille "
 "automatique"
 
-#: src/prefs/notificationBadgeDialog.js:51
+#: src/prefs/notificationBadgeDialog.js:56
 msgid "Badge Size"
 msgstr "Taille du badge"
 
-#: src/prefs/notificationBadgeDialog.js:52
+#: src/prefs/notificationBadgeDialog.js:57
 msgid "Percentage of the automatic badge size"
 msgstr "Pourcentage de la taille automatique du badge"
 
-#: src/prefs/notificationBadgeDialog.js:61
+#: src/prefs/notificationBadgeDialog.js:66
 msgid "Position"
 msgstr "Position"
 
-#: src/prefs/notificationBadgeDialog.js:62
+#: src/prefs/notificationBadgeDialog.js:67
 msgid "Choose which corner of the application icon shows the badge"
 msgstr "Choisir dans quel coin de l’icône de l’application le badge s’affiche"
 
-#: src/prefs/notificationBadgeDialog.js:69
+#: src/prefs/notificationBadgeDialog.js:74
 msgid "Badge Position"
 msgstr "Position du badge"
 
-#: src/prefs/notificationBadgeDialog.js:71
+#: src/prefs/notificationBadgeDialog.js:76
 msgid "Top Right"
 msgstr "En haut à droite"
 
-#: src/prefs/notificationBadgeDialog.js:72
+#: src/prefs/notificationBadgeDialog.js:77
 msgid "Top Left"
 msgstr "En haut à gauche"
 
-#: src/prefs/notificationBadgeDialog.js:73
+#: src/prefs/notificationBadgeDialog.js:78
 msgid "Bottom Right"
 msgstr "En bas à droite"
 
-#: src/prefs/notificationBadgeDialog.js:74
+#: src/prefs/notificationBadgeDialog.js:79
 msgid "Bottom Left"
 msgstr "En bas à gauche"
+
+#: src/prefs/notificationBadgeDialog.js:86
+msgid "Hidden Applications"
+msgstr "Applications masquées"
+
+#: src/prefs/notificationBadgeDialog.js:87
+msgid "Applications that never show a notification badge"
+msgstr "Applications qui n'affichent jamais de badge de notification"
+
+#: src/prefs/notificationBadgeDialog.js:98
+msgid "No applications have hidden badges"
+msgstr "Aucune application n'a de badge masqué"
+
+#: src/prefs/notificationBadgeDialog.js:119
+msgid "Show Badge Again"
+msgstr "Afficher de nouveau le badge"
 
 #: src/prefs/profileTransfer.js:68
 msgid "The selected file is not a valid Simple Taskbar profile."
@@ -4575,55 +4591,59 @@ msgstr "Impossible d’ouvrir le dossier"
 msgid "Rename…"
 msgstr "Renommer…"
 
-#: src/taskbar/taskbarAppMenu.js:60
+#: src/taskbar/taskbarAppMenu.js:61
 msgid "Close window"
 msgstr "Fermer la fenêtre"
 
-#: src/taskbar/taskbarAppMenu.js:175
+#: src/taskbar/taskbarAppMenu.js:75
+msgid "Show Notification Badge"
+msgstr "Afficher le badge de notification"
+
+#: src/taskbar/taskbarAppMenu.js:196
 msgid "Window management"
 msgstr "Gestion des fenêtres"
 
-#: src/taskbar/taskbarAppMenu.js:182
+#: src/taskbar/taskbarAppMenu.js:203
 msgid "Always on Top"
 msgstr "Toujours au premier plan"
 
-#: src/taskbar/taskbarAppMenu.js:199
+#: src/taskbar/taskbarAppMenu.js:220
 msgid "Always on Visible Workspace"
 msgstr "Toujours sur l’espace de travail visible"
 
-#: src/taskbar/taskbarAppMenu.js:220
+#: src/taskbar/taskbarAppMenu.js:241
 msgid "Move to Workspace on the Left"
 msgstr "Déplacer vers l’espace de travail de gauche"
 
-#: src/taskbar/taskbarAppMenu.js:224
+#: src/taskbar/taskbarAppMenu.js:245
 msgid "Move to Workspace on the Right"
 msgstr "Déplacer vers l’espace de travail de droite"
 
-#: src/taskbar/taskbarAppMenu.js:391
+#: src/taskbar/taskbarAppMenu.js:412
 msgid "Add to Folder"
 msgstr "Ajouter au dossier"
 
-#: src/taskbar/taskbarAppMenu.js:395
+#: src/taskbar/taskbarAppMenu.js:416
 msgid "Remove from Folder"
 msgstr "Retirer du dossier"
 
-#: src/taskbar/taskbarAppMenu.js:482
+#: src/taskbar/taskbarAppMenu.js:530
 msgid "Close all windows"
 msgstr "Fermer toutes les fenêtres"
 
-#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:578 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Désépingler du Dock"
 
-#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:579 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Épingler au Dock"
 
-#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:584 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Désépingler de la barre des tâches"
 
-#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:585 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Épingler à la barre des tâches"
 

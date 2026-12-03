@@ -166,6 +166,7 @@ const MODE_SETTING_KEYS = new Set([
     'start-menu-displaced-overlay-key',
     'start-menu-pinned-apps',
     'taskbar-app-folders',
+    'notification-badge-hidden-apps',
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',

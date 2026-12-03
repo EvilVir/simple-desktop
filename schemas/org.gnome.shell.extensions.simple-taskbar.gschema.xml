@@ -240,6 +240,11 @@
       <summary>Notification badge size</summary>
       <description>Notification badge size as a percentage of its automatic size</description>
     </key>
+    <key name="notification-badge-hidden-apps" type="as">
+      <default>[]</default>
+      <summary>Applications whose notification badge is hidden</summary>
+      <description>Desktop file ids of applications that never show a notification badge</description>
+    </key>
     <key name="notification-badge-position" type="s">
       <choices>
         <choice value="top-right"/>

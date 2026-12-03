@@ -175,7 +175,7 @@ msgid "Minimize Window"
 msgstr "Свернуть окно"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:55
+#: src/taskbar/taskbarAppMenu.js:56
 msgid "Quit"
 msgstr "Завершить"
 
@@ -1483,7 +1483,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Показывать действия «Всегда сверху», закрепления и рабочих столов"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:231
+#: src/taskbar/taskbarAppMenu.js:252
 msgid "Kill Process"
 msgstr "Убить процесс"
 
@@ -3128,52 +3128,52 @@ msgstr ""
 msgid "Cancel"
 msgstr "Отмена"
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:78
+#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:79
 msgid "Reset"
 msgstr "Сбросить"
 
-#: src/prefs/preferencesDialogs.js:79
+#: src/prefs/preferencesDialogs.js:80
 msgid "Restore the default settings"
 msgstr "Восстановить настройки по умолчанию"
 
-#: src/prefs/preferencesDialogs.js:84
+#: src/prefs/preferencesDialogs.js:85
 msgid "Reset All Settings"
 msgstr "Сбросить все настройки"
 
-#: src/prefs/preferencesDialogs.js:85
+#: src/prefs/preferencesDialogs.js:86
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Восстановить настройки по умолчанию, не изменяя закреплённые приложения "
 "панели задач и элементы меню «Пуск»"
 
-#: src/prefs/preferencesDialogs.js:88
+#: src/prefs/preferencesDialogs.js:89
 msgid "Reset…"
 msgstr "Сбросить…"
 
-#: src/prefs/preferencesDialogs.js:102
+#: src/prefs/preferencesDialogs.js:103
 msgid "Set Custom Shortcut"
 msgstr "Задать пользовательское сочетание клавиш"
 
-#: src/prefs/preferencesDialogs.js:115
+#: src/prefs/preferencesDialogs.js:116
 msgid "Press a keyboard shortcut"
 msgstr "Нажмите сочетание клавиш"
 
-#: src/prefs/preferencesDialogs.js:116
+#: src/prefs/preferencesDialogs.js:117
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Нажмите Backspace для очистки или Escape для отмены."
 
-#: src/prefs/preferencesDialogs.js:156
+#: src/prefs/preferencesDialogs.js:157
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "Это сочетание клавиш требует клавишу-модификатор. Попробуйте другое "
 "сочетание."
 
-#: src/prefs/preferencesDialogs.js:170
+#: src/prefs/preferencesDialogs.js:171
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Это сочетание клавиш уже используется. Нажмите другое сочетание."
 
-#: src/prefs/preferencesDialogs.js:185
+#: src/prefs/preferencesDialogs.js:186
 msgid "Choose a Folder"
 msgstr "Выберите папку"
 
@@ -3221,55 +3221,71 @@ msgstr "Своя толщина"
 msgid "Fill thickness in pixels"
 msgstr "Толщина заливки в пикселях"
 
-#: src/prefs/notificationBadgeDialog.js:23
-#: src/prefs/notificationBadgeDialog.js:34
+#: src/prefs/notificationBadgeDialog.js:28
+#: src/prefs/notificationBadgeDialog.js:39
 msgid "Notification Badge Options"
 msgstr "Параметры значков уведомлений"
 
-#: src/prefs/notificationBadgeDialog.js:42
+#: src/prefs/notificationBadgeDialog.js:47
 msgid "Size"
 msgstr "Размер"
 
-#: src/prefs/notificationBadgeDialog.js:43
+#: src/prefs/notificationBadgeDialog.js:48
 msgid "Make notification badges larger or smaller than their automatic size"
 msgstr ""
 "Сделать значки уведомлений больше или меньше их автоматического размера"
 
-#: src/prefs/notificationBadgeDialog.js:51
+#: src/prefs/notificationBadgeDialog.js:56
 msgid "Badge Size"
 msgstr "Размер значка"
 
-#: src/prefs/notificationBadgeDialog.js:52
+#: src/prefs/notificationBadgeDialog.js:57
 msgid "Percentage of the automatic badge size"
 msgstr "Процент от автоматического размера значка"
 
-#: src/prefs/notificationBadgeDialog.js:61
+#: src/prefs/notificationBadgeDialog.js:66
 msgid "Position"
 msgstr "Положение"
 
-#: src/prefs/notificationBadgeDialog.js:62
+#: src/prefs/notificationBadgeDialog.js:67
 msgid "Choose which corner of the application icon shows the badge"
 msgstr "Выберите, в каком углу значка приложения показывать значок уведомлений"
 
-#: src/prefs/notificationBadgeDialog.js:69
+#: src/prefs/notificationBadgeDialog.js:74
 msgid "Badge Position"
 msgstr "Положение значка"
 
-#: src/prefs/notificationBadgeDialog.js:71
+#: src/prefs/notificationBadgeDialog.js:76
 msgid "Top Right"
 msgstr "Справа вверху"
 
-#: src/prefs/notificationBadgeDialog.js:72
+#: src/prefs/notificationBadgeDialog.js:77
 msgid "Top Left"
 msgstr "Слева вверху"
 
-#: src/prefs/notificationBadgeDialog.js:73
+#: src/prefs/notificationBadgeDialog.js:78
 msgid "Bottom Right"
 msgstr "Справа внизу"
 
-#: src/prefs/notificationBadgeDialog.js:74
+#: src/prefs/notificationBadgeDialog.js:79
 msgid "Bottom Left"
 msgstr "Слева внизу"
+
+#: src/prefs/notificationBadgeDialog.js:86
+msgid "Hidden Applications"
+msgstr "Скрытые приложения"
+
+#: src/prefs/notificationBadgeDialog.js:87
+msgid "Applications that never show a notification badge"
+msgstr "Приложения, которые никогда не показывают значок уведомлений"
+
+#: src/prefs/notificationBadgeDialog.js:98
+msgid "No applications have hidden badges"
+msgstr "Ни у одного приложения значок не скрыт"
+
+#: src/prefs/notificationBadgeDialog.js:119
+msgid "Show Badge Again"
+msgstr "Показывать значок снова"
 
 #: src/prefs/profileTransfer.js:68
 msgid "The selected file is not a valid Simple Taskbar profile."
@@ -4434,55 +4450,59 @@ msgstr "Не удалось открыть папку"
 msgid "Rename…"
 msgstr "Переименовать…"
 
-#: src/taskbar/taskbarAppMenu.js:60
+#: src/taskbar/taskbarAppMenu.js:61
 msgid "Close window"
 msgstr "Закрыть окно"
 
-#: src/taskbar/taskbarAppMenu.js:175
+#: src/taskbar/taskbarAppMenu.js:75
+msgid "Show Notification Badge"
+msgstr "Показывать значок уведомлений"
+
+#: src/taskbar/taskbarAppMenu.js:196
 msgid "Window management"
 msgstr "Управление окнами"
 
-#: src/taskbar/taskbarAppMenu.js:182
+#: src/taskbar/taskbarAppMenu.js:203
 msgid "Always on Top"
 msgstr "Всегда сверху"
 
-#: src/taskbar/taskbarAppMenu.js:199
+#: src/taskbar/taskbarAppMenu.js:220
 msgid "Always on Visible Workspace"
 msgstr "Всегда на видимом рабочем столе"
 
-#: src/taskbar/taskbarAppMenu.js:220
+#: src/taskbar/taskbarAppMenu.js:241
 msgid "Move to Workspace on the Left"
 msgstr "Переместить на рабочий стол слева"
 
-#: src/taskbar/taskbarAppMenu.js:224
+#: src/taskbar/taskbarAppMenu.js:245
 msgid "Move to Workspace on the Right"
 msgstr "Переместить на рабочий стол справа"
 
-#: src/taskbar/taskbarAppMenu.js:391
+#: src/taskbar/taskbarAppMenu.js:412
 msgid "Add to Folder"
 msgstr "Добавить в папку"
 
-#: src/taskbar/taskbarAppMenu.js:395
+#: src/taskbar/taskbarAppMenu.js:416
 msgid "Remove from Folder"
 msgstr "Удалить из папки"
 
-#: src/taskbar/taskbarAppMenu.js:482
+#: src/taskbar/taskbarAppMenu.js:530
 msgid "Close all windows"
 msgstr "Закрыть все окна"
 
-#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:578 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Открепить от Dock"
 
-#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:579 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Закрепить в Dock"
 
-#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:584 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Открепить от панели задач"
 
-#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:585 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Закрепить на панели задач"
 
