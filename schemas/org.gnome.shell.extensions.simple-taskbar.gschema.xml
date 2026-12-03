@@ -1372,6 +1372,7 @@
         <choice value="fan-pair"/>
         <choice value="row"/>
         <choice value="duo"/>
+        <choice value="center"/>
         <choice value="lead"/>
         <choice value="first"/>
       </choices>
@@ -1382,6 +1383,15 @@
       <range min="0" max="30"/>
       <default>8</default>
       <summary>Padding inside the application folder icon in percent of its size</summary>
+    </key>
+    <key name="app-folder-icon-cutout" type="b">
+      <default>false</default>
+      <summary>Cut transparent outlines around overlapping application folder icons</summary>
+    </key>
+    <key name="app-folder-icon-cutout-width" type="i">
+      <range min="1" max="6"/>
+      <default>2</default>
+      <summary>Width of the application folder icon outline in pixels</summary>
     </key>
     <key name="app-folder-icon-background-color" type="s">
       <default>'rgb(255,255,255)'</default>

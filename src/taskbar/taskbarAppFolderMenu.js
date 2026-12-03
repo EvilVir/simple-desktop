@@ -20,6 +20,7 @@ function iconStyleChoices() {
         {value: 'fan-pair', label: _('Fan (Two Icons)')},
         {value: 'row', label: _('Row')},
         {value: 'duo', label: _('Duo')},
+        {value: 'center', label: _('Center Stack')},
         {value: 'lead', label: _('Lead')},
         {value: 'first', label: _('First Icon')},
     ];

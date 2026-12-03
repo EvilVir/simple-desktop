@@ -11,6 +11,8 @@ import St from 'gi://St';
 export const APP_FOLDER_ICON_SETTING_KEYS = [
     'app-folder-icon-style',
     'app-folder-icon-padding',
+    'app-folder-icon-cutout',
+    'app-folder-icon-cutout-width',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
@@ -48,6 +50,7 @@ const STYLE_LAYOUTS = {
             .map(([x, y], app) => slot(app, x, y, 0.37)),
     },
     stack: {
+        overlaps: true,
         maxApps: 4,
         slots: count => {
             const slots = [];
@@ -60,6 +63,7 @@ const STYLE_LAYOUTS = {
         },
     },
     fan: {
+        overlaps: true,
         maxApps: 3,
         slots: count => count < 3
             ? fanPairSlots()
@@ -70,10 +74,12 @@ const STYLE_LAYOUTS = {
             ],
     },
     'fan-pair': {
+        overlaps: true,
         maxApps: 2,
         slots: () => fanPairSlots(),
     },
     row: {
+        overlaps: true,
         maxApps: 3,
         slots: count => count < 3
             ? [slot(1, 0.55, 0, 1), slot(0, 0, 0, 1)]
@@ -84,11 +90,23 @@ const STYLE_LAYOUTS = {
             ],
     },
     duo: {
+        overlaps: true,
         maxApps: 2,
         slots: () => [
             slot(1, 0.08, 0.08, 0.5),
             slot(0, 0.32, 0.32, 0.6),
         ],
+    },
+    center: {
+        overlaps: true,
+        maxApps: 5,
+        slots: count => [
+            slot(4, 0.25, 0.56, 0.5),
+            slot(3, 0.25, -0.06, 0.5),
+            slot(2, 0.62, 0.42, 0.5),
+            slot(1, -0.12, 0.08, 0.5),
+            slot(0, 0.15, 0.15, 0.7),
+        ].slice(5 - count),
     },
     lead: {
         maxApps: 1,
@@ -137,6 +155,19 @@ function fitSlots(slots, extent) {
     }));
 }
 
+function outlineOffsets(width, radius) {
+    const offsets = [0, 0];
+    for (let ring = 1; ring <= width; ring++) {
+        const distance = radius * ring / width;
+        const samples = 8 * ring;
+        for (let sample = 0; sample < samples; sample++) {
+            const angle = 2 * Math.PI * sample / samples;
+            offsets.push(Math.cos(angle) * distance, Math.sin(angle) * distance);
+        }
+    }
+    return offsets;
+}
+
 function rgba(value, transparency) {
     const [parsed, color] = Cogl.Color.from_string(value);
     if (!parsed)
@@ -150,6 +181,8 @@ export function appFolderIconAppearance(settings) {
     return {
         style: settings.get_string('app-folder-icon-style'),
         padding: settings.get_int('app-folder-icon-padding') / 100,
+        cutout: settings.get_boolean('app-folder-icon-cutout'),
+        cutoutWidth: settings.get_int('app-folder-icon-cutout-width'),
         background: rgba(
             settings.get_string('app-folder-icon-background-color'),
             settings.get_int('app-folder-icon-background-transparency')
@@ -181,9 +214,16 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._slots = [];
         this._icons = [];
         this._badge = null;
+        this._cutoutLayer = null;
+        this._cutoutSize = 0;
+        this._cutoutIdleId = 0;
         this._styleSize = 0;
         this._styleLaterId = 0;
+        this.connectObject('resource-scale-changed', () => this._queueCutout(), this);
         this.connect('destroy', () => {
+            if (this._cutoutIdleId)
+                GLib.source_remove(this._cutoutIdleId);
+            this._cutoutIdleId = 0;
             if (this._styleLaterId)
                 global.compositor.get_laters().remove(this._styleLaterId);
             this._styleLaterId = 0;
@@ -205,6 +245,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 this._slotIconSize(this._slots[index]);
         }
         this._syncBadgeFont();
+        this._queueCutout();
         this.notify('icon-size');
         this.queue_relayout();
     }
@@ -220,11 +261,15 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
 
     setAppearance(appearance) {
         const layoutChanged = appearance.style !== this._appearance.style ||
-            appearance.padding !== this._appearance.padding;
+            appearance.padding !== this._appearance.padding ||
+            appearance.cutout !== this._appearance.cutout;
+        const outlineChanged = appearance.cutoutWidth !== this._appearance.cutoutWidth;
         this._appearance = appearance;
         this._syncStyle();
         if (layoutChanged)
             this._rebuild();
+        else if (outlineChanged)
+            this._queueCutout();
     }
 
     vfunc_get_preferred_width(_forHeight) {
@@ -264,6 +309,19 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             }));
         }
 
+        if (this._cutoutLayer && size > 0) {
+            this._cutoutLayer.allocate(new Clutter.ActorBox({
+                x1: offsetX,
+                y1: offsetY,
+                x2: offsetX + size,
+                y2: offsetY + size,
+            }));
+            if (size !== this._cutoutSize) {
+                this._cutoutSize = size;
+                this._queueCutout();
+            }
+        }
+
         if (!this._badge)
             return;
 
@@ -292,6 +350,8 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this.destroy_all_children();
         this._icons = [];
         this._badge = null;
+        this._cutoutLayer = null;
+        this._cutoutSize = 0;
         const layout = this._layout();
         const count = Math.min(this._apps.length, layout.maxApps);
         this._slots = count > 0
@@ -309,6 +369,27 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this._icons.push(icon);
         }
 
+        if (this._appearance.cutout && layout.overlaps && count > 1) {
+            this._cutoutLayer = new Clutter.Actor();
+            this.add_child(this._cutoutLayer);
+            for (const icon of this._icons) {
+                const watchTexture = child => {
+                    child.connectObject('notify::content', () => this._queueCutout(), this);
+                };
+                icon.connectObject(
+                    'notify::content', () => this._queueCutout(),
+                    'child-added', (_, child) => {
+                        watchTexture(child);
+                        this._queueCutout();
+                    },
+                    this
+                );
+                const child = icon.get_first_child();
+                if (child)
+                    watchTexture(child);
+            }
+        }
+
         if (layout.badge && this._apps.length > 1) {
             this._badge = new St.Label({
                 style_class: 'simple-taskbar-app-folder-icon-badge',
@@ -320,6 +401,80 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this.add_child(this._badge);
         }
         this.queue_relayout();
+    }
+
+    _queueCutout() {
+        if (!this._cutoutLayer || !this._cutoutSize || this._cutoutIdleId)
+            return;
+
+        this._cutoutIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._cutoutIdleId = 0;
+            if (this._cutoutLayer && this._cutoutSize)
+                this._renderCutout();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _renderCutout() {
+        // St resolves the live icon textures, including symbolic colors and fallbacks.
+        const sources = this._icons.map(icon => {
+            const content = icon.get_content() ?? icon.get_first_child()?.get_content();
+            return content?.get_texture?.();
+        });
+        if (sources.some(texture => !texture))
+            return;
+
+        const stage = global.stage;
+        const context = stage.get_context().get_backend().get_cogl_context();
+        const scale = this.get_resource_scale();
+        const themeScale = St.ThemeContext.get_for_stage(stage).scale_factor;
+        const size = this._cutoutSize;
+        const resolution = Math.ceil(Math.max(size, this._iconSize * themeScale) * scale);
+        const width = this._appearance.cutoutWidth;
+        const offsets = outlineOffsets(width, width * themeScale);
+        const texture = Cogl.Texture2D.new_with_size(context, resolution, resolution);
+        const frame = Cogl.Offscreen.new_with_texture(texture);
+        frame.allocate();
+        frame.orthographic(0, 0, size, size, -1, 1);
+        frame.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
+        const paint = Cogl.Pipeline.new(context);
+        const erase = Cogl.Pipeline.new(context);
+        erase.set_blend('RGBA = ADD (SRC_COLOR * 0, DST_COLOR * (1-SRC_COLOR[A]))');
+
+        const tile = this._cutoutLayer.get_allocation_box();
+        for (const [index, source] of sources.entries()) {
+            const box = this._icons[index].get_allocation_box();
+            const rotation = this._slots[index].rotationZ;
+            const extent = Math.min(box.get_width(), box.get_height());
+            const ratio = extent / Math.max(source.get_width(), source.get_height());
+            const halfWidth = source.get_width() * ratio / 2;
+            const halfHeight = source.get_height() * ratio / 2;
+            const centerX = (box.x1 + box.x2) / 2 - tile.x1;
+            const centerY = (box.y1 + box.y2) / 2 - tile.y1;
+
+            frame.push_matrix();
+            frame.translate(centerX, centerY, 0);
+            frame.rotate(rotation, 0, 0, 1);
+            if (index > 0) {
+                // Erase the dilated alpha only from the offscreen layers behind this icon.
+                erase.set_layer_texture(0, source);
+                const rectangles = [];
+                for (let offset = 0; offset < offsets.length; offset += 2) {
+                    const x = offsets[offset];
+                    const y = offsets[offset + 1];
+                    rectangles.push(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
+                }
+                frame.draw_rectangles(erase, rectangles, rectangles.length / 4);
+            }
+
+            paint.set_layer_texture(0, source);
+            frame.draw_rectangle(paint, -halfWidth, -halfHeight, halfWidth, halfHeight);
+            frame.pop_matrix();
+        }
+
+        this._cutoutLayer.set_content(Clutter.TextureContent.new_from_texture(texture, null));
+        for (const icon of this._icons)
+            icon.opacity = 0;
     }
 
     // The label is rendered near its final size and only scaled down, so the

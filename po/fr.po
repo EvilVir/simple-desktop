@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 13:22+0100\n"
+"POT-Creation-Date: 2026-12-03 17:27+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -308,313 +308,336 @@ msgstr "Masquage"
 msgid "Hide Delay"
 msgstr "Délai de masquage"
 
-#: src/prefs/applicationFoldersDialog.js:59
-#: src/prefs/applicationFoldersDialog.js:118
+#: src/prefs/applicationFoldersDialog.js:61
+#: src/prefs/applicationFoldersDialog.js:121
 msgid "Application Folders"
 msgstr "Dossiers d'applications"
 
-#: src/prefs/applicationFoldersDialog.js:95
-#: src/prefs/applicationFoldersDialog.js:187
+#: src/prefs/applicationFoldersDialog.js:97
+#: src/prefs/applicationFoldersDialog.js:208
 #: src/taskbar/taskbarAppFolderMenu.js:17
 msgid "Grid"
 msgstr "Grille"
 
-#: src/prefs/applicationFoldersDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:98
 #: src/taskbar/taskbarAppFolderMenu.js:18
 msgid "Stack"
 msgstr "Pile"
 
-#: src/prefs/applicationFoldersDialog.js:97
+#: src/prefs/applicationFoldersDialog.js:99
 #: src/taskbar/taskbarAppFolderMenu.js:19
 msgid "Fan"
 msgstr "Éventail"
 
-#: src/prefs/applicationFoldersDialog.js:98
+#: src/prefs/applicationFoldersDialog.js:100
 #: src/taskbar/taskbarAppFolderMenu.js:20
 msgid "Fan (Two Icons)"
 msgstr "Éventail (deux icônes)"
 
-#: src/prefs/applicationFoldersDialog.js:99
+#: src/prefs/applicationFoldersDialog.js:101
 #: src/taskbar/taskbarAppFolderMenu.js:21
 msgid "Row"
 msgstr "Rangée"
 
-#: src/prefs/applicationFoldersDialog.js:100
+#: src/prefs/applicationFoldersDialog.js:102
 #: src/taskbar/taskbarAppFolderMenu.js:22
 msgid "Duo"
 msgstr "Duo"
 
-#: src/prefs/applicationFoldersDialog.js:101
+#: src/prefs/applicationFoldersDialog.js:103
 #: src/taskbar/taskbarAppFolderMenu.js:23
+msgid "Center Stack"
+msgstr "Pile centrée"
+
+#: src/prefs/applicationFoldersDialog.js:104
+#: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Lead"
 msgstr "Vedette"
 
-#: src/prefs/applicationFoldersDialog.js:102
-#: src/taskbar/taskbarAppFolderMenu.js:24
+#: src/prefs/applicationFoldersDialog.js:105
+#: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "First Icon"
 msgstr "Première icône"
 
-#: src/prefs/applicationFoldersDialog.js:126
+#: src/prefs/applicationFoldersDialog.js:129
 msgid "Folders"
 msgstr "Dossiers"
 
-#: src/prefs/applicationFoldersDialog.js:138
+#: src/prefs/applicationFoldersDialog.js:141
 msgid "Folder Icon"
 msgstr "Icône du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:142 src/prefs/clockDialog.js:81
+#: src/prefs/applicationFoldersDialog.js:145 src/prefs/clockDialog.js:81
 msgid "Style"
 msgstr "Style"
 
-#: src/prefs/applicationFoldersDialog.js:143
+#: src/prefs/applicationFoldersDialog.js:146
 msgid "How the folder shows its applications on the panel"
 msgstr "Comment le dossier affiche ses applications dans le panneau"
 
-#: src/prefs/applicationFoldersDialog.js:148
+#: src/prefs/applicationFoldersDialog.js:151
 msgid "Padding"
 msgstr "Marges intérieures"
 
-#: src/prefs/applicationFoldersDialog.js:149
+#: src/prefs/applicationFoldersDialog.js:152
 msgid "Space between the folder icon edge and the applications"
 msgstr "Espace entre le bord de l’icône du dossier et les applications"
 
-#: src/prefs/applicationFoldersDialog.js:156
-#: src/prefs/applicationFoldersDialog.js:270
+#: src/prefs/applicationFoldersDialog.js:159
+msgid "Outline Overlapping Icons"
+msgstr "Détourer les icônes superposées"
+
+#: src/prefs/applicationFoldersDialog.js:160
+msgid "Cut a transparent outline around front icons so the panel shows through"
+msgstr ""
+"Découpe un contour transparent autour des icônes au premier plan pour "
+"laisser voir le panneau"
+
+#: src/prefs/applicationFoldersDialog.js:164
+msgid "Outline Width"
+msgstr "Épaisseur du contour"
+
+#: src/prefs/applicationFoldersDialog.js:165
+msgid "Thickness of the transparent outline in pixels"
+msgstr "Épaisseur du contour transparent en pixels"
+
+#: src/prefs/applicationFoldersDialog.js:177
+#: src/prefs/applicationFoldersDialog.js:291
 msgid "Background Color"
 msgstr "Couleur d'arrière-plan"
 
-#: src/prefs/applicationFoldersDialog.js:160
+#: src/prefs/applicationFoldersDialog.js:181
 msgid "Background Transparency"
 msgstr "Transparence de l'arrière-plan"
 
-#: src/prefs/applicationFoldersDialog.js:161
+#: src/prefs/applicationFoldersDialog.js:182
 msgid "How see-through the folder icon background is"
 msgstr "Degré de transparence de l'arrière-plan de l'icône du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:168
+#: src/prefs/applicationFoldersDialog.js:189
 msgid "Border Color"
 msgstr "Couleur de la bordure"
 
-#: src/prefs/applicationFoldersDialog.js:172
+#: src/prefs/applicationFoldersDialog.js:193
 msgid "Border Transparency"
 msgstr "Transparence de la bordure"
 
-#: src/prefs/applicationFoldersDialog.js:173
+#: src/prefs/applicationFoldersDialog.js:194
 msgid "How see-through the folder icon border is"
 msgstr "Degré de transparence de la bordure de l'icône du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:180
+#: src/prefs/applicationFoldersDialog.js:201
 msgid "Popup"
 msgstr "Popup"
 
-#: src/prefs/applicationFoldersDialog.js:184
+#: src/prefs/applicationFoldersDialog.js:205
 msgid "Layout"
 msgstr "Disposition"
 
-#: src/prefs/applicationFoldersDialog.js:185
+#: src/prefs/applicationFoldersDialog.js:206
 msgid "How applications are arranged in the folder popup"
 msgstr "Comment les applications sont organisées dans le popup du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:209
 msgid "List"
 msgstr "Liste"
 
-#: src/prefs/applicationFoldersDialog.js:193
+#: src/prefs/applicationFoldersDialog.js:214
 msgid "Open and Close Animation"
 msgstr "Animation d'ouverture et de fermeture"
 
-#: src/prefs/applicationFoldersDialog.js:194
+#: src/prefs/applicationFoldersDialog.js:215
 msgid "Animation used when the folder popup opens and closes"
 msgstr "Animation à l'ouverture et à la fermeture du popup du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:196
 #: src/prefs/applicationFoldersDialog.js:217
+#: src/prefs/applicationFoldersDialog.js:238
 #: src/prefs/applicationInteractionGroup.js:44
 #: src/prefs/applicationInteractionGroup.js:365
 msgid "None"
 msgstr "Aucune"
 
-#: src/prefs/applicationFoldersDialog.js:197
+#: src/prefs/applicationFoldersDialog.js:218
 msgid "Fade"
 msgstr "Fondu"
 
-#: src/prefs/applicationFoldersDialog.js:198
-#: src/prefs/applicationFoldersDialog.js:218
+#: src/prefs/applicationFoldersDialog.js:219
+#: src/prefs/applicationFoldersDialog.js:239
 #: src/prefs/applicationHoverAnimationDialog.js:75
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/prefs/applicationFoldersDialog.js:199
+#: src/prefs/applicationFoldersDialog.js:220
 msgid "Slide"
 msgstr "Glissement"
 
-#: src/prefs/applicationFoldersDialog.js:200
+#: src/prefs/applicationFoldersDialog.js:221
 msgid "Pop"
 msgstr "Apparition"
 
-#: src/prefs/applicationFoldersDialog.js:205
+#: src/prefs/applicationFoldersDialog.js:226
 msgid "Animation Duration"
 msgstr "Durée de l'animation"
 
-#: src/prefs/applicationFoldersDialog.js:206
+#: src/prefs/applicationFoldersDialog.js:227
 msgid "How long the folder popup takes to open and close"
 msgstr "Durée d'ouverture et de fermeture du popup du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:214
+#: src/prefs/applicationFoldersDialog.js:235
 msgid "Hover Animation"
 msgstr "Animation au survol"
 
-#: src/prefs/applicationFoldersDialog.js:215
+#: src/prefs/applicationFoldersDialog.js:236
 msgid "Animation of the application under the pointer"
 msgstr "Animation de l'application sous le pointeur"
 
-#: src/prefs/applicationFoldersDialog.js:219
+#: src/prefs/applicationFoldersDialog.js:240
 msgid "Lift"
 msgstr "Soulèvement"
 
-#: src/prefs/applicationFoldersDialog.js:225
+#: src/prefs/applicationFoldersDialog.js:246
 msgid "Hover Animation Duration"
 msgstr "Durée de l'animation au survol"
 
-#: src/prefs/applicationFoldersDialog.js:226
+#: src/prefs/applicationFoldersDialog.js:247
 msgid "How long the hover animation takes"
 msgstr "Durée de l'animation au survol"
 
-#: src/prefs/applicationFoldersDialog.js:234
+#: src/prefs/applicationFoldersDialog.js:255
 msgid "Zoom Size"
 msgstr "Taille du zoom"
 
-#: src/prefs/applicationFoldersDialog.js:235
+#: src/prefs/applicationFoldersDialog.js:256
 msgid "How much the application under the pointer is enlarged"
 msgstr "De combien l'application sous le pointeur est agrandie"
 
-#: src/prefs/applicationFoldersDialog.js:242
+#: src/prefs/applicationFoldersDialog.js:263
 msgid "Lift Height"
 msgstr "Hauteur de soulèvement"
 
-#: src/prefs/applicationFoldersDialog.js:243
+#: src/prefs/applicationFoldersDialog.js:264
 msgid "How far the application under the pointer is raised"
 msgstr "De combien l'application sous le pointeur est soulevée"
 
-#: src/prefs/applicationFoldersDialog.js:250
+#: src/prefs/applicationFoldersDialog.js:271
 msgid "Show App Names"
 msgstr "Afficher les noms des applications"
 
-#: src/prefs/applicationFoldersDialog.js:251
+#: src/prefs/applicationFoldersDialog.js:272
 msgid "Show the application names next to their icons"
 msgstr "Afficher les noms des applications à côté de leurs icônes"
 
-#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:276
 msgid "Show Folder Name"
 msgstr "Afficher le nom du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:277
 msgid "Show the folder name at the top of the popup"
 msgstr "Afficher le nom du dossier en haut du popup"
 
-#: src/prefs/applicationFoldersDialog.js:260
+#: src/prefs/applicationFoldersDialog.js:281
 msgid "Background"
 msgstr "Arrière-plan"
 
-#: src/prefs/applicationFoldersDialog.js:264
+#: src/prefs/applicationFoldersDialog.js:285
 msgid "Custom Color"
 msgstr "Couleur personnalisée"
 
-#: src/prefs/applicationFoldersDialog.js:265
+#: src/prefs/applicationFoldersDialog.js:286
 #: src/prefs/panelPreferenceRows.js:190
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Utiliser une couleur choisie au lieu de celle du thème clair ou sombre"
 
-#: src/prefs/applicationFoldersDialog.js:276
+#: src/prefs/applicationFoldersDialog.js:297
 msgid "Use Gradient"
 msgstr "Utiliser un dégradé"
 
-#: src/prefs/applicationFoldersDialog.js:277
+#: src/prefs/applicationFoldersDialog.js:298
 msgid "Blend the background color with a second color"
 msgstr "Mélanger la couleur d'arrière-plan avec une seconde couleur"
 
-#: src/prefs/applicationFoldersDialog.js:278
+#: src/prefs/applicationFoldersDialog.js:299
 msgid "Gradient Color"
 msgstr "Couleur du dégradé"
 
-#: src/prefs/applicationFoldersDialog.js:279
+#: src/prefs/applicationFoldersDialog.js:300
 msgid "Gradient Direction"
 msgstr "Direction du dégradé"
 
-#: src/prefs/applicationFoldersDialog.js:283
+#: src/prefs/applicationFoldersDialog.js:304
 #: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr "Transparence"
 
-#: src/prefs/applicationFoldersDialog.js:284
+#: src/prefs/applicationFoldersDialog.js:305
 msgid "How see-through the folder popup is"
 msgstr "Degré de transparence du popup du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:291
+#: src/prefs/applicationFoldersDialog.js:312
 #: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
 msgid "Blur"
 msgstr "Flou"
 
-#: src/prefs/applicationFoldersDialog.js:292
+#: src/prefs/applicationFoldersDialog.js:313
 msgid "Blur the content behind the folder popup"
 msgstr "Flouter le contenu derrière le popup du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:297
+#: src/prefs/applicationFoldersDialog.js:318
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
 msgstr "Mode de flou"
 
-#: src/prefs/applicationFoldersDialog.js:298
+#: src/prefs/applicationFoldersDialog.js:319
 msgid "Choose what is blurred behind the folder popup"
 msgstr "Choisir ce qui est flouté derrière le popup du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:300
+#: src/prefs/applicationFoldersDialog.js:321
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
 msgstr "Statique (fond d’écran uniquement)"
 
-#: src/prefs/applicationFoldersDialog.js:301
+#: src/prefs/applicationFoldersDialog.js:322
 #: src/prefs/panelPreferenceRows.js:119
 msgid "Dynamic (windows behind too)"
 msgstr "Dynamique (fenêtres derrière incluses)"
 
-#: src/prefs/applicationFoldersDialog.js:306
+#: src/prefs/applicationFoldersDialog.js:327
 #: src/prefs/panelPreferenceRows.js:125
 msgid "Blur Amount"
 msgstr "Intensité du flou"
 
-#: src/prefs/applicationFoldersDialog.js:307
+#: src/prefs/applicationFoldersDialog.js:328
 msgid "Blur strength in pixels"
 msgstr "Intensité du flou en pixels"
 
-#: src/prefs/applicationFoldersDialog.js:389
+#: src/prefs/applicationFoldersDialog.js:410
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr ""
 "Faites glisser une application épinglée sur une autre pour créer un dossier."
 
-#: src/prefs/applicationFoldersDialog.js:404
-#: src/taskbar/taskbarAppFolderMenu.js:81
+#: src/prefs/applicationFoldersDialog.js:425
+#: src/taskbar/taskbarAppFolderMenu.js:82
 msgid "Remove Folder"
 msgstr "Supprimer le dossier"
 
-#: src/prefs/applicationFoldersDialog.js:405
+#: src/prefs/applicationFoldersDialog.js:426
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Dissocie les applications. Elles restent épinglées."
 
-#: src/prefs/applicationFoldersDialog.js:413
+#: src/prefs/applicationFoldersDialog.js:434
 msgid "Name"
 msgstr "Nom"
 
-#: src/prefs/applicationFoldersDialog.js:425
-#: src/taskbar/taskbarAppFolderMenu.js:72
+#: src/prefs/applicationFoldersDialog.js:446
+#: src/taskbar/taskbarAppFolderMenu.js:73
 msgid "Icon Style"
 msgstr "Style de l’icône"
 
-#: src/prefs/applicationFoldersDialog.js:426
+#: src/prefs/applicationFoldersDialog.js:447
 msgid "Overrides the style set under Folder Icon"
 msgstr "Remplace le style défini dans « Icône du dossier »"
 
-#: src/prefs/applicationFoldersDialog.js:428
+#: src/prefs/applicationFoldersDialog.js:449
 #: src/taskbar/taskbarAppFolderMenu.js:16
 msgid "Default"
 msgstr "Par défaut"
@@ -4365,7 +4388,7 @@ msgstr "Application active"
 msgid "Unable to open folder"
 msgstr "Impossible d’ouvrir le dossier"
 
-#: src/taskbar/taskbarAppFolderMenu.js:35
+#: src/taskbar/taskbarAppFolderMenu.js:36
 msgid "Rename…"
 msgstr "Renommer…"
 

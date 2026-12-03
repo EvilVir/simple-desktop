@@ -29,6 +29,8 @@ const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-icon-style',
     'app-folder-icon-padding',
+    'app-folder-icon-cutout',
+    'app-folder-icon-cutout-width',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
@@ -98,6 +100,7 @@ function iconStyleChoices() {
         {value: 'fan-pair', label: _('Fan (Two Icons)')},
         {value: 'row', label: _('Row')},
         {value: 'duo', label: _('Duo')},
+        {value: 'center', label: _('Center Stack')},
         {value: 'lead', label: _('Lead')},
         {value: 'first', label: _('First Icon')},
     ];
@@ -151,6 +154,24 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             upper: 30,
             unit: '%',
         }, connectSettings);
+        iconGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-icon-cutout',
+            title: _('Outline Overlapping Icons'),
+            subtitle: _('Cut a transparent outline around front icons so the panel shows through'),
+        }));
+        const outlineWidthRow = addSliderRow(iconGroup, settings, {
+            key: 'app-folder-icon-cutout-width',
+            title: _('Outline Width'),
+            subtitle: _('Thickness of the transparent outline in pixels'),
+            lower: 1,
+            upper: 6,
+            unit: 'px',
+        }, connectSettings);
+        const syncOutlineWidth = () => {
+            outlineWidthRow.sensitive = settings.get_boolean('app-folder-icon-cutout');
+        };
+        connectSettings(settings, 'changed::app-folder-icon-cutout', syncOutlineWidth);
+        syncOutlineWidth();
         addColorRow(iconGroup, settings, {
             key: 'app-folder-icon-background-color',
             title: _('Background Color'),
