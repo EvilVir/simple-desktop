@@ -48,6 +48,7 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-animation-duration',
     'app-folder-popup-gap',
     'app-folder-popup-icon-size',
+    'app-folder-popup-highlight-enabled',
     'app-folder-popup-hover-zoom-enabled',
     'app-folder-popup-hover-lift-enabled',
     'app-folder-popup-hover-animation-duration',
@@ -351,6 +352,11 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             step: 10,
             unit: 'ms',
         }, connectSettings);
+        popupGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-highlight-enabled',
+            title: _('Highlight Items'),
+            subtitle: _('Show the hover and focus highlight on apps in the popup'),
+        }));
         popupGroup.add(createSwitchRow(settings, {
             key: 'app-folder-popup-show-app-names',
             title: _('Show App Names'),

@@ -1035,6 +1035,24 @@
     border-color: rgba(0, 0, 0, 0.12);
 }
 
+.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-folder-popup-row:hover {
+    background-color: transparent;
+}
+
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item:hover .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item.focused .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: none;
+    background-color: transparent;
+    border-color: transparent;
+}
+
 .simple-taskbar-preview-menu {
     min-width: 0;
 }
