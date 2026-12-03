@@ -14,6 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {closePopupMenu, pinnedPopupSource} from '../popupMenuUtils.js';
+import {appFolderPopupHoverAnimation} from '../shared/appFolderPopupSettings.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {NativeBlurSurface} from '../panel/nativeBlurSurface.js';
 import {gradientBackgroundStyle} from '../panel/panelBackgroundStyle.js';
@@ -22,6 +23,9 @@ import {panelUsesLightTheme} from '../themeUtils.js';
 const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-layout',
     'app-folder-popup-hover-animation',
+    'app-folder-popup-hover-animation-duration',
+    'app-folder-popup-hover-zoom',
+    'app-folder-popup-hover-lift',
     'app-folder-popup-show-app-names',
     'app-folder-popup-show-folder-name',
     'app-folder-popup-custom-color-enabled',
@@ -43,14 +47,9 @@ const GRID_CELL_MIN_WIDTH = 84;
 const GRID_CELL_PADDING = 16;
 const LIST_MIN_WIDTH = 220;
 const SCROLL_MIN_HEIGHT = 48;
-const OPEN_TIME = 220;
-const CLOSE_TIME = 160;
 const ZOOM_SCALE = 0.86;
 const POP_SCALE = 0.6;
 const SLIDE_DISTANCE = 24;
-const HOVER_TIME = 140;
-const HOVER_ZOOM_SCALE = 1.2;
-const HOVER_LIFT_DISTANCE = 6;
 const DARK_GRADIENT = ['42, 42, 47', '30, 30, 34'];
 const LIGHT_GRADIENT = ['249, 250, 253', '230, 234, 242'];
 
@@ -65,6 +64,8 @@ export class TaskbarAppFolderPopupController {
         this._rebuildId = 0;
         this._positionLaterId = 0;
         this._grab = null;
+        this._followLaterId = 0;
+        this._reopening = false;
     }
 
     get isOpen() {
@@ -105,7 +106,8 @@ export class TaskbarAppFolderPopupController {
         const previews = this._getPreviewController();
         previews.hideTooltip(false);
         previews.hide();
-        this._taskbarController.dropHoverAnimations();
+        if (!this._reopening)
+            this._taskbarController.holdHoverAnimations();
 
         const surface = {
             sourceItem: item,
@@ -132,6 +134,7 @@ export class TaskbarAppFolderPopupController {
         this._surface = surface;
         this._buildSurface(surface);
         this._positionSurface(surface);
+        this._followAnchor(surface);
         if (animate)
             this._animateIn(surface);
 
@@ -154,6 +157,9 @@ export class TaskbarAppFolderPopupController {
             this._grab = null;
         }
         this._clearRebuild();
+        this._clearFollow();
+        if (!this._reopening)
+            this._taskbarController.releaseHoverAnimations();
         this._getPreviewController().hide();
         this._getPreviewController().hideTooltip(false);
         for (const {item} of surface.members) {
@@ -184,6 +190,7 @@ export class TaskbarAppFolderPopupController {
             this._positionLaterId = 0;
         }
         this._clearRebuild();
+        this._clearFollow();
         for (const surface of [...this._closingSurfaces])
             this._destroySurface(surface);
         this._closingSurfaces = null;
@@ -325,9 +332,7 @@ export class TaskbarAppFolderPopupController {
     _buildSurface(surface) {
         const folderApp = surface.folderApp;
         const layout = this._settings.get_string('app-folder-popup-layout');
-        const hoverAnimation = this._settings.get_string(
-            'app-folder-popup-hover-animation'
-        );
+        const hoverAnimation = appFolderPopupHoverAnimation(this._settings);
         surface.layout = layout;
         surface.hoverAnimation = hoverAnimation;
         surface.showAppNames = this._settings.get_boolean(
@@ -706,6 +711,46 @@ export class TaskbarAppFolderPopupController {
         wrapper.set_pivot_point(pivotX, pivotY);
     }
 
+    // The folder icon may still be animating when the popup opens, so the
+    // popup keeps following its visual rect until that has been still for a
+    // while.
+    _followAnchor(surface) {
+        this._clearFollow();
+        let still = 0;
+        this._followLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                if (surface !== this._surface || !surface.sourceItem.get_stage()) {
+                    this._followLaterId = 0;
+                    return GLib.SOURCE_REMOVE;
+                }
+
+                const rect = this._taskbarController.getHoverAnimationIconRect(
+                    surface.sourceItem
+                );
+                const anchor = surface.anchorRect;
+                if (rect && ['x', 'y', 'width', 'height'].some(property =>
+                    Math.abs(rect[property] - anchor[property]) >= 0.5)) {
+                    surface.anchorRect = rect;
+                    this._positionSurface(surface);
+                    still = 0;
+                } else if (++still > 30) {
+                    this._followLaterId = 0;
+                    return GLib.SOURCE_REMOVE;
+                }
+                return GLib.SOURCE_CONTINUE;
+            }
+        );
+    }
+
+    _clearFollow() {
+        if (!this._followLaterId)
+            return;
+
+        global.compositor.get_laters().remove(this._followLaterId);
+        this._followLaterId = 0;
+    }
+
     _queuePosition() {
         if (this._positionLaterId)
             return;
@@ -760,9 +805,13 @@ export class TaskbarAppFolderPopupController {
     _animationStyle(wrapper) {
         const style = this._settings.get_string('app-folder-popup-animation');
         return style === 'none' || !St.Settings.get().enable_animations ||
-            !wrapper.get_stage()
+            this._animationDuration() === 0 || !wrapper.get_stage()
             ? 'none'
             : style;
+    }
+
+    _animationDuration() {
+        return this._settings.get_int('app-folder-popup-animation-duration');
     }
 
     _animateIn(surface) {
@@ -776,7 +825,7 @@ export class TaskbarAppFolderPopupController {
         // would wrap around past 255 and flash the popup.
         wrapper.ease({
             opacity: 255,
-            duration: OPEN_TIME,
+            duration: this._animationDuration(),
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
         wrapper.ease({
@@ -784,7 +833,7 @@ export class TaskbarAppFolderPopupController {
             scale_y: 1,
             translation_x: 0,
             translation_y: 0,
-            duration: OPEN_TIME,
+            duration: this._animationDuration(),
             mode: style === 'pop'
                 ? Clutter.AnimationMode.EASE_OUT_BACK
                 : Clutter.AnimationMode.EASE_OUT_CUBIC,
@@ -803,7 +852,7 @@ export class TaskbarAppFolderPopupController {
 
         wrapper.ease({
             ...this._animationState(style),
-            duration: CLOSE_TIME,
+            duration: this._animationDuration(),
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             onStopped: () => {
                 wrapper.hide();
@@ -824,26 +873,32 @@ export class TaskbarAppFolderPopupController {
         const target = {};
         if (mode === 'zoom') {
             actor.set_pivot_point(0.5, 0.5);
-            target.scale_x = hovered ? HOVER_ZOOM_SCALE : 1;
+            target.scale_x = hovered
+                ? this._settings.get_int('app-folder-popup-hover-zoom') / 100
+                : 1;
             target.scale_y = target.scale_x;
         } else {
             const position = panelPosition(this._settings);
             const vertical = position === 'left' || position === 'right';
             const sign = position === 'bottom' || position === 'right' ? -1 : 1;
             target[vertical ? 'translation_x' : 'translation_y'] = hovered
-                ? sign * HOVER_LIFT_DISTANCE
+                ? sign * this._settings.get_int('app-folder-popup-hover-lift')
                 : 0;
         }
         for (const property of Object.keys(target))
             actor.remove_transition(property.replace('_', '-'));
-        if (!St.Settings.get().enable_animations || !actor.get_stage()) {
+        const duration = this._settings.get_int(
+            'app-folder-popup-hover-animation-duration'
+        );
+        if (!St.Settings.get().enable_animations || !actor.get_stage() ||
+            duration === 0) {
             Object.assign(actor, target);
             return;
         }
 
         actor.ease({
             ...target,
-            duration: HOVER_TIME,
+            duration,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
     }
@@ -1065,8 +1120,12 @@ export class TaskbarAppFolderPopupController {
         }
 
         const {sourceItem, anchorRect} = surface;
+        this._reopening = true;
         this.close(false);
         this._open(sourceItem, anchorRect, false);
+        this._reopening = false;
+        if (!this._surface)
+            this._taskbarController.releaseHoverAnimations();
     }
 
     _queueDestroy() {

@@ -168,7 +168,7 @@ export class PanelTaskbarCore {
             this._isPanelMenuOpen() ||
             (includeWindowPreviews && this.windowPreviews.isOpen) ||
             this.taskbarController.isDragging ||
-            this.taskbarController.hasOpenMenu()
+            this.taskbarController.hasOpenMenu(includeWindowPreviews)
         );
     }
 

@@ -1420,15 +1420,30 @@
       <default>'zoom'</default>
       <summary>Open and close animation of the application folder popup</summary>
     </key>
+    <key name="app-folder-popup-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>220</default>
+      <summary>Duration in milliseconds of the application folder popup open and close animation</summary>
+    </key>
     <key name="app-folder-popup-hover-animation" type="s">
-      <choices>
-        <choice value="none"/>
-        <choice value="zoom"/>
-        <choice value="lift"/>
-        <choice value="highlight"/>
-      </choices>
+      <!-- Values: none, zoom, lift. Any other stored value reads as none. -->
       <default>'zoom'</default>
       <summary>Hover animation of applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>140</default>
+      <summary>Duration in milliseconds of the hover animation of applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-zoom" type="i">
+      <range min="100" max="200"/>
+      <default>120</default>
+      <summary>Percentage the zoom hover animation enlarges applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-lift" type="i">
+      <range min="0" max="24"/>
+      <default>6</default>
+      <summary>Distance in pixels the lift hover animation raises applications in the folder popup</summary>
     </key>
     <key name="app-folder-popup-show-app-names" type="b">
       <default>true</default>
