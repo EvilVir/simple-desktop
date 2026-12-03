@@ -8,7 +8,6 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {appFolderPopupHoverAnimation} from '../shared/appFolderPopupSettings.js';
 import {
     decodePinnedFolder,
     encodePinnedFolder,
@@ -36,7 +35,10 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-layout',
     'app-folder-popup-animation',
     'app-folder-popup-animation-duration',
-    'app-folder-popup-hover-animation',
+    'app-folder-popup-gap',
+    'app-folder-popup-icon-size',
+    'app-folder-popup-hover-zoom-enabled',
+    'app-folder-popup-hover-lift-enabled',
     'app-folder-popup-hover-animation-duration',
     'app-folder-popup-hover-zoom',
     'app-folder-popup-hover-lift',
@@ -209,41 +211,30 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             step: 10,
             unit: 'ms',
         }, connectSettings);
-        addComboRow(popupGroup, settings, {
-            key: 'app-folder-popup-hover-animation',
-            title: _('Hover Animation'),
-            subtitle: _('Animation of the application under the pointer'),
-            choices: [
-                {value: 'none', label: _('None')},
-                {value: 'zoom', label: _('Zoom')},
-                {value: 'lift', label: _('Lift')},
-            ],
-            getValue: () => appFolderPopupHoverAnimation(settings),
+        addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-gap',
+            title: _('Distance From Icon'),
+            subtitle: _('Space between the folder icon and its popup'),
+            lower: 0,
+            upper: 48,
+            unit: 'px',
+        }, connectSettings);
+        addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-icon-size',
+            title: _('Icon Size'),
+            subtitle: _('Size of the applications compared to the panel icons'),
+            lower: 50,
+            upper: 200,
+            unit: '%',
         }, connectSettings);
         const hoverDurationRow = addSliderRow(popupGroup, settings, {
             key: 'app-folder-popup-hover-animation-duration',
             title: _('Hover Animation Duration'),
-            subtitle: _('How long the hover animation takes'),
+            subtitle: _('How long the hover animations take'),
             lower: 0,
             upper: 1000,
             step: 10,
             unit: 'ms',
-        }, connectSettings);
-        const hoverZoomRow = addSliderRow(popupGroup, settings, {
-            key: 'app-folder-popup-hover-zoom',
-            title: _('Zoom Size'),
-            subtitle: _('How much the application under the pointer is enlarged'),
-            lower: 100,
-            upper: 200,
-            unit: '%',
-        }, connectSettings);
-        const hoverLiftRow = addSliderRow(popupGroup, settings, {
-            key: 'app-folder-popup-hover-lift',
-            title: _('Lift Height'),
-            subtitle: _('How far the application under the pointer is raised'),
-            lower: 0,
-            upper: 24,
-            unit: 'px',
         }, connectSettings);
         popupGroup.add(createSwitchRow(settings, {
             key: 'app-folder-popup-show-app-names',
@@ -255,6 +246,40 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             title: _('Show Folder Name'),
             subtitle: _('Show the folder name at the top of the popup'),
         }));
+
+        const zoomGroup = addGroup({
+            title: _('Zoom'),
+        });
+        zoomGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-hover-zoom-enabled',
+            title: _('Zoom Applications'),
+            subtitle: _('Enlarge the application under the pointer'),
+        }));
+        const hoverZoomRow = addSliderRow(zoomGroup, settings, {
+            key: 'app-folder-popup-hover-zoom',
+            title: _('Zoom Size'),
+            subtitle: _('How much the application under the pointer is enlarged'),
+            lower: 100,
+            upper: 200,
+            unit: '%',
+        }, connectSettings);
+
+        const liftGroup = addGroup({
+            title: _('Lift'),
+        });
+        liftGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-hover-lift-enabled',
+            title: _('Lift Applications'),
+            subtitle: _('Raise the application under the pointer'),
+        }));
+        const hoverLiftRow = addSliderRow(liftGroup, settings, {
+            key: 'app-folder-popup-hover-lift',
+            title: _('Lift Height'),
+            subtitle: _('How far the application under the pointer is raised'),
+            lower: 0,
+            upper: 24,
+            unit: 'px',
+        }, connectSettings);
 
         const backgroundGroup = addGroup({
             title: _('Background'),
@@ -324,10 +349,13 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             blurRadiusRow.sensitive = blurEnabled;
             animationDurationRow.sensitive =
                 settings.get_string('app-folder-popup-animation') !== 'none';
-            const hover = appFolderPopupHoverAnimation(settings);
-            hoverDurationRow.sensitive = hover !== 'none';
-            hoverZoomRow.visible = hover === 'zoom';
-            hoverLiftRow.visible = hover === 'lift';
+            const zoom =
+                settings.get_boolean('app-folder-popup-hover-zoom-enabled');
+            const lift =
+                settings.get_boolean('app-folder-popup-hover-lift-enabled');
+            hoverDurationRow.sensitive = zoom || lift;
+            hoverZoomRow.sensitive = zoom;
+            hoverLiftRow.sensitive = lift;
         };
         connectSettings(
             settings,
@@ -349,11 +377,12 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             'changed::app-folder-popup-animation',
             syncSensitivity
         );
-        connectSettings(
-            settings,
-            'changed::app-folder-popup-hover-animation',
-            syncSensitivity
-        );
+        for (const key of [
+            'app-folder-popup-hover-zoom-enabled',
+            'app-folder-popup-hover-lift-enabled',
+        ]) {
+            connectSettings(settings, `changed::${key}`, syncSensitivity);
+        }
         syncSensitivity();
     }
 
