@@ -215,7 +215,10 @@ export class StartMenuController {
         // _setPositionSource() may have pointed at the dummy cursor or the
         // spotlight anchor. Point it back at the actor its key controller and
         // signals were attached to, also when the shell destroys uiGroup at exit.
+        // Idles still queued then would run on the disposed menu in the
+        // shutdown main loop.
         Main.uiGroup.connectObject('destroy', () => {
+            this._removeIdleSources();
             this._menu.sourceActor = this._sourceActor;
         }, this);
 
@@ -748,18 +751,7 @@ export class StartMenuController {
         this._sourcePress.destroy();
         this._sourcePress = null;
         this._blurMyShellPopupSettings = null;
-        if (this._prepareIdleId) {
-            GLib.Source.remove(this._prepareIdleId);
-            this._prepareIdleId = 0;
-        }
-        if (this._transparencySyncId) {
-            GLib.Source.remove(this._transparencySyncId);
-            this._transparencySyncId = 0;
-        }
-        if (this._refreshIdleId) {
-            GLib.Source.remove(this._refreshIdleId);
-            this._refreshIdleId = 0;
-        }
+        this._removeIdleSources();
         this._appSystem.disconnect(this._installedChangedId);
         this._installedChangedId = 0;
         if (this._stageCapturedEventId) {
@@ -1304,6 +1296,21 @@ export class StartMenuController {
             actors.push(...actor.get_children());
         }
         return null;
+    }
+
+    _removeIdleSources() {
+        if (this._prepareIdleId) {
+            GLib.Source.remove(this._prepareIdleId);
+            this._prepareIdleId = 0;
+        }
+        if (this._transparencySyncId) {
+            GLib.Source.remove(this._transparencySyncId);
+            this._transparencySyncId = 0;
+        }
+        if (this._refreshIdleId) {
+            GLib.Source.remove(this._refreshIdleId);
+            this._refreshIdleId = 0;
+        }
     }
 
     _queuePrepare() {

@@ -29,17 +29,19 @@ export class PanelManagerBase {
         this._panels = [];
         this._rebuildId = 0;
         this._blurMyShellSyncId = 0;
+        this._uiDestroyed = false;
+        // The shell destroys uiGroup, and the panels with it, at exit without
+        // disabling the extension. Signals emitted during that teardown must
+        // not queue work that would run on the disposed panels.
+        Main.uiGroup.connectObject('destroy', () => {
+            this._uiDestroyed = true;
+            this._removeQueuedWork();
+        }, this);
     }
 
     destroy() {
-        if (this._rebuildId) {
-            GLib.Source.remove(this._rebuildId);
-            this._rebuildId = 0;
-        }
-        if (this._blurMyShellSyncId) {
-            GLib.Source.remove(this._blurMyShellSyncId);
-            this._blurMyShellSyncId = 0;
-        }
+        this._removeQueuedWork();
+        Main.uiGroup.disconnectObject(this);
         Main.extensionManager.disconnectObject(this);
         this._destroyPanels();
         this._extensionDir = null;
@@ -81,8 +83,19 @@ export class PanelManagerBase {
             panel.closePanelMenu();
     }
 
+    _removeQueuedWork() {
+        if (this._rebuildId) {
+            GLib.Source.remove(this._rebuildId);
+            this._rebuildId = 0;
+        }
+        if (this._blurMyShellSyncId) {
+            GLib.Source.remove(this._blurMyShellSyncId);
+            this._blurMyShellSyncId = 0;
+        }
+    }
+
     _queueRebuild() {
-        if (this._rebuildId)
+        if (this._rebuildId || this._uiDestroyed)
             return;
 
         this._rebuildId = GLib.idle_add(
@@ -107,7 +120,7 @@ export class PanelManagerBase {
     }
 
     _queueBlurMyShellSync() {
-        if (this._blurMyShellSyncId)
+        if (this._blurMyShellSyncId || this._uiDestroyed)
             return;
 
         this._blurMyShellSyncId = GLib.idle_add(

@@ -117,6 +117,9 @@ export class QuickSettingsXpIconController {
     }
 
     _startTracking() {
+        // Destroying the box destroys the indicators, and their icons, before
+        // emitting child-removed. Stop first, while the icons are still alive.
+        this._indicatorBox.connectObject('destroy', () => this._stopTracking(), this);
         this._childAddedId = this._indicatorBox.connect(
             'child-added',
             () => this._syncIndicators()
@@ -129,6 +132,7 @@ export class QuickSettingsXpIconController {
     }
 
     _stopTracking() {
+        this._indicatorBox.disconnectObject(this);
         if (this._childAddedId)
             this._indicatorBox.disconnect(this._childAddedId);
         if (this._childRemovedId)
