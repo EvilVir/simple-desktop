@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:46+0100\n"
+"POT-Creation-Date: 2026-12-04 00:47+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -4409,7 +4409,7 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:825
+#: src/taskbar/windowPreviewController.js:852
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4494,24 +4494,24 @@ msgstr "请安装任务管理器（例如 Resources），或在 Simple Taskbar �
 msgid "Tray icons"
 msgstr "托盘图标"
 
-#: src/taskbar/previewMediaControls.js:136
+#: src/taskbar/previewMediaControls.js:127
 msgid "Previous"
 msgstr "上一个"
 
-#: src/taskbar/previewMediaControls.js:141
-#: src/taskbar/previewMediaControls.js:238
+#: src/taskbar/previewMediaControls.js:132
+#: src/taskbar/previewMediaControls.js:229
 msgid "Play"
 msgstr "播放"
 
-#: src/taskbar/previewMediaControls.js:146
+#: src/taskbar/previewMediaControls.js:137
 msgid "Next"
 msgstr "下一个"
 
-#: src/taskbar/previewMediaControls.js:171
+#: src/taskbar/previewMediaControls.js:143
 msgid "Volume"
 msgstr "音量"
 
-#: src/taskbar/previewMediaControls.js:238
+#: src/taskbar/previewMediaControls.js:229
 msgid "Pause"
 msgstr "暂停"
 
@@ -4535,7 +4535,7 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:888
+#: src/taskbar/windowPreviewController.js:915
 msgid "Close Window"
 msgstr "关闭窗口"
 

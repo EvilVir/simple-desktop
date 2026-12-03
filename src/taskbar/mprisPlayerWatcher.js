@@ -110,24 +110,25 @@ export class MprisPlayer {
         return typeof volume === 'number' ? volume : null;
     }
 
+    get seekTrack() {
+        const metadata = this._player?.Metadata;
+        const id = metadata?.['mpris:trackid'];
+        const length = metadata?.['mpris:length'];
+        if (this._player?.CanSeek !== true || !Number.isSafeInteger(length) ||
+            length <= 0 || typeof id !== 'string' || !GLib.variant_is_object_path(id) ||
+            id === '/org/mpris/MediaPlayer2/TrackList/NoTrack')
+            return null;
+
+        const rate = this._player.Rate;
+        return {id, length, rate: Number.isFinite(rate) ? rate : 1};
+    }
+
     get desktopEntry() {
         return this._root?.DesktopEntry ?? '';
     }
 
     get identity() {
         return this._root?.Identity ?? '';
-    }
-
-    get title() {
-        const title = this._player?.Metadata?.['xesam:title'];
-        return typeof title === 'string' ? title : '';
-    }
-
-    get artist() {
-        const artist = this._player?.Metadata?.['xesam:artist'];
-        if (Array.isArray(artist))
-            return artist.filter(name => typeof name === 'string').join(', ');
-        return typeof artist === 'string' ? artist : '';
     }
 
     subscribe(owner, callback) {
@@ -148,6 +149,32 @@ export class MprisPlayer {
 
     previous() {
         this._invoke('Previous');
+    }
+
+    getPosition(cancellable, callback) {
+        dbusCall(
+            this.busName,
+            MPRIS_PATH,
+            PROPERTIES_INTERFACE,
+            'Get',
+            new GLib.Variant('(ss)', [PLAYER_INTERFACE, 'Position']),
+            cancellable,
+            reply => {
+                const position = reply?.recursiveUnpack()[0];
+                callback(Number.isSafeInteger(position) && position >= 0 ? position : null);
+            }
+        );
+    }
+
+    setPosition(trackId, position) {
+        const track = this.seekTrack;
+        if (!this._cancellable || !track || track.id !== trackId)
+            return;
+
+        this._invoke('SetPosition', new GLib.Variant('(ox)', [
+            trackId,
+            Math.round(Math.min(track.length, Math.max(0, position))),
+        ]));
     }
 
     setVolume(volume) {
@@ -186,7 +213,7 @@ export class MprisPlayer {
         this._player = null;
     }
 
-    _invoke(method) {
+    _invoke(method, parameters = null) {
         if (!this._cancellable)
             return;
 
@@ -195,7 +222,7 @@ export class MprisPlayer {
             MPRIS_PATH,
             PLAYER_INTERFACE,
             method,
-            null,
+            parameters,
             this._cancellable,
             null
         );

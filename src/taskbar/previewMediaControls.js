@@ -5,20 +5,22 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gvc from 'gi://Gvc';
-import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
-import {getMixerControl} from 'resource:///org/gnome/shell/ui/status/volume.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {getMixerControl} from 'resource:///org/gnome/shell/ui/status/volume.js';
 
+import {clickCameFromKeyboard, getScrollDelta} from '../inputUtils.js';
 import {findStreamApp} from '../integration/volumeMixerController.js';
+import {PreviewMediaTimeline} from './previewMediaTimeline.js';
+import {PreviewVolumePopover} from './previewVolumePopover.js';
 
 const MAX_PLAYERS_PER_APP = 3;
 const ICON_SIZE = 16;
 const VOLUME_SET_INTERVAL = 60;
 const VOLUME_ECHO_HOLD = 400;
+const VOLUME_SCROLL_STEP = 0.02;
 
 function normalizeId(value) {
     return value.toLowerCase().replace(/\.desktop$/, '');
@@ -100,7 +102,7 @@ function volumeIconName(value) {
 
 export const PreviewMediaStrip = GObject.registerClass(
 class PreviewMediaStrip extends St.BoxLayout {
-    constructor({player, app, width}) {
+    constructor({player, app, width, onVolumePopoverChanged}) {
         super({
             style_class: 'simple-taskbar-preview-media',
             orientation: Clutter.Orientation.VERTICAL,
@@ -120,17 +122,6 @@ class PreviewMediaStrip extends St.BoxLayout {
         this._pendingVolume = null;
         this._volumeSetId = 0;
 
-        this._title = new St.Label({
-            style_class: 'simple-taskbar-preview-media-title',
-        });
-        this._title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-        this.add_child(this._title);
-
-        const controls = new St.BoxLayout({
-            style_class: 'simple-taskbar-preview-media-controls',
-        });
-        this.add_child(controls);
-
         this._previousButton = this._createButton(
             'media-skip-backward-symbolic',
             _('Previous'),
@@ -146,39 +137,43 @@ class PreviewMediaStrip extends St.BoxLayout {
             _('Next'),
             () => this._player.next()
         );
+        this._onVolumePopoverChanged = onVolumePopoverChanged;
+        this._volumeButton = this._createButton(
+            'audio-volume-high-symbolic',
+            _('Volume'),
+            () => this._toggleVolumePopover()
+        );
+        this._volumeButton.add_style_class_name('simple-taskbar-preview-media-volume-button');
+        this._volumeButton.connect('scroll-event', (_button, event) => {
+            this._slider.value = Math.min(1, Math.max(0,
+                this._slider.value - getScrollDelta(event, VOLUME_SCROLL_STEP)
+            ));
+            return Clutter.EVENT_STOP;
+        });
+        this._volumePopover = new PreviewVolumePopover(this._volumeButton, () =>
+            this._onVolumePopoverChanged(this, false));
+        this._slider = this._volumePopover.slider;
+
+        const buttons = new St.BoxLayout({
+            style_class: 'simple-taskbar-preview-media-buttons',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
         for (const button of [
             this._previousButton,
             this._playButton,
             this._nextButton,
+            this._volumeButton,
         ])
-            controls.add_child(button);
-
-        this._volumeBox = new St.BoxLayout({
-            style_class: 'simple-taskbar-preview-media-volume',
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
+            buttons.add_child(button);
+        this.add_child(buttons);
+        this._timeline = new PreviewMediaTimeline(player);
+        this.add_child(this._timeline);
+        this.connect('notify::mapped', () => {
+            if (this.mapped)
+                this._timeline.setActive(true);
+            else
+                this.deactivate();
         });
-        this._volumeIcon = new St.Icon({
-            style_class: 'simple-taskbar-preview-media-icon',
-            icon_name: 'audio-volume-high-symbolic',
-            icon_size: ICON_SIZE,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._volumeBox.add_child(this._volumeIcon);
-
-        this._slider = new Slider(0);
-        this._slider.add_style_class_name('simple-taskbar-preview-media-slider');
-        this._slider.accessible_name = _('Volume');
-        const sliderBin = new St.Bin({
-            style_class: 'slider-bin',
-            child: this._slider,
-            reactive: true,
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        sliderBin.connect('event', (_actor, event) => this._slider.event(event, false));
-        this._volumeBox.add_child(sliderBin);
-        controls.add_child(this._volumeBox);
 
         this._sliderChangedId = this._slider.connect(
             'notify::value',
@@ -208,7 +203,7 @@ class PreviewMediaStrip extends St.BoxLayout {
         const button = new St.Button({
             style_class: 'simple-taskbar-preview-media-button',
             reactive: true,
-            can_focus: false,
+            can_focus: true,
             track_hover: true,
             accessible_name: accessibleName,
             child: new St.Icon({
@@ -222,10 +217,6 @@ class PreviewMediaStrip extends St.BoxLayout {
 
     _syncPlayer() {
         const player = this._player;
-        const text = [player.title, player.artist].filter(Boolean).join(' - ');
-        this._title.text = text;
-        this._title.visible = text !== '';
-
         this._setSensitive(this._previousButton, player.canGoPrevious);
         this._setSensitive(this._nextButton, player.canGoNext);
         this._setSensitive(
@@ -238,14 +229,39 @@ class PreviewMediaStrip extends St.BoxLayout {
         this._playButton.accessible_name = player.playing ? _('Pause') : _('Play');
         if (this._streams.length === 0)
             this._syncSlider();
+        this._timeline.sync();
     }
 
     _setSensitive(button, sensitive) {
         button.reactive = sensitive;
+        button.can_focus = sensitive;
         if (sensitive)
             button.remove_style_pseudo_class('insensitive');
         else
             button.add_style_pseudo_class('insensitive');
+    }
+
+    get volumePopover() {
+        return this._volumePopover;
+    }
+
+    _toggleVolumePopover() {
+        if (this._volumePopover.visible) {
+            this._volumePopover.dismiss(true);
+            return;
+        }
+
+        this._volumePopover.showAtButton(clickCameFromKeyboard());
+        this._onVolumePopoverChanged(this, true);
+    }
+
+    deactivate() {
+        this._timeline.setActive(false);
+        this._volumePopover.dismiss();
+        if (this._volumeSetId)
+            GLib.Source.remove(this._volumeSetId);
+        this._volumeSetId = 0;
+        this._flushVolume();
     }
 
     _findStreams() {
@@ -297,20 +313,22 @@ class PreviewMediaStrip extends St.BoxLayout {
             return;
 
         const volume = this._currentVolume();
-        this._volumeBox.visible = volume !== null;
-        if (volume === null)
+        this._volumeButton.visible = volume !== null;
+        if (volume === null) {
+            this._volumePopover.dismiss();
             return;
+        }
 
         const value = Math.min(1, Math.max(0, volume));
         this._slider.block_signal_handler(this._sliderChangedId);
         this._slider.value = value;
         this._slider.unblock_signal_handler(this._sliderChangedId);
-        this._volumeIcon.icon_name = volumeIconName(value);
+        this._volumeButton.child.icon_name = volumeIconName(value);
     }
 
     _sliderChanged() {
         const value = this._slider.value;
-        this._volumeIcon.icon_name = volumeIconName(value);
+        this._volumeButton.child.icon_name = volumeIconName(value);
         this._lastUserChange = GLib.get_monotonic_time() / 1000;
         if (this._streams.length === 0) {
             this._queueVolume(value);
@@ -355,10 +373,7 @@ class PreviewMediaStrip extends St.BoxLayout {
     }
 
     _onDestroy() {
-        if (this._volumeSetId)
-            GLib.Source.remove(this._volumeSetId);
-        this._volumeSetId = 0;
-        this._pendingVolume = null;
+        this.deactivate();
         this._slider.disconnectObject(this);
         this._player.unsubscribe(this);
         this._control.disconnectObject(this);
@@ -367,6 +382,10 @@ class PreviewMediaStrip extends St.BoxLayout {
         this._streams = [];
         this._slider.disconnect(this._sliderChangedId);
         this._sliderChangedId = 0;
+        this._volumePopover.destroy();
+        this._volumePopover = null;
+        this._slider = null;
+        this._onVolumePopoverChanged = null;
         this._player = null;
         this._app = null;
         this._control = null;
