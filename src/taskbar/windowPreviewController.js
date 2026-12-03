@@ -759,6 +759,7 @@ export class WindowPreviewController {
         }
         for (const entry of unplaced)
             mediaRow.add_child(this._createMediaStrip(entry, item, PREVIEW_WIDTH));
+        mediaRow.visible = mediaRow.get_n_children() > 0;
     }
 
     _createMediaStrip({player}, item, width) {

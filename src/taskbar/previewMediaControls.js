@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gvc from 'gi://Gvc';
 import Pango from 'gi://Pango';
@@ -16,6 +17,8 @@ import {findStreamApp} from '../integration/volumeMixerController.js';
 
 const MAX_PLAYERS_PER_APP = 3;
 const ICON_SIZE = 16;
+const VOLUME_SET_INTERVAL = 60;
+const VOLUME_ECHO_HOLD = 400;
 
 function normalizeId(value) {
     return value.toLowerCase().replace(/\.desktop$/, '');
@@ -45,7 +48,10 @@ function desktopEntryMatchesApp(entry, app, appSystem) {
 function playerMatchesApp(player, app, windows, appSystem) {
     if (desktopEntryMatchesApp(player.desktopEntry, app, appSystem))
         return true;
-    if (player.pid && windows.some(window => window.get_pid() === player.pid))
+    // Browser PWAs share the browser's PID, so a PID is only trusted for
+    // players that do not name a desktop entry.
+    if (!player.desktopEntry && player.pid &&
+        windows.some(window => window.get_pid() === player.pid))
         return true;
 
     const identity = player.identity.toLowerCase();
@@ -108,6 +114,11 @@ class PreviewMediaStrip extends St.BoxLayout {
         this._control = getMixerControl();
         this._appSystem = Shell.AppSystem.get_default();
         this._streams = [];
+        this._dragging = false;
+        this._applying = false;
+        this._lastUserChange = 0;
+        this._pendingVolume = null;
+        this._volumeSetId = 0;
 
         this._title = new St.Label({
             style_class: 'simple-taskbar-preview-media-title',
@@ -172,6 +183,14 @@ class PreviewMediaStrip extends St.BoxLayout {
         this._sliderChangedId = this._slider.connect(
             'notify::value',
             () => this._sliderChanged()
+        );
+        this._slider.connectObject(
+            'drag-begin', () => (this._dragging = true),
+            'drag-end', () => {
+                this._dragging = false;
+                this._flushVolume();
+            },
+            this
         );
         player.subscribe(this, () => this._syncPlayer());
         this._control.connectObject(
@@ -267,7 +286,16 @@ class PreviewMediaStrip extends St.BoxLayout {
         return this._player.volume;
     }
 
+    // Echoes of our own volume changes would otherwise drag the thumb back.
+    _userIsChangingVolume() {
+        return this._dragging || this._pendingVolume !== null ||
+            GLib.get_monotonic_time() / 1000 - this._lastUserChange < VOLUME_ECHO_HOLD;
+    }
+
     _syncSlider() {
+        if (this._applying || this._userIsChangingVolume())
+            return;
+
         const volume = this._currentVolume();
         this._volumeBox.visible = volume !== null;
         if (volume === null)
@@ -283,25 +311,55 @@ class PreviewMediaStrip extends St.BoxLayout {
     _sliderChanged() {
         const value = this._slider.value;
         this._volumeIcon.icon_name = volumeIconName(value);
+        this._lastUserChange = GLib.get_monotonic_time() / 1000;
         if (this._streams.length === 0) {
-            this._player.setVolume(value);
+            this._queueVolume(value);
             return;
         }
 
         const volume = Math.round(value * this._control.get_vol_max_norm());
+        this._applying = true;
         for (const stream of this._streams) {
-            stream.volume = volume;
-            if (volume < 1) {
-                if (!stream.is_muted)
-                    stream.change_is_muted(true);
-            } else if (stream.is_muted) {
+            if (volume >= 1 && stream.is_muted)
                 stream.change_is_muted(false);
-            }
+            stream.volume = volume;
+            if (volume < 1 && !stream.is_muted)
+                stream.change_is_muted(true);
             stream.push_volume();
         }
+        this._applying = false;
+    }
+
+    _queueVolume(value) {
+        this._pendingVolume = value;
+        if (this._volumeSetId)
+            return;
+
+        this._flushVolume();
+        this._volumeSetId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            VOLUME_SET_INTERVAL,
+            () => {
+                this._volumeSetId = 0;
+                this._flushVolume();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _flushVolume() {
+        const value = this._pendingVolume;
+        this._pendingVolume = null;
+        if (value !== null)
+            this._player.setVolume(value);
     }
 
     _onDestroy() {
+        if (this._volumeSetId)
+            GLib.Source.remove(this._volumeSetId);
+        this._volumeSetId = 0;
+        this._pendingVolume = null;
+        this._slider.disconnectObject(this);
         this._player.unsubscribe(this);
         this._control.disconnectObject(this);
         for (const stream of this._streams)

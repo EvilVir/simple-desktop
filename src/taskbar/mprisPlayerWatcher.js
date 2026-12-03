@@ -19,7 +19,7 @@ function dbusCall(busName, path, iface, method, parameters, cancellable, callbac
         method,
         parameters,
         null,
-        Gio.DBusCallFlags.NONE,
+        Gio.DBusCallFlags.NO_AUTO_START,
         -1,
         cancellable,
         (connection, result) => {
@@ -151,7 +151,7 @@ export class MprisPlayer {
     }
 
     setVolume(volume) {
-        if (!this._player)
+        if (!this._player || !this._cancellable)
             return;
 
         const value = Math.max(0, volume);
@@ -187,6 +187,9 @@ export class MprisPlayer {
     }
 
     _invoke(method) {
+        if (!this._cancellable)
+            return;
+
         dbusCall(
             this.busName,
             MPRIS_PATH,
