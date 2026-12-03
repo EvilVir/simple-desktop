@@ -1400,7 +1400,6 @@
         <choice value="stack"/>
         <choice value="fan"/>
         <choice value="fan-pair"/>
-        <choice value="row"/>
         <choice value="duo"/>
         <choice value="center"/>
         <choice value="lead"/>

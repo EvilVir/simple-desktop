@@ -83,17 +83,6 @@ const STYLE_LAYOUTS = {
         maxApps: 2,
         slots: () => fanPairSlots(),
     },
-    row: {
-        overlaps: true,
-        maxApps: 3,
-        slots: count => count < 3
-            ? [slot(1, 0.55, 0, 1), slot(0, 0, 0, 1)]
-            : [
-                slot(2, 1.44, 0, 1),
-                slot(1, 0.72, 0, 1),
-                slot(0, 0, 0, 1),
-            ],
-    },
     duo: {
         overlaps: true,
         maxApps: 2,
