@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:51+0100\n"
+"POT-Creation-Date: 2026-12-03 21:53+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Italian\n"
@@ -41,11 +41,12 @@ msgid "Right"
 msgstr "Destra"
 
 #: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:90
+#: src/taskbar/taskbarAppMenu.js:416
 msgid "Taskbar"
 msgstr "Barra delle applicazioni"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:106
+#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:416
 msgid "Dock"
 msgstr "Dock"
 
@@ -1524,7 +1525,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Mostra le azioni sempre in primo piano, fissa e spazi di lavoro"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:252
+#: src/taskbar/taskbarAppMenu.js:255
 msgid "Kill Process"
 msgstr "Uccidi processo"
 
@@ -4602,55 +4603,55 @@ msgstr "Rinomina…"
 msgid "Close window"
 msgstr "Chiudi finestra"
 
-#: src/taskbar/taskbarAppMenu.js:75
+#: src/taskbar/taskbarAppMenu.js:88
 msgid "Show Notification Badge"
 msgstr "Mostra badge di notifica"
 
-#: src/taskbar/taskbarAppMenu.js:196
+#: src/taskbar/taskbarAppMenu.js:199
 msgid "Window management"
 msgstr "Gestione finestre"
 
-#: src/taskbar/taskbarAppMenu.js:203
+#: src/taskbar/taskbarAppMenu.js:206
 msgid "Always on Top"
 msgstr "Sempre in primo piano"
 
-#: src/taskbar/taskbarAppMenu.js:220
+#: src/taskbar/taskbarAppMenu.js:223
 msgid "Always on Visible Workspace"
 msgstr "Sempre sullo spazio di lavoro visibile"
 
-#: src/taskbar/taskbarAppMenu.js:241
+#: src/taskbar/taskbarAppMenu.js:244
 msgid "Move to Workspace on the Left"
 msgstr "Sposta sullo spazio di lavoro a sinistra"
 
-#: src/taskbar/taskbarAppMenu.js:245
+#: src/taskbar/taskbarAppMenu.js:248
 msgid "Move to Workspace on the Right"
 msgstr "Sposta sullo spazio di lavoro a destra"
 
-#: src/taskbar/taskbarAppMenu.js:412
+#: src/taskbar/taskbarAppMenu.js:446
 msgid "Add to Folder"
 msgstr "Aggiungi alla cartella"
 
-#: src/taskbar/taskbarAppMenu.js:416
+#: src/taskbar/taskbarAppMenu.js:450
 msgid "Remove from Folder"
 msgstr "Rimuovi dalla cartella"
 
-#: src/taskbar/taskbarAppMenu.js:530
+#: src/taskbar/taskbarAppMenu.js:571
 msgid "Close all windows"
 msgstr "Chiudi tutte le finestre"
 
-#: src/taskbar/taskbarAppMenu.js:578 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:622 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Rimuovi dal Dock"
 
-#: src/taskbar/taskbarAppMenu.js:579 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:623 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Fissa al Dock"
 
-#: src/taskbar/taskbarAppMenu.js:584 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:628 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Sblocca dalla barra delle applicazioni"
 
-#: src/taskbar/taskbarAppMenu.js:585 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:629 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Blocca sulla barra delle applicazioni"
 
