@@ -103,6 +103,13 @@ class PreviewVolumePopover extends BoxPointer {
         if (!this.get_parent())
             Main.uiGroup.add_child(this);
 
+        let preview = this._button.get_parent();
+        while (preview && !preview.has_style_class_name?.('simple-taskbar-preview-menu'))
+            preview = preview.get_parent();
+        const light = preview?.has_style_class_name('simple-taskbar-preview-light');
+        this.remove_style_class_name(light ? 'simple-taskbar-preview-dark' : 'simple-taskbar-preview-light');
+        this.add_style_class_name(light ? 'simple-taskbar-preview-light' : 'simple-taskbar-preview-dark');
+
         this.setPosition(this._button, 0.5);
         this.raise();
         super.open(PopupAnimation.NONE);
