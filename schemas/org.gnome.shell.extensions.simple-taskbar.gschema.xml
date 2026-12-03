@@ -1389,7 +1389,7 @@
     </key>
     <key name="app-folder-icon-background-transparency" type="i">
       <range min="0" max="100"/>
-      <default>88</default>
+      <default>100</default>
       <summary>Percentage of transparency of the application folder icon background</summary>
     </key>
     <key name="app-folder-icon-border-color" type="s">
@@ -1398,7 +1398,7 @@
     </key>
     <key name="app-folder-icon-border-transparency" type="i">
       <range min="0" max="100"/>
-      <default>82</default>
+      <default>100</default>
       <summary>Percentage of transparency of the application folder icon border</summary>
     </key>
     <key name="app-folder-popup-layout" type="s">
