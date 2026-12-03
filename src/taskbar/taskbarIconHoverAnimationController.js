@@ -321,16 +321,28 @@ export class TaskbarIconHoverAnimationController {
         this._animator.dropAnimations();
     }
 
-    // Keeps the animated state while a popup owns the pointer. Only an
-    // animation that is already showing is held, at the pointer position it
-    // had when the popup opened.
-    holdAnimations() {
-        if (!this._viewport || this._heldPointer ||
-            !this._animator.isMagnifyActive() &&
-            !this._cloneController.hasClones())
+    // Keeps the animated state while a popup owns the pointer, at the pointer
+    // position it had when the popup opened. A popup opened by click holds only
+    // an animation that is already showing; one opened by hover may open before
+    // the animation has had a chance to start, so it is started here.
+    holdAnimations(fromHover = false) {
+        if (!this._viewport || this._heldPointer)
             return;
 
-        this._heldPointer = global.get_pointer();
+        const type = this._settingsController.getAnimationType();
+        const showing = this._animator.isMagnifyActive() ||
+            this._cloneController.hasClones();
+        if (!showing && !(fromHover && type && type !== APP_ICON_HOVER_ANIMATION.SIMPLE))
+            return;
+
+        const [pointerX, pointerY] = global.get_pointer();
+        if (!showing && !this._animator.isDragging() &&
+            !this._animator.isAnimationBlocked())
+            this._animator.update(pointerX, pointerY);
+
+        this._heldPointer = [pointerX, pointerY];
+        if (type === APP_ICON_HOVER_ANIMATION.MAGNIFY)
+            this._requestMagnifyUpdate();
     }
 
     releaseAnimations() {
