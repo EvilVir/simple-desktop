@@ -95,12 +95,12 @@ export class TaskbarAppFolderPopupController {
         if (this._surface?.sourceItem === item)
             return;
 
-        this.open(item, interactionItem);
+        this.open(item, interactionItem, true);
         if (this._surface?.sourceItem === item)
             this._surface.hoverOpened = true;
     }
 
-    open(item, interactionItem = item) {
+    open(item, interactionItem = item, fromHover = false) {
         const anchor = pinnedPopupSource(
             interactionItem?.get_stage() ? interactionItem : item
         );
@@ -109,10 +109,10 @@ export class TaskbarAppFolderPopupController {
             y: anchor.y,
             width: anchor.width,
             height: anchor.height,
-        }, true);
+        }, true, fromHover);
     }
 
-    _open(item, anchorRect, animate) {
+    _open(item, anchorRect, animate, fromHover = false) {
         if (this._taskbarController.isDragging)
             return;
 
@@ -128,7 +128,7 @@ export class TaskbarAppFolderPopupController {
         previews.hideTooltip(false);
         previews.hide();
         if (!this._reopening)
-            this._taskbarController.holdHoverAnimations();
+            this._taskbarController.holdHoverAnimations(fromHover);
 
         const surface = {
             sourceItem: item,
