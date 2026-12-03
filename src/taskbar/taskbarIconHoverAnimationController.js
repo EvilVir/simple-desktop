@@ -71,6 +71,8 @@ export class TaskbarIconHoverAnimationController {
         this._cursorTracker = global.backend.get_cursor_tracker();
         this._trackedItems = new Set();
         this._viewport = null;
+        this._hadjustmentValueId = 0;
+        this._vadjustmentValueId = 0;
         this._positionActor = null;
         this._lastMotionTimestamp = 0;
         this._lastPointerX = null;
@@ -142,13 +144,14 @@ export class TaskbarIconHoverAnimationController {
             'position-invalidated', () => this._onPointerPositionInvalidated(),
             this
         );
-        this._viewport.hadjustment.connectObject(
-            'notify::value', () => this._updateCloneGeometry(),
-            this
+        // Plain handler ids: adjustments have no destroy signal, so tracked
+        // handlers would be disconnected from a disposed adjustment when the
+        // shell exits without disabling the extension.
+        this._hadjustmentValueId = this._viewport.hadjustment.connect(
+            'notify::value', () => this._updateCloneGeometry()
         );
-        this._viewport.vadjustment.connectObject(
-            'notify::value', () => this._updateCloneGeometry(),
-            this
+        this._vadjustmentValueId = this._viewport.vadjustment.connect(
+            'notify::value', () => this._updateCloneGeometry()
         );
         this._positionActor = this._getPositionActor();
         this._geometry.setPositionActor(this._positionActor);
@@ -225,8 +228,10 @@ export class TaskbarIconHoverAnimationController {
 
         this._viewport.disconnectObject(this);
         this._cursorTracker.disconnectObject(this);
-        this._viewport.hadjustment.disconnectObject(this);
-        this._viewport.vadjustment.disconnectObject(this);
+        this._viewport.hadjustment.disconnect(this._hadjustmentValueId);
+        this._hadjustmentValueId = 0;
+        this._viewport.vadjustment.disconnect(this._vadjustmentValueId);
+        this._vadjustmentValueId = 0;
         this._positionActor.disconnectObject(this);
         this._taskbarActor.disconnectObject(this);
         this._getLocationActor().disconnectObject(this);

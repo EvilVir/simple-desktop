@@ -99,6 +99,48 @@ export function addTransparencyRows(group, settings, connectSettings, {
     };
 }
 
+export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix}) {
+    const dock = keyPrefix === 'dock-';
+    const enabledKey = `${keyPrefix}native-blur-enabled`;
+    const switchRow = createSwitchRow(settings, {
+        key: enabledKey,
+        title: _('Native Blur'),
+        subtitle: dock
+            ? _('Blur the background behind the Dock without Blur My Shell. Visible only when transparency is enabled.')
+            : _('Blur the background behind the taskbar without Blur My Shell. Visible only when transparency is enabled.'),
+    });
+    group.add(switchRow);
+    const modeRow = addComboRow(group, settings, {
+        key: `${keyPrefix}native-blur-mode`,
+        title: _('Blur Mode'),
+        subtitle: _('Static blur is computed once and uses the least resources.'),
+        choices: [
+            {value: 'static', label: _('Static (wallpaper only)')},
+            {value: 'dynamic', label: _('Dynamic (windows behind too)')},
+        ],
+    }, connectSettings);
+    const amountRow = addSliderRow(group, settings, {
+        key: `${keyPrefix}native-blur-radius`,
+        unit: 'px',
+        title: _('Blur Amount'),
+        subtitle: _('Higher values blur more'),
+        lower: 1,
+        upper: 100,
+    }, connectSettings);
+    return {
+        sync(available) {
+            switchRow.sensitive = available;
+            const on = available && settings.get_boolean(enabledKey);
+            modeRow.sensitive = on;
+            amountRow.sensitive = on;
+        },
+        onChanged(callback) {
+            connectSettings(settings, `changed::${enabledKey}`, callback);
+        },
+        enabled: () => settings.get_boolean(enabledKey),
+    };
+}
+
 export function addCustomColorRows(group, settings, connectSettings, {
     keyPrefix,
     switchTitle,

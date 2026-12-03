@@ -129,10 +129,12 @@ export function panelSurfaceStyle(actor, settings, {
     light,
     borderEnabled,
     blurActive,
+    nativeBlurActive = false,
     floating,
     radius,
     baseStyle = '',
 }) {
+    blurActive = blurActive && !nativeBlurActive;
     syncPanelBlurClasses(actor, blurActive, light);
     if (floating)
         syncPanelBlurCornerRadius(actor, radius);

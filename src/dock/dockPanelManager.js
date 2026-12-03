@@ -53,6 +53,10 @@ export class DockPanelManager extends PanelManagerBase {
             () => this._queueRebuild(),
             'changed::dock-panel-blur-enabled',
             () => this._queueBlurMyShellSync(),
+            'changed::dock-native-blur-enabled',
+            () => this._queueBlurMyShellSync(),
+            'changed::windows-xp-theme-enabled',
+            () => this._queueBlurMyShellSync(),
             this
         );
         Main.layoutManager.connectObject(
@@ -153,8 +157,7 @@ export class DockPanelManager extends PanelManagerBase {
             this._panels.push(panel);
             this._panelSettings.push(dockSettings);
             panel.enable();
-            if (this._settings.get_boolean('dock-panel-blur-enabled') &&
-                panelBlurSuitsDock())
+            if (this._dockPanelBlurEnabled() && panelBlurSuitsDock())
                 hidePanelBlurForPanel(panel.actor);
         }
         this._queueBlurMyShellSync();
@@ -181,6 +184,11 @@ export class DockPanelManager extends PanelManagerBase {
         this._panelSettings = [];
     }
 
+    _dockPanelBlurEnabled() {
+        return this._settings.get_boolean('dock-panel-blur-enabled') &&
+            !this._panels.some(panel => panel.nativeBlurEnabled);
+    }
+
     _queueBlurMyShellSyncAfterReset() {
         if (this._blurMyShellResetSyncId)
             return;
@@ -205,9 +213,7 @@ export class DockPanelManager extends PanelManagerBase {
         if (this._panels.length === 0)
             return;
 
-        const dockPanelBlurEnabled = this._settings.get_boolean(
-            'dock-panel-blur-enabled'
-        );
+        const dockPanelBlurEnabled = this._dockPanelBlurEnabled();
         const panelBlurEnabled = dockPanelBlurEnabled && panelBlurSuitsDock();
         for (const panel of this._panels) {
             syncDockBlurTarget(

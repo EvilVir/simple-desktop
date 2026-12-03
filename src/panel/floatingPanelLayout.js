@@ -64,6 +64,10 @@ export class FloatingPanelLayout {
         this._windowTracker.destroy();
         this._windowTracker = null;
         if (this.strutActor) {
+            // See StartMenuController.destroy(): flush the no-layout uiGroup's
+            // shallow relayout queue so a stale entry cannot allocate the
+            // disposed strut on the next frame.
+            this.strutActor.get_allocation_box();
             Main.layoutManager.removeChrome(this.strutActor);
             this.strutActor.destroy();
             this.strutActor = null;

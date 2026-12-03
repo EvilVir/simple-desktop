@@ -377,6 +377,23 @@
       <default>300</default>
       <summary>Taskbar transparency animation duration</summary>
     </key>
+    <key name="native-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the taskbar background natively</summary>
+    </key>
+    <key name="native-blur-mode" type="s">
+      <choices>
+        <choice value="static"/>
+        <choice value="dynamic"/>
+      </choices>
+      <default>'static'</default>
+      <summary>Native blur mode</summary>
+    </key>
+    <key name="native-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>30</default>
+      <summary>Native blur radius in pixels</summary>
+    </key>
     <key name="panel-border-enabled" type="b">
       <default>false</default>
       <summary>Show the panel border in dark mode</summary>

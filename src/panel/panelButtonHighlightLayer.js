@@ -63,9 +63,12 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._relayoutLaterId = 0;
         for (const key of WATCHED_KEYS)
             this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
+        // A destroy() override is skipped when the shell destroys the panel
+        // from C at shutdown, so clean up from the destroy signal instead.
+        this.connect('destroy', () => this._onDestroy());
     }
 
-    destroy() {
+    _onDestroy() {
         if (this._relayoutLaterId) {
             global.compositor.get_laters().remove(this._relayoutLaterId);
             this._relayoutLaterId = 0;
@@ -77,7 +80,6 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._boxes = null;
         this._getPanelHeight = null;
         this._getIconSize = null;
-        super.destroy();
     }
 
     track(button) {
