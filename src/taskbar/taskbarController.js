@@ -550,6 +550,10 @@ export class TaskbarController {
         this._overlayController.sync();
     }
 
+    syncAppFolderMemberHighlight(item) {
+        this._syncClassicHighlight(item);
+    }
+
     syncAppFolderMemberItem(item, animate = false) {
         this._syncButtonState(
             item,

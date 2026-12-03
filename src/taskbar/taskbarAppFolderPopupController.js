@@ -23,6 +23,7 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-layout',
     'app-folder-popup-gap',
     'app-folder-popup-icon-size',
+    'app-folder-popup-highlight-enabled',
     'app-folder-popup-hover-zoom-enabled',
     'app-folder-popup-hover-lift-enabled',
     'app-folder-popup-hover-animation-duration',
@@ -345,6 +346,9 @@ export class TaskbarAppFolderPopupController {
         surface.hoverLift = this._settings.get_boolean(
             'app-folder-popup-hover-lift-enabled'
         );
+        surface.highlight = this._settings.get_boolean(
+            'app-folder-popup-highlight-enabled'
+        );
         surface.iconScale =
             this._settings.get_int('app-folder-popup-icon-size') / 100;
         surface.showAppNames = this._settings.get_boolean(
@@ -363,6 +367,11 @@ export class TaskbarAppFolderPopupController {
             x_expand: true,
             y_expand: true,
         });
+        if (!surface.highlight) {
+            surface.content.add_style_class_name(
+                'simple-taskbar-app-folder-popup-highlight-hidden'
+            );
+        }
         if (!surface.showAppNames) {
             surface.content.add_style_class_name(
                 'simple-taskbar-app-folder-popup-names-hidden'
@@ -505,7 +514,9 @@ export class TaskbarAppFolderPopupController {
         // label keeps its tooltip or preview. A list row is highlighted as a
         // whole, so its icon does not get a highlight of its own.
         item.track_hover = false;
-        item._taskbarHoverHighlightHidden = !grid;
+        item._taskbarHoverHighlightHidden = !grid || !surface.highlight;
+        item._taskbarFocusHighlightHidden = !surface.highlight;
+        this._taskbarController.syncAppFolderMemberHighlight(item);
         cell.connect('notify::hover', () => {
             item.hover = cell.hover;
             this._syncMemberHover(surface, cell, item);

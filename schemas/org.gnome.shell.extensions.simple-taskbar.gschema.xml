@@ -1440,6 +1440,10 @@
       <default>'zoom'</default>
       <summary>Deprecated hover animation of applications in the folder popup</summary>
     </key>
+    <key name="app-folder-popup-highlight-enabled" type="b">
+      <default>true</default>
+      <summary>Show the hover and focus highlight on applications in the folder popup</summary>
+    </key>
     <key name="app-folder-popup-hover-zoom-enabled" type="b">
       <default>true</default>
       <summary>Enlarge the application under the pointer in the folder popup</summary>
