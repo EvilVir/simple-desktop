@@ -63,6 +63,7 @@ export class TaskbarDragController {
         this._cloneDraggables = new Map();
         this._draggingClone = null;
         this._listeners = new Set();
+        this._beginListeners = new Set();
         this._externalPlaceholder = null;
         this._externalPlaceholderSize = 0;
         this._externalPlaceholderTargetIndex = -1;
@@ -125,6 +126,7 @@ export class TaskbarDragController {
         }
         this._clearExternalPlaceholder(false);
         this._listeners.clear();
+        this._beginListeners.clear();
         this.cancel();
         this._externalPlaceholderSize = 0;
         this._externalPlaceholderTargetIndex = -1;
@@ -159,6 +161,14 @@ export class TaskbarDragController {
         this._listeners.delete(listener);
     }
 
+    addBeginListener(listener) {
+        this._beginListeners.add(listener);
+    }
+
+    removeBeginListener(listener) {
+        this._beginListeners.delete(listener);
+    }
+
     begin(item) {
         this._dragging = true;
         this._draggingItem = item;
@@ -166,6 +176,8 @@ export class TaskbarDragController {
         Shell.util_set_hidden_from_pick(Main.messageTray, true);
         item.opacity = 96;
         this._hidePreviews();
+        for (const listener of [...this._beginListeners])
+            listener(item);
     }
 
     finish(item) {

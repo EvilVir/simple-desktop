@@ -478,6 +478,14 @@ export class TaskbarController {
         this._dragController.removeListener(listener);
     }
 
+    addDragBeginListener(listener) {
+        this._dragController.addBeginListener(listener);
+    }
+
+    removeDragBeginListener(listener) {
+        this._dragController.removeBeginListener(listener);
+    }
+
     isTaskbarItemDraggable(item) {
         return this._dragIsEnabled(item);
     }
@@ -548,6 +556,10 @@ export class TaskbarController {
 
     syncAppFolderMemberOverlays() {
         this._overlayController.sync();
+    }
+
+    syncAppFolderMemberHighlight(item) {
+        this._syncClassicHighlight(item);
     }
 
     syncAppFolderMemberItem(item, animate = false) {
