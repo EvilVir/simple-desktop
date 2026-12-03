@@ -2,7 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
-import Gio from 'gi://Gio';
+import GioUnix from 'gi://GioUnix';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
@@ -56,7 +56,7 @@ function readFolders(settings) {
 
 function memberNames(folder) {
     return folder.apps
-        .map(appId => Gio.DesktopAppInfo.new(appId)?.get_name())
+        .map(appId => GioUnix.DesktopAppInfo.new(appId)?.get_name())
         .filter(name => name);
 }
 
@@ -110,6 +110,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         addSliderRow(iconGroup, settings, {
             key: 'app-folder-icon-background-opacity',
             title: _('Background Opacity'),
+            subtitle: _('How opaque the folder icon background is'),
             lower: 0,
             upper: 100,
             unit: '%',
@@ -121,6 +122,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         addSliderRow(iconGroup, settings, {
             key: 'app-folder-icon-border-opacity',
             title: _('Border Opacity'),
+            subtitle: _('How opaque the folder icon border is'),
             lower: 0,
             upper: 100,
             unit: '%',

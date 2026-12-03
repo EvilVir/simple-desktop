@@ -328,7 +328,7 @@ msgid "How the folder shows its applications on the panel"
 msgstr "Como a pasta mostra seus aplicativos no painel"
 
 #: src/prefs/applicationFoldersDialog.js:96
-#: src/prefs/applicationFoldersDialog.js:137
+#: src/prefs/applicationFoldersDialog.js:139
 msgid "Grid"
 msgstr "Grade"
 
@@ -361,7 +361,7 @@ msgid "Cover Flow"
 msgstr "Cover Flow"
 
 #: src/prefs/applicationFoldersDialog.js:108
-#: src/prefs/applicationFoldersDialog.js:176
+#: src/prefs/applicationFoldersDialog.js:178
 msgid "Background Color"
 msgstr "Cor de fundo"
 
@@ -369,152 +369,160 @@ msgstr "Cor de fundo"
 msgid "Background Opacity"
 msgstr "Opacidade do fundo"
 
-#: src/prefs/applicationFoldersDialog.js:119
+#: src/prefs/applicationFoldersDialog.js:113
+msgid "How opaque the folder icon background is"
+msgstr "Quão opaco é o fundo do ícone da pasta"
+
+#: src/prefs/applicationFoldersDialog.js:120
 msgid "Border Color"
 msgstr "Cor da borda"
 
-#: src/prefs/applicationFoldersDialog.js:123
+#: src/prefs/applicationFoldersDialog.js:124
 msgid "Border Opacity"
 msgstr "Opacidade da borda"
 
-#: src/prefs/applicationFoldersDialog.js:130
+#: src/prefs/applicationFoldersDialog.js:125
+msgid "How opaque the folder icon border is"
+msgstr "Quão opaca é a borda do ícone da pasta"
+
+#: src/prefs/applicationFoldersDialog.js:132
 msgid "Popup"
 msgstr "Popup"
 
-#: src/prefs/applicationFoldersDialog.js:134
+#: src/prefs/applicationFoldersDialog.js:136
 msgid "Layout"
 msgstr "Layout"
 
-#: src/prefs/applicationFoldersDialog.js:135
+#: src/prefs/applicationFoldersDialog.js:137
 msgid "How applications are arranged in the folder popup"
 msgstr "Como os aplicativos são organizados no popup da pasta"
 
-#: src/prefs/applicationFoldersDialog.js:138
+#: src/prefs/applicationFoldersDialog.js:140
 msgid "List"
 msgstr "Lista"
 
-#: src/prefs/applicationFoldersDialog.js:143
+#: src/prefs/applicationFoldersDialog.js:145
 msgid "Open and Close Animation"
 msgstr "Animação de abertura e fechamento"
 
-#: src/prefs/applicationFoldersDialog.js:144
+#: src/prefs/applicationFoldersDialog.js:146
 msgid "Animation used when the folder popup opens and closes"
 msgstr "Animação usada quando o popup da pasta abre e fecha"
 
-#: src/prefs/applicationFoldersDialog.js:146
-#: src/prefs/applicationFoldersDialog.js:158
+#: src/prefs/applicationFoldersDialog.js:148
+#: src/prefs/applicationFoldersDialog.js:160
 #: src/prefs/applicationInteractionGroup.js:44
 #: src/prefs/applicationInteractionGroup.js:365
 msgid "None"
 msgstr "Nenhuma"
 
-#: src/prefs/applicationFoldersDialog.js:147
+#: src/prefs/applicationFoldersDialog.js:149
 msgid "Fade"
 msgstr "Esmaecer"
 
-#: src/prefs/applicationFoldersDialog.js:148
-#: src/prefs/applicationFoldersDialog.js:159
+#: src/prefs/applicationFoldersDialog.js:150
+#: src/prefs/applicationFoldersDialog.js:161
 #: src/prefs/applicationHoverAnimationDialog.js:75
 msgid "Zoom"
 msgstr "Zoom"
 
-#: src/prefs/applicationFoldersDialog.js:149
+#: src/prefs/applicationFoldersDialog.js:151
 msgid "Slide"
 msgstr "Deslizar"
 
-#: src/prefs/applicationFoldersDialog.js:150
+#: src/prefs/applicationFoldersDialog.js:152
 msgid "Pop"
 msgstr "Surgir"
 
-#: src/prefs/applicationFoldersDialog.js:155
+#: src/prefs/applicationFoldersDialog.js:157
 msgid "Hover Animation"
 msgstr "Animação ao passar o mouse"
 
-#: src/prefs/applicationFoldersDialog.js:156
+#: src/prefs/applicationFoldersDialog.js:158
 msgid "Animation of the application under the pointer"
 msgstr "Animação do aplicativo sob o ponteiro"
 
-#: src/prefs/applicationFoldersDialog.js:160
+#: src/prefs/applicationFoldersDialog.js:162
 msgid "Lift"
 msgstr "Elevar"
 
-#: src/prefs/applicationFoldersDialog.js:161
+#: src/prefs/applicationFoldersDialog.js:163
 msgid "Highlight"
 msgstr "Destacar"
 
-#: src/prefs/applicationFoldersDialog.js:166
+#: src/prefs/applicationFoldersDialog.js:168
 msgid "Background"
 msgstr "Fundo"
 
-#: src/prefs/applicationFoldersDialog.js:170
+#: src/prefs/applicationFoldersDialog.js:172
 msgid "Custom Color"
 msgstr "Cor personalizada"
 
-#: src/prefs/applicationFoldersDialog.js:171
+#: src/prefs/applicationFoldersDialog.js:173
 #: src/prefs/panelPreferenceRows.js:159
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Use uma cor escolhida em vez da cor do tema claro ou escuro"
 
-#: src/prefs/applicationFoldersDialog.js:180
+#: src/prefs/applicationFoldersDialog.js:182
 #: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr "Transparência"
 
-#: src/prefs/applicationFoldersDialog.js:181
+#: src/prefs/applicationFoldersDialog.js:183
 msgid "How see-through the folder popup is"
 msgstr "Quão transparente é o popup da pasta"
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:190
 #: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
 msgid "Blur"
 msgstr "Desfoque"
 
-#: src/prefs/applicationFoldersDialog.js:189
+#: src/prefs/applicationFoldersDialog.js:191
 msgid "Blur the content behind the folder popup"
 msgstr "Desfocar o conteúdo atrás do popup da pasta"
 
-#: src/prefs/applicationFoldersDialog.js:194
+#: src/prefs/applicationFoldersDialog.js:196
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
 msgstr "Modo de desfoque"
 
-#: src/prefs/applicationFoldersDialog.js:195
+#: src/prefs/applicationFoldersDialog.js:197
 msgid "Choose what is blurred behind the folder popup"
 msgstr "Escolha o que é desfocado atrás do popup da pasta"
 
-#: src/prefs/applicationFoldersDialog.js:197
+#: src/prefs/applicationFoldersDialog.js:199
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
 msgstr "Estático (somente papel de parede)"
 
-#: src/prefs/applicationFoldersDialog.js:198
+#: src/prefs/applicationFoldersDialog.js:200
 #: src/prefs/panelPreferenceRows.js:119
 msgid "Dynamic (windows behind too)"
 msgstr "Dinâmico (inclui as janelas atrás)"
 
-#: src/prefs/applicationFoldersDialog.js:203
+#: src/prefs/applicationFoldersDialog.js:205
 #: src/prefs/panelPreferenceRows.js:125
 msgid "Blur Amount"
 msgstr "Intensidade do desfoque"
 
-#: src/prefs/applicationFoldersDialog.js:204
+#: src/prefs/applicationFoldersDialog.js:206
 msgid "Blur strength in pixels"
 msgstr "Intensidade do desfoque em pixels"
 
-#: src/prefs/applicationFoldersDialog.js:259
+#: src/prefs/applicationFoldersDialog.js:261
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Arraste um aplicativo fixado sobre outro para criar uma pasta."
 
-#: src/prefs/applicationFoldersDialog.js:274
+#: src/prefs/applicationFoldersDialog.js:276
 #: src/taskbar/taskbarAppFolderMenu.js:57
 msgid "Remove Folder"
 msgstr "Remover pasta"
 
-#: src/prefs/applicationFoldersDialog.js:275
+#: src/prefs/applicationFoldersDialog.js:277
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Desagrupa os aplicativos. Eles continuam fixados."
 
-#: src/prefs/applicationFoldersDialog.js:283
+#: src/prefs/applicationFoldersDialog.js:285
 msgid "Name"
 msgstr "Nome"
 
@@ -2871,10 +2879,9 @@ msgid ""
 "taskbar folders and Start Menu items, including folders and their order, "
 "will be kept."
 msgstr ""
-"Isso restaurará as configurações da barra de tarefas e do Menu Iniciar. "
-"Os aplicativos fixados na barra de tarefas, as pastas da barra de "
-"tarefas e os itens do Menu Iniciar, incluindo pastas e sua ordem, serão "
-"mantidos."
+"Isso restaurará as configurações da barra de tarefas e do Menu Iniciar. Os "
+"aplicativos fixados na barra de tarefas, as pastas da barra de tarefas e os "
+"itens do Menu Iniciar, incluindo pastas e sua ordem, serão mantidos."
 
 #: src/prefs/preferencesDialogs.js:26 src/prefs/startIconChooser.js:122
 msgid "Cancel"
