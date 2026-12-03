@@ -182,7 +182,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             _('Hover'),
             _('Runs when the pointer rests on the folder')
         );
-        const hoverDurationRow = addSliderRow(actionsGroup, settings, {
+        const hoverDelayRow = addSliderRow(actionsGroup, settings, {
             key: 'app-folder-hover-duration',
             title: _('Hover Delay'),
             subtitle: _('How long the pointer rests on the folder before the action runs'),
@@ -212,7 +212,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 settings.get_string(key) === 'window-action');
             longPressDurationRow.sensitive =
                 settings.get_string('app-folder-long-press-action') !== 'none';
-            hoverDurationRow.sensitive =
+            hoverDelayRow.sensitive =
                 settings.get_string('app-folder-hover-action') !== 'none';
         };
         for (const key of triggerKeys)
@@ -305,7 +305,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             ],
             getValue: () => appFolderPopupHoverAnimation(settings),
         }, connectSettings);
-        const hoverDurationRow = addSliderRow(popupGroup, settings, {
+        const hoverAnimationDurationRow = addSliderRow(popupGroup, settings, {
             key: 'app-folder-popup-hover-animation-duration',
             title: _('Hover Animation Duration'),
             subtitle: _('How long the hover animation takes'),
@@ -410,7 +410,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             animationDurationRow.sensitive =
                 settings.get_string('app-folder-popup-animation') !== 'none';
             const hover = appFolderPopupHoverAnimation(settings);
-            hoverDurationRow.sensitive = hover !== 'none';
+            hoverAnimationDurationRow.sensitive = hover !== 'none';
             hoverZoomRow.visible = hover === 'zoom';
             hoverLiftRow.visible = hover === 'lift';
         };
