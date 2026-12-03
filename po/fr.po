@@ -4389,3 +4389,31 @@ msgstr "Afficher les aperçus des fenêtres minimisées"
 #: src/prefs/locationsGroup.js:87
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "Afficher des miniatures de fenêtres cliquables avant les dossiers, les lecteurs et la corbeille"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr "Commandes multimédia"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr "Affiche les commandes de lecture et le volume sous les aperçus des applications qui lisent des médias."
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr "Précédent"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr "Lire"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr "Suivant"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr "Pause"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr "Volume"

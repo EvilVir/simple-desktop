@@ -69,6 +69,7 @@ src/prefs/startIconChooser.js
 src/panel/panelInteractionController.js
 src/taskbar/taskbarController.js
 src/overflow/trayOverflowController.js
+src/taskbar/previewMediaControls.js
 src/taskbar/windowPreviewController.js
 src/integration/favoritesIntegration.js
 src/windowSwitching/gridAltTabPopup.js

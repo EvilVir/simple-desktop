@@ -4246,3 +4246,31 @@ msgstr "Показывать эскизы свёрнутых окон"
 #: src/prefs/locationsGroup.js:87
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "Показывать кликабельные эскизы окон перед папками, накопителями и корзиной"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr "Управление медиа"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr "Показывать элементы управления воспроизведением и громкостью под эскизами приложений, которые воспроизводят медиа."
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr "Предыдущий"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr "Воспроизвести"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr "Следующий"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr "Пауза"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr "Громкость"

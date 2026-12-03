@@ -19,6 +19,7 @@ const WINDOW_PREVIEW_SETTINGS = [
     'enter-peek-mode-timeout',
     'peek-mode-opacity',
     'preview-middle-click-close',
+    'window-preview-media-controls-enabled',
 ];
 
 export function createWindowPreviewOptionsButton(settings) {
@@ -82,6 +83,11 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             key: 'preview-middle-click-close',
             title: _('Middle-Click Closes the Window'),
             subtitle: _('Close a window by middle-clicking its preview'),
+        }));
+        interactionGroup.add(createSwitchRow(settings, {
+            key: 'window-preview-media-controls-enabled',
+            title: _('Media Controls'),
+            subtitle: _('Show playback controls and volume under previews of apps that play media.'),
         }));
 
         const peekGroup = addGroup({

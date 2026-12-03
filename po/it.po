@@ -4376,3 +4376,31 @@ msgstr "Mostra anteprime delle finestre ridotte a icona"
 #: src/prefs/locationsGroup.js:87
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "Mostra miniature cliccabili delle finestre prima di cartelle, unità e Cestino"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr "Controlli multimediali"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr "Mostra i controlli di riproduzione e il volume sotto le anteprime delle applicazioni che riproducono contenuti multimediali."
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr "Precedente"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr "Riproduci"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr "Successivo"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr "Pausa"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr "Volume"

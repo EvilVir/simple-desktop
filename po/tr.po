@@ -4236,3 +4236,31 @@ msgstr "Küçültülmüş Pencere Önizlemelerini Göster"
 #: src/prefs/locationsGroup.js:87
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "Klasörler, sürücüler ve Çöp Kutusu'ndan önce tıklanabilir pencere küçük resimleri göster"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr "Medya Denetimleri"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr "Medya oynatan uygulamaların önizlemelerinin altında oynatma denetimlerini ve ses düzeyini gösterir."
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr "Önceki"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr "Oynat"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr "Sonraki"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr "Duraklat"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr "Ses"

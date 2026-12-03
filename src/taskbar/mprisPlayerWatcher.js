@@ -1,0 +1,388 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+const MPRIS_NAMESPACE = 'org.mpris.MediaPlayer2';
+const MPRIS_PATH = '/org/mpris/MediaPlayer2';
+const PLAYER_INTERFACE = 'org.mpris.MediaPlayer2.Player';
+const PROPERTIES_INTERFACE = 'org.freedesktop.DBus.Properties';
+const LOAD_RETRY_INTERVAL = 1000;
+const LOAD_RETRY_LIMIT = 3;
+
+function dbusCall(busName, path, iface, method, parameters, cancellable, callback) {
+    Gio.DBus.session.call(
+        busName,
+        path,
+        iface,
+        method,
+        parameters,
+        null,
+        Gio.DBusCallFlags.NONE,
+        -1,
+        cancellable,
+        (connection, result) => {
+            let reply = null;
+            let error = null;
+            try {
+                reply = connection.call_finish(result);
+            } catch (e) {
+                error = e;
+            }
+            callback?.(reply, error);
+        }
+    );
+}
+
+// Explicit signal subscriptions rather than Gio.DBusProxy: a proxy keeps its
+// match rule until the garbage collector finalizes it, which would leave
+// rules behind after the preview closes or the extension is disabled.
+export class MprisPlayer {
+    constructor(busName, onChanged) {
+        this.busName = busName;
+        this.pid = 0;
+        this._onChanged = onChanged;
+        this._cancellable = new Gio.Cancellable();
+        this._root = null;
+        this._player = null;
+        this._listeners = new Map();
+        this._retryId = 0;
+        this._retries = 0;
+        this._subscriptionId = Gio.DBus.session.signal_subscribe(
+            busName,
+            PROPERTIES_INTERFACE,
+            'PropertiesChanged',
+            MPRIS_PATH,
+            null,
+            Gio.DBusSignalFlags.NONE,
+            (_connection, _sender, _path, _iface, _signal, parameters) =>
+                this._onPropertiesChanged(parameters)
+        );
+        this._load();
+        dbusCall(
+            'org.freedesktop.DBus',
+            '/org/freedesktop/DBus',
+            'org.freedesktop.DBus',
+            'GetConnectionUnixProcessID',
+            new GLib.Variant('(s)', [busName]),
+            this._cancellable,
+            (reply, error) => {
+                if (error || !reply)
+                    return;
+                this.pid = reply.deepUnpack()[0];
+                this._changed();
+            }
+        );
+    }
+
+    get ready() {
+        return this._root !== null && this._player !== null;
+    }
+
+    get active() {
+        const status = this._player?.PlaybackStatus;
+        return this.ready && (status === 'Playing' || status === 'Paused');
+    }
+
+    get playing() {
+        return this._player?.PlaybackStatus === 'Playing';
+    }
+
+    get canPlay() {
+        return this._player?.CanPlay === true;
+    }
+
+    get canPause() {
+        return this._player?.CanPause === true;
+    }
+
+    get canGoNext() {
+        return this._player?.CanGoNext === true;
+    }
+
+    get canGoPrevious() {
+        return this._player?.CanGoPrevious === true;
+    }
+
+    get volume() {
+        const volume = this._player?.Volume;
+        return typeof volume === 'number' ? volume : null;
+    }
+
+    get desktopEntry() {
+        return this._root?.DesktopEntry ?? '';
+    }
+
+    get identity() {
+        return this._root?.Identity ?? '';
+    }
+
+    get title() {
+        const title = this._player?.Metadata?.['xesam:title'];
+        return typeof title === 'string' ? title : '';
+    }
+
+    get artist() {
+        const artist = this._player?.Metadata?.['xesam:artist'];
+        if (Array.isArray(artist))
+            return artist.filter(name => typeof name === 'string').join(', ');
+        return typeof artist === 'string' ? artist : '';
+    }
+
+    subscribe(owner, callback) {
+        this._listeners.set(owner, callback);
+    }
+
+    unsubscribe(owner) {
+        this._listeners?.delete(owner);
+    }
+
+    playPause() {
+        this._invoke('PlayPause');
+    }
+
+    next() {
+        this._invoke('Next');
+    }
+
+    previous() {
+        this._invoke('Previous');
+    }
+
+    setVolume(volume) {
+        if (!this._player)
+            return;
+
+        const value = Math.max(0, volume);
+        this._player.Volume = value;
+        dbusCall(
+            this.busName,
+            MPRIS_PATH,
+            PROPERTIES_INTERFACE,
+            'Set',
+            new GLib.Variant('(ssv)', [
+                PLAYER_INTERFACE,
+                'Volume',
+                new GLib.Variant('d', value),
+            ]),
+            this._cancellable,
+            null
+        );
+    }
+
+    destroy() {
+        this._cancellable.cancel();
+        this._cancellable = null;
+        if (this._retryId)
+            GLib.Source.remove(this._retryId);
+        this._retryId = 0;
+        Gio.DBus.session.signal_unsubscribe(this._subscriptionId);
+        this._subscriptionId = 0;
+        this._listeners.clear();
+        this._listeners = null;
+        this._onChanged = null;
+        this._root = null;
+        this._player = null;
+    }
+
+    _invoke(method) {
+        dbusCall(
+            this.busName,
+            MPRIS_PATH,
+            PLAYER_INTERFACE,
+            method,
+            null,
+            this._cancellable,
+            null
+        );
+    }
+
+    _load() {
+        this._loadInterface(MPRIS_NAMESPACE, properties => {
+            this._root = properties;
+        });
+        this._loadInterface(PLAYER_INTERFACE, properties => {
+            this._player = properties;
+        });
+    }
+
+    _loadInterface(iface, apply) {
+        dbusCall(
+            this.busName,
+            MPRIS_PATH,
+            PROPERTIES_INTERFACE,
+            'GetAll',
+            new GLib.Variant('(s)', [iface]),
+            this._cancellable,
+            (reply, error) => {
+                if (error) {
+                    if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        this._scheduleRetry();
+                    return;
+                }
+                apply({...reply.recursiveUnpack()[0]});
+                this._changed();
+            }
+        );
+    }
+
+    // Some players claim their bus name a moment before exporting the object.
+    _scheduleRetry() {
+        if (this._retryId || this._retries >= LOAD_RETRY_LIMIT)
+            return;
+
+        this._retries++;
+        this._retryId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            LOAD_RETRY_INTERVAL,
+            () => {
+                this._retryId = 0;
+                if (!this._root)
+                    this._loadInterface(MPRIS_NAMESPACE, p => (this._root = p));
+                if (!this._player)
+                    this._loadInterface(PLAYER_INTERFACE, p => (this._player = p));
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _onPropertiesChanged(parameters) {
+        const [iface, changed, invalidated] = parameters.recursiveUnpack();
+        const target = iface === PLAYER_INTERFACE
+            ? this._player
+            : iface === MPRIS_NAMESPACE ? this._root : null;
+        if (!target)
+            return;
+
+        Object.assign(target, changed);
+        for (const name of invalidated)
+            delete target[name];
+        this._changed();
+    }
+
+    _changed() {
+        this._onChanged?.(this);
+        for (const callback of [...this._listeners.values()])
+            callback(this);
+    }
+}
+
+// Tracks every MPRIS player on the session bus. Nothing is created per hover:
+// the watcher lives while at least one preview controller wants media controls.
+class MprisPlayerWatcher {
+    constructor() {
+        this._players = new Map();
+        this._listeners = new Map();
+        this._activeSignature = '';
+        this._cancellable = new Gio.Cancellable();
+        this._ownerChangedId = Gio.DBus.session.signal_subscribe(
+            'org.freedesktop.DBus',
+            'org.freedesktop.DBus',
+            'NameOwnerChanged',
+            '/org/freedesktop/DBus',
+            MPRIS_NAMESPACE,
+            Gio.DBusSignalFlags.MATCH_ARG0_NAMESPACE,
+            (_connection, _sender, _path, _iface, _signal, parameters) => {
+                const [name, oldOwner, newOwner] = parameters.deepUnpack();
+                this._onNameOwnerChanged(name, oldOwner, newOwner);
+            }
+        );
+        dbusCall(
+            'org.freedesktop.DBus',
+            '/org/freedesktop/DBus',
+            'org.freedesktop.DBus',
+            'ListNames',
+            null,
+            this._cancellable,
+            (reply, error) => {
+                if (error || !reply)
+                    return;
+                for (const name of reply.deepUnpack()[0])
+                    this._addPlayer(name);
+            }
+        );
+    }
+
+    get players() {
+        return [...this._players.values()].filter(player => player.active);
+    }
+
+    subscribe(owner, callback) {
+        this._listeners.set(owner, callback);
+    }
+
+    unsubscribe(owner) {
+        this._listeners.delete(owner);
+    }
+
+    destroy() {
+        this._cancellable.cancel();
+        this._cancellable = null;
+        Gio.DBus.session.signal_unsubscribe(this._ownerChangedId);
+        this._ownerChangedId = 0;
+        for (const player of this._players.values())
+            player.destroy();
+        this._players.clear();
+        this._players = null;
+        this._listeners.clear();
+        this._listeners = null;
+    }
+
+    _addPlayer(name) {
+        if (!name.startsWith(`${MPRIS_NAMESPACE}.`) || this._players.has(name))
+            return;
+
+        this._players.set(name, new MprisPlayer(name, () => this._playerChanged()));
+    }
+
+    _removePlayer(name) {
+        const player = this._players.get(name);
+        if (!player)
+            return;
+
+        this._players.delete(name);
+        player.destroy();
+        this._playerChanged();
+    }
+
+    _onNameOwnerChanged(name, oldOwner, newOwner) {
+        if (oldOwner)
+            this._removePlayer(name);
+        if (newOwner)
+            this._addPlayer(name);
+    }
+
+    // Listeners only hear about players coming and going or starting and
+    // stopping; per-player state updates reach the controls directly.
+    _playerChanged() {
+        const signature = this.players
+            .map(player => `${player.busName}:${player.pid}`)
+            .sort()
+            .join('|');
+        if (signature === this._activeSignature)
+            return;
+
+        this._activeSignature = signature;
+        for (const callback of [...this._listeners.values()])
+            callback();
+    }
+}
+
+let sharedWatcher = null;
+const sharedWatcherOwners = new Set();
+
+export function acquireMprisPlayerWatcher(owner) {
+    sharedWatcherOwners.add(owner);
+    sharedWatcher ??= new MprisPlayerWatcher();
+    return sharedWatcher;
+}
+
+export function releaseMprisPlayerWatcher(owner) {
+    sharedWatcherOwners.delete(owner);
+    if (sharedWatcherOwners.size > 0 || !sharedWatcher)
+        return;
+
+    sharedWatcher.destroy();
+    sharedWatcher = null;
+}

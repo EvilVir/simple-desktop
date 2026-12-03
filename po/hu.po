@@ -4279,3 +4279,31 @@ msgstr "Kis méretre állított ablakok előnézetének megjelenítése"
 #: src/prefs/locationsGroup.js:87
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "Kattintható ablakbélyegképek megjelenítése a mappák, a meghajtók és a Kuka előtt"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr "Médiavezérlők"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr "Lejátszásvezérlők és hangerő megjelenítése a médiát lejátszó alkalmazások előnézete alatt."
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr "Előző"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr "Lejátszás"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr "Következő"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr "Szünet"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr "Hangerő"

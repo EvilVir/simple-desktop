@@ -912,7 +912,7 @@
 }
 
 .simple-taskbar-preview-scroll {
-    max-height: 220px;
+    max-height: 300px;
 }
 
 .simple-taskbar-preview-scroll StScrollBar {
@@ -1031,6 +1031,87 @@
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
     .simple-taskbar-preview-title {
     color: #202124;
+}
+
+.simple-taskbar-preview-media-row {
+    padding: 0 6px 8px;
+}
+
+.simple-taskbar-preview-media {
+    padding: 0 6px 8px;
+    spacing: 2px;
+}
+
+.simple-taskbar-preview-media-title {
+    padding: 0 4px;
+    font-size: 9pt;
+}
+
+.simple-taskbar-preview-media-controls {
+    spacing: 2px;
+}
+
+.simple-taskbar-preview-media-button {
+    padding: 4px;
+    border-radius: 999px;
+}
+
+.simple-taskbar-preview-media-volume {
+    spacing: 4px;
+    padding-left: 6px;
+}
+
+.simple-taskbar-preview-media-slider {
+    min-width: 60px;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-title,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-icon {
+    color: #f4f4f4;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-title,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-icon {
+    color: #202124;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:active {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:active {
+    background-color: rgba(26, 36, 52, 0.12);
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:insensitive {
+    color: rgba(244, 244, 244, 0.32);
+    background-color: transparent;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:insensitive {
+    color: rgba(32, 33, 36, 0.32);
+    background-color: transparent;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-slider {
+    -barlevel-background-color: rgba(26, 36, 52, 0.18);
 }
 
 .simple-taskbar-preview-close {

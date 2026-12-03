@@ -4349,3 +4349,31 @@ msgstr "Vorschauen minimierter Fenster anzeigen"
 #: src/prefs/locationsGroup.js:87
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "Anklickbare Fenstervorschaubilder vor Ordnern, Laufwerken und dem Papierkorb anzeigen"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr "Mediensteuerung"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr "Zeigt Wiedergabesteuerung und Lautstärke unter den Vorschauen von Anwendungen an, die Medien abspielen."
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr "Vorheriger Titel"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr "Wiedergabe"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr "Nächster Titel"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr "Pause"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr "Lautstärke"

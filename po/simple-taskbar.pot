@@ -3945,3 +3945,31 @@ msgstr ""
 #: src/prefs/settingsSearchController.js:141
 msgid "Try a different search"
 msgstr ""
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr ""
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr ""
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr ""
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr ""
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr ""
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr ""
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr ""

@@ -4117,3 +4117,31 @@ msgstr "显示最小化窗口预览"
 #: src/prefs/locationsGroup.js:87
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "在文件夹、驱动器和回收站之前显示可点击的窗口缩略图"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Media Controls"
+msgstr "媒体控制"
+
+#: src/prefs/windowPreviewDialog.js
+msgid "Show playback controls and volume under previews of apps that play media."
+msgstr "在播放媒体的应用的预览下方显示播放控制和音量。"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Previous"
+msgstr "上一个"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Play"
+msgstr "播放"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Next"
+msgstr "下一个"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Pause"
+msgstr "暂停"
+
+#: src/taskbar/previewMediaControls.js
+msgid "Volume"
+msgstr "音量"
