@@ -478,6 +478,14 @@ export class TaskbarController {
         this._dragController.removeListener(listener);
     }
 
+    addDragBeginListener(listener) {
+        this._dragController.addBeginListener(listener);
+    }
+
+    removeDragBeginListener(listener) {
+        this._dragController.removeBeginListener(listener);
+    }
+
     isTaskbarItemDraggable(item) {
         return this._dragIsEnabled(item);
     }

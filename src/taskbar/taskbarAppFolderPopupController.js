@@ -69,6 +69,7 @@ export class TaskbarAppFolderPopupController {
         this._followLaterId = 0;
         this._raisedLaterId = 0;
         this._reopening = false;
+        this._holdingAnimations = false;
     }
 
     get isOpen() {
@@ -109,8 +110,10 @@ export class TaskbarAppFolderPopupController {
         const previews = this._getPreviewController();
         previews.hideTooltip(false);
         previews.hide();
-        if (!this._reopening)
+        if (!this._reopening) {
             this._taskbarController.holdHoverAnimations();
+            this._holdingAnimations = true;
+        }
 
         const surface = {
             sourceItem: item,
@@ -165,7 +168,7 @@ export class TaskbarAppFolderPopupController {
         this._clearFollow();
         this._clearRaisedSync();
         if (!this._reopening)
-            this._taskbarController.releaseHoverAnimations();
+            this._releaseAnimations();
         this._getPreviewController().hide();
         this._getPreviewController().hideTooltip(false);
         for (const {item} of surface.members) {
@@ -207,6 +210,13 @@ export class TaskbarAppFolderPopupController {
     }
 
     _connectOpenSignals(surface) {
+        // Dragging the folder icon itself moves the folder, so its popup goes
+        // away like it does for any other press elsewhere.
+        surface.dragBeginListener = item => {
+            if (item === surface.sourceItem)
+                this.close(false);
+        };
+        this._taskbarController.addDragBeginListener(surface.dragBeginListener);
         global.stage.connectObject('captured-event', (_stage, event) =>
             this._onCapturedEvent(surface, event), this);
         Main.overview.connectObject('showing', () => this.close(), this);
@@ -252,6 +262,10 @@ export class TaskbarAppFolderPopupController {
     }
 
     _disconnectOpenSignals(surface) {
+        this._taskbarController.removeDragBeginListener(
+            surface.dragBeginListener
+        );
+        surface.dragBeginListener = null;
         global.stage.disconnectObject(this);
         Main.overview.disconnectObject(this);
         global.display.disconnectObject(this);
@@ -293,6 +307,16 @@ export class TaskbarAppFolderPopupController {
 
             this.close();
             return Clutter.EVENT_STOP;
+        }
+
+        if (type === Clutter.EventType.MOTION && this._holdingAnimations) {
+            const [x, y] = event.get_coords();
+            if (!this.isPointerInPopupRegion(x, y) &&
+                !this._targetIsInside(
+                    surface,
+                    global.stage.get_event_actor(event)
+                ))
+                this._releaseAnimations();
         }
 
         if (type !== Clutter.EventType.BUTTON_PRESS &&
@@ -1351,7 +1375,18 @@ export class TaskbarAppFolderPopupController {
         this._open(sourceItem, anchorRect, false);
         this._reopening = false;
         if (!this._surface)
-            this._taskbarController.releaseHoverAnimations();
+            this._releaseAnimations();
+    }
+
+    // The bar animation is held only while the pointer is in the popup region.
+    // A popup that stays open must not freeze the bar once the pointer is
+    // somewhere else.
+    _releaseAnimations() {
+        if (!this._holdingAnimations)
+            return;
+
+        this._holdingAnimations = false;
+        this._taskbarController.releaseHoverAnimations();
     }
 
     _queueDestroy() {
