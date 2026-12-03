@@ -1357,10 +1357,6 @@
         <choice value="duo"/>
         <choice value="lead"/>
         <choice value="coverflow"/>
-        <choice value="coverflow-ltr"/>
-        <choice value="coverflow-rtl"/>
-        <choice value="coverflow-ttb"/>
-        <choice value="coverflow-btt"/>
       </choices>
       <default>'grid'</default>
       <summary>Style of the application folder icon</summary>

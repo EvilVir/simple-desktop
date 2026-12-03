@@ -36,7 +36,6 @@ function slot(app, x, y, size, params = {}) {
         opacity: 1,
         rotationZ: 0,
         tilt: 0,
-        tiltAxis: 'y',
         pivotX: 0.5,
         pivotY: 0.5,
         ...params,
@@ -130,68 +129,27 @@ const STYLE_LAYOUTS = {
             return [...sides, slot(0, 0.22, 0.22, 0.56)];
         },
     },
-    'coverflow-ltr': shelfLayout('y', 1),
-    'coverflow-rtl': shelfLayout('y', -1),
-    'coverflow-ttb': shelfLayout('x', 1),
-    'coverflow-btt': shelfLayout('x', -1),
 };
 
-// Cards tilted the same way and receding in one direction, the first app at
-// the front. A positive direction recedes towards the right or the bottom.
-function shelfLayout(axis, direction) {
-    return {
-        maxApps: 5,
-        slots: count => {
-            const slots = [];
-            for (let depth = count - 1; depth >= 0; depth--) {
-                const size = 0.72 - 0.06 * depth;
-                const along = direction > 0
-                    ? 0.1 + 0.17 * depth
-                    : 0.9 - 0.17 * depth - size;
-                const across = 0.5 - size / 2;
-                const pivot = direction > 0 ? 0 : 1;
-                slots.push(axis === 'y'
-                    ? slot(depth, along, across, size, {pivotX: pivot})
-                    : slot(depth, across, along, size, {pivotY: pivot}));
-                Object.assign(slots.at(-1), {
-                    tilt: direction * TILT_ANGLE,
-                    tiltAxis: axis,
-                    opacity: 1 - 0.12 * depth,
-                });
-            }
-            return slots;
-        },
-    };
-}
-
-// A tilted icon turns around its pivot edge and is projected towards one
-// centre of perspective in the middle of the tile, so every icon of the
-// composition shares the same vanishing point and keeps its proportions.
-// The 'y' axis turns the icon left or right, the 'x' axis up or down; the
-// vertical case is the horizontal one with the coordinates swapped.
-function tiltPoint([x, y], iconSlot, edge, center, distance) {
-    const swap = iconSlot.tiltAxis === 'x';
-    const [along, across] = swap ? [y, x] : [x, y];
-    const [centerAlong, centerAcross] = swap
-        ? [center[1], center[0]]
-        : center;
+// A tilted icon turns left or right around its pivot edge and is projected
+// towards one centre of perspective in the middle of the tile, so every icon
+// of the composition shares the same vanishing point and keeps its
+// proportions.
+function tiltPoint([x, y], iconSlot, edge, [centerX, centerY], distance) {
     const angle = iconSlot.tilt * Math.PI / 180;
-    const offset = along - edge;
+    const offset = x - edge;
     const w = 1 + offset * Math.sin(angle) / distance;
-    const projected = [
-        centerAlong + (edge + offset * Math.cos(angle) - centerAlong) / w,
-        centerAcross + (across - centerAcross) / w,
+    return [
+        centerX + (edge + offset * Math.cos(angle) - centerX) / w,
+        centerY + (y - centerY) / w,
     ];
-    return swap ? projected.reverse() : projected;
 }
 
 function slotCorners(iconSlot) {
     const {x, y, size} = iconSlot;
     const corners = [[x, y], [x + size, y], [x, y + size], [x + size, y + size]];
     if (iconSlot.tilt) {
-        const edge = iconSlot.tiltAxis === 'x'
-            ? y + iconSlot.pivotY * size
-            : x + iconSlot.pivotX * size;
+        const edge = x + iconSlot.pivotX * size;
         return corners.map(point => tiltPoint(point, iconSlot, edge,
             [0.5, 0.5], PERSPECTIVE_DISTANCE));
     }
@@ -238,15 +196,6 @@ function tiltMatrix(iconSlot, extent, centerX, centerY, distance) {
     const angle = iconSlot.tilt * Math.PI / 180;
     const k = Math.sin(angle) / distance;
     const cos = Math.cos(angle);
-    if (iconSlot.tiltAxis === 'x') {
-        const edge = iconSlot.pivotY * extent;
-        return new Graphene.Matrix().init_from_float([
-            1, 0, 0, 0,
-            centerX * k, cos + centerY * k, 0, k,
-            0, 0, 1, 0,
-            -centerX * edge * k, edge * (1 - cos) - centerY * edge * k, 0, 1 - edge * k,
-        ]);
-    }
     const edge = iconSlot.pivotX * extent;
     return new Graphene.Matrix().init_from_float([
         cos + centerX * k, centerY * k, 0, k,
