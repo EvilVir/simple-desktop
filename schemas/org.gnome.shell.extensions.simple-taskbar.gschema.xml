@@ -1612,6 +1612,23 @@
       <default>15</default>
       <summary>Percentage of transparency of the application folder popup background</summary>
     </key>
+    <key name="app-folder-popup-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom border color for the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Border color of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the application folder popup border</summary>
+    </key>
+    <key name="app-folder-keep-icon-highlight" type="b">
+      <default>true</default>
+      <summary>Keep the folder icon highlighted while its popup is open</summary>
+    </key>
     <key name="app-folder-popup-blur-enabled" type="b">
       <default>false</default>
       <summary>Blur behind the application folder popup</summary>

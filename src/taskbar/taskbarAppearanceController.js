@@ -388,6 +388,16 @@ export class TaskbarAppearanceController {
     }
 
     syncClassicHighlight(item) {
+        this._syncHighlightLayers(item);
+        if (!item._taskbarHighlightSuppressed)
+            return;
+
+        item._taskbarGlass.opacity = 0;
+        item._taskbarClassicHover.opacity = 0;
+        item._taskbarClassicFocus.opacity = 0;
+    }
+
+    _syncHighlightLayers(item) {
         const classic = this._settings.get_string(
             'taskbar-highlight-style'
         ) === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;

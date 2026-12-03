@@ -163,7 +163,7 @@ function outlineOffsets(radius, devicePixels) {
 
 // The outline is composed on the CPU with Cairo so that the transparent gap
 // does not depend on how a GPU driver handles offscreen alpha.
-function loadIconPixbuf(theme, gicon, size) {
+function loadIconPixbuf(theme, gicon, size, colors) {
     const flags = St.IconLookupFlags.FORCE_SIZE;
     const lookups = [];
     if (gicon && !(gicon instanceof Gio.BytesIcon))
@@ -171,7 +171,11 @@ function loadIconPixbuf(theme, gicon, size) {
     lookups.push(() => theme.lookup_icon_for_scale(FALLBACK_ICON_NAME, size, 1, flags));
     for (const lookup of lookups) {
         try {
-            const pixbuf = lookup()?.load_icon();
+            const info = lookup();
+            // load_icon() leaves symbolic icons black; St.Icon recolours them.
+            const pixbuf = info?.is_symbolic()
+                ? info.load_symbolic(colors)[0]
+                : info?.load_icon();
             if (pixbuf)
                 return pixbuf;
         } catch {
@@ -505,7 +509,9 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         let pixbuf = gicon instanceof Gio.BytesIcon
             ? loadBytesPixbuf(gicon, size)
             : null;
-        pixbuf ??= loadIconPixbuf(this._iconTheme, gicon, size);
+        pixbuf ??= loadIconPixbuf(
+            this._iconTheme, gicon, size, this.get_theme_node().get_icon_colors()
+        );
         const source = pixbuf
             ? {size, pixbuf, mask: maskSurface(pixbuf)}
             : null;
