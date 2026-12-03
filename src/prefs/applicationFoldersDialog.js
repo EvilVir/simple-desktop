@@ -53,6 +53,10 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-gradient-color',
     'app-folder-popup-gradient-direction',
     'app-folder-popup-transparency',
+    'app-folder-popup-border-custom-color-enabled',
+    'app-folder-popup-border-color',
+    'app-folder-popup-border-transparency',
+    'app-folder-keep-icon-highlight',
     'app-folder-popup-blur-enabled',
     'app-folder-popup-blur-mode',
     'app-folder-popup-blur-radius',
@@ -201,10 +205,16 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             unit: '%',
         }, connectSettings);
 
-        const popupGroup = addGroup({
-            title: _('Popup'),
+        iconGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-keep-icon-highlight',
+            title: _('Keep Folder Highlighted'),
+            subtitle: _('Keep the folder icon highlighted while its popup is open'),
+        }));
+
+        const layoutGroup = addGroup({
+            title: _('Popup Layout'),
         });
-        addComboRow(popupGroup, settings, {
+        addComboRow(layoutGroup, settings, {
             key: 'app-folder-popup-layout',
             title: _('Layout'),
             subtitle: _('How applications are arranged in the folder popup'),
@@ -213,7 +223,110 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 {value: 'list', label: _('List')},
             ],
         }, connectSettings);
-        addComboRow(popupGroup, settings, {
+        addSliderRow(layoutGroup, settings, {
+            key: 'app-folder-popup-icon-size',
+            title: _('Icon Size'),
+            subtitle: _('Size of the applications compared to the panel icons'),
+            lower: 50,
+            upper: 200,
+            unit: '%',
+        }, connectSettings);
+        addSliderRow(layoutGroup, settings, {
+            key: 'app-folder-popup-gap',
+            title: _('Distance From Icon'),
+            subtitle: _('Space between the folder icon and its popup'),
+            lower: 0,
+            upper: 48,
+            unit: 'px',
+        }, connectSettings);
+        layoutGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-show-app-names',
+            title: _('Show App Names'),
+            subtitle: _('Show the application names next to their icons'),
+        }));
+        layoutGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-show-folder-name',
+            title: _('Show Folder Name'),
+            subtitle: _('Show the folder name at the top of the popup'),
+        }));
+
+        const appearanceGroup = addGroup({
+            title: _('Popup Appearance'),
+        });
+        appearanceGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-custom-color-enabled',
+            title: _('Custom Background Color'),
+            subtitle: _('Use a chosen color instead of the light or dark theme color'),
+        }));
+        const colorRow = addColorRow(appearanceGroup, settings, {
+            key: 'app-folder-popup-color',
+            title: _('Background Color'),
+        }, connectSettings);
+        const gradientRows = addGradientRows(appearanceGroup, settings, connectSettings, {
+            enabledKey: 'app-folder-popup-gradient-enabled',
+            colorKey: 'app-folder-popup-gradient-color',
+            directionKey: 'app-folder-popup-gradient-direction',
+            title: _('Use Gradient'),
+            subtitle: _('Blend the background color with a second color'),
+            colorTitle: _('Gradient Color'),
+            directionTitle: _('Gradient Direction'),
+        });
+        addSliderRow(appearanceGroup, settings, {
+            key: 'app-folder-popup-transparency',
+            title: _('Background Transparency'),
+            subtitle: _('How see-through the folder popup is'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        appearanceGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-border-custom-color-enabled',
+            title: _('Custom Border Color'),
+            subtitle: _('Use a chosen color instead of the light or dark theme border'),
+        }));
+        const borderColorRow = addColorRow(appearanceGroup, settings, {
+            key: 'app-folder-popup-border-color',
+            title: _('Border Color'),
+        }, connectSettings);
+        const borderTransparencyRow = addSliderRow(appearanceGroup, settings, {
+            key: 'app-folder-popup-border-transparency',
+            title: _('Border Transparency'),
+            subtitle: _('How see-through the folder popup border is'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        appearanceGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-blur-enabled',
+            title: _('Blur'),
+            subtitle: _('Blur the content behind the folder popup'),
+        }));
+        const blurModeRow = addComboRow(appearanceGroup, settings, {
+            key: 'app-folder-popup-blur-mode',
+            title: _('Blur Mode'),
+            subtitle: _('Choose what is blurred behind the folder popup'),
+            choices: [
+                {value: 'static', label: _('Static (wallpaper only)')},
+                {value: 'dynamic', label: _('Dynamic (windows behind too)')},
+            ],
+        }, connectSettings);
+        const blurRadiusRow = addSliderRow(appearanceGroup, settings, {
+            key: 'app-folder-popup-blur-radius',
+            title: _('Blur Amount'),
+            subtitle: _('Blur strength in pixels'),
+            lower: 1,
+            upper: 100,
+        }, connectSettings);
+        appearanceGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-highlight-enabled',
+            title: _('Highlight Items'),
+            subtitle: _('Show the hover and focus highlight on apps in the popup'),
+        }));
+
+        const animationGroup = addGroup({
+            title: _('Popup Animation'),
+        });
+        addComboRow(animationGroup, settings, {
             key: 'app-folder-popup-animation',
             title: _('Open and Close Animation'),
             subtitle: _('Animation used when the folder popup opens and closes'),
@@ -225,7 +338,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 {value: 'pop', label: _('Pop')},
             ],
         }, connectSettings);
-        const animationDurationRow = addSliderRow(popupGroup, settings, {
+        const animationDurationRow = addSliderRow(animationGroup, settings, {
             key: 'app-folder-popup-animation-duration',
             title: _('Animation Duration'),
             subtitle: _('How long the folder popup takes to open and close'),
@@ -234,23 +347,33 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             step: 10,
             unit: 'ms',
         }, connectSettings);
-        addSliderRow(popupGroup, settings, {
-            key: 'app-folder-popup-gap',
-            title: _('Distance From Icon'),
-            subtitle: _('Space between the folder icon and its popup'),
-            lower: 0,
-            upper: 48,
-            unit: 'px',
-        }, connectSettings);
-        addSliderRow(popupGroup, settings, {
-            key: 'app-folder-popup-icon-size',
-            title: _('Icon Size'),
-            subtitle: _('Size of the applications compared to the panel icons'),
-            lower: 50,
+        animationGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-hover-zoom-enabled',
+            title: _('Hover Zoom'),
+            subtitle: _('Enlarge the application under the pointer'),
+        }));
+        const hoverZoomRow = addSliderRow(animationGroup, settings, {
+            key: 'app-folder-popup-hover-zoom',
+            title: _('Hover Zoom Size'),
+            subtitle: _('How much the application under the pointer is enlarged'),
+            lower: 100,
             upper: 200,
             unit: '%',
         }, connectSettings);
-        const hoverDurationRow = addSliderRow(popupGroup, settings, {
+        animationGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-hover-lift-enabled',
+            title: _('Hover Lift'),
+            subtitle: _('Raise the application under the pointer'),
+        }));
+        const hoverLiftRow = addSliderRow(animationGroup, settings, {
+            key: 'app-folder-popup-hover-lift',
+            title: _('Hover Lift Height'),
+            subtitle: _('How far the application under the pointer is raised'),
+            lower: 0,
+            upper: 24,
+            unit: 'px',
+        }, connectSettings);
+        const hoverDurationRow = addSliderRow(animationGroup, settings, {
             key: 'app-folder-popup-hover-animation-duration',
             title: _('Hover Animation Duration'),
             subtitle: _('How long the hover animations take'),
@@ -259,108 +382,6 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             step: 10,
             unit: 'ms',
         }, connectSettings);
-        popupGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-highlight-enabled',
-            title: _('Highlight Items'),
-            subtitle: _('Show the hover and focus highlight on apps in the popup'),
-        }));
-        popupGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-show-app-names',
-            title: _('Show App Names'),
-            subtitle: _('Show the application names next to their icons'),
-        }));
-        popupGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-show-folder-name',
-            title: _('Show Folder Name'),
-            subtitle: _('Show the folder name at the top of the popup'),
-        }));
-
-        const zoomGroup = addGroup({
-            title: _('Zoom'),
-        });
-        zoomGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-hover-zoom-enabled',
-            title: _('Zoom Applications'),
-            subtitle: _('Enlarge the application under the pointer'),
-        }));
-        const hoverZoomRow = addSliderRow(zoomGroup, settings, {
-            key: 'app-folder-popup-hover-zoom',
-            title: _('Zoom Size'),
-            subtitle: _('How much the application under the pointer is enlarged'),
-            lower: 100,
-            upper: 200,
-            unit: '%',
-        }, connectSettings);
-
-        const liftGroup = addGroup({
-            title: _('Lift'),
-        });
-        liftGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-hover-lift-enabled',
-            title: _('Lift Applications'),
-            subtitle: _('Raise the application under the pointer'),
-        }));
-        const hoverLiftRow = addSliderRow(liftGroup, settings, {
-            key: 'app-folder-popup-hover-lift',
-            title: _('Lift Height'),
-            subtitle: _('How far the application under the pointer is raised'),
-            lower: 0,
-            upper: 24,
-            unit: 'px',
-        }, connectSettings);
-
-        const backgroundGroup = addGroup({
-            title: _('Background'),
-        });
-        const colorSwitch = createSwitchRow(settings, {
-            key: 'app-folder-popup-custom-color-enabled',
-            title: _('Custom Color'),
-            subtitle: _('Use a chosen color instead of the light or dark theme color'),
-        });
-        backgroundGroup.add(colorSwitch);
-        const colorRow = addColorRow(backgroundGroup, settings, {
-            key: 'app-folder-popup-color',
-            title: _('Background Color'),
-        }, connectSettings);
-        const gradientRows = addGradientRows(backgroundGroup, settings, connectSettings, {
-            enabledKey: 'app-folder-popup-gradient-enabled',
-            colorKey: 'app-folder-popup-gradient-color',
-            directionKey: 'app-folder-popup-gradient-direction',
-            title: _('Use Gradient'),
-            subtitle: _('Blend the background color with a second color'),
-            colorTitle: _('Gradient Color'),
-            directionTitle: _('Gradient Direction'),
-        });
-        addSliderRow(backgroundGroup, settings, {
-            key: 'app-folder-popup-transparency',
-            title: _('Transparency'),
-            subtitle: _('How see-through the folder popup is'),
-            lower: 0,
-            upper: 100,
-            unit: '%',
-        }, connectSettings);
-        const blurSwitch = createSwitchRow(settings, {
-            key: 'app-folder-popup-blur-enabled',
-            title: _('Blur'),
-            subtitle: _('Blur the content behind the folder popup'),
-        });
-        backgroundGroup.add(blurSwitch);
-        const blurModeRow = addComboRow(backgroundGroup, settings, {
-            key: 'app-folder-popup-blur-mode',
-            title: _('Blur Mode'),
-            subtitle: _('Choose what is blurred behind the folder popup'),
-            choices: [
-                {value: 'static', label: _('Static (wallpaper only)')},
-                {value: 'dynamic', label: _('Dynamic (windows behind too)')},
-            ],
-        }, connectSettings);
-        const blurRadiusRow = addSliderRow(backgroundGroup, settings, {
-            key: 'app-folder-popup-blur-radius',
-            title: _('Blur Amount'),
-            subtitle: _('Blur strength in pixels'),
-            lower: 1,
-            upper: 100,
-        }, connectSettings);
 
         const syncSensitivity = () => {
             const customColor =
@@ -368,6 +389,11 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             const gradient = customColor &&
                 settings.get_boolean('app-folder-popup-gradient-enabled');
             colorRow.sensitive = customColor;
+            const customBorder = settings.get_boolean(
+                'app-folder-popup-border-custom-color-enabled'
+            );
+            borderColorRow.sensitive = customBorder;
+            borderTransparencyRow.sensitive = customBorder;
             gradientRows.switchRow.sensitive = customColor;
             gradientRows.colorRow.sensitive = gradient;
             gradientRows.directionRow.sensitive = gradient;
@@ -393,6 +419,11 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         connectSettings(
             settings,
             'changed::app-folder-popup-gradient-enabled',
+            syncSensitivity
+        );
+        connectSettings(
+            settings,
+            'changed::app-folder-popup-border-custom-color-enabled',
             syncSensitivity
         );
         connectSettings(
