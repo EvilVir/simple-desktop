@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:44+0100\n"
+"POT-Creation-Date: 2026-12-04 00:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,12 +41,12 @@ msgid "Right"
 msgstr ""
 
 #: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:90
-#: src/taskbar/taskbarAppMenu.js:416
+#: src/taskbar/taskbarAppMenu.js:225
 msgid "Taskbar"
 msgstr ""
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:416
+#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:225
 msgid "Dock"
 msgstr ""
 
@@ -173,7 +173,7 @@ msgid "Minimize Window"
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:56
+#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:31
 msgid "Quit"
 msgstr ""
 
@@ -301,49 +301,49 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:119
 #: src/prefs/applicationFoldersDialog.js:326
-#: src/taskbar/taskbarAppFolderMenu.js:18
+#: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:120
-#: src/taskbar/taskbarAppFolderMenu.js:19
+#: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "Stack"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:121
-#: src/taskbar/taskbarAppFolderMenu.js:20
+#: src/taskbar/taskbarAppFolderMenu.js:26
 msgid "Fan"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:122
-#: src/taskbar/taskbarAppFolderMenu.js:21
+#: src/taskbar/taskbarAppFolderMenu.js:27
 msgid "Fan (Two Icons)"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:123
-#: src/taskbar/taskbarAppFolderMenu.js:22
+#: src/taskbar/taskbarAppFolderMenu.js:28
 msgid "Duo"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:124
-#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:29
 msgid "Center Stack"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:125
-#: src/taskbar/taskbarAppFolderMenu.js:24
+#: src/taskbar/taskbarAppFolderMenu.js:30
 msgid "Lead"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:126
-#: src/taskbar/taskbarAppFolderMenu.js:25
+#: src/taskbar/taskbarAppFolderMenu.js:31
 msgid "First Icon"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:132
 #: src/prefs/applicationFoldersDialog.js:226
 #: src/prefs/applicationFoldersDialog.js:633
-#: src/taskbar/taskbarAppFolderMenu.js:32
+#: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Open Folder"
 msgstr ""
 
@@ -358,7 +358,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:135
 #: src/prefs/applicationFoldersDialog.js:227
 #: src/prefs/applicationFoldersDialog.js:634
-#: src/taskbar/taskbarAppFolderMenu.js:33
+#: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Nothing"
 msgstr ""
 
@@ -434,7 +434,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:223
 #: src/prefs/applicationFoldersDialog.js:629
-#: src/taskbar/taskbarAppFolderMenu.js:92
+#: src/taskbar/taskbarAppFolderMenu.js:117
 msgid "When No Apps Are Running"
 msgstr ""
 
@@ -444,7 +444,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:228
 #: src/prefs/applicationFoldersDialog.js:635
-#: src/taskbar/taskbarAppFolderMenu.js:34
+#: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Open First App"
 msgstr ""
 
@@ -747,7 +747,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:596
-#: src/taskbar/taskbarAppFolderMenu.js:102
+#: src/taskbar/taskbarAppFolderMenu.js:127
 msgid "Remove Folder"
 msgstr ""
 
@@ -760,7 +760,7 @@ msgid "Name"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:617
-#: src/taskbar/taskbarAppFolderMenu.js:82
+#: src/taskbar/taskbarAppFolderMenu.js:107
 msgid "Icon Style"
 msgstr ""
 
@@ -770,8 +770,8 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:620
 #: src/prefs/applicationFoldersDialog.js:632
-#: src/taskbar/taskbarAppFolderMenu.js:17
-#: src/taskbar/taskbarAppFolderMenu.js:31
+#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:37
 msgid "Default"
 msgstr ""
 
@@ -1482,7 +1482,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:255
+#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:146
 msgid "Kill Process"
 msgstr ""
 
@@ -4150,7 +4150,7 @@ msgid "Select Dock Mode in General to use these settings."
 msgstr ""
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarController.js:210
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:210
 msgid "Folder"
 msgstr ""
 
@@ -4322,63 +4322,43 @@ msgstr ""
 msgid "Unable to open folder"
 msgstr ""
 
-#: src/taskbar/taskbarAppFolderMenu.js:45
+#: src/taskbar/taskbarAppFolderMenu.js:67
 msgid "Rename…"
 msgstr ""
 
-#: src/taskbar/taskbarAppMenu.js:61
-msgid "Close window"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:88
-msgid "Show Notification Badge"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:199
-msgid "Window management"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:206
-msgid "Always on Top"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:223
-msgid "Always on Visible Workspace"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:244
-msgid "Move to Workspace on the Left"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:248
-msgid "Move to Workspace on the Right"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:446
-msgid "Add to Folder"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:450
-msgid "Remove from Folder"
-msgstr ""
-
-#: src/taskbar/taskbarAppMenu.js:571
+#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:380
 msgid "Close all windows"
 msgstr ""
 
-#: src/taskbar/taskbarAppMenu.js:622 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:36
+msgid "Close window"
+msgstr ""
+
+#: src/taskbar/taskbarAppMenu.js:63
+msgid "Show Notification Badge"
+msgstr ""
+
+#: src/taskbar/taskbarAppMenu.js:255
+msgid "Add to Folder"
+msgstr ""
+
+#: src/taskbar/taskbarAppMenu.js:259
+msgid "Remove from Folder"
+msgstr ""
+
+#: src/taskbar/taskbarAppMenu.js:422 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr ""
 
-#: src/taskbar/taskbarAppMenu.js:623 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:423 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr ""
 
-#: src/taskbar/taskbarAppMenu.js:628 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:428 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr ""
 
-#: src/taskbar/taskbarAppMenu.js:629 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:429 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr ""
 
@@ -4520,6 +4500,26 @@ msgstr ""
 
 #: src/taskbar/previewMediaControls.js:238
 msgid "Pause"
+msgstr ""
+
+#: src/taskbar/taskbarWindowManagement.js:77
+msgid "Window management"
+msgstr ""
+
+#: src/taskbar/taskbarWindowManagement.js:81
+msgid "Always on Top"
+msgstr ""
+
+#: src/taskbar/taskbarWindowManagement.js:98
+msgid "Always on Visible Workspace"
+msgstr ""
+
+#: src/taskbar/taskbarWindowManagement.js:119
+msgid "Move to Workspace on the Left"
+msgstr ""
+
+#: src/taskbar/taskbarWindowManagement.js:123
+msgid "Move to Workspace on the Right"
 msgstr ""
 
 #: src/taskbar/windowPreviewController.js:888

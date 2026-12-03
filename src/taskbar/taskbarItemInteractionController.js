@@ -439,6 +439,12 @@ export class TaskbarItemInteractionController {
                     model: this._appFolderModel,
                     folderId: item._taskbarApp.folderId,
                     getAnchor: () => this._menuSource(item, button),
+                    app: item._taskbarApp,
+                    closeApp: (targetApp, timestamp) =>
+                        this._closeApp(targetApp, timestamp),
+                    getInterestingWindows: targetApp =>
+                        this._getInterestingWindows(targetApp),
+                    appMenuSettings: this._settings,
                 }
             ), item);
             this._openMenu(button._taskbarMenu, item, button);
