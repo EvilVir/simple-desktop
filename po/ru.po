@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:44+0100\n"
+"POT-Creation-Date: 2026-12-03 23:57+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -175,7 +175,7 @@ msgid "Minimize Window"
 msgstr "Свернуть окно"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:55
+#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:30
 msgid "Quit"
 msgstr "Завершить"
 
@@ -308,49 +308,49 @@ msgstr "Папки приложений"
 
 #: src/prefs/applicationFoldersDialog.js:115
 #: src/prefs/applicationFoldersDialog.js:304
-#: src/taskbar/taskbarAppFolderMenu.js:18
+#: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr "Сетка"
 
 #: src/prefs/applicationFoldersDialog.js:116
-#: src/taskbar/taskbarAppFolderMenu.js:19
+#: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "Stack"
 msgstr "Стопка"
 
 #: src/prefs/applicationFoldersDialog.js:117
-#: src/taskbar/taskbarAppFolderMenu.js:20
+#: src/taskbar/taskbarAppFolderMenu.js:26
 msgid "Fan"
 msgstr "Веер"
 
 #: src/prefs/applicationFoldersDialog.js:118
-#: src/taskbar/taskbarAppFolderMenu.js:21
+#: src/taskbar/taskbarAppFolderMenu.js:27
 msgid "Fan (Two Icons)"
 msgstr "Веер (два значка)"
 
 #: src/prefs/applicationFoldersDialog.js:119
-#: src/taskbar/taskbarAppFolderMenu.js:22
+#: src/taskbar/taskbarAppFolderMenu.js:28
 msgid "Duo"
 msgstr "Дуэт"
 
 #: src/prefs/applicationFoldersDialog.js:120
-#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:29
 msgid "Center Stack"
 msgstr "Стопка по центру"
 
 #: src/prefs/applicationFoldersDialog.js:121
-#: src/taskbar/taskbarAppFolderMenu.js:24
+#: src/taskbar/taskbarAppFolderMenu.js:30
 msgid "Lead"
 msgstr "Главный"
 
 #: src/prefs/applicationFoldersDialog.js:122
-#: src/taskbar/taskbarAppFolderMenu.js:25
+#: src/taskbar/taskbarAppFolderMenu.js:31
 msgid "First Icon"
 msgstr "Первый значок"
 
 #: src/prefs/applicationFoldersDialog.js:128
 #: src/prefs/applicationFoldersDialog.js:210
 #: src/prefs/applicationFoldersDialog.js:590
-#: src/taskbar/taskbarAppFolderMenu.js:32
+#: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Open Folder"
 msgstr "Открыть папку"
 
@@ -365,7 +365,7 @@ msgstr "Меню папки"
 #: src/prefs/applicationFoldersDialog.js:131
 #: src/prefs/applicationFoldersDialog.js:211
 #: src/prefs/applicationFoldersDialog.js:591
-#: src/taskbar/taskbarAppFolderMenu.js:33
+#: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Nothing"
 msgstr "Ничего"
 
@@ -433,7 +433,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:207
 #: src/prefs/applicationFoldersDialog.js:586
-#: src/taskbar/taskbarAppFolderMenu.js:92
+#: src/taskbar/taskbarAppFolderMenu.js:117
 msgid "When No Apps Are Running"
 msgstr "Когда нет запущенных приложений"
 
@@ -445,7 +445,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:212
 #: src/prefs/applicationFoldersDialog.js:592
-#: src/taskbar/taskbarAppFolderMenu.js:34
+#: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Open First App"
 msgstr "Открыть первое приложение"
 
@@ -734,7 +734,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Перетащите закреплённое приложение на другое, чтобы создать папку."
 
 #: src/prefs/applicationFoldersDialog.js:553
-#: src/taskbar/taskbarAppFolderMenu.js:102
+#: src/taskbar/taskbarAppFolderMenu.js:127
 msgid "Remove Folder"
 msgstr "Удалить папку"
 
@@ -747,7 +747,7 @@ msgid "Name"
 msgstr "Название"
 
 #: src/prefs/applicationFoldersDialog.js:574
-#: src/taskbar/taskbarAppFolderMenu.js:82
+#: src/taskbar/taskbarAppFolderMenu.js:107
 msgid "Icon Style"
 msgstr "Стиль значка"
 
@@ -757,8 +757,8 @@ msgstr "Заменяет стиль, заданный в разделе «Зна
 
 #: src/prefs/applicationFoldersDialog.js:577
 #: src/prefs/applicationFoldersDialog.js:589
-#: src/taskbar/taskbarAppFolderMenu.js:17
-#: src/taskbar/taskbarAppFolderMenu.js:31
+#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:37
 msgid "Default"
 msgstr "По умолчанию"
 
@@ -1486,7 +1486,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Показывать действия «Всегда сверху», закрепления и рабочих столов"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:231
+#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:122
 msgid "Kill Process"
 msgstr "Убить процесс"
 
@@ -4237,7 +4237,7 @@ msgstr ""
 "Чтобы использовать эти настройки, выберите режим Dock на вкладке «Общие»."
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarController.js:210
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:210
 msgid "Folder"
 msgstr "Папка"
 
@@ -4409,59 +4409,39 @@ msgstr "Активное приложение"
 msgid "Unable to open folder"
 msgstr "Не удалось открыть папку"
 
-#: src/taskbar/taskbarAppFolderMenu.js:45
+#: src/taskbar/taskbarAppFolderMenu.js:67
 msgid "Rename…"
 msgstr "Переименовать…"
 
-#: src/taskbar/taskbarAppMenu.js:60
-msgid "Close window"
-msgstr "Закрыть окно"
-
-#: src/taskbar/taskbarAppMenu.js:175
-msgid "Window management"
-msgstr "Управление окнами"
-
-#: src/taskbar/taskbarAppMenu.js:182
-msgid "Always on Top"
-msgstr "Всегда сверху"
-
-#: src/taskbar/taskbarAppMenu.js:199
-msgid "Always on Visible Workspace"
-msgstr "Всегда на видимом рабочем столе"
-
-#: src/taskbar/taskbarAppMenu.js:220
-msgid "Move to Workspace on the Left"
-msgstr "Переместить на рабочий стол слева"
-
-#: src/taskbar/taskbarAppMenu.js:224
-msgid "Move to Workspace on the Right"
-msgstr "Переместить на рабочий стол справа"
-
-#: src/taskbar/taskbarAppMenu.js:391
-msgid "Add to Folder"
-msgstr "Добавить в папку"
-
-#: src/taskbar/taskbarAppMenu.js:395
-msgid "Remove from Folder"
-msgstr "Удалить из папки"
-
-#: src/taskbar/taskbarAppMenu.js:482
+#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:291
 msgid "Close all windows"
 msgstr "Закрыть все окна"
 
-#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:35
+msgid "Close window"
+msgstr "Закрыть окно"
+
+#: src/taskbar/taskbarAppMenu.js:200
+msgid "Add to Folder"
+msgstr "Добавить в папку"
+
+#: src/taskbar/taskbarAppMenu.js:204
+msgid "Remove from Folder"
+msgstr "Удалить из папки"
+
+#: src/taskbar/taskbarAppMenu.js:327 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Открепить от Dock"
 
-#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:328 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Закрепить в Dock"
 
-#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:333 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Открепить от панели задач"
 
-#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:334 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Закрепить на панели задач"
 
@@ -4585,6 +4565,26 @@ msgstr ""
 #: src/overflow/trayOverflowController.js:295
 msgid "Tray icons"
 msgstr "Значки области уведомлений"
+
+#: src/taskbar/taskbarWindowManagement.js:77
+msgid "Window management"
+msgstr "Управление окнами"
+
+#: src/taskbar/taskbarWindowManagement.js:81
+msgid "Always on Top"
+msgstr "Всегда сверху"
+
+#: src/taskbar/taskbarWindowManagement.js:98
+msgid "Always on Visible Workspace"
+msgstr "Всегда на видимом рабочем столе"
+
+#: src/taskbar/taskbarWindowManagement.js:119
+msgid "Move to Workspace on the Left"
+msgstr "Переместить на рабочий стол слева"
+
+#: src/taskbar/taskbarWindowManagement.js:123
+msgid "Move to Workspace on the Right"
+msgstr "Переместить на рабочий стол справа"
 
 #: src/taskbar/windowPreviewController.js:798
 msgid "Close Window"

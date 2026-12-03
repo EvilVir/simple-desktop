@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:44+0100\n"
+"POT-Creation-Date: 2026-12-03 23:57+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -177,7 +177,7 @@ msgid "Minimize Window"
 msgstr "Minimizar ventana"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:55
+#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:30
 msgid "Quit"
 msgstr "Salir"
 
@@ -312,49 +312,49 @@ msgstr "Carpetas de aplicaciones"
 
 #: src/prefs/applicationFoldersDialog.js:115
 #: src/prefs/applicationFoldersDialog.js:304
-#: src/taskbar/taskbarAppFolderMenu.js:18
+#: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr "Cuadrícula"
 
 #: src/prefs/applicationFoldersDialog.js:116
-#: src/taskbar/taskbarAppFolderMenu.js:19
+#: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "Stack"
 msgstr "Pila"
 
 #: src/prefs/applicationFoldersDialog.js:117
-#: src/taskbar/taskbarAppFolderMenu.js:20
+#: src/taskbar/taskbarAppFolderMenu.js:26
 msgid "Fan"
 msgstr "Abanico"
 
 #: src/prefs/applicationFoldersDialog.js:118
-#: src/taskbar/taskbarAppFolderMenu.js:21
+#: src/taskbar/taskbarAppFolderMenu.js:27
 msgid "Fan (Two Icons)"
 msgstr "Abanico (dos iconos)"
 
 #: src/prefs/applicationFoldersDialog.js:119
-#: src/taskbar/taskbarAppFolderMenu.js:22
+#: src/taskbar/taskbarAppFolderMenu.js:28
 msgid "Duo"
 msgstr "Dúo"
 
 #: src/prefs/applicationFoldersDialog.js:120
-#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:29
 msgid "Center Stack"
 msgstr "Pila central"
 
 #: src/prefs/applicationFoldersDialog.js:121
-#: src/taskbar/taskbarAppFolderMenu.js:24
+#: src/taskbar/taskbarAppFolderMenu.js:30
 msgid "Lead"
 msgstr "Principal"
 
 #: src/prefs/applicationFoldersDialog.js:122
-#: src/taskbar/taskbarAppFolderMenu.js:25
+#: src/taskbar/taskbarAppFolderMenu.js:31
 msgid "First Icon"
 msgstr "Primer icono"
 
 #: src/prefs/applicationFoldersDialog.js:128
 #: src/prefs/applicationFoldersDialog.js:210
 #: src/prefs/applicationFoldersDialog.js:590
-#: src/taskbar/taskbarAppFolderMenu.js:32
+#: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Open Folder"
 msgstr "Abrir carpeta"
 
@@ -369,7 +369,7 @@ msgstr "Menú de carpeta"
 #: src/prefs/applicationFoldersDialog.js:131
 #: src/prefs/applicationFoldersDialog.js:211
 #: src/prefs/applicationFoldersDialog.js:591
-#: src/taskbar/taskbarAppFolderMenu.js:33
+#: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Nothing"
 msgstr "Nada"
 
@@ -438,7 +438,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:207
 #: src/prefs/applicationFoldersDialog.js:586
-#: src/taskbar/taskbarAppFolderMenu.js:92
+#: src/taskbar/taskbarAppFolderMenu.js:117
 msgid "When No Apps Are Running"
 msgstr "Cuando no hay aplicaciones en ejecución"
 
@@ -450,7 +450,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:212
 #: src/prefs/applicationFoldersDialog.js:592
-#: src/taskbar/taskbarAppFolderMenu.js:34
+#: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Open First App"
 msgstr "Abrir la primera aplicación"
 
@@ -742,7 +742,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Arrastra una aplicación anclada sobre otra para crear una carpeta."
 
 #: src/prefs/applicationFoldersDialog.js:553
-#: src/taskbar/taskbarAppFolderMenu.js:102
+#: src/taskbar/taskbarAppFolderMenu.js:127
 msgid "Remove Folder"
 msgstr "Quitar carpeta"
 
@@ -755,7 +755,7 @@ msgid "Name"
 msgstr "Nombre"
 
 #: src/prefs/applicationFoldersDialog.js:574
-#: src/taskbar/taskbarAppFolderMenu.js:82
+#: src/taskbar/taskbarAppFolderMenu.js:107
 msgid "Icon Style"
 msgstr "Estilo del icono"
 
@@ -765,8 +765,8 @@ msgstr "Sustituye el estilo definido en «Icono de la carpeta»"
 
 #: src/prefs/applicationFoldersDialog.js:577
 #: src/prefs/applicationFoldersDialog.js:589
-#: src/taskbar/taskbarAppFolderMenu.js:17
-#: src/taskbar/taskbarAppFolderMenu.js:31
+#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:37
 msgid "Default"
 msgstr "Predeterminado"
 
@@ -1513,7 +1513,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Mostrar las acciones de siempre encima, fijar y espacios de trabajo"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:231
+#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:122
 msgid "Kill Process"
 msgstr "Matar proceso"
 
@@ -4339,7 +4339,7 @@ msgid "Select Dock Mode in General to use these settings."
 msgstr "Selecciona el modo Dock en General para usar estos ajustes."
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarController.js:210
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:210
 msgid "Folder"
 msgstr "Carpeta"
 
@@ -4511,59 +4511,39 @@ msgstr "Aplicación enfocada"
 msgid "Unable to open folder"
 msgstr "No se ha podido abrir la carpeta"
 
-#: src/taskbar/taskbarAppFolderMenu.js:45
+#: src/taskbar/taskbarAppFolderMenu.js:67
 msgid "Rename…"
 msgstr "Renombrar…"
 
-#: src/taskbar/taskbarAppMenu.js:60
-msgid "Close window"
-msgstr "Cerrar ventana"
-
-#: src/taskbar/taskbarAppMenu.js:175
-msgid "Window management"
-msgstr "Gestión de ventanas"
-
-#: src/taskbar/taskbarAppMenu.js:182
-msgid "Always on Top"
-msgstr "Siempre encima"
-
-#: src/taskbar/taskbarAppMenu.js:199
-msgid "Always on Visible Workspace"
-msgstr "Siempre en el espacio de trabajo visible"
-
-#: src/taskbar/taskbarAppMenu.js:220
-msgid "Move to Workspace on the Left"
-msgstr "Mover al espacio de trabajo de la izquierda"
-
-#: src/taskbar/taskbarAppMenu.js:224
-msgid "Move to Workspace on the Right"
-msgstr "Mover al espacio de trabajo de la derecha"
-
-#: src/taskbar/taskbarAppMenu.js:391
-msgid "Add to Folder"
-msgstr "Añadir a la carpeta"
-
-#: src/taskbar/taskbarAppMenu.js:395
-msgid "Remove from Folder"
-msgstr "Quitar de la carpeta"
-
-#: src/taskbar/taskbarAppMenu.js:482
+#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:291
 msgid "Close all windows"
 msgstr "Cerrar todas las ventanas"
 
-#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:35
+msgid "Close window"
+msgstr "Cerrar ventana"
+
+#: src/taskbar/taskbarAppMenu.js:200
+msgid "Add to Folder"
+msgstr "Añadir a la carpeta"
+
+#: src/taskbar/taskbarAppMenu.js:204
+msgid "Remove from Folder"
+msgstr "Quitar de la carpeta"
+
+#: src/taskbar/taskbarAppMenu.js:327 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Desanclar del Dock"
 
-#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:328 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Anclar al Dock"
 
-#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:333 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Desanclar de la barra de tareas"
 
-#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:334 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Anclar a la barra de tareas"
 
@@ -4687,6 +4667,26 @@ msgstr ""
 #: src/overflow/trayOverflowController.js:295
 msgid "Tray icons"
 msgstr "Iconos de la bandeja"
+
+#: src/taskbar/taskbarWindowManagement.js:77
+msgid "Window management"
+msgstr "Gestión de ventanas"
+
+#: src/taskbar/taskbarWindowManagement.js:81
+msgid "Always on Top"
+msgstr "Siempre encima"
+
+#: src/taskbar/taskbarWindowManagement.js:98
+msgid "Always on Visible Workspace"
+msgstr "Siempre en el espacio de trabajo visible"
+
+#: src/taskbar/taskbarWindowManagement.js:119
+msgid "Move to Workspace on the Left"
+msgstr "Mover al espacio de trabajo de la izquierda"
+
+#: src/taskbar/taskbarWindowManagement.js:123
+msgid "Move to Workspace on the Right"
+msgstr "Mover al espacio de trabajo de la derecha"
 
 #: src/taskbar/windowPreviewController.js:798
 msgid "Close Window"

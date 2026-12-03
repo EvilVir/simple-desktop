@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:44+0100\n"
+"POT-Creation-Date: 2026-12-03 23:57+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -174,7 +174,7 @@ msgid "Minimize Window"
 msgstr "最小化窗口"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:55
+#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:30
 msgid "Quit"
 msgstr "退出"
 
@@ -302,49 +302,49 @@ msgstr "应用文件夹"
 
 #: src/prefs/applicationFoldersDialog.js:115
 #: src/prefs/applicationFoldersDialog.js:304
-#: src/taskbar/taskbarAppFolderMenu.js:18
+#: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr "网格"
 
 #: src/prefs/applicationFoldersDialog.js:116
-#: src/taskbar/taskbarAppFolderMenu.js:19
+#: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "Stack"
 msgstr "堆叠"
 
 #: src/prefs/applicationFoldersDialog.js:117
-#: src/taskbar/taskbarAppFolderMenu.js:20
+#: src/taskbar/taskbarAppFolderMenu.js:26
 msgid "Fan"
 msgstr "扇形"
 
 #: src/prefs/applicationFoldersDialog.js:118
-#: src/taskbar/taskbarAppFolderMenu.js:21
+#: src/taskbar/taskbarAppFolderMenu.js:27
 msgid "Fan (Two Icons)"
 msgstr "扇形（双图标）"
 
 #: src/prefs/applicationFoldersDialog.js:119
-#: src/taskbar/taskbarAppFolderMenu.js:22
+#: src/taskbar/taskbarAppFolderMenu.js:28
 msgid "Duo"
 msgstr "双图标"
 
 #: src/prefs/applicationFoldersDialog.js:120
-#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:29
 msgid "Center Stack"
 msgstr "居中堆叠"
 
 #: src/prefs/applicationFoldersDialog.js:121
-#: src/taskbar/taskbarAppFolderMenu.js:24
+#: src/taskbar/taskbarAppFolderMenu.js:30
 msgid "Lead"
 msgstr "主图标"
 
 #: src/prefs/applicationFoldersDialog.js:122
-#: src/taskbar/taskbarAppFolderMenu.js:25
+#: src/taskbar/taskbarAppFolderMenu.js:31
 msgid "First Icon"
 msgstr "首个图标"
 
 #: src/prefs/applicationFoldersDialog.js:128
 #: src/prefs/applicationFoldersDialog.js:210
 #: src/prefs/applicationFoldersDialog.js:590
-#: src/taskbar/taskbarAppFolderMenu.js:32
+#: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Open Folder"
 msgstr "打开文件夹"
 
@@ -359,7 +359,7 @@ msgstr "文件夹菜单"
 #: src/prefs/applicationFoldersDialog.js:131
 #: src/prefs/applicationFoldersDialog.js:211
 #: src/prefs/applicationFoldersDialog.js:591
-#: src/taskbar/taskbarAppFolderMenu.js:33
+#: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Nothing"
 msgstr "无"
 
@@ -423,7 +423,7 @@ msgstr "指针在文件夹上停留多久后执行操作"
 
 #: src/prefs/applicationFoldersDialog.js:207
 #: src/prefs/applicationFoldersDialog.js:586
-#: src/taskbar/taskbarAppFolderMenu.js:92
+#: src/taskbar/taskbarAppFolderMenu.js:117
 msgid "When No Apps Are Running"
 msgstr "没有应用运行时"
 
@@ -433,7 +433,7 @@ msgstr "当文件夹中没有应用程序拥有窗口时，窗口操作使用此
 
 #: src/prefs/applicationFoldersDialog.js:212
 #: src/prefs/applicationFoldersDialog.js:592
-#: src/taskbar/taskbarAppFolderMenu.js:34
+#: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Open First App"
 msgstr "打开第一个应用"
 
@@ -719,7 +719,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "将已固定的应用拖到另一个应用上即可创建文件夹。"
 
 #: src/prefs/applicationFoldersDialog.js:553
-#: src/taskbar/taskbarAppFolderMenu.js:102
+#: src/taskbar/taskbarAppFolderMenu.js:127
 msgid "Remove Folder"
 msgstr "移除文件夹"
 
@@ -732,7 +732,7 @@ msgid "Name"
 msgstr "名称"
 
 #: src/prefs/applicationFoldersDialog.js:574
-#: src/taskbar/taskbarAppFolderMenu.js:82
+#: src/taskbar/taskbarAppFolderMenu.js:107
 msgid "Icon Style"
 msgstr "图标样式"
 
@@ -742,8 +742,8 @@ msgstr "覆盖“文件夹图标”中设置的样式"
 
 #: src/prefs/applicationFoldersDialog.js:577
 #: src/prefs/applicationFoldersDialog.js:589
-#: src/taskbar/taskbarAppFolderMenu.js:17
-#: src/taskbar/taskbarAppFolderMenu.js:31
+#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/taskbar/taskbarAppFolderMenu.js:37
 msgid "Default"
 msgstr "默认"
 
@@ -1452,7 +1452,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "显示置顶、固定和工作区操作"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppMenu.js:231
+#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:122
 msgid "Kill Process"
 msgstr "强制结束进程"
 
@@ -4090,7 +4090,7 @@ msgid "Select Dock Mode in General to use these settings."
 msgstr "请在“常规”中选择 Dock 模式以使用这些设置。"
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarController.js:210
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:210
 msgid "Folder"
 msgstr "文件夹"
 
@@ -4262,59 +4262,39 @@ msgstr "焦点应用程序"
 msgid "Unable to open folder"
 msgstr "无法打开文件夹"
 
-#: src/taskbar/taskbarAppFolderMenu.js:45
+#: src/taskbar/taskbarAppFolderMenu.js:67
 msgid "Rename…"
 msgstr "重命名…"
 
-#: src/taskbar/taskbarAppMenu.js:60
-msgid "Close window"
-msgstr "关闭窗口"
-
-#: src/taskbar/taskbarAppMenu.js:175
-msgid "Window management"
-msgstr "窗口管理"
-
-#: src/taskbar/taskbarAppMenu.js:182
-msgid "Always on Top"
-msgstr "置顶"
-
-#: src/taskbar/taskbarAppMenu.js:199
-msgid "Always on Visible Workspace"
-msgstr "总在可见工作区"
-
-#: src/taskbar/taskbarAppMenu.js:220
-msgid "Move to Workspace on the Left"
-msgstr "移至左侧工作区"
-
-#: src/taskbar/taskbarAppMenu.js:224
-msgid "Move to Workspace on the Right"
-msgstr "移至右侧工作区"
-
-#: src/taskbar/taskbarAppMenu.js:391
-msgid "Add to Folder"
-msgstr "添加到文件夹"
-
-#: src/taskbar/taskbarAppMenu.js:395
-msgid "Remove from Folder"
-msgstr "从文件夹中移除"
-
-#: src/taskbar/taskbarAppMenu.js:482
+#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:291
 msgid "Close all windows"
 msgstr "关闭所有窗口"
 
-#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:35
+msgid "Close window"
+msgstr "关闭窗口"
+
+#: src/taskbar/taskbarAppMenu.js:200
+msgid "Add to Folder"
+msgstr "添加到文件夹"
+
+#: src/taskbar/taskbarAppMenu.js:204
+msgid "Remove from Folder"
+msgstr "从文件夹中移除"
+
+#: src/taskbar/taskbarAppMenu.js:327 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "从 Dock 取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:328 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "固定到 Dock"
 
-#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:333 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "从任务栏取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:334 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "固定到任务栏"
 
@@ -4436,6 +4416,26 @@ msgstr "请安装任务管理器（例如 Resources），或在 Simple Taskbar �
 #: src/overflow/trayOverflowController.js:295
 msgid "Tray icons"
 msgstr "托盘图标"
+
+#: src/taskbar/taskbarWindowManagement.js:77
+msgid "Window management"
+msgstr "窗口管理"
+
+#: src/taskbar/taskbarWindowManagement.js:81
+msgid "Always on Top"
+msgstr "置顶"
+
+#: src/taskbar/taskbarWindowManagement.js:98
+msgid "Always on Visible Workspace"
+msgstr "总在可见工作区"
+
+#: src/taskbar/taskbarWindowManagement.js:119
+msgid "Move to Workspace on the Left"
+msgstr "移至左侧工作区"
+
+#: src/taskbar/taskbarWindowManagement.js:123
+msgid "Move to Workspace on the Right"
+msgstr "移至右侧工作区"
 
 #: src/taskbar/windowPreviewController.js:798
 msgid "Close Window"
