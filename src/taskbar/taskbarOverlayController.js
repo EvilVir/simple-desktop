@@ -318,10 +318,24 @@ export class TaskbarOverlayController {
             iconSize
         );
         const renderScale = iconRenderScale(this._settings);
+        const badgeLabel = item._taskbarNotificationBadgeLabel;
+        item._taskbarNotificationBadge.set_style(`font-size: ${fontSize * renderScale}px;`);
+        badgeLabel.ensure_style();
+        const [, labelWidth] = badgeLabel.get_preferred_width(-1);
+        const [, labelHeight] = badgeLabel.get_preferred_height(-1);
+        // The label is centred in the circle on whole pixels, so an odd
+        // leftover width would push the digit half a pixel to the left.
+        const circleWidth = Math.ceil(labelWidth);
+        const circleSize = Math.max(
+            Math.round(singleDigitSize * renderScale),
+            circleWidth,
+            Math.ceil(labelHeight)
+        );
+        const circleExtent = circleSize + (circleSize - circleWidth) % 2;
         item._taskbarNotificationBadge.set_style(
             `font-size: ${fontSize * renderScale}px;` +
-            `min-width: ${singleDigit ? singleDigitSize * renderScale : 0}px;` +
-            `min-height: ${singleDigit ? singleDigitSize * renderScale : 0}px;` +
+            `min-width: ${singleDigit ? circleExtent : 0}px;` +
+            `min-height: ${singleDigit ? circleExtent : 0}px;` +
             `padding: 0 ${singleDigit ? 0 : horizontalPadding * renderScale}px;` +
             `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, 0.45);`
         );
