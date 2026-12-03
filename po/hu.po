@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 13:22+0100\n"
+"POT-Creation-Date: 2026-12-03 17:27+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -303,313 +303,337 @@ msgstr "Elrejtés"
 msgid "Hide Delay"
 msgstr "Elrejtési késleltetés"
 
-#: src/prefs/applicationFoldersDialog.js:59
-#: src/prefs/applicationFoldersDialog.js:118
+#: src/prefs/applicationFoldersDialog.js:61
+#: src/prefs/applicationFoldersDialog.js:120
 msgid "Application Folders"
 msgstr "Alkalmazásmappák"
 
-#: src/prefs/applicationFoldersDialog.js:95
-#: src/prefs/applicationFoldersDialog.js:187
+#: src/prefs/applicationFoldersDialog.js:97
+#: src/prefs/applicationFoldersDialog.js:189
 #: src/taskbar/taskbarAppFolderMenu.js:17
 msgid "Grid"
 msgstr "Rács"
 
-#: src/prefs/applicationFoldersDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:98
 #: src/taskbar/taskbarAppFolderMenu.js:18
 msgid "Stack"
 msgstr "Kupac"
 
-#: src/prefs/applicationFoldersDialog.js:97
+#: src/prefs/applicationFoldersDialog.js:99
 #: src/taskbar/taskbarAppFolderMenu.js:19
 msgid "Fan"
 msgstr "Legyező"
 
-#: src/prefs/applicationFoldersDialog.js:98
+#: src/prefs/applicationFoldersDialog.js:100
 #: src/taskbar/taskbarAppFolderMenu.js:20
 msgid "Fan (Two Icons)"
 msgstr "Legyező (két ikon)"
 
-#: src/prefs/applicationFoldersDialog.js:99
+#: src/prefs/applicationFoldersDialog.js:101
 #: src/taskbar/taskbarAppFolderMenu.js:21
 msgid "Row"
 msgstr "Sor"
 
-#: src/prefs/applicationFoldersDialog.js:100
+#: src/prefs/applicationFoldersDialog.js:102
 #: src/taskbar/taskbarAppFolderMenu.js:22
 msgid "Duo"
 msgstr "Duó"
 
-#: src/prefs/applicationFoldersDialog.js:101
+#: src/prefs/applicationFoldersDialog.js:103
 #: src/taskbar/taskbarAppFolderMenu.js:23
 msgid "Lead"
 msgstr "Vezető"
 
-#: src/prefs/applicationFoldersDialog.js:102
+#: src/prefs/applicationFoldersDialog.js:104
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "First Icon"
 msgstr "Első ikon"
 
-#: src/prefs/applicationFoldersDialog.js:126
+#: src/prefs/applicationFoldersDialog.js:128
 msgid "Folders"
 msgstr "Mappák"
 
-#: src/prefs/applicationFoldersDialog.js:138
+#: src/prefs/applicationFoldersDialog.js:140
 msgid "Folder Icon"
 msgstr "Mappaikon"
 
-#: src/prefs/applicationFoldersDialog.js:142 src/prefs/clockDialog.js:81
+#: src/prefs/applicationFoldersDialog.js:144 src/prefs/clockDialog.js:81
 msgid "Style"
 msgstr "Stílus"
 
-#: src/prefs/applicationFoldersDialog.js:143
+#: src/prefs/applicationFoldersDialog.js:145
 msgid "How the folder shows its applications on the panel"
 msgstr "Hogyan jeleníti meg a mappa az alkalmazásait a panelen"
 
-#: src/prefs/applicationFoldersDialog.js:148
+#: src/prefs/applicationFoldersDialog.js:150
 msgid "Padding"
 msgstr "Belső margó"
 
-#: src/prefs/applicationFoldersDialog.js:149
+#: src/prefs/applicationFoldersDialog.js:151
 msgid "Space between the folder icon edge and the applications"
 msgstr "Távolság a mappaikon széle és az alkalmazások között"
 
-#: src/prefs/applicationFoldersDialog.js:156
-#: src/prefs/applicationFoldersDialog.js:270
+#: src/prefs/applicationFoldersDialog.js:158
+#: src/prefs/applicationFoldersDialog.js:295
 msgid "Background Color"
 msgstr "Háttérszín"
 
-#: src/prefs/applicationFoldersDialog.js:160
+#: src/prefs/applicationFoldersDialog.js:162
 msgid "Background Transparency"
 msgstr "Háttér átlátszósága"
 
-#: src/prefs/applicationFoldersDialog.js:161
+#: src/prefs/applicationFoldersDialog.js:163
 msgid "How see-through the folder icon background is"
 msgstr "Mennyire átlátszó a mappaikon háttere"
 
-#: src/prefs/applicationFoldersDialog.js:168
+#: src/prefs/applicationFoldersDialog.js:170
 msgid "Border Color"
 msgstr "Szegély színe"
 
-#: src/prefs/applicationFoldersDialog.js:172
+#: src/prefs/applicationFoldersDialog.js:174
 msgid "Border Transparency"
 msgstr "Szegély átlátszósága"
 
-#: src/prefs/applicationFoldersDialog.js:173
+#: src/prefs/applicationFoldersDialog.js:175
 msgid "How see-through the folder icon border is"
 msgstr "Mennyire átlátszó a mappaikon szegélye"
 
-#: src/prefs/applicationFoldersDialog.js:180
+#: src/prefs/applicationFoldersDialog.js:182
 msgid "Popup"
 msgstr "Felugró ablak"
 
-#: src/prefs/applicationFoldersDialog.js:184
+#: src/prefs/applicationFoldersDialog.js:186
 msgid "Layout"
 msgstr "Elrendezés"
 
-#: src/prefs/applicationFoldersDialog.js:185
+#: src/prefs/applicationFoldersDialog.js:187
 msgid "How applications are arranged in the folder popup"
 msgstr "Hogyan legyenek elrendezve az alkalmazások a mappa felugró ablakában"
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:190
 msgid "List"
 msgstr "Lista"
 
-#: src/prefs/applicationFoldersDialog.js:193
+#: src/prefs/applicationFoldersDialog.js:195
 msgid "Open and Close Animation"
 msgstr "Megnyitási és bezárási animáció"
 
-#: src/prefs/applicationFoldersDialog.js:194
+#: src/prefs/applicationFoldersDialog.js:196
 msgid "Animation used when the folder popup opens and closes"
 msgstr ""
 "A mappa felugró ablakának megnyitásakor és bezárásakor használt animáció"
 
-#: src/prefs/applicationFoldersDialog.js:196
-#: src/prefs/applicationFoldersDialog.js:217
+#: src/prefs/applicationFoldersDialog.js:198
 #: src/prefs/applicationInteractionGroup.js:44
 #: src/prefs/applicationInteractionGroup.js:365
 msgid "None"
 msgstr "Nincs"
 
-#: src/prefs/applicationFoldersDialog.js:197
+#: src/prefs/applicationFoldersDialog.js:199
 msgid "Fade"
 msgstr "Elhalványítás"
 
-#: src/prefs/applicationFoldersDialog.js:198
-#: src/prefs/applicationFoldersDialog.js:218
+#: src/prefs/applicationFoldersDialog.js:200
+#: src/prefs/applicationFoldersDialog.js:251
 #: src/prefs/applicationHoverAnimationDialog.js:75
 msgid "Zoom"
 msgstr "Nagyítás"
 
-#: src/prefs/applicationFoldersDialog.js:199
+#: src/prefs/applicationFoldersDialog.js:201
 msgid "Slide"
 msgstr "Csúsztatás"
 
-#: src/prefs/applicationFoldersDialog.js:200
+#: src/prefs/applicationFoldersDialog.js:202
 msgid "Pop"
 msgstr "Felpattanás"
 
-#: src/prefs/applicationFoldersDialog.js:205
+#: src/prefs/applicationFoldersDialog.js:207
 msgid "Animation Duration"
 msgstr "Animáció időtartama"
 
-#: src/prefs/applicationFoldersDialog.js:206
+#: src/prefs/applicationFoldersDialog.js:208
 msgid "How long the folder popup takes to open and close"
 msgstr "Mennyi ideig tart a mappa előugró ablakának megnyitása és bezárása"
 
-#: src/prefs/applicationFoldersDialog.js:214
-msgid "Hover Animation"
-msgstr "Rámutatási animáció"
+#: src/prefs/applicationFoldersDialog.js:216
+msgid "Distance From Icon"
+msgstr "Távolság az ikontól"
 
-#: src/prefs/applicationFoldersDialog.js:215
-msgid "Animation of the application under the pointer"
-msgstr "Az egérmutató alatti alkalmazás animációja"
+#: src/prefs/applicationFoldersDialog.js:217
+msgid "Space between the folder icon and its popup"
+msgstr "A mappaikon és a felugró ablaka közötti távolság"
 
-#: src/prefs/applicationFoldersDialog.js:219
-msgid "Lift"
-msgstr "Emelés"
+#: src/prefs/applicationFoldersDialog.js:224
+#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
+msgid "Icon Size"
+msgstr "Ikonméret"
 
 #: src/prefs/applicationFoldersDialog.js:225
+msgid "Size of the applications compared to the panel icons"
+msgstr "Az alkalmazások mérete a panel ikonjaihoz képest"
+
+#: src/prefs/applicationFoldersDialog.js:232
 msgid "Hover Animation Duration"
 msgstr "Rámutatási animáció időtartama"
 
-#: src/prefs/applicationFoldersDialog.js:226
-msgid "How long the hover animation takes"
-msgstr "Mennyi ideig tart a rámutatási animáció"
+#: src/prefs/applicationFoldersDialog.js:233
+msgid "How long the hover animations take"
+msgstr "Mennyi ideig tartanak a rámutatási animációk"
 
-#: src/prefs/applicationFoldersDialog.js:234
-msgid "Zoom Size"
-msgstr "Nagyítás mértéke"
-
-#: src/prefs/applicationFoldersDialog.js:235
-msgid "How much the application under the pointer is enlarged"
-msgstr "Mennyire nagyítja ki az egérmutató alatti alkalmazást"
-
-#: src/prefs/applicationFoldersDialog.js:242
-msgid "Lift Height"
-msgstr "Emelés magassága"
-
-#: src/prefs/applicationFoldersDialog.js:243
-msgid "How far the application under the pointer is raised"
-msgstr "Milyen magasra emeli az egérmutató alatti alkalmazást"
-
-#: src/prefs/applicationFoldersDialog.js:250
+#: src/prefs/applicationFoldersDialog.js:241
 msgid "Show App Names"
 msgstr "Alkalmazásnevek megjelenítése"
 
-#: src/prefs/applicationFoldersDialog.js:251
+#: src/prefs/applicationFoldersDialog.js:242
 msgid "Show the application names next to their icons"
 msgstr "Az alkalmazások nevének megjelenítése az ikonjuk mellett"
 
-#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:246
 msgid "Show Folder Name"
 msgstr "Mappanév megjelenítése"
 
-#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:247
 msgid "Show the folder name at the top of the popup"
 msgstr "A mappa nevének megjelenítése a felugró ablak tetején"
 
+#: src/prefs/applicationFoldersDialog.js:255
+msgid "Zoom Applications"
+msgstr "Alkalmazások nagyítása"
+
+#: src/prefs/applicationFoldersDialog.js:256
+msgid "Enlarge the application under the pointer"
+msgstr "Felnagyítja az egérmutató alatti alkalmazást"
+
 #: src/prefs/applicationFoldersDialog.js:260
+msgid "Zoom Size"
+msgstr "Nagyítás mértéke"
+
+#: src/prefs/applicationFoldersDialog.js:261
+msgid "How much the application under the pointer is enlarged"
+msgstr "Mennyire nagyítja ki az egérmutató alatti alkalmazást"
+
+#: src/prefs/applicationFoldersDialog.js:268
+msgid "Lift"
+msgstr "Emelés"
+
+#: src/prefs/applicationFoldersDialog.js:272
+msgid "Lift Applications"
+msgstr "Alkalmazások megemelése"
+
+#: src/prefs/applicationFoldersDialog.js:273
+msgid "Raise the application under the pointer"
+msgstr "Megemeli az egérmutató alatti alkalmazást"
+
+#: src/prefs/applicationFoldersDialog.js:277
+msgid "Lift Height"
+msgstr "Emelés magassága"
+
+#: src/prefs/applicationFoldersDialog.js:278
+msgid "How far the application under the pointer is raised"
+msgstr "Milyen magasra emeli az egérmutató alatti alkalmazást"
+
+#: src/prefs/applicationFoldersDialog.js:285
 msgid "Background"
 msgstr "Háttér"
 
-#: src/prefs/applicationFoldersDialog.js:264
+#: src/prefs/applicationFoldersDialog.js:289
 msgid "Custom Color"
 msgstr "Egyéni szín"
 
-#: src/prefs/applicationFoldersDialog.js:265
+#: src/prefs/applicationFoldersDialog.js:290
 #: src/prefs/panelPreferenceRows.js:190
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Egyéni szín használata a világos vagy sötét témaszín helyett"
 
-#: src/prefs/applicationFoldersDialog.js:276
+#: src/prefs/applicationFoldersDialog.js:301
 msgid "Use Gradient"
 msgstr "Színátmenet használata"
 
-#: src/prefs/applicationFoldersDialog.js:277
+#: src/prefs/applicationFoldersDialog.js:302
 msgid "Blend the background color with a second color"
 msgstr "A háttérszín keverése egy második színnel"
 
-#: src/prefs/applicationFoldersDialog.js:278
+#: src/prefs/applicationFoldersDialog.js:303
 msgid "Gradient Color"
 msgstr "A színátmenet színe"
 
-#: src/prefs/applicationFoldersDialog.js:279
+#: src/prefs/applicationFoldersDialog.js:304
 msgid "Gradient Direction"
 msgstr "A színátmenet iránya"
 
-#: src/prefs/applicationFoldersDialog.js:283
+#: src/prefs/applicationFoldersDialog.js:308
 #: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr "Átlátszóság"
 
-#: src/prefs/applicationFoldersDialog.js:284
+#: src/prefs/applicationFoldersDialog.js:309
 msgid "How see-through the folder popup is"
 msgstr "Mennyire átlátszó a mappa felugró ablaka"
 
-#: src/prefs/applicationFoldersDialog.js:291
+#: src/prefs/applicationFoldersDialog.js:316
 #: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
 msgid "Blur"
 msgstr "Elmosás"
 
-#: src/prefs/applicationFoldersDialog.js:292
+#: src/prefs/applicationFoldersDialog.js:317
 msgid "Blur the content behind the folder popup"
 msgstr "A mappa felugró ablaka mögötti tartalom elmosása"
 
-#: src/prefs/applicationFoldersDialog.js:297
+#: src/prefs/applicationFoldersDialog.js:322
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
 msgstr "Elmosás módja"
 
-#: src/prefs/applicationFoldersDialog.js:298
+#: src/prefs/applicationFoldersDialog.js:323
 msgid "Choose what is blurred behind the folder popup"
 msgstr "Válassza ki, mi legyen elmosva a mappa felugró ablaka mögött"
 
-#: src/prefs/applicationFoldersDialog.js:300
+#: src/prefs/applicationFoldersDialog.js:325
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
 msgstr "Statikus (csak háttérkép)"
 
-#: src/prefs/applicationFoldersDialog.js:301
+#: src/prefs/applicationFoldersDialog.js:326
 #: src/prefs/panelPreferenceRows.js:119
 msgid "Dynamic (windows behind too)"
 msgstr "Dinamikus (a mögötte lévő ablakok is)"
 
-#: src/prefs/applicationFoldersDialog.js:306
+#: src/prefs/applicationFoldersDialog.js:331
 #: src/prefs/panelPreferenceRows.js:125
 msgid "Blur Amount"
 msgstr "Elmosás mértéke"
 
-#: src/prefs/applicationFoldersDialog.js:307
+#: src/prefs/applicationFoldersDialog.js:332
 msgid "Blur strength in pixels"
 msgstr "Elmosás erőssége képpontban"
 
-#: src/prefs/applicationFoldersDialog.js:389
+#: src/prefs/applicationFoldersDialog.js:418
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Húzzon egy rögzített alkalmazást egy másikra mappa létrehozásához."
 
-#: src/prefs/applicationFoldersDialog.js:404
+#: src/prefs/applicationFoldersDialog.js:433
 #: src/taskbar/taskbarAppFolderMenu.js:81
 msgid "Remove Folder"
 msgstr "Mappa eltávolítása"
 
-#: src/prefs/applicationFoldersDialog.js:405
+#: src/prefs/applicationFoldersDialog.js:434
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Az alkalmazások csoportjának feloldása. Rögzítve maradnak."
 
-#: src/prefs/applicationFoldersDialog.js:413
+#: src/prefs/applicationFoldersDialog.js:442
 msgid "Name"
 msgstr "Név"
 
-#: src/prefs/applicationFoldersDialog.js:425
+#: src/prefs/applicationFoldersDialog.js:454
 #: src/taskbar/taskbarAppFolderMenu.js:72
 msgid "Icon Style"
 msgstr "Ikonstílus"
 
-#: src/prefs/applicationFoldersDialog.js:426
+#: src/prefs/applicationFoldersDialog.js:455
 msgid "Overrides the style set under Folder Icon"
 msgstr "Felülbírálja a „Mappaikon“ alatt beállított stílust"
 
-#: src/prefs/applicationFoldersDialog.js:428
+#: src/prefs/applicationFoldersDialog.js:457
 #: src/taskbar/taskbarAppFolderMenu.js:16
 msgid "Default"
 msgstr "Alapértelmezett"
@@ -763,10 +787,6 @@ msgstr "Alkalmazásikonok megjelenése"
 msgid "Adjust icon size, spacing, and hover/focus effects"
 msgstr ""
 "Az ikonok méretének, térközének és rámutatási/fókuszeffektusainak beállítása"
-
-#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
-msgid "Icon Size"
-msgstr "Ikonméret"
 
 #: src/prefs/applicationIconsGroup.js:84
 msgid "The panel grows automatically when larger icons need more room"
@@ -4087,7 +4107,7 @@ msgid "Select Dock Mode in General to use these settings."
 msgstr "A beállítások használatához válassza a Dock módot az Általános lapon."
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarController.js:209
+#: src/taskbar/taskbarController.js:210
 msgid "Folder"
 msgstr "Mappa"
 
@@ -4336,7 +4356,7 @@ msgid "Untitled Window"
 msgstr "Névtelen ablak"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1565 src/taskbar/taskbarController.js:1567
+#: src/taskbar/taskbarController.js:1567 src/taskbar/taskbarController.js:1569
 msgid "running"
 msgstr "fut"
 
@@ -4648,9 +4668,3 @@ msgstr ""
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "Start menü beállításai"
-
-#~ msgid "Highlight"
-#~ msgstr "Kiemelés"
-
-#~ msgid "Border Opacity"
-#~ msgstr "Szegély átlátszatlansága"
