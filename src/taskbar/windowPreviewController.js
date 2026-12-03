@@ -787,7 +787,7 @@ export class WindowPreviewController {
         });
         thumbnail.add_child(clone);
         if (enhanced) {
-            thumbnail.x_align = Clutter.ActorAlign.CENTER;
+            thumbnail.x_align = Clutter.ActorAlign.START;
             clipPreviewThumbnail(thumbnail, previewWidth, previewHeight);
         }
 
