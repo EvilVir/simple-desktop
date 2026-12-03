@@ -32,6 +32,7 @@ const BADGE_OUTWARD_OFFSET_DIVISOR = 4;
 const BADGE_INWARD_OFFSET_ICON_SIZE = 63;
 const BADGE_INWARD_OFFSET_DIVISOR = 8;
 const BADGE_MAXIMUM_INWARD_OFFSET = 8;
+const BADGE_SLOT_WIDTH_FACTOR = 2;
 const PROGRESS_BAR_FILL_HEIGHT_RATIO = 0.05;
 const PROGRESS_BAR_MINIMUM_FILL_HEIGHT = 2;
 const PROGRESS_BAR_MAXIMUM_FILL_HEIGHT = 3;
@@ -330,8 +331,21 @@ export class TaskbarOverlayController {
         const bottom = position === NOTIFICATION_BADGE_POSITION.BOTTOM_RIGHT ||
             position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT;
         const badgeBin = item._taskbarNotificationBadgeBin;
-        badgeBin.x_align = left ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
-        badgeBin.y_align = bottom ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
+        const badgeAlignX = left ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
+        const badgeAlignY = bottom ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
+        item._taskbarNotificationBadge.x_expand = true;
+        item._taskbarNotificationBadge.y_expand = true;
+        item._taskbarNotificationBadge.x_align = badgeAlignX;
+        item._taskbarNotificationBadge.y_align = badgeAlignY;
+        // The slot is laid out in unscaled pixels while the badge is styled at
+        // render scale, so it must grow with it or the label gets ellipsized.
+        const slotWidth = iconSize * renderScale * BADGE_SLOT_WIDTH_FACTOR;
+        const slotHeight = iconSize * renderScale;
+        badgeBin.set_size(slotWidth, slotHeight);
+        badgeBin.set_position(
+            left ? 0 : iconSize - slotWidth,
+            bottom ? iconSize - slotHeight : 0
+        );
         badgeBin.set_pivot_point(left ? 0 : 1, bottom ? 1 : 0);
         badgeBin.set_scale(1 / renderScale, 1 / renderScale);
         badgeBin.translation_x = (left ? -cornerOffset : cornerOffset) +
