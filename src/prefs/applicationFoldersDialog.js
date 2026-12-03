@@ -163,8 +163,10 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             key: 'app-folder-icon-cutout-width',
             title: _('Outline Width'),
             subtitle: _('Thickness of the transparent outline in pixels'),
-            lower: 1,
-            upper: 6,
+            lower: 0.25,
+            upper: 2,
+            step: 0.25,
+            digits: 2,
             unit: 'px',
         }, connectSettings);
         const syncOutlineWidth = () => {

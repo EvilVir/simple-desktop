@@ -155,11 +155,10 @@ function fitSlots(slots, extent) {
     }));
 }
 
-function outlineOffsets(width, radius) {
+function outlineOffsets(radius, devicePixels) {
     const offsets = [0, 0];
-    for (let ring = 1; ring <= width; ring++) {
-        const distance = radius * ring / width;
-        const samples = 8 * ring;
+    const outer = Math.min(32, Math.max(8, Math.ceil(2 * Math.PI * radius * devicePixels)));
+    for (const [distance, samples] of [[radius / 2, outer / 2], [radius, outer]]) {
         for (let sample = 0; sample < samples; sample++) {
             const angle = 2 * Math.PI * sample / samples;
             offsets.push(Math.cos(angle) * distance, Math.sin(angle) * distance);
@@ -182,7 +181,7 @@ export function appFolderIconAppearance(settings) {
         style: settings.get_string('app-folder-icon-style'),
         padding: settings.get_int('app-folder-icon-padding') / 100,
         cutout: settings.get_boolean('app-folder-icon-cutout'),
-        cutoutWidth: settings.get_int('app-folder-icon-cutout-width'),
+        cutoutWidth: settings.get_double('app-folder-icon-cutout-width'),
         background: rgba(
             settings.get_string('app-folder-icon-background-color'),
             settings.get_int('app-folder-icon-background-transparency')
@@ -431,7 +430,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const size = this._cutoutSize;
         const resolution = Math.ceil(Math.max(size, this._iconSize * themeScale) * scale);
         const width = this._appearance.cutoutWidth;
-        const offsets = outlineOffsets(width, width * themeScale);
+        const offsets = outlineOffsets(width * themeScale, scale);
         const texture = Cogl.Texture2D.new_with_size(context, resolution, resolution);
         const frame = Cogl.Offscreen.new_with_texture(texture);
         frame.allocate();
@@ -440,6 +439,12 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const paint = Cogl.Pipeline.new(context);
         const erase = Cogl.Pipeline.new(context);
         erase.set_blend('RGBA = ADD (SRC_COLOR * 0, DST_COLOR * (1-SRC_COLOR[A]))');
+        // Turn the icon alpha into a near-binary mask (soft shadows below ~0.5 are ignored and
+        // the visible silhouette saturates) so that overlapping offset samples do not compound.
+        erase.set_layer_combine(0, 'RGBA = ADD_SIGNED (TEXTURE, CONSTANT)');
+        erase.set_layer_combine_constant(0, Cogl.Color.from_string('rgba(0,0,0,0)')[1]);
+        erase.set_layer_combine(1, 'RGBA = ADD (PREVIOUS, PREVIOUS)');
+        erase.set_layer_combine(2, 'RGBA = ADD (PREVIOUS, PREVIOUS)');
 
         const tile = this._cutoutLayer.get_allocation_box();
         for (const [index, source] of sources.entries()) {
