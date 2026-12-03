@@ -176,10 +176,12 @@ export class TaskbarItemInteractionController {
             return;
 
         const previews = this._getPreviewController();
-        if (item._taskbarApp._simpleTaskbarAppFolder)
+        const hoverActionRan = item._taskbarApp._simpleTaskbarAppFolder &&
             this._syncFolderHover(item, hovering);
         if (hovering) {
             styleItem.add_style_pseudo_class('hover');
+            if (hoverActionRan)
+                return;
             const hoverAction = previews.hoverAction;
             if (hoverAction === HOVER_ACTION.DO_NOTHING) {
                 previews.hideTooltip();
@@ -331,30 +333,40 @@ export class TaskbarItemInteractionController {
         if (!hovering ||
             this._settings.get_string('app-folder-hover-action') ===
                 FOLDER_ACTION.NONE)
-            return;
+            return false;
+
+        const runHover = () => {
+            if (!this._isDragging() && item.get_stage() &&
+                !Main.overview.visible && !Main.overview.visibleTarget) {
+                this._runFolderAction(
+                    item,
+                    this._settings.get_string('app-folder-hover-action'),
+                    item,
+                    item._taskbarButton,
+                    true
+                );
+            }
+        };
+        const delay = this._settings.get_int('app-folder-hover-duration');
+        if (delay <= 0) {
+            runHover();
+            return true;
+        }
 
         this._folderHoverItem = item;
         Main.overview.connectObject(
             'showing', () => this._clearFolderHover(), this);
         this._folderHoverId = GLib.timeout_add(
             GLib.PRIORITY_DEFAULT,
-            this._settings.get_int('app-folder-hover-duration'),
+            delay,
             () => {
                 this._folderHoverId = 0;
                 this._clearFolderHover();
-                if (!this._isDragging() && item.get_stage() &&
-                    !Main.overview.visible && !Main.overview.visibleTarget) {
-                    this._runFolderAction(
-                        item,
-                        this._settings.get_string('app-folder-hover-action'),
-                        item,
-                        item._taskbarButton,
-                        true
-                    );
-                }
+                runHover();
                 return GLib.SOURCE_REMOVE;
             }
         );
+        return false;
     }
 
     _runFolderAction(

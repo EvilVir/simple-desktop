@@ -1457,7 +1457,7 @@
       <summary>Action of hovering an application folder</summary>
     </key>
     <key name="app-folder-hover-duration" type="i">
-      <range min="100" max="2000"/>
+      <range min="0" max="2000"/>
       <default>500</default>
       <summary>Hover delay of an application folder in milliseconds</summary>
     </key>

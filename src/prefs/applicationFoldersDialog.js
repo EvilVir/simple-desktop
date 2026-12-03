@@ -181,7 +181,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             key: 'app-folder-hover-duration',
             title: _('Hover Delay'),
             subtitle: _('How long the pointer rests on the folder before the action runs'),
-            lower: 100,
+            lower: 0,
             upper: 2000,
             unit: 'ms',
         }, connectSettings);
