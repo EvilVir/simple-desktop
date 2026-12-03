@@ -179,6 +179,7 @@ const MODE_SETTING_KEYS = new Set([
     'app-grid-layout',
     'app-grid-columns',
     'app-grid-rows',
+    'app-grid-show-pinned-apps',
     'nautilus-places-enabled',
     'super-e-file-manager-enabled',
     'super-e-file-manager-hotkey',

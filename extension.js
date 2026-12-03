@@ -48,6 +48,7 @@ import {
 } from './src/taskbar/windowMinimizeEffectController.js';
 import {OverviewIntegration} from './src/integration/overviewIntegration.js';
 import {AppGridLayout} from './src/integration/appGridLayout.js';
+import {AppGridPinnedApps} from './src/integration/appGridPinnedApps.js';
 import {hidePanelBlur, resetPanelBlur} from './src/integration/blurMyShellRuntime.js';
 import {
     clearInterruptedProfileTransition,
@@ -101,6 +102,7 @@ export default class SimpleTaskbarExtension extends Extension {
             this._settings
         );
         this._appGridLayout = new AppGridLayout(this._settings);
+        this._appGridPinnedApps = new AppGridPinnedApps(this._settings);
         this._core = new PanelTaskbarCore({
             extensionDir: this.dir,
             settings: this._applicationSettings,
@@ -250,6 +252,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._core.taskbarController.enable();
         this._windowMinimizeEffectController.enable();
         this._appGridLayout.enable();
+        this._appGridPinnedApps.enable();
     }
 
     disable() {
@@ -263,6 +266,8 @@ export default class SimpleTaskbarExtension extends Extension {
         }
         this._settings.disconnectObject(this);
         this._applicationSettings.disconnectObject(this);
+        this._appGridPinnedApps.destroy();
+        this._appGridPinnedApps = null;
         this._appGridLayout.destroy();
         this._appGridLayout = null;
         this._core.taskbarController.disableHoverAnimations();

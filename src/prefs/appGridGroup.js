@@ -5,7 +5,7 @@ import Gio from 'gi://Gio';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {addSpinRow, addToggleChoiceRow} from './preferencesWidgets.js';
+import {addSpinRow, addSwitchRow, addToggleChoiceRow} from './preferencesWidgets.js';
 import {extensionEnabled} from '../shared/settingsUtils.js';
 
 const V_SHELL_UUID = 'vertical-workspaces@G-dH.github.com';
@@ -50,6 +50,11 @@ export function addAppGridGroup(page, settings, connectSettings) {
         },
         connectSettings
     );
+    addSwitchRow(group, settings, {
+        key: 'app-grid-show-pinned-apps',
+        title: _('Keep Pinned Apps in Apps Grid'),
+        subtitle: _('Also show pinned applications in the Apps grid.'),
+    });
     const shellSettings = new Gio.Settings({schema_id: 'org.gnome.shell'});
     const syncCustomRows = () => {
         const available = !extensionEnabled(shellSettings, V_SHELL_UUID);
