@@ -164,6 +164,7 @@ export class TaskbarAppFolderPopupController {
             committed: false,
             closed: false,
             lastSize: null,
+            pinId: 0,
         };
         this._surface = surface;
         this._syncIconHighlight(surface);
@@ -193,6 +194,7 @@ export class TaskbarAppFolderPopupController {
         this._clearHoverClose(surface);
         this._disconnectOpenSignals(surface);
         this._setIconHighlightSuppressed(surface, false);
+        this._releaseIconHighlightPin(surface);
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
@@ -319,11 +321,37 @@ export class TaskbarAppFolderPopupController {
         surface.sourceItem.disconnectObject(this);
     }
 
+    // The folder icon keeps its hover highlight for as long as the popup is
+    // open, also with the pointer inside the popup. Other code removes the
+    // pseudo class when the pointer leaves, so it is put back.
     _syncIconHighlight(surface) {
-        this._setIconHighlightSuppressed(
-            surface,
-            !this._settings.get_boolean('app-folder-keep-icon-highlight')
-        );
+        const item = surface.sourceItem;
+        const keep = this._settings.get_boolean('app-folder-keep-icon-highlight');
+        this._setIconHighlightSuppressed(surface, !keep);
+        if (!item || Boolean(surface.pinId) === keep)
+            return;
+
+        if (keep) {
+            surface.pinId = item.connect('notify::pseudo-class', () => {
+                if (!item.has_style_pseudo_class('hover'))
+                    item.add_style_pseudo_class('hover');
+            });
+            item.add_style_pseudo_class('hover');
+        } else {
+            this._releaseIconHighlightPin(surface);
+        }
+    }
+
+    _releaseIconHighlightPin(surface) {
+        const item = surface.sourceItem;
+        if (!surface.pinId)
+            return;
+
+        item.disconnect(surface.pinId);
+        surface.pinId = 0;
+        if (item.get_stage() && !item.hover &&
+            this._getPreviewController().hoverItem !== item)
+            item.remove_style_pseudo_class('hover');
     }
 
     _setIconHighlightSuppressed(surface, suppressed) {
