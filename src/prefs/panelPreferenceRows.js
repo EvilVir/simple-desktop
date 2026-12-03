@@ -141,6 +141,37 @@ export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix})
     };
 }
 
+export function addGradientRows(group, settings, connectSettings, {
+    enabledKey,
+    colorKey,
+    directionKey,
+    title,
+    subtitle,
+    colorTitle,
+    directionTitle,
+}) {
+    const switchRow = createSwitchRow(settings, {
+        key: enabledKey,
+        title,
+        subtitle,
+    });
+    group.add(switchRow);
+    const colorRow = addColorRow(group, settings, {
+        key: colorKey,
+        title: colorTitle,
+    }, connectSettings);
+    const directionRow = addToggleChoiceRow(group, settings, {
+        key: directionKey,
+        title: directionTitle,
+        subtitle: _('Choose how the gradient flows'),
+        choices: [
+            {value: 'vertical', label: _('Vertical')},
+            {value: 'horizontal', label: _('Horizontal')},
+        ],
+    }, connectSettings);
+    return {switchRow, colorRow, directionRow};
+}
+
 export function addCustomColorRows(group, settings, connectSettings, {
     keyPrefix,
     switchTitle,
@@ -167,25 +198,19 @@ export function addCustomColorRows(group, settings, connectSettings, {
         key: `${keyPrefix}custom-panel-color`,
         title: colorTitle,
     }, connectSettings);
-    const gradientSwitch = createSwitchRow(settings, {
-        key: gradientKey,
+    const {
+        switchRow: gradientSwitch,
+        colorRow: gradientColorRow,
+        directionRow: gradientDirectionRow,
+    } = addGradientRows(group, settings, connectSettings, {
+        enabledKey: gradientKey,
+        colorKey: `${keyPrefix}custom-panel-gradient-color`,
+        directionKey: `${keyPrefix}custom-panel-gradient-direction`,
         title: gradientTitle,
         subtitle: gradientSubtitle,
+        colorTitle: gradientColorTitle,
+        directionTitle: gradientDirectionTitle,
     });
-    group.add(gradientSwitch);
-    const gradientColorRow = addColorRow(group, settings, {
-        key: `${keyPrefix}custom-panel-gradient-color`,
-        title: gradientColorTitle,
-    }, connectSettings);
-    const gradientDirectionRow = addToggleChoiceRow(group, settings, {
-        key: `${keyPrefix}custom-panel-gradient-direction`,
-        title: gradientDirectionTitle,
-        subtitle: _('Choose how the gradient flows'),
-        choices: [
-            {value: 'vertical', label: _('Vertical')},
-            {value: 'horizontal', label: _('Horizontal')},
-        ],
-    }, connectSettings);
     const textColorRow = addToggleChoiceRow(group, settings, {
         key: `${keyPrefix}panel-theme`,
         title: textColorTitle,

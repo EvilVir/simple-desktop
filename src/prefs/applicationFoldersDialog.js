@@ -11,6 +11,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {
     decodePinnedFolder,
     encodePinnedFolder,
+    knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
 import {
@@ -20,6 +21,7 @@ import {
     createSwitchRow,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
+import {addGradientRows} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
@@ -37,6 +39,9 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-show-folder-name',
     'app-folder-popup-custom-color-enabled',
     'app-folder-popup-color',
+    'app-folder-popup-gradient-enabled',
+    'app-folder-popup-gradient-color',
+    'app-folder-popup-gradient-direction',
     'app-folder-popup-transparency',
     'app-folder-popup-blur-enabled',
     'app-folder-popup-blur-mode',
@@ -58,7 +63,9 @@ function readFolders(settings) {
 }
 
 function folderStyle(settings, id) {
-    return readFolders(settings).find(folder => folder.id === id)?.style ?? '';
+    return knownFolderStyle(
+        readFolders(settings).find(folder => folder.id === id)?.style
+    );
 }
 
 function updateFolder(settings, id, change) {
@@ -88,7 +95,6 @@ function iconStyleChoices() {
         {value: 'duo', label: _('Duo')},
         {value: 'lead', label: _('Lead')},
         {value: 'first', label: _('First Icon')},
-        {value: 'coverflow', label: _('Cover Flow')},
     ];
 }
 
@@ -224,6 +230,15 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             key: 'app-folder-popup-color',
             title: _('Background Color'),
         }, connectSettings);
+        const gradientRows = addGradientRows(backgroundGroup, settings, connectSettings, {
+            enabledKey: 'app-folder-popup-gradient-enabled',
+            colorKey: 'app-folder-popup-gradient-color',
+            directionKey: 'app-folder-popup-gradient-direction',
+            title: _('Use Gradient'),
+            subtitle: _('Blend the background color with a second color'),
+            colorTitle: _('Gradient Color'),
+            directionTitle: _('Gradient Direction'),
+        });
         addSliderRow(backgroundGroup, settings, {
             key: 'app-folder-popup-transparency',
             title: _('Transparency'),
@@ -256,8 +271,14 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
 
         const syncSensitivity = () => {
-            colorRow.sensitive =
+            const customColor =
                 settings.get_boolean('app-folder-popup-custom-color-enabled');
+            const gradient = customColor &&
+                settings.get_boolean('app-folder-popup-gradient-enabled');
+            colorRow.sensitive = customColor;
+            gradientRows.switchRow.sensitive = customColor;
+            gradientRows.colorRow.sensitive = gradient;
+            gradientRows.directionRow.sensitive = gradient;
             const blurEnabled =
                 settings.get_boolean('app-folder-popup-blur-enabled');
             blurModeRow.sensitive = blurEnabled;
@@ -266,6 +287,11 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         connectSettings(
             settings,
             'changed::app-folder-popup-custom-color-enabled',
+            syncSensitivity
+        );
+        connectSettings(
+            settings,
+            'changed::app-folder-popup-gradient-enabled',
             syncSensitivity
         );
         connectSettings(

@@ -9,6 +9,7 @@ import * as ShellEntry from 'resource:///org/gnome/shell/ui/shellEntry.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {closePopupMenu} from '../popupMenuUtils.js';
+import {knownFolderStyle} from '../shared/pinnedItemFormat.js';
 
 function iconStyleChoices() {
     return [
@@ -21,7 +22,6 @@ function iconStyleChoices() {
         {value: 'duo', label: _('Duo')},
         {value: 'lead', label: _('Lead')},
         {value: 'first', label: _('First Icon')},
-        {value: 'coverflow', label: _('Cover Flow')},
     ];
 }
 
@@ -86,7 +86,9 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
     open(animate) {
         this._renameItem.show();
         this._renameEntryItem.hide();
-        const style = this._model.getFolder(this._folderId)?.style ?? '';
+        const style = knownFolderStyle(
+            this._model.getFolder(this._folderId)?.style
+        );
         for (const {value, item} of this._styleItems) {
             item.setOrnament(value === style
                 ? PopupMenu.Ornament.CHECK

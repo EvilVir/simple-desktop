@@ -12,8 +12,13 @@ export const APP_FOLDER_ICON_STYLES = Object.freeze([
     'duo',
     'lead',
     'first',
-    'coverflow',
 ]);
+
+// An unknown style, such as one written by another version, is ignored by
+// the readers rather than making the whole folder invalid.
+export function knownFolderStyle(style) {
+    return APP_FOLDER_ICON_STYLES.includes(style) ? style : '';
+}
 
 export function decodePinnedFolder(value) {
     return JSON.parse(value.slice(PINNED_FOLDER_PREFIX.length));
@@ -38,8 +43,7 @@ export function pinnedFolderIsValid(value) {
         typeof folder.name === 'string' &&
         Array.isArray(folder.apps) &&
         folder.apps.every(appId => typeof appId === 'string') &&
-        (folder.style === undefined || folder.style === '' ||
-            APP_FOLDER_ICON_STYLES.includes(folder.style));
+        (folder.style === undefined || typeof folder.style === 'string');
 }
 
 export function pinnedItemIsValid(value) {
