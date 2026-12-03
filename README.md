@@ -174,7 +174,7 @@ cogwheels reveal additional options.
 ### Save your settings
 
 Go to **General → Profiles and Reset** to export a backup or import one later.
-Resetting settings keeps your pinned apps and Start Menu pins.
+Resetting settings keeps your pinned apps, taskbar folders and Start Menu pins.
 
 <details>
 <summary>More about profiles</summary>
@@ -230,6 +230,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Spread windows** — one click spreads just that application's windows in Overview, including windows on other workspaces
 - **Scroll over an icon** to switch workspace or cycle that application's windows, with an adjustable delay
 - **Drag to reorder** pinned applications and move running groups
+- **Application folders** — drop a pinned application onto another to group them into a folder icon that opens a popup with its own layout, animations and background
 - **Drag a file over an icon** to bring that application's window forward, ready to drop the file into it
 - **Grouping** — *Always* (one icon per application), *Only When Full* (split until space runs out) or *Never* (one per window)
 - **Window titles** beside split icons, with adjustable font size, weight, a 30–1000px maximum width and an optional fixed width, or hidden entirely
@@ -282,6 +283,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   the focused application's windows, the focused window or maximized windows, with adjustable
   trigger distance, transparency when no window matches, and animation duration
 - **Blur My Shell** translucency and blur on primary and secondary panels, with Simple Taskbar's own background as the fallback on secondary panels
+- **Native blur** behind the taskbar and Dock without Blur My Shell, either static (wallpaper only) or dynamic (windows behind too), with an adjustable blur amount
 
 ### Behaviour
 

@@ -1,0 +1,251 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as Background from 'resource:///org/gnome/shell/ui/background.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {NativeBlurClipEffect} from './nativeBlurClipEffect.js';
+import {NativeBlurDamageEffect} from './nativeBlurDamageEffect.js';
+
+const MIRRORED_PROPERTIES = ['visible', 'opacity', 'translation-x', 'translation-y'];
+
+function createBlurEffect(mode) {
+    return new Shell.BlurEffect({mode, brightness: 1});
+}
+
+function setBlurRadius(effect, radius) {
+    if ('radius' in effect)
+        effect.radius = radius;
+    else
+        effect.sigma = radius / 2;
+}
+
+export class NativeBlurSurface {
+    constructor({target, getMonitorIndex}) {
+        this._target = target;
+        this._getMonitorIndex = getMonitorIndex;
+        this._parent = null;
+        this._bindings = null;
+        this._mode = null;
+        this._radius = 0;
+        this._syncLaterId = 0;
+        this._contentMode = null;
+        this._monitor = null;
+        this._content = null;
+        this._wallpaper = null;
+        this._blurEffect = null;
+        this._clipEffect = null;
+        this._damageEffect = null;
+        this._backgroundManager = null;
+        this._cornerRadius = 0;
+        this.actor = null;
+    }
+
+    enable() {
+        this._parent = this._target.get_parent();
+        this.actor = new Clutter.Actor({width: 0, height: 0});
+        this._parent.insert_child_below(this.actor, this._target);
+        this._bindings = MIRRORED_PROPERTIES.map(property =>
+            this._target.bind_property(property, this.actor, property, GObject.BindingFlags.SYNC_CREATE));
+        this._target.connectObject(
+            'notify::allocation', () => this._syncGeometry(),
+            'notify::mapped', () => this._queueSync(),
+            'style-changed', () => this._syncCornerRadius(),
+            this
+        );
+        this._parent.connectObject('notify::allocation', () => this._syncGeometry(), this);
+        this.actor.connectObject('notify::allocation', () => this._syncGeometry(), this);
+        Main.layoutManager.connectObject('monitors-changed', () => {
+            this._destroyContent();
+            this._queueSync();
+        }, this);
+    }
+
+    update({mode, radius}) {
+        this._mode = mode;
+        this._radius = radius;
+        this._sync();
+    }
+
+    destroy() {
+        if (this._syncLaterId) {
+            global.compositor.get_laters().remove(this._syncLaterId);
+            this._syncLaterId = 0;
+        }
+        Main.layoutManager.disconnectObject(this);
+        this._target.disconnectObject(this);
+        this._parent.disconnectObject(this);
+        this.actor.disconnectObject(this);
+        for (const binding of this._bindings)
+            binding.unbind();
+        this._bindings = null;
+        this._destroyContent();
+        this.actor.destroy();
+        this.actor = null;
+        this._parent = null;
+        this._target = null;
+        this._getMonitorIndex = null;
+    }
+
+    _queueSync() {
+        if (this._syncLaterId)
+            return;
+
+        this._syncLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._syncLaterId = 0;
+                this._sync();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _sync() {
+        const monitor = Main.layoutManager.monitors[this._getMonitorIndex()];
+        const mode = this._target.mapped && monitor ? this._mode : null;
+        if (mode !== this._contentMode || monitor !== this._monitor) {
+            this._destroyContent();
+            this._monitor = monitor;
+            this._contentMode = mode;
+            if (mode === 'dynamic')
+                this._createBackdrop();
+            else if (mode)
+                this._createWallpaper();
+        }
+        if (!this._content)
+            return;
+
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        setBlurRadius(this._blurEffect, Math.round(this._radius * scale));
+        this._syncCornerRadius();
+    }
+
+    // The static blur is cached, so its clip is kept out of every repaint by
+    // drawing the clipped wallpaper offscreen. The dynamic blur has to stay on
+    // the stage and its effect also watches for partial redraws.
+    _syncCornerRadius() {
+        if (!this._content)
+            return;
+
+        const dynamic = this._contentMode === 'dynamic';
+        this._cornerRadius = this._target.get_theme_node().get_border_radius(St.Corner.TOPLEFT);
+        if (!dynamic && !this._cornerRadius) {
+            this._removeClipEffect();
+        } else if (!this._clipEffect) {
+            this._clipEffect = new NativeBlurClipEffect(dynamic ? () => this._monitor : null);
+            this.actor.add_effect(this._clipEffect);
+            if (dynamic) {
+                this._damageEffect = new NativeBlurDamageEffect(
+                    () => this._clipEffect.redrawForSurfaceDamage());
+                this._target.add_effect(this._damageEffect);
+            } else {
+                this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
+            }
+        }
+        this._syncGeometry();
+    }
+
+    _removeClipEffect() {
+        if (!this._clipEffect)
+            return;
+
+        if (this._damageEffect) {
+            this._target.remove_effect(this._damageEffect);
+            this._damageEffect = null;
+        }
+        this.actor.remove_effect(this._clipEffect);
+        this._clipEffect = null;
+        this.actor.set_offscreen_redirect(0);
+    }
+
+    _createBackdrop() {
+        this._content = new Clutter.Actor();
+        this._blurEffect = createBlurEffect(Shell.BlurMode.BACKGROUND);
+        this._content.add_effect(this._blurEffect);
+        this.actor.add_child(this._content);
+    }
+
+    // The effect keeps the blurred part of the wallpaper below the surface
+    // and blurs it again only when the wallpaper or that part changes.
+    _createWallpaper() {
+        this._content = new Clutter.Actor();
+        this._wallpaper = new Clutter.Actor({
+            width: this._monitor.width,
+            height: this._monitor.height,
+        });
+        this._wallpaper.connectObject('child-added', (actor, child) => {
+            actor.set_child_below_sibling(child, null);
+        }, this);
+        this._content.add_child(this._wallpaper);
+        this._blurEffect = createBlurEffect(Shell.BlurMode.ACTOR);
+        this._content.add_effect(this._blurEffect);
+        this._backgroundManager = new Background.BackgroundManager({
+            container: this._wallpaper,
+            monitorIndex: this._monitor.index,
+            controlPosition: false,
+        });
+        this.actor.add_child(this._content);
+    }
+
+    _destroyContent() {
+        if (this._backgroundManager) {
+            this._backgroundManager.destroy();
+            this._backgroundManager = null;
+        }
+        this._removeClipEffect();
+        if (this._content) {
+            this._content.destroy();
+            this._content = null;
+        }
+        this._wallpaper = null;
+        this._blurEffect = null;
+        this._contentMode = null;
+        this._monitor = null;
+    }
+
+    _syncGeometry() {
+        if (!this._content)
+            return;
+
+        const box = this._target.get_allocation_box();
+        const origin = this.actor.get_allocation_box();
+        const x = box.x1 - origin.x1;
+        const y = box.y1 - origin.y1;
+        const width = box.get_width();
+        const height = box.get_height();
+        this.actor.set_clip(x, y, width, height);
+        if (this._clipEffect)
+            this._clipEffect.setShape({x, y, width, height, radius: this._cornerRadius});
+        this._content.set_position(x, y);
+        this._content.set_size(width, height);
+        if (!this._wallpaper)
+            return;
+
+        const [originX, originY] = this.actor.get_transformed_position();
+        if (!Number.isFinite(originX) || !Number.isFinite(originY))
+            return;
+
+        const stageX = Math.round(originX + x);
+        const stageY = Math.round(originY + y);
+        this._wallpaper.set_position(
+            this._monitor.x - stageX + this._offMonitorOffset(stageX, width, 'x', 'width'),
+            this._monitor.y - stageY + this._offMonitorOffset(stageY, height, 'y', 'height')
+        );
+    }
+
+    // A surface sliding off its monitor keeps the wallpaper it shows on the
+    // monitor instead of running out of it.
+    _offMonitorOffset(position, size, origin, extent) {
+        const start = this._monitor[origin];
+        const end = Math.max(start, start + this._monitor[extent] - size);
+        return position - Math.max(start, Math.min(position, end));
+    }
+}

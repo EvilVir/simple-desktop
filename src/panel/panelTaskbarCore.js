@@ -85,7 +85,10 @@ export class PanelTaskbarCore {
             () => this.taskbarController.getItems(),
             app => this.windowController.getInterestingWindows(app),
             settings,
-            () => this.overflowController.closeWithAnimation(),
+            () => {
+                this.overflowController.closeWithAnimation();
+                this.taskbarController.closeAppFolderPopup();
+            },
             () => this.taskbarController.getHoverAnimationOutwardReserve(),
             () => this.taskbarController.isPointerInMagnifyBounds(),
             (item, includeHighlight) =>
@@ -165,7 +168,7 @@ export class PanelTaskbarCore {
             this._isPanelMenuOpen() ||
             (includeWindowPreviews && this.windowPreviews.isOpen) ||
             this.taskbarController.isDragging ||
-            this.taskbarController.hasOpenMenu()
+            this.taskbarController.hasOpenMenu(includeWindowPreviews)
         );
     }
 

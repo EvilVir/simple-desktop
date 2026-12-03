@@ -23,6 +23,7 @@ import {createSwitchExpanderRow} from './preferencesWidgets.js';
 import {
     addBordersGroup,
     addCustomColorRows,
+    addNativeBlurRows,
     addThemeRows,
     addTransparencyRows,
 } from './panelPreferenceRows.js';
@@ -257,6 +258,8 @@ export function addPanelAppearancePage({
 
     const blockedText = _('Disable Blur My Shell panel blur to use this option');
     const windowsXpEnabled = () => settings.get_boolean('windows-xp-theme-enabled');
+    const panelBlurBlocksAppearance = () =>
+        blurMyShellPanelBlurEnabled() && !settings.get_boolean('native-blur-enabled');
     const {followSwitch: followSystemThemeSwitch, themeRow: panelThemeRow} = addThemeRows(
         themeGroup, settings, connectSettings, {
             keyPrefix: '',
@@ -277,10 +280,24 @@ export function addPanelAppearancePage({
     });
     const updatePanelTransparencyControls = () => {
         transparencyGroup.sensitive = !windowsXpEnabled();
-        transparency.sync(!windowsXpEnabled(), blurMyShellPanelBlurEnabled(), blockedText);
+        transparency.sync(!windowsXpEnabled(), panelBlurBlocksAppearance(), blockedText);
     };
     connectSettings(settings, 'changed::windows-xp-theme-enabled', updatePanelTransparencyControls);
     updatePanelTransparencyControls();
+
+    const blurGroup = appearancePage.addGroup({
+        title: _('Blur'),
+        description: _('Blur the taskbar background without Blur My Shell'),
+    });
+    const nativeBlur = addNativeBlurRows(blurGroup, settings, connectSettings, {keyPrefix: ''});
+    const updateNativeBlurControls = () => nativeBlur.sync(!windowsXpEnabled());
+    connectSettings(settings, 'changed::windows-xp-theme-enabled', updateNativeBlurControls);
+    nativeBlur.onChanged(() => {
+        updateNativeBlurControls();
+        updatePanelTransparencyControls();
+        updateCustomPanelColorControls();
+    });
+    updateNativeBlurControls();
 
     const customColor = addCustomColorRows(themeGroup, settings, connectSettings, {
         keyPrefix: '',
@@ -295,7 +312,7 @@ export function addPanelAppearancePage({
         onChanged: () => updateCustomPanelColorControls(),
     });
     const updateCustomPanelColorControls = () =>
-        customColor.sync(!windowsXpEnabled(), blurMyShellPanelBlurEnabled(), blockedText);
+        customColor.sync(!windowsXpEnabled(), panelBlurBlocksAppearance(), blockedText);
     const syncPanelThemeControls = () => {
         themeGroup.sensitive = !windowsXpEnabled();
         followSystemThemeSwitch.sensitive = !windowsXpEnabled();

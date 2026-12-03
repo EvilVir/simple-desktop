@@ -6,6 +6,7 @@ prefs.js
 src/prefs/aboutPage.js
 src/prefs/applicationClickActionDialog.js
 src/prefs/intellihideDialog.js
+src/prefs/applicationFoldersDialog.js
 src/prefs/applicationGroupingDialog.js
 src/prefs/applicationHoverAnimationDialog.js
 src/prefs/applicationIconsGroup.js
@@ -58,6 +59,8 @@ src/startMenu/startButtonContextMenuController.js
 src/panel/folderMenuController.js
 src/panel/focusedAppController.js
 src/integration/fileManagerPlacesSection.js
+src/taskbar/taskbarAppFolderMenu.js
+src/taskbar/taskbarAppFolderPopupController.js
 src/taskbar/taskbarAppMenu.js
 src/locations/locationApp.js
 src/locations/locationMenu.js

@@ -20,7 +20,7 @@ export function confirmReset(window, createSettings) {
     const dialog = new Adw.AlertDialog({
         heading: _('Reset all settings?'),
         body: _(
-            'This will restore taskbar and Start Menu settings. Pinned taskbar apps and Start Menu items, including folders and their order, will be kept.'
+            'This will restore taskbar and Start Menu settings. Pinned taskbar apps, taskbar folders and Start Menu items, including folders and their order, will be kept.'
         ),
     });
     dialog.add_response('cancel', _('Cancel'));
@@ -40,6 +40,7 @@ export function confirmReset(window, createSettings) {
             'start-menu-displaced-overlay-key',
             'spotlight-displaced-input-source-keys',
             'start-menu-pinned-apps',
+            'taskbar-app-folders',
             'panel-profile-transition',
         ]);
         const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);

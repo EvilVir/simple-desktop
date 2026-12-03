@@ -1,0 +1,364 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
+import St from 'gi://St';
+
+export const APP_FOLDER_ICON_SETTING_KEYS = [
+    'app-folder-icon-style',
+    'app-folder-icon-padding',
+    'app-folder-icon-background-color',
+    'app-folder-icon-background-transparency',
+    'app-folder-icon-border-color',
+    'app-folder-icon-border-transparency',
+];
+
+const RADIUS_RATIO = 0.22;
+const BADGE_HEIGHT_RATIO = 0.4;
+const BADGE_INSET_RATIO = 0.02;
+const BADGE_FONT_RATIO = 0.26;
+const BADGE_MINIMUM_FONT_SIZE = 6;
+
+function slot(app, x, y, size, rotationZ = 0) {
+    return {app, x, y, size, rotationZ};
+}
+
+function fanPairSlots() {
+    return [
+        slot(1, 0, 0, 1, -10),
+        slot(0, 0.2, 0.14, 1, 10),
+    ];
+}
+
+const GRID_POSITIONS = [[0.1, 0.1], [0.53, 0.1], [0.1, 0.53], [0.53, 0.53]];
+const GRID_PAIR_POSITIONS = [[0.1, 0.315], [0.53, 0.315]];
+
+// Slots are listed in paint order, so the front icon comes last. Positions
+// and sizes are fractions of the tile, which keeps every style independent
+// of the icon size and of the hover render scale.
+const STYLE_LAYOUTS = {
+    grid: {
+        maxApps: 4,
+        slots: count => (count === 2 ? GRID_PAIR_POSITIONS : GRID_POSITIONS)
+            .slice(0, count)
+            .map(([x, y], app) => slot(app, x, y, 0.37)),
+    },
+    stack: {
+        maxApps: 4,
+        slots: count => {
+            const slots = [];
+            for (let depth = count - 1; depth >= 0; depth--) {
+                const fraction = count > 1 ? depth / (count - 1) : 0;
+                const position = 0.36 - 0.3 * fraction;
+                slots.push(slot(depth, position, position, 0.58 - 0.18 * fraction));
+            }
+            return slots;
+        },
+    },
+    fan: {
+        maxApps: 3,
+        slots: count => count < 3
+            ? fanPairSlots()
+            : [
+                slot(2, 0.31, -0.23, 0.82, 10),
+                slot(1, -0.13, -0.23, 0.82, -10),
+                slot(0, 0, 0, 1),
+            ],
+    },
+    'fan-pair': {
+        maxApps: 2,
+        slots: () => fanPairSlots(),
+    },
+    row: {
+        maxApps: 3,
+        slots: count => count < 3
+            ? [slot(1, 0.55, 0, 1), slot(0, 0, 0, 1)]
+            : [
+                slot(2, 1.44, 0, 1),
+                slot(1, 0.72, 0, 1),
+                slot(0, 0, 0, 1),
+            ],
+    },
+    duo: {
+        maxApps: 2,
+        slots: () => [
+            slot(1, 0.08, 0.08, 0.5),
+            slot(0, 0.32, 0.32, 0.6),
+        ],
+    },
+    lead: {
+        maxApps: 1,
+        badge: true,
+        slots: () => [slot(0, 0, 0, 1)],
+    },
+    first: {
+        maxApps: 1,
+        slots: () => [slot(0, 0, 0, 1)],
+    },
+};
+
+function slotCorners(iconSlot) {
+    const {x, y, size} = iconSlot;
+    const corners = [[x, y], [x + size, y], [x, y + size], [x + size, y + size]];
+    if (!iconSlot.rotationZ)
+        return corners;
+
+    const angle = iconSlot.rotationZ * Math.PI / 180;
+    const pivotX = x + size / 2;
+    const pivotY = y + size / 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return corners.map(([px, py]) => [
+        pivotX + (px - pivotX) * cos - (py - pivotY) * sin,
+        pivotY + (px - pivotX) * sin + (py - pivotY) * cos,
+    ]);
+}
+
+// Moves and scales the slots so the union of the drawn icons, rotated, is
+// centred in the tile and fills the given extent.
+function fitSlots(slots, extent) {
+    const points = slots.flatMap(slotCorners);
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const [left, right] = [Math.min(...xs), Math.max(...xs)];
+    const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+    const scale = extent / Math.max(right - left, bottom - top);
+    const centerX = (left + right) / 2;
+    const centerY = (top + bottom) / 2;
+    return slots.map(iconSlot => ({
+        ...iconSlot,
+        x: 0.5 + (iconSlot.x - centerX) * scale,
+        y: 0.5 + (iconSlot.y - centerY) * scale,
+        size: iconSlot.size * scale,
+    }));
+}
+
+function rgba(value, transparency) {
+    const [parsed, color] = Cogl.Color.from_string(value);
+    if (!parsed)
+        return 'transparent';
+
+    const alpha = color.alpha / 255 * (100 - transparency) / 100;
+    return `rgba(${color.red}, ${color.green}, ${color.blue}, ${alpha.toFixed(3)})`;
+}
+
+export function appFolderIconAppearance(settings) {
+    return {
+        style: settings.get_string('app-folder-icon-style'),
+        padding: settings.get_int('app-folder-icon-padding') / 100,
+        background: rgba(
+            settings.get_string('app-folder-icon-background-color'),
+            settings.get_int('app-folder-icon-background-transparency')
+        ),
+        border: rgba(
+            settings.get_string('app-folder-icon-border-color'),
+            settings.get_int('app-folder-icon-border-transparency')
+        ),
+    };
+}
+
+export const TaskbarAppFolderIcon = GObject.registerClass({
+    Properties: {
+        'icon-size': GObject.ParamSpec.int(
+            'icon-size', 'Icon size', 'Icon size',
+            GObject.ParamFlags.READWRITE,
+            0, GLib.MAXINT32, 0
+        ),
+    },
+}, class TaskbarAppFolderIcon extends St.Widget {
+    constructor(iconSize, appearance) {
+        super({
+            style_class: 'simple-taskbar-app-folder-icon',
+            clip_to_allocation: false,
+        });
+        this._iconSize = iconSize;
+        this._appearance = appearance;
+        this._apps = [];
+        this._slots = [];
+        this._icons = [];
+        this._badge = null;
+        this._styleSize = 0;
+        this._styleLaterId = 0;
+        this.connect('destroy', () => {
+            if (this._styleLaterId)
+                global.compositor.get_laters().remove(this._styleLaterId);
+            this._styleLaterId = 0;
+        });
+        this._syncStyle();
+    }
+
+    get icon_size() {
+        return this._iconSize;
+    }
+
+    set icon_size(iconSize) {
+        if (this._iconSize === iconSize)
+            return;
+
+        this._iconSize = iconSize;
+        for (let index = 0; index < this._icons.length; index++) {
+            this._icons[index].icon_size =
+                this._slotIconSize(this._slots[index]);
+        }
+        this._syncBadgeFont();
+        this.notify('icon-size');
+        this.queue_relayout();
+    }
+
+    setApps(apps) {
+        if (apps.length === this._apps.length &&
+            apps.every((app, index) => app === this._apps[index]))
+            return;
+
+        this._apps = [...apps];
+        this._rebuild();
+    }
+
+    setAppearance(appearance) {
+        const layoutChanged = appearance.style !== this._appearance.style ||
+            appearance.padding !== this._appearance.padding;
+        this._appearance = appearance;
+        this._syncStyle();
+        if (layoutChanged)
+            this._rebuild();
+    }
+
+    vfunc_get_preferred_width(_forHeight) {
+        return [this._iconSize, this._iconSize];
+    }
+
+    vfunc_get_preferred_height(_forWidth) {
+        return [this._iconSize, this._iconSize];
+    }
+
+    vfunc_allocate(box) {
+        this.set_allocation(box);
+        const width = box.x2 - box.x1;
+        const height = box.y2 - box.y1;
+        const size = Math.min(width, height);
+        const offsetX = (width - size) / 2;
+        const offsetY = (height - size) / 2;
+        this._queueStyleSize(Math.round(size));
+        for (let index = 0; index < this._icons.length; index++) {
+            const iconSlot = this._slots[index];
+            const icon = this._icons[index];
+            let x = offsetX + iconSlot.x * size;
+            let y = offsetY + iconSlot.y * size;
+            let extent = iconSlot.size * size;
+            // Rounding a tilted icon's allocation can push its corners past the tile.
+            if (!iconSlot.rotationZ) {
+                x = Math.round(x);
+                y = Math.round(y);
+                extent = Math.round(extent);
+            }
+            extent = Math.max(1, extent);
+            icon.allocate(new Clutter.ActorBox({
+                x1: x,
+                y1: y,
+                x2: x + extent,
+                y2: y + extent,
+            }));
+        }
+
+        if (!this._badge)
+            return;
+
+        const [, badgeWidth] = this._badge.get_preferred_width(-1);
+        const [, badgeHeight] = this._badge.get_preferred_height(badgeWidth);
+        const badgeExtent = Math.max(badgeWidth, badgeHeight);
+        const inset = Math.round(size * BADGE_INSET_RATIO);
+        const x2 = offsetX + size - inset;
+        const y2 = offsetY + size - inset;
+        this._badge.allocate(new Clutter.ActorBox({
+            x1: x2 - badgeExtent,
+            y1: y2 - badgeHeight,
+            x2,
+            y2,
+        }));
+        const scale = size * BADGE_HEIGHT_RATIO / Math.max(1, badgeHeight);
+        this._badge.set_pivot_point(1, 1);
+        this._badge.set_scale(scale, scale);
+    }
+
+    _layout() {
+        return STYLE_LAYOUTS[this._appearance.style] ?? STYLE_LAYOUTS.grid;
+    }
+
+    _rebuild() {
+        this.destroy_all_children();
+        this._icons = [];
+        this._badge = null;
+        const layout = this._layout();
+        const count = Math.min(this._apps.length, layout.maxApps);
+        this._slots = count > 0
+            ? fitSlots(layout.slots(count), 1 - 2 * this._appearance.padding)
+            : [];
+        for (const iconSlot of this._slots) {
+            const icon = this._apps[iconSlot.app].create_icon_texture(
+                this._slotIconSize(iconSlot)
+            );
+            if (iconSlot.rotationZ) {
+                icon.set_pivot_point(0.5, 0.5);
+                icon.rotation_angle_z = iconSlot.rotationZ;
+            }
+            this.add_child(icon);
+            this._icons.push(icon);
+        }
+
+        if (layout.badge && this._apps.length > 1) {
+            this._badge = new St.Label({
+                style_class: 'simple-taskbar-app-folder-icon-badge',
+                text: `${this._apps.length}`,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            this._badge.clutter_text.x_align = Clutter.ActorAlign.CENTER;
+            this._syncBadgeFont();
+            this.add_child(this._badge);
+        }
+        this.queue_relayout();
+    }
+
+    // The label is rendered near its final size and only scaled down, so the
+    // count stays sharp at large Dock sizes.
+    _syncBadgeFont() {
+        this._badge?.set_style(`font-size: ${Math.max(
+            BADGE_MINIMUM_FONT_SIZE,
+            Math.round(this._iconSize * BADGE_FONT_RATIO)
+        )}px;`);
+    }
+
+    _slotIconSize(iconSlot) {
+        return Math.max(1, Math.round(this._iconSize * iconSlot.size));
+    }
+
+    // The radius follows the allocated tile size rather than icon-size,
+    // because the hover render scale enlarges icon-size beyond the tile.
+    _queueStyleSize(size) {
+        if (size === this._styleSize || this._styleLaterId)
+            return;
+
+        this._styleLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._styleLaterId = 0;
+                this._styleSize = Math.round(Math.min(this.width, this.height));
+                this._syncStyle();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _syncStyle() {
+        const {background, border} = this._appearance;
+        const size = this._styleSize || this._iconSize;
+        this.set_style(
+            `border-radius: ${Math.round(size * RADIUS_RATIO)}px;` +
+            ` background-color: ${background};` +
+            ` border: 1px solid ${border};`
+        );
+    }
+});

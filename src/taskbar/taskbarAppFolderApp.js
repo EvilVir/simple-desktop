@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
+
+import {TaskbarAppFolderIcon} from './taskbarAppFolderIcon.js';
+
+export const APP_FOLDER_ID_PREFIX = 'app-folder:';
+
+export const TaskbarAppFolderApp = GObject.registerClass({
+    Signals: {
+        changed: {},
+        'windows-changed': {},
+    },
+}, class TaskbarAppFolderApp extends GObject.Object {
+    constructor({id, name, iconAppearance}) {
+        super();
+        this._simpleTaskbarAppFolder = true;
+        this.folderId = id;
+        this._id = `${APP_FOLDER_ID_PREFIX}${id}`;
+        this._name = name;
+        this._apps = [];
+        this._appSignals = [];
+        this._icons = new Set();
+        this._iconAppearance = iconAppearance;
+    }
+
+    get state() {
+        return this.get_state();
+    }
+
+    get icon() {
+        return this._apps[0]?.icon ?? null;
+    }
+
+    get_id() {
+        return this._id;
+    }
+
+    get_name() {
+        return this._name;
+    }
+
+    get_state() {
+        return this._apps.some(app => app.state === Shell.AppState.RUNNING)
+            ? Shell.AppState.RUNNING
+            : Shell.AppState.STOPPED;
+    }
+
+    get_windows() {
+        const windows = new Set();
+        for (const app of this._apps) {
+            for (const window of app.get_windows())
+                windows.add(window);
+        }
+        return [...windows];
+    }
+
+    getMemberApps() {
+        return [...this._apps];
+    }
+
+    getMemberIds() {
+        return this._apps.map(app => app.get_id());
+    }
+
+    isMember(app) {
+        return this._apps.includes(app);
+    }
+
+    is_window_backed() {
+        return false;
+    }
+
+    can_open_new_window() {
+        return false;
+    }
+
+    open_new_window() {
+    }
+
+    activate() {
+    }
+
+    request_quit() {
+        return false;
+    }
+
+    get_actions() {
+        return [];
+    }
+
+    create_icon_texture(iconSize) {
+        const icon = new TaskbarAppFolderIcon(iconSize, this._iconAppearance);
+        icon.setApps(this._apps);
+        this._icons.add(icon);
+        icon.connect('destroy', () => this._icons?.delete(icon));
+        return icon;
+    }
+
+    setIconAppearance(appearance) {
+        this._iconAppearance = appearance;
+        for (const icon of this._icons)
+            icon.setAppearance(appearance);
+    }
+
+    update(name, apps) {
+        const nameChanged = name !== this._name;
+        const appsChanged = apps.length !== this._apps.length ||
+            apps.some((app, index) => app !== this._apps[index]);
+        this._name = name;
+        if (appsChanged)
+            this._setApps(apps);
+        if (nameChanged || appsChanged)
+            this.emit('changed');
+    }
+
+    destroy() {
+        this._disconnectApps();
+        for (const icon of this._icons)
+            icon.setApps([]);
+        this._icons.clear();
+        this._icons = null;
+        this._apps = [];
+    }
+
+    _setApps(apps) {
+        const previousWindows = this.get_windows();
+        this._disconnectApps();
+        this._apps = [...apps];
+        for (const app of this._apps) {
+            this._appSignals.push([app, app.connect('windows-changed', () => {
+                this.emit('windows-changed');
+            })]);
+        }
+        for (const icon of this._icons)
+            icon.setApps(this._apps);
+
+        const windows = this.get_windows();
+        if (windows.length !== previousWindows.length ||
+            windows.some(window => !previousWindows.includes(window)))
+            this.emit('windows-changed');
+    }
+
+    _disconnectApps() {
+        for (const [app, id] of this._appSignals)
+            app.disconnect(id);
+        this._appSignals = [];
+    }
+});

@@ -211,6 +211,16 @@ export class StartMenuController {
         this._menu.actor.add_style_class_name('simple-taskbar-windows-start-menu');
         this._menu.actor.hide();
         Main.uiGroup.add_child(this._menu.actor);
+        // PopupMenu.destroy() detaches from its current sourceActor, which
+        // _setPositionSource() may have pointed at the dummy cursor or the
+        // spotlight anchor. Point it back at the actor its key controller and
+        // signals were attached to, also when the shell destroys uiGroup at exit.
+        // Idles still queued then would run on the disposed menu in the
+        // shutdown main loop.
+        Main.uiGroup.connectObject('destroy', () => {
+            this._removeIdleSources();
+            this._menu.sourceActor = this._sourceActor;
+        }, this);
 
         this._menuManager = params.menuManager ??
             new PopupMenu.PopupMenuManager(sourceActor);
@@ -741,18 +751,7 @@ export class StartMenuController {
         this._sourcePress.destroy();
         this._sourcePress = null;
         this._blurMyShellPopupSettings = null;
-        if (this._prepareIdleId) {
-            GLib.Source.remove(this._prepareIdleId);
-            this._prepareIdleId = 0;
-        }
-        if (this._transparencySyncId) {
-            GLib.Source.remove(this._transparencySyncId);
-            this._transparencySyncId = 0;
-        }
-        if (this._refreshIdleId) {
-            GLib.Source.remove(this._refreshIdleId);
-            this._refreshIdleId = 0;
-        }
+        this._removeIdleSources();
         this._appSystem.disconnect(this._installedChangedId);
         this._installedChangedId = 0;
         if (this._stageCapturedEventId) {
@@ -781,6 +780,13 @@ export class StartMenuController {
         this._powerController.close();
         this._footerController.destroy();
         this._footerController = null;
+        Main.uiGroup.disconnectObject(this);
+        this._menu.sourceActor = this._sourceActor;
+        // uiGroup is a no-layout actor, so the menu can sit in the stage's
+        // shallow relayout queue more than once, and removal dequeues only one
+        // entry. Reading the allocation flushes that queue, so the stage never
+        // allocates the disposed menu on the next frame.
+        this._menu.actor.get_allocation_box();
         this._menu.destroy();
         this._menu = null;
         if (this._spotlight) {
@@ -1290,6 +1296,21 @@ export class StartMenuController {
             actors.push(...actor.get_children());
         }
         return null;
+    }
+
+    _removeIdleSources() {
+        if (this._prepareIdleId) {
+            GLib.Source.remove(this._prepareIdleId);
+            this._prepareIdleId = 0;
+        }
+        if (this._transparencySyncId) {
+            GLib.Source.remove(this._transparencySyncId);
+            this._transparencySyncId = 0;
+        }
+        if (this._refreshIdleId) {
+            GLib.Source.remove(this._refreshIdleId);
+            this._refreshIdleId = 0;
+        }
     }
 
     _queuePrepare() {

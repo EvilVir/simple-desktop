@@ -12,6 +12,7 @@ import {axisPanelPositions} from './panelPositionChoices.js';
 import {addItemOrderGroups, connectItemMoveButtons, syncItemOrderRows} from './panelItemOrderRows.js';
 import {positionIsVertical} from '../shared/panelPositionUtils.js';
 import {START_BUTTON_LOCATION_KEY, startButtonInPanel} from '../shared/panelModeSettings.js';
+import {createApplicationFoldersOptionsButton} from './applicationFoldersDialog.js';
 import {createPanelOrderRow} from './preferencesWidgets.js';
 import {
     createStartButtonOptionsButton,
@@ -56,6 +57,8 @@ export function addDockItemsPage({
 
     const startButtonOptionsButton =
         createStartButtonOptionsButton(settings);
+    const applicationFoldersOptionsButton =
+        createApplicationFoldersOptionsButton(settings);
     const definitions = new Map([
         ['start-button', {
             key: 'start-button-position',
@@ -69,6 +72,7 @@ export function addDockItemsPage({
             title: _('Applications'),
             subtitle: _('Dock applications'),
             visibleState: applicationsVisibility,
+            optionsButton: applicationFoldersOptionsButton,
         }],
     ]);
     const initialPositions = axisPanelPositions(

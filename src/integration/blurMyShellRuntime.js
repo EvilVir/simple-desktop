@@ -16,6 +16,8 @@ const DOCK_BLUR_TARGET_NAME = 'SimpleTaskbarDock';
 const DOCK_PANEL_BLUR_NAME = 'panelBox';
 export const DOCK_BOX_NAME = 'simpleTaskbarDockBox';
 
+const suppressedPanels = new WeakSet();
+
 export function panelBlurIsActive(panel) {
     const panelBlur = getPanelBlur();
     if (!panelBlur || !blurMyShellOverridesPanelBackground())
@@ -215,6 +217,22 @@ export function hidePanelBlurForPanel(panel) {
     );
     if (actors)
         actors.widgets.background.hide();
+}
+
+export function syncPanelBlurSuppression(panel, suppressed) {
+    const panelBlur = getPanelBlur();
+    if (!suppressed) {
+        if (suppressedPanels.delete(panel) && panelBlur)
+            panelBlur.maybe_blur_panel(panel);
+        return;
+    }
+
+    suppressedPanels.add(panel);
+    const actors = panelBlur?.actors_list.find(
+        actors => actors.widgets.panel === panel
+    );
+    if (actors)
+        panelBlur.destroy_blur(actors, false);
 }
 
 export function removePanelBlurForPanel(panel) {

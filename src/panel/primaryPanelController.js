@@ -27,6 +27,7 @@ import {PanelMenuPositioner} from './panelMenuPositioner.js';
 import {connectPanelSettingsSignals} from './panelSettingsSignals.js';
 import {panelGeometry} from './panelGeometry.js';
 import {PanelMagnifyController} from './panelMagnifyController.js';
+import {PanelNativeBlurController} from './panelNativeBlurController.js';
 import {DynamicPanelBoxLayout} from './dynamicPanelBoxLayout.js';
 import {PanelGeometryController, syncPanelGeometryController} from './panelGeometryController.js';
 import {
@@ -94,6 +95,7 @@ export class PrimaryPanelController {
         this._applyingLayout = false;
         this._stateController = null;
         this._themeController = null;
+        this._nativeBlurController = null;
         this._injectionManager = new SafeInjectionManager();
         this._menuPositioner = new PanelMenuPositioner(
             this._injectionManager,
@@ -218,6 +220,12 @@ export class PrimaryPanelController {
             () => this._panelHeight
         );
         this._clockController.enable();
+        this._nativeBlurController = new PanelNativeBlurController({
+            settings: this._settings,
+            target: Main.panel,
+            getMonitorIndex: () => Main.layoutManager.primaryIndex,
+        });
+        this._nativeBlurController.enable();
         this._themeController = new PrimaryPanelThemeController(
             this._settings,
             this._stateController.oldPanelStyle,
@@ -300,6 +308,8 @@ export class PrimaryPanelController {
 
         this._themeController.destroy();
         this._themeController = null;
+        this._nativeBlurController.destroy();
+        this._nativeBlurController = null;
         this._stateController.destroy(restoringUnlockPanel);
         this._stateController = null;
         this._verticalPanelCompatibilityController.destroy();

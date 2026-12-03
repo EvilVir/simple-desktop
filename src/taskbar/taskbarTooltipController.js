@@ -185,6 +185,18 @@ export class TaskbarTooltipController {
         return this._getHoverAnimationTooltipRect(item, taskbarItemHighlightTest(this._settings)(item));
     }
 
+    _appFolderPopupAnchorRect(item) {
+        const rect = item._taskbarAppFolderPopupRect?.();
+        return rect
+            ? {
+                x1: rect.x,
+                y1: rect.y,
+                x2: rect.x + rect.width,
+                y2: rect.y + rect.height,
+            }
+            : null;
+    }
+
     _restingAnchorRect(item, position) {
         const [x, y] = item.get_transformed_position();
         const outward = this._getHoverAnimationOutwardReserve();
@@ -212,7 +224,8 @@ export class TaskbarTooltipController {
         const monitor = Main.layoutManager.findMonitorForActor(item) ??
             Main.layoutManager.primaryMonitor;
         const position = panelPosition(this._settings);
-        const anchor = magnifiedAnchor ?? this._restingAnchorRect(item, position);
+        const anchor = magnifiedAnchor ?? this._appFolderPopupAnchorRect(item) ??
+            this._restingAnchorRect(item, position);
         let x;
         let y;
         if (positionIsVertical(position)) {

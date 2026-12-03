@@ -14,7 +14,7 @@ const BORDER_OPACITY = 0.20;
 const BORDER_WIDTHS = [1, 2];
 const PIXEL_EPSILON = 0.001;
 
-function colorComponents(value) {
+export function colorComponents(value) {
     const [, color] = Cogl.Color.from_string(value);
     return `${color.red}, ${color.green}, ${color.blue}`;
 }
@@ -24,6 +24,13 @@ function panelBackgroundColor(settings, light) {
         return light ? '224, 229, 238' : '24, 24, 27';
 
     return colorComponents(settings.get_string('custom-panel-color'));
+}
+
+export function gradientBackgroundStyle(direction, start, end, priority = '') {
+    return `background-color: transparent${priority}; ` +
+        `background-gradient-direction: ${direction}${priority}; ` +
+        `background-gradient-start: ${start}${priority}; ` +
+        `background-gradient-end: ${end}${priority}; `;
 }
 
 export function panelBorderWidth(scale) {
@@ -83,15 +90,14 @@ export function panelBackgroundStyle(settings, light, borderEnabled,
         settings.get_boolean('custom-panel-color-enabled') &&
         settings.get_boolean('custom-panel-gradient-enabled');
     const backgroundStyle = gradientEnabled
-        ? 'background-color: transparent !important; ' +
-            `background-gradient-direction: ${settings.get_string(
-                'custom-panel-gradient-direction'
-            )} !important; ` +
-            `background-gradient-start: rgba(${background}, ` +
-            `${opacity.toFixed(2)}) !important; ` +
-            `background-gradient-end: rgba(${colorComponents(
+        ? gradientBackgroundStyle(
+            settings.get_string('custom-panel-gradient-direction'),
+            `rgba(${background}, ${opacity.toFixed(2)})`,
+            `rgba(${colorComponents(
                 settings.get_string('custom-panel-gradient-color')
-            )}, ${opacity.toFixed(2)}) !important; `
+            )}, ${opacity.toFixed(2)})`,
+            ' !important'
+        )
         : `background-color: rgba(${background}, ` +
             `${opacity.toFixed(2)}) !important; `;
     const transitionStyle = transitionDuration > 0
@@ -129,10 +135,12 @@ export function panelSurfaceStyle(actor, settings, {
     light,
     borderEnabled,
     blurActive,
+    nativeBlurActive = false,
     floating,
     radius,
     baseStyle = '',
 }) {
+    blurActive = blurActive && !nativeBlurActive;
     syncPanelBlurClasses(actor, blurActive, light);
     if (floating)
         syncPanelBlurCornerRadius(actor, radius);

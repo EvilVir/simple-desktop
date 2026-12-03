@@ -3,12 +3,31 @@
 
 export const PINNED_FOLDER_PREFIX = 'simple-taskbar-folder:';
 
+export const APP_FOLDER_ICON_STYLES = Object.freeze([
+    'grid',
+    'stack',
+    'fan',
+    'fan-pair',
+    'row',
+    'duo',
+    'lead',
+    'first',
+]);
+
+// An unknown style, such as one written by another version, is ignored by
+// the readers rather than making the whole folder invalid.
+export function knownFolderStyle(style) {
+    return APP_FOLDER_ICON_STYLES.includes(style) ? style : '';
+}
+
 export function decodePinnedFolder(value) {
     return JSON.parse(value.slice(PINNED_FOLDER_PREFIX.length));
 }
 
-export function encodePinnedFolder(id, name, apps) {
-    return PINNED_FOLDER_PREFIX + JSON.stringify({id, name, apps});
+// Optional fields such as the icon style are kept after the required ones,
+// so entries written by other versions survive a decode and encode.
+export function encodePinnedFolder(id, name, apps, fields = {}) {
+    return PINNED_FOLDER_PREFIX + JSON.stringify({id, name, apps, ...fields});
 }
 
 export function pinnedFolderIsValid(value) {
@@ -23,7 +42,8 @@ export function pinnedFolderIsValid(value) {
         typeof folder.id === 'string' &&
         typeof folder.name === 'string' &&
         Array.isArray(folder.apps) &&
-        folder.apps.every(appId => typeof appId === 'string');
+        folder.apps.every(appId => typeof appId === 'string') &&
+        (folder.style === undefined || typeof folder.style === 'string');
 }
 
 export function pinnedItemIsValid(value) {

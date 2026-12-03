@@ -6,6 +6,7 @@ import GObject from 'gi://GObject';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
+    addComboRow,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchRow,
@@ -18,7 +19,7 @@ const PINNED_APPLICATION_BEHAVIOR_SETTINGS = [
     'use-pinned-apps-as-launchers',
     'keep-pinned-app-windows-together',
     'hide-unpinned-taskbar-apps',
-    'app-grid-show-pinned-apps',
+    'app-grid-pinned-apps-mode',
 ];
 
 export function createPinnedApplicationBehaviorOptionsButton(settings) {
@@ -95,11 +96,16 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
             title: _('Super+Number Shortcuts'),
             subtitle: _('Open pinned applications with Super+1 through Super+9'),
         }));
-        applicationsGroup.add(createSwitchRow(settings, {
-            key: 'app-grid-show-pinned-apps',
-            title: _('Keep Pinned Apps in Apps Grid'),
-            subtitle: _('Also show pinned applications in the Apps grid.'),
-        }));
+        addComboRow(applicationsGroup, settings, {
+            key: 'app-grid-pinned-apps-mode',
+            title: _('Pinned Apps in Apps Grid'),
+            subtitle: _('Choose which pinned applications also stay in the Apps grid.'),
+            choices: [
+                {value: 'never', label: _('Never')},
+                {value: 'always', label: _('Always')},
+                {value: 'folders', label: _('Only Apps in Folders')},
+            ],
+        }, connectSettings);
 
         const syncApplicationBehaviorSensitivity = () => {
             const enabled = !settings.get_boolean('windows-xp-theme-enabled');

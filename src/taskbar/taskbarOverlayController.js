@@ -45,6 +45,7 @@ export class TaskbarOverlayController {
         settings,
         overlayModel,
         appButtons,
+        getAppFolderMemberItems,
         getOrderedApplicationItems,
         getIconSize,
         appearanceController,
@@ -52,6 +53,7 @@ export class TaskbarOverlayController {
         this._settings = settings;
         this._overlayModel = overlayModel;
         this._appButtons = appButtons;
+        this._getAppFolderMemberItems = getAppFolderMemberItems;
         this._getOrderedApplicationItems = getOrderedApplicationItems;
         this._getIconSize = getIconSize;
         this._appearanceController = appearanceController;
@@ -74,13 +76,13 @@ export class TaskbarOverlayController {
         );
         for (const key of PROGRESS_BAR_SETTING_KEYS) {
             this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appButtons.values())
+                for (const item of this._items())
                     this.syncProgressBarGeometry(item);
             }, this);
         }
         for (const key of NOTIFICATION_BADGE_SETTING_KEYS) {
             this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appButtons.values())
+                for (const item of this._items())
                     this.syncNotificationBadgeGeometry(item);
             }, this);
         }
@@ -92,6 +94,7 @@ export class TaskbarOverlayController {
         this._overlayModel = null;
         this._settings = null;
         this._appButtons = null;
+        this._getAppFolderMemberItems = null;
         this._getOrderedApplicationItems = null;
         this._getIconSize = null;
         this._appearanceController = null;
@@ -100,6 +103,20 @@ export class TaskbarOverlayController {
     sync() {
         this._syncNotificationBadges();
         this._syncProgressBars();
+    }
+
+    _items() {
+        return [
+            ...this._appButtons.values(),
+            ...this._getAppFolderMemberItems(),
+        ];
+    }
+
+    _overlayTargets() {
+        const targets = [...this._launcherOverlayTargets()];
+        for (const item of this._getAppFolderMemberItems())
+            targets.push([item._taskbarApp.get_id(), item]);
+        return targets;
     }
 
     _launcherOverlayTargets() {
@@ -132,21 +149,25 @@ export class TaskbarOverlayController {
     }
 
     _syncOverlayGeometry() {
-        for (const item of this._appButtons.values()) {
+        for (const item of this._items()) {
             this.syncNotificationBadgeGeometry(item);
             this.syncProgressBarGeometry(item);
         }
     }
 
     _syncNotificationBadges() {
-        for (const item of this._appButtons.values())
+        for (const item of this._items())
             item._taskbarNotificationBadge.hide();
 
         if (!this._settings.get_boolean('show-notification-badges'))
             return;
 
-        for (const [appId, target] of this._launcherOverlayTargets()) {
-            const count = this._overlayModel.getCount(appId);
+        for (const [appId, target] of this._overlayTargets()) {
+            const app = target._taskbarApp;
+            const count = app._simpleTaskbarAppFolder
+                ? app.getMemberIds().reduce((total, memberId) =>
+                    total + this._overlayModel.getCount(memberId), 0)
+                : this._overlayModel.getCount(appId);
             if (count <= 0)
                 continue;
 
@@ -158,13 +179,13 @@ export class TaskbarOverlayController {
     }
 
     _syncProgressBars() {
-        for (const item of this._appButtons.values())
+        for (const item of this._items())
             item._taskbarProgressBar.hide();
 
         if (!this._settings.get_boolean('show-progress-bars'))
             return;
 
-        for (const [appId, target] of this._launcherOverlayTargets()) {
+        for (const [appId, target] of this._overlayTargets()) {
             const progress = this._overlayModel.getProgress(appId);
             if (progress < 0)
                 continue;

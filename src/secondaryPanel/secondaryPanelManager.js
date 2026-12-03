@@ -96,8 +96,10 @@ export class SecondaryPanelManager extends PanelManagerBase {
         if (!panelBlur)
             return;
 
-        for (const panel of this._panels)
-            panelBlur.maybe_blur_panel(panel.actor);
+        for (const panel of this._panels) {
+            if (!panel.nativeBlurEnabled)
+                panelBlur.maybe_blur_panel(panel.actor);
+        }
 
         if (!Main.overview.visibleTarget)
             refreshPanelBlurVisibility(panelBlur);

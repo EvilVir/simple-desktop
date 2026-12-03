@@ -880,6 +880,161 @@
     background-color: rgba(53, 132, 228, 0.35);
 }
 
+.simple-taskbar-app-folder-icon-badge {
+    min-width: 0.8em;
+    padding: 0.1em 0.35em;
+    border-radius: 99px;
+    color: white;
+    background-color: rgba(53, 132, 228, 0.95);
+    font-weight: bold;
+}
+
+.simple-taskbar-app-item.simple-taskbar-app-folder-drop-target
+    .simple-taskbar-app-button {
+    border-radius: 8px;
+    background-color: rgba(53, 132, 228, 0.24);
+    box-shadow: inset 0 0 0 2px rgba(96, 174, 247, 0.88);
+}
+
+.simple-taskbar-app-folder-name-entry {
+    width: 180px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    margin-right: 6px;
+}
+
+.simple-taskbar-app-folder-name-save {
+    padding: 6px;
+    border-radius: 6px;
+    transition-duration: 150ms;
+}
+
+.simple-taskbar-app-folder-name-save:hover,
+.simple-taskbar-app-folder-name-save:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.simple-taskbar-app-folder-popup {
+    border-radius: 14px;
+}
+
+.simple-taskbar-app-folder-popup-content {
+    padding: 8px 10px 10px;
+    border-radius: 14px;
+    spacing: 4px;
+}
+
+.simple-taskbar-app-folder-popup-dark
+    .simple-taskbar-app-folder-popup-content {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f4f4f4;
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-content {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    color: #242427;
+}
+
+.simple-taskbar-app-folder-popup-header {
+    padding: 2px 8px 4px;
+    font-weight: bold;
+}
+
+.simple-taskbar-app-folder-popup-list {
+    spacing: 2px;
+}
+
+.simple-taskbar-app-folder-popup-grid-row {
+    spacing: 2px;
+}
+
+.simple-taskbar-app-folder-popup-cell {
+    padding: 2px 4px 8px;
+    border-radius: 10px;
+    spacing: 0;
+    transition-duration: 120ms;
+}
+
+.simple-taskbar-app-folder-popup-row {
+    padding: 0 12px 0 4px;
+    border-radius: 10px;
+    spacing: 6px;
+    transition-duration: 120ms;
+}
+
+.simple-taskbar-app-folder-popup-label {
+    font-size: 0.9em;
+}
+
+.simple-taskbar-app-folder-popup-grid
+    .simple-taskbar-app-folder-popup-label {
+    text-align: center;
+}
+
+.simple-taskbar-app-folder-popup-names-hidden
+    .simple-taskbar-app-folder-popup-cell {
+    padding: 2px 4px;
+}
+
+.simple-taskbar-app-folder-popup-names-hidden
+    .simple-taskbar-app-folder-popup-row {
+    padding: 0 4px;
+}
+
+.simple-taskbar-app-folder-popup-dark
+    .simple-taskbar-app-folder-popup-row:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-row:hover {
+    background-color: rgba(0, 0, 0, 0.07);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-item:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.09);
+    background-gradient-end: rgba(0, 0, 0, 0.09);
+    border-color: rgba(0, 0, 0, 0.09);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-item.focused .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.14);
+    background-gradient-end: rgba(0, 0, 0, 0.14);
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* A list row is highlighted as a whole, so its icon keeps its resting look. */
+.simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item:hover .simple-taskbar-app-glass {
+    background-gradient-direction: none;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(255, 255, 255, 0.28);
+    background-gradient-end: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.14);
+    background-gradient-end: rgba(0, 0, 0, 0.14);
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
 .simple-taskbar-preview-menu {
     min-width: 0;
 }

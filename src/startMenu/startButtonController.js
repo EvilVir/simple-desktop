@@ -232,6 +232,13 @@ export class StartButtonController {
 
     enable() {
         this._menuController.enable();
+        // The button is kept off stage while hidden from the panel, so the
+        // shell cannot destroy it at exit; GC would then finalize it with its
+        // destroy handlers still connected.
+        Main.uiGroup.connectObject('destroy', () => {
+            if (!this.panelActor.get_parent())
+                this.panelActor.destroy();
+        }, this);
         this._connectStateSignals();
         this._connectBlurMyShellSignals();
         this._menuController.syncState();

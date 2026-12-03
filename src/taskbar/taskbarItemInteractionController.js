@@ -4,6 +4,7 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {TaskbarAppFolderMenu} from './taskbarAppFolderMenu.js';
 import {TaskbarAppMenu} from './taskbarAppMenu.js';
 import {LocationMenu} from '../locations/locationMenu.js';
 import {
@@ -20,6 +21,8 @@ export class TaskbarItemInteractionController {
     constructor({
         settings,
         favorites,
+        appFolderModel,
+        appFoldersEnabled,
         animateClick,
         animatePinnedLaunch,
         closeApp,
@@ -30,10 +33,13 @@ export class TaskbarItemInteractionController {
         onWindowClicked,
         onMenuOpenStateChanged,
         openNewWindow,
+        toggleAppFolderPopup,
         windowsForItem,
     }) {
         this._settings = settings;
         this._favorites = favorites;
+        this._appFolderModel = appFolderModel;
+        this._appFoldersEnabled = appFoldersEnabled;
         this._animateClick = animateClick;
         this._animatePinnedLaunch = animatePinnedLaunch;
         this._closeApp = closeApp;
@@ -44,6 +50,7 @@ export class TaskbarItemInteractionController {
         this._onWindowClicked = onWindowClicked;
         this._onMenuOpenStateChanged = onMenuOpenStateChanged;
         this._openNewWindow = openNewWindow;
+        this._toggleAppFolderPopup = toggleAppFolderPopup;
         this._windowsForItem = windowsForItem;
     }
 
@@ -52,6 +59,11 @@ export class TaskbarItemInteractionController {
         const app = item._taskbarApp;
         this._animateClick(item);
         previews.hideTooltip();
+        if (app._simpleTaskbarAppFolder) {
+            previews.hide();
+            this._toggleAppFolderPopup(item, interactionItem);
+            return false;
+        }
         if (app._simpleTaskbarMinimizedWindow) {
             previews.hide();
             app.activate();
@@ -89,6 +101,11 @@ export class TaskbarItemInteractionController {
         this._animateClick(item);
         const action = this._settings.get_string(actionKey);
         previews.hideTooltip();
+        if (app._simpleTaskbarAppFolder) {
+            previews.hide();
+            this._toggleAppFolderPopup(item);
+            return false;
+        }
         if (item._taskbarIsLauncher) {
             previews.hide();
             this._animatePinnedLaunch(item);
@@ -113,9 +130,13 @@ export class TaskbarItemInteractionController {
         this._animateClick(item);
         previews.hideTooltip();
         previews.hide();
+        if (app._simpleTaskbarAppFolder) {
+            this._toggleAppFolderPopup(item);
+            return false;
+        }
         if (app._simpleTaskbarLocation) {
             this._openNewWindow(app);
-            return;
+            return false;
         }
         const action = shifted
             ? this._settings.get_string('shift-middle-click-action')
@@ -124,7 +145,9 @@ export class TaskbarItemInteractionController {
             this._favorites.isFavorite(app.get_id())) {
             this._animatePinnedLaunch(item);
         }
+        const keepOpen = this._shouldKeepPreviewOpen(item, action);
         this._onAppClicked(item, app, action);
+        return keepOpen;
     }
 
     hover(item, hovering, styleItem = item, retainForPreview = true) {
@@ -140,7 +163,8 @@ export class TaskbarItemInteractionController {
                 previews.hide();
                 return;
             }
-            if (hoverAction === HOVER_ACTION.SHOW_TOOLTIP) {
+            if (hoverAction === HOVER_ACTION.SHOW_TOOLTIP ||
+                item._taskbarApp._simpleTaskbarAppFolder) {
                 previews.hide();
                 previews.scheduleTooltip(item);
                 return;
@@ -178,6 +202,21 @@ export class TaskbarItemInteractionController {
         const previews = this._getPreviewController();
         previews.hideTooltip();
         previews.hide();
+        if (item._taskbarApp._simpleTaskbarAppFolder) {
+            if (button._taskbarMenu)
+                this.destroyButton(button);
+            this._installMenu(button, new TaskbarAppFolderMenu(
+                button,
+                panelArrowSide(this._settings),
+                {
+                    model: this._appFolderModel,
+                    folderId: item._taskbarApp.folderId,
+                    getAnchor: () => this._menuSource(item, button),
+                }
+            ), item);
+            this._openMenu(button._taskbarMenu, item, button);
+            return;
+        }
         if (item._taskbarApp._simpleTaskbarLocation) {
             if (button._taskbarMenu)
                 this.destroyButton(button);
@@ -196,10 +235,14 @@ export class TaskbarItemInteractionController {
     _openMenu(menu, item, button) {
         syncMenuArrowSide(menu, this._settings);
         openPopupMenu(menu);
+        menu._boxPointer.setPosition(this._menuSource(item, button), 0.5);
+    }
+
+    _menuSource(item, button) {
         const source = dynamicTaskbarEnabled(this._settings) && button === item._taskbarButton
             ? item
             : button;
-        menu._boxPointer.setPosition(pinnedPopupSource(source), 0.5);
+        return pinnedPopupSource(source);
     }
 
     syncFileManagerPlaces(items) {
@@ -207,7 +250,8 @@ export class TaskbarItemInteractionController {
             'nautilus-places-enabled'
         );
         for (const item of items) {
-            if (item._taskbarApp && item._taskbarApp._simpleTaskbarLocation)
+            if (item._taskbarApp && (item._taskbarApp._simpleTaskbarLocation ||
+                item._taskbarApp._simpleTaskbarAppFolder))
                 continue;
             item._taskbarButton._taskbarMenu
                 ?.setFileManagerPlacesEnabled(enabled);
@@ -224,6 +268,9 @@ export class TaskbarItemInteractionController {
     destroy() {
         this._onMenuOpenStateChanged = null;
         this._windowsForItem = null;
+        this._toggleAppFolderPopup = null;
+        this._appFoldersEnabled = null;
+        this._appFolderModel = null;
         this._openNewWindow = null;
         this._onWindowClicked = null;
         this._onAppClicked = null;
@@ -251,6 +298,8 @@ export class TaskbarItemInteractionController {
             fileManagerPlacesEnabled: this._settings.get_boolean(
                 'nautilus-places-enabled'
             ),
+            appFolderModel: this._appFolderModel,
+            appFoldersEnabled: () => this._appFoldersEnabled(),
         });
         menu.setApp(app);
         this._installMenu(button, menu, item);

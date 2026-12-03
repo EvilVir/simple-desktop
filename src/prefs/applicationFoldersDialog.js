@@ -1,0 +1,475 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Adw from 'gi://Adw';
+import GioUnix from 'gi://GioUnix';
+import GObject from 'gi://GObject';
+import Gtk from 'gi://Gtk';
+
+import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+import {appFolderPopupHoverAnimation} from '../shared/appFolderPopupSettings.js';
+import {
+    decodePinnedFolder,
+    encodePinnedFolder,
+    knownFolderStyle,
+    pinnedFolderIsValid,
+} from '../shared/pinnedItemFormat.js';
+import {
+    addColorRow,
+    addComboRow,
+    createPreferencesDialogButton,
+    createSwitchRow,
+    PreferencesOptionsDialog,
+} from './preferencesWidgets.js';
+import {addGradientRows} from './panelPreferenceRows.js';
+import {addSliderRow} from './sliderRow.js';
+
+const APP_FOLDERS_KEY = 'taskbar-app-folders';
+const APPLICATION_FOLDER_SETTINGS = [
+    'app-folder-icon-style',
+    'app-folder-icon-padding',
+    'app-folder-icon-background-color',
+    'app-folder-icon-background-transparency',
+    'app-folder-icon-border-color',
+    'app-folder-icon-border-transparency',
+    'app-folder-popup-layout',
+    'app-folder-popup-animation',
+    'app-folder-popup-animation-duration',
+    'app-folder-popup-hover-animation',
+    'app-folder-popup-hover-animation-duration',
+    'app-folder-popup-hover-zoom',
+    'app-folder-popup-hover-lift',
+    'app-folder-popup-show-app-names',
+    'app-folder-popup-show-folder-name',
+    'app-folder-popup-custom-color-enabled',
+    'app-folder-popup-color',
+    'app-folder-popup-gradient-enabled',
+    'app-folder-popup-gradient-color',
+    'app-folder-popup-gradient-direction',
+    'app-folder-popup-transparency',
+    'app-folder-popup-blur-enabled',
+    'app-folder-popup-blur-mode',
+    'app-folder-popup-blur-radius',
+];
+
+export function createApplicationFoldersOptionsButton(settings) {
+    return createPreferencesDialogButton(
+        settings,
+        _('Application Folders'),
+        ApplicationFoldersOptionsDialog
+    );
+}
+
+function readFolders(settings) {
+    return settings.get_strv(APP_FOLDERS_KEY)
+        .filter(pinnedFolderIsValid)
+        .map(decodePinnedFolder);
+}
+
+function folderStyle(settings, id) {
+    return knownFolderStyle(
+        readFolders(settings).find(folder => folder.id === id)?.style
+    );
+}
+
+function updateFolder(settings, id, change) {
+    const values = settings.get_strv(APP_FOLDERS_KEY);
+    const updated = values.map(value => {
+        if (!pinnedFolderIsValid(value))
+            return value;
+
+        const folder = decodePinnedFolder(value);
+        if (folder.id !== id)
+            return value;
+
+        const {id: folderId, name, apps, ...fields} = change(folder);
+        return encodePinnedFolder(folderId, name, apps, fields);
+    });
+    if (updated.some((value, index) => value !== values[index]))
+        settings.set_strv(APP_FOLDERS_KEY, updated);
+}
+
+function iconStyleChoices() {
+    return [
+        {value: 'grid', label: _('Grid')},
+        {value: 'stack', label: _('Stack')},
+        {value: 'fan', label: _('Fan')},
+        {value: 'fan-pair', label: _('Fan (Two Icons)')},
+        {value: 'row', label: _('Row')},
+        {value: 'duo', label: _('Duo')},
+        {value: 'lead', label: _('Lead')},
+        {value: 'first', label: _('First Icon')},
+    ];
+}
+
+function memberNames(folder) {
+    return folder.apps
+        .map(appId => GioUnix.DesktopAppInfo.new(appId)?.get_name())
+        .filter(name => name);
+}
+
+export const ApplicationFoldersOptionsDialog = GObject.registerClass(
+class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
+    constructor({settings, parent}) {
+        super({
+            settings,
+            parent,
+            title: _('Application Folders'),
+            width: 600,
+            height: 640,
+        });
+
+        const {addGroup, connectSettings} = this._dialogContent;
+
+        this._foldersGroup = addGroup({
+            title: _('Folders'),
+        });
+        this._folderRows = new Map();
+        this._folderSignature = null;
+        connectSettings(
+            settings,
+            `changed::${APP_FOLDERS_KEY}`,
+            () => this._syncFolders()
+        );
+        this._syncFolders();
+
+        const iconGroup = addGroup({
+            title: _('Folder Icon'),
+        });
+        addComboRow(iconGroup, settings, {
+            key: 'app-folder-icon-style',
+            title: _('Style'),
+            subtitle: _('How the folder shows its applications on the panel'),
+            choices: iconStyleChoices(),
+        }, connectSettings);
+        addSliderRow(iconGroup, settings, {
+            key: 'app-folder-icon-padding',
+            title: _('Padding'),
+            subtitle: _('Space between the folder icon edge and the applications'),
+            lower: 0,
+            upper: 30,
+            unit: '%',
+        }, connectSettings);
+        addColorRow(iconGroup, settings, {
+            key: 'app-folder-icon-background-color',
+            title: _('Background Color'),
+        }, connectSettings);
+        addSliderRow(iconGroup, settings, {
+            key: 'app-folder-icon-background-transparency',
+            title: _('Background Transparency'),
+            subtitle: _('How see-through the folder icon background is'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        addColorRow(iconGroup, settings, {
+            key: 'app-folder-icon-border-color',
+            title: _('Border Color'),
+        }, connectSettings);
+        addSliderRow(iconGroup, settings, {
+            key: 'app-folder-icon-border-transparency',
+            title: _('Border Transparency'),
+            subtitle: _('How see-through the folder icon border is'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+
+        const popupGroup = addGroup({
+            title: _('Popup'),
+        });
+        addComboRow(popupGroup, settings, {
+            key: 'app-folder-popup-layout',
+            title: _('Layout'),
+            subtitle: _('How applications are arranged in the folder popup'),
+            choices: [
+                {value: 'grid', label: _('Grid')},
+                {value: 'list', label: _('List')},
+            ],
+        }, connectSettings);
+        addComboRow(popupGroup, settings, {
+            key: 'app-folder-popup-animation',
+            title: _('Open and Close Animation'),
+            subtitle: _('Animation used when the folder popup opens and closes'),
+            choices: [
+                {value: 'none', label: _('None')},
+                {value: 'fade', label: _('Fade')},
+                {value: 'zoom', label: _('Zoom')},
+                {value: 'slide', label: _('Slide')},
+                {value: 'pop', label: _('Pop')},
+            ],
+        }, connectSettings);
+        const animationDurationRow = addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-animation-duration',
+            title: _('Animation Duration'),
+            subtitle: _('How long the folder popup takes to open and close'),
+            lower: 0,
+            upper: 1000,
+            step: 10,
+            unit: 'ms',
+        }, connectSettings);
+        addComboRow(popupGroup, settings, {
+            key: 'app-folder-popup-hover-animation',
+            title: _('Hover Animation'),
+            subtitle: _('Animation of the application under the pointer'),
+            choices: [
+                {value: 'none', label: _('None')},
+                {value: 'zoom', label: _('Zoom')},
+                {value: 'lift', label: _('Lift')},
+            ],
+            getValue: () => appFolderPopupHoverAnimation(settings),
+        }, connectSettings);
+        const hoverDurationRow = addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-hover-animation-duration',
+            title: _('Hover Animation Duration'),
+            subtitle: _('How long the hover animation takes'),
+            lower: 0,
+            upper: 1000,
+            step: 10,
+            unit: 'ms',
+        }, connectSettings);
+        const hoverZoomRow = addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-hover-zoom',
+            title: _('Zoom Size'),
+            subtitle: _('How much the application under the pointer is enlarged'),
+            lower: 100,
+            upper: 200,
+            unit: '%',
+        }, connectSettings);
+        const hoverLiftRow = addSliderRow(popupGroup, settings, {
+            key: 'app-folder-popup-hover-lift',
+            title: _('Lift Height'),
+            subtitle: _('How far the application under the pointer is raised'),
+            lower: 0,
+            upper: 24,
+            unit: 'px',
+        }, connectSettings);
+        popupGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-show-app-names',
+            title: _('Show App Names'),
+            subtitle: _('Show the application names next to their icons'),
+        }));
+        popupGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-show-folder-name',
+            title: _('Show Folder Name'),
+            subtitle: _('Show the folder name at the top of the popup'),
+        }));
+
+        const backgroundGroup = addGroup({
+            title: _('Background'),
+        });
+        const colorSwitch = createSwitchRow(settings, {
+            key: 'app-folder-popup-custom-color-enabled',
+            title: _('Custom Color'),
+            subtitle: _('Use a chosen color instead of the light or dark theme color'),
+        });
+        backgroundGroup.add(colorSwitch);
+        const colorRow = addColorRow(backgroundGroup, settings, {
+            key: 'app-folder-popup-color',
+            title: _('Background Color'),
+        }, connectSettings);
+        const gradientRows = addGradientRows(backgroundGroup, settings, connectSettings, {
+            enabledKey: 'app-folder-popup-gradient-enabled',
+            colorKey: 'app-folder-popup-gradient-color',
+            directionKey: 'app-folder-popup-gradient-direction',
+            title: _('Use Gradient'),
+            subtitle: _('Blend the background color with a second color'),
+            colorTitle: _('Gradient Color'),
+            directionTitle: _('Gradient Direction'),
+        });
+        addSliderRow(backgroundGroup, settings, {
+            key: 'app-folder-popup-transparency',
+            title: _('Transparency'),
+            subtitle: _('How see-through the folder popup is'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        const blurSwitch = createSwitchRow(settings, {
+            key: 'app-folder-popup-blur-enabled',
+            title: _('Blur'),
+            subtitle: _('Blur the content behind the folder popup'),
+        });
+        backgroundGroup.add(blurSwitch);
+        const blurModeRow = addComboRow(backgroundGroup, settings, {
+            key: 'app-folder-popup-blur-mode',
+            title: _('Blur Mode'),
+            subtitle: _('Choose what is blurred behind the folder popup'),
+            choices: [
+                {value: 'static', label: _('Static (wallpaper only)')},
+                {value: 'dynamic', label: _('Dynamic (windows behind too)')},
+            ],
+        }, connectSettings);
+        const blurRadiusRow = addSliderRow(backgroundGroup, settings, {
+            key: 'app-folder-popup-blur-radius',
+            title: _('Blur Amount'),
+            subtitle: _('Blur strength in pixels'),
+            lower: 1,
+            upper: 100,
+        }, connectSettings);
+
+        const syncSensitivity = () => {
+            const customColor =
+                settings.get_boolean('app-folder-popup-custom-color-enabled');
+            const gradient = customColor &&
+                settings.get_boolean('app-folder-popup-gradient-enabled');
+            colorRow.sensitive = customColor;
+            gradientRows.switchRow.sensitive = customColor;
+            gradientRows.colorRow.sensitive = gradient;
+            gradientRows.directionRow.sensitive = gradient;
+            const blurEnabled =
+                settings.get_boolean('app-folder-popup-blur-enabled');
+            blurModeRow.sensitive = blurEnabled;
+            blurRadiusRow.sensitive = blurEnabled;
+            animationDurationRow.sensitive =
+                settings.get_string('app-folder-popup-animation') !== 'none';
+            const hover = appFolderPopupHoverAnimation(settings);
+            hoverDurationRow.sensitive = hover !== 'none';
+            hoverZoomRow.visible = hover === 'zoom';
+            hoverLiftRow.visible = hover === 'lift';
+        };
+        connectSettings(
+            settings,
+            'changed::app-folder-popup-custom-color-enabled',
+            syncSensitivity
+        );
+        connectSettings(
+            settings,
+            'changed::app-folder-popup-gradient-enabled',
+            syncSensitivity
+        );
+        connectSettings(
+            settings,
+            'changed::app-folder-popup-blur-enabled',
+            syncSensitivity
+        );
+        connectSettings(
+            settings,
+            'changed::app-folder-popup-animation',
+            syncSensitivity
+        );
+        connectSettings(
+            settings,
+            'changed::app-folder-popup-hover-animation',
+            syncSensitivity
+        );
+        syncSensitivity();
+    }
+
+    _syncFolders() {
+        const settings = this._settings;
+        if (!settings)
+            return;
+
+        const folders = readFolders(settings);
+        const signature = JSON.stringify(
+            folders.map(folder => [folder.id, folder.apps])
+        );
+        if (signature === this._folderSignature) {
+            for (const folder of folders) {
+                const row = this._folderRows.get(folder.id);
+                if (!row || row.title === folder.name)
+                    continue;
+
+                if (row._nameRow.text === row.title)
+                    row._nameRow.text = folder.name;
+                row.title = folder.name;
+            }
+            return;
+        }
+
+        this._folderSignature = signature;
+        for (const row of this._folderRows.values())
+            this._foldersGroup.remove(row);
+        this._folderRows.clear();
+
+        this._foldersGroup.description = folders.length > 0
+            ? ''
+            : _('Drag a pinned app onto another one to create a folder.');
+        for (const folder of folders) {
+            const row = this._createFolderRow(folder);
+            this._folderRows.set(folder.id, row);
+            this._foldersGroup.add(row);
+        }
+    }
+
+    _createFolderRow(folder) {
+        const row = new Adw.ExpanderRow({
+            title: folder.name,
+            subtitle: memberNames(folder).join(', '),
+        });
+
+        const removeButton = new Gtk.Button({
+            label: _('Remove Folder'),
+            tooltip_text: _('Ungroup the applications. They stay pinned.'),
+            valign: Gtk.Align.CENTER,
+        });
+        removeButton.add_css_class('destructive-action');
+        removeButton.connect('clicked', () => this._removeFolder(folder.id));
+        row.add_suffix(removeButton);
+
+        const nameRow = new Adw.EntryRow({
+            title: _('Name'),
+            text: folder.name,
+            show_apply_button: true,
+        });
+        nameRow.connect('apply', () => {
+            this._renameFolder(folder.id, nameRow.text.trim());
+        });
+        row.add_row(nameRow);
+        row._nameRow = nameRow;
+
+        addComboRow(null, this._settings, {
+            key: APP_FOLDERS_KEY,
+            title: _('Icon Style'),
+            subtitle: _('Overrides the style set under Folder Icon'),
+            choices: [
+                {value: '', label: _('Default')},
+                ...iconStyleChoices(),
+            ],
+            getValue: () => folderStyle(this._settings, folder.id),
+            setValue: value => this._setFolderStyle(folder.id, value),
+            addRow: styleRow => row.add_row(styleRow),
+        }, this._dialogContent.connectSettings);
+        return row;
+    }
+
+    _renameFolder(id, name) {
+        const settings = this._settings;
+        if (!settings)
+            return;
+
+        if (!name) {
+            this._folderSignature = null;
+            this._syncFolders();
+            return;
+        }
+
+        updateFolder(settings, id, folder => ({...folder, name}));
+    }
+
+    _setFolderStyle(id, style) {
+        const settings = this._settings;
+        if (!settings)
+            return;
+
+        updateFolder(settings, id, ({style: _style, ...folder}) =>
+            style ? {...folder, style} : folder);
+    }
+
+    _removeFolder(id) {
+        const settings = this._settings;
+        if (!settings)
+            return;
+
+        settings.set_strv(APP_FOLDERS_KEY, settings.get_strv(APP_FOLDERS_KEY)
+            .filter(value => !pinnedFolderIsValid(value) ||
+                decodePinnedFolder(value).id !== id));
+    }
+
+    _resetKeys() {
+        return APPLICATION_FOLDER_SETTINGS;
+    }
+}
+);

@@ -42,6 +42,15 @@ export class GridAltTabController {
             'changed::grid-alt-tab-enabled',
             () => this._sync()
         );
+        this._settings.connectObject(
+            `changed::${FORWARD_BINDING}`, () => this._sync(),
+            `changed::${BACKWARD_BINDING}`, () => this._sync(),
+            this
+        );
+        this._switcherKeybindings.connectSwitcherBindingsChanged(
+            () => this._sync(),
+            this
+        );
         this._sync();
     }
 
@@ -50,6 +59,8 @@ export class GridAltTabController {
             this._settings.disconnect(this._settingChangedId);
             this._settingChangedId = 0;
         }
+        this._settings.disconnectObject(this);
+        this._switcherKeybindings.disconnectSwitcherBindingsChanged(this);
         this._closePopup();
         this._disableBindings();
         this._systemHandler = null;
@@ -67,28 +78,32 @@ export class GridAltTabController {
 
     _enableBindings() {
         this._switcherKeybindings.setGridHandler(this._systemHandler);
-        if (this._forwardAction !== Meta.KeyBindingAction.NONE)
-            return;
+        this._removeRegisteredBindings();
+        const forward = this._switcherKeybindings.uncoveredAccelerators(
+            this._settings.get_strv(FORWARD_BINDING), false);
+        const backward = this._switcherKeybindings.uncoveredAccelerators(
+            this._settings.get_strv(BACKWARD_BINDING), true);
 
-        this._forwardAction = Main.wm.addKeybinding(
+        this._forwardAction = this._switcherKeybindings.addKeybinding(
             FORWARD_BINDING,
             this._settings,
+            forward,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL,
             this._startSwitcher.bind(this, false)
         );
-        this._backwardAction = Main.wm.addKeybinding(
+        this._backwardAction = this._switcherKeybindings.addKeybinding(
             BACKWARD_BINDING,
             this._settings,
+            backward,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL,
             this._startSwitcher.bind(this, true)
         );
 
-        if (this._forwardAction === Meta.KeyBindingAction.NONE ||
-            this._backwardAction === Meta.KeyBindingAction.NONE) {
+        if ((forward.length > 0 && this._forwardAction === Meta.KeyBindingAction.NONE) ||
+            (backward.length > 0 && this._backwardAction === Meta.KeyBindingAction.NONE))
             this._removeRegisteredBindings();
-        }
     }
 
     _disableBindings() {

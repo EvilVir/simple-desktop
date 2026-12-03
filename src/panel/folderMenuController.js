@@ -78,6 +78,13 @@ export class FolderMenuController {
             'notify::color-scheme', () => this._syncTheme(),
             this
         );
+        // The button is kept off stage while hidden from the panel, so the
+        // shell cannot destroy it at exit; GC would then finalize it with its
+        // destroy handlers still connected.
+        Main.uiGroup.connectObject('destroy', () => {
+            if (!this.actor.get_parent())
+                this._button.destroy();
+        }, this);
         this._syncTheme();
         this._syncPanelPosition();
         this._syncVisibility();
@@ -93,6 +100,7 @@ export class FolderMenuController {
         this._settings.disconnectObject(this);
         this._themeContext.disconnectObject(this);
         this._stSettings.disconnectObject(this);
+        Main.uiGroup.disconnectObject(this);
 
         this._menuManager.removeMenu(this._menu);
         this._button.setMenu(null);
