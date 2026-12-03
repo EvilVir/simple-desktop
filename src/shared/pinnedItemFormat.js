@@ -8,7 +8,6 @@ export const APP_FOLDER_ICON_STYLES = Object.freeze([
     'stack',
     'fan',
     'fan-pair',
-    'row',
     'duo',
     'center',
     'lead',
