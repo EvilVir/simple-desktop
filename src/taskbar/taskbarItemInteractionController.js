@@ -64,6 +64,7 @@ export class TaskbarItemInteractionController {
         this._longPressFiredItem = null;
         this._longPressClearId = 0;
         this._folderHoverId = 0;
+        this._folderHoverItem = null;
     }
 
     activate(item, interactionItem = item) {
@@ -278,7 +279,7 @@ export class TaskbarItemInteractionController {
     }
 
     _fireLongPress(press) {
-        if (this._isDragging()) {
+        if (this._isDragging() || !press.item.get_stage()) {
             this._endLongPress();
             return;
         }
@@ -317,22 +318,32 @@ export class TaskbarItemInteractionController {
         });
     }
 
-    _syncFolderHover(item, hovering) {
-        if (this._folderHoverId) {
+    _clearFolderHover() {
+        if (this._folderHoverId)
             GLib.Source.remove(this._folderHoverId);
-            this._folderHoverId = 0;
-        }
+        this._folderHoverId = 0;
+        this._folderHoverItem = null;
+        Main.overview.disconnectObject(this);
+    }
+
+    _syncFolderHover(item, hovering) {
+        this._clearFolderHover();
         if (!hovering ||
             this._settings.get_string('app-folder-hover-action') ===
                 FOLDER_ACTION.NONE)
             return;
 
+        this._folderHoverItem = item;
+        Main.overview.connectObject(
+            'showing', () => this._clearFolderHover(), this);
         this._folderHoverId = GLib.timeout_add(
             GLib.PRIORITY_DEFAULT,
             this._settings.get_int('app-folder-hover-duration'),
             () => {
                 this._folderHoverId = 0;
-                if (!this._isDragging()) {
+                this._clearFolderHover();
+                if (!this._isDragging() && item.get_stage() &&
+                    !Main.overview.visible && !Main.overview.visibleTarget) {
                     this._runFolderAction(
                         item,
                         this._settings.get_string('app-folder-hover-action'),
@@ -355,6 +366,8 @@ export class TaskbarItemInteractionController {
     ) {
         const previews = this._getPreviewController();
         const app = item._taskbarApp;
+        if (!fromHover)
+            this._clearFolderHover();
         if (action === FOLDER_ACTION.WINDOW_ACTION &&
             this._getInterestingWindows(app).length === 0) {
             const fallback =
@@ -375,10 +388,6 @@ export class TaskbarItemInteractionController {
         }
 
         previews.hideTooltip();
-        if (!fromHover && this._folderHoverId) {
-            GLib.Source.remove(this._folderHoverId);
-            this._folderHoverId = 0;
-        }
         switch (action) {
         case FOLDER_ACTION.OPEN_POPUP:
             previews.hide();
@@ -408,7 +417,7 @@ export class TaskbarItemInteractionController {
         previews.hide();
         if (item._taskbarApp._simpleTaskbarAppFolder) {
             if (button._taskbarMenu)
-                this.destroyButton(button);
+                this._destroyMenu(button);
             this._installMenu(button, new TaskbarAppFolderMenu(
                 button,
                 panelArrowSide(this._settings),
@@ -423,7 +432,7 @@ export class TaskbarItemInteractionController {
         }
         if (item._taskbarApp._simpleTaskbarLocation) {
             if (button._taskbarMenu)
-                this.destroyButton(button);
+                this._destroyMenu(button);
             this._createLocationMenu(button, item._taskbarApp, item);
             const locationMenu = button._taskbarMenu;
             this._openMenu(locationMenu, item, button);
@@ -463,7 +472,17 @@ export class TaskbarItemInteractionController {
     }
 
     destroyButton(button) {
+        if (this._folderHoverItem?._taskbarButton === button)
+            this._clearFolderHover();
+        if (this._longPress?.item._taskbarButton === button)
+            this._endLongPress();
+        if (this._longPressFiredItem?._taskbarButton === button)
+            this._longPressFiredItem = null;
         this._getPreviewController().destroyButton(button);
+        this._destroyMenu(button);
+    }
+
+    _destroyMenu(button) {
         button._taskbarMenu?.destroy();
         button._taskbarMenu = null;
         button._taskbarMenuManager = null;
@@ -475,9 +494,7 @@ export class TaskbarItemInteractionController {
             GLib.Source.remove(this._longPressClearId);
         this._longPressClearId = 0;
         this._longPressFiredItem = null;
-        if (this._folderHoverId)
-            GLib.Source.remove(this._folderHoverId);
-        this._folderHoverId = 0;
+        this._clearFolderHover();
         this._openAppFolderPopupOnHover = null;
         this._onMenuOpenStateChanged = null;
         this._windowsForItem = null;

@@ -72,8 +72,19 @@ export class TaskbarAppFolderPopupController {
         return Boolean(this._surface);
     }
 
+    get isHoverOpened() {
+        return Boolean(this._surface?.hoverOpened);
+    }
+
     toggle(item, interactionItem = item) {
-        if (this._surface?.sourceItem === item)
+        const surface = this._surface;
+        if (surface?.sourceItem === item &&
+            (surface.hoverOpened || surface.pinOnToggle)) {
+            // The first click on a hover-opened popup keeps it open.
+            surface.hoverOpened = false;
+            surface.pinOnToggle = false;
+            this._clearHoverClose(surface);
+        } else if (surface?.sourceItem === item)
             this.close();
         else
             this.open(item, interactionItem);
@@ -134,6 +145,7 @@ export class TaskbarAppFolderPopupController {
             dragMonitor: null,
             dragCancelled: false,
             hoverOpened: false,
+            pinOnToggle: false,
             hoverCloseId: 0,
             aborting: false,
             slotRects: null,
@@ -167,8 +179,13 @@ export class TaskbarAppFolderPopupController {
             this._grab = null;
         }
         this._clearRebuild();
-        this._getPreviewController().hide();
-        this._getPreviewController().hideTooltip(false);
+        // A popup that closes after the pointer moved on must not take the
+        // preview or tooltip of the icon now under the pointer with it.
+        const previews = this._getPreviewController();
+        if (!surface.hoverOpened || previews.currentItem === surface.sourceItem)
+            previews.hide();
+        if (!surface.hoverOpened || previews.tooltipItem === surface.sourceItem)
+            previews.hideTooltip(false);
         for (const {item} of surface.members) {
             const menu = item._taskbarButton._taskbarMenu;
             if (menu?.isOpen)
@@ -306,8 +323,12 @@ export class TaskbarAppFolderPopupController {
             return Clutter.EVENT_PROPAGATE;
 
         const target = global.stage.get_event_actor(event);
+        surface.pinOnToggle = false;
         if (this._targetIsInside(surface, target)) {
             // A press shows the user means to use the popup, so it stays.
+            surface.pinOnToggle = surface.hoverOpened &&
+                !(surface.wrapper === target ||
+                    surface.wrapper.contains(target));
             surface.hoverOpened = false;
             this._clearHoverClose(surface);
             return Clutter.EVENT_PROPAGATE;
@@ -1123,9 +1144,11 @@ export class TaskbarAppFolderPopupController {
             return;
         }
 
-        const {sourceItem, anchorRect} = surface;
+        const {sourceItem, anchorRect, hoverOpened} = surface;
         this.close(false);
         this._open(sourceItem, anchorRect, false);
+        if (this._surface && hoverOpened)
+            this._surface.hoverOpened = true;
     }
 
     _queueDestroy() {

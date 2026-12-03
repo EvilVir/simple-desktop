@@ -1216,6 +1216,7 @@ export class TaskbarController {
 
     handleItemHover(item, hovering, styleItem = item, retainForPreview = true) {
         if (hovering && this._appFolderPopupController.isOpen &&
+            !this._appFolderPopupController.isHoverOpened &&
             !item._taskbarAppFolderId) {
             if (item._taskbarApp._simpleTaskbarAppFolder)
                 styleItem.add_style_pseudo_class('hover');

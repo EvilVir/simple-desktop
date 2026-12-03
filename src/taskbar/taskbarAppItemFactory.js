@@ -345,6 +345,22 @@ export class TaskbarAppItemFactory {
                 secondaryClick: () => this._handleSecondaryClick(item, button),
                 primaryPress: event => this._handlePrimaryPress(item, event),
             }));
+        // The folder menu toggles itself on Enter and Space before the button
+        // can emit its click, so the key is handled here first.
+        button.connect('captured-event', (_actor, event) => {
+            if (event.type() !== Clutter.EventType.KEY_PRESS ||
+                !item._taskbarApp._simpleTaskbarAppFolder)
+                return Clutter.EVENT_PROPAGATE;
+
+            const symbol = event.get_key_symbol();
+            if (symbol !== Clutter.KEY_Return &&
+                symbol !== Clutter.KEY_KP_Enter &&
+                symbol !== Clutter.KEY_space)
+                return Clutter.EVENT_PROPAGATE;
+
+            this._activateItem(item);
+            return Clutter.EVENT_STOP;
+        });
         button.connect('popup-menu', () => {
             this._popupMenu(item, button);
             return Clutter.EVENT_STOP;
