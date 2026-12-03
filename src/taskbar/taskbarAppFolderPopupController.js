@@ -49,6 +49,7 @@ const ZOOM_SCALE = 0.86;
 const POP_SCALE = 0.6;
 const SLIDE_DISTANCE = 24;
 const HOVER_TIME = 140;
+const HOVER_CLOSE_DELAY = 300;
 const HOVER_ZOOM_SCALE = 1.2;
 const HOVER_LIFT_DISTANCE = 6;
 const DARK_GRADIENT = ['42, 42, 47', '30, 30, 34'];
@@ -76,6 +77,15 @@ export class TaskbarAppFolderPopupController {
             this.close();
         else
             this.open(item, interactionItem);
+    }
+
+    openOnHover(item, interactionItem = item) {
+        if (this._surface?.sourceItem === item)
+            return;
+
+        this.open(item, interactionItem);
+        if (this._surface?.sourceItem === item)
+            this._surface.hoverOpened = true;
     }
 
     open(item, interactionItem = item) {
@@ -123,6 +133,8 @@ export class TaskbarAppFolderPopupController {
             dragItem: null,
             dragMonitor: null,
             dragCancelled: false,
+            hoverOpened: false,
+            hoverCloseId: 0,
             aborting: false,
             slotRects: null,
             committed: false,
@@ -148,6 +160,7 @@ export class TaskbarAppFolderPopupController {
             return;
 
         this._surface = null;
+        this._clearHoverClose(surface);
         this._disconnectOpenSignals(surface);
         if (this._grab) {
             Main.popModal(this._grab);
@@ -281,16 +294,62 @@ export class TaskbarAppFolderPopupController {
             return Clutter.EVENT_STOP;
         }
 
+        if (surface.hoverOpened &&
+            (type === Clutter.EventType.MOTION ||
+                type === Clutter.EventType.LEAVE)) {
+            this._syncHoverClose(surface, event);
+            return Clutter.EVENT_PROPAGATE;
+        }
+
         if (type !== Clutter.EventType.BUTTON_PRESS &&
             type !== Clutter.EventType.TOUCH_BEGIN)
             return Clutter.EVENT_PROPAGATE;
 
         const target = global.stage.get_event_actor(event);
-        if (this._targetIsInside(surface, target))
+        if (this._targetIsInside(surface, target)) {
+            // A press shows the user means to use the popup, so it stays.
+            surface.hoverOpened = false;
+            this._clearHoverClose(surface);
             return Clutter.EVENT_PROPAGATE;
+        }
 
         this.close();
         return Clutter.EVENT_PROPAGATE;
+    }
+
+    // A popup opened by hovering closes shortly after the pointer has left
+    // both the folder icon and the popup, which leaves room to cross the gap.
+    _syncHoverClose(surface, event) {
+        const inside = surface.dragItem ||
+            (event.type() === Clutter.EventType.MOTION &&
+                this._targetIsInside(
+                    surface,
+                    global.stage.get_event_actor(event)
+                ));
+        if (inside) {
+            this._clearHoverClose(surface);
+            return;
+        }
+
+        if (surface.hoverCloseId)
+            return;
+
+        surface.hoverCloseId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            HOVER_CLOSE_DELAY,
+            () => {
+                surface.hoverCloseId = 0;
+                if (this._surface === surface)
+                    this.close();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _clearHoverClose(surface) {
+        if (surface.hoverCloseId)
+            GLib.Source.remove(surface.hoverCloseId);
+        surface.hoverCloseId = 0;
     }
 
     // Presses on the folder icon count as inside, so the click that follows

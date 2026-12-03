@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import St from 'gi://St';
+
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
@@ -9,6 +13,8 @@ import {TaskbarAppMenu} from './taskbarAppMenu.js';
 import {LocationMenu} from '../locations/locationMenu.js';
 import {
     CLICK_ACTION,
+    FOLDER_ACTION,
+    FOLDER_FALLBACK,
     normalizeLegacyMiddleClickAction,
     HOVER_ACTION,
 } from '../shared/interactionActions.js';
@@ -33,6 +39,7 @@ export class TaskbarItemInteractionController {
         onWindowClicked,
         onMenuOpenStateChanged,
         openNewWindow,
+        openAppFolderPopupOnHover,
         toggleAppFolderPopup,
         windowsForItem,
     }) {
@@ -50,19 +57,30 @@ export class TaskbarItemInteractionController {
         this._onWindowClicked = onWindowClicked;
         this._onMenuOpenStateChanged = onMenuOpenStateChanged;
         this._openNewWindow = openNewWindow;
+        this._openAppFolderPopupOnHover = openAppFolderPopupOnHover;
         this._toggleAppFolderPopup = toggleAppFolderPopup;
         this._windowsForItem = windowsForItem;
+        this._longPress = null;
+        this._longPressFiredItem = null;
+        this._longPressClearId = 0;
+        this._folderHoverId = 0;
     }
 
     activate(item, interactionItem = item) {
         const previews = this._getPreviewController();
         const app = item._taskbarApp;
+        if (app._simpleTaskbarAppFolder && this._longPressFiredItem === item) {
+            this._longPressFiredItem = null;
+            return false;
+        }
         this._animateClick(item);
         previews.hideTooltip();
         if (app._simpleTaskbarAppFolder) {
-            previews.hide();
-            this._toggleAppFolderPopup(item, interactionItem);
-            return false;
+            return this._runFolderAction(
+                item,
+                this._settings.get_string('app-folder-left-click-action'),
+                interactionItem
+            );
         }
         if (app._simpleTaskbarMinimizedWindow) {
             previews.hide();
@@ -129,11 +147,13 @@ export class TaskbarItemInteractionController {
         const app = item._taskbarApp;
         this._animateClick(item);
         previews.hideTooltip();
-        previews.hide();
         if (app._simpleTaskbarAppFolder) {
-            this._toggleAppFolderPopup(item);
-            return false;
+            return this._runFolderAction(
+                item,
+                this._settings.get_string('app-folder-middle-click-action')
+            );
         }
+        previews.hide();
         if (app._simpleTaskbarLocation) {
             this._openNewWindow(app);
             return false;
@@ -155,6 +175,8 @@ export class TaskbarItemInteractionController {
             return;
 
         const previews = this._getPreviewController();
+        if (item._taskbarApp._simpleTaskbarAppFolder)
+            this._syncFolderHover(item, hovering);
         if (hovering) {
             styleItem.add_style_pseudo_class('hover');
             const hoverAction = previews.hoverAction;
@@ -196,6 +218,188 @@ export class TaskbarItemInteractionController {
                 previews.hideTooltip();
         }
         previews.scheduleClose();
+    }
+
+    secondaryClick(item, button = item._taskbarButton) {
+        if (!item._taskbarApp._simpleTaskbarAppFolder) {
+            this.popupMenu(item, button);
+            return;
+        }
+
+        this._runFolderAction(
+            item,
+            this._settings.get_string('app-folder-right-click-action'),
+            item,
+            button
+        );
+    }
+
+    beginPrimaryPress(item, event) {
+        this._endLongPress();
+        this._longPressFiredItem = null;
+        if (!item._taskbarApp?._simpleTaskbarAppFolder ||
+            this._isDragging() ||
+            this._settings.get_string('app-folder-long-press-action') ===
+                FOLDER_ACTION.NONE)
+            return;
+
+        const [x, y] = event.get_coords();
+        const press = {item, x, y, timeoutId: 0, fired: false};
+        press.timeoutId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            this._settings.get_int('app-folder-long-press-duration'),
+            () => {
+                press.timeoutId = 0;
+                this._fireLongPress(press);
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+        this._longPress = press;
+        global.stage.connectObject('captured-event', (_stage, stageEvent) =>
+            this._onLongPressEvent(press, stageEvent), this);
+    }
+
+    _onLongPressEvent(press, event) {
+        const type = event.type();
+        if (type === Clutter.EventType.BUTTON_RELEASE ||
+            type === Clutter.EventType.TOUCH_END ||
+            type === Clutter.EventType.TOUCH_CANCEL) {
+            const fired = press.fired;
+            this._endLongPress();
+            if (fired)
+                this._queueLongPressClear(press.item);
+        } else if (!press.fired && type === Clutter.EventType.MOTION) {
+            const [x, y] = event.get_coords();
+            const threshold = St.Settings.get().drag_threshold;
+            if (Math.hypot(x - press.x, y - press.y) > threshold)
+                this._endLongPress();
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    _fireLongPress(press) {
+        if (this._isDragging()) {
+            this._endLongPress();
+            return;
+        }
+
+        press.fired = true;
+        this._longPressFiredItem = press.item;
+        this._runFolderAction(
+            press.item,
+            this._settings.get_string('app-folder-long-press-action')
+        );
+    }
+
+    _endLongPress() {
+        const press = this._longPress;
+        if (!press)
+            return;
+
+        if (press.timeoutId)
+            GLib.Source.remove(press.timeoutId);
+        press.timeoutId = 0;
+        global.stage.disconnectObject(this);
+        this._longPress = null;
+    }
+
+    // The release of a long press still emits a click, which has to be
+    // swallowed. It arrives before the idle callback, so a missing click
+    // (a popup grabbed the pointer) cannot swallow a later one.
+    _queueLongPressClear(item) {
+        if (this._longPressClearId)
+            GLib.Source.remove(this._longPressClearId);
+        this._longPressClearId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._longPressClearId = 0;
+            if (this._longPressFiredItem === item)
+                this._longPressFiredItem = null;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _syncFolderHover(item, hovering) {
+        if (this._folderHoverId) {
+            GLib.Source.remove(this._folderHoverId);
+            this._folderHoverId = 0;
+        }
+        if (!hovering ||
+            this._settings.get_string('app-folder-hover-action') ===
+                FOLDER_ACTION.NONE)
+            return;
+
+        this._folderHoverId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            this._settings.get_int('app-folder-hover-duration'),
+            () => {
+                this._folderHoverId = 0;
+                if (!this._isDragging()) {
+                    this._runFolderAction(
+                        item,
+                        this._settings.get_string('app-folder-hover-action'),
+                        item,
+                        item._taskbarButton,
+                        true
+                    );
+                }
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _runFolderAction(
+        item,
+        action,
+        interactionItem = item,
+        button = item._taskbarButton,
+        fromHover = false
+    ) {
+        const previews = this._getPreviewController();
+        const app = item._taskbarApp;
+        if (action === FOLDER_ACTION.WINDOW_ACTION &&
+            this._getInterestingWindows(app).length === 0) {
+            const fallback =
+                this._settings.get_string('app-folder-window-action-fallback');
+            if (fallback === FOLDER_FALLBACK.LAUNCH_FIRST) {
+                const first = app.getMemberApps()[0];
+                previews.hideTooltip();
+                previews.hide();
+                if (first) {
+                    this._animatePinnedLaunch(item);
+                    this._openNewWindow(first);
+                }
+                return false;
+            }
+            if (fallback === FOLDER_FALLBACK.NONE)
+                return false;
+            action = FOLDER_ACTION.OPEN_POPUP;
+        }
+
+        previews.hideTooltip();
+        if (!fromHover && this._folderHoverId) {
+            GLib.Source.remove(this._folderHoverId);
+            this._folderHoverId = 0;
+        }
+        switch (action) {
+        case FOLDER_ACTION.OPEN_POPUP:
+            previews.hide();
+            if (fromHover)
+                this._openAppFolderPopupOnHover(item, interactionItem);
+            else
+                this._toggleAppFolderPopup(item, interactionItem);
+            return false;
+        case FOLDER_ACTION.WINDOW_ACTION: {
+            const keepOpen = this._shouldKeepPreviewOpen(
+                item,
+                this._settings.get_string('application-click-action')
+            );
+            this._onAppClicked(interactionItem, app);
+            return keepOpen;
+        }
+        case FOLDER_ACTION.MENU:
+            this.popupMenu(item, button);
+            return false;
+        }
+        return false;
     }
 
     popupMenu(item, button = item._taskbarButton) {
@@ -266,6 +470,15 @@ export class TaskbarItemInteractionController {
     }
 
     destroy() {
+        this._endLongPress();
+        if (this._longPressClearId)
+            GLib.Source.remove(this._longPressClearId);
+        this._longPressClearId = 0;
+        this._longPressFiredItem = null;
+        if (this._folderHoverId)
+            GLib.Source.remove(this._folderHoverId);
+        this._folderHoverId = 0;
+        this._openAppFolderPopupOnHover = null;
         this._onMenuOpenStateChanged = null;
         this._windowsForItem = null;
         this._toggleAppFolderPopup = null;

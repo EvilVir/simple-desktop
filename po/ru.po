@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 06:51+0100\n"
+"POT-Creation-Date: 2026-12-03 10:23+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -301,284 +301,368 @@ msgstr "Скрытие"
 msgid "Hide Delay"
 msgstr "Задержка скрытия"
 
-#: src/prefs/applicationFoldersDialog.js:54
-#: src/prefs/applicationFoldersDialog.js:113
+#: src/prefs/applicationFoldersDialog.js:62
+#: src/prefs/applicationFoldersDialog.js:130
 msgid "Application Folders"
 msgstr "Папки приложений"
 
-#: src/prefs/applicationFoldersDialog.js:90
-#: src/prefs/applicationFoldersDialog.js:182
+#: src/prefs/applicationFoldersDialog.js:98
+#: src/prefs/applicationFoldersDialog.js:267
 #: src/taskbar/taskbarAppFolderMenu.js:17
 msgid "Grid"
 msgstr "Сетка"
 
-#: src/prefs/applicationFoldersDialog.js:91
+#: src/prefs/applicationFoldersDialog.js:99
 #: src/taskbar/taskbarAppFolderMenu.js:18
 msgid "Stack"
 msgstr "Стопка"
 
-#: src/prefs/applicationFoldersDialog.js:92
+#: src/prefs/applicationFoldersDialog.js:100
 #: src/taskbar/taskbarAppFolderMenu.js:19
 msgid "Fan"
 msgstr "Веер"
 
-#: src/prefs/applicationFoldersDialog.js:93
+#: src/prefs/applicationFoldersDialog.js:101
 #: src/taskbar/taskbarAppFolderMenu.js:20
 msgid "Fan (Two Icons)"
 msgstr "Веер (два значка)"
 
-#: src/prefs/applicationFoldersDialog.js:94
+#: src/prefs/applicationFoldersDialog.js:102
 #: src/taskbar/taskbarAppFolderMenu.js:21
 msgid "Row"
 msgstr "Ряд"
 
-#: src/prefs/applicationFoldersDialog.js:95
+#: src/prefs/applicationFoldersDialog.js:103
 #: src/taskbar/taskbarAppFolderMenu.js:22
 msgid "Duo"
 msgstr "Дуэт"
 
-#: src/prefs/applicationFoldersDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:104
 #: src/taskbar/taskbarAppFolderMenu.js:23
 msgid "Lead"
 msgstr "Главный"
 
-#: src/prefs/applicationFoldersDialog.js:97
+#: src/prefs/applicationFoldersDialog.js:105
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "First Icon"
 msgstr "Первый значок"
 
-#: src/prefs/applicationFoldersDialog.js:121
+#: src/prefs/applicationFoldersDialog.js:111
+#: src/prefs/applicationFoldersDialog.js:193
+msgid "Open Folder"
+msgstr "Открыть папку"
+
+#: src/prefs/applicationFoldersDialog.js:112
+msgid "Window Action"
+msgstr "Действие с окнами"
+
+#: src/prefs/applicationFoldersDialog.js:113 src/prefs/panelItemsPage.js:156
+msgid "Folder Menu"
+msgstr "Меню папки"
+
+#: src/prefs/applicationFoldersDialog.js:114
+#: src/prefs/applicationFoldersDialog.js:194
+msgid "Nothing"
+msgstr "Ничего"
+
+#: src/prefs/applicationFoldersDialog.js:138
 msgid "Folders"
 msgstr "Папки"
 
-#: src/prefs/applicationFoldersDialog.js:133
+#: src/prefs/applicationFoldersDialog.js:150
+msgid "Actions"
+msgstr "Действия"
+
+#: src/prefs/applicationFoldersDialog.js:151
+msgid ""
+"Window Action runs the application click action on the windows of all "
+"applications in the folder."
+msgstr "Действие с окнами выполняет действие щелчка приложений над окнами всех приложений в папке."
+
+#: src/prefs/applicationFoldersDialog.js:159
+msgid "Left Click"
+msgstr "Щелчок левой кнопкой"
+
+#: src/prefs/applicationFoldersDialog.js:162
+msgid "Long Left Click"
+msgstr "Долгий щелчок левой кнопкой"
+
+#: src/prefs/applicationFoldersDialog.js:163
+msgid "Hold the left button on the folder"
+msgstr "Удерживайте левую кнопку на папке"
+
+#: src/prefs/applicationFoldersDialog.js:167
+msgid "Long Press Duration"
+msgstr "Длительность долгого нажатия"
+
+#: src/prefs/applicationFoldersDialog.js:168
+msgid "How long to hold before the long left click runs"
+msgstr "Сколько удерживать кнопку, чтобы выполнился долгий щелчок левой кнопкой"
+
+#: src/prefs/applicationFoldersDialog.js:173
+msgid "Middle Click"
+msgstr "Щелчок средней кнопкой"
+
+#: src/prefs/applicationFoldersDialog.js:174
+msgid "Right Click"
+msgstr "Щелчок правой кнопкой"
+
+#: src/prefs/applicationFoldersDialog.js:177
+msgid "Hover"
+msgstr "Наведение"
+
+#: src/prefs/applicationFoldersDialog.js:178
+msgid "Runs when the pointer rests on the folder"
+msgstr "Выполняется, когда указатель задерживается на папке"
+
+#: src/prefs/applicationFoldersDialog.js:182
+msgid "Hover Delay"
+msgstr "Задержка наведения"
+
+#: src/prefs/applicationFoldersDialog.js:183
+msgid "How long the pointer rests on the folder before the action runs"
+msgstr "Сколько указатель задерживается на папке, прежде чем выполнится действие"
+
+#: src/prefs/applicationFoldersDialog.js:190
+msgid "When No Apps Are Running"
+msgstr "Когда нет запущенных приложений"
+
+#: src/prefs/applicationFoldersDialog.js:191
+msgid "Used by Window Action when no app in the folder has a window."
+msgstr "Используется действием с окнами, когда ни у одного приложения в папке нет окна."
+
+#: src/prefs/applicationFoldersDialog.js:195
+msgid "Open First App"
+msgstr "Открыть первое приложение"
+
+#: src/prefs/applicationFoldersDialog.js:218
 msgid "Folder Icon"
 msgstr "Значок папки"
 
-#: src/prefs/applicationFoldersDialog.js:137 src/prefs/clockDialog.js:81
+#: src/prefs/applicationFoldersDialog.js:222 src/prefs/clockDialog.js:81
 msgid "Style"
 msgstr "Стиль"
 
-#: src/prefs/applicationFoldersDialog.js:138
+#: src/prefs/applicationFoldersDialog.js:223
 msgid "How the folder shows its applications on the panel"
 msgstr "Как папка показывает свои приложения на панели"
 
-#: src/prefs/applicationFoldersDialog.js:143
+#: src/prefs/applicationFoldersDialog.js:228
 msgid "Padding"
 msgstr "Внутренний отступ"
 
-#: src/prefs/applicationFoldersDialog.js:144
+#: src/prefs/applicationFoldersDialog.js:229
 msgid "Space between the folder icon edge and the applications"
 msgstr "Расстояние между краем значка папки и приложениями"
 
-#: src/prefs/applicationFoldersDialog.js:151
-#: src/prefs/applicationFoldersDialog.js:231
+#: src/prefs/applicationFoldersDialog.js:236
+#: src/prefs/applicationFoldersDialog.js:316
 msgid "Background Color"
 msgstr "Цвет фона"
 
-#: src/prefs/applicationFoldersDialog.js:155
+#: src/prefs/applicationFoldersDialog.js:240
 msgid "Background Opacity"
 msgstr "Непрозрачность фона"
 
-#: src/prefs/applicationFoldersDialog.js:156
+#: src/prefs/applicationFoldersDialog.js:241
 msgid "How opaque the folder icon background is"
 msgstr "Насколько непрозрачен фон значка папки"
 
-#: src/prefs/applicationFoldersDialog.js:163
+#: src/prefs/applicationFoldersDialog.js:248
 msgid "Border Color"
 msgstr "Цвет границы"
 
-#: src/prefs/applicationFoldersDialog.js:167
+#: src/prefs/applicationFoldersDialog.js:252
 msgid "Border Opacity"
 msgstr "Непрозрачность границы"
 
-#: src/prefs/applicationFoldersDialog.js:168
+#: src/prefs/applicationFoldersDialog.js:253
 msgid "How opaque the folder icon border is"
 msgstr "Насколько непрозрачна граница значка папки"
 
-#: src/prefs/applicationFoldersDialog.js:175
+#: src/prefs/applicationFoldersDialog.js:260
 msgid "Popup"
 msgstr "Всплывающее окно"
 
-#: src/prefs/applicationFoldersDialog.js:179
+#: src/prefs/applicationFoldersDialog.js:264
 msgid "Layout"
 msgstr "Компоновка"
 
-#: src/prefs/applicationFoldersDialog.js:180
+#: src/prefs/applicationFoldersDialog.js:265
 msgid "How applications are arranged in the folder popup"
 msgstr "Как приложения расположены во всплывающем окне папки"
 
-#: src/prefs/applicationFoldersDialog.js:183
+#: src/prefs/applicationFoldersDialog.js:268
 msgid "List"
 msgstr "Список"
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:273
 msgid "Open and Close Animation"
 msgstr "Анимация открытия и закрытия"
 
-#: src/prefs/applicationFoldersDialog.js:189
+#: src/prefs/applicationFoldersDialog.js:274
 msgid "Animation used when the folder popup opens and closes"
 msgstr "Анимация при открытии и закрытии всплывающего окна папки"
 
-#: src/prefs/applicationFoldersDialog.js:191
-#: src/prefs/applicationFoldersDialog.js:203
+#: src/prefs/applicationFoldersDialog.js:276
+#: src/prefs/applicationFoldersDialog.js:288
 #: src/prefs/applicationInteractionGroup.js:44
 #: src/prefs/applicationInteractionGroup.js:365
 msgid "None"
 msgstr "Нет"
 
-#: src/prefs/applicationFoldersDialog.js:192
+#: src/prefs/applicationFoldersDialog.js:277
 msgid "Fade"
 msgstr "Затухание"
 
-#: src/prefs/applicationFoldersDialog.js:193
-#: src/prefs/applicationFoldersDialog.js:204
+#: src/prefs/applicationFoldersDialog.js:278
+#: src/prefs/applicationFoldersDialog.js:289
 #: src/prefs/applicationHoverAnimationDialog.js:75
 msgid "Zoom"
 msgstr "Масштаб"
 
-#: src/prefs/applicationFoldersDialog.js:194
+#: src/prefs/applicationFoldersDialog.js:279
 msgid "Slide"
 msgstr "Скольжение"
 
-#: src/prefs/applicationFoldersDialog.js:195
+#: src/prefs/applicationFoldersDialog.js:280
 msgid "Pop"
 msgstr "Появление"
 
-#: src/prefs/applicationFoldersDialog.js:200
+#: src/prefs/applicationFoldersDialog.js:285
 msgid "Hover Animation"
 msgstr "Анимация при наведении"
 
-#: src/prefs/applicationFoldersDialog.js:201
+#: src/prefs/applicationFoldersDialog.js:286
 msgid "Animation of the application under the pointer"
 msgstr "Анимация приложения под указателем"
 
-#: src/prefs/applicationFoldersDialog.js:205
+#: src/prefs/applicationFoldersDialog.js:290
 msgid "Lift"
 msgstr "Подъём"
 
-#: src/prefs/applicationFoldersDialog.js:206
+#: src/prefs/applicationFoldersDialog.js:291
 msgid "Highlight"
 msgstr "Подсветка"
 
-#: src/prefs/applicationFoldersDialog.js:211
+#: src/prefs/applicationFoldersDialog.js:296
 msgid "Show App Names"
 msgstr "Показывать названия приложений"
 
-#: src/prefs/applicationFoldersDialog.js:212
+#: src/prefs/applicationFoldersDialog.js:297
 msgid "Show the application names next to their icons"
 msgstr "Показывать названия приложений рядом с их значками"
 
-#: src/prefs/applicationFoldersDialog.js:216
+#: src/prefs/applicationFoldersDialog.js:301
 msgid "Show Folder Name"
 msgstr "Показывать название папки"
 
-#: src/prefs/applicationFoldersDialog.js:217
+#: src/prefs/applicationFoldersDialog.js:302
 msgid "Show the folder name at the top of the popup"
 msgstr "Показывать название папки в верхней части всплывающего окна"
 
-#: src/prefs/applicationFoldersDialog.js:221
+#: src/prefs/applicationFoldersDialog.js:306
 msgid "Background"
 msgstr "Фон"
 
-#: src/prefs/applicationFoldersDialog.js:225
+#: src/prefs/applicationFoldersDialog.js:310
 msgid "Custom Color"
 msgstr "Пользовательский цвет"
 
-#: src/prefs/applicationFoldersDialog.js:226
+#: src/prefs/applicationFoldersDialog.js:311
 #: src/prefs/panelPreferenceRows.js:190
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Использовать выбранный цвет вместо цвета светлой или тёмной темы"
 
-#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:322
 msgid "Use Gradient"
 msgstr "Использовать градиент"
 
-#: src/prefs/applicationFoldersDialog.js:238
+#: src/prefs/applicationFoldersDialog.js:323
 msgid "Blend the background color with a second color"
 msgstr "Смешивать цвет фона со вторым цветом"
 
-#: src/prefs/applicationFoldersDialog.js:239
+#: src/prefs/applicationFoldersDialog.js:324
 msgid "Gradient Color"
 msgstr "Цвет градиента"
 
-#: src/prefs/applicationFoldersDialog.js:240
+#: src/prefs/applicationFoldersDialog.js:325
 msgid "Gradient Direction"
 msgstr "Направление градиента"
 
-#: src/prefs/applicationFoldersDialog.js:244
+#: src/prefs/applicationFoldersDialog.js:329
 #: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr "Прозрачность"
 
-#: src/prefs/applicationFoldersDialog.js:245
+#: src/prefs/applicationFoldersDialog.js:330
 msgid "How see-through the folder popup is"
 msgstr "Насколько прозрачно всплывающее окно папки"
 
-#: src/prefs/applicationFoldersDialog.js:252
+#: src/prefs/applicationFoldersDialog.js:337
 #: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
 msgid "Blur"
 msgstr "Размытие"
 
-#: src/prefs/applicationFoldersDialog.js:253
+#: src/prefs/applicationFoldersDialog.js:338
 msgid "Blur the content behind the folder popup"
 msgstr "Размывать содержимое за всплывающим окном папки"
 
-#: src/prefs/applicationFoldersDialog.js:258
+#: src/prefs/applicationFoldersDialog.js:343
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
 msgstr "Режим размытия"
 
-#: src/prefs/applicationFoldersDialog.js:259
+#: src/prefs/applicationFoldersDialog.js:344
 msgid "Choose what is blurred behind the folder popup"
 msgstr "Выберите, что размывается за всплывающим окном папки"
 
-#: src/prefs/applicationFoldersDialog.js:261
+#: src/prefs/applicationFoldersDialog.js:346
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
 msgstr "Статическое (только обои)"
 
-#: src/prefs/applicationFoldersDialog.js:262
+#: src/prefs/applicationFoldersDialog.js:347
 #: src/prefs/panelPreferenceRows.js:119
 msgid "Dynamic (windows behind too)"
 msgstr "Динамическое (включая окна позади)"
 
-#: src/prefs/applicationFoldersDialog.js:267
+#: src/prefs/applicationFoldersDialog.js:352
 #: src/prefs/panelPreferenceRows.js:125
 msgid "Blur Amount"
 msgstr "Степень размытия"
 
-#: src/prefs/applicationFoldersDialog.js:268
+#: src/prefs/applicationFoldersDialog.js:353
 msgid "Blur strength in pixels"
 msgstr "Сила размытия в пикселях"
 
-#: src/prefs/applicationFoldersDialog.js:334
+#: src/prefs/applicationFoldersDialog.js:419
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Перетащите закреплённое приложение на другое, чтобы создать папку."
 
-#: src/prefs/applicationFoldersDialog.js:349
+#: src/prefs/applicationFoldersDialog.js:434
 #: src/taskbar/taskbarAppFolderMenu.js:81
 msgid "Remove Folder"
 msgstr "Удалить папку"
 
-#: src/prefs/applicationFoldersDialog.js:350
+#: src/prefs/applicationFoldersDialog.js:435
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Разгруппировать приложения. Они останутся закреплёнными."
 
-#: src/prefs/applicationFoldersDialog.js:358
+#: src/prefs/applicationFoldersDialog.js:443
 msgid "Name"
 msgstr "Название"
 
-#: src/prefs/applicationFoldersDialog.js:370
+#: src/prefs/applicationFoldersDialog.js:455
 #: src/taskbar/taskbarAppFolderMenu.js:72
 msgid "Icon Style"
 msgstr "Стиль значка"
 
-#: src/prefs/applicationFoldersDialog.js:371
+#: src/prefs/applicationFoldersDialog.js:456
 msgid "Overrides the style set under Folder Icon"
 msgstr "Заменяет стиль, заданный в разделе «Значок папки»"
 
-#: src/prefs/applicationFoldersDialog.js:373
+#: src/prefs/applicationFoldersDialog.js:458
 #: src/taskbar/taskbarAppFolderMenu.js:16
 msgid "Default"
 msgstr "По умолчанию"
@@ -2668,10 +2752,6 @@ msgstr "Активное приложение"
 msgid "Icon and name of the application in focus"
 msgstr "Значок и название активного приложения"
 
-#: src/prefs/panelItemsPage.js:156
-msgid "Folder Menu"
-msgstr "Меню папки"
-
 #: src/prefs/panelItemsPage.js:157
 msgid "Selected folder shortcuts"
 msgstr "Ярлыки выбранной папки"
@@ -4270,14 +4350,14 @@ msgstr "Корзина"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:731
+#: src/taskbar/windowPreviewController.js:736
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1553 src/taskbar/taskbarController.js:1555
+#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
 msgid "running"
 msgstr "запущено"
 
@@ -4357,7 +4437,7 @@ msgstr ""
 msgid "Tray icons"
 msgstr "Значки области уведомлений"
 
-#: src/taskbar/windowPreviewController.js:793
+#: src/taskbar/windowPreviewController.js:798
 msgid "Close Window"
 msgstr "Закрыть окно"
 

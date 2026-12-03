@@ -26,7 +26,7 @@ export function modifierClickActionKey(event) {
     return null;
 }
 
-export function dispatchItemButtonPress(event, {modifierClick, middleClick, secondaryClick}) {
+export function dispatchItemButtonPress(event, {modifierClick, middleClick, secondaryClick, primaryPress}) {
     const mouseButton = event.get_button();
     const actionKey = modifierClickActionKey(event);
     if (mouseButton === Clutter.BUTTON_PRIMARY && actionKey) {
@@ -41,6 +41,8 @@ export function dispatchItemButtonPress(event, {modifierClick, middleClick, seco
         secondaryClick();
         return Clutter.EVENT_STOP;
     }
+    if (mouseButton === Clutter.BUTTON_PRIMARY)
+        primaryPress?.(event);
     return Clutter.EVENT_PROPAGATE;
 }
 

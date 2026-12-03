@@ -1401,6 +1401,75 @@
       <default>18</default>
       <summary>Percentage of opacity of the application folder icon border</summary>
     </key>
+    <key name="app-folder-left-click-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="none"/>
+      </choices>
+      <default>'open-popup'</default>
+      <summary>Action of a left click on an application folder</summary>
+    </key>
+    <key name="app-folder-long-press-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="none"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of a long left click on an application folder</summary>
+    </key>
+    <key name="app-folder-long-press-duration" type="i">
+      <range min="200" max="2000"/>
+      <default>500</default>
+      <summary>Long left click duration of an application folder in milliseconds</summary>
+    </key>
+    <key name="app-folder-middle-click-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="none"/>
+      </choices>
+      <default>'open-popup'</default>
+      <summary>Action of a middle click on an application folder</summary>
+    </key>
+    <key name="app-folder-right-click-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="none"/>
+      </choices>
+      <default>'menu'</default>
+      <summary>Action of a right click on an application folder</summary>
+    </key>
+    <key name="app-folder-hover-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="none"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of hovering an application folder</summary>
+    </key>
+    <key name="app-folder-hover-duration" type="i">
+      <range min="100" max="2000"/>
+      <default>500</default>
+      <summary>Hover delay of an application folder in milliseconds</summary>
+    </key>
+    <key name="app-folder-window-action-fallback" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="none"/>
+        <choice value="launch-first"/>
+      </choices>
+      <default>'open-popup'</default>
+      <summary>Window Action of an application folder when no application has a window</summary>
+    </key>
     <key name="app-folder-popup-layout" type="s">
       <choices>
         <choice value="grid"/>

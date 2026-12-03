@@ -37,6 +37,8 @@ export class TaskbarAppItemFactory {
         handleHover,
         handleMiddleClick,
         handleModifierClick,
+        handlePrimaryPress,
+        handleSecondaryClick,
         makeDraggable,
         popupMenu,
         queueIconGeometryUpdate,
@@ -60,6 +62,8 @@ export class TaskbarAppItemFactory {
         this._handleHover = handleHover;
         this._handleMiddleClick = handleMiddleClick;
         this._handleModifierClick = handleModifierClick;
+        this._handlePrimaryPress = handlePrimaryPress;
+        this._handleSecondaryClick = handleSecondaryClick;
         this._makeDraggable = makeDraggable;
         this._popupMenu = popupMenu;
         this._queueIconGeometryUpdate = queueIconGeometryUpdate;
@@ -338,7 +342,8 @@ export class TaskbarAppItemFactory {
             dispatchItemButtonPress(event, {
                 modifierClick: actionKey => this._handleModifierClick(item, actionKey),
                 middleClick: shifted => this._handleMiddleClick(item, shifted),
-                secondaryClick: () => this._popupMenu(item, button),
+                secondaryClick: () => this._handleSecondaryClick(item, button),
+                primaryPress: event => this._handlePrimaryPress(item, event),
             }));
         button.connect('popup-menu', () => {
             this._popupMenu(item, button);
@@ -373,6 +378,8 @@ export class TaskbarAppItemFactory {
         this._makeDraggable = null;
         this._syncClassicHighlight = null;
         this._handleModifierClick = null;
+        this._handlePrimaryPress = null;
+        this._handleSecondaryClick = null;
         this._handleMiddleClick = null;
         this._handleHover = null;
         this._getSlotWidth = null;
