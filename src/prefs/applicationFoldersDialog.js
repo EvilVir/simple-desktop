@@ -101,6 +101,10 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 {value: 'duo', label: _('Duo')},
                 {value: 'lead', label: _('Lead')},
                 {value: 'coverflow', label: _('Cover Flow')},
+                {value: 'coverflow-ltr', label: _('Cover Flow (Left to Right)')},
+                {value: 'coverflow-rtl', label: _('Cover Flow (Right to Left)')},
+                {value: 'coverflow-ttb', label: _('Cover Flow (Top to Bottom)')},
+                {value: 'coverflow-btt', label: _('Cover Flow (Bottom to Top)')},
             ],
         }, connectSettings);
         addColorRow(iconGroup, settings, {

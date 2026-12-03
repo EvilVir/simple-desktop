@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
@@ -21,6 +22,10 @@ const BADGE_HEIGHT_RATIO = 0.4;
 const BADGE_INSET_RATIO = 0.02;
 const BADGE_FONT_RATIO = 0.26;
 const BADGE_MINIMUM_FONT_SIZE = 6;
+const PERSPECTIVE_DISTANCE = 1.6;
+const TILT_ANGLE = 55;
+const FIT_EXTENT = 0.92;
+const FIT_PASSES = 4;
 
 function slot(app, x, y, size, params = {}) {
     return {
@@ -30,7 +35,8 @@ function slot(app, x, y, size, params = {}) {
         size,
         opacity: 1,
         rotationZ: 0,
-        rotationY: 0,
+        tilt: 0,
+        tiltAxis: 'y',
         pivotX: 0.5,
         pivotY: 0.5,
         ...params,
@@ -109,18 +115,146 @@ const STYLE_LAYOUTS = {
         slots: () => [slot(0, 0.08, 0.08, 0.72)],
     },
     coverflow: {
-        maxApps: 3,
-        slots: count => [
-            slot(1, 0.04, 0.28, 0.44,
-                {rotationY: 35, pivotX: 0, opacity: 0.8}),
-            ...count < 3
-                ? []
-                : [slot(2, 0.52, 0.28, 0.44,
-                    {rotationY: -35, pivotX: 1, opacity: 0.8})],
-            slot(0, 0.22, 0.22, 0.56),
-        ],
+        maxApps: 5,
+        slots: count => {
+            const sides = [
+                slot(4, 0.82, 0.28, 0.44,
+                    {tilt: TILT_ANGLE, pivotX: 0, opacity: 0.7}),
+                slot(3, -0.26, 0.28, 0.44,
+                    {tilt: -TILT_ANGLE, pivotX: 1, opacity: 0.7}),
+                slot(2, 0.62, 0.25, 0.5,
+                    {tilt: TILT_ANGLE, pivotX: 0, opacity: 0.85}),
+                slot(1, -0.12, 0.25, 0.5,
+                    {tilt: -TILT_ANGLE, pivotX: 1, opacity: 0.85}),
+            ].filter(iconSlot => iconSlot.app < count);
+            return [...sides, slot(0, 0.22, 0.22, 0.56)];
+        },
     },
+    'coverflow-ltr': shelfLayout('y', 1),
+    'coverflow-rtl': shelfLayout('y', -1),
+    'coverflow-ttb': shelfLayout('x', 1),
+    'coverflow-btt': shelfLayout('x', -1),
 };
+
+// Cards tilted the same way and receding in one direction, the first app at
+// the front. A positive direction recedes towards the right or the bottom.
+function shelfLayout(axis, direction) {
+    return {
+        maxApps: 5,
+        slots: count => {
+            const slots = [];
+            for (let depth = count - 1; depth >= 0; depth--) {
+                const size = 0.72 - 0.06 * depth;
+                const along = direction > 0
+                    ? 0.1 + 0.17 * depth
+                    : 0.9 - 0.17 * depth - size;
+                const across = 0.5 - size / 2;
+                const pivot = direction > 0 ? 0 : 1;
+                slots.push(axis === 'y'
+                    ? slot(depth, along, across, size, {pivotX: pivot})
+                    : slot(depth, across, along, size, {pivotY: pivot}));
+                Object.assign(slots.at(-1), {
+                    tilt: direction * TILT_ANGLE,
+                    tiltAxis: axis,
+                    opacity: 1 - 0.12 * depth,
+                });
+            }
+            return slots;
+        },
+    };
+}
+
+// A tilted icon turns around its pivot edge and is projected towards one
+// centre of perspective in the middle of the tile, so every icon of the
+// composition shares the same vanishing point and keeps its proportions.
+// The 'y' axis turns the icon left or right, the 'x' axis up or down; the
+// vertical case is the horizontal one with the coordinates swapped.
+function tiltPoint([x, y], iconSlot, edge, center, distance) {
+    const swap = iconSlot.tiltAxis === 'x';
+    const [along, across] = swap ? [y, x] : [x, y];
+    const [centerAlong, centerAcross] = swap
+        ? [center[1], center[0]]
+        : center;
+    const angle = iconSlot.tilt * Math.PI / 180;
+    const offset = along - edge;
+    const w = 1 + offset * Math.sin(angle) / distance;
+    const projected = [
+        centerAlong + (edge + offset * Math.cos(angle) - centerAlong) / w,
+        centerAcross + (across - centerAcross) / w,
+    ];
+    return swap ? projected.reverse() : projected;
+}
+
+function slotCorners(iconSlot) {
+    const {x, y, size} = iconSlot;
+    const corners = [[x, y], [x + size, y], [x, y + size], [x + size, y + size]];
+    if (iconSlot.tilt) {
+        const edge = iconSlot.tiltAxis === 'x'
+            ? y + iconSlot.pivotY * size
+            : x + iconSlot.pivotX * size;
+        return corners.map(point => tiltPoint(point, iconSlot, edge,
+            [0.5, 0.5], PERSPECTIVE_DISTANCE));
+    }
+    if (!iconSlot.rotationZ)
+        return corners;
+
+    const angle = iconSlot.rotationZ * Math.PI / 180;
+    const pivotX = x + iconSlot.pivotX * size;
+    const pivotY = y + iconSlot.pivotY * size;
+    return corners.map(([px, py]) => [
+        pivotX + (px - pivotX) * Math.cos(angle) - (py - pivotY) * Math.sin(angle),
+        pivotY + (px - pivotX) * Math.sin(angle) + (py - pivotY) * Math.cos(angle),
+    ]);
+}
+
+// Moves the slots so the union of the drawn icons, rotated and projected, is
+// centred in the tile, and shrinks them when that union would not fit.
+// Projection depends on where an icon sits, so this is refined a few times.
+function fitSlots(slots) {
+    let fitted = slots;
+    for (let pass = 0; pass < FIT_PASSES; pass++) {
+        const points = fitted.flatMap(slotCorners);
+        const xs = points.map(([x]) => x);
+        const ys = points.map(([, y]) => y);
+        const [left, right] = [Math.min(...xs), Math.max(...xs)];
+        const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+        const scale = Math.min(1, FIT_EXTENT / Math.max(right - left, bottom - top));
+        const centerX = (left + right) / 2;
+        const centerY = (top + bottom) / 2;
+        fitted = fitted.map(iconSlot => ({
+            ...iconSlot,
+            x: 0.5 + (iconSlot.x - centerX) * scale,
+            y: 0.5 + (iconSlot.y - centerY) * scale,
+            size: iconSlot.size * scale,
+        }));
+    }
+    return fitted;
+}
+
+// The same projection as tiltPoint for an icon allocated at its own origin,
+// in Graphene's row-vector convention, with the tile centre given in the
+// icon's coordinates.
+function tiltMatrix(iconSlot, extent, centerX, centerY, distance) {
+    const angle = iconSlot.tilt * Math.PI / 180;
+    const k = Math.sin(angle) / distance;
+    const cos = Math.cos(angle);
+    if (iconSlot.tiltAxis === 'x') {
+        const edge = iconSlot.pivotY * extent;
+        return new Graphene.Matrix().init_from_float([
+            1, 0, 0, 0,
+            centerX * k, cos + centerY * k, 0, k,
+            0, 0, 1, 0,
+            -centerX * edge * k, edge * (1 - cos) - centerY * edge * k, 0, 1 - edge * k,
+        ]);
+    }
+    const edge = iconSlot.pivotX * extent;
+    return new Graphene.Matrix().init_from_float([
+        cos + centerX * k, centerY * k, 0, k,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        edge * (1 - cos) - centerX * edge * k, -centerY * edge * k, 0, 1 - edge * k,
+    ]);
+}
 
 function rgba(value, opacity) {
     const [parsed, color] = Cogl.Color.from_string(value);
@@ -228,15 +362,25 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._queueStyleSize(Math.round(size));
         for (let index = 0; index < this._icons.length; index++) {
             const iconSlot = this._slots[index];
+            const icon = this._icons[index];
             const x = Math.round(offsetX + iconSlot.x * size);
             const y = Math.round(offsetY + iconSlot.y * size);
             const extent = Math.max(1, Math.round(iconSlot.size * size));
-            this._icons[index].allocate(new Clutter.ActorBox({
+            icon.allocate(new Clutter.ActorBox({
                 x1: x,
                 y1: y,
                 x2: x + extent,
                 y2: y + extent,
             }));
+            if (iconSlot.tilt) {
+                icon.set_transform(tiltMatrix(
+                    iconSlot,
+                    extent,
+                    offsetX + size / 2 - x,
+                    offsetY + size / 2 - y,
+                    PERSPECTIVE_DISTANCE * size
+                ));
+            }
         }
 
         if (!this._badge)
@@ -269,15 +413,16 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._badge = null;
         const layout = this._layout();
         const count = Math.min(this._apps.length, layout.maxApps);
-        this._slots = count > 0 ? layout.slots(count) : [];
+        this._slots = count > 0 ? fitSlots(layout.slots(count)) : [];
         for (const iconSlot of this._slots) {
             const icon = this._apps[iconSlot.app].create_icon_texture(
                 this._slotIconSize(iconSlot)
             );
             icon.opacity = Math.round(iconSlot.opacity * 255);
-            icon.set_pivot_point(iconSlot.pivotX, iconSlot.pivotY);
-            icon.rotation_angle_z = iconSlot.rotationZ;
-            icon.rotation_angle_y = iconSlot.rotationY;
+            if (!iconSlot.tilt) {
+                icon.set_pivot_point(iconSlot.pivotX, iconSlot.pivotY);
+                icon.rotation_angle_z = iconSlot.rotationZ;
+            }
             this.add_child(icon);
             this._icons.push(icon);
         }
