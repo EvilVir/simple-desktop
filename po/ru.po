@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 06:51+0100\n"
+"POT-Creation-Date: 2026-12-03 10:23+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -377,24 +377,24 @@ msgid "Background Color"
 msgstr "Цвет фона"
 
 #: src/prefs/applicationFoldersDialog.js:155
-msgid "Background Opacity"
-msgstr "Непрозрачность фона"
+msgid "Background Transparency"
+msgstr "Прозрачность фона"
 
 #: src/prefs/applicationFoldersDialog.js:156
-msgid "How opaque the folder icon background is"
-msgstr "Насколько непрозрачен фон значка папки"
+msgid "How see-through the folder icon background is"
+msgstr "Насколько прозрачен фон значка папки"
 
 #: src/prefs/applicationFoldersDialog.js:163
 msgid "Border Color"
 msgstr "Цвет границы"
 
 #: src/prefs/applicationFoldersDialog.js:167
-msgid "Border Opacity"
-msgstr "Непрозрачность границы"
+msgid "Border Transparency"
+msgstr "Прозрачность границы"
 
 #: src/prefs/applicationFoldersDialog.js:168
-msgid "How opaque the folder icon border is"
-msgstr "Насколько непрозрачна граница значка папки"
+msgid "How see-through the folder icon border is"
+msgstr "Насколько прозрачна граница значка папки"
 
 #: src/prefs/applicationFoldersDialog.js:175
 msgid "Popup"
@@ -4582,3 +4582,6 @@ msgstr ""
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "Настройки меню «Пуск»"
+
+#~ msgid "Border Opacity"
+#~ msgstr "Непрозрачность границы"

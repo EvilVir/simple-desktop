@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 06:51+0100\n"
+"POT-Creation-Date: 2026-12-03 10:23+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -382,24 +382,24 @@ msgid "Background Color"
 msgstr "Cor de fundo"
 
 #: src/prefs/applicationFoldersDialog.js:155
-msgid "Background Opacity"
-msgstr "Opacidade do fundo"
+msgid "Background Transparency"
+msgstr "Transparência do fundo"
 
 #: src/prefs/applicationFoldersDialog.js:156
-msgid "How opaque the folder icon background is"
-msgstr "Quão opaco é o fundo do ícone da pasta"
+msgid "How see-through the folder icon background is"
+msgstr "Quão transparente é o fundo do ícone da pasta"
 
 #: src/prefs/applicationFoldersDialog.js:163
 msgid "Border Color"
 msgstr "Cor da borda"
 
 #: src/prefs/applicationFoldersDialog.js:167
-msgid "Border Opacity"
-msgstr "Opacidade da borda"
+msgid "Border Transparency"
+msgstr "Transparência da borda"
 
 #: src/prefs/applicationFoldersDialog.js:168
-msgid "How opaque the folder icon border is"
-msgstr "Quão opaca é a borda do ícone da pasta"
+msgid "How see-through the folder icon border is"
+msgstr "Quão transparente é a borda do ícone da pasta"
 
 #: src/prefs/applicationFoldersDialog.js:175
 msgid "Popup"
@@ -4639,3 +4639,6 @@ msgstr ""
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "Configurações do Menu Iniciar"
+
+#~ msgid "Border Opacity"
+#~ msgstr "Opacidade da borda"

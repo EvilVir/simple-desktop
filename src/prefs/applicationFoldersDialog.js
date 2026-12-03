@@ -29,9 +29,9 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-icon-style',
     'app-folder-icon-padding',
     'app-folder-icon-background-color',
-    'app-folder-icon-background-opacity',
+    'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
-    'app-folder-icon-border-opacity',
+    'app-folder-icon-border-transparency',
     'app-folder-popup-layout',
     'app-folder-popup-animation',
     'app-folder-popup-hover-animation',
@@ -151,9 +151,9 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             title: _('Background Color'),
         }, connectSettings);
         addSliderRow(iconGroup, settings, {
-            key: 'app-folder-icon-background-opacity',
-            title: _('Background Opacity'),
-            subtitle: _('How opaque the folder icon background is'),
+            key: 'app-folder-icon-background-transparency',
+            title: _('Background Transparency'),
+            subtitle: _('How see-through the folder icon background is'),
             lower: 0,
             upper: 100,
             unit: '%',
@@ -163,9 +163,9 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             title: _('Border Color'),
         }, connectSettings);
         addSliderRow(iconGroup, settings, {
-            key: 'app-folder-icon-border-opacity',
-            title: _('Border Opacity'),
-            subtitle: _('How opaque the folder icon border is'),
+            key: 'app-folder-icon-border-transparency',
+            title: _('Border Transparency'),
+            subtitle: _('How see-through the folder icon border is'),
             lower: 0,
             upper: 100,
             unit: '%',

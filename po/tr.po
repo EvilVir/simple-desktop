@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 06:51+0100\n"
+"POT-Creation-Date: 2026-12-03 10:23+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -378,24 +378,24 @@ msgid "Background Color"
 msgstr "Arka Plan Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:155
-msgid "Background Opacity"
-msgstr "Arka Plan Opaklığı"
+msgid "Background Transparency"
+msgstr "Arka Plan Saydamlığı"
 
 #: src/prefs/applicationFoldersDialog.js:156
-msgid "How opaque the folder icon background is"
-msgstr "Klasör simgesi arka planının ne kadar opak olduğu"
+msgid "How see-through the folder icon background is"
+msgstr "Klasör simgesi arka planının ne kadar saydam olduğu"
 
 #: src/prefs/applicationFoldersDialog.js:163
 msgid "Border Color"
 msgstr "Kenarlık Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:167
-msgid "Border Opacity"
-msgstr "Kenarlık Opaklığı"
+msgid "Border Transparency"
+msgstr "Kenarlık Saydamlığı"
 
 #: src/prefs/applicationFoldersDialog.js:168
-msgid "How opaque the folder icon border is"
-msgstr "Klasör simgesi kenarlığının ne kadar opak olduğu"
+msgid "How see-through the folder icon border is"
+msgstr "Klasör simgesi kenarlığının ne kadar saydam olduğu"
 
 #: src/prefs/applicationFoldersDialog.js:175
 msgid "Popup"
@@ -4575,3 +4575,6 @@ msgstr ""
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "Başlat Menüsü Ayarları"
+
+#~ msgid "Border Opacity"
+#~ msgstr "Kenarlık Opaklığı"

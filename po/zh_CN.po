@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 06:51+0100\n"
+"POT-Creation-Date: 2026-12-03 10:23+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -371,24 +371,24 @@ msgid "Background Color"
 msgstr "背景颜色"
 
 #: src/prefs/applicationFoldersDialog.js:155
-msgid "Background Opacity"
-msgstr "背景不透明度"
+msgid "Background Transparency"
+msgstr "背景透明度"
 
 #: src/prefs/applicationFoldersDialog.js:156
-msgid "How opaque the folder icon background is"
-msgstr "文件夹图标背景的不透明程度"
+msgid "How see-through the folder icon background is"
+msgstr "文件夹图标背景的透明程度"
 
 #: src/prefs/applicationFoldersDialog.js:163
 msgid "Border Color"
 msgstr "边框颜色"
 
 #: src/prefs/applicationFoldersDialog.js:167
-msgid "Border Opacity"
-msgstr "边框不透明度"
+msgid "Border Transparency"
+msgstr "边框透明度"
 
 #: src/prefs/applicationFoldersDialog.js:168
-msgid "How opaque the folder icon border is"
-msgstr "文件夹图标边框的不透明程度"
+msgid "How see-through the folder icon border is"
+msgstr "文件夹图标边框的透明程度"
 
 #: src/prefs/applicationFoldersDialog.js:175
 msgid "Popup"
@@ -4426,3 +4426,6 @@ msgstr "如果 GNOME 的输入源切换使用相同的快捷键，Spotlight 开�
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "开始菜单设置"
+
+#~ msgid "Border Opacity"
+#~ msgstr "边框不透明度"
