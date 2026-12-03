@@ -18,6 +18,7 @@ const PINNED_APPLICATION_BEHAVIOR_SETTINGS = [
     'use-pinned-apps-as-launchers',
     'keep-pinned-app-windows-together',
     'hide-unpinned-taskbar-apps',
+    'app-grid-show-pinned-apps',
 ];
 
 export function createPinnedApplicationBehaviorOptionsButton(settings) {
@@ -93,6 +94,11 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
             key: 'super-number-keybindings-enabled',
             title: _('Super+Number Shortcuts'),
             subtitle: _('Open pinned applications with Super+1 through Super+9'),
+        }));
+        applicationsGroup.add(createSwitchRow(settings, {
+            key: 'app-grid-show-pinned-apps',
+            title: _('Keep Pinned Apps in Apps Grid'),
+            subtitle: _('Also show pinned applications in the Apps grid.'),
         }));
 
         const syncApplicationBehaviorSensitivity = () => {

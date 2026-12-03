@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 16:43+0100\n"
+"POT-Creation-Date: 2026-12-03 12:50+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -537,8 +537,8 @@ msgstr ""
 "gekennzeichnet werden"
 
 #: src/prefs/applicationIconsGroup.js:252
-#: src/prefs/pinnedApplicationBehaviorDialog.js:26
-#: src/prefs/pinnedApplicationBehaviorDialog.js:37
+#: src/prefs/pinnedApplicationBehaviorDialog.js:27
+#: src/prefs/pinnedApplicationBehaviorDialog.js:38
 msgid "Pinned Application Behavior"
 msgstr "Verhalten angehefteter Anwendungen"
 
@@ -1337,45 +1337,45 @@ msgstr "Maximale Breite"
 msgid "Longer labels are shortened with an ellipsis"
 msgstr "Längere Beschriftungen werden mit Auslassungspunkten gekürzt"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:44
+#: src/prefs/pinnedApplicationBehaviorDialog.js:45
 msgid "Pinned and Running Applications"
 msgstr "Angeheftete und laufende Anwendungen"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:45
+#: src/prefs/pinnedApplicationBehaviorDialog.js:46
 msgid "Control which applications appear on the taskbar"
 msgstr "Steuern Sie, welche Anwendungen in der Taskleiste angezeigt werden"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:50
+#: src/prefs/pinnedApplicationBehaviorDialog.js:51
 msgid "Hide Pinned Applications"
 msgstr "Angeheftete Anwendungen ausblenden"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:52
+#: src/prefs/pinnedApplicationBehaviorDialog.js:53
 msgid "Show pinned taskbar applications only while they are running"
 msgstr ""
 "Zeigt angeheftete Taskleisten-Anwendungen nur an, während sie ausgeführt "
 "werden"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:59
+#: src/prefs/pinnedApplicationBehaviorDialog.js:60
 msgid "Hide Pinned Applications on Secondary Monitors"
 msgstr "Angeheftete Anwendungen auf sekundären Monitoren ausblenden"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:61
+#: src/prefs/pinnedApplicationBehaviorDialog.js:62
 msgid "Show pinned applications only on the primary monitor"
 msgstr "Angeheftete Anwendungen nur auf dem primären Monitor anzeigen"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:68
+#: src/prefs/pinnedApplicationBehaviorDialog.js:69
 msgid "Hide Unpinned Applications"
 msgstr "Nicht angeheftete Anwendungen ausblenden"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:70
+#: src/prefs/pinnedApplicationBehaviorDialog.js:71
 msgid "Show only pinned applications and their running windows"
 msgstr "Nur angeheftete Anwendungen und deren laufende Fenster anzeigen"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:77
+#: src/prefs/pinnedApplicationBehaviorDialog.js:78
 msgid "Use Pinned Apps as Application Launchers"
 msgstr "Angeheftete Anwendungen als Starter verwenden"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:79
+#: src/prefs/pinnedApplicationBehaviorDialog.js:80
 msgid ""
 "Keep pinned applications as launchers and show running applications "
 "separately"
@@ -1383,11 +1383,11 @@ msgstr ""
 "Angeheftete Anwendungen als Starter beibehalten und laufende Anwendungen "
 "separat anzeigen"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:86
+#: src/prefs/pinnedApplicationBehaviorDialog.js:87
 msgid "Keep Pinned Application Windows Together"
 msgstr "Fenster angehefteter Anwendungen zusammenhalten"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:88
+#: src/prefs/pinnedApplicationBehaviorDialog.js:89
 msgid ""
 "Show every window of a pinned application beside it instead of with the "
 "running applications, when Combine Application Windows is Only When Full or "
@@ -1397,13 +1397,21 @@ msgstr ""
 "den laufenden Anwendungen, wenn „Anwendungsfenster zusammenfassen“ auf „Nur "
 "wenn voll“ oder „Nie“ steht"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:94
+#: src/prefs/pinnedApplicationBehaviorDialog.js:95
 msgid "Super+Number Shortcuts"
 msgstr "Super+Zahl-Tastenkombinationen"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:95
+#: src/prefs/pinnedApplicationBehaviorDialog.js:96
 msgid "Open pinned applications with Super+1 through Super+9"
 msgstr "Angeheftete Anwendungen mit Super+1 bis Super+9 öffnen"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:100
+msgid "Keep Pinned Apps in Apps Grid"
+msgstr "Angeheftete Apps im Anwendungsraster behalten"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:101
+msgid "Also show pinned applications in the Apps grid."
+msgstr "Angeheftete Anwendungen auch im Anwendungsraster anzeigen."
 
 #: src/prefs/dockAppearanceGroup.js:90
 msgid "Dynamic Dock"
@@ -3717,19 +3725,11 @@ msgstr "Zeilen im Anwendungsraster"
 msgid "Applications down each page"
 msgstr "Anwendungen untereinander auf jeder Seite"
 
-#: src/prefs/appGridGroup.js:55
-msgid "Keep Pinned Apps in Apps Grid"
-msgstr "Angeheftete Apps im Anwendungsraster behalten"
-
-#: src/prefs/appGridGroup.js:56
-msgid "Also show pinned applications in the Apps grid."
-msgstr "Angeheftete Anwendungen auch im Anwendungsraster anzeigen."
-
-#: src/prefs/appGridGroup.js:63
+#: src/prefs/appGridGroup.js:58
 msgid "Applies to the GNOME app grid in every mode"
 msgstr "Gilt in jedem Modus für das GNOME-Anwendungsraster"
 
-#: src/prefs/appGridGroup.js:64
+#: src/prefs/appGridGroup.js:59
 msgid "V-Shell manages the app grid while it is enabled"
 msgstr "V-Shell verwaltet das Anwendungsraster, solange es aktiviert ist"
 
