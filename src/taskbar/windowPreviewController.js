@@ -21,6 +21,15 @@ import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 import {getScrollDelta, PanelScrollDirection, pointerButtonIsPressed} from '../inputUtils.js';
 import {sortWindowsByRecentUse, windowsForTaskbarItem} from './taskbarItemWindows.js';
+import {
+    acquireMprisPlayerWatcher,
+    releaseMprisPlayerWatcher,
+} from './mprisPlayerWatcher.js';
+import {
+    isInsideMediaStrip,
+    mediaEntriesForApp,
+    PreviewMediaStrip,
+} from './previewMediaControls.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 
@@ -28,6 +37,8 @@ const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
 const PREVIEW_CLOSE_RECHECK_INTERVAL = 50;
 const PREVIEW_REPOSITION_DURATION = 150;
+const MEDIA_STRIP_MIN_WIDTH = 190;
+const MEDIA_ENABLED_KEY = 'window-preview-media-controls-enabled';
 
 export class WindowPreviewController {
     constructor(
@@ -58,6 +69,8 @@ export class WindowPreviewController {
         this._previewSwitchItemDestroyId = 0;
         this._previewRefreshId = 0;
         this._previewHoverItem = null;
+        this._previewMediaRow = null;
+        this._mediaWatcher = null;
         this._closingPreviewMenus = new Map();
         this._peekController = new WindowPeekController(settings, () => Boolean(this._previewItem));
         this._tooltipController = new TaskbarTooltipController({
@@ -94,6 +107,12 @@ export class WindowPreviewController {
             this.hideTooltip(false);
             this.hide();
         });
+        settings.connectObject(`changed::${MEDIA_ENABLED_KEY}`, () => {
+            this._syncMediaWatcher();
+            if (this._previewItem)
+                this._queueRefresh(this._previewItem._taskbarApp);
+        }, this);
+        this._syncMediaWatcher();
     }
 
     get currentItem() {
@@ -126,12 +145,14 @@ export class WindowPreviewController {
 
     destroy() {
         this._clearTimeouts();
+        this._settings.disconnectObject(this);
         Main.overview.disconnect(this._overviewShowingId);
         this._overviewShowingId = 0;
         this._settings.disconnect(this._hoverActionChangedId);
         this._hoverActionChangedId = 0;
         this._tooltipController.hide(false);
         this._hidePreview(false);
+        this._releaseMediaWatcher();
         this._peekController.destroy();
         this._peekController = null;
         this._tooltipController.destroy();
@@ -398,17 +419,22 @@ export class WindowPreviewController {
             adjustment.set_value(adjustment.get_value() + delta);
             return Clutter.EVENT_STOP;
         };
-        for (const window of windows) {
-            const preview = this._createWindowPreview(window);
-            if (preview)
-                previewBox.add_child(preview);
-        }
+        const mediaRow = new St.BoxLayout({
+            style_class: 'simple-taskbar-preview-media-row',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._populatePreviews(item, windows, previewBox, mediaRow);
         if (previewBox.get_n_children() === 0) {
+            mediaRow.destroy();
             menu.destroy();
             return;
         }
 
-        section.actor.add_child(scrollView);
+        const body = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+        body.add_child(scrollView);
+        body.add_child(mediaRow);
+        section.actor.add_child(body);
         menu.addMenuItem(section);
         // Window previews are visual flyouts rather than modal menus, so they
         // must not consume the first click intended for the source icon.
@@ -417,6 +443,7 @@ export class WindowPreviewController {
         Main.uiGroup.add_child(menu.actor);
         button._taskbarPreviewMenu = menu;
         button._taskbarPreviewBox = previewBox;
+        this._previewMediaRow = mediaRow;
         this._setPreviewItem(item);
         this._setHoverItem(item);
 
@@ -434,8 +461,11 @@ export class WindowPreviewController {
             if (this._previewItem !== item)
                 return Clutter.EVENT_PROPAGATE;
 
-            if (event.type() === Clutter.EventType.SCROLL)
+            if (event.type() === Clutter.EventType.SCROLL) {
+                if (isInsideMediaStrip(event.get_source()))
+                    return Clutter.EVENT_PROPAGATE;
                 return scrollPreviews(event);
+            }
             if (event.type() !== Clutter.EventType.MOTION)
                 return Clutter.EVENT_PROPAGATE;
             if (pointerButtonIsPressed())
@@ -492,6 +522,7 @@ export class WindowPreviewController {
         const menu = button._taskbarPreviewMenu;
         button._taskbarPreviewMenu = null;
         button._taskbarPreviewBox = null;
+        this._previewMediaRow = null;
         if (!menu)
             return;
 
@@ -691,12 +722,70 @@ export class WindowPreviewController {
         this._peekController.cancel();
         this._peekController.restore();
         previewBox.destroy_all_children();
+        this._previewMediaRow?.destroy_all_children();
+        this._populatePreviews(item, windows, previewBox, this._previewMediaRow);
+        button._taskbarPreviewMenu.actor.queue_relayout();
+    }
+
+    _syncMediaWatcher() {
+        if (!this._settings.get_boolean(MEDIA_ENABLED_KEY)) {
+            this._releaseMediaWatcher();
+            return;
+        }
+        if (this._mediaWatcher)
+            return;
+
+        this._mediaWatcher = acquireMprisPlayerWatcher(this);
+        this._mediaWatcher.subscribe(this, () => {
+            if (this._previewItem)
+                this._queueRefresh(this._previewItem._taskbarApp);
+        });
+    }
+
+    _releaseMediaWatcher() {
+        if (!this._mediaWatcher)
+            return;
+
+        this._mediaWatcher.unsubscribe(this);
+        this._mediaWatcher = null;
+        releaseMprisPlayerWatcher(this);
+    }
+
+    _populatePreviews(item, windows, previewBox, mediaRow) {
+        const entries = this._mediaWatcher
+            ? mediaEntriesForApp(this._mediaWatcher.players, item._taskbarApp, windows)
+            : [];
+        const unplaced = new Set(entries);
         for (const window of windows) {
             const preview = this._createWindowPreview(window);
-            if (preview)
+            if (!preview)
+                continue;
+
+            const own = entries.filter(entry => entry.window === window);
+            if (own.length === 0) {
                 previewBox.add_child(preview);
+                continue;
+            }
+
+            const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+            column.add_child(preview);
+            for (const entry of own) {
+                unplaced.delete(entry);
+                column.add_child(this._createMediaStrip(entry, item, preview._taskbarPreviewWidth));
+            }
+            previewBox.add_child(column);
         }
-        button._taskbarPreviewMenu.actor.queue_relayout();
+        for (const entry of unplaced)
+            mediaRow.add_child(this._createMediaStrip(entry, item, PREVIEW_WIDTH));
+        mediaRow.visible = mediaRow.get_n_children() > 0;
+    }
+
+    _createMediaStrip({player}, item, width) {
+        return new PreviewMediaStrip({
+            player,
+            app: item._taskbarApp,
+            width: Math.max(MEDIA_STRIP_MIN_WIDTH, width),
+        });
     }
 
     _createWindowPreview(window) {
@@ -779,6 +868,7 @@ export class WindowPreviewController {
             reactive: true,
             track_hover: true,
         });
+        preview._taskbarPreviewWidth = previewWidth;
         preview.add_child(previewButton);
         preview.connect('notify::hover', actor => {
             if (actor.hover)

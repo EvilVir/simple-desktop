@@ -3851,75 +3851,86 @@ msgstr ""
 "Tevékenységek, alkalmazások, óra és rendszermenü megjelenítése minden "
 "monitoron"
 
-#: src/prefs/windowPreviewDialog.js:27 src/prefs/windowPreviewDialog.js:38
+#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:39
 msgid "Window Preview Options"
 msgstr "Ablakelőnézet beállításai"
 
-#: src/prefs/windowPreviewDialog.js:46
+#: src/prefs/windowPreviewDialog.js:47
 msgid "Preview Timing"
 msgstr "Előnézet időzítése"
 
-#: src/prefs/windowPreviewDialog.js:47
+#: src/prefs/windowPreviewDialog.js:48
 msgid "Control when previews open and close"
 msgstr "Az előnézetek megnyitási és bezárási idejének szabályozása"
 
-#: src/prefs/windowPreviewDialog.js:55
+#: src/prefs/windowPreviewDialog.js:56
 msgid "Time Before Showing"
 msgstr "Megjelenítés előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:57
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Késleltetés ezredmásodpercben az előnézet megnyitása előtt"
 
-#: src/prefs/windowPreviewDialog.js:69
+#: src/prefs/windowPreviewDialog.js:70
 msgid "Time Before Hiding"
 msgstr "Elrejtés előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:70
+#: src/prefs/windowPreviewDialog.js:71
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Késleltetés ezredmásodpercben az előnézet bezárása előtt"
 
-#: src/prefs/windowPreviewDialog.js:79
+#: src/prefs/windowPreviewDialog.js:80
 msgid "Preview Interaction"
 msgstr "Előnézet kezelése"
 
-#: src/prefs/windowPreviewDialog.js:83
+#: src/prefs/windowPreviewDialog.js:84
 msgid "Middle-Click Closes the Window"
 msgstr "A középső kattintás bezárja az ablakot"
 
-#: src/prefs/windowPreviewDialog.js:84
+#: src/prefs/windowPreviewDialog.js:85
 msgid "Close a window by middle-clicking its preview"
 msgstr "Ablak bezárása az előnézetére történő középső kattintással"
 
-#: src/prefs/windowPreviewDialog.js:88
+#: src/prefs/windowPreviewDialog.js:89
+msgid "Media Controls"
+msgstr "Médiavezérlők"
+
+#: src/prefs/windowPreviewDialog.js:90
+msgid ""
+"Show playback controls and volume under previews of apps that play media."
+msgstr ""
+"Lejátszásvezérlők és hangerő megjelenítése a médiát lejátszó alkalmazások "
+"előnézete alatt."
+
+#: src/prefs/windowPreviewDialog.js:94
 msgid "Window Peeking"
 msgstr "Ablak ideiglenes előtérbe hozása"
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:95
 msgid "Show a window above other windows while hovering its preview"
 msgstr "Ablak megjelenítése a többi felett az előnézetére mutatáskor"
 
-#: src/prefs/windowPreviewDialog.js:93
+#: src/prefs/windowPreviewDialog.js:99
 msgid "Enable Window Peeking"
 msgstr "Ablak ideiglenes előtérbe hozásának engedélyezése"
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:100
 msgid "Bring the hovered window to the front temporarily"
 msgstr "A rámutatott ablak ideiglenes előtérbe hozása"
 
-#: src/prefs/windowPreviewDialog.js:102
+#: src/prefs/windowPreviewDialog.js:108
 msgid "Time Before Peeking"
 msgstr "Előtérbe hozás előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:103
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Delay in milliseconds before peeking"
 msgstr "Késleltetés ezredmásodpercben az előtérbe hozás előtt"
 
-#: src/prefs/windowPreviewDialog.js:116
+#: src/prefs/windowPreviewDialog.js:122
 msgid "Other Window Opacity"
 msgstr "Többi ablak átlátszatlansága"
 
-#: src/prefs/windowPreviewDialog.js:117
+#: src/prefs/windowPreviewDialog.js:123
 msgid "Opacity of other windows while peeking"
 msgstr "A többi ablak átlátszatlansága az ideiglenes előtérbe hozás alatt"
 
@@ -4446,7 +4457,7 @@ msgstr "Kuka"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:736
+#: src/taskbar/windowPreviewController.js:825
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4533,7 +4544,28 @@ msgstr ""
 msgid "Tray icons"
 msgstr "Tálcaikonok"
 
-#: src/taskbar/windowPreviewController.js:798
+#: src/taskbar/previewMediaControls.js:136
+msgid "Previous"
+msgstr "Előző"
+
+#: src/taskbar/previewMediaControls.js:141
+#: src/taskbar/previewMediaControls.js:238
+msgid "Play"
+msgstr "Lejátszás"
+
+#: src/taskbar/previewMediaControls.js:146
+msgid "Next"
+msgstr "Következő"
+
+#: src/taskbar/previewMediaControls.js:171
+msgid "Volume"
+msgstr "Hangerő"
+
+#: src/taskbar/previewMediaControls.js:238
+msgid "Pause"
+msgstr "Szünet"
+
+#: src/taskbar/windowPreviewController.js:888
 msgid "Close Window"
 msgstr "Ablak bezárása"
 

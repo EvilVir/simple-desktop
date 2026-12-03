@@ -3688,75 +3688,84 @@ msgstr "在所有显示器上展示任务栏"
 msgid "Show Activities, applications, clock, and system menu on every monitor"
 msgstr "在每台显示器上展示活动、应用、时钟与系统菜单"
 
-#: src/prefs/windowPreviewDialog.js:27 src/prefs/windowPreviewDialog.js:38
+#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:39
 msgid "Window Preview Options"
 msgstr "窗口预览选项"
 
-#: src/prefs/windowPreviewDialog.js:46
+#: src/prefs/windowPreviewDialog.js:47
 msgid "Preview Timing"
 msgstr "预览计时"
 
-#: src/prefs/windowPreviewDialog.js:47
+#: src/prefs/windowPreviewDialog.js:48
 msgid "Control when previews open and close"
 msgstr "控制预览何时打开和关闭"
 
-#: src/prefs/windowPreviewDialog.js:55
+#: src/prefs/windowPreviewDialog.js:56
 msgid "Time Before Showing"
 msgstr "显示前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:57
 msgid "Delay in milliseconds before opening a preview"
 msgstr "打开预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:69
+#: src/prefs/windowPreviewDialog.js:70
 msgid "Time Before Hiding"
 msgstr "隐藏前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:70
+#: src/prefs/windowPreviewDialog.js:71
 msgid "Delay in milliseconds before closing a preview"
 msgstr "关闭预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:79
+#: src/prefs/windowPreviewDialog.js:80
 msgid "Preview Interaction"
 msgstr "预览交互"
 
-#: src/prefs/windowPreviewDialog.js:83
+#: src/prefs/windowPreviewDialog.js:84
 msgid "Middle-Click Closes the Window"
 msgstr "中键点击关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:84
+#: src/prefs/windowPreviewDialog.js:85
 msgid "Close a window by middle-clicking its preview"
 msgstr "中键点击窗口预览以关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:88
+#: src/prefs/windowPreviewDialog.js:89
+msgid "Media Controls"
+msgstr "媒体控制"
+
+#: src/prefs/windowPreviewDialog.js:90
+msgid ""
+"Show playback controls and volume under previews of apps that play media."
+msgstr "在播放媒体的应用的预览下方显示播放控制和音量。"
+
+#: src/prefs/windowPreviewDialog.js:94
 msgid "Window Peeking"
 msgstr "窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:95
 msgid "Show a window above other windows while hovering its preview"
 msgstr "悬停在窗口预览上时将该窗口显示在其他窗口上方"
 
-#: src/prefs/windowPreviewDialog.js:93
+#: src/prefs/windowPreviewDialog.js:99
 msgid "Enable Window Peeking"
 msgstr "启用窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:100
 msgid "Bring the hovered window to the front temporarily"
 msgstr "暂时将指针下的窗口置于前台"
 
-#: src/prefs/windowPreviewDialog.js:102
+#: src/prefs/windowPreviewDialog.js:108
 msgid "Time Before Peeking"
 msgstr "窥视前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:103
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Delay in milliseconds before peeking"
 msgstr "窥视前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:116
+#: src/prefs/windowPreviewDialog.js:122
 msgid "Other Window Opacity"
 msgstr "其他窗口不透明度"
 
-#: src/prefs/windowPreviewDialog.js:117
+#: src/prefs/windowPreviewDialog.js:123
 msgid "Opacity of other windows while peeking"
 msgstr "窥视时其他窗口的不透明度"
 
@@ -4274,7 +4283,7 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:736
+#: src/taskbar/windowPreviewController.js:825
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4359,7 +4368,28 @@ msgstr "请安装任务管理器（例如 Resources），或在 Simple Taskbar �
 msgid "Tray icons"
 msgstr "托盘图标"
 
-#: src/taskbar/windowPreviewController.js:798
+#: src/taskbar/previewMediaControls.js:136
+msgid "Previous"
+msgstr "上一个"
+
+#: src/taskbar/previewMediaControls.js:141
+#: src/taskbar/previewMediaControls.js:238
+msgid "Play"
+msgstr "播放"
+
+#: src/taskbar/previewMediaControls.js:146
+msgid "Next"
+msgstr "下一个"
+
+#: src/taskbar/previewMediaControls.js:171
+msgid "Volume"
+msgstr "音量"
+
+#: src/taskbar/previewMediaControls.js:238
+msgid "Pause"
+msgstr "暂停"
+
+#: src/taskbar/windowPreviewController.js:888
 msgid "Close Window"
 msgstr "关闭窗口"
 

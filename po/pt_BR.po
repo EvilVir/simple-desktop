@@ -3876,77 +3876,88 @@ msgstr ""
 "Mostra Atividades, aplicativos, relógio e menu do sistema em todos os "
 "monitores"
 
-#: src/prefs/windowPreviewDialog.js:27 src/prefs/windowPreviewDialog.js:38
+#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:39
 msgid "Window Preview Options"
 msgstr "Opções de visualização de janelas"
 
-#: src/prefs/windowPreviewDialog.js:46
+#: src/prefs/windowPreviewDialog.js:47
 msgid "Preview Timing"
 msgstr "Temporização da visualização"
 
-#: src/prefs/windowPreviewDialog.js:47
+#: src/prefs/windowPreviewDialog.js:48
 msgid "Control when previews open and close"
 msgstr "Controle quando as visualizações são abertas e fechadas"
 
-#: src/prefs/windowPreviewDialog.js:55
+#: src/prefs/windowPreviewDialog.js:56
 msgid "Time Before Showing"
 msgstr "Tempo antes de mostrar"
 
-#: src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:57
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Atraso em milissegundos antes de abrir uma visualização"
 
-#: src/prefs/windowPreviewDialog.js:69
+#: src/prefs/windowPreviewDialog.js:70
 msgid "Time Before Hiding"
 msgstr "Tempo antes de ocultar"
 
-#: src/prefs/windowPreviewDialog.js:70
+#: src/prefs/windowPreviewDialog.js:71
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Atraso em milissegundos antes de fechar uma visualização"
 
-#: src/prefs/windowPreviewDialog.js:79
+#: src/prefs/windowPreviewDialog.js:80
 msgid "Preview Interaction"
 msgstr "Interação com a visualização"
 
-#: src/prefs/windowPreviewDialog.js:83
+#: src/prefs/windowPreviewDialog.js:84
 msgid "Middle-Click Closes the Window"
 msgstr "Clique do meio fecha a janela"
 
-#: src/prefs/windowPreviewDialog.js:84
+#: src/prefs/windowPreviewDialog.js:85
 msgid "Close a window by middle-clicking its preview"
 msgstr "Fechar uma janela clicando com o botão do meio em sua visualização"
 
-#: src/prefs/windowPreviewDialog.js:88
+#: src/prefs/windowPreviewDialog.js:89
+msgid "Media Controls"
+msgstr "Controles de mídia"
+
+#: src/prefs/windowPreviewDialog.js:90
+msgid ""
+"Show playback controls and volume under previews of apps that play media."
+msgstr ""
+"Mostra controles de reprodução e volume abaixo das visualizações de "
+"aplicativos que reproduzem mídia."
+
+#: src/prefs/windowPreviewDialog.js:94
 msgid "Window Peeking"
 msgstr "Espiar janelas"
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:95
 msgid "Show a window above other windows while hovering its preview"
 msgstr ""
 "Mostrar uma janela acima das outras ao passar o ponteiro sobre sua "
 "visualização"
 
-#: src/prefs/windowPreviewDialog.js:93
+#: src/prefs/windowPreviewDialog.js:99
 msgid "Enable Window Peeking"
 msgstr "Ativar espiada de janelas"
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:100
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Trazer temporariamente a janela sob o ponteiro para a frente"
 
-#: src/prefs/windowPreviewDialog.js:102
+#: src/prefs/windowPreviewDialog.js:108
 msgid "Time Before Peeking"
 msgstr "Tempo antes de espiar"
 
-#: src/prefs/windowPreviewDialog.js:103
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Delay in milliseconds before peeking"
 msgstr "Atraso em milissegundos antes de espiar"
 
-#: src/prefs/windowPreviewDialog.js:116
+#: src/prefs/windowPreviewDialog.js:122
 msgid "Other Window Opacity"
 msgstr "Opacidade das outras janelas"
 
-#: src/prefs/windowPreviewDialog.js:117
+#: src/prefs/windowPreviewDialog.js:123
 msgid "Opacity of other windows while peeking"
 msgstr "Opacidade das outras janelas durante a espiada"
 
@@ -4478,7 +4489,7 @@ msgstr "Lixeira"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:736
+#: src/taskbar/windowPreviewController.js:825
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4565,7 +4576,28 @@ msgstr ""
 msgid "Tray icons"
 msgstr "Ícones da área de notificação"
 
-#: src/taskbar/windowPreviewController.js:798
+#: src/taskbar/previewMediaControls.js:136
+msgid "Previous"
+msgstr "Anterior"
+
+#: src/taskbar/previewMediaControls.js:141
+#: src/taskbar/previewMediaControls.js:238
+msgid "Play"
+msgstr "Reproduzir"
+
+#: src/taskbar/previewMediaControls.js:146
+msgid "Next"
+msgstr "Próxima"
+
+#: src/taskbar/previewMediaControls.js:171
+msgid "Volume"
+msgstr "Volume"
+
+#: src/taskbar/previewMediaControls.js:238
+msgid "Pause"
+msgstr "Pausar"
+
+#: src/taskbar/windowPreviewController.js:888
 msgid "Close Window"
 msgstr "Fechar janela"
 
