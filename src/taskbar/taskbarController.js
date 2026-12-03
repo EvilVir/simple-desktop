@@ -983,8 +983,8 @@ export class TaskbarController {
         this._iconHoverAnimationController.dropAnimations();
     }
 
-    holdHoverAnimations(fromHover = false) {
-        this._iconHoverAnimationController.holdAnimations(fromHover);
+    holdHoverAnimations() {
+        this._iconHoverAnimationController.holdAnimations();
     }
 
     releaseHoverAnimations() {

@@ -11,6 +11,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {
     decodePinnedFolder,
     encodePinnedFolder,
+    knownFolderFallback,
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
@@ -80,6 +81,12 @@ function readFolders(settings) {
 function folderStyle(settings, id) {
     return knownFolderStyle(
         readFolders(settings).find(folder => folder.id === id)?.style
+    );
+}
+
+function folderFallback(settings, id) {
+    return knownFolderFallback(
+        readFolders(settings).find(folder => folder.id === id)?.fallback
     );
 }
 
@@ -546,6 +553,20 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             setValue: value => this._setFolderStyle(folder.id, value),
             addRow: styleRow => row.add_row(styleRow),
         }, this._dialogContent.connectSettings);
+        addComboRow(null, this._settings, {
+            key: APP_FOLDERS_KEY,
+            title: _('When No Apps Are Running'),
+            subtitle: _('Overrides the setting under Actions'),
+            choices: [
+                {value: '', label: _('Default')},
+                {value: 'open-popup', label: _('Open Folder')},
+                {value: 'none', label: _('Nothing')},
+                {value: 'launch-first', label: _('Open First App')},
+            ],
+            getValue: () => folderFallback(this._settings, folder.id),
+            setValue: value => this._setFolderFallback(folder.id, value),
+            addRow: fallbackRow => row.add_row(fallbackRow),
+        }, this._dialogContent.connectSettings);
         return row;
     }
 
@@ -570,6 +591,15 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
 
         updateFolder(settings, id, ({style: _style, ...folder}) =>
             style ? {...folder, style} : folder);
+    }
+
+    _setFolderFallback(id, fallback) {
+        const settings = this._settings;
+        if (!settings)
+            return;
+
+        updateFolder(settings, id, ({fallback: _fallback, ...folder}) =>
+            fallback ? {...folder, fallback} : folder);
     }
 
     _removeFolder(id) {

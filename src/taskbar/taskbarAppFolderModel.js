@@ -8,6 +8,7 @@ import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 import {
     decodePinnedFolder,
     encodePinnedFolder,
+    knownFolderFallback,
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
@@ -227,6 +228,20 @@ export class TaskbarAppFolderModel extends EventEmitter {
             folder.style = style;
         else
             delete folder.style;
+        this._writeFolders(folders);
+        return true;
+    }
+
+    setFolderFallback(folderId, fallback) {
+        const folders = this.getFolders().map(folder => ({...folder}));
+        const folder = folders.find(candidate => candidate.id === folderId);
+        if (!folder || (folder.fallback ?? '') === fallback)
+            return false;
+
+        if (fallback)
+            folder.fallback = fallback;
+        else
+            delete folder.fallback;
         this._writeFolders(folders);
         return true;
     }

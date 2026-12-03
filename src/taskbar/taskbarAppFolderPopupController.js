@@ -13,7 +13,11 @@ import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {dispatchItemButtonPress} from '../inputUtils.js';
-import {closePopupMenu, pinnedPopupSource} from '../popupMenuUtils.js';
+import {
+    closePopupMenu,
+    pinnedPopupSource,
+    restingStagePosition,
+} from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {NativeBlurSurface} from '../panel/nativeBlurSurface.js';
 import {gradientBackgroundStyle} from '../panel/panelBackgroundStyle.js';
@@ -67,6 +71,7 @@ export class TaskbarAppFolderPopupController {
         this._positionLaterId = 0;
         this._grab = null;
         this._followLaterId = 0;
+        this._followStill = 0;
         this._raisedLaterId = 0;
         this._reopening = false;
     }
@@ -84,9 +89,8 @@ export class TaskbarAppFolderPopupController {
         if (surface?.sourceItem === item &&
             (surface.hoverOpened || surface.pinOnToggle)) {
             // The first click on a hover-opened popup keeps it open.
-            surface.hoverOpened = false;
             surface.pinOnToggle = false;
-            this._clearHoverClose(surface);
+            this._pin(surface);
         } else if (surface?.sourceItem === item)
             this.close();
         else
@@ -106,7 +110,8 @@ export class TaskbarAppFolderPopupController {
         const anchor = pinnedPopupSource(
             interactionItem?.get_stage() ? interactionItem : item
         );
-        this._open(item, {
+        this._open(item, (fromHover &&
+            this._taskbarController.getHoverAnimationIconRect(item)) || {
             x: anchor.x,
             y: anchor.y,
             width: anchor.width,
@@ -129,8 +134,10 @@ export class TaskbarAppFolderPopupController {
         const previews = this._getPreviewController();
         previews.hideTooltip(false);
         previews.hide();
-        if (!this._reopening)
-            this._taskbarController.holdHoverAnimations(fromHover);
+        // A popup opened by hover leaves the bar's hover animation running,
+        // so the popup follows it until a click keeps the popup open.
+        if (!this._reopening && !fromHover)
+            this._taskbarController.holdHoverAnimations();
 
         const surface = {
             sourceItem: item,
@@ -327,6 +334,8 @@ export class TaskbarAppFolderPopupController {
         if (surface.hoverOpened &&
             (type === Clutter.EventType.MOTION ||
                 type === Clutter.EventType.LEAVE)) {
+            if (type === Clutter.EventType.MOTION)
+                this._resumeFollow(surface);
             this._syncHoverClose(surface, event);
             return Clutter.EVENT_PROPAGATE;
         }
@@ -342,8 +351,7 @@ export class TaskbarAppFolderPopupController {
             surface.pinOnToggle = surface.hoverOpened &&
                 !(surface.wrapper === target ||
                     surface.wrapper.contains(target));
-            surface.hoverOpened = false;
-            this._clearHoverClose(surface);
+            this._pin(surface);
             return Clutter.EVENT_PROPAGATE;
         }
 
@@ -351,15 +359,29 @@ export class TaskbarAppFolderPopupController {
         return Clutter.EVENT_PROPAGATE;
     }
 
+    // The first click on a hover-opened popup keeps it open, and from then on
+    // it holds the bar's hover animation like a popup opened by click.
+    _pin(surface) {
+        if (!surface.hoverOpened)
+            return;
+
+        surface.hoverOpened = false;
+        this._clearHoverClose(surface);
+        if (!this._reopening)
+            this._taskbarController.holdHoverAnimations();
+    }
+
     // A popup opened by hovering closes shortly after the pointer has left
-    // both the folder icon and the popup, which leaves room to cross the gap.
+    // the folder icon, the gap to the popup and the popup.
     _syncHoverClose(surface, event) {
+        const [x, y] = event.get_coords();
         const inside = surface.dragItem ||
             (event.type() === Clutter.EventType.MOTION &&
-                this._targetIsInside(
-                    surface,
-                    global.stage.get_event_actor(event)
-                ));
+                (this.isPointerInPopupRegion(x, y) ||
+                    this._targetIsInside(
+                        surface,
+                        global.stage.get_event_actor(event)
+                    )));
         if (inside) {
             this._clearHoverClose(surface);
             return;
@@ -821,10 +843,11 @@ export class TaskbarAppFolderPopupController {
 
     // The folder icon may still be animating when the popup opens, so the
     // popup keeps following its visual rect until that has been still for a
-    // while.
+    // while. A popup opened by hover follows the icon back to its resting
+    // place and keeps following while the pointer moves.
     _followAnchor(surface) {
         this._clearFollow();
-        let still = 0;
+        this._followStill = 0;
         this._followLaterId = global.compositor.get_laters().add(
             Meta.LaterType.BEFORE_REDRAW,
             () => {
@@ -835,20 +858,39 @@ export class TaskbarAppFolderPopupController {
 
                 const rect = this._taskbarController.getHoverAnimationIconRect(
                     surface.sourceItem
-                );
+                ) ?? (surface.hoverOpened ? this._restingRect(surface) : null);
                 const anchor = surface.anchorRect;
                 if (rect && ['x', 'y', 'width', 'height'].some(property =>
                     Math.abs(rect[property] - anchor[property]) >= 0.5)) {
                     surface.anchorRect = rect;
                     this._positionSurface(surface);
-                    still = 0;
-                } else if (++still > 30) {
+                    this._followStill = 0;
+                } else if (++this._followStill > 30) {
                     this._followLaterId = 0;
                     return GLib.SOURCE_REMOVE;
                 }
                 return GLib.SOURCE_CONTINUE;
             }
         );
+    }
+
+    _resumeFollow(surface) {
+        if (this._followLaterId)
+            this._followStill = 0;
+        else
+            this._followAnchor(surface);
+    }
+
+    _restingRect(surface) {
+        const item = surface.sourceItem;
+        const [x, y] = restingStagePosition(item);
+        const [width, height] = item.get_transformed_size();
+        return {
+            x: Math.round(x),
+            y: Math.round(y),
+            width: Math.round(width),
+            height: Math.round(height),
+        };
     }
 
     _clearFollow() {

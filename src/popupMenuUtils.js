@@ -20,7 +20,7 @@ export function openPopupMenu(menu) {
     return menu.open(popupAnimation(true));
 }
 
-function restingStagePosition(actor) {
+export function restingStagePosition(actor) {
     let [x, y] = actor.get_transformed_position();
     for (let ancestor = actor; ancestor.get_parent() !== Main.layoutManager.uiGroup; ancestor = ancestor.get_parent()) {
         x -= ancestor.translation_x;
