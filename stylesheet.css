@@ -1038,49 +1038,68 @@
 }
 
 .simple-taskbar-preview-media {
-    padding: 0 6px 8px;
-    spacing: 2px;
+    padding: 2px 6px 8px;
+    spacing: 5px;
+}
+
+.simple-taskbar-preview-media-buttons {
+    spacing: 4px;
 }
 
 .simple-taskbar-preview-media-button {
-    padding: 4px;
+    padding: 8px;
     border-radius: 999px;
 }
 
-.simple-taskbar-preview-media-volume {
-    spacing: 4px;
-    padding-left: 6px;
+.simple-taskbar-preview-media-volume-track {
+    width: 30px;
+    height: 108px;
+    padding: 4px 0;
 }
 
-.simple-taskbar-preview-media-slider {
+.simple-taskbar-preview-media-timeline {
+    spacing: 8px;
+    font-size: 9pt;
+    font-feature-settings: "tnum";
+}
+
+.simple-taskbar-preview-media-seek-slider {
     min-width: 60px;
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
     .simple-taskbar-preview-media-button,
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
-    .simple-taskbar-preview-media-icon {
+    .simple-taskbar-preview-media-timeline {
     color: #f4f4f4;
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
     .simple-taskbar-preview-media-button,
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-media-icon {
+    .simple-taskbar-preview-media-timeline {
     color: #202124;
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
     .simple-taskbar-preview-media-button:hover,
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
-    .simple-taskbar-preview-media-button:active {
+    .simple-taskbar-preview-media-button:active,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:focus,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:checked {
     background-color: rgba(255, 255, 255, 0.16);
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
     .simple-taskbar-preview-media-button:hover,
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-media-button:active {
+    .simple-taskbar-preview-media-button:active,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:focus,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:checked {
     background-color: rgba(26, 36, 52, 0.12);
 }
 
@@ -1097,7 +1116,7 @@
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-media-slider {
+    .simple-taskbar-preview-media-seek-slider {
     -barlevel-background-color: rgba(26, 36, 52, 0.18);
 }
 
