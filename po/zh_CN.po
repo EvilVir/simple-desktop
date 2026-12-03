@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:39+0100\n"
+"POT-Creation-Date: 2026-12-03 18:50+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -959,8 +959,8 @@ msgid "Choose which applications appear and how they are grouped and indicated"
 msgstr "选择要显示的应用，以及它们的分组和指示方式"
 
 #: src/prefs/applicationIconsGroup.js:252
-#: src/prefs/pinnedApplicationBehaviorDialog.js:27
-#: src/prefs/pinnedApplicationBehaviorDialog.js:38
+#: src/prefs/pinnedApplicationBehaviorDialog.js:28
+#: src/prefs/pinnedApplicationBehaviorDialog.js:39
 msgid "Pinned Application Behavior"
 msgstr "已固定应用的行为"
 
@@ -969,6 +969,7 @@ msgid "Choose how pinned and running applications appear"
 msgstr "选择已固定和正在运行的应用的显示方式"
 
 #: src/prefs/applicationIconsGroup.js:261
+#: src/prefs/pinnedApplicationBehaviorDialog.js:105
 msgid "Always"
 msgstr "始终"
 
@@ -981,6 +982,7 @@ msgstr "仅当占满时"
 #: src/prefs/applicationIconsGroup.js:263
 #: src/prefs/applicationIconsGroup.js:267
 #: src/prefs/applicationIconsGroup.js:270
+#: src/prefs/pinnedApplicationBehaviorDialog.js:104
 msgid "Never"
 msgstr "从不"
 
@@ -1749,53 +1751,53 @@ msgstr "最大宽度"
 msgid "Longer labels are shortened with an ellipsis"
 msgstr "较长的标签将以省略号缩短"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:45
+#: src/prefs/pinnedApplicationBehaviorDialog.js:46
 msgid "Pinned and Running Applications"
 msgstr "已固定和正在运行的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:46
+#: src/prefs/pinnedApplicationBehaviorDialog.js:47
 msgid "Control which applications appear on the taskbar"
 msgstr "控制任务栏中显示的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:51
+#: src/prefs/pinnedApplicationBehaviorDialog.js:52
 msgid "Hide Pinned Applications"
 msgstr "隐藏已固定的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:53
+#: src/prefs/pinnedApplicationBehaviorDialog.js:54
 msgid "Show pinned taskbar applications only while they are running"
 msgstr "仅展示正在运行的已固定于任务栏的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:60
+#: src/prefs/pinnedApplicationBehaviorDialog.js:61
 msgid "Hide Pinned Applications on Secondary Monitors"
 msgstr "在次要显示器上隐藏已固定的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:62
+#: src/prefs/pinnedApplicationBehaviorDialog.js:63
 msgid "Show pinned applications only on the primary monitor"
 msgstr "仅在主显示器上显示已固定的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:69
+#: src/prefs/pinnedApplicationBehaviorDialog.js:70
 msgid "Hide Unpinned Applications"
 msgstr "隐藏未固定的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:71
+#: src/prefs/pinnedApplicationBehaviorDialog.js:72
 msgid "Show only pinned applications and their running windows"
 msgstr "仅显示已固定的应用及其运行中的窗口"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:78
+#: src/prefs/pinnedApplicationBehaviorDialog.js:79
 msgid "Use Pinned Apps as Application Launchers"
 msgstr "将已固定的应用用作应用程序启动器"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:80
+#: src/prefs/pinnedApplicationBehaviorDialog.js:81
 msgid ""
 "Keep pinned applications as launchers and show running applications "
 "separately"
 msgstr "将已固定的应用保留为启动器，并单独展示正在运行的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:87
+#: src/prefs/pinnedApplicationBehaviorDialog.js:88
 msgid "Keep Pinned Application Windows Together"
 msgstr "将已固定应用的窗口保持在一起"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:89
+#: src/prefs/pinnedApplicationBehaviorDialog.js:90
 msgid ""
 "Show every window of a pinned application beside it instead of with the "
 "running applications, when Combine Application Windows is Only When Full or "
@@ -1804,21 +1806,25 @@ msgstr ""
 "当“合并应用窗口”设置为“仅当占满时”或“从不”时，将已固定应用的每个窗口显示在其"
 "旁边，而不是与正在运行的应用放在一起"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:95
+#: src/prefs/pinnedApplicationBehaviorDialog.js:96
 msgid "Super+Number Shortcuts"
 msgstr "Super+数字快捷键"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:96
+#: src/prefs/pinnedApplicationBehaviorDialog.js:97
 msgid "Open pinned applications with Super+1 through Super+9"
 msgstr "使用 Super+1 到 Super+9 打开已固定的应用"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:100
-msgid "Keep Pinned Apps in Apps Grid"
-msgstr "在应用程序网格中保留已固定应用"
-
 #: src/prefs/pinnedApplicationBehaviorDialog.js:101
-msgid "Also show pinned applications in the Apps grid."
-msgstr "同时在应用程序网格中显示已固定的应用。"
+msgid "Pinned Apps in Apps Grid"
+msgstr "应用网格中的固定应用"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:102
+msgid "Choose which pinned applications also stay in the Apps grid."
+msgstr "选择哪些固定的应用也保留在应用网格中。"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:106
+msgid "Only Apps in Folders"
+msgstr "仅文件夹中的应用"
 
 #: src/prefs/dockAppearanceGroup.js:91
 msgid "Dynamic Dock"

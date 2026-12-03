@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:39+0100\n"
+"POT-Creation-Date: 2026-12-03 18:50+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -978,8 +978,8 @@ msgstr ""
 "csoportosítva és jelölve"
 
 #: src/prefs/applicationIconsGroup.js:252
-#: src/prefs/pinnedApplicationBehaviorDialog.js:27
-#: src/prefs/pinnedApplicationBehaviorDialog.js:38
+#: src/prefs/pinnedApplicationBehaviorDialog.js:28
+#: src/prefs/pinnedApplicationBehaviorDialog.js:39
 msgid "Pinned Application Behavior"
 msgstr "A rögzített alkalmazások viselkedése"
 
@@ -988,6 +988,7 @@ msgid "Choose how pinned and running applications appear"
 msgstr "Válassza ki, hogyan jelenjenek meg a rögzített és futó alkalmazások"
 
 #: src/prefs/applicationIconsGroup.js:261
+#: src/prefs/pinnedApplicationBehaviorDialog.js:105
 msgid "Always"
 msgstr "Mindig"
 
@@ -1000,6 +1001,7 @@ msgstr "Csak ha megtelt"
 #: src/prefs/applicationIconsGroup.js:263
 #: src/prefs/applicationIconsGroup.js:267
 #: src/prefs/applicationIconsGroup.js:270
+#: src/prefs/pinnedApplicationBehaviorDialog.js:104
 msgid "Never"
 msgstr "Soha"
 
@@ -1792,43 +1794,43 @@ msgstr "Legnagyobb szélesség"
 msgid "Longer labels are shortened with an ellipsis"
 msgstr "A hosszabb feliratok három ponttal rövidülnek"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:45
+#: src/prefs/pinnedApplicationBehaviorDialog.js:46
 msgid "Pinned and Running Applications"
 msgstr "Rögzített és futó alkalmazások"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:46
+#: src/prefs/pinnedApplicationBehaviorDialog.js:47
 msgid "Control which applications appear on the taskbar"
 msgstr "A tálcán megjelenő alkalmazások kiválasztása"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:51
+#: src/prefs/pinnedApplicationBehaviorDialog.js:52
 msgid "Hide Pinned Applications"
 msgstr "Rögzített alkalmazások elrejtése"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:53
+#: src/prefs/pinnedApplicationBehaviorDialog.js:54
 msgid "Show pinned taskbar applications only while they are running"
 msgstr "A rögzített tálcaalkalmazások megjelenítése csak futás közben"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:60
+#: src/prefs/pinnedApplicationBehaviorDialog.js:61
 msgid "Hide Pinned Applications on Secondary Monitors"
 msgstr "Rögzített alkalmazások elrejtése a másodlagos monitorokon"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:62
+#: src/prefs/pinnedApplicationBehaviorDialog.js:63
 msgid "Show pinned applications only on the primary monitor"
 msgstr "A rögzített alkalmazások csak az elsődleges monitoron jelenjenek meg"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:69
+#: src/prefs/pinnedApplicationBehaviorDialog.js:70
 msgid "Hide Unpinned Applications"
 msgstr "Rögzítetlen alkalmazások elrejtése"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:71
+#: src/prefs/pinnedApplicationBehaviorDialog.js:72
 msgid "Show only pinned applications and their running windows"
 msgstr "Csak a rögzített alkalmazások és azok futó ablakainak megjelenítése"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:78
+#: src/prefs/pinnedApplicationBehaviorDialog.js:79
 msgid "Use Pinned Apps as Application Launchers"
 msgstr "Rögzített alkalmazások használata indítóként"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:80
+#: src/prefs/pinnedApplicationBehaviorDialog.js:81
 msgid ""
 "Keep pinned applications as launchers and show running applications "
 "separately"
@@ -1836,11 +1838,11 @@ msgstr ""
 "A rögzített alkalmazások megtartása indítóként, és a futó alkalmazások külön "
 "megjelenítése"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:87
+#: src/prefs/pinnedApplicationBehaviorDialog.js:88
 msgid "Keep Pinned Application Windows Together"
 msgstr "A rögzített alkalmazások ablakainak együtt tartása"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:89
+#: src/prefs/pinnedApplicationBehaviorDialog.js:90
 msgid ""
 "Show every window of a pinned application beside it instead of with the "
 "running applications, when Combine Application Windows is Only When Full or "
@@ -1850,22 +1852,27 @@ msgstr ""
 "mellett a futó alkalmazások helyett, ha az „Alkalmazásablakok összevonása“ "
 "beállítás „Csak ha megtelt“ vagy „Soha“"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:95
+#: src/prefs/pinnedApplicationBehaviorDialog.js:96
 msgid "Super+Number Shortcuts"
 msgstr "Super+szám gyorsbillentyűk"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:96
+#: src/prefs/pinnedApplicationBehaviorDialog.js:97
 msgid "Open pinned applications with Super+1 through Super+9"
 msgstr ""
 "Rögzített alkalmazások megnyitása a Super+1 és Super+9 közötti billentyűkkel"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:100
-msgid "Keep Pinned Apps in Apps Grid"
-msgstr "Rögzített alkalmazások megtartása az alkalmazásrácson"
-
 #: src/prefs/pinnedApplicationBehaviorDialog.js:101
-msgid "Also show pinned applications in the Apps grid."
-msgstr "A rögzített alkalmazások az alkalmazásrácson is jelenjenek meg."
+msgid "Pinned Apps in Apps Grid"
+msgstr "Rögzített alkalmazások az alkalmazásrácsban"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:102
+msgid "Choose which pinned applications also stay in the Apps grid."
+msgstr ""
+"Válassza ki, mely rögzített alkalmazások maradjanak az alkalmazásrácsban is."
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:106
+msgid "Only Apps in Folders"
+msgstr "Csak a mappákban lévő alkalmazások"
 
 #: src/prefs/dockAppearanceGroup.js:91
 msgid "Dynamic Dock"

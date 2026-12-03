@@ -6,38 +6,73 @@ import {getAppFavorites} from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import {AppDisplay, FolderView} from 'resource:///org/gnome/shell/ui/appDisplay.js';
 
 import {SafeInjectionManager} from '../injectionManager.js';
+import {decodePinnedFolder, pinnedFolderIsValid} from '../shared/pinnedItemFormat.js';
+
+const APP_FOLDERS_KEY = 'taskbar-app-folders';
 
 export class AppGridPinnedApps {
     constructor(settings) {
         this._settings = settings;
         this._injectionManager = null;
         this._ignoreFavorites = 0;
+        this._folderMemberIds = null;
     }
 
     enable() {
         this._settings.connectObject(
-            'changed::app-grid-show-pinned-apps', () => this._sync(),
+            'changed::app-grid-pinned-apps-mode', () => this._sync(),
+            `changed::${APP_FOLDERS_KEY}`, () => {
+                this._folderMemberIds = null;
+                this._onFoldersChanged();
+            },
             this
         );
+        getAppFavorites().connectObject('changed', () => this._onFoldersChanged(), this);
         this._sync();
     }
 
     destroy() {
         this._settings.disconnectObject(this);
+        getAppFavorites().disconnectObject(this);
         this._restore();
         this._settings = null;
+        this._folderMemberIds = null;
     }
 
     _sync() {
-        if (this._settings.get_boolean('app-grid-show-pinned-apps'))
-            this._apply();
-        else
+        if (this._settings.get_string('app-grid-pinned-apps-mode') === 'never')
             this._restore();
+        else
+            this._apply();
+    }
+
+    _onFoldersChanged() {
+        if (this._injectionManager && this._isFoldersMode())
+            this._redisplay();
+    }
+
+    _isFoldersMode() {
+        return this._settings.get_string('app-grid-pinned-apps-mode') === 'folders';
+    }
+
+    _isInFolder(appId) {
+        if (!this._folderMemberIds) {
+            this._folderMemberIds = new Set(this._settings.get_strv(APP_FOLDERS_KEY)
+                .filter(pinnedFolderIsValid)
+                .flatMap(value => decodePinnedFolder(value).apps));
+        }
+        return this._folderMemberIds.has(appId);
+    }
+
+    _showsInGrid(appId) {
+        return !this._isFoldersMode() || this._isInFolder(appId);
     }
 
     _apply() {
-        if (this._injectionManager)
+        if (this._injectionManager) {
+            this._redisplay();
             return;
+        }
 
         this._injectionManager = new SafeInjectionManager();
         const controller = this;
@@ -62,7 +97,7 @@ export class AppGridPinnedApps {
             Object.getPrototypeOf(favorites),
             'isFavorite',
             original => function (appId) {
-                return controller._ignoreFavorites > 0
+                return controller._ignoreFavorites > 0 && controller._showsInGrid(appId)
                     ? false
                     : original.call(this, appId);
             }

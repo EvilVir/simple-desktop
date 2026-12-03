@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:39+0100\n"
+"POT-Creation-Date: 2026-12-03 18:50+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -975,8 +975,8 @@ msgstr ""
 "Выберите, какие приложения отображать, как их группировать и обозначать"
 
 #: src/prefs/applicationIconsGroup.js:252
-#: src/prefs/pinnedApplicationBehaviorDialog.js:27
-#: src/prefs/pinnedApplicationBehaviorDialog.js:38
+#: src/prefs/pinnedApplicationBehaviorDialog.js:28
+#: src/prefs/pinnedApplicationBehaviorDialog.js:39
 msgid "Pinned Application Behavior"
 msgstr "Поведение закреплённых приложений"
 
@@ -985,6 +985,7 @@ msgid "Choose how pinned and running applications appear"
 msgstr "Выберите, как отображать закреплённые и запущенные приложения"
 
 #: src/prefs/applicationIconsGroup.js:261
+#: src/prefs/pinnedApplicationBehaviorDialog.js:105
 msgid "Always"
 msgstr "Всегда"
 
@@ -997,6 +998,7 @@ msgstr "Только при заполнении"
 #: src/prefs/applicationIconsGroup.js:263
 #: src/prefs/applicationIconsGroup.js:267
 #: src/prefs/applicationIconsGroup.js:270
+#: src/prefs/pinnedApplicationBehaviorDialog.js:104
 msgid "Never"
 msgstr "Никогда"
 
@@ -1784,44 +1786,44 @@ msgstr "Максимальная ширина"
 msgid "Longer labels are shortened with an ellipsis"
 msgstr "Более длинные подписи сокращаются многоточием"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:45
+#: src/prefs/pinnedApplicationBehaviorDialog.js:46
 msgid "Pinned and Running Applications"
 msgstr "Закреплённые и запущенные приложения"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:46
+#: src/prefs/pinnedApplicationBehaviorDialog.js:47
 msgid "Control which applications appear on the taskbar"
 msgstr "Управление приложениями, отображаемыми на панели задач"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:51
+#: src/prefs/pinnedApplicationBehaviorDialog.js:52
 msgid "Hide Pinned Applications"
 msgstr "Скрыть закреплённые приложения"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:53
+#: src/prefs/pinnedApplicationBehaviorDialog.js:54
 msgid "Show pinned taskbar applications only while they are running"
 msgstr ""
 "Показывать закреплённые приложения панели задач только во время их работы"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:60
+#: src/prefs/pinnedApplicationBehaviorDialog.js:61
 msgid "Hide Pinned Applications on Secondary Monitors"
 msgstr "Скрывать закреплённые приложения на дополнительных мониторах"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:62
+#: src/prefs/pinnedApplicationBehaviorDialog.js:63
 msgid "Show pinned applications only on the primary monitor"
 msgstr "Показывать закреплённые приложения только на основном мониторе"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:69
+#: src/prefs/pinnedApplicationBehaviorDialog.js:70
 msgid "Hide Unpinned Applications"
 msgstr "Скрывать незакреплённые приложения"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:71
+#: src/prefs/pinnedApplicationBehaviorDialog.js:72
 msgid "Show only pinned applications and their running windows"
 msgstr "Показывать только закреплённые приложения и их открытые окна"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:78
+#: src/prefs/pinnedApplicationBehaviorDialog.js:79
 msgid "Use Pinned Apps as Application Launchers"
 msgstr "Использовать закреплённые приложения как средства запуска"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:80
+#: src/prefs/pinnedApplicationBehaviorDialog.js:81
 msgid ""
 "Keep pinned applications as launchers and show running applications "
 "separately"
@@ -1829,11 +1831,11 @@ msgstr ""
 "Сохранять закреплённые приложения в качестве средств запуска и отдельно "
 "показывать запущенные приложения"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:87
+#: src/prefs/pinnedApplicationBehaviorDialog.js:88
 msgid "Keep Pinned Application Windows Together"
 msgstr "Держать окна закреплённых приложений вместе"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:89
+#: src/prefs/pinnedApplicationBehaviorDialog.js:90
 msgid ""
 "Show every window of a pinned application beside it instead of with the "
 "running applications, when Combine Application Windows is Only When Full or "
@@ -1843,21 +1845,26 @@ msgstr ""
 "запущенных приложений, когда «Объединять окна приложений» установлено в "
 "«Только при заполнении» или «Никогда»"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:95
+#: src/prefs/pinnedApplicationBehaviorDialog.js:96
 msgid "Super+Number Shortcuts"
 msgstr "Сочетания Super+цифра"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:96
+#: src/prefs/pinnedApplicationBehaviorDialog.js:97
 msgid "Open pinned applications with Super+1 through Super+9"
 msgstr "Открывать закреплённые приложения с помощью Super+1–Super+9"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:100
-msgid "Keep Pinned Apps in Apps Grid"
-msgstr "Оставлять закреплённые приложения в сетке"
-
 #: src/prefs/pinnedApplicationBehaviorDialog.js:101
-msgid "Also show pinned applications in the Apps grid."
-msgstr "Показывать закреплённые приложения также в сетке приложений."
+msgid "Pinned Apps in Apps Grid"
+msgstr "Закреплённые приложения в сетке"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:102
+msgid "Choose which pinned applications also stay in the Apps grid."
+msgstr ""
+"Выберите, какие закреплённые приложения также остаются в сетке приложений."
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:106
+msgid "Only Apps in Folders"
+msgstr "Только приложения в папках"
 
 #: src/prefs/dockAppearanceGroup.js:91
 msgid "Dynamic Dock"

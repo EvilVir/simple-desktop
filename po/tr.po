@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 17:39+0100\n"
+"POT-Creation-Date: 2026-12-03 18:50+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -981,8 +981,8 @@ msgstr ""
 "Hangi uygulamaların görüneceğini ve nasıl gruplanıp belirtileceğini seç"
 
 #: src/prefs/applicationIconsGroup.js:252
-#: src/prefs/pinnedApplicationBehaviorDialog.js:27
-#: src/prefs/pinnedApplicationBehaviorDialog.js:38
+#: src/prefs/pinnedApplicationBehaviorDialog.js:28
+#: src/prefs/pinnedApplicationBehaviorDialog.js:39
 msgid "Pinned Application Behavior"
 msgstr "Sabitlenmiş Uygulama Davranışı"
 
@@ -991,6 +991,7 @@ msgid "Choose how pinned and running applications appear"
 msgstr "Sabitlenmiş ve çalışan uygulamaların nasıl görüneceğini seç"
 
 #: src/prefs/applicationIconsGroup.js:261
+#: src/prefs/pinnedApplicationBehaviorDialog.js:105
 msgid "Always"
 msgstr "Her zaman"
 
@@ -1003,6 +1004,7 @@ msgstr "Yalnızca Dolduğunda"
 #: src/prefs/applicationIconsGroup.js:263
 #: src/prefs/applicationIconsGroup.js:267
 #: src/prefs/applicationIconsGroup.js:270
+#: src/prefs/pinnedApplicationBehaviorDialog.js:104
 msgid "Never"
 msgstr "Asla"
 
@@ -1791,43 +1793,43 @@ msgstr "En Fazla Genişlik"
 msgid "Longer labels are shortened with an ellipsis"
 msgstr "Daha uzun etiketler üç noktayla kısaltılır"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:45
+#: src/prefs/pinnedApplicationBehaviorDialog.js:46
 msgid "Pinned and Running Applications"
 msgstr "Sabitlenmiş ve Çalışan Uygulamalar"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:46
+#: src/prefs/pinnedApplicationBehaviorDialog.js:47
 msgid "Control which applications appear on the taskbar"
 msgstr "Görev çubuğunda hangi uygulamaların görüneceğini kontrol et"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:51
+#: src/prefs/pinnedApplicationBehaviorDialog.js:52
 msgid "Hide Pinned Applications"
 msgstr "Sabitlenmiş Uygulamaları Gizle"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:53
+#: src/prefs/pinnedApplicationBehaviorDialog.js:54
 msgid "Show pinned taskbar applications only while they are running"
 msgstr "Sabitlenmiş görev çubuğu uygulamalarını yalnızca çalışırken göster"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:60
+#: src/prefs/pinnedApplicationBehaviorDialog.js:61
 msgid "Hide Pinned Applications on Secondary Monitors"
 msgstr "İkincil Monitörlerde Sabitlenmiş Uygulamaları Gizle"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:62
+#: src/prefs/pinnedApplicationBehaviorDialog.js:63
 msgid "Show pinned applications only on the primary monitor"
 msgstr "Sabitlenmiş uygulamaları yalnızca birincil monitörde göster"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:69
+#: src/prefs/pinnedApplicationBehaviorDialog.js:70
 msgid "Hide Unpinned Applications"
 msgstr "Sabitlenmemiş Uygulamaları Gizle"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:71
+#: src/prefs/pinnedApplicationBehaviorDialog.js:72
 msgid "Show only pinned applications and their running windows"
 msgstr "Yalnızca sabitlenmiş uygulamaları ve çalışan pencerelerini göster"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:78
+#: src/prefs/pinnedApplicationBehaviorDialog.js:79
 msgid "Use Pinned Apps as Application Launchers"
 msgstr "Sabitlenmiş Uygulamaları Başlatıcı Olarak Kullan"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:80
+#: src/prefs/pinnedApplicationBehaviorDialog.js:81
 msgid ""
 "Keep pinned applications as launchers and show running applications "
 "separately"
@@ -1835,11 +1837,11 @@ msgstr ""
 "Sabitlenmiş uygulamaları başlatıcı olarak tut ve çalışan uygulamaları ayrı "
 "göster"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:87
+#: src/prefs/pinnedApplicationBehaviorDialog.js:88
 msgid "Keep Pinned Application Windows Together"
 msgstr "Sabitlenmiş Uygulama Pencerelerini Bir Arada Tut"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:89
+#: src/prefs/pinnedApplicationBehaviorDialog.js:90
 msgid ""
 "Show every window of a pinned application beside it instead of with the "
 "running applications, when Combine Application Windows is Only When Full or "
@@ -1849,21 +1851,26 @@ msgstr ""
 "olduğunda, sabitlenmiş bir uygulamanın her penceresini çalışan uygulamalarla "
 "birlikte değil, yanında göster"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:95
+#: src/prefs/pinnedApplicationBehaviorDialog.js:96
 msgid "Super+Number Shortcuts"
 msgstr "Super+Sayı Kısayolları"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:96
+#: src/prefs/pinnedApplicationBehaviorDialog.js:97
 msgid "Open pinned applications with Super+1 through Super+9"
 msgstr "Sabitlenmiş uygulamaları Super+1 ile Super+9 arası tuşlarla aç"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:100
-msgid "Keep Pinned Apps in Apps Grid"
-msgstr "Sabitlenmiş Uygulamaları Izgarada Tut"
-
 #: src/prefs/pinnedApplicationBehaviorDialog.js:101
-msgid "Also show pinned applications in the Apps grid."
-msgstr "Sabitlenmiş uygulamaları Uygulama Izgarasında da göster."
+msgid "Pinned Apps in Apps Grid"
+msgstr "Uygulama Izgarasında Sabitlenmiş Uygulamalar"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:102
+msgid "Choose which pinned applications also stay in the Apps grid."
+msgstr ""
+"Hangi sabitlenmiş uygulamaların Uygulamalar ızgarasında da kalacağını seçin."
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:106
+msgid "Only Apps in Folders"
+msgstr "Yalnızca Klasörlerdeki Uygulamalar"
 
 #: src/prefs/dockAppearanceGroup.js:91
 msgid "Dynamic Dock"
