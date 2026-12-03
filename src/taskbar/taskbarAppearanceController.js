@@ -378,6 +378,7 @@ export class TaskbarAppearanceController {
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );
         const focusShown = item._taskbarFocused &&
+            !item._taskbarFocusHighlightHidden &&
             this._settings.get_boolean(
                 CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled
             );
@@ -450,7 +451,8 @@ export class TaskbarAppearanceController {
         );
         item._taskbarClassicHover.opacity = hoverEnabled &&
             (hovered || pressed) ? 255 : 0;
-        const focused = item._taskbarFocused && focusEnabled;
+        const focused = item._taskbarFocused && focusEnabled &&
+            !item._taskbarFocusHighlightHidden;
         item._taskbarClassicFocus.opacity = focused
             ? Math.round(
                 this._settings.get_int(

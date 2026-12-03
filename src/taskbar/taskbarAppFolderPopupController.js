@@ -27,6 +27,7 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-layout',
     'app-folder-popup-gap',
     'app-folder-popup-icon-size',
+    'app-folder-popup-highlight-enabled',
     'app-folder-popup-hover-zoom-enabled',
     'app-folder-popup-hover-lift-enabled',
     'app-folder-popup-hover-animation-duration',
@@ -134,11 +135,6 @@ export class TaskbarAppFolderPopupController {
         const previews = this._getPreviewController();
         previews.hideTooltip(false);
         previews.hide();
-        // A popup opened by hover leaves the bar's hover animation running,
-        // so the popup follows it until a click keeps the popup open.
-        if (!this._reopening && !fromHover)
-            this._taskbarController.holdHoverAnimations();
-
         const surface = {
             sourceItem: item,
             folderApp,
@@ -178,6 +174,10 @@ export class TaskbarAppFolderPopupController {
         });
         surface.wrapper.grab_key_focus();
         this._connectOpenSignals(surface);
+        this._taskbarController.setHoverAnimationPopupLock(
+            item,
+            (x, y) => this.isPointerInPopupRegion(x, y)
+        );
     }
 
     close(animate = true) {
@@ -196,7 +196,7 @@ export class TaskbarAppFolderPopupController {
         this._clearFollow();
         this._clearRaisedSync();
         if (!this._reopening)
-            this._taskbarController.releaseHoverAnimations();
+            this._taskbarController.clearHoverAnimationPopupLock();
         // A popup that closes after the pointer moved on must not take the
         // preview or tooltip of the icon now under the pointer with it.
         const previews = this._getPreviewController();
@@ -243,6 +243,13 @@ export class TaskbarAppFolderPopupController {
     }
 
     _connectOpenSignals(surface) {
+        // Dragging the folder icon itself moves the folder, so its popup goes
+        // away like it does for any other press elsewhere.
+        surface.dragBeginListener = item => {
+            if (item === surface.sourceItem)
+                this.close(false);
+        };
+        this._taskbarController.addDragBeginListener(surface.dragBeginListener);
         global.stage.connectObject('captured-event', (_stage, event) =>
             this._onCapturedEvent(surface, event), this);
         Main.overview.connectObject('showing', () => this.close(), this);
@@ -288,6 +295,10 @@ export class TaskbarAppFolderPopupController {
     }
 
     _disconnectOpenSignals(surface) {
+        this._taskbarController.removeDragBeginListener(
+            surface.dragBeginListener
+        );
+        surface.dragBeginListener = null;
         global.stage.disconnectObject(this);
         Main.overview.disconnectObject(this);
         global.display.disconnectObject(this);
@@ -331,11 +342,14 @@ export class TaskbarAppFolderPopupController {
             return Clutter.EVENT_STOP;
         }
 
+        if (type === Clutter.EventType.MOTION) {
+            this._resumeFollow(surface);
+            this._taskbarController.syncHoverAnimationPopupLock();
+        }
+
         if (surface.hoverOpened &&
             (type === Clutter.EventType.MOTION ||
                 type === Clutter.EventType.LEAVE)) {
-            if (type === Clutter.EventType.MOTION)
-                this._resumeFollow(surface);
             this._syncHoverClose(surface, event);
             return Clutter.EVENT_PROPAGATE;
         }
@@ -359,16 +373,13 @@ export class TaskbarAppFolderPopupController {
         return Clutter.EVENT_PROPAGATE;
     }
 
-    // The first click on a hover-opened popup keeps it open, and from then on
-    // it holds the bar's hover animation like a popup opened by click.
+    // The first click on a hover-opened popup keeps it open.
     _pin(surface) {
         if (!surface.hoverOpened)
             return;
 
         surface.hoverOpened = false;
         this._clearHoverClose(surface);
-        if (!this._reopening)
-            this._taskbarController.holdHoverAnimations();
     }
 
     // A popup opened by hovering closes shortly after the pointer has left
@@ -447,6 +458,9 @@ export class TaskbarAppFolderPopupController {
         surface.hoverLift = this._settings.get_boolean(
             'app-folder-popup-hover-lift-enabled'
         );
+        surface.highlight = this._settings.get_boolean(
+            'app-folder-popup-highlight-enabled'
+        );
         surface.iconScale =
             this._settings.get_int('app-folder-popup-icon-size') / 100;
         surface.showAppNames = this._settings.get_boolean(
@@ -465,6 +479,11 @@ export class TaskbarAppFolderPopupController {
             x_expand: true,
             y_expand: true,
         });
+        if (!surface.highlight) {
+            surface.content.add_style_class_name(
+                'simple-taskbar-app-folder-popup-highlight-hidden'
+            );
+        }
         if (!surface.showAppNames) {
             surface.content.add_style_class_name(
                 'simple-taskbar-app-folder-popup-names-hidden'
@@ -607,7 +626,9 @@ export class TaskbarAppFolderPopupController {
         // label keeps its tooltip or preview. A list row is highlighted as a
         // whole, so its icon does not get a highlight of its own.
         item.track_hover = false;
-        item._taskbarHoverHighlightHidden = !grid;
+        item._taskbarHoverHighlightHidden = !grid || !surface.highlight;
+        item._taskbarFocusHighlightHidden = !surface.highlight;
+        this._taskbarController.syncAppFolderMemberHighlight(item);
         cell.connect('notify::hover', () => {
             item.hover = cell.hover;
             this._syncMemberHover(surface, cell, item);
@@ -858,7 +879,7 @@ export class TaskbarAppFolderPopupController {
 
                 const rect = this._taskbarController.getHoverAnimationIconRect(
                     surface.sourceItem
-                ) ?? (surface.hoverOpened ? this._restingRect(surface) : null);
+                ) ?? this._restingRect(surface);
                 const anchor = surface.anchorRect;
                 if (rect && ['x', 'y', 'width', 'height'].some(property =>
                     Math.abs(rect[property] - anchor[property]) >= 0.5)) {
@@ -1464,7 +1485,7 @@ export class TaskbarAppFolderPopupController {
         if (this._surface && hoverOpened)
             this._surface.hoverOpened = true;
         if (!this._surface)
-            this._taskbarController.releaseHoverAnimations();
+            this._taskbarController.clearHoverAnimationPopupLock();
     }
 
     _queueDestroy() {

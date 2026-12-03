@@ -30,6 +30,7 @@ export class TaskbarWindowController {
         this._minimizedWindowSignals = new Map();
         this._cycleState = null;
         this._cycleResetId = 0;
+        this._folderStackOrders = new Map();
         this._workspaceSignalIds = [
             global.workspace_manager.connect(
                 'active-workspace-changed',
@@ -113,8 +114,46 @@ export class TaskbarWindowController {
         Main.activateWindow(windows[0]);
     }
 
-    _raiseAppWindows(app) {
+    // Folder windows are applied from the least to the most recently used one
+    // so the latest window ends up on top and focused. The returned list is
+    // most recent first, like the window list of a regular application.
+    _clickWindows(app) {
         const windows = this.getInterestingWindows(app);
+        if (!app._simpleTaskbarAppFolder || windows.length < 2)
+            return windows;
+
+        const stacked = list => global.display.sort_windows_by_stacking(list);
+        const remembered = this._folderStackOrders.get(app);
+        this._folderStackOrders.delete(app);
+        const known = remembered
+            ? windows.filter(window => remembered.includes(window))
+            : [];
+        if (known.length === 0 || known.some(window => !window.minimized))
+            return stacked(windows).reverse();
+
+        // Minimised windows lose their stacking position, so the order
+        // recorded when the folder minimised them is replayed instead.
+        const others = windows.filter(window => !known.includes(window));
+        return [
+            ...stacked(others),
+            ...remembered.filter(window => known.includes(window)),
+        ].reverse();
+    }
+
+    _rememberFolderOrder(app, windows) {
+        if (!app._simpleTaskbarAppFolder)
+            return;
+
+        const workspace = global.workspace_manager.get_active_workspace();
+        this._folderStackOrders.set(app, global.display.sort_windows_by_stacking(
+            windows.filter(window =>
+                window.get_workspace() === workspace &&
+                window.showing_on_its_workspace())
+        ));
+    }
+
+    _raiseAppWindows(app) {
+        const windows = this._clickWindows(app);
         if (windows.length === 0) {
             this.activateApp(app);
             return;
@@ -167,6 +206,7 @@ export class TaskbarWindowController {
             return;
         }
 
+        this._rememberFolderOrder(app, windows);
         this._minimizeWindows(windows);
     }
 
@@ -372,7 +412,7 @@ export class TaskbarWindowController {
             if (windows.length === 0)
                 this.activateApp(app);
             else
-                this._minimizeWindows(windows, false);
+                this._minimizeWindows(this._clickWindows(app), false);
             break;
         case CLICK_ACTION.RAISE_WINDOWS:
             this._raiseAppWindows(app);
@@ -576,6 +616,7 @@ export class TaskbarWindowController {
 
     destroy() {
         this._resetCycleState();
+        this._folderStackOrders = null;
         for (const id of this._workspaceSignalIds)
             global.workspace_manager.disconnect(id);
         this._workspaceSignalIds = [];
