@@ -544,6 +544,7 @@ export class TaskbarItemInteractionController {
             ),
             appFolderModel: this._appFolderModel,
             appFoldersEnabled: () => this._appFoldersEnabled(),
+            appMenuSettings: this._settings,
         });
         menu.setApp(app);
         this._installMenu(button, menu, item);

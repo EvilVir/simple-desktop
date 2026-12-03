@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:47+0100\n"
+"POT-Creation-Date: 2026-12-03 22:44+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -175,7 +175,7 @@ msgid "Minimize Window"
 msgstr "Свернуть окно"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:24
+#: src/taskbar/taskbarAppMenu.js:55
 msgid "Quit"
 msgstr "Завершить"
 
@@ -536,8 +536,8 @@ msgid "Animation used when the folder popup opens and closes"
 msgstr "Анимация при открытии и закрытии всплывающего окна папки"
 
 #: src/prefs/applicationFoldersDialog.js:313
-#: src/prefs/applicationInteractionGroup.js:44
-#: src/prefs/applicationInteractionGroup.js:365
+#: src/prefs/applicationInteractionGroup.js:45
+#: src/prefs/applicationInteractionGroup.js:391
 msgid "None"
 msgstr "Нет"
 
@@ -1256,259 +1256,293 @@ msgstr ""
 msgid "Icon size is limited by the current panel thickness"
 msgstr "Размер значков ограничен текущей толщиной панели"
 
-#: src/prefs/applicationInteractionGroup.js:48
+#: src/prefs/applicationInteractionGroup.js:49
 msgid "GNOME Launch Zoom"
 msgstr "Масштабирование запуска GNOME"
 
-#: src/prefs/applicationInteractionGroup.js:52
+#: src/prefs/applicationInteractionGroup.js:53
 msgid "Bounce"
 msgstr "Отскок"
 
-#: src/prefs/applicationInteractionGroup.js:56
+#: src/prefs/applicationInteractionGroup.js:57
 msgid "Jump"
 msgstr "Прыжок"
 
-#: src/prefs/applicationInteractionGroup.js:60
+#: src/prefs/applicationInteractionGroup.js:61
 msgid "Heartbeat"
 msgstr "Сердцебиение"
 
-#: src/prefs/applicationInteractionGroup.js:64
+#: src/prefs/applicationInteractionGroup.js:65
 msgid "Squish"
 msgstr "Сплющивание"
 
-#: src/prefs/applicationInteractionGroup.js:68
+#: src/prefs/applicationInteractionGroup.js:69
 msgid "Jelly"
 msgstr "Желе"
 
-#: src/prefs/applicationInteractionGroup.js:72
+#: src/prefs/applicationInteractionGroup.js:73
 msgid "Spin"
 msgstr "Вращение"
 
-#: src/prefs/applicationInteractionGroup.js:76
+#: src/prefs/applicationInteractionGroup.js:77
 msgid "3D Spin"
 msgstr "Вращение в 3D"
 
-#: src/prefs/applicationInteractionGroup.js:80
+#: src/prefs/applicationInteractionGroup.js:81
 msgid "Horizontal Flip"
 msgstr "Отражение по горизонтали"
 
-#: src/prefs/applicationInteractionGroup.js:84
+#: src/prefs/applicationInteractionGroup.js:85
 msgid "Roll"
 msgstr "Перекат"
 
-#: src/prefs/applicationInteractionGroup.js:88
+#: src/prefs/applicationInteractionGroup.js:89
 msgid "Zoom Out & Fade"
 msgstr "Уменьшение и затухание"
 
-#: src/prefs/applicationInteractionGroup.js:92
+#: src/prefs/applicationInteractionGroup.js:93
 msgid "Squeeze"
 msgstr "Сжатие"
 
-#: src/prefs/applicationInteractionGroup.js:96
+#: src/prefs/applicationInteractionGroup.js:97
 msgid "Glow"
 msgstr "Свечение"
 
-#: src/prefs/applicationInteractionGroup.js:100
+#: src/prefs/applicationInteractionGroup.js:101
 msgid "Dim"
 msgstr "Затемнение"
 
-#: src/prefs/applicationInteractionGroup.js:104
+#: src/prefs/applicationInteractionGroup.js:105
 msgid "Tada"
 msgstr "Та-да"
 
-#: src/prefs/applicationInteractionGroup.js:108
+#: src/prefs/applicationInteractionGroup.js:109
 msgid "Swing"
 msgstr "Раскачивание"
 
-#: src/prefs/applicationInteractionGroup.js:112
+#: src/prefs/applicationInteractionGroup.js:113
 msgid "Shake"
 msgstr "Тряска"
 
-#: src/prefs/applicationInteractionGroup.js:116
+#: src/prefs/applicationInteractionGroup.js:117
 msgid "Nudge Up"
 msgstr "Сдвиг вверх"
 
-#: src/prefs/applicationInteractionGroup.js:120
+#: src/prefs/applicationInteractionGroup.js:121
 msgid "Nudge Down"
 msgstr "Сдвиг вниз"
 
-#: src/prefs/applicationInteractionGroup.js:124
+#: src/prefs/applicationInteractionGroup.js:125
 msgid "Nudge Left"
 msgstr "Сдвиг влево"
 
-#: src/prefs/applicationInteractionGroup.js:128
+#: src/prefs/applicationInteractionGroup.js:129
 msgid "Nudge Right"
 msgstr "Сдвиг вправо"
 
-#: src/prefs/applicationInteractionGroup.js:132
+#: src/prefs/applicationInteractionGroup.js:133
 msgid "Pulse Larger"
 msgstr "Увеличенный импульс"
 
-#: src/prefs/applicationInteractionGroup.js:136
+#: src/prefs/applicationInteractionGroup.js:137
 msgid "Pulse Smaller"
 msgstr "Уменьшенный импульс"
 
-#: src/prefs/applicationInteractionGroup.js:149
+#: src/prefs/applicationInteractionGroup.js:150
 msgid "Clicking"
 msgstr "Щелчок"
 
-#: src/prefs/applicationInteractionGroup.js:150
+#: src/prefs/applicationInteractionGroup.js:151
 msgid "Choose what happens when an application icon is clicked"
 msgstr "Выбор действия при щелчке по значку приложения"
 
-#: src/prefs/applicationInteractionGroup.js:153
+#: src/prefs/applicationInteractionGroup.js:154
 msgid "Scrolling"
 msgstr "Прокрутка"
 
-#: src/prefs/applicationInteractionGroup.js:154
-#: src/prefs/applicationInteractionGroup.js:232
+#: src/prefs/applicationInteractionGroup.js:155
+#: src/prefs/applicationInteractionGroup.js:243
 msgid "Choose what happens when scrolling over an application icon"
 msgstr "Выберите действие при прокрутке над значком приложения"
 
-#: src/prefs/applicationInteractionGroup.js:157
+#: src/prefs/applicationInteractionGroup.js:158
 msgid "Hovering"
 msgstr "Наведение"
 
-#: src/prefs/applicationInteractionGroup.js:158
+#: src/prefs/applicationInteractionGroup.js:159
 msgid "Choose what happens when the pointer rests on an application icon"
 msgstr "Выбор действия при наведении указателя на значок приложения"
 
-#: src/prefs/applicationInteractionGroup.js:161
+#: src/prefs/applicationInteractionGroup.js:162
+msgid "Context Menu"
+msgstr "Контекстное меню"
+
+#: src/prefs/applicationInteractionGroup.js:163
+msgid "Choose what appears when an application icon is right-clicked"
+msgstr ""
+"Выбор пунктов, отображаемых при щелчке правой кнопкой по значку приложения"
+
+#: src/prefs/applicationInteractionGroup.js:166
 msgid "Application Animations"
 msgstr "Анимация приложений"
 
-#: src/prefs/applicationInteractionGroup.js:162
+#: src/prefs/applicationInteractionGroup.js:167
 msgid "Choose how application icons animate when clicked or hovered"
 msgstr "Выберите анимацию значков приложений при нажатии или наведении"
 
-#: src/prefs/applicationInteractionGroup.js:173
+#: src/prefs/applicationInteractionGroup.js:184
 msgid "Click Action"
 msgstr "Действие по щелчку"
 
-#: src/prefs/applicationInteractionGroup.js:174
+#: src/prefs/applicationInteractionGroup.js:185
 msgid "Choose what happens when a running application is clicked"
 msgstr "Выберите действие при щелчке по запущенному приложению"
 
-#: src/prefs/applicationInteractionGroup.js:188
+#: src/prefs/applicationInteractionGroup.js:199
 msgid "Grouped Application Click Action"
 msgstr "Действие по щелчку на сгруппированных приложениях"
 
-#: src/prefs/applicationInteractionGroup.js:194
+#: src/prefs/applicationInteractionGroup.js:205
 msgid "Window Click Actions"
 msgstr "Действия по щелчку на окнах"
 
-#: src/prefs/applicationInteractionGroup.js:195
+#: src/prefs/applicationInteractionGroup.js:206
 msgid "Configure modifier-click and middle-click actions"
 msgstr "Настройте действия для щелчков с модификаторами и средней кнопкой"
 
-#: src/prefs/applicationInteractionGroup.js:206
+#: src/prefs/applicationInteractionGroup.js:217
 msgid "Click Animation"
 msgstr "Анимация щелчка"
 
-#: src/prefs/applicationInteractionGroup.js:207
+#: src/prefs/applicationInteractionGroup.js:218
 msgid "Choose the animation shown when an application is clicked"
 msgstr "Выберите анимацию при щелчке по приложению"
 
-#: src/prefs/applicationInteractionGroup.js:215
+#: src/prefs/applicationInteractionGroup.js:226
 #: src/prefs/panelPreferenceRows.js:315
 msgid "Switch Workspace"
 msgstr "Переключить рабочее пространство"
 
-#: src/prefs/applicationInteractionGroup.js:219
+#: src/prefs/applicationInteractionGroup.js:230
 #: src/prefs/panelPreferenceRows.js:319
 msgid "Cycle Windows"
 msgstr "Переключать окна по кругу"
 
-#: src/prefs/applicationInteractionGroup.js:223
-#: src/prefs/applicationInteractionGroup.js:342
+#: src/prefs/applicationInteractionGroup.js:234
+#: src/prefs/applicationInteractionGroup.js:353
 #: src/prefs/panelPreferenceRows.js:327
 msgid "Do Nothing"
 msgstr "Ничего не делать"
 
-#: src/prefs/applicationInteractionGroup.js:231
+#: src/prefs/applicationInteractionGroup.js:242
 msgid "Scroll App/Icon Action"
 msgstr "Действие прокрутки приложения/значка"
 
-#: src/prefs/applicationInteractionGroup.js:250
+#: src/prefs/applicationInteractionGroup.js:261
 #: src/prefs/panelPreferenceRows.js:290
 msgid "Scroll Delay"
 msgstr "Задержка прокрутки"
 
-#: src/prefs/applicationInteractionGroup.js:251
+#: src/prefs/applicationInteractionGroup.js:262
 msgid "Minimum delay between app icon scrolls in milliseconds"
 msgstr ""
 "Минимальная задержка между прокрутками значков приложений в миллисекундах"
 
-#: src/prefs/applicationInteractionGroup.js:267
-#: src/prefs/applicationInteractionGroup.js:313
+#: src/prefs/applicationInteractionGroup.js:278
+#: src/prefs/applicationInteractionGroup.js:324
 msgid "Follow Taskbar Scroll Delay"
 msgstr "Использовать задержку прокрутки панели задач"
 
-#: src/prefs/applicationInteractionGroup.js:284
+#: src/prefs/applicationInteractionGroup.js:295
 msgid "Configure Scroll Delay"
 msgstr "Настроить задержку прокрутки"
 
-#: src/prefs/applicationInteractionGroup.js:312
+#: src/prefs/applicationInteractionGroup.js:323
 msgid "Follow Dock Scroll Delay"
 msgstr "Использовать задержку прокрутки док-панели"
 
-#: src/prefs/applicationInteractionGroup.js:327
+#: src/prefs/applicationInteractionGroup.js:338
 msgid "Application Hover Action"
 msgstr "Действие при наведении на приложение"
 
-#: src/prefs/applicationInteractionGroup.js:329
+#: src/prefs/applicationInteractionGroup.js:340
 msgid "Choose what happens when hovering over an application icon"
 msgstr "Выберите действие при наведении на значок приложения"
 
-#: src/prefs/applicationInteractionGroup.js:334
+#: src/prefs/applicationInteractionGroup.js:345
 msgid "Show Previews"
 msgstr "Показывать эскизы"
 
-#: src/prefs/applicationInteractionGroup.js:338
+#: src/prefs/applicationInteractionGroup.js:349
 msgid "Show Tooltip"
 msgstr "Показывать подсказку"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:362
+msgid "Window Management"
+msgstr "Управление окнами"
+
+#: src/prefs/applicationInteractionGroup.js:363
+msgid "Show always on top, sticky and workspace actions"
+msgstr "Показывать действия «Всегда сверху», закрепления и рабочих столов"
+
+#: src/prefs/applicationInteractionGroup.js:367
+#: src/taskbar/taskbarAppMenu.js:231
+msgid "Kill Process"
+msgstr "Убить процесс"
+
+#: src/prefs/applicationInteractionGroup.js:368
+msgid "Show an action that force-stops the application"
+msgstr "Показывать действие, принудительно завершающее приложение"
+
+#: src/prefs/applicationInteractionGroup.js:372
+msgid "App Details"
+msgstr "Подробнее о приложении"
+
+#: src/prefs/applicationInteractionGroup.js:373
+msgid "Show the link to the application in Software"
+msgstr "Показывать ссылку на приложение в «Центре приложений»"
+
+#: src/prefs/applicationInteractionGroup.js:395
 msgid "Simple"
 msgstr "Простая"
 
-#: src/prefs/applicationInteractionGroup.js:373
+#: src/prefs/applicationInteractionGroup.js:399
 msgid "Ripple"
 msgstr "Рябь"
 
-#: src/prefs/applicationInteractionGroup.js:377
+#: src/prefs/applicationInteractionGroup.js:403
 msgid "Magnify"
 msgstr "Увеличение"
 
-#: src/prefs/applicationInteractionGroup.js:385
+#: src/prefs/applicationInteractionGroup.js:411
 msgid "Hover Animation Type"
 msgstr "Тип анимации наведения"
 
-#: src/prefs/applicationInteractionGroup.js:387
+#: src/prefs/applicationInteractionGroup.js:413
 msgid "Choose the animation style for application icon hover"
 msgstr "Выберите стиль анимации при наведении на значок приложения"
 
-#: src/prefs/applicationInteractionGroup.js:403
+#: src/prefs/applicationInteractionGroup.js:429
 msgid "Window Effects"
 msgstr "Эффекты окон"
 
-#: src/prefs/applicationInteractionGroup.js:404
+#: src/prefs/applicationInteractionGroup.js:430
 msgid "Choose the animation used when windows are minimized or restored"
 msgstr "Выбор анимации при сворачивании и восстановлении окон"
 
-#: src/prefs/applicationInteractionGroup.js:412
+#: src/prefs/applicationInteractionGroup.js:438
 msgid "Window Minimize Effect"
 msgstr "Эффект сворачивания окна"
 
-#: src/prefs/applicationInteractionGroup.js:414
+#: src/prefs/applicationInteractionGroup.js:440
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr "Выберите эффект при сворачивании или восстановлении окна"
 
-#: src/prefs/applicationInteractionGroup.js:419
+#: src/prefs/applicationInteractionGroup.js:445
 msgid "GNOME Default"
 msgstr "Стандартный GNOME"
 
-#: src/prefs/applicationInteractionGroup.js:423
+#: src/prefs/applicationInteractionGroup.js:449
 msgid "Magic Lamp"
 msgstr "Волшебная лампа"
 
@@ -4379,35 +4413,55 @@ msgstr "Не удалось открыть папку"
 msgid "Rename…"
 msgstr "Переименовать…"
 
-#: src/taskbar/taskbarAppMenu.js:29
+#: src/taskbar/taskbarAppMenu.js:60
 msgid "Close window"
 msgstr "Закрыть окно"
 
-#: src/taskbar/taskbarAppMenu.js:66
+#: src/taskbar/taskbarAppMenu.js:175
+msgid "Window management"
+msgstr "Управление окнами"
+
+#: src/taskbar/taskbarAppMenu.js:182
+msgid "Always on Top"
+msgstr "Всегда сверху"
+
+#: src/taskbar/taskbarAppMenu.js:199
+msgid "Always on Visible Workspace"
+msgstr "Всегда на видимом рабочем столе"
+
+#: src/taskbar/taskbarAppMenu.js:220
+msgid "Move to Workspace on the Left"
+msgstr "Переместить на рабочий стол слева"
+
+#: src/taskbar/taskbarAppMenu.js:224
+msgid "Move to Workspace on the Right"
+msgstr "Переместить на рабочий стол справа"
+
+#: src/taskbar/taskbarAppMenu.js:391
 msgid "Add to Folder"
 msgstr "Добавить в папку"
 
-#: src/taskbar/taskbarAppMenu.js:70
+#: src/taskbar/taskbarAppMenu.js:395
 msgid "Remove from Folder"
 msgstr "Удалить из папки"
 
-#: src/taskbar/taskbarAppMenu.js:154
+#: src/taskbar/taskbarAppMenu.js:482
 msgid "Close all windows"
 msgstr "Закрыть все окна"
 
-#: src/taskbar/taskbarAppMenu.js:182 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Открепить от Dock"
 
-#: src/taskbar/taskbarAppMenu.js:183 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Закрепить в Dock"
 
-#: src/taskbar/taskbarAppMenu.js:188 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Открепить от панели задач"
 
-#: src/taskbar/taskbarAppMenu.js:189 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Закрепить на панели задач"
 

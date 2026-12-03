@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:47+0100\n"
+"POT-Creation-Date: 2026-12-03 22:44+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -176,7 +176,7 @@ msgid "Minimize Window"
 msgstr "Ablak kis méretre állítása"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:24
+#: src/taskbar/taskbarAppMenu.js:55
 msgid "Quit"
 msgstr "Kilépés"
 
@@ -538,8 +538,8 @@ msgstr ""
 "A mappa felugró ablakának megnyitásakor és bezárásakor használt animáció"
 
 #: src/prefs/applicationFoldersDialog.js:313
-#: src/prefs/applicationInteractionGroup.js:44
-#: src/prefs/applicationInteractionGroup.js:365
+#: src/prefs/applicationInteractionGroup.js:45
+#: src/prefs/applicationInteractionGroup.js:391
 msgid "None"
 msgstr "Nincs"
 
@@ -1259,264 +1259,297 @@ msgstr "Futó alkalmazások megjelenítése csak a saját monitoruk tálcáján"
 msgid "Icon size is limited by the current panel thickness"
 msgstr "Az ikonméretet a panel aktuális vastagsága korlátozza"
 
-#: src/prefs/applicationInteractionGroup.js:48
+#: src/prefs/applicationInteractionGroup.js:49
 msgid "GNOME Launch Zoom"
 msgstr "GNOME indítási nagyítás"
 
-#: src/prefs/applicationInteractionGroup.js:52
+#: src/prefs/applicationInteractionGroup.js:53
 msgid "Bounce"
 msgstr "Pattogás"
 
-#: src/prefs/applicationInteractionGroup.js:56
+#: src/prefs/applicationInteractionGroup.js:57
 msgid "Jump"
 msgstr "Ugrás"
 
-#: src/prefs/applicationInteractionGroup.js:60
+#: src/prefs/applicationInteractionGroup.js:61
 msgid "Heartbeat"
 msgstr "Szívdobbanás"
 
-#: src/prefs/applicationInteractionGroup.js:64
+#: src/prefs/applicationInteractionGroup.js:65
 msgid "Squish"
 msgstr "Összenyomás"
 
-#: src/prefs/applicationInteractionGroup.js:68
+#: src/prefs/applicationInteractionGroup.js:69
 msgid "Jelly"
 msgstr "Zselé"
 
-#: src/prefs/applicationInteractionGroup.js:72
+#: src/prefs/applicationInteractionGroup.js:73
 msgid "Spin"
 msgstr "Pörgetés"
 
-#: src/prefs/applicationInteractionGroup.js:76
+#: src/prefs/applicationInteractionGroup.js:77
 msgid "3D Spin"
 msgstr "3D pörgetés"
 
-#: src/prefs/applicationInteractionGroup.js:80
+#: src/prefs/applicationInteractionGroup.js:81
 msgid "Horizontal Flip"
 msgstr "Vízszintes tükrözés"
 
-#: src/prefs/applicationInteractionGroup.js:84
+#: src/prefs/applicationInteractionGroup.js:85
 msgid "Roll"
 msgstr "Gördülés"
 
-#: src/prefs/applicationInteractionGroup.js:88
+#: src/prefs/applicationInteractionGroup.js:89
 msgid "Zoom Out & Fade"
 msgstr "Kicsinyítés és elhalványítás"
 
-#: src/prefs/applicationInteractionGroup.js:92
+#: src/prefs/applicationInteractionGroup.js:93
 msgid "Squeeze"
 msgstr "Összeszorítás"
 
-#: src/prefs/applicationInteractionGroup.js:96
+#: src/prefs/applicationInteractionGroup.js:97
 msgid "Glow"
 msgstr "Ragyogás"
 
-#: src/prefs/applicationInteractionGroup.js:100
+#: src/prefs/applicationInteractionGroup.js:101
 msgid "Dim"
 msgstr "Halványítás"
 
-#: src/prefs/applicationInteractionGroup.js:104
+#: src/prefs/applicationInteractionGroup.js:105
 msgid "Tada"
 msgstr "Tádá"
 
-#: src/prefs/applicationInteractionGroup.js:108
+#: src/prefs/applicationInteractionGroup.js:109
 msgid "Swing"
 msgstr "Lengés"
 
-#: src/prefs/applicationInteractionGroup.js:112
+#: src/prefs/applicationInteractionGroup.js:113
 msgid "Shake"
 msgstr "Rázás"
 
-#: src/prefs/applicationInteractionGroup.js:116
+#: src/prefs/applicationInteractionGroup.js:117
 msgid "Nudge Up"
 msgstr "Finom eltolás felfelé"
 
-#: src/prefs/applicationInteractionGroup.js:120
+#: src/prefs/applicationInteractionGroup.js:121
 msgid "Nudge Down"
 msgstr "Finom eltolás lefelé"
 
-#: src/prefs/applicationInteractionGroup.js:124
+#: src/prefs/applicationInteractionGroup.js:125
 msgid "Nudge Left"
 msgstr "Finom eltolás balra"
 
-#: src/prefs/applicationInteractionGroup.js:128
+#: src/prefs/applicationInteractionGroup.js:129
 msgid "Nudge Right"
 msgstr "Finom eltolás jobbra"
 
-#: src/prefs/applicationInteractionGroup.js:132
+#: src/prefs/applicationInteractionGroup.js:133
 msgid "Pulse Larger"
 msgstr "Nagyobb lüktetés"
 
-#: src/prefs/applicationInteractionGroup.js:136
+#: src/prefs/applicationInteractionGroup.js:137
 msgid "Pulse Smaller"
 msgstr "Kisebb lüktetés"
 
-#: src/prefs/applicationInteractionGroup.js:149
+#: src/prefs/applicationInteractionGroup.js:150
 msgid "Clicking"
 msgstr "Kattintás"
 
-#: src/prefs/applicationInteractionGroup.js:150
+#: src/prefs/applicationInteractionGroup.js:151
 msgid "Choose what happens when an application icon is clicked"
 msgstr "Annak megadása, mi történjen egy alkalmazásikonra kattintáskor"
 
-#: src/prefs/applicationInteractionGroup.js:153
+#: src/prefs/applicationInteractionGroup.js:154
 msgid "Scrolling"
 msgstr "Görgetés"
 
-#: src/prefs/applicationInteractionGroup.js:154
-#: src/prefs/applicationInteractionGroup.js:232
+#: src/prefs/applicationInteractionGroup.js:155
+#: src/prefs/applicationInteractionGroup.js:243
 msgid "Choose what happens when scrolling over an application icon"
 msgstr "Válassza ki, mi történjen egy alkalmazásikon feletti görgetéskor"
 
-#: src/prefs/applicationInteractionGroup.js:157
+#: src/prefs/applicationInteractionGroup.js:158
 msgid "Hovering"
 msgstr "Rámutatás"
 
-#: src/prefs/applicationInteractionGroup.js:158
+#: src/prefs/applicationInteractionGroup.js:159
 msgid "Choose what happens when the pointer rests on an application icon"
 msgstr "Annak megadása, mi történjen, ha a mutató egy alkalmazásikonon időzik"
 
-#: src/prefs/applicationInteractionGroup.js:161
+#: src/prefs/applicationInteractionGroup.js:162
+msgid "Context Menu"
+msgstr "Helyi menü"
+
+#: src/prefs/applicationInteractionGroup.js:163
+msgid "Choose what appears when an application icon is right-clicked"
+msgstr "Annak megadása, mi jelenjen meg egy alkalmazásikonra jobb kattintáskor"
+
+#: src/prefs/applicationInteractionGroup.js:166
 msgid "Application Animations"
 msgstr "Alkalmazásanimációk"
 
-#: src/prefs/applicationInteractionGroup.js:162
+#: src/prefs/applicationInteractionGroup.js:167
 msgid "Choose how application icons animate when clicked or hovered"
 msgstr ""
 "Alkalmazásikonok animációinak kiválasztása kattintáskor vagy rámutatáskor"
 
-#: src/prefs/applicationInteractionGroup.js:173
+#: src/prefs/applicationInteractionGroup.js:184
 msgid "Click Action"
 msgstr "Kattintási művelet"
 
-#: src/prefs/applicationInteractionGroup.js:174
+#: src/prefs/applicationInteractionGroup.js:185
 msgid "Choose what happens when a running application is clicked"
 msgstr "Válassza ki, mi történjen egy futó alkalmazásra kattintáskor"
 
-#: src/prefs/applicationInteractionGroup.js:188
+#: src/prefs/applicationInteractionGroup.js:199
 msgid "Grouped Application Click Action"
 msgstr "Csoportosított alkalmazások kattintási művelete"
 
-#: src/prefs/applicationInteractionGroup.js:194
+#: src/prefs/applicationInteractionGroup.js:205
 msgid "Window Click Actions"
 msgstr "Ablakok kattintási műveletei"
 
-#: src/prefs/applicationInteractionGroup.js:195
+#: src/prefs/applicationInteractionGroup.js:206
 msgid "Configure modifier-click and middle-click actions"
 msgstr "A módosítóbillentyűs és középső gombos kattintási műveletek beállítása"
 
-#: src/prefs/applicationInteractionGroup.js:206
+#: src/prefs/applicationInteractionGroup.js:217
 msgid "Click Animation"
 msgstr "Kattintási animáció"
 
-#: src/prefs/applicationInteractionGroup.js:207
+#: src/prefs/applicationInteractionGroup.js:218
 msgid "Choose the animation shown when an application is clicked"
 msgstr "Válassza ki az alkalmazásra kattintáskor megjelenő animációt"
 
-#: src/prefs/applicationInteractionGroup.js:215
+#: src/prefs/applicationInteractionGroup.js:226
 #: src/prefs/panelPreferenceRows.js:315
 msgid "Switch Workspace"
 msgstr "Munkaterület váltása"
 
-#: src/prefs/applicationInteractionGroup.js:219
+#: src/prefs/applicationInteractionGroup.js:230
 #: src/prefs/panelPreferenceRows.js:319
 msgid "Cycle Windows"
 msgstr "Ablakok léptetése"
 
-#: src/prefs/applicationInteractionGroup.js:223
-#: src/prefs/applicationInteractionGroup.js:342
+#: src/prefs/applicationInteractionGroup.js:234
+#: src/prefs/applicationInteractionGroup.js:353
 #: src/prefs/panelPreferenceRows.js:327
 msgid "Do Nothing"
 msgstr "Ne történjen semmi"
 
-#: src/prefs/applicationInteractionGroup.js:231
+#: src/prefs/applicationInteractionGroup.js:242
 msgid "Scroll App/Icon Action"
 msgstr "Alkalmazás-/ikongörgetési művelet"
 
-#: src/prefs/applicationInteractionGroup.js:250
+#: src/prefs/applicationInteractionGroup.js:261
 #: src/prefs/panelPreferenceRows.js:290
 msgid "Scroll Delay"
 msgstr "Görgetési késleltetés"
 
-#: src/prefs/applicationInteractionGroup.js:251
+#: src/prefs/applicationInteractionGroup.js:262
 msgid "Minimum delay between app icon scrolls in milliseconds"
 msgstr ""
 "Az alkalmazásikon-görgetések közötti legkisebb késleltetés ezredmásodpercben"
 
-#: src/prefs/applicationInteractionGroup.js:267
-#: src/prefs/applicationInteractionGroup.js:313
+#: src/prefs/applicationInteractionGroup.js:278
+#: src/prefs/applicationInteractionGroup.js:324
 msgid "Follow Taskbar Scroll Delay"
 msgstr "A tálca görgetési késleltetésének követése"
 
-#: src/prefs/applicationInteractionGroup.js:284
+#: src/prefs/applicationInteractionGroup.js:295
 msgid "Configure Scroll Delay"
 msgstr "Görgetési késleltetés beállítása"
 
-#: src/prefs/applicationInteractionGroup.js:312
+#: src/prefs/applicationInteractionGroup.js:323
 msgid "Follow Dock Scroll Delay"
 msgstr "A dokk görgetési késleltetésének követése"
 
-#: src/prefs/applicationInteractionGroup.js:327
+#: src/prefs/applicationInteractionGroup.js:338
 msgid "Application Hover Action"
 msgstr "Alkalmazás rámutatási művelete"
 
-#: src/prefs/applicationInteractionGroup.js:329
+#: src/prefs/applicationInteractionGroup.js:340
 msgid "Choose what happens when hovering over an application icon"
 msgstr "Válassza ki, mi történjen egy alkalmazásikonra mutatáskor"
 
-#: src/prefs/applicationInteractionGroup.js:334
+#: src/prefs/applicationInteractionGroup.js:345
 msgid "Show Previews"
 msgstr "Előnézetek megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:338
+#: src/prefs/applicationInteractionGroup.js:349
 msgid "Show Tooltip"
 msgstr "Buboréksúgó megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:362
+msgid "Window Management"
+msgstr "Ablakkezelés"
+
+#: src/prefs/applicationInteractionGroup.js:363
+msgid "Show always on top, sticky and workspace actions"
+msgstr "A mindig felül, a rögzítés és a munkaterület-műveletek megjelenítése"
+
+#: src/prefs/applicationInteractionGroup.js:367
+#: src/taskbar/taskbarAppMenu.js:231
+msgid "Kill Process"
+msgstr "Folyamat kilövése"
+
+#: src/prefs/applicationInteractionGroup.js:368
+msgid "Show an action that force-stops the application"
+msgstr "Az alkalmazást kényszerítve leállító művelet megjelenítése"
+
+#: src/prefs/applicationInteractionGroup.js:372
+msgid "App Details"
+msgstr "Alkalmazás részletei"
+
+#: src/prefs/applicationInteractionGroup.js:373
+msgid "Show the link to the application in Software"
+msgstr "Az alkalmazás Szoftverekben lévő hivatkozásának megjelenítése"
+
+#: src/prefs/applicationInteractionGroup.js:395
 msgid "Simple"
 msgstr "Egyszerű"
 
-#: src/prefs/applicationInteractionGroup.js:373
+#: src/prefs/applicationInteractionGroup.js:399
 msgid "Ripple"
 msgstr "Fodrozódás"
 
-#: src/prefs/applicationInteractionGroup.js:377
+#: src/prefs/applicationInteractionGroup.js:403
 msgid "Magnify"
 msgstr "Nagyítás"
 
-#: src/prefs/applicationInteractionGroup.js:385
+#: src/prefs/applicationInteractionGroup.js:411
 msgid "Hover Animation Type"
 msgstr "Rámutatási animáció típusa"
 
-#: src/prefs/applicationInteractionGroup.js:387
+#: src/prefs/applicationInteractionGroup.js:413
 msgid "Choose the animation style for application icon hover"
 msgstr "Válassza ki az alkalmazásikon rámutatási animációjának stílusát"
 
-#: src/prefs/applicationInteractionGroup.js:403
+#: src/prefs/applicationInteractionGroup.js:429
 msgid "Window Effects"
 msgstr "Ablakeffektusok"
 
-#: src/prefs/applicationInteractionGroup.js:404
+#: src/prefs/applicationInteractionGroup.js:430
 msgid "Choose the animation used when windows are minimized or restored"
 msgstr ""
 "Az ablakok kis méretre állításakor vagy visszaállításakor használt animáció "
 "kiválasztása"
 
-#: src/prefs/applicationInteractionGroup.js:412
+#: src/prefs/applicationInteractionGroup.js:438
 msgid "Window Minimize Effect"
 msgstr "Ablak kis méretre állításának effektusa"
 
-#: src/prefs/applicationInteractionGroup.js:414
+#: src/prefs/applicationInteractionGroup.js:440
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr ""
 "Válassza ki az ablak kis méretre állításakor vagy visszaállításakor "
 "megjelenő effektust"
 
-#: src/prefs/applicationInteractionGroup.js:419
+#: src/prefs/applicationInteractionGroup.js:445
 msgid "GNOME Default"
 msgstr "GNOME alapértelmezett"
 
-#: src/prefs/applicationInteractionGroup.js:423
+#: src/prefs/applicationInteractionGroup.js:449
 msgid "Magic Lamp"
 msgstr "Varázslámpa"
 
@@ -4408,35 +4441,55 @@ msgstr "A mappa nem nyitható meg"
 msgid "Rename…"
 msgstr "Átnevezés…"
 
-#: src/taskbar/taskbarAppMenu.js:29
+#: src/taskbar/taskbarAppMenu.js:60
 msgid "Close window"
 msgstr "Ablak bezárása"
 
-#: src/taskbar/taskbarAppMenu.js:66
+#: src/taskbar/taskbarAppMenu.js:175
+msgid "Window management"
+msgstr "Ablakkezelés"
+
+#: src/taskbar/taskbarAppMenu.js:182
+msgid "Always on Top"
+msgstr "Mindig felül"
+
+#: src/taskbar/taskbarAppMenu.js:199
+msgid "Always on Visible Workspace"
+msgstr "Mindig a látható munkaterületen"
+
+#: src/taskbar/taskbarAppMenu.js:220
+msgid "Move to Workspace on the Left"
+msgstr "Áthelyezés a bal oldali munkaterületre"
+
+#: src/taskbar/taskbarAppMenu.js:224
+msgid "Move to Workspace on the Right"
+msgstr "Áthelyezés a jobb oldali munkaterületre"
+
+#: src/taskbar/taskbarAppMenu.js:391
 msgid "Add to Folder"
 msgstr "Hozzáadás mappához"
 
-#: src/taskbar/taskbarAppMenu.js:70
+#: src/taskbar/taskbarAppMenu.js:395
 msgid "Remove from Folder"
 msgstr "Eltávolítás a mappából"
 
-#: src/taskbar/taskbarAppMenu.js:154
+#: src/taskbar/taskbarAppMenu.js:482
 msgid "Close all windows"
 msgstr "Összes ablak bezárása"
 
-#: src/taskbar/taskbarAppMenu.js:182 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:527 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Leválasztás a Dockról"
 
-#: src/taskbar/taskbarAppMenu.js:183 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:528 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Rögzítés a Dockhoz"
 
-#: src/taskbar/taskbarAppMenu.js:188 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:533 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Rögzítés törlése a tálcáról"
 
-#: src/taskbar/taskbarAppMenu.js:189 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:534 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Rögzítés a tálcára"
 
