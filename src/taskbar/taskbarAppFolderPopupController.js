@@ -14,6 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {closePopupMenu, pinnedPopupSource} from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
+import {NativeBlurSurface} from '../panel/nativeBlurSurface.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
@@ -22,6 +23,11 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-custom-color-enabled',
     'app-folder-popup-color',
     'app-folder-popup-transparency',
+]);
+const BLUR_SETTING_KEYS = Object.freeze([
+    'app-folder-popup-blur-enabled',
+    'app-folder-popup-blur-mode',
+    'app-folder-popup-blur-radius',
 ]);
 const POPUP_GAP = 8;
 const POPUP_MARGIN = 8;
@@ -102,6 +108,7 @@ export class TaskbarAppFolderPopupController {
                 Main.layoutManager.primaryMonitor,
             wrapper: null,
             content: null,
+            blur: null,
             scrollView: null,
             members: [],
             dragging: false,
@@ -206,6 +213,13 @@ export class TaskbarAppFolderPopupController {
             () => this._syncTheme(surface),
             this
         );
+        for (const key of BLUR_SETTING_KEYS) {
+            this._settings.connectObject(
+                `changed::${key}`,
+                () => this._syncBlur(surface),
+                this
+            );
+        }
     }
 
     _disconnectOpenSignals(surface) {
@@ -293,12 +307,6 @@ export class TaskbarAppFolderPopupController {
             reactive: true,
             accessible_name: folderApp.get_name(),
         });
-        surface.blurSlot = new St.Widget({
-            style_class: 'simple-taskbar-app-folder-popup-blur-slot',
-            x_expand: true,
-            y_expand: true,
-            visible: false,
-        });
         surface.content = new St.BoxLayout({
             style_class: 'simple-taskbar-app-folder-popup-content ' +
                 `simple-taskbar-app-folder-popup-${layout} ` +
@@ -329,10 +337,10 @@ export class TaskbarAppFolderPopupController {
         });
         surface.content.add_child(header);
         surface.content.add_child(surface.scrollView);
-        surface.wrapper.add_child(surface.blurSlot);
         surface.wrapper.add_child(surface.content);
         Main.uiGroup.add_child(surface.wrapper);
         this._syncTheme(surface);
+        this._syncBlur(surface);
 
         const apps = folderApp.getMemberApps();
         for (const app of apps) {
@@ -501,6 +509,33 @@ export class TaskbarAppFolderPopupController {
                 `${opacity.toFixed(3)}); ` +
             `background-gradient-end: rgba(${end}, ${opacity.toFixed(3)});`
         );
+    }
+
+    _syncBlur(surface) {
+        const radius = this._settings.get_int('app-folder-popup-blur-radius');
+        if (!this._settings.get_boolean('app-folder-popup-blur-enabled') ||
+            this._settings.get_int('app-folder-popup-transparency') <= 0 ||
+            radius <= 0) {
+            this._destroyBlur(surface);
+            return;
+        }
+
+        if (!surface.blur) {
+            surface.blur = new NativeBlurSurface({
+                target: surface.content,
+                getMonitorIndex: () => surface.monitor.index,
+            });
+            surface.blur.enable();
+        }
+        surface.blur.update({
+            mode: this._settings.get_string('app-folder-popup-blur-mode'),
+            radius,
+        });
+    }
+
+    _destroyBlur(surface) {
+        surface.blur?.destroy();
+        surface.blur = null;
     }
 
     _positionSurface(surface) {
@@ -800,9 +835,9 @@ export class TaskbarAppFolderPopupController {
             this._taskbarController.destroyAppFolderMemberItem(item);
         }
         surface.members = [];
+        this._destroyBlur(surface);
         surface.wrapper.destroy();
         surface.wrapper = null;
-        surface.blurSlot = null;
         surface.content = null;
         surface.scrollView = null;
         surface.sourceItem = null;
