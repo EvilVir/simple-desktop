@@ -205,14 +205,17 @@ export class TaskbarAppItemFactory {
             child: notificationBadgeLabel,
             visible: false,
         });
-        const notificationBadgeBin = new St.Bin({
-            child: notificationBadge,
-            x_align: Clutter.ActorAlign.END,
-            y_align: Clutter.ActorAlign.START,
+        const notificationBadgeBin = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+        });
+        notificationBadgeBin.add_child(notificationBadge);
+        const notificationBadgeHost = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
             x_expand: true,
             y_expand: true,
         });
-        iconClickTarget.add_child(notificationBadgeBin);
+        notificationBadgeHost.add_child(notificationBadgeBin);
+        iconClickTarget.add_child(notificationBadgeHost);
         const progressBarFill = new St.Widget({
             style_class: 'simple-taskbar-progress-bar-fill',
             x_align: Clutter.ActorAlign.START,
