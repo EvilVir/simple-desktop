@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Cairo from 'gi://cairo';
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
+import Gdk from 'gi://Gdk';
+import GdkPixbuf from 'gi://GdkPixbuf';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
@@ -24,6 +28,7 @@ const BADGE_HEIGHT_RATIO = 0.4;
 const BADGE_INSET_RATIO = 0.02;
 const BADGE_FONT_RATIO = 0.26;
 const BADGE_MINIMUM_FONT_SIZE = 6;
+const FALLBACK_ICON_NAME = 'application-x-executable';
 
 function slot(app, x, y, size, rotationZ = 0) {
     return {app, x, y, size, rotationZ};
@@ -167,6 +172,63 @@ function outlineOffsets(radius, devicePixels) {
     return offsets;
 }
 
+// The outline is composed on the CPU with Cairo so that the transparent gap
+// does not depend on how a GPU driver handles offscreen alpha.
+function loadIconPixbuf(theme, gicon, size) {
+    const flags = St.IconLookupFlags.FORCE_SIZE;
+    const lookups = [];
+    if (gicon && !(gicon instanceof Gio.BytesIcon))
+        lookups.push(() => theme.lookup_by_gicon_for_scale(gicon, size, 1, flags));
+    lookups.push(() => theme.lookup_icon_for_scale(FALLBACK_ICON_NAME, size, 1, flags));
+    for (const lookup of lookups) {
+        try {
+            const pixbuf = lookup()?.load_icon();
+            if (pixbuf)
+                return pixbuf;
+        } catch {
+            // Try the next source.
+        }
+    }
+    return null;
+}
+
+function loadBytesPixbuf(gicon, size) {
+    try {
+        const [stream] = gicon.load(size, null);
+        return GdkPixbuf.Pixbuf.new_from_stream_at_scale(stream, size, size, true, null);
+    } catch {
+        return null;
+    }
+}
+
+// Cairo cannot threshold, so the near-binary alpha mask is built from the
+// pixels: soft shadows below half alpha are ignored and the silhouette
+// saturates, which keeps overlapping offset samples from compounding.
+function maskSurface(pixbuf) {
+    const width = pixbuf.get_width();
+    const height = pixbuf.get_height();
+    const channels = pixbuf.get_n_channels();
+    const stride = pixbuf.get_rowstride();
+    const pixels = pixbuf.get_pixels();
+    const hasAlpha = pixbuf.get_has_alpha();
+    const mask = new Uint8Array(width * height * 4);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const alpha = hasAlpha ? pixels[y * stride + x * channels + 3] / 255 : 1;
+            mask[(y * width + x) * 4 + 3] = Math.max(0, Math.min(1, (alpha - 0.5) * 4)) * 255;
+        }
+    }
+    const maskPixbuf = GdkPixbuf.Pixbuf.new_from_bytes(
+        GLib.Bytes.new(mask), GdkPixbuf.Colorspace.RGB, true, 8, width, height, width * 4
+    );
+    const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width, height);
+    const context = new Cairo.Context(surface);
+    Gdk.cairo_set_source_pixbuf(context, maskPixbuf, 0, 0);
+    context.paint();
+    context.$dispose();
+    return surface;
+}
+
 function rgba(value, transparency) {
     const [parsed, color] = Cogl.Color.from_string(value);
     if (!parsed)
@@ -215,11 +277,20 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._badge = null;
         this._cutoutLayer = null;
         this._cutoutSize = 0;
+        this._cutoutZoom = 1;
+        this._cutoutOrigin = null;
+        this._cutoutSurface = null;
+        this._cutoutSources = [];
+        this._iconTheme = null;
         this._cutoutIdleId = 0;
         this._styleSize = 0;
         this._styleLaterId = 0;
         this.connectObject('resource-scale-changed', () => this._queueCutout(), this);
         this.connect('destroy', () => {
+            St.TextureCache.get_default().disconnectObject(this);
+            this._dropCutoutSurface();
+            this._cutoutSources = [];
+            this._iconTheme = null;
             if (this._cutoutIdleId)
                 GLib.source_remove(this._cutoutIdleId);
             this._cutoutIdleId = 0;
@@ -309,14 +380,22 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         }
 
         if (this._cutoutLayer && size > 0) {
+            // The hover render scale enlarges icon-size beyond the tile. The layer is
+            // allocated at that resolution and scaled back down so the zoomed icons stay sharp.
+            const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+            const zoom = Math.max(1, this._iconSize * themeScale / size);
+            this._cutoutLayer.set_pivot_point(0, 0);
+            this._cutoutLayer.set_scale(1 / zoom, 1 / zoom);
             this._cutoutLayer.allocate(new Clutter.ActorBox({
                 x1: offsetX,
                 y1: offsetY,
-                x2: offsetX + size,
-                y2: offsetY + size,
+                x2: offsetX + size * zoom,
+                y2: offsetY + size * zoom,
             }));
-            if (size !== this._cutoutSize) {
+            this._cutoutOrigin = {x1: offsetX, y1: offsetY};
+            if (size !== this._cutoutSize || zoom !== this._cutoutZoom) {
                 this._cutoutSize = size;
+                this._cutoutZoom = zoom;
                 this._queueCutout();
             }
         }
@@ -351,6 +430,10 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._badge = null;
         this._cutoutLayer = null;
         this._cutoutSize = 0;
+        this._cutoutZoom = 1;
+        this._dropCutoutSurface();
+        this._cutoutSources = [];
+        St.TextureCache.get_default().disconnectObject(this);
         const layout = this._layout();
         const count = Math.min(this._apps.length, layout.maxApps);
         this._slots = count > 0
@@ -369,24 +452,14 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         }
 
         if (this._appearance.cutout && layout.overlaps && count > 1) {
-            this._cutoutLayer = new Clutter.Actor();
+            this._cutoutLayer = new St.DrawingArea();
+            this._cutoutLayer.connect('repaint', area => this._paintCutout(area));
             this.add_child(this._cutoutLayer);
-            for (const icon of this._icons) {
-                const watchTexture = child => {
-                    child.connectObject('notify::content', () => this._queueCutout(), this);
-                };
-                icon.connectObject(
-                    'notify::content', () => this._queueCutout(),
-                    'child-added', (_, child) => {
-                        watchTexture(child);
-                        this._queueCutout();
-                    },
-                    this
-                );
-                const child = icon.get_first_child();
-                if (child)
-                    watchTexture(child);
-            }
+            St.TextureCache.get_default().connectObject('icon-theme-changed', () => {
+                this._iconTheme = null;
+                this._cutoutSources = [];
+                this._queueCutout();
+            }, this);
         }
 
         if (layout.badge && this._apps.length > 1) {
@@ -414,70 +487,101 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         });
     }
 
+    _dropCutoutSurface() {
+        this._cutoutSurface?.finish();
+        this._cutoutSurface = null;
+    }
+
+    _paintCutout(area) {
+        const surface = this._cutoutSurface;
+        const context = area.get_context();
+        if (surface) {
+            const [width] = area.get_surface_size();
+            const ratio = width / surface.getWidth();
+            context.scale(ratio, ratio);
+            context.setSourceSurface(surface, 0, 0);
+            context.paint();
+        }
+        context.$dispose();
+    }
+
+    _cutoutSource(index, extent) {
+        const size = Math.max(1, Math.round(extent));
+        const cached = this._cutoutSources[index];
+        if (cached?.size === size)
+            return cached;
+
+        this._iconTheme ??= new St.IconTheme();
+        const gicon = this._apps[this._slots[index].app].get_icon();
+        let pixbuf = gicon instanceof Gio.BytesIcon
+            ? loadBytesPixbuf(gicon, size)
+            : null;
+        pixbuf ??= loadIconPixbuf(this._iconTheme, gicon, size);
+        const source = pixbuf
+            ? {size, pixbuf, mask: maskSurface(pixbuf)}
+            : null;
+        this._cutoutSources[index] = source;
+        return source;
+    }
+
     _renderCutout() {
-        // St resolves the live icon textures, including symbolic colors and fallbacks.
-        const sources = this._icons.map(icon => {
-            const content = icon.get_content() ?? icon.get_first_child()?.get_content();
-            return content?.get_texture?.();
-        });
-        if (sources.some(texture => !texture))
-            return;
+        const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const scale = this.get_resource_scale() * this._cutoutZoom;
+        const pixels = Math.ceil(this._cutoutSize * scale);
+        const offsets = outlineOffsets(this._appearance.cutoutWidth * themeScale, scale);
+        const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, pixels, pixels);
+        const context = new Cairo.Context(surface);
+        const [tileX, tileY] = [this._cutoutOrigin.x1, this._cutoutOrigin.y1];
 
-        const stage = global.stage;
-        const context = stage.get_context().get_backend().get_cogl_context();
-        const scale = this.get_resource_scale();
-        const themeScale = St.ThemeContext.get_for_stage(stage).scale_factor;
-        const size = this._cutoutSize;
-        const resolution = Math.ceil(Math.max(size, this._iconSize * themeScale) * scale);
-        const width = this._appearance.cutoutWidth;
-        const offsets = outlineOffsets(width * themeScale, scale);
-        const texture = Cogl.Texture2D.new_with_size(context, resolution, resolution);
-        const frame = Cogl.Offscreen.new_with_texture(texture);
-        frame.allocate();
-        frame.orthographic(0, 0, size, size, -1, 1);
-        frame.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
-        const paint = Cogl.Pipeline.new(context);
-        const erase = Cogl.Pipeline.new(context);
-        erase.set_blend('RGBA = ADD (SRC_COLOR * 0, DST_COLOR * (1-SRC_COLOR[A]))');
-        // Turn the icon alpha into a near-binary mask (soft shadows below ~0.5 are ignored and
-        // the visible silhouette saturates) so that overlapping offset samples do not compound.
-        erase.set_layer_combine(0, 'RGBA = ADD_SIGNED (TEXTURE, CONSTANT)');
-        erase.set_layer_combine_constant(0, Cogl.Color.from_string('rgba(0,0,0,0)')[1]);
-        erase.set_layer_combine(1, 'RGBA = ADD (PREVIOUS, PREVIOUS)');
-        erase.set_layer_combine(2, 'RGBA = ADD (PREVIOUS, PREVIOUS)');
-
-        const tile = this._cutoutLayer.get_allocation_box();
-        for (const [index, source] of sources.entries()) {
+        for (let index = 0; index < this._icons.length; index++) {
             const box = this._icons[index].get_allocation_box();
-            const rotation = this._slots[index].rotationZ;
-            const extent = Math.min(box.get_width(), box.get_height());
-            const ratio = extent / Math.max(source.get_width(), source.get_height());
-            const halfWidth = source.get_width() * ratio / 2;
-            const halfHeight = source.get_height() * ratio / 2;
-            const centerX = (box.x1 + box.x2) / 2 - tile.x1;
-            const centerY = (box.y1 + box.y2) / 2 - tile.y1;
-
-            frame.push_matrix();
-            frame.translate(centerX, centerY, 0);
-            frame.rotate(rotation, 0, 0, 1);
-            if (index > 0) {
-                // Erase the dilated alpha only from the offscreen layers behind this icon.
-                erase.set_layer_texture(0, source);
-                const rectangles = [];
-                for (let offset = 0; offset < offsets.length; offset += 2) {
-                    const x = offsets[offset];
-                    const y = offsets[offset + 1];
-                    rectangles.push(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
-                }
-                frame.draw_rectangles(erase, rectangles, rectangles.length / 4);
+            const extent = Math.min(box.get_width(), box.get_height()) * scale;
+            const source = this._cutoutSource(index, extent);
+            if (!source) {
+                context.$dispose();
+                surface.finish();
+                return;
             }
 
-            paint.set_layer_texture(0, source);
-            frame.draw_rectangle(paint, -halfWidth, -halfHeight, halfWidth, halfHeight);
-            frame.pop_matrix();
-        }
+            const {pixbuf, mask} = source;
+            const width = pixbuf.get_width();
+            const height = pixbuf.get_height();
+            const ratio = extent / Math.max(width, height);
+            const centerX = ((box.x1 + box.x2) / 2 - tileX) * scale;
+            const centerY = ((box.y1 + box.y2) / 2 - tileY) * scale;
+            const angle = this._slots[index].rotationZ * Math.PI / 180;
 
-        this._cutoutLayer.set_content(Clutter.TextureContent.new_from_texture(texture, null));
+            if (index > 0) {
+                // Erase the dilated alpha only from the layers behind this icon.
+                context.setOperator(Cairo.Operator.DEST_OUT);
+                for (let offset = 0; offset < offsets.length; offset += 2) {
+                    context.save();
+                    context.translate(
+                        centerX + offsets[offset] * scale,
+                        centerY + offsets[offset + 1] * scale
+                    );
+                    context.rotate(angle);
+                    context.scale(ratio, ratio);
+                    context.setSourceSurface(mask, -width / 2, -height / 2);
+                    context.paint();
+                    context.restore();
+                }
+                context.setOperator(Cairo.Operator.OVER);
+            }
+
+            context.save();
+            context.translate(centerX, centerY);
+            context.rotate(angle);
+            context.scale(ratio, ratio);
+            Gdk.cairo_set_source_pixbuf(context, pixbuf, -width / 2, -height / 2);
+            context.paint();
+            context.restore();
+        }
+        context.$dispose();
+
+        this._dropCutoutSurface();
+        this._cutoutSurface = surface;
+        this._cutoutLayer.queue_repaint();
         for (const icon of this._icons)
             icon.opacity = 0;
     }
