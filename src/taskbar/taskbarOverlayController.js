@@ -146,7 +146,11 @@ export class TaskbarOverlayController {
             return;
 
         for (const [appId, target] of this._launcherOverlayTargets()) {
-            const count = this._overlayModel.getCount(appId);
+            const app = target._taskbarApp;
+            const count = app._simpleTaskbarAppFolder
+                ? app.getMemberIds().reduce((total, memberId) =>
+                    total + this._overlayModel.getCount(memberId), 0)
+                : this._overlayModel.getCount(appId);
             if (count <= 0)
                 continue;
 

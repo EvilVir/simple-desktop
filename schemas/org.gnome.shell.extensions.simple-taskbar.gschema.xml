@@ -1343,6 +1343,101 @@
       <default>[]</default>
       <summary>Applications and folders pinned to the Eleven-style Start Menu</summary>
     </key>
+    <key name="taskbar-app-folders" type="as">
+      <default>[]</default>
+      <summary>Taskbar application folders</summary>
+    </key>
+    <key name="app-folder-icon-style" type="s">
+      <choices>
+        <choice value="grid"/>
+        <choice value="stack"/>
+        <choice value="fan"/>
+        <choice value="fan-pair"/>
+        <choice value="row"/>
+        <choice value="duo"/>
+        <choice value="lead"/>
+        <choice value="coverflow"/>
+      </choices>
+      <default>'grid'</default>
+      <summary>Style of the application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-background-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Background color of the application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-background-opacity" type="i">
+      <range min="0" max="100"/>
+      <default>12</default>
+      <summary>Percentage of opacity of the application folder icon background</summary>
+    </key>
+    <key name="app-folder-icon-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Border color of the application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-border-opacity" type="i">
+      <range min="0" max="100"/>
+      <default>18</default>
+      <summary>Percentage of opacity of the application folder icon border</summary>
+    </key>
+    <key name="app-folder-popup-layout" type="s">
+      <choices>
+        <choice value="grid"/>
+        <choice value="list"/>
+      </choices>
+      <default>'grid'</default>
+      <summary>Layout of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="fade"/>
+        <choice value="zoom"/>
+        <choice value="slide"/>
+        <choice value="pop"/>
+      </choices>
+      <default>'zoom'</default>
+      <summary>Open and close animation of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="zoom"/>
+        <choice value="lift"/>
+        <choice value="highlight"/>
+      </choices>
+      <default>'zoom'</default>
+      <summary>Hover animation of applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom background color for the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-color" type="s">
+      <default>'rgb(36,36,40)'</default>
+      <summary>Background color of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>15</default>
+      <summary>Percentage of transparency of the application folder popup background</summary>
+    </key>
+    <key name="app-folder-popup-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur behind the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-blur-mode" type="s">
+      <choices>
+        <choice value="static"/>
+        <choice value="dynamic"/>
+      </choices>
+      <default>'static'</default>
+      <summary>Blur mode of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>30</default>
+      <summary>Blur radius of the application folder popup in pixels</summary>
+    </key>
     <key name="target-prefs-page" type="s">
       <default>''</default>
       <summary>Preferences page to display when opening settings</summary>

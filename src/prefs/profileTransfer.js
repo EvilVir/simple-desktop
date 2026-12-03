@@ -9,7 +9,7 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {PANEL_PROFILE_STATE_KEYS} from '../shared/panelModeProfiles.js';
-import {pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
+import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
 import {SETTINGS_BATCH_SIZE} from './preferencesDialogs.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -21,6 +21,7 @@ Gio._promisify(
 
 const PROFILE_FORMAT_VERSION = 1;
 const PINNED_APPS_KEY = 'start-menu-pinned-apps';
+const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const EXCLUDED_KEYS = new Set([
     'blur-my-shell-dock-mode',
     'panel-profile-transition',
@@ -95,6 +96,11 @@ function parseProfile(contents, settings) {
         }
         if (key === PINNED_APPS_KEY &&
             !value.deepUnpack().every(pinnedItemIsValid)) {
+            throw new Error(_('The selected profile is invalid.'));
+        }
+
+        if (key === APP_FOLDERS_KEY &&
+            !value.deepUnpack().every(pinnedFolderIsValid)) {
             throw new Error(_('The selected profile is invalid.'));
         }
 

@@ -565,6 +565,9 @@ export class WindowPreviewController {
     }
 
     _windowsForItem(item) {
+        if (item._taskbarApp?._simpleTaskbarAppFolder)
+            return [];
+
         return windowsForTaskbarItem(
             item,
             app => this._getInterestingWindows(app)

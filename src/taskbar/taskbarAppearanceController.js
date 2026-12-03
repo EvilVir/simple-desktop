@@ -461,7 +461,9 @@ export class TaskbarAppearanceController {
     indicatorColor(item) {
         if (!this._settings.get_boolean('custom-indicator-colors-enabled') &&
             this._settings.get_boolean('match-icon-color')) {
-            const iconColor = this._iconColors.getColor(item._taskbarApp);
+            const iconColor = this._iconColors.getColor(
+                this._colorSourceApp(item)
+            );
             if (iconColor)
                 return iconColor;
         }
@@ -476,11 +478,18 @@ export class TaskbarAppearanceController {
         );
     }
 
+    _colorSourceApp(item) {
+        const app = item._taskbarApp;
+        return app._simpleTaskbarAppFolder
+            ? app.getMemberApps()[0] ?? app
+            : app;
+    }
+
     _classicFocusColorStyle(item) {
         if (this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.focusDominant
         )) {
-            const color = this._iconColors.getColor(item._taskbarApp);
+            const color = this._iconColors.getColor(this._colorSourceApp(item));
             if (color)
                 return `background-color: ${color};`;
         }

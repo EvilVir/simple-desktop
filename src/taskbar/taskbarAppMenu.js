@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {
@@ -43,8 +44,65 @@ export class TaskbarAppMenu extends AppMenu {
         if (this._placesSection)
             this.addMenuItem(this._placesSection.section, 0);
         this._syncWindowCloseItems();
+
+        this._appFolderModel = params.appFolderModel ?? null;
+        this._appFoldersEnabled = params.appFoldersEnabled ?? null;
+        this._addToAppFolderItem = null;
+        this._removeFromAppFolderItem = null;
+        if (this._appFolderModel)
+            this._addAppFolderItems();
     }
 
+    open(animate) {
+        this._syncAppFolderItems();
+        super.open(animate);
+    }
+
+    _addAppFolderItems() {
+        const index = this._getMenuItems().indexOf(
+            this._toggleFavoriteItem
+        ) + 1;
+        this._addToAppFolderItem = new PopupMenu.PopupSubMenuMenuItem(
+            _('Add to Folder')
+        );
+        this.addMenuItem(this._addToAppFolderItem, index);
+        this._removeFromAppFolderItem = new PopupMenu.PopupMenuItem(
+            _('Remove from Folder')
+        );
+        this._removeFromAppFolderItem.connect('activate', () => {
+            if (this._app)
+                this._appFolderModel.removeApp(this._app.get_id());
+        });
+        this.addMenuItem(this._removeFromAppFolderItem, index + 1);
+    }
+
+    _syncAppFolderItems() {
+        if (!this._appFolderModel)
+            return;
+
+        const appId = this._app?.get_id();
+        const enabled = Boolean(appId) &&
+            this._appFoldersEnabled() &&
+            !this._app.is_window_backed() &&
+            this._appFavorites.isFavorite(appId);
+        const currentFolder = enabled
+            ? this._appFolderModel.getFolderForApp(appId)
+            : null;
+        const folders = enabled
+            ? this._appFolderModel.getFolders().filter(folder =>
+                folder !== currentFolder
+            )
+            : [];
+        const subMenu = this._addToAppFolderItem.menu;
+        subMenu.removeAll();
+        for (const folder of folders) {
+            subMenu.addAction(folder.name, () => {
+                this._appFolderModel.addApp(folder.id, appId);
+            });
+        }
+        this._addToAppFolderItem.visible = folders.length > 0;
+        this._removeFromAppFolderItem.visible = Boolean(currentFolder);
+    }
     setApp(app) {
         super.setApp(app);
         if (this._placesSection)
@@ -97,6 +155,10 @@ export class TaskbarAppMenu extends AppMenu {
     }
 
     destroy() {
+        this._addToAppFolderItem = null;
+        this._removeFromAppFolderItem = null;
+        this._appFoldersEnabled = null;
+        this._appFolderModel = null;
         this._targetWindow = null;
         this._closeWindowItem = null;
         if (this._placesSection) {
