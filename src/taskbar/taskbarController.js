@@ -508,8 +508,8 @@ export class TaskbarController {
         this._dragController.finish(item);
     }
 
-    hasOpenMenu() {
-        return this._appFolderPopupController.isOpen ||
+    hasOpenMenu(includeFolderPopup = true) {
+        return includeFolderPopup && this._appFolderPopupController.isOpen ||
             this.getItems().some(item =>
                 item._taskbarButton._taskbarMenu?.isOpen
             );
@@ -979,6 +979,18 @@ export class TaskbarController {
 
     dropHoverAnimations() {
         this._iconHoverAnimationController.dropAnimations();
+    }
+
+    holdHoverAnimations() {
+        this._iconHoverAnimationController.holdAnimations();
+    }
+
+    releaseHoverAnimations() {
+        this._iconHoverAnimationController.releaseAnimations();
+    }
+
+    getHoverAnimationIconRect(item) {
+        return this._iconHoverAnimationController.getIconRect(item);
     }
 
     getHoverAnimationOutwardReserve() {

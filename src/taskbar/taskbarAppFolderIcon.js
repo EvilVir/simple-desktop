@@ -22,26 +22,15 @@ const BADGE_HEIGHT_RATIO = 0.4;
 const BADGE_INSET_RATIO = 0.02;
 const BADGE_FONT_RATIO = 0.26;
 const BADGE_MINIMUM_FONT_SIZE = 6;
-const FIT_PASSES = 4;
 
-function slot(app, x, y, size, params = {}) {
-    return {
-        app,
-        x,
-        y,
-        size,
-        opacity: 1,
-        rotationZ: 0,
-        pivotX: 0.5,
-        pivotY: 0.5,
-        ...params,
-    };
+function slot(app, x, y, size, rotationZ = 0) {
+    return {app, x, y, size, rotationZ};
 }
 
 function fanPairSlots() {
     return [
-        slot(1, 0.17, 0.4, 0.5, {rotationZ: -14, pivotY: 1, opacity: 0.85}),
-        slot(0, 0.33, 0.4, 0.5, {rotationZ: 14, pivotY: 1}),
+        slot(1, 0, 0, 1, -10),
+        slot(0, 0.2, 0.14, 1, 10),
     ];
 }
 
@@ -65,8 +54,7 @@ const STYLE_LAYOUTS = {
             for (let depth = count - 1; depth >= 0; depth--) {
                 const fraction = count > 1 ? depth / (count - 1) : 0;
                 const position = 0.36 - 0.3 * fraction;
-                slots.push(slot(depth, position, position,
-                    0.58 - 0.18 * fraction, {opacity: 1 - 0.45 * fraction}));
+                slots.push(slot(depth, position, position, 0.58 - 0.18 * fraction));
             }
             return slots;
         },
@@ -76,11 +64,9 @@ const STYLE_LAYOUTS = {
         slots: count => count < 3
             ? fanPairSlots()
             : [
-                slot(2, 0.33, 0.36, 0.5,
-                    {rotationZ: 20, pivotY: 1, opacity: 0.9}),
-                slot(1, 0.17, 0.36, 0.5,
-                    {rotationZ: -20, pivotY: 1, opacity: 0.9}),
-                slot(0, 0.25, 0.32, 0.52, {pivotY: 1}),
+                slot(2, 0.31, -0.23, 0.82, 10),
+                slot(1, -0.13, -0.23, 0.82, -10),
+                slot(0, 0, 0, 1),
             ],
     },
     'fan-pair': {
@@ -90,17 +76,17 @@ const STYLE_LAYOUTS = {
     row: {
         maxApps: 3,
         slots: count => count < 3
-            ? [slot(1, 0.42, 0.28, 0.44), slot(0, 0.14, 0.28, 0.44)]
+            ? [slot(1, 0.55, 0, 1), slot(0, 0, 0, 1)]
             : [
-                slot(2, 0.52, 0.28, 0.44),
-                slot(1, 0.28, 0.28, 0.44),
-                slot(0, 0.04, 0.28, 0.44),
+                slot(2, 1.44, 0, 1),
+                slot(1, 0.72, 0, 1),
+                slot(0, 0, 0, 1),
             ],
     },
     duo: {
         maxApps: 2,
         slots: () => [
-            slot(1, 0.08, 0.08, 0.5, {opacity: 0.75}),
+            slot(1, 0.08, 0.08, 0.5),
             slot(0, 0.32, 0.32, 0.6),
         ],
     },
@@ -122,36 +108,33 @@ function slotCorners(iconSlot) {
         return corners;
 
     const angle = iconSlot.rotationZ * Math.PI / 180;
-    const pivotX = x + iconSlot.pivotX * size;
-    const pivotY = y + iconSlot.pivotY * size;
+    const pivotX = x + size / 2;
+    const pivotY = y + size / 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
     return corners.map(([px, py]) => [
-        pivotX + (px - pivotX) * Math.cos(angle) - (py - pivotY) * Math.sin(angle),
-        pivotY + (px - pivotX) * Math.sin(angle) + (py - pivotY) * Math.cos(angle),
+        pivotX + (px - pivotX) * cos - (py - pivotY) * sin,
+        pivotY + (px - pivotX) * sin + (py - pivotY) * cos,
     ]);
 }
 
 // Moves and scales the slots so the union of the drawn icons, rotated, is
-// centred in the tile and fills the given extent. Rotation moves the corners
-// that bound the union, so this is refined a few times.
+// centred in the tile and fills the given extent.
 function fitSlots(slots, extent) {
-    let fitted = slots;
-    for (let pass = 0; pass < FIT_PASSES; pass++) {
-        const points = fitted.flatMap(slotCorners);
-        const xs = points.map(([x]) => x);
-        const ys = points.map(([, y]) => y);
-        const [left, right] = [Math.min(...xs), Math.max(...xs)];
-        const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
-        const scale = extent / Math.max(right - left, bottom - top);
-        const centerX = (left + right) / 2;
-        const centerY = (top + bottom) / 2;
-        fitted = fitted.map(iconSlot => ({
-            ...iconSlot,
-            x: 0.5 + (iconSlot.x - centerX) * scale,
-            y: 0.5 + (iconSlot.y - centerY) * scale,
-            size: iconSlot.size * scale,
-        }));
-    }
-    return fitted;
+    const points = slots.flatMap(slotCorners);
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const [left, right] = [Math.min(...xs), Math.max(...xs)];
+    const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+    const scale = extent / Math.max(right - left, bottom - top);
+    const centerX = (left + right) / 2;
+    const centerY = (top + bottom) / 2;
+    return slots.map(iconSlot => ({
+        ...iconSlot,
+        x: 0.5 + (iconSlot.x - centerX) * scale,
+        y: 0.5 + (iconSlot.y - centerY) * scale,
+        size: iconSlot.size * scale,
+    }));
 }
 
 function rgba(value, transparency) {
@@ -263,9 +246,16 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         for (let index = 0; index < this._icons.length; index++) {
             const iconSlot = this._slots[index];
             const icon = this._icons[index];
-            const x = Math.round(offsetX + iconSlot.x * size);
-            const y = Math.round(offsetY + iconSlot.y * size);
-            const extent = Math.max(1, Math.round(iconSlot.size * size));
+            let x = offsetX + iconSlot.x * size;
+            let y = offsetY + iconSlot.y * size;
+            let extent = iconSlot.size * size;
+            // Rounding a tilted icon's allocation can push its corners past the tile.
+            if (!iconSlot.rotationZ) {
+                x = Math.round(x);
+                y = Math.round(y);
+                extent = Math.round(extent);
+            }
+            extent = Math.max(1, extent);
             icon.allocate(new Clutter.ActorBox({
                 x1: x,
                 y1: y,
@@ -311,9 +301,10 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             const icon = this._apps[iconSlot.app].create_icon_texture(
                 this._slotIconSize(iconSlot)
             );
-            icon.opacity = Math.round(iconSlot.opacity * 255);
-            icon.set_pivot_point(iconSlot.pivotX, iconSlot.pivotY);
-            icon.rotation_angle_z = iconSlot.rotationZ;
+            if (iconSlot.rotationZ) {
+                icon.set_pivot_point(0.5, 0.5);
+                icon.rotation_angle_z = iconSlot.rotationZ;
+            }
             this.add_child(icon);
             this._icons.push(icon);
         }
