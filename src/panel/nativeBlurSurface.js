@@ -12,6 +12,7 @@ import * as Background from 'resource:///org/gnome/shell/ui/background.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {NativeBlurClipEffect} from './nativeBlurClipEffect.js';
+import {NativeBlurDamageEffect} from './nativeBlurDamageEffect.js';
 
 const MIRRORED_PROPERTIES = ['visible', 'opacity', 'translation-x', 'translation-y'];
 
@@ -41,6 +42,7 @@ export class NativeBlurSurface {
         this._wallpaper = null;
         this._blurEffect = null;
         this._clipEffect = null;
+        this._damageEffect = null;
         this._backgroundManager = null;
         this._cornerRadius = 0;
         this.actor = null;
@@ -140,8 +142,13 @@ export class NativeBlurSurface {
         } else if (!this._clipEffect) {
             this._clipEffect = new NativeBlurClipEffect(dynamic ? () => this._monitor : null);
             this.actor.add_effect(this._clipEffect);
-            if (!dynamic)
+            if (dynamic) {
+                this._damageEffect = new NativeBlurDamageEffect(
+                    () => this._clipEffect.redrawForSurfaceDamage());
+                this._target.add_effect(this._damageEffect);
+            } else {
                 this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
+            }
         }
         this._syncGeometry();
     }
@@ -150,6 +157,10 @@ export class NativeBlurSurface {
         if (!this._clipEffect)
             return;
 
+        if (this._damageEffect) {
+            this._target.remove_effect(this._damageEffect);
+            this._damageEffect = null;
+        }
         this.actor.remove_effect(this._clipEffect);
         this._clipEffect = null;
         this.actor.set_offscreen_redirect(0);

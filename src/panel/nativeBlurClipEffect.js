@@ -14,9 +14,6 @@ const REPAIR_TIME = 150000;
 const REPAIR_TIME_MAX = 1200000;
 const REPAIR_RETRIGGER_TIME = 100000;
 
-let repairUntil = 0;
-let repairTime = REPAIR_TIME;
-
 function tangentExtent(halfWidth, halfHeight, radius, angle) {
     return (halfWidth - radius) * Math.abs(Math.cos(angle)) +
         (halfHeight - radius) * Math.abs(Math.sin(angle)) +
@@ -34,6 +31,16 @@ export class NativeBlurClipEffect extends Clutter.Effect {
         this._shape = {x: 0, y: 0, width: 0, height: 0, radius: 0};
         this._cornerClip = null;
         this._rect = new Mtk.Rectangle();
+        this._repairUntil = 0;
+        this._repairTime = REPAIR_TIME;
+    }
+
+    // Changes of the surface itself are reported after this effect has
+    // painted and redraw the whole shape for as long as they go on, so they
+    // need no timed repair.
+    redrawForSurfaceDamage() {
+        this._repairUntil = 0;
+        this.get_actor().queue_redraw();
     }
 
     setShape(shape) {
@@ -55,16 +62,16 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     // Shell.BlurEffect samples the framebuffer below the whole shape, so a
     // redraw of only a part of it would blur the stale panel left around
     // that part. Such a frame is followed by full redraws until the changes
-    // behind the shape settle.
+    // around the shape settle.
     _repairPartialRedraw(actor, paintContext) {
         const now = GLib.get_monotonic_time();
-        if (now >= repairUntil && this._isPartialRedraw(actor, paintContext)) {
-            repairTime = now - repairUntil < REPAIR_RETRIGGER_TIME
-                ? Math.min(repairTime * 2, REPAIR_TIME_MAX)
+        if (now >= this._repairUntil && this._isPartialRedraw(actor, paintContext)) {
+            this._repairTime = now - this._repairUntil < REPAIR_RETRIGGER_TIME
+                ? Math.min(this._repairTime * 2, REPAIR_TIME_MAX)
                 : REPAIR_TIME;
-            repairUntil = now + repairTime;
+            this._repairUntil = now + this._repairTime;
         }
-        if (now < repairUntil)
+        if (now < this._repairUntil)
             actor.queue_redraw();
     }
 
