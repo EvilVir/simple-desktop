@@ -22,6 +22,7 @@ import {
     panelBlurIsActive,
     refreshPanelBlurVisibility,
     syncPanelBlurCornerRadius,
+    syncPanelBlurSuppression,
 } from '../integration/blurMyShellRuntime.js';
 import {
     BLUR_MY_SHELL_ACTIVE_CLASS,
@@ -31,6 +32,7 @@ import {
 } from './panelStyleClasses.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {panelSurfaceStyle} from './panelBackgroundStyle.js';
+import {panelNativeBlurEnabled} from './panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
 import {taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {floatingPanelCornerRadius} from './panelGeometry.js';
@@ -182,6 +184,8 @@ export class PrimaryPanelThemeController {
         else
             Main.panel.remove_style_class_name('simple-taskbar-floating');
         const windowsXpThemeEnabled = this._settings.get_boolean('windows-xp-theme-enabled');
+        const nativeBlurActive = panelNativeBlurEnabled(this._settings);
+        syncPanelBlurSuppression(Main.panel, nativeBlurActive);
         this._setPanelStyle(panelSurfaceStyle(Main.panel, this._settings, {
             monitor,
             getGeometry: () => this._getPanelGeometry(monitor),
@@ -189,6 +193,7 @@ export class PrimaryPanelThemeController {
             light: this._usesLightTheme(),
             borderEnabled: this._panelBorderEnabled(),
             blurActive: !windowsXpThemeEnabled && panelBlurIsActive(Main.panel),
+            nativeBlurActive,
             floating,
             radius,
             baseStyle,
@@ -210,6 +215,7 @@ export class PrimaryPanelThemeController {
     }
 
     restore() {
+        syncPanelBlurSuppression(Main.panel, false);
         Main.panel.remove_style_class_name('simple-taskbar-panel');
         if (Main.panel.has_style_class_name('simple-taskbar-floating'))
             syncPanelBlurCornerRadius(Main.panel, 0);
@@ -285,6 +291,7 @@ export class PrimaryPanelThemeController {
 
     _blurMyShellPanelStyle() {
         if (this._settings.get_boolean('windows-xp-theme-enabled') ||
+            panelNativeBlurEnabled(this._settings) ||
             !panelBlurIsActive(Main.panel))
             return null;
 

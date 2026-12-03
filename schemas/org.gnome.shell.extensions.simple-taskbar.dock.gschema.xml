@@ -187,6 +187,23 @@
       <default>true</default>
       <summary>Blur the Dock with Blur My Shell</summary>
     </key>
+    <key name="dock-native-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the Dock background natively</summary>
+    </key>
+    <key name="dock-native-blur-mode" type="s">
+      <choices>
+        <choice value="static"/>
+        <choice value="dynamic"/>
+      </choices>
+      <default>'static'</default>
+      <summary>Native Dock blur mode</summary>
+    </key>
+    <key name="dock-native-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>30</default>
+      <summary>Native Dock blur radius in pixels</summary>
+    </key>
     <key name="dock-transparency-level" type="i">
       <range min="0" max="100"/>
       <default>20</default>

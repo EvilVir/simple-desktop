@@ -282,6 +282,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   the focused application's windows, the focused window or maximized windows, with adjustable
   trigger distance, transparency when no window matches, and animation duration
 - **Blur My Shell** translucency and blur on primary and secondary panels, with Simple Taskbar's own background as the fallback on secondary panels
+- **Native blur** behind the taskbar and Dock without Blur My Shell, either static (wallpaper only) or dynamic (windows behind too), with an adjustable blur amount
 
 ### Behaviour
 

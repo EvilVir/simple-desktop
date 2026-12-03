@@ -15,6 +15,7 @@ import {panelApplicationsEnabled} from '../shared/panelApplicationVisibility.js'
 import {
     DOCK_BOX_NAME,
     panelBlurIsActive,
+    syncPanelBlurSuppression,
 } from '../integration/blurMyShellRuntime.js';
 import {panelSurfaceStyle} from './panelBackgroundStyle.js';
 import {
@@ -50,6 +51,7 @@ import {placePanelItems} from '../shared/panelItemOrder.js';
 import {createPanelItems} from './panelItems.js';
 import {floatingPanelCornerRadius, panelGeometry} from './panelGeometry.js';
 import {PanelMagnifyController} from './panelMagnifyController.js';
+import {PanelNativeBlurController, panelNativeBlurEnabled} from './panelNativeBlurController.js';
 import {PanelGeometryController, syncPanelGeometryController} from './panelGeometryController.js';
 import {
     dockFloatingEnabled,
@@ -108,6 +110,7 @@ export class ExtensionPanelController {
         this._dockController = null;
         this._geometryController = null;
         this._windowDragController = null;
+        this._nativeBlurController = null;
         this._blurActive = false;
         this._themeSyncLaterId = 0;
         this._panelLayoutUpdater = new PanelLayoutUpdater(() => this._updateTaskbarWidth());
@@ -317,6 +320,12 @@ export class ExtensionPanelController {
         );
         if (this._geometryController)
             this._geometryController.enable();
+        this._nativeBlurController = new PanelNativeBlurController({
+            settings: this._settings,
+            target: this.actor,
+            getMonitorIndex: () => this._monitor.index,
+        });
+        this._nativeBlurController.enable();
         if (this._dockController) {
             this._lowerBelowPanels();
             this._dockController.enable();
@@ -398,6 +407,8 @@ export class ExtensionPanelController {
         this._windowDodgeController = null;
         this._autoHideController.destroy();
         this._autoHideController = null;
+        this._nativeBlurController.destroy();
+        this._nativeBlurController = null;
         if (this._geometryController) {
             this._geometryController.destroy();
             this._geometryController = null;
@@ -466,6 +477,10 @@ export class ExtensionPanelController {
             this._applicationSettings = null;
         }
         this._settings = null;
+    }
+
+    get nativeBlurEnabled() {
+        return panelNativeBlurEnabled(this._settings);
     }
 
     _lowerBelowPanels() {
@@ -875,6 +890,8 @@ export class ExtensionPanelController {
             return;
         }
 
+        const nativeBlurActive = this.nativeBlurEnabled;
+        syncPanelBlurSuppression(this.actor, nativeBlurActive);
         const blurActive = panelBlurIsActive(this.actor);
         this._blurActive = blurActive;
         const light = Main.panel.has_style_class_name(
@@ -899,6 +916,7 @@ export class ExtensionPanelController {
             light,
             borderEnabled,
             blurActive,
+            nativeBlurActive,
             floating,
             radius: floating ? floatingPanelCornerRadius(this._settings, this._monitor) : 0,
         }));

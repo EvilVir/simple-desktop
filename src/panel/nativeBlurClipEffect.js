@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Graphene from 'gi://Graphene';
+import Mtk from 'gi://Mtk';
+
+const CORNER_CLIP_STEPS = 3;
+const CORNER_CLIP_ANGLE = 90 / (CORNER_CLIP_STEPS + 1);
+const CORNER_CLIP_INSET = 0.5;
+const REPAIR_TIME = 150000;
+const REPAIR_TIME_MAX = 1200000;
+const REPAIR_RETRIGGER_TIME = 100000;
+
+let repairUntil = 0;
+let repairTime = REPAIR_TIME;
+
+function tangentExtent(halfWidth, halfHeight, radius, angle) {
+    return (halfWidth - radius) * Math.abs(Math.cos(angle)) +
+        (halfHeight - radius) * Math.abs(Math.sin(angle)) +
+        radius;
+}
+
+export class NativeBlurClipEffect extends Clutter.Effect {
+    static {
+        GObject.registerClass(this);
+    }
+
+    constructor(getRepairMonitor = null) {
+        super();
+        this._getRepairMonitor = getRepairMonitor;
+        this._shape = {x: 0, y: 0, width: 0, height: 0, radius: 0};
+        this._cornerClip = null;
+        this._rect = new Mtk.Rectangle();
+    }
+
+    setShape(shape) {
+        if (Object.keys(shape).every(key => shape[key] === this._shape[key]))
+            return;
+
+        this._shape = shape;
+        this._cornerClip = null;
+        this.queue_repaint();
+    }
+
+    vfunc_paint_node(node, paintContext, _flags) {
+        const actor = this.get_actor();
+        if (this._getRepairMonitor)
+            this._repairPartialRedraw(actor, paintContext);
+        this._addCornerClip(node).add_child(new Clutter.ActorNode(actor, -1));
+    }
+
+    // Shell.BlurEffect samples the framebuffer below the whole shape, so a
+    // redraw of only a part of it would blur the stale panel left around
+    // that part. Such a frame is followed by full redraws until the changes
+    // behind the shape settle.
+    _repairPartialRedraw(actor, paintContext) {
+        const now = GLib.get_monotonic_time();
+        if (now >= repairUntil && this._isPartialRedraw(actor, paintContext)) {
+            repairTime = now - repairUntil < REPAIR_RETRIGGER_TIME
+                ? Math.min(repairTime * 2, REPAIR_TIME_MAX)
+                : REPAIR_TIME;
+            repairUntil = now + repairTime;
+        }
+        if (now < repairUntil)
+            actor.queue_redraw();
+    }
+
+    _isPartialRedraw(actor, paintContext) {
+        const redrawClip = paintContext.get_redraw_clip();
+        const monitor = this._getRepairMonitor();
+        if (!redrawClip || !monitor)
+            return false;
+
+        const [stageX, stageY] = actor.get_transformed_position();
+        const x = stageX + this._shape.x;
+        const y = stageY + this._shape.y;
+        const left = Math.max(Math.ceil(x), monitor.x);
+        const top = Math.max(Math.ceil(y), monitor.y);
+        const right = Math.min(Math.floor(x + this._shape.width), monitor.x + monitor.width);
+        const bottom = Math.min(Math.floor(y + this._shape.height), monitor.y + monitor.height);
+        if (right <= left || bottom <= top)
+            return false;
+
+        this._rect.x = left;
+        this._rect.y = top;
+        this._rect.width = right - left;
+        this._rect.height = bottom - top;
+        return redrawClip.contains_rectangle(this._rect) !== Mtk.RegionOverlap.IN;
+    }
+
+    // Neither blur mode can be masked after it has painted, so the rounded
+    // corners are cut off with rectangle clips rotated around the centre of
+    // the shape. They are not antialiased and are inset to stay below the
+    // antialiased edge of the surface.
+    _addCornerClip(node) {
+        if (this._shape.radius <= 0)
+            return node;
+
+        this._cornerClip ??= this._createCornerClip();
+        for (const {transform, box} of this._cornerClip.steps) {
+            const transformNode = new Clutter.TransformNode(transform);
+            node.add_child(transformNode);
+            node = new Clutter.ClipNode();
+            node.add_rectangle(box);
+            transformNode.add_child(node);
+        }
+        const restoreNode = new Clutter.TransformNode(this._cornerClip.restore);
+        node.add_child(restoreNode);
+        return restoreNode;
+    }
+
+    _createCornerClip() {
+        const {x, y, width, height} = this._shape;
+        const radius = Math.min(this._shape.radius, width / 2, height / 2);
+        const axis = Graphene.Vec3.z_axis();
+        const centre = new Graphene.Point3D({x: x + width / 2, y: y + height / 2, z: 0});
+        const steps = [];
+        for (let step = 1; step <= CORNER_CLIP_STEPS; step++) {
+            const angle = step * CORNER_CLIP_ANGLE * Math.PI / 180;
+            const extentX = tangentExtent(width / 2, height / 2, radius, angle) - CORNER_CLIP_INSET;
+            const extentY = tangentExtent(width / 2, height / 2, radius, angle + Math.PI / 2) - CORNER_CLIP_INSET;
+            const transform = new Graphene.Matrix().init_rotate(CORNER_CLIP_ANGLE, axis);
+            if (step === 1)
+                transform.translate(centre);
+            steps.push({
+                transform,
+                box: new Clutter.ActorBox({x1: -extentX, y1: -extentY, x2: extentX, y2: extentY}),
+            });
+        }
+        const restore = new Graphene.Matrix().init_translate(
+            new Graphene.Point3D({x: -centre.x, y: -centre.y, z: 0})
+        );
+        restore.rotate(-CORNER_CLIP_STEPS * CORNER_CLIP_ANGLE, axis);
+        return {steps, restore};
+    }
+}
