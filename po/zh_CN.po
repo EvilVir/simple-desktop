@@ -548,6 +548,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "应用程序相对于面板图标的大小"
 
 #: src/prefs/applicationFoldersDialog.js:340
+#: src/prefs/windowPreviewDialog.js:95
 msgid "Distance From Icon"
 msgstr "与图标的距离"
 
@@ -3838,84 +3839,96 @@ msgstr "在所有显示器上展示任务栏"
 msgid "Show Activities, applications, clock, and system menu on every monitor"
 msgstr "在每台显示器上展示活动、应用、时钟与系统菜单"
 
-#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:39
+#: src/prefs/windowPreviewDialog.js:30 src/prefs/windowPreviewDialog.js:41
 msgid "Window Preview Options"
 msgstr "窗口预览选项"
 
-#: src/prefs/windowPreviewDialog.js:47
+#: src/prefs/windowPreviewDialog.js:49
 msgid "Preview Timing"
 msgstr "预览计时"
 
-#: src/prefs/windowPreviewDialog.js:48
+#: src/prefs/windowPreviewDialog.js:50
 msgid "Control when previews open and close"
 msgstr "控制预览何时打开和关闭"
 
-#: src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:58
 msgid "Time Before Showing"
 msgstr "显示前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:57
+#: src/prefs/windowPreviewDialog.js:59
 msgid "Delay in milliseconds before opening a preview"
 msgstr "打开预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:70
+#: src/prefs/windowPreviewDialog.js:72
 msgid "Time Before Hiding"
 msgstr "隐藏前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:71
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Delay in milliseconds before closing a preview"
 msgstr "关闭预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:80
-msgid "Preview Interaction"
-msgstr "预览交互"
+#: src/prefs/windowPreviewDialog.js:82
+msgid "Preview Box"
+msgstr "预览框"
 
-#: src/prefs/windowPreviewDialog.js:84
+#: src/prefs/windowPreviewDialog.js:86
+msgid "Enhanced"
+msgstr "增强样式"
+
+#: src/prefs/windowPreviewDialog.js:87
+msgid "Use a more spacious style for the preview box"
+msgstr "为预览框使用更宽松的布局"
+
+#: src/prefs/windowPreviewDialog.js:96
+msgid "Negative values tuck the preview under the icons"
+msgstr "负值会将预览移到图标下方"
+
+#: src/prefs/windowPreviewDialog.js:104
 msgid "Middle-Click Closes the Window"
 msgstr "中键点击关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:85
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Close a window by middle-clicking its preview"
 msgstr "中键点击窗口预览以关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Media Controls"
 msgstr "媒体控制"
 
-#: src/prefs/windowPreviewDialog.js:90
+#: src/prefs/windowPreviewDialog.js:110
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr "在播放媒体的应用的预览下方显示播放控制和音量。"
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:114
 msgid "Window Peeking"
 msgstr "窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:95
+#: src/prefs/windowPreviewDialog.js:115
 msgid "Show a window above other windows while hovering its preview"
 msgstr "悬停在窗口预览上时将该窗口显示在其他窗口上方"
 
-#: src/prefs/windowPreviewDialog.js:99
+#: src/prefs/windowPreviewDialog.js:119
 msgid "Enable Window Peeking"
 msgstr "启用窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:120
 msgid "Bring the hovered window to the front temporarily"
 msgstr "暂时将指针下的窗口置于前台"
 
-#: src/prefs/windowPreviewDialog.js:108
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Time Before Peeking"
 msgstr "窥视前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Delay in milliseconds before peeking"
 msgstr "窥视前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:122
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Other Window Opacity"
 msgstr "其他窗口不透明度"
 
-#: src/prefs/windowPreviewDialog.js:123
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Opacity of other windows while peeking"
 msgstr "窥视时其他窗口的不透明度"
 
@@ -4409,7 +4422,7 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:852
+#: src/taskbar/windowPreviewController.js:873
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4535,7 +4548,7 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:915
+#: src/taskbar/windowPreviewController.js:944
 msgid "Close Window"
 msgstr "关闭窗口"
 

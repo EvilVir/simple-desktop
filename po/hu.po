@@ -562,6 +562,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "Az alkalmazások mérete a panel ikonjaihoz képest"
 
 #: src/prefs/applicationFoldersDialog.js:340
+#: src/prefs/windowPreviewDialog.js:95
 msgid "Distance From Icon"
 msgstr "Távolság az ikontól"
 
@@ -4006,86 +4007,98 @@ msgstr ""
 "Tevékenységek, alkalmazások, óra és rendszermenü megjelenítése minden "
 "monitoron"
 
-#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:39
+#: src/prefs/windowPreviewDialog.js:30 src/prefs/windowPreviewDialog.js:41
 msgid "Window Preview Options"
 msgstr "Ablakelőnézet beállításai"
 
-#: src/prefs/windowPreviewDialog.js:47
+#: src/prefs/windowPreviewDialog.js:49
 msgid "Preview Timing"
 msgstr "Előnézet időzítése"
 
-#: src/prefs/windowPreviewDialog.js:48
+#: src/prefs/windowPreviewDialog.js:50
 msgid "Control when previews open and close"
 msgstr "Az előnézetek megnyitási és bezárási idejének szabályozása"
 
-#: src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:58
 msgid "Time Before Showing"
 msgstr "Megjelenítés előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:57
+#: src/prefs/windowPreviewDialog.js:59
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Késleltetés ezredmásodpercben az előnézet megnyitása előtt"
 
-#: src/prefs/windowPreviewDialog.js:70
+#: src/prefs/windowPreviewDialog.js:72
 msgid "Time Before Hiding"
 msgstr "Elrejtés előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:71
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Késleltetés ezredmásodpercben az előnézet bezárása előtt"
 
-#: src/prefs/windowPreviewDialog.js:80
-msgid "Preview Interaction"
-msgstr "Előnézet kezelése"
+#: src/prefs/windowPreviewDialog.js:82
+msgid "Preview Box"
+msgstr "Előnézeti doboz"
 
-#: src/prefs/windowPreviewDialog.js:84
+#: src/prefs/windowPreviewDialog.js:86
+msgid "Enhanced"
+msgstr "Továbbfejlesztett"
+
+#: src/prefs/windowPreviewDialog.js:87
+msgid "Use a more spacious style for the preview box"
+msgstr "Tágasabb elrendezés használata az előnézeti dobozban"
+
+#: src/prefs/windowPreviewDialog.js:96
+msgid "Negative values tuck the preview under the icons"
+msgstr "Negatív értékeknél az előnézet az ikonok alá csúszik"
+
+#: src/prefs/windowPreviewDialog.js:104
 msgid "Middle-Click Closes the Window"
 msgstr "A középső kattintás bezárja az ablakot"
 
-#: src/prefs/windowPreviewDialog.js:85
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Close a window by middle-clicking its preview"
 msgstr "Ablak bezárása az előnézetére történő középső kattintással"
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Media Controls"
 msgstr "Médiavezérlők"
 
-#: src/prefs/windowPreviewDialog.js:90
+#: src/prefs/windowPreviewDialog.js:110
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr ""
 "Lejátszásvezérlők és hangerő megjelenítése a médiát lejátszó alkalmazások "
 "előnézete alatt."
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:114
 msgid "Window Peeking"
 msgstr "Ablak ideiglenes előtérbe hozása"
 
-#: src/prefs/windowPreviewDialog.js:95
+#: src/prefs/windowPreviewDialog.js:115
 msgid "Show a window above other windows while hovering its preview"
 msgstr "Ablak megjelenítése a többi felett az előnézetére mutatáskor"
 
-#: src/prefs/windowPreviewDialog.js:99
+#: src/prefs/windowPreviewDialog.js:119
 msgid "Enable Window Peeking"
 msgstr "Ablak ideiglenes előtérbe hozásának engedélyezése"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:120
 msgid "Bring the hovered window to the front temporarily"
 msgstr "A rámutatott ablak ideiglenes előtérbe hozása"
 
-#: src/prefs/windowPreviewDialog.js:108
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Time Before Peeking"
 msgstr "Előtérbe hozás előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Delay in milliseconds before peeking"
 msgstr "Késleltetés ezredmásodpercben az előtérbe hozás előtt"
 
-#: src/prefs/windowPreviewDialog.js:122
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Other Window Opacity"
 msgstr "Többi ablak átlátszatlansága"
 
-#: src/prefs/windowPreviewDialog.js:123
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Opacity of other windows while peeking"
 msgstr "A többi ablak átlátszatlansága az ideiglenes előtérbe hozás alatt"
 
@@ -4588,7 +4601,7 @@ msgstr "Kuka"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:852
+#: src/taskbar/windowPreviewController.js:873
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4716,7 +4729,7 @@ msgstr "Áthelyezés a bal oldali munkaterületre"
 msgid "Move to Workspace on the Right"
 msgstr "Áthelyezés a jobb oldali munkaterületre"
 
-#: src/taskbar/windowPreviewController.js:915
+#: src/taskbar/windowPreviewController.js:944
 msgid "Close Window"
 msgstr "Ablak bezárása"
 

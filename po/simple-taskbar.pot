@@ -546,6 +546,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:340
+#: src/prefs/windowPreviewDialog.js:95
 msgid "Distance From Icon"
 msgstr ""
 
@@ -3825,84 +3826,96 @@ msgstr ""
 msgid "Show Activities, applications, clock, and system menu on every monitor"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:39
+#: src/prefs/windowPreviewDialog.js:30 src/prefs/windowPreviewDialog.js:41
 msgid "Window Preview Options"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:47
+#: src/prefs/windowPreviewDialog.js:49
 msgid "Preview Timing"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:48
+#: src/prefs/windowPreviewDialog.js:50
 msgid "Control when previews open and close"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:58
 msgid "Time Before Showing"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:57
+#: src/prefs/windowPreviewDialog.js:59
 msgid "Delay in milliseconds before opening a preview"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:70
+#: src/prefs/windowPreviewDialog.js:72
 msgid "Time Before Hiding"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:71
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Delay in milliseconds before closing a preview"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:80
-msgid "Preview Interaction"
+#: src/prefs/windowPreviewDialog.js:82
+msgid "Preview Box"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:84
+#: src/prefs/windowPreviewDialog.js:86
+msgid "Enhanced"
+msgstr ""
+
+#: src/prefs/windowPreviewDialog.js:87
+msgid "Use a more spacious style for the preview box"
+msgstr ""
+
+#: src/prefs/windowPreviewDialog.js:96
+msgid "Negative values tuck the preview under the icons"
+msgstr ""
+
+#: src/prefs/windowPreviewDialog.js:104
 msgid "Middle-Click Closes the Window"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:85
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Close a window by middle-clicking its preview"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Media Controls"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:90
+#: src/prefs/windowPreviewDialog.js:110
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:114
 msgid "Window Peeking"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:95
+#: src/prefs/windowPreviewDialog.js:115
 msgid "Show a window above other windows while hovering its preview"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:99
+#: src/prefs/windowPreviewDialog.js:119
 msgid "Enable Window Peeking"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:120
 msgid "Bring the hovered window to the front temporarily"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:108
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Time Before Peeking"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Delay in milliseconds before peeking"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:122
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Other Window Opacity"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:123
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Opacity of other windows while peeking"
 msgstr ""
 
@@ -4396,7 +4409,7 @@ msgstr ""
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:852
+#: src/taskbar/windowPreviewController.js:873
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4522,7 +4535,7 @@ msgstr ""
 msgid "Move to Workspace on the Right"
 msgstr ""
 
-#: src/taskbar/windowPreviewController.js:915
+#: src/taskbar/windowPreviewController.js:944
 msgid "Close Window"
 msgstr ""
 

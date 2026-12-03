@@ -20,6 +20,8 @@ const WINDOW_PREVIEW_SETTINGS = [
     'peek-mode-opacity',
     'preview-middle-click-close',
     'window-preview-media-controls-enabled',
+    'window-preview-enhanced-style',
+    'window-preview-offset',
 ];
 
 export function createWindowPreviewOptionsButton(settings) {
@@ -76,15 +78,33 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
-        const interactionGroup = addGroup({
-            title: _('Preview Interaction'),
+        const previewBoxGroup = addGroup({
+            title: _('Preview Box'),
         });
-        interactionGroup.add(createSwitchRow(settings, {
+        previewBoxGroup.add(createSwitchRow(settings, {
+            key: 'window-preview-enhanced-style',
+            title: _('Enhanced'),
+            subtitle: _('Use a more spacious style for the preview box'),
+        }));
+        addSliderRow(
+            previewBoxGroup,
+            settings,
+            {
+                key: 'window-preview-offset',
+                unit: 'px',
+                title: _('Distance From Icon'),
+                subtitle: _('Negative values tuck the preview under the icons'),
+                lower: -64,
+                upper: 64,
+            },
+            connectSettings
+        );
+        previewBoxGroup.add(createSwitchRow(settings, {
             key: 'preview-middle-click-close',
             title: _('Middle-Click Closes the Window'),
             subtitle: _('Close a window by middle-clicking its preview'),
         }));
-        interactionGroup.add(createSwitchRow(settings, {
+        previewBoxGroup.add(createSwitchRow(settings, {
             key: 'window-preview-media-controls-enabled',
             title: _('Media Controls'),
             subtitle: _('Show playback controls and volume under previews of apps that play media.'),

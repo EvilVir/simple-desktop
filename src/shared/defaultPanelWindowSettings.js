@@ -61,6 +61,8 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'peek-mode-opacity',
     'preview-middle-click-close',
     'window-preview-media-controls-enabled',
+    'window-preview-enhanced-style',
+    'window-preview-offset',
     'show-notification-badges',
     'notification-badge-size',
     'notification-badge-position',
