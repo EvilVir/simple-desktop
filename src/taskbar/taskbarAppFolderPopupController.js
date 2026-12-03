@@ -243,6 +243,13 @@ export class TaskbarAppFolderPopupController {
     }
 
     _connectOpenSignals(surface) {
+        // Dragging the folder icon itself moves the folder, so its popup goes
+        // away like it does for any other press elsewhere.
+        surface.dragBeginListener = item => {
+            if (item === surface.sourceItem)
+                this.close(false);
+        };
+        this._taskbarController.addDragBeginListener(surface.dragBeginListener);
         global.stage.connectObject('captured-event', (_stage, event) =>
             this._onCapturedEvent(surface, event), this);
         Main.overview.connectObject('showing', () => this.close(), this);
@@ -288,6 +295,10 @@ export class TaskbarAppFolderPopupController {
     }
 
     _disconnectOpenSignals(surface) {
+        this._taskbarController.removeDragBeginListener(
+            surface.dragBeginListener
+        );
+        surface.dragBeginListener = null;
         global.stage.disconnectObject(this);
         Main.overview.disconnectObject(this);
         global.display.disconnectObject(this);
