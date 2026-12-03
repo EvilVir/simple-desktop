@@ -48,6 +48,13 @@ export class FocusedAppController {
         this._tracker.connectObject('notify::focus-app', () => this._syncApp(), this);
         global.display.connectObject('notify::focus-window', () => this._syncApp(), this);
         Main.overview.connectObject('hidden', () => this._syncApp(), this);
+        // The button is kept off stage while hidden from the panel, so the
+        // shell cannot destroy it at exit; GC would then finalize it with its
+        // destroy handlers still connected.
+        Main.uiGroup.connectObject('destroy', () => {
+            if (!this.actor.get_parent())
+                this._button.destroy();
+        }, this);
         this._settings.connectObject(
             'changed::focused-app-visible', () => this._syncVisibility(),
             'changed::focused-app-label', () => this._syncLabel(),
@@ -61,6 +68,7 @@ export class FocusedAppController {
         this._tracker.disconnectObject(this);
         global.display.disconnectObject(this);
         Main.overview.disconnectObject(this);
+        Main.uiGroup.disconnectObject(this);
         this._settings.disconnectObject(this);
         if (this._window)
             this._window.disconnectObject(this);

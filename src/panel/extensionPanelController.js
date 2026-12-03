@@ -461,6 +461,10 @@ export class ExtensionPanelController {
         this._hoverRepair = null;
         this._menuManager = null;
 
+        // See StartMenuController.destroy(): flush the no-layout uiGroup's
+        // shallow relayout queue so a stale entry cannot allocate the
+        // disposed panel box on the next frame.
+        this._panelBox.get_allocation_box();
         Main.layoutManager.removeChrome(this._panelBox);
         this._panelBox.destroy();
         this._panelBox = null;

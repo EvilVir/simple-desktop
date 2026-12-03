@@ -241,6 +241,15 @@ export class StartMenuKeybindings {
         this._switcherKeybindings.setSuperTabHandler(
             () => this._activateSuperTab()
         );
+        this._switcherKeybindings.connectSwitcherBindingsChanged(() => {
+            this._disableSuperTab();
+            this._enableSuperTab(mode);
+        }, this);
+        if (this._switcherKeybindings.handlesSuperTabAccelerators(
+            this._settings.get_strv(SUPER_TAB_KEYBINDING)
+        ))
+            return;
+
         this._superTabAction = Main.wm.addKeybinding(
             SUPER_TAB_KEYBINDING,
             this._settings.mainSettings,
@@ -255,6 +264,7 @@ export class StartMenuKeybindings {
             Main.wm.removeKeybinding(SUPER_TAB_KEYBINDING);
         this._superTabAction = Meta.KeyBindingAction.NONE;
         this._superTabMode = null;
+        this._switcherKeybindings.disconnectSwitcherBindingsChanged(this);
         this._switcherKeybindings.setSuperTabHandler(null);
     }
 

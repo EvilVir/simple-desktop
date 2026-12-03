@@ -145,10 +145,15 @@ export class QuickSettingsXpIconController {
     }
 
     _syncMode() {
-        if (this._settings.get_boolean('windows-xp-theme-enabled'))
-            this._startTracking();
-        else
+        // The theme change also rebuilds the extension, so this can run again
+        // after enable() already started tracking; starting twice would leak
+        // the first pair of indicator handlers.
+        if (this._settings.get_boolean('windows-xp-theme-enabled')) {
+            if (!this._childAddedId)
+                this._startTracking();
+        } else {
             this._stopTracking();
+        }
     }
 
     _syncIndicators() {
