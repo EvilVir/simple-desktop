@@ -51,7 +51,6 @@ const SLIDE_DISTANCE = 24;
 const HOVER_TIME = 140;
 const HOVER_ZOOM_SCALE = 1.2;
 const HOVER_LIFT_DISTANCE = 6;
-const DRAG_SETTLE_TIME = 80;
 const DARK_GRADIENT = ['42, 42, 47', '30, 30, 34'];
 const LIGHT_GRADIENT = ['249, 250, 253', '230, 234, 242'];
 
@@ -123,8 +122,9 @@ export class TaskbarAppFolderPopupController {
             dragging: false,
             dragItem: null,
             dragMonitor: null,
-            dragSettleId: 0,
-            dragSettled: true,
+            dragCancelled: false,
+            aborting: false,
+            slotRects: null,
             committed: false,
             closed: false,
             lastSize: null,
@@ -853,7 +853,6 @@ export class TaskbarAppFolderPopupController {
         if (!draggable)
             return null;
 
-        const restore = () => this._restoreOrder(surface);
         return {
             draggable,
             ids: [
@@ -861,10 +860,12 @@ export class TaskbarAppFolderPopupController {
                     surface.dragging = true;
                     this._beginMemberDrag(surface, item);
                 }),
-                draggable.connect('drag-cancelled', restore),
+                draggable.connect('drag-cancelled', () =>
+                    this._cancelMemberDrag(surface)),
                 draggable.connect('drag-end', () => {
                     this._endMemberDrag(surface);
-                    this._queueDestroy();
+                    if (!surface.aborting)
+                        this._queueDestroy();
                 }),
             ],
         };
@@ -872,36 +873,65 @@ export class TaskbarAppFolderPopupController {
 
     _beginMemberDrag(surface, item) {
         surface.dragItem = item;
+        surface.dragCancelled = false;
         surface.committed = false;
         surface.dragOrder = surface.members.map(member => member);
+        // The slots are fixed per index, so hit tests never depend on the
+        // layout having caught up with a preview.
+        const [listX, listY] = surface.list.get_transformed_position();
+        surface.slotRects = surface.members.map(({cell}) => {
+            const [x, y] = cell.get_transformed_position();
+            const [width, height] = cell.get_transformed_size();
+            return {x: x - listX, y: y - listY, width, height};
+        });
+        const source = item._taskbarButton._delegate;
+        if (source) {
+            source._taskbarDragCancelled = false;
+            // The taskbar's own drag monitor runs first and may handle the
+            // motion over the panel, so it forwards it to the popup.
+            source._taskbarPopupMotion = event =>
+                this._onMemberDragMotion(surface, event);
+            source._taskbarPopupExit = () => this._leaveMemberPopup(surface);
+        }
         surface.dragMonitor = {
             dragMotion: event => this._onMemberDragMotion(surface, event),
         };
         DND.addDragMonitor(surface.dragMonitor);
     }
 
+    // The drag is over for good as soon as it is cancelled, however long
+    // Shell takes to animate the drag actor back.
+    _cancelMemberDrag(surface) {
+        surface.dragCancelled = true;
+        const source = surface.dragItem?._taskbarButton?._delegate;
+        if (source)
+            source._taskbarDragCancelled = true;
+        this._restoreOrder(surface);
+    }
+
     _endMemberDrag(surface) {
+        const source = surface.dragItem?._taskbarButton?._delegate;
+        if (source) {
+            source._taskbarPopupMotion = null;
+            source._taskbarPopupExit = null;
+        }
         if (surface.dragMonitor) {
             DND.removeDragMonitor(surface.dragMonitor);
             surface.dragMonitor = null;
         }
         if (!surface.committed)
             this._restoreOrder(surface);
-        if (surface.dragSettleId) {
-            GLib.Source.remove(surface.dragSettleId);
-            surface.dragSettleId = 0;
-        }
-        surface.dragSettled = true;
         surface.dragging = false;
         surface.dragItem = null;
         surface.dragOrder = null;
+        surface.slotRects = null;
     }
 
-    // Dragging inside the popup reorders its cells live, the dragged one
-    // staying in place as a dimmed placeholder. Leaving the popup closes it,
-    // so the drag carries on towards the bar as it always did.
+    // Dragging inside the popup reorders its cells live. Leaving the popup
+    // closes it, so the drag carries on towards the bar as it always did.
     _onMemberDragMotion(surface, event) {
-        if (surface.destroyed || this._surface !== surface ||
+        if (surface.destroyed || surface.dragCancelled ||
+            this._surface !== surface ||
             event.source?._taskbarItem !== surface.dragItem)
             return DND.DragMotionResult.CONTINUE;
 
@@ -909,8 +939,7 @@ export class TaskbarAppFolderPopupController {
         const [width, height] = surface.wrapper.get_transformed_size();
         if (event.x < x || event.x >= x + width ||
             event.y < y || event.y >= y + height) {
-            this._restoreOrder(surface);
-            this.close();
+            this._leaveMemberPopup(surface);
             return DND.DragMotionResult.CONTINUE;
         }
 
@@ -918,22 +947,39 @@ export class TaskbarAppFolderPopupController {
         return DND.DragMotionResult.MOVE_DROP;
     }
 
+    _leaveMemberPopup(surface) {
+        if (this._surface !== surface)
+            return;
+
+        this._restoreOrder(surface);
+        this.close();
+    }
+
+    // A cell clipped by the scroll view is not hit, whatever its bounds say.
+    _slotAt(surface, stageX, stageY) {
+        const [viewX, viewY] = surface.scrollView.get_transformed_position();
+        const [viewWidth, viewHeight] = surface.scrollView.get_transformed_size();
+        if (stageX < viewX || stageX >= viewX + viewWidth ||
+            stageY < viewY || stageY >= viewY + viewHeight)
+            return -1;
+
+        const [listX, listY] = surface.list.get_transformed_position();
+        return surface.slotRects.findIndex(rect =>
+            stageX >= listX + rect.x && stageX < listX + rect.x + rect.width &&
+            stageY >= listY + rect.y && stageY < listY + rect.y + rect.height);
+    }
+
     _previewMemberMove(surface, stageX, stageY) {
-        if (!surface.dragSettled)
+        if (!surface.slotRects)
             return;
 
         const dragged = surface.members.find(({item}) =>
             item === surface.dragItem);
-        const target = surface.members.find(({cell}) => {
-            const [x, y] = cell.get_transformed_position();
-            const [width, height] = cell.get_transformed_size();
-            return stageX >= x && stageX < x + width &&
-                stageY >= y && stageY < y + height;
-        });
-        if (!dragged || !target || target === dragged)
+        const targetIndex = this._slotAt(surface, stageX, stageY);
+        if (!dragged || targetIndex < 0 ||
+            surface.members.indexOf(dragged) === targetIndex)
             return;
 
-        const targetIndex = surface.members.indexOf(target);
         surface.members.splice(surface.members.indexOf(dragged), 1);
         surface.members.splice(targetIndex, 0, dragged);
         this._applyMemberOrder(surface);
@@ -949,8 +995,6 @@ export class TaskbarAppFolderPopupController {
         this._applyMemberOrder(surface);
     }
 
-    // Cell positions are only valid after the next layout pass, so further
-    // hit tests wait briefly instead of reading stale allocations.
     _applyMemberOrder(surface) {
         if (surface.layout === 'grid') {
             this._arrangeGrid(surface, surface.columns);
@@ -958,25 +1002,17 @@ export class TaskbarAppFolderPopupController {
             surface.members.forEach(({cell}, index) =>
                 surface.list.set_child_at_index(cell, index));
         }
-        surface.dragSettled = false;
-        if (surface.dragSettleId)
-            GLib.Source.remove(surface.dragSettleId);
-        surface.dragSettleId = GLib.timeout_add(
-            GLib.PRIORITY_DEFAULT,
-            DRAG_SETTLE_TIME,
-            () => {
-                surface.dragSettleId = 0;
-                surface.dragSettled = true;
-                return GLib.SOURCE_REMOVE;
-            }
-        );
     }
 
     _acceptMemberDrop(surface, source) {
-        if (surface !== this._surface ||
+        if (surface !== this._surface || surface.dragCancelled ||
             source?._taskbarItem !== surface.dragItem)
             return false;
 
+        // The last preview can predate the release, so the final slot comes
+        // from where the pointer is now.
+        const [pointerX, pointerY] = global.get_pointer();
+        this._previewMemberMove(surface, pointerX, pointerY);
         const accepted = this._taskbarController.getAppFolderModel()
             .reorderMembers(
                 surface.folderApp.folderId,
@@ -986,6 +1022,17 @@ export class TaskbarAppFolderPopupController {
             surface.members.every((member, index) =>
                 member === surface.dragOrder[index]);
         return surface.committed;
+    }
+
+    _abortMemberDrag(surface) {
+        const draggable = surface.dragItem?._taskbarDraggable;
+        surface.aborting = true;
+        surface.dragCancelled = true;
+        // Destroying the drag actor makes Shell cancel the drag at once,
+        // releasing its grab, and emit drag-end.
+        draggable?._dragActor?.destroy();
+        if (surface.dragging)
+            this._endMemberDrag(surface);
     }
 
     _queueRebuild() {
@@ -1041,14 +1088,15 @@ export class TaskbarAppFolderPopupController {
         if (surface.destroyed)
             return;
 
+        // Only a forced teardown gets here with a drag still running. Shell
+        // keeps its grab and drag actor until the drag ends, so end it now.
+        if (surface.dragging)
+            this._abortMemberDrag(surface);
+
         surface.destroyed = true;
         if (surface.dragMonitor) {
             DND.removeDragMonitor(surface.dragMonitor);
             surface.dragMonitor = null;
-        }
-        if (surface.dragSettleId) {
-            GLib.Source.remove(surface.dragSettleId);
-            surface.dragSettleId = 0;
         }
         surface.wrapper.disconnectObject(this);
         surface.wrapper.remove_all_transitions();

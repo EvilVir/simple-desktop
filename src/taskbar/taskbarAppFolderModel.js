@@ -235,6 +235,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
         const folder = this.getFolder(folderId);
         const shown = new Set(appIds);
         if (!folder || !this.canReorderFavorites() ||
+            !this._settings.is_writable(APP_FOLDERS_KEY) ||
             shown.size !== appIds.length ||
             !appIds.every(id => folder.apps.includes(id)))
             return false;

@@ -353,6 +353,9 @@ export class TaskbarDragController {
     }
 
     handleDragOver(source, position) {
+        if (source?._taskbarDragCancelled)
+            return DND.DragMotionResult.NO_DROP;
+
         if (this._isExternalSource(source))
             return this.handleStartMenuDragOver(source, position);
 
@@ -389,6 +392,10 @@ export class TaskbarDragController {
     }
 
     acceptDrop(source, position = null) {
+        if (source?._taskbarDragCancelled)
+            return false;
+
+        source?._taskbarPopupExit?.();
         if (this._isExternalSource(source))
             return this.acceptStartMenuDrop(source);
 
@@ -1044,6 +1051,14 @@ export class TaskbarDragController {
 
     _onDragMotion(event) {
         const source = event.source;
+        if (source?._taskbarDragCancelled)
+            return DND.DragMotionResult.CONTINUE;
+
+        const popupResult = source?._taskbarPopupMotion?.(event);
+        if (popupResult !== undefined &&
+            popupResult !== DND.DragMotionResult.CONTINUE)
+            return popupResult;
+
         if (!this._isExternalSource(source))
             return DND.DragMotionResult.CONTINUE;
 
