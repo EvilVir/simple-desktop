@@ -77,6 +77,7 @@ export class TaskbarIconHoverAnimationController {
         this._lastMotionTimestamp = 0;
         this._lastPointerX = null;
         this._lastPointerY = null;
+        this._heldPointer = null;
         this._magnifyUpdatePending = false;
         this._cloneGeometryDirty = false;
         this._magnifyTimeline = null;
@@ -276,6 +277,7 @@ export class TaskbarIconHoverAnimationController {
         }
         this._magnifyUpdatePending = false;
         this._cloneGeometryDirty = false;
+        this._heldPointer = null;
     }
 
     getReserve() {
@@ -315,7 +317,48 @@ export class TaskbarIconHoverAnimationController {
         if (!this._viewport)
             return;
 
+        this._heldPointer = null;
         this._animator.dropAnimations();
+    }
+
+    // Keeps the animated state while a popup owns the pointer. Only an
+    // animation that is already showing is held, at the pointer position it
+    // had when the popup opened.
+    holdAnimations() {
+        if (!this._viewport || this._heldPointer ||
+            !this._animator.isMagnifyActive() &&
+            !this._cloneController.hasClones())
+            return;
+
+        this._heldPointer = global.get_pointer();
+    }
+
+    releaseAnimations() {
+        if (!this._heldPointer)
+            return;
+
+        this._heldPointer = null;
+        if (!this._viewport || !this._settingsController.getAnimationType())
+            return;
+
+        const [pointerX, pointerY] = global.get_pointer();
+        if (!this._isPointerInMagnifyZone(pointerX, pointerY))
+            this._animator.dropAnimations();
+        else if (this._settingsController.getAnimationType() ===
+            APP_ICON_HOVER_ANIMATION.MAGNIFY)
+            this._requestMagnifyUpdate();
+        else
+            this._animator.update(pointerX, pointerY);
+    }
+
+    getIconRect(item) {
+        const rect = this._cloneController.getVisualRect(item, false);
+        return rect && {
+            x: rect.x1,
+            y: rect.y1,
+            width: rect.x2 - rect.x1,
+            height: rect.y2 - rect.y1,
+        };
     }
 
     _trackItem(item) {
@@ -429,8 +472,9 @@ export class TaskbarIconHoverAnimationController {
             return;
         }
 
-        const [pointerX, pointerY] = global.get_pointer();
-        if (!this._isPointerInMagnifyZone(pointerX, pointerY)) {
+        const [pointerX, pointerY] = this._heldPointer ?? global.get_pointer();
+        if (!this._heldPointer &&
+            !this._isPointerInMagnifyZone(pointerX, pointerY)) {
             this._animator.dropAnimations();
             return;
         }
@@ -487,6 +531,7 @@ export class TaskbarIconHoverAnimationController {
 
     _onAnimationSettingsChanged() {
         this._magnifyUpdatePending = false;
+        this._heldPointer = null;
         this._geometry.invalidate();
         this._settingsController.invalidate();
         this._lastMotionTimestamp = 0;
@@ -509,10 +554,16 @@ export class TaskbarIconHoverAnimationController {
     }
 
     _onItemHoverChanged(item) {
+        if (this._heldPointer)
+            return;
+
         this._animator.onItemHoverChanged(item);
     }
 
     _onMotionEvent(event) {
+        if (this._heldPointer)
+            return Clutter.EVENT_PROPAGATE;
+
         const type = this._settingsController.getAnimationType();
         if (!type || this._animator.isDragging()) {
             this._animator.resetAnimations();
@@ -544,7 +595,7 @@ export class TaskbarIconHoverAnimationController {
     }
 
     _onPointerPositionInvalidated() {
-        if (!this._animator.isMagnifyActive())
+        if (this._heldPointer || !this._animator.isMagnifyActive())
             return;
 
         const [pointerX, pointerY] = global.get_pointer();
@@ -560,6 +611,9 @@ export class TaskbarIconHoverAnimationController {
     }
 
     _onLeaveEvent(actor) {
+        if (this._heldPointer)
+            return Clutter.EVENT_PROPAGATE;
+
         const [stageX, stageY] = global.get_pointer();
         const [success, x, y] = actor.transform_stage_point(stageX, stageY);
         const bounds = actor.get_allocation_box();
