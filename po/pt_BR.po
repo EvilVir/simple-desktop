@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 14:51+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -4101,11 +4101,19 @@ msgstr "Linhas da grade de aplicativos"
 msgid "Applications down each page"
 msgstr "Aplicativos por coluna em cada página"
 
-#: src/prefs/appGridGroup.js:58
+#: src/prefs/appGridGroup.js:55
+msgid "Keep Pinned Apps in Apps Grid"
+msgstr "Manter aplicativos fixados na grade"
+
+#: src/prefs/appGridGroup.js:56
+msgid "Also show pinned applications in the Apps grid."
+msgstr "Mostrar também os aplicativos fixados na grade de aplicativos."
+
+#: src/prefs/appGridGroup.js:63
 msgid "Applies to the GNOME app grid in every mode"
 msgstr "Aplica-se à grade de aplicativos do GNOME em todos os modos"
 
-#: src/prefs/appGridGroup.js:59
+#: src/prefs/appGridGroup.js:64
 msgid "V-Shell manages the app grid while it is enabled"
 msgstr "O V-Shell gerencia a grade de aplicativos enquanto estiver ativado"
 

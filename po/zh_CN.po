@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 14:51+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -3901,11 +3901,19 @@ msgstr "应用程序网格行数"
 msgid "Applications down each page"
 msgstr "每页纵向排列的应用程序数"
 
-#: src/prefs/appGridGroup.js:58
+#: src/prefs/appGridGroup.js:55
+msgid "Keep Pinned Apps in Apps Grid"
+msgstr "在应用程序网格中保留已固定应用"
+
+#: src/prefs/appGridGroup.js:56
+msgid "Also show pinned applications in the Apps grid."
+msgstr "同时在应用程序网格中显示已固定的应用。"
+
+#: src/prefs/appGridGroup.js:63
 msgid "Applies to the GNOME app grid in every mode"
 msgstr "在所有模式下应用于 GNOME 应用程序网格"
 
-#: src/prefs/appGridGroup.js:59
+#: src/prefs/appGridGroup.js:64
 msgid "V-Shell manages the app grid while it is enabled"
 msgstr "启用 V-Shell 时，由它管理应用程序网格"
 

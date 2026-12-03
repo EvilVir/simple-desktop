@@ -1198,6 +1198,10 @@
       <default>4</default>
       <summary>Rows in the GNOME app grid</summary>
     </key>
+    <key name="app-grid-show-pinned-apps" type="b">
+      <default>false</default>
+      <summary>Keep pinned applications in the Apps grid</summary>
+    </key>
     <key name="start-menu-show-locations" type="b">
       <default>false</default>
       <summary>Show folder shortcuts in the Start Menu</summary>

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 14:51+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -4041,11 +4041,19 @@ msgstr "Строки сетки приложений"
 msgid "Applications down each page"
 msgstr "Приложений в столбец на странице"
 
-#: src/prefs/appGridGroup.js:58
+#: src/prefs/appGridGroup.js:55
+msgid "Keep Pinned Apps in Apps Grid"
+msgstr "Оставлять закреплённые приложения в сетке"
+
+#: src/prefs/appGridGroup.js:56
+msgid "Also show pinned applications in the Apps grid."
+msgstr "Показывать закреплённые приложения также в сетке приложений."
+
+#: src/prefs/appGridGroup.js:63
 msgid "Applies to the GNOME app grid in every mode"
 msgstr "Применяется к сетке приложений GNOME во всех режимах"
 
-#: src/prefs/appGridGroup.js:59
+#: src/prefs/appGridGroup.js:64
 msgid "V-Shell manages the app grid while it is enabled"
 msgstr "V-Shell управляет сеткой приложений, пока оно включено"
 

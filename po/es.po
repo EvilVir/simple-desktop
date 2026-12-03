@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 14:51+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -4140,11 +4140,20 @@ msgstr "Filas de la cuadrícula de aplicaciones"
 msgid "Applications down each page"
 msgstr "Aplicaciones a lo alto de cada página"
 
-#: src/prefs/appGridGroup.js:58
+#: src/prefs/appGridGroup.js:55
+msgid "Keep Pinned Apps in Apps Grid"
+msgstr "Mantener las aplicaciones ancladas en la cuadrícula"
+
+#: src/prefs/appGridGroup.js:56
+msgid "Also show pinned applications in the Apps grid."
+msgstr ""
+"Mostrar también las aplicaciones ancladas en la cuadrícula de aplicaciones."
+
+#: src/prefs/appGridGroup.js:63
 msgid "Applies to the GNOME app grid in every mode"
 msgstr "Se aplica a la cuadrícula de aplicaciones de GNOME en todos los modos"
 
-#: src/prefs/appGridGroup.js:59
+#: src/prefs/appGridGroup.js:64
 msgid "V-Shell manages the app grid while it is enabled"
 msgstr "V-Shell gestiona la cuadrícula de aplicaciones mientras está activado"
 

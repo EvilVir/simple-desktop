@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 14:51+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -4070,11 +4070,19 @@ msgstr "Alkalmazásrács sorai"
 msgid "Applications down each page"
 msgstr "Alkalmazások egymás alatt oldalanként"
 
-#: src/prefs/appGridGroup.js:58
+#: src/prefs/appGridGroup.js:55
+msgid "Keep Pinned Apps in Apps Grid"
+msgstr "Rögzített alkalmazások megtartása az alkalmazásrácson"
+
+#: src/prefs/appGridGroup.js:56
+msgid "Also show pinned applications in the Apps grid."
+msgstr "A rögzített alkalmazások az alkalmazásrácson is jelenjenek meg."
+
+#: src/prefs/appGridGroup.js:63
 msgid "Applies to the GNOME app grid in every mode"
 msgstr "Minden módban a GNOME alkalmazásrácsára vonatkozik"
 
-#: src/prefs/appGridGroup.js:59
+#: src/prefs/appGridGroup.js:64
 msgid "V-Shell manages the app grid while it is enabled"
 msgstr "A V-Shell kezeli az alkalmazásrácsot, amíg engedélyezve van"
 
