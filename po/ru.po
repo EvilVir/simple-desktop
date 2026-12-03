@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 13:33+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -377,7 +377,9 @@ msgstr "Действия"
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
-msgstr "Действие с окнами выполняет действие щелчка приложений над окнами всех приложений в папке."
+msgstr ""
+"Действие с окнами выполняет действие щелчка приложений над окнами всех "
+"приложений в папке."
 
 #: src/prefs/applicationFoldersDialog.js:159
 msgid "Left Click"
@@ -397,7 +399,8 @@ msgstr "Длительность долгого нажатия"
 
 #: src/prefs/applicationFoldersDialog.js:168
 msgid "How long to hold before the long left click runs"
-msgstr "Сколько удерживать кнопку, чтобы выполнился долгий щелчок левой кнопкой"
+msgstr ""
+"Сколько удерживать кнопку, чтобы выполнился долгий щелчок левой кнопкой"
 
 #: src/prefs/applicationFoldersDialog.js:173
 msgid "Middle Click"
@@ -421,7 +424,8 @@ msgstr "Задержка наведения"
 
 #: src/prefs/applicationFoldersDialog.js:183
 msgid "How long the pointer rests on the folder before the action runs"
-msgstr "Сколько указатель задерживается на папке, прежде чем выполнится действие"
+msgstr ""
+"Сколько указатель задерживается на папке, прежде чем выполнится действие"
 
 #: src/prefs/applicationFoldersDialog.js:190
 msgid "When No Apps Are Running"
@@ -429,7 +433,9 @@ msgstr "Когда нет запущенных приложений"
 
 #: src/prefs/applicationFoldersDialog.js:191
 msgid "Used by Window Action when no app in the folder has a window."
-msgstr "Используется действием с окнами, когда ни у одного приложения в папке нет окна."
+msgstr ""
+"Используется действием с окнами, когда ни у одного приложения в папке нет "
+"окна."
 
 #: src/prefs/applicationFoldersDialog.js:195
 msgid "Open First App"
@@ -461,24 +467,24 @@ msgid "Background Color"
 msgstr "Цвет фона"
 
 #: src/prefs/applicationFoldersDialog.js:240
-msgid "Background Opacity"
-msgstr "Непрозрачность фона"
+msgid "Background Transparency"
+msgstr "Прозрачность фона"
 
 #: src/prefs/applicationFoldersDialog.js:241
-msgid "How opaque the folder icon background is"
-msgstr "Насколько непрозрачен фон значка папки"
+msgid "How see-through the folder icon background is"
+msgstr "Насколько прозрачен фон значка папки"
 
 #: src/prefs/applicationFoldersDialog.js:248
 msgid "Border Color"
 msgstr "Цвет границы"
 
 #: src/prefs/applicationFoldersDialog.js:252
-msgid "Border Opacity"
-msgstr "Непрозрачность границы"
+msgid "Border Transparency"
+msgstr "Прозрачность границы"
 
 #: src/prefs/applicationFoldersDialog.js:253
-msgid "How opaque the folder icon border is"
-msgstr "Насколько непрозрачна граница значка папки"
+msgid "How see-through the folder icon border is"
+msgstr "Насколько прозрачна граница значка папки"
 
 #: src/prefs/applicationFoldersDialog.js:260
 msgid "Popup"
@@ -4357,7 +4363,7 @@ msgid "Untitled Window"
 msgstr "Безымянное окно"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
+#: src/taskbar/taskbarController.js:1572 src/taskbar/taskbarController.js:1574
 msgid "running"
 msgstr "запущено"
 

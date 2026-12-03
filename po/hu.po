@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 13:33+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -379,7 +379,9 @@ msgstr "Műveletek"
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
-msgstr "Az Ablakművelet az alkalmazások kattintási műveletét hajtja végre a mappa összes alkalmazásának ablakain."
+msgstr ""
+"Az Ablakművelet az alkalmazások kattintási műveletét hajtja végre a mappa "
+"összes alkalmazásának ablakain."
 
 #: src/prefs/applicationFoldersDialog.js:159
 msgid "Left Click"
@@ -399,7 +401,8 @@ msgstr "Hosszú lenyomás időtartama"
 
 #: src/prefs/applicationFoldersDialog.js:168
 msgid "How long to hold before the long left click runs"
-msgstr "Mennyi ideig kell nyomva tartani a hosszú bal kattintás végrehajtásához"
+msgstr ""
+"Mennyi ideig kell nyomva tartani a hosszú bal kattintás végrehajtásához"
 
 #: src/prefs/applicationFoldersDialog.js:173
 msgid "Middle Click"
@@ -431,7 +434,8 @@ msgstr "Ha nem fut alkalmazás"
 
 #: src/prefs/applicationFoldersDialog.js:191
 msgid "Used by Window Action when no app in the folder has a window."
-msgstr "Az Ablakművelet használja, ha a mappa egyik alkalmazásának sincs ablaka."
+msgstr ""
+"Az Ablakművelet használja, ha a mappa egyik alkalmazásának sincs ablaka."
 
 #: src/prefs/applicationFoldersDialog.js:195
 msgid "Open First App"
@@ -463,24 +467,24 @@ msgid "Background Color"
 msgstr "Háttérszín"
 
 #: src/prefs/applicationFoldersDialog.js:240
-msgid "Background Opacity"
-msgstr "Háttér átlátszatlansága"
+msgid "Background Transparency"
+msgstr "Háttér átlátszósága"
 
 #: src/prefs/applicationFoldersDialog.js:241
-msgid "How opaque the folder icon background is"
-msgstr "Mennyire átlátszatlan a mappaikon háttere"
+msgid "How see-through the folder icon background is"
+msgstr "Mennyire átlátszó a mappaikon háttere"
 
 #: src/prefs/applicationFoldersDialog.js:248
 msgid "Border Color"
 msgstr "Szegély színe"
 
 #: src/prefs/applicationFoldersDialog.js:252
-msgid "Border Opacity"
-msgstr "Szegély átlátszatlansága"
+msgid "Border Transparency"
+msgstr "Szegély átlátszósága"
 
 #: src/prefs/applicationFoldersDialog.js:253
-msgid "How opaque the folder icon border is"
-msgstr "Mennyire átlátszatlan a mappaikon szegélye"
+msgid "How see-through the folder icon border is"
+msgstr "Mennyire átlátszó a mappaikon szegélye"
 
 #: src/prefs/applicationFoldersDialog.js:260
 msgid "Popup"
@@ -4388,7 +4392,7 @@ msgid "Untitled Window"
 msgstr "Névtelen ablak"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
+#: src/taskbar/taskbarController.js:1572 src/taskbar/taskbarController.js:1574
 msgid "running"
 msgstr "fut"
 

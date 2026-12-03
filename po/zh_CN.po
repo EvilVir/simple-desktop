@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 13:33+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -455,24 +455,24 @@ msgid "Background Color"
 msgstr "背景颜色"
 
 #: src/prefs/applicationFoldersDialog.js:240
-msgid "Background Opacity"
-msgstr "背景不透明度"
+msgid "Background Transparency"
+msgstr "背景透明度"
 
 #: src/prefs/applicationFoldersDialog.js:241
-msgid "How opaque the folder icon background is"
-msgstr "文件夹图标背景的不透明程度"
+msgid "How see-through the folder icon background is"
+msgstr "文件夹图标背景的透明程度"
 
 #: src/prefs/applicationFoldersDialog.js:248
 msgid "Border Color"
 msgstr "边框颜色"
 
 #: src/prefs/applicationFoldersDialog.js:252
-msgid "Border Opacity"
-msgstr "边框不透明度"
+msgid "Border Transparency"
+msgstr "边框透明度"
 
 #: src/prefs/applicationFoldersDialog.js:253
-msgid "How opaque the folder icon border is"
-msgstr "文件夹图标边框的不透明程度"
+msgid "How see-through the folder icon border is"
+msgstr "文件夹图标边框的透明程度"
 
 #: src/prefs/applicationFoldersDialog.js:260
 msgid "Popup"
@@ -4220,7 +4220,7 @@ msgid "Untitled Window"
 msgstr "无标题窗口"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
+#: src/taskbar/taskbarController.js:1572 src/taskbar/taskbarController.js:1574
 msgid "running"
 msgstr "正在运行"
 

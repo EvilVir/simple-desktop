@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 13:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -453,11 +453,11 @@ msgid "Background Color"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:240
-msgid "Background Opacity"
+msgid "Background Transparency"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:241
-msgid "How opaque the folder icon background is"
+msgid "How see-through the folder icon background is"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:248
@@ -465,11 +465,11 @@ msgid "Border Color"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:252
-msgid "Border Opacity"
+msgid "Border Transparency"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:253
-msgid "How opaque the folder icon border is"
+msgid "How see-through the folder icon border is"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:260
@@ -4207,7 +4207,7 @@ msgid "Untitled Window"
 msgstr ""
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
+#: src/taskbar/taskbarController.js:1572 src/taskbar/taskbarController.js:1574
 msgid "running"
 msgstr ""
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 13:33+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -386,7 +386,9 @@ msgstr "Aktionen"
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
-msgstr "Fensteraktion führt die Klickaktion für Anwendungen auf den Fenstern aller Anwendungen im Ordner aus."
+msgstr ""
+"Fensteraktion führt die Klickaktion für Anwendungen auf den Fenstern aller "
+"Anwendungen im Ordner aus."
 
 #: src/prefs/applicationFoldersDialog.js:159
 msgid "Left Click"
@@ -406,7 +408,8 @@ msgstr "Dauer des langen Klicks"
 
 #: src/prefs/applicationFoldersDialog.js:168
 msgid "How long to hold before the long left click runs"
-msgstr "Wie lange gedrückt werden muss, bis der lange Linksklick ausgeführt wird"
+msgstr ""
+"Wie lange gedrückt werden muss, bis der lange Linksklick ausgeführt wird"
 
 #: src/prefs/applicationFoldersDialog.js:173
 msgid "Middle Click"
@@ -430,7 +433,8 @@ msgstr "Verzögerung beim Darüberfahren"
 
 #: src/prefs/applicationFoldersDialog.js:183
 msgid "How long the pointer rests on the folder before the action runs"
-msgstr "Wie lange der Zeiger auf dem Ordner verweilt, bis die Aktion ausgeführt wird"
+msgstr ""
+"Wie lange der Zeiger auf dem Ordner verweilt, bis die Aktion ausgeführt wird"
 
 #: src/prefs/applicationFoldersDialog.js:190
 msgid "When No Apps Are Running"
@@ -438,7 +442,9 @@ msgstr "Wenn keine Apps laufen"
 
 #: src/prefs/applicationFoldersDialog.js:191
 msgid "Used by Window Action when no app in the folder has a window."
-msgstr "Wird von der Fensteraktion verwendet, wenn keine App im Ordner ein Fenster hat."
+msgstr ""
+"Wird von der Fensteraktion verwendet, wenn keine App im Ordner ein Fenster "
+"hat."
 
 #: src/prefs/applicationFoldersDialog.js:195
 msgid "Open First App"
@@ -470,24 +476,24 @@ msgid "Background Color"
 msgstr "Hintergrundfarbe"
 
 #: src/prefs/applicationFoldersDialog.js:240
-msgid "Background Opacity"
-msgstr "Hintergrunddeckkraft"
+msgid "Background Transparency"
+msgstr "Hintergrundtransparenz"
 
 #: src/prefs/applicationFoldersDialog.js:241
-msgid "How opaque the folder icon background is"
-msgstr "Wie deckend der Hintergrund des Ordnersymbols ist"
+msgid "How see-through the folder icon background is"
+msgstr "Wie durchsichtig der Hintergrund des Ordnersymbols ist"
 
 #: src/prefs/applicationFoldersDialog.js:248
 msgid "Border Color"
 msgstr "Rahmenfarbe"
 
 #: src/prefs/applicationFoldersDialog.js:252
-msgid "Border Opacity"
-msgstr "Rahmendeckkraft"
+msgid "Border Transparency"
+msgstr "Randtransparenz"
 
 #: src/prefs/applicationFoldersDialog.js:253
-msgid "How opaque the folder icon border is"
-msgstr "Wie deckend der Rahmen des Ordnersymbols ist"
+msgid "How see-through the folder icon border is"
+msgstr "Wie durchsichtig der Rahmen des Ordnersymbols ist"
 
 #: src/prefs/applicationFoldersDialog.js:260
 msgid "Popup"
@@ -4459,7 +4465,7 @@ msgid "Untitled Window"
 msgstr "Unbenanntes Fenster"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
+#: src/taskbar/taskbarController.js:1572 src/taskbar/taskbarController.js:1574
 msgid "running"
 msgstr "läuft"
 

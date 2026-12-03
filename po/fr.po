@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 13:33+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -384,7 +384,9 @@ msgstr "Actions"
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
-msgstr "Action sur les fenêtres exécute l'action de clic des applications sur les fenêtres de toutes les applications du dossier."
+msgstr ""
+"Action sur les fenêtres exécute l'action de clic des applications sur les "
+"fenêtres de toutes les applications du dossier."
 
 #: src/prefs/applicationFoldersDialog.js:159
 msgid "Left Click"
@@ -428,7 +430,9 @@ msgstr "Délai de survol"
 
 #: src/prefs/applicationFoldersDialog.js:183
 msgid "How long the pointer rests on the folder before the action runs"
-msgstr "Durée pendant laquelle le pointeur reste sur le dossier avant l'exécution de l'action"
+msgstr ""
+"Durée pendant laquelle le pointeur reste sur le dossier avant l'exécution de "
+"l'action"
 
 #: src/prefs/applicationFoldersDialog.js:190
 msgid "When No Apps Are Running"
@@ -436,7 +440,9 @@ msgstr "Quand aucune application n'est en cours d'exécution"
 
 #: src/prefs/applicationFoldersDialog.js:191
 msgid "Used by Window Action when no app in the folder has a window."
-msgstr "Utilisé par Action sur les fenêtres quand aucune application du dossier n'a de fenêtre."
+msgstr ""
+"Utilisé par Action sur les fenêtres quand aucune application du dossier n'a "
+"de fenêtre."
 
 #: src/prefs/applicationFoldersDialog.js:195
 msgid "Open First App"
@@ -468,24 +474,24 @@ msgid "Background Color"
 msgstr "Couleur d'arrière-plan"
 
 #: src/prefs/applicationFoldersDialog.js:240
-msgid "Background Opacity"
-msgstr "Opacité de l'arrière-plan"
+msgid "Background Transparency"
+msgstr "Transparence de l'arrière-plan"
 
 #: src/prefs/applicationFoldersDialog.js:241
-msgid "How opaque the folder icon background is"
-msgstr "Opacité de l'arrière-plan de l'icône du dossier"
+msgid "How see-through the folder icon background is"
+msgstr "Degré de transparence de l'arrière-plan de l'icône du dossier"
 
 #: src/prefs/applicationFoldersDialog.js:248
 msgid "Border Color"
 msgstr "Couleur de la bordure"
 
 #: src/prefs/applicationFoldersDialog.js:252
-msgid "Border Opacity"
-msgstr "Opacité de la bordure"
+msgid "Border Transparency"
+msgstr "Transparence de la bordure"
 
 #: src/prefs/applicationFoldersDialog.js:253
-msgid "How opaque the folder icon border is"
-msgstr "Opacité de la bordure de l'icône du dossier"
+msgid "How see-through the folder icon border is"
+msgstr "Degré de transparence de la bordure de l'icône du dossier"
 
 #: src/prefs/applicationFoldersDialog.js:260
 msgid "Popup"
@@ -4494,7 +4500,7 @@ msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
+#: src/taskbar/taskbarController.js:1572 src/taskbar/taskbarController.js:1574
 msgid "running"
 msgstr "En cours d’exécution"
 

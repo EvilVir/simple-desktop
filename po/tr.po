@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 10:23+0100\n"
+"POT-Creation-Date: 2026-12-03 13:33+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -378,7 +378,9 @@ msgstr "Eylemler"
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
-msgstr "Pencere Eylemi, uygulama tıklama eylemini klasördeki tüm uygulamaların pencereleri üzerinde çalıştırır."
+msgstr ""
+"Pencere Eylemi, uygulama tıklama eylemini klasördeki tüm uygulamaların "
+"pencereleri üzerinde çalıştırır."
 
 #: src/prefs/applicationFoldersDialog.js:159
 msgid "Left Click"
@@ -430,7 +432,9 @@ msgstr "Çalışan Uygulama Yokken"
 
 #: src/prefs/applicationFoldersDialog.js:191
 msgid "Used by Window Action when no app in the folder has a window."
-msgstr "Klasördeki hiçbir uygulamanın penceresi yokken Pencere Eylemi tarafından kullanılır."
+msgstr ""
+"Klasördeki hiçbir uygulamanın penceresi yokken Pencere Eylemi tarafından "
+"kullanılır."
 
 #: src/prefs/applicationFoldersDialog.js:195
 msgid "Open First App"
@@ -462,24 +466,24 @@ msgid "Background Color"
 msgstr "Arka Plan Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:240
-msgid "Background Opacity"
-msgstr "Arka Plan Opaklığı"
+msgid "Background Transparency"
+msgstr "Arka Plan Saydamlığı"
 
 #: src/prefs/applicationFoldersDialog.js:241
-msgid "How opaque the folder icon background is"
-msgstr "Klasör simgesi arka planının ne kadar opak olduğu"
+msgid "How see-through the folder icon background is"
+msgstr "Klasör simgesi arka planının ne kadar saydam olduğu"
 
 #: src/prefs/applicationFoldersDialog.js:248
 msgid "Border Color"
 msgstr "Kenarlık Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:252
-msgid "Border Opacity"
-msgstr "Kenarlık Opaklığı"
+msgid "Border Transparency"
+msgstr "Kenarlık Saydamlığı"
 
 #: src/prefs/applicationFoldersDialog.js:253
-msgid "How opaque the folder icon border is"
-msgstr "Klasör simgesi kenarlığının ne kadar opak olduğu"
+msgid "How see-through the folder icon border is"
+msgstr "Klasör simgesi kenarlığının ne kadar saydam olduğu"
 
 #: src/prefs/applicationFoldersDialog.js:260
 msgid "Popup"
@@ -4353,7 +4357,7 @@ msgid "Untitled Window"
 msgstr "Adsız Pencere"
 
 #: src/taskbar/taskbarAppearanceController.js:709
-#: src/taskbar/taskbarController.js:1571 src/taskbar/taskbarController.js:1573
+#: src/taskbar/taskbarController.js:1572 src/taskbar/taskbarController.js:1574
 msgid "running"
 msgstr "çalışıyor"
 
