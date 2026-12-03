@@ -135,11 +135,6 @@ export class TaskbarAppFolderPopupController {
         const previews = this._getPreviewController();
         previews.hideTooltip(false);
         previews.hide();
-        // A popup opened by hover leaves the bar's hover animation running,
-        // so the popup follows it until a click keeps the popup open.
-        if (!this._reopening && !fromHover)
-            this._taskbarController.holdHoverAnimations();
-
         const surface = {
             sourceItem: item,
             folderApp,
@@ -179,6 +174,10 @@ export class TaskbarAppFolderPopupController {
         });
         surface.wrapper.grab_key_focus();
         this._connectOpenSignals(surface);
+        this._taskbarController.setHoverAnimationPopupLock(
+            item,
+            (x, y) => this.isPointerInPopupRegion(x, y)
+        );
     }
 
     close(animate = true) {
@@ -197,7 +196,7 @@ export class TaskbarAppFolderPopupController {
         this._clearFollow();
         this._clearRaisedSync();
         if (!this._reopening)
-            this._taskbarController.releaseHoverAnimations();
+            this._taskbarController.clearHoverAnimationPopupLock();
         // A popup that closes after the pointer moved on must not take the
         // preview or tooltip of the icon now under the pointer with it.
         const previews = this._getPreviewController();
@@ -332,11 +331,14 @@ export class TaskbarAppFolderPopupController {
             return Clutter.EVENT_STOP;
         }
 
+        if (type === Clutter.EventType.MOTION) {
+            this._resumeFollow(surface);
+            this._taskbarController.syncHoverAnimationPopupLock();
+        }
+
         if (surface.hoverOpened &&
             (type === Clutter.EventType.MOTION ||
                 type === Clutter.EventType.LEAVE)) {
-            if (type === Clutter.EventType.MOTION)
-                this._resumeFollow(surface);
             this._syncHoverClose(surface, event);
             return Clutter.EVENT_PROPAGATE;
         }
@@ -360,16 +362,13 @@ export class TaskbarAppFolderPopupController {
         return Clutter.EVENT_PROPAGATE;
     }
 
-    // The first click on a hover-opened popup keeps it open, and from then on
-    // it holds the bar's hover animation like a popup opened by click.
+    // The first click on a hover-opened popup keeps it open.
     _pin(surface) {
         if (!surface.hoverOpened)
             return;
 
         surface.hoverOpened = false;
         this._clearHoverClose(surface);
-        if (!this._reopening)
-            this._taskbarController.holdHoverAnimations();
     }
 
     // A popup opened by hovering closes shortly after the pointer has left
@@ -869,7 +868,7 @@ export class TaskbarAppFolderPopupController {
 
                 const rect = this._taskbarController.getHoverAnimationIconRect(
                     surface.sourceItem
-                ) ?? (surface.hoverOpened ? this._restingRect(surface) : null);
+                ) ?? this._restingRect(surface);
                 const anchor = surface.anchorRect;
                 if (rect && ['x', 'y', 'width', 'height'].some(property =>
                     Math.abs(rect[property] - anchor[property]) >= 0.5)) {
@@ -1475,7 +1474,7 @@ export class TaskbarAppFolderPopupController {
         if (this._surface && hoverOpened)
             this._surface.hoverOpened = true;
         if (!this._surface)
-            this._taskbarController.releaseHoverAnimations();
+            this._taskbarController.clearHoverAnimationPopupLock();
     }
 
     _queueDestroy() {

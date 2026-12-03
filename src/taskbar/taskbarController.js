@@ -987,12 +987,16 @@ export class TaskbarController {
         this._iconHoverAnimationController.dropAnimations();
     }
 
-    holdHoverAnimations() {
-        this._iconHoverAnimationController.holdAnimations();
+    setHoverAnimationPopupLock(item, contains) {
+        this._iconHoverAnimationController.setPopupLock(item, contains);
     }
 
-    releaseHoverAnimations() {
-        this._iconHoverAnimationController.releaseAnimations();
+    clearHoverAnimationPopupLock() {
+        this._iconHoverAnimationController.clearPopupLock();
+    }
+
+    syncHoverAnimationPopupLock() {
+        this._iconHoverAnimationController.syncPopupLock();
     }
 
     getHoverAnimationIconRect(item) {
