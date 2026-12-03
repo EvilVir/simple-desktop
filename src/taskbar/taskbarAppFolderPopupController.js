@@ -41,6 +41,9 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-gradient-color',
     'app-folder-popup-gradient-direction',
     'app-folder-popup-transparency',
+    'app-folder-popup-border-custom-color-enabled',
+    'app-folder-popup-border-color',
+    'app-folder-popup-border-transparency',
 ]);
 const BLUR_SETTING_KEYS = Object.freeze([
     'app-folder-popup-blur-enabled',
@@ -163,6 +166,7 @@ export class TaskbarAppFolderPopupController {
             lastSize: null,
         };
         this._surface = surface;
+        this._syncIconHighlight(surface);
         this._buildSurface(surface);
         this._positionSurface(surface);
         this._followAnchor(surface);
@@ -188,6 +192,7 @@ export class TaskbarAppFolderPopupController {
         this._surface = null;
         this._clearHoverClose(surface);
         this._disconnectOpenSignals(surface);
+        this._setIconHighlightSuppressed(surface, false);
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
@@ -285,6 +290,11 @@ export class TaskbarAppFolderPopupController {
             () => this._syncTheme(surface),
             this
         );
+        this._settings.connectObject(
+            'changed::app-folder-keep-icon-highlight',
+            () => this._syncIconHighlight(surface),
+            this
+        );
         for (const key of BLUR_SETTING_KEYS) {
             this._settings.connectObject(
                 `changed::${key}`,
@@ -307,6 +317,23 @@ export class TaskbarAppFolderPopupController {
         this._taskbarController.getAppFolderModel().disconnectObject(this);
         surface.folderApp.disconnectObject(this);
         surface.sourceItem.disconnectObject(this);
+    }
+
+    _syncIconHighlight(surface) {
+        this._setIconHighlightSuppressed(
+            surface,
+            !this._settings.get_boolean('app-folder-keep-icon-highlight')
+        );
+    }
+
+    _setIconHighlightSuppressed(surface, suppressed) {
+        const item = surface.sourceItem;
+        if (!item || Boolean(item._taskbarHighlightSuppressed) === suppressed)
+            return;
+
+        item._taskbarHighlightSuppressed = suppressed;
+        if (item.get_stage())
+            this._taskbarController.syncAppFolderMemberHighlight(item);
     }
 
     // A reorder made in the popup already shows the new order, so only other
@@ -540,6 +567,8 @@ export class TaskbarAppFolderPopupController {
             this._scaleMemberIcon(surface, item);
             item._taskbarAppFolderPopupRect = () =>
                 this._previewAnchorRect(surface, item);
+            item._taskbarAppFolderTooltipRect = () =>
+                this._memberTooltipRect(surface, item);
             const cell = this._createCell(surface, item, app);
             surface.members.push({
                 item,
@@ -701,6 +730,12 @@ export class TaskbarAppFolderPopupController {
                 ? 'simple-taskbar-app-folder-popup-light'
                 : 'simple-taskbar-app-folder-popup-dark'
         );
+        surface.content.set_style(
+            this._backgroundStyle(light) + this._borderStyle()
+        );
+    }
+
+    _backgroundStyle(light) {
         const opacity = 1 - Math.clamp(
             this._settings.get_int('app-folder-popup-transparency'),
             0,
@@ -724,29 +759,48 @@ export class TaskbarAppFolderPopupController {
                 if (gradientParsed && this._settings.get_boolean(
                     'app-folder-popup-gradient-enabled'
                 )) {
-                    surface.content.set_style(gradientBackgroundStyle(
+                    return gradientBackgroundStyle(
                         this._settings.get_string(
                             'app-folder-popup-gradient-direction'
                         ),
                         rgba(color),
                         rgba(gradientColor)
-                    ));
-                    return;
+                    );
                 }
 
-                surface.content.set_style(
-                    `background-color: ${rgba(color)};`
-                );
-                return;
+                return `background-color: ${rgba(color)};`;
             }
         }
 
         const [start, end] = light ? LIGHT_GRADIENT : DARK_GRADIENT;
-        surface.content.set_style(gradientBackgroundStyle(
+        return gradientBackgroundStyle(
             'vertical',
             `rgba(${start}, ${opacity.toFixed(3)})`,
             `rgba(${end}, ${opacity.toFixed(3)})`
-        ));
+        );
+    }
+
+    // Without a custom color the theme border from the stylesheet is kept.
+    _borderStyle() {
+        if (!this._settings.get_boolean(
+            'app-folder-popup-border-custom-color-enabled'
+        ))
+            return '';
+
+        const [parsed, color] = Cogl.Color.from_string(
+            this._settings.get_string('app-folder-popup-border-color')
+        );
+        if (!parsed)
+            return '';
+
+        const opacity = 1 - Math.clamp(
+            this._settings.get_int('app-folder-popup-border-transparency'),
+            0,
+            100
+        ) / 100;
+        const alpha = color.alpha / 255 * opacity;
+        return `border-color: rgba(${color.red}, ${color.green}, ` +
+            `${color.blue}, ${alpha.toFixed(3)});`;
     }
 
     _syncBlur(surface) {
@@ -949,6 +1003,39 @@ export class TaskbarAppFolderPopupController {
         return position === 'top' || position === 'bottom'
             ? {x: itemX, y, width: itemWidth, height}
             : {x, y: itemY, width, height: itemHeight};
+    }
+
+    // The rect the hovered member has once its hover zoom and lift are done,
+    // so its tooltip sits right next to the enlarged icon.
+    _memberTooltipRect(surface, item) {
+        const slot = item._taskbarSlot ?? item;
+        if (surface !== this._surface || !slot.get_stage())
+            return null;
+
+        const [slotX, slotY] = slot.get_transformed_position();
+        const [slotWidth, slotHeight] = slot.get_transformed_size();
+        const zoom = surface.hoverZoom
+            ? this._settings.get_int('app-folder-popup-hover-zoom') / 100
+            : 1;
+        const width = slotWidth * zoom;
+        const height = slotHeight * zoom;
+        const rect = {
+            x: slotX + (slotWidth - width) / 2,
+            y: slotY + (slotHeight - height) / 2,
+            width,
+            height,
+        };
+        if (surface.hoverLift) {
+            const position = panelPosition(this._settings);
+            const sign = position === 'bottom' || position === 'right' ? -1 : 1;
+            const lift = sign *
+                this._settings.get_int('app-folder-popup-hover-lift');
+            if (position === 'left' || position === 'right')
+                rect.x += lift;
+            else
+                rect.y += lift;
+        }
+        return rect;
     }
 
     _animationState(style) {
@@ -1526,6 +1613,7 @@ export class TaskbarAppFolderPopupController {
                     dragSignals.draggable.disconnect(id);
             }
             item._taskbarAppFolderPopupRect = null;
+            item._taskbarAppFolderTooltipRect = null;
             this._taskbarController.destroyAppFolderMemberItem(item);
         }
         surface.members = [];
