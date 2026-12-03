@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 14:51+0100\n"
+"POT-Creation-Date: 2026-12-03 17:27+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Italian\n"
@@ -904,8 +904,8 @@ msgid "Choose which applications appear and how they are grouped and indicated"
 msgstr "Scegli quali applicazioni visualizzare e come raggrupparle e indicarle"
 
 #: src/prefs/applicationIconsGroup.js:252
-#: src/prefs/pinnedApplicationBehaviorDialog.js:26
-#: src/prefs/pinnedApplicationBehaviorDialog.js:37
+#: src/prefs/pinnedApplicationBehaviorDialog.js:27
+#: src/prefs/pinnedApplicationBehaviorDialog.js:38
 msgid "Pinned Application Behavior"
 msgstr "Comportamento delle applicazioni bloccate"
 
@@ -1744,46 +1744,46 @@ msgid "Longer labels are shortened with an ellipsis"
 msgstr ""
 "Le etichette più lunghe vengono accorciate con i puntini di sospensione"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:44
+#: src/prefs/pinnedApplicationBehaviorDialog.js:45
 msgid "Pinned and Running Applications"
 msgstr "Applicazioni bloccate e in esecuzione"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:45
+#: src/prefs/pinnedApplicationBehaviorDialog.js:46
 msgid "Control which applications appear on the taskbar"
 msgstr ""
 "Controlla quali applicazioni visualizzare nella barra delle applicazioni"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:50
+#: src/prefs/pinnedApplicationBehaviorDialog.js:51
 msgid "Hide Pinned Applications"
 msgstr "Nascondi applicazioni bloccate"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:52
+#: src/prefs/pinnedApplicationBehaviorDialog.js:53
 msgid "Show pinned taskbar applications only while they are running"
 msgstr ""
 "Mostra le applicazioni bloccate nella barra delle applicazioni solo mentre "
 "sono in esecuzione"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:59
+#: src/prefs/pinnedApplicationBehaviorDialog.js:60
 msgid "Hide Pinned Applications on Secondary Monitors"
 msgstr "Nascondi le applicazioni bloccate sui monitor secondari"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:61
+#: src/prefs/pinnedApplicationBehaviorDialog.js:62
 msgid "Show pinned applications only on the primary monitor"
 msgstr "Mostra le applicazioni bloccate solo sul monitor principale"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:68
+#: src/prefs/pinnedApplicationBehaviorDialog.js:69
 msgid "Hide Unpinned Applications"
 msgstr "Nascondi le applicazioni non bloccate"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:70
+#: src/prefs/pinnedApplicationBehaviorDialog.js:71
 msgid "Show only pinned applications and their running windows"
 msgstr "Mostra solo le applicazioni bloccate e le relative finestre aperte"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:77
+#: src/prefs/pinnedApplicationBehaviorDialog.js:78
 msgid "Use Pinned Apps as Application Launchers"
 msgstr "Usa le applicazioni bloccate come lanciatori"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:79
+#: src/prefs/pinnedApplicationBehaviorDialog.js:80
 msgid ""
 "Keep pinned applications as launchers and show running applications "
 "separately"
@@ -1791,11 +1791,11 @@ msgstr ""
 "Mantieni le applicazioni bloccate come lanciatori e mostra separatamente "
 "quelle in esecuzione"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:86
+#: src/prefs/pinnedApplicationBehaviorDialog.js:87
 msgid "Keep Pinned Application Windows Together"
 msgstr "Mantieni unite le finestre delle applicazioni bloccate"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:88
+#: src/prefs/pinnedApplicationBehaviorDialog.js:89
 msgid ""
 "Show every window of a pinned application beside it instead of with the "
 "running applications, when Combine Application Windows is Only When Full or "
@@ -1805,13 +1805,22 @@ msgstr ""
 "le applicazioni in esecuzione, quando «Combina finestre delle applicazioni» "
 "è impostato su «Solo quando piena» o «Mai»"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:94
+#: src/prefs/pinnedApplicationBehaviorDialog.js:95
 msgid "Super+Number Shortcuts"
 msgstr "Scorciatoie Super+numero"
 
-#: src/prefs/pinnedApplicationBehaviorDialog.js:95
+#: src/prefs/pinnedApplicationBehaviorDialog.js:96
 msgid "Open pinned applications with Super+1 through Super+9"
 msgstr "Apri le applicazioni bloccate con i tasti da Super+1 a Super+9"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:100
+msgid "Keep Pinned Apps in Apps Grid"
+msgstr "Mantieni le applicazioni bloccate nella griglia"
+
+#: src/prefs/pinnedApplicationBehaviorDialog.js:101
+msgid "Also show pinned applications in the Apps grid."
+msgstr ""
+"Mostra le applicazioni bloccate anche nella griglia delle applicazioni."
 
 #: src/prefs/dockAppearanceGroup.js:91
 msgid "Dynamic Dock"
@@ -4185,20 +4194,11 @@ msgstr "Righe griglia applicazioni"
 msgid "Applications down each page"
 msgstr "Applicazioni per colonna in ogni pagina"
 
-#: src/prefs/appGridGroup.js:55
-msgid "Keep Pinned Apps in Apps Grid"
-msgstr "Mantieni le applicazioni bloccate nella griglia"
-
-#: src/prefs/appGridGroup.js:56
-msgid "Also show pinned applications in the Apps grid."
-msgstr ""
-"Mostra le applicazioni bloccate anche nella griglia delle applicazioni."
-
-#: src/prefs/appGridGroup.js:63
+#: src/prefs/appGridGroup.js:58
 msgid "Applies to the GNOME app grid in every mode"
 msgstr "Si applica alla griglia applicazioni di GNOME in ogni modalità"
 
-#: src/prefs/appGridGroup.js:64
+#: src/prefs/appGridGroup.js:59
 msgid "V-Shell manages the app grid while it is enabled"
 msgstr "V-Shell gestisce la griglia applicazioni finché è abilitato"
 
