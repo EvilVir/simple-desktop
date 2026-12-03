@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
+
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -9,6 +14,32 @@ import {
     FileManagerPlacesSection,
     supportsFileManagerPlaces,
 } from '../integration/fileManagerPlacesSection.js';
+import {normalizePopupMenuSeparators} from '../popupMenuUtils.js';
+
+const WORKSPACE_RIGHT = 1;
+const WORKSPACE_LEFT = -1;
+
+function canStick(window) {
+    return !window.is_always_on_all_workspaces();
+}
+
+function canChangeWorkspace(window) {
+    return canStick(window) &&
+        (!Meta.prefs_get_workspaces_only_on_primary() ||
+            window.is_on_primary_monitor());
+}
+
+function neighborWorkspaceIndex(window, direction) {
+    const workspace = window.get_workspace();
+    if (!workspace || window.is_on_all_workspaces() ||
+        !canChangeWorkspace(window))
+        return -1;
+
+    const index = workspace.index() + direction;
+    return index >= 0 && index < global.workspace_manager.get_n_workspaces()
+        ? index
+        : -1;
+}
 
 export class TaskbarAppMenu extends AppMenu {
     constructor(sourceActor, side, params = {}) {
@@ -51,11 +82,305 @@ export class TaskbarAppMenu extends AppMenu {
         this._removeFromAppFolderItem = null;
         if (this._appFolderModel)
             this._addAppFolderItems();
+
+        this._appMenuSettings = params.appMenuSettings ?? null;
+        this._windowManagementItem = null;
+        this._alwaysOnTopItem = null;
+        this._alwaysOnVisibleWorkspaceItem = null;
+        this._moveRightItem = null;
+        this._moveLeftItem = null;
+        this._killProcessItem = null;
+        this._syncingWindowManagement = false;
+        this._trackedWindows = new Set();
+        this._normalizeLaterId = 0;
+        if (this._appMenuSettings) {
+            this._addWindowManagementItems();
+            this._addKillProcessItem();
+            this._updateDetailsVisibility();
+            this._appMenuSettings.connectObject(
+                'changed::app-menu-window-management-enabled',
+                () => this._refreshWhileOpen(),
+                'changed::app-menu-kill-process-enabled',
+                () => this._refreshWhileOpen(),
+                'changed::app-menu-app-details-enabled',
+                () => this._refreshWhileOpen(),
+                this
+            );
+            global.workspace_manager.connectObject(
+                'workspace-added', () => this._refreshWhileOpen(),
+                'workspace-removed', () => this._refreshWhileOpen(),
+                'notify::n-workspaces', () => this._refreshWhileOpen(),
+                this
+            );
+        }
     }
 
     open(animate) {
         this._syncAppFolderItems();
+        if (this._appMenuSettings) {
+            this._updateDetailsVisibility();
+            this._syncAppMenuItems();
+        }
         super.open(animate);
+        if (this._appMenuSettings)
+            this._normalizeSeparators();
+    }
+
+    _refreshWhileOpen() {
+        if (!this.isOpen)
+            return;
+
+        this._updateDetailsVisibility();
+        this._syncAppMenuItems();
+    }
+
+    _normalizeSeparators() {
+        this._watchItemVisibility(this);
+        normalizePopupMenuSeparators(this);
+    }
+
+    _watchItemVisibility(menu) {
+        for (const item of menu._getMenuItems()) {
+            if (item instanceof PopupMenu.PopupSeparatorMenuItem)
+                continue;
+
+            const actor = item instanceof PopupMenu.PopupMenuSection
+                ? item.actor
+                : item;
+            actor.disconnectObject(this);
+            actor.connectObject('notify::visible',
+                () => this._queueNormalize(), this);
+            if (item instanceof PopupMenu.PopupMenuSection)
+                this._watchItemVisibility(item);
+        }
+    }
+
+    _queueNormalize() {
+        if (this._normalizeLaterId || this._destroying)
+            return;
+
+        this._normalizeLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._normalizeLaterId = 0;
+                this._normalizeSeparators();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _addWindowManagementItems() {
+        const index = this._getMenuItems().indexOf(this._closeWindowItem);
+        this._windowManagementItem = new PopupMenu.PopupSubMenuMenuItem(
+            _('Window management')
+        );
+        this.addMenuItem(this._windowManagementItem, index);
+        this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(), index + 1);
+
+        const subMenu = this._windowManagementItem.menu;
+        this._alwaysOnTopItem = new PopupMenu.PopupSwitchMenuItem(
+            _('Always on Top'),
+            false
+        );
+        this._alwaysOnTopItem.connect('toggled', (_item, state) => {
+            if (this._syncingWindowManagement)
+                return;
+
+            for (const window of this._windowManagementTargets()) {
+                if (state)
+                    window.make_above();
+                else
+                    window.unmake_above();
+            }
+        });
+        subMenu.addMenuItem(this._alwaysOnTopItem);
+
+        this._alwaysOnVisibleWorkspaceItem = new PopupMenu.PopupSwitchMenuItem(
+            _('Always on Visible Workspace'),
+            false
+        );
+        this._alwaysOnVisibleWorkspaceItem.connect('toggled', (_item, state) => {
+            if (this._syncingWindowManagement)
+                return;
+
+            for (const window of this._windowManagementTargets()) {
+                if (!canStick(window))
+                    continue;
+
+                if (state)
+                    window.stick();
+                else
+                    window.unstick();
+            }
+            this._syncWindowManagementItems();
+        });
+        subMenu.addMenuItem(this._alwaysOnVisibleWorkspaceItem);
+
+        this._moveLeftItem = subMenu.addAction(
+            _('Move to Workspace on the Left'),
+            () => this._moveToNeighborWorkspace(WORKSPACE_LEFT)
+        );
+        this._moveRightItem = subMenu.addAction(
+            _('Move to Workspace on the Right'),
+            () => this._moveToNeighborWorkspace(WORKSPACE_RIGHT)
+        );
+    }
+
+    _addKillProcessItem() {
+        this._killProcessItem = this.addAction(
+            _('Kill Process'),
+            () => this._killProcesses()
+        );
+        this.moveMenuItem(
+            this._killProcessItem,
+            this._getMenuItems().indexOf(this._quitItem)
+        );
+    }
+
+    _windowManagementTargets() {
+        const targetWindow = this._targetWindow;
+        if (targetWindow) {
+            return targetWindow.get_compositor_private() !== null
+                ? [targetWindow]
+                : [];
+        }
+
+        return this._app ? this._getInterestingWindows(this._app) : [];
+    }
+
+    _syncAppMenuItems() {
+        if (!this._appMenuSettings)
+            return;
+
+        this._syncWindowManagementItems();
+        this._syncKillProcessItem();
+        this._normalizeSeparators();
+    }
+
+    _syncWindowManagementItems() {
+        const windows = this._windowManagementTargets();
+        this._trackWindows(windows);
+        const enabled = this._appMenuSettings.get_boolean(
+            'app-menu-window-management-enabled'
+        );
+        this._windowManagementItem.visible = enabled && windows.length > 0;
+        if (!this._windowManagementItem.visible) {
+            this._windowManagementItem.menu.close();
+            return;
+        }
+
+        const workspaceWindows = windows.filter(canStick);
+        this._syncingWindowManagement = true;
+        this._alwaysOnTopItem.setToggleState(
+            windows.every(window => window.is_above())
+        );
+        this._alwaysOnVisibleWorkspaceItem.visible =
+            workspaceWindows.length > 0;
+        this._alwaysOnVisibleWorkspaceItem.setToggleState(
+            workspaceWindows.length > 0 &&
+            workspaceWindows.every(window => window.is_on_all_workspaces())
+        );
+        this._syncingWindowManagement = false;
+        this._moveRightItem.visible = windows.some(window =>
+            neighborWorkspaceIndex(window, WORKSPACE_RIGHT) >= 0);
+        this._moveLeftItem.visible = windows.some(window =>
+            neighborWorkspaceIndex(window, WORKSPACE_LEFT) >= 0);
+    }
+
+    _trackWindows(windows) {
+        for (const window of this._trackedWindows) {
+            if (!windows.includes(window))
+                window.disconnectObject(this);
+        }
+        for (const window of windows) {
+            if (this._trackedWindows.has(window))
+                continue;
+
+            window.connectObject(
+                'workspace-changed', () => this._refreshWhileOpen(),
+                'notify::on-all-workspaces', () => this._refreshWhileOpen(),
+                this
+            );
+        }
+        this._trackedWindows = new Set(windows);
+    }
+
+    _moveToNeighborWorkspace(direction) {
+        // Destinations are computed before anything moves, and a transient
+        // moves together with its root, so each group is moved only once.
+        const moves = [];
+        const roots = new Set();
+        for (const window of this._windowManagementTargets()) {
+            const index = neighborWorkspaceIndex(window, direction);
+            const root = window.find_root_ancestor() ?? window;
+            if (index < 0 || roots.has(root))
+                continue;
+
+            roots.add(root);
+            moves.push([window, index]);
+        }
+        for (const [window, index] of moves)
+            window.change_workspace_by_index(index, false);
+    }
+
+    _killProcessIds() {
+        const shellPid = new Gio.Credentials().get_unix_pid();
+        const tracker = Shell.WindowTracker.get_default();
+        const pids = this._windowManagementTargets()
+            .filter(window => window.get_compositor_private() !== null &&
+                tracker.get_window_app(window) === this._app)
+            .map(window => window.get_pid())
+            .filter(pid => pid > 0 && pid !== shellPid);
+        return [...new Set(pids)];
+    }
+
+    _syncKillProcessItem() {
+        this._killProcessItem.visible = this._appMenuSettings.get_boolean(
+            'app-menu-kill-process-enabled'
+        ) && this._killProcessIds().length > 0;
+    }
+
+    _killProcesses() {
+        if (!this._appMenuSettings?.get_boolean(
+            'app-menu-kill-process-enabled'))
+            return;
+
+        // GJS has no pidfd or kill(2) binding, so a PID cannot be pinned to
+        // its process. The PIDs are re-derived from live windows right before
+        // spawning to keep the reuse window as small as possible.
+        const pids = this._killProcessIds();
+        if (pids.length === 0)
+            return;
+
+        // Meta.Window.kill() only disconnects Wayland clients instead of
+        // ending their process.
+        try {
+            const process = Gio.Subprocess.new(
+                ['kill', '-KILL', '--', ...pids.map(String)],
+                Gio.SubprocessFlags.STDERR_SILENCE
+            );
+            process.wait_check_async(null, (proc, result) => {
+                try {
+                    proc.wait_check_finish(result);
+                } catch (error) {
+                    console.warn(
+                        `Simple Taskbar: Kill Process failed: ${error.message}`
+                    );
+                }
+            });
+        } catch (error) {
+            logError(error, 'Unable to kill process');
+        }
+    }
+
+    _updateDetailsVisibility() {
+        super._updateDetailsVisibility();
+        if (!this._appMenuSettings)
+            return;
+
+        if (!this._appMenuSettings.get_boolean('app-menu-app-details-enabled'))
+            this._detailsItem.visible = false;
+        this._normalizeSeparators();
     }
 
     _addAppFolderItems() {
@@ -117,15 +442,18 @@ export class TaskbarAppMenu extends AppMenu {
     _updateWindowsSection() {
         super._updateWindowsSection();
         this._syncWindowCloseItems();
+        this._syncAppMenuItems();
     }
 
     _updateQuitItem() {
         super._updateQuitItem();
         this._syncWindowCloseItems();
+        this._syncAppMenuItems();
     }
 
     syncWindowScope() {
         this._syncWindowCloseItems();
+        this._syncAppMenuItems();
     }
 
     _syncWindowCloseItems() {
@@ -155,6 +483,23 @@ export class TaskbarAppMenu extends AppMenu {
     }
 
     destroy() {
+        this._destroying = true;
+        if (this._normalizeLaterId) {
+            global.compositor.get_laters().remove(this._normalizeLaterId);
+            this._normalizeLaterId = 0;
+        }
+        this._appMenuSettings?.disconnectObject(this);
+        global.workspace_manager.disconnectObject(this);
+        for (const window of this._trackedWindows ?? [])
+            window.disconnectObject(this);
+        this._trackedWindows = null;
+        this._appMenuSettings = null;
+        this._windowManagementItem = null;
+        this._alwaysOnTopItem = null;
+        this._alwaysOnVisibleWorkspaceItem = null;
+        this._moveRightItem = null;
+        this._moveLeftItem = null;
+        this._killProcessItem = null;
         this._addToAppFolderItem = null;
         this._removeFromAppFolderItem = null;
         this._appFoldersEnabled = null;
