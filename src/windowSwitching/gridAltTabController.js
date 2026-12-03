@@ -79,32 +79,30 @@ export class GridAltTabController {
     _enableBindings() {
         this._switcherKeybindings.setGridHandler(this._systemHandler);
         this._removeRegisteredBindings();
-        const addForward = !this._switcherKeybindings.handlesAccelerators(
+        const forward = this._switcherKeybindings.uncoveredAccelerators(
             this._settings.get_strv(FORWARD_BINDING), false);
-        const addBackward = !this._switcherKeybindings.handlesAccelerators(
+        const backward = this._switcherKeybindings.uncoveredAccelerators(
             this._settings.get_strv(BACKWARD_BINDING), true);
 
-        if (addForward) {
-            this._forwardAction = Main.wm.addKeybinding(
-                FORWARD_BINDING,
-                this._settings,
-                Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-                Shell.ActionMode.NORMAL,
-                this._startSwitcher.bind(this, false)
-            );
-        }
-        if (addBackward) {
-            this._backwardAction = Main.wm.addKeybinding(
-                BACKWARD_BINDING,
-                this._settings,
-                Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-                Shell.ActionMode.NORMAL,
-                this._startSwitcher.bind(this, true)
-            );
-        }
+        this._forwardAction = this._switcherKeybindings.addKeybinding(
+            FORWARD_BINDING,
+            this._settings,
+            forward,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL,
+            this._startSwitcher.bind(this, false)
+        );
+        this._backwardAction = this._switcherKeybindings.addKeybinding(
+            BACKWARD_BINDING,
+            this._settings,
+            backward,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL,
+            this._startSwitcher.bind(this, true)
+        );
 
-        if ((addForward && this._forwardAction === Meta.KeyBindingAction.NONE) ||
-            (addBackward && this._backwardAction === Meta.KeyBindingAction.NONE))
+        if ((forward.length > 0 && this._forwardAction === Meta.KeyBindingAction.NONE) ||
+            (backward.length > 0 && this._backwardAction === Meta.KeyBindingAction.NONE))
             this._removeRegisteredBindings();
     }
 
