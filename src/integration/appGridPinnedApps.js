@@ -41,15 +41,20 @@ export class AppGridPinnedApps {
 
         this._injectionManager = new SafeInjectionManager();
         const controller = this;
-        // The grid, its folder views and its drag handlers all treat a
+        // The grid, its folder views and its reorder drags all treat a
         // favourite as "not part of the grid". Hiding the favourites only
         // while those methods run keeps the dash and the taskbar unaffected.
-        const hideFavorites = original => function (...args) {
+        // A drag that starts outside the grid (a dash favourite) keeps the
+        // stock placeholder and unpin-on-drop behaviour.
+        const hideFavorites = (original, sourceIndex = -1) => function (...args) {
+            if (sourceIndex >= 0 && !controller._isGridItem(args[sourceIndex]))
+                return original.apply(this, args);
+
             controller._ignoreFavorites++;
             try {
                 return original.apply(this, args);
             } finally {
-                controller._ignoreFavorites--;
+                controller._ignoreFavorites = Math.max(0, controller._ignoreFavorites - 1);
             }
         };
         const favorites = getAppFavorites();
@@ -62,8 +67,22 @@ export class AppGridPinnedApps {
                     : original.call(this, appId);
             }
         );
-        for (const method of ['_loadApps', '_onDragBegin', 'acceptDrop'])
-            this._injectionManager.overrideMethod(AppDisplay.prototype, method, hideFavorites);
+        this._injectionManager.overrideMethod(AppDisplay.prototype, '_loadApps', original => {
+            const hidden = hideFavorites(original);
+            return function (...args) {
+                const icons = hidden.apply(this, args);
+                const placeholderId = this._placeholder?.id;
+                // The placeholder stands in for the dragged app, so the real
+                // icon must not show next to it.
+                return placeholderId
+                    ? icons.filter(icon => icon === this._placeholder || icon.id !== placeholderId)
+                    : icons;
+            };
+        });
+        this._injectionManager.overrideMethod(
+            AppDisplay.prototype, '_onDragBegin', original => hideFavorites(original, 1));
+        this._injectionManager.overrideMethod(
+            AppDisplay.prototype, 'acceptDrop', original => hideFavorites(original, 0));
         this._injectionManager.overrideMethod(FolderView.prototype, '_loadApps', hideFavorites);
         this._redisplay();
     }
@@ -76,6 +95,14 @@ export class AppGridPinnedApps {
         this._injectionManager = null;
         this._ignoreFavorites = 0;
         this._redisplay();
+    }
+
+    _isGridItem(source) {
+        for (let actor = source; actor; actor = actor.get_parent?.()) {
+            if (actor instanceof AppDisplay || actor instanceof FolderView)
+                return true;
+        }
+        return false;
     }
 
     _redisplay() {
