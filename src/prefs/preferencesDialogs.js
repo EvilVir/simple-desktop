@@ -40,6 +40,7 @@ export function confirmReset(window, createSettings) {
             'start-menu-displaced-overlay-key',
             'spotlight-displaced-input-source-keys',
             'start-menu-pinned-apps',
+            'notification-badge-hidden-apps',
             'panel-profile-transition',
         ]);
         const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);

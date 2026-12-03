@@ -247,6 +247,7 @@ export class TaskbarItemInteractionController {
                 this._closeApp(targetApp, timestamp),
             getInterestingWindows: targetApp =>
                 this._getInterestingWindows(targetApp),
+            settings: this._settings,
             fileManagerPlacesApp: app,
             fileManagerPlacesEnabled: this._settings.get_boolean(
                 'nautilus-places-enabled'

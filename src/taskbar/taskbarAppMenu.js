@@ -2,8 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {NOTIFICATION_BADGE_HIDDEN_APPS_KEY} from '../shared/iconOverlaySettings.js';
 import {
     FileManagerPlacesSection,
     supportsFileManagerPlaces,
@@ -35,6 +37,26 @@ export class TaskbarAppMenu extends AppMenu {
         );
         this.moveMenuItem(this._closeWindowItem, quitIndex);
 
+        this._badgeSettings = params.settings ?? null;
+        this._badgeItem = null;
+        if (this._badgeSettings) {
+            this._badgeItem = new PopupMenu.PopupSwitchMenuItem(
+                _('Show Notification Badge'), true
+            );
+            this._badgeItem.connect('toggled', (_item, state) =>
+                this._setBadgeVisible(state));
+            this.addMenuItem(this._badgeItem);
+            this.moveMenuItem(
+                this._badgeItem,
+                this._getMenuItems().indexOf(this._toggleFavoriteItem) + 1
+            );
+            this._badgeSettings.connectObject(
+                'changed::show-notification-badges', () => this._syncBadgeItem(),
+                'changed::notification-badge-hidden-apps', () => this._syncBadgeItem(),
+                this
+            );
+        }
+
         this._placesSection = supportsFileManagerPlaces(
             params.fileManagerPlacesApp
         )
@@ -49,6 +71,33 @@ export class TaskbarAppMenu extends AppMenu {
         super.setApp(app);
         if (this._placesSection)
             this._placesSection.setApp(app);
+        this._syncBadgeItem();
+    }
+
+    _syncBadgeItem() {
+        if (!this._badgeItem)
+            return;
+
+        const appId = this._app?.get_id();
+        this._badgeItem.visible = Boolean(appId) &&
+            this._badgeSettings.get_boolean('show-notification-badges');
+        if (appId) {
+            this._badgeItem.setToggleState(
+                !this._badgeSettings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY).includes(appId)
+            );
+        }
+    }
+
+    _setBadgeVisible(visible) {
+        const appId = this._app?.get_id();
+        if (!appId)
+            return;
+
+        const hidden = this._badgeSettings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY)
+            .filter(id => id !== appId);
+        if (!visible)
+            hidden.push(appId);
+        this._badgeSettings.set_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY, hidden);
     }
 
     setFileManagerPlacesEnabled(enabled) {
@@ -97,6 +146,9 @@ export class TaskbarAppMenu extends AppMenu {
     }
 
     destroy() {
+        this._badgeSettings?.disconnectObject(this);
+        this._badgeSettings = null;
+        this._badgeItem = null;
         this._targetWindow = null;
         this._closeWindowItem = null;
         if (this._placesSection) {

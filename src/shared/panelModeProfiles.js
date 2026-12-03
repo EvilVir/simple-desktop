@@ -162,6 +162,7 @@ const MODE_SETTING_KEYS = new Set([
     'macos-dock-theme-enabled',
     'start-menu-displaced-overlay-key',
     'start-menu-pinned-apps',
+    'notification-badge-hidden-apps',
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
