@@ -5,7 +5,6 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gvc from 'gi://Gvc';
-import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -103,7 +102,6 @@ class PreviewMediaStrip extends St.BoxLayout {
     constructor({player, app, width}) {
         super({
             style_class: 'simple-taskbar-preview-media',
-            orientation: Clutter.Orientation.VERTICAL,
             x_align: Clutter.ActorAlign.CENTER,
             width,
             reactive: true,
@@ -119,17 +117,6 @@ class PreviewMediaStrip extends St.BoxLayout {
         this._lastUserChange = 0;
         this._pendingVolume = null;
         this._volumeSetId = 0;
-
-        this._title = new St.Label({
-            style_class: 'simple-taskbar-preview-media-title',
-        });
-        this._title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-        this.add_child(this._title);
-
-        const controls = new St.BoxLayout({
-            style_class: 'simple-taskbar-preview-media-controls',
-        });
-        this.add_child(controls);
 
         this._previousButton = this._createButton(
             'media-skip-backward-symbolic',
@@ -151,7 +138,7 @@ class PreviewMediaStrip extends St.BoxLayout {
             this._playButton,
             this._nextButton,
         ])
-            controls.add_child(button);
+            this.add_child(button);
 
         this._volumeBox = new St.BoxLayout({
             style_class: 'simple-taskbar-preview-media-volume',
@@ -178,7 +165,7 @@ class PreviewMediaStrip extends St.BoxLayout {
         });
         sliderBin.connect('event', (_actor, event) => this._slider.event(event, false));
         this._volumeBox.add_child(sliderBin);
-        controls.add_child(this._volumeBox);
+        this.add_child(this._volumeBox);
 
         this._sliderChangedId = this._slider.connect(
             'notify::value',
@@ -222,10 +209,6 @@ class PreviewMediaStrip extends St.BoxLayout {
 
     _syncPlayer() {
         const player = this._player;
-        const text = [player.title, player.artist].filter(Boolean).join(' - ');
-        this._title.text = text;
-        this._title.visible = text !== '';
-
         this._setSensitive(this._previousButton, player.canGoPrevious);
         this._setSensitive(this._nextButton, player.canGoNext);
         this._setSensitive(

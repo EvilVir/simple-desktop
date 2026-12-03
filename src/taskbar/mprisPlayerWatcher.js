@@ -118,18 +118,6 @@ export class MprisPlayer {
         return this._root?.Identity ?? '';
     }
 
-    get title() {
-        const title = this._player?.Metadata?.['xesam:title'];
-        return typeof title === 'string' ? title : '';
-    }
-
-    get artist() {
-        const artist = this._player?.Metadata?.['xesam:artist'];
-        if (Array.isArray(artist))
-            return artist.filter(name => typeof name === 'string').join(', ');
-        return typeof artist === 'string' ? artist : '';
-    }
-
     subscribe(owner, callback) {
         this._listeners.set(owner, callback);
     }
