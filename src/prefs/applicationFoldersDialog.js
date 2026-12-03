@@ -25,6 +25,7 @@ import {addSliderRow} from './sliderRow.js';
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-icon-style',
+    'app-folder-icon-padding',
     'app-folder-icon-background-color',
     'app-folder-icon-background-opacity',
     'app-folder-icon-border-color',
@@ -32,6 +33,8 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-layout',
     'app-folder-popup-animation',
     'app-folder-popup-hover-animation',
+    'app-folder-popup-show-app-names',
+    'app-folder-popup-show-folder-name',
     'app-folder-popup-custom-color-enabled',
     'app-folder-popup-color',
     'app-folder-popup-transparency',
@@ -52,6 +55,41 @@ function readFolders(settings) {
     return settings.get_strv(APP_FOLDERS_KEY)
         .filter(pinnedFolderIsValid)
         .map(decodePinnedFolder);
+}
+
+function folderStyle(settings, id) {
+    return readFolders(settings).find(folder => folder.id === id)?.style ?? '';
+}
+
+function updateFolder(settings, id, change) {
+    const values = settings.get_strv(APP_FOLDERS_KEY);
+    const updated = values.map(value => {
+        if (!pinnedFolderIsValid(value))
+            return value;
+
+        const folder = decodePinnedFolder(value);
+        if (folder.id !== id)
+            return value;
+
+        const {id: folderId, name, apps, ...fields} = change(folder);
+        return encodePinnedFolder(folderId, name, apps, fields);
+    });
+    if (updated.some((value, index) => value !== values[index]))
+        settings.set_strv(APP_FOLDERS_KEY, updated);
+}
+
+function iconStyleChoices() {
+    return [
+        {value: 'grid', label: _('Grid')},
+        {value: 'stack', label: _('Stack')},
+        {value: 'fan', label: _('Fan')},
+        {value: 'fan-pair', label: _('Fan (Two Icons)')},
+        {value: 'row', label: _('Row')},
+        {value: 'duo', label: _('Duo')},
+        {value: 'lead', label: _('Lead')},
+        {value: 'first', label: _('First Icon')},
+        {value: 'coverflow', label: _('Cover Flow')},
+    ];
 }
 
 function memberNames(folder) {
@@ -92,16 +130,15 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             key: 'app-folder-icon-style',
             title: _('Style'),
             subtitle: _('How the folder shows its applications on the panel'),
-            choices: [
-                {value: 'grid', label: _('Grid')},
-                {value: 'stack', label: _('Stack')},
-                {value: 'fan', label: _('Fan')},
-                {value: 'fan-pair', label: _('Fan (Two Icons)')},
-                {value: 'row', label: _('Row')},
-                {value: 'duo', label: _('Duo')},
-                {value: 'lead', label: _('Lead')},
-                {value: 'coverflow', label: _('Cover Flow')},
-            ],
+            choices: iconStyleChoices(),
+        }, connectSettings);
+        addSliderRow(iconGroup, settings, {
+            key: 'app-folder-icon-padding',
+            title: _('Padding'),
+            subtitle: _('Space between the folder icon edge and the applications'),
+            lower: 0,
+            upper: 30,
+            unit: '%',
         }, connectSettings);
         addColorRow(iconGroup, settings, {
             key: 'app-folder-icon-background-color',
@@ -163,6 +200,16 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 {value: 'highlight', label: _('Highlight')},
             ],
         }, connectSettings);
+        popupGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-show-app-names',
+            title: _('Show App Names'),
+            subtitle: _('Show the application names next to their icons'),
+        }));
+        popupGroup.add(createSwitchRow(settings, {
+            key: 'app-folder-popup-show-folder-name',
+            title: _('Show Folder Name'),
+            subtitle: _('Show the folder name at the top of the popup'),
+        }));
 
         const backgroundGroup = addGroup({
             title: _('Background'),
@@ -291,6 +338,19 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         });
         row.add_row(nameRow);
         row._nameRow = nameRow;
+
+        addComboRow(null, this._settings, {
+            key: APP_FOLDERS_KEY,
+            title: _('Icon Style'),
+            subtitle: _('Overrides the style set under Folder Icon'),
+            choices: [
+                {value: '', label: _('Default')},
+                ...iconStyleChoices(),
+            ],
+            getValue: () => folderStyle(this._settings, folder.id),
+            setValue: value => this._setFolderStyle(folder.id, value),
+            addRow: styleRow => row.add_row(styleRow),
+        }, this._dialogContent.connectSettings);
         return row;
     }
 
@@ -305,16 +365,16 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             return;
         }
 
-        settings.set_strv(APP_FOLDERS_KEY, settings.get_strv(APP_FOLDERS_KEY)
-            .map(value => {
-                if (!pinnedFolderIsValid(value))
-                    return value;
+        updateFolder(settings, id, folder => ({...folder, name}));
+    }
 
-                const folder = decodePinnedFolder(value);
-                return folder.id === id
-                    ? encodePinnedFolder(folder.id, name, folder.apps)
-                    : value;
-            }));
+    _setFolderStyle(id, style) {
+        const settings = this._settings;
+        if (!settings)
+            return;
+
+        updateFolder(settings, id, ({style: _style, ...folder}) =>
+            style ? {...folder, style} : folder);
     }
 
     _removeFolder(id) {

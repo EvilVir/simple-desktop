@@ -372,7 +372,8 @@ export class TaskbarAppearanceController {
     }
 
     _syncGlassHighlightState(item) {
-        const hovered = item.hover || item.has_style_pseudo_class('hover');
+        const hovered = !item._taskbarHoverHighlightHidden &&
+            (item.hover || item.has_style_pseudo_class('hover'));
         const hoverEnabled = this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );
@@ -442,7 +443,8 @@ export class TaskbarAppearanceController {
             );
         }
 
-        const hovered = item.hover || item.has_style_pseudo_class('hover');
+        const hovered = !item._taskbarHoverHighlightHidden &&
+            (item.hover || item.has_style_pseudo_class('hover'));
         const hoverEnabled = this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );

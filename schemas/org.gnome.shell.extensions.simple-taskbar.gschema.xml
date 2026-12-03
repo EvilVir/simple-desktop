@@ -1373,10 +1373,16 @@
         <choice value="row"/>
         <choice value="duo"/>
         <choice value="lead"/>
+        <choice value="first"/>
         <choice value="coverflow"/>
       </choices>
       <default>'grid'</default>
       <summary>Style of the application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-padding" type="i">
+      <range min="0" max="30"/>
+      <default>8</default>
+      <summary>Padding inside the application folder icon in percent of its size</summary>
     </key>
     <key name="app-folder-icon-background-color" type="s">
       <default>'rgb(255,255,255)'</default>
@@ -1424,6 +1430,14 @@
       </choices>
       <default>'zoom'</default>
       <summary>Hover animation of applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-show-app-names" type="b">
+      <default>true</default>
+      <summary>Show application names in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-show-folder-name" type="b">
+      <default>true</default>
+      <summary>Show the folder name in the folder popup</summary>
     </key>
     <key name="app-folder-popup-custom-color-enabled" type="b">
       <default>false</default>

@@ -20,6 +20,8 @@ import {panelUsesLightTheme} from '../themeUtils.js';
 const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-layout',
     'app-folder-popup-hover-animation',
+    'app-folder-popup-show-app-names',
+    'app-folder-popup-show-folder-name',
     'app-folder-popup-custom-color-enabled',
     'app-folder-popup-color',
     'app-folder-popup-transparency',
@@ -302,6 +304,9 @@ export class TaskbarAppFolderPopupController {
         );
         surface.layout = layout;
         surface.hoverAnimation = hoverAnimation;
+        surface.showAppNames = this._settings.get_boolean(
+            'app-folder-popup-show-app-names'
+        );
         surface.wrapper = new St.Widget({
             style_class: 'simple-taskbar-app-folder-popup',
             layout_manager: new Clutter.BinLayout(),
@@ -316,14 +321,22 @@ export class TaskbarAppFolderPopupController {
             x_expand: true,
             y_expand: true,
         });
-        const header = new St.Label({
-            style_class: 'simple-taskbar-app-folder-popup-header',
-            text: folderApp.get_name(),
-            x_align: layout === 'grid'
-                ? Clutter.ActorAlign.CENTER
-                : Clutter.ActorAlign.START,
-        });
-        header.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        if (!surface.showAppNames) {
+            surface.content.add_style_class_name(
+                'simple-taskbar-app-folder-popup-names-hidden'
+            );
+        }
+        if (this._settings.get_boolean('app-folder-popup-show-folder-name')) {
+            const header = new St.Label({
+                style_class: 'simple-taskbar-app-folder-popup-header',
+                text: folderApp.get_name(),
+                x_align: layout === 'grid'
+                    ? Clutter.ActorAlign.CENTER
+                    : Clutter.ActorAlign.START,
+            });
+            header.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+            surface.content.add_child(header);
+        }
         const list = new St.BoxLayout({
             style_class: 'simple-taskbar-app-folder-popup-list',
             orientation: Clutter.Orientation.VERTICAL,
@@ -336,7 +349,6 @@ export class TaskbarAppFolderPopupController {
             enable_mouse_scrolling: true,
             child: list,
         });
-        surface.content.add_child(header);
         surface.content.add_child(surface.scrollView);
         surface.wrapper.add_child(surface.content);
         Main.uiGroup.add_child(surface.wrapper);
@@ -384,18 +396,22 @@ export class TaskbarAppFolderPopupController {
             track_hover: true,
             x_expand: !grid,
         });
-        const label = new St.Label({
-            style_class: 'simple-taskbar-app-folder-popup-label',
-            text: app.get_name(),
-            x_align: grid ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
-            y_align: Clutter.ActorAlign.CENTER,
-            x_expand: true,
-        });
-        label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         item.x_align = Clutter.ActorAlign.CENTER;
         item.y_align = Clutter.ActorAlign.CENTER;
         cell.add_child(item);
-        cell.add_child(label);
+        if (surface.showAppNames) {
+            const label = new St.Label({
+                style_class: 'simple-taskbar-app-folder-popup-label',
+                text: app.get_name(),
+                x_align: grid
+                    ? Clutter.ActorAlign.CENTER
+                    : Clutter.ActorAlign.START,
+                y_align: Clutter.ActorAlign.CENTER,
+                x_expand: true,
+            });
+            label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+            cell.add_child(label);
+        }
 
         let pressed = false;
         cell.connect('button-press-event', (_actor, event) => {
@@ -430,8 +446,10 @@ export class TaskbarAppFolderPopupController {
             return Clutter.EVENT_STOP;
         });
         // The whole cell counts as the item's hover area, so moving onto the
-        // label keeps its tooltip or preview.
+        // label keeps its tooltip or preview. A list row is highlighted as a
+        // whole, so its icon does not get a highlight of its own.
         item.track_hover = false;
+        item._taskbarHoverHighlightHidden = !grid;
         cell.connect('notify::hover', () => {
             item.hover = cell.hover;
             this._syncMemberHover(surface, cell, item);
@@ -444,7 +462,8 @@ export class TaskbarAppFolderPopupController {
         if (surface.layout !== 'grid') {
             for (const cell of cells)
                 list.add_child(cell);
-            surface.scrollView.set_style(`min-width: ${LIST_MIN_WIDTH}px;`);
+            if (surface.showAppNames)
+                surface.scrollView.set_style(`min-width: ${LIST_MIN_WIDTH}px;`);
             return;
         }
 
@@ -453,6 +472,9 @@ export class TaskbarAppFolderPopupController {
             GRID_MAX_COLUMNS,
             Math.ceil(Math.sqrt(cells.length))
         ));
+        if (!surface.showAppNames)
+            return;
+
         const itemWidth = Math.max(
             0,
             ...surface.members.map(({item}) =>

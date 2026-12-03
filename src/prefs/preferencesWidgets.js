@@ -381,6 +381,7 @@ export function addComboRow(group, settings, {
     setValue = value => settings.set_string(key, value),
     configureDropDown = () => {},
     addSuffix = () => {},
+    addRow = row => group.add(row),
 }, connectSettings) {
     let currentChoices = choicesProvider();
     let syncingChoices = false;
@@ -431,7 +432,7 @@ export function addComboRow(group, settings, {
             syncingChoices = false;
         });
     }
-    group.add(row);
+    addRow(row);
     return row;
 }
 

@@ -11,6 +11,7 @@ import St from 'gi://St';
 
 export const APP_FOLDER_ICON_SETTING_KEYS = [
     'app-folder-icon-style',
+    'app-folder-icon-padding',
     'app-folder-icon-background-color',
     'app-folder-icon-background-opacity',
     'app-folder-icon-border-color',
@@ -24,7 +25,6 @@ const BADGE_FONT_RATIO = 0.26;
 const BADGE_MINIMUM_FONT_SIZE = 6;
 const PERSPECTIVE_DISTANCE = 1.6;
 const TILT_ANGLE = 55;
-const FIT_EXTENT = 0.92;
 const FIT_PASSES = 4;
 
 function slot(app, x, y, size, params = {}) {
@@ -111,7 +111,11 @@ const STYLE_LAYOUTS = {
     lead: {
         maxApps: 1,
         badge: true,
-        slots: () => [slot(0, 0.08, 0.08, 0.72)],
+        slots: () => [slot(0, 0, 0, 1)],
+    },
+    first: {
+        maxApps: 1,
+        slots: () => [slot(0, 0, 0, 1)],
     },
     coverflow: {
         maxApps: 5,
@@ -165,10 +169,10 @@ function slotCorners(iconSlot) {
     ]);
 }
 
-// Moves the slots so the union of the drawn icons, rotated and projected, is
-// centred in the tile, and shrinks them when that union would not fit.
-// Projection depends on where an icon sits, so this is refined a few times.
-function fitSlots(slots) {
+// Moves and scales the slots so the union of the drawn icons, rotated and
+// projected, is centred in the tile and fills the given extent. Projection
+// depends on where an icon sits, so this is refined a few times.
+function fitSlots(slots, extent) {
     let fitted = slots;
     for (let pass = 0; pass < FIT_PASSES; pass++) {
         const points = fitted.flatMap(slotCorners);
@@ -176,7 +180,7 @@ function fitSlots(slots) {
         const ys = points.map(([, y]) => y);
         const [left, right] = [Math.min(...xs), Math.max(...xs)];
         const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
-        const scale = Math.min(1, FIT_EXTENT / Math.max(right - left, bottom - top));
+        const scale = extent / Math.max(right - left, bottom - top);
         const centerX = (left + right) / 2;
         const centerY = (top + bottom) / 2;
         fitted = fitted.map(iconSlot => ({
@@ -217,6 +221,7 @@ function rgba(value, opacity) {
 export function appFolderIconAppearance(settings) {
     return {
         style: settings.get_string('app-folder-icon-style'),
+        padding: settings.get_int('app-folder-icon-padding') / 100,
         background: rgba(
             settings.get_string('app-folder-icon-background-color'),
             settings.get_int('app-folder-icon-background-opacity')
@@ -286,10 +291,11 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     }
 
     setAppearance(appearance) {
-        const styleChanged = appearance.style !== this._appearance.style;
+        const layoutChanged = appearance.style !== this._appearance.style ||
+            appearance.padding !== this._appearance.padding;
         this._appearance = appearance;
         this._syncStyle();
-        if (styleChanged)
+        if (layoutChanged)
             this._rebuild();
     }
 
@@ -362,7 +368,9 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._badge = null;
         const layout = this._layout();
         const count = Math.min(this._apps.length, layout.maxApps);
-        this._slots = count > 0 ? fitSlots(layout.slots(count)) : [];
+        this._slots = count > 0
+            ? fitSlots(layout.slots(count), 1 - 2 * this._appearance.padding)
+            : [];
         for (const iconSlot of this._slots) {
             const icon = this._apps[iconSlot.app].create_icon_texture(
                 this._slotIconSize(iconSlot)

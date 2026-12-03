@@ -972,19 +972,23 @@
     text-align: center;
 }
 
+.simple-taskbar-app-folder-popup-names-hidden
+    .simple-taskbar-app-folder-popup-cell {
+    padding: 2px 4px;
+}
+
+.simple-taskbar-app-folder-popup-names-hidden
+    .simple-taskbar-app-folder-popup-row {
+    padding: 0 4px;
+}
+
 .simple-taskbar-app-folder-popup-dark
-    .simple-taskbar-app-folder-popup-row:hover,
-.simple-taskbar-app-folder-popup-dark
-    .simple-taskbar-app-folder-popup-hover-highlight
-    .simple-taskbar-app-folder-popup-cell:hover {
+    .simple-taskbar-app-folder-popup-row:hover {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
 .simple-taskbar-app-folder-popup-light
-    .simple-taskbar-app-folder-popup-row:hover,
-.simple-taskbar-app-folder-popup-light
-    .simple-taskbar-app-folder-popup-hover-highlight
-    .simple-taskbar-app-folder-popup-cell:hover {
+    .simple-taskbar-app-folder-popup-row:hover {
     background-color: rgba(0, 0, 0, 0.07);
 }
 
@@ -999,6 +1003,31 @@
 .simple-taskbar-app-folder-popup-light
     .simple-taskbar-app-item.focused .simple-taskbar-app-glass,
 .simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.14);
+    background-gradient-end: rgba(0, 0, 0, 0.14);
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* A list row is highlighted as a whole, so its icon keeps its resting look. */
+.simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item:hover .simple-taskbar-app-glass {
+    background-gradient-direction: none;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(255, 255, 255, 0.28);
+    background-gradient-end: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-row
     .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
     background-gradient-direction: vertical;
     background-gradient-start: rgba(0, 0, 0, 0.14);

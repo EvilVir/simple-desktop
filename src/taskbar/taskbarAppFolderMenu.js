@@ -10,6 +10,21 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {closePopupMenu} from '../popupMenuUtils.js';
 
+function iconStyleChoices() {
+    return [
+        {value: '', label: _('Default')},
+        {value: 'grid', label: _('Grid')},
+        {value: 'stack', label: _('Stack')},
+        {value: 'fan', label: _('Fan')},
+        {value: 'fan-pair', label: _('Fan (Two Icons)')},
+        {value: 'row', label: _('Row')},
+        {value: 'duo', label: _('Duo')},
+        {value: 'lead', label: _('Lead')},
+        {value: 'first', label: _('First Icon')},
+        {value: 'coverflow', label: _('Cover Flow')},
+    ];
+}
+
 export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
     constructor(sourceActor, side, {model, folderId, getAnchor}) {
         super(sourceActor, 0.5, side);
@@ -54,6 +69,15 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
         saveButton.connect('clicked', () => this._saveName());
 
+        this._styleItem = new PopupMenu.PopupSubMenuMenuItem(_('Icon Style'));
+        this._styleItems = iconStyleChoices().map(({value, label}) => ({
+            value,
+            item: this._styleItem.menu.addAction(label, () => {
+                this._model.setFolderStyle(this._folderId, value);
+            }),
+        }));
+        this.addMenuItem(this._styleItem);
+
         this.addAction(_('Remove Folder'), () => {
             this._model.removeFolder(this._folderId);
         });
@@ -62,10 +86,18 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
     open(animate) {
         this._renameItem.show();
         this._renameEntryItem.hide();
+        const style = this._model.getFolder(this._folderId)?.style ?? '';
+        for (const {value, item} of this._styleItems) {
+            item.setOrnament(value === style
+                ? PopupMenu.Ornament.CHECK
+                : PopupMenu.Ornament.NONE);
+        }
         super.open(animate);
     }
 
     destroy() {
+        this._styleItems = null;
+        this._styleItem = null;
         this._renameEntry = null;
         this._renameEntryItem = null;
         this._renameItem = null;

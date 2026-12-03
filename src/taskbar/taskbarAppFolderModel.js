@@ -41,6 +41,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
         this._settings.connectObject(`changed::${APP_FOLDERS_KEY}`, () => {
             this._folders = null;
             this._dropStaleFolderApps();
+            this._syncIconAppearances();
             this._queueSync();
             this.emit('changed');
         }, this);
@@ -48,8 +49,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
         for (const key of APP_FOLDER_ICON_SETTING_KEYS) {
             this._settings.connectObject(`changed::${key}`, () => {
                 this._iconAppearance = null;
-                for (const folderApp of this._folderApps.values())
-                    folderApp.setIconAppearance(this._getIconAppearance());
+                this._syncIconAppearances();
             }, this);
         }
         this._queueSync();
@@ -216,6 +216,20 @@ export class TaskbarAppFolderModel extends EventEmitter {
         return true;
     }
 
+    setFolderStyle(folderId, style) {
+        const folders = this.getFolders().map(folder => ({...folder}));
+        const folder = folders.find(candidate => candidate.id === folderId);
+        if (!folder || (folder.style ?? '') === style)
+            return false;
+
+        if (style)
+            folder.style = style;
+        else
+            delete folder.style;
+        this._writeFolders(folders);
+        return true;
+    }
+
     removeFolder(folderId) {
         const folders = this.getFolders().filter(folder =>
             folder.id !== folderId
@@ -262,7 +276,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
                 seenApps.add(appId);
                 return true;
             });
-            folders.push({id: folder.id, name: folder.name, apps});
+            folders.push({...folder, apps});
         }
         return folders;
     }
@@ -270,8 +284,8 @@ export class TaskbarAppFolderModel extends EventEmitter {
     _writeFolders(folders) {
         const values = folders
             .filter(folder => folder.apps.length >= MINIMUM_MEMBERS)
-            .map(folder =>
-                encodePinnedFolder(folder.id, folder.name, folder.apps)
+            .map(({id, name, apps, ...fields}) =>
+                encodePinnedFolder(id, name, apps, fields)
             );
         if (sameIds(values, this._settings.get_strv(APP_FOLDERS_KEY)))
             return;
@@ -314,7 +328,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
             folderApp = new TaskbarAppFolderApp({
                 id: folder.id,
                 name: folder.name,
-                iconAppearance: this._getIconAppearance(),
+                iconAppearance: this._folderIconAppearance(folder),
             });
             this._folderApps.set(folder.id, folderApp);
         }
@@ -325,6 +339,19 @@ export class TaskbarAppFolderModel extends EventEmitter {
     _getIconAppearance() {
         this._iconAppearance ??= appFolderIconAppearance(this._settings);
         return this._iconAppearance;
+    }
+
+    _folderIconAppearance(folder) {
+        const appearance = this._getIconAppearance();
+        return folder.style ? {...appearance, style: folder.style} : appearance;
+    }
+
+    _syncIconAppearances() {
+        for (const [id, folderApp] of this._folderApps) {
+            const folder = this.getFolder(id);
+            if (folder)
+                folderApp.setIconAppearance(this._folderIconAppearance(folder));
+        }
     }
 
     _dropStaleFolderApps() {
