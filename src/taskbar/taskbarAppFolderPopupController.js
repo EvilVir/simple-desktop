@@ -1,0 +1,811 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {dispatchItemButtonPress} from '../inputUtils.js';
+import {closePopupMenu, pinnedPopupSource} from '../popupMenuUtils.js';
+import {panelPosition} from '../shared/panelPositionUtils.js';
+import {panelUsesLightTheme} from '../themeUtils.js';
+
+const POPUP_SETTING_KEYS = Object.freeze([
+    'app-folder-popup-layout',
+    'app-folder-popup-hover-animation',
+    'app-folder-popup-custom-color-enabled',
+    'app-folder-popup-color',
+    'app-folder-popup-transparency',
+]);
+const POPUP_GAP = 8;
+const POPUP_MARGIN = 8;
+const GRID_MAX_COLUMNS = 4;
+const GRID_CELL_MIN_WIDTH = 84;
+const GRID_CELL_PADDING = 16;
+const LIST_MIN_WIDTH = 220;
+const SCROLL_MIN_HEIGHT = 48;
+const OPEN_TIME = 220;
+const CLOSE_TIME = 160;
+const ZOOM_SCALE = 0.86;
+const POP_SCALE = 0.6;
+const SLIDE_DISTANCE = 24;
+const HOVER_TIME = 140;
+const HOVER_ZOOM_SCALE = 1.2;
+const HOVER_LIFT_DISTANCE = 6;
+const DARK_GRADIENT = ['42, 42, 47', '30, 30, 34'];
+const LIGHT_GRADIENT = ['249, 250, 253', '230, 234, 242'];
+
+export class TaskbarAppFolderPopupController {
+    constructor({settings, taskbarController, getPreviewController}) {
+        this._settings = settings;
+        this._taskbarController = taskbarController;
+        this._getPreviewController = getPreviewController;
+        this._surface = null;
+        this._closingSurfaces = new Set();
+        this._destroyIdleId = 0;
+        this._rebuildId = 0;
+        this._positionLaterId = 0;
+        this._grab = null;
+    }
+
+    get isOpen() {
+        return Boolean(this._surface);
+    }
+
+    toggle(item, interactionItem = item) {
+        if (this._surface?.sourceItem === item)
+            this.close();
+        else
+            this.open(item, interactionItem);
+    }
+
+    open(item, interactionItem = item) {
+        const anchor = pinnedPopupSource(
+            interactionItem?.get_stage() ? interactionItem : item
+        );
+        this._open(item, {
+            x: anchor.x,
+            y: anchor.y,
+            width: anchor.width,
+            height: anchor.height,
+        }, true);
+    }
+
+    _open(item, anchorRect, animate) {
+        if (this._taskbarController.isDragging)
+            return;
+
+        const folderApp = item._taskbarApp;
+        if (!folderApp?._simpleTaskbarAppFolder ||
+            folderApp.getMemberApps().length === 0)
+            return;
+
+        if (this._surface)
+            this.close(false);
+
+        const previews = this._getPreviewController();
+        previews.hideTooltip(false);
+        previews.hide();
+        this._taskbarController.dropHoverAnimations();
+
+        const surface = {
+            sourceItem: item,
+            folderApp,
+            anchorRect,
+            monitor: Main.layoutManager.findMonitorForActor(item) ??
+                Main.layoutManager.primaryMonitor,
+            wrapper: null,
+            content: null,
+            scrollView: null,
+            members: [],
+            dragging: false,
+            closed: false,
+            lastSize: null,
+        };
+        this._surface = surface;
+        this._buildSurface(surface);
+        this._positionSurface(surface);
+        if (animate)
+            this._animateIn(surface);
+
+        this._grab = Main.pushModal(global.stage, {
+            actionMode: Shell.ActionMode.POPUP,
+        });
+        surface.wrapper.grab_key_focus();
+        this._connectOpenSignals(surface);
+    }
+
+    close(animate = true) {
+        const surface = this._surface;
+        if (!surface)
+            return;
+
+        this._surface = null;
+        this._disconnectOpenSignals(surface);
+        if (this._grab) {
+            Main.popModal(this._grab);
+            this._grab = null;
+        }
+        this._clearRebuild();
+        this._getPreviewController().hide();
+        this._getPreviewController().hideTooltip(false);
+        for (const {item} of surface.members) {
+            const menu = item._taskbarButton._taskbarMenu;
+            if (menu?.isOpen)
+                closePopupMenu(menu, false);
+        }
+        surface.wrapper.reactive = false;
+        this._closingSurfaces.add(surface);
+        this._animateOut(surface, animate, () => {
+            if (surface.destroyed)
+                return;
+
+            surface.closed = true;
+            this._queueDestroy();
+        });
+    }
+
+    destroy() {
+        this.close(false);
+        if (this._destroyIdleId) {
+            GLib.Source.remove(this._destroyIdleId);
+            this._destroyIdleId = 0;
+        }
+        if (this._positionLaterId) {
+            global.compositor.get_laters().remove(this._positionLaterId);
+            this._positionLaterId = 0;
+        }
+        this._clearRebuild();
+        for (const surface of [...this._closingSurfaces])
+            this._destroySurface(surface);
+        this._closingSurfaces = null;
+        this._getPreviewController = null;
+        this._taskbarController = null;
+        this._settings = null;
+    }
+
+    _connectOpenSignals(surface) {
+        global.stage.connectObject('captured-event', (_stage, event) =>
+            this._onCapturedEvent(surface, event), this);
+        Main.overview.connectObject('showing', () => this.close(), this);
+        global.display.connectObject(
+            'notify::focus-window',
+            () => this.close(),
+            this
+        );
+        this._taskbarController.getAppFolderModel().connectObject(
+            'changed',
+            () => this._onModelChanged(surface),
+            this
+        );
+        surface.folderApp.connectObject(
+            'changed',
+            () => this._queueRebuild(),
+            this
+        );
+        surface.sourceItem.connectObject(
+            'destroy',
+            () => this.close(false),
+            this
+        );
+        for (const key of POPUP_SETTING_KEYS) {
+            this._settings.connectObject(
+                `changed::${key}`,
+                () => this._queueRebuild(),
+                this
+            );
+        }
+        Main.panel.connectObject(
+            'notify::style-class',
+            () => this._syncTheme(surface),
+            this
+        );
+    }
+
+    _disconnectOpenSignals(surface) {
+        global.stage.disconnectObject(this);
+        Main.overview.disconnectObject(this);
+        global.display.disconnectObject(this);
+        Main.panel.disconnectObject(this);
+        this._settings.disconnectObject(this);
+        this._taskbarController.getAppFolderModel().disconnectObject(this);
+        surface.folderApp.disconnectObject(this);
+        surface.sourceItem.disconnectObject(this);
+    }
+
+    _onModelChanged(surface) {
+        const folder = this._taskbarController.getAppFolderModel()
+            .getFolder(surface.folderApp.folderId);
+        if (!folder || folder.apps.length < 2)
+            this.close();
+    }
+
+    _onCapturedEvent(surface, event) {
+        const type = event.type();
+        if (type === Clutter.EventType.KEY_PRESS &&
+            event.get_key_symbol() === Clutter.KEY_Escape) {
+            if (surface.members.some(({item}) =>
+                item._taskbarButton._taskbarMenu?.isOpen))
+                return Clutter.EVENT_PROPAGATE;
+
+            this.close();
+            return Clutter.EVENT_STOP;
+        }
+
+        if (type !== Clutter.EventType.BUTTON_PRESS &&
+            type !== Clutter.EventType.TOUCH_BEGIN)
+            return Clutter.EVENT_PROPAGATE;
+
+        const target = global.stage.get_event_actor(event);
+        if (this._targetIsInside(surface, target))
+            return Clutter.EVENT_PROPAGATE;
+
+        this.close();
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    // Presses on the folder icon count as inside, so the click that follows
+    // toggles the popup closed instead of closing and reopening it. A
+    // magnified folder icon receives input through a clone of its slot.
+    _targetIsInside(surface, target) {
+        if (!target)
+            return false;
+
+        const contains = actor => actor &&
+            (actor === target || actor.contains(target));
+        if (contains(surface.wrapper) || contains(surface.sourceItem))
+            return true;
+        if (target instanceof Clutter.Clone && target.source &&
+            (surface.sourceItem === target.source ||
+                surface.sourceItem.contains(target.source)))
+            return true;
+
+        for (const {item} of surface.members) {
+            const button = item._taskbarButton;
+            for (const menu of [
+                button._taskbarMenu,
+                button._taskbarPreviewMenu,
+            ]) {
+                if (menu && contains(menu.actor))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    _buildSurface(surface) {
+        const folderApp = surface.folderApp;
+        const layout = this._settings.get_string('app-folder-popup-layout');
+        const hoverAnimation = this._settings.get_string(
+            'app-folder-popup-hover-animation'
+        );
+        surface.layout = layout;
+        surface.hoverAnimation = hoverAnimation;
+        surface.wrapper = new St.Widget({
+            style_class: 'simple-taskbar-app-folder-popup',
+            layout_manager: new Clutter.BinLayout(),
+            reactive: true,
+            accessible_name: folderApp.get_name(),
+        });
+        surface.blurSlot = new St.Widget({
+            style_class: 'simple-taskbar-app-folder-popup-blur-slot',
+            x_expand: true,
+            y_expand: true,
+            visible: false,
+        });
+        surface.content = new St.BoxLayout({
+            style_class: 'simple-taskbar-app-folder-popup-content ' +
+                `simple-taskbar-app-folder-popup-${layout} ` +
+                `simple-taskbar-app-folder-popup-hover-${hoverAnimation}`,
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+            y_expand: true,
+        });
+        const header = new St.Label({
+            style_class: 'simple-taskbar-app-folder-popup-header',
+            text: folderApp.get_name(),
+            x_align: layout === 'grid'
+                ? Clutter.ActorAlign.CENTER
+                : Clutter.ActorAlign.START,
+        });
+        header.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        const list = new St.BoxLayout({
+            style_class: 'simple-taskbar-app-folder-popup-list',
+            orientation: Clutter.Orientation.VERTICAL,
+        });
+        surface.scrollView = new St.ScrollView({
+            style_class: 'simple-taskbar-app-folder-popup-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            enable_mouse_scrolling: true,
+            child: list,
+        });
+        surface.content.add_child(header);
+        surface.content.add_child(surface.scrollView);
+        surface.wrapper.add_child(surface.blurSlot);
+        surface.wrapper.add_child(surface.content);
+        Main.uiGroup.add_child(surface.wrapper);
+        this._syncTheme(surface);
+
+        const apps = folderApp.getMemberApps();
+        for (const app of apps) {
+            const item = this._taskbarController.createAppFolderMemberItem(
+                app,
+                folderApp
+            );
+            item.show(false);
+            item._taskbarAppFolderPopupRect = () =>
+                this._previewAnchorRect(surface, item);
+            const cell = this._createCell(surface, item, app);
+            surface.members.push({
+                item,
+                cell,
+                dragSignals: this._connectMemberDrag(surface, item),
+            });
+        }
+        this._layoutCells(surface, list);
+        surface.wrapper.connectObject('notify::allocation', () => {
+            const box = surface.wrapper.allocation;
+            const size = `${Math.round(box.get_width())}x` +
+                `${Math.round(box.get_height())}`;
+            if (surface.lastSize !== null && surface.lastSize !== size)
+                this._queuePosition();
+            surface.lastSize = size;
+        }, this);
+    }
+
+    _createCell(surface, item, app) {
+        const grid = surface.layout === 'grid';
+        const cell = new St.BoxLayout({
+            style_class: grid
+                ? 'simple-taskbar-app-folder-popup-cell'
+                : 'simple-taskbar-app-folder-popup-row',
+            orientation: grid
+                ? Clutter.Orientation.VERTICAL
+                : Clutter.Orientation.HORIZONTAL,
+            reactive: true,
+            track_hover: true,
+            x_expand: !grid,
+        });
+        const label = new St.Label({
+            style_class: 'simple-taskbar-app-folder-popup-label',
+            text: app.get_name(),
+            x_align: grid ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START,
+            y_align: Clutter.ActorAlign.CENTER,
+            x_expand: true,
+        });
+        label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        item.x_align = Clutter.ActorAlign.CENTER;
+        item.y_align = Clutter.ActorAlign.CENTER;
+        cell.add_child(item);
+        cell.add_child(label);
+
+        let pressed = false;
+        cell.connect('button-press-event', (_actor, event) => {
+            if (item.contains(global.stage.get_event_actor(event)))
+                return Clutter.EVENT_PROPAGATE;
+
+            const result = dispatchItemButtonPress(event, {
+                modifierClick: actionKey =>
+                    this._taskbarController.handleItemModifierClick(
+                        item,
+                        actionKey
+                    ),
+                middleClick: shifted =>
+                    this._taskbarController.handleItemMiddleClick(
+                        item,
+                        shifted
+                    ),
+                secondaryClick: () =>
+                    this._taskbarController.popupItemMenu(item),
+            });
+            pressed = result === Clutter.EVENT_PROPAGATE &&
+                event.get_button() === Clutter.BUTTON_PRIMARY;
+            return pressed ? Clutter.EVENT_STOP : result;
+        });
+        cell.connect('button-release-event', (_actor, event) => {
+            if (!pressed || event.get_button() !== Clutter.BUTTON_PRIMARY)
+                return Clutter.EVENT_PROPAGATE;
+
+            pressed = false;
+            if (cell.hover)
+                this._taskbarController.activateItem(item);
+            return Clutter.EVENT_STOP;
+        });
+        cell.connect('notify::hover', () =>
+            this._syncMemberHover(surface, cell, item));
+        return cell;
+    }
+
+    _layoutCells(surface, list) {
+        const cells = surface.members.map(({cell}) => cell);
+        if (surface.layout !== 'grid') {
+            for (const cell of cells)
+                list.add_child(cell);
+            surface.scrollView.set_style(`min-width: ${LIST_MIN_WIDTH}px;`);
+            return;
+        }
+
+        const columns = Math.min(
+            GRID_MAX_COLUMNS,
+            Math.ceil(Math.sqrt(cells.length))
+        );
+        let row = null;
+        cells.forEach((cell, index) => {
+            if (index % columns === 0) {
+                row = new St.BoxLayout({
+                    style_class: 'simple-taskbar-app-folder-popup-grid-row',
+                });
+                list.add_child(row);
+            }
+            row.add_child(cell);
+        });
+        const itemWidth = Math.max(
+            0,
+            ...surface.members.map(({item}) =>
+                item.get_preferred_width(-1)[1])
+        );
+        const cellWidth = Math.max(
+            GRID_CELL_MIN_WIDTH,
+            Math.ceil(itemWidth + GRID_CELL_PADDING)
+        );
+        for (const cell of cells)
+            cell.width = cellWidth;
+    }
+
+    _syncTheme(surface) {
+        const light = panelUsesLightTheme(this._settings);
+        surface.wrapper.remove_style_class_name(
+            light
+                ? 'simple-taskbar-app-folder-popup-dark'
+                : 'simple-taskbar-app-folder-popup-light'
+        );
+        surface.wrapper.add_style_class_name(
+            light
+                ? 'simple-taskbar-app-folder-popup-light'
+                : 'simple-taskbar-app-folder-popup-dark'
+        );
+        const opacity = 1 - Math.clamp(
+            this._settings.get_int('app-folder-popup-transparency'),
+            0,
+            100
+        ) / 100;
+        if (this._settings.get_boolean(
+            'app-folder-popup-custom-color-enabled'
+        )) {
+            const [parsed, color] = Cogl.Color.from_string(
+                this._settings.get_string('app-folder-popup-color')
+            );
+            if (parsed) {
+                const alpha = color.alpha / 255 * opacity;
+                surface.content.set_style(
+                    'background-color: rgba(' +
+                        `${color.red}, ${color.green}, ${color.blue}, ` +
+                        `${alpha.toFixed(3)});`
+                );
+                return;
+            }
+        }
+
+        const [start, end] = light ? LIGHT_GRADIENT : DARK_GRADIENT;
+        surface.content.set_style(
+            'background-gradient-direction: vertical; ' +
+            `background-gradient-start: rgba(${start}, ` +
+                `${opacity.toFixed(3)}); ` +
+            `background-gradient-end: rgba(${end}, ${opacity.toFixed(3)});`
+        );
+    }
+
+    _positionSurface(surface) {
+        const wrapper = surface.wrapper;
+        const rect = surface.anchorRect;
+        const workArea = Main.layoutManager.getWorkAreaForMonitor(
+            surface.monitor.index
+        );
+        const position = panelPosition(this._settings);
+        const left = workArea.x + POPUP_MARGIN;
+        const top = workArea.y + POPUP_MARGIN;
+        const right = workArea.x + workArea.width - POPUP_MARGIN;
+        const bottom = workArea.y + workArea.height - POPUP_MARGIN;
+        let maxWidth = right - left;
+        let maxHeight = bottom - top;
+        if (position === 'bottom')
+            maxHeight = Math.min(maxHeight, rect.y - POPUP_GAP - top);
+        else if (position === 'top')
+            maxHeight = Math.min(maxHeight, bottom - (rect.y + rect.height + POPUP_GAP));
+        else if (position === 'left')
+            maxWidth = Math.min(maxWidth, right - (rect.x + rect.width + POPUP_GAP));
+        else
+            maxWidth = Math.min(maxWidth, rect.x - POPUP_GAP - left);
+
+        const scrollView = surface.scrollView;
+        scrollView.height = -1;
+        wrapper.width = -1;
+        const [, naturalHeight] = wrapper.get_preferred_height(-1);
+        if (naturalHeight > maxHeight) {
+            const [, scrollHeight] = scrollView.get_preferred_height(-1);
+            scrollView.height = Math.max(
+                SCROLL_MIN_HEIGHT,
+                scrollHeight - (naturalHeight - maxHeight)
+            );
+        }
+        const [, naturalWidth] = wrapper.get_preferred_width(-1);
+        const width = Math.min(naturalWidth, Math.max(1, maxWidth));
+        if (width < naturalWidth)
+            wrapper.width = width;
+        const [, height] = wrapper.get_preferred_height(width);
+
+        const centerX = rect.x + rect.width / 2;
+        const centerY = rect.y + rect.height / 2;
+        let x;
+        let y;
+        if (position === 'bottom' || position === 'top') {
+            x = centerX - width / 2;
+            y = position === 'bottom'
+                ? rect.y - POPUP_GAP - height
+                : rect.y + rect.height + POPUP_GAP;
+        } else {
+            y = centerY - height / 2;
+            x = position === 'left'
+                ? rect.x + rect.width + POPUP_GAP
+                : rect.x - POPUP_GAP - width;
+        }
+        x = Math.round(Math.clamp(x, left, Math.max(left, right - width)));
+        y = Math.round(Math.clamp(y, top, Math.max(top, bottom - height)));
+        wrapper.set_position(x, y);
+
+        const pivotX = position === 'left'
+            ? 0
+            : position === 'right'
+                ? 1
+                : Math.clamp((centerX - x) / Math.max(1, width), 0, 1);
+        const pivotY = position === 'top'
+            ? 0
+            : position === 'bottom'
+                ? 1
+                : Math.clamp((centerY - y) / Math.max(1, height), 0, 1);
+        wrapper.set_pivot_point(pivotX, pivotY);
+    }
+
+    _queuePosition() {
+        if (this._positionLaterId)
+            return;
+
+        this._positionLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._positionLaterId = 0;
+                if (this._surface)
+                    this._positionSurface(this._surface);
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _previewAnchorRect(surface, item) {
+        if (surface !== this._surface || !item.get_stage())
+            return null;
+
+        const [itemX, itemY] = item.get_transformed_position();
+        const [itemWidth, itemHeight] = item.get_transformed_size();
+        const [x, y] = surface.wrapper.get_transformed_position();
+        const [width, height] = surface.wrapper.get_transformed_size();
+        const position = panelPosition(this._settings);
+        return position === 'top' || position === 'bottom'
+            ? {x: itemX, y, width: itemWidth, height}
+            : {x, y: itemY, width, height: itemHeight};
+    }
+
+    _animationState(style) {
+        const state = {
+            opacity: 0,
+            scale_x: 1,
+            scale_y: 1,
+            translation_x: 0,
+            translation_y: 0,
+        };
+        if (style === 'zoom' || style === 'pop') {
+            const scale = style === 'pop' ? POP_SCALE : ZOOM_SCALE;
+            state.scale_x = scale;
+            state.scale_y = scale;
+        } else if (style === 'slide') {
+            const position = panelPosition(this._settings);
+            const vertical = position === 'left' || position === 'right';
+            const sign = position === 'bottom' || position === 'right' ? 1 : -1;
+            state[vertical ? 'translation_x' : 'translation_y'] =
+                sign * SLIDE_DISTANCE;
+        }
+        return state;
+    }
+
+    _animationStyle(wrapper) {
+        const style = this._settings.get_string('app-folder-popup-animation');
+        return style === 'none' || !St.Settings.get().enable_animations ||
+            !wrapper.get_stage()
+            ? 'none'
+            : style;
+    }
+
+    _animateIn(surface) {
+        const wrapper = surface.wrapper;
+        const style = this._animationStyle(wrapper);
+        if (style === 'none')
+            return;
+
+        Object.assign(wrapper, this._animationState(style));
+        // The overshoot of EASE_OUT_BACK must not reach the opacity, which
+        // would wrap around past 255 and flash the popup.
+        wrapper.ease({
+            opacity: 255,
+            duration: OPEN_TIME,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+        wrapper.ease({
+            scale_x: 1,
+            scale_y: 1,
+            translation_x: 0,
+            translation_y: 0,
+            duration: OPEN_TIME,
+            mode: style === 'pop'
+                ? Clutter.AnimationMode.EASE_OUT_BACK
+                : Clutter.AnimationMode.EASE_OUT_CUBIC,
+        });
+    }
+
+    _animateOut(surface, animate, onDone) {
+        const wrapper = surface.wrapper;
+        const style = animate ? this._animationStyle(wrapper) : 'none';
+        wrapper.remove_all_transitions();
+        if (style === 'none') {
+            wrapper.hide();
+            onDone();
+            return;
+        }
+
+        wrapper.ease({
+            ...this._animationState(style),
+            duration: CLOSE_TIME,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onStopped: () => {
+                wrapper.hide();
+                onDone();
+            },
+        });
+    }
+
+    _syncMemberHover(surface, cell, item) {
+        const actor = item._taskbarIconContainer;
+        const mode = surface.hoverAnimation;
+        if (mode !== 'zoom' && mode !== 'lift')
+            return;
+
+        const hovered = cell.hover && surface === this._surface;
+        const target = {};
+        if (mode === 'zoom') {
+            actor.set_pivot_point(0.5, 0.5);
+            target.scale_x = hovered ? HOVER_ZOOM_SCALE : 1;
+            target.scale_y = target.scale_x;
+        } else {
+            const position = panelPosition(this._settings);
+            const vertical = position === 'left' || position === 'right';
+            const sign = position === 'bottom' || position === 'right' ? -1 : 1;
+            target[vertical ? 'translation_x' : 'translation_y'] = hovered
+                ? sign * HOVER_LIFT_DISTANCE
+                : 0;
+        }
+        for (const property of Object.keys(target))
+            actor.remove_transition(property.replace('_', '-'));
+        if (!St.Settings.get().enable_animations || !actor.get_stage()) {
+            Object.assign(actor, target);
+            return;
+        }
+
+        actor.ease({
+            ...target,
+            duration: HOVER_TIME,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    _connectMemberDrag(surface, item) {
+        const draggable = item._taskbarDraggable;
+        if (!draggable)
+            return null;
+
+        return {
+            draggable,
+            ids: [
+                draggable.connect('drag-begin', () => {
+                    surface.dragging = true;
+                    if (this._surface === surface)
+                        this.close();
+                }),
+                draggable.connect('drag-end', () => {
+                    surface.dragging = false;
+                    this._queueDestroy();
+                }),
+            ],
+        };
+    }
+
+    _queueRebuild() {
+        if (this._rebuildId)
+            return;
+
+        this._rebuildId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._rebuildId = 0;
+            this._rebuild();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _clearRebuild() {
+        if (!this._rebuildId)
+            return;
+
+        GLib.Source.remove(this._rebuildId);
+        this._rebuildId = 0;
+    }
+
+    _rebuild() {
+        const surface = this._surface;
+        if (!surface)
+            return;
+
+        if (surface.folderApp.getMemberApps().length < 2) {
+            this.close();
+            return;
+        }
+
+        const {sourceItem, anchorRect} = surface;
+        this.close(false);
+        this._open(sourceItem, anchorRect, false);
+    }
+
+    _queueDestroy() {
+        if (this._destroyIdleId || !this._closingSurfaces)
+            return;
+
+        this._destroyIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._destroyIdleId = 0;
+            for (const surface of [...this._closingSurfaces]) {
+                if (surface.closed && !surface.dragging)
+                    this._destroySurface(surface);
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _destroySurface(surface) {
+        this._closingSurfaces?.delete(surface);
+        if (surface.destroyed)
+            return;
+
+        surface.destroyed = true;
+        surface.wrapper.disconnectObject(this);
+        surface.wrapper.remove_all_transitions();
+        for (const {item, dragSignals} of surface.members) {
+            if (dragSignals) {
+                for (const id of dragSignals.ids)
+                    dragSignals.draggable.disconnect(id);
+            }
+            item._taskbarAppFolderPopupRect = null;
+            this._taskbarController.destroyAppFolderMemberItem(item);
+        }
+        surface.members = [];
+        surface.wrapper.destroy();
+        surface.wrapper = null;
+        surface.blurSlot = null;
+        surface.content = null;
+        surface.scrollView = null;
+        surface.sourceItem = null;
+        surface.folderApp = null;
+    }
+}

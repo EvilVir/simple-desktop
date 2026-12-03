@@ -518,6 +518,12 @@ export class WindowPreviewController {
     }
 
     _positionPreview(menu, item) {
+        const popupRect = item._taskbarAppFolderPopupRect?.();
+        if (popupRect) {
+            this._anchorPreviewAt(menu, popupRect);
+            return;
+        }
+
         const dynamic = dynamicTaskbarEnabled(this._settings);
         if (dynamic)
             menu._boxPointer.setPosition(item, 0.5);
@@ -536,6 +542,10 @@ export class WindowPreviewController {
         const source = dynamicTaskbarEnabled(this._settings) ? item : item._taskbarButton;
         const [x, y] = source.get_transformed_position();
         const [width, height] = source.get_transformed_size();
+        this._anchorPreviewAt(menu, {x, y, width, height});
+    }
+
+    _anchorPreviewAt(menu, {x, y, width, height}) {
         this._previewAnchor = new St.Widget({
             x,
             y,
