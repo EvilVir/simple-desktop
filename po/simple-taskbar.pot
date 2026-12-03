@@ -293,274 +293,285 @@ msgstr ""
 msgid "Hide Delay"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:49
-#: src/prefs/applicationFoldersDialog.js:107
+#: src/prefs/applicationFoldersDialog.js:54
+#: src/prefs/applicationFoldersDialog.js:113
 msgid "Application Folders"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:83
-#: src/prefs/applicationFoldersDialog.js:176
-#: src/taskbar/taskbarAppFolderMenu.js:16
+#: src/prefs/applicationFoldersDialog.js:90
+#: src/prefs/applicationFoldersDialog.js:182
+#: src/taskbar/taskbarAppFolderMenu.js:17
 msgid "Grid"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:84
-#: src/taskbar/taskbarAppFolderMenu.js:17
+#: src/prefs/applicationFoldersDialog.js:91
+#: src/taskbar/taskbarAppFolderMenu.js:18
 msgid "Stack"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:85
-#: src/taskbar/taskbarAppFolderMenu.js:18
+#: src/prefs/applicationFoldersDialog.js:92
+#: src/taskbar/taskbarAppFolderMenu.js:19
 msgid "Fan"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:86
-#: src/taskbar/taskbarAppFolderMenu.js:19
+#: src/prefs/applicationFoldersDialog.js:93
+#: src/taskbar/taskbarAppFolderMenu.js:20
 msgid "Fan (Two Icons)"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:87
-#: src/taskbar/taskbarAppFolderMenu.js:20
+#: src/prefs/applicationFoldersDialog.js:94
+#: src/taskbar/taskbarAppFolderMenu.js:21
 msgid "Row"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:88
-#: src/taskbar/taskbarAppFolderMenu.js:21
+#: src/prefs/applicationFoldersDialog.js:95
+#: src/taskbar/taskbarAppFolderMenu.js:22
 msgid "Duo"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:89
-#: src/taskbar/taskbarAppFolderMenu.js:22
+#: src/prefs/applicationFoldersDialog.js:96
+#: src/taskbar/taskbarAppFolderMenu.js:23
 msgid "Lead"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:90
-#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/prefs/applicationFoldersDialog.js:97
+#: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "First Icon"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:91
-#: src/taskbar/taskbarAppFolderMenu.js:24
-msgid "Cover Flow"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:115
+#: src/prefs/applicationFoldersDialog.js:121
 msgid "Folders"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:127
+#: src/prefs/applicationFoldersDialog.js:133
 msgid "Folder Icon"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:131 src/prefs/clockDialog.js:81
+#: src/prefs/applicationFoldersDialog.js:137 src/prefs/clockDialog.js:81
 msgid "Style"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:132
+#: src/prefs/applicationFoldersDialog.js:138
 msgid "How the folder shows its applications on the panel"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:137
+#: src/prefs/applicationFoldersDialog.js:143
 msgid "Padding"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:138
+#: src/prefs/applicationFoldersDialog.js:144
 msgid "Space between the folder icon edge and the applications"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:145
-#: src/prefs/applicationFoldersDialog.js:225
+#: src/prefs/applicationFoldersDialog.js:151
+#: src/prefs/applicationFoldersDialog.js:231
 msgid "Background Color"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:149
+#: src/prefs/applicationFoldersDialog.js:155
 msgid "Background Opacity"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:150
+#: src/prefs/applicationFoldersDialog.js:156
 msgid "How opaque the folder icon background is"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:157
+#: src/prefs/applicationFoldersDialog.js:163
 msgid "Border Color"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:161
+#: src/prefs/applicationFoldersDialog.js:167
 msgid "Border Opacity"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:162
+#: src/prefs/applicationFoldersDialog.js:168
 msgid "How opaque the folder icon border is"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:169
+#: src/prefs/applicationFoldersDialog.js:175
 msgid "Popup"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:173
+#: src/prefs/applicationFoldersDialog.js:179
 msgid "Layout"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:174
+#: src/prefs/applicationFoldersDialog.js:180
 msgid "How applications are arranged in the folder popup"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:177
+#: src/prefs/applicationFoldersDialog.js:183
 msgid "List"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:182
+#: src/prefs/applicationFoldersDialog.js:188
 msgid "Open and Close Animation"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:183
+#: src/prefs/applicationFoldersDialog.js:189
 msgid "Animation used when the folder popup opens and closes"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:185
-#: src/prefs/applicationFoldersDialog.js:197
+#: src/prefs/applicationFoldersDialog.js:191
+#: src/prefs/applicationFoldersDialog.js:203
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:391
 msgid "None"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:186
+#: src/prefs/applicationFoldersDialog.js:192
 msgid "Fade"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:187
-#: src/prefs/applicationFoldersDialog.js:198
+#: src/prefs/applicationFoldersDialog.js:193
+#: src/prefs/applicationFoldersDialog.js:204
 #: src/prefs/applicationHoverAnimationDialog.js:75
 msgid "Zoom"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:194
 msgid "Slide"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:189
+#: src/prefs/applicationFoldersDialog.js:195
 msgid "Pop"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:194
+#: src/prefs/applicationFoldersDialog.js:200
 msgid "Hover Animation"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:195
+#: src/prefs/applicationFoldersDialog.js:201
 msgid "Animation of the application under the pointer"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:199
+#: src/prefs/applicationFoldersDialog.js:205
 msgid "Lift"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:200
+#: src/prefs/applicationFoldersDialog.js:206
 msgid "Highlight"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:205
+#: src/prefs/applicationFoldersDialog.js:211
 msgid "Show App Names"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:206
+#: src/prefs/applicationFoldersDialog.js:212
 msgid "Show the application names next to their icons"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:210
+#: src/prefs/applicationFoldersDialog.js:216
 msgid "Show Folder Name"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:211
+#: src/prefs/applicationFoldersDialog.js:217
 msgid "Show the folder name at the top of the popup"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:215
+#: src/prefs/applicationFoldersDialog.js:221
 msgid "Background"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:219
+#: src/prefs/applicationFoldersDialog.js:225
 msgid "Custom Color"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:220
-#: src/prefs/panelPreferenceRows.js:159
+#: src/prefs/applicationFoldersDialog.js:226
+#: src/prefs/panelPreferenceRows.js:190
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:229
+#: src/prefs/applicationFoldersDialog.js:237
+msgid "Use Gradient"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:238
+msgid "Blend the background color with a second color"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:239
+msgid "Gradient Color"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:240
+msgid "Gradient Direction"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:244
 #: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:230
+#: src/prefs/applicationFoldersDialog.js:245
 msgid "How see-through the folder popup is"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:252
 #: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
 msgid "Blur"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:238
+#: src/prefs/applicationFoldersDialog.js:253
 msgid "Blur the content behind the folder popup"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:243
+#: src/prefs/applicationFoldersDialog.js:258
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:244
+#: src/prefs/applicationFoldersDialog.js:259
 msgid "Choose what is blurred behind the folder popup"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:246
+#: src/prefs/applicationFoldersDialog.js:261
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:247
+#: src/prefs/applicationFoldersDialog.js:262
 #: src/prefs/panelPreferenceRows.js:119
 msgid "Dynamic (windows behind too)"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:252
+#: src/prefs/applicationFoldersDialog.js:267
 #: src/prefs/panelPreferenceRows.js:125
 msgid "Blur Amount"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:253
+#: src/prefs/applicationFoldersDialog.js:268
 msgid "Blur strength in pixels"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:308
+#: src/prefs/applicationFoldersDialog.js:334
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:323
+#: src/prefs/applicationFoldersDialog.js:349
 #: src/taskbar/taskbarAppFolderMenu.js:81
 msgid "Remove Folder"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:324
+#: src/prefs/applicationFoldersDialog.js:350
 msgid "Ungroup the applications. They stay pinned."
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:332
+#: src/prefs/applicationFoldersDialog.js:358
 msgid "Name"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:344
+#: src/prefs/applicationFoldersDialog.js:370
 #: src/taskbar/taskbarAppFolderMenu.js:72
 msgid "Icon Style"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:345
+#: src/prefs/applicationFoldersDialog.js:371
 msgid "Overrides the style set under Folder Icon"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:347
-#: src/taskbar/taskbarAppFolderMenu.js:15
+#: src/prefs/applicationFoldersDialog.js:373
+#: src/taskbar/taskbarAppFolderMenu.js:16
 msgid "Default"
 msgstr ""
 
@@ -1203,18 +1214,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:226
-#: src/prefs/panelPreferenceRows.js:290
+#: src/prefs/panelPreferenceRows.js:315
 msgid "Switch Workspace"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:230
-#: src/prefs/panelPreferenceRows.js:294
+#: src/prefs/panelPreferenceRows.js:319
 msgid "Cycle Windows"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:234
 #: src/prefs/applicationInteractionGroup.js:353
-#: src/prefs/panelPreferenceRows.js:302
+#: src/prefs/panelPreferenceRows.js:327
 msgid "Do Nothing"
 msgstr ""
 
@@ -1223,7 +1234,7 @@ msgid "Scroll App/Icon Action"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:261
-#: src/prefs/panelPreferenceRows.js:265
+#: src/prefs/panelPreferenceRows.js:290
 msgid "Scroll Delay"
 msgstr ""
 
@@ -2408,57 +2419,57 @@ msgstr ""
 msgid "Higher values blur more"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:183
+#: src/prefs/panelPreferenceRows.js:166
 msgid "Choose how the gradient flows"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:185
+#: src/prefs/panelPreferenceRows.js:168
 msgid "Vertical"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:186
+#: src/prefs/panelPreferenceRows.js:169
 msgid "Horizontal"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:194
+#: src/prefs/panelPreferenceRows.js:219
 msgid "White"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:195
+#: src/prefs/panelPreferenceRows.js:220
 msgid "Black"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:230
+#: src/prefs/panelPreferenceRows.js:255
 msgid "Borders"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:231
+#: src/prefs/panelPreferenceRows.js:256
 msgid "Choose whether to show a border in light and dark themes"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:235
+#: src/prefs/panelPreferenceRows.js:260
 msgid "Show Border in Dark Mode"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:240
+#: src/prefs/panelPreferenceRows.js:265
 msgid "Show Border in Light Mode"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:258
+#: src/prefs/panelPreferenceRows.js:283
 msgid "Scroll Action"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:273
+#: src/prefs/panelPreferenceRows.js:298
 msgid "Ignore Natural Scrolling"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:299
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:298
+#: src/prefs/panelPreferenceRows.js:323
 msgid "Change Volume"
 msgstr ""
 

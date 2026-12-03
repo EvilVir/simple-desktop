@@ -5,7 +5,6 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
-import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
@@ -23,8 +22,6 @@ const BADGE_HEIGHT_RATIO = 0.4;
 const BADGE_INSET_RATIO = 0.02;
 const BADGE_FONT_RATIO = 0.26;
 const BADGE_MINIMUM_FONT_SIZE = 6;
-const PERSPECTIVE_DISTANCE = 1.6;
-const TILT_ANGLE = 55;
 const FIT_PASSES = 4;
 
 function slot(app, x, y, size, params = {}) {
@@ -35,7 +32,6 @@ function slot(app, x, y, size, params = {}) {
         size,
         opacity: 1,
         rotationZ: 0,
-        tilt: 0,
         pivotX: 0.5,
         pivotY: 0.5,
         ...params,
@@ -117,46 +113,11 @@ const STYLE_LAYOUTS = {
         maxApps: 1,
         slots: () => [slot(0, 0, 0, 1)],
     },
-    coverflow: {
-        maxApps: 5,
-        slots: count => {
-            const sides = [
-                slot(4, 0.82, 0.28, 0.44,
-                    {tilt: TILT_ANGLE, pivotX: 0, opacity: 0.7}),
-                slot(3, -0.26, 0.28, 0.44,
-                    {tilt: -TILT_ANGLE, pivotX: 1, opacity: 0.7}),
-                slot(2, 0.62, 0.25, 0.5,
-                    {tilt: TILT_ANGLE, pivotX: 0, opacity: 0.85}),
-                slot(1, -0.12, 0.25, 0.5,
-                    {tilt: -TILT_ANGLE, pivotX: 1, opacity: 0.85}),
-            ].filter(iconSlot => iconSlot.app < count);
-            return [...sides, slot(0, 0.22, 0.22, 0.56)];
-        },
-    },
 };
-
-// A tilted icon turns left or right around its pivot edge and is projected
-// towards one centre of perspective in the middle of the tile, so every icon
-// of the composition shares the same vanishing point and keeps its
-// proportions.
-function tiltPoint([x, y], iconSlot, edge, [centerX, centerY], distance) {
-    const angle = iconSlot.tilt * Math.PI / 180;
-    const offset = x - edge;
-    const w = 1 + offset * Math.sin(angle) / distance;
-    return [
-        centerX + (edge + offset * Math.cos(angle) - centerX) / w,
-        centerY + (y - centerY) / w,
-    ];
-}
 
 function slotCorners(iconSlot) {
     const {x, y, size} = iconSlot;
     const corners = [[x, y], [x + size, y], [x, y + size], [x + size, y + size]];
-    if (iconSlot.tilt) {
-        const edge = x + iconSlot.pivotX * size;
-        return corners.map(point => tiltPoint(point, iconSlot, edge,
-            [0.5, 0.5], PERSPECTIVE_DISTANCE));
-    }
     if (!iconSlot.rotationZ)
         return corners;
 
@@ -169,9 +130,9 @@ function slotCorners(iconSlot) {
     ]);
 }
 
-// Moves and scales the slots so the union of the drawn icons, rotated and
-// projected, is centred in the tile and fills the given extent. Projection
-// depends on where an icon sits, so this is refined a few times.
+// Moves and scales the slots so the union of the drawn icons, rotated, is
+// centred in the tile and fills the given extent. Rotation moves the corners
+// that bound the union, so this is refined a few times.
 function fitSlots(slots, extent) {
     let fitted = slots;
     for (let pass = 0; pass < FIT_PASSES; pass++) {
@@ -191,22 +152,6 @@ function fitSlots(slots, extent) {
         }));
     }
     return fitted;
-}
-
-// The same projection as tiltPoint for an icon allocated at its own origin,
-// in Graphene's row-vector convention, with the tile centre given in the
-// icon's coordinates.
-function tiltMatrix(iconSlot, extent, centerX, centerY, distance) {
-    const angle = iconSlot.tilt * Math.PI / 180;
-    const k = Math.sin(angle) / distance;
-    const cos = Math.cos(angle);
-    const edge = iconSlot.pivotX * extent;
-    return new Graphene.Matrix().init_from_float([
-        cos + centerX * k, centerY * k, 0, k,
-        0, 1, 0, 0,
-        0, 0, 1, 0,
-        edge * (1 - cos) - centerX * edge * k, -centerY * edge * k, 0, 1 - edge * k,
-    ]);
 }
 
 function rgba(value, opacity) {
@@ -327,15 +272,6 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 x2: x + extent,
                 y2: y + extent,
             }));
-            if (iconSlot.tilt) {
-                icon.set_transform(tiltMatrix(
-                    iconSlot,
-                    extent,
-                    offsetX + size / 2 - x,
-                    offsetY + size / 2 - y,
-                    PERSPECTIVE_DISTANCE * size
-                ));
-            }
         }
 
         if (!this._badge)
@@ -376,10 +312,8 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 this._slotIconSize(iconSlot)
             );
             icon.opacity = Math.round(iconSlot.opacity * 255);
-            if (!iconSlot.tilt) {
-                icon.set_pivot_point(iconSlot.pivotX, iconSlot.pivotY);
-                icon.rotation_angle_z = iconSlot.rotationZ;
-            }
+            icon.set_pivot_point(iconSlot.pivotX, iconSlot.pivotY);
+            icon.rotation_angle_z = iconSlot.rotationZ;
             this.add_child(icon);
             this._icons.push(icon);
         }

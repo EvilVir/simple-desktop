@@ -8,6 +8,7 @@ import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 import {
     decodePinnedFolder,
     encodePinnedFolder,
+    knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
 import {TaskbarAppFolderApp} from './taskbarAppFolderApp.js';
@@ -230,6 +231,32 @@ export class TaskbarAppFolderModel extends EventEmitter {
         return true;
     }
 
+    reorderMembers(folderId, appIds) {
+        const folder = this.getFolder(folderId);
+        const shown = new Set(appIds);
+        if (!folder || !this.canReorderFavorites() ||
+            !this._settings.is_writable(APP_FOLDERS_KEY) ||
+            shown.size !== appIds.length ||
+            !appIds.every(id => folder.apps.includes(id)))
+            return false;
+
+        // Members that are not shown keep their slots between the others.
+        let next = 0;
+        const apps = folder.apps.map(id => shown.has(id) ? appIds[next++] : id);
+        if (sameIds(apps, folder.apps))
+            return false;
+
+        const favorites = this._favoriteIds();
+        const first = favorites.findIndex(id => apps.includes(id));
+        const others = favorites.filter(id => !apps.includes(id));
+        others.splice(first, 0, ...apps.filter(id => favorites.includes(id)));
+        this._writeFolders(this.getFolders().map(candidate =>
+            candidate.id === folderId ? {...candidate, apps} : candidate
+        ));
+        this._writeFavoriteIds(others);
+        return true;
+    }
+
     removeFolder(folderId) {
         const folders = this.getFolders().filter(folder =>
             folder.id !== folderId
@@ -343,7 +370,8 @@ export class TaskbarAppFolderModel extends EventEmitter {
 
     _folderIconAppearance(folder) {
         const appearance = this._getIconAppearance();
-        return folder.style ? {...appearance, style: folder.style} : appearance;
+        const style = knownFolderStyle(folder.style);
+        return style ? {...appearance, style} : appearance;
     }
 
     _syncIconAppearances() {

@@ -1386,7 +1386,6 @@
         <choice value="duo"/>
         <choice value="lead"/>
         <choice value="first"/>
-        <choice value="coverflow"/>
       </choices>
       <default>'grid'</default>
       <summary>Style of the application folder icon</summary>
@@ -1458,6 +1457,22 @@
     <key name="app-folder-popup-color" type="s">
       <default>'rgb(36,36,40)'</default>
       <summary>Background color of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom application folder popup color</summary>
+    </key>
+    <key name="app-folder-popup-gradient-color" type="s">
+      <default>'#333333'</default>
+      <summary>Secondary background color of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the application folder popup</summary>
     </key>
     <key name="app-folder-popup-transparency" type="i">
       <range min="0" max="100"/>
