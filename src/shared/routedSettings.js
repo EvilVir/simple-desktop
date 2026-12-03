@@ -71,6 +71,10 @@ class RoutedSettings {
         return this._target(key).get_int(key);
     }
 
+    get_double(key) {
+        return this._target(key).get_double(key);
+    }
+
     get_strv(key) {
         return this._target(key).get_strv(key);
     }

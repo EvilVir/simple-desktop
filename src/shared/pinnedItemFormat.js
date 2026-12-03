@@ -10,6 +10,7 @@ export const APP_FOLDER_ICON_STYLES = Object.freeze([
     'fan-pair',
     'row',
     'duo',
+    'center',
     'lead',
     'first',
 ]);
