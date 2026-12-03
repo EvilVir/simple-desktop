@@ -70,17 +70,26 @@ export class TaskbarAppMenu extends AppMenu {
 
         this._badgeSettings = params.settings ?? null;
         this._badgeItem = null;
+        this._taskbarItem = null;
+        this._folderHeader = null;
+        this._folderItems = [];
+        this._removeFromAppFolderItem = null;
+        this._appFolderModel = params.appFolderModel ?? null;
+        this._appFoldersEnabled = params.appFoldersEnabled ?? null;
+        if (this._badgeSettings || this._appFolderModel)
+            this._addTaskbarSubmenu();
+        if (this._appFolderModel)
+            this._addAppFolderItems();
         if (this._badgeSettings) {
+            this._taskbarItem.menu.addMenuItem(
+                new PopupMenu.PopupSeparatorMenuItem()
+            );
             this._badgeItem = new PopupMenu.PopupSwitchMenuItem(
                 _('Show Notification Badge'), true
             );
             this._badgeItem.connect('toggled', (_item, state) =>
                 this._setBadgeVisible(state));
-            this.addMenuItem(this._badgeItem);
-            this.moveMenuItem(
-                this._badgeItem,
-                this._getMenuItems().indexOf(this._toggleFavoriteItem) + 1
-            );
+            this._taskbarItem.menu.addMenuItem(this._badgeItem);
             this._badgeSettings.connectObject(
                 'changed::show-notification-badges', () => this._syncBadgeItem(),
                 'changed::notification-badge-hidden-apps', () => this._syncBadgeItem(),
@@ -96,13 +105,6 @@ export class TaskbarAppMenu extends AppMenu {
         if (this._placesSection)
             this.addMenuItem(this._placesSection.section, 0);
         this._syncWindowCloseItems();
-
-        this._appFolderModel = params.appFolderModel ?? null;
-        this._appFoldersEnabled = params.appFoldersEnabled ?? null;
-        this._addToAppFolderItem = null;
-        this._removeFromAppFolderItem = null;
-        if (this._appFolderModel)
-            this._addAppFolderItems();
 
         this._appMenuSettings = params.appMenuSettings ?? null;
         this._windowManagementItem = null;
@@ -138,6 +140,7 @@ export class TaskbarAppMenu extends AppMenu {
 
     open(animate) {
         this._syncAppFolderItems();
+        this._syncTaskbarItem();
         if (this._appMenuSettings) {
             this._updateDetailsVisibility();
             this._syncAppMenuItems();
@@ -404,14 +407,45 @@ export class TaskbarAppMenu extends AppMenu {
         this._normalizeSeparators();
     }
 
+    // GNOME's PopupSubMenu does not nest well, so the folder choices are a
+    // flat group under a heading inside the Taskbar submenu.
+    _addTaskbarSubmenu() {
+        const index = this._getMenuItems().indexOf(this._toggleFavoriteItem);
+        this._toggleFavoriteItem.destroy();
+        this._taskbarItem = new PopupMenu.PopupSubMenuMenuItem(
+            this._isDock ? _('Dock') : _('Taskbar')
+        );
+        this.addMenuItem(this._taskbarItem, index);
+        this._toggleFavoriteItem = this._taskbarItem.menu.addAction('', () => {
+            const appId = this._app.get_id();
+            if (this._appFavorites.isFavorite(appId))
+                this._appFavorites.removeFavorite(appId);
+            else
+                this._appFavorites.addFavorite(appId);
+        });
+        this._updateFavoriteItem();
+    }
+
+    _syncTaskbarItem() {
+        if (!this._taskbarItem)
+            return;
+
+        const subMenu = this._taskbarItem.menu;
+        normalizePopupMenuSeparators(subMenu);
+        const hasContent = subMenu._getMenuItems().some(item =>
+            !(item instanceof PopupMenu.PopupSeparatorMenuItem) &&
+            item.visible);
+        this._taskbarItem.visible = hasContent;
+        if (!hasContent)
+            subMenu.close();
+    }
+
     _addAppFolderItems() {
-        const index = this._getMenuItems().indexOf(
-            this._toggleFavoriteItem
-        ) + 1;
-        this._addToAppFolderItem = new PopupMenu.PopupSubMenuMenuItem(
+        const subMenu = this._taskbarItem.menu;
+        this._folderHeader = new PopupMenu.PopupSeparatorMenuItem(
             _('Add to Folder')
         );
-        this.addMenuItem(this._addToAppFolderItem, index);
+        subMenu.addMenuItem(this._folderHeader);
         this._removeFromAppFolderItem = new PopupMenu.PopupMenuItem(
             _('Remove from Folder')
         );
@@ -419,7 +453,7 @@ export class TaskbarAppMenu extends AppMenu {
             if (this._app)
                 this._appFolderModel.removeApp(this._app.get_id());
         });
-        this.addMenuItem(this._removeFromAppFolderItem, index + 1);
+        subMenu.addMenuItem(this._removeFromAppFolderItem);
     }
 
     _syncAppFolderItems() {
@@ -439,16 +473,22 @@ export class TaskbarAppMenu extends AppMenu {
                 folder !== currentFolder
             )
             : [];
-        const subMenu = this._addToAppFolderItem.menu;
-        subMenu.removeAll();
-        for (const folder of folders) {
-            subMenu.addAction(folder.name, () => {
-                this._appFolderModel.addApp(folder.id, appId);
-            });
-        }
-        this._addToAppFolderItem.visible = folders.length > 0;
+        const subMenu = this._taskbarItem.menu;
+        for (const item of this._folderItems)
+            item.destroy();
+        const index = subMenu._getMenuItems().indexOf(this._folderHeader) + 1;
+        this._folderItems = folders.map((folder, i) => {
+            const item = new PopupMenu.PopupMenuItem(folder.name);
+            item.connect('activate', () =>
+                this._appFolderModel.addApp(folder.id, appId));
+            subMenu.addMenuItem(item, index + i);
+            return item;
+        });
+        this._folderHeader.visible = folders.length > 0;
         this._removeFromAppFolderItem.visible = Boolean(currentFolder);
+        this._syncTaskbarItem();
     }
+
     setApp(app) {
         super.setApp(app);
         if (this._placesSection)
@@ -468,6 +508,7 @@ export class TaskbarAppMenu extends AppMenu {
                 !this._badgeSettings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY).includes(appId)
             );
         }
+        this._syncTaskbarItem();
     }
 
     _setBadgeVisible(visible) {
@@ -548,7 +589,9 @@ export class TaskbarAppMenu extends AppMenu {
         this._moveRightItem = null;
         this._moveLeftItem = null;
         this._killProcessItem = null;
-        this._addToAppFolderItem = null;
+        this._taskbarItem = null;
+        this._folderHeader = null;
+        this._folderItems = null;
         this._removeFromAppFolderItem = null;
         this._appFoldersEnabled = null;
         this._appFolderModel = null;
@@ -569,6 +612,7 @@ export class TaskbarAppMenu extends AppMenu {
 
     _updateFavoriteItem() {
         super._updateFavoriteItem();
+        this._syncTaskbarItem();
         if (!this._toggleFavoriteItem.visible || !this._app)
             return;
 
