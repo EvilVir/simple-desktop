@@ -356,7 +356,6 @@ export class TaskbarController {
                 onMagnifyFrame: () => this._getPreviews().syncTooltipPosition(),
                 onReserveChanged: () => {
                     this._getPreviews().syncTooltipPosition();
-                    this._getPreviews().syncPreviewPosition();
                     this._onHoverAnimationReserveChanged();
                 },
                 onExtentsChanged: (before, after) =>

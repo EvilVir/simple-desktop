@@ -3649,79 +3649,87 @@ msgstr ""
 msgid "Window Preview Options"
 msgstr "Options d’aperçu des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:48
+#: src/prefs/windowPreviewDialog.js:49
 msgid "Preview Timing"
 msgstr "Temporisation de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:49
+#: src/prefs/windowPreviewDialog.js:50
 msgid "Control when previews open and close"
 msgstr "Contrôler l’ouverture et la fermeture des aperçus"
 
-#: src/prefs/windowPreviewDialog.js:57
+#: src/prefs/windowPreviewDialog.js:58
 msgid "Time Before Showing"
 msgstr "Délai avant l’affichage"
 
-#: src/prefs/windowPreviewDialog.js:58
+#: src/prefs/windowPreviewDialog.js:59
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Délai en millisecondes avant l’ouverture d’un aperçu"
 
-#: src/prefs/windowPreviewDialog.js:71
+#: src/prefs/windowPreviewDialog.js:72
 msgid "Time Before Hiding"
 msgstr "Délai avant le masquage"
 
-#: src/prefs/windowPreviewDialog.js:72
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Délai en millisecondes avant la fermeture d’un aperçu"
 
-#: src/prefs/windowPreviewDialog.js:81
+#: src/prefs/windowPreviewDialog.js:82
 msgid "Preview Box"
 msgstr "Boîte d’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:85
+#: src/prefs/windowPreviewDialog.js:96
+msgid "Negative values tuck the preview under the icons"
+msgstr "Les valeurs négatives glissent l’aperçu sous les icônes"
+
+#: src/prefs/windowPreviewDialog.js:95
+msgid "Distance From Icon"
+msgstr "Distance par rapport à l’icône"
+
+#: src/prefs/windowPreviewDialog.js:86
 msgid "Enhanced"
 msgstr "Amélioré"
 
-#: src/prefs/windowPreviewDialog.js:86
+#: src/prefs/windowPreviewDialog.js:87
 msgid "Use a more spacious style for the preview box"
 msgstr "Utiliser une disposition plus aérée pour la boîte d’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:90
+#: src/prefs/windowPreviewDialog.js:104
 msgid "Middle-Click Closes the Window"
 msgstr "Le clic central ferme la fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:91
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Close a window by middle-clicking its preview"
 msgstr "Fermer une fenêtre par un clic central sur son aperçu"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:114
 msgid "Window Peeking"
 msgstr "Mise en avant des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:101
+#: src/prefs/windowPreviewDialog.js:115
 msgid "Show a window above other windows while hovering its preview"
 msgstr "Afficher une fenêtre au-dessus des autres lors du survol de son aperçu"
 
-#: src/prefs/windowPreviewDialog.js:105
+#: src/prefs/windowPreviewDialog.js:119
 msgid "Enable Window Peeking"
 msgstr "Activer la mise en avant des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:106
+#: src/prefs/windowPreviewDialog.js:120
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Placer temporairement la fenêtre survolée au premier plan"
 
-#: src/prefs/windowPreviewDialog.js:114
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Time Before Peeking"
 msgstr "Délai avant la mise en avant"
 
-#: src/prefs/windowPreviewDialog.js:115
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Delay in milliseconds before peeking"
 msgstr "Délai en millisecondes avant la mise en avant"
 
-#: src/prefs/windowPreviewDialog.js:128
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Other Window Opacity"
 msgstr "Opacité des autres fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:129
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Opacity of other windows while peeking"
 msgstr "Opacité des autres fenêtres pendant la mise en avant"
 

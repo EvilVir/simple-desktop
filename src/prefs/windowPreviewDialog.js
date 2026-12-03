@@ -21,6 +21,7 @@ const WINDOW_PREVIEW_SETTINGS = [
     'preview-middle-click-close',
     'window-preview-media-controls-enabled',
     'window-preview-enhanced-style',
+    'window-preview-offset',
 ];
 
 export function createWindowPreviewOptionsButton(settings) {
@@ -85,6 +86,19 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             title: _('Enhanced'),
             subtitle: _('Use a more spacious style for the preview box'),
         }));
+        addSliderRow(
+            previewBoxGroup,
+            settings,
+            {
+                key: 'window-preview-offset',
+                unit: 'px',
+                title: _('Distance From Icon'),
+                subtitle: _('Negative values tuck the preview under the icons'),
+                lower: -64,
+                upper: 64,
+            },
+            connectSettings
+        );
         previewBoxGroup.add(createSwitchRow(settings, {
             key: 'preview-middle-click-close',
             title: _('Middle-Click Closes the Window'),

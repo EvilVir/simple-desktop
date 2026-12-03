@@ -1148,13 +1148,9 @@
     spacing: 6px;
 }
 
-.simple-taskbar-preview-heading {
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-title {
     min-width: 104px;
     min-height: 26px;
-    spacing: 5px;
-}
-
-.simple-taskbar-preview-enhanced .simple-taskbar-preview-title {
     padding: 0 31px 0 0;
 }
 

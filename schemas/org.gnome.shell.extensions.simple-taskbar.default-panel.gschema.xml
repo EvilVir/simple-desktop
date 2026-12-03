@@ -461,6 +461,11 @@
       <default>true</default>
       <summary>Use enhanced styling for the window preview box</summary>
     </key>
+    <key name="default-panel-window-window-preview-offset" type="i">
+      <range min="-64" max="64"/>
+      <default>15</default>
+      <summary>Distance from the application icon to the window preview box</summary>
+    </key>
     <key name="default-panel-window-isolate-workspaces" type="b">
       <default>false</default>
       <summary>Show running applications from the active workspace only</summary>
