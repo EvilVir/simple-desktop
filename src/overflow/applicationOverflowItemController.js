@@ -217,7 +217,7 @@ export class ApplicationOverflowItemController {
                     closePopupMenu(this._menu);
                 },
                 secondaryClick: () =>
-                    this._taskbarController.popupItemMenu(sourceItem, auxiliaryItem),
+                    this._taskbarController.handleItemSecondaryClick(sourceItem, auxiliaryItem),
             }));
         auxiliaryItem.connect('popup-menu', () => {
             this._taskbarController.popupItemMenu(sourceItem, auxiliaryItem);

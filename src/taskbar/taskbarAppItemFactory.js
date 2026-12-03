@@ -37,6 +37,8 @@ export class TaskbarAppItemFactory {
         handleHover,
         handleMiddleClick,
         handleModifierClick,
+        handlePrimaryPress,
+        handleSecondaryClick,
         makeDraggable,
         popupMenu,
         queueIconGeometryUpdate,
@@ -60,6 +62,8 @@ export class TaskbarAppItemFactory {
         this._handleHover = handleHover;
         this._handleMiddleClick = handleMiddleClick;
         this._handleModifierClick = handleModifierClick;
+        this._handlePrimaryPress = handlePrimaryPress;
+        this._handleSecondaryClick = handleSecondaryClick;
         this._makeDraggable = makeDraggable;
         this._popupMenu = popupMenu;
         this._queueIconGeometryUpdate = queueIconGeometryUpdate;
@@ -341,8 +345,25 @@ export class TaskbarAppItemFactory {
             dispatchItemButtonPress(event, {
                 modifierClick: actionKey => this._handleModifierClick(item, actionKey),
                 middleClick: shifted => this._handleMiddleClick(item, shifted),
-                secondaryClick: () => this._popupMenu(item, button),
+                secondaryClick: () => this._handleSecondaryClick(item, button),
+                primaryPress: event => this._handlePrimaryPress(item, event),
             }));
+        // The folder menu toggles itself on Enter and Space before the button
+        // can emit its click, so the key is handled here first.
+        button.connect('captured-event', (_actor, event) => {
+            if (event.type() !== Clutter.EventType.KEY_PRESS ||
+                !item._taskbarApp._simpleTaskbarAppFolder)
+                return Clutter.EVENT_PROPAGATE;
+
+            const symbol = event.get_key_symbol();
+            if (symbol !== Clutter.KEY_Return &&
+                symbol !== Clutter.KEY_KP_Enter &&
+                symbol !== Clutter.KEY_space)
+                return Clutter.EVENT_PROPAGATE;
+
+            this._activateItem(item);
+            return Clutter.EVENT_STOP;
+        });
         button.connect('popup-menu', () => {
             this._popupMenu(item, button);
             return Clutter.EVENT_STOP;
@@ -376,6 +397,8 @@ export class TaskbarAppItemFactory {
         this._makeDraggable = null;
         this._syncClassicHighlight = null;
         this._handleModifierClick = null;
+        this._handlePrimaryPress = null;
+        this._handleSecondaryClick = null;
         this._handleMiddleClick = null;
         this._handleHover = null;
         this._getSlotWidth = null;

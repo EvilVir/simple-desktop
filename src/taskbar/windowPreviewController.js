@@ -344,7 +344,7 @@ export class WindowPreviewController {
             this.hide();
             return;
         }
-        const windows = sortWindowsByRecentUse(this._windowsForItem(item));
+        const windows = sortWindowsByRecentUse(this._previewWindows(item));
         if (windows.length === 0)
             return;
 
@@ -574,10 +574,15 @@ export class WindowPreviewController {
         return Main.overview.visible || Main.overview.visibleTarget;
     }
 
+    // Hover never previews a folder, but a folder click action may show them.
     _windowsForItem(item) {
         if (item._taskbarApp?._simpleTaskbarAppFolder)
             return [];
 
+        return this._previewWindows(item);
+    }
+
+    _previewWindows(item) {
         return windowsForTaskbarItem(
             item,
             app => this._getInterestingWindows(app)
@@ -677,7 +682,7 @@ export class WindowPreviewController {
     _refresh(item) {
         const button = item._taskbarButton;
         const previewBox = button._taskbarPreviewBox;
-        const windows = sortWindowsByRecentUse(this._windowsForItem(item));
+        const windows = sortWindowsByRecentUse(this._previewWindows(item));
         if (!previewBox || windows.length === 0) {
             this.hide(true);
             return;

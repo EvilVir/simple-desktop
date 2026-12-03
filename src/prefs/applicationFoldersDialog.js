@@ -26,12 +26,20 @@ import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const APPLICATION_FOLDER_SETTINGS = [
+    'app-folder-left-click-action',
+    'app-folder-long-press-action',
+    'app-folder-long-press-duration',
+    'app-folder-middle-click-action',
+    'app-folder-right-click-action',
+    'app-folder-hover-action',
+    'app-folder-hover-duration',
+    'app-folder-window-action-fallback',
     'app-folder-icon-style',
     'app-folder-icon-padding',
     'app-folder-icon-background-color',
-    'app-folder-icon-background-opacity',
+    'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
-    'app-folder-icon-border-opacity',
+    'app-folder-icon-border-transparency',
     'app-folder-popup-layout',
     'app-folder-popup-animation',
     'app-folder-popup-hover-animation',
@@ -98,6 +106,15 @@ function iconStyleChoices() {
     ];
 }
 
+function folderActionChoices() {
+    return [
+        {value: 'open-popup', label: _('Open Folder')},
+        {value: 'window-action', label: _('Window Action')},
+        {value: 'menu', label: _('Folder Menu')},
+        {value: 'none', label: _('Nothing')},
+    ];
+}
+
 function memberNames(folder) {
     return folder.apps
         .map(appId => GioUnix.DesktopAppInfo.new(appId)?.get_name())
@@ -129,6 +146,74 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         );
         this._syncFolders();
 
+        const actionsGroup = addGroup({
+            title: _('Actions'),
+            description: _('Window Action runs the application click action on the windows of all applications in the folder.'),
+        });
+        const actionRow = (key, title, subtitle) => addComboRow(actionsGroup, settings, {
+            key,
+            title,
+            subtitle,
+            choices: folderActionChoices(),
+        }, connectSettings);
+        actionRow('app-folder-left-click-action', _('Left Click'));
+        const longPressRow = actionRow(
+            'app-folder-long-press-action',
+            _('Long Left Click'),
+            _('Hold the left button on the folder')
+        );
+        const longPressDurationRow = addSliderRow(actionsGroup, settings, {
+            key: 'app-folder-long-press-duration',
+            title: _('Long Press Duration'),
+            subtitle: _('How long to hold before the long left click runs'),
+            lower: 200,
+            upper: 2000,
+            unit: 'ms',
+        }, connectSettings);
+        actionRow('app-folder-middle-click-action', _('Middle Click'));
+        actionRow('app-folder-right-click-action', _('Right Click'));
+        const hoverRow = actionRow(
+            'app-folder-hover-action',
+            _('Hover'),
+            _('Runs when the pointer rests on the folder')
+        );
+        const hoverDurationRow = addSliderRow(actionsGroup, settings, {
+            key: 'app-folder-hover-duration',
+            title: _('Hover Delay'),
+            subtitle: _('How long the pointer rests on the folder before the action runs'),
+            lower: 100,
+            upper: 2000,
+            unit: 'ms',
+        }, connectSettings);
+        const fallbackRow = addComboRow(actionsGroup, settings, {
+            key: 'app-folder-window-action-fallback',
+            title: _('When No Apps Are Running'),
+            subtitle: _('Used by Window Action when no app in the folder has a window.'),
+            choices: [
+                {value: 'open-popup', label: _('Open Folder')},
+                {value: 'none', label: _('Nothing')},
+                {value: 'launch-first', label: _('Open First App')},
+            ],
+        }, connectSettings);
+        const triggerKeys = [
+            'app-folder-left-click-action',
+            'app-folder-long-press-action',
+            'app-folder-middle-click-action',
+            'app-folder-right-click-action',
+            'app-folder-hover-action',
+        ];
+        const syncActionSensitivity = () => {
+            fallbackRow.sensitive = triggerKeys.some(key =>
+                settings.get_string(key) === 'window-action');
+            longPressDurationRow.sensitive =
+                settings.get_string('app-folder-long-press-action') !== 'none';
+            hoverDurationRow.sensitive =
+                settings.get_string('app-folder-hover-action') !== 'none';
+        };
+        for (const key of triggerKeys)
+            connectSettings(settings, `changed::${key}`, syncActionSensitivity);
+        syncActionSensitivity();
+
         const iconGroup = addGroup({
             title: _('Folder Icon'),
         });
@@ -151,9 +236,9 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             title: _('Background Color'),
         }, connectSettings);
         addSliderRow(iconGroup, settings, {
-            key: 'app-folder-icon-background-opacity',
-            title: _('Background Opacity'),
-            subtitle: _('How opaque the folder icon background is'),
+            key: 'app-folder-icon-background-transparency',
+            title: _('Background Transparency'),
+            subtitle: _('How see-through the folder icon background is'),
             lower: 0,
             upper: 100,
             unit: '%',
@@ -163,9 +248,9 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             title: _('Border Color'),
         }, connectSettings);
         addSliderRow(iconGroup, settings, {
-            key: 'app-folder-icon-border-opacity',
-            title: _('Border Opacity'),
-            subtitle: _('How opaque the folder icon border is'),
+            key: 'app-folder-icon-border-transparency',
+            title: _('Border Transparency'),
+            subtitle: _('How see-through the folder icon border is'),
             lower: 0,
             upper: 100,
             unit: '%',

@@ -12,9 +12,9 @@ export const APP_FOLDER_ICON_SETTING_KEYS = [
     'app-folder-icon-style',
     'app-folder-icon-padding',
     'app-folder-icon-background-color',
-    'app-folder-icon-background-opacity',
+    'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
-    'app-folder-icon-border-opacity',
+    'app-folder-icon-border-transparency',
 ];
 
 const RADIUS_RATIO = 0.22;
@@ -154,12 +154,12 @@ function fitSlots(slots, extent) {
     return fitted;
 }
 
-function rgba(value, opacity) {
+function rgba(value, transparency) {
     const [parsed, color] = Cogl.Color.from_string(value);
     if (!parsed)
         return 'transparent';
 
-    const alpha = color.alpha / 255 * opacity / 100;
+    const alpha = color.alpha / 255 * (100 - transparency) / 100;
     return `rgba(${color.red}, ${color.green}, ${color.blue}, ${alpha.toFixed(3)})`;
 }
 
@@ -169,11 +169,11 @@ export function appFolderIconAppearance(settings) {
         padding: settings.get_int('app-folder-icon-padding') / 100,
         background: rgba(
             settings.get_string('app-folder-icon-background-color'),
-            settings.get_int('app-folder-icon-background-opacity')
+            settings.get_int('app-folder-icon-background-transparency')
         ),
         border: rgba(
             settings.get_string('app-folder-icon-border-color'),
-            settings.get_int('app-folder-icon-border-opacity')
+            settings.get_int('app-folder-icon-border-transparency')
         ),
     };
 }

@@ -302,6 +302,11 @@ export class TaskbarController {
                         this._iconHoverAnimationController.dropAnimations();
                 },
                 openNewWindow: app => this._openNewWindow(app),
+                openAppFolderPopupOnHover: (item, interactionItem) =>
+                    this._appFolderPopupController.openOnHover(
+                        item,
+                        interactionItem
+                    ),
                 toggleAppFolderPopup: (item, interactionItem) =>
                     this.toggleAppFolderPopup(item, interactionItem),
                 windowsForItem: item => this._windowsForItem(item),
@@ -341,6 +346,10 @@ export class TaskbarController {
                 this.handleItemMiddleClick(item, shifted),
             handleModifierClick: (item, actionKey) =>
                 this.handleItemModifierClick(item, actionKey),
+            handlePrimaryPress: (item, event) =>
+                this._itemInteractionController.beginPrimaryPress(item, event),
+            handleSecondaryClick: (item, button) =>
+                this.handleItemSecondaryClick(item, button),
             makeDraggable: (item, button, icon, app) =>
                 this._dragController.makeDraggable(item, button, icon, app),
             popupMenu: (item, button) => this.popupItemMenu(item, button),
@@ -387,7 +396,9 @@ export class TaskbarController {
                     dispatchItemButtonPress(event, {
                         modifierClick: actionKey => this.handleItemModifierClick(item, actionKey),
                         middleClick: shifted => this.handleItemMiddleClick(item, shifted),
-                        secondaryClick: () => this.popupItemMenu(item),
+                        secondaryClick: () => this.handleItemSecondaryClick(item),
+                        primaryPress: pressEvent =>
+                            this._itemInteractionController.beginPrimaryPress(item, pressEvent),
                     }),
                 onCloneActivate: item => this.activateItem(item),
                 onCloneScroll: (item, event) => {
@@ -1195,14 +1206,22 @@ export class TaskbarController {
         return [...this._appButtons.values(), ...this._appFolderMemberItems];
     }
 
+    handleItemSecondaryClick(item, button = item._taskbarButton) {
+        this._itemInteractionController.secondaryClick(item, button);
+    }
+
     popupItemMenu(item, button = item._taskbarButton) {
         this._itemInteractionController.popupMenu(item, button);
     }
 
     handleItemHover(item, hovering, styleItem = item, retainForPreview = true) {
         if (hovering && this._appFolderPopupController.isOpen &&
-            !item._taskbarAppFolderId)
+            !this._appFolderPopupController.isHoverOpened &&
+            !item._taskbarAppFolderId) {
+            if (item._taskbarApp._simpleTaskbarAppFolder)
+                styleItem.add_style_pseudo_class('hover');
             return;
+        }
 
         this._itemInteractionController.hover(
             item,

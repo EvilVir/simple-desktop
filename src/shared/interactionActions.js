@@ -51,3 +51,16 @@ export const PANEL_SCROLL_ACTION = {
     CHANGE_VOLUME: 'change-volume',
     DO_NOTHING: 'do-nothing',
 };
+
+export const FOLDER_ACTION = {
+    OPEN_POPUP: 'open-popup',
+    WINDOW_ACTION: 'window-action',
+    MENU: 'menu',
+    NONE: 'none',
+};
+
+export const FOLDER_FALLBACK = {
+    OPEN_POPUP: 'open-popup',
+    NONE: 'none',
+    LAUNCH_FIRST: 'launch-first',
+};
