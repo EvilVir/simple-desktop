@@ -4,6 +4,7 @@
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 
@@ -59,4 +60,43 @@ export function togglePopupMenu(menu, actor, pinned) {
 
 export function closePopupMenu(menu, animate = true) {
     return menu.close(popupAnimation(animate));
+}
+
+function flattenedMenuItems(menu) {
+    return menu._getMenuItems().flatMap(item => {
+        if (!(item instanceof PopupMenu.PopupMenuSection))
+            return [item];
+
+        return item.actor.visible ? flattenedMenuItems(item) : [];
+    });
+}
+
+export function normalizePopupMenuSeparators(menu) {
+    let pendingSeparator = null;
+    let afterContent = false;
+    for (const item of flattenedMenuItems(menu)) {
+        if (!(item instanceof PopupMenu.PopupSeparatorMenuItem)) {
+            if (!item.visible)
+                continue;
+
+            pendingSeparator?.show();
+            pendingSeparator = null;
+            afterContent = true;
+            continue;
+        }
+
+        // Labelled separators are headings whose visibility is owned by the
+        // menu, but they still end the preceding group like GNOME's own logic.
+        if (item.label.text) {
+            if (item.visible) {
+                pendingSeparator = null;
+                afterContent = false;
+            }
+            continue;
+        }
+
+        item.hide();
+        if (afterContent && !pendingSeparator)
+            pendingSeparator = item;
+    }
 }

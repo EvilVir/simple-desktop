@@ -1099,6 +1099,18 @@
       <default>true</default>
       <summary>Show common folder shortcuts in the Nautilus taskbar menu</summary>
     </key>
+    <key name="app-menu-window-management-enabled" type="b">
+      <default>false</default>
+      <summary>Show window management in application menus</summary>
+    </key>
+    <key name="app-menu-kill-process-enabled" type="b">
+      <default>false</default>
+      <summary>Show Kill Process in application menus</summary>
+    </key>
+    <key name="app-menu-app-details-enabled" type="b">
+      <default>true</default>
+      <summary>Show App Details in application menus</summary>
+    </key>
     <key name="app-alignment" type="s">
       <choices>
         <choice value="left"/>

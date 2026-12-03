@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 04:27+0100\n"
+"POT-Creation-Date: 2026-12-03 04:57+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -174,7 +174,7 @@ msgid "Minimize Window"
 msgstr "最小化窗口"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppMenu.js:24
+#: src/taskbar/taskbarAppMenu.js:49
 msgid "Quit"
 msgstr "退出"
 
@@ -400,8 +400,8 @@ msgstr "文件夹弹出窗口打开和关闭时使用的动画"
 
 #: src/prefs/applicationFoldersDialog.js:148
 #: src/prefs/applicationFoldersDialog.js:160
-#: src/prefs/applicationInteractionGroup.js:44
-#: src/prefs/applicationInteractionGroup.js:365
+#: src/prefs/applicationInteractionGroup.js:45
+#: src/prefs/applicationInteractionGroup.js:391
 msgid "None"
 msgstr "无"
 
@@ -992,258 +992,291 @@ msgstr "仅展示其所在显示器的任务栏上的正在运行的应用"
 msgid "Icon size is limited by the current panel thickness"
 msgstr "图标大小受当前面板厚度限制"
 
-#: src/prefs/applicationInteractionGroup.js:48
+#: src/prefs/applicationInteractionGroup.js:49
 msgid "GNOME Launch Zoom"
 msgstr "GNOME 启动缩放"
 
-#: src/prefs/applicationInteractionGroup.js:52
+#: src/prefs/applicationInteractionGroup.js:53
 msgid "Bounce"
 msgstr "弹跳"
 
-#: src/prefs/applicationInteractionGroup.js:56
+#: src/prefs/applicationInteractionGroup.js:57
 msgid "Jump"
 msgstr "跳动"
 
-#: src/prefs/applicationInteractionGroup.js:60
+#: src/prefs/applicationInteractionGroup.js:61
 msgid "Heartbeat"
 msgstr "心跳"
 
-#: src/prefs/applicationInteractionGroup.js:64
+#: src/prefs/applicationInteractionGroup.js:65
 msgid "Squish"
 msgstr "压扁"
 
-#: src/prefs/applicationInteractionGroup.js:68
+#: src/prefs/applicationInteractionGroup.js:69
 msgid "Jelly"
 msgstr "果冻"
 
-#: src/prefs/applicationInteractionGroup.js:72
+#: src/prefs/applicationInteractionGroup.js:73
 msgid "Spin"
 msgstr "旋转"
 
-#: src/prefs/applicationInteractionGroup.js:76
+#: src/prefs/applicationInteractionGroup.js:77
 msgid "3D Spin"
 msgstr "3D 旋转"
 
-#: src/prefs/applicationInteractionGroup.js:80
+#: src/prefs/applicationInteractionGroup.js:81
 msgid "Horizontal Flip"
 msgstr "水平翻转"
 
-#: src/prefs/applicationInteractionGroup.js:84
+#: src/prefs/applicationInteractionGroup.js:85
 msgid "Roll"
 msgstr "滚动"
 
-#: src/prefs/applicationInteractionGroup.js:88
+#: src/prefs/applicationInteractionGroup.js:89
 msgid "Zoom Out & Fade"
 msgstr "缩小并淡出"
 
-#: src/prefs/applicationInteractionGroup.js:92
+#: src/prefs/applicationInteractionGroup.js:93
 msgid "Squeeze"
 msgstr "挤压"
 
-#: src/prefs/applicationInteractionGroup.js:96
+#: src/prefs/applicationInteractionGroup.js:97
 msgid "Glow"
 msgstr "发光"
 
-#: src/prefs/applicationInteractionGroup.js:100
+#: src/prefs/applicationInteractionGroup.js:101
 msgid "Dim"
 msgstr "变暗"
 
-#: src/prefs/applicationInteractionGroup.js:104
+#: src/prefs/applicationInteractionGroup.js:105
 msgid "Tada"
 msgstr "惊喜"
 
-#: src/prefs/applicationInteractionGroup.js:108
+#: src/prefs/applicationInteractionGroup.js:109
 msgid "Swing"
 msgstr "摆动"
 
-#: src/prefs/applicationInteractionGroup.js:112
+#: src/prefs/applicationInteractionGroup.js:113
 msgid "Shake"
 msgstr "抖动"
 
-#: src/prefs/applicationInteractionGroup.js:116
+#: src/prefs/applicationInteractionGroup.js:117
 msgid "Nudge Up"
 msgstr "向上微移"
 
-#: src/prefs/applicationInteractionGroup.js:120
+#: src/prefs/applicationInteractionGroup.js:121
 msgid "Nudge Down"
 msgstr "向下微移"
 
-#: src/prefs/applicationInteractionGroup.js:124
+#: src/prefs/applicationInteractionGroup.js:125
 msgid "Nudge Left"
 msgstr "向左微移"
 
-#: src/prefs/applicationInteractionGroup.js:128
+#: src/prefs/applicationInteractionGroup.js:129
 msgid "Nudge Right"
 msgstr "向右微移"
 
-#: src/prefs/applicationInteractionGroup.js:132
+#: src/prefs/applicationInteractionGroup.js:133
 msgid "Pulse Larger"
 msgstr "放大脉冲"
 
-#: src/prefs/applicationInteractionGroup.js:136
+#: src/prefs/applicationInteractionGroup.js:137
 msgid "Pulse Smaller"
 msgstr "缩小脉冲"
 
-#: src/prefs/applicationInteractionGroup.js:149
+#: src/prefs/applicationInteractionGroup.js:150
 msgid "Clicking"
 msgstr "点击"
 
-#: src/prefs/applicationInteractionGroup.js:150
+#: src/prefs/applicationInteractionGroup.js:151
 msgid "Choose what happens when an application icon is clicked"
 msgstr "选择点击应用程序图标时的操作"
 
-#: src/prefs/applicationInteractionGroup.js:153
+#: src/prefs/applicationInteractionGroup.js:154
 msgid "Scrolling"
 msgstr "滚动"
 
-#: src/prefs/applicationInteractionGroup.js:154
-#: src/prefs/applicationInteractionGroup.js:232
+#: src/prefs/applicationInteractionGroup.js:155
+#: src/prefs/applicationInteractionGroup.js:243
 msgid "Choose what happens when scrolling over an application icon"
 msgstr "选择在应用图标上滚动时执行的操作"
 
-#: src/prefs/applicationInteractionGroup.js:157
+#: src/prefs/applicationInteractionGroup.js:158
 msgid "Hovering"
 msgstr "悬停"
 
-#: src/prefs/applicationInteractionGroup.js:158
+#: src/prefs/applicationInteractionGroup.js:159
 msgid "Choose what happens when the pointer rests on an application icon"
 msgstr "选择指针停留在应用程序图标上时的操作"
 
-#: src/prefs/applicationInteractionGroup.js:161
+#: src/prefs/applicationInteractionGroup.js:162
+msgid "Context Menu"
+msgstr "上下文菜单"
+
+#: src/prefs/applicationInteractionGroup.js:163
+msgid "Choose what appears when an application icon is right-clicked"
+msgstr "选择右键点击应用图标时显示的内容"
+
+#: src/prefs/applicationInteractionGroup.js:166
 msgid "Application Animations"
 msgstr "应用程序动画"
 
-#: src/prefs/applicationInteractionGroup.js:162
+#: src/prefs/applicationInteractionGroup.js:167
 msgid "Choose how application icons animate when clicked or hovered"
 msgstr "选择点击或悬停时应用图标的动画效果"
 
-#: src/prefs/applicationInteractionGroup.js:173
+#: src/prefs/applicationInteractionGroup.js:184
 msgid "Click Action"
 msgstr "点击操作"
 
-#: src/prefs/applicationInteractionGroup.js:174
+#: src/prefs/applicationInteractionGroup.js:185
 msgid "Choose what happens when a running application is clicked"
 msgstr "选择点击正在运行的应用时执行的操作"
 
-#: src/prefs/applicationInteractionGroup.js:188
+#: src/prefs/applicationInteractionGroup.js:199
 msgid "Grouped Application Click Action"
 msgstr "分组应用点击操作"
 
-#: src/prefs/applicationInteractionGroup.js:194
+#: src/prefs/applicationInteractionGroup.js:205
 msgid "Window Click Actions"
 msgstr "窗口点击操作"
 
-#: src/prefs/applicationInteractionGroup.js:195
+#: src/prefs/applicationInteractionGroup.js:206
 msgid "Configure modifier-click and middle-click actions"
 msgstr "配置组合键点击和中键点击操作"
 
-#: src/prefs/applicationInteractionGroup.js:206
+#: src/prefs/applicationInteractionGroup.js:217
 msgid "Click Animation"
 msgstr "点击动画"
 
-#: src/prefs/applicationInteractionGroup.js:207
+#: src/prefs/applicationInteractionGroup.js:218
 msgid "Choose the animation shown when an application is clicked"
 msgstr "选择点击应用时显示的动画"
 
-#: src/prefs/applicationInteractionGroup.js:215
+#: src/prefs/applicationInteractionGroup.js:226
 #: src/prefs/panelPreferenceRows.js:290
 msgid "Switch Workspace"
 msgstr "切换工作区"
 
-#: src/prefs/applicationInteractionGroup.js:219
+#: src/prefs/applicationInteractionGroup.js:230
 #: src/prefs/panelPreferenceRows.js:294
 msgid "Cycle Windows"
 msgstr "循环切换窗口"
 
-#: src/prefs/applicationInteractionGroup.js:223
-#: src/prefs/applicationInteractionGroup.js:342
+#: src/prefs/applicationInteractionGroup.js:234
+#: src/prefs/applicationInteractionGroup.js:353
 #: src/prefs/panelPreferenceRows.js:302
 msgid "Do Nothing"
 msgstr "不执行操作"
 
-#: src/prefs/applicationInteractionGroup.js:231
+#: src/prefs/applicationInteractionGroup.js:242
 msgid "Scroll App/Icon Action"
 msgstr "应用/图标滚动操作"
 
-#: src/prefs/applicationInteractionGroup.js:250
+#: src/prefs/applicationInteractionGroup.js:261
 #: src/prefs/panelPreferenceRows.js:265
 msgid "Scroll Delay"
 msgstr "滚动延迟"
 
-#: src/prefs/applicationInteractionGroup.js:251
+#: src/prefs/applicationInteractionGroup.js:262
 msgid "Minimum delay between app icon scrolls in milliseconds"
 msgstr "应用图标滚动之间的最短延迟（毫秒）"
 
-#: src/prefs/applicationInteractionGroup.js:267
-#: src/prefs/applicationInteractionGroup.js:313
+#: src/prefs/applicationInteractionGroup.js:278
+#: src/prefs/applicationInteractionGroup.js:324
 msgid "Follow Taskbar Scroll Delay"
 msgstr "跟随任务栏滚动延迟"
 
-#: src/prefs/applicationInteractionGroup.js:284
+#: src/prefs/applicationInteractionGroup.js:295
 msgid "Configure Scroll Delay"
 msgstr "配置滚动延迟"
 
-#: src/prefs/applicationInteractionGroup.js:312
+#: src/prefs/applicationInteractionGroup.js:323
 msgid "Follow Dock Scroll Delay"
 msgstr "跟随 Dock 滚动延迟"
 
-#: src/prefs/applicationInteractionGroup.js:327
+#: src/prefs/applicationInteractionGroup.js:338
 msgid "Application Hover Action"
 msgstr "应用悬停操作"
 
-#: src/prefs/applicationInteractionGroup.js:329
+#: src/prefs/applicationInteractionGroup.js:340
 msgid "Choose what happens when hovering over an application icon"
 msgstr "选择悬停在应用图标上时执行的操作"
 
-#: src/prefs/applicationInteractionGroup.js:334
+#: src/prefs/applicationInteractionGroup.js:345
 msgid "Show Previews"
 msgstr "显示预览"
 
-#: src/prefs/applicationInteractionGroup.js:338
+#: src/prefs/applicationInteractionGroup.js:349
 msgid "Show Tooltip"
 msgstr "显示工具提示"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:362
+msgid "Window Management"
+msgstr "窗口管理"
+
+#: src/prefs/applicationInteractionGroup.js:363
+msgid "Show always on top, sticky and workspace actions"
+msgstr "显示置顶、固定和工作区操作"
+
+#: src/prefs/applicationInteractionGroup.js:367
+#: src/taskbar/taskbarAppMenu.js:164
+msgid "Kill Process"
+msgstr "强制结束进程"
+
+#: src/prefs/applicationInteractionGroup.js:368
+msgid "Show an action that force-stops the application"
+msgstr "显示强制停止应用的操作"
+
+#: src/prefs/applicationInteractionGroup.js:372
+msgid "App Details"
+msgstr "应用详细信息"
+
+#: src/prefs/applicationInteractionGroup.js:373
+msgid "Show the link to the application in Software"
+msgstr "显示在“软件”中打开应用的链接"
+
+#: src/prefs/applicationInteractionGroup.js:395
 msgid "Simple"
 msgstr "简单"
 
-#: src/prefs/applicationInteractionGroup.js:373
+#: src/prefs/applicationInteractionGroup.js:399
 msgid "Ripple"
 msgstr "波纹"
 
-#: src/prefs/applicationInteractionGroup.js:377
+#: src/prefs/applicationInteractionGroup.js:403
 msgid "Magnify"
 msgstr "放大"
 
-#: src/prefs/applicationInteractionGroup.js:385
+#: src/prefs/applicationInteractionGroup.js:411
 msgid "Hover Animation Type"
 msgstr "悬停动画类型"
 
-#: src/prefs/applicationInteractionGroup.js:387
+#: src/prefs/applicationInteractionGroup.js:413
 msgid "Choose the animation style for application icon hover"
 msgstr "选择应用图标悬停动画样式"
 
-#: src/prefs/applicationInteractionGroup.js:403
+#: src/prefs/applicationInteractionGroup.js:429
 msgid "Window Effects"
 msgstr "窗口效果"
 
-#: src/prefs/applicationInteractionGroup.js:404
+#: src/prefs/applicationInteractionGroup.js:430
 msgid "Choose the animation used when windows are minimized or restored"
 msgstr "选择窗口最小化或还原时使用的动画"
 
-#: src/prefs/applicationInteractionGroup.js:412
+#: src/prefs/applicationInteractionGroup.js:438
 msgid "Window Minimize Effect"
 msgstr "窗口最小化效果"
 
-#: src/prefs/applicationInteractionGroup.js:414
+#: src/prefs/applicationInteractionGroup.js:440
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr "选择窗口最小化或还原时显示的效果"
 
-#: src/prefs/applicationInteractionGroup.js:419
+#: src/prefs/applicationInteractionGroup.js:445
 msgid "GNOME Default"
 msgstr "GNOME 默认"
 
-#: src/prefs/applicationInteractionGroup.js:423
+#: src/prefs/applicationInteractionGroup.js:449
 msgid "Magic Lamp"
 msgstr "神灯"
 
@@ -3841,34 +3874,34 @@ msgstr "移除文件夹"
 msgid "Open All"
 msgstr "全部打开"
 
-#: src/startMenu/startMenuController.js:512
+#: src/startMenu/startMenuController.js:515
 msgid "Search"
 msgstr "搜索"
 
-#: src/startMenu/startMenuController.js:874
-#: src/startMenu/startMenuController.js:982
+#: src/startMenu/startMenuController.js:866
+#: src/startMenu/startMenuController.js:974
 msgid "Pinned"
 msgstr "已固定"
 
-#: src/startMenu/startMenuController.js:879
-#: src/startMenu/startMenuController.js:1077
+#: src/startMenu/startMenuController.js:871
+#: src/startMenu/startMenuController.js:1069
 msgid "All apps"
 msgstr "所有应用"
 
-#: src/startMenu/startMenuController.js:893
+#: src/startMenu/startMenuController.js:885
 msgid "Back"
 msgstr "返回"
 
-#: src/startMenu/startMenuController.js:1055
+#: src/startMenu/startMenuController.js:1047
 #: src/panel/folderMenuController.js:261
 msgid "This folder is empty"
 msgstr "此文件夹为空"
 
-#: src/startMenu/startMenuController.js:1120
+#: src/startMenu/startMenuController.js:1112
 msgid "Search results"
 msgstr "搜索结果"
 
-#: src/startMenu/startMenuController.js:1146
+#: src/startMenu/startMenuController.js:1138
 msgid "No results found"
 msgstr "未找到结果"
 
@@ -4005,35 +4038,55 @@ msgstr "无法打开文件夹"
 msgid "Rename…"
 msgstr "重命名…"
 
-#: src/taskbar/taskbarAppMenu.js:29
+#: src/taskbar/taskbarAppMenu.js:54
 msgid "Close window"
 msgstr "关闭窗口"
 
-#: src/taskbar/taskbarAppMenu.js:66
+#: src/taskbar/taskbarAppMenu.js:109
+msgid "Window management"
+msgstr "窗口管理"
+
+#: src/taskbar/taskbarAppMenu.js:116
+msgid "Always on Top"
+msgstr "置顶"
+
+#: src/taskbar/taskbarAppMenu.js:133
+msgid "Always on Visible Workspace"
+msgstr "总在可见工作区"
+
+#: src/taskbar/taskbarAppMenu.js:153
+msgid "Move to Workspace on the Right"
+msgstr "移至右侧工作区"
+
+#: src/taskbar/taskbarAppMenu.js:157
+msgid "Move to Workspace on the Left"
+msgstr "移至左侧工作区"
+
+#: src/taskbar/taskbarAppMenu.js:274
 msgid "Add to Folder"
 msgstr "添加到文件夹"
 
-#: src/taskbar/taskbarAppMenu.js:70
+#: src/taskbar/taskbarAppMenu.js:278
 msgid "Remove from Folder"
 msgstr "从文件夹中移除"
 
-#: src/taskbar/taskbarAppMenu.js:154
+#: src/taskbar/taskbarAppMenu.js:365
 msgid "Close all windows"
 msgstr "关闭所有窗口"
 
-#: src/taskbar/taskbarAppMenu.js:182 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:400 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "从 Dock 取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:183 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:401 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "固定到 Dock"
 
-#: src/taskbar/taskbarAppMenu.js:188 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:406 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "从任务栏取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:189 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:407 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "固定到任务栏"
 

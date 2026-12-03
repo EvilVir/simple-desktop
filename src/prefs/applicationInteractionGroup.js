@@ -31,6 +31,7 @@ import {
 
 import {
     addComboRow,
+    addSwitchRow,
     addToggleChoiceRow,
     createChoiceModel,
     setButtonIcon,
@@ -157,11 +158,21 @@ export function addApplicationInteractionGroup({
         title: _('Hovering'),
         description: _('Choose what happens when the pointer rests on an application icon'),
     });
+    const contextMenuGroup = page.addGroup({
+        title: _('Context Menu'),
+        description: _('Choose what appears when an application icon is right-clicked'),
+    });
     const animationGroup = animationsPage.addGroup({
         title: _('Application Animations'),
         description: _('Choose how application icons animate when clicked or hovered'),
     });
-    groups.push(clickGroup, scrollGroup, hoverGroup, animationGroup);
+    groups.push(
+        clickGroup,
+        scrollGroup,
+        hoverGroup,
+        contextMenuGroup,
+        animationGroup
+    );
     const clickActionOptionsButton =
         createApplicationClickActionOptionsButton(settings);
     const previewOptionsButton = createWindowPreviewOptionsButton(settings);
@@ -346,6 +357,21 @@ export function addApplicationInteractionGroup({
         },
         connectSettings
     );
+    addSwitchRow(contextMenuGroup, settings, {
+        key: 'app-menu-window-management-enabled',
+        title: _('Window Management'),
+        subtitle: _('Show always on top, sticky and workspace actions'),
+    });
+    addSwitchRow(contextMenuGroup, settings, {
+        key: 'app-menu-kill-process-enabled',
+        title: _('Kill Process'),
+        subtitle: _('Show an action that force-stops the application'),
+    });
+    addSwitchRow(contextMenuGroup, settings, {
+        key: 'app-menu-app-details-enabled',
+        title: _('App Details'),
+        subtitle: _('Show the link to the application in Software'),
+    });
     const syncPreviewOptionsButtonSensitivity = () => {
         previewOptionsButton.sensitive = settings.get_string(
             'application-hover-action'
