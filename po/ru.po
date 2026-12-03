@@ -3515,75 +3515,83 @@ msgstr ""
 "Показывать «Деятельность», приложения, часы и системное меню на каждом "
 "мониторе"
 
-#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:37
+#: src/prefs/windowPreviewDialog.js:29 src/prefs/windowPreviewDialog.js:40
 msgid "Window Preview Options"
 msgstr "Параметры эскизов окон"
 
-#: src/prefs/windowPreviewDialog.js:49
+#: src/prefs/windowPreviewDialog.js:48
 msgid "Preview Timing"
 msgstr "Задержки эскизов"
 
-#: src/prefs/windowPreviewDialog.js:50
+#: src/prefs/windowPreviewDialog.js:49
 msgid "Control when previews open and close"
 msgstr "Управляйте открытием и закрытием эскизов"
 
-#: src/prefs/windowPreviewDialog.js:59
+#: src/prefs/windowPreviewDialog.js:57
 msgid "Time Before Showing"
 msgstr "Время до показа"
 
-#: src/prefs/windowPreviewDialog.js:60
+#: src/prefs/windowPreviewDialog.js:58
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Задержка перед открытием эскиза в миллисекундах"
 
-#: src/prefs/windowPreviewDialog.js:73
+#: src/prefs/windowPreviewDialog.js:71
 msgid "Time Before Hiding"
 msgstr "Время до скрытия"
 
-#: src/prefs/windowPreviewDialog.js:74
+#: src/prefs/windowPreviewDialog.js:72
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Задержка перед закрытием эскиза в миллисекундах"
 
-#: src/prefs/windowPreviewDialog.js:83
-msgid "Preview Interaction"
-msgstr "Взаимодействие с эскизом"
+#: src/prefs/windowPreviewDialog.js:81
+msgid "Preview Box"
+msgstr "Панель предпросмотра"
 
-#: src/prefs/windowPreviewDialog.js:88
+#: src/prefs/windowPreviewDialog.js:85
+msgid "Enhanced"
+msgstr "Улучшенный вид"
+
+#: src/prefs/windowPreviewDialog.js:86
+msgid "Use a more spacious style for the preview box"
+msgstr "Использовать более свободную компоновку панели предпросмотра"
+
+#: src/prefs/windowPreviewDialog.js:90
 msgid "Middle-Click Closes the Window"
 msgstr "Средняя кнопка закрывает окно"
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:91
 msgid "Close a window by middle-clicking its preview"
 msgstr "Закрывать окно щелчком средней кнопки по его эскизу"
 
-#: src/prefs/windowPreviewDialog.js:93
+#: src/prefs/windowPreviewDialog.js:100
 msgid "Window Peeking"
 msgstr "Предпросмотр окна"
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:101
 msgid "Show a window above other windows while hovering its preview"
 msgstr "Показывать окно поверх остальных при наведении на его эскиз"
 
-#: src/prefs/windowPreviewDialog.js:99
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Enable Window Peeking"
 msgstr "Включить предпросмотр окна"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:106
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Временно выводить окно под указателем на передний план"
 
-#: src/prefs/windowPreviewDialog.js:108
+#: src/prefs/windowPreviewDialog.js:114
 msgid "Time Before Peeking"
 msgstr "Время до предпросмотра"
 
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:115
 msgid "Delay in milliseconds before peeking"
 msgstr "Задержка перед предпросмотром в миллисекундах"
 
-#: src/prefs/windowPreviewDialog.js:122
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Other Window Opacity"
 msgstr "Непрозрачность других окон"
 
-#: src/prefs/windowPreviewDialog.js:123
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Opacity of other windows while peeking"
 msgstr "Непрозрачность других окон во время предпросмотра"
 
@@ -4148,13 +4156,15 @@ msgstr "Заблокировать панель задач"
 msgid "Tray icons"
 msgstr "Значки области уведомлений"
 
-#: src/taskbar/windowPreviewController.js:970
-#: src/windowSwitching/gridAltTabPopup.js:222
-#: src/windowSwitching/gridAltTabPopup.js:307
+#: src/locations/minimizedWindowLocation.js:106
+#: src/locations/minimizedWindowLocation.js:114
+#: src/taskbar/windowPreviewController.js:825
+#: src/windowSwitching/gridAltTabPopup.js:221
+#: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
-#: src/taskbar/windowPreviewController.js:1032
+#: src/taskbar/windowPreviewController.js:907
 msgid "Close Window"
 msgstr "Закрыть окно"
 

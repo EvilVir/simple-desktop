@@ -3610,77 +3610,85 @@ msgstr "Taskleiste auf allen Monitoren anzeigen"
 msgid "Show Activities, applications, clock, and system menu on every monitor"
 msgstr "Zeigt Aktivitäten, Anwendungen, Uhr und Systemmenü auf jedem Monitor"
 
-#: src/prefs/windowPreviewDialog.js:28 src/prefs/windowPreviewDialog.js:37
+#: src/prefs/windowPreviewDialog.js:29 src/prefs/windowPreviewDialog.js:40
 msgid "Window Preview Options"
 msgstr "Optionen für Fenstervorschauen"
 
-#: src/prefs/windowPreviewDialog.js:49
+#: src/prefs/windowPreviewDialog.js:48
 msgid "Preview Timing"
 msgstr "Vorschau-Zeitsteuerung"
 
-#: src/prefs/windowPreviewDialog.js:50
+#: src/prefs/windowPreviewDialog.js:49
 msgid "Control when previews open and close"
 msgstr "Steuern, wann Vorschauen geöffnet und geschlossen werden"
 
-#: src/prefs/windowPreviewDialog.js:59
+#: src/prefs/windowPreviewDialog.js:57
 msgid "Time Before Showing"
 msgstr "Zeit bis zum Anzeigen"
 
-#: src/prefs/windowPreviewDialog.js:60
+#: src/prefs/windowPreviewDialog.js:58
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Verzögerung vor dem Öffnen einer Vorschau in Millisekunden"
 
-#: src/prefs/windowPreviewDialog.js:73
+#: src/prefs/windowPreviewDialog.js:71
 msgid "Time Before Hiding"
 msgstr "Zeit bis zum Ausblenden"
 
-#: src/prefs/windowPreviewDialog.js:74
+#: src/prefs/windowPreviewDialog.js:72
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Verzögerung vor dem Schließen einer Vorschau in Millisekunden"
 
-#: src/prefs/windowPreviewDialog.js:83
-msgid "Preview Interaction"
-msgstr "Vorschauinteraktion"
+#: src/prefs/windowPreviewDialog.js:81
+msgid "Preview Box"
+msgstr "Vorschaufenster"
 
-#: src/prefs/windowPreviewDialog.js:88
+#: src/prefs/windowPreviewDialog.js:85
+msgid "Enhanced"
+msgstr "Erweitert"
+
+#: src/prefs/windowPreviewDialog.js:86
+msgid "Use a more spacious style for the preview box"
+msgstr "Ein großzügigeres Layout für das Vorschaufenster verwenden"
+
+#: src/prefs/windowPreviewDialog.js:90
 msgid "Middle-Click Closes the Window"
 msgstr "Mittelklick schließt das Fenster"
 
-#: src/prefs/windowPreviewDialog.js:89
+#: src/prefs/windowPreviewDialog.js:91
 msgid "Close a window by middle-clicking its preview"
 msgstr "Ein Fenster durch Mittelklicken auf seine Vorschau schließen"
 
-#: src/prefs/windowPreviewDialog.js:93
+#: src/prefs/windowPreviewDialog.js:100
 msgid "Window Peeking"
 msgstr "Fenster-Vorschau im Vordergrund"
 
-#: src/prefs/windowPreviewDialog.js:94
+#: src/prefs/windowPreviewDialog.js:101
 msgid "Show a window above other windows while hovering its preview"
 msgstr ""
 "Ein Fenster beim Bewegen des Zeigers über seine Vorschau über anderen "
 "Fenstern anzeigen"
 
-#: src/prefs/windowPreviewDialog.js:99
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Enable Window Peeking"
 msgstr "Fenster-Vorschau im Vordergrund aktivieren"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:106
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Das Fenster unter dem Zeiger vorübergehend in den Vordergrund bringen"
 
-#: src/prefs/windowPreviewDialog.js:108
+#: src/prefs/windowPreviewDialog.js:114
 msgid "Time Before Peeking"
 msgstr "Zeit bis zur Vorschau im Vordergrund"
 
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:115
 msgid "Delay in milliseconds before peeking"
 msgstr "Verzögerung bis zur Vorschau im Vordergrund in Millisekunden"
 
-#: src/prefs/windowPreviewDialog.js:122
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Other Window Opacity"
 msgstr "Deckkraft anderer Fenster"
 
-#: src/prefs/windowPreviewDialog.js:123
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Opacity of other windows while peeking"
 msgstr "Deckkraft anderer Fenster während der Vorschau im Vordergrund"
 
@@ -4251,13 +4259,15 @@ msgstr "Taskleiste sperren"
 msgid "Tray icons"
 msgstr "Tray-Symbole"
 
-#: src/taskbar/windowPreviewController.js:970
-#: src/windowSwitching/gridAltTabPopup.js:222
-#: src/windowSwitching/gridAltTabPopup.js:307
+#: src/locations/minimizedWindowLocation.js:106
+#: src/locations/minimizedWindowLocation.js:114
+#: src/taskbar/windowPreviewController.js:825
+#: src/windowSwitching/gridAltTabPopup.js:221
+#: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Unbenanntes Fenster"
 
-#: src/taskbar/windowPreviewController.js:1032
+#: src/taskbar/windowPreviewController.js:907
 msgid "Close Window"
 msgstr "Fenster schließen"
 

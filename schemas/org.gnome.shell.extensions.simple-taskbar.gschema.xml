@@ -1053,6 +1053,10 @@
       <default>true</default>
       <summary>Show media controls in window previews</summary>
     </key>
+    <key name="window-preview-enhanced-style" type="b">
+      <default>true</default>
+      <summary>Use enhanced styling for the window preview box</summary>
+    </key>
     <key name="grid-alt-tab-enabled" type="b">
       <default>true</default>
       <summary>Replace the application switcher with a grid of open windows</summary>

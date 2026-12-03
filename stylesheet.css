@@ -1131,6 +1131,49 @@
     icon-size: 12px;
 }
 
+.simple-taskbar-preview-menu.simple-taskbar-preview-enhanced
+    .popup-menu-content.simple-taskbar-preview-popup-content {
+    padding: 10px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-list {
+    spacing: 16px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-button {
+    padding: 8px 10px 10px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-content {
+    spacing: 9px;
+}
+
+.simple-taskbar-preview-heading {
+    min-width: 104px;
+    min-height: 26px;
+    spacing: 8px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-title {
+    padding: 0 32px 0 0;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media {
+    padding: 3px 6px 6px;
+    spacing: 4px;
+}
+
+.simple-taskbar-preview-menu .simple-taskbar-preview-close-enhanced {
+    width: 24px;
+    height: 24px;
+    margin: 8px 10px 0 0;
+    padding: 0;
+}
+
+.simple-taskbar-preview-close-enhanced .simple-taskbar-preview-close-icon {
+    icon-size: 14px;
+}
+
 .bms-popup-background-transparent
     .simple-taskbar-preview-menu.simple-taskbar-preview-dark
     .popup-menu-content.simple-taskbar-preview-popup-content,

@@ -30,6 +30,7 @@ import {
     mediaEntriesForApp,
     PreviewMediaStrip,
 } from './previewMediaControls.js';
+import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 
@@ -39,6 +40,8 @@ const PREVIEW_CLOSE_RECHECK_INTERVAL = 50;
 const PREVIEW_REPOSITION_DURATION = 150;
 const MEDIA_STRIP_MIN_WIDTH = 190;
 const MEDIA_ENABLED_KEY = 'window-preview-media-controls-enabled';
+const ENHANCED_STYLE_KEY = 'window-preview-enhanced-style';
+const ENHANCED_STYLE_CLASS = 'simple-taskbar-preview-enhanced';
 
 export class WindowPreviewController {
     constructor(
@@ -109,6 +112,10 @@ export class WindowPreviewController {
         });
         settings.connectObject(`changed::${MEDIA_ENABLED_KEY}`, () => {
             this._syncMediaWatcher();
+            if (this._previewItem)
+                this._queueRefresh(this._previewItem._taskbarApp);
+        }, this);
+        settings.connectObject(`changed::${ENHANCED_STYLE_KEY}`, () => {
             if (this._previewItem)
                 this._queueRefresh(this._previewItem._taskbarApp);
         }, this);
@@ -424,7 +431,7 @@ export class WindowPreviewController {
             orientation: Clutter.Orientation.VERTICAL,
             x_align: Clutter.ActorAlign.CENTER,
         });
-        this._populatePreviews(item, windows, previewBox, mediaRow);
+        this._populatePreviews(item, windows, menu.actor, previewBox, mediaRow);
         if (previewBox.get_n_children() === 0) {
             mediaRow.destroy();
             menu.destroy();
@@ -705,8 +712,9 @@ export class WindowPreviewController {
         this._peekController.restore();
         previewBox.destroy_all_children();
         this._previewMediaRow?.destroy_all_children();
-        this._populatePreviews(item, windows, previewBox, this._previewMediaRow);
-        button._taskbarPreviewMenu.actor.queue_relayout();
+        const menuActor = button._taskbarPreviewMenu.actor;
+        this._populatePreviews(item, windows, menuActor, previewBox, this._previewMediaRow);
+        menuActor.queue_relayout();
     }
 
     _syncMediaWatcher() {
@@ -733,13 +741,19 @@ export class WindowPreviewController {
         releaseMprisPlayerWatcher(this);
     }
 
-    _populatePreviews(item, windows, previewBox, mediaRow) {
+    _populatePreviews(item, windows, menuActor, previewBox, mediaRow) {
+        const enhanced = this._settings.get_boolean(ENHANCED_STYLE_KEY);
+        if (enhanced)
+            menuActor.add_style_class_name(ENHANCED_STYLE_CLASS);
+        else
+            menuActor.remove_style_class_name(ENHANCED_STYLE_CLASS);
+
         const entries = this._mediaWatcher
             ? mediaEntriesForApp(this._mediaWatcher.players, item._taskbarApp, windows)
             : [];
         const unplaced = new Set(entries);
         for (const window of windows) {
-            const preview = this._createWindowPreview(window);
+            const preview = this._createWindowPreview(window, item._taskbarApp, enhanced);
             if (!preview)
                 continue;
 
@@ -770,7 +784,7 @@ export class WindowPreviewController {
         });
     }
 
-    _createWindowPreview(window) {
+    _createWindowPreview(window, app, enhanced) {
         const source = window.get_compositor_private();
         if (!source)
             return null;
@@ -803,6 +817,10 @@ export class WindowPreviewController {
             clip_to_allocation: true,
         });
         thumbnail.add_child(clone);
+        if (enhanced) {
+            thumbnail.x_align = Clutter.ActorAlign.CENTER;
+            clipPreviewThumbnail(thumbnail, previewWidth, previewHeight);
+        }
 
         const title = window.get_title() || _('Untitled Window');
         const label = new St.Label({
@@ -816,7 +834,24 @@ export class WindowPreviewController {
             style_class: 'simple-taskbar-preview-content',
             orientation: Clutter.Orientation.VERTICAL,
         });
-        content.add_child(label);
+        if (enhanced) {
+            const heading = new St.BoxLayout({
+                style_class: 'simple-taskbar-preview-heading',
+            });
+            heading.add_child(new St.Bin({
+                style_class: 'simple-taskbar-preview-app-icon',
+                y_align: Clutter.ActorAlign.CENTER,
+                child: app.create_icon_texture(20),
+            }));
+            label.set_width(-1);
+            label.x_expand = true;
+            label.x_align = Clutter.ActorAlign.FILL;
+            label.y_align = Clutter.ActorAlign.CENTER;
+            heading.add_child(label);
+            content.add_child(heading);
+        } else {
+            content.add_child(label);
+        }
         content.add_child(thumbnail);
 
         const previewButton = new St.Button({
@@ -863,7 +898,9 @@ export class WindowPreviewController {
 
         if (window.can_close()) {
             const closeButton = new St.Button({
-                style_class: 'simple-taskbar-preview-close',
+                style_class: enhanced
+                    ? 'window-close simple-taskbar-preview-close-enhanced'
+                    : 'simple-taskbar-preview-close',
                 reactive: true,
                 can_focus: true,
                 track_hover: true,

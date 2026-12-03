@@ -457,6 +457,10 @@
       <default>true</default>
       <summary>Show media controls in window previews</summary>
     </key>
+    <key name="default-panel-window-window-preview-enhanced-style" type="b">
+      <default>true</default>
+      <summary>Use enhanced styling for the window preview box</summary>
+    </key>
     <key name="default-panel-window-isolate-workspaces" type="b">
       <default>false</default>
       <summary>Show running applications from the active workspace only</summary>
