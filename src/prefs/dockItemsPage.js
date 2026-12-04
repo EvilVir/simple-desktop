@@ -156,9 +156,9 @@ export function addDockItemsPage({
         rows.get('applications').positionDropDown.sensitive = enabled &&
             settings.get_boolean('dock-panel-mode') &&
             applicationsVisibility.get();
-        rows.get('start-button').visibleButton.sensitive = enabled &&
+        rows.get('start-button').visibleSwitch.sensitive = enabled &&
             !settings.get_boolean('windows-start-menu-enabled');
-        rows.get('applications').visibleButton.sensitive = enabled;
+        rows.get('applications').visibleSwitch.sensitive = enabled;
     };
 
     const moveDockItem = (id, offset) => {

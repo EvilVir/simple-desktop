@@ -2,7 +2,6 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
-import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -33,6 +32,7 @@ import {
     addComboRow,
     addToggleChoiceRow,
     createChoiceModel,
+    createSwitchRow,
     setButtonIcon,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
@@ -263,16 +263,17 @@ export function addApplicationInteractionGroup({
         margin_start: 12,
         margin_end: 12,
     });
-    const followScrollDelayCheck = new Gtk.CheckButton({
-        label: _('Follow Taskbar Scroll Delay'),
+    const followScrollDelaySwitch = createSwitchRow(settings, {
+        key: 'scroll-icon-follow-panel-delay',
+        title: _('Follow Taskbar Scroll Delay'),
     });
-    settings.bind(
-        'scroll-icon-follow-panel-delay',
-        followScrollDelayCheck,
-        'active',
-        Gio.SettingsBindFlags.DEFAULT
-    );
-    scrollDelayBox.append(followScrollDelayCheck);
+    const followScrollDelayList = new Gtk.ListBox({
+        selection_mode: Gtk.SelectionMode.NONE,
+        css_classes: ['boxed-list'],
+        margin_bottom: 6,
+    });
+    followScrollDelayList.append(followScrollDelaySwitch);
+    scrollDelayBox.append(followScrollDelayList);
     scrollDelayBox.append(scrollDelayRow);
     const scrollDelayPopover = new Gtk.Popover({
         child: scrollDelayBox,
@@ -308,16 +309,16 @@ export function addApplicationInteractionGroup({
     scrollActionRow.activatable_widget = scrollActionDropDown;
     scrollGroup.add(scrollActionRow);
     const syncFollowScrollDelayLabel = () => {
-        followScrollDelayCheck.label = !settings.isDefaultPanelWindows && settings.get_boolean('dock-mode')
+        followScrollDelaySwitch.title = !settings.isDefaultPanelWindows && settings.get_boolean('dock-mode')
             ? _('Follow Dock Scroll Delay')
             : _('Follow Taskbar Scroll Delay');
     };
     connectSettings(settings, 'changed::dock-mode', syncFollowScrollDelayLabel);
     syncFollowScrollDelayLabel();
     const syncScrollDelayRow = () => {
-        scrollDelayRow.sensitive = !followScrollDelayCheck.active;
+        scrollDelayRow.sensitive = !followScrollDelaySwitch.active;
     };
-    followScrollDelayCheck.connect('notify::active', syncScrollDelayRow);
+    followScrollDelaySwitch.connect('notify::active', syncScrollDelayRow);
     syncScrollDelayRow();
     addComboRow(
         hoverGroup,
