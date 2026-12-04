@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:43+0100\n"
+"POT-Creation-Date: 2026-12-04 00:13+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -333,8 +333,8 @@ msgstr "居中堆叠"
 
 #: src/prefs/applicationFoldersDialog.js:110
 #: src/taskbar/taskbarAppFolderMenu.js:23
-msgid "Lead"
-msgstr "主图标"
+msgid "First Icon with Counter"
+msgstr "带计数的首个图标"
 
 #: src/prefs/applicationFoldersDialog.js:111
 #: src/taskbar/taskbarAppFolderMenu.js:24
