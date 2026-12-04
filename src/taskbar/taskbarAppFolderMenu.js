@@ -125,6 +125,12 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
             x_expand: true,
         });
         ShellEntry.addContextMenu(parts.renameEntry);
+        // Both menus sit in uiGroup. When uiGroup is destroyed at shell
+        // shutdown the entry's context menu goes first, and the entry's own
+        // destroy handler would then destroy it a second time.
+        parts.renameEntry.menu.actor.connectObject('destroy', () => {
+            parts.renameEntry.menu = {destroy() {}};
+        }, this);
         parts.renameEntry.connect('enter-event', () => {
             parts.renameEntry.grab_key_focus();
             return Clutter.EVENT_PROPAGATE;
