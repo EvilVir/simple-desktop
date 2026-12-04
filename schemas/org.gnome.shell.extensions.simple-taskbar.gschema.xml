@@ -178,6 +178,15 @@
       <default>8</default>
       <summary>Hover highlight border radius</summary>
     </key>
+    <key name="highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights</summary>
+    </key>
+    <key name="highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels</summary>
+    </key>
     <key name="classic-focus-highlight" type="b">
       <default>true</default>
       <summary>Highlight the focused application</summary>

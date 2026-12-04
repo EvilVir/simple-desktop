@@ -130,9 +130,11 @@ export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix})
     return {
         sync(available) {
             switchRow.sensitive = available;
-            const on = available && settings.get_boolean(enabledKey);
-            modeRow.sensitive = on;
-            amountRow.sensitive = on;
+            const enabled = settings.get_boolean(enabledKey);
+            modeRow.visible = enabled;
+            amountRow.visible = enabled;
+            modeRow.sensitive = available;
+            amountRow.sensitive = available;
         },
         onChanged(callback) {
             connectSettings(settings, `changed::${enabledKey}`, callback);

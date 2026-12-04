@@ -581,7 +581,7 @@ msgid "Custom Background Color"
 msgstr "自定义背景颜色"
 
 #: src/prefs/applicationFoldersDialog.js:363
-#: src/prefs/panelPreferenceRows.js:190
+#: src/prefs/panelPreferenceRows.js:192
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "使用选定的颜色，而不是浅色或深色的主题颜色"
 
@@ -1419,18 +1419,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "选择点击应用时显示的动画"
 
 #: src/prefs/applicationInteractionGroup.js:226
-#: src/prefs/panelPreferenceRows.js:315
+#: src/prefs/panelPreferenceRows.js:317
 msgid "Switch Workspace"
 msgstr "切换工作区"
 
 #: src/prefs/applicationInteractionGroup.js:230
-#: src/prefs/panelPreferenceRows.js:319
+#: src/prefs/panelPreferenceRows.js:321
 msgid "Cycle Windows"
 msgstr "循环切换窗口"
 
 #: src/prefs/applicationInteractionGroup.js:234
 #: src/prefs/applicationInteractionGroup.js:353
-#: src/prefs/panelPreferenceRows.js:327
+#: src/prefs/panelPreferenceRows.js:329
 msgid "Do Nothing"
 msgstr "不执行操作"
 
@@ -1439,7 +1439,7 @@ msgid "Scroll App/Icon Action"
 msgstr "应用/图标滚动操作"
 
 #: src/prefs/applicationInteractionGroup.js:261
-#: src/prefs/panelPreferenceRows.js:290
+#: src/prefs/panelPreferenceRows.js:292
 msgid "Scroll Delay"
 msgstr "滚动延迟"
 
@@ -1545,125 +1545,151 @@ msgstr "GNOME 默认"
 msgid "Magic Lamp"
 msgstr "神灯"
 
-#: src/prefs/classicHighlightDialog.js:84
-#: src/prefs/classicHighlightDialog.js:95
+#: src/prefs/classicHighlightDialog.js:85
+#: src/prefs/classicHighlightDialog.js:96
 msgid "Highlight Options"
 msgstr "高亮选项"
 
-#: src/prefs/classicHighlightDialog.js:108
+#: src/prefs/classicHighlightDialog.js:109
 msgid "Highlight Size"
 msgstr "高亮大小"
 
-#: src/prefs/classicHighlightDialog.js:110
+#: src/prefs/classicHighlightDialog.js:111
 msgid "Set how far the highlight reaches across the panel"
 msgstr "设置高亮在面板上延伸的范围"
 
-#: src/prefs/classicHighlightDialog.js:120
+#: src/prefs/classicHighlightDialog.js:121
 msgid "Highlight Border Radius"
 msgstr "高亮圆角半径"
 
-#: src/prefs/classicHighlightDialog.js:121
+#: src/prefs/classicHighlightDialog.js:122
 msgid "Border radius in pixels"
 msgstr "圆角半径（像素）"
 
-#: src/prefs/classicHighlightDialog.js:128
+#: src/prefs/classicHighlightDialog.js:129
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
 msgstr "将高亮范围限制在图标和运行指示器周围，而不是跟随面板厚度"
 
-#: src/prefs/classicHighlightDialog.js:132
+#: src/prefs/classicHighlightDialog.js:133
 msgid "Fit Highlight to Icon"
 msgstr "使高亮适应图标"
 
-#: src/prefs/classicHighlightDialog.js:143
+#: src/prefs/classicHighlightDialog.js:144
 msgid "Custom Highlight Thickness"
 msgstr "自定义高亮厚度"
 
-#: src/prefs/classicHighlightDialog.js:145
+#: src/prefs/classicHighlightDialog.js:146
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr "保持高亮为固定大小，而不跟随面板厚度"
 
-#: src/prefs/classicHighlightDialog.js:147
+#: src/prefs/classicHighlightDialog.js:148
 msgid "Highlight Thickness"
 msgstr "高亮厚度"
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:149
 msgid "Size across the panel in pixels"
 msgstr "横跨面板的尺寸（像素）"
 
-#: src/prefs/classicHighlightDialog.js:161
+#: src/prefs/classicHighlightDialog.js:162
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr "面板厚度跟随图标尺寸时此选项无效"
 
-#: src/prefs/classicHighlightDialog.js:185
+#: src/prefs/classicHighlightDialog.js:186
 msgid "Custom Highlight Length"
 msgstr "自定义高亮长度"
 
-#: src/prefs/classicHighlightDialog.js:187
+#: src/prefs/classicHighlightDialog.js:188
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr "沿面板将高亮延伸到应用图标之外"
 
-#: src/prefs/classicHighlightDialog.js:189
+#: src/prefs/classicHighlightDialog.js:190
 msgid "Highlight Length"
 msgstr "高亮长度"
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Size along the panel in pixels"
 msgstr "沿面板方向的尺寸（像素）"
 
-#: src/prefs/classicHighlightDialog.js:200
+#: src/prefs/classicHighlightDialog.js:201
 msgid "Hover Highlight"
 msgstr "悬停高亮"
 
-#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:202
 msgid "Customize the hover and pressed highlight"
 msgstr "自定义悬停和按下时的高亮"
 
-#: src/prefs/classicHighlightDialog.js:205
+#: src/prefs/classicHighlightDialog.js:206
 msgid "Highlight Hovering Application Icons"
 msgstr "悬停时高亮应用图标"
 
-#: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/classicHighlightDialog.js:216
 msgid "Hover Highlight Color"
 msgstr "悬停高亮颜色"
 
-#: src/prefs/classicHighlightDialog.js:224
+#: src/prefs/classicHighlightDialog.js:225
 msgid "Pressed Highlight Color"
 msgstr "按下高亮颜色"
 
-#: src/prefs/classicHighlightDialog.js:230
+#: src/prefs/classicHighlightDialog.js:231
 msgid "Focused Application Highlight"
 msgstr "焦点应用高亮"
 
-#: src/prefs/classicHighlightDialog.js:231
+#: src/prefs/classicHighlightDialog.js:232
 msgid "Customize the highlight for the focused application"
 msgstr "自定义聚焦应用的高亮"
 
-#: src/prefs/classicHighlightDialog.js:235
+#: src/prefs/classicHighlightDialog.js:236
 msgid "Highlight the Focused Application"
 msgstr "高亮焦点应用"
 
-#: src/prefs/classicHighlightDialog.js:242
+#: src/prefs/classicHighlightDialog.js:243
 msgid "Use Icon Dominant Color"
 msgstr "使用图标主色"
 
-#: src/prefs/classicHighlightDialog.js:250
+#: src/prefs/classicHighlightDialog.js:251
 msgid "Custom Focus Highlight Color"
 msgstr "自定义焦点高亮颜色"
 
-#: src/prefs/classicHighlightDialog.js:260
+#: src/prefs/classicHighlightDialog.js:261
 msgid "Focus Highlight Opacity"
 msgstr "焦点高亮不透明度"
 
-#: src/prefs/classicHighlightDialog.js:261
+#: src/prefs/classicHighlightDialog.js:262
 msgid "Opacity percentage"
 msgstr "不透明度百分比"
 
-#: src/prefs/classicHighlightDialog.js:277
+#: src/prefs/classicHighlightDialog.js:278
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "切换到经典高亮样式以使用此设置"
+
+#: src/prefs/classicHighlightDialog.js:282
+msgid "Highlight Blur"
+msgstr "高亮模糊"
+
+#: src/prefs/classicHighlightDialog.js:283
+msgid "Blur the background behind the hover and focus highlights"
+msgstr "模糊悬停和焦点高亮后面的背景"
+
+#: src/prefs/classicHighlightDialog.js:287
+msgid "Blur Highlights"
+msgstr "模糊高亮"
+
+#: src/prefs/classicHighlightDialog.js:288
+msgid ""
+"Frost the area behind each highlight. Best with a translucent highlight "
+"color."
+msgstr "为每个高亮后面的区域添加磨砂效果。搭配半透明的高亮颜色效果最佳。"
+
+#: src/prefs/classicHighlightDialog.js:296
+msgid "Highlight Blur Amount"
+msgstr "高亮模糊程度"
+
+#: src/prefs/classicHighlightDialog.js:297 src/prefs/panelPreferenceRows.js:126
+msgid "Higher values blur more"
+msgstr "值越大越模糊"
 
 #: src/prefs/clockDialog.js:20
 msgid "Clock Options"
@@ -2640,61 +2666,57 @@ msgstr "不使用 Blur My Shell 模糊任务栏后方的背景。仅在启用透
 msgid "Static blur is computed once and uses the least resources."
 msgstr "静态模糊只计算一次，占用资源最少。"
 
-#: src/prefs/panelPreferenceRows.js:126
-msgid "Higher values blur more"
-msgstr "值越大越模糊"
-
-#: src/prefs/panelPreferenceRows.js:166
+#: src/prefs/panelPreferenceRows.js:168
 msgid "Choose how the gradient flows"
 msgstr "选择渐变方向"
 
-#: src/prefs/panelPreferenceRows.js:168
+#: src/prefs/panelPreferenceRows.js:170
 msgid "Vertical"
 msgstr "垂直"
 
-#: src/prefs/panelPreferenceRows.js:169
+#: src/prefs/panelPreferenceRows.js:171
 msgid "Horizontal"
 msgstr "水平"
 
-#: src/prefs/panelPreferenceRows.js:219
+#: src/prefs/panelPreferenceRows.js:221
 msgid "White"
 msgstr "白色"
 
-#: src/prefs/panelPreferenceRows.js:220
+#: src/prefs/panelPreferenceRows.js:222
 msgid "Black"
 msgstr "黑色"
 
-#: src/prefs/panelPreferenceRows.js:255
+#: src/prefs/panelPreferenceRows.js:257
 msgid "Borders"
 msgstr "边框"
 
-#: src/prefs/panelPreferenceRows.js:256
+#: src/prefs/panelPreferenceRows.js:258
 msgid "Choose whether to show a border in light and dark themes"
 msgstr "选择是否在浅色和深色主题中显示边框"
 
-#: src/prefs/panelPreferenceRows.js:260
+#: src/prefs/panelPreferenceRows.js:262
 msgid "Show Border in Dark Mode"
 msgstr "在深色模式下展示边框"
 
-#: src/prefs/panelPreferenceRows.js:265
+#: src/prefs/panelPreferenceRows.js:267
 msgid "Show Border in Light Mode"
 msgstr "在浅色模式下展示边框"
 
-#: src/prefs/panelPreferenceRows.js:283
+#: src/prefs/panelPreferenceRows.js:285
 msgid "Scroll Action"
 msgstr "滚动操作"
 
-#: src/prefs/panelPreferenceRows.js:298
+#: src/prefs/panelPreferenceRows.js:300
 msgid "Ignore Natural Scrolling"
 msgstr "忽略自然滚动"
 
-#: src/prefs/panelPreferenceRows.js:299
+#: src/prefs/panelPreferenceRows.js:301
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
 msgstr "在任务栏、Dock、窗口预览、音量图标和快速设置滑块上使用传统滚动"
 
-#: src/prefs/panelPreferenceRows.js:323
+#: src/prefs/panelPreferenceRows.js:325
 msgid "Change Volume"
 msgstr "更改音量"
 
@@ -2903,7 +2925,7 @@ msgid "GNOME workspace overview button"
 msgstr "GNOME 工作区概览按钮"
 
 #: src/prefs/panelItemsPage.js:326 src/prefs/dockItemsPage.js:72
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:858
+#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:867
 msgid "Applications"
 msgstr "应用程序"
 
@@ -4433,11 +4455,11 @@ msgid "Untitled Window"
 msgstr "无标题窗口"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1668 src/taskbar/taskbarController.js:1670
+#: src/taskbar/taskbarController.js:1669 src/taskbar/taskbarController.js:1671
 msgid "running"
 msgstr "正在运行"
 
-#: src/startMenu/startButtonController.js:858
+#: src/startMenu/startButtonController.js:867
 msgid "Start"
 msgstr "开始"
 

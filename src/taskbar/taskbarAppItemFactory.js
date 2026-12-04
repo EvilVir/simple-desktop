@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {HighlightBlur} from '../panel/highlightBlur.js';
 import {RunningIndicator} from './runningIndicator.js';
 import {TaskbarItemContainer} from './taskbarItemContainer.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
@@ -42,6 +43,7 @@ export class TaskbarAppItemFactory {
         makeDraggable,
         popupMenu,
         queueIconGeometryUpdate,
+        settings,
         showAppLabels,
         syncClassicHighlight,
         syncItemLabel,
@@ -67,6 +69,7 @@ export class TaskbarAppItemFactory {
         this._makeDraggable = makeDraggable;
         this._popupMenu = popupMenu;
         this._queueIconGeometryUpdate = queueIconGeometryUpdate;
+        this._settings = settings;
         this._showAppLabels = showAppLabels;
         this._syncClassicHighlight = syncClassicHighlight;
         this._syncItemLabel = syncItemLabel;
@@ -162,6 +165,10 @@ export class TaskbarAppItemFactory {
         glassHost.add_child(glass);
         glassHost.add_child(glassTexture);
         glassHost.add_child(glassBorder);
+        new HighlightBlur({
+            settings: this._settings,
+            targets: [glass, classicHover, classicFocus],
+        }).enable();
         const layout = new St.Widget({
             layout_manager: new Clutter.BoxLayout({
                 orientation: Clutter.Orientation.VERTICAL,
@@ -393,6 +400,7 @@ export class TaskbarAppItemFactory {
         this._syncItemLabel = null;
         this._showAppLabels = null;
         this._queueIconGeometryUpdate = null;
+        this._settings = null;
         this._popupMenu = null;
         this._makeDraggable = null;
         this._syncClassicHighlight = null;

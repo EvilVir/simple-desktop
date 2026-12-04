@@ -13,6 +13,7 @@ import {
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightColorStyle,
 } from '../shared/classicHighlightSettings.js';
+import {HighlightBlur} from './highlightBlur.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -110,7 +111,12 @@ class PanelButtonHighlightLayer extends St.Widget {
         item.add_child(classicFocus);
         item.add_child(glass);
         this.add_child(item);
-        const entry = {button, target, chain, item, glass, classicHover, classicFocus};
+        const highlightBlur = new HighlightBlur({
+            settings: this._settings,
+            targets: [glass, classicHover, classicFocus],
+        });
+        highlightBlur.enable();
+        const entry = {button, target, chain, item, glass, classicHover, classicFocus, highlightBlur};
         this._entries.set(button, entry);
         for (const source of chain) {
             source.connectObject(
@@ -154,6 +160,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._entries.delete(button);
         for (const source of entry.chain)
             source.disconnectObject(entry.item);
+        entry.highlightBlur.destroy();
         entry.item.destroy();
     }
 

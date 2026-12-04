@@ -355,6 +355,7 @@ export class TaskbarController {
                 this._dragController.makeDraggable(item, button, icon, app),
             popupMenu: (item, button) => this.popupItemMenu(item, button),
             queueIconGeometryUpdate: () => this.queueIconGeometryUpdate(),
+            settings: this._settings,
             showAppLabels: () => this._showAppLabels(),
             syncClassicHighlight: item => this._syncClassicHighlight(item),
             syncItemLabel: item => this._syncItemLabel(item),

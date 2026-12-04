@@ -604,7 +604,7 @@ msgid "Custom Background Color"
 msgstr "Color de fondo personalizado"
 
 #: src/prefs/applicationFoldersDialog.js:363
-#: src/prefs/panelPreferenceRows.js:190
+#: src/prefs/panelPreferenceRows.js:192
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Usar un color elegido en lugar del color del tema claro u oscuro"
 
@@ -1480,18 +1480,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "Elige la animación que se muestra al hacer clic en una aplicación"
 
 #: src/prefs/applicationInteractionGroup.js:226
-#: src/prefs/panelPreferenceRows.js:315
+#: src/prefs/panelPreferenceRows.js:317
 msgid "Switch Workspace"
 msgstr "Cambiar de espacio de trabajo"
 
 #: src/prefs/applicationInteractionGroup.js:230
-#: src/prefs/panelPreferenceRows.js:319
+#: src/prefs/panelPreferenceRows.js:321
 msgid "Cycle Windows"
 msgstr "Alternar ventanas"
 
 #: src/prefs/applicationInteractionGroup.js:234
 #: src/prefs/applicationInteractionGroup.js:353
-#: src/prefs/panelPreferenceRows.js:327
+#: src/prefs/panelPreferenceRows.js:329
 msgid "Do Nothing"
 msgstr "No hacer nada"
 
@@ -1500,7 +1500,7 @@ msgid "Scroll App/Icon Action"
 msgstr "Acción de desplazamiento sobre la aplicación/el icono"
 
 #: src/prefs/applicationInteractionGroup.js:261
-#: src/prefs/panelPreferenceRows.js:290
+#: src/prefs/panelPreferenceRows.js:292
 msgid "Scroll Delay"
 msgstr "Retardo de desplazamiento"
 
@@ -1609,28 +1609,28 @@ msgstr "Predeterminado de GNOME"
 msgid "Magic Lamp"
 msgstr "Lámpara mágica"
 
-#: src/prefs/classicHighlightDialog.js:84
-#: src/prefs/classicHighlightDialog.js:95
+#: src/prefs/classicHighlightDialog.js:85
+#: src/prefs/classicHighlightDialog.js:96
 msgid "Highlight Options"
 msgstr "Opciones de resaltado"
 
-#: src/prefs/classicHighlightDialog.js:108
+#: src/prefs/classicHighlightDialog.js:109
 msgid "Highlight Size"
 msgstr "Tamaño del resaltado"
 
-#: src/prefs/classicHighlightDialog.js:110
+#: src/prefs/classicHighlightDialog.js:111
 msgid "Set how far the highlight reaches across the panel"
 msgstr "Definir hasta dónde llega el resaltado a lo largo del panel"
 
-#: src/prefs/classicHighlightDialog.js:120
+#: src/prefs/classicHighlightDialog.js:121
 msgid "Highlight Border Radius"
 msgstr "Radio del borde del resaltado"
 
-#: src/prefs/classicHighlightDialog.js:121
+#: src/prefs/classicHighlightDialog.js:122
 msgid "Border radius in pixels"
 msgstr "Radio del borde en píxeles"
 
-#: src/prefs/classicHighlightDialog.js:128
+#: src/prefs/classicHighlightDialog.js:129
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
@@ -1638,103 +1638,132 @@ msgstr ""
 "Mantener el resaltado alrededor del icono y el indicador de ejecución en "
 "lugar de adaptarlo al grosor del panel"
 
-#: src/prefs/classicHighlightDialog.js:132
+#: src/prefs/classicHighlightDialog.js:133
 msgid "Fit Highlight to Icon"
 msgstr "Ajustar el resaltado al icono"
 
-#: src/prefs/classicHighlightDialog.js:143
+#: src/prefs/classicHighlightDialog.js:144
 msgid "Custom Highlight Thickness"
 msgstr "Grosor personalizado del resaltado"
 
-#: src/prefs/classicHighlightDialog.js:145
+#: src/prefs/classicHighlightDialog.js:146
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr ""
 "Mantener el resaltado con un tamaño fijo en lugar de seguir el grosor del "
 "panel"
 
-#: src/prefs/classicHighlightDialog.js:147
+#: src/prefs/classicHighlightDialog.js:148
 msgid "Highlight Thickness"
 msgstr "Grosor del resaltado"
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:149
 msgid "Size across the panel in pixels"
 msgstr "Tamaño transversal al panel en píxeles"
 
-#: src/prefs/classicHighlightDialog.js:161
+#: src/prefs/classicHighlightDialog.js:162
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr ""
 "No tiene efecto mientras el grosor del panel sigue el tamaño de los iconos"
 
-#: src/prefs/classicHighlightDialog.js:185
+#: src/prefs/classicHighlightDialog.js:186
 msgid "Custom Highlight Length"
 msgstr "Longitud personalizada del resaltado"
 
-#: src/prefs/classicHighlightDialog.js:187
+#: src/prefs/classicHighlightDialog.js:188
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr ""
 "Extender el resaltado a lo largo del panel más allá del icono de la "
 "aplicación"
 
-#: src/prefs/classicHighlightDialog.js:189
+#: src/prefs/classicHighlightDialog.js:190
 msgid "Highlight Length"
 msgstr "Longitud del resaltado"
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Size along the panel in pixels"
 msgstr "Tamaño a lo largo del panel en píxeles"
 
-#: src/prefs/classicHighlightDialog.js:200
+#: src/prefs/classicHighlightDialog.js:201
 msgid "Hover Highlight"
 msgstr "Resaltado al pasar el ratón"
 
-#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:202
 msgid "Customize the hover and pressed highlight"
 msgstr "Personalizar el resaltado al pasar el ratón y al pulsar"
 
-#: src/prefs/classicHighlightDialog.js:205
+#: src/prefs/classicHighlightDialog.js:206
 msgid "Highlight Hovering Application Icons"
 msgstr "Resaltar los iconos de las aplicaciones al pasar el cursor"
 
-#: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/classicHighlightDialog.js:216
 msgid "Hover Highlight Color"
 msgstr "Color del resaltado al pasar el ratón"
 
-#: src/prefs/classicHighlightDialog.js:224
+#: src/prefs/classicHighlightDialog.js:225
 msgid "Pressed Highlight Color"
 msgstr "Color del resaltado pulsado"
 
-#: src/prefs/classicHighlightDialog.js:230
+#: src/prefs/classicHighlightDialog.js:231
 msgid "Focused Application Highlight"
 msgstr "Resaltado de la aplicación enfocada"
 
-#: src/prefs/classicHighlightDialog.js:231
+#: src/prefs/classicHighlightDialog.js:232
 msgid "Customize the highlight for the focused application"
 msgstr "Personalizar el resaltado de la aplicación enfocada"
 
-#: src/prefs/classicHighlightDialog.js:235
+#: src/prefs/classicHighlightDialog.js:236
 msgid "Highlight the Focused Application"
 msgstr "Resaltar la aplicación enfocada"
 
-#: src/prefs/classicHighlightDialog.js:242
+#: src/prefs/classicHighlightDialog.js:243
 msgid "Use Icon Dominant Color"
 msgstr "Usar el color dominante del icono"
 
-#: src/prefs/classicHighlightDialog.js:250
+#: src/prefs/classicHighlightDialog.js:251
 msgid "Custom Focus Highlight Color"
 msgstr "Color personalizado del resaltado del foco"
 
-#: src/prefs/classicHighlightDialog.js:260
+#: src/prefs/classicHighlightDialog.js:261
 msgid "Focus Highlight Opacity"
 msgstr "Opacidad del resaltado de enfoque"
 
-#: src/prefs/classicHighlightDialog.js:261
+#: src/prefs/classicHighlightDialog.js:262
 msgid "Opacity percentage"
 msgstr "Porcentaje de opacidad"
 
-#: src/prefs/classicHighlightDialog.js:277
+#: src/prefs/classicHighlightDialog.js:278
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "Cambiar al estilo de resaltado Clásico para usar este ajuste"
+
+#: src/prefs/classicHighlightDialog.js:282
+msgid "Highlight Blur"
+msgstr "Difuminado del resaltado"
+
+#: src/prefs/classicHighlightDialog.js:283
+msgid "Blur the background behind the hover and focus highlights"
+msgstr ""
+"Difumina el fondo detrás de los resaltados de enfoque y de paso del puntero"
+
+#: src/prefs/classicHighlightDialog.js:287
+msgid "Blur Highlights"
+msgstr "Difuminar resaltados"
+
+#: src/prefs/classicHighlightDialog.js:288
+msgid ""
+"Frost the area behind each highlight. Best with a translucent highlight "
+"color."
+msgstr ""
+"Da un aspecto esmerilado a la zona detrás de cada resaltado. Funciona mejor "
+"con un color de resaltado translúcido."
+
+#: src/prefs/classicHighlightDialog.js:296
+msgid "Highlight Blur Amount"
+msgstr "Intensidad del difuminado del resaltado"
+
+#: src/prefs/classicHighlightDialog.js:297 src/prefs/panelPreferenceRows.js:126
+msgid "Higher values blur more"
+msgstr "Los valores más altos difuminan más"
 
 #: src/prefs/clockDialog.js:20
 msgid "Clock Options"
@@ -2791,55 +2820,51 @@ msgid "Static blur is computed once and uses the least resources."
 msgstr ""
 "El difuminado estático se calcula una sola vez y consume menos recursos."
 
-#: src/prefs/panelPreferenceRows.js:126
-msgid "Higher values blur more"
-msgstr "Los valores más altos difuminan más"
-
-#: src/prefs/panelPreferenceRows.js:166
+#: src/prefs/panelPreferenceRows.js:168
 msgid "Choose how the gradient flows"
 msgstr "Elige cómo fluye el degradado"
 
-#: src/prefs/panelPreferenceRows.js:168
+#: src/prefs/panelPreferenceRows.js:170
 msgid "Vertical"
 msgstr "Vertical"
 
-#: src/prefs/panelPreferenceRows.js:169
+#: src/prefs/panelPreferenceRows.js:171
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/prefs/panelPreferenceRows.js:219
+#: src/prefs/panelPreferenceRows.js:221
 msgid "White"
 msgstr "Blanco"
 
-#: src/prefs/panelPreferenceRows.js:220
+#: src/prefs/panelPreferenceRows.js:222
 msgid "Black"
 msgstr "Negro"
 
-#: src/prefs/panelPreferenceRows.js:255
+#: src/prefs/panelPreferenceRows.js:257
 msgid "Borders"
 msgstr "Bordes"
 
-#: src/prefs/panelPreferenceRows.js:256
+#: src/prefs/panelPreferenceRows.js:258
 msgid "Choose whether to show a border in light and dark themes"
 msgstr "Elige si mostrar un borde en los temas claros y oscuros"
 
-#: src/prefs/panelPreferenceRows.js:260
+#: src/prefs/panelPreferenceRows.js:262
 msgid "Show Border in Dark Mode"
 msgstr "Mostrar borde en el modo oscuro"
 
-#: src/prefs/panelPreferenceRows.js:265
+#: src/prefs/panelPreferenceRows.js:267
 msgid "Show Border in Light Mode"
 msgstr "Mostrar borde en el modo claro"
 
-#: src/prefs/panelPreferenceRows.js:283
+#: src/prefs/panelPreferenceRows.js:285
 msgid "Scroll Action"
 msgstr "Acción de desplazamiento"
 
-#: src/prefs/panelPreferenceRows.js:298
+#: src/prefs/panelPreferenceRows.js:300
 msgid "Ignore Natural Scrolling"
 msgstr "Ignorar el desplazamiento natural"
 
-#: src/prefs/panelPreferenceRows.js:299
+#: src/prefs/panelPreferenceRows.js:301
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -2848,7 +2873,7 @@ msgstr ""
 "vistas previas de ventanas, el icono de volumen y los controles deslizantes "
 "de Ajustes rápidos"
 
-#: src/prefs/panelPreferenceRows.js:323
+#: src/prefs/panelPreferenceRows.js:325
 msgid "Change Volume"
 msgstr "Cambiar el volumen"
 
@@ -3073,7 +3098,7 @@ msgid "GNOME workspace overview button"
 msgstr "Botón de vista general de espacios de trabajo de GNOME"
 
 #: src/prefs/panelItemsPage.js:326 src/prefs/dockItemsPage.js:72
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:858
+#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:867
 msgid "Applications"
 msgstr "Aplicaciones"
 
@@ -4689,11 +4714,11 @@ msgid "Untitled Window"
 msgstr "Ventana sin título"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1668 src/taskbar/taskbarController.js:1670
+#: src/taskbar/taskbarController.js:1669 src/taskbar/taskbarController.js:1671
 msgid "running"
 msgstr "en ejecución"
 
-#: src/startMenu/startButtonController.js:858
+#: src/startMenu/startButtonController.js:867
 msgid "Start"
 msgstr "Inicio"
 

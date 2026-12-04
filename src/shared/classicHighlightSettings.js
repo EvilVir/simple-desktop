@@ -36,6 +36,15 @@ export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     focusOpacity: 'classic-focus-highlight-opacity',
 });
 
+export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
+    enabled: 'highlight-blur-enabled',
+    radius: 'highlight-blur-radius',
+});
+
+export const HIGHLIGHT_BLUR_SETTING_KEYS = Object.freeze(
+    Object.values(HIGHLIGHT_BLUR_SETTINGS)
+);
+
 export function taskbarItemHighlightTest(settings) {
     const hover = settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled);
     const focus = settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
@@ -62,4 +71,5 @@ export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
     ...HIGHLIGHT_LENGTH_SETTING_KEYS,
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
+    ...HIGHLIGHT_BLUR_SETTING_KEYS,
 ]);
