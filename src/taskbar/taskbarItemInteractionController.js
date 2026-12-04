@@ -186,7 +186,9 @@ export class TaskbarItemInteractionController {
             const hoverAction = previews.hoverAction;
             if (hoverAction === HOVER_ACTION.DO_NOTHING) {
                 previews.hideTooltip();
-                previews.hide();
+                // A preview opened by a click must survive the pointer re-entering its icon.
+                if (previews.currentItem !== item)
+                    previews.hide();
                 return;
             }
             if (hoverAction === HOVER_ACTION.SHOW_TOOLTIP ||
