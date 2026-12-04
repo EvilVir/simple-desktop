@@ -748,6 +748,7 @@ export class TaskbarController {
         }, this);
         this._overlayController.enable();
         global.display.connectObject('notify::focus-window', () => {
+            this._appFolderModel.refreshActivity();
             this.syncButtonStates();
         }, this);
         global.window_manager.connectObject('switch-workspace', () => {
@@ -1721,7 +1722,7 @@ export class TaskbarController {
         this._getPreviews().hide();
         if (suppressAnimations)
             this._shownInitially = false;
-        this._appFolderModel.refreshInactiveApps();
+        this._appFolderModel.refreshActivity();
         for (const item of this.getItems()) {
             if (item._taskbarApp && (item._taskbarApp._simpleTaskbarLocation ||
                 item._taskbarApp._simpleTaskbarAppFolder))

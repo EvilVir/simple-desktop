@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 04:08+0100\n"
+"POT-Creation-Date: 2026-12-04 19:43+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -287,7 +287,7 @@ msgid ""
 "edge when placed at the bottom."
 msgstr "显示前需要越过边缘推动的距离。放置在底部时会关闭底部热区。"
 
-#: src/prefs/intellihideDialog.js:137 src/prefs/applicationFoldersDialog.js:192
+#: src/prefs/intellihideDialog.js:137 src/prefs/applicationFoldersDialog.js:194
 msgid "Hide"
 msgstr "隐藏"
 
@@ -295,405 +295,413 @@ msgstr "隐藏"
 msgid "Hide Delay"
 msgstr "隐藏延迟"
 
-#: src/prefs/applicationFoldersDialog.js:70
-#: src/prefs/applicationFoldersDialog.js:129
+#: src/prefs/applicationFoldersDialog.js:72
+#: src/prefs/applicationFoldersDialog.js:131
 msgid "Application Folders"
 msgstr "应用文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:106
-#: src/prefs/applicationFoldersDialog.js:249
+#: src/prefs/applicationFoldersDialog.js:108
+#: src/prefs/applicationFoldersDialog.js:262
 #: src/taskbar/taskbarAppFolderMenu.js:17
 msgid "Grid"
 msgstr "网格"
 
-#: src/prefs/applicationFoldersDialog.js:107
+#: src/prefs/applicationFoldersDialog.js:109
 #: src/taskbar/taskbarAppFolderMenu.js:18
 msgid "Stack"
 msgstr "堆叠"
 
-#: src/prefs/applicationFoldersDialog.js:108
+#: src/prefs/applicationFoldersDialog.js:110
 #: src/taskbar/taskbarAppFolderMenu.js:19
 msgid "Fan"
 msgstr "扇形"
 
-#: src/prefs/applicationFoldersDialog.js:109
+#: src/prefs/applicationFoldersDialog.js:111
 #: src/taskbar/taskbarAppFolderMenu.js:20
 msgid "Fan (Two Icons)"
 msgstr "扇形（双图标）"
 
-#: src/prefs/applicationFoldersDialog.js:110
+#: src/prefs/applicationFoldersDialog.js:112
 #: src/taskbar/taskbarAppFolderMenu.js:21
 msgid "Duo"
 msgstr "双图标"
 
-#: src/prefs/applicationFoldersDialog.js:111
+#: src/prefs/applicationFoldersDialog.js:113
 #: src/taskbar/taskbarAppFolderMenu.js:22
 msgid "Center Stack"
 msgstr "居中堆叠"
 
-#: src/prefs/applicationFoldersDialog.js:112
+#: src/prefs/applicationFoldersDialog.js:114
 #: src/taskbar/taskbarAppFolderMenu.js:23
 msgid "First Icon with Counter"
 msgstr "带计数的首个图标"
 
-#: src/prefs/applicationFoldersDialog.js:113
+#: src/prefs/applicationFoldersDialog.js:115
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "First Icon"
 msgstr "首个图标"
 
-#: src/prefs/applicationFoldersDialog.js:137
+#: src/prefs/applicationFoldersDialog.js:139
 msgid "Folders"
 msgstr "文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:149
+#: src/prefs/applicationFoldersDialog.js:151
 msgid "Folder Icon"
 msgstr "文件夹图标"
 
-#: src/prefs/applicationFoldersDialog.js:153 src/prefs/clockDialog.js:81
+#: src/prefs/applicationFoldersDialog.js:155 src/prefs/clockDialog.js:81
 msgid "Style"
 msgstr "样式"
 
-#: src/prefs/applicationFoldersDialog.js:154
+#: src/prefs/applicationFoldersDialog.js:156
 msgid "How the folder shows its applications on the panel"
 msgstr "文件夹在面板上显示其应用的方式"
 
-#: src/prefs/applicationFoldersDialog.js:159
+#: src/prefs/applicationFoldersDialog.js:161
 msgid "Padding"
 msgstr "内边距"
 
-#: src/prefs/applicationFoldersDialog.js:160
+#: src/prefs/applicationFoldersDialog.js:162
 msgid "Space between the folder icon edge and the applications"
 msgstr "文件夹图标边缘与应用之间的间距"
 
-#: src/prefs/applicationFoldersDialog.js:167
+#: src/prefs/applicationFoldersDialog.js:169
 msgid "Outline Overlapping Icons"
 msgstr "为重叠图标描边"
 
-#: src/prefs/applicationFoldersDialog.js:168
+#: src/prefs/applicationFoldersDialog.js:170
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr "在前方图标周围裁出透明轮廓，使面板透出"
 
-#: src/prefs/applicationFoldersDialog.js:172
+#: src/prefs/applicationFoldersDialog.js:174
 msgid "Outline Width"
 msgstr "轮廓宽度"
 
-#: src/prefs/applicationFoldersDialog.js:173
+#: src/prefs/applicationFoldersDialog.js:175
 msgid "Thickness of the transparent outline in pixels"
 msgstr "透明轮廓的粗细（像素）"
 
-#: src/prefs/applicationFoldersDialog.js:187
+#: src/prefs/applicationFoldersDialog.js:189
 msgid "Mark Inactive Apps"
 msgstr "标记未运行的应用"
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:190
 msgid ""
 "How applications that are not running look while another one in the folder "
 "is running"
 msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示方式"
 
-#: src/prefs/applicationFoldersDialog.js:190
-#: src/prefs/applicationFoldersDialog.js:361
+#: src/prefs/applicationFoldersDialog.js:192
+#: src/prefs/applicationFoldersDialog.js:374
 #: src/prefs/applicationInteractionGroup.js:44
 #: src/prefs/applicationInteractionGroup.js:365
 msgid "None"
 msgstr "无"
 
-#: src/prefs/applicationFoldersDialog.js:191
+#: src/prefs/applicationFoldersDialog.js:193
 msgid "Grayscale"
 msgstr "灰度"
 
-#: src/prefs/applicationFoldersDialog.js:193
+#: src/prefs/applicationFoldersDialog.js:195
 #: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr "透明度"
 
-#: src/prefs/applicationFoldersDialog.js:198
+#: src/prefs/applicationFoldersDialog.js:200
 msgid "Inactive App Opacity"
 msgstr "未运行应用的不透明度"
 
-#: src/prefs/applicationFoldersDialog.js:199
+#: src/prefs/applicationFoldersDialog.js:201
 msgid "How opaque applications that are not running are"
 msgstr "未运行应用的不透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:212
-#: src/prefs/applicationFoldersDialog.js:290
+#: src/prefs/applicationFoldersDialog.js:214
+msgid "Reorder by Activity"
+msgstr "按活动排序"
+
+#: src/prefs/applicationFoldersDialog.js:215
+msgid "Put the most recently used running app in front"
+msgstr "将最近使用的运行中应用置于最前"
+
+#: src/prefs/applicationFoldersDialog.js:225
+#: src/prefs/applicationFoldersDialog.js:303
 msgid "Background Color"
 msgstr "背景颜色"
 
-#: src/prefs/applicationFoldersDialog.js:216
-#: src/prefs/applicationFoldersDialog.js:303
+#: src/prefs/applicationFoldersDialog.js:229
+#: src/prefs/applicationFoldersDialog.js:316
 msgid "Background Transparency"
 msgstr "背景透明度"
 
-#: src/prefs/applicationFoldersDialog.js:217
+#: src/prefs/applicationFoldersDialog.js:230
 msgid "How see-through the folder icon background is"
 msgstr "文件夹图标背景的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:224
-#: src/prefs/applicationFoldersDialog.js:316
+#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:329
 msgid "Border Color"
 msgstr "边框颜色"
 
-#: src/prefs/applicationFoldersDialog.js:228
-#: src/prefs/applicationFoldersDialog.js:320
+#: src/prefs/applicationFoldersDialog.js:241
+#: src/prefs/applicationFoldersDialog.js:333
 msgid "Border Transparency"
 msgstr "边框透明度"
 
-#: src/prefs/applicationFoldersDialog.js:229
+#: src/prefs/applicationFoldersDialog.js:242
 msgid "How see-through the folder icon border is"
 msgstr "文件夹图标边框的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:250
 msgid "Keep Folder Highlighted"
 msgstr "保持文件夹高亮"
 
-#: src/prefs/applicationFoldersDialog.js:238
+#: src/prefs/applicationFoldersDialog.js:251
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "在文件夹的弹出窗口打开时保持其图标高亮"
 
-#: src/prefs/applicationFoldersDialog.js:242
+#: src/prefs/applicationFoldersDialog.js:255
 msgid "Popup Layout"
 msgstr "弹出窗口布局"
 
-#: src/prefs/applicationFoldersDialog.js:246
+#: src/prefs/applicationFoldersDialog.js:259
 msgid "Layout"
 msgstr "布局"
 
-#: src/prefs/applicationFoldersDialog.js:247
+#: src/prefs/applicationFoldersDialog.js:260
 msgid "How applications are arranged in the folder popup"
 msgstr "应用在文件夹弹出窗口中的排列方式"
 
-#: src/prefs/applicationFoldersDialog.js:250
+#: src/prefs/applicationFoldersDialog.js:263
 msgid "List"
 msgstr "列表"
 
-#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:268
 #: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
 msgid "Icon Size"
 msgstr "图标尺寸"
 
-#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:269
 msgid "Size of the applications compared to the panel icons"
 msgstr "应用程序相对于面板图标的大小"
 
-#: src/prefs/applicationFoldersDialog.js:263
+#: src/prefs/applicationFoldersDialog.js:276
 msgid "Distance From Icon"
 msgstr "与图标的距离"
 
-#: src/prefs/applicationFoldersDialog.js:264
+#: src/prefs/applicationFoldersDialog.js:277
 msgid "Space between the folder icon and its popup"
 msgstr "文件夹图标与其弹出窗口之间的间距"
 
-#: src/prefs/applicationFoldersDialog.js:271
+#: src/prefs/applicationFoldersDialog.js:284
 msgid "Show App Names"
 msgstr "显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:272
+#: src/prefs/applicationFoldersDialog.js:285
 msgid "Show the application names next to their icons"
 msgstr "在图标旁显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:276
+#: src/prefs/applicationFoldersDialog.js:289
 msgid "Show Folder Name"
 msgstr "显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:277
+#: src/prefs/applicationFoldersDialog.js:290
 msgid "Show the folder name at the top of the popup"
 msgstr "在弹出窗口顶部显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:281
+#: src/prefs/applicationFoldersDialog.js:294
 msgid "Popup Appearance"
 msgstr "弹出窗口外观"
 
-#: src/prefs/applicationFoldersDialog.js:285
+#: src/prefs/applicationFoldersDialog.js:298
 msgid "Custom Background Color"
 msgstr "自定义背景颜色"
 
-#: src/prefs/applicationFoldersDialog.js:286
+#: src/prefs/applicationFoldersDialog.js:299
 #: src/prefs/panelPreferenceRows.js:190
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "使用选定的颜色，而不是浅色或深色的主题颜色"
 
-#: src/prefs/applicationFoldersDialog.js:296
+#: src/prefs/applicationFoldersDialog.js:309
 msgid "Use Gradient"
 msgstr "使用渐变"
 
-#: src/prefs/applicationFoldersDialog.js:297
+#: src/prefs/applicationFoldersDialog.js:310
 msgid "Blend the background color with a second color"
 msgstr "将背景颜色与第二种颜色混合"
 
-#: src/prefs/applicationFoldersDialog.js:298
+#: src/prefs/applicationFoldersDialog.js:311
 msgid "Gradient Color"
 msgstr "渐变颜色"
 
-#: src/prefs/applicationFoldersDialog.js:299
+#: src/prefs/applicationFoldersDialog.js:312
 msgid "Gradient Direction"
 msgstr "渐变方向"
 
-#: src/prefs/applicationFoldersDialog.js:304
+#: src/prefs/applicationFoldersDialog.js:317
 msgid "How see-through the folder popup is"
 msgstr "文件夹弹出窗口的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:311
+#: src/prefs/applicationFoldersDialog.js:324
 msgid "Custom Border Color"
 msgstr "自定义边框颜色"
 
-#: src/prefs/applicationFoldersDialog.js:312
+#: src/prefs/applicationFoldersDialog.js:325
 msgid "Use a chosen color instead of the light or dark theme border"
 msgstr "使用所选颜色代替浅色或深色主题的边框"
 
-#: src/prefs/applicationFoldersDialog.js:321
+#: src/prefs/applicationFoldersDialog.js:334
 msgid "How see-through the folder popup border is"
 msgstr "文件夹弹出窗口边框的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:328
+#: src/prefs/applicationFoldersDialog.js:341
 #: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
 msgid "Blur"
 msgstr "模糊"
 
-#: src/prefs/applicationFoldersDialog.js:329
+#: src/prefs/applicationFoldersDialog.js:342
 msgid "Blur the content behind the folder popup"
 msgstr "模糊文件夹弹出窗口后方的内容"
 
-#: src/prefs/applicationFoldersDialog.js:333
+#: src/prefs/applicationFoldersDialog.js:346
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
 msgstr "模糊模式"
 
-#: src/prefs/applicationFoldersDialog.js:334
+#: src/prefs/applicationFoldersDialog.js:347
 msgid "Choose what is blurred behind the folder popup"
 msgstr "选择文件夹弹出窗口后方模糊的内容"
 
-#: src/prefs/applicationFoldersDialog.js:336
+#: src/prefs/applicationFoldersDialog.js:349
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
 msgstr "静态（仅壁纸）"
 
-#: src/prefs/applicationFoldersDialog.js:337
+#: src/prefs/applicationFoldersDialog.js:350
 #: src/prefs/panelPreferenceRows.js:119
 msgid "Dynamic (windows behind too)"
 msgstr "动态（包含后方窗口）"
 
-#: src/prefs/applicationFoldersDialog.js:342
+#: src/prefs/applicationFoldersDialog.js:355
 #: src/prefs/panelPreferenceRows.js:125
 msgid "Blur Amount"
 msgstr "模糊程度"
 
-#: src/prefs/applicationFoldersDialog.js:343
+#: src/prefs/applicationFoldersDialog.js:356
 msgid "Blur strength in pixels"
 msgstr "模糊强度（像素）"
 
-#: src/prefs/applicationFoldersDialog.js:349
+#: src/prefs/applicationFoldersDialog.js:362
 msgid "Highlight Items"
 msgstr "高亮项目"
 
-#: src/prefs/applicationFoldersDialog.js:350
+#: src/prefs/applicationFoldersDialog.js:363
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr "在弹出窗口中的应用上显示悬停和焦点高亮"
 
-#: src/prefs/applicationFoldersDialog.js:354
+#: src/prefs/applicationFoldersDialog.js:367
 msgid "Popup Animation"
 msgstr "弹出窗口动画"
 
-#: src/prefs/applicationFoldersDialog.js:358
+#: src/prefs/applicationFoldersDialog.js:371
 msgid "Open and Close Animation"
 msgstr "打开和关闭动画"
 
-#: src/prefs/applicationFoldersDialog.js:359
+#: src/prefs/applicationFoldersDialog.js:372
 msgid "Animation used when the folder popup opens and closes"
 msgstr "文件夹弹出窗口打开和关闭时使用的动画"
 
-#: src/prefs/applicationFoldersDialog.js:362
+#: src/prefs/applicationFoldersDialog.js:375
 msgid "Fade"
 msgstr "淡入淡出"
 
-#: src/prefs/applicationFoldersDialog.js:363
+#: src/prefs/applicationFoldersDialog.js:376
 #: src/prefs/applicationHoverAnimationDialog.js:75
 msgid "Zoom"
 msgstr "缩放"
 
-#: src/prefs/applicationFoldersDialog.js:364
+#: src/prefs/applicationFoldersDialog.js:377
 msgid "Slide"
 msgstr "滑动"
 
-#: src/prefs/applicationFoldersDialog.js:365
+#: src/prefs/applicationFoldersDialog.js:378
 msgid "Pop"
 msgstr "弹出"
 
-#: src/prefs/applicationFoldersDialog.js:370
+#: src/prefs/applicationFoldersDialog.js:383
 msgid "Animation Duration"
 msgstr "动画时长"
 
-#: src/prefs/applicationFoldersDialog.js:371
+#: src/prefs/applicationFoldersDialog.js:384
 msgid "How long the folder popup takes to open and close"
 msgstr "文件夹弹出窗口打开和关闭所需的时间"
 
-#: src/prefs/applicationFoldersDialog.js:379
+#: src/prefs/applicationFoldersDialog.js:392
 msgid "Hover Zoom"
 msgstr "悬停缩放"
 
-#: src/prefs/applicationFoldersDialog.js:380
+#: src/prefs/applicationFoldersDialog.js:393
 msgid "Enlarge the application under the pointer"
 msgstr "放大指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:384
+#: src/prefs/applicationFoldersDialog.js:397
 msgid "Hover Zoom Size"
 msgstr "悬停缩放大小"
 
-#: src/prefs/applicationFoldersDialog.js:385
+#: src/prefs/applicationFoldersDialog.js:398
 msgid "How much the application under the pointer is enlarged"
 msgstr "指针下方的应用放大的程度"
 
-#: src/prefs/applicationFoldersDialog.js:392
+#: src/prefs/applicationFoldersDialog.js:405
 msgid "Hover Lift"
 msgstr "悬停抬升"
 
-#: src/prefs/applicationFoldersDialog.js:393
+#: src/prefs/applicationFoldersDialog.js:406
 msgid "Raise the application under the pointer"
 msgstr "抬起指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:397
+#: src/prefs/applicationFoldersDialog.js:410
 msgid "Hover Lift Height"
 msgstr "悬停抬升高度"
 
-#: src/prefs/applicationFoldersDialog.js:398
+#: src/prefs/applicationFoldersDialog.js:411
 msgid "How far the application under the pointer is raised"
 msgstr "指针下方的应用上浮的距离"
 
-#: src/prefs/applicationFoldersDialog.js:405
+#: src/prefs/applicationFoldersDialog.js:418
 msgid "Hover Animation Duration"
 msgstr "悬停动画时长"
 
-#: src/prefs/applicationFoldersDialog.js:406
+#: src/prefs/applicationFoldersDialog.js:419
 msgid "How long the hover animations take"
 msgstr "悬停动画的持续时间"
 
-#: src/prefs/applicationFoldersDialog.js:504
+#: src/prefs/applicationFoldersDialog.js:517
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "将已固定的应用拖到另一个应用上即可创建文件夹。"
 
-#: src/prefs/applicationFoldersDialog.js:519
+#: src/prefs/applicationFoldersDialog.js:532
 #: src/taskbar/taskbarAppFolderMenu.js:81
 msgid "Remove Folder"
 msgstr "移除文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:520
+#: src/prefs/applicationFoldersDialog.js:533
 msgid "Ungroup the applications. They stay pinned."
 msgstr "取消应用分组。它们仍保持固定。"
 
-#: src/prefs/applicationFoldersDialog.js:528
+#: src/prefs/applicationFoldersDialog.js:541
 msgid "Name"
 msgstr "名称"
 
-#: src/prefs/applicationFoldersDialog.js:540
+#: src/prefs/applicationFoldersDialog.js:553
 #: src/taskbar/taskbarAppFolderMenu.js:72
 msgid "Icon Style"
 msgstr "图标样式"
 
-#: src/prefs/applicationFoldersDialog.js:541
+#: src/prefs/applicationFoldersDialog.js:554
 msgid "Overrides the style set under Folder Icon"
 msgstr "覆盖“文件夹图标”中设置的样式"
 
-#: src/prefs/applicationFoldersDialog.js:543
+#: src/prefs/applicationFoldersDialog.js:556
 #: src/taskbar/taskbarAppFolderMenu.js:16
 msgid "Default"
 msgstr "默认"
@@ -4257,7 +4265,7 @@ msgid "Untitled Window"
 msgstr "无标题窗口"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1580 src/taskbar/taskbarController.js:1582
+#: src/taskbar/taskbarController.js:1581 src/taskbar/taskbarController.js:1583
 msgid "running"
 msgstr "正在运行"
 

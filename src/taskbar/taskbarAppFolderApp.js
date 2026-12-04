@@ -2,8 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import GObject from 'gi://GObject';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
+import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {TaskbarAppFolderIcon} from './taskbarAppFolderIcon.js';
 
 export const APP_FOLDER_ID_PREFIX = 'app-folder:';
@@ -94,7 +96,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
 
     create_icon_texture(iconSize) {
         const icon = new TaskbarAppFolderIcon(iconSize, this._iconAppearance);
-        icon.setApps(this._apps);
+        icon.setApps(this._iconApps());
         icon.setInactiveApps(this._inactiveApps());
         this._icons.add(icon);
         icon.connect('destroy', () => this._icons?.delete(icon));
@@ -104,16 +106,21 @@ export const TaskbarAppFolderApp = GObject.registerClass({
     setIconAppearance(appearance) {
         this._iconAppearance = appearance;
         const inactive = this._inactiveApps();
+        const apps = this._iconApps();
         for (const icon of this._icons) {
             icon.setAppearance(appearance);
+            icon.setApps(apps);
             icon.setInactiveApps(inactive);
         }
     }
 
-    refreshInactiveApps() {
+    refreshActivity() {
         const inactive = this._inactiveApps();
-        for (const icon of this._icons)
+        const apps = this._iconApps();
+        for (const icon of this._icons) {
+            icon.setApps(apps);
             icon.setInactiveApps(inactive);
+        }
     }
 
     update(name, apps) {
@@ -143,15 +150,11 @@ export const TaskbarAppFolderApp = GObject.registerClass({
         this._apps = [...apps];
         for (const app of this._apps) {
             this._appSignals.push([app, app.connect('windows-changed', () => {
-                this.refreshInactiveApps();
+                this.refreshActivity();
                 this.emit('windows-changed');
             })]);
         }
-        const inactive = this._inactiveApps();
-        for (const icon of this._icons) {
-            icon.setApps(this._apps);
-            icon.setInactiveApps(inactive);
-        }
+        this.refreshActivity();
 
         const windows = this.get_windows();
         if (windows.length !== previousWindows.length ||
@@ -169,6 +172,28 @@ export const TaskbarAppFolderApp = GObject.registerClass({
             app => this._getInterestingWindows(app).length === 0
         );
         return idle.length === this._apps.length ? new Set() : new Set(idle);
+    }
+
+    // With reordering, running members come first by recent use (the order of
+    // the Alt+Tab list) and the others keep their folder order behind them.
+    _iconApps() {
+        if (!this._iconAppearance.reorder ||
+            !appFolderStyleOverlaps(this._iconAppearance.style))
+            return this._apps;
+
+        const recent = global.display.get_tab_list(Meta.TabList.NORMAL, null);
+        const rank = app => {
+            const windows = this._getInterestingWindows(app);
+            if (windows.length === 0)
+                return -1;
+
+            const indexes = windows.map(window => recent.indexOf(window)).filter(index => index >= 0);
+            return indexes.length > 0 ? Math.min(...indexes) : recent.length;
+        };
+        const ranked = this._apps.map(app => ({app, rank: rank(app)}));
+        const running = ranked.filter(entry => entry.rank >= 0).sort((a, b) => a.rank - b.rank);
+        const idle = ranked.filter(entry => entry.rank < 0);
+        return [...running, ...idle].map(entry => entry.app);
     }
 
     _disconnectApps() {
