@@ -9,6 +9,7 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
+    appFolderStyleOverlaps,
     decodePinnedFolder,
     encodePinnedFolder,
     knownFolderStyle,
@@ -32,6 +33,7 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-icon-cutout-width',
     'app-folder-icon-inactive-style',
     'app-folder-icon-inactive-opacity',
+    'app-folder-icon-reorder',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
@@ -207,6 +209,17 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         };
         connectSettings(settings, 'changed::app-folder-icon-inactive-style', syncInactiveOpacity);
         syncInactiveOpacity();
+        const reorderRow = createSwitchRow(settings, {
+            key: 'app-folder-icon-reorder',
+            title: _('Reorder by Activity'),
+            subtitle: _('Put the most recently used running app in front'),
+        });
+        iconGroup.add(reorderRow);
+        const syncReorder = () => {
+            reorderRow.visible = appFolderStyleOverlaps(settings.get_string('app-folder-icon-style'));
+        };
+        connectSettings(settings, 'changed::app-folder-icon-style', syncReorder);
+        syncReorder();
         addColorRow(iconGroup, settings, {
             key: 'app-folder-icon-background-color',
             title: _('Background Color'),

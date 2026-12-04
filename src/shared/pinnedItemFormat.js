@@ -20,6 +20,11 @@ export function knownFolderStyle(style) {
     return APP_FOLDER_ICON_STYLES.includes(style) ? style : '';
 }
 
+// Mirrors the layouts of taskbarAppFolderIcon.js whose icons overlap.
+export function appFolderStyleOverlaps(style) {
+    return ['stack', 'fan', 'fan-pair', 'duo', 'center'].includes(style);
+}
+
 export function decodePinnedFolder(value) {
     return JSON.parse(value.slice(PINNED_FOLDER_PREFIX.length));
 }
