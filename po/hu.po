@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:45+0100\n"
+"POT-Creation-Date: 2026-12-04 03:30+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -176,7 +176,7 @@ msgid "Minimize Window"
 msgstr "Ablak kis méretre állítása"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:30
+#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:30
 msgid "Quit"
 msgstr "Kilépés"
 
@@ -446,7 +446,7 @@ msgstr "Mennyi ideig marad a mutató a mappán a művelet végrehajtása előtt"
 
 #: src/prefs/applicationFoldersDialog.js:223
 #: src/prefs/applicationFoldersDialog.js:629
-#: src/taskbar/taskbarAppFolderMenu.js:117
+#: src/taskbar/taskbarAppFolderMenu.js:164
 msgid "When No Apps Are Running"
 msgstr "Ha nem fut alkalmazás"
 
@@ -765,7 +765,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Húzzon egy rögzített alkalmazást egy másikra mappa létrehozásához."
 
 #: src/prefs/applicationFoldersDialog.js:596
-#: src/taskbar/taskbarAppFolderMenu.js:127
+#: src/taskbar/taskbarAppFolderMenu.js:174
 msgid "Remove Folder"
 msgstr "Mappa eltávolítása"
 
@@ -778,7 +778,7 @@ msgid "Name"
 msgstr "Név"
 
 #: src/prefs/applicationFoldersDialog.js:617
-#: src/taskbar/taskbarAppFolderMenu.js:107
+#: src/taskbar/taskbarAppFolderMenu.js:154
 msgid "Icon Style"
 msgstr "Ikonstílus"
 
@@ -1519,7 +1519,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "A mindig felül, a rögzítés és a munkaterület-műveletek megjelenítése"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:122
+#: src/taskbar/taskbarAppMenu.js:122
 msgid "Kill Process"
 msgstr "Folyamat kilövése"
 
@@ -4471,13 +4471,17 @@ msgstr "Fókuszban lévő alkalmazás"
 msgid "Unable to open folder"
 msgstr "A mappa nem nyitható meg"
 
-#: src/taskbar/taskbarAppFolderMenu.js:67
-msgid "Rename…"
-msgstr "Átnevezés…"
-
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:291
+#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:291
 msgid "Close all windows"
 msgstr "Összes ablak bezárása"
+
+#: src/taskbar/taskbarAppFolderMenu.js:84
+msgid "Kill All Processes"
+msgstr "Összes folyamat kilövése"
+
+#: src/taskbar/taskbarAppFolderMenu.js:114
+msgid "Rename…"
+msgstr "Átnevezés…"
 
 #: src/taskbar/taskbarAppMenu.js:35
 msgid "Close window"

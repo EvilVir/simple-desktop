@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:45+0100\n"
+"POT-Creation-Date: 2026-12-04 03:30+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -176,7 +176,7 @@ msgid "Minimize Window"
 msgstr "Pencereyi Küçült"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:30
+#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:30
 msgid "Quit"
 msgstr "Çık"
 
@@ -444,7 +444,7 @@ msgstr "Eylem çalışmadan önce işaretçinin klasör üzerinde ne kadar bekle
 
 #: src/prefs/applicationFoldersDialog.js:223
 #: src/prefs/applicationFoldersDialog.js:629
-#: src/taskbar/taskbarAppFolderMenu.js:117
+#: src/taskbar/taskbarAppFolderMenu.js:164
 msgid "When No Apps Are Running"
 msgstr "Çalışan Uygulama Yokken"
 
@@ -765,7 +765,7 @@ msgstr ""
 "sürükleyin."
 
 #: src/prefs/applicationFoldersDialog.js:596
-#: src/taskbar/taskbarAppFolderMenu.js:127
+#: src/taskbar/taskbarAppFolderMenu.js:174
 msgid "Remove Folder"
 msgstr "Klasörü kaldır"
 
@@ -778,7 +778,7 @@ msgid "Name"
 msgstr "Ad"
 
 #: src/prefs/applicationFoldersDialog.js:617
-#: src/taskbar/taskbarAppFolderMenu.js:107
+#: src/taskbar/taskbarAppFolderMenu.js:154
 msgid "Icon Style"
 msgstr "Simge Stili"
 
@@ -1519,7 +1519,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Her zaman üstte, sabitleme ve çalışma alanı eylemlerini göster"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:122
+#: src/taskbar/taskbarAppMenu.js:122
 msgid "Kill Process"
 msgstr "Süreci Öldür"
 
@@ -4435,13 +4435,17 @@ msgstr "Odaktaki uygulama"
 msgid "Unable to open folder"
 msgstr "Klasör açılamadı"
 
-#: src/taskbar/taskbarAppFolderMenu.js:67
-msgid "Rename…"
-msgstr "Yeniden adlandır…"
-
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:291
+#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:291
 msgid "Close all windows"
 msgstr "Tüm pencereleri kapat"
+
+#: src/taskbar/taskbarAppFolderMenu.js:84
+msgid "Kill All Processes"
+msgstr "Tüm Süreçleri Öldür"
+
+#: src/taskbar/taskbarAppFolderMenu.js:114
+msgid "Rename…"
+msgstr "Yeniden adlandır…"
 
 #: src/taskbar/taskbarAppMenu.js:35
 msgid "Close window"

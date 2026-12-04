@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:45+0100\n"
+"POT-Creation-Date: 2026-12-04 03:30+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -177,7 +177,7 @@ msgid "Minimize Window"
 msgstr "Fenster minimieren"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:30
+#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:30
 msgid "Quit"
 msgstr "Beenden"
 
@@ -457,7 +457,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:223
 #: src/prefs/applicationFoldersDialog.js:629
-#: src/taskbar/taskbarAppFolderMenu.js:117
+#: src/taskbar/taskbarAppFolderMenu.js:164
 msgid "When No Apps Are Running"
 msgstr "Wenn keine Apps laufen"
 
@@ -781,7 +781,7 @@ msgstr ""
 "erstellen."
 
 #: src/prefs/applicationFoldersDialog.js:596
-#: src/taskbar/taskbarAppFolderMenu.js:127
+#: src/taskbar/taskbarAppFolderMenu.js:174
 msgid "Remove Folder"
 msgstr "Ordner entfernen"
 
@@ -794,7 +794,7 @@ msgid "Name"
 msgstr "Name"
 
 #: src/prefs/applicationFoldersDialog.js:617
-#: src/taskbar/taskbarAppFolderMenu.js:107
+#: src/taskbar/taskbarAppFolderMenu.js:154
 msgid "Icon Style"
 msgstr "Symbolstil"
 
@@ -1546,7 +1546,7 @@ msgstr ""
 "anzeigen"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:122
+#: src/taskbar/taskbarAppMenu.js:122
 msgid "Kill Process"
 msgstr "Prozess zwangsweise beenden"
 
@@ -4550,13 +4550,17 @@ msgstr "Fokussierte Anwendung"
 msgid "Unable to open folder"
 msgstr "Ordner kann nicht geöffnet werden"
 
-#: src/taskbar/taskbarAppFolderMenu.js:67
-msgid "Rename…"
-msgstr "Umbenennen…"
-
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:291
+#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:291
 msgid "Close all windows"
 msgstr "Alle Fenster schließen"
+
+#: src/taskbar/taskbarAppFolderMenu.js:84
+msgid "Kill All Processes"
+msgstr "Alle Prozesse zwangsweise beenden"
+
+#: src/taskbar/taskbarAppFolderMenu.js:114
+msgid "Rename…"
+msgstr "Umbenennen…"
 
 #: src/taskbar/taskbarAppMenu.js:35
 msgid "Close window"
