@@ -170,7 +170,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             title: _('Outline Width'),
             subtitle: _('Thickness of the transparent outline in pixels'),
             lower: 0.25,
-            upper: 2,
+            upper: 12,
             step: 0.25,
             digits: 2,
             unit: 'px',
