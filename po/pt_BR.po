@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:43+0100\n"
+"POT-Creation-Date: 2026-12-04 00:13+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -344,8 +344,8 @@ msgstr "Pilha central"
 
 #: src/prefs/applicationFoldersDialog.js:110
 #: src/taskbar/taskbarAppFolderMenu.js:23
-msgid "Lead"
-msgstr "Destaque"
+msgid "First Icon with Counter"
+msgstr "Primeiro ícone com contador"
 
 #: src/prefs/applicationFoldersDialog.js:111
 #: src/taskbar/taskbarAppFolderMenu.js:24

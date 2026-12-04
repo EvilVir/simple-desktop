@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:43+0100\n"
+"POT-Creation-Date: 2026-12-04 00:13+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -348,8 +348,8 @@ msgstr "Mittelstapel"
 
 #: src/prefs/applicationFoldersDialog.js:110
 #: src/taskbar/taskbarAppFolderMenu.js:23
-msgid "Lead"
-msgstr "Vorne"
+msgid "First Icon with Counter"
+msgstr "Erstes Symbol mit Zähler"
 
 #: src/prefs/applicationFoldersDialog.js:111
 #: src/taskbar/taskbarAppFolderMenu.js:24
