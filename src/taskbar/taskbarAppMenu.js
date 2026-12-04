@@ -60,11 +60,11 @@ export class TaskbarAppMenu extends AppMenu {
             this._taskbarItem.menu.addMenuItem(
                 new PopupMenu.PopupSeparatorMenuItem()
             );
-            this._badgeItem = new PopupMenu.PopupSwitchMenuItem(
-                _('Show Notification Badge'), true
+            this._badgeItem = new PopupMenu.PopupMenuItem(
+                _('Show Notification Badge')
             );
-            this._badgeItem.connect('toggled', (_item, state) =>
-                this._setBadgeVisible(state));
+            this._badgeItem.connect('activate', () =>
+                this._setBadgeVisible(!this._isBadgeVisible()));
             this._taskbarItem.menu.addMenuItem(this._badgeItem);
             this._badgeSettings.connectObject(
                 'changed::show-notification-badges', () => this._syncBadgeItem(),
@@ -314,11 +314,14 @@ export class TaskbarAppMenu extends AppMenu {
         this._badgeItem.visible = Boolean(appId) &&
             this._badgeSettings.get_boolean('show-notification-badges');
         if (appId) {
-            this._badgeItem.setToggleState(
-                !this._badgeSettings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY).includes(appId)
-            );
+            setItemChecked(this._badgeItem, this._isBadgeVisible());
         }
         this._syncTaskbarItem();
+    }
+
+    _isBadgeVisible() {
+        const appId = this._app?.get_id();
+        return !this._badgeSettings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY).includes(appId);
     }
 
     _setBadgeVisible(visible) {
