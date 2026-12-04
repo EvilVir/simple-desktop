@@ -27,6 +27,11 @@ export function knownFolderFallback(fallback) {
     return Object.values(FOLDER_FALLBACK).includes(fallback) ? fallback : '';
 }
 
+// Mirrors the layouts of taskbarAppFolderIcon.js whose icons overlap.
+export function appFolderStyleOverlaps(style) {
+    return ['stack', 'fan', 'fan-pair', 'duo', 'center'].includes(style);
+}
+
 export function decodePinnedFolder(value) {
     return JSON.parse(value.slice(PINNED_FOLDER_PREFIX.length));
 }

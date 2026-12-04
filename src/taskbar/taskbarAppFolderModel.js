@@ -392,9 +392,9 @@ export class TaskbarAppFolderModel extends EventEmitter {
         return style ? {...appearance, style} : appearance;
     }
 
-    refreshInactiveApps() {
+    refreshActivity() {
         for (const folderApp of this._folderApps.values())
-            folderApp.refreshInactiveApps();
+            folderApp.refreshActivity();
     }
 
     _syncIconAppearances() {
