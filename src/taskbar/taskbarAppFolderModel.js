@@ -28,11 +28,12 @@ function sameIds(left, right) {
 }
 
 export class TaskbarAppFolderModel extends EventEmitter {
-    constructor({settings, favorites, defaultFolderName}) {
+    constructor({settings, favorites, defaultFolderName, getInterestingWindows}) {
         super();
         this._settings = settings;
         this._favorites = favorites;
         this._defaultFolderName = defaultFolderName;
+        this._getInterestingWindows = getInterestingWindows;
         this._iconAppearance = null;
         this._folders = null;
         this._folderApps = new Map();
@@ -71,6 +72,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
         this._folders = null;
         this._iconAppearance = null;
         this._defaultFolderName = null;
+        this._getInterestingWindows = null;
         this._favorites = null;
         this._settings = null;
     }
@@ -371,6 +373,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
                 id: folder.id,
                 name: folder.name,
                 iconAppearance: this._folderIconAppearance(folder),
+                getInterestingWindows: app => this._getInterestingWindows(app),
             });
             this._folderApps.set(folder.id, folderApp);
         }
@@ -387,6 +390,11 @@ export class TaskbarAppFolderModel extends EventEmitter {
         const appearance = this._getIconAppearance();
         const style = knownFolderStyle(folder.style);
         return style ? {...appearance, style} : appearance;
+    }
+
+    refreshInactiveApps() {
+        for (const folderApp of this._folderApps.values())
+            folderApp.refreshInactiveApps();
     }
 
     _syncIconAppearances() {

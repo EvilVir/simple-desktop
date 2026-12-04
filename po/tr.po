@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 03:30+0100\n"
+"POT-Creation-Date: 2026-12-04 17:25+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -294,7 +294,7 @@ msgstr ""
 "Göstermeden önce kenarın ne kadar ötesine bastırılacağı. Alta "
 "yerleştirildiğinde alt sıcak kenarı kapatır."
 
-#: src/prefs/intellihideDialog.js:137
+#: src/prefs/intellihideDialog.js:137 src/prefs/applicationFoldersDialog.js:296
 msgid "Hide"
 msgstr "Gizle"
 
@@ -302,83 +302,83 @@ msgstr "Gizle"
 msgid "Hide Delay"
 msgstr "Gizleme Gecikmesi"
 
-#: src/prefs/applicationFoldersDialog.js:77
-#: src/prefs/applicationFoldersDialog.js:151
+#: src/prefs/applicationFoldersDialog.js:79
+#: src/prefs/applicationFoldersDialog.js:153
 msgid "Application Folders"
 msgstr "Uygulama Klasörleri"
 
-#: src/prefs/applicationFoldersDialog.js:119
-#: src/prefs/applicationFoldersDialog.js:326
+#: src/prefs/applicationFoldersDialog.js:121
+#: src/prefs/applicationFoldersDialog.js:353
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr "Izgara"
 
-#: src/prefs/applicationFoldersDialog.js:120
+#: src/prefs/applicationFoldersDialog.js:122
 #: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "Stack"
 msgstr "Yığın"
 
-#: src/prefs/applicationFoldersDialog.js:121
+#: src/prefs/applicationFoldersDialog.js:123
 #: src/taskbar/taskbarAppFolderMenu.js:26
 msgid "Fan"
 msgstr "Yelpaze"
 
-#: src/prefs/applicationFoldersDialog.js:122
+#: src/prefs/applicationFoldersDialog.js:124
 #: src/taskbar/taskbarAppFolderMenu.js:27
 msgid "Fan (Two Icons)"
 msgstr "Yelpaze (İki Simge)"
 
-#: src/prefs/applicationFoldersDialog.js:123
+#: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:28
 msgid "Duo"
 msgstr "İkili"
 
-#: src/prefs/applicationFoldersDialog.js:124
+#: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:29
 msgid "Center Stack"
 msgstr "Merkez yığını"
 
-#: src/prefs/applicationFoldersDialog.js:125
+#: src/prefs/applicationFoldersDialog.js:127
 #: src/taskbar/taskbarAppFolderMenu.js:30
 msgid "First Icon with Counter"
 msgstr "Sayaçlı İlk Simge"
 
-#: src/prefs/applicationFoldersDialog.js:126
+#: src/prefs/applicationFoldersDialog.js:128
 #: src/taskbar/taskbarAppFolderMenu.js:31
 msgid "First Icon"
 msgstr "İlk Simge"
 
-#: src/prefs/applicationFoldersDialog.js:132
-#: src/prefs/applicationFoldersDialog.js:226
-#: src/prefs/applicationFoldersDialog.js:633
+#: src/prefs/applicationFoldersDialog.js:134
+#: src/prefs/applicationFoldersDialog.js:228
+#: src/prefs/applicationFoldersDialog.js:660
 #: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Open Folder"
 msgstr "Klasörü Aç"
 
-#: src/prefs/applicationFoldersDialog.js:133
+#: src/prefs/applicationFoldersDialog.js:135
 msgid "Window Action"
 msgstr "Pencere Eylemi"
 
-#: src/prefs/applicationFoldersDialog.js:134 src/prefs/panelItemsPage.js:156
+#: src/prefs/applicationFoldersDialog.js:136 src/prefs/panelItemsPage.js:156
 msgid "Folder Menu"
 msgstr "Klasör Menüsü"
 
-#: src/prefs/applicationFoldersDialog.js:135
-#: src/prefs/applicationFoldersDialog.js:227
-#: src/prefs/applicationFoldersDialog.js:634
+#: src/prefs/applicationFoldersDialog.js:137
+#: src/prefs/applicationFoldersDialog.js:229
+#: src/prefs/applicationFoldersDialog.js:661
 #: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Nothing"
 msgstr "Hiçbir Şey"
 
-#: src/prefs/applicationFoldersDialog.js:159
+#: src/prefs/applicationFoldersDialog.js:161
 msgid "Folders"
 msgstr "Klasörler"
 
-#: src/prefs/applicationFoldersDialog.js:171
+#: src/prefs/applicationFoldersDialog.js:173
 msgid "Actions"
 msgstr "Eylemler"
 
-#: src/prefs/applicationFoldersDialog.js:172
+#: src/prefs/applicationFoldersDialog.js:174
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
@@ -386,414 +386,443 @@ msgstr ""
 "Pencere Eylemi, uygulama tıklama eylemini klasördeki tüm uygulamaların "
 "pencereleri üzerinde çalıştırır."
 
-#: src/prefs/applicationFoldersDialog.js:182
+#: src/prefs/applicationFoldersDialog.js:184
 msgid "Left Click"
 msgstr "Sol Tık"
 
-#: src/prefs/applicationFoldersDialog.js:183
+#: src/prefs/applicationFoldersDialog.js:185
 msgid "Runs when the folder is clicked with the left button"
 msgstr "Klasöre sol düğmeyle tıklandığında çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:187
+#: src/prefs/applicationFoldersDialog.js:189
 msgid "Long Left Click"
 msgstr "Uzun Sol Tık"
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:190
 msgid "Hold the left button on the folder"
 msgstr "Klasör üzerinde sol düğmeyi basılı tutun"
 
-#: src/prefs/applicationFoldersDialog.js:192
+#: src/prefs/applicationFoldersDialog.js:194
 msgid "Long Press Duration"
 msgstr "Uzun Basma Süresi"
 
-#: src/prefs/applicationFoldersDialog.js:193
+#: src/prefs/applicationFoldersDialog.js:195
 msgid "How long to hold before the long left click runs"
 msgstr "Uzun sol tıkın çalışması için ne kadar basılı tutulacağı"
 
-#: src/prefs/applicationFoldersDialog.js:200
+#: src/prefs/applicationFoldersDialog.js:202
 msgid "Middle Click"
 msgstr "Orta Tık"
 
-#: src/prefs/applicationFoldersDialog.js:201
+#: src/prefs/applicationFoldersDialog.js:203
 msgid "Runs when the folder is clicked with the middle button"
 msgstr "Klasöre orta düğmeyle tıklandığında çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:205
+#: src/prefs/applicationFoldersDialog.js:207
 msgid "Right Click"
 msgstr "Sağ Tık"
 
-#: src/prefs/applicationFoldersDialog.js:206
+#: src/prefs/applicationFoldersDialog.js:208
 msgid "Runs when the folder is clicked with the right button"
 msgstr "Klasöre sağ düğmeyle tıklandığında çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:210
+#: src/prefs/applicationFoldersDialog.js:212
 msgid "Hover"
 msgstr "Üzerine Gelme"
 
-#: src/prefs/applicationFoldersDialog.js:211
+#: src/prefs/applicationFoldersDialog.js:213
 msgid "Runs when the pointer rests on the folder"
 msgstr "İşaretçi klasör üzerinde beklediğinde çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:215
+#: src/prefs/applicationFoldersDialog.js:217
 msgid "Hover Delay"
 msgstr "Üzerine Gelme Gecikmesi"
 
-#: src/prefs/applicationFoldersDialog.js:216
+#: src/prefs/applicationFoldersDialog.js:218
 msgid "How long the pointer rests on the folder before the action runs"
 msgstr "Eylem çalışmadan önce işaretçinin klasör üzerinde ne kadar bekleyeceği"
 
-#: src/prefs/applicationFoldersDialog.js:223
-#: src/prefs/applicationFoldersDialog.js:629
+#: src/prefs/applicationFoldersDialog.js:225
+#: src/prefs/applicationFoldersDialog.js:656
 #: src/taskbar/taskbarAppFolderMenu.js:164
 msgid "When No Apps Are Running"
 msgstr "Çalışan Uygulama Yokken"
 
-#: src/prefs/applicationFoldersDialog.js:224
+#: src/prefs/applicationFoldersDialog.js:226
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr ""
 "Klasördeki hiçbir uygulamanın penceresi yokken Pencere Eylemi tarafından "
 "kullanılır."
 
-#: src/prefs/applicationFoldersDialog.js:228
-#: src/prefs/applicationFoldersDialog.js:635
+#: src/prefs/applicationFoldersDialog.js:230
+#: src/prefs/applicationFoldersDialog.js:662
 #: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Open First App"
 msgstr "İlk Uygulamayı Aç"
 
-#: src/prefs/applicationFoldersDialog.js:251
+#: src/prefs/applicationFoldersDialog.js:253
 msgid "Folder Icon"
 msgstr "Klasör Simgesi"
 
-#: src/prefs/applicationFoldersDialog.js:255 src/prefs/clockDialog.js:81
+#: src/prefs/applicationFoldersDialog.js:257 src/prefs/clockDialog.js:81
 msgid "Style"
 msgstr "Stil"
 
-#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:258
 msgid "How the folder shows its applications on the panel"
 msgstr "Klasörün uygulamalarını panelde nasıl gösterdiği"
 
-#: src/prefs/applicationFoldersDialog.js:261
+#: src/prefs/applicationFoldersDialog.js:263
 msgid "Padding"
 msgstr "Dolgu"
 
-#: src/prefs/applicationFoldersDialog.js:262
+#: src/prefs/applicationFoldersDialog.js:264
 msgid "Space between the folder icon edge and the applications"
 msgstr "Klasör simgesinin kenarı ile uygulamalar arasındaki boşluk"
 
-#: src/prefs/applicationFoldersDialog.js:269
+#: src/prefs/applicationFoldersDialog.js:271
 msgid "Outline Overlapping Icons"
 msgstr "Üst üste binen simgeleri çerçevele"
 
-#: src/prefs/applicationFoldersDialog.js:270
+#: src/prefs/applicationFoldersDialog.js:272
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr ""
 "Ön plandaki simgelerin çevresine şeffaf bir kontur keser, böylece panel "
 "görünür"
 
-#: src/prefs/applicationFoldersDialog.js:274
+#: src/prefs/applicationFoldersDialog.js:276
 msgid "Outline Width"
 msgstr "Kontur kalınlığı"
 
-#: src/prefs/applicationFoldersDialog.js:275
+#: src/prefs/applicationFoldersDialog.js:277
 msgid "Thickness of the transparent outline in pixels"
 msgstr "Şeffaf konturun piksel cinsinden kalınlığı"
 
-#: src/prefs/applicationFoldersDialog.js:289
-#: src/prefs/applicationFoldersDialog.js:367
-msgid "Background Color"
-msgstr "Arka Plan Rengi"
+#: src/prefs/applicationFoldersDialog.js:291
+msgid "Mark Inactive Apps"
+msgstr "Etkin olmayan uygulamaları işaretle"
 
-#: src/prefs/applicationFoldersDialog.js:293
-#: src/prefs/applicationFoldersDialog.js:380
-msgid "Background Transparency"
-msgstr "Arka Plan Saydamlığı"
+#: src/prefs/applicationFoldersDialog.js:292
+msgid ""
+"How applications that are not running look while another one in the folder "
+"is running"
+msgstr ""
+"Klasördeki başka bir uygulama çalışırken çalışmayan uygulamaların görünümü"
 
 #: src/prefs/applicationFoldersDialog.js:294
-msgid "How see-through the folder icon background is"
-msgstr "Klasör simgesi arka planının ne kadar saydam olduğu"
-
-#: src/prefs/applicationFoldersDialog.js:301
-#: src/prefs/applicationFoldersDialog.js:393
-msgid "Border Color"
-msgstr "Kenarlık Rengi"
-
-#: src/prefs/applicationFoldersDialog.js:305
-#: src/prefs/applicationFoldersDialog.js:397
-msgid "Border Transparency"
-msgstr "Kenarlık Saydamlığı"
-
-#: src/prefs/applicationFoldersDialog.js:306
-msgid "How see-through the folder icon border is"
-msgstr "Klasör simgesi kenarlığının ne kadar saydam olduğu"
-
-#: src/prefs/applicationFoldersDialog.js:314
-msgid "Keep Folder Highlighted"
-msgstr "Klasörü Vurgulu Tut"
-
-#: src/prefs/applicationFoldersDialog.js:315
-msgid "Keep the folder icon highlighted while its popup is open"
-msgstr "Açılır penceresi açıkken klasör simgesini vurgulu tutar"
-
-#: src/prefs/applicationFoldersDialog.js:319
-msgid "Popup Layout"
-msgstr "Açılır Pencere Düzeni"
-
-#: src/prefs/applicationFoldersDialog.js:323
-msgid "Layout"
-msgstr "Düzen"
-
-#: src/prefs/applicationFoldersDialog.js:324
-msgid "How applications are arranged in the folder popup"
-msgstr "Uygulamaların klasörün açılır penceresinde nasıl düzenlendiği"
-
-#: src/prefs/applicationFoldersDialog.js:327
-msgid "List"
-msgstr "Liste"
-
-#: src/prefs/applicationFoldersDialog.js:332
-#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
-msgid "Icon Size"
-msgstr "Simge Boyutu"
-
-#: src/prefs/applicationFoldersDialog.js:333
-msgid "Size of the applications compared to the panel icons"
-msgstr "Uygulamaların panel simgelerine göre boyutu"
-
-#: src/prefs/applicationFoldersDialog.js:340
-msgid "Distance From Icon"
-msgstr "Simgeye Uzaklık"
-
-#: src/prefs/applicationFoldersDialog.js:341
-msgid "Space between the folder icon and its popup"
-msgstr "Klasör simgesi ile açılır penceresi arasındaki boşluk"
-
-#: src/prefs/applicationFoldersDialog.js:348
-msgid "Show App Names"
-msgstr "Uygulama Adlarını Göster"
-
-#: src/prefs/applicationFoldersDialog.js:349
-msgid "Show the application names next to their icons"
-msgstr "Uygulama adlarını simgelerinin yanında göster"
-
-#: src/prefs/applicationFoldersDialog.js:353
-msgid "Show Folder Name"
-msgstr "Klasör Adını Göster"
-
-#: src/prefs/applicationFoldersDialog.js:354
-msgid "Show the folder name at the top of the popup"
-msgstr "Klasör adını açılır pencerenin üstünde göster"
-
-#: src/prefs/applicationFoldersDialog.js:358
-msgid "Popup Appearance"
-msgstr "Açılır Pencere Görünümü"
-
-#: src/prefs/applicationFoldersDialog.js:362
-msgid "Custom Background Color"
-msgstr "Özel Arka Plan Rengi"
-
-#: src/prefs/applicationFoldersDialog.js:363
-#: src/prefs/panelPreferenceRows.js:190
-msgid "Use a chosen color instead of the light or dark theme color"
-msgstr "Açık veya koyu tema rengi yerine seçilen bir renk kullan"
-
-#: src/prefs/applicationFoldersDialog.js:373
-msgid "Use Gradient"
-msgstr "Degrade Kullan"
-
-#: src/prefs/applicationFoldersDialog.js:374
-msgid "Blend the background color with a second color"
-msgstr "Arka plan rengini ikinci bir renkle harmanla"
-
-#: src/prefs/applicationFoldersDialog.js:375
-msgid "Gradient Color"
-msgstr "Degrade Rengi"
-
-#: src/prefs/applicationFoldersDialog.js:376
-msgid "Gradient Direction"
-msgstr "Degrade Yönü"
-
-#: src/prefs/applicationFoldersDialog.js:381
-msgid "How see-through the folder popup is"
-msgstr "Klasörün açılır penceresinin ne kadar saydam olduğu"
-
-#: src/prefs/applicationFoldersDialog.js:388
-msgid "Custom Border Color"
-msgstr "Özel Kenarlık Rengi"
-
-#: src/prefs/applicationFoldersDialog.js:389
-msgid "Use a chosen color instead of the light or dark theme border"
-msgstr "Açık veya koyu temanın kenarlığı yerine seçilen bir rengi kullanır"
-
-#: src/prefs/applicationFoldersDialog.js:398
-msgid "How see-through the folder popup border is"
-msgstr "Klasör açılır penceresinin kenarlığının ne kadar saydam olduğu"
-
-#: src/prefs/applicationFoldersDialog.js:405
-#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
-msgid "Blur"
-msgstr "Bulanıklık"
-
-#: src/prefs/applicationFoldersDialog.js:406
-msgid "Blur the content behind the folder popup"
-msgstr "Klasörün açılır penceresinin arkasındaki içeriği bulanıklaştır"
-
-#: src/prefs/applicationFoldersDialog.js:410
-#: src/prefs/panelPreferenceRows.js:115
-msgid "Blur Mode"
-msgstr "Bulanıklık Modu"
-
-#: src/prefs/applicationFoldersDialog.js:411
-msgid "Choose what is blurred behind the folder popup"
-msgstr ""
-"Klasörün açılır penceresinin arkasında nelerin bulanıklaştırılacağını seçin"
-
-#: src/prefs/applicationFoldersDialog.js:413
-#: src/prefs/panelPreferenceRows.js:118
-msgid "Static (wallpaper only)"
-msgstr "Statik (yalnızca duvar kâğıdı)"
-
-#: src/prefs/applicationFoldersDialog.js:414
-#: src/prefs/panelPreferenceRows.js:119
-msgid "Dynamic (windows behind too)"
-msgstr "Dinamik (arkadaki pencereler de)"
-
-#: src/prefs/applicationFoldersDialog.js:419
-#: src/prefs/panelPreferenceRows.js:125
-msgid "Blur Amount"
-msgstr "Bulanıklık Miktarı"
-
-#: src/prefs/applicationFoldersDialog.js:420
-msgid "Blur strength in pixels"
-msgstr "Piksel cinsinden bulanıklık gücü"
-
-#: src/prefs/applicationFoldersDialog.js:426
-msgid "Highlight Items"
-msgstr "Öğeleri vurgula"
-
-#: src/prefs/applicationFoldersDialog.js:427
-msgid "Show the hover and focus highlight on apps in the popup"
-msgstr ""
-"Açılır pencerede uygulamaların üzerine gelince ve odaklanınca vurguyu göster"
-
-#: src/prefs/applicationFoldersDialog.js:431
-msgid "Popup Animation"
-msgstr "Açılır Pencere Animasyonu"
-
-#: src/prefs/applicationFoldersDialog.js:435
-msgid "Open and Close Animation"
-msgstr "Açma ve Kapatma Animasyonu"
-
-#: src/prefs/applicationFoldersDialog.js:436
-msgid "Animation used when the folder popup opens and closes"
-msgstr "Klasörün açılır penceresi açılırken ve kapanırken kullanılan animasyon"
-
-#: src/prefs/applicationFoldersDialog.js:438
+#: src/prefs/applicationFoldersDialog.js:465
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:391
 msgid "None"
 msgstr "Yok"
 
-#: src/prefs/applicationFoldersDialog.js:439
+#: src/prefs/applicationFoldersDialog.js:295
+msgid "Grayscale"
+msgstr "Gri tonlama"
+
+#: src/prefs/applicationFoldersDialog.js:297
+#: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
+msgid "Transparency"
+msgstr "Saydamlık"
+
+#: src/prefs/applicationFoldersDialog.js:302
+msgid "Inactive App Opacity"
+msgstr "Etkin olmayan uygulamaların opaklığı"
+
+#: src/prefs/applicationFoldersDialog.js:303
+msgid "How opaque applications that are not running are"
+msgstr "Çalışmayan uygulamaların ne kadar opak olduğu"
+
+#: src/prefs/applicationFoldersDialog.js:316
+#: src/prefs/applicationFoldersDialog.js:394
+msgid "Background Color"
+msgstr "Arka Plan Rengi"
+
+#: src/prefs/applicationFoldersDialog.js:320
+#: src/prefs/applicationFoldersDialog.js:407
+msgid "Background Transparency"
+msgstr "Arka Plan Saydamlığı"
+
+#: src/prefs/applicationFoldersDialog.js:321
+msgid "How see-through the folder icon background is"
+msgstr "Klasör simgesi arka planının ne kadar saydam olduğu"
+
+#: src/prefs/applicationFoldersDialog.js:328
+#: src/prefs/applicationFoldersDialog.js:420
+msgid "Border Color"
+msgstr "Kenarlık Rengi"
+
+#: src/prefs/applicationFoldersDialog.js:332
+#: src/prefs/applicationFoldersDialog.js:424
+msgid "Border Transparency"
+msgstr "Kenarlık Saydamlığı"
+
+#: src/prefs/applicationFoldersDialog.js:333
+msgid "How see-through the folder icon border is"
+msgstr "Klasör simgesi kenarlığının ne kadar saydam olduğu"
+
+#: src/prefs/applicationFoldersDialog.js:341
+msgid "Keep Folder Highlighted"
+msgstr "Klasörü Vurgulu Tut"
+
+#: src/prefs/applicationFoldersDialog.js:342
+msgid "Keep the folder icon highlighted while its popup is open"
+msgstr "Açılır penceresi açıkken klasör simgesini vurgulu tutar"
+
+#: src/prefs/applicationFoldersDialog.js:346
+msgid "Popup Layout"
+msgstr "Açılır Pencere Düzeni"
+
+#: src/prefs/applicationFoldersDialog.js:350
+msgid "Layout"
+msgstr "Düzen"
+
+#: src/prefs/applicationFoldersDialog.js:351
+msgid "How applications are arranged in the folder popup"
+msgstr "Uygulamaların klasörün açılır penceresinde nasıl düzenlendiği"
+
+#: src/prefs/applicationFoldersDialog.js:354
+msgid "List"
+msgstr "Liste"
+
+#: src/prefs/applicationFoldersDialog.js:359
+#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
+msgid "Icon Size"
+msgstr "Simge Boyutu"
+
+#: src/prefs/applicationFoldersDialog.js:360
+msgid "Size of the applications compared to the panel icons"
+msgstr "Uygulamaların panel simgelerine göre boyutu"
+
+#: src/prefs/applicationFoldersDialog.js:367
+msgid "Distance From Icon"
+msgstr "Simgeye Uzaklık"
+
+#: src/prefs/applicationFoldersDialog.js:368
+msgid "Space between the folder icon and its popup"
+msgstr "Klasör simgesi ile açılır penceresi arasındaki boşluk"
+
+#: src/prefs/applicationFoldersDialog.js:375
+msgid "Show App Names"
+msgstr "Uygulama Adlarını Göster"
+
+#: src/prefs/applicationFoldersDialog.js:376
+msgid "Show the application names next to their icons"
+msgstr "Uygulama adlarını simgelerinin yanında göster"
+
+#: src/prefs/applicationFoldersDialog.js:380
+msgid "Show Folder Name"
+msgstr "Klasör Adını Göster"
+
+#: src/prefs/applicationFoldersDialog.js:381
+msgid "Show the folder name at the top of the popup"
+msgstr "Klasör adını açılır pencerenin üstünde göster"
+
+#: src/prefs/applicationFoldersDialog.js:385
+msgid "Popup Appearance"
+msgstr "Açılır Pencere Görünümü"
+
+#: src/prefs/applicationFoldersDialog.js:389
+msgid "Custom Background Color"
+msgstr "Özel Arka Plan Rengi"
+
+#: src/prefs/applicationFoldersDialog.js:390
+#: src/prefs/panelPreferenceRows.js:190
+msgid "Use a chosen color instead of the light or dark theme color"
+msgstr "Açık veya koyu tema rengi yerine seçilen bir renk kullan"
+
+#: src/prefs/applicationFoldersDialog.js:400
+msgid "Use Gradient"
+msgstr "Degrade Kullan"
+
+#: src/prefs/applicationFoldersDialog.js:401
+msgid "Blend the background color with a second color"
+msgstr "Arka plan rengini ikinci bir renkle harmanla"
+
+#: src/prefs/applicationFoldersDialog.js:402
+msgid "Gradient Color"
+msgstr "Degrade Rengi"
+
+#: src/prefs/applicationFoldersDialog.js:403
+msgid "Gradient Direction"
+msgstr "Degrade Yönü"
+
+#: src/prefs/applicationFoldersDialog.js:408
+msgid "How see-through the folder popup is"
+msgstr "Klasörün açılır penceresinin ne kadar saydam olduğu"
+
+#: src/prefs/applicationFoldersDialog.js:415
+msgid "Custom Border Color"
+msgstr "Özel Kenarlık Rengi"
+
+#: src/prefs/applicationFoldersDialog.js:416
+msgid "Use a chosen color instead of the light or dark theme border"
+msgstr "Açık veya koyu temanın kenarlığı yerine seçilen bir rengi kullanır"
+
+#: src/prefs/applicationFoldersDialog.js:425
+msgid "How see-through the folder popup border is"
+msgstr "Klasör açılır penceresinin kenarlığının ne kadar saydam olduğu"
+
+#: src/prefs/applicationFoldersDialog.js:432
+#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
+msgid "Blur"
+msgstr "Bulanıklık"
+
+#: src/prefs/applicationFoldersDialog.js:433
+msgid "Blur the content behind the folder popup"
+msgstr "Klasörün açılır penceresinin arkasındaki içeriği bulanıklaştır"
+
+#: src/prefs/applicationFoldersDialog.js:437
+#: src/prefs/panelPreferenceRows.js:115
+msgid "Blur Mode"
+msgstr "Bulanıklık Modu"
+
+#: src/prefs/applicationFoldersDialog.js:438
+msgid "Choose what is blurred behind the folder popup"
+msgstr ""
+"Klasörün açılır penceresinin arkasında nelerin bulanıklaştırılacağını seçin"
+
+#: src/prefs/applicationFoldersDialog.js:440
+#: src/prefs/panelPreferenceRows.js:118
+msgid "Static (wallpaper only)"
+msgstr "Statik (yalnızca duvar kâğıdı)"
+
+#: src/prefs/applicationFoldersDialog.js:441
+#: src/prefs/panelPreferenceRows.js:119
+msgid "Dynamic (windows behind too)"
+msgstr "Dinamik (arkadaki pencereler de)"
+
+#: src/prefs/applicationFoldersDialog.js:446
+#: src/prefs/panelPreferenceRows.js:125
+msgid "Blur Amount"
+msgstr "Bulanıklık Miktarı"
+
+#: src/prefs/applicationFoldersDialog.js:447
+msgid "Blur strength in pixels"
+msgstr "Piksel cinsinden bulanıklık gücü"
+
+#: src/prefs/applicationFoldersDialog.js:453
+msgid "Highlight Items"
+msgstr "Öğeleri vurgula"
+
+#: src/prefs/applicationFoldersDialog.js:454
+msgid "Show the hover and focus highlight on apps in the popup"
+msgstr ""
+"Açılır pencerede uygulamaların üzerine gelince ve odaklanınca vurguyu göster"
+
+#: src/prefs/applicationFoldersDialog.js:458
+msgid "Popup Animation"
+msgstr "Açılır Pencere Animasyonu"
+
+#: src/prefs/applicationFoldersDialog.js:462
+msgid "Open and Close Animation"
+msgstr "Açma ve Kapatma Animasyonu"
+
+#: src/prefs/applicationFoldersDialog.js:463
+msgid "Animation used when the folder popup opens and closes"
+msgstr "Klasörün açılır penceresi açılırken ve kapanırken kullanılan animasyon"
+
+#: src/prefs/applicationFoldersDialog.js:466
 msgid "Fade"
 msgstr "Soldurma"
 
-#: src/prefs/applicationFoldersDialog.js:440
+#: src/prefs/applicationFoldersDialog.js:467
 #: src/prefs/applicationHoverAnimationDialog.js:75
 msgid "Zoom"
 msgstr "Yakınlaştırma"
 
-#: src/prefs/applicationFoldersDialog.js:441
+#: src/prefs/applicationFoldersDialog.js:468
 msgid "Slide"
 msgstr "Kaydırma"
 
-#: src/prefs/applicationFoldersDialog.js:442
+#: src/prefs/applicationFoldersDialog.js:469
 msgid "Pop"
 msgstr "Belirme"
 
-#: src/prefs/applicationFoldersDialog.js:447
+#: src/prefs/applicationFoldersDialog.js:474
 msgid "Animation Duration"
 msgstr "Animasyon Süresi"
 
-#: src/prefs/applicationFoldersDialog.js:448
+#: src/prefs/applicationFoldersDialog.js:475
 msgid "How long the folder popup takes to open and close"
 msgstr "Klasörün açılır penceresinin açılması ve kapanması ne kadar sürer"
 
-#: src/prefs/applicationFoldersDialog.js:456
+#: src/prefs/applicationFoldersDialog.js:483
 msgid "Hover Zoom"
 msgstr "Üzerine Gelince Yakınlaştır"
 
-#: src/prefs/applicationFoldersDialog.js:457
+#: src/prefs/applicationFoldersDialog.js:484
 msgid "Enlarge the application under the pointer"
 msgstr "İşaretçinin altındaki uygulamayı büyütür"
 
-#: src/prefs/applicationFoldersDialog.js:461
+#: src/prefs/applicationFoldersDialog.js:488
 msgid "Hover Zoom Size"
 msgstr "Üzerine Gelince Yakınlaştırma Boyutu"
 
-#: src/prefs/applicationFoldersDialog.js:462
+#: src/prefs/applicationFoldersDialog.js:489
 msgid "How much the application under the pointer is enlarged"
 msgstr "İşaretçinin altındaki uygulamanın ne kadar büyütüleceği"
 
-#: src/prefs/applicationFoldersDialog.js:469
+#: src/prefs/applicationFoldersDialog.js:496
 msgid "Hover Lift"
 msgstr "Üzerine Gelince Kaldır"
 
-#: src/prefs/applicationFoldersDialog.js:470
+#: src/prefs/applicationFoldersDialog.js:497
 msgid "Raise the application under the pointer"
 msgstr "İşaretçinin altındaki uygulamayı yükseltir"
 
-#: src/prefs/applicationFoldersDialog.js:474
+#: src/prefs/applicationFoldersDialog.js:501
 msgid "Hover Lift Height"
 msgstr "Üzerine Gelince Kaldırma Yüksekliği"
 
-#: src/prefs/applicationFoldersDialog.js:475
+#: src/prefs/applicationFoldersDialog.js:502
 msgid "How far the application under the pointer is raised"
 msgstr "İşaretçinin altındaki uygulamanın ne kadar yükseltileceği"
 
-#: src/prefs/applicationFoldersDialog.js:482
+#: src/prefs/applicationFoldersDialog.js:509
 msgid "Hover Animation Duration"
 msgstr "Üzerine Gelme Animasyonu Süresi"
 
-#: src/prefs/applicationFoldersDialog.js:483
+#: src/prefs/applicationFoldersDialog.js:510
 msgid "How long the hover animations take"
 msgstr "Üzerine gelme animasyonlarının süresi"
 
-#: src/prefs/applicationFoldersDialog.js:581
+#: src/prefs/applicationFoldersDialog.js:608
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr ""
 "Klasör oluşturmak için sabitlenmiş bir uygulamayı diğerinin üzerine "
 "sürükleyin."
 
-#: src/prefs/applicationFoldersDialog.js:596
+#: src/prefs/applicationFoldersDialog.js:623
 #: src/taskbar/taskbarAppFolderMenu.js:174
 msgid "Remove Folder"
 msgstr "Klasörü kaldır"
 
-#: src/prefs/applicationFoldersDialog.js:597
+#: src/prefs/applicationFoldersDialog.js:624
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Uygulamaların grubunu çözer. Sabitlenmiş kalırlar."
 
-#: src/prefs/applicationFoldersDialog.js:605
+#: src/prefs/applicationFoldersDialog.js:632
 msgid "Name"
 msgstr "Ad"
 
-#: src/prefs/applicationFoldersDialog.js:617
+#: src/prefs/applicationFoldersDialog.js:644
 #: src/taskbar/taskbarAppFolderMenu.js:154
 msgid "Icon Style"
 msgstr "Simge Stili"
 
-#: src/prefs/applicationFoldersDialog.js:618
+#: src/prefs/applicationFoldersDialog.js:645
 msgid "Overrides the style set under Folder Icon"
 msgstr "Klasör Simgesi altında ayarlanan stili geçersiz kılar"
 
-#: src/prefs/applicationFoldersDialog.js:620
-#: src/prefs/applicationFoldersDialog.js:632
+#: src/prefs/applicationFoldersDialog.js:647
+#: src/prefs/applicationFoldersDialog.js:659
 #: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:37
 msgid "Default"
 msgstr "Varsayılan"
 
-#: src/prefs/applicationFoldersDialog.js:630
+#: src/prefs/applicationFoldersDialog.js:657
 msgid "Overrides the setting under Actions"
 msgstr "Eylemler altında ayarlanan değeri geçersiz kılar"
 
@@ -2596,10 +2625,6 @@ msgstr ""
 #: src/prefs/panelAppearancePage.js:267
 msgid "Taskbar Theme"
 msgstr "Görev Çubuğu Teması"
-
-#: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
-msgid "Transparency"
-msgstr "Saydamlık"
 
 #: src/prefs/panelAppearancePage.js:273
 msgid "Control the taskbar background transparency"
@@ -4515,8 +4540,8 @@ msgstr "Çöp Kutusu"
 msgid "Untitled Window"
 msgstr "Adsız Pencere"
 
-#: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1602 src/taskbar/taskbarController.js:1604
+#: src/taskbar/taskbarAppearanceController.js:748
+#: src/taskbar/taskbarController.js:1606 src/taskbar/taskbarController.js:1608
 msgid "running"
 msgstr "çalışıyor"
 
@@ -4596,23 +4621,23 @@ msgstr ""
 msgid "Tray icons"
 msgstr "Sistem tepsisi simgeleri"
 
-#: src/taskbar/taskbarWindowManagement.js:77
+#: src/taskbar/taskbarWindowManagement.js:82
 msgid "Window management"
 msgstr "Pencere yönetimi"
 
-#: src/taskbar/taskbarWindowManagement.js:81
+#: src/taskbar/taskbarWindowManagement.js:86
 msgid "Always on Top"
 msgstr "Her Zaman Üstte"
 
-#: src/taskbar/taskbarWindowManagement.js:98
+#: src/taskbar/taskbarWindowManagement.js:101
 msgid "Always on Visible Workspace"
 msgstr "Her Zaman Görünür Çalışma Alanında"
 
-#: src/taskbar/taskbarWindowManagement.js:119
+#: src/taskbar/taskbarWindowManagement.js:117
 msgid "Move to Workspace on the Left"
 msgstr "Soldaki Çalışma Alanına Taşı"
 
-#: src/taskbar/taskbarWindowManagement.js:123
+#: src/taskbar/taskbarWindowManagement.js:121
 msgid "Move to Workspace on the Right"
 msgstr "Sağdaki Çalışma Alanına Taşı"
 

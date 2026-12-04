@@ -14,6 +14,7 @@ import {
     customClassicHighlightColorStyle,
 } from '../shared/classicHighlightSettings.js';
 import {
+    MAX_RUNNING_INDICATORS,
     RUNNING_INDICATOR_LENGTH_RATIO,
     runningIndicatorBottomReserve,
     runningIndicatorFillsLength,
@@ -58,6 +59,7 @@ export class TaskbarAppearanceController {
         taskbarActor,
         getAppItems,
         getAppLabelWidth,
+        getInterestingWindows,
         getIconSize,
         getPanelHeight,
         showAppLabels,
@@ -66,6 +68,7 @@ export class TaskbarAppearanceController {
         this._taskbarActor = taskbarActor;
         this._getAppItems = getAppItems;
         this._getAppLabelWidth = getAppLabelWidth;
+        this._getInterestingWindows = getInterestingWindows;
         this._getIconSize = getIconSize;
         this._getPanelHeight = getPanelHeight;
         this._showAppLabels = showAppLabels;
@@ -354,6 +357,7 @@ export class TaskbarAppearanceController {
             count: item._taskbarWindowCount,
             focused: item._taskbarFocused,
             color: item._taskbarRunning ? this.indicatorColor(item) : null,
+            colors: item._taskbarRunning ? this.indicatorColors(item) : null,
             radius: this.highlightCornerRadius(),
         }, animate);
     }
@@ -490,6 +494,29 @@ export class TaskbarAppearanceController {
                 ? 'focused-indicator-color'
                 : 'unfocused-indicator-color'
         );
+    }
+
+    indicatorColors(item) {
+        const app = item._taskbarApp;
+        if (!app._simpleTaskbarAppFolder ||
+            this._settings.get_boolean('custom-indicator-colors-enabled') ||
+            !this._settings.get_boolean('match-icon-color'))
+            return null;
+
+        const windows = new Set(this._getInterestingWindows(app));
+        const colors = [];
+        for (const member of app.getMemberApps()) {
+            const color = this._iconColors.getColor(member);
+            for (const window of member.get_windows()) {
+                if (windows.delete(window))
+                    colors.push(color);
+            }
+        }
+        const fallback = this.indicatorColor(item);
+        for (let i = 0; i < windows.size; i++)
+            colors.push(fallback);
+
+        return colors.slice(0, MAX_RUNNING_INDICATORS);
     }
 
     _colorSourceApp(item) {
