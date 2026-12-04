@@ -1419,6 +1419,10 @@
       <default>50</default>
       <summary>Opacity in percent of the applications that are not running in an application folder icon</summary>
     </key>
+    <key name="app-folder-icon-reorder" type="b">
+      <default>false</default>
+      <summary>Order the overlapping icons of an application folder by the recent use of its running applications</summary>
+    </key>
     <key name="app-folder-icon-background-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Background color of the application folder icon</summary>
