@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 03:30+0100\n"
+"POT-Creation-Date: 2026-12-04 05:14+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -175,7 +175,7 @@ msgid "Minimize Window"
 msgstr "最小化窗口"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:32
+#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "退出"
 
@@ -436,7 +436,7 @@ msgstr "指针在文件夹上停留多久后执行操作"
 
 #: src/prefs/applicationFoldersDialog.js:223
 #: src/prefs/applicationFoldersDialog.js:629
-#: src/taskbar/taskbarAppFolderMenu.js:117
+#: src/taskbar/taskbarAppFolderMenu.js:164
 msgid "When No Apps Are Running"
 msgstr "没有应用运行时"
 
@@ -750,7 +750,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "将已固定的应用拖到另一个应用上即可创建文件夹。"
 
 #: src/prefs/applicationFoldersDialog.js:596
-#: src/taskbar/taskbarAppFolderMenu.js:127
+#: src/taskbar/taskbarAppFolderMenu.js:174
 msgid "Remove Folder"
 msgstr "移除文件夹"
 
@@ -763,7 +763,7 @@ msgid "Name"
 msgstr "名称"
 
 #: src/prefs/applicationFoldersDialog.js:617
-#: src/taskbar/taskbarAppFolderMenu.js:107
+#: src/taskbar/taskbarAppFolderMenu.js:154
 msgid "Icon Style"
 msgstr "图标样式"
 
@@ -1485,7 +1485,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "显示置顶、固定和工作区操作"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:147
+#: src/taskbar/taskbarAppMenu.js:147
 msgid "Kill Process"
 msgstr "强制结束进程"
 
@@ -4348,13 +4348,17 @@ msgstr "焦点应用程序"
 msgid "Unable to open folder"
 msgstr "无法打开文件夹"
 
-#: src/taskbar/taskbarAppFolderMenu.js:67
-msgid "Rename…"
-msgstr "重命名…"
-
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:381
+#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:381
 msgid "Close all windows"
 msgstr "关闭所有窗口"
+
+#: src/taskbar/taskbarAppFolderMenu.js:84
+msgid "Kill All Processes"
+msgstr "强制结束所有进程"
+
+#: src/taskbar/taskbarAppFolderMenu.js:114
+msgid "Rename…"
+msgstr "重命名…"
 
 #: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
@@ -4422,14 +4426,14 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1042
+#: src/taskbar/windowPreviewController.js:1097
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1633 src/taskbar/taskbarController.js:1635
+#: src/taskbar/taskbarController.js:1668 src/taskbar/taskbarController.js:1670
 msgid "running"
 msgstr "正在运行"
 
@@ -4512,7 +4516,7 @@ msgid "Previous"
 msgstr "上一个"
 
 #: src/taskbar/previewMediaControls.js:132
-#: src/taskbar/previewMediaControls.js:229
+#: src/taskbar/previewMediaControls.js:240
 msgid "Play"
 msgstr "播放"
 
@@ -4524,7 +4528,7 @@ msgstr "下一个"
 msgid "Volume"
 msgstr "音量"
 
-#: src/taskbar/previewMediaControls.js:229
+#: src/taskbar/previewMediaControls.js:240
 msgid "Pause"
 msgstr "暂停"
 
@@ -4548,7 +4552,7 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:1113
+#: src/taskbar/windowPreviewController.js:1168
 msgid "Close Window"
 msgstr "关闭窗口"
 

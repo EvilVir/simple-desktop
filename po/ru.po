@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 03:30+0100\n"
+"POT-Creation-Date: 2026-12-04 05:14+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -176,7 +176,7 @@ msgid "Minimize Window"
 msgstr "Свернуть окно"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:32
+#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "Завершить"
 
@@ -446,7 +446,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:223
 #: src/prefs/applicationFoldersDialog.js:629
-#: src/taskbar/taskbarAppFolderMenu.js:117
+#: src/taskbar/taskbarAppFolderMenu.js:164
 msgid "When No Apps Are Running"
 msgstr "Когда нет запущенных приложений"
 
@@ -765,7 +765,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Перетащите закреплённое приложение на другое, чтобы создать папку."
 
 #: src/prefs/applicationFoldersDialog.js:596
-#: src/taskbar/taskbarAppFolderMenu.js:127
+#: src/taskbar/taskbarAppFolderMenu.js:174
 msgid "Remove Folder"
 msgstr "Удалить папку"
 
@@ -778,7 +778,7 @@ msgid "Name"
 msgstr "Название"
 
 #: src/prefs/applicationFoldersDialog.js:617
-#: src/taskbar/taskbarAppFolderMenu.js:107
+#: src/taskbar/taskbarAppFolderMenu.js:154
 msgid "Icon Style"
 msgstr "Стиль значка"
 
@@ -1519,7 +1519,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Показывать действия «Всегда сверху», закрепления и рабочих столов"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:147
+#: src/taskbar/taskbarAppMenu.js:147
 msgid "Kill Process"
 msgstr "Убить процесс"
 
@@ -4498,13 +4498,17 @@ msgstr "Активное приложение"
 msgid "Unable to open folder"
 msgstr "Не удалось открыть папку"
 
-#: src/taskbar/taskbarAppFolderMenu.js:67
-msgid "Rename…"
-msgstr "Переименовать…"
-
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:381
+#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:381
 msgid "Close all windows"
 msgstr "Закрыть все окна"
+
+#: src/taskbar/taskbarAppFolderMenu.js:84
+msgid "Kill All Processes"
+msgstr "Убить все процессы"
+
+#: src/taskbar/taskbarAppFolderMenu.js:114
+msgid "Rename…"
+msgstr "Переименовать…"
 
 #: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
@@ -4572,14 +4576,14 @@ msgstr "Корзина"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1042
+#: src/taskbar/windowPreviewController.js:1097
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1633 src/taskbar/taskbarController.js:1635
+#: src/taskbar/taskbarController.js:1668 src/taskbar/taskbarController.js:1670
 msgid "running"
 msgstr "запущено"
 
@@ -4664,7 +4668,7 @@ msgid "Previous"
 msgstr "Предыдущий"
 
 #: src/taskbar/previewMediaControls.js:132
-#: src/taskbar/previewMediaControls.js:229
+#: src/taskbar/previewMediaControls.js:240
 msgid "Play"
 msgstr "Воспроизвести"
 
@@ -4676,7 +4680,7 @@ msgstr "Следующий"
 msgid "Volume"
 msgstr "Громкость"
 
-#: src/taskbar/previewMediaControls.js:229
+#: src/taskbar/previewMediaControls.js:240
 msgid "Pause"
 msgstr "Пауза"
 
@@ -4700,7 +4704,7 @@ msgstr "Переместить на рабочий стол слева"
 msgid "Move to Workspace on the Right"
 msgstr "Переместить на рабочий стол справа"
 
-#: src/taskbar/windowPreviewController.js:1113
+#: src/taskbar/windowPreviewController.js:1168
 msgid "Close Window"
 msgstr "Закрыть окно"
 

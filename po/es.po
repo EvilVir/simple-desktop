@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 03:30+0100\n"
+"POT-Creation-Date: 2026-12-04 05:14+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -178,7 +178,7 @@ msgid "Minimize Window"
 msgstr "Minimizar ventana"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:32
+#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "Salir"
 
@@ -451,7 +451,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:223
 #: src/prefs/applicationFoldersDialog.js:629
-#: src/taskbar/taskbarAppFolderMenu.js:117
+#: src/taskbar/taskbarAppFolderMenu.js:164
 msgid "When No Apps Are Running"
 msgstr "Cuando no hay aplicaciones en ejecución"
 
@@ -775,7 +775,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Arrastra una aplicación anclada sobre otra para crear una carpeta."
 
 #: src/prefs/applicationFoldersDialog.js:596
-#: src/taskbar/taskbarAppFolderMenu.js:127
+#: src/taskbar/taskbarAppFolderMenu.js:174
 msgid "Remove Folder"
 msgstr "Quitar carpeta"
 
@@ -788,7 +788,7 @@ msgid "Name"
 msgstr "Nombre"
 
 #: src/prefs/applicationFoldersDialog.js:617
-#: src/taskbar/taskbarAppFolderMenu.js:107
+#: src/taskbar/taskbarAppFolderMenu.js:154
 msgid "Icon Style"
 msgstr "Estilo del icono"
 
@@ -1548,7 +1548,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Mostrar las acciones de siempre encima, fijar y espacios de trabajo"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:147
+#: src/taskbar/taskbarAppMenu.js:147
 msgid "Kill Process"
 msgstr "Matar proceso"
 
@@ -4604,13 +4604,17 @@ msgstr "Aplicación enfocada"
 msgid "Unable to open folder"
 msgstr "No se ha podido abrir la carpeta"
 
-#: src/taskbar/taskbarAppFolderMenu.js:67
-msgid "Rename…"
-msgstr "Renombrar…"
-
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:381
+#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:381
 msgid "Close all windows"
 msgstr "Cerrar todas las ventanas"
+
+#: src/taskbar/taskbarAppFolderMenu.js:84
+msgid "Kill All Processes"
+msgstr "Matar todos los procesos"
+
+#: src/taskbar/taskbarAppFolderMenu.js:114
+msgid "Rename…"
+msgstr "Renombrar…"
 
 #: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
@@ -4678,14 +4682,14 @@ msgstr "Papelera"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1042
+#: src/taskbar/windowPreviewController.js:1097
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Ventana sin título"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1633 src/taskbar/taskbarController.js:1635
+#: src/taskbar/taskbarController.js:1668 src/taskbar/taskbarController.js:1670
 msgid "running"
 msgstr "en ejecución"
 
@@ -4770,7 +4774,7 @@ msgid "Previous"
 msgstr "Anterior"
 
 #: src/taskbar/previewMediaControls.js:132
-#: src/taskbar/previewMediaControls.js:229
+#: src/taskbar/previewMediaControls.js:240
 msgid "Play"
 msgstr "Reproducir"
 
@@ -4782,7 +4786,7 @@ msgstr "Siguiente"
 msgid "Volume"
 msgstr "Volumen"
 
-#: src/taskbar/previewMediaControls.js:229
+#: src/taskbar/previewMediaControls.js:240
 msgid "Pause"
 msgstr "Pausar"
 
@@ -4806,7 +4810,7 @@ msgstr "Mover al espacio de trabajo de la izquierda"
 msgid "Move to Workspace on the Right"
 msgstr "Mover al espacio de trabajo de la derecha"
 
-#: src/taskbar/windowPreviewController.js:1113
+#: src/taskbar/windowPreviewController.js:1168
 msgid "Close Window"
 msgstr "Cerrar ventana"
 
