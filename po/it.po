@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:47+0100\n"
+"POT-Creation-Date: 2026-12-04 02:23+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Italian\n"
@@ -41,12 +41,12 @@ msgid "Right"
 msgstr "Destra"
 
 #: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:90
-#: src/taskbar/taskbarAppMenu.js:225
+#: src/taskbar/taskbarAppMenu.js:226
 msgid "Taskbar"
 msgstr "Barra delle applicazioni"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:225
+#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:226
 msgid "Dock"
 msgstr "Dock"
 
@@ -178,7 +178,7 @@ msgid "Minimize Window"
 msgstr "Minimizza finestra"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:31
+#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "Esci"
 
@@ -343,8 +343,8 @@ msgstr "Pila centrale"
 
 #: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:30
-msgid "Lead"
-msgstr "Principale"
+msgid "First Icon with Counter"
+msgstr "Prima icona con contatore"
 
 #: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:31
@@ -1553,7 +1553,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Mostra le azioni sempre in primo piano, fissa e spazi di lavoro"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:146
+#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:147
 msgid "Kill Process"
 msgstr "Uccidi processo"
 
@@ -4643,39 +4643,39 @@ msgstr "Impossibile aprire la cartella"
 msgid "Rename…"
 msgstr "Rinomina…"
 
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:380
+#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:381
 msgid "Close all windows"
 msgstr "Chiudi tutte le finestre"
 
-#: src/taskbar/taskbarAppMenu.js:36
+#: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
 msgstr "Chiudi finestra"
 
-#: src/taskbar/taskbarAppMenu.js:63
+#: src/taskbar/taskbarAppMenu.js:64
 msgid "Show Notification Badge"
 msgstr "Mostra badge di notifica"
 
-#: src/taskbar/taskbarAppMenu.js:255
+#: src/taskbar/taskbarAppMenu.js:256
 msgid "Add to Folder"
 msgstr "Aggiungi alla cartella"
 
-#: src/taskbar/taskbarAppMenu.js:259
+#: src/taskbar/taskbarAppMenu.js:260
 msgid "Remove from Folder"
 msgstr "Rimuovi dalla cartella"
 
-#: src/taskbar/taskbarAppMenu.js:422 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:423 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Rimuovi dal Dock"
 
-#: src/taskbar/taskbarAppMenu.js:423 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:424 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Fissa al Dock"
 
-#: src/taskbar/taskbarAppMenu.js:428 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:429 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Sblocca dalla barra delle applicazioni"
 
-#: src/taskbar/taskbarAppMenu.js:429 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:430 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Blocca sulla barra delle applicazioni"
 
@@ -4713,14 +4713,14 @@ msgstr "Cestino"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:873
+#: src/taskbar/windowPreviewController.js:1042
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Finestra senza titolo"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1602 src/taskbar/taskbarController.js:1604
+#: src/taskbar/taskbarController.js:1633 src/taskbar/taskbarController.js:1635
 msgid "running"
 msgstr "in esecuzione"
 
@@ -4841,7 +4841,7 @@ msgstr "Sposta sullo spazio di lavoro a sinistra"
 msgid "Move to Workspace on the Right"
 msgstr "Sposta sullo spazio di lavoro a destra"
 
-#: src/taskbar/windowPreviewController.js:944
+#: src/taskbar/windowPreviewController.js:1113
 msgid "Close Window"
 msgstr "Chiudi finestra"
 

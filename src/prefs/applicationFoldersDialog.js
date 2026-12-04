@@ -122,7 +122,7 @@ function iconStyleChoices() {
         {value: 'fan-pair', label: _('Fan (Two Icons)')},
         {value: 'duo', label: _('Duo')},
         {value: 'center', label: _('Center Stack')},
-        {value: 'lead', label: _('Lead')},
+        {value: 'lead', label: _('First Icon with Counter')},
         {value: 'first', label: _('First Icon')},
     ];
 }

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:47+0100\n"
+"POT-Creation-Date: 2026-12-04 02:23+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -41,12 +41,12 @@ msgid "Right"
 msgstr "Справа"
 
 #: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:90
-#: src/taskbar/taskbarAppMenu.js:225
+#: src/taskbar/taskbarAppMenu.js:226
 msgid "Taskbar"
 msgstr "Панель задач"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:225
+#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:226
 msgid "Dock"
 msgstr "Dock"
 
@@ -176,7 +176,7 @@ msgid "Minimize Window"
 msgstr "Свернуть окно"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:31
+#: src/taskbar/taskbarAppFolderMenu.js:147 src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "Завершить"
 
@@ -340,8 +340,8 @@ msgstr "Стопка по центру"
 
 #: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:30
-msgid "Lead"
-msgstr "Главный"
+msgid "First Icon with Counter"
+msgstr "Первый значок со счётчиком"
 
 #: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:31
@@ -1519,7 +1519,7 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr "Показывать действия «Всегда сверху», закрепления и рабочих столов"
 
 #: src/prefs/applicationInteractionGroup.js:367
-#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:146
+#: src/taskbar/taskbarAppFolderMenu.js:143 src/taskbar/taskbarAppMenu.js:147
 msgid "Kill Process"
 msgstr "Убить процесс"
 
@@ -4502,39 +4502,39 @@ msgstr "Не удалось открыть папку"
 msgid "Rename…"
 msgstr "Переименовать…"
 
-#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:380
+#: src/taskbar/taskbarAppFolderMenu.js:139 src/taskbar/taskbarAppMenu.js:381
 msgid "Close all windows"
 msgstr "Закрыть все окна"
 
-#: src/taskbar/taskbarAppMenu.js:36
+#: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
 msgstr "Закрыть окно"
 
-#: src/taskbar/taskbarAppMenu.js:63
+#: src/taskbar/taskbarAppMenu.js:64
 msgid "Show Notification Badge"
 msgstr "Показывать значок уведомлений"
 
-#: src/taskbar/taskbarAppMenu.js:255
+#: src/taskbar/taskbarAppMenu.js:256
 msgid "Add to Folder"
 msgstr "Добавить в папку"
 
-#: src/taskbar/taskbarAppMenu.js:259
+#: src/taskbar/taskbarAppMenu.js:260
 msgid "Remove from Folder"
 msgstr "Удалить из папки"
 
-#: src/taskbar/taskbarAppMenu.js:422 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:423 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Открепить от Dock"
 
-#: src/taskbar/taskbarAppMenu.js:423 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:424 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Закрепить в Dock"
 
-#: src/taskbar/taskbarAppMenu.js:428 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:429 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Открепить от панели задач"
 
-#: src/taskbar/taskbarAppMenu.js:429 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:430 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Закрепить на панели задач"
 
@@ -4572,14 +4572,14 @@ msgstr "Корзина"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:873
+#: src/taskbar/windowPreviewController.js:1042
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
 #: src/taskbar/taskbarAppearanceController.js:721
-#: src/taskbar/taskbarController.js:1602 src/taskbar/taskbarController.js:1604
+#: src/taskbar/taskbarController.js:1633 src/taskbar/taskbarController.js:1635
 msgid "running"
 msgstr "запущено"
 
@@ -4700,7 +4700,7 @@ msgstr "Переместить на рабочий стол слева"
 msgid "Move to Workspace on the Right"
 msgstr "Переместить на рабочий стол справа"
 
-#: src/taskbar/windowPreviewController.js:944
+#: src/taskbar/windowPreviewController.js:1113
 msgid "Close Window"
 msgstr "Закрыть окно"
 
