@@ -14,7 +14,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
         'windows-changed': {},
     },
 }, class TaskbarAppFolderApp extends GObject.Object {
-    constructor({id, name, iconAppearance}) {
+    constructor({id, name, iconAppearance, getInterestingWindows}) {
         super();
         this._simpleTaskbarAppFolder = true;
         this.folderId = id;
@@ -24,6 +24,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
         this._appSignals = [];
         this._icons = new Set();
         this._iconAppearance = iconAppearance;
+        this._getInterestingWindows = getInterestingWindows;
     }
 
     get state() {
@@ -94,6 +95,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
     create_icon_texture(iconSize) {
         const icon = new TaskbarAppFolderIcon(iconSize, this._iconAppearance);
         icon.setApps(this._apps);
+        icon.setInactiveApps(this._inactiveApps());
         this._icons.add(icon);
         icon.connect('destroy', () => this._icons?.delete(icon));
         return icon;
@@ -101,8 +103,17 @@ export const TaskbarAppFolderApp = GObject.registerClass({
 
     setIconAppearance(appearance) {
         this._iconAppearance = appearance;
-        for (const icon of this._icons)
+        const inactive = this._inactiveApps();
+        for (const icon of this._icons) {
             icon.setAppearance(appearance);
+            icon.setInactiveApps(inactive);
+        }
+    }
+
+    refreshInactiveApps() {
+        const inactive = this._inactiveApps();
+        for (const icon of this._icons)
+            icon.setInactiveApps(inactive);
     }
 
     update(name, apps) {
@@ -122,6 +133,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
             icon.setApps([]);
         this._icons.clear();
         this._icons = null;
+        this._getInterestingWindows = null;
         this._apps = [];
     }
 
@@ -131,16 +143,32 @@ export const TaskbarAppFolderApp = GObject.registerClass({
         this._apps = [...apps];
         for (const app of this._apps) {
             this._appSignals.push([app, app.connect('windows-changed', () => {
+                this.refreshInactiveApps();
                 this.emit('windows-changed');
             })]);
         }
-        for (const icon of this._icons)
+        const inactive = this._inactiveApps();
+        for (const icon of this._icons) {
             icon.setApps(this._apps);
+            icon.setInactiveApps(inactive);
+        }
 
         const windows = this.get_windows();
         if (windows.length !== previousWindows.length ||
             windows.some(window => !previousWindows.includes(window)))
             this.emit('windows-changed');
+    }
+
+    // Members are only marked while at least one of them is running, so a
+    // folder without running applications keeps its normal look.
+    _inactiveApps() {
+        if (this._iconAppearance.inactiveStyle === 'none')
+            return new Set();
+
+        const idle = this._apps.filter(
+            app => this._getInterestingWindows(app).length === 0
+        );
+        return idle.length === this._apps.length ? new Set() : new Set(idle);
     }
 
     _disconnectApps() {

@@ -1440,6 +1440,21 @@
       <default>0.75</default>
       <summary>Width of the application folder icon outline in logical pixels</summary>
     </key>
+    <key name="app-folder-icon-inactive-style" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="grayscale"/>
+        <choice value="hide"/>
+        <choice value="transparency"/>
+      </choices>
+      <default>'none'</default>
+      <summary>How applications that are not running are marked in a multi-icon application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-inactive-opacity" type="i">
+      <range min="10" max="90"/>
+      <default>50</default>
+      <summary>Opacity in percent of the applications that are not running in an application folder icon</summary>
+    </key>
     <key name="app-folder-icon-background-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Background color of the application folder icon</summary>
