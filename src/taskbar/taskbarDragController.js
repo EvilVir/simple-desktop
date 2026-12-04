@@ -244,7 +244,7 @@ export class TaskbarDragController {
 
     makeCloneDraggable(item, clone) {
         if (!this._dragIsEnabled(item))
-            return;
+            return null;
 
         const button = item._taskbarButton;
         const dragSource = button._delegate;
@@ -267,6 +267,11 @@ export class TaskbarDragController {
                 this.finish(item);
             }),
         });
+        return draggable;
+    }
+
+    isCloneDragging(clone) {
+        return this._draggingClone === clone;
     }
 
     releaseCloneDraggable(clone, releaseActive = false) {

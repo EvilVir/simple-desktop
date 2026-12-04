@@ -5,6 +5,7 @@ import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {normalizePopupMenuSeparators} from '../popupMenuUtils.js';
 import {NOTIFICATION_BADGE_HIDDEN_APPS_KEY} from '../shared/iconOverlaySettings.js';
 import {
     FileManagerPlacesSection,

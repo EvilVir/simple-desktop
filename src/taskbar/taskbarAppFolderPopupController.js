@@ -154,6 +154,7 @@ export class TaskbarAppFolderPopupController {
             members: [],
             name: folderApp.get_name(),
             dragging: false,
+            dragDraggable: null,
             dragItem: null,
             dragMonitor: null,
             dragCancelled: false,
@@ -595,14 +596,14 @@ export class TaskbarAppFolderPopupController {
             item.show(false);
             this._scaleMemberIcon(surface, item);
             item._taskbarAppFolderPopupActor = () => surface.wrapper;
+            item._taskbarAppFolderAttachCopy = clone =>
+                this._attachMemberCopy(surface, item, clone);
             item._taskbarAppFolderIconRect = () =>
                 this._memberIconRect(surface, item);
             item._taskbarAppFolderTopSource = () => {
                 const source = surface.raised.get(item)?.container ?? item._taskbarSlot;
                 return surface === this._surface && source?.get_stage() ? source : null;
             };
-            item._taskbarAppFolderActivate = () =>
-                this._taskbarController.activateItem(item);
             item._taskbarAppFolderTooltipRect = () =>
                 this._memberTooltipRect(surface, item);
             item._taskbarAppFolderReleaseHover = () => {
@@ -1408,8 +1409,7 @@ export class TaskbarAppFolderPopupController {
         }
     }
 
-    _connectMemberDrag(surface, item) {
-        const draggable = item._taskbarDraggable;
+    _connectMemberDrag(surface, item, draggable = item._taskbarDraggable) {
         if (!draggable)
             return null;
 
@@ -1418,17 +1418,72 @@ export class TaskbarAppFolderPopupController {
             ids: [
                 draggable.connect('drag-begin', () => {
                     surface.dragging = true;
+                    surface.dragDraggable = draggable;
                     this._beginMemberDrag(surface, item);
                 }),
                 draggable.connect('drag-cancelled', () =>
                     this._cancelMemberDrag(surface)),
                 draggable.connect('drag-end', () => {
+                    surface.dragDraggable = null;
                     this._endMemberDrag(surface);
                     if (!surface.aborting)
                         this._queueDestroy();
                 }),
             ],
         };
+    }
+
+    // The copy of a member drawn above its preview starts the same drag as
+    // the member itself.
+    _handleCopyInput(surface, item, clone, event) {
+        switch (event.type()) {
+        case Clutter.EventType.BUTTON_PRESS: {
+            const result = dispatchItemButtonPress(event, {
+                modifierClick: actionKey =>
+                    this._taskbarController.handleItemModifierClick(item, actionKey),
+                middleClick: shifted =>
+                    this._taskbarController.handleItemMiddleClick(item, shifted),
+                secondaryClick: () => this._taskbarController.popupItemMenu(item),
+            });
+            if (event.get_button() === Clutter.BUTTON_PRIMARY)
+                clone._taskbarPressConsumed = result === Clutter.EVENT_STOP;
+            return result;
+        }
+        case Clutter.EventType.BUTTON_RELEASE:
+            if (event.get_button() === Clutter.BUTTON_PRIMARY &&
+                !clone._taskbarPressConsumed && !surface.dragging)
+                this._taskbarController.activateItem(item);
+            clone._taskbarPressConsumed = false;
+            return Clutter.EVENT_STOP;
+        case Clutter.EventType.SCROLL:
+            surface.scrollView.event(event, false);
+            return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    _attachMemberCopy(surface, item, clone) {
+        item._taskbarAppFolderCopyInput = event =>
+            this._handleCopyInput(surface, item, clone, event);
+        const draggable = this._taskbarController.makeItemCloneDraggable(item, clone);
+        if (!draggable)
+            return;
+
+        const signals = this._connectMemberDrag(surface, item, draggable);
+        clone._taskbarIsDragging = () =>
+            this._taskbarController?.isItemCloneDragging(clone) ?? false;
+        const ended = draggable.connect('drag-end', () => {
+            this._taskbarController.releaseItemCloneDraggable(clone, true);
+            if (clone._taskbarDestroyOnDragEnd)
+                clone.destroy();
+        });
+        clone.connect('destroy', () => {
+            if (!this._taskbarController)
+                return;
+            for (const id of [...signals.ids, ended])
+                draggable.disconnect(id);
+            this._taskbarController.releaseItemCloneDraggable(clone, true);
+        });
     }
 
     _beginMemberDrag(surface, item) {
@@ -1585,7 +1640,7 @@ export class TaskbarAppFolderPopupController {
     }
 
     _abortMemberDrag(surface) {
-        const draggable = surface.dragItem?._taskbarDraggable;
+        const draggable = surface.dragDraggable ?? surface.dragItem?._taskbarDraggable;
         surface.aborting = true;
         surface.dragCancelled = true;
         // Destroying the drag actor makes Shell cancel the drag at once,
@@ -1674,8 +1729,9 @@ export class TaskbarAppFolderPopupController {
             }
             item._taskbarAppFolderPopupActor = null;
             item._taskbarAppFolderIconRect = null;
+            item._taskbarAppFolderAttachCopy = null;
+            item._taskbarAppFolderCopyInput = null;
             item._taskbarAppFolderTopSource = null;
-            item._taskbarAppFolderActivate = null;
             item._taskbarAppFolderReleaseHover = null;
             item._taskbarAppFolderTooltipRect = null;
             this._taskbarController.destroyAppFolderMemberItem(item);

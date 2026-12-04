@@ -555,6 +555,18 @@ export class TaskbarController {
         this._appFolderPopupController?.close();
     }
 
+    makeItemCloneDraggable(item, clone) {
+        return this._dragController.makeCloneDraggable(item, clone);
+    }
+
+    isItemCloneDragging(clone) {
+        return this._dragController.isCloneDragging(clone);
+    }
+
+    releaseItemCloneDraggable(clone, releaseActive = false) {
+        return this._dragController.releaseCloneDraggable(clone, releaseActive);
+    }
+
     createAppFolderMemberItem(app, folderApp) {
         const item = this._createAppButton(app, null, false, false, true);
         item._taskbarAppFolderId = folderApp.folderId;

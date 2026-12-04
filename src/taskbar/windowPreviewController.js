@@ -87,6 +87,7 @@ export class WindowPreviewController {
         this._previewRefreshId = 0;
         this._anchorLaterId = 0;
         this._anchorStableFrames = 0;
+        this._draggedCopies = new Set();
         this._previewHoverItem = null;
         this._previewMediaRow = null;
         this._mediaStrips = [];
@@ -192,6 +193,9 @@ export class WindowPreviewController {
         this._closingPreviewMenus.clear();
         for (const menu of closingMenus)
             this._destroyPreviewMenu(menu);
+        for (const copy of [...this._draggedCopies])
+            copy.destroy();
+        this._draggedCopies = null;
 
         this._getTaskbarItems = null;
         this._getInterestingWindows = null;
@@ -572,7 +576,15 @@ export class WindowPreviewController {
         menu._taskbarPreviewTop = null;
         menu.destroy();
         anchor?.destroy();
-        top?.destroy();
+        // A copy being dragged lives until the drag ends.
+        if (top?._taskbarIsDragging?.()) {
+            top.hide();
+            top._taskbarDestroyOnDragEnd = true;
+            this._draggedCopies.add(top);
+            top.connect('destroy', () => this._draggedCopies?.delete(top));
+        } else {
+            top?.destroy();
+        }
     }
 
     // The box is positioned against an invisible actor that mirrors the live
@@ -607,12 +619,12 @@ export class WindowPreviewController {
 
         if (!clone) {
             clone = new Clutter.Clone({reactive: true});
-            clone.connect('button-press-event', () => Clutter.EVENT_STOP);
-            clone.connect('button-release-event', (_actor, event) => {
-                if (event.get_button() === Clutter.BUTTON_PRIMARY)
-                    item._taskbarAppFolderActivate?.();
-                return Clutter.EVENT_STOP;
-            });
+            // The copy covers the member, so the popup handles its input as
+            // it handles the member's.
+            for (const signal of ['button-press-event', 'button-release-event', 'scroll-event']) {
+                clone.connect(signal, (_actor, event) =>
+                    item._taskbarAppFolderCopyInput?.(event) ?? Clutter.EVENT_PROPAGATE);
+            }
             // The copy hides the member from the pointer, so it keeps the
             // preview open instead of the member's own hover.
             clone.connect('enter-event', () => {
@@ -626,6 +638,7 @@ export class WindowPreviewController {
                 return Clutter.EVENT_PROPAGATE;
             });
             Main.uiGroup.add_child(clone);
+            item._taskbarAppFolderAttachCopy?.(clone);
             menu._taskbarPreviewTop = clone;
             this._stackPreview(menu, item);
         }
