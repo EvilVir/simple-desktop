@@ -11,6 +11,8 @@ import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
 const UPDATE_INTERVAL = 250;
 const POLL_INTERVAL_US = 1_000_000;
+// After a seek, players may briefly report a stale position or drop the track.
+const SETTLE_US = 1_000_000;
 
 function formatPosition(position) {
     const seconds = Math.floor(position / 1_000_000);
@@ -33,12 +35,15 @@ class PreviewMediaTimeline extends St.BoxLayout {
         this._player = player;
         this._active = false;
         this._track = null;
+        this._heldTrack = false;
         this._rate = 0;
         this._sample = null;
         this._dragging = false;
         this._dragTrackId = null;
         this._pollId = 0;
         this._lastRead = 0;
+        this._lastRefresh = 0;
+        this._settleUntil = 0;
         this._request = null;
 
         this._elapsed = new St.Label({y_align: Clutter.ActorAlign.CENTER});
@@ -70,8 +75,10 @@ class PreviewMediaTimeline extends St.BoxLayout {
             },
             this
         );
+        player.subscribeSeeked(this, position => this._onSeeked(position));
         this.connect('destroy', () => {
             this.setActive(false);
+            this._player.unsubscribeSeeked(this);
             this._slider.disconnectObject(this);
             this._slider.disconnect(this._valueChangedId);
             this._player = null;
@@ -80,19 +87,42 @@ class PreviewMediaTimeline extends St.BoxLayout {
 
     setActive(active) {
         this._active = active;
-        this.sync();
+        if (active) {
+            this.sync();
+            return;
+        }
+
+        this._stopPolling();
+        this._track = null;
+        this._heldTrack = false;
+        this.visible = false;
     }
 
+    // The timeline is shown whenever the track has a length and can be
+    // sought. A position that is not known yet does not hide it.
     sync() {
-        const track = this._active ? this._player.seekTrack : null;
-        if (!track || track.id !== this._track?.id || track.length !== this._track.length)
-            this._stopPolling();
-        this._track = track;
-        if (!track)
+        if (!this._active)
             return;
 
-        this._duration.text = formatPosition(track.length);
         const now = GLib.get_monotonic_time();
+        let track = this._player.seekTrack;
+        this._heldTrack = false;
+        if (!track && this._track && now < this._settleUntil) {
+            track = this._track;
+            this._heldTrack = true;
+        }
+        if (track && this._track &&
+            (track.length !== this._track.length ||
+                (track.id !== this._track.id && now >= this._settleUntil)))
+            this._resetSample();
+        this._track = track;
+        this._startPolling();
+        if (!track) {
+            this.visible = false;
+            return;
+        }
+
+        this._duration.text = formatPosition(track.length);
         const rate = this._player.playing ? track.rate : 0;
         if (rate !== this._rate) {
             if (this._sample)
@@ -101,20 +131,34 @@ class PreviewMediaTimeline extends St.BoxLayout {
             this._cancelRead();
             this._lastRead = 0;
         }
+        this._updateSlider(now);
+    }
 
+    _startPolling() {
         if (this._pollId)
             return;
 
-        this._tick();
         this._pollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, UPDATE_INTERVAL, () => {
             this._tick();
-            return GLib.SOURCE_CONTINUE;
+            return this._pollId ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE;
         });
+        this._tick();
     }
 
     _tick() {
         const now = GLib.get_monotonic_time();
-        if (!this._request && now - this._lastRead >= POLL_INTERVAL_US)
+        if (this._heldTrack && now >= this._settleUntil)
+            this.sync();
+        if (!this._track) {
+            // Browsers announce the length and CanSeek late, and not always by signal.
+            if (now - this._lastRefresh >= POLL_INTERVAL_US) {
+                this._lastRefresh = now;
+                this._player.refresh();
+            }
+            return;
+        }
+
+        if (!this._request && now - this._lastRead >= POLL_INTERVAL_US && now >= this._settleUntil)
             this._readPosition(now);
         this._updateSlider(now);
     }
@@ -129,9 +173,22 @@ class PreviewMediaTimeline extends St.BoxLayout {
 
             this._request = null;
             const time = GLib.get_monotonic_time();
-            this._sample = position === null ? null : {position, time};
+            if (position !== null && time >= this._settleUntil)
+                this._sample = {position, time};
             this._updateSlider(time);
         });
+    }
+
+    _onSeeked(position) {
+        if (!this._track || !Number.isFinite(position))
+            return;
+
+        const now = GLib.get_monotonic_time();
+        this._settleUntil = now + SETTLE_US;
+        this._cancelRead();
+        this._lastRead = now;
+        this._sample = {position: Math.min(this._track.length, Math.max(0, position)), time: now};
+        this._updateSlider(now);
     }
 
     _positionAt(time) {
@@ -140,11 +197,16 @@ class PreviewMediaTimeline extends St.BoxLayout {
     }
 
     _updateSlider(now) {
-        this.visible = this._sample !== null;
-        if (!this._sample || this._dragging)
+        if (!this._track) {
+            this.visible = false;
+            return;
+        }
+
+        this.visible = true;
+        if (this._dragging)
             return;
 
-        const position = this._positionAt(now);
+        const position = this._sample ? this._positionAt(now) : 0;
         this._slider.block_signal_handler(this._valueChangedId);
         this._slider.value = position / this._track.length;
         this._slider.unblock_signal_handler(this._valueChangedId);
@@ -152,14 +214,16 @@ class PreviewMediaTimeline extends St.BoxLayout {
     }
 
     _seek(trackId) {
-        if (!this._sample || trackId !== this._track?.id)
+        if (!this._track || trackId !== this._track.id)
             return;
 
         const position = Math.round(this._slider.value * this._track.length);
         const now = GLib.get_monotonic_time();
+        const from = this._sample ? this._positionAt(now) : 0;
         this._cancelRead();
         this._lastRead = now;
-        this._player.setPosition(trackId, position);
+        this._settleUntil = now + SETTLE_US;
+        this._player.setPosition(trackId, position, from);
         this._sample = {position, time: now};
         this._updateSlider(now);
     }
@@ -170,13 +234,17 @@ class PreviewMediaTimeline extends St.BoxLayout {
         request?.cancel();
     }
 
+    _resetSample() {
+        this._cancelRead();
+        this._lastRead = 0;
+        this._sample = null;
+    }
+
     _stopPolling() {
         if (this._pollId)
             GLib.Source.remove(this._pollId);
         this._pollId = 0;
-        this._lastRead = 0;
-        this._cancelRead();
-        this._sample = null;
-        this.visible = false;
+        this._lastRefresh = 0;
+        this._resetSample();
     }
 });

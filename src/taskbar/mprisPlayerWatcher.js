@@ -47,8 +47,22 @@ export class MprisPlayer {
         this._root = null;
         this._player = null;
         this._listeners = new Map();
+        this._seekedListeners = new Map();
         this._retryId = 0;
         this._retries = 0;
+        this._seekedSubscriptionId = Gio.DBus.session.signal_subscribe(
+            busName,
+            PLAYER_INTERFACE,
+            'Seeked',
+            MPRIS_PATH,
+            null,
+            Gio.DBusSignalFlags.NONE,
+            (_connection, _sender, _path, _iface, _signal, parameters) => {
+                const [position] = parameters.deepUnpack();
+                for (const callback of [...this._seekedListeners.values()])
+                    callback(position);
+            }
+        );
         this._subscriptionId = Gio.DBus.session.signal_subscribe(
             busName,
             PROPERTIES_INTERFACE,
@@ -110,17 +124,21 @@ export class MprisPlayer {
         return typeof volume === 'number' ? volume : null;
     }
 
+    // Browsers may leave out the track id, and report the length late.
     get seekTrack() {
         const metadata = this._player?.Metadata;
         const id = metadata?.['mpris:trackid'];
-        const length = metadata?.['mpris:length'];
-        if (this._player?.CanSeek !== true || !Number.isSafeInteger(length) ||
-            length <= 0 || typeof id !== 'string' || !GLib.variant_is_object_path(id) ||
-            id === '/org/mpris/MediaPlayer2/TrackList/NoTrack')
+        const length = Math.round(metadata?.['mpris:length']);
+        if (this._player?.CanSeek === false || !Number.isSafeInteger(length) || length <= 0)
             return null;
 
         const rate = this._player.Rate;
-        return {id, length, rate: Number.isFinite(rate) ? rate : 1};
+        return {
+            id: typeof id === 'string' && GLib.variant_is_object_path(id) &&
+                id !== '/org/mpris/MediaPlayer2/TrackList/NoTrack' ? id : null,
+            length,
+            rate: Number.isFinite(rate) ? rate : 1,
+        };
     }
 
     get desktopEntry() {
@@ -137,6 +155,14 @@ export class MprisPlayer {
 
     unsubscribe(owner) {
         this._listeners?.delete(owner);
+    }
+
+    subscribeSeeked(owner, callback) {
+        this._seekedListeners.set(owner, callback);
+    }
+
+    unsubscribeSeeked(owner) {
+        this._seekedListeners?.delete(owner);
     }
 
     playPause() {
@@ -166,15 +192,44 @@ export class MprisPlayer {
         );
     }
 
-    setPosition(trackId, position) {
+    // Without a track id the position can only be reached relative to where
+    // the player is.
+    setPosition(trackId, position, currentPosition) {
         const track = this.seekTrack;
         if (!this._cancellable || !track || track.id !== trackId)
             return;
 
-        this._invoke('SetPosition', new GLib.Variant('(ox)', [
-            trackId,
-            Math.round(Math.min(track.length, Math.max(0, position))),
-        ]));
+        const target = Math.round(Math.min(track.length, Math.max(0, position)));
+        if (trackId)
+            this._invoke('SetPosition', new GLib.Variant('(ox)', [trackId, target]));
+        else
+            this._invoke('Seek', new GLib.Variant('(x)', [target - Math.round(currentPosition)]));
+    }
+
+    refresh() {
+        if (!this._cancellable)
+            return;
+
+        dbusCall(
+            this.busName,
+            MPRIS_PATH,
+            PROPERTIES_INTERFACE,
+            'GetAll',
+            new GLib.Variant('(s)', [PLAYER_INTERFACE]),
+            this._cancellable,
+            (reply, error) => {
+                if (error || !reply || !this._cancellable)
+                    return;
+
+                const properties = {...reply.recursiveUnpack()[0]};
+                delete properties.Position;
+                if (JSON.stringify(properties) === JSON.stringify(this._player))
+                    return;
+
+                this._player = properties;
+                this._changed();
+            }
+        );
     }
 
     setVolume(volume) {
@@ -206,8 +261,12 @@ export class MprisPlayer {
         this._retryId = 0;
         Gio.DBus.session.signal_unsubscribe(this._subscriptionId);
         this._subscriptionId = 0;
+        Gio.DBus.session.signal_unsubscribe(this._seekedSubscriptionId);
+        this._seekedSubscriptionId = 0;
         this._listeners.clear();
         this._listeners = null;
+        this._seekedListeners.clear();
+        this._seekedListeners = null;
         this._onChanged = null;
         this._root = null;
         this._player = null;
@@ -289,6 +348,9 @@ export class MprisPlayer {
         for (const name of invalidated)
             delete target[name];
         this._changed();
+        // An invalidated property carries no value, so ask for it.
+        if (invalidated.length > 0 && target === this._player)
+            this.refresh();
     }
 
     _changed() {
