@@ -607,6 +607,7 @@ export class TaskbarController {
         this._appFolderMemberItems.add(item);
         this.registerAuxiliaryItem(item);
         this._initializeItemAppearance(item);
+        this._iconHoverAnimationController.syncIconResolution(item);
         this.syncAppFolderMemberItem(item);
         app.connectObject('windows-changed', () => {
             this._getPreviews().windowsChanged(app);
