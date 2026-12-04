@@ -4,6 +4,7 @@
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
+import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
@@ -593,10 +594,16 @@ export class TaskbarAppFolderPopupController {
             );
             item.show(false);
             this._scaleMemberIcon(surface, item);
-            item._taskbarAppFolderPopupRect = () =>
-                this._previewAnchorRect(surface, item);
+            item._taskbarAppFolderPopupActor = () => surface.wrapper;
+            item._taskbarAppFolderIconRect = () =>
+                this._memberIconRect(surface, item);
             item._taskbarAppFolderTooltipRect = () =>
                 this._memberTooltipRect(surface, item);
+            item._taskbarAppFolderReleaseHover = () => {
+                const member = surface.members.find(entry => entry.item === item);
+                if (member)
+                    this._syncMemberHover(surface, member.cell, item);
+            };
             const cell = this._createCell(surface, item, app);
             surface.members.push({
                 item,
@@ -1019,18 +1026,34 @@ export class TaskbarAppFolderPopupController {
         );
     }
 
-    _previewAnchorRect(surface, item) {
-        if (surface !== this._surface || !item.get_stage())
+    _memberIconRect(surface, item) {
+        const icon = item._taskbarIconContainer;
+        if (surface !== this._surface || !icon?.get_stage())
             return null;
 
-        const [itemX, itemY] = item.get_transformed_position();
-        const [itemWidth, itemHeight] = item.get_transformed_size();
-        const [x, y] = surface.wrapper.get_transformed_position();
-        const [width, height] = surface.wrapper.get_transformed_size();
-        const position = panelPosition(this._settings);
-        return position === 'top' || position === 'bottom'
-            ? {x: itemX, y, width: itemWidth, height}
-            : {x, y: itemY, width, height: itemHeight};
+        const entry = surface.raised.get(item);
+        if (!entry) {
+            const bounds = icon.get_transformed_extents();
+            return {
+                x1: bounds.get_x(),
+                y1: bounds.get_y(),
+                x2: bounds.get_x() + bounds.get_width(),
+                y2: bounds.get_y() + bounds.get_height(),
+            };
+        }
+
+        // The raised clone shows the slot, so the icon is mapped through it.
+        const [width, height] = icon.get_size();
+        const corners = [[0, 0], [width, height]].map(([x, y]) =>
+            entry.clone.apply_transform_to_point(
+                icon.apply_relative_transform_to_point(
+                    entry.slot, new Graphene.Point3D({x, y, z: 0}))));
+        return {
+            x1: Math.min(corners[0].x, corners[1].x),
+            y1: Math.min(corners[0].y, corners[1].y),
+            x2: Math.max(corners[0].x, corners[1].x),
+            y2: Math.max(corners[0].y, corners[1].y),
+        };
     }
 
     // The rect the hovered member has once its hover zoom and lift are done,
@@ -1201,7 +1224,10 @@ export class TaskbarAppFolderPopupController {
         if (!surface.hoverZoom && !surface.hoverLift)
             return;
 
-        const hovered = cell.hover && surface === this._surface;
+        // The member stays enlarged while its preview is open, so the preview
+        // does not move when the pointer travels from the member into it.
+        const hovered = surface === this._surface && (cell.hover ||
+            this._getPreviewController().currentItem === item);
         const entry = hovered
             ? this._raiseMember(surface, item)
             : surface.raised.get(item);
@@ -1640,7 +1666,9 @@ export class TaskbarAppFolderPopupController {
                 for (const id of dragSignals.ids)
                     dragSignals.draggable.disconnect(id);
             }
-            item._taskbarAppFolderPopupRect = null;
+            item._taskbarAppFolderPopupActor = null;
+            item._taskbarAppFolderIconRect = null;
+            item._taskbarAppFolderReleaseHover = null;
             item._taskbarAppFolderTooltipRect = null;
             this._taskbarController.destroyAppFolderMemberItem(item);
         }

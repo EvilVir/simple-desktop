@@ -385,7 +385,11 @@ export class TaskbarController {
                 getEdgeActor: () => this._getHoverAnimationEdgeActor(),
                 raiseOverlays: () => this._getPreviews().raiseOverlays(),
                 getOpenPreview: () => this._getPreviews().getOpenPreview(),
-                onMagnifyFrame: () => this._getPreviews().syncTooltipPosition(),
+                onMagnifyFrame: () => {
+                    this._getPreviews().syncTooltipPosition();
+                    this._getPreviews().syncPreviewPosition();
+                },
+                onCloneAnimated: () => this._getPreviews().followPreviewPosition(),
                 onReserveChanged: () => {
                     this._getPreviews().syncTooltipPosition();
                     this._getPreviews().syncPreviewPosition();
@@ -999,6 +1003,17 @@ export class TaskbarController {
         this._iconHoverAnimationController.setPopupLock(item, contains);
     }
 
+    setHoverAnimationPreviewLock(item, contains) {
+        const controller = this._iconHoverAnimationController;
+        if (!controller)
+            return;
+
+        if (contains)
+            controller.setPreviewLock(item, contains);
+        else
+            controller.clearPreviewLock();
+    }
+
     clearHoverAnimationPopupLock() {
         this._iconHoverAnimationController.clearPopupLock();
     }
@@ -1013,6 +1028,10 @@ export class TaskbarController {
 
     getHoverAnimationOutwardReserve() {
         return this._iconHoverAnimationController.getOutwardReserve();
+    }
+
+    getHoverAnimationEnlargedIconRect(item) {
+        return this._iconHoverAnimationController.getEnlargedIconRect(item);
     }
 
     getHoverAnimationTooltipRect(item, includeHighlight) {

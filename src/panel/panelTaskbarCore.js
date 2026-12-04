@@ -93,7 +93,10 @@ export class PanelTaskbarCore {
             () => this.taskbarController.isPointerInMagnifyBounds(),
             (item, includeHighlight) =>
                 this.taskbarController.getHoverAnimationTooltipRect(item, includeHighlight),
-            getPositionActor
+            getPositionActor,
+            item => this.taskbarController.getHoverAnimationEnlargedIconRect(item),
+            (item, contains) =>
+                this.taskbarController.setHoverAnimationPreviewLock(item, contains)
         );
         this.startButtonController = new StartButtonController({
             extensionDir,

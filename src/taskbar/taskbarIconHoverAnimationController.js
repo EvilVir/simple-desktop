@@ -55,6 +55,7 @@ export class TaskbarIconHoverAnimationController {
         raiseOverlays,
         getOpenPreview,
         onMagnifyFrame,
+        onCloneAnimated,
         onReserveChanged,
         onExtentsChanged,
         onCloneButtonPress,
@@ -78,6 +79,7 @@ export class TaskbarIconHoverAnimationController {
         this._lastPointerX = null;
         this._lastPointerY = null;
         this._popupLock = null;
+        this._previewLock = null;
         this._lockPoint = null;
         this._lastTrackedPoint = null;
         this._magnifyUpdatePending = false;
@@ -128,6 +130,7 @@ export class TaskbarIconHoverAnimationController {
             getEdgeActor,
             onReserveChanged,
             onExtentsChanged,
+            onCloneAnimated,
             queueMagnifyFrames: () => this._startMagnifyFrames(),
             queueMagnifyUpdate: () => this._requestMagnifyUpdate(),
             smoothing: this._smoothing,
@@ -262,6 +265,7 @@ export class TaskbarIconHoverAnimationController {
         this._cursorTracker = null;
         this._viewport = null;
         this._popupLock = null;
+        this._previewLock = null;
         this._lastTrackedPoint = null;
         this._positionActor = null;
         this._getPositionActor = null;
@@ -305,6 +309,10 @@ export class TaskbarIconHoverAnimationController {
         );
     }
 
+    getEnlargedIconRect(item) {
+        return this._cloneController.getIconRect(item, false);
+    }
+
     getTooltipRect(item, includeHighlight) {
         if (this._settingsController.getAnimationType() !== APP_ICON_HOVER_ANIMATION.MAGNIFY)
             return null;
@@ -340,6 +348,21 @@ export class TaskbarIconHoverAnimationController {
         this.syncPopupLock();
     }
 
+    // The same hold for the open window preview of an item, so the enlarged
+    // icon, and the preview placed against it, stay put while the pointer is
+    // inside the preview.
+    setPreviewLock(item, contains) {
+        this._previewLock = {item, contains};
+    }
+
+    clearPreviewLock() {
+        if (!this._previewLock)
+            return;
+
+        this._previewLock = null;
+        this.syncPopupLock();
+    }
+
     // Called for pointer motion outside the bar, which the bar never sees.
     syncPopupLock() {
         if (!this._viewport)
@@ -365,9 +388,9 @@ export class TaskbarIconHoverAnimationController {
     }
 
     _lockedPointer(pointerX, pointerY) {
-        const lock = this._popupLock;
-        if (lock && this._viewport && lock.contains(pointerX, pointerY) &&
-            !this._pointerOnBar(pointerX, pointerY)) {
+        const lock = [this._popupLock, this._previewLock].find(
+            candidate => candidate?.contains(pointerX, pointerY));
+        if (lock && this._viewport && !this._pointerOnBar(pointerX, pointerY)) {
             if (!this._lockPoint) {
                 if (!this._animator.isMagnifyActive() &&
                     !this._cloneController.hasClones())
