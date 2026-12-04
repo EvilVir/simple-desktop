@@ -183,7 +183,8 @@ export class TaskbarAppFolderPopupController {
         this._connectOpenSignals(surface);
         this._taskbarController.setHoverAnimationPopupLock(
             item,
-            (x, y) => this.isPointerInPopupRegion(x, y)
+            (x, y) => this.isPointerInPopupRegion(x, y),
+            surface.wrapper
         );
     }
 

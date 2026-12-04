@@ -1050,8 +1050,8 @@ export class TaskbarController {
         this._iconHoverAnimationController.dropAnimations();
     }
 
-    setHoverAnimationPopupLock(item, contains) {
-        this._iconHoverAnimationController.setPopupLock(item, contains);
+    setHoverAnimationPopupLock(item, contains, popup) {
+        this._iconHoverAnimationController.setPopupLock(item, contains, popup);
     }
 
     setHoverAnimationPreviewLock(item, contains) {

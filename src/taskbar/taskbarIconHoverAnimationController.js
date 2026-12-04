@@ -341,8 +341,9 @@ export class TaskbarIconHoverAnimationController {
     // While the pointer is in the region of an open popup (but not on the bar
     // itself) the animation is held as if the pointer were still on the
     // item, at the spot it was last tracked on.
-    setPopupLock(item, contains) {
+    setPopupLock(item, contains, popup) {
         this._popupLock = {item, contains};
+        this._cloneController.setPopup(popup, item);
     }
 
     clearPopupLock() {
@@ -350,6 +351,7 @@ export class TaskbarIconHoverAnimationController {
             return;
 
         this._popupLock = null;
+        this._cloneController.clearPopup();
         this.syncPopupLock();
     }
 

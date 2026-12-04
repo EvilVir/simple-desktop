@@ -57,18 +57,76 @@ export class TaskbarHoverAnimationCloneController {
         this._dragController.addListener(this._dragEndListener);
         this._stretchActors = new Map();
         this._hoveredCloneItem = null;
-        this._host = new HoverAnimationCloneHost({
+        this._host = this._createHost();
+        this._hostGeometry = null;
+        this._popup = null;
+        this._popupItem = null;
+        this._lowHost = null;
+        this._updateHostClip();
+    }
+
+    _createHost() {
+        const host = new HoverAnimationCloneHost({
             name: 'simple-taskbar-hover-animation-clones',
             layout_manager: new Clutter.FixedLayout(),
             reactive: false,
         });
-        this._hostGeometry = null;
-        this._updateHostClip();
-        Main.uiGroup.add_child(this._host);
+        Main.uiGroup.add_child(host);
+        this._clipHost(host);
+        return host;
     }
 
     get host() {
         return this._host;
+    }
+
+    // A folder popup is drawn above every clone but the one of its own
+    // folder, which keeps the popup above its highlight. A clone drawn below
+    // the popup lives in a second host under it.
+    setPopup(popup, item) {
+        this._clearPopup();
+        this._popup = popup;
+        this._popupItem = item;
+        this._popup.connectObject('destroy', () => this._clearPopup(), this);
+        this._lowHost = this._createHost();
+        const entry = this._clones.get(item);
+        if (entry)
+            this._lowHost.add_child(this._detach(entry.cloneContainer));
+        this._stackPopup();
+    }
+
+    clearPopup() {
+        this._clearPopup();
+    }
+
+    _clearPopup() {
+        this._popup?.disconnectObject(this);
+        this._popup = null;
+        this._popupItem = null;
+        const lowHost = this._lowHost;
+        if (!lowHost)
+            return;
+
+        this._lowHost = null;
+        // The hosts are gone already when the shell tears uiGroup down.
+        if (this._host.get_parent()) {
+            for (const container of lowHost.get_children())
+                this._host.add_child(this._detach(container));
+        }
+        lowHost.destroy();
+    }
+
+    _detach(container) {
+        container.get_parent()?.remove_child(container);
+        return container;
+    }
+
+    _stackPopup() {
+        if (this._popup?.get_parent() !== Main.uiGroup)
+            return;
+
+        Main.uiGroup.set_child_below_sibling(this._popup, this._host);
+        Main.uiGroup.set_child_below_sibling(this._lowHost, this._popup);
     }
 
     hasClones() {
@@ -252,9 +310,11 @@ export class TaskbarHoverAnimationCloneController {
         const sourceOpacity = source.opacity;
         source.opacity = 0;
         this._updateHostClip();
-        if (this._stackAbovePositionActor)
+        if (this._stackAbovePositionActor) {
             Main.uiGroup.set_child_above_sibling(this._host, this._geometry.getPositionActor());
-        this._host.add_child(cloneContainer);
+            this._stackPopup();
+        }
+        (item === this._popupItem ? this._lowHost : this._host).add_child(cloneContainer);
         this._geometry.positionCloneContainer(
             cloneContainer,
             geometry,
@@ -406,6 +466,7 @@ export class TaskbarHoverAnimationCloneController {
     }
 
     destroy() {
+        this._clearPopup();
         this._dragController.removeListener(this._dragEndListener);
         this._dragEndListener = null;
         this.reset();
@@ -450,13 +511,18 @@ export class TaskbarHoverAnimationCloneController {
         }
 
         this._hostGeometry = geometry;
-        this._host.set_size(geometry.stageWidth, geometry.stageHeight);
-        this._host.set_clip(
-            geometry.x,
-            geometry.y,
-            geometry.width,
-            geometry.height
-        );
+        this._clipHost(this._host);
+        if (this._lowHost)
+            this._clipHost(this._lowHost);
+    }
+
+    _clipHost(host) {
+        const geometry = this._hostGeometry;
+        if (!geometry)
+            return;
+
+        host.set_size(geometry.stageWidth, geometry.stageHeight);
+        host.set_clip(geometry.x, geometry.y, geometry.width, geometry.height);
     }
 
     _connectInput(item, clone) {

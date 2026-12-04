@@ -708,15 +708,13 @@ export class WindowPreviewController {
     // preview of a folder popup member above the popup background, and the
     // icon is drawn again above either.
     _stackPreview(menu, item) {
-        const popup = item._taskbarAppFolderPopupActor?.();
-        let base = popup;
-        if (popup?.get_parent() !== Main.uiGroup) {
+        let base = item._taskbarAppFolderPopupActor?.();
+        const children = Main.uiGroup.get_children();
+        if (base?.get_parent() !== Main.uiGroup)
             base = this._getPositionActor();
-            const host = this._itemCopy.getStackBase();
-            const children = Main.uiGroup.get_children();
-            if (host && children.indexOf(host) > children.indexOf(base))
-                base = host;
-        }
+        const host = this._itemCopy.getStackBase();
+        if (host && children.indexOf(host) > children.indexOf(base))
+            base = host;
         if (base?.get_parent() === Main.uiGroup)
             Main.uiGroup.set_child_above_sibling(menu.actor, base);
         if (menu._taskbarPreviewTop)
