@@ -88,6 +88,7 @@ class PreviewMediaTimeline extends St.BoxLayout {
     setActive(active) {
         this._active = active;
         if (active) {
+            this._player.refresh();
             this.sync();
             return;
         }
@@ -113,7 +114,8 @@ class PreviewMediaTimeline extends St.BoxLayout {
         }
         if (track && this._track &&
             (track.length !== this._track.length ||
-                (track.id !== this._track.id && now >= this._settleUntil)))
+                ((track.id !== this._track.id || track.key !== this._track.key) &&
+                    now >= this._settleUntil)))
             this._resetSample();
         this._track = track;
         this._startPolling();
