@@ -717,7 +717,8 @@ export class WindowPreviewController {
             if (host && children.indexOf(host) > children.indexOf(base))
                 base = host;
         }
-        Main.uiGroup.set_child_above_sibling(menu.actor, base);
+        if (base?.get_parent() === Main.uiGroup)
+            Main.uiGroup.set_child_above_sibling(menu.actor, base);
         if (menu._taskbarPreviewTop)
             Main.uiGroup.set_child_above_sibling(menu._taskbarPreviewTop, menu.actor);
     }

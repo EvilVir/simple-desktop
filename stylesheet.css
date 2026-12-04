@@ -1394,6 +1394,19 @@
     padding-bottom: 5px;
 }
 
+/* No seek row: the buttons' own padding leaves about 7px more below the ink,
+   so the controls take that much more room above. */
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media.simple-taskbar-preview-media-compact {
+    margin-top: 12px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media-row
+    .simple-taskbar-preview-media.simple-taskbar-preview-media-compact {
+    margin-top: 0;
+    padding-bottom: 0;
+    padding-top: 2px;
+}
+
 .simple-taskbar-preview-menu .simple-taskbar-preview-close-enhanced {
     width: 24px;
     height: 24px;
