@@ -417,7 +417,9 @@ export class TaskbarAppFolderPopupController {
 
         const target = global.stage.get_event_actor(event);
         surface.pinOnToggle = false;
-        if (this._targetIsInside(surface, target)) {
+        // The padding of the folder's slot is not clickable, so a press there
+        // would only pin the popup without doing anything.
+        if (target !== surface.sourceItem && this._targetIsInside(surface, target)) {
             // A press shows the user means to use the popup, so it stays.
             surface.pinOnToggle = surface.hoverOpened &&
                 !(surface.wrapper === target ||
