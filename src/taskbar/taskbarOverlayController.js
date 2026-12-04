@@ -327,6 +327,18 @@ export class TaskbarOverlayController {
         );
         const renderScale = iconRenderScale(this._settings);
         const badgeLabel = item._taskbarNotificationBadgeLabel;
+        // Measuring needs a theme node, which an actor outside the stage
+        // (a folder popup member still being built) does not have yet.
+        if (!badgeLabel.get_stage()) {
+            badgeLabel.disconnectObject(this);
+            badgeLabel.connectObject('notify::mapped', () => {
+                if (!badgeLabel.mapped)
+                    return;
+                badgeLabel.disconnectObject(this);
+                this.syncNotificationBadgeGeometry(item);
+            }, this);
+            return;
+        }
         item._taskbarNotificationBadge.set_style(`font-size: ${fontSize * renderScale}px;`);
         badgeLabel.ensure_style();
         const [, labelWidth] = badgeLabel.get_preferred_width(-1);
