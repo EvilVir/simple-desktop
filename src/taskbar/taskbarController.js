@@ -208,6 +208,7 @@ export class TaskbarController {
             settings: this._settings,
             favorites: this._favorites,
             defaultFolderName: _('Folder'),
+            getInterestingWindows: app => this._getInterestingWindows(app),
         });
         this._entryModel = new TaskbarEntryModel({
             settings: this._settings,
@@ -1717,6 +1718,7 @@ export class TaskbarController {
         this._getPreviews().hide();
         if (suppressAnimations)
             this._shownInitially = false;
+        this._appFolderModel.refreshInactiveApps();
         for (const item of this.getItems()) {
             if (item._taskbarApp && (item._taskbarApp._simpleTaskbarLocation ||
                 item._taskbarApp._simpleTaskbarAppFolder))
