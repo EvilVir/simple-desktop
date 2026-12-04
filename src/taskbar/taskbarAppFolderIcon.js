@@ -280,18 +280,6 @@ function fitSlots(slots, masks, extent) {
     }));
 }
 
-function outlineOffsets(radius, devicePixels) {
-    const offsets = [0, 0];
-    const outer = Math.min(32, Math.max(8, Math.ceil(2 * Math.PI * radius * devicePixels)));
-    for (const [distance, samples] of [[radius / 2, outer / 2], [radius, outer]]) {
-        for (let sample = 0; sample < samples; sample++) {
-            const angle = 2 * Math.PI * sample / samples;
-            offsets.push(Math.cos(angle) * distance, Math.sin(angle) * distance);
-        }
-    }
-    return offsets;
-}
-
 // The outline is composed on the CPU with Cairo so that the transparent gap
 // does not depend on how a GPU driver handles offscreen alpha.
 function loadIconPixbuf(theme, gicon, size, colors) {
@@ -326,32 +314,112 @@ function loadBytesPixbuf(gicon, size) {
     }
 }
 
-// Cairo cannot threshold, so the near-binary alpha mask is built from the
-// pixels: soft shadows below half alpha are ignored and the silhouette
-// saturates, which keeps overlapping offset samples from compounding.
-function maskSurface(pixbuf) {
+function pixbufAlpha(pixbuf) {
     const width = pixbuf.get_width();
     const height = pixbuf.get_height();
     const channels = pixbuf.get_n_channels();
     const stride = pixbuf.get_rowstride();
     const pixels = pixbuf.get_pixels();
-    const hasAlpha = pixbuf.get_has_alpha();
-    const mask = new Uint8Array(width * height * 4);
+    const alpha = new Uint8Array(width * height);
+    if (!pixbuf.get_has_alpha()) {
+        alpha.fill(255);
+        return alpha;
+    }
+
     for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-            const alpha = hasAlpha ? pixels[y * stride + x * channels + 3] / 255 : 1;
-            mask[(y * width + x) * 4 + 3] = Math.max(0, Math.min(1, (alpha - 0.5) * 4)) * 255;
+        for (let x = 0; x < width; x++)
+            alpha[y * width + x] = pixels[y * stride + x * channels + 3];
+    }
+    return alpha;
+}
+
+function sampleAlpha(alpha, width, height, x, y) {
+    const left = Math.floor(x);
+    const top = Math.floor(y);
+    const fx = x - left;
+    const fy = y - top;
+    const at = (column, row) => column < 0 || row < 0 || column >= width || row >= height
+        ? 0
+        : alpha[row * width + column];
+    return (at(left, top) * (1 - fx) + at(left + 1, top) * fx) * (1 - fy) +
+        (at(left, top + 1) * (1 - fx) + at(left + 1, top + 1) * fx) * fy;
+}
+
+// Felzenszwalb and Huttenlocher's exact squared Euclidean distance transform,
+// run in place over one row or column of `values`.
+function distanceLine(values, start, step, count, hull, bounds, scratch) {
+    const parabola = index => values[start + index * step] + index * index;
+    let last = 0;
+    hull[0] = 0;
+    bounds[0] = -Infinity;
+    bounds[1] = Infinity;
+    for (let q = 1; q < count; q++) {
+        let cross = (parabola(q) - parabola(hull[last])) / (2 * q - 2 * hull[last]);
+        while (cross <= bounds[last]) {
+            last--;
+            cross = (parabola(q) - parabola(hull[last])) / (2 * q - 2 * hull[last]);
+        }
+        last++;
+        hull[last] = q;
+        bounds[last] = cross;
+        bounds[last + 1] = Infinity;
+    }
+    let slot = 0;
+    for (let q = 0; q < count; q++) {
+        while (bounds[slot + 1] < q)
+            slot++;
+        const p = hull[slot];
+        scratch[q] = (q - p) * (q - p) + values[start + p * step];
+    }
+    for (let q = 0; q < count; q++)
+        values[start + q * step] = scratch[q];
+}
+
+// Returns the opaque silhouette of a placed icon grown by `radius` device
+// pixels as a true round dilation, with a one pixel anti-aliased edge.
+function dilatedSilhouette(source, placement, radius, limit) {
+    const {alpha, width, height} = source;
+    const {centerX, centerY, ratio, angle} = placement;
+    const reach = Math.hypot(width, height) * ratio / 2 + radius + 2;
+    const x0 = Math.max(0, Math.floor(centerX - reach));
+    const y0 = Math.max(0, Math.floor(centerY - reach));
+    const columns = Math.min(limit, Math.ceil(centerX + reach)) - x0;
+    const rows = Math.min(limit, Math.ceil(centerY + reach)) - y0;
+    if (columns <= 0 || rows <= 0)
+        return null;
+
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const squared = new Float64Array(columns * rows);
+    for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+            const dx = x0 + column + 0.5 - centerX;
+            const dy = y0 + row + 0.5 - centerY;
+            const u = (dx * cos + dy * sin) / ratio + width / 2 - 0.5;
+            const v = (dy * cos - dx * sin) / ratio + height / 2 - 0.5;
+            squared[row * columns + column] =
+                sampleAlpha(alpha, width, height, u, v) >= OPAQUE_ALPHA ? 0 : 1e20;
         }
     }
-    const maskPixbuf = GdkPixbuf.Pixbuf.new_from_bytes(
-        GLib.Bytes.new(mask), GdkPixbuf.Colorspace.RGB, true, 8, width, height, width * 4
+
+    const longest = Math.max(columns, rows);
+    const hull = new Int32Array(longest);
+    const bounds = new Float64Array(longest + 1);
+    const scratch = new Float64Array(longest);
+    for (let row = 0; row < rows; row++)
+        distanceLine(squared, row * columns, 1, columns, hull, bounds, scratch);
+    for (let column = 0; column < columns; column++)
+        distanceLine(squared, column, columns, rows, hull, bounds, scratch);
+
+    const bytes = new Uint8Array(columns * rows * 4);
+    for (let index = 0; index < squared.length; index++) {
+        const coverage = Math.min(1, Math.max(0, radius + 1 - Math.sqrt(squared[index])));
+        bytes[index * 4 + 3] = Math.round(coverage * 255);
+    }
+    const pixbuf = GdkPixbuf.Pixbuf.new_from_bytes(
+        GLib.Bytes.new(bytes), GdkPixbuf.Colorspace.RGB, true, 8, columns, rows, columns * 4
     );
-    const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width, height);
-    const context = new Cairo.Context(surface);
-    Gdk.cairo_set_source_pixbuf(context, maskPixbuf, 0, 0);
-    context.paint();
-    context.$dispose();
-    return surface;
+    return {pixbuf, x: x0, y: y0};
 }
 
 function rgba(value, transparency) {
@@ -663,7 +731,13 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this._iconTheme, gicon, size, this.get_theme_node().get_icon_colors()
         );
         const source = pixbuf
-            ? {size, pixbuf, mask: maskSurface(pixbuf)}
+            ? {
+                size,
+                pixbuf,
+                alpha: pixbufAlpha(pixbuf),
+                width: pixbuf.get_width(),
+                height: pixbuf.get_height(),
+            }
             : null;
         this._cutoutSources[index] = source;
         return source;
@@ -673,7 +747,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const scale = this.get_resource_scale() * this._cutoutZoom;
         const pixels = Math.ceil(this._cutoutSize * scale);
-        const offsets = outlineOffsets(this._appearance.cutoutWidth * themeScale, scale);
+        const radius = this._appearance.cutoutWidth * themeScale * scale;
         const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, pixels, pixels);
         const context = new Cairo.Context(surface);
         const [tileX, tileY] = [this._cutoutOrigin.x1, this._cutoutOrigin.y1];
@@ -688,30 +762,21 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 return;
             }
 
-            const {pixbuf, mask} = source;
-            const width = pixbuf.get_width();
-            const height = pixbuf.get_height();
+            const {pixbuf, width, height} = source;
             const ratio = extent / Math.max(width, height);
             const centerX = ((box.x1 + box.x2) / 2 - tileX) * scale;
             const centerY = ((box.y1 + box.y2) / 2 - tileY) * scale;
             const angle = this._slots[index].rotationZ * Math.PI / 180;
 
             if (index > 0) {
-                // Erase the dilated alpha only from the layers behind this icon.
-                context.setOperator(Cairo.Operator.DEST_OUT);
-                for (let offset = 0; offset < offsets.length; offset += 2) {
-                    context.save();
-                    context.translate(
-                        centerX + offsets[offset] * scale,
-                        centerY + offsets[offset + 1] * scale
-                    );
-                    context.rotate(angle);
-                    context.scale(ratio, ratio);
-                    context.setSourceSurface(mask, -width / 2, -height / 2);
+                // The surface holds every icon behind this one, so the gap is cut into all of them.
+                const gap = dilatedSilhouette(source, {centerX, centerY, ratio, angle}, radius, pixels);
+                if (gap) {
+                    context.setOperator(Cairo.Operator.DEST_OUT);
+                    Gdk.cairo_set_source_pixbuf(context, gap.pixbuf, gap.x, gap.y);
                     context.paint();
-                    context.restore();
+                    context.setOperator(Cairo.Operator.OVER);
                 }
-                context.setOperator(Cairo.Operator.OVER);
             }
 
             context.save();
