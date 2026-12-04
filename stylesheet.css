@@ -1188,7 +1188,7 @@
 }
 
 .simple-taskbar-preview-enhanced .simple-taskbar-preview-button {
-    padding: 5px 7px 7px;
+    padding: 6px 7px 7px;
 }
 
 .simple-taskbar-preview-enhanced .simple-taskbar-preview-content {
@@ -1197,13 +1197,28 @@
 
 .simple-taskbar-preview-enhanced .simple-taskbar-preview-title {
     min-width: 104px;
-    min-height: 26px;
-    padding: 0 31px 0 0;
+    padding: 3px 31px;
+    text-align: center;
 }
 
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media-row {
+    padding: 0;
+}
+
+/* The visible controls start 9px below their box (the padding of the buttons)
+   and end 2px above it. With the 12px the box keeps below its cards (its
+   padding and the room the scroll view reserves for its scrollbar), a 5px top
+   margin leaves equal space above and below the controls. */
 .simple-taskbar-preview-enhanced .simple-taskbar-preview-media {
-    padding: 2px 4px 4px;
+    margin-top: 5px;
+    padding: 0 4px;
     spacing: 3px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media-row
+    .simple-taskbar-preview-media {
+    margin-top: 0;
+    padding-bottom: 5px;
 }
 
 .simple-taskbar-preview-menu .simple-taskbar-preview-close-enhanced {

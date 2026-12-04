@@ -743,7 +743,12 @@ export class WindowPreviewController {
             column.add_child(preview);
             for (const entry of own) {
                 unplaced.delete(entry);
-                column.add_child(this._createMediaStrip(entry, item, preview._taskbarPreviewWidth));
+                const strip = this._createMediaStrip(entry, item, preview._taskbarPreviewWidth);
+                if (enhanced) {
+                    strip.y_expand = true;
+                    strip.y_align = Clutter.ActorAlign.CENTER;
+                }
+                column.add_child(strip);
             }
             previewBox.add_child(column);
         }
@@ -814,7 +819,7 @@ export class WindowPreviewController {
         });
         thumbnail.add_child(clone);
         if (enhanced) {
-            thumbnail.x_align = Clutter.ActorAlign.START;
+            thumbnail.x_align = Clutter.ActorAlign.CENTER;
             clipPreviewThumbnail(thumbnail, previewWidth, previewHeight);
         }
 
