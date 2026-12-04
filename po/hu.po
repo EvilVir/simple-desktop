@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:25+0100\n"
+"POT-Creation-Date: 2026-12-04 00:45+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -341,8 +341,8 @@ msgstr "Középre rendezett köteg"
 
 #: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:30
-msgid "Lead"
-msgstr "Vezető"
+msgid "First Icon with Counter"
+msgstr "Első ikon számlálóval"
 
 #: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:31
