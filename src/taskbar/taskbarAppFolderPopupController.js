@@ -1074,18 +1074,15 @@ export class TaskbarAppFolderPopupController {
         }
     }
 
-    // The icon is rendered at the largest size it is shown at, so scaled up
-    // icons stay sharp.
+    // At 100% the member keeps the raster the bar item asked for, so both draw
+    // the same artwork; larger scales enlarge that raster.
     _scaleMemberIcon(surface, item) {
-        const zoom = surface.hoverZoom
-            ? this._settings.get_int('app-folder-popup-hover-zoom') / 100
-            : 1;
-        const scale = surface.iconScale * zoom;
+        const scale = surface.iconScale;
         if (scale <= 1 || item._taskbarApp._simpleTaskbarMinimizedWindow)
             return;
 
         const size = this._taskbarController.getIconSize();
-        item._taskbarIcon.icon_size = Math.ceil(size * scale);
+        item._taskbarIcon.icon_size = Math.ceil(item._taskbarIcon.icon_size * scale);
         item._taskbarIcon.set_size(size, size);
     }
 
