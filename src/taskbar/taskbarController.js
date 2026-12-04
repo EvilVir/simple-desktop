@@ -208,6 +208,7 @@ export class TaskbarController {
             settings: this._settings,
             favorites: this._favorites,
             defaultFolderName: _('Folder'),
+            getInterestingWindows: app => this._getInterestingWindows(app),
         });
         this._entryModel = new TaskbarEntryModel({
             settings: this._settings,
@@ -223,6 +224,7 @@ export class TaskbarController {
             taskbarActor: this.actor,
             getAppItems: () => this._appItems(),
             getAppLabelWidth: () => this._appLabelWidth,
+            getInterestingWindows: app => this._getInterestingWindows(app),
             getIconSize: () => this._iconSize,
             getPanelHeight: () => this._panelHeight,
             showAppLabels: () => this._showAppLabels(),
@@ -1565,7 +1567,8 @@ export class TaskbarController {
         );
         setStylePseudoClass(button, 'selected', focused);
         const appFolderKey = isAppFolder
-            ? `${app.get_name()}|${app.getMemberIds().join(',')}`
+            ? `${app.get_name()}|${app.getMemberIds().join(',')}|` +
+                `${this._appearanceController.indicatorColors(item)?.join(',') ?? ''}`
             : '';
         const stateKey = `${focused}|${running}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}|${appFolderKey}`;
         if (!force && item._taskbarStateKey === stateKey)
@@ -1718,6 +1721,7 @@ export class TaskbarController {
         this._getPreviews().hide();
         if (suppressAnimations)
             this._shownInitially = false;
+        this._appFolderModel.refreshInactiveApps();
         for (const item of this.getItems()) {
             if (item._taskbarApp && (item._taskbarApp._simpleTaskbarLocation ||
                 item._taskbarApp._simpleTaskbarAppFolder))

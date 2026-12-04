@@ -30,6 +30,8 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-icon-padding',
     'app-folder-icon-cutout',
     'app-folder-icon-cutout-width',
+    'app-folder-icon-inactive-style',
+    'app-folder-icon-inactive-opacity',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
@@ -180,6 +182,31 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         };
         connectSettings(settings, 'changed::app-folder-icon-cutout', syncOutlineWidth);
         syncOutlineWidth();
+        addComboRow(iconGroup, settings, {
+            key: 'app-folder-icon-inactive-style',
+            title: _('Mark Inactive Apps'),
+            subtitle: _('How applications that are not running look while another one in the folder is running'),
+            choices: [
+                {value: 'none', label: _('None')},
+                {value: 'grayscale', label: _('Grayscale')},
+                {value: 'hide', label: _('Hide')},
+                {value: 'transparency', label: _('Transparency')},
+            ],
+        }, connectSettings);
+        const inactiveOpacityRow = addSliderRow(iconGroup, settings, {
+            key: 'app-folder-icon-inactive-opacity',
+            title: _('Inactive App Opacity'),
+            subtitle: _('How opaque applications that are not running are'),
+            lower: 10,
+            upper: 90,
+            unit: '%',
+        }, connectSettings);
+        const syncInactiveOpacity = () => {
+            inactiveOpacityRow.visible =
+                settings.get_string('app-folder-icon-inactive-style') === 'transparency';
+        };
+        connectSettings(settings, 'changed::app-folder-icon-inactive-style', syncInactiveOpacity);
+        syncInactiveOpacity();
         addColorRow(iconGroup, settings, {
             key: 'app-folder-icon-background-color',
             title: _('Background Color'),

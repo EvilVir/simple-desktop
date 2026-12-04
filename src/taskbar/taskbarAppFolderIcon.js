@@ -17,6 +17,8 @@ export const APP_FOLDER_ICON_SETTING_KEYS = [
     'app-folder-icon-padding',
     'app-folder-icon-cutout',
     'app-folder-icon-cutout-width',
+    'app-folder-icon-inactive-style',
+    'app-folder-icon-inactive-opacity',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
@@ -34,6 +36,7 @@ const OPAQUE_ALPHA = 128;
 const FAN_VISIBLE_TARGET = 0.4;
 const FAN_SPREAD_STEPS = 25;
 const FAN_SPREAD_STEP = 0.05;
+const INACTIVE_EFFECT = 'simple-taskbar-inactive-desaturate';
 const FULL_MASK = {n: 1, cells: new Uint8Array([1]), points: null};
 
 function slot(app, x, y, size, rotationZ = 0) {
@@ -422,6 +425,31 @@ function dilatedSilhouette(source, placement, radius, limit) {
     return {pixbuf, x: x0, y: y0};
 }
 
+// Same luminance weights as Clutter.DesaturateEffect, so both render paths agree.
+function grayPixbuf(pixbuf) {
+    const width = pixbuf.get_width();
+    const height = pixbuf.get_height();
+    const channels = pixbuf.get_n_channels();
+    const stride = pixbuf.get_rowstride();
+    const pixels = pixbuf.get_pixels();
+    const hasAlpha = pixbuf.get_has_alpha();
+    const bytes = new Uint8Array(width * height * 4);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const at = y * stride + x * channels;
+            const out = (y * width + x) * 4;
+            const value = Math.round(
+                0.299 * pixels[at] + 0.587 * pixels[at + 1] + 0.114 * pixels[at + 2]
+            );
+            bytes[out] = bytes[out + 1] = bytes[out + 2] = value;
+            bytes[out + 3] = hasAlpha ? pixels[at + 3] : 255;
+        }
+    }
+    return GdkPixbuf.Pixbuf.new_from_bytes(
+        GLib.Bytes.new(bytes), GdkPixbuf.Colorspace.RGB, true, 8, width, height, width * 4
+    );
+}
+
 function rgba(value, transparency) {
     const [parsed, color] = Cogl.Color.from_string(value);
     if (!parsed)
@@ -437,6 +465,8 @@ export function appFolderIconAppearance(settings) {
         padding: settings.get_int('app-folder-icon-padding') / 100,
         cutout: settings.get_boolean('app-folder-icon-cutout'),
         cutoutWidth: settings.get_double('app-folder-icon-cutout-width'),
+        inactiveStyle: settings.get_string('app-folder-icon-inactive-style'),
+        inactiveOpacity: settings.get_int('app-folder-icon-inactive-opacity') / 100,
         background: rgba(
             settings.get_string('app-folder-icon-background-color'),
             settings.get_int('app-folder-icon-background-transparency')
@@ -465,6 +495,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._iconSize = iconSize;
         this._appearance = appearance;
         this._apps = [];
+        this._inactive = new Set();
         this._slots = [];
         this._icons = [];
         this._badge = null;
@@ -529,12 +560,64 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             appearance.padding !== this._appearance.padding ||
             appearance.cutout !== this._appearance.cutout;
         const outlineChanged = appearance.cutoutWidth !== this._appearance.cutoutWidth;
+        const marksChanged = appearance.inactiveStyle !== this._appearance.inactiveStyle ||
+            appearance.inactiveOpacity !== this._appearance.inactiveOpacity;
         this._appearance = appearance;
         this._syncStyle();
         if (layoutChanged)
             this._rebuild();
+        else if (marksChanged)
+            this._applyMarks();
         else if (outlineChanged)
             this._queueCutout();
+    }
+
+    setInactiveApps(apps) {
+        if (apps.size === this._inactive.size &&
+            [...apps].every(app => this._inactive.has(app)))
+            return;
+
+        this._inactive = new Set(apps);
+        this._applyMarks();
+    }
+
+    // The mode of an inactive slot, or null for a slot that keeps its normal look.
+    _slotMark(index) {
+        const style = this._appearance.inactiveStyle;
+        if (style === 'none' || this._slots.length < 2 ||
+            !this._inactive.has(this._apps[this._slots[index].app]))
+            return null;
+
+        return style;
+    }
+
+    _markOpacity(mark) {
+        if (mark === 'hide')
+            return 0;
+
+        return mark === 'transparency' ? this._appearance.inactiveOpacity : 1;
+    }
+
+    // With the outline layer the real icons stay hidden and the layer draws
+    // the marks itself.
+    _applyMarks() {
+        if (this._cutoutLayer) {
+            this._queueCutout();
+            if (this._cutoutSurface)
+                return;
+        }
+
+        for (let index = 0; index < this._icons.length; index++) {
+            const icon = this._icons[index];
+            const mark = this._slotMark(index);
+            icon.opacity = Math.round(255 * this._markOpacity(mark));
+            if (mark === 'grayscale') {
+                if (!icon.get_effect(INACTIVE_EFFECT))
+                    icon.add_effect_with_name(INACTIVE_EFFECT, new Clutter.DesaturateEffect({factor: 1}));
+            } else {
+                icon.remove_effect_by_name(INACTIVE_EFFECT);
+            }
+        }
     }
 
     vfunc_get_preferred_width(_forHeight) {
@@ -667,6 +750,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this._syncBadgeFont();
             this.add_child(this._badge);
         }
+        this._applyMarks();
         this.queue_relayout();
     }
 
@@ -737,6 +821,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 alpha: pixbufAlpha(pixbuf),
                 width: pixbuf.get_width(),
                 height: pixbuf.get_height(),
+                gray: null,
             }
             : null;
         this._cutoutSources[index] = source;
@@ -762,7 +847,14 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 return;
             }
 
-            const {pixbuf, width, height} = source;
+            const mark = this._slotMark(index);
+            // A hidden icon neither paints nor cuts an outline into the icons behind it.
+            if (mark === 'hide')
+                continue;
+
+            source.gray ??= mark === 'grayscale' ? grayPixbuf(source.pixbuf) : null;
+            const {width, height} = source;
+            const pixbuf = mark === 'grayscale' ? source.gray : source.pixbuf;
             const ratio = extent / Math.max(width, height);
             const centerX = ((box.x1 + box.x2) / 2 - tileX) * scale;
             const centerY = ((box.y1 + box.y2) / 2 - tileY) * scale;
@@ -784,7 +876,10 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             context.rotate(angle);
             context.scale(ratio, ratio);
             Gdk.cairo_set_source_pixbuf(context, pixbuf, -width / 2, -height / 2);
-            context.paint();
+            if (mark === 'transparency')
+                context.paintWithAlpha(this._appearance.inactiveOpacity);
+            else
+                context.paint();
             context.restore();
         }
         context.$dispose();
