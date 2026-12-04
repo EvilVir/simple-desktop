@@ -19,6 +19,7 @@ export const APP_FOLDER_ICON_SETTING_KEYS = [
     'app-folder-icon-cutout-width',
     'app-folder-icon-inactive-style',
     'app-folder-icon-inactive-opacity',
+    'app-folder-icon-reorder',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
     'app-folder-icon-border-color',
@@ -467,6 +468,7 @@ export function appFolderIconAppearance(settings) {
         cutoutWidth: settings.get_double('app-folder-icon-cutout-width'),
         inactiveStyle: settings.get_string('app-folder-icon-inactive-style'),
         inactiveOpacity: settings.get_int('app-folder-icon-inactive-opacity') / 100,
+        reorder: settings.get_boolean('app-folder-icon-reorder'),
         background: rgba(
             settings.get_string('app-folder-icon-background-color'),
             settings.get_int('app-folder-icon-background-transparency')
