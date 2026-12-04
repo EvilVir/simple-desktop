@@ -168,6 +168,8 @@ class PreviewMediaStrip extends St.BoxLayout {
         this.add_child(buttons);
         this._timeline = new PreviewMediaTimeline(player);
         this.add_child(this._timeline);
+        this._timeline.connectObject('notify::visible', () => this._syncCompact(), this);
+        this._syncCompact();
         this.connect('notify::mapped', () => {
             if (this.mapped)
                 this._timeline.setActive(true);
@@ -213,6 +215,15 @@ class PreviewMediaStrip extends St.BoxLayout {
         });
         button.connect('clicked', onClicked);
         return button;
+    }
+
+    // Without the seek row the buttons are the last row, and their own padding
+    // leaves more room below the visible controls than the seek row does.
+    _syncCompact() {
+        if (this._timeline.visible)
+            this.remove_style_class_name('simple-taskbar-preview-media-compact');
+        else
+            this.add_style_class_name('simple-taskbar-preview-media-compact');
     }
 
     _syncPlayer() {
