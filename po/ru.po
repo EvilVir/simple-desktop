@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:44+0100\n"
+"POT-Creation-Date: 2026-12-04 00:13+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -339,8 +339,8 @@ msgstr "Стопка по центру"
 
 #: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:24
-msgid "Lead"
-msgstr "Главный"
+msgid "First Icon with Counter"
+msgstr "Первый значок со счётчиком"
 
 #: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:25

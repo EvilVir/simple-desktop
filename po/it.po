@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:44+0100\n"
+"POT-Creation-Date: 2026-12-04 00:13+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Italian\n"
@@ -342,8 +342,8 @@ msgstr "Pila centrale"
 
 #: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:24
-msgid "Lead"
-msgstr "Principale"
+msgid "First Icon with Counter"
+msgstr "Prima icona con contatore"
 
 #: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:25
@@ -394,7 +394,8 @@ msgstr "Clic sinistro"
 
 #: src/prefs/applicationFoldersDialog.js:183
 msgid "Runs when the folder is clicked with the left button"
-msgstr "Viene eseguita quando si fa clic sulla cartella con il pulsante sinistro"
+msgstr ""
+"Viene eseguita quando si fa clic sulla cartella con il pulsante sinistro"
 
 #: src/prefs/applicationFoldersDialog.js:187
 msgid "Long Left Click"
@@ -420,7 +421,8 @@ msgstr "Clic centrale"
 
 #: src/prefs/applicationFoldersDialog.js:201
 msgid "Runs when the folder is clicked with the middle button"
-msgstr "Viene eseguita quando si fa clic sulla cartella con il pulsante centrale"
+msgstr ""
+"Viene eseguita quando si fa clic sulla cartella con il pulsante centrale"
 
 #: src/prefs/applicationFoldersDialog.js:205
 msgid "Right Click"

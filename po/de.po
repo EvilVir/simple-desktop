@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:44+0100\n"
+"POT-Creation-Date: 2026-12-04 00:13+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -348,8 +348,8 @@ msgstr "Mittelstapel"
 
 #: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:24
-msgid "Lead"
-msgstr "Vorne"
+msgid "First Icon with Counter"
+msgstr "Erstes Symbol mit Zähler"
 
 #: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:25
@@ -400,7 +400,8 @@ msgstr "Linksklick"
 
 #: src/prefs/applicationFoldersDialog.js:183
 msgid "Runs when the folder is clicked with the left button"
-msgstr "Wird ausgeführt, wenn der Ordner mit der linken Maustaste angeklickt wird"
+msgstr ""
+"Wird ausgeführt, wenn der Ordner mit der linken Maustaste angeklickt wird"
 
 #: src/prefs/applicationFoldersDialog.js:187
 msgid "Long Left Click"
@@ -425,7 +426,8 @@ msgstr "Mittelklick"
 
 #: src/prefs/applicationFoldersDialog.js:201
 msgid "Runs when the folder is clicked with the middle button"
-msgstr "Wird ausgeführt, wenn der Ordner mit der mittleren Maustaste angeklickt wird"
+msgstr ""
+"Wird ausgeführt, wenn der Ordner mit der mittleren Maustaste angeklickt wird"
 
 #: src/prefs/applicationFoldersDialog.js:205
 msgid "Right Click"
@@ -433,7 +435,8 @@ msgstr "Rechtsklick"
 
 #: src/prefs/applicationFoldersDialog.js:206
 msgid "Runs when the folder is clicked with the right button"
-msgstr "Wird ausgeführt, wenn der Ordner mit der rechten Maustaste angeklickt wird"
+msgstr ""
+"Wird ausgeführt, wenn der Ordner mit der rechten Maustaste angeklickt wird"
 
 #: src/prefs/applicationFoldersDialog.js:210
 msgid "Hover"
