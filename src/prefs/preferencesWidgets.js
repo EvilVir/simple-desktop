@@ -320,25 +320,25 @@ export function createPanelOrderRow(settings, {
             changedKeys: [visibleKey],
         }
         : null);
-    const visibleButton = visibility
-        ? new Gtk.ToggleButton({
-            label: _('Visible'),
+    const visibleSwitch = visibility
+        ? new Gtk.Switch({
+            tooltip_text: _('Visible'),
             active: visibility.get(),
             valign: Gtk.Align.CENTER,
         })
         : null;
-    if (visibleButton) {
+    if (visibleSwitch) {
         let syncingVisibility = false;
         const syncVisibility = () => {
             const active = visibility.get();
-            if (visibleButton.active === active)
+            if (visibleSwitch.active === active)
                 return;
 
             syncingVisibility = true;
-            visibleButton.active = active;
+            visibleSwitch.active = active;
             syncingVisibility = false;
         };
-        visibleButton.connect('notify::active', widget => {
+        visibleSwitch.connect('notify::active', widget => {
             if (!syncingVisibility)
                 visibility.set(widget.active);
         });
@@ -350,15 +350,15 @@ export function createPanelOrderRow(settings, {
     row.add_prefix(moveBox);
     if (optionsButton)
         row.add_suffix(optionsButton);
-    if (visibleButton)
-        row.add_suffix(visibleButton);
+    if (visibleSwitch)
+        row.add_suffix(visibleSwitch);
     row.add_suffix(positionDropDown);
     row.activatable_widget = positionDropDown;
 
     return {
         row,
         positionDropDown,
-        visibleButton,
+        visibleSwitch,
         optionsButton,
         upButton,
         downButton,

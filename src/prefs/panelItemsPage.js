@@ -595,15 +595,15 @@ export function addPanelItemsPage({
         const clockActive = !windowsXpTheme && settings.get_boolean('clock-visible');
         panelOrderRows.get('clock').positionDropDown.sensitive = clockActive;
         clockOptionsButton.sensitive = clockActive;
-        panelOrderRows.get('start-button').visibleButton.sensitive =
+        panelOrderRows.get('start-button').visibleSwitch.sensitive =
             (startInPanel || (!dockMode && !defaultPanel)) &&
             !settings.get_boolean('windows-start-menu-enabled');
         startButtonOptionsButton.sensitive = !windowsXpTheme;
-        panelOrderRows.get('applications').visibleButton.sensitive =
+        panelOrderRows.get('applications').visibleSwitch.sensitive =
             (runningWindows || (!dockMode && !defaultPanel)) && !windowsXpTheme;
-        panelOrderRows.get('system-menu').visibleButton.sensitive =
+        panelOrderRows.get('system-menu').visibleSwitch.sensitive =
             !windowsXpTheme;
-        panelOrderRows.get('clock').visibleButton.sensitive =
+        panelOrderRows.get('clock').visibleSwitch.sensitive =
             !windowsXpTheme;
         panelOrderRows.get('activities').positionDropDown.sensitive =
             settings.get_boolean('activities-button-visible');
@@ -612,7 +612,7 @@ export function addPanelItemsPage({
         const focusedAppAvailable = !windowsXpTheme && !panelIsVertical(settings);
         const focusedAppVisible = focusedAppAvailable && settings.get_boolean('focused-app-visible');
         focusedAppModuleRow.sensitive = focusedAppAvailable;
-        panelOrderRows.get('focused-app').visibleButton.sensitive = focusedAppAvailable;
+        panelOrderRows.get('focused-app').visibleSwitch.sensitive = focusedAppAvailable;
         panelOrderRows.get('focused-app').positionDropDown.sensitive = focusedAppVisible;
         focusedAppOptionsButton.sensitive = focusedAppVisible;
         panelOrderRows.get('tray-overflow').positionDropDown.sensitive =
