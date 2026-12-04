@@ -17,12 +17,12 @@ export class HighlightBlurSurface extends NativeBlurSurface {
     }
 
     // A blur texture cannot have no size.
-    _syncGeometry() {
-        super._syncGeometry();
+    _syncGeometry(exact = false) {
+        super._syncGeometry(exact);
         if (!this._content)
             return;
 
-        const {width, height} = this._targetRect();
+        const {width, height} = this._appliedGeometry ?? {width: 0, height: 0};
         this._content.visible = width >= 1 && height >= 1;
     }
 
