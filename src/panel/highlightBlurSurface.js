@@ -9,9 +9,9 @@ export class HighlightBlurSurface extends NativeBlurSurface {
     enable() {
         super.enable();
         this._target.connectObject(
-            'notify::scale-x', () => this._syncGeometry(),
-            'notify::scale-y', () => this._syncGeometry(),
-            'notify::pivot-point', () => this._syncGeometry(),
+            'notify::scale-x', () => this._queueGeometry(),
+            'notify::scale-y', () => this._queueGeometry(),
+            'notify::pivot-point', () => this._queueGeometry(),
             this
         );
     }

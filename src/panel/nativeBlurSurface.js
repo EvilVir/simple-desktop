@@ -51,6 +51,7 @@ export class NativeBlurSurface {
         this._cornerRadius = 0;
         this._appliedGeometry = null;
         this._settleId = 0;
+        this._geometryLaterId = 0;
         this.actor = null;
     }
 
@@ -61,13 +62,13 @@ export class NativeBlurSurface {
         this._bindings = MIRRORED_PROPERTIES.map(property =>
             this._target.bind_property(property, this.actor, property, GObject.BindingFlags.SYNC_CREATE));
         this._target.connectObject(
-            'notify::allocation', () => this._syncGeometry(),
+            'notify::allocation', () => this._queueGeometry(),
             'notify::mapped', () => this._queueSync(),
             'style-changed', () => this._syncCornerRadius(),
             this
         );
-        this._parent.connectObject('notify::allocation', () => this._syncGeometry(), this);
-        this.actor.connectObject('notify::allocation', () => this._syncGeometry(), this);
+        this._parent.connectObject('notify::allocation', () => this._queueGeometry(), this);
+        this.actor.connectObject('notify::allocation', () => this._queueGeometry(), this);
         Main.layoutManager.connectObject('monitors-changed', () => {
             this._destroyContent();
             this._queueSync();
@@ -82,6 +83,10 @@ export class NativeBlurSurface {
 
     destroy({actorsDestroyed = false} = {}) {
         this._clearSettle();
+        if (this._geometryLaterId) {
+            global.compositor.get_laters().remove(this._geometryLaterId);
+            this._geometryLaterId = 0;
+        }
         if (this._syncLaterId) {
             global.compositor.get_laters().remove(this._syncLaterId);
             this._syncLaterId = 0;
@@ -225,6 +230,23 @@ export class NativeBlurSurface {
     _targetRect() {
         const box = this._target.get_allocation_box();
         return {x: box.x1, y: box.y1, width: box.get_width(), height: box.get_height(), scale: 1};
+    }
+
+    // Resizing the content while Clutter allocates leaves the actors around it
+    // waiting for an allocation, which they are then asked to update their
+    // stage views in, so the change is applied just before the next redraw.
+    _queueGeometry() {
+        if (this._geometryLaterId)
+            return;
+
+        this._geometryLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._geometryLaterId = 0;
+                this._syncGeometry();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
     }
 
     _clearSettle() {
