@@ -66,26 +66,29 @@ export function killProcesses(pids) {
     }
 }
 
+function setItemChecked(item, checked) {
+    item.setOrnament(
+        checked ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE
+    );
+}
+
 export class WindowManagementMenuItem {
     constructor({getWindows, onChanged}) {
         this._getWindows = getWindows;
         this._onChanged = onChanged;
-        this._syncing = false;
         this._trackedWindows = new Set();
 
         this.item = new PopupMenu.PopupSubMenuMenuItem(
             _('Window management')
         );
         const subMenu = this.item.menu;
-        this._alwaysOnTopItem = new PopupMenu.PopupSwitchMenuItem(
-            _('Always on Top'),
-            false
+        this._alwaysOnTopItem = new PopupMenu.PopupMenuItem(
+            _('Always on Top')
         );
-        this._alwaysOnTopItem.connect('toggled', (_item, state) => {
-            if (this._syncing)
-                return;
-
-            for (const window of this._getWindows()) {
+        this._alwaysOnTopItem.connect('activate', () => {
+            const windows = this._getWindows();
+            const state = !windows.every(window => window.is_above());
+            for (const window of windows) {
                 if (state)
                     window.make_above();
                 else
@@ -94,18 +97,13 @@ export class WindowManagementMenuItem {
         });
         subMenu.addMenuItem(this._alwaysOnTopItem);
 
-        this._alwaysOnVisibleWorkspaceItem = new PopupMenu.PopupSwitchMenuItem(
-            _('Always on Visible Workspace'),
-            false
+        this._alwaysOnVisibleWorkspaceItem = new PopupMenu.PopupMenuItem(
+            _('Always on Visible Workspace')
         );
-        this._alwaysOnVisibleWorkspaceItem.connect('toggled', (_item, state) => {
-            if (this._syncing)
-                return;
-
-            for (const window of this._getWindows()) {
-                if (!canStick(window))
-                    continue;
-
+        this._alwaysOnVisibleWorkspaceItem.connect('activate', () => {
+            const windows = this._getWindows().filter(canStick);
+            const state = !windows.every(window => window.is_on_all_workspaces());
+            for (const window of windows) {
                 if (state)
                     window.stick();
                 else
@@ -137,17 +135,17 @@ export class WindowManagementMenuItem {
         }
 
         const workspaceWindows = windows.filter(canStick);
-        this._syncing = true;
-        this._alwaysOnTopItem.setToggleState(
+        setItemChecked(
+            this._alwaysOnTopItem,
             windows.every(window => window.is_above())
         );
         this._alwaysOnVisibleWorkspaceItem.visible =
             workspaceWindows.length > 0;
-        this._alwaysOnVisibleWorkspaceItem.setToggleState(
+        setItemChecked(
+            this._alwaysOnVisibleWorkspaceItem,
             workspaceWindows.length > 0 &&
             workspaceWindows.every(window => window.is_on_all_workspaces())
         );
-        this._syncing = false;
         this._moveRightItem.visible = windows.some(window =>
             neighborWorkspaceIndex(window, WORKSPACE_RIGHT) >= 0);
         this._moveLeftItem.visible = windows.some(window =>
