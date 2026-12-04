@@ -96,7 +96,16 @@ export class PanelTaskbarCore {
             getPositionActor,
             item => this.taskbarController.getHoverAnimationEnlargedIconRect(item),
             (item, contains) =>
-                this.taskbarController.setHoverAnimationPreviewLock(item, contains)
+                this.taskbarController.setHoverAnimationPreviewLock(item, contains),
+            {
+                getStackBase: () => this.taskbarController.getHoverAnimationCloneHost(),
+                handleInput: (item, clone, event) =>
+                    this.taskbarController.handleItemCopyEvent(item, clone, event),
+                makeDraggable: (item, clone) =>
+                    this.taskbarController.makeItemCloneDraggable(item, clone),
+                isDragging: clone => this.taskbarController.isItemCloneDragging(clone),
+                release: clone => this.taskbarController.releaseItemCloneDraggable(clone, true),
+            }
         );
         this.startButtonController = new StartButtonController({
             extensionDir,

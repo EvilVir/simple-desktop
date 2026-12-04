@@ -67,6 +67,10 @@ export class TaskbarHoverAnimationCloneController {
         Main.uiGroup.add_child(this._host);
     }
 
+    get host() {
+        return this._host;
+    }
+
     hasClones() {
         return this._clones.size > 0;
     }

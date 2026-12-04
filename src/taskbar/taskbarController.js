@@ -398,22 +398,56 @@ export class TaskbarController {
                 onExtentsChanged: (before, after) =>
                     this._onHoverAnimationExtentsChanged(before, after),
                 onCloneButtonPress: (item, event) =>
-                    dispatchItemButtonPress(event, {
-                        modifierClick: actionKey => this.handleItemModifierClick(item, actionKey),
-                        middleClick: shifted => this.handleItemMiddleClick(item, shifted),
-                        secondaryClick: () => this.handleItemSecondaryClick(item),
-                        primaryPress: pressEvent =>
-                            this._itemInteractionController.beginPrimaryPress(item, pressEvent),
-                    }),
+                    this._handleCloneButtonPress(item, event),
                 onCloneActivate: item => this.activateItem(item),
-                onCloneScroll: (item, event) => {
-                    const interaction = this._getPanelInteractionController();
-                    if (!interaction)
-                        return Clutter.EVENT_PROPAGATE;
-
-                    return interaction.handleTargetedEvent(item, event);
-                },
+                onCloneScroll: (item, event) => this._handleCloneScroll(item, event),
             });
+    }
+
+    _handleCloneButtonPress(item, event) {
+        return dispatchItemButtonPress(event, {
+            modifierClick: actionKey => this.handleItemModifierClick(item, actionKey),
+            middleClick: shifted => this.handleItemMiddleClick(item, shifted),
+            secondaryClick: () => this.handleItemSecondaryClick(item),
+            primaryPress: pressEvent =>
+                this._itemInteractionController.beginPrimaryPress(item, pressEvent),
+        });
+    }
+
+    _handleCloneScroll(item, event) {
+        const interaction = this._getPanelInteractionController();
+        if (!interaction)
+            return Clutter.EVENT_PROPAGATE;
+
+        return interaction.handleTargetedEvent(item, event);
+    }
+
+    // Input of a copy of the item's icon that a window preview draws above
+    // itself, handled as the item's own.
+    handleItemCopyEvent(item, clone, event) {
+        switch (event.type()) {
+        case Clutter.EventType.BUTTON_PRESS: {
+            const result = this._handleCloneButtonPress(item, event);
+            if (event.get_button() === Clutter.BUTTON_PRIMARY)
+                clone._taskbarPressConsumed = result === Clutter.EVENT_STOP;
+            return result;
+        }
+        case Clutter.EventType.BUTTON_RELEASE:
+            if (event.get_button() !== Clutter.BUTTON_PRIMARY || this.isDragging)
+                return Clutter.EVENT_PROPAGATE;
+
+            if (!clone._taskbarPressConsumed)
+                this.activateItem(item);
+            clone._taskbarPressConsumed = false;
+            return Clutter.EVENT_STOP;
+        case Clutter.EventType.SCROLL:
+            return this._handleCloneScroll(item, event);
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    getHoverAnimationCloneHost() {
+        return this._iconHoverAnimationController?.getCloneHost() ?? null;
     }
 
     get _showDesktopItem() {
