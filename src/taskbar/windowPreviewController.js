@@ -567,9 +567,12 @@ export class WindowPreviewController {
 
     _destroyPreviewMenu(menu) {
         const anchor = menu._taskbarPreviewAnchor;
+        const top = menu._taskbarPreviewTop;
         menu._taskbarPreviewAnchor = null;
+        menu._taskbarPreviewTop = null;
         menu.destroy();
         anchor?.destroy();
+        top?.destroy();
     }
 
     // The box is positioned against an invisible actor that mirrors the live
@@ -578,6 +581,8 @@ export class WindowPreviewController {
     _createAnchor() {
         const anchor = new St.Widget({opacity: 0, reactive: false});
         Main.uiGroup.add_child(anchor);
+        // It must not be the topmost actor under the pointer.
+        Main.uiGroup.set_child_below_sibling(anchor, null);
         return anchor;
     }
 
@@ -590,10 +595,55 @@ export class WindowPreviewController {
         return extentsRect(item._taskbarIconContainer ?? item._taskbarIcon);
     }
 
+    // A folder popup member is drawn again above its preview, which sits
+    // above the popup background, so the icon is never covered by the box.
+    _syncTopClone(menu, item) {
+        const source = item._taskbarAppFolderTopSource?.();
+        let clone = menu._taskbarPreviewTop;
+        if (!source) {
+            clone?.hide();
+            return;
+        }
+
+        if (!clone) {
+            clone = new Clutter.Clone({reactive: true});
+            clone.connect('button-press-event', () => Clutter.EVENT_STOP);
+            clone.connect('button-release-event', (_actor, event) => {
+                if (event.get_button() === Clutter.BUTTON_PRIMARY)
+                    item._taskbarAppFolderActivate?.();
+                return Clutter.EVENT_STOP;
+            });
+            // The copy hides the member from the pointer, so it keeps the
+            // preview open instead of the member's own hover.
+            clone.connect('enter-event', () => {
+                if (this._previewItem === item)
+                    this._clearTimeout('_previewCloseId');
+                return Clutter.EVENT_PROPAGATE;
+            });
+            clone.connect('leave-event', () => {
+                if (this._previewItem === item)
+                    this.scheduleClose();
+                return Clutter.EVENT_PROPAGATE;
+            });
+            Main.uiGroup.add_child(clone);
+            menu._taskbarPreviewTop = clone;
+            this._stackPreview(menu, item);
+        }
+        const {x1, y1, x2, y2} = extentsRect(source);
+        if (clone.source !== source)
+            clone.set_source(source);
+        clone.set_position(x1, y1);
+        clone.set_size(x2 - x1, y2 - y1);
+        clone.show();
+    }
+
     _syncAnchor(menu, item) {
         const anchor = menu._taskbarPreviewAnchor;
         if (!anchor || !item.mapped)
             return false;
+
+        if (item._taskbarAppFolderTopSource)
+            this._syncTopClone(menu, item);
 
         const {x1, y1, x2, y2} = this._enlargedIconRect(item);
         const last = menu._taskbarPreviewAnchorRect;
@@ -608,13 +658,15 @@ export class WindowPreviewController {
         return true;
     }
 
-    // The bar panel stays above its preview. A folder popup and its member
-    // icons stay above the preview of a member.
+    // The bar panel stays above its preview. The preview of a folder popup
+    // member sits above the popup background and below the member icon.
     _stackPreview(menu, item) {
         const popup = item._taskbarAppFolderPopupActor?.();
-        if (popup?.get_parent() === Main.uiGroup)
-            Main.uiGroup.set_child_below_sibling(menu.actor, popup);
-        else
+        if (popup?.get_parent() === Main.uiGroup) {
+            Main.uiGroup.set_child_above_sibling(menu.actor, popup);
+            if (menu._taskbarPreviewTop)
+                Main.uiGroup.set_child_above_sibling(menu._taskbarPreviewTop, menu.actor);
+        } else
             menu.actor.get_parent().set_child_below_sibling(menu.actor, this._getPositionActor());
     }
 
@@ -730,7 +782,9 @@ export class WindowPreviewController {
         const [x, y] = global.get_pointer();
         const actor = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
         const menuActor = item._taskbarButton._taskbarPreviewMenu?.actor;
+        const top = item._taskbarButton._taskbarPreviewMenu?._taskbarPreviewTop;
         return item.contains(actor) || menuActor?.contains(actor) === true ||
+            (top && actor === top) ||
             this._volumeStrip?.volumePopover.contains(actor) === true;
     }
 

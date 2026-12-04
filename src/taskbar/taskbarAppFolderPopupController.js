@@ -497,7 +497,7 @@ export class TaskbarAppFolderPopupController {
                 button._taskbarMenu,
                 button._taskbarPreviewMenu,
             ]) {
-                if (menu && contains(menu.actor))
+                if (menu && (contains(menu.actor) || contains(menu._taskbarPreviewTop)))
                     return true;
             }
         }
@@ -597,6 +597,12 @@ export class TaskbarAppFolderPopupController {
             item._taskbarAppFolderPopupActor = () => surface.wrapper;
             item._taskbarAppFolderIconRect = () =>
                 this._memberIconRect(surface, item);
+            item._taskbarAppFolderTopSource = () => {
+                const source = surface.raised.get(item)?.container ?? item._taskbarSlot;
+                return surface === this._surface && source?.get_stage() ? source : null;
+            };
+            item._taskbarAppFolderActivate = () =>
+                this._taskbarController.activateItem(item);
             item._taskbarAppFolderTooltipRect = () =>
                 this._memberTooltipRect(surface, item);
             item._taskbarAppFolderReleaseHover = () => {
@@ -1668,6 +1674,8 @@ export class TaskbarAppFolderPopupController {
             }
             item._taskbarAppFolderPopupActor = null;
             item._taskbarAppFolderIconRect = null;
+            item._taskbarAppFolderTopSource = null;
+            item._taskbarAppFolderActivate = null;
             item._taskbarAppFolderReleaseHover = null;
             item._taskbarAppFolderTooltipRect = null;
             this._taskbarController.destroyAppFolderMemberItem(item);
