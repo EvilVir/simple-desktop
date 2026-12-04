@@ -95,6 +95,10 @@ class RoutedSettings {
         return this._target(key).set_boolean(key, value);
     }
 
+    set_double(key, value) {
+        return this._target(key).set_double(key, value);
+    }
+
     set_string(key, value) {
         return this._target(key).set_string(key, value);
     }

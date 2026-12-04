@@ -1388,7 +1388,7 @@
       <summary>Cut transparent outlines around overlapping application folder icons</summary>
     </key>
     <key name="app-folder-icon-cutout-width" type="d">
-      <range min="0.25" max="2.0"/>
+      <range min="0.25" max="12.0"/>
       <default>0.75</default>
       <summary>Width of the application folder icon outline in logical pixels</summary>
     </key>
