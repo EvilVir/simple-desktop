@@ -16,6 +16,7 @@ import {
     WindowManagementMenuItem,
     killProcessIds,
     killProcesses,
+    setItemChecked,
 } from './taskbarWindowManagement.js';
 
 export class TaskbarAppMenu extends AppMenu {

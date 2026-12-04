@@ -66,7 +66,7 @@ export function killProcesses(pids) {
     }
 }
 
-function setItemChecked(item, checked) {
+export function setItemChecked(item, checked) {
     item.setOrnament(
         checked ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE
     );
