@@ -264,6 +264,7 @@ export class TaskbarIconHoverAnimationController {
         this._trackedItems = null;
         this._cursorTracker = null;
         this._viewport = null;
+        global.stage.disconnectObject(this);
         this._popupLock = null;
         this._previewLock = null;
         this._lastTrackedPoint = null;
@@ -357,14 +358,42 @@ export class TaskbarIconHoverAnimationController {
     // inside the preview.
     setPreviewLock(item, contains) {
         this._previewLock = {item, contains};
+        // The preview's icon copy covers the bar item, so once the pointer is
+        // on the copy the bar sees neither motion nor a leave when it goes on.
+        global.stage.connectObject(
+            'captured-event', (_stage, event) => this._onPreviewPointerEvent(event), this);
     }
 
     clearPreviewLock() {
+        global.stage.disconnectObject(this);
         if (!this._previewLock)
             return;
 
         this._previewLock = null;
         this.syncPopupLock();
+    }
+
+    _onPreviewPointerEvent(event) {
+        if (event.type() !== Clutter.EventType.MOTION || !this._viewport)
+            return Clutter.EVENT_PROPAGATE;
+
+        const type = this._settingsController.getAnimationType();
+        if (!type || type === APP_ICON_HOVER_ANIMATION.MAGNIFY ||
+            type === APP_ICON_HOVER_ANIMATION.SIMPLE || this._animator.isDragging())
+            return Clutter.EVENT_PROPAGATE;
+
+        const [pointerX, pointerY] = event.get_coords();
+        if (this._lockedPointer(pointerX, pointerY))
+            return Clutter.EVENT_PROPAGATE;
+
+        if (this._isPointerInPreviewRegion(pointerX, pointerY, true))
+            return Clutter.EVENT_PROPAGATE;
+
+        if (this._isPointerInMagnifyZone(pointerX, pointerY))
+            this._trackPointer(pointerX, pointerY);
+        else
+            this._animator.dropAnimations();
+        return Clutter.EVENT_PROPAGATE;
     }
 
     // Called for pointer motion outside the bar, which the bar never sees.
@@ -606,14 +635,26 @@ export class TaskbarIconHoverAnimationController {
         if (this._cloneController.containsPoint(pointerX, pointerY, padding, highlightShown))
             return true;
 
+        return this._isPointerInPreviewRegion(pointerX, pointerY);
+    }
+
+    // The icon, the preview body and the gap between them.
+    _isPointerInPreviewRegion(pointerX, pointerY, includeEnds = false) {
+        const padding = MAGNIFIED_ICON_HIT_PADDING;
         const preview = this._getOpenPreview();
         if (!preview)
             return false;
 
+        const highlightShown = taskbarItemHighlightTest(this._settings);
         const bodyRect = extentsRect(preview.body.get_transformed_extents());
         const iconRect = this._cloneController.getIconRect(preview.item,
             highlightShown(preview.item)) ??
             extentsRect(preview.item.get_transformed_extents());
+        const within = rect => pointerX >= rect.x1 && pointerX < rect.x2 &&
+            pointerY >= rect.y1 && pointerY < rect.y2;
+        if (includeEnds && (within(bodyRect) || within(iconRect)))
+            return true;
+
         const corridor = {
             x1: Math.min(bodyRect.x1, iconRect.x1) - padding,
             y1: Math.min(bodyRect.y1, iconRect.y1) - padding,
