@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 03:10+0100\n"
+"POT-Creation-Date: 2026-12-03 02:49+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -24,7 +24,7 @@ msgstr ""
 msgid "Show desktop"
 msgstr "Afficher le bureau"
 
-#: src/overflow/applicationOverflowController.js:555
+#: src/overflow/applicationOverflowController.js:540
 msgid "Application overflow"
 msgstr "Débordement des applications"
 
@@ -999,18 +999,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "Choisir l’animation affichée lors d’un clic sur une application"
 
 #: src/prefs/applicationInteractionGroup.js:215
-#: src/prefs/panelPreferenceRows.js:290
+#: src/prefs/panelPreferenceRows.js:292
 msgid "Switch Workspace"
 msgstr "Changer d’espace de travail"
 
 #: src/prefs/applicationInteractionGroup.js:219
-#: src/prefs/panelPreferenceRows.js:294
+#: src/prefs/panelPreferenceRows.js:296
 msgid "Cycle Windows"
 msgstr "Parcourir les fenêtres"
 
 #: src/prefs/applicationInteractionGroup.js:223
 #: src/prefs/applicationInteractionGroup.js:342
-#: src/prefs/panelPreferenceRows.js:302
+#: src/prefs/panelPreferenceRows.js:304
 msgid "Do Nothing"
 msgstr "Ne rien faire"
 
@@ -1019,7 +1019,7 @@ msgid "Scroll App/Icon Action"
 msgstr "Action de défilement sur l’application ou l’icône"
 
 #: src/prefs/applicationInteractionGroup.js:250
-#: src/prefs/panelPreferenceRows.js:265
+#: src/prefs/panelPreferenceRows.js:267
 msgid "Scroll Delay"
 msgstr "Délai de défilement"
 
@@ -1104,28 +1104,28 @@ msgstr "Valeur par défaut de GNOME"
 msgid "Magic Lamp"
 msgstr "Lampe magique"
 
-#: src/prefs/classicHighlightDialog.js:84
-#: src/prefs/classicHighlightDialog.js:95
+#: src/prefs/classicHighlightDialog.js:85
+#: src/prefs/classicHighlightDialog.js:96
 msgid "Highlight Options"
 msgstr "Options de surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:108
+#: src/prefs/classicHighlightDialog.js:109
 msgid "Highlight Size"
 msgstr "Taille de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:110
+#: src/prefs/classicHighlightDialog.js:111
 msgid "Set how far the highlight reaches across the panel"
 msgstr "Définir jusqu’où la surbrillance s’étend sur le panneau"
 
-#: src/prefs/classicHighlightDialog.js:120
+#: src/prefs/classicHighlightDialog.js:121
 msgid "Highlight Border Radius"
 msgstr "Rayon des coins de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:121
+#: src/prefs/classicHighlightDialog.js:122
 msgid "Border radius in pixels"
 msgstr "Rayon des angles en pixels"
 
-#: src/prefs/classicHighlightDialog.js:128
+#: src/prefs/classicHighlightDialog.js:129
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
@@ -1133,101 +1133,129 @@ msgstr ""
 "Limiter la surbrillance à l’icône et à l’indicateur d’exécution au lieu de "
 "l’adapter à l’épaisseur du panneau"
 
-#: src/prefs/classicHighlightDialog.js:132
+#: src/prefs/classicHighlightDialog.js:133
 msgid "Fit Highlight to Icon"
 msgstr "Adapter la surbrillance à l’icône"
 
-#: src/prefs/classicHighlightDialog.js:143
+#: src/prefs/classicHighlightDialog.js:144
 msgid "Custom Highlight Thickness"
 msgstr "Épaisseur de surbrillance personnalisée"
 
-#: src/prefs/classicHighlightDialog.js:145
+#: src/prefs/classicHighlightDialog.js:146
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr ""
 "Conserver une taille fixe pour la surbrillance au lieu de suivre l’épaisseur "
 "du panneau"
 
-#: src/prefs/classicHighlightDialog.js:147
+#: src/prefs/classicHighlightDialog.js:148
 msgid "Highlight Thickness"
 msgstr "Épaisseur de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:149
 msgid "Size across the panel in pixels"
 msgstr "Taille en travers du panneau en pixels"
 
-#: src/prefs/classicHighlightDialog.js:161
+#: src/prefs/classicHighlightDialog.js:162
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr "Sans effet tant que l’épaisseur du panneau suit la taille des icônes"
 
-#: src/prefs/classicHighlightDialog.js:185
+#: src/prefs/classicHighlightDialog.js:186
 msgid "Custom Highlight Length"
 msgstr "Longueur de surbrillance personnalisée"
 
-#: src/prefs/classicHighlightDialog.js:187
+#: src/prefs/classicHighlightDialog.js:188
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr ""
 "Étendre la surbrillance le long du panneau au-delà de l’icône d’application"
 
-#: src/prefs/classicHighlightDialog.js:189
+#: src/prefs/classicHighlightDialog.js:190
 msgid "Highlight Length"
 msgstr "Longueur de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Size along the panel in pixels"
 msgstr "Taille le long du panneau en pixels"
 
-#: src/prefs/classicHighlightDialog.js:200
+#: src/prefs/classicHighlightDialog.js:201
 msgid "Hover Highlight"
 msgstr "Surbrillance au survol"
 
-#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:202
 msgid "Customize the hover and pressed highlight"
 msgstr "Personnaliser la surbrillance au survol et au clic"
 
-#: src/prefs/classicHighlightDialog.js:205
+#: src/prefs/classicHighlightDialog.js:206
 msgid "Highlight Hovering Application Icons"
 msgstr "Mettre en surbrillance les icônes d’application survolées"
 
-#: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/classicHighlightDialog.js:216
 msgid "Hover Highlight Color"
 msgstr "Couleur de surbrillance au survol"
 
-#: src/prefs/classicHighlightDialog.js:224
+#: src/prefs/classicHighlightDialog.js:225
 msgid "Pressed Highlight Color"
 msgstr "Couleur de surbrillance à l’appui"
 
-#: src/prefs/classicHighlightDialog.js:230
+#: src/prefs/classicHighlightDialog.js:231
 msgid "Focused Application Highlight"
 msgstr "Surbrillance de l’application active"
 
-#: src/prefs/classicHighlightDialog.js:231
+#: src/prefs/classicHighlightDialog.js:232
 msgid "Customize the highlight for the focused application"
 msgstr "Personnaliser la surbrillance de l’application active"
 
-#: src/prefs/classicHighlightDialog.js:235
+#: src/prefs/classicHighlightDialog.js:236
 msgid "Highlight the Focused Application"
 msgstr "Mettre en surbrillance l’application active"
 
-#: src/prefs/classicHighlightDialog.js:242
+#: src/prefs/classicHighlightDialog.js:243
 msgid "Use Icon Dominant Color"
 msgstr "Utiliser la couleur dominante de l’icône"
 
-#: src/prefs/classicHighlightDialog.js:250
+#: src/prefs/classicHighlightDialog.js:251
 msgid "Custom Focus Highlight Color"
 msgstr "Couleur personnalisée de la surbrillance active"
 
-#: src/prefs/classicHighlightDialog.js:260
+#: src/prefs/classicHighlightDialog.js:261
 msgid "Focus Highlight Opacity"
 msgstr "Opacité de la surbrillance active"
 
-#: src/prefs/classicHighlightDialog.js:261
+#: src/prefs/classicHighlightDialog.js:262
 msgid "Opacity percentage"
 msgstr "Pourcentage d’opacité"
 
-#: src/prefs/classicHighlightDialog.js:277
+#: src/prefs/classicHighlightDialog.js:278
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "Passer au style de surbrillance Classique pour utiliser ce réglage"
+
+#: src/prefs/classicHighlightDialog.js:282
+msgid "Highlight Blur"
+msgstr "Flou de la surbrillance"
+
+#: src/prefs/classicHighlightDialog.js:283
+msgid "Blur the background behind the hover and focus highlights"
+msgstr "Floute l’arrière-plan derrière les surbrillances de survol et de focus"
+
+#: src/prefs/classicHighlightDialog.js:287
+msgid "Blur Highlights"
+msgstr "Flouter les surbrillances"
+
+#: src/prefs/classicHighlightDialog.js:288
+msgid ""
+"Frost the area behind each highlight. Best with a translucent highlight "
+"color."
+msgstr ""
+"Donne un aspect dépoli à la zone derrière chaque surbrillance. Idéal avec "
+"une couleur de surbrillance translucide."
+
+#: src/prefs/classicHighlightDialog.js:296
+msgid "Highlight Blur Amount"
+msgstr "Intensité du flou de la surbrillance"
+
+#: src/prefs/classicHighlightDialog.js:297 src/prefs/panelPreferenceRows.js:126
+msgid "Higher values blur more"
+msgstr "Des valeurs plus élevées floutent davantage"
 
 #: src/prefs/clockDialog.js:20
 msgid "Clock Options"
@@ -2264,13 +2292,17 @@ msgstr "Flou natif"
 msgid ""
 "Blur the background behind the Dock without Blur My Shell. Visible only when "
 "transparency is enabled."
-msgstr "Floute l’arrière-plan derrière le Dock sans Blur My Shell. Visible uniquement lorsque la transparence est activée."
+msgstr ""
+"Floute l’arrière-plan derrière le Dock sans Blur My Shell. Visible "
+"uniquement lorsque la transparence est activée."
 
 #: src/prefs/panelPreferenceRows.js:110
 msgid ""
 "Blur the background behind the taskbar without Blur My Shell. Visible only "
 "when transparency is enabled."
-msgstr "Floute l’arrière-plan derrière la barre des tâches sans Blur My Shell. Visible uniquement lorsque la transparence est activée."
+msgstr ""
+"Floute l’arrière-plan derrière la barre des tâches sans Blur My Shell. "
+"Visible uniquement lorsque la transparence est activée."
 
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
@@ -2278,7 +2310,9 @@ msgstr "Mode de flou"
 
 #: src/prefs/panelPreferenceRows.js:116
 msgid "Static blur is computed once and uses the least resources."
-msgstr "Le flou statique est calculé une seule fois et consomme le moins de ressources."
+msgstr ""
+"Le flou statique est calculé une seule fois et consomme le moins de "
+"ressources."
 
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
@@ -2292,60 +2326,56 @@ msgstr "Dynamique (fenêtres derrière incluses)"
 msgid "Blur Amount"
 msgstr "Intensité du flou"
 
-#: src/prefs/panelPreferenceRows.js:126
-msgid "Higher values blur more"
-msgstr "Des valeurs plus élevées floutent davantage"
-
-#: src/prefs/panelPreferenceRows.js:159
+#: src/prefs/panelPreferenceRows.js:161
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Utiliser une couleur choisie au lieu de celle du thème clair ou sombre"
 
-#: src/prefs/panelPreferenceRows.js:183
+#: src/prefs/panelPreferenceRows.js:185
 msgid "Choose how the gradient flows"
 msgstr "Choisir l’orientation du dégradé"
 
-#: src/prefs/panelPreferenceRows.js:185
+#: src/prefs/panelPreferenceRows.js:187
 msgid "Vertical"
 msgstr "Vertical"
 
-#: src/prefs/panelPreferenceRows.js:186
+#: src/prefs/panelPreferenceRows.js:188
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/prefs/panelPreferenceRows.js:194
+#: src/prefs/panelPreferenceRows.js:196
 msgid "White"
 msgstr "Blanc"
 
-#: src/prefs/panelPreferenceRows.js:195
+#: src/prefs/panelPreferenceRows.js:197
 msgid "Black"
 msgstr "Noir"
 
-#: src/prefs/panelPreferenceRows.js:230
+#: src/prefs/panelPreferenceRows.js:232
 msgid "Borders"
 msgstr "Bordures"
 
-#: src/prefs/panelPreferenceRows.js:231
+#: src/prefs/panelPreferenceRows.js:233
 msgid "Choose whether to show a border in light and dark themes"
 msgstr ""
 "Choisir d’afficher ou non une bordure dans les thèmes clairs et sombres"
 
-#: src/prefs/panelPreferenceRows.js:235
+#: src/prefs/panelPreferenceRows.js:237
 msgid "Show Border in Dark Mode"
 msgstr "Afficher la bordure en mode sombre"
 
-#: src/prefs/panelPreferenceRows.js:240
+#: src/prefs/panelPreferenceRows.js:242
 msgid "Show Border in Light Mode"
 msgstr "Afficher la bordure en mode clair"
 
-#: src/prefs/panelPreferenceRows.js:258
+#: src/prefs/panelPreferenceRows.js:260
 msgid "Scroll Action"
 msgstr "Action de défilement"
 
-#: src/prefs/panelPreferenceRows.js:273
+#: src/prefs/panelPreferenceRows.js:275
 msgid "Ignore Natural Scrolling"
 msgstr "Ignorer le défilement naturel"
 
-#: src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:276
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -2353,7 +2383,7 @@ msgstr ""
 "Utiliser le défilement traditionnel sur la barre des tâches, le Dock, les "
 "aperçus de fenêtres, l’icône du volume et les curseurs des paramètres rapides"
 
-#: src/prefs/panelPreferenceRows.js:298
+#: src/prefs/panelPreferenceRows.js:300
 msgid "Change Volume"
 msgstr "Modifier le volume"
 
@@ -2586,7 +2616,7 @@ msgid "GNOME workspace overview button"
 msgstr "Bouton de l’aperçu des espaces de travail GNOME"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:858
+#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:860
 msgid "Applications"
 msgstr "Applications"
 
@@ -3925,34 +3955,34 @@ msgstr "Supprimer le dossier"
 msgid "Open All"
 msgstr "Tout ouvrir"
 
-#: src/startMenu/startMenuController.js:512
+#: src/startMenu/startMenuController.js:505
 msgid "Search"
 msgstr "Rechercher"
 
-#: src/startMenu/startMenuController.js:874
-#: src/startMenu/startMenuController.js:982
+#: src/startMenu/startMenuController.js:860
+#: src/startMenu/startMenuController.js:968
 msgid "Pinned"
 msgstr "Épinglées"
 
-#: src/startMenu/startMenuController.js:879
-#: src/startMenu/startMenuController.js:1077
+#: src/startMenu/startMenuController.js:865
+#: src/startMenu/startMenuController.js:1063
 msgid "All apps"
 msgstr "Toutes les applications"
 
-#: src/startMenu/startMenuController.js:893
+#: src/startMenu/startMenuController.js:879
 msgid "Back"
 msgstr "Retour"
 
-#: src/startMenu/startMenuController.js:1055
-#: src/panel/folderMenuController.js:261
+#: src/startMenu/startMenuController.js:1041
+#: src/panel/folderMenuController.js:253
 msgid "This folder is empty"
 msgstr "Ce dossier est vide"
 
-#: src/startMenu/startMenuController.js:1120
+#: src/startMenu/startMenuController.js:1106
 msgid "Search results"
 msgstr "Résultats de la recherche"
 
-#: src/startMenu/startMenuController.js:1146
+#: src/startMenu/startMenuController.js:1132
 msgid "No results found"
 msgstr "Aucun résultat trouvé"
 
@@ -4052,7 +4082,7 @@ msgstr "Se déconnecter"
 msgid "Switch User"
 msgstr "Changer d’utilisateur"
 
-#: src/panel/folderMenuController.js:36 src/panel/folderMenuController.js:151
+#: src/panel/folderMenuController.js:36 src/panel/folderMenuController.js:143
 msgid "Folder menu"
 msgstr "Menu dossier"
 
@@ -4060,20 +4090,20 @@ msgstr "Menu dossier"
 msgid "Open to view folder contents"
 msgstr "Ouvrir pour afficher le contenu du dossier"
 
-#: src/panel/folderMenuController.js:152
+#: src/panel/folderMenuController.js:144
 msgid "Choose a folder in Taskbar Settings"
 msgstr "Sélectionner un dossier dans les paramètres de la barre des tâches"
 
-#: src/panel/folderMenuController.js:159
+#: src/panel/folderMenuController.js:151
 #, javascript-format
 msgid "%s folder"
 msgstr "%s dossier"
 
-#: src/panel/folderMenuController.js:161
+#: src/panel/folderMenuController.js:153
 msgid "Selected"
 msgstr "Sélectionné"
 
-#: src/panel/folderMenuController.js:163
+#: src/panel/folderMenuController.js:155
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -4150,11 +4180,11 @@ msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
 #: src/taskbar/taskbarAppearanceController.js:698
-#: src/taskbar/taskbarController.js:1439 src/taskbar/taskbarController.js:1441
+#: src/taskbar/taskbarController.js:1440 src/taskbar/taskbarController.js:1442
 msgid "running"
 msgstr "En cours d’exécution"
 
-#: src/startMenu/startButtonController.js:858
+#: src/startMenu/startButtonController.js:860
 msgid "Start"
 msgstr "Démarrer"
 

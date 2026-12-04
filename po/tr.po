@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 03:10+0100\n"
+"POT-Creation-Date: 2026-12-03 02:49+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "Show desktop"
 msgstr "Masaüstünü göster"
 
-#: src/overflow/applicationOverflowController.js:555
+#: src/overflow/applicationOverflowController.js:540
 msgid "Application overflow"
 msgstr "Uygulama taşması"
 
@@ -963,18 +963,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "Bir uygulamaya tıklandığında gösterilen animasyonu seç"
 
 #: src/prefs/applicationInteractionGroup.js:215
-#: src/prefs/panelPreferenceRows.js:290
+#: src/prefs/panelPreferenceRows.js:292
 msgid "Switch Workspace"
 msgstr "Çalışma Alanını Değiştir"
 
 #: src/prefs/applicationInteractionGroup.js:219
-#: src/prefs/panelPreferenceRows.js:294
+#: src/prefs/panelPreferenceRows.js:296
 msgid "Cycle Windows"
 msgstr "Pencereler Arasında Geçiş Yap"
 
 #: src/prefs/applicationInteractionGroup.js:223
 #: src/prefs/applicationInteractionGroup.js:342
-#: src/prefs/panelPreferenceRows.js:302
+#: src/prefs/panelPreferenceRows.js:304
 msgid "Do Nothing"
 msgstr "Hiçbir Şey Yapma"
 
@@ -983,7 +983,7 @@ msgid "Scroll App/Icon Action"
 msgstr "Uygulama/Simge Kaydırma Eylemi"
 
 #: src/prefs/applicationInteractionGroup.js:250
-#: src/prefs/panelPreferenceRows.js:265
+#: src/prefs/panelPreferenceRows.js:267
 msgid "Scroll Delay"
 msgstr "Kaydırma Gecikmesi"
 
@@ -1066,28 +1066,28 @@ msgstr "GNOME Varsayılanı"
 msgid "Magic Lamp"
 msgstr "Sihirli Lamba"
 
-#: src/prefs/classicHighlightDialog.js:84
-#: src/prefs/classicHighlightDialog.js:95
+#: src/prefs/classicHighlightDialog.js:85
+#: src/prefs/classicHighlightDialog.js:96
 msgid "Highlight Options"
 msgstr "Vurgulama Seçenekleri"
 
-#: src/prefs/classicHighlightDialog.js:108
+#: src/prefs/classicHighlightDialog.js:109
 msgid "Highlight Size"
 msgstr "Vurgulama Boyutu"
 
-#: src/prefs/classicHighlightDialog.js:110
+#: src/prefs/classicHighlightDialog.js:111
 msgid "Set how far the highlight reaches across the panel"
 msgstr "Vurgulamanın panel boyunca ne kadar uzanacağını ayarla"
 
-#: src/prefs/classicHighlightDialog.js:120
+#: src/prefs/classicHighlightDialog.js:121
 msgid "Highlight Border Radius"
 msgstr "Vurgulama Kenar Yarıçapı"
 
-#: src/prefs/classicHighlightDialog.js:121
+#: src/prefs/classicHighlightDialog.js:122
 msgid "Border radius in pixels"
 msgstr "Kenar yarıçapı (piksel)"
 
-#: src/prefs/classicHighlightDialog.js:128
+#: src/prefs/classicHighlightDialog.js:129
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
@@ -1095,98 +1095,127 @@ msgstr ""
 "Vurgulamayı panel kalınlığını izlemek yerine simge ve çalışan uygulama "
 "göstergesi çevresinde tut"
 
-#: src/prefs/classicHighlightDialog.js:132
+#: src/prefs/classicHighlightDialog.js:133
 msgid "Fit Highlight to Icon"
 msgstr "Vurgulamayı Simgeye Sığdır"
 
-#: src/prefs/classicHighlightDialog.js:143
+#: src/prefs/classicHighlightDialog.js:144
 msgid "Custom Highlight Thickness"
 msgstr "Özel Vurgulama Kalınlığı"
 
-#: src/prefs/classicHighlightDialog.js:145
+#: src/prefs/classicHighlightDialog.js:146
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr "Vurgulamayı panel kalınlığını izlemek yerine sabit boyutta tut"
 
-#: src/prefs/classicHighlightDialog.js:147
+#: src/prefs/classicHighlightDialog.js:148
 msgid "Highlight Thickness"
 msgstr "Vurgulama Kalınlığı"
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:149
 msgid "Size across the panel in pixels"
 msgstr "Panel boyunca boyut (piksel)"
 
-#: src/prefs/classicHighlightDialog.js:161
+#: src/prefs/classicHighlightDialog.js:162
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr "Panel kalınlığı simge boyutunu izlerken etkisi yoktur"
 
-#: src/prefs/classicHighlightDialog.js:185
+#: src/prefs/classicHighlightDialog.js:186
 msgid "Custom Highlight Length"
 msgstr "Özel Vurgulama Uzunluğu"
 
-#: src/prefs/classicHighlightDialog.js:187
+#: src/prefs/classicHighlightDialog.js:188
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr "Vurgulamayı uygulama simgesinin ötesinde panel boyunca büyüt"
 
-#: src/prefs/classicHighlightDialog.js:189
+#: src/prefs/classicHighlightDialog.js:190
 msgid "Highlight Length"
 msgstr "Vurgulama Uzunluğu"
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Size along the panel in pixels"
 msgstr "Panel boyunca uzunluk (piksel)"
 
-#: src/prefs/classicHighlightDialog.js:200
+#: src/prefs/classicHighlightDialog.js:201
 msgid "Hover Highlight"
 msgstr "Üzerine Gelme Vurgusu"
 
-#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:202
 msgid "Customize the hover and pressed highlight"
 msgstr "Üzerine gelme ve basılı vurgusunu özelleştir"
 
-#: src/prefs/classicHighlightDialog.js:205
+#: src/prefs/classicHighlightDialog.js:206
 msgid "Highlight Hovering Application Icons"
 msgstr "Üzerine Gelinen Uygulama Simgelerini Vurgula"
 
-#: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/classicHighlightDialog.js:216
 msgid "Hover Highlight Color"
 msgstr "Üzerine Gelme Vurgu Rengi"
 
-#: src/prefs/classicHighlightDialog.js:224
+#: src/prefs/classicHighlightDialog.js:225
 msgid "Pressed Highlight Color"
 msgstr "Basılı Vurgu Rengi"
 
-#: src/prefs/classicHighlightDialog.js:230
+#: src/prefs/classicHighlightDialog.js:231
 msgid "Focused Application Highlight"
 msgstr "Odaklanmış Uygulama Vurgusu"
 
-#: src/prefs/classicHighlightDialog.js:231
+#: src/prefs/classicHighlightDialog.js:232
 msgid "Customize the highlight for the focused application"
 msgstr "Odaklanmış uygulama için vurguyu özelleştir"
 
-#: src/prefs/classicHighlightDialog.js:235
+#: src/prefs/classicHighlightDialog.js:236
 msgid "Highlight the Focused Application"
 msgstr "Odaklanmış Uygulamayı Vurgula"
 
-#: src/prefs/classicHighlightDialog.js:242
+#: src/prefs/classicHighlightDialog.js:243
 msgid "Use Icon Dominant Color"
 msgstr "Baskın Simge Rengini Kullan"
 
-#: src/prefs/classicHighlightDialog.js:250
+#: src/prefs/classicHighlightDialog.js:251
 msgid "Custom Focus Highlight Color"
 msgstr "Özel Odak Vurgu Rengi"
 
-#: src/prefs/classicHighlightDialog.js:260
+#: src/prefs/classicHighlightDialog.js:261
 msgid "Focus Highlight Opacity"
 msgstr "Odak Vurgu Opaklığı"
 
-#: src/prefs/classicHighlightDialog.js:261
+#: src/prefs/classicHighlightDialog.js:262
 msgid "Opacity percentage"
 msgstr "Opaklık yüzdesi"
 
-#: src/prefs/classicHighlightDialog.js:277
+#: src/prefs/classicHighlightDialog.js:278
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "Bu ayarı kullanmak için Klasik vurgulama stiline geç"
+
+#: src/prefs/classicHighlightDialog.js:282
+msgid "Highlight Blur"
+msgstr "Vurgulama Bulanıklığı"
+
+#: src/prefs/classicHighlightDialog.js:283
+msgid "Blur the background behind the hover and focus highlights"
+msgstr ""
+"Üzerine gelme ve odak vurgularının arkasındaki arka planı bulanıklaştır"
+
+#: src/prefs/classicHighlightDialog.js:287
+msgid "Blur Highlights"
+msgstr "Vurguları Bulanıklaştır"
+
+#: src/prefs/classicHighlightDialog.js:288
+msgid ""
+"Frost the area behind each highlight. Best with a translucent highlight "
+"color."
+msgstr ""
+"Her vurgunun arkasındaki alanı buzlu cam gibi göster. Yarı saydam bir vurgu "
+"rengiyle en iyi sonucu verir."
+
+#: src/prefs/classicHighlightDialog.js:296
+msgid "Highlight Blur Amount"
+msgstr "Vurgulama Bulanıklık Miktarı"
+
+#: src/prefs/classicHighlightDialog.js:297 src/prefs/panelPreferenceRows.js:126
+msgid "Higher values blur more"
+msgstr "Daha yüksek değerler daha fazla bulanıklaştırır"
 
 #: src/prefs/clockDialog.js:20
 msgid "Clock Options"
@@ -2183,13 +2212,17 @@ msgstr "Yerel Bulanıklık"
 msgid ""
 "Blur the background behind the Dock without Blur My Shell. Visible only when "
 "transparency is enabled."
-msgstr "Dock'un arkasındaki arka planı Blur My Shell olmadan bulanıklaştırır. Yalnızca saydamlık etkinken görünür."
+msgstr ""
+"Dock'un arkasındaki arka planı Blur My Shell olmadan bulanıklaştırır. "
+"Yalnızca saydamlık etkinken görünür."
 
 #: src/prefs/panelPreferenceRows.js:110
 msgid ""
 "Blur the background behind the taskbar without Blur My Shell. Visible only "
 "when transparency is enabled."
-msgstr "Görev çubuğunun arkasındaki arka planı Blur My Shell olmadan bulanıklaştırır. Yalnızca saydamlık etkinken görünür."
+msgstr ""
+"Görev çubuğunun arkasındaki arka planı Blur My Shell olmadan "
+"bulanıklaştırır. Yalnızca saydamlık etkinken görünür."
 
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
@@ -2211,59 +2244,55 @@ msgstr "Dinamik (arkadaki pencereler de)"
 msgid "Blur Amount"
 msgstr "Bulanıklık Miktarı"
 
-#: src/prefs/panelPreferenceRows.js:126
-msgid "Higher values blur more"
-msgstr "Daha yüksek değerler daha fazla bulanıklaştırır"
-
-#: src/prefs/panelPreferenceRows.js:159
+#: src/prefs/panelPreferenceRows.js:161
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Açık veya koyu tema rengi yerine seçilen bir renk kullan"
 
-#: src/prefs/panelPreferenceRows.js:183
+#: src/prefs/panelPreferenceRows.js:185
 msgid "Choose how the gradient flows"
 msgstr "Degradenin nasıl akacağını seç"
 
-#: src/prefs/panelPreferenceRows.js:185
+#: src/prefs/panelPreferenceRows.js:187
 msgid "Vertical"
 msgstr "Dikey"
 
-#: src/prefs/panelPreferenceRows.js:186
+#: src/prefs/panelPreferenceRows.js:188
 msgid "Horizontal"
 msgstr "Yatay"
 
-#: src/prefs/panelPreferenceRows.js:194
+#: src/prefs/panelPreferenceRows.js:196
 msgid "White"
 msgstr "Beyaz"
 
-#: src/prefs/panelPreferenceRows.js:195
+#: src/prefs/panelPreferenceRows.js:197
 msgid "Black"
 msgstr "Siyah"
 
-#: src/prefs/panelPreferenceRows.js:230
+#: src/prefs/panelPreferenceRows.js:232
 msgid "Borders"
 msgstr "Kenarlıklar"
 
-#: src/prefs/panelPreferenceRows.js:231
+#: src/prefs/panelPreferenceRows.js:233
 msgid "Choose whether to show a border in light and dark themes"
 msgstr "Açık ve koyu temalarda kenarlık gösterilip gösterilmeyeceğini seç"
 
-#: src/prefs/panelPreferenceRows.js:235
+#: src/prefs/panelPreferenceRows.js:237
 msgid "Show Border in Dark Mode"
 msgstr "Koyu Modda Kenarlığı Göster"
 
-#: src/prefs/panelPreferenceRows.js:240
+#: src/prefs/panelPreferenceRows.js:242
 msgid "Show Border in Light Mode"
 msgstr "Açık Modda Kenarlığı Göster"
 
-#: src/prefs/panelPreferenceRows.js:258
+#: src/prefs/panelPreferenceRows.js:260
 msgid "Scroll Action"
 msgstr "Kaydırma Eylemi"
 
-#: src/prefs/panelPreferenceRows.js:273
+#: src/prefs/panelPreferenceRows.js:275
 msgid "Ignore Natural Scrolling"
 msgstr "Doğal Kaydırmayı Yok Say"
 
-#: src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:276
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -2271,7 +2300,7 @@ msgstr ""
 "Görev çubuğunda, Dock'ta, pencere önizlemelerinde, ses simgesinde ve Hızlı "
 "Ayarlar kaydırıcılarında geleneksel kaydırmayı kullan"
 
-#: src/prefs/panelPreferenceRows.js:298
+#: src/prefs/panelPreferenceRows.js:300
 msgid "Change Volume"
 msgstr "Sesi Değiştir"
 
@@ -2491,7 +2520,7 @@ msgid "GNOME workspace overview button"
 msgstr "GNOME çalışma alanı genel bakış düğmesi"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:858
+#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:860
 msgid "Applications"
 msgstr "Uygulamalar"
 
@@ -3785,34 +3814,34 @@ msgstr "Klasörü kaldır"
 msgid "Open All"
 msgstr "Tümünü Aç"
 
-#: src/startMenu/startMenuController.js:512
+#: src/startMenu/startMenuController.js:505
 msgid "Search"
 msgstr "Ara"
 
-#: src/startMenu/startMenuController.js:874
-#: src/startMenu/startMenuController.js:982
+#: src/startMenu/startMenuController.js:860
+#: src/startMenu/startMenuController.js:968
 msgid "Pinned"
 msgstr "Sabitlenmiş"
 
-#: src/startMenu/startMenuController.js:879
-#: src/startMenu/startMenuController.js:1077
+#: src/startMenu/startMenuController.js:865
+#: src/startMenu/startMenuController.js:1063
 msgid "All apps"
 msgstr "Tüm uygulamalar"
 
-#: src/startMenu/startMenuController.js:893
+#: src/startMenu/startMenuController.js:879
 msgid "Back"
 msgstr "Geri"
 
-#: src/startMenu/startMenuController.js:1055
-#: src/panel/folderMenuController.js:261
+#: src/startMenu/startMenuController.js:1041
+#: src/panel/folderMenuController.js:253
 msgid "This folder is empty"
 msgstr "Bu klasör boş"
 
-#: src/startMenu/startMenuController.js:1120
+#: src/startMenu/startMenuController.js:1106
 msgid "Search results"
 msgstr "Arama sonuçları"
 
-#: src/startMenu/startMenuController.js:1146
+#: src/startMenu/startMenuController.js:1132
 msgid "No results found"
 msgstr "Sonuç bulunamadı"
 
@@ -3912,7 +3941,7 @@ msgstr "Oturumu Kapat"
 msgid "Switch User"
 msgstr "Kullanıcı Değiştir"
 
-#: src/panel/folderMenuController.js:36 src/panel/folderMenuController.js:151
+#: src/panel/folderMenuController.js:36 src/panel/folderMenuController.js:143
 msgid "Folder menu"
 msgstr "Klasör menüsü"
 
@@ -3920,20 +3949,20 @@ msgstr "Klasör menüsü"
 msgid "Open to view folder contents"
 msgstr "Klasör içeriğini görüntülemek için aç"
 
-#: src/panel/folderMenuController.js:152
+#: src/panel/folderMenuController.js:144
 msgid "Choose a folder in Taskbar Settings"
 msgstr "Görev Çubuğu Ayarları'ndan bir klasör seç"
 
-#: src/panel/folderMenuController.js:159
+#: src/panel/folderMenuController.js:151
 #, javascript-format
 msgid "%s folder"
 msgstr "%s klasörü"
 
-#: src/panel/folderMenuController.js:161
+#: src/panel/folderMenuController.js:153
 msgid "Selected"
 msgstr "Seçildi"
 
-#: src/panel/folderMenuController.js:163
+#: src/panel/folderMenuController.js:155
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
@@ -4010,11 +4039,11 @@ msgid "Untitled Window"
 msgstr "Adsız Pencere"
 
 #: src/taskbar/taskbarAppearanceController.js:698
-#: src/taskbar/taskbarController.js:1439 src/taskbar/taskbarController.js:1441
+#: src/taskbar/taskbarController.js:1440 src/taskbar/taskbarController.js:1442
 msgid "running"
 msgstr "çalışıyor"
 
-#: src/startMenu/startButtonController.js:858
+#: src/startMenu/startButtonController.js:860
 msgid "Start"
 msgstr "Başlat"
 

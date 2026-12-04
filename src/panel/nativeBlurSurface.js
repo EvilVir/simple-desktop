@@ -74,7 +74,7 @@ export class NativeBlurSurface {
         this._sync();
     }
 
-    destroy() {
+    destroy({actorsDestroyed = false} = {}) {
         if (this._syncLaterId) {
             global.compositor.get_laters().remove(this._syncLaterId);
             this._syncLaterId = 0;
@@ -86,8 +86,10 @@ export class NativeBlurSurface {
         for (const binding of this._bindings)
             binding.unbind();
         this._bindings = null;
-        this._destroyContent();
-        this.actor.destroy();
+        if (!actorsDestroyed) {
+            this._destroyContent();
+            this.actor.destroy();
+        }
         this.actor = null;
         this._parent = null;
         this._target = null;
@@ -211,19 +213,27 @@ export class NativeBlurSurface {
         this._monitor = null;
     }
 
+    _targetRect() {
+        const box = this._target.get_allocation_box();
+        return {x: box.x1, y: box.y1, width: box.get_width(), height: box.get_height(), scale: 1};
+    }
+
     _syncGeometry() {
         if (!this._content)
             return;
 
-        const box = this._target.get_allocation_box();
+        const rect = this._targetRect();
         const origin = this.actor.get_allocation_box();
-        const x = box.x1 - origin.x1;
-        const y = box.y1 - origin.y1;
-        const width = box.get_width();
-        const height = box.get_height();
+        const x = rect.x - origin.x1;
+        const y = rect.y - origin.y1;
+        const {width, height} = rect;
         this.actor.set_clip(x, y, width, height);
-        if (this._clipEffect)
-            this._clipEffect.setShape({x, y, width, height, radius: this._cornerRadius});
+        if (this._clipEffect) {
+            this._clipEffect.setShape({
+                x, y, width, height,
+                radius: this._cornerRadius * rect.scale,
+            });
+        }
         this._content.set_position(x, y);
         this._content.set_size(width, height);
         if (!this._wallpaper)

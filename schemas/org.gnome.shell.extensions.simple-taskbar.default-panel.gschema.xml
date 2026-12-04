@@ -181,6 +181,15 @@
       <default>8</default>
       <summary>Default panel windows: Hover highlight border radius</summary>
     </key>
+    <key name="default-panel-window-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Default panel windows: Blur the background behind highlights</summary>
+    </key>
+    <key name="default-panel-window-highlight-blur-radius" type="i">
+      <range min="1" max="100" />
+      <default>12</default>
+      <summary>Default panel windows: Highlight blur radius in pixels</summary>
+    </key>
     <key name="default-panel-window-classic-focus-highlight" type="b">
       <default>true</default>
       <summary>Default panel windows: Highlight the focused application</summary>

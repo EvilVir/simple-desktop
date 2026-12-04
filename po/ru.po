@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 03:10+0100\n"
+"POT-Creation-Date: 2026-12-03 02:49+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "Show desktop"
 msgstr "Показать рабочий стол"
 
-#: src/overflow/applicationOverflowController.js:555
+#: src/overflow/applicationOverflowController.js:540
 msgid "Application overflow"
 msgstr "Переполнение приложений"
 
@@ -958,18 +958,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "Выберите анимацию при щелчке по приложению"
 
 #: src/prefs/applicationInteractionGroup.js:215
-#: src/prefs/panelPreferenceRows.js:290
+#: src/prefs/panelPreferenceRows.js:292
 msgid "Switch Workspace"
 msgstr "Переключить рабочее пространство"
 
 #: src/prefs/applicationInteractionGroup.js:219
-#: src/prefs/panelPreferenceRows.js:294
+#: src/prefs/panelPreferenceRows.js:296
 msgid "Cycle Windows"
 msgstr "Переключать окна по кругу"
 
 #: src/prefs/applicationInteractionGroup.js:223
 #: src/prefs/applicationInteractionGroup.js:342
-#: src/prefs/panelPreferenceRows.js:302
+#: src/prefs/panelPreferenceRows.js:304
 msgid "Do Nothing"
 msgstr "Ничего не делать"
 
@@ -978,7 +978,7 @@ msgid "Scroll App/Icon Action"
 msgstr "Действие прокрутки приложения/значка"
 
 #: src/prefs/applicationInteractionGroup.js:250
-#: src/prefs/panelPreferenceRows.js:265
+#: src/prefs/panelPreferenceRows.js:267
 msgid "Scroll Delay"
 msgstr "Задержка прокрутки"
 
@@ -1060,127 +1060,155 @@ msgstr "Стандартный GNOME"
 msgid "Magic Lamp"
 msgstr "Волшебная лампа"
 
-#: src/prefs/classicHighlightDialog.js:84
-#: src/prefs/classicHighlightDialog.js:95
+#: src/prefs/classicHighlightDialog.js:85
+#: src/prefs/classicHighlightDialog.js:96
 msgid "Highlight Options"
 msgstr "Параметры подсветки"
 
-#: src/prefs/classicHighlightDialog.js:108
+#: src/prefs/classicHighlightDialog.js:109
 msgid "Highlight Size"
 msgstr "Размер подсветки"
 
-#: src/prefs/classicHighlightDialog.js:110
+#: src/prefs/classicHighlightDialog.js:111
 msgid "Set how far the highlight reaches across the panel"
 msgstr "Задайте, насколько далеко подсветка простирается по панели"
 
-#: src/prefs/classicHighlightDialog.js:120
+#: src/prefs/classicHighlightDialog.js:121
 msgid "Highlight Border Radius"
 msgstr "Радиус скругления углов подсветки"
 
-#: src/prefs/classicHighlightDialog.js:121
+#: src/prefs/classicHighlightDialog.js:122
 msgid "Border radius in pixels"
 msgstr "Радиус скругления в пикселях"
 
-#: src/prefs/classicHighlightDialog.js:128
+#: src/prefs/classicHighlightDialog.js:129
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
 msgstr ""
 "Ограничивать подсветку значком и индикатором запуска, а не толщиной панели"
 
-#: src/prefs/classicHighlightDialog.js:132
+#: src/prefs/classicHighlightDialog.js:133
 msgid "Fit Highlight to Icon"
 msgstr "Подгонять подсветку под значок"
 
-#: src/prefs/classicHighlightDialog.js:143
+#: src/prefs/classicHighlightDialog.js:144
 msgid "Custom Highlight Thickness"
 msgstr "Своя толщина подсветки"
 
-#: src/prefs/classicHighlightDialog.js:145
+#: src/prefs/classicHighlightDialog.js:146
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr "Сохранять фиксированный размер подсветки вместо толщины панели"
 
-#: src/prefs/classicHighlightDialog.js:147
+#: src/prefs/classicHighlightDialog.js:148
 msgid "Highlight Thickness"
 msgstr "Толщина подсветки"
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:149
 msgid "Size across the panel in pixels"
 msgstr "Размер поперёк панели в пикселях"
 
-#: src/prefs/classicHighlightDialog.js:161
+#: src/prefs/classicHighlightDialog.js:162
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr "Не действует, пока толщина панели подстраивается под размер значков"
 
-#: src/prefs/classicHighlightDialog.js:185
+#: src/prefs/classicHighlightDialog.js:186
 msgid "Custom Highlight Length"
 msgstr "Своя длина подсветки"
 
-#: src/prefs/classicHighlightDialog.js:187
+#: src/prefs/classicHighlightDialog.js:188
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr "Растягивать подсветку вдоль панели за пределы значка приложения"
 
-#: src/prefs/classicHighlightDialog.js:189
+#: src/prefs/classicHighlightDialog.js:190
 msgid "Highlight Length"
 msgstr "Длина подсветки"
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Size along the panel in pixels"
 msgstr "Размер вдоль панели в пикселях"
 
-#: src/prefs/classicHighlightDialog.js:200
+#: src/prefs/classicHighlightDialog.js:201
 msgid "Hover Highlight"
 msgstr "Подсветка при наведении"
 
-#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:202
 msgid "Customize the hover and pressed highlight"
 msgstr "Настройка подсветки при наведении и нажатии"
 
-#: src/prefs/classicHighlightDialog.js:205
+#: src/prefs/classicHighlightDialog.js:206
 msgid "Highlight Hovering Application Icons"
 msgstr "Подсвечивать значки приложений при наведении"
 
-#: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/classicHighlightDialog.js:216
 msgid "Hover Highlight Color"
 msgstr "Цвет подсветки при наведении"
 
-#: src/prefs/classicHighlightDialog.js:224
+#: src/prefs/classicHighlightDialog.js:225
 msgid "Pressed Highlight Color"
 msgstr "Цвет подсветки при нажатии"
 
-#: src/prefs/classicHighlightDialog.js:230
+#: src/prefs/classicHighlightDialog.js:231
 msgid "Focused Application Highlight"
 msgstr "Подсветка приложения в фокусе"
 
-#: src/prefs/classicHighlightDialog.js:231
+#: src/prefs/classicHighlightDialog.js:232
 msgid "Customize the highlight for the focused application"
 msgstr "Настройка подсветки активного приложения"
 
-#: src/prefs/classicHighlightDialog.js:235
+#: src/prefs/classicHighlightDialog.js:236
 msgid "Highlight the Focused Application"
 msgstr "Подсвечивать приложение в фокусе"
 
-#: src/prefs/classicHighlightDialog.js:242
+#: src/prefs/classicHighlightDialog.js:243
 msgid "Use Icon Dominant Color"
 msgstr "Использовать доминирующий цвет значка"
 
-#: src/prefs/classicHighlightDialog.js:250
+#: src/prefs/classicHighlightDialog.js:251
 msgid "Custom Focus Highlight Color"
 msgstr "Пользовательский цвет подсветки фокуса"
 
-#: src/prefs/classicHighlightDialog.js:260
+#: src/prefs/classicHighlightDialog.js:261
 msgid "Focus Highlight Opacity"
 msgstr "Непрозрачность подсветки фокуса"
 
-#: src/prefs/classicHighlightDialog.js:261
+#: src/prefs/classicHighlightDialog.js:262
 msgid "Opacity percentage"
 msgstr "Непрозрачность в процентах"
 
-#: src/prefs/classicHighlightDialog.js:277
+#: src/prefs/classicHighlightDialog.js:278
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr ""
 "Для использования этого параметра выберите классический стиль подсветки"
+
+#: src/prefs/classicHighlightDialog.js:282
+msgid "Highlight Blur"
+msgstr "Размытие подсветки"
+
+#: src/prefs/classicHighlightDialog.js:283
+msgid "Blur the background behind the hover and focus highlights"
+msgstr "Размывать фон за подсветкой при наведении и фокусе"
+
+#: src/prefs/classicHighlightDialog.js:287
+msgid "Blur Highlights"
+msgstr "Размывать подсветку"
+
+#: src/prefs/classicHighlightDialog.js:288
+msgid ""
+"Frost the area behind each highlight. Best with a translucent highlight "
+"color."
+msgstr ""
+"Матовый эффект для области за каждой подсветкой. Лучше всего работает с "
+"полупрозрачным цветом подсветки."
+
+#: src/prefs/classicHighlightDialog.js:296
+msgid "Highlight Blur Amount"
+msgstr "Степень размытия подсветки"
+
+#: src/prefs/classicHighlightDialog.js:297 src/prefs/panelPreferenceRows.js:126
+msgid "Higher values blur more"
+msgstr "Чем больше значение, тем сильнее размытие"
 
 #: src/prefs/clockDialog.js:20
 msgid "Clock Options"
@@ -2186,13 +2214,17 @@ msgstr "Встроенное размытие"
 msgid ""
 "Blur the background behind the Dock without Blur My Shell. Visible only when "
 "transparency is enabled."
-msgstr "Размывает фон за Dock без Blur My Shell. Виден только при включённой прозрачности."
+msgstr ""
+"Размывает фон за Dock без Blur My Shell. Виден только при включённой "
+"прозрачности."
 
 #: src/prefs/panelPreferenceRows.js:110
 msgid ""
 "Blur the background behind the taskbar without Blur My Shell. Visible only "
 "when transparency is enabled."
-msgstr "Размывает фон за панелью задач без Blur My Shell. Виден только при включённой прозрачности."
+msgstr ""
+"Размывает фон за панелью задач без Blur My Shell. Виден только при "
+"включённой прозрачности."
 
 #: src/prefs/panelPreferenceRows.js:115
 msgid "Blur Mode"
@@ -2200,7 +2232,8 @@ msgstr "Режим размытия"
 
 #: src/prefs/panelPreferenceRows.js:116
 msgid "Static blur is computed once and uses the least resources."
-msgstr "Статическое размытие вычисляется один раз и требует меньше всего ресурсов."
+msgstr ""
+"Статическое размытие вычисляется один раз и требует меньше всего ресурсов."
 
 #: src/prefs/panelPreferenceRows.js:118
 msgid "Static (wallpaper only)"
@@ -2214,59 +2247,55 @@ msgstr "Динамическое (включая окна позади)"
 msgid "Blur Amount"
 msgstr "Степень размытия"
 
-#: src/prefs/panelPreferenceRows.js:126
-msgid "Higher values blur more"
-msgstr "Чем больше значение, тем сильнее размытие"
-
-#: src/prefs/panelPreferenceRows.js:159
+#: src/prefs/panelPreferenceRows.js:161
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Использовать выбранный цвет вместо цвета светлой или тёмной темы"
 
-#: src/prefs/panelPreferenceRows.js:183
+#: src/prefs/panelPreferenceRows.js:185
 msgid "Choose how the gradient flows"
 msgstr "Выберите направление градиента"
 
-#: src/prefs/panelPreferenceRows.js:185
+#: src/prefs/panelPreferenceRows.js:187
 msgid "Vertical"
 msgstr "Вертикальный"
 
-#: src/prefs/panelPreferenceRows.js:186
+#: src/prefs/panelPreferenceRows.js:188
 msgid "Horizontal"
 msgstr "Горизонтальный"
 
-#: src/prefs/panelPreferenceRows.js:194
+#: src/prefs/panelPreferenceRows.js:196
 msgid "White"
 msgstr "Белый"
 
-#: src/prefs/panelPreferenceRows.js:195
+#: src/prefs/panelPreferenceRows.js:197
 msgid "Black"
 msgstr "Чёрный"
 
-#: src/prefs/panelPreferenceRows.js:230
+#: src/prefs/panelPreferenceRows.js:232
 msgid "Borders"
 msgstr "Границы"
 
-#: src/prefs/panelPreferenceRows.js:231
+#: src/prefs/panelPreferenceRows.js:233
 msgid "Choose whether to show a border in light and dark themes"
 msgstr "Выберите, показывать ли границу в светлой и тёмной темах"
 
-#: src/prefs/panelPreferenceRows.js:235
+#: src/prefs/panelPreferenceRows.js:237
 msgid "Show Border in Dark Mode"
 msgstr "Показывать границу в тёмном режиме"
 
-#: src/prefs/panelPreferenceRows.js:240
+#: src/prefs/panelPreferenceRows.js:242
 msgid "Show Border in Light Mode"
 msgstr "Показывать границу в светлом режиме"
 
-#: src/prefs/panelPreferenceRows.js:258
+#: src/prefs/panelPreferenceRows.js:260
 msgid "Scroll Action"
 msgstr "Действие при прокрутке"
 
-#: src/prefs/panelPreferenceRows.js:273
+#: src/prefs/panelPreferenceRows.js:275
 msgid "Ignore Natural Scrolling"
 msgstr "Игнорировать естественную прокрутку"
 
-#: src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:276
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -2274,7 +2303,7 @@ msgstr ""
 "Использовать обычную прокрутку на панели задач, в Dock, в превью окон, на "
 "значке громкости и на ползунках быстрых настроек"
 
-#: src/prefs/panelPreferenceRows.js:298
+#: src/prefs/panelPreferenceRows.js:300
 msgid "Change Volume"
 msgstr "Изменить громкость"
 
@@ -2497,7 +2526,7 @@ msgid "GNOME workspace overview button"
 msgstr "Кнопка обзора рабочих столов GNOME"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:858
+#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:860
 msgid "Applications"
 msgstr "Приложения"
 
@@ -3791,34 +3820,34 @@ msgstr "Удалить папку"
 msgid "Open All"
 msgstr "Открыть все"
 
-#: src/startMenu/startMenuController.js:512
+#: src/startMenu/startMenuController.js:505
 msgid "Search"
 msgstr "Поиск"
 
-#: src/startMenu/startMenuController.js:874
-#: src/startMenu/startMenuController.js:982
+#: src/startMenu/startMenuController.js:860
+#: src/startMenu/startMenuController.js:968
 msgid "Pinned"
 msgstr "Закреплённые"
 
-#: src/startMenu/startMenuController.js:879
-#: src/startMenu/startMenuController.js:1077
+#: src/startMenu/startMenuController.js:865
+#: src/startMenu/startMenuController.js:1063
 msgid "All apps"
 msgstr "Все приложения"
 
-#: src/startMenu/startMenuController.js:893
+#: src/startMenu/startMenuController.js:879
 msgid "Back"
 msgstr "Назад"
 
-#: src/startMenu/startMenuController.js:1055
-#: src/panel/folderMenuController.js:261
+#: src/startMenu/startMenuController.js:1041
+#: src/panel/folderMenuController.js:253
 msgid "This folder is empty"
 msgstr "Эта папка пуста"
 
-#: src/startMenu/startMenuController.js:1120
+#: src/startMenu/startMenuController.js:1106
 msgid "Search results"
 msgstr "Результаты поиска"
 
-#: src/startMenu/startMenuController.js:1146
+#: src/startMenu/startMenuController.js:1132
 msgid "No results found"
 msgstr "Результаты не найдены"
 
@@ -3918,7 +3947,7 @@ msgstr "Выйти"
 msgid "Switch User"
 msgstr "Сменить пользователя"
 
-#: src/panel/folderMenuController.js:36 src/panel/folderMenuController.js:151
+#: src/panel/folderMenuController.js:36 src/panel/folderMenuController.js:143
 msgid "Folder menu"
 msgstr "Меню папки"
 
@@ -3926,20 +3955,20 @@ msgstr "Меню папки"
 msgid "Open to view folder contents"
 msgstr "Откройте для просмотра содержимого папки"
 
-#: src/panel/folderMenuController.js:152
+#: src/panel/folderMenuController.js:144
 msgid "Choose a folder in Taskbar Settings"
 msgstr "Выберите папку в настройках панели задач"
 
-#: src/panel/folderMenuController.js:159
+#: src/panel/folderMenuController.js:151
 #, javascript-format
 msgid "%s folder"
 msgstr "Папка «%s»"
 
-#: src/panel/folderMenuController.js:161
+#: src/panel/folderMenuController.js:153
 msgid "Selected"
 msgstr "Выбрана"
 
-#: src/panel/folderMenuController.js:163
+#: src/panel/folderMenuController.js:155
 msgid "Loading…"
 msgstr "Загрузка…"
 
@@ -4016,11 +4045,11 @@ msgid "Untitled Window"
 msgstr "Безымянное окно"
 
 #: src/taskbar/taskbarAppearanceController.js:698
-#: src/taskbar/taskbarController.js:1439 src/taskbar/taskbarController.js:1441
+#: src/taskbar/taskbarController.js:1440 src/taskbar/taskbarController.js:1442
 msgid "running"
 msgstr "запущено"
 
-#: src/startMenu/startButtonController.js:858
+#: src/startMenu/startButtonController.js:860
 msgid "Start"
 msgstr "Пуск"
 

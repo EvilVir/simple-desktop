@@ -31,6 +31,7 @@ export class NativeBlurClipEffect extends Clutter.Effect {
         this._shape = {x: 0, y: 0, width: 0, height: 0, radius: 0};
         this._cornerClip = null;
         this._rect = new Mtk.Rectangle();
+        this._corner = new Graphene.Point3D();
         this._repairUntil = 0;
         this._repairTime = REPAIR_TIME;
     }
@@ -54,9 +55,26 @@ export class NativeBlurClipEffect extends Clutter.Effect {
 
     vfunc_paint_node(node, paintContext, _flags) {
         const actor = this.get_actor();
+        if (this._isCollapsed(actor))
+            return;
+
         if (this._getRepairMonitor)
             this._repairPartialRedraw(actor, paintContext);
         this._addCornerClip(node).add_child(new Clutter.ActorNode(actor, -1));
+    }
+
+    // A blur texture cannot be smaller than a pixel, which a scale animation
+    // of an ancestor reaches while it grows from or shrinks to nothing, and an
+    // actor without a valid transform has no size at all.
+    _isCollapsed(actor) {
+        const {x, y, width, height} = this._shape;
+        this._corner.x = x;
+        this._corner.y = y;
+        const start = actor.apply_transform_to_point(this._corner);
+        this._corner.x = x + width;
+        this._corner.y = y + height;
+        const end = actor.apply_transform_to_point(this._corner);
+        return !(Math.abs(end.x - start.x) >= 1 && Math.abs(end.y - start.y) >= 1);
     }
 
     // Shell.BlurEffect samples the framebuffer below the whole shape, so a

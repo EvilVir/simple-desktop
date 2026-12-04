@@ -20,6 +20,7 @@ import {
     getBlurMyShellChildSettings,
     getBlurMyShellSettings,
 } from '../shared/blurMyShellUtils.js';
+import {HighlightBlur} from '../panel/highlightBlur.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     taskbarGlassHeight,
@@ -90,6 +91,7 @@ export class StartButtonController {
         this._extensionDir = extensionDir;
         this._settings = settings;
         this._previews = previewController;
+        this._highlightBlur = null;
         this._blurMyShellComponentSettings = [];
         this._positionAnimationStart = null;
         this._parityOffset = 0;
@@ -231,6 +233,11 @@ export class StartButtonController {
     }
 
     enable() {
+        this._highlightBlur = new HighlightBlur({
+            settings: this._settings,
+            targets: [this._hover, this._classicHover],
+        });
+        this._highlightBlur.enable();
         this._menuController.enable();
         this._connectStateSignals();
         this._connectBlurMyShellSignals();
@@ -238,6 +245,8 @@ export class StartButtonController {
     }
 
     destroy() {
+        this._highlightBlur?.destroy();
+        this._highlightBlur = null;
         this._settings.disconnectObject(this);
         this.actor.disconnectObject(this);
         this.panelActor.disconnectObject(this);

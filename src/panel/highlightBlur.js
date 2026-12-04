@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
+import {HighlightBlurSurface} from './highlightBlurSurface.js';
+
+const WATCHED_KEYS = [
+    ...Object.values(HIGHLIGHT_BLUR_SETTINGS),
+    'windows-xp-theme-enabled',
+];
+
+// Glass highlights are always present and only get a colour from the style of
+// their item, so a highlight counts as shown only while it paints something
+// on a monitor. A blur has no texture to sample outside every monitor.
+function highlightIsPainted(target) {
+    if (!target.mapped || target.opacity === 0 || !target.peek_stage_views().length)
+        return false;
+
+    const node = target.get_theme_node();
+    return node.get_background_color().alpha > 0 ||
+        node.get_background_gradient()[0] !== St.GradientType.NONE ||
+        node.get_border_color(St.Side.TOP).alpha > 0;
+}
+
+const CACHING_REDIRECTS = Clutter.OffscreenRedirect.ALWAYS | Clutter.OffscreenRedirect.ON_IDLE;
+const redirectHolds = new Map();
+
+// A backdrop blur samples the framebuffer below it, which is empty while an
+// ancestor such as the panel is painted into an offscreen buffer first.
+function holdRedirects(target) {
+    const held = [];
+    for (let actor = target.get_parent(); actor; actor = actor.get_parent()) {
+        const hold = redirectHolds.get(actor);
+        if (hold) {
+            hold.count++;
+            held.push(actor);
+        } else if (actor.offscreen_redirect & CACHING_REDIRECTS) {
+            redirectHolds.set(actor, {count: 1, redirect: actor.offscreen_redirect});
+            actor.offscreen_redirect &= ~CACHING_REDIRECTS;
+            held.push(actor);
+        }
+    }
+    return held;
+}
+
+function releaseRedirects(held) {
+    for (const actor of held) {
+        const hold = redirectHolds.get(actor);
+        if (--hold.count > 0)
+            continue;
+
+        redirectHolds.delete(actor);
+        actor.offscreen_redirect = hold.redirect;
+    }
+}
+
+export function highlightBlurEnabled(settings) {
+    return settings.get_boolean(HIGHLIGHT_BLUR_SETTINGS.enabled) &&
+        settings.get_int(HIGHLIGHT_BLUR_SETTINGS.radius) > 0 &&
+        !settings.get_boolean('windows-xp-theme-enabled');
+}
+
+// Owns a blur surface below each given highlight and keeps one only while
+// that highlight is shown, so an idle taskbar carries no blur effect at all.
+export class HighlightBlur {
+    constructor({settings, targets}) {
+        this._settings = settings;
+        this._surfaces = new Map(targets.map(target => [target, null]));
+        this._held = new Map();
+        this._radius = 0;
+        this._syncLaterId = 0;
+        this._createLaterId = 0;
+        this._unallocated = {};
+    }
+
+    enable() {
+        for (const key of WATCHED_KEYS)
+            this._settings.connectObject(`changed::${key}`, () => this._queueSync(), this);
+        for (const target of this._surfaces.keys()) {
+            target.connectObject(
+                'notify::mapped', () => this._queueSync(),
+                'notify::opacity', () => this._queueSync(),
+                'stage-views-changed', () => this._queueSync(),
+                'style-changed', () => this._queueSync(),
+                'destroy', () => this.destroy({targetsDestroyed: true}),
+                this
+            );
+        }
+        this._queueSync();
+    }
+
+    destroy({targetsDestroyed = false} = {}) {
+        if (!this._surfaces)
+            return;
+
+        for (const id of [this._syncLaterId, this._createLaterId]) {
+            if (id)
+                global.compositor.get_laters().remove(id);
+        }
+        this._syncLaterId = 0;
+        this._createLaterId = 0;
+        this._settings.disconnectObject(this);
+        for (const [target, surface] of this._surfaces) {
+            target.disconnectObject(this);
+            target.disconnectObject(this._unallocated);
+            this._destroySurface(target, surface, targetsDestroyed);
+        }
+        this._surfaces = null;
+        this._unallocated = null;
+        this._held = null;
+        this._settings = null;
+    }
+
+    _queueSync() {
+        if (this._syncLaterId)
+            return;
+
+        this._syncLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._syncLaterId = 0;
+                this._sync();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    // A surface goes away in the frame its highlight does. One is created a
+    // frame later, once the layout of a new target has settled, because
+    // Clutter warns about actors added to a target that is still waiting for
+    // its allocation.
+    _sync() {
+        const enabled = highlightBlurEnabled(this._settings);
+        const radius = this._settings.get_int(HIGHLIGHT_BLUR_SETTINGS.radius);
+        const radiusChanged = radius !== this._radius;
+        this._radius = radius;
+        let pending = false;
+        for (const [target, surface] of this._surfaces) {
+            if (!enabled || !highlightIsPainted(target))
+                this._destroySurface(target, surface);
+            else if (!surface)
+                pending = true;
+            else if (radiusChanged)
+                surface.update({mode: 'dynamic', radius});
+        }
+        if (pending && !this._createLaterId) {
+            this._createLaterId = global.compositor.get_laters().add(
+                Meta.LaterType.IDLE,
+                () => {
+                    this._createLaterId = 0;
+                    this._createSurfaces();
+                    return GLib.SOURCE_REMOVE;
+                }
+            );
+        }
+    }
+
+    _createSurfaces() {
+        if (!highlightBlurEnabled(this._settings))
+            return;
+
+        const radius = this._settings.get_int(HIGHLIGHT_BLUR_SETTINGS.radius);
+        for (const [target, surface] of this._surfaces) {
+            if (surface || !highlightIsPainted(target))
+                continue;
+
+            if (!target.has_allocation() || !target.get_width()) {
+                this._waitForAllocation(target);
+                continue;
+            }
+
+            const created = new HighlightBlurSurface({
+                target,
+                getMonitorIndex: () => Math.max(0, Main.layoutManager.findIndexForActor(target)),
+            });
+            created.enable();
+            created.update({mode: 'dynamic', radius});
+            this._surfaces.set(target, created);
+            this._held.set(target, holdRedirects(target));
+        }
+    }
+
+    _waitForAllocation(target) {
+        target.disconnectObject(this._unallocated);
+        target.connectObject('notify::allocation', () => {
+            target.disconnectObject(this._unallocated);
+            this._queueSync();
+        }, this._unallocated);
+    }
+
+    _destroySurface(target, surface, targetsDestroyed = false) {
+        if (!surface)
+            return;
+
+        releaseRedirects(this._held.get(target));
+        this._held.delete(target);
+        surface.destroy({actorsDestroyed: targetsDestroyed});
+        this._surfaces.set(target, null);
+    }
+}

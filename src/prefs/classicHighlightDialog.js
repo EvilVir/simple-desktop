@@ -7,6 +7,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
+    HIGHLIGHT_BLUR_SETTINGS,
     HIGHLIGHT_DIALOG_SETTING_KEYS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_LENGTH_SETTINGS,
@@ -276,6 +277,38 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             ])
                 row.subtitle = _('Switch to the Classic highlight style to use this setting');
         }
+
+        const blurGroup = addGroup({
+            title: _('Highlight Blur'),
+            description: _('Blur the background behind the hover and focus highlights'),
+        });
+        const blurSwitch = createSwitchRow(settings, {
+            key: HIGHLIGHT_BLUR_SETTINGS.enabled,
+            title: _('Blur Highlights'),
+            subtitle: _('Frost the area behind each highlight. Best with a translucent highlight color.'),
+        });
+        blurGroup.add(blurSwitch);
+        const blurAmountRow = addSliderRow(
+            blurGroup,
+            settings,
+            {
+                key: HIGHLIGHT_BLUR_SETTINGS.radius,
+                title: _('Highlight Blur Amount'),
+                subtitle: _('Higher values blur more'),
+                lower: 1,
+                upper: 100,
+            },
+            connectSettings
+        );
+        const syncBlurVisibility = () => {
+            blurAmountRow.visible = settings.get_boolean(HIGHLIGHT_BLUR_SETTINGS.enabled);
+        };
+        connectSettings(
+            settings,
+            `changed::${HIGHLIGHT_BLUR_SETTINGS.enabled}`,
+            syncBlurVisibility
+        );
+        syncBlurVisibility();
 
         const syncHoverSensitivity = () => {
             const sensitive = settings.get_boolean(

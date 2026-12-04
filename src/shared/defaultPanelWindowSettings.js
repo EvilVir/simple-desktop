@@ -33,6 +33,8 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'classic-highlight-appicon-hover-background-color',
     'classic-highlight-appicon-pressed-background-color',
     'classic-highlight-appicon-hover-border-radius',
+    'highlight-blur-enabled',
+    'highlight-blur-radius',
     'classic-focus-highlight',
     'classic-focus-highlight-dominant',
     'classic-focus-highlight-color',
