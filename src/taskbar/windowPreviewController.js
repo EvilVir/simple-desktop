@@ -85,6 +85,7 @@ export class WindowPreviewController {
         this._previewSwitchItem = null;
         this._previewSwitchItemDestroyId = 0;
         this._previewRefreshId = 0;
+        this._refreshDeferred = false;
         this._anchorLaterId = 0;
         this._anchorStableFrames = 0;
         this._draggedCopies = new Set();
@@ -537,6 +538,7 @@ export class WindowPreviewController {
     }
 
     _hidePreview(animate) {
+        this._refreshDeferred = false;
         this._clearAnchorFollow();
         this._setHoverAnimationPreviewLock(null, null);
         this._peekController.restore();
@@ -889,7 +891,10 @@ export class WindowPreviewController {
         this._previewRefreshId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._previewRefreshId = 0;
             const item = this._previewItem;
-            if (item?._taskbarApp === app)
+            // Rebuilding the cards would destroy a volume bubble in use.
+            if (item?._taskbarApp === app && this._volumeStrip)
+                this._refreshDeferred = true;
+            else if (item?._taskbarApp === app)
                 this._refresh(item);
             return GLib.SOURCE_REMOVE;
         });
@@ -991,6 +996,10 @@ export class WindowPreviewController {
             this._clearTimeout('_previewCloseId');
         } else if (this._volumeStrip === strip) {
             this._volumeStrip = null;
+            if (this._refreshDeferred && this._previewItem) {
+                this._refreshDeferred = false;
+                this._queueRefresh(this._previewItem._taskbarApp);
+            }
             this.scheduleClose();
         }
     }

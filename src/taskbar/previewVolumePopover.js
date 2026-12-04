@@ -12,6 +12,16 @@ import {BoxPointer, PopupAnimation} from 'resource:///org/gnome/shell/ui/boxpoin
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
+function extentsRect(actor) {
+    const bounds = actor.get_transformed_extents();
+    return {
+        x1: bounds.get_x(),
+        y1: bounds.get_y(),
+        x2: bounds.get_x() + bounds.get_width(),
+        y2: bounds.get_y() + bounds.get_height(),
+    };
+}
+
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const LEAVE_DELAY = 220;
 
@@ -65,6 +75,7 @@ class PreviewVolumePopover extends BoxPointer {
         this._onClosed = onClosed;
         this._closeId = 0;
         this._openedFromKeyboard = false;
+        this._dragging = false;
         this.slider = new VerticalVolumeSlider(0);
         this.slider.add_style_class_name('simple-taskbar-preview-media-volume-slider');
         this.slider.accessible_name = _('Volume');
@@ -80,6 +91,17 @@ class PreviewVolumePopover extends BoxPointer {
 
         button.connectObject('notify::hover', () => this._syncHover(), this);
         this.connect('notify::hover', () => this._syncHover());
+        // Nothing under the bubble, such as a preview card, may receive its clicks.
+        for (const signal of ['button-press-event', 'button-release-event', 'touch-event'])
+            this.connect(signal, () => Clutter.EVENT_STOP);
+        this.slider.connectObject(
+            'drag-begin', () => (this._dragging = true),
+            'drag-end', () => {
+                this._dragging = false;
+                this._syncHover();
+            },
+            this
+        );
         this.slider.connect('key-press-event', (_slider, event) => {
             const key = event.get_key_symbol();
             if (key !== Clutter.KEY_Up && key !== Clutter.KEY_Down)
@@ -92,6 +114,7 @@ class PreviewVolumePopover extends BoxPointer {
         });
         this.connect('destroy', () => {
             this._clearCloseTimeout();
+            this.slider.disconnectObject(this);
             global.stage.disconnectObject(this);
             this._button.disconnectObject(this);
             this._button = null;
@@ -157,14 +180,29 @@ class PreviewVolumePopover extends BoxPointer {
         return Clutter.EVENT_PROPAGATE;
     }
 
+    // A drag keeps its grab outside the bubble, where hover no longer counts.
+    _shouldStayOpen() {
+        if (this._dragging || this.hover || this._button.hover)
+            return true;
+
+        const [x, y] = global.get_pointer();
+        return [this, this._button].some(actor => {
+            const {x1, y1, x2, y2} = extentsRect(actor);
+            return x >= x1 && x < x2 && y >= y1 && y < y2;
+        });
+    }
+
     _syncHover() {
         this._clearCloseTimeout();
-        if (!this.visible || this.hover || this._button.hover)
+        if (!this.visible || this._shouldStayOpen())
             return;
 
         this._closeId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LEAVE_DELAY, () => {
             this._closeId = 0;
-            this.dismiss(true);
+            if (this._shouldStayOpen())
+                this._syncHover();
+            else
+                this.dismiss(true);
             return GLib.SOURCE_REMOVE;
         });
     }
