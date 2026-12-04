@@ -223,6 +223,7 @@ export class TaskbarController {
             taskbarActor: this.actor,
             getAppItems: () => this._appItems(),
             getAppLabelWidth: () => this._appLabelWidth,
+            getInterestingWindows: app => this._getInterestingWindows(app),
             getIconSize: () => this._iconSize,
             getPanelHeight: () => this._panelHeight,
             showAppLabels: () => this._showAppLabels(),
@@ -1565,7 +1566,8 @@ export class TaskbarController {
         );
         setStylePseudoClass(button, 'selected', focused);
         const appFolderKey = isAppFolder
-            ? `${app.get_name()}|${app.getMemberIds().join(',')}`
+            ? `${app.get_name()}|${app.getMemberIds().join(',')}|` +
+                `${this._appearanceController.indicatorColors(item)?.join(',') ?? ''}`
             : '';
         const stateKey = `${focused}|${running}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}|${appFolderKey}`;
         if (!force && item._taskbarStateKey === stateKey)
