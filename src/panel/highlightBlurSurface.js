@@ -9,20 +9,20 @@ export class HighlightBlurSurface extends NativeBlurSurface {
     enable() {
         super.enable();
         this._target.connectObject(
-            'notify::scale-x', () => this._syncGeometry(),
-            'notify::scale-y', () => this._syncGeometry(),
-            'notify::pivot-point', () => this._syncGeometry(),
+            'notify::scale-x', () => this._queueGeometry(),
+            'notify::scale-y', () => this._queueGeometry(),
+            'notify::pivot-point', () => this._queueGeometry(),
             this
         );
     }
 
     // A blur texture cannot have no size.
-    _syncGeometry() {
-        super._syncGeometry();
+    _syncGeometry(exact = false) {
+        super._syncGeometry(exact);
         if (!this._content)
             return;
 
-        const {width, height} = this._targetRect();
+        const {width, height} = this._appliedGeometry ?? {width: 0, height: 0};
         this._content.visible = width >= 1 && height >= 1;
     }
 

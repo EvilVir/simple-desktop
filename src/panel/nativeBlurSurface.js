@@ -15,6 +15,10 @@ import {NativeBlurClipEffect} from './nativeBlurClipEffect.js';
 import {NativeBlurDamageEffect} from './nativeBlurDamageEffect.js';
 
 const MIRRORED_PROPERTIES = ['visible', 'opacity', 'translation-x', 'translation-y'];
+// A target that moves or resizes by less than this many logical pixels keeps
+// the blur where it is until the changes have stopped for a moment.
+const GEOMETRY_THRESHOLD = 2;
+const GEOMETRY_SETTLE_TIME = 100;
 
 function createBlurEffect(mode) {
     return new Shell.BlurEffect({mode, brightness: 1});
@@ -45,6 +49,9 @@ export class NativeBlurSurface {
         this._damageEffect = null;
         this._backgroundManager = null;
         this._cornerRadius = 0;
+        this._appliedGeometry = null;
+        this._settleId = 0;
+        this._geometryLaterId = 0;
         this.actor = null;
     }
 
@@ -55,13 +62,13 @@ export class NativeBlurSurface {
         this._bindings = MIRRORED_PROPERTIES.map(property =>
             this._target.bind_property(property, this.actor, property, GObject.BindingFlags.SYNC_CREATE));
         this._target.connectObject(
-            'notify::allocation', () => this._syncGeometry(),
+            'notify::allocation', () => this._queueGeometry(),
             'notify::mapped', () => this._queueSync(),
             'style-changed', () => this._syncCornerRadius(),
             this
         );
-        this._parent.connectObject('notify::allocation', () => this._syncGeometry(), this);
-        this.actor.connectObject('notify::allocation', () => this._syncGeometry(), this);
+        this._parent.connectObject('notify::allocation', () => this._queueGeometry(), this);
+        this.actor.connectObject('notify::allocation', () => this._queueGeometry(), this);
         Main.layoutManager.connectObject('monitors-changed', () => {
             this._destroyContent();
             this._queueSync();
@@ -75,6 +82,11 @@ export class NativeBlurSurface {
     }
 
     destroy({actorsDestroyed = false} = {}) {
+        this._clearSettle();
+        if (this._geometryLaterId) {
+            global.compositor.get_laters().remove(this._geometryLaterId);
+            this._geometryLaterId = 0;
+        }
         if (this._syncLaterId) {
             global.compositor.get_laters().remove(this._syncLaterId);
             this._syncLaterId = 0;
@@ -152,7 +164,7 @@ export class NativeBlurSurface {
                 this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
             }
         }
-        this._syncGeometry();
+        this._syncGeometry(true);
     }
 
     _removeClipEffect() {
@@ -203,6 +215,8 @@ export class NativeBlurSurface {
             this._backgroundManager = null;
         }
         this._removeClipEffect();
+        this._clearSettle();
+        this._appliedGeometry = null;
         if (this._content) {
             this._content.destroy();
             this._content = null;
@@ -218,7 +232,35 @@ export class NativeBlurSurface {
         return {x: box.x1, y: box.y1, width: box.get_width(), height: box.get_height(), scale: 1};
     }
 
-    _syncGeometry() {
+    // Resizing the content while Clutter allocates leaves the actors around it
+    // waiting for an allocation, which they are then asked to update their
+    // stage views in, so the change is applied just before the next redraw.
+    _queueGeometry() {
+        if (this._geometryLaterId)
+            return;
+
+        this._geometryLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._geometryLaterId = 0;
+                this._syncGeometry();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    _clearSettle() {
+        if (!this._settleId)
+            return;
+
+        GLib.source_remove(this._settleId);
+        this._settleId = 0;
+    }
+
+    // A change below the threshold is only applied by the update that follows
+    // it, so a target that jitters never leaves the blur more than the
+    // threshold away and one that stops is matched exactly.
+    _syncGeometry(exact = false) {
         if (!this._content)
             return;
 
@@ -227,6 +269,30 @@ export class NativeBlurSurface {
         const x = rect.x - origin.x1;
         const y = rect.y - origin.y1;
         const {width, height} = rect;
+        let stageX = 0;
+        let stageY = 0;
+        if (this._wallpaper) {
+            const [originX, originY] = this.actor.get_transformed_position();
+            stageX = Math.round(originX + x);
+            stageY = Math.round(originY + y);
+        }
+        const applied = this._appliedGeometry;
+        if (!exact && applied &&
+            [x - applied.x, y - applied.y, width - applied.width, height - applied.height,
+                stageX - applied.stageX, stageY - applied.stageY]
+                .every(delta => Math.abs(delta) < GEOMETRY_THRESHOLD)) {
+            if (!this._settleId) {
+                this._settleId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, GEOMETRY_SETTLE_TIME, () => {
+                    this._settleId = 0;
+                    this._syncGeometry(true);
+                    return GLib.SOURCE_REMOVE;
+                });
+            }
+            return;
+        }
+
+        this._clearSettle();
+        this._appliedGeometry = {x, y, width, height, stageX, stageY};
         this.actor.set_clip(x, y, width, height);
         if (this._clipEffect) {
             this._clipEffect.setShape({
@@ -236,15 +302,9 @@ export class NativeBlurSurface {
         }
         this._content.set_position(x, y);
         this._content.set_size(width, height);
-        if (!this._wallpaper)
+        if (!this._wallpaper || !Number.isFinite(stageX) || !Number.isFinite(stageY))
             return;
 
-        const [originX, originY] = this.actor.get_transformed_position();
-        if (!Number.isFinite(originX) || !Number.isFinite(originY))
-            return;
-
-        const stageX = Math.round(originX + x);
-        const stageY = Math.round(originY + y);
         this._wallpaper.set_position(
             this._monitor.x - stageX + this._offMonitorOffset(stageX, width, 'x', 'width'),
             this._monitor.y - stageY + this._offMonitorOffset(stageY, height, 'y', 'height')

@@ -77,7 +77,8 @@ export class HighlightBlur {
         this._radius = 0;
         this._syncLaterId = 0;
         this._createLaterId = 0;
-        this._unallocated = {};
+        this._waiting = new Set();
+        this._afterUpdateId = 0;
     }
 
     enable() {
@@ -106,14 +107,17 @@ export class HighlightBlur {
         }
         this._syncLaterId = 0;
         this._createLaterId = 0;
+        if (this._afterUpdateId) {
+            global.stage.disconnect(this._afterUpdateId);
+            this._afterUpdateId = 0;
+        }
         this._settings.disconnectObject(this);
         for (const [target, surface] of this._surfaces) {
             target.disconnectObject(this);
-            target.disconnectObject(this._unallocated);
             this._destroySurface(target, surface, targetsDestroyed);
         }
         this._surfaces = null;
-        this._unallocated = null;
+        this._waiting = null;
         this._held = null;
         this._settings = null;
     }
@@ -187,12 +191,29 @@ export class HighlightBlur {
         }
     }
 
+    // A relayout that leaves the box of a target as it was reports no
+    // allocation change, so the wait ends with the first update of the stage
+    // that finds the target allocated.
     _waitForAllocation(target) {
-        target.disconnectObject(this._unallocated);
-        target.connectObject('notify::allocation', () => {
-            target.disconnectObject(this._unallocated);
+        this._waiting.add(target);
+        if (this._afterUpdateId)
+            return;
+
+        this._afterUpdateId = global.stage.connect('after-update', () => {
+            const size = this._waiting.size;
+            for (const waiting of this._waiting) {
+                if (waiting.has_allocation())
+                    this._waiting.delete(waiting);
+            }
+            if (this._waiting.size === size)
+                return;
+
+            if (!this._waiting.size) {
+                global.stage.disconnect(this._afterUpdateId);
+                this._afterUpdateId = 0;
+            }
             this._queueSync();
-        }, this._unallocated);
+        });
     }
 
     _destroySurface(target, surface, targetsDestroyed = false) {
