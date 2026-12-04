@@ -69,6 +69,27 @@ function clipToGlass(cr, horizontal, position, glass, size, radius, cross) {
     cr.clip();
 }
 
+function colorAt(colors, index) {
+    return colors[Math.min(index, colors.length - 1)];
+}
+
+function drawSplit(cr, horizontal, areaSize, size, colors, number, draw) {
+    if (colors.length < 2 || number < 2) {
+        draw(colors[0]);
+        return;
+    }
+
+    for (let i = 0; i < number; i++) {
+        const start = Math.round(i * areaSize / number);
+        const end = Math.round((i + 1) * areaSize / number);
+        cr.save();
+        drawRectangle(cr, horizontal, start, end - start, size);
+        cr.clip();
+        draw(colorAt(colors, i));
+        cr.restore();
+    }
+}
+
 function drawMetro(cr, horizontal, areaSize, size, color, focused) {
     const blackenedLength = areaSize / 48;
     const darkenedLength = (focused ? 2 : 10) * areaSize / 48;
@@ -88,7 +109,7 @@ function drawMetro(cr, horizontal, areaSize, size, color, focused) {
     cr.fill();
 }
 
-function drawCiliora(cr, horizontal, areaSize, size, color, number) {
+function drawCiliora(cr, horizontal, areaSize, size, colors, number) {
     const mark = number > 1
         ? Math.max(1, Math.min(
             size,
@@ -96,13 +117,14 @@ function drawCiliora(cr, horizontal, areaSize, size, color, number) {
         ))
         : size;
     const length = areaSize - mark * 2 * (number - 1);
-    setColor(cr, color);
+    setColor(cr, colors[0]);
     drawRectangle(cr, horizontal, 0, length, size);
     cr.fill();
-    for (let i = 1; i < number; i++)
+    for (let i = 1; i < number; i++) {
         drawRectangle(cr, horizontal, length + i * 2 * mark - mark, mark, size);
-    setColor(cr, color);
-    cr.fill();
+        setColor(cr, colorAt(colors, i));
+        cr.fill();
+    }
 }
 
 function markSpacing(areaSize, size, number) {
@@ -132,13 +154,12 @@ function markLength(areaSize, size, number, spacing, preferred) {
     ));
 }
 
-function drawDots(cr, horizontal, areaSize, size, color, number, spacing) {
+function drawDots(cr, horizontal, areaSize, size, colors, number, spacing) {
     const radius = size / 2;
     const offset = Math.floor(
         (areaSize - number * size - (number - 1) * spacing) / 2
     );
     cr.translate(horizontal ? offset : 0, horizontal ? 0 : offset);
-    setColor(cr, color);
     for (let i = 0; i < number; i++) {
         cr.newSubPath();
         const distance = (2 * i + 1) * radius + i * spacing;
@@ -149,11 +170,12 @@ function drawDots(cr, horizontal, areaSize, size, color, number, spacing) {
             0,
             2 * Math.PI
         );
+        setColor(cr, colorAt(colors, i));
+        cr.fill();
     }
-    cr.fill();
 }
 
-function drawRunningIndicator(area, state, color) {
+function drawRunningIndicator(area, state, colors) {
     const {count, style, position, focused, radius, cross, glass} = state;
     const number = Math.min(count, MAX_RUNNING_INDICATORS);
     if (number < 1)
@@ -172,15 +194,18 @@ function drawRunningIndicator(area, state, color) {
     clipToGlass(cr, horizontal, position, glass, size, radius, cross);
 
     if (style === 'solid' || (style === 'metro' && number <= 1)) {
-        drawRectangle(cr, horizontal, 0, areaSize, size);
-        setColor(cr, color);
-        cr.fill();
+        drawSplit(cr, horizontal, areaSize, size, colors, number, color => {
+            drawRectangle(cr, horizontal, 0, areaSize, size);
+            setColor(cr, color);
+            cr.fill();
+        });
     } else if (style === 'metro') {
-        drawMetro(cr, horizontal, areaSize, size, color, focused);
+        drawSplit(cr, horizontal, areaSize, size, colors, number, color =>
+            drawMetro(cr, horizontal, areaSize, size, color, focused));
     } else if (style === 'ciliora') {
-        drawCiliora(cr, horizontal, areaSize, size, color, number);
+        drawCiliora(cr, horizontal, areaSize, size, colors, number);
     } else if (style === 'dots') {
-        drawDots(cr, horizontal, areaSize, size, color, number, spacing);
+        drawDots(cr, horizontal, areaSize, size, colors, number, spacing);
     } else {
         let length;
         let offset = 0;
@@ -203,9 +228,9 @@ function drawRunningIndicator(area, state, color) {
                 length,
                 size
             );
+            setColor(cr, colorAt(colors, i));
+            cr.fill();
         }
-        setColor(cr, color);
-        cr.fill();
     }
 
     cr.$dispose();
@@ -265,13 +290,16 @@ class RunningIndicator extends St.Widget {
         this._count = 0;
         this._focused = false;
         this._color = null;
+        this._colors = null;
+        this._colorsKey = null;
         this._segmentStyle = null;
+        this._secondaryStyle = null;
         this._pillKey = null;
         this._drawKey = null;
         this._drawState = null;
         this._fadeState = null;
-        this._fadeColor = null;
-        this._paintedColor = null;
+        this._fadeColors = null;
+        this._paintedColors = null;
         this._area.connect('repaint', () => this._paint(this._area,
             this._drawState));
         this._fadeArea.connect('repaint', () => this._paint(this._fadeArea,
@@ -310,7 +338,7 @@ class RunningIndicator extends St.Widget {
     }
 
     update({x, y, length, thickness, cross, inset, position, style, count,
-        focused, color, radius = null}, animate = false) {
+        focused, color, colors = null, radius = null}, animate = false) {
         const horizontal = runningIndicatorPositionIsHorizontal(position);
         const width = horizontal ? length : thickness;
         const height = horizontal ? thickness : length;
@@ -337,7 +365,7 @@ class RunningIndicator extends St.Widget {
         }
         if (moved)
             this._pillKey = null;
-        this._syncColor(color);
+        this._syncColor(color, colors);
 
         const pill = runningIndicatorIsPill(style);
         this._pill.visible = pill;
@@ -366,7 +394,7 @@ class RunningIndicator extends St.Widget {
 
     _startFade(previousState) {
         this._fadeState = previousState;
-        this._fadeColor = this._paintedColor;
+        this._fadeColors = this._paintedColors;
         this._area.remove_transition('opacity');
         this._fadeArea.remove_transition('opacity');
         this._fadeArea.visible = true;
@@ -385,7 +413,7 @@ class RunningIndicator extends St.Widget {
             onComplete: () => {
                 this._fadeArea.visible = false;
                 this._fadeState = null;
-                this._fadeColor = null;
+                this._fadeColors = null;
             },
         });
     }
@@ -396,25 +424,55 @@ class RunningIndicator extends St.Widget {
         this._area.opacity = 255;
         this._fadeArea.visible = false;
         this._fadeState = null;
-        this._fadeColor = null;
+        this._fadeColors = null;
     }
 
-    _syncColor(color) {
+    _syncColor(color, colors) {
         const fill = color ? `background-color: ${color};` : null;
         const segmentStyle = `border-radius: ${PILL_RADIUS}px; ${fill ?? ''}`;
-        if (this._color !== color) {
+        const key = colors ? colors.join(',') : null;
+        if (this._color !== color || this._colorsKey !== key) {
             this._color = color;
+            this._colors = colors;
+            this._colorsKey = key;
             this._colorSource.set_style(fill);
             this._area.queue_repaint();
             this._fadeArea.queue_repaint();
         }
 
-        if (this._segmentStyle === segmentStyle)
+        const secondaryColor = colors?.[1] ?? color;
+        const secondaryFill = secondaryColor
+            ? `background-color: ${secondaryColor};`
+            : '';
+        const secondaryStyle =
+            `border-radius: ${PILL_RADIUS}px; ${secondaryFill}`;
+        if (this._segmentStyle === segmentStyle &&
+            this._secondaryStyle === secondaryStyle)
             return;
 
         this._segmentStyle = segmentStyle;
+        this._secondaryStyle = secondaryStyle;
         this._primary.set_style(segmentStyle);
-        this._secondary.set_style(segmentStyle);
+        this._secondary.set_style(secondaryStyle);
+    }
+
+    _resolveColors(colors) {
+        let theme = null;
+        const resolve = value => {
+            if (value) {
+                const [ok, parsed] = Cogl.Color.from_string(value);
+                if (ok)
+                    return parsed;
+            }
+            if (!theme) {
+                theme = this._colorSource.get_theme_node()
+                    .get_background_color();
+                if (!theme.alpha)
+                    theme = FALLBACK_COLOR;
+            }
+            return theme;
+        };
+        return colors ? colors.map(resolve) : [resolve(null)];
     }
 
     _syncPill(animate) {
@@ -564,14 +622,11 @@ class RunningIndicator extends St.Widget {
             return;
 
         const fading = area === this._fadeArea;
-        let color = fading ? this._fadeColor : null;
-        if (!color) {
-            color = this._colorSource.get_theme_node().get_background_color();
-            if (!color.alpha)
-                color = FALLBACK_COLOR;
-        }
+        let colors = fading ? this._fadeColors : null;
+        if (!colors)
+            colors = this._resolveColors(this._colors);
         if (!fading)
-            this._paintedColor = color;
+            this._paintedColors = colors;
         const [areaWidth, areaHeight] = area.get_surface_size();
         const horizontal = runningIndicatorPositionIsHorizontal(this._position);
         const scale = (horizontal ? areaWidth : areaHeight) / this._length;
@@ -586,6 +641,6 @@ class RunningIndicator extends St.Widget {
                 start: -this._inset * scale,
                 length: (this._length + this._inset * 2) * scale,
             },
-        }, color);
+        }, colors);
     }
 });
