@@ -38,7 +38,11 @@ const FAN_VISIBLE_TARGET = 0.4;
 const FAN_SPREAD_STEPS = 25;
 const FAN_SPREAD_STEP = 0.05;
 const INACTIVE_EFFECT = 'simple-taskbar-inactive-desaturate';
-const FULL_MASK = {n: 1, cells: new Uint8Array([1]), points: null};
+const FULL_MASK = {n: 1, cells: new Uint8Array([1]), points: null, distance: null};
+const GAP_SPREAD_STEPS = 80;
+const GAP_SPREAD_STEP = 0.05;
+const GAP_VISIBLE_TOLERANCE = 0.01;
+const GAP_MINIMUM_SCALE = 0.5;
 
 function slot(app, x, y, size, rotationZ = 0) {
     return {app, x, y, size, rotationZ};
@@ -164,7 +168,7 @@ function pixbufMask(pixbuf) {
             opaque++;
         }
     }
-    return opaque > 0 ? {n, cells, points: null} : FULL_MASK;
+    return opaque > 0 ? {n, cells, points: null, distance: null} : FULL_MASK;
 }
 
 // The convex hull of the opaque cells follows from the outermost opaque cell
@@ -196,6 +200,44 @@ function maskPoints(mask) {
     return points;
 }
 
+// Distance of every cell to the nearest opaque cell, in cells.
+function maskDistance(mask) {
+    if (mask.distance)
+        return mask.distance;
+
+    const {n, cells} = mask;
+    const distance = new Float32Array(n * n);
+    for (let index = 0; index < n * n; index++)
+        distance[index] = cells[index] ? 0 : n;
+
+    const relax = (row, column, nextRow, nextColumn, cost) => {
+        if (nextRow < 0 || nextColumn < 0 || nextRow >= n || nextColumn >= n)
+            return;
+
+        const candidate = distance[nextRow * n + nextColumn] + cost;
+        if (candidate < distance[row * n + column])
+            distance[row * n + column] = candidate;
+    };
+    for (let row = 0; row < n; row++) {
+        for (let column = 0; column < n; column++) {
+            relax(row, column, row, column - 1, 1);
+            relax(row, column, row - 1, column, 1);
+            relax(row, column, row - 1, column - 1, Math.SQRT2);
+            relax(row, column, row - 1, column + 1, Math.SQRT2);
+        }
+    }
+    for (let row = n - 1; row >= 0; row--) {
+        for (let column = n - 1; column >= 0; column--) {
+            relax(row, column, row, column + 1, 1);
+            relax(row, column, row + 1, column, 1);
+            relax(row, column, row + 1, column + 1, Math.SQRT2);
+            relax(row, column, row + 1, column - 1, Math.SQRT2);
+        }
+    }
+    mask.distance = distance;
+    return distance;
+}
+
 function rotatePoint(x, y, cos, sin) {
     return [x * cos - y * sin, x * sin + y * cos];
 }
@@ -206,8 +248,9 @@ function slotAngle(iconSlot) {
 }
 
 // Share of the icon's opaque cells that no later slot, which is painted in
-// front of it, covers.
-function visibleFraction(slots, index, masks) {
+// front of it, covers. With a gap the cells within that distance of an
+// opaque cell of a later slot count as covered too.
+function visibleFraction(slots, index, masks, gap = 0) {
     const rear = slots[index];
     const {n, cells} = masks[rear.app];
     const [cos, sin] = slotAngle(rear);
@@ -239,10 +282,19 @@ function visibleFraction(slots, index, masks) {
                 );
                 const u = fx / front.cover.size + 0.5;
                 const v = fy / front.cover.size + 0.5;
+                const frontCells = front.mask;
+                if (gap > 0) {
+                    const reach = gap / front.cover.size;
+                    const clampedU = Math.min(Math.max(u, 0), 1 - 1 / frontCells.n);
+                    const clampedV = Math.min(Math.max(v, 0), 1 - 1 / frontCells.n);
+                    const inside = maskDistance(frontCells)[Math.floor(clampedV * frontCells.n) *
+                        frontCells.n + Math.floor(clampedU * frontCells.n)] / frontCells.n;
+                    return inside + Math.hypot(u - clampedU, v - clampedV) <= reach;
+                }
+
                 if (u < 0 || v < 0 || u >= 1 || v >= 1)
                     return false;
 
-                const frontCells = front.mask;
                 return frontCells.cells[Math.floor(v * frontCells.n) * frontCells.n +
                     Math.floor(u * frontCells.n)] === 1;
             });
@@ -282,6 +334,57 @@ function fitSlots(slots, masks, extent) {
         y: 0.5 + (iconSlot.y - centerY) * scale,
         size: iconSlot.size * scale,
     }));
+}
+
+// The outline gap is added to the spacing instead of being cut out of icons
+// that are already mostly covered: the rear icons move away from the front
+// one until, after the gap is cut, each shows at least as much of itself as
+// it does without an outline. The icons never shrink below a fixed share of
+// their size without an outline; a gap too wide for that is narrowed instead.
+function fitSlotsWithGap(slots, masks, extent, gap) {
+    const target = slots.slice(0, -1).map((_, index) => visibleFraction(slots, index, masks));
+    const front = slots[slots.length - 1];
+    const frontX = front.x + front.size / 2;
+    const frontY = front.y + front.size / 2;
+    const margin = (candidate, width) => {
+        let score = Infinity;
+        for (let index = 0; index < candidate.length - 1; index++) {
+            score = Math.min(score,
+                visibleFraction(candidate, index, masks, width) - target[index]);
+        }
+        return score;
+    };
+    let fitted = null;
+    let baseScale = 0;
+    for (let step = 0; step <= GAP_SPREAD_STEPS; step++) {
+        const spread = 1 + step * GAP_SPREAD_STEP;
+        const candidate = fitSlots(slots.map((iconSlot, index) => index === slots.length - 1
+            ? iconSlot
+            : {
+                ...iconSlot,
+                x: frontX + (iconSlot.x + iconSlot.size / 2 - frontX) * spread - iconSlot.size / 2,
+                y: frontY + (iconSlot.y + iconSlot.size / 2 - frontY) * spread - iconSlot.size / 2,
+            }), masks, extent);
+        const scale = candidate[0].size / slots[0].size;
+        baseScale ||= scale;
+        if (fitted && scale < baseScale * GAP_MINIMUM_SCALE)
+            break;
+
+        fitted = candidate;
+        if (margin(candidate, gap) >= -GAP_VISIBLE_TOLERANCE)
+            return {slots: candidate, gap};
+    }
+
+    let low = 0;
+    let high = gap;
+    for (let round = 0; round < 7; round++) {
+        const middle = (low + high) / 2;
+        if (margin(fitted, middle) >= -GAP_VISIBLE_TOLERANCE)
+            low = middle;
+        else
+            high = middle;
+    }
+    return {slots: fitted, gap: low};
 }
 
 // The outline is composed on the CPU with Cairo so that the transparent gap
@@ -509,6 +612,10 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._cutoutSources = [];
         this._iconTheme = null;
         this._masks = new Map();
+        this._slotMasks = [];
+        this._tileSize = 0;
+        this._layoutSize = 0;
+        this._gapFraction = 0;
         this._cutoutIdleId = 0;
         this._styleSize = 0;
         this._styleLaterId = 0;
@@ -560,7 +667,8 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     setAppearance(appearance) {
         const layoutChanged = appearance.style !== this._appearance.style ||
             appearance.padding !== this._appearance.padding ||
-            appearance.cutout !== this._appearance.cutout;
+            appearance.cutout !== this._appearance.cutout ||
+            (appearance.cutout && appearance.cutoutWidth !== this._appearance.cutoutWidth);
         const outlineChanged = appearance.cutoutWidth !== this._appearance.cutoutWidth;
         const marksChanged = appearance.inactiveStyle !== this._appearance.inactiveStyle ||
             appearance.inactiveOpacity !== this._appearance.inactiveOpacity;
@@ -638,6 +746,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const offsetX = (width - size) / 2;
         const offsetY = (height - size) / 2;
         this._queueStyleSize(Math.round(size));
+        this._syncLayoutSize(Math.round(size));
         const pixelScale = this.get_resource_scale();
         for (let index = 0; index < this._icons.length; index++) {
             const iconSlot = this._slots[index];
@@ -698,6 +807,21 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._badge.set_scale(scale, scale);
     }
 
+    // The tile size is only known once the icon is allocated.
+    _syncLayoutSize(size) {
+        this._tileSize = size;
+        const layout = this._layout();
+        if (!this._appearance.cutout || !layout.overlaps || this._slots.length < 2 ||
+            size < 1 || size === this._layoutSize)
+            return;
+
+        this._layoutSize = size;
+        this._slots = this._computeSlots(layout, this._slots.length, this._slotMasks);
+        for (let index = 0; index < this._icons.length; index++)
+            this._icons[index].icon_size = this._slotIconSize(this._slots[index]);
+        this._queueCutout();
+    }
+
     _layout() {
         return STYLE_LAYOUTS[this._appearance.style] ?? STYLE_LAYOUTS.grid;
     }
@@ -715,9 +839,9 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const layout = this._layout();
         const count = Math.min(this._apps.length, layout.maxApps);
         const masks = this._apps.slice(0, count).map(app => this._appMask(app));
-        this._slots = count > 0
-            ? fitSlots(layout.slots(count, masks), masks, 1 - 2 * this._appearance.padding)
-            : [];
+        this._slotMasks = masks;
+        this._layoutSize = this._tileSize || this._iconSize;
+        this._slots = this._computeSlots(layout, count, masks);
         for (const iconSlot of this._slots) {
             const icon = this._apps[iconSlot.app].create_icon_texture(
                 this._slotIconSize(iconSlot)
@@ -754,6 +878,25 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         }
         this._applyMarks();
         this.queue_relayout();
+    }
+
+    // The outline gap is a length, so how much room it needs in a layout that
+    // is measured in tile fractions depends on the tile size.
+    _computeSlots(layout, count, masks) {
+        if (count < 1)
+            return [];
+
+        const base = layout.slots(count, masks);
+        const extent = 1 - 2 * this._appearance.padding;
+        this._gapFraction = 0;
+        if (!this._appearance.cutout || !layout.overlaps || count < 2)
+            return fitSlots(base, masks, extent);
+
+        const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const gap = this._appearance.cutoutWidth * themeScale / Math.max(1, this._layoutSize);
+        const fitted = fitSlotsWithGap(base, masks, extent, gap);
+        this._gapFraction = fitted.gap;
+        return fitted.slots;
     }
 
     _appMask(app) {
@@ -831,10 +974,9 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     }
 
     _renderCutout() {
-        const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const scale = this.get_resource_scale() * this._cutoutZoom;
         const pixels = Math.ceil(this._cutoutSize * scale);
-        const radius = this._appearance.cutoutWidth * themeScale * scale;
+        const radius = this._gapFraction * this._cutoutSize * scale;
         const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, pixels, pixels);
         const context = new Cairo.Context(surface);
         const [tileX, tileY] = [this._cutoutOrigin.x1, this._cutoutOrigin.y1];
