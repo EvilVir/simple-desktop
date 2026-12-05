@@ -20,7 +20,7 @@ import {
     restingStagePosition,
 } from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
-import {NativeBlurSurface} from '../panel/nativeBlurSurface.js';
+import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {gradientBackgroundStyle} from '../panel/panelBackgroundStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
@@ -858,7 +858,7 @@ export class TaskbarAppFolderPopupController {
         }
 
         if (!surface.blur) {
-            surface.blur = new NativeBlurSurface({
+            surface.blur = new PopupBlurSurface({
                 target: surface.content,
                 getMonitorIndex: () => surface.monitor.index,
             });
