@@ -20,6 +20,28 @@ function tangentExtent(halfWidth, halfHeight, radius, angle) {
         radius;
 }
 
+// A repair redraw of one shape is a partial redraw of every other shape it
+// overlaps, so the shapes are repaired together.
+const repairedEffects = new Set();
+const frameCounter = {};
+let frame = 0;
+let ownRedrawFrame = -1;
+
+// A frame that is not a consequence of a redraw of the shapes redraws every
+// shape in full, so no shape is ever drawn from a part of the stale frame
+// around it. The damage that the redraws of the shapes cause around the
+// shapes is not a change that needs another one, or they would never stop.
+function expandDamage() {
+    if (frame > ownRedrawFrame)
+        redrawShapes();
+}
+
+function redrawShapes() {
+    ownRedrawFrame = frame + 1;
+    for (const effect of repairedEffects)
+        effect.get_actor()?.queue_redraw();
+}
+
 export class NativeBlurClipEffect extends Clutter.Effect {
     static {
         GObject.registerClass(this);
@@ -40,8 +62,30 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     // painted and redraw the whole shape for as long as they go on, so they
     // need no timed repair.
     redrawForSurfaceDamage() {
+        if (frame <= ownRedrawFrame)
+            return;
+
         this._repairUntil = 0;
-        this.get_actor().queue_redraw();
+        redrawShapes();
+    }
+
+    vfunc_set_actor(actor) {
+        super.vfunc_set_actor(actor);
+        if (!this._getRepairMonitor)
+            return;
+
+        if (actor) {
+            if (!repairedEffects.size)
+                global.stage.connectObject(
+                    'before-update', expandDamage,
+                    'after-update', () => frame++,
+                    frameCounter);
+            repairedEffects.add(this);
+        } else {
+            repairedEffects.delete(this);
+            if (!repairedEffects.size)
+                global.stage.disconnectObject(frameCounter);
+        }
     }
 
     setShape(shape) {
@@ -58,9 +102,8 @@ export class NativeBlurClipEffect extends Clutter.Effect {
         if (this._isCollapsed(actor))
             return;
 
-        if (this._getRepairMonitor && this._repairPartialRedraw(actor, paintContext))
-            return;
-
+        if (this._getRepairMonitor)
+            this._repairPartialRedraw(actor, paintContext);
         this._addCornerClip(node).add_child(new Clutter.ActorNode(actor, -1));
     }
 
@@ -79,23 +122,19 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     }
 
     // Shell.BlurEffect samples the framebuffer below the whole shape, so a
-    // redraw of only a part of it would blur the stale frame left around
-    // that part, icons above the shape included, which shows as a glow or a
-    // brighter highlight for a frame. Such a frame leaves the shape out and is
-    // followed by full redraws until the changes around the shape settle.
+    // redraw of only a part of it would blur the stale panel left around
+    // that part. Such a frame is followed by full redraws until the changes
+    // around the shape settle.
     _repairPartialRedraw(actor, paintContext) {
         const now = GLib.get_monotonic_time();
-        let partial = false;
         if (now >= this._repairUntil && this._isPartialRedraw(actor, paintContext)) {
-            partial = true;
             this._repairTime = now - this._repairUntil < REPAIR_RETRIGGER_TIME
                 ? Math.min(this._repairTime * 2, REPAIR_TIME_MAX)
                 : REPAIR_TIME;
             this._repairUntil = now + this._repairTime;
         }
         if (now < this._repairUntil)
-            actor.queue_redraw();
-        return partial;
+            redrawShapes();
     }
 
     _isPartialRedraw(actor, paintContext) {
