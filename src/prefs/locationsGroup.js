@@ -135,24 +135,24 @@ export function addLocationsGroup({
             'windows-xp-theme-enabled'
         );
         const defaultPanel = settings.get_boolean('default-gnome-panel');
-        taskbar.group.visible = !defaultPanel;
+        for (const group of [taskbar.group, taskbar.driveOptionsGroup])
+            group.visible = !defaultPanel;
         if (xpEnabled && taskbar.locationsRow.active)
             taskbar.locationsRow.active = false;
         taskbar.locationsRow.sensitive = !xpEnabled;
         taskbar.group.sensitive = !defaultPanel && !xpEnabled;
         dock.group.sensitive = settings.get_boolean('dock-mode') && !xpEnabled;
+        const taskbarEnabled = taskbar.group.sensitive && taskbar.locationsRow.active;
+        const dockEnabled = dock.group.sensitive && dock.locationsRow.active;
         for (const row of taskbar.dependentRows)
-            row.visible = taskbar.locationsRow.active;
+            row.sensitive = taskbarEnabled;
         for (const row of dock.dependentRows)
-            row.visible = dock.locationsRow.active;
-        const driveOptionsVisible =
-            (taskbar.locationsRow.active && taskbar.mountsRow.active) ||
-            (dock.locationsRow.active && dock.mountsRow.active);
-        const driveOptionsAvailable = taskbar.group.sensitive || dock.group.sensitive;
-        taskbar.driveOptionsGroup.visible = !defaultPanel && driveOptionsVisible;
-        dock.driveOptionsGroup.visible = driveOptionsVisible;
-        taskbar.driveOptionsGroup.sensitive = driveOptionsAvailable;
-        dock.driveOptionsGroup.sensitive = driveOptionsAvailable;
+            row.sensitive = dockEnabled;
+        const driveOptionsEnabled =
+            (taskbarEnabled && taskbar.mountsRow.active) ||
+            (dockEnabled && dock.mountsRow.active);
+        taskbar.driveOptionsGroup.sensitive = driveOptionsEnabled;
+        dock.driveOptionsGroup.sensitive = driveOptionsEnabled;
     };
     for (const row of [
         taskbar.locationsRow,

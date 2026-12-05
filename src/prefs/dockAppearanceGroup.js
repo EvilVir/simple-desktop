@@ -223,7 +223,7 @@ export function addDockAppearanceGroup({
             dockFloatingEnabled(settings);
         sidePaddingRow.visible = enabled;
         fullWidthSidePaddingRow.visible = !enabled;
-        cornerRadiusRow.visible = enabled;
+        cornerRadiusRow.sensitive = enabled;
     };
     for (const key of DOCK_FLOATING_KEYS)
         connectSettings(settings, `changed::${key}`, syncLayoutControls);
@@ -301,8 +301,8 @@ export function addDockAppearanceGroup({
     const syncThemeControls = () => {
         const available = dockAvailable();
         followSystemThemeSwitch.sensitive = available;
-        dockThemeRow.visible = !followSystemThemeSwitch.active;
-        dockThemeRow.sensitive = available;
+        dockThemeRow.sensitive = available &&
+            !followSystemThemeSwitch.active;
     };
     const syncTransparencyControls = () => {
         const blocked = dockBlurBlocksAppearance();
@@ -326,8 +326,8 @@ export function addDockAppearanceGroup({
             availableGroup.sensitive = available;
         const fullWidthDock = settings.get_boolean('dock-panel-mode');
         dockPanelHeightFollowSwitch.sensitive = fullWidthDock;
-        dockPanelHeightRow.visible = !dockPanelHeightFollowsIcons();
-        dockPanelHeightRow.sensitive = fullWidthDock;
+        dockPanelHeightRow.sensitive = fullWidthDock &&
+            !dockPanelHeightFollowsIcons();
         dockPanelHeightFollowSwitch.subtitle = fullWidthDock
             ? dockPanelHeightFollowSubtitle
             : _('Unavailable in Dynamic Dock mode, which always matches the thickness to the icon size');

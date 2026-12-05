@@ -111,9 +111,8 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
             const enabled = !settings.get_boolean('windows-xp-theme-enabled');
             pinnedAppsAsLaunchersSwitch.sensitive = enabled;
             hideUnpinnedAppsSwitch.sensitive = enabled;
-            keepPinnedWindowsTogetherSwitch.visible =
-                !settings.get_boolean('use-pinned-apps-as-launchers');
             keepPinnedWindowsTogetherSwitch.sensitive = enabled &&
+                !settings.get_boolean('use-pinned-apps-as-launchers') &&
                 settings.get_string('combine-app-buttons-mode') !== 'always';
         };
         for (const key of [

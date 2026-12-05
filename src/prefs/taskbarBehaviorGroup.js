@@ -11,7 +11,6 @@ import {AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
 import {TASKBAR_GEOMETRY_KEYS, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {
     addComboRow,
-    bindVisibleToSetting,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addWindowDodgeGroup} from './windowDodgeGroup.js';
@@ -166,5 +165,14 @@ export function addTaskbarBehaviorGroup({
         subtitle: _('Show Activities, applications, clock, and system menu on every monitor'),
     });
     behaviorGroup.add(multiMonitorPanelsSwitch);
-    bindVisibleToSetting(isolateMonitorsSwitch, settings, 'multi-monitor-panels');
+    const syncMonitorIsolationSensitivity = () => {
+        isolateMonitorsSwitch.sensitive =
+            settings.get_boolean('multi-monitor-panels');
+    };
+    connectSettings(
+        settings,
+        'changed::multi-monitor-panels',
+        syncMonitorIsolationSensitivity
+    );
+    syncMonitorIsolationSensitivity();
 }

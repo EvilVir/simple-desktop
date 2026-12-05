@@ -196,9 +196,9 @@ export function addStartMenuPage({
         const dockMode = settings.get_boolean('dock-mode');
         const dockPanelMode = settings.get_boolean('dock-panel-mode');
         const inPanel = startButtonInPanel(settings);
-        startPositionRow.visible = !followAppAlignmentSwitch.active;
         startPositionRow.sensitive =
             !windowsXpTheme && !dynamicTaskbarEnabled(settings) &&
+            !followAppAlignmentSwitch.active &&
             (inPanel || (!defaultPanel && (!dockMode || dockPanelMode)));
         followAppAlignmentSwitch.sensitive =
             (inPanel || !defaultPanel) && !windowsXpTheme && !dynamicTaskbarEnabled(settings);
@@ -397,6 +397,14 @@ export function addStartMenuPage({
         subtitle: _('Configure Start menu shortcuts'),
         iconName: 'preferences-desktop-keyboard-shortcuts-symbolic',
     });
+    const syncStartMenuSubpages = () => {
+        for (const subpage of [menuOptionsSubpage, menuAppearanceSubpage, keyboardSubpage])
+            subpage.row.sensitive = anyMenuEnabled();
+        for (const subpage of [foldersSubpage, contextMenuSubpage])
+            subpage.row.sensitive = elevenEnabled();
+    };
+    onMenuChanged(syncStartMenuSubpages);
+    syncStartMenuSubpages();
     addStartMenuKeybindingsGroup({
         window,
         settings,
@@ -456,10 +464,10 @@ export function addStartMenuPage({
     startMenuOptionsGroup.add(hidePinnedAppTitlesSwitch);
     startMenuOptionsGroup.add(runningIndicatorsSwitch);
     const updateRecommendedAppsSwitch = () => {
-        const visible = elevenEnabled() &&
+        const sensitive = elevenEnabled() &&
             !openAllAppsSwitch.active;
-        recommendedAppsSwitch.visible = visible;
-        hidePinnedAppTitlesSwitch.visible = visible;
+        recommendedAppsSwitch.sensitive = sensitive;
+        hidePinnedAppTitlesSwitch.sensitive = sensitive;
     };
     onElevenChanged(updateRecommendedAppsSwitch);
     openAllAppsSwitch.connect(
@@ -468,8 +476,7 @@ export function addStartMenuPage({
     );
     updateRecommendedAppsSwitch();
     const updateRunningIndicatorsSwitch = () => {
-        runningIndicatorsSwitch.visible = anyMenuEnabled();
-        runningIndicatorsSwitch.sensitive =
+        runningIndicatorsSwitch.sensitive = anyMenuEnabled() &&
             !settings.get_boolean('windows-xp-theme-enabled');
     };
     onMenuChanged(updateRunningIndicatorsSwitch);
@@ -487,16 +494,15 @@ export function addStartMenuPage({
     });
     startMenuOptionsGroup.add(appCategoriesSwitch);
     const syncElevenOnlyRows = () => {
-        startMenuOptionsGroup.visible = anyMenuEnabled();
         for (const row of [
             profilePictureSwitch,
             powerOptionsSwitch,
             openAllAppsSwitch,
             appCategoriesSwitch,
         ])
-            row.visible = elevenEnabled();
+            row.sensitive = elevenEnabled();
     };
-    onMenuChanged(syncElevenOnlyRows);
+    onElevenChanged(syncElevenOnlyRows);
     syncElevenOnlyRows();
 
     const gnomeStartButtonVisibleSwitch = createSwitchRow(settings, {
@@ -506,7 +512,7 @@ export function addStartMenuPage({
     });
     startButtonAppearanceGroup.add(gnomeStartButtonVisibleSwitch);
     const updateGnomeStartButtonVisibleSwitch = () => {
-        gnomeStartButtonVisibleSwitch.visible =
+        gnomeStartButtonVisibleSwitch.sensitive =
             !windowsStartMenuSwitch.active;
     };
     windowsStartMenuSwitch.connect(
@@ -621,9 +627,11 @@ export function addStartMenuPage({
         startMenuContextMenuRows.push(row);
     }
     const updateStartMenuContextMenuControls = () => {
-        startMenuContextMenuGroup.visible = elevenEnabled();
+        startMenuContextMenuGroup.sensitive = elevenEnabled();
+        const sensitive = elevenEnabled() &&
+            startMenuContextMenuSwitch.active;
         for (const row of startMenuContextMenuRows)
-            row.visible = startMenuContextMenuSwitch.active;
+            row.sensitive = sensitive;
     };
     onElevenChanged(updateStartMenuContextMenuControls);
     startMenuContextMenuSwitch.connect(
@@ -648,8 +656,8 @@ export function addStartMenuPage({
             !startButtonInPanel(settings)) {
             centered = true;
         }
-        centerStartMenuRow.visible = elevenEnabled();
-        centerStartMenuRow.sensitive = centered;
+        centerStartMenuRow.sensitive =
+            elevenEnabled() && centered;
     };
     for (const key of startButtonPositionKeys)
         connectSettings(settings, `changed::${key}`, updateCenterStartMenuRow);

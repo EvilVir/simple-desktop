@@ -60,9 +60,10 @@ export function addFloatingPanelRow(group, settings, connectSettings, dock) {
         snapRow.subtitle = available
             ? _('Close the floating gap for maximized windows; full-length panels also expand to the screen edge')
             : unavailableSubtitle;
-        windowGapRow.visible = !snaps;
-        windowGapRow.sensitive = available;
-        windowGapRow.subtitle = available ? windowGapSubtitle : unavailableSubtitle;
+        windowGapRow.sensitive = available && !snaps;
+        windowGapRow.subtitle = !available
+            ? unavailableSubtitle
+            : snaps ? _('Turn off snapping to use this setting') : windowGapSubtitle;
     };
     for (const key of [snapKey, autoHideKey, dodgeKey])
         connectSettings(settings, `changed::${key}`, syncSensitivity);

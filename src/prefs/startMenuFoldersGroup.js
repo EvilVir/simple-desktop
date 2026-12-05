@@ -23,9 +23,9 @@ export function addStartMenuFoldersGroup({settings, foldersSubpage, elevenEnable
         startMenuFolderRows.push(row);
     }
     const updateStartMenuLocationControls = () => {
-        startMenuFoldersGroup.visible = elevenEnabled();
+        startMenuFoldersGroup.sensitive = elevenEnabled();
         for (const row of startMenuFolderRows)
-            row.visible = startMenuLocationsSwitch.active;
+            row.sensitive = startMenuLocationsSwitch.active;
     };
     onElevenChanged(updateStartMenuLocationControls);
     startMenuLocationsSwitch.connect(

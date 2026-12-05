@@ -151,23 +151,6 @@ export function createSwitchRow(settings, {
     return row;
 }
 
-export function bindVisibleToSwitch(row, switchWidget, {
-    property = 'active',
-    inverted = false,
-} = {}) {
-    const flags = inverted
-        ? GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.INVERT_BOOLEAN
-        : GObject.BindingFlags.SYNC_CREATE;
-    switchWidget.bind_property(property, row, 'visible', flags);
-}
-
-export function bindVisibleToSetting(row, settings, key, {inverted = false} = {}) {
-    const flags = inverted
-        ? Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN
-        : Gio.SettingsBindFlags.GET;
-    settings.bind(key, row, 'visible', flags);
-}
-
 export function createSwitchExpanderRow(settings, {
     title,
     subtitle = '',

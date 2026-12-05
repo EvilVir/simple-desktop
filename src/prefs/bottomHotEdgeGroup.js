@@ -5,7 +5,6 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {disablePressureRevealForHotEdge} from '../shared/autoHideSettings.js';
 import {
-    bindVisibleToSwitch,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
@@ -54,8 +53,13 @@ export function addBottomHotEdgeGroup(page, settings, connectSettings) {
         subtitle: _('Open the app grid instead of the window overview'),
     });
     group.add(appGridSwitch);
-    for (const row of [animationSwitch, pressureRow, appGridSwitch])
-        bindVisibleToSwitch(row, enabledSwitch);
+    const syncControls = () => {
+        animationSwitch.sensitive = enabledSwitch.active;
+        pressureRow.sensitive = enabledSwitch.active;
+        appGridSwitch.sensitive = enabledSwitch.active;
+    };
+    enabledSwitch.connect('notify::active', syncControls);
+    syncControls();
 
     const disablePressureWithHotEdge = () => disablePressureRevealForHotEdge(settings);
     for (const key of ['hot-edge-overview-enabled', 'panel-position', 'dock-position'])

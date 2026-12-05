@@ -124,11 +124,9 @@ export function addWindowDodgeGroup(
         const available = isAvailable();
         dodgeGroup.sensitive = available;
         dodgeSwitch.sensitive = available;
-        modeRow.visible = dodgeSwitch.active;
-        modeRow.sensitive = available;
-        intellihideOptionsRow.visible =
-            dodgeSwitch.active || settings.get_boolean(autohideKey);
-        intellihideOptionsRow.sensitive = available;
+        modeRow.sensitive = available && dodgeSwitch.active;
+        intellihideOptionsRow.sensitive = available &&
+            (dodgeSwitch.active || settings.get_boolean(autohideKey));
     };
     dodgeSwitch.connect('notify::active', syncAvailability);
     connectSettings(settings, `changed::${autohideKey}`, syncAvailability);

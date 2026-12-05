@@ -32,7 +32,6 @@ import {
     addComboRow,
     addSwitchRow,
     addToggleChoiceRow,
-    bindVisibleToSwitch,
     createChoiceModel,
     createSwitchRow,
     setButtonIcon,
@@ -327,7 +326,11 @@ export function addApplicationInteractionGroup({
     };
     connectSettings(settings, 'changed::dock-mode', syncFollowScrollDelayLabel);
     syncFollowScrollDelayLabel();
-    bindVisibleToSwitch(scrollDelayRow, followScrollDelaySwitch, {inverted: true});
+    const syncScrollDelayRow = () => {
+        scrollDelayRow.sensitive = !followScrollDelaySwitch.active;
+    };
+    followScrollDelaySwitch.connect('notify::active', syncScrollDelayRow);
+    syncScrollDelayRow();
     addComboRow(
         hoverGroup,
         settings,

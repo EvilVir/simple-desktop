@@ -26,7 +26,6 @@ import {
 } from '../shared/panelSizing.js';
 import {
     addColorRow,
-    bindVisibleToSetting,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchExpanderRow,
@@ -158,8 +157,8 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         );
         const syncFollowIconSwitch = () => {
             const hasEffect = highlightFitToIconHasEffect(settings);
-            followIconSwitch.visible = !customThicknessSwitch.enable_expansion;
-            followIconSwitch.sensitive = !windows10Theme && hasEffect;
+            followIconSwitch.sensitive = !windows10Theme &&
+                !customThicknessSwitch.enable_expansion && hasEffect;
             followIconSwitch.subtitle = hasEffect
                 ? followIconSubtitle
                 : _('Has no effect while the panel thickness follows the icon size');
@@ -231,18 +230,14 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             upper: 100,
             unit: '%',
         }, connectSettings);
-        for (const row of [colorRow, gradientRows.switchRow, transparencyRow]) {
-            bindVisibleToSetting(
-                row,
-                settings,
-                HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled
-            );
-        }
         const syncGradientRows = () => {
-            const gradient = settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled) &&
+            const custom = settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled);
+            for (const row of [colorRow, gradientRows.switchRow, transparencyRow])
+                row.sensitive = custom;
+            const gradient = custom &&
                 settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled);
-            gradientRows.colorRow.visible = gradient;
-            gradientRows.directionRow.visible = gradient;
+            gradientRows.colorRow.sensitive = gradient;
+            gradientRows.directionRow.sensitive = gradient;
         };
         for (const key of [
             HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
@@ -336,9 +331,8 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             const sensitive = settings.get_boolean(
                 CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
             );
-            borderRadiusRow.visible = sensitive ||
-                settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
-            borderRadiusRow.sensitive = !windows10Theme;
+            borderRadiusRow.sensitive = !windows10Theme && (sensitive ||
+                settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
         };
         connectSettings(
             settings,

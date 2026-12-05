@@ -10,7 +10,6 @@ import {
     RUNNING_INDICATOR_RESERVE_SETTINGS,
 } from '../shared/runningIndicatorSettings.js';
 import {
-    bindVisibleToSwitch,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchRow,
@@ -68,8 +67,13 @@ class RunningIndicatorReserveDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
-        bindVisibleToSwitch(symmetricalSwitch, reserveSwitch);
-        bindVisibleToSwitch(reserveSizeRow, reserveSwitch);
+        const syncSensitivity = () => {
+            const enabled = reserveSwitch.active;
+            symmetricalSwitch.sensitive = enabled;
+            reserveSizeRow.sensitive = enabled;
+        };
+        reserveSwitch.connect('notify::active', syncSensitivity);
+        syncSensitivity();
     }
 
     _resetKeys() {

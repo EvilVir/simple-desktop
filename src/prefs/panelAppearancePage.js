@@ -144,7 +144,7 @@ export function addPanelAppearancePage({
         const geometryEnabled = taskbarGeometryEnabled(settings);
         sidePaddingRow.visible = geometryEnabled;
         fullWidthSidePaddingRow.visible = !geometryEnabled;
-        cornerRadiusRow.visible = geometryEnabled;
+        cornerRadiusRow.sensitive = geometryEnabled;
     };
     for (const key of TASKBAR_GEOMETRY_KEYS)
         connectSettings(settings, `changed::${key}`, syncFloatingControls);
@@ -216,8 +216,7 @@ export function addPanelAppearancePage({
         panelHeightRow.subtitle = dynamic && !enabled && !defaultPanel
             ? _('Unavailable in Dynamic Panel Mode: change the Icon Size to make the taskbar bigger')
             : panelHeightSubtitle;
-        panelHeightRow.visible = !panelHeightFollowsIcons();
-        panelHeightRow.sensitive = !enabled && !dynamic;
+        panelHeightRow.sensitive = !enabled && !dynamic && !panelHeightFollowsIcons();
         panelPositionGroup.sensitive = !enabled;
         appAlignmentRow.sensitive = !enabled && !dynamicTaskbarEnabled(settings) &&
             (!settings.get_boolean('dock-mode') ||
@@ -317,8 +316,7 @@ export function addPanelAppearancePage({
     const syncPanelThemeControls = () => {
         themeGroup.sensitive = !windowsXpEnabled();
         followSystemThemeSwitch.sensitive = !windowsXpEnabled();
-        panelThemeRow.visible = !followSystemThemeSwitch.active;
-        panelThemeRow.sensitive = !windowsXpEnabled();
+        panelThemeRow.sensitive = !windowsXpEnabled() && !followSystemThemeSwitch.active;
     };
     connectSettings(settings, 'changed::windows-xp-theme-enabled', () => {
         syncPanelThemeControls();
