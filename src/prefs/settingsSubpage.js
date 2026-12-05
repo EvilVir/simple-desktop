@@ -48,13 +48,30 @@ export class SettingsSubpage {
     }
 }
 
+function addDialogRow(hubGroup, {title, subtitle, iconName}, dialogButton) {
+    const row = new Adw.ActionRow({title, subtitle, activatable: true});
+    row.add_prefix(new Gtk.Image({icon_name: iconName}));
+    // The button stays in the tree, invisible, so settings search can index the dialog it opens.
+    dialogButton.set_opacity(0);
+    dialogButton.set_can_target(false);
+    dialogButton.set_can_focus(false);
+    const arrow = new Gtk.Overlay({child: new Gtk.Image({icon_name: 'go-next-symbolic'})});
+    arrow.add_overlay(dialogButton);
+    row.add_suffix(arrow);
+    row.connect('activated', () => dialogButton.emit('clicked'));
+    hubGroup.add(row);
+    return {row};
+}
+
 export function addSettingsHub(window, page, sections) {
     const subpages = {};
     for (const {title, rows} of sections) {
         const group = new Adw.PreferencesGroup({title});
         page.add(group);
-        const sectionRows = rows.map(({id, ...row}) => {
-            subpages[id] = new SettingsSubpage(window, group, row);
+        const sectionRows = rows.map(({id, dialogButton, ...row}) => {
+            subpages[id] = dialogButton
+                ? addDialogRow(group, row, dialogButton)
+                : new SettingsSubpage(window, group, row);
             return subpages[id].row;
         });
         const syncGroupVisibility = () => {

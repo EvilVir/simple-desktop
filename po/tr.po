@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 18:49+0100\n"
+"POT-Creation-Date: 2026-12-05 19:19+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -40,17 +40,17 @@ msgstr "Orta"
 msgid "Right"
 msgstr "Sağ"
 
-#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:90
+#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:98
 #: src/taskbar/taskbarAppMenu.js:227
 msgid "Taskbar"
 msgstr "Görev çubuğu"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:115 src/taskbar/taskbarAppMenu.js:227
 msgid "Dock"
 msgstr "Dock"
 
-#: prefs.js:74 src/prefs/dockItemsPage.js:65 src/prefs/startButtonDialog.js:54
+#: prefs.js:74 src/prefs/dockItemsPage.js:62 src/prefs/startButtonDialog.js:54
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
 msgid "Start Menu"
 msgstr "Başlat Menüsü"
@@ -360,7 +360,7 @@ msgstr "Klasörü Aç"
 msgid "Window Action"
 msgstr "Pencere Eylemi"
 
-#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:156
+#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:155
 msgid "Folder Menu"
 msgstr "Klasör Menüsü"
 
@@ -371,7 +371,7 @@ msgstr "Klasör Menüsü"
 msgid "Nothing"
 msgstr "Hiçbir Şey"
 
-#: src/prefs/applicationFoldersDialog.js:163
+#: src/prefs/applicationFoldersDialog.js:163 src/prefs/panelSettingsHubs.js:45
 msgid "Folders"
 msgstr "Klasörler"
 
@@ -1113,7 +1113,7 @@ msgstr "Sabitlenmiş Uygulama Ayırıcısını Göster"
 msgid "Show a line between pinned and running applications"
 msgstr "Sabitlenmiş ve çalışan uygulamalar arasında bir çizgi göster"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:56
+#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:64
 msgid "Running Indicators"
 msgstr "Çalışan Uygulama Göstergeleri"
 
@@ -1791,7 +1791,7 @@ msgstr "Daha yüksek değerler daha fazla bulanıklaştırır"
 msgid "Clock Options"
 msgstr "Saat Seçenekleri"
 
-#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:360
+#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:356
 msgid "Clock"
 msgstr "Saat"
 
@@ -2308,7 +2308,7 @@ msgstr "İşaretçi ekran kenarına ulaştığında Dock'u göster"
 msgid "Dock Auto-hide and Window Dodge"
 msgstr "Dock Otomatik Gizleme ve Pencerelerden Kaçınma"
 
-#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:108
+#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:117
 msgid "Choose when the Dock hides and how it is revealed"
 msgstr "Dock'un ne zaman gizleneceğini ve nasıl gösterileceğini seç"
 
@@ -2917,34 +2917,34 @@ msgstr "Yatay ve dikey düzenler için farklı ayarları hatırla"
 msgid "Middle"
 msgstr "Orta"
 
-#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Left Items"
 msgstr "Sol Öğeler"
 
-#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Center Items"
 msgstr "Orta Öğeler"
 
-#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Right Items"
 msgstr "Sağ Öğeler"
 
-#: src/prefs/panelItemsPage.js:60 src/prefs/panelSettingsHubs.js:91
+#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:99
 msgid "Taskbar Items"
 msgstr "Görev Çubuğu Öğeleri"
 
-#: src/prefs/panelItemsPage.js:61
+#: src/prefs/panelItemsPage.js:60
 msgid "Configure optional taskbar items and the folder menu."
 msgstr "İsteğe bağlı görev çubuğu öğelerini ve klasör menüsünü yapılandır."
 
-#: src/prefs/panelItemsPage.js:74
+#: src/prefs/panelItemsPage.js:73
 msgid "Taskbar Button Padding"
 msgstr "Görev Çubuğu Düğme Dolgusu"
 
-#: src/prefs/panelItemsPage.js:76
+#: src/prefs/panelItemsPage.js:75
 msgid ""
 "Space between taskbar buttons. Use -1 for automatic: Just Perfection’s value "
 "when it is configured, otherwise 3 px"
@@ -2952,22 +2952,22 @@ msgstr ""
 "Görev çubuğu düğmeleri arasındaki boşluk. Otomatik için -1 kullan: Just "
 "Perfection yapılandırılmışsa onun değeri, aksi halde 3 px"
 
-#: src/prefs/panelItemsPage.js:88
+#: src/prefs/panelItemsPage.js:87
 msgid "Quick Settings Icon Spacing"
 msgstr "Hızlı Ayarlar Simge Aralığı"
 
-#: src/prefs/panelItemsPage.js:90
+#: src/prefs/panelItemsPage.js:89
 msgid ""
 "Space between the Quick Settings status icons. Use -1 for the GNOME default"
 msgstr ""
 "Hızlı Ayarlar durum simgeleri arasındaki boşluk. GNOME varsayılanı için -1 "
 "kullan"
 
-#: src/prefs/panelItemsPage.js:107
+#: src/prefs/panelItemsPage.js:106
 msgid "Taskbar Buttons Corner Radius"
 msgstr "Görev Çubuğu Düğmeleri Köşe Yarıçapı"
 
-#: src/prefs/panelItemsPage.js:109
+#: src/prefs/panelItemsPage.js:108
 msgid ""
 "Rounding of the clock, Quick Settings and other taskbar item highlights. Use "
 "-1 for the theme default"
@@ -2975,11 +2975,11 @@ msgstr ""
 "Saat, Hızlı Ayarlar ve diğer görev çubuğu öğesi vurgularının yuvarlaklığı. "
 "Tema varsayılanı için -1 kullan"
 
-#: src/prefs/panelItemsPage.js:119
+#: src/prefs/panelItemsPage.js:118
 msgid "Match Application Highlight"
 msgstr "Uygulama Vurgusunu Kullan"
 
-#: src/prefs/panelItemsPage.js:121
+#: src/prefs/panelItemsPage.js:120
 msgid ""
 "Give the clock, Quick Settings and extension indicators the hover highlight "
 "style, size and corner radius of application icons"
@@ -2987,146 +2987,146 @@ msgstr ""
 "Saate, Hızlı Ayarlara ve uzantı göstergelerine uygulama simgelerinin üzerine "
 "gelme vurgusu stilini, boyutunu ve köşe yarıçapını uygula"
 
-#: src/prefs/panelItemsPage.js:148
+#: src/prefs/panelItemsPage.js:147
 msgid "Tray Icon Arrow"
 msgstr "Sistem Tepsisi Simgesi Oku"
 
-#: src/prefs/panelItemsPage.js:149
+#: src/prefs/panelItemsPage.js:148
 msgid "Gather application tray icons behind a taskbar arrow"
 msgstr "Uygulama tepsi simgelerini bir görev çubuğu okunun arkasında topla"
 
-#: src/prefs/panelItemsPage.js:152
+#: src/prefs/panelItemsPage.js:151
 msgid "Focused Application"
 msgstr "Odaktaki Uygulama"
 
-#: src/prefs/panelItemsPage.js:153
+#: src/prefs/panelItemsPage.js:152
 msgid "Icon and name of the application in focus"
 msgstr "Odaktaki uygulamanın simgesi ve adı"
 
-#: src/prefs/panelItemsPage.js:157
+#: src/prefs/panelItemsPage.js:156
 msgid "Selected folder shortcuts"
 msgstr "Seçili klasör kısayolları"
 
-#: src/prefs/panelItemsPage.js:161
+#: src/prefs/panelItemsPage.js:160
 msgid "Modules"
 msgstr "Modüller"
 
-#: src/prefs/panelItemsPage.js:162
+#: src/prefs/panelItemsPage.js:161
 msgid "Optional features you can turn on or off"
 msgstr "Açıp kapatabileceğiniz isteğe bağlı özellikler"
 
-#: src/prefs/panelItemsPage.js:170
+#: src/prefs/panelItemsPage.js:169
 msgid "Application Volume Mixer"
 msgstr "Uygulama Ses Mikseri"
 
-#: src/prefs/panelItemsPage.js:171
+#: src/prefs/panelItemsPage.js:170
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Hızlı Ayarlar'a uygulama başına ses denetimleri ekle"
 
-#: src/prefs/panelItemsPage.js:185
+#: src/prefs/panelItemsPage.js:184
 msgid "Folder Menu Location"
 msgstr "Klasör Menüsü Konumu"
 
-#: src/prefs/panelItemsPage.js:188 src/prefs/startMenuPage.js:297
+#: src/prefs/panelItemsPage.js:187 src/prefs/startMenuPage.js:297
 msgid "Choose…"
 msgstr "Seç…"
 
-#: src/prefs/panelItemsPage.js:203
+#: src/prefs/panelItemsPage.js:202
 msgid "No folder selected"
 msgstr "Klasör seçilmedi"
 
-#: src/prefs/panelItemsPage.js:266
+#: src/prefs/panelItemsPage.js:265
 msgid "Move items only within their current taskbar position."
 msgstr "Öğeleri yalnızca geçerli görev çubuğu konumları içinde taşı."
 
-#: src/prefs/panelItemsPage.js:279 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:276 src/prefs/panelItemsPage.js:388
 msgid "Left Box"
 msgstr "Sol Kutu"
 
-#: src/prefs/panelItemsPage.js:280 src/prefs/panelItemsPage.js:286
-#: src/prefs/panelItemsPage.js:292
+#: src/prefs/panelItemsPage.js:277 src/prefs/panelItemsPage.js:283
+#: src/prefs/panelItemsPage.js:289
 msgid "Other GNOME Shell and extension items"
 msgstr "Diğer GNOME Shell ve uzantı öğeleri"
 
-#: src/prefs/panelItemsPage.js:285 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:282 src/prefs/panelItemsPage.js:388
 msgid "Center Box"
 msgstr "Orta Kutu"
 
-#: src/prefs/panelItemsPage.js:291 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:288 src/prefs/panelItemsPage.js:388
 msgid "Right Box"
 msgstr "Sağ Kutu"
 
-#: src/prefs/panelItemsPage.js:305 src/prefs/startButtonDialog.js:33
+#: src/prefs/panelItemsPage.js:302 src/prefs/startButtonDialog.js:33
 #: src/prefs/startMenuPage.js:59
 msgid "Start Button"
 msgstr "Başlat Düğmesi"
 
-#: src/prefs/panelItemsPage.js:306 src/prefs/dockItemsPage.js:66
+#: src/prefs/panelItemsPage.js:303 src/prefs/dockItemsPage.js:63
 msgid "Opens the Start menu or the GNOME app grid"
 msgstr "Başlat menüsünü veya GNOME uygulama ızgarasını açar"
 
-#: src/prefs/panelItemsPage.js:313
+#: src/prefs/panelItemsPage.js:310
 msgid "Activities"
 msgstr "Etkinlikler"
 
-#: src/prefs/panelItemsPage.js:314
+#: src/prefs/panelItemsPage.js:311
 msgid "GNOME workspace overview button"
 msgstr "GNOME çalışma alanı genel bakış düğmesi"
 
-#: src/prefs/panelItemsPage.js:326 src/prefs/dockItemsPage.js:72
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:872
+#: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:872
 msgid "Applications"
 msgstr "Uygulamalar"
 
-#: src/prefs/panelItemsPage.js:327
+#: src/prefs/panelItemsPage.js:324
 msgid "Taskbar applications"
 msgstr "Görev çubuğu uygulamaları"
 
-#: src/prefs/panelItemsPage.js:353
+#: src/prefs/panelItemsPage.js:349
 msgid "System Menu"
 msgstr "Sistem Menüsü"
 
-#: src/prefs/panelItemsPage.js:354
+#: src/prefs/panelItemsPage.js:350
 msgid "Quick Settings, volume, network, and power"
 msgstr "Hızlı Ayarlar, ses, ağ ve güç"
 
-#: src/prefs/panelItemsPage.js:367 src/prefs/showDesktopButtonDialog.js:38
+#: src/prefs/panelItemsPage.js:363 src/prefs/showDesktopButtonDialog.js:38
 msgid "Show Desktop Button"
 msgstr "Masaüstünü Göster Düğmesi"
 
-#: src/prefs/panelItemsPage.js:368
+#: src/prefs/panelItemsPage.js:364
 msgid "Minimize or restore all windows"
 msgstr "Tüm pencereleri küçült veya geri yükle"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Top Items"
 msgstr "Üst Öğeler"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Middle Items"
 msgstr "Orta Öğeler"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Bottom Items"
 msgstr "Alt Öğeler"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Top Box"
 msgstr "Üst Kutu"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Middle Box"
 msgstr "Orta Kutu"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Bottom Box"
 msgstr "Alt Kutu"
 
-#: src/prefs/dockItemsPage.js:29
+#: src/prefs/dockItemsPage.js:28
 msgid "Move items only within their current Dock position."
 msgstr "Öğeleri yalnızca geçerli Dock konumları içinde taşı."
 
-#: src/prefs/dockItemsPage.js:73
+#: src/prefs/dockItemsPage.js:70
 msgid "Dock applications"
 msgstr "Dock uygulamaları"
 
@@ -3517,7 +3517,7 @@ msgstr "Rezerv (piksel)"
 msgid "Show Desktop Button Options"
 msgstr "Masaüstünü Göster Düğmesi Seçenekleri"
 
-#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:69
+#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:77
 msgid "Behavior"
 msgstr "Davranış"
 
@@ -3535,7 +3535,7 @@ msgstr ""
 "Bir sonraki tıklama diğerlerini geri yüklemek yerine görünür pencereleri "
 "gizler."
 
-#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:21
+#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:22
 msgid "Appearance"
 msgstr "Görünüm"
 
@@ -3928,7 +3928,7 @@ msgstr "İşaretçi ekran kenarına ulaştığında görev çubuğunu göster"
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr "Görev Çubuğu Otomatik Gizleme ve Pencerelerden Kaçınma"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:92
+#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:100
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "Görev çubuğunun ne zaman gizleneceğini ve nasıl gösterileceğini seç"
 
@@ -4322,78 +4322,82 @@ msgstr "Super+E, Dosya Yöneticisini Açar"
 msgid "Open your home folder with the system’s default file manager"
 msgstr "Ev klasörünüzü sistemin varsayılan dosya yöneticisiyle aç"
 
-#: src/prefs/panelSettingsHubs.js:15
+#: src/prefs/panelSettingsHubs.js:16
 msgid "Size and Position"
 msgstr "Boyut ve Konum"
 
-#: src/prefs/panelSettingsHubs.js:16
+#: src/prefs/panelSettingsHubs.js:17
 msgid "Thickness, length, and screen edge"
 msgstr "Kalınlık, uzunluk ve ekran kenarı"
 
-#: src/prefs/panelSettingsHubs.js:22
+#: src/prefs/panelSettingsHubs.js:23
 msgid "Theme, colours, transparency, and borders"
 msgstr "Tema, renkler, saydamlık ve kenarlıklar"
 
-#: src/prefs/panelSettingsHubs.js:28
+#: src/prefs/panelSettingsHubs.js:29
 msgid "Order, visibility, and spacing of items"
 msgstr "Öğelerin sırası, görünürlüğü ve aralığı"
 
-#: src/prefs/panelSettingsHubs.js:38
+#: src/prefs/panelSettingsHubs.js:39
 msgid "Application Icons"
 msgstr "Uygulama Simgeleri"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:40
 msgid "Size, spacing, grouping, and overflow"
 msgstr "Boyut, aralık, gruplama ve taşma"
 
-#: src/prefs/panelSettingsHubs.js:44
+#: src/prefs/panelSettingsHubs.js:46
+msgid "Group applications into folders"
+msgstr "Uygulamaları klasörlerde grupla"
+
+#: src/prefs/panelSettingsHubs.js:52
 msgid "Clicking, Scrolling and Hovering"
 msgstr "Tıklama, Kaydırma ve Üzerine Gelme"
 
-#: src/prefs/panelSettingsHubs.js:45
+#: src/prefs/panelSettingsHubs.js:53
 msgid ""
 "Click, scroll and hover actions for application icons, and window previews"
 msgstr ""
 "Uygulama simgeleri ve pencere önizlemeleri için tıklama, kaydırma ve üzerine "
 "gelme eylemleri"
 
-#: src/prefs/panelSettingsHubs.js:50
+#: src/prefs/panelSettingsHubs.js:58
 msgid "Animations"
 msgstr "Animasyonlar"
 
-#: src/prefs/panelSettingsHubs.js:51
+#: src/prefs/panelSettingsHubs.js:59
 msgid "Click, hover and window minimize animations"
 msgstr "Tıklama, üzerine gelme ve pencere küçültme animasyonları"
 
-#: src/prefs/panelSettingsHubs.js:57
+#: src/prefs/panelSettingsHubs.js:65
 msgid "Position, style, size, and colours"
 msgstr "Konum, stil, boyut ve renkler"
 
-#: src/prefs/panelSettingsHubs.js:62
+#: src/prefs/panelSettingsHubs.js:70
 msgid "Locations"
 msgstr "Konumlar"
 
-#: src/prefs/panelSettingsHubs.js:63
+#: src/prefs/panelSettingsHubs.js:71
 msgid "Folders, drives, and Trash"
 msgstr "Klasörler, sürücüler ve Çöp Kutusu"
 
-#: src/prefs/panelSettingsHubs.js:73
+#: src/prefs/panelSettingsHubs.js:81
 msgid "Auto-hide and Dodge"
 msgstr "Otomatik Gizleme ve Kaçınma"
 
-#: src/prefs/panelSettingsHubs.js:79
+#: src/prefs/panelSettingsHubs.js:87
 msgid "Scrolling, Menus, and Monitors"
 msgstr "Kaydırma, Menüler ve Monitörler"
 
-#: src/prefs/panelSettingsHubs.js:80
+#: src/prefs/panelSettingsHubs.js:88
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Kaydırma eylemleri, menüler, bildirimler ve birden fazla monitör"
 
-#: src/prefs/panelSettingsHubs.js:107
+#: src/prefs/panelSettingsHubs.js:116
 msgid "Dock Items"
 msgstr "Dock Öğeleri"
 
-#: src/prefs/panelSettingsHubs.js:116
+#: src/prefs/panelSettingsHubs.js:126
 msgid "Select Dock Mode in General to use these settings."
 msgstr "Bu ayarları kullanmak için Genel bölümünden Dock Modu'nu seç."
 

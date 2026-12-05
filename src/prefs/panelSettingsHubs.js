@@ -3,9 +3,10 @@
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {createApplicationFoldersOptionsButton} from './applicationFoldersDialog.js';
 import {addSettingsHub} from './settingsSubpage.js';
 
-function panelHubSections({panelTitle, itemsTitle, autoHideSubtitle}) {
+function panelHubSections({panelTitle, itemsTitle, autoHideSubtitle, settings}) {
     return [
         {
             title: panelTitle,
@@ -38,6 +39,13 @@ function panelHubSections({panelTitle, itemsTitle, autoHideSubtitle}) {
                     title: _('Application Icons'),
                     subtitle: _('Size, spacing, grouping, and overflow'),
                     iconName: 'preferences-desktop-apps-symbolic',
+                },
+                {
+                    id: 'folders',
+                    title: _('Folders'),
+                    subtitle: _('Group applications into folders'),
+                    iconName: 'folder-symbolic',
+                    dialogButton: createApplicationFoldersOptionsButton(settings),
                 },
                 {
                     id: 'interaction',
@@ -90,6 +98,7 @@ export function addTaskbarHub({window, page, settings, connectSettings}) {
         panelTitle: _('Taskbar'),
         itemsTitle: _('Taskbar Items'),
         autoHideSubtitle: _('Choose when the taskbar hides and how it is revealed'),
+        settings,
     }));
     const syncAvailability = () => {
         const available = !settings.get_boolean('windows-xp-theme-enabled');
@@ -106,6 +115,7 @@ export function addDockHub({window, page, settings, connectSettings}) {
         panelTitle: _('Dock'),
         itemsTitle: _('Dock Items'),
         autoHideSubtitle: _('Choose when the Dock hides and how it is revealed'),
+        settings,
     }));
     const syncAvailability = () => {
         const available = settings.get_boolean('dock-mode');

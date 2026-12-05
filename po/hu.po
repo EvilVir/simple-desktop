@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 18:49+0100\n"
+"POT-Creation-Date: 2026-12-05 19:19+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -39,17 +39,17 @@ msgstr "Közép"
 msgid "Right"
 msgstr "Jobb"
 
-#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:90
+#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:98
 #: src/taskbar/taskbarAppMenu.js:227
 msgid "Taskbar"
 msgstr "Tálca"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:115 src/taskbar/taskbarAppMenu.js:227
 msgid "Dock"
 msgstr "Dock"
 
-#: prefs.js:74 src/prefs/dockItemsPage.js:65 src/prefs/startButtonDialog.js:54
+#: prefs.js:74 src/prefs/dockItemsPage.js:62 src/prefs/startButtonDialog.js:54
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
 msgid "Start Menu"
 msgstr "Start menü"
@@ -361,7 +361,7 @@ msgstr "Mappa megnyitása"
 msgid "Window Action"
 msgstr "Ablakművelet"
 
-#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:156
+#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:155
 msgid "Folder Menu"
 msgstr "Mappamenü"
 
@@ -372,7 +372,7 @@ msgstr "Mappamenü"
 msgid "Nothing"
 msgstr "Semmi"
 
-#: src/prefs/applicationFoldersDialog.js:163
+#: src/prefs/applicationFoldersDialog.js:163 src/prefs/panelSettingsHubs.js:45
 msgid "Folders"
 msgstr "Mappák"
 
@@ -1113,7 +1113,7 @@ msgstr "Rögzített alkalmazások elválasztójának megjelenítése"
 msgid "Show a line between pinned and running applications"
 msgstr "Elválasztóvonal megjelenítése a rögzített és futó alkalmazások között"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:56
+#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:64
 msgid "Running Indicators"
 msgstr "Futásjelzők"
 
@@ -1793,7 +1793,7 @@ msgstr "A magasabb értékek erősebb elmosást adnak"
 msgid "Clock Options"
 msgstr "Órabeállítások"
 
-#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:360
+#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:356
 msgid "Clock"
 msgstr "Óra"
 
@@ -2322,7 +2322,7 @@ msgstr "A Dock megjelenítése, amikor a mutató eléri a képernyő szélét"
 msgid "Dock Auto-hide and Window Dodge"
 msgstr "A Dock automatikus elrejtése és ablakkerülése"
 
-#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:108
+#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:117
 msgid "Choose when the Dock hides and how it is revealed"
 msgstr "Válassza ki, mikor rejtse el a Dockot, és hogyan jelenjen meg"
 
@@ -2938,34 +2938,34 @@ msgstr ""
 msgid "Middle"
 msgstr "Közép"
 
-#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Left Items"
 msgstr "Bal oldali elemek"
 
-#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Center Items"
 msgstr "Középső elemek"
 
-#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Right Items"
 msgstr "Jobb oldali elemek"
 
-#: src/prefs/panelItemsPage.js:60 src/prefs/panelSettingsHubs.js:91
+#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:99
 msgid "Taskbar Items"
 msgstr "Tálcaelemek"
 
-#: src/prefs/panelItemsPage.js:61
+#: src/prefs/panelItemsPage.js:60
 msgid "Configure optional taskbar items and the folder menu."
 msgstr "Az opcionális tálcaelemek és a mappamenü beállítása."
 
-#: src/prefs/panelItemsPage.js:74
+#: src/prefs/panelItemsPage.js:73
 msgid "Taskbar Button Padding"
 msgstr "Tálcagombok belső margója"
 
-#: src/prefs/panelItemsPage.js:76
+#: src/prefs/panelItemsPage.js:75
 msgid ""
 "Space between taskbar buttons. Use -1 for automatic: Just Perfection’s value "
 "when it is configured, otherwise 3 px"
@@ -2973,22 +2973,22 @@ msgstr ""
 "A tálcagombok közötti térköz. Automatikus értékhez használja a -1-et: a Just "
 "Perfection értéke, ha be van állítva, egyébként 3 px"
 
-#: src/prefs/panelItemsPage.js:88
+#: src/prefs/panelItemsPage.js:87
 msgid "Quick Settings Icon Spacing"
 msgstr "A gyors beállítások ikontérköze"
 
-#: src/prefs/panelItemsPage.js:90
+#: src/prefs/panelItemsPage.js:89
 msgid ""
 "Space between the Quick Settings status icons. Use -1 for the GNOME default"
 msgstr ""
 "A gyors beállítások állapotikonjai közötti térköz. A GNOME "
 "alapértelmezéséhez használja a -1-et"
 
-#: src/prefs/panelItemsPage.js:107
+#: src/prefs/panelItemsPage.js:106
 msgid "Taskbar Buttons Corner Radius"
 msgstr "Tálcagombok sarokkerekítésének sugara"
 
-#: src/prefs/panelItemsPage.js:109
+#: src/prefs/panelItemsPage.js:108
 msgid ""
 "Rounding of the clock, Quick Settings and other taskbar item highlights. Use "
 "-1 for the theme default"
@@ -2996,11 +2996,11 @@ msgstr ""
 "Az óra, a gyorsbeállítások és más tálcaelemek kiemeléseinek lekerekítése. A "
 "téma alapértékéhez használjon -1-et"
 
-#: src/prefs/panelItemsPage.js:119
+#: src/prefs/panelItemsPage.js:118
 msgid "Match Application Highlight"
 msgstr "Alkalmazáskiemelés használata"
 
-#: src/prefs/panelItemsPage.js:121
+#: src/prefs/panelItemsPage.js:120
 msgid ""
 "Give the clock, Quick Settings and extension indicators the hover highlight "
 "style, size and corner radius of application icons"
@@ -3009,147 +3009,147 @@ msgstr ""
 "sarokkerekítésének alkalmazása az órára, a gyorsbeállításokra és a "
 "bővítmények jelzőire"
 
-#: src/prefs/panelItemsPage.js:148
+#: src/prefs/panelItemsPage.js:147
 msgid "Tray Icon Arrow"
 msgstr "Tálcaikon-nyíl"
 
-#: src/prefs/panelItemsPage.js:149
+#: src/prefs/panelItemsPage.js:148
 msgid "Gather application tray icons behind a taskbar arrow"
 msgstr ""
 "Az alkalmazások értesítési ikonainak összegyűjtése egy tálcanyíl mögött"
 
-#: src/prefs/panelItemsPage.js:152
+#: src/prefs/panelItemsPage.js:151
 msgid "Focused Application"
 msgstr "Fókuszban lévő alkalmazás"
 
-#: src/prefs/panelItemsPage.js:153
+#: src/prefs/panelItemsPage.js:152
 msgid "Icon and name of the application in focus"
 msgstr "A fókuszban lévő alkalmazás ikonja és neve"
 
-#: src/prefs/panelItemsPage.js:157
+#: src/prefs/panelItemsPage.js:156
 msgid "Selected folder shortcuts"
 msgstr "Kiválasztott mappa gyorslinkek"
 
-#: src/prefs/panelItemsPage.js:161
+#: src/prefs/panelItemsPage.js:160
 msgid "Modules"
 msgstr "Modulok"
 
-#: src/prefs/panelItemsPage.js:162
+#: src/prefs/panelItemsPage.js:161
 msgid "Optional features you can turn on or off"
 msgstr "Be- vagy kikapcsolható opcionális funkciók"
 
-#: src/prefs/panelItemsPage.js:170
+#: src/prefs/panelItemsPage.js:169
 msgid "Application Volume Mixer"
 msgstr "Alkalmazások hangerőkeverője"
 
-#: src/prefs/panelItemsPage.js:171
+#: src/prefs/panelItemsPage.js:170
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Alkalmazásonkénti hangerőszabályzók hozzáadása a Gyorsbeállításokhoz"
 
-#: src/prefs/panelItemsPage.js:185
+#: src/prefs/panelItemsPage.js:184
 msgid "Folder Menu Location"
 msgstr "Mappamenü helye"
 
-#: src/prefs/panelItemsPage.js:188 src/prefs/startMenuPage.js:297
+#: src/prefs/panelItemsPage.js:187 src/prefs/startMenuPage.js:297
 msgid "Choose…"
 msgstr "Kiválasztás…"
 
-#: src/prefs/panelItemsPage.js:203
+#: src/prefs/panelItemsPage.js:202
 msgid "No folder selected"
 msgstr "Nincs mappa kiválasztva"
 
-#: src/prefs/panelItemsPage.js:266
+#: src/prefs/panelItemsPage.js:265
 msgid "Move items only within their current taskbar position."
 msgstr "Az elemek csak a jelenlegi tálcapozíciójukon belül mozgathatók."
 
-#: src/prefs/panelItemsPage.js:279 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:276 src/prefs/panelItemsPage.js:388
 msgid "Left Box"
 msgstr "Bal doboz"
 
-#: src/prefs/panelItemsPage.js:280 src/prefs/panelItemsPage.js:286
-#: src/prefs/panelItemsPage.js:292
+#: src/prefs/panelItemsPage.js:277 src/prefs/panelItemsPage.js:283
+#: src/prefs/panelItemsPage.js:289
 msgid "Other GNOME Shell and extension items"
 msgstr "Egyéb GNOME Shell- és kiterjesztéselemek"
 
-#: src/prefs/panelItemsPage.js:285 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:282 src/prefs/panelItemsPage.js:388
 msgid "Center Box"
 msgstr "Középső doboz"
 
-#: src/prefs/panelItemsPage.js:291 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:288 src/prefs/panelItemsPage.js:388
 msgid "Right Box"
 msgstr "Jobb doboz"
 
-#: src/prefs/panelItemsPage.js:305 src/prefs/startButtonDialog.js:33
+#: src/prefs/panelItemsPage.js:302 src/prefs/startButtonDialog.js:33
 #: src/prefs/startMenuPage.js:59
 msgid "Start Button"
 msgstr "Start gomb"
 
-#: src/prefs/panelItemsPage.js:306 src/prefs/dockItemsPage.js:66
+#: src/prefs/panelItemsPage.js:303 src/prefs/dockItemsPage.js:63
 msgid "Opens the Start menu or the GNOME app grid"
 msgstr "Megnyitja a Start menüt vagy a GNOME alkalmazásrácsát"
 
-#: src/prefs/panelItemsPage.js:313
+#: src/prefs/panelItemsPage.js:310
 msgid "Activities"
 msgstr "Tevékenységek"
 
-#: src/prefs/panelItemsPage.js:314
+#: src/prefs/panelItemsPage.js:311
 msgid "GNOME workspace overview button"
 msgstr "GNOME munkaterület-áttekintő gomb"
 
-#: src/prefs/panelItemsPage.js:326 src/prefs/dockItemsPage.js:72
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:872
+#: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:872
 msgid "Applications"
 msgstr "Alkalmazások"
 
-#: src/prefs/panelItemsPage.js:327
+#: src/prefs/panelItemsPage.js:324
 msgid "Taskbar applications"
 msgstr "Tálca alkalmazásai"
 
-#: src/prefs/panelItemsPage.js:353
+#: src/prefs/panelItemsPage.js:349
 msgid "System Menu"
 msgstr "Rendszermenü"
 
-#: src/prefs/panelItemsPage.js:354
+#: src/prefs/panelItemsPage.js:350
 msgid "Quick Settings, volume, network, and power"
 msgstr "Gyorsbeállítások, hangerő, hálózat és kikapcsolás"
 
-#: src/prefs/panelItemsPage.js:367 src/prefs/showDesktopButtonDialog.js:38
+#: src/prefs/panelItemsPage.js:363 src/prefs/showDesktopButtonDialog.js:38
 msgid "Show Desktop Button"
 msgstr "Asztal megjelenítése gomb"
 
-#: src/prefs/panelItemsPage.js:368
+#: src/prefs/panelItemsPage.js:364
 msgid "Minimize or restore all windows"
 msgstr "Minden ablak kis méretűre kicsinyítése vagy visszaállítása"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Top Items"
 msgstr "Felső elemek"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Middle Items"
 msgstr "Középső elemek"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Bottom Items"
 msgstr "Alsó elemek"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Top Box"
 msgstr "Felső doboz"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Middle Box"
 msgstr "Középső doboz"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Bottom Box"
 msgstr "Alsó terület"
 
-#: src/prefs/dockItemsPage.js:29
+#: src/prefs/dockItemsPage.js:28
 msgid "Move items only within their current Dock position."
 msgstr "Az elemek csak a jelenlegi Dock-pozíciójukon belül mozgathatók."
 
-#: src/prefs/dockItemsPage.js:73
+#: src/prefs/dockItemsPage.js:70
 msgid "Dock applications"
 msgstr "A Dock alkalmazásai"
 
@@ -3548,7 +3548,7 @@ msgstr "Térköz képpontban"
 msgid "Show Desktop Button Options"
 msgstr "Asztal megjelenítése gomb beállításai"
 
-#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:69
+#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:77
 msgid "Behavior"
 msgstr "Viselkedés"
 
@@ -3566,7 +3566,7 @@ msgstr ""
 "A következő kattintás elrejti a látható ablakokat a többi visszaállítása "
 "helyett."
 
-#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:21
+#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:22
 msgid "Appearance"
 msgstr "Megjelenés"
 
@@ -3970,7 +3970,7 @@ msgstr "Tálca megjelenítése, ha az egérmutató eléri a képernyő szélét"
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr "A tálca automatikus elrejtése és ablakkerülése"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:92
+#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:100
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "Válassza ki, mikor rejtse el a tálcát, és hogyan jelenjen meg"
 
@@ -4358,78 +4358,82 @@ msgstr "Super+E megnyitja a Fájlkezelőt"
 msgid "Open your home folder with the system’s default file manager"
 msgstr "A saját mappa megnyitása a rendszer alapértelmezett fájlkezelőjével"
 
-#: src/prefs/panelSettingsHubs.js:15
+#: src/prefs/panelSettingsHubs.js:16
 msgid "Size and Position"
 msgstr "Méret és pozíció"
 
-#: src/prefs/panelSettingsHubs.js:16
+#: src/prefs/panelSettingsHubs.js:17
 msgid "Thickness, length, and screen edge"
 msgstr "Vastagság, hossz és képernyőszél"
 
-#: src/prefs/panelSettingsHubs.js:22
+#: src/prefs/panelSettingsHubs.js:23
 msgid "Theme, colours, transparency, and borders"
 msgstr "Téma, színek, átlátszóság és szegélyek"
 
-#: src/prefs/panelSettingsHubs.js:28
+#: src/prefs/panelSettingsHubs.js:29
 msgid "Order, visibility, and spacing of items"
 msgstr "Az elemek sorrendje, láthatósága és térköze"
 
-#: src/prefs/panelSettingsHubs.js:38
+#: src/prefs/panelSettingsHubs.js:39
 msgid "Application Icons"
 msgstr "Alkalmazásikonok"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:40
 msgid "Size, spacing, grouping, and overflow"
 msgstr "Méret, térköz, csoportosítás és túlfolyás"
 
-#: src/prefs/panelSettingsHubs.js:44
+#: src/prefs/panelSettingsHubs.js:46
+msgid "Group applications into folders"
+msgstr "Alkalmazások csoportosítása mappákba"
+
+#: src/prefs/panelSettingsHubs.js:52
 msgid "Clicking, Scrolling and Hovering"
 msgstr "Kattintás, görgetés és rámutatás"
 
-#: src/prefs/panelSettingsHubs.js:45
+#: src/prefs/panelSettingsHubs.js:53
 msgid ""
 "Click, scroll and hover actions for application icons, and window previews"
 msgstr ""
 "Az alkalmazásikonok kattintási, görgetési és rámutatási műveletei, valamint "
 "ablak-előnézetek"
 
-#: src/prefs/panelSettingsHubs.js:50
+#: src/prefs/panelSettingsHubs.js:58
 msgid "Animations"
 msgstr "Animációk"
 
-#: src/prefs/panelSettingsHubs.js:51
+#: src/prefs/panelSettingsHubs.js:59
 msgid "Click, hover and window minimize animations"
 msgstr "Kattintási, rámutatási és ablakminimalizálási animációk"
 
-#: src/prefs/panelSettingsHubs.js:57
+#: src/prefs/panelSettingsHubs.js:65
 msgid "Position, style, size, and colours"
 msgstr "Pozíció, stílus, méret és színek"
 
-#: src/prefs/panelSettingsHubs.js:62
+#: src/prefs/panelSettingsHubs.js:70
 msgid "Locations"
 msgstr "Helyek"
 
-#: src/prefs/panelSettingsHubs.js:63
+#: src/prefs/panelSettingsHubs.js:71
 msgid "Folders, drives, and Trash"
 msgstr "Mappák, meghajtók és Kuka"
 
-#: src/prefs/panelSettingsHubs.js:73
+#: src/prefs/panelSettingsHubs.js:81
 msgid "Auto-hide and Dodge"
 msgstr "Automatikus elrejtés és kikerülés"
 
-#: src/prefs/panelSettingsHubs.js:79
+#: src/prefs/panelSettingsHubs.js:87
 msgid "Scrolling, Menus, and Monitors"
 msgstr "Görgetés, menük és monitorok"
 
-#: src/prefs/panelSettingsHubs.js:80
+#: src/prefs/panelSettingsHubs.js:88
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Görgetési műveletek, menük, értesítések és több monitor"
 
-#: src/prefs/panelSettingsHubs.js:107
+#: src/prefs/panelSettingsHubs.js:116
 msgid "Dock Items"
 msgstr "Dock-elemek"
 
-#: src/prefs/panelSettingsHubs.js:116
+#: src/prefs/panelSettingsHubs.js:126
 msgid "Select Dock Mode in General to use these settings."
 msgstr "A beállítások használatához válassza a Dock módot az Általános lapon."
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 18:49+0100\n"
+"POT-Creation-Date: 2026-12-05 19:19+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -41,17 +41,17 @@ msgstr "Centro"
 msgid "Right"
 msgstr "Derecha"
 
-#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:90
+#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:98
 #: src/taskbar/taskbarAppMenu.js:227
 msgid "Taskbar"
 msgstr "Barra de tareas"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:115 src/taskbar/taskbarAppMenu.js:227
 msgid "Dock"
 msgstr "Dock"
 
-#: prefs.js:74 src/prefs/dockItemsPage.js:65 src/prefs/startButtonDialog.js:54
+#: prefs.js:74 src/prefs/dockItemsPage.js:62 src/prefs/startButtonDialog.js:54
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
 msgid "Start Menu"
 msgstr "Menú Inicio"
@@ -363,7 +363,7 @@ msgstr "Abrir carpeta"
 msgid "Window Action"
 msgstr "Acción de ventana"
 
-#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:156
+#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:155
 msgid "Folder Menu"
 msgstr "Menú de carpeta"
 
@@ -374,7 +374,7 @@ msgstr "Menú de carpeta"
 msgid "Nothing"
 msgstr "Nada"
 
-#: src/prefs/applicationFoldersDialog.js:163
+#: src/prefs/applicationFoldersDialog.js:163 src/prefs/panelSettingsHubs.js:45
 msgid "Folders"
 msgstr "Carpetas"
 
@@ -1129,7 +1129,7 @@ msgstr ""
 "Mostrar una línea entre las aplicaciones ancladas y las que se están "
 "ejecutando"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:56
+#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:64
 msgid "Running Indicators"
 msgstr "Indicadores de ejecución"
 
@@ -1821,7 +1821,7 @@ msgstr "Los valores más altos difuminan más"
 msgid "Clock Options"
 msgstr "Opciones del reloj"
 
-#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:360
+#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:356
 msgid "Clock"
 msgstr "Reloj"
 
@@ -2356,7 +2356,7 @@ msgstr "Revelar el Dock cuando el puntero alcance su borde de pantalla"
 msgid "Dock Auto-hide and Window Dodge"
 msgstr "Ocultación automática del Dock y esquivar ventanas"
 
-#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:108
+#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:117
 msgid "Choose when the Dock hides and how it is revealed"
 msgstr "Elige cuándo se oculta el Dock y cómo se muestra"
 
@@ -2988,36 +2988,36 @@ msgstr "Recordar ajustes distintos para los diseños horizontal y vertical"
 msgid "Middle"
 msgstr "Centro"
 
-#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Left Items"
 msgstr "Elementos izquierdos"
 
-#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Center Items"
 msgstr "Elementos centrales"
 
-#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:389
-#: src/prefs/dockItemsPage.js:116
+#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:385
+#: src/prefs/dockItemsPage.js:112
 msgid "Right Items"
 msgstr "Elementos derechos"
 
-#: src/prefs/panelItemsPage.js:60 src/prefs/panelSettingsHubs.js:91
+#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:99
 msgid "Taskbar Items"
 msgstr "Elementos de la barra de tareas"
 
-#: src/prefs/panelItemsPage.js:61
+#: src/prefs/panelItemsPage.js:60
 msgid "Configure optional taskbar items and the folder menu."
 msgstr ""
 "Configura los elementos opcionales de la barra de tareas y el menú de "
 "carpetas."
 
-#: src/prefs/panelItemsPage.js:74
+#: src/prefs/panelItemsPage.js:73
 msgid "Taskbar Button Padding"
 msgstr "Relleno de los botones de la barra de tareas"
 
-#: src/prefs/panelItemsPage.js:76
+#: src/prefs/panelItemsPage.js:75
 msgid ""
 "Space between taskbar buttons. Use -1 for automatic: Just Perfection’s value "
 "when it is configured, otherwise 3 px"
@@ -3025,22 +3025,22 @@ msgstr ""
 "Espacio entre los botones de la barra de tareas. Usa -1 para automático: el "
 "valor de Just Perfection cuando esté configurado; de lo contrario, 3 px"
 
-#: src/prefs/panelItemsPage.js:88
+#: src/prefs/panelItemsPage.js:87
 msgid "Quick Settings Icon Spacing"
 msgstr "Espaciado de los iconos de los ajustes rápidos"
 
-#: src/prefs/panelItemsPage.js:90
+#: src/prefs/panelItemsPage.js:89
 msgid ""
 "Space between the Quick Settings status icons. Use -1 for the GNOME default"
 msgstr ""
 "Espacio entre los iconos de estado de los ajustes rápidos. Usa -1 para el "
 "valor predeterminado de GNOME"
 
-#: src/prefs/panelItemsPage.js:107
+#: src/prefs/panelItemsPage.js:106
 msgid "Taskbar Buttons Corner Radius"
 msgstr "Radio de las esquinas de los botones de la barra de tareas"
 
-#: src/prefs/panelItemsPage.js:109
+#: src/prefs/panelItemsPage.js:108
 msgid ""
 "Rounding of the clock, Quick Settings and other taskbar item highlights. Use "
 "-1 for the theme default"
@@ -3049,11 +3049,11 @@ msgstr ""
 "elementos de la barra de tareas. Usar -1 para el valor predeterminado del "
 "tema"
 
-#: src/prefs/panelItemsPage.js:119
+#: src/prefs/panelItemsPage.js:118
 msgid "Match Application Highlight"
 msgstr "Usar el resaltado de las aplicaciones"
 
-#: src/prefs/panelItemsPage.js:121
+#: src/prefs/panelItemsPage.js:120
 msgid ""
 "Give the clock, Quick Settings and extension indicators the hover highlight "
 "style, size and corner radius of application icons"
@@ -3062,149 +3062,149 @@ msgstr ""
 "estilo de resaltado al pasar el puntero, el tamaño y el radio de las "
 "esquinas de los iconos de aplicaciones"
 
-#: src/prefs/panelItemsPage.js:148
+#: src/prefs/panelItemsPage.js:147
 msgid "Tray Icon Arrow"
 msgstr "Flecha del icono de la bandeja"
 
-#: src/prefs/panelItemsPage.js:149
+#: src/prefs/panelItemsPage.js:148
 msgid "Gather application tray icons behind a taskbar arrow"
 msgstr ""
 "Agrupar los iconos de la bandeja de aplicaciones tras una flecha de la barra "
 "de tareas"
 
-#: src/prefs/panelItemsPage.js:152
+#: src/prefs/panelItemsPage.js:151
 msgid "Focused Application"
 msgstr "Aplicación enfocada"
 
-#: src/prefs/panelItemsPage.js:153
+#: src/prefs/panelItemsPage.js:152
 msgid "Icon and name of the application in focus"
 msgstr "Icono y nombre de la aplicación enfocada"
 
-#: src/prefs/panelItemsPage.js:157
+#: src/prefs/panelItemsPage.js:156
 msgid "Selected folder shortcuts"
 msgstr "Atajos de carpeta seleccionados"
 
-#: src/prefs/panelItemsPage.js:161
+#: src/prefs/panelItemsPage.js:160
 msgid "Modules"
 msgstr "Módulos"
 
-#: src/prefs/panelItemsPage.js:162
+#: src/prefs/panelItemsPage.js:161
 msgid "Optional features you can turn on or off"
 msgstr "Funciones opcionales que puedes activar o desactivar"
 
-#: src/prefs/panelItemsPage.js:170
+#: src/prefs/panelItemsPage.js:169
 msgid "Application Volume Mixer"
 msgstr "Mezclador de volumen de aplicaciones"
 
-#: src/prefs/panelItemsPage.js:171
+#: src/prefs/panelItemsPage.js:170
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Añadir controles de volumen por aplicación a Ajustes rápidos"
 
-#: src/prefs/panelItemsPage.js:185
+#: src/prefs/panelItemsPage.js:184
 msgid "Folder Menu Location"
 msgstr "Ubicación del menú de carpeta"
 
-#: src/prefs/panelItemsPage.js:188 src/prefs/startMenuPage.js:297
+#: src/prefs/panelItemsPage.js:187 src/prefs/startMenuPage.js:297
 msgid "Choose…"
 msgstr "Elegir…"
 
-#: src/prefs/panelItemsPage.js:203
+#: src/prefs/panelItemsPage.js:202
 msgid "No folder selected"
 msgstr "Ninguna carpeta seleccionada"
 
-#: src/prefs/panelItemsPage.js:266
+#: src/prefs/panelItemsPage.js:265
 msgid "Move items only within their current taskbar position."
 msgstr ""
 "Mover los elementos solo dentro de su posición actual en la barra de tareas."
 
-#: src/prefs/panelItemsPage.js:279 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:276 src/prefs/panelItemsPage.js:388
 msgid "Left Box"
 msgstr "Caja izquierda"
 
-#: src/prefs/panelItemsPage.js:280 src/prefs/panelItemsPage.js:286
-#: src/prefs/panelItemsPage.js:292
+#: src/prefs/panelItemsPage.js:277 src/prefs/panelItemsPage.js:283
+#: src/prefs/panelItemsPage.js:289
 msgid "Other GNOME Shell and extension items"
 msgstr "Otros elementos de GNOME Shell y de la extensión"
 
-#: src/prefs/panelItemsPage.js:285 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:282 src/prefs/panelItemsPage.js:388
 msgid "Center Box"
 msgstr "Caja central"
 
-#: src/prefs/panelItemsPage.js:291 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:288 src/prefs/panelItemsPage.js:388
 msgid "Right Box"
 msgstr "Cuadro derecho"
 
-#: src/prefs/panelItemsPage.js:305 src/prefs/startButtonDialog.js:33
+#: src/prefs/panelItemsPage.js:302 src/prefs/startButtonDialog.js:33
 #: src/prefs/startMenuPage.js:59
 msgid "Start Button"
 msgstr "Botón Inicio"
 
-#: src/prefs/panelItemsPage.js:306 src/prefs/dockItemsPage.js:66
+#: src/prefs/panelItemsPage.js:303 src/prefs/dockItemsPage.js:63
 msgid "Opens the Start menu or the GNOME app grid"
 msgstr "Abre el menú Inicio o la cuadrícula de aplicaciones de GNOME"
 
-#: src/prefs/panelItemsPage.js:313
+#: src/prefs/panelItemsPage.js:310
 msgid "Activities"
 msgstr "Actividades"
 
-#: src/prefs/panelItemsPage.js:314
+#: src/prefs/panelItemsPage.js:311
 msgid "GNOME workspace overview button"
 msgstr "Botón de vista general de espacios de trabajo de GNOME"
 
-#: src/prefs/panelItemsPage.js:326 src/prefs/dockItemsPage.js:72
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:872
+#: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:872
 msgid "Applications"
 msgstr "Aplicaciones"
 
-#: src/prefs/panelItemsPage.js:327
+#: src/prefs/panelItemsPage.js:324
 msgid "Taskbar applications"
 msgstr "Aplicaciones de la barra de tareas"
 
-#: src/prefs/panelItemsPage.js:353
+#: src/prefs/panelItemsPage.js:349
 msgid "System Menu"
 msgstr "Menú del sistema"
 
-#: src/prefs/panelItemsPage.js:354
+#: src/prefs/panelItemsPage.js:350
 msgid "Quick Settings, volume, network, and power"
 msgstr "Ajustes rápidos, volumen, red y energía"
 
-#: src/prefs/panelItemsPage.js:367 src/prefs/showDesktopButtonDialog.js:38
+#: src/prefs/panelItemsPage.js:363 src/prefs/showDesktopButtonDialog.js:38
 msgid "Show Desktop Button"
 msgstr "Mostrar el botón Escritorio"
 
-#: src/prefs/panelItemsPage.js:368
+#: src/prefs/panelItemsPage.js:364
 msgid "Minimize or restore all windows"
 msgstr "Minimizar o restaurar todas las ventanas"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Top Items"
 msgstr "Elementos superiores"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Middle Items"
 msgstr "Elementos centrales"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
 msgid "Bottom Items"
 msgstr "Elementos inferiores"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Top Box"
 msgstr "Cuadro superior"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Middle Box"
 msgstr "Cuadro central"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:387
 msgid "Bottom Box"
 msgstr "Caja inferior"
 
-#: src/prefs/dockItemsPage.js:29
+#: src/prefs/dockItemsPage.js:28
 msgid "Move items only within their current Dock position."
 msgstr "Mover los elementos solo dentro de su posición actual en el Dock."
 
-#: src/prefs/dockItemsPage.js:73
+#: src/prefs/dockItemsPage.js:70
 msgid "Dock applications"
 msgstr "Aplicaciones del Dock"
 
@@ -3601,7 +3601,7 @@ msgstr "Reserva en píxeles"
 msgid "Show Desktop Button Options"
 msgstr "Opciones del botón Escritorio"
 
-#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:69
+#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:77
 msgid "Behavior"
 msgstr "Comportamiento"
 
@@ -3619,7 +3619,7 @@ msgstr ""
 "El siguiente clic oculta las ventanas visibles en lugar de restaurar las "
 "demás."
 
-#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:21
+#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:22
 msgid "Appearance"
 msgstr "Apariencia"
 
@@ -4027,7 +4027,7 @@ msgstr ""
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr "Ocultación automática de la barra de tareas y esquivar ventanas"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:92
+#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:100
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "Elige cuándo se oculta la barra de tareas y cómo se muestra"
 
@@ -4435,78 +4435,82 @@ msgstr ""
 "Abrir tu carpeta personal con el gestor de archivos predeterminado del "
 "sistema"
 
-#: src/prefs/panelSettingsHubs.js:15
+#: src/prefs/panelSettingsHubs.js:16
 msgid "Size and Position"
 msgstr "Tamaño y posición"
 
-#: src/prefs/panelSettingsHubs.js:16
+#: src/prefs/panelSettingsHubs.js:17
 msgid "Thickness, length, and screen edge"
 msgstr "Grosor, longitud y borde de la pantalla"
 
-#: src/prefs/panelSettingsHubs.js:22
+#: src/prefs/panelSettingsHubs.js:23
 msgid "Theme, colours, transparency, and borders"
 msgstr "Tema, colores, transparencia y bordes"
 
-#: src/prefs/panelSettingsHubs.js:28
+#: src/prefs/panelSettingsHubs.js:29
 msgid "Order, visibility, and spacing of items"
 msgstr "Orden, visibilidad y espaciado de los elementos"
 
-#: src/prefs/panelSettingsHubs.js:38
+#: src/prefs/panelSettingsHubs.js:39
 msgid "Application Icons"
 msgstr "Iconos de aplicación"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:40
 msgid "Size, spacing, grouping, and overflow"
 msgstr "Tamaño, espaciado, agrupación y desbordamiento"
 
-#: src/prefs/panelSettingsHubs.js:44
+#: src/prefs/panelSettingsHubs.js:46
+msgid "Group applications into folders"
+msgstr "Agrupar aplicaciones en carpetas"
+
+#: src/prefs/panelSettingsHubs.js:52
 msgid "Clicking, Scrolling and Hovering"
 msgstr "Clics, desplazamiento y paso del ratón"
 
-#: src/prefs/panelSettingsHubs.js:45
+#: src/prefs/panelSettingsHubs.js:53
 msgid ""
 "Click, scroll and hover actions for application icons, and window previews"
 msgstr ""
 "Acciones al hacer clic, desplazarse y pasar el ratón sobre los iconos de "
 "aplicaciones, y vistas previas de ventanas"
 
-#: src/prefs/panelSettingsHubs.js:50
+#: src/prefs/panelSettingsHubs.js:58
 msgid "Animations"
 msgstr "Animaciones"
 
-#: src/prefs/panelSettingsHubs.js:51
+#: src/prefs/panelSettingsHubs.js:59
 msgid "Click, hover and window minimize animations"
 msgstr "Animaciones al hacer clic, pasar el ratón y minimizar ventanas"
 
-#: src/prefs/panelSettingsHubs.js:57
+#: src/prefs/panelSettingsHubs.js:65
 msgid "Position, style, size, and colours"
 msgstr "Posición, estilo, tamaño y colores"
 
-#: src/prefs/panelSettingsHubs.js:62
+#: src/prefs/panelSettingsHubs.js:70
 msgid "Locations"
 msgstr "Ubicaciones"
 
-#: src/prefs/panelSettingsHubs.js:63
+#: src/prefs/panelSettingsHubs.js:71
 msgid "Folders, drives, and Trash"
 msgstr "Carpetas, unidades y papelera"
 
-#: src/prefs/panelSettingsHubs.js:73
+#: src/prefs/panelSettingsHubs.js:81
 msgid "Auto-hide and Dodge"
 msgstr "Ocultación automática y esquivar ventanas"
 
-#: src/prefs/panelSettingsHubs.js:79
+#: src/prefs/panelSettingsHubs.js:87
 msgid "Scrolling, Menus, and Monitors"
 msgstr "Desplazamiento, menús y monitores"
 
-#: src/prefs/panelSettingsHubs.js:80
+#: src/prefs/panelSettingsHubs.js:88
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Acciones de desplazamiento, menús, notificaciones y varios monitores"
 
-#: src/prefs/panelSettingsHubs.js:107
+#: src/prefs/panelSettingsHubs.js:116
 msgid "Dock Items"
 msgstr "Elementos del Dock"
 
-#: src/prefs/panelSettingsHubs.js:116
+#: src/prefs/panelSettingsHubs.js:126
 msgid "Select Dock Mode in General to use these settings."
 msgstr "Selecciona el modo Dock en General para usar estos ajustes."
 

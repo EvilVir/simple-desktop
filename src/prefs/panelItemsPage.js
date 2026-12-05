@@ -35,7 +35,6 @@ import {addItemOrderGroups, connectItemMoveButtons, syncItemOrderRows} from './p
 import {
     createShowDesktopButtonOptionsButton,
 } from './showDesktopButtonDialog.js';
-import {createApplicationFoldersOptionsButton} from './applicationFoldersDialog.js';
 import {createClockOptionsButton} from './clockDialog.js';
 import {createFocusedAppOptionsButton} from './focusedAppDialog.js';
 import {
@@ -270,8 +269,6 @@ export function addPanelItemsPage({
         createShowDesktopButtonOptionsButton(settings);
     const startButtonOptionsButton =
         createStartButtonOptionsButton(settings);
-    const applicationFoldersOptionsButton =
-        createApplicationFoldersOptionsButton(settings);
     const clockOptionsButton = createClockOptionsButton(settings);
     const focusedAppOptionsButton = createFocusedAppOptionsButton(settings);
     const panelOrderDefinitions = new Map([
@@ -326,7 +323,6 @@ export function addPanelItemsPage({
             title: _('Applications'),
             subtitle: _('Taskbar applications'),
             choices: initialPositions.slice(0, 2),
-            optionsButton: applicationFoldersOptionsButton,
         }],
         ['focused-app', {
             key: 'focused-app-position',
