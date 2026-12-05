@@ -4,6 +4,7 @@
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
+    bindVisibleToSwitch,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
@@ -59,13 +60,6 @@ export function addWindowSwitchingGroup(page, settings, connectSettings) {
         ),
     });
     group.add(primaryMonitorSwitch);
-    const syncSensitivity = () => {
-        const enabled = enabledSwitch.active;
-        cardSizeRow.sensitive = enabled;
-        workspaceSwitch.sensitive = enabled;
-        primaryMonitorSwitch.sensitive = enabled;
-        monitorSwitch.sensitive = enabled;
-    };
-    enabledSwitch.connect('notify::active', syncSensitivity);
-    syncSensitivity();
+    for (const row of [cardSizeRow, workspaceSwitch, primaryMonitorSwitch, monitorSwitch])
+        bindVisibleToSwitch(row, enabledSwitch);
 }

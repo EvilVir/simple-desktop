@@ -284,7 +284,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             unit: 'px',
         }, connectSettings);
         const syncOutlineWidth = () => {
-            outlineWidthRow.sensitive = settings.get_boolean('app-folder-icon-cutout');
+            outlineWidthRow.visible = settings.get_boolean('app-folder-icon-cutout');
         };
         connectSettings(settings, 'changed::app-folder-icon-cutout', syncOutlineWidth);
         syncOutlineWidth();
@@ -532,28 +532,28 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 settings.get_boolean('app-folder-popup-custom-color-enabled');
             const gradient = customColor &&
                 settings.get_boolean('app-folder-popup-gradient-enabled');
-            colorRow.sensitive = customColor;
+            colorRow.visible = customColor;
             const customBorder = settings.get_boolean(
                 'app-folder-popup-border-custom-color-enabled'
             );
-            borderColorRow.sensitive = customBorder;
-            borderTransparencyRow.sensitive = customBorder;
-            gradientRows.switchRow.sensitive = customColor;
-            gradientRows.colorRow.sensitive = gradient;
-            gradientRows.directionRow.sensitive = gradient;
+            borderColorRow.visible = customBorder;
+            borderTransparencyRow.visible = customBorder;
+            gradientRows.switchRow.visible = customColor;
+            gradientRows.colorRow.visible = gradient;
+            gradientRows.directionRow.visible = gradient;
             const blurEnabled =
                 settings.get_boolean('app-folder-popup-blur-enabled');
-            blurModeRow.sensitive = blurEnabled;
-            blurRadiusRow.sensitive = blurEnabled;
+            blurModeRow.visible = blurEnabled;
+            blurRadiusRow.visible = blurEnabled;
             animationDurationRow.sensitive =
                 settings.get_string('app-folder-popup-animation') !== 'none';
             const zoom =
                 settings.get_boolean('app-folder-popup-hover-zoom-enabled');
             const lift =
                 settings.get_boolean('app-folder-popup-hover-lift-enabled');
-            hoverDurationRow.sensitive = zoom || lift;
-            hoverZoomRow.sensitive = zoom;
-            hoverLiftRow.sensitive = lift;
+            hoverDurationRow.visible = zoom || lift;
+            hoverZoomRow.visible = zoom;
+            hoverLiftRow.visible = lift;
         };
         connectSettings(
             settings,

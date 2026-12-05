@@ -2,11 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
-import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import {openCustomShortcutDialog} from './preferencesDialogs.js';
-import {createSwitchRow, setButtonIcon} from './preferencesWidgets.js';
+import {bindVisibleToSwitch, createSwitchRow, setButtonIcon} from './preferencesWidgets.js';
 
 function createShortcutRow(window, settings, connectSettings, {title, key, fallbackAccelerator = ''}) {
     const label = new Gtk.ShortcutLabel({
@@ -73,10 +72,13 @@ export function addStartMenuKeybindingsGroup({window, settings, connectSettings,
         const windowsXpTheme = settings.get_boolean(
             'windows-xp-theme-enabled'
         );
-        superKeyRow.sensitive = elevenEnabled() &&
-            !windowsXpTheme;
-        superTabRow.sensitive = elevenEnabled();
-        overviewShortcutRow.sensitive = superKeyRow.sensitive && superKeyRow.active;
+        const eleven = elevenEnabled();
+        startMenuKeybindingsGroup.visible = eleven || spotlightSwitch.active;
+        superKeyRow.visible = eleven;
+        superKeyRow.sensitive = !windowsXpTheme;
+        superTabRow.visible = eleven;
+        overviewShortcutRow.visible = eleven && superKeyRow.active;
+        overviewShortcutRow.sensitive = !windowsXpTheme;
         overviewShortcutRow.subtitle = superKeyRow.active
             ? _('Opens the Overview while Super opens the Start Menu; clear it to use Super+Tab')
             : _('Turn on the Super shortcut to change the Overview shortcut');
@@ -91,6 +93,7 @@ export function addStartMenuKeybindingsGroup({window, settings, connectSettings,
             settings.set_boolean('start-menu-super-key', false);
     });
     onElevenChanged(updateSuperTabRow);
+    spotlightSwitch.connect('notify::active', updateSuperTabRow);
     connectSettings(
         settings,
         'changed::windows-xp-theme-enabled',
@@ -105,7 +108,7 @@ export function addStartMenuKeybindingsGroup({window, settings, connectSettings,
     startMenuKeybindingsGroup.add(customShortcutRow);
 
     const updateCustomShortcutRow = () => {
-        customShortcutRow.sensitive =
+        customShortcutRow.visible =
             elevenEnabled() && !superTabRow.active &&
             !superKeyRow.active;
         if (superKeyRow.active) {
@@ -131,5 +134,5 @@ export function addStartMenuKeybindingsGroup({window, settings, connectSettings,
     });
     spotlightShortcutRow.subtitle = _('If GNOME’s input source switching uses the same shortcut, Spotlight takes it over while it is on');
     startMenuKeybindingsGroup.add(spotlightShortcutRow);
-    spotlightSwitch.bind_property('active', spotlightShortcutRow, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
+    bindVisibleToSwitch(spotlightShortcutRow, spotlightSwitch);
 }

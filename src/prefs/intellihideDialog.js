@@ -166,15 +166,13 @@ class IntellihideOptionsDialog extends PreferencesOptionsDialog {
 
         const syncSensitivity = () => {
             const revealable = settings.get_boolean(pointerRevealKey);
-            modeRow.sensitive = revealable;
-            fullscreenRow.sensitive = revealable;
-            edgeRevealRow.sensitive = revealable && edgeReveal.isAvailable();
-            overviewRow.sensitive = settings.get_boolean(autohideKey);
+            for (const row of [modeRow, fullscreenRow, edgeRevealRow, delayRow, pressureRow])
+                row.visible = revealable;
+            edgeRevealRow.sensitive = edgeReveal.isAvailable();
+            overviewRow.visible = settings.get_boolean(autohideKey);
             const mode = settings.get_string(keys.revealMode);
-            delayRow.sensitive = revealable &&
-                mode === AUTO_HIDE_REVEAL_MODE.DELAY;
-            pressureRow.sensitive = revealable &&
-                mode === AUTO_HIDE_REVEAL_MODE.PRESSURE;
+            delayRow.sensitive = mode === AUTO_HIDE_REVEAL_MODE.DELAY;
+            pressureRow.sensitive = mode === AUTO_HIDE_REVEAL_MODE.PRESSURE;
         };
         connectSettings(
             settings,

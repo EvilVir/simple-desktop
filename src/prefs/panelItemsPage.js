@@ -127,8 +127,9 @@ export function addPanelItemsPage({
         panelButtonPaddingRow.sensitive = enabled;
         quickSettingsIconSpacingRow.sensitive = enabled;
         followAppHighlightSwitch.sensitive = enabled;
-        panelButtonCornerRadiusRow.sensitive = enabled &&
+        panelButtonCornerRadiusRow.visible =
             !settings.get_boolean(panelButtonsFollowAppHighlightKey(settings));
+        panelButtonCornerRadiusRow.sensitive = enabled;
     };
     connectSettings(
         settings,
@@ -424,9 +425,10 @@ export function addPanelItemsPage({
             panelOrderRows.get(id).setChoices(positions);
     };
     const syncShowDesktopOptionsButton = () => {
-        showDesktopOptionsButton.sensitive =
-            !settings.get_boolean('windows-xp-theme-enabled') &&
+        showDesktopOptionsButton.visible =
             settings.get_boolean('show-desktop-button-visible');
+        showDesktopOptionsButton.sensitive =
+            !settings.get_boolean('windows-xp-theme-enabled');
     };
     connectSettings(
         settings,
@@ -583,21 +585,25 @@ export function addPanelItemsPage({
         const startInPanel = startButtonInPanel(settings);
         panelOrderRows.get('start-button').row.sensitive = !dockMode || startInPanel;
         panelOrderRows.get('applications').row.sensitive = !dockMode || runningWindows;
+        panelOrderRows.get('start-button').positionDropDown.visible =
+            !followAppAlignmentSwitch.active && startButtonVisibility.get();
         panelOrderRows.get('start-button').positionDropDown.sensitive =
-            (startInPanel || !defaultPanel) && !windowsXpTheme && !dynamicTaskbarEnabled(settings) &&
-            !followAppAlignmentSwitch.active &&
-            startButtonVisibility.get();
+            (startInPanel || !defaultPanel) && !windowsXpTheme && !dynamicTaskbarEnabled(settings);
+        panelOrderRows.get('applications').positionDropDown.visible = applicationsAreVisible();
         panelOrderRows.get('applications').positionDropDown.sensitive =
             (!defaultPanel || runningWindows) && !windowsXpTheme &&
-            !dynamicTaskbarEnabled(settings) && applicationsAreVisible();
-        panelOrderRows.get('system-menu').positionDropDown.sensitive =
-            !windowsXpTheme && systemMenuVisibility.get();
-        const clockActive = !windowsXpTheme && settings.get_boolean('clock-visible');
-        panelOrderRows.get('clock').positionDropDown.sensitive = clockActive;
-        clockOptionsButton.sensitive = clockActive;
-        panelOrderRows.get('start-button').visibleSwitch.sensitive =
-            (startInPanel || (!dockMode && !defaultPanel)) &&
+            !dynamicTaskbarEnabled(settings);
+        panelOrderRows.get('system-menu').positionDropDown.visible = systemMenuVisibility.get();
+        panelOrderRows.get('system-menu').positionDropDown.sensitive = !windowsXpTheme;
+        const clockVisible = settings.get_boolean('clock-visible');
+        panelOrderRows.get('clock').positionDropDown.visible = clockVisible;
+        panelOrderRows.get('clock').positionDropDown.sensitive = !windowsXpTheme;
+        clockOptionsButton.visible = clockVisible;
+        clockOptionsButton.sensitive = !windowsXpTheme;
+        panelOrderRows.get('start-button').visibleSwitch.visible =
             !settings.get_boolean('windows-start-menu-enabled');
+        panelOrderRows.get('start-button').visibleSwitch.sensitive =
+            startInPanel || (!dockMode && !defaultPanel);
         startButtonOptionsButton.sensitive = !windowsXpTheme;
         panelOrderRows.get('applications').visibleSwitch.sensitive =
             (runningWindows || (!dockMode && !defaultPanel)) && !windowsXpTheme;
@@ -605,22 +611,25 @@ export function addPanelItemsPage({
             !windowsXpTheme;
         panelOrderRows.get('clock').visibleSwitch.sensitive =
             !windowsXpTheme;
-        panelOrderRows.get('activities').positionDropDown.sensitive =
+        panelOrderRows.get('activities').positionDropDown.visible =
             settings.get_boolean('activities-button-visible');
-        panelOrderRows.get('folder-menu').positionDropDown.sensitive =
-            !windowsXpTheme && settings.get_boolean('folder-menu-enabled');
+        panelOrderRows.get('folder-menu').positionDropDown.visible =
+            settings.get_boolean('folder-menu-enabled');
+        panelOrderRows.get('folder-menu').positionDropDown.sensitive = !windowsXpTheme;
         const focusedAppAvailable = !windowsXpTheme && !panelIsVertical(settings);
-        const focusedAppVisible = focusedAppAvailable && settings.get_boolean('focused-app-visible');
+        const focusedAppVisible = settings.get_boolean('focused-app-visible');
         focusedAppModuleRow.sensitive = focusedAppAvailable;
         panelOrderRows.get('focused-app').visibleSwitch.sensitive = focusedAppAvailable;
-        panelOrderRows.get('focused-app').positionDropDown.sensitive = focusedAppVisible;
-        focusedAppOptionsButton.sensitive = focusedAppVisible;
-        panelOrderRows.get('tray-overflow').positionDropDown.sensitive =
-            !windowsXpTheme && settings.get_boolean('tray-overflow-enabled');
-        panelOrderRows.get('show-desktop').positionDropDown.sensitive =
-            !windowsXpTheme && settings.get_boolean(
-                'show-desktop-button-visible'
-            );
+        panelOrderRows.get('focused-app').positionDropDown.visible = focusedAppVisible;
+        panelOrderRows.get('focused-app').positionDropDown.sensitive = focusedAppAvailable;
+        focusedAppOptionsButton.visible = focusedAppVisible;
+        focusedAppOptionsButton.sensitive = focusedAppAvailable;
+        panelOrderRows.get('tray-overflow').positionDropDown.visible =
+            settings.get_boolean('tray-overflow-enabled');
+        panelOrderRows.get('tray-overflow').positionDropDown.sensitive = !windowsXpTheme;
+        panelOrderRows.get('show-desktop').positionDropDown.visible =
+            settings.get_boolean('show-desktop-button-visible');
+        panelOrderRows.get('show-desktop').positionDropDown.sensitive = !windowsXpTheme;
     };
     connectSettings(settings, 'changed::taskbar-dynamic', () => {
         syncPanelPositionSensitivity();

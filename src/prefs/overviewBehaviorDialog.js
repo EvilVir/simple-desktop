@@ -95,7 +95,7 @@ class OverviewBehaviorDialog extends PreferencesOptionsDialog {
             const syncWindowsOptions = () => {
                 windowsRow.sensitive = settings.get_boolean('default-gnome-panel') &&
                     !panelIsVertical(settings);
-                labelOptionsButton.sensitive = windowsToggle.active;
+                labelOptionsButton.visible = windowsToggle.active;
             };
             for (const key of ['default-gnome-panel', 'default-panel-show-running-windows', 'panel-position'])
                 connectSettings(settings, `changed::${key}`, syncWindowsOptions);

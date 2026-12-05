@@ -101,8 +101,8 @@ class ShowDesktopButtonOptionsDialog extends PreferencesOptionsDialog {
             const drawn = !settings.get_boolean(
                 'show-desktop-button-invisible'
             );
-            customLineColorSwitch.sensitive = drawn;
-            customLineColorRow.sensitive = drawn && settings.get_boolean(
+            customLineColorSwitch.visible = drawn;
+            customLineColorRow.visible = drawn && settings.get_boolean(
                 'show-desktop-button-custom-line-color-enabled'
             );
         };

@@ -34,9 +34,8 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
         connectSettings
     );
     const updateStartMenuThemeRows = () => {
-        followPanelThemeSwitch.sensitive = menuEnabled();
-        startMenuThemeRow.sensitive = menuEnabled() &&
-            !followPanelThemeSwitch.active;
+        startMenuAppearanceGroup.visible = menuEnabled();
+        startMenuThemeRow.visible = !followPanelThemeSwitch.active;
     };
     onMenuChanged(updateStartMenuThemeRows);
     followPanelThemeSwitch.connect(
@@ -71,8 +70,7 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
             'windows-xp-theme-enabled'
         );
         followPanelTransparencySwitch.sensitive =
-            menuEnabled() && !blocked &&
-            !windowsXpThemeEnabled;
+            !blocked && !windowsXpThemeEnabled;
         if (!blocked) {
             followPanelTransparencySwitch.subtitle =
                 followPanelTransparencySubtitle;

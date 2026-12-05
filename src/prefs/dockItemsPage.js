@@ -153,15 +153,17 @@ export function addDockItemsPage({
         for (const group of groups.values())
             group.sensitive = enabled;
         rows.get('start-button').row.sensitive = !startButtonInPanel(settings);
-        rows.get('start-button').positionDropDown.sensitive = enabled &&
-            settings.get_boolean('dock-panel-mode') &&
+        rows.get('start-button').positionDropDown.visible =
             !settings.get_boolean('start-button-follow-app-alignment') &&
             startButtonVisibility.get();
+        rows.get('start-button').positionDropDown.sensitive = enabled &&
+            settings.get_boolean('dock-panel-mode');
+        rows.get('applications').positionDropDown.visible = applicationsVisibility.get();
         rows.get('applications').positionDropDown.sensitive = enabled &&
-            settings.get_boolean('dock-panel-mode') &&
-            applicationsVisibility.get();
-        rows.get('start-button').visibleSwitch.sensitive = enabled &&
+            settings.get_boolean('dock-panel-mode');
+        rows.get('start-button').visibleSwitch.visible =
             !settings.get_boolean('windows-start-menu-enabled');
+        rows.get('start-button').visibleSwitch.sensitive = enabled;
         rows.get('applications').visibleSwitch.sensitive = enabled;
     };
 

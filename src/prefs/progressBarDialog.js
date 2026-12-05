@@ -11,6 +11,7 @@ import {
 } from '../shared/iconOverlaySettings.js';
 import {
     addColorRow,
+    bindVisibleToSetting,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchRow,
@@ -83,25 +84,18 @@ class ProgressBarOptionsDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
-        const syncSensitivity = () => {
-            colorRow.sensitive = !settings.get_boolean(
-                PROGRESS_BAR_SETTINGS.followIndicatorColors
-            );
-            thicknessRow.sensitive = !settings.get_boolean(
-                PROGRESS_BAR_SETTINGS.automaticThickness
-            );
-        };
-        connectSettings(
+        bindVisibleToSetting(
+            colorRow,
             settings,
-            `changed::${PROGRESS_BAR_SETTINGS.followIndicatorColors}`,
-            syncSensitivity
+            PROGRESS_BAR_SETTINGS.followIndicatorColors,
+            {inverted: true}
         );
-        connectSettings(
+        bindVisibleToSetting(
+            thicknessRow,
             settings,
-            `changed::${PROGRESS_BAR_SETTINGS.automaticThickness}`,
-            syncSensitivity
+            PROGRESS_BAR_SETTINGS.automaticThickness,
+            {inverted: true}
         );
-        syncSensitivity();
     }
 
     _resetKeys() {

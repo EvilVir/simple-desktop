@@ -90,11 +90,13 @@ export function addTransparencyRows(group, settings, connectSettings, {
         sync(available, blocked, blockedText) {
             switchRow.sensitive = available && !blocked;
             switchRow.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
-            levelRow.sensitive = available && !blocked && switchRow.active;
+            levelRow.visible = switchRow.active;
+            levelRow.sensitive = available && !blocked;
             levelRow.subtitle = blockedSubtitle(blocked, blockedText, levelSubtitle);
             dynamicRow.sensitive = available && !blocked;
             dynamicRow.subtitle = blockedSubtitle(blocked, blockedText, dynamicSubtitle);
-            optionsButton.sensitive = available && !blocked && dynamicToggle.active;
+            optionsButton.visible = dynamicToggle.active;
+            optionsButton.sensitive = available && !blocked;
         },
     };
 }

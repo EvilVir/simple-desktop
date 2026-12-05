@@ -156,8 +156,8 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         );
         const syncFollowIconSwitch = () => {
             const hasEffect = highlightFitToIconHasEffect(settings);
-            followIconSwitch.sensitive = !windows10Theme &&
-                !customThicknessSwitch.enable_expansion && hasEffect;
+            followIconSwitch.visible = !customThicknessSwitch.enable_expansion;
+            followIconSwitch.sensitive = !windows10Theme && hasEffect;
             followIconSwitch.subtitle = hasEffect
                 ? followIconSubtitle
                 : _('Has no effect while the panel thickness follows the icon size');
@@ -307,16 +307,15 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         const syncStyleRows = () => {
             const classic = settings.get_string('taskbar-highlight-style') ===
                 TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
-            for (const row of [hoverColorRow, pressedColorRow, focusColorRow])
+            for (const row of [hoverColorRow, pressedColorRow])
                 row.visible = classic;
+            focusColorRow.visible = classic &&
+                !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusDominant);
             for (const row of [glassHoverColorRow, glassPressedColorRow, glassFocusColorRow])
                 row.visible = !classic;
         };
-        connectSettings(
-            settings,
-            'changed::taskbar-highlight-style',
-            syncStyleRows
-        );
+        for (const key of ['taskbar-highlight-style', CLASSIC_HIGHLIGHT_SETTINGS.focusDominant])
+            connectSettings(settings, `changed::${key}`, syncStyleRows);
         syncStyleRows();
 
         const blurGroup = addGroup({
@@ -357,8 +356,9 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             );
             hoverColorRow.sensitive = isClassic;
             pressedColorRow.sensitive = isClassic;
-            borderRadiusRow.sensitive = !windows10Theme && (sensitive ||
-                settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
+            borderRadiusRow.visible = sensitive ||
+                settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
+            borderRadiusRow.sensitive = !windows10Theme;
         };
         connectSettings(
             settings,
@@ -372,20 +372,9 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         );
         syncHoverSensitivity();
 
-        const syncFocusSensitivity = () => {
-            const dominant = settings.get_boolean(
-                CLASSIC_HIGHLIGHT_SETTINGS.focusDominant
-            );
-            focusDominantSwitch.sensitive = isClassic;
-            focusColorRow.sensitive = isClassic && !dominant;
-            focusOpacityRow.sensitive = isClassic;
-        };
-        connectSettings(
-            settings,
-            `changed::${CLASSIC_HIGHLIGHT_SETTINGS.focusDominant}`,
-            syncFocusSensitivity
-        );
-        syncFocusSensitivity();
+        focusDominantSwitch.sensitive = isClassic;
+        focusColorRow.sensitive = isClassic;
+        focusOpacityRow.sensitive = isClassic;
     }
 
     _resetKeys() {

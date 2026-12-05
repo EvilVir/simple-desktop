@@ -120,9 +120,9 @@ class ApplicationGroupingOptionsDialog extends PreferencesOptionsDialog {
             fixedLabelWidthSwitch,
         ];
         const syncLabelOptionSensitivity = () => {
-            const sensitive = forceLabels || !settings.get_boolean('hide-app-labels');
+            const visible = forceLabels || !settings.get_boolean('hide-app-labels');
             for (const row of labelOptionRows)
-                row.sensitive = sensitive;
+                row.visible = visible;
         };
         connectSettings(
             settings,

@@ -51,6 +51,7 @@ import {
     addComboRow,
     addToggleChoiceRow,
     addSwitchRow,
+    bindVisibleToSetting,
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
@@ -303,16 +304,7 @@ function addApplicationLayoutControls({
         subtitle: _('Display file transfer and install progress on application icons'),
         addSuffix: row => row.add_suffix(progressBarOptionsButton),
     });
-    const syncProgressBarOptionsSensitivity = () => {
-        progressBarOptionsButton.sensitive =
-            settings.get_boolean('show-progress-bars');
-    };
-    connectSettings(
-        settings,
-        'changed::show-progress-bars',
-        syncProgressBarOptionsSensitivity
-    );
-    syncProgressBarOptionsSensitivity();
+    bindVisibleToSetting(progressBarOptionsButton, settings, 'show-progress-bars');
 
     const notificationBadgeOptionsButton =
         createNotificationBadgeOptionsButton(settings);
@@ -322,16 +314,7 @@ function addApplicationLayoutControls({
         subtitle: _('Display unread counts on application icons'),
         addSuffix: row => row.add_suffix(notificationBadgeOptionsButton),
     });
-    const syncNotificationBadgeOptionsSensitivity = () => {
-        notificationBadgeOptionsButton.sensitive =
-            settings.get_boolean('show-notification-badges');
-    };
-    connectSettings(
-        settings,
-        'changed::show-notification-badges',
-        syncNotificationBadgeOptionsSensitivity
-    );
-    syncNotificationBadgeOptionsSensitivity();
+    bindVisibleToSetting(notificationBadgeOptionsButton, settings, 'show-notification-badges');
 
     const pinnedAppSeparatorSwitch = createSwitchRow(settings, {
         key: 'show-pinned-app-separator',
@@ -519,8 +502,8 @@ function addIndicatorControls({
         matchIconColorSwitch.sensitive = !blocked;
         focusedIndicatorColorRow.visible = enabled;
         unfocusedIndicatorColorRow.visible = enabled;
-        focusedIndicatorColorRow.sensitive = !blocked && enabled;
-        unfocusedIndicatorColorRow.sensitive = !blocked && enabled;
+        focusedIndicatorColorRow.sensitive = !blocked;
+        unfocusedIndicatorColorRow.sensitive = !blocked;
     };
     customIndicatorColorsSwitch.connect('notify::active', () => {
         if (customIndicatorColorsSwitch.active)
@@ -715,11 +698,7 @@ function addDefaultPanelApplicationSections({pages, settings, connectSettings, p
         overflowSubtitle: _('Show windows that do not fit in an overflow popup instead of scrolling the panel'),
         monitorSubtitle: _('Show running windows only on the panel for their monitor'),
     });
-    const syncMonitorIsolation = () => {
-        isolationControls.isolateMonitorsSwitch.sensitive = settings.get_boolean('multi-monitor-panels');
-    };
-    connectSettings(settings, 'changed::multi-monitor-panels', syncMonitorIsolation);
-    syncMonitorIsolation();
+    bindVisibleToSetting(isolationControls.isolateMonitorsSwitch, settings, 'multi-monitor-panels');
     const syncVisibility = () => {
         setVisible(defaultPanelWindowsEnabled(settings));
     };
