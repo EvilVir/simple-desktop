@@ -2,8 +2,11 @@
 // Copyright (C) 2026 sultech
 
 import Graphene from 'gi://Graphene';
+import St from 'gi://St';
 
 import {NativeBlurSurface} from './nativeBlurSurface.js';
+
+const PIXEL_EPSILON = 0.01;
 
 // Highlights are drawn larger and scaled down, so the blur follows the scale
 // of its target around the target's pivot instead of its allocation.
@@ -84,6 +87,11 @@ export class ClonedHighlightBlurSurface extends HighlightBlurSurface {
         return {parent: cloneContainer.get_parent(), sibling: cloneContainer};
     }
 
+    // The clone moves and scales on its own, so every change is followed.
+    _syncGeometry() {
+        super._syncGeometry(true);
+    }
+
     // The properties of the highlight are mirrored, but its transform is the
     // transform of the clone, which is already part of the geometry.
     _mirroredProperties() {
@@ -104,7 +112,25 @@ export class ClonedHighlightBlurSurface extends HighlightBlurSurface {
         this._queueGeometry();
     }
 
+    // The edges of a blur texture that is not aligned to the pixels are
+    // drawn differently from frame to frame while the clone animates, so
+    // they are moved inward to whole physical pixels, which also keeps the
+    // blur inside the highlight.
     _targetRect() {
+        const rect = this._cloneRect();
+        const [originX, originY] = this._parent.get_transformed_position();
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const snap = (origin, start, size) => {
+            const first = Math.ceil((origin + start) * scale - PIXEL_EPSILON) / scale;
+            const last = Math.floor((origin + start + size) * scale + PIXEL_EPSILON) / scale;
+            return [first - origin, Math.max(0, last - first)];
+        };
+        const [x, width] = snap(originX, rect.x, rect.width);
+        const [y, height] = snap(originY, rect.y, rect.height);
+        return {...rect, x, y, width, height};
+    }
+
+    _cloneRect() {
         const {source, clone} = this.cloneEntry;
         const target = this._target;
         const [width, height] = target.get_allocation_box().get_size();
