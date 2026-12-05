@@ -58,8 +58,9 @@ export class NativeBlurClipEffect extends Clutter.Effect {
         if (this._isCollapsed(actor))
             return;
 
-        if (this._getRepairMonitor)
-            this._repairPartialRedraw(actor, paintContext);
+        if (this._getRepairMonitor && this._repairPartialRedraw(actor, paintContext))
+            return;
+
         this._addCornerClip(node).add_child(new Clutter.ActorNode(actor, -1));
     }
 
@@ -78,12 +79,15 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     }
 
     // Shell.BlurEffect samples the framebuffer below the whole shape, so a
-    // redraw of only a part of it would blur the stale panel left around
-    // that part. Such a frame is followed by full redraws until the changes
-    // around the shape settle.
+    // redraw of only a part of it would blur the stale frame left around
+    // that part, icons above the shape included, which shows as a glow or a
+    // brighter highlight for a frame. Such a frame leaves the shape out and is
+    // followed by full redraws until the changes around the shape settle.
     _repairPartialRedraw(actor, paintContext) {
         const now = GLib.get_monotonic_time();
+        let partial = false;
         if (now >= this._repairUntil && this._isPartialRedraw(actor, paintContext)) {
+            partial = true;
             this._repairTime = now - this._repairUntil < REPAIR_RETRIGGER_TIME
                 ? Math.min(this._repairTime * 2, REPAIR_TIME_MAX)
                 : REPAIR_TIME;
@@ -91,6 +95,7 @@ export class NativeBlurClipEffect extends Clutter.Effect {
         }
         if (now < this._repairUntil)
             actor.queue_redraw();
+        return partial;
     }
 
     _isPartialRedraw(actor, paintContext) {
