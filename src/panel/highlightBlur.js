@@ -9,7 +9,12 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
-import {HighlightBlurSurface} from './highlightBlurSurface.js';
+import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
+import {
+    connectHighlightCloneChanged,
+    disconnectHighlightCloneChanged,
+    findHighlightClone,
+} from './highlightCloneRegistry.js';
 
 const WATCHED_KEYS = [
     ...Object.values(HIGHLIGHT_BLUR_SETTINGS),
@@ -94,6 +99,15 @@ export class HighlightBlur {
                 this
             );
         }
+        connectHighlightCloneChanged(this, (source, removed) => {
+            if (removed) {
+                for (const [target, surface] of this._surfaces) {
+                    if (surface?.cloneEntry?.source === source)
+                        this._destroySurface(target, surface);
+                }
+            }
+            this._queueSync();
+        });
         this._queueSync();
     }
 
@@ -111,6 +125,7 @@ export class HighlightBlur {
             global.stage.disconnect(this._afterUpdateId);
             this._afterUpdateId = 0;
         }
+        disconnectHighlightCloneChanged(this);
         this._settings.disconnectObject(this);
         for (const [target, surface] of this._surfaces) {
             target.disconnectObject(this);
@@ -149,11 +164,20 @@ export class HighlightBlur {
         for (const [target, surface] of this._surfaces) {
             if (!enabled || !highlightIsPainted(target))
                 this._destroySurface(target, surface);
-            else if (!surface)
+            else if (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target))
+                this._destroySurface(target, surface);
+        }
+        for (const [target, surface] of this._surfaces) {
+            if (!enabled || !highlightIsPainted(target))
+                continue;
+
+            if (!surface)
                 pending = true;
             else if (radiusChanged)
                 surface.update({mode: 'dynamic', radius});
         }
+        if (pending)
+            this._createClonedSurfaces(radius);
         if (pending && !this._createLaterId) {
             this._createLaterId = global.compositor.get_laters().add(
                 Meta.LaterType.IDLE,
@@ -163,6 +187,16 @@ export class HighlightBlur {
                     return GLib.SOURCE_REMOVE;
                 }
             );
+        }
+    }
+
+    // The blur of an item shown through a clone follows the clone from the
+    // frame the clone appears in, so it is not left for a later.
+    _createClonedSurfaces(radius) {
+        for (const [target, surface] of this._surfaces) {
+            if (!surface && highlightIsPainted(target) && findHighlightClone(target) &&
+                target.has_allocation() && target.get_width())
+                this._createSurface(target, radius);
         }
     }
 
@@ -180,15 +214,23 @@ export class HighlightBlur {
                 continue;
             }
 
-            const created = new HighlightBlurSurface({
-                target,
-                getMonitorIndex: () => Math.max(0, Main.layoutManager.findIndexForActor(target)),
-            });
-            created.enable();
-            created.update({mode: 'dynamic', radius});
-            this._surfaces.set(target, created);
-            this._held.set(target, holdRedirects(target));
+            this._createSurface(target, radius);
         }
+    }
+
+    _createSurface(target, radius) {
+        const cloneEntry = findHighlightClone(target);
+        const options = {
+            target,
+            getMonitorIndex: () => Math.max(0, Main.layoutManager.findIndexForActor(target)),
+        };
+        const created = cloneEntry
+            ? new ClonedHighlightBlurSurface({...options, cloneEntry})
+            : new HighlightBlurSurface(options);
+        created.enable();
+        created.update({mode: 'dynamic', radius});
+        this._surfaces.set(target, created);
+        this._held.set(target, holdRedirects(created.actor));
     }
 
     // A relayout that leaves the box of a target as it was reports no

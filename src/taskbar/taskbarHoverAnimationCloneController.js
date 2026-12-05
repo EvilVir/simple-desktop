@@ -9,6 +9,10 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
+    registerHighlightClone,
+    unregisterHighlightClone,
+} from '../panel/highlightCloneRegistry.js';
+import {
     APP_ICON_HOVER_ANIMATION,
 } from '../shared/applicationAnimations.js';
 import {
@@ -333,6 +337,7 @@ export class TaskbarHoverAnimationCloneController {
             stretchProperty,
         };
         this._clones.set(item, entry);
+        registerHighlightClone(source, {clone, cloneContainer});
         entry.sourceDestroyId = source.connect('destroy', () => {
             entry.sourceDestroyId = 0;
             this._removeClone(item, false);
@@ -431,6 +436,7 @@ export class TaskbarHoverAnimationCloneController {
             return;
 
         this._clones.delete(item);
+        unregisterHighlightClone(entry.source);
         if (entry.sourceDestroyId)
             entry.source.disconnect(entry.sourceDestroyId);
         for (const id of entry.inputSignalIds)
