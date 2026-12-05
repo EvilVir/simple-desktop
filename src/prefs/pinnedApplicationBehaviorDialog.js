@@ -99,10 +99,10 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
         addComboRow(applicationsGroup, settings, {
             key: 'app-grid-pinned-apps-mode',
             title: _('Pinned Apps in Apps Grid'),
-            subtitle: _('Choose which pinned applications also stay in the Apps grid.'),
+            subtitle: _('Which pinned apps also stay in the Apps grid'),
             choices: [
-                {value: 'never', label: _('Never')},
-                {value: 'always', label: _('Always')},
+                {value: 'never', label: _('None of the Pinned')},
+                {value: 'always', label: _('All Pinned')},
                 {value: 'folders', label: _('Only Apps in Folders')},
             ],
         }, connectSettings);
