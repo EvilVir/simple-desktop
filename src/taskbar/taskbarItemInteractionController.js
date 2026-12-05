@@ -215,8 +215,12 @@ export class TaskbarItemInteractionController {
             return;
         }
 
+        // St has already dropped the class on leave; the item keeps it while
+        // its preview is open.
         if (!retainForPreview || previews.hoverItem !== item)
             styleItem.remove_style_pseudo_class('hover');
+        else
+            styleItem.add_style_pseudo_class('hover');
         if (previews.tooltipItem === item) {
             if (previews.isPointerInMagnifyBounds())
                 previews.scheduleTooltipClose();
