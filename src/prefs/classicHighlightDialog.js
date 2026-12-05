@@ -31,7 +31,7 @@ import {
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
-import {addGradientRows} from './panelPreferenceRows.js';
+import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 
 function addHighlightExtentRows(group, settings, connectSettings, {
@@ -203,17 +203,18 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight Color'),
             description: _('Choose the color of the hover and focus highlights'),
         });
-        const customColorSwitch = createSwitchRow(settings, {
-            key: HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
+        const customColorExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Highlight Color'),
             subtitle: _('Use a chosen color instead of the light or dark theme color'),
-        });
-        colorGroup.add(customColorSwitch);
-        const colorRow = addColorRow(colorGroup, settings, {
+            getKey: () => HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
+        }, connectSettings);
+        colorGroup.add(customColorExpander);
+        const colorRows = {add: row => customColorExpander.add_row(row)};
+        addColorRow(colorRows, settings, {
             key: HIGHLIGHT_APPEARANCE_SETTINGS.color,
             title: _('Highlight Color'),
         }, connectSettings);
-        const gradientRows = addGradientRows(colorGroup, settings, connectSettings, {
+        addGradientExpanderRow(colorRows, settings, connectSettings, {
             enabledKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
             colorKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor,
             directionKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection,
@@ -222,7 +223,7 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             colorTitle: _('Gradient Color'),
             directionTitle: _('Gradient Direction'),
         });
-        const transparencyRow = addSliderRow(colorGroup, settings, {
+        addSliderRow(colorRows, settings, {
             key: HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
             title: _('Highlight Transparency'),
             subtitle: _('How see-through the highlight is'),
@@ -230,21 +231,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             upper: 100,
             unit: '%',
         }, connectSettings);
-        const syncGradientRows = () => {
-            const custom = settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled);
-            for (const row of [colorRow, gradientRows.switchRow, transparencyRow])
-                row.sensitive = custom;
-            const gradient = custom &&
-                settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled);
-            gradientRows.colorRow.sensitive = gradient;
-            gradientRows.directionRow.sensitive = gradient;
-        };
-        for (const key of [
-            HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
-            HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
-        ])
-            connectSettings(settings, `changed::${key}`, syncGradientRows);
-        syncGradientRows();
 
         const hoverGroup = addGroup({
             title: _('Hover Highlight'),
@@ -299,14 +285,14 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight Blur'),
             description: _('Blur the background behind the hover and focus highlights'),
         });
-        const blurSwitch = createSwitchRow(settings, {
-            key: HIGHLIGHT_BLUR_SETTINGS.enabled,
+        const blurExpander = createSwitchExpanderRow(settings, {
             title: _('Blur Highlights'),
             subtitle: _('Frost the area behind each highlight. Best with a translucent highlight color.'),
-        });
-        blurGroup.add(blurSwitch);
-        const blurAmountRow = addSliderRow(
-            blurGroup,
+            getKey: () => HIGHLIGHT_BLUR_SETTINGS.enabled,
+        }, connectSettings);
+        blurGroup.add(blurExpander);
+        addSliderRow(
+            {add: row => blurExpander.add_row(row)},
             settings,
             {
                 key: HIGHLIGHT_BLUR_SETTINGS.radius,
@@ -317,15 +303,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
-        const syncBlurVisibility = () => {
-            blurAmountRow.visible = settings.get_boolean(HIGHLIGHT_BLUR_SETTINGS.enabled);
-        };
-        connectSettings(
-            settings,
-            `changed::${HIGHLIGHT_BLUR_SETTINGS.enabled}`,
-            syncBlurVisibility
-        );
-        syncBlurVisibility();
 
         const syncHoverSensitivity = () => {
             const sensitive = settings.get_boolean(

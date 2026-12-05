@@ -20,10 +20,11 @@ import {
     addColorRow,
     addComboRow,
     createPreferencesDialogButton,
+    createSwitchExpanderRow,
     createSwitchRow,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
-import {addGradientRows} from './panelPreferenceRows.js';
+import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
@@ -268,12 +269,13 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             upper: 30,
             unit: '%',
         }, connectSettings);
-        iconGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-icon-cutout',
+        const outlineExpander = createSwitchExpanderRow(settings, {
             title: _('Outline Overlapping Icons'),
             subtitle: _('Cut a transparent outline around front icons so the panel shows through'),
-        }));
-        const outlineWidthRow = addSliderRow(iconGroup, settings, {
+            getKey: () => 'app-folder-icon-cutout',
+        }, connectSettings);
+        iconGroup.add(outlineExpander);
+        addSliderRow({add: row => outlineExpander.add_row(row)}, settings, {
             key: 'app-folder-icon-cutout-width',
             title: _('Outline Width'),
             subtitle: _('Thickness of the transparent outline in pixels'),
@@ -283,11 +285,6 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             digits: 2,
             unit: 'px',
         }, connectSettings);
-        const syncOutlineWidth = () => {
-            outlineWidthRow.sensitive = settings.get_boolean('app-folder-icon-cutout');
-        };
-        connectSettings(settings, 'changed::app-folder-icon-cutout', syncOutlineWidth);
-        syncOutlineWidth();
         addComboRow(iconGroup, settings, {
             key: 'app-folder-icon-inactive-style',
             title: _('Mark Inactive Apps'),
@@ -397,16 +394,18 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         const appearanceGroup = addGroup({
             title: _('Popup Appearance'),
         });
-        appearanceGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-custom-color-enabled',
+        const customColorExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Background Color'),
             subtitle: _('Use a chosen color instead of the light or dark theme color'),
-        }));
-        const colorRow = addColorRow(appearanceGroup, settings, {
+            getKey: () => 'app-folder-popup-custom-color-enabled',
+        }, connectSettings);
+        appearanceGroup.add(customColorExpander);
+        const customColorRows = {add: row => customColorExpander.add_row(row)};
+        addColorRow(customColorRows, settings, {
             key: 'app-folder-popup-color',
             title: _('Background Color'),
         }, connectSettings);
-        const gradientRows = addGradientRows(appearanceGroup, settings, connectSettings, {
+        addGradientExpanderRow(customColorRows, settings, connectSettings, {
             enabledKey: 'app-folder-popup-gradient-enabled',
             colorKey: 'app-folder-popup-gradient-color',
             directionKey: 'app-folder-popup-gradient-direction',
@@ -423,16 +422,18 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             upper: 100,
             unit: '%',
         }, connectSettings);
-        appearanceGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-border-custom-color-enabled',
+        const customBorderExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Border Color'),
             subtitle: _('Use a chosen color instead of the light or dark theme border'),
-        }));
-        const borderColorRow = addColorRow(appearanceGroup, settings, {
+            getKey: () => 'app-folder-popup-border-custom-color-enabled',
+        }, connectSettings);
+        appearanceGroup.add(customBorderExpander);
+        const customBorderRows = {add: row => customBorderExpander.add_row(row)};
+        addColorRow(customBorderRows, settings, {
             key: 'app-folder-popup-border-color',
             title: _('Border Color'),
         }, connectSettings);
-        const borderTransparencyRow = addSliderRow(appearanceGroup, settings, {
+        addSliderRow(customBorderRows, settings, {
             key: 'app-folder-popup-border-transparency',
             title: _('Border Transparency'),
             subtitle: _('How see-through the folder popup border is'),
@@ -440,12 +441,14 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             upper: 100,
             unit: '%',
         }, connectSettings);
-        appearanceGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-blur-enabled',
+        const blurExpander = createSwitchExpanderRow(settings, {
             title: _('Blur'),
             subtitle: _('Blur the content behind the folder popup'),
-        }));
-        const blurModeRow = addComboRow(appearanceGroup, settings, {
+            getKey: () => 'app-folder-popup-blur-enabled',
+        }, connectSettings);
+        appearanceGroup.add(blurExpander);
+        const blurRows = {add: row => blurExpander.add_row(row)};
+        addComboRow(blurRows, settings, {
             key: 'app-folder-popup-blur-mode',
             title: _('Blur Mode'),
             subtitle: _('Choose what is blurred behind the folder popup'),
@@ -454,7 +457,7 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 {value: 'dynamic', label: _('Dynamic (windows behind too)')},
             ],
         }, connectSettings);
-        const blurRadiusRow = addSliderRow(appearanceGroup, settings, {
+        addSliderRow(blurRows, settings, {
             key: 'app-folder-popup-blur-radius',
             title: _('Blur Amount'),
             subtitle: _('Blur strength in pixels'),
@@ -491,12 +494,13 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             step: 10,
             unit: 'ms',
         }, connectSettings);
-        animationGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-hover-zoom-enabled',
+        const hoverZoomExpander = createSwitchExpanderRow(settings, {
             title: _('Hover Zoom'),
             subtitle: _('Enlarge the application under the pointer'),
-        }));
-        const hoverZoomRow = addSliderRow(animationGroup, settings, {
+            getKey: () => 'app-folder-popup-hover-zoom-enabled',
+        }, connectSettings);
+        animationGroup.add(hoverZoomExpander);
+        addSliderRow({add: row => hoverZoomExpander.add_row(row)}, settings, {
             key: 'app-folder-popup-hover-zoom',
             title: _('Hover Zoom Size'),
             subtitle: _('How much the application under the pointer is enlarged'),
@@ -504,12 +508,13 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
             upper: 200,
             unit: '%',
         }, connectSettings);
-        animationGroup.add(createSwitchRow(settings, {
-            key: 'app-folder-popup-hover-lift-enabled',
+        const hoverLiftExpander = createSwitchExpanderRow(settings, {
             title: _('Hover Lift'),
             subtitle: _('Raise the application under the pointer'),
-        }));
-        const hoverLiftRow = addSliderRow(animationGroup, settings, {
+            getKey: () => 'app-folder-popup-hover-lift-enabled',
+        }, connectSettings);
+        animationGroup.add(hoverLiftExpander);
+        addSliderRow({add: row => hoverLiftExpander.add_row(row)}, settings, {
             key: 'app-folder-popup-hover-lift',
             title: _('Hover Lift Height'),
             subtitle: _('How far the application under the pointer is raised'),
@@ -528,64 +533,18 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
 
         const syncSensitivity = () => {
-            const customColor =
-                settings.get_boolean('app-folder-popup-custom-color-enabled');
-            const gradient = customColor &&
-                settings.get_boolean('app-folder-popup-gradient-enabled');
-            colorRow.sensitive = customColor;
-            const customBorder = settings.get_boolean(
-                'app-folder-popup-border-custom-color-enabled'
-            );
-            borderColorRow.sensitive = customBorder;
-            borderTransparencyRow.sensitive = customBorder;
-            gradientRows.switchRow.sensitive = customColor;
-            gradientRows.colorRow.sensitive = gradient;
-            gradientRows.directionRow.sensitive = gradient;
-            const blurEnabled =
-                settings.get_boolean('app-folder-popup-blur-enabled');
-            blurModeRow.sensitive = blurEnabled;
-            blurRadiusRow.sensitive = blurEnabled;
             animationDurationRow.sensitive =
                 settings.get_string('app-folder-popup-animation') !== 'none';
-            const zoom =
-                settings.get_boolean('app-folder-popup-hover-zoom-enabled');
-            const lift =
+            hoverDurationRow.sensitive =
+                settings.get_boolean('app-folder-popup-hover-zoom-enabled') ||
                 settings.get_boolean('app-folder-popup-hover-lift-enabled');
-            hoverDurationRow.sensitive = zoom || lift;
-            hoverZoomRow.sensitive = zoom;
-            hoverLiftRow.sensitive = lift;
         };
-        connectSettings(
-            settings,
-            'changed::app-folder-popup-custom-color-enabled',
-            syncSensitivity
-        );
-        connectSettings(
-            settings,
-            'changed::app-folder-popup-gradient-enabled',
-            syncSensitivity
-        );
-        connectSettings(
-            settings,
-            'changed::app-folder-popup-border-custom-color-enabled',
-            syncSensitivity
-        );
-        connectSettings(
-            settings,
-            'changed::app-folder-popup-blur-enabled',
-            syncSensitivity
-        );
-        connectSettings(
-            settings,
-            'changed::app-folder-popup-animation',
-            syncSensitivity
-        );
         for (const key of [
+            'app-folder-popup-animation',
             'app-folder-popup-hover-zoom-enabled',
             'app-folder-popup-hover-lift-enabled',
-        ]) {
+        ])
             connectSettings(settings, `changed::${key}`, syncSensitivity);
-        }
         syncSensitivity();
     }
 

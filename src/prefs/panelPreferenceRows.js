@@ -8,6 +8,7 @@ import {
     addComboRow,
     addSwitchRow,
     addToggleChoiceRow,
+    createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {createDynamicTransparencyOptionsButton} from './dynamicTransparencyDialog.js';
@@ -102,15 +103,16 @@ export function addTransparencyRows(group, settings, connectSettings, {
 export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix}) {
     const dock = keyPrefix === 'dock-';
     const enabledKey = `${keyPrefix}native-blur-enabled`;
-    const switchRow = createSwitchRow(settings, {
-        key: enabledKey,
+    const expander = createSwitchExpanderRow(settings, {
         title: _('Native Blur'),
         subtitle: dock
             ? _('Blur the background behind the Dock without Blur My Shell. Visible only when transparency is enabled.')
             : _('Blur the background behind the taskbar without Blur My Shell. Visible only when transparency is enabled.'),
-    });
-    group.add(switchRow);
-    const modeRow = addComboRow(group, settings, {
+        getKey: () => enabledKey,
+    }, connectSettings);
+    group.add(expander);
+    const rows = {add: row => expander.add_row(row)};
+    addComboRow(rows, settings, {
         key: `${keyPrefix}native-blur-mode`,
         title: _('Blur Mode'),
         subtitle: _('Static blur is computed once and uses the least resources.'),
@@ -119,7 +121,7 @@ export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix})
             {value: 'dynamic', label: _('Dynamic (windows behind too)')},
         ],
     }, connectSettings);
-    const amountRow = addSliderRow(group, settings, {
+    addSliderRow(rows, settings, {
         key: `${keyPrefix}native-blur-radius`,
         unit: 'px',
         title: _('Blur Amount'),
@@ -129,18 +131,45 @@ export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix})
     }, connectSettings);
     return {
         sync(available) {
-            switchRow.sensitive = available;
-            const enabled = settings.get_boolean(enabledKey);
-            modeRow.visible = enabled;
-            amountRow.visible = enabled;
-            modeRow.sensitive = available;
-            amountRow.sensitive = available;
+            expander.sensitive = available;
         },
         onChanged(callback) {
             connectSettings(settings, `changed::${enabledKey}`, callback);
         },
         enabled: () => settings.get_boolean(enabledKey),
     };
+}
+
+export function addGradientExpanderRow(group, settings, connectSettings, {
+    enabledKey,
+    colorKey,
+    directionKey,
+    title,
+    subtitle,
+    colorTitle,
+    directionTitle,
+}) {
+    const expander = createSwitchExpanderRow(settings, {
+        title,
+        subtitle,
+        getKey: () => enabledKey,
+    }, connectSettings);
+    group.add(expander);
+    const rows = {add: row => expander.add_row(row)};
+    addColorRow(rows, settings, {
+        key: colorKey,
+        title: colorTitle,
+    }, connectSettings);
+    addToggleChoiceRow(rows, settings, {
+        key: directionKey,
+        title: directionTitle,
+        subtitle: _('Choose how the gradient flows'),
+        choices: [
+            {value: 'vertical', label: _('Vertical')},
+            {value: 'horizontal', label: _('Horizontal')},
+        ],
+    }, connectSettings);
+    return expander;
 }
 
 export function addGradientRows(group, settings, connectSettings, {
