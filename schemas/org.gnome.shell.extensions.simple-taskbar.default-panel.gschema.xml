@@ -202,6 +202,18 @@
       <default>'#EEEEEE'</default>
       <summary>Default panel windows: Focused application highlight color</summary>
     </key>
+    <key name="default-panel-window-glass-highlight-hover-color" type="s">
+      <default>'rgba(255, 255, 255, 0.16)'</default>
+      <summary>Default panel windows: Hover highlight color for the glass style</summary>
+    </key>
+    <key name="default-panel-window-glass-highlight-pressed-color" type="s">
+      <default>'rgba(255, 255, 255, 0.16)'</default>
+      <summary>Default panel windows: Pressed highlight color for the glass style</summary>
+    </key>
+    <key name="default-panel-window-glass-highlight-focus-color" type="s">
+      <default>'rgba(255, 255, 255, 0.28)'</default>
+      <summary>Default panel windows: Focused application highlight color for the glass style</summary>
+    </key>
     <key name="default-panel-window-classic-focus-highlight-opacity" type="i">
       <range min="5" max="100" />
       <default>25</default>

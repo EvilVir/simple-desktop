@@ -7,6 +7,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
+    GLASS_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_BLUR_SETTINGS,
     HIGHLIGHT_DIALOG_SETTING_KEYS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
@@ -227,6 +228,25 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
+        const glassHoverColorRow = addColorRow(
+            hoverRows,
+            settings,
+            {
+                key: GLASS_HIGHLIGHT_SETTINGS.hoverColor,
+                title: _('Hover Highlight Color'),
+            },
+            connectSettings
+        );
+        const glassPressedColorRow = addColorRow(
+            hoverRows,
+            settings,
+            {
+                key: GLASS_HIGHLIGHT_SETTINGS.pressedColor,
+                title: _('Pressed Highlight Color'),
+            },
+            connectSettings
+        );
+
         const focusGroup = addGroup({
             title: _('Focused Application Highlight'),
             description: _('Customize the highlight for the focused application'),
@@ -252,6 +272,15 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
+        const glassFocusColorRow = addColorRow(
+            focusRows,
+            settings,
+            {
+                key: GLASS_HIGHLIGHT_SETTINGS.focusColor,
+                title: _('Custom Focus Highlight Color'),
+            },
+            connectSettings
+        );
         const focusOpacityRow = addSliderRow(
             focusRows,
             settings,
@@ -269,14 +298,26 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
 
         if (!isClassic) {
             for (const row of [
-                hoverColorRow,
-                pressedColorRow,
                 focusDominantSwitch,
-                focusColorRow,
                 focusOpacityRow,
             ])
                 row.subtitle = _('Switch to the Classic highlight style to use this setting');
         }
+
+        const syncStyleRows = () => {
+            const classic = settings.get_string('taskbar-highlight-style') ===
+                TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
+            for (const row of [hoverColorRow, pressedColorRow, focusColorRow])
+                row.visible = classic;
+            for (const row of [glassHoverColorRow, glassPressedColorRow, glassFocusColorRow])
+                row.visible = !classic;
+        };
+        connectSettings(
+            settings,
+            'changed::taskbar-highlight-style',
+            syncStyleRows
+        );
+        syncStyleRows();
 
         const blurGroup = addGroup({
             title: _('Highlight Blur'),

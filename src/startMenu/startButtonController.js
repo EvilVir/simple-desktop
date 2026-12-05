@@ -38,6 +38,7 @@ import {
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightColorStyle,
+    customGlassHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
 import {
@@ -767,7 +768,14 @@ export class StartButtonController {
         const hoverEnabled = this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );
-        this._hover.set_style(`border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;`);
+        this._hover.set_style(
+            `border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;` +
+            (classic ? '' : customGlassHighlightStyle(this._settings, {
+                hovered,
+                focused: false,
+                pressed,
+            }))
+        );
         this._hover.opacity = !hoverEnabled && (hovered || pressed) ? 0 : 255;
         if (windowsXpTheme)
             return;

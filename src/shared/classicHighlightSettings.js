@@ -36,6 +36,12 @@ export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     focusOpacity: 'classic-focus-highlight-opacity',
 });
 
+export const GLASS_HIGHLIGHT_SETTINGS = Object.freeze({
+    hoverColor: 'glass-highlight-hover-color',
+    pressedColor: 'glass-highlight-pressed-color',
+    focusColor: 'glass-highlight-focus-color',
+});
+
 export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
     enabled: 'highlight-blur-enabled',
     radius: 'highlight-blur-radius',
@@ -62,14 +68,95 @@ export const CLASSIC_HIGHLIGHT_SETTING_KEYS = Object.freeze(
     Object.values(CLASSIC_HIGHLIGHT_SETTINGS)
 );
 
+export const GLASS_HIGHLIGHT_SETTING_KEYS = Object.freeze(
+    Object.values(GLASS_HIGHLIGHT_SETTINGS)
+);
+
+// Alpha of the gradient start, gradient end and border as multiples of the
+// alpha of the chosen colour, taken from the stock glass highlight.
+const GLASS_LEVELS = Object.freeze({
+    hover: [1, 9 / 16, 3 / 4],
+    focus: [1, 3 / 7, 11 / 14],
+    focusHover: [17 / 14, 9 / 14, 1],
+});
+
+function parseCssColor(text) {
+    const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+)(%?))?\s*\)$/i
+        .exec(text.trim());
+    if (rgb) {
+        const alpha = rgb[4] === undefined
+            ? 1
+            : Number(rgb[4]) / (rgb[5] ? 100 : 1);
+        return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alpha];
+    }
+
+    const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(text.trim());
+    if (!hex)
+        return null;
+
+    const digits = hex[1].length <= 4
+        ? [...hex[1]].map(digit => digit + digit).join('')
+        : hex[1];
+    const channel = index => parseInt(digits.slice(index * 2, index * 2 + 2), 16);
+    return [channel(0), channel(1), channel(2), digits.length === 8 ? channel(3) / 255 : 1];
+}
+
+function glassColorStyle(settings, key, levels) {
+    if (!settings.get_user_value(key))
+        return '';
+
+    const color = parseCssColor(settings.get_string(key));
+    if (!color)
+        return '';
+
+    const [red, green, blue, alpha] = color;
+    const tint = level =>
+        `rgba(${red}, ${green}, ${blue}, ${Math.min(1, alpha * level).toFixed(3)})`;
+    return 'background-gradient-direction: vertical; ' +
+        `background-gradient-start: ${tint(levels[0])}; ` +
+        `background-gradient-end: ${tint(levels[1])}; ` +
+        `border-color: ${tint(levels[2])};`;
+}
+
+// Returns an empty string while the colour that applies to the state is not
+// customised, so the stylesheet keeps drawing the stock glass highlight.
+export function customGlassHighlightStyle(settings, {hovered, focused, pressed = false}) {
+    if (pressed) {
+        const style = glassColorStyle(
+            settings,
+            GLASS_HIGHLIGHT_SETTINGS.pressedColor,
+            GLASS_LEVELS.hover
+        );
+        if (style)
+            return style;
+    }
+    if (focused) {
+        return glassColorStyle(
+            settings,
+            GLASS_HIGHLIGHT_SETTINGS.focusColor,
+            hovered ? GLASS_LEVELS.focusHover : GLASS_LEVELS.focus
+        );
+    }
+    if (hovered) {
+        return glassColorStyle(
+            settings,
+            GLASS_HIGHLIGHT_SETTINGS.hoverColor,
+            GLASS_LEVELS.hover
+        );
+    }
+    return '';
+}
+
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
+    ...GLASS_HIGHLIGHT_SETTING_KEYS,
 ]);
 
 export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
     ...HIGHLIGHT_LENGTH_SETTING_KEYS,
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
+    ...GLASS_HIGHLIGHT_SETTING_KEYS,
     ...HIGHLIGHT_BLUR_SETTING_KEYS,
 ]);

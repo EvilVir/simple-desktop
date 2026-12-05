@@ -12,6 +12,7 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightColorStyle,
+    customGlassHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
 import {
     MAX_RUNNING_INDICATORS,
@@ -430,7 +431,8 @@ export class TaskbarAppearanceController {
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * renderScale;
         item._taskbarGlass.set_style(
-            `border-radius: ${radius}px;border-width: ${renderScale}px;`
+            `border-radius: ${radius}px;border-width: ${renderScale}px;` +
+            (enabled ? '' : this._glassColorStyle(item))
         );
         if (!enabled) {
             this._syncGlassHighlightState(item);
@@ -524,6 +526,16 @@ export class TaskbarAppearanceController {
         return app._simpleTaskbarAppFolder
             ? app.getMemberApps()[0] ?? app
             : app;
+    }
+
+    _glassColorStyle(item) {
+        return customGlassHighlightStyle(this._settings, {
+            hovered: !item._taskbarHoverHighlightHidden &&
+                (item.hover || item.has_style_pseudo_class('hover')),
+            focused: item.has_style_class_name('focused') &&
+                !item._taskbarFocusHighlightHidden,
+            pressed: item._taskbarButton.pressed,
+        });
     }
 
     _classicFocusColorStyle(item) {

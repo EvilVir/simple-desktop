@@ -11,7 +11,9 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
+    GLASS_HIGHLIGHT_SETTINGS,
     customClassicHighlightColorStyle,
+    customGlassHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
 import {HighlightBlur} from './highlightBlur.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
@@ -30,6 +32,8 @@ const WATCHED_KEYS = [
     CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
     CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
+    GLASS_HIGHLIGHT_SETTINGS.hoverColor,
+    GLASS_HIGHLIGHT_SETTINGS.focusColor,
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
 ];
 
@@ -225,7 +229,7 @@ class PanelButtonHighlightLayer extends St.Widget {
                 item.add_style_class_name('simple-taskbar-panel-button-open');
             else
                 item.remove_style_class_name('simple-taskbar-panel-button-open');
-            glass.set_style(radiusStyle);
+            glass.set_style(`${radiusStyle}${customGlassHighlightStyle(this._settings, {hovered, focused})}`);
             item.visible = button.mapped && (focused || (hoverEnabled && hovered));
             return;
         }
