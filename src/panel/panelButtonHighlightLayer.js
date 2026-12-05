@@ -11,8 +11,8 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
-    GLASS_HIGHLIGHT_SETTINGS,
-    customClassicHighlightColorStyle,
+    HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    customClassicHighlightStyle,
     customGlassHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
 import {HighlightBlur} from './highlightBlur.js';
@@ -27,13 +27,10 @@ const WATCHED_KEYS = [
     'icon-edge-padding',
     'taskbar-highlight-style',
     CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
-    CLASSIC_HIGHLIGHT_SETTINGS.hoverColor,
     CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
     CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
-    CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
     CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
-    GLASS_HIGHLIGHT_SETTINGS.hoverColor,
-    GLASS_HIGHLIGHT_SETTINGS.focusColor,
+    ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
 ];
 
@@ -235,8 +232,8 @@ class PanelButtonHighlightLayer extends St.Widget {
         }
 
         const focusEnabled = this._settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
-        classicHover.set_style(`${customClassicHighlightColorStyle(this._settings, CLASSIC_HIGHLIGHT_SETTINGS.hoverColor)}${radiusStyle}`);
-        classicFocus.set_style(`${customClassicHighlightColorStyle(this._settings, CLASSIC_HIGHLIGHT_SETTINGS.focusColor)}${radiusStyle}`);
+        classicHover.set_style(`${customClassicHighlightStyle(this._settings, 'hover')}${radiusStyle}`);
+        classicFocus.set_style(`${customClassicHighlightStyle(this._settings, 'focus')}${radiusStyle}`);
         const hoverShown = hoverEnabled && hovered;
         const focusShown = focused && focusEnabled;
         classicHover.opacity = hoverShown ? 255 : 0;

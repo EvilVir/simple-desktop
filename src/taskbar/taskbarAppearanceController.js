@@ -11,7 +11,7 @@ import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     TASKBAR_HIGHLIGHT_STYLE,
-    customClassicHighlightColorStyle,
+    customClassicHighlightStyle,
     customGlassHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
 import {
@@ -441,13 +441,10 @@ export class TaskbarAppearanceController {
 
         const radiusStyle = `border-radius: ${radius}px;`;
         const pressed = item._taskbarButton.pressed;
-        const hoverColorKey = pressed
-            ? CLASSIC_HIGHLIGHT_SETTINGS.pressedColor
-            : CLASSIC_HIGHLIGHT_SETTINGS.hoverColor;
         item._taskbarClassicHover.set_style(
-            `${customClassicHighlightColorStyle(
+            `${customClassicHighlightStyle(
                 this._settings,
-                hoverColorKey
+                pressed ? 'pressed' : 'hover'
             )}${radiusStyle}`
         );
         setStylePseudoClass(item._taskbarClassicHover, 'active', pressed);
@@ -547,10 +544,7 @@ export class TaskbarAppearanceController {
                 return `background-color: ${color};`;
         }
 
-        return customClassicHighlightColorStyle(
-            this._settings,
-            CLASSIC_HIGHLIGHT_SETTINGS.focusColor
-        );
+        return customClassicHighlightStyle(this._settings, 'focus');
     }
 
     syncIndicatorVisibility(item) {

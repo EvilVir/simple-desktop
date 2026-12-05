@@ -211,6 +211,35 @@
       <default>'rgba(255, 255, 255, 0.28)'</default>
       <summary>Focused application highlight color for the glass style</summary>
     </key>
+    <key name="highlight-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color</summary>
+    </key>
+    <key name="highlight-color" type="s">
+      <default>'#eeeeec'</default>
+      <summary>Highlight color</summary>
+    </key>
+    <key name="highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color</summary>
+    </key>
+    <key name="highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color</summary>
+    </key>
+    <key name="highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction</summary>
+    </key>
+    <key name="highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the highlight</summary>
+    </key>
     <key name="classic-focus-highlight-opacity" type="i">
       <range min="5" max="100"/>
       <default>25</default>

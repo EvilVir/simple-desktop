@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 20:57+0100\n"
+"POT-Creation-Date: 2026-12-05 15:49+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -25,7 +25,7 @@ msgstr "Asztal megjelenítése"
 msgid "Application overflow"
 msgstr "Alkalmazások túlfolyása"
 
-#: prefs.js:52 src/prefs/applicationIconsGroup.js:398
+#: prefs.js:52 src/prefs/applicationIconsGroup.js:381
 #: src/prefs/choiceCards.js:133
 msgid "Left"
 msgstr "Bal"
@@ -34,7 +34,7 @@ msgstr "Bal"
 msgid "Center"
 msgstr "Közép"
 
-#: prefs.js:54 src/prefs/applicationIconsGroup.js:399
+#: prefs.js:54 src/prefs/applicationIconsGroup.js:382
 #: src/prefs/choiceCards.js:134
 msgid "Right"
 msgstr "Jobb"
@@ -284,7 +284,7 @@ msgstr "Megjelenítési késleltetés"
 msgid "How long the pointer rests on the edge, in milliseconds"
 msgstr "Meddig időzzön az egérmutató a szélen, ezredmásodpercben"
 
-#: src/prefs/intellihideDialog.js:127 src/prefs/bottomHotEdgeGroup.js:32
+#: src/prefs/intellihideDialog.js:127 src/prefs/bottomHotEdgeGroup.js:33
 msgid "Activation Pressure"
 msgstr "Aktiválási nyomás"
 
@@ -361,7 +361,7 @@ msgstr "Mappa megnyitása"
 msgid "Window Action"
 msgstr "Ablakművelet"
 
-#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:156
+#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:157
 msgid "Folder Menu"
 msgstr "Mappamenü"
 
@@ -447,7 +447,7 @@ msgstr "Mennyi ideig marad a mutató a mappán a művelet végrehajtása előtt"
 
 #: src/prefs/applicationFoldersDialog.js:227
 #: src/prefs/applicationFoldersDialog.js:669
-#: src/taskbar/taskbarAppFolderMenu.js:164
+#: src/taskbar/taskbarAppFolderMenu.js:170
 msgid "When No Apps Are Running"
 msgstr "Ha nem fut alkalmazás"
 
@@ -514,8 +514,8 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:296
 #: src/prefs/applicationFoldersDialog.js:478
-#: src/prefs/applicationInteractionGroup.js:45
-#: src/prefs/applicationInteractionGroup.js:392
+#: src/prefs/applicationInteractionGroup.js:46
+#: src/prefs/applicationInteractionGroup.js:389
 msgid "None"
 msgstr "Nincs"
 
@@ -524,7 +524,7 @@ msgid "Grayscale"
 msgstr "Szürkeárnyalatos"
 
 #: src/prefs/applicationFoldersDialog.js:299
-#: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
+#: src/prefs/panelAppearancePage.js:273 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr "Átlátszóság"
 
@@ -597,7 +597,7 @@ msgid "List"
 msgstr "Lista"
 
 #: src/prefs/applicationFoldersDialog.js:372
-#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
+#: src/prefs/applicationIconsGroup.js:84 src/prefs/defaultPanelIconSizing.js:39
 msgid "Icon Size"
 msgstr "Ikonméret"
 
@@ -639,11 +639,12 @@ msgid "Custom Background Color"
 msgstr "Egyéni háttérszín"
 
 #: src/prefs/applicationFoldersDialog.js:403
-#: src/prefs/panelPreferenceRows.js:192
+#: src/prefs/classicHighlightDialog.js:210 src/prefs/panelPreferenceRows.js:194
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Egyéni szín használata a világos vagy sötét témaszín helyett"
 
 #: src/prefs/applicationFoldersDialog.js:413
+#: src/prefs/classicHighlightDialog.js:221
 msgid "Use Gradient"
 msgstr "Színátmenet használata"
 
@@ -652,10 +653,12 @@ msgid "Blend the background color with a second color"
 msgstr "A háttérszín keverése egy második színnel"
 
 #: src/prefs/applicationFoldersDialog.js:415
+#: src/prefs/classicHighlightDialog.js:223
 msgid "Gradient Color"
 msgstr "A színátmenet színe"
 
 #: src/prefs/applicationFoldersDialog.js:416
+#: src/prefs/classicHighlightDialog.js:224
 msgid "Gradient Direction"
 msgstr "A színátmenet iránya"
 
@@ -677,7 +680,7 @@ msgid "How see-through the folder popup border is"
 msgstr "Mennyire átlátszó a mappa felugró ablakának szegélye"
 
 #: src/prefs/applicationFoldersDialog.js:445
-#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
+#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:290
 msgid "Blur"
 msgstr "Elmosás"
 
@@ -686,7 +689,7 @@ msgid "Blur the content behind the folder popup"
 msgstr "A mappa felugró ablaka mögötti tartalom elmosása"
 
 #: src/prefs/applicationFoldersDialog.js:450
-#: src/prefs/panelPreferenceRows.js:115
+#: src/prefs/panelPreferenceRows.js:117
 msgid "Blur Mode"
 msgstr "Elmosás módja"
 
@@ -695,17 +698,17 @@ msgid "Choose what is blurred behind the folder popup"
 msgstr "Válassza ki, mi legyen elmosva a mappa felugró ablaka mögött"
 
 #: src/prefs/applicationFoldersDialog.js:453
-#: src/prefs/panelPreferenceRows.js:118
+#: src/prefs/panelPreferenceRows.js:120
 msgid "Static (wallpaper only)"
 msgstr "Statikus (csak háttérkép)"
 
 #: src/prefs/applicationFoldersDialog.js:454
-#: src/prefs/panelPreferenceRows.js:119
+#: src/prefs/panelPreferenceRows.js:121
 msgid "Dynamic (windows behind too)"
 msgstr "Dinamikus (a mögötte lévő ablakok is)"
 
 #: src/prefs/applicationFoldersDialog.js:459
-#: src/prefs/panelPreferenceRows.js:125
+#: src/prefs/panelPreferenceRows.js:127
 msgid "Blur Amount"
 msgstr "Elmosás mértéke"
 
@@ -805,7 +808,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Húzzon egy rögzített alkalmazást egy másikra mappa létrehozásához."
 
 #: src/prefs/applicationFoldersDialog.js:636
-#: src/taskbar/taskbarAppFolderMenu.js:174
+#: src/taskbar/taskbarAppFolderMenu.js:180
 msgid "Remove Folder"
 msgstr "Mappa eltávolítása"
 
@@ -818,7 +821,7 @@ msgid "Name"
 msgstr "Név"
 
 #: src/prefs/applicationFoldersDialog.js:657
-#: src/taskbar/taskbarAppFolderMenu.js:154
+#: src/taskbar/taskbarAppFolderMenu.js:160
 msgid "Icon Style"
 msgstr "Ikonstílus"
 
@@ -978,299 +981,299 @@ msgstr "Animációs profil"
 msgid "Adjust the profile selected in the application icon settings"
 msgstr "Az alkalmazásikon beállításaiban kiválasztott profil módosítása"
 
-#: src/prefs/applicationIconsGroup.js:70
+#: src/prefs/applicationIconsGroup.js:71
 msgid "Application Icon Appearance"
 msgstr "Alkalmazásikonok megjelenése"
 
-#: src/prefs/applicationIconsGroup.js:71
+#: src/prefs/applicationIconsGroup.js:72
 msgid "Adjust icon size, spacing, and hover/focus effects"
 msgstr ""
 "Az ikonok méretének, térközének és rámutatási/fókuszeffektusainak beállítása"
 
-#: src/prefs/applicationIconsGroup.js:84
+#: src/prefs/applicationIconsGroup.js:85
 msgid "The panel grows automatically when larger icons need more room"
 msgstr ""
 "A panel automatikusan megnő, ha a nagyobb ikonoknak több helyre van szükségük"
 
-#: src/prefs/applicationIconsGroup.js:97
+#: src/prefs/applicationIconsGroup.js:98
 msgid "Minimum Icon Size"
 msgstr "Minimális ikonméret"
 
-#: src/prefs/applicationIconsGroup.js:99
+#: src/prefs/applicationIconsGroup.js:100
 msgid "Smallest application icon size used when space is limited"
 msgstr "Korlátozott hely esetén használt legkisebb alkalmazásikon-méret"
 
-#: src/prefs/applicationIconsGroup.js:111
+#: src/prefs/applicationIconsGroup.js:112
 msgid "Icon Spacing"
 msgstr "Ikontérköz"
 
-#: src/prefs/applicationIconsGroup.js:112
+#: src/prefs/applicationIconsGroup.js:113
 msgid "Space between application icons"
 msgstr "Térköz az alkalmazásikonok között"
 
-#: src/prefs/applicationIconsGroup.js:123
+#: src/prefs/applicationIconsGroup.js:124
 #: src/prefs/defaultPanelIconSizing.js:46
 msgid "Icon Edge Padding"
 msgstr "Ikonmargó"
 
-#: src/prefs/applicationIconsGroup.js:138
+#: src/prefs/applicationIconsGroup.js:139
 msgid "Hover and Focus Effect"
 msgstr "Rámutatási és fókuszeffektus"
 
-#: src/prefs/applicationIconsGroup.js:139
+#: src/prefs/applicationIconsGroup.js:140
 msgid "Choose the effect used by application icons"
 msgstr "Válassza ki az alkalmazásikonokhoz használt effektust"
 
-#: src/prefs/applicationIconsGroup.js:143
+#: src/prefs/applicationIconsGroup.js:144
 msgid "Glass"
 msgstr "Üveg"
 
-#: src/prefs/applicationIconsGroup.js:147
+#: src/prefs/applicationIconsGroup.js:148
 msgid "Classic"
 msgstr "Klasszikus"
 
-#: src/prefs/applicationIconsGroup.js:178
+#: src/prefs/applicationIconsGroup.js:179
 msgid "Icon Alignment"
 msgstr "Ikonok igazítása"
 
-#: src/prefs/applicationIconsGroup.js:179
+#: src/prefs/applicationIconsGroup.js:180
 msgid "Choose the application icon alignment"
 msgstr "Válassza ki az alkalmazásikonok igazítását"
 
-#: src/prefs/applicationIconsGroup.js:242
+#: src/prefs/applicationIconsGroup.js:243
 msgid "Application Layout and Behavior"
 msgstr "Alkalmazások elrendezése és viselkedése"
 
-#: src/prefs/applicationIconsGroup.js:244
+#: src/prefs/applicationIconsGroup.js:245
 msgid "Configure window grouping, badges, and progress bars"
 msgstr "Ablakcsoportosítás, jelvények és folyamatjelző sávok beállítása"
 
-#: src/prefs/applicationIconsGroup.js:245
+#: src/prefs/applicationIconsGroup.js:246
 msgid "Choose which applications appear and how they are grouped and indicated"
 msgstr ""
 "Válassza ki, mely alkalmazások jelenjenek meg, és hogyan legyenek "
 "csoportosítva és jelölve"
 
-#: src/prefs/applicationIconsGroup.js:252
+#: src/prefs/applicationIconsGroup.js:253
 #: src/prefs/pinnedApplicationBehaviorDialog.js:28
 #: src/prefs/pinnedApplicationBehaviorDialog.js:39
 msgid "Pinned Application Behavior"
 msgstr "A rögzített alkalmazások viselkedése"
 
-#: src/prefs/applicationIconsGroup.js:253
+#: src/prefs/applicationIconsGroup.js:254
 msgid "Choose how pinned and running applications appear"
 msgstr "Válassza ki, hogyan jelenjenek meg a rögzített és futó alkalmazások"
 
-#: src/prefs/applicationIconsGroup.js:261
+#: src/prefs/applicationIconsGroup.js:262
 #: src/prefs/pinnedApplicationBehaviorDialog.js:105
 msgid "Always"
 msgstr "Mindig"
 
-#: src/prefs/applicationIconsGroup.js:262
-#: src/prefs/applicationIconsGroup.js:266
-#: src/prefs/applicationIconsGroup.js:271
+#: src/prefs/applicationIconsGroup.js:263
+#: src/prefs/applicationIconsGroup.js:267
+#: src/prefs/applicationIconsGroup.js:272
 msgid "Only When Full"
 msgstr "Csak ha megtelt"
 
-#: src/prefs/applicationIconsGroup.js:263
-#: src/prefs/applicationIconsGroup.js:267
-#: src/prefs/applicationIconsGroup.js:270
+#: src/prefs/applicationIconsGroup.js:264
+#: src/prefs/applicationIconsGroup.js:268
+#: src/prefs/applicationIconsGroup.js:271
 #: src/prefs/pinnedApplicationBehaviorDialog.js:104
 msgid "Never"
 msgstr "Soha"
 
-#: src/prefs/applicationIconsGroup.js:280
+#: src/prefs/applicationIconsGroup.js:281
 msgid "Combine Application Windows"
 msgstr "Alkalmazásablakok összevonása"
 
-#: src/prefs/applicationIconsGroup.js:281
+#: src/prefs/applicationIconsGroup.js:282
 msgid "Choose when windows share one application icon"
 msgstr "Válassza ki, mikor osztozzanak az ablakok egyetlen alkalmazásikonon"
 
-#: src/prefs/applicationIconsGroup.js:302
+#: src/prefs/applicationIconsGroup.js:303
 msgid "Show Progress Bars"
 msgstr "Folyamatjelzők megjelenítése"
 
-#: src/prefs/applicationIconsGroup.js:303
+#: src/prefs/applicationIconsGroup.js:304
 msgid "Display file transfer and install progress on application icons"
 msgstr ""
 "Fájlátvitel és telepítés folyamatának megjelenítése az alkalmazásikonokon"
 
-#: src/prefs/applicationIconsGroup.js:321
+#: src/prefs/applicationIconsGroup.js:313
 msgid "Show Notification Badges"
 msgstr "Értesítési jelvények megjelenítése"
 
-#: src/prefs/applicationIconsGroup.js:322
+#: src/prefs/applicationIconsGroup.js:314
 msgid "Display unread counts on application icons"
 msgstr "Olvasatlan értesítések számának megjelenítése az alkalmazásikonokon"
 
-#: src/prefs/applicationIconsGroup.js:338
+#: src/prefs/applicationIconsGroup.js:321
 msgid "Show Pinned App Separator"
 msgstr "Rögzített alkalmazások elválasztójának megjelenítése"
 
-#: src/prefs/applicationIconsGroup.js:339
+#: src/prefs/applicationIconsGroup.js:322
 msgid "Show a line between pinned and running applications"
 msgstr "Elválasztóvonal megjelenítése a rögzített és futó alkalmazások között"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:56
+#: src/prefs/applicationIconsGroup.js:372 src/prefs/panelSettingsHubs.js:56
 msgid "Running Indicators"
 msgstr "Futásjelzők"
 
-#: src/prefs/applicationIconsGroup.js:391
+#: src/prefs/applicationIconsGroup.js:374
 msgid "Configure the position, style, size, and colours of running indicators"
 msgstr ""
 "A futásjelzők helyzetének, stílusának, méretének és színeinek beállítása"
 
-#: src/prefs/applicationIconsGroup.js:396 src/prefs/panelPositionChoices.js:13
+#: src/prefs/applicationIconsGroup.js:379 src/prefs/panelPositionChoices.js:13
 #: src/prefs/choiceCards.js:131
 msgid "Top"
 msgstr "Fent"
 
-#: src/prefs/applicationIconsGroup.js:397 src/prefs/panelPositionChoices.js:15
+#: src/prefs/applicationIconsGroup.js:380 src/prefs/panelPositionChoices.js:15
 #: src/prefs/choiceCards.js:132
 msgid "Bottom"
 msgstr "Lent"
 
-#: src/prefs/applicationIconsGroup.js:402
+#: src/prefs/applicationIconsGroup.js:385
 msgid "Rounded"
 msgstr "Lekerekített"
 
-#: src/prefs/applicationIconsGroup.js:403
+#: src/prefs/applicationIconsGroup.js:386
 msgid "Dots"
 msgstr "Pontok"
 
-#: src/prefs/applicationIconsGroup.js:404
+#: src/prefs/applicationIconsGroup.js:387
 msgid "Squares"
 msgstr "Négyzetek"
 
-#: src/prefs/applicationIconsGroup.js:405
+#: src/prefs/applicationIconsGroup.js:388
 msgid "Dashes"
 msgstr "Vonások"
 
-#: src/prefs/applicationIconsGroup.js:406
+#: src/prefs/applicationIconsGroup.js:389
 msgid "Segmented"
 msgstr "Szegmentált"
 
-#: src/prefs/applicationIconsGroup.js:407
+#: src/prefs/applicationIconsGroup.js:390
 msgid "Solid"
 msgstr "Egyszínű"
 
-#: src/prefs/applicationIconsGroup.js:408
+#: src/prefs/applicationIconsGroup.js:391
 msgid "Ciliora"
 msgstr "Ciliora"
 
-#: src/prefs/applicationIconsGroup.js:409
+#: src/prefs/applicationIconsGroup.js:392
 msgid "Metro"
 msgstr "Metro"
 
-#: src/prefs/applicationIconsGroup.js:419
+#: src/prefs/applicationIconsGroup.js:402
 msgid "Running Indicator Position"
 msgstr "Futásjelzők pozíciója"
 
-#: src/prefs/applicationIconsGroup.js:420
+#: src/prefs/applicationIconsGroup.js:403
 msgid "Choose which edge of the application icon to use"
 msgstr "Válassza ki, az alkalmazásikon melyik széle legyen használva"
 
-#: src/prefs/applicationIconsGroup.js:434
+#: src/prefs/applicationIconsGroup.js:417
 msgid "Running Indicator Style"
 msgstr "Futó alkalmazás jelzőfény stílusa"
 
-#: src/prefs/applicationIconsGroup.js:436
+#: src/prefs/applicationIconsGroup.js:419
 msgid "Choose the shape of indicators around running applications"
 msgstr "Válassza ki a futó alkalmazások körüli jelzők alakját"
 
-#: src/prefs/applicationIconsGroup.js:450
+#: src/prefs/applicationIconsGroup.js:433
 msgid "Running Indicator Size"
 msgstr "Futásjelzők mérete"
 
-#: src/prefs/applicationIconsGroup.js:451
+#: src/prefs/applicationIconsGroup.js:434
 msgid "Choose the indicator thickness in pixels"
 msgstr "Válassza ki a jelző vastagságát képpontban"
 
-#: src/prefs/applicationIconsGroup.js:459
+#: src/prefs/applicationIconsGroup.js:442
 msgid "Stretch Indicators"
 msgstr "Jelzők nyújtása"
 
-#: src/prefs/applicationIconsGroup.js:461
+#: src/prefs/applicationIconsGroup.js:444
 msgid "Run indicators the full length of the application icon"
 msgstr "A jelzők a teljes alkalmazásikon hosszában jelenjenek meg"
 
-#: src/prefs/applicationIconsGroup.js:467
+#: src/prefs/applicationIconsGroup.js:450
 msgid "Custom Indicator Colors"
 msgstr "Egyéni jelzőszínek"
 
-#: src/prefs/applicationIconsGroup.js:468
+#: src/prefs/applicationIconsGroup.js:451
 msgid "Choose colors for running application indicators"
 msgstr "Színek kiválasztása a futó alkalmazások jelzőihez"
 
-#: src/prefs/applicationIconsGroup.js:473
+#: src/prefs/applicationIconsGroup.js:456
 msgid "Match Icon Color"
 msgstr "Ikonszín egyeztetése"
 
-#: src/prefs/applicationIconsGroup.js:475
+#: src/prefs/applicationIconsGroup.js:458
 msgid "Color the focused indicator from the application icon"
 msgstr "A fókuszált jelző színezése az alkalmazás ikonjának színével"
 
-#: src/prefs/applicationIconsGroup.js:484
+#: src/prefs/applicationIconsGroup.js:467
 msgid "Focused Indicator Color"
 msgstr "Fókuszált jelző színe"
 
-#: src/prefs/applicationIconsGroup.js:493
+#: src/prefs/applicationIconsGroup.js:476
 msgid "Unfocused Indicator Color"
 msgstr "Nem fókuszált jelző színe"
 
-#: src/prefs/applicationIconsGroup.js:561
+#: src/prefs/applicationIconsGroup.js:544
 msgid "Application Overflow"
 msgstr "Alkalmazások túlfolyása"
 
-#: src/prefs/applicationIconsGroup.js:562
+#: src/prefs/applicationIconsGroup.js:545
 msgid "Choose how overflowing applications are handled"
 msgstr "Válassza ki a túlcsorduló alkalmazások kezelését"
 
-#: src/prefs/applicationIconsGroup.js:567
+#: src/prefs/applicationIconsGroup.js:550
 msgid "Enable Application Overflow"
 msgstr "Alkalmazástúlcsordulás engedélyezése"
 
-#: src/prefs/applicationIconsGroup.js:577
+#: src/prefs/applicationIconsGroup.js:560
 msgid "Overflow Style"
 msgstr "Túlfolyás stílusa"
 
-#: src/prefs/applicationIconsGroup.js:579
+#: src/prefs/applicationIconsGroup.js:562
 msgid "Taskbar Flyout"
 msgstr "Tálca felbukkanó menü"
 
-#: src/prefs/applicationIconsGroup.js:580
+#: src/prefs/applicationIconsGroup.js:563
 msgid "Application List"
 msgstr "Alkalmazáslista"
 
-#: src/prefs/applicationIconsGroup.js:605 src/prefs/windowSwitchingGroup.js:40
+#: src/prefs/applicationIconsGroup.js:588 src/prefs/windowSwitchingGroup.js:41
 msgid "Isolate Workspaces"
 msgstr "Munkaterületek elkülönítése"
 
-#: src/prefs/applicationIconsGroup.js:606
+#: src/prefs/applicationIconsGroup.js:589
 msgid "Show running applications from the current workspace only"
 msgstr "Futó alkalmazások megjelenítése csak az aktuális munkaterületről"
 
-#: src/prefs/applicationIconsGroup.js:610 src/prefs/windowSwitchingGroup.js:48
+#: src/prefs/applicationIconsGroup.js:593 src/prefs/windowSwitchingGroup.js:49
 msgid "Isolate Monitors"
 msgstr "Monitorok elkülönítése"
 
-#: src/prefs/applicationIconsGroup.js:614
+#: src/prefs/applicationIconsGroup.js:597
 msgid "Running Application Isolation"
 msgstr "Futó alkalmazások elkülönítése"
 
-#: src/prefs/applicationIconsGroup.js:616
+#: src/prefs/applicationIconsGroup.js:599
 msgid "Limit this panel’s running windows to the current workspace or monitor"
 msgstr ""
 "A panelen megjelenő futó ablakok korlátozása az aktuális munkaterületre vagy "
 "monitorra"
 
-#: src/prefs/applicationIconsGroup.js:617
+#: src/prefs/applicationIconsGroup.js:600
 msgid "Limit running applications to the current workspace or monitor"
 msgstr ""
 "A futó alkalmazások korlátozása az aktuális munkaterületre vagy monitorra"
 
-#: src/prefs/applicationIconsGroup.js:688
+#: src/prefs/applicationIconsGroup.js:671
 msgid ""
 "Space between icons and the Dock edges; lower it to fit larger icons in a "
 "thinner Dock"
@@ -1278,7 +1281,7 @@ msgstr ""
 "Térköz az ikonok és a Dock szélei között; csökkentse, hogy nagyobb ikonok "
 "férjenek el egy vékonyabb Dockban"
 
-#: src/prefs/applicationIconsGroup.js:691
+#: src/prefs/applicationIconsGroup.js:674
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the Dock"
@@ -1286,16 +1289,16 @@ msgstr ""
 "A nem elférő alkalmazások megjelenítése túlcsorduló felugró ablakban a Dock "
 "görgetése helyett"
 
-#: src/prefs/applicationIconsGroup.js:694
+#: src/prefs/applicationIconsGroup.js:677
 msgid "Show running applications only in the Dock for their monitor"
 msgstr "A futó alkalmazások csak az adott monitor Dockján jelenjenek meg"
 
-#: src/prefs/applicationIconsGroup.js:714
+#: src/prefs/applicationIconsGroup.js:697
 #: src/prefs/defaultPanelIconSizing.js:47
 msgid "Space between window icons and the panel edges"
 msgstr "Az ablakikonok és a panel szélei közötti térköz"
 
-#: src/prefs/applicationIconsGroup.js:715
+#: src/prefs/applicationIconsGroup.js:698
 msgid ""
 "Show windows that do not fit in an overflow popup instead of scrolling the "
 "panel"
@@ -1303,11 +1306,11 @@ msgstr ""
 "A nem elférő ablakok megjelenítése túlcsorduló felugró ablakban a panel "
 "görgetése helyett"
 
-#: src/prefs/applicationIconsGroup.js:716
+#: src/prefs/applicationIconsGroup.js:699
 msgid "Show running windows only on the panel for their monitor"
 msgstr "Futó ablakok megjelenítése csak a saját monitoruk paneljén"
 
-#: src/prefs/applicationIconsGroup.js:750
+#: src/prefs/applicationIconsGroup.js:729
 msgid ""
 "Space between icons and the taskbar edges; lower it to fit larger icons in a "
 "thinner taskbar"
@@ -1315,7 +1318,7 @@ msgstr ""
 "Térköz az ikonok és a tálca szélei között; csökkentse, hogy nagyobb ikonok "
 "férjenek el egy vékonyabb tálcán"
 
-#: src/prefs/applicationIconsGroup.js:753
+#: src/prefs/applicationIconsGroup.js:732
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the taskbar"
@@ -1323,7 +1326,7 @@ msgstr ""
 "A nem illeszkedő alkalmazások megjelenítése túlfolyó ablakban a tálca "
 "görgetése helyett"
 
-#: src/prefs/applicationIconsGroup.js:756
+#: src/prefs/applicationIconsGroup.js:735
 msgid "Show running applications only on the taskbar for their monitor"
 msgstr "Futó alkalmazások megjelenítése csak a saját monitoruk tálcáján"
 
@@ -1331,322 +1334,322 @@ msgstr "Futó alkalmazások megjelenítése csak a saját monitoruk tálcáján"
 msgid "Icon size is limited by the current panel thickness"
 msgstr "Az ikonméretet a panel aktuális vastagsága korlátozza"
 
-#: src/prefs/applicationInteractionGroup.js:49
+#: src/prefs/applicationInteractionGroup.js:50
 msgid "GNOME Launch Zoom"
 msgstr "GNOME indítási nagyítás"
 
-#: src/prefs/applicationInteractionGroup.js:53
+#: src/prefs/applicationInteractionGroup.js:54
 msgid "Bounce"
 msgstr "Pattogás"
 
-#: src/prefs/applicationInteractionGroup.js:57
+#: src/prefs/applicationInteractionGroup.js:58
 msgid "Jump"
 msgstr "Ugrás"
 
-#: src/prefs/applicationInteractionGroup.js:61
+#: src/prefs/applicationInteractionGroup.js:62
 msgid "Heartbeat"
 msgstr "Szívdobbanás"
 
-#: src/prefs/applicationInteractionGroup.js:65
+#: src/prefs/applicationInteractionGroup.js:66
 msgid "Squish"
 msgstr "Összenyomás"
 
-#: src/prefs/applicationInteractionGroup.js:69
+#: src/prefs/applicationInteractionGroup.js:70
 msgid "Jelly"
 msgstr "Zselé"
 
-#: src/prefs/applicationInteractionGroup.js:73
+#: src/prefs/applicationInteractionGroup.js:74
 msgid "Spin"
 msgstr "Pörgetés"
 
-#: src/prefs/applicationInteractionGroup.js:77
+#: src/prefs/applicationInteractionGroup.js:78
 msgid "3D Spin"
 msgstr "3D pörgetés"
 
-#: src/prefs/applicationInteractionGroup.js:81
+#: src/prefs/applicationInteractionGroup.js:82
 msgid "Horizontal Flip"
 msgstr "Vízszintes tükrözés"
 
-#: src/prefs/applicationInteractionGroup.js:85
+#: src/prefs/applicationInteractionGroup.js:86
 msgid "Roll"
 msgstr "Gördülés"
 
-#: src/prefs/applicationInteractionGroup.js:89
+#: src/prefs/applicationInteractionGroup.js:90
 msgid "Zoom Out & Fade"
 msgstr "Kicsinyítés és elhalványítás"
 
-#: src/prefs/applicationInteractionGroup.js:93
+#: src/prefs/applicationInteractionGroup.js:94
 msgid "Squeeze"
 msgstr "Összeszorítás"
 
-#: src/prefs/applicationInteractionGroup.js:97
+#: src/prefs/applicationInteractionGroup.js:98
 msgid "Glow"
 msgstr "Ragyogás"
 
-#: src/prefs/applicationInteractionGroup.js:101
+#: src/prefs/applicationInteractionGroup.js:102
 msgid "Dim"
 msgstr "Halványítás"
 
-#: src/prefs/applicationInteractionGroup.js:105
+#: src/prefs/applicationInteractionGroup.js:106
 msgid "Tada"
 msgstr "Tádá"
 
-#: src/prefs/applicationInteractionGroup.js:109
+#: src/prefs/applicationInteractionGroup.js:110
 msgid "Swing"
 msgstr "Lengés"
 
-#: src/prefs/applicationInteractionGroup.js:113
+#: src/prefs/applicationInteractionGroup.js:114
 msgid "Shake"
 msgstr "Rázás"
 
-#: src/prefs/applicationInteractionGroup.js:117
+#: src/prefs/applicationInteractionGroup.js:118
 msgid "Nudge Up"
 msgstr "Finom eltolás felfelé"
 
-#: src/prefs/applicationInteractionGroup.js:121
+#: src/prefs/applicationInteractionGroup.js:122
 msgid "Nudge Down"
 msgstr "Finom eltolás lefelé"
 
-#: src/prefs/applicationInteractionGroup.js:125
+#: src/prefs/applicationInteractionGroup.js:126
 msgid "Nudge Left"
 msgstr "Finom eltolás balra"
 
-#: src/prefs/applicationInteractionGroup.js:129
+#: src/prefs/applicationInteractionGroup.js:130
 msgid "Nudge Right"
 msgstr "Finom eltolás jobbra"
 
-#: src/prefs/applicationInteractionGroup.js:133
+#: src/prefs/applicationInteractionGroup.js:134
 msgid "Pulse Larger"
 msgstr "Nagyobb lüktetés"
 
-#: src/prefs/applicationInteractionGroup.js:137
+#: src/prefs/applicationInteractionGroup.js:138
 msgid "Pulse Smaller"
 msgstr "Kisebb lüktetés"
 
-#: src/prefs/applicationInteractionGroup.js:150
+#: src/prefs/applicationInteractionGroup.js:151
 msgid "Clicking"
 msgstr "Kattintás"
 
-#: src/prefs/applicationInteractionGroup.js:151
+#: src/prefs/applicationInteractionGroup.js:152
 msgid "Choose what happens when an application icon is clicked"
 msgstr "Annak megadása, mi történjen egy alkalmazásikonra kattintáskor"
 
-#: src/prefs/applicationInteractionGroup.js:154
+#: src/prefs/applicationInteractionGroup.js:155
 msgid "Scrolling"
 msgstr "Görgetés"
 
-#: src/prefs/applicationInteractionGroup.js:155
-#: src/prefs/applicationInteractionGroup.js:243
+#: src/prefs/applicationInteractionGroup.js:156
+#: src/prefs/applicationInteractionGroup.js:244
 msgid "Choose what happens when scrolling over an application icon"
 msgstr "Válassza ki, mi történjen egy alkalmazásikon feletti görgetéskor"
 
-#: src/prefs/applicationInteractionGroup.js:158
+#: src/prefs/applicationInteractionGroup.js:159
 msgid "Hovering"
 msgstr "Rámutatás"
 
-#: src/prefs/applicationInteractionGroup.js:159
+#: src/prefs/applicationInteractionGroup.js:160
 msgid "Choose what happens when the pointer rests on an application icon"
 msgstr "Annak megadása, mi történjen, ha a mutató egy alkalmazásikonon időzik"
 
-#: src/prefs/applicationInteractionGroup.js:162
+#: src/prefs/applicationInteractionGroup.js:163
 msgid "Context Menu"
 msgstr "Helyi menü"
 
-#: src/prefs/applicationInteractionGroup.js:163
+#: src/prefs/applicationInteractionGroup.js:164
 msgid "Choose what appears when an application icon is right-clicked"
 msgstr "Annak megadása, mi jelenjen meg egy alkalmazásikonra jobb kattintáskor"
 
-#: src/prefs/applicationInteractionGroup.js:166
+#: src/prefs/applicationInteractionGroup.js:167
 msgid "Application Animations"
 msgstr "Alkalmazásanimációk"
 
-#: src/prefs/applicationInteractionGroup.js:167
+#: src/prefs/applicationInteractionGroup.js:168
 msgid "Choose how application icons animate when clicked or hovered"
 msgstr ""
 "Alkalmazásikonok animációinak kiválasztása kattintáskor vagy rámutatáskor"
 
-#: src/prefs/applicationInteractionGroup.js:184
+#: src/prefs/applicationInteractionGroup.js:185
 msgid "Click Action"
 msgstr "Kattintási művelet"
 
-#: src/prefs/applicationInteractionGroup.js:185
+#: src/prefs/applicationInteractionGroup.js:186
 msgid "Choose what happens when a running application is clicked"
 msgstr "Válassza ki, mi történjen egy futó alkalmazásra kattintáskor"
 
-#: src/prefs/applicationInteractionGroup.js:199
+#: src/prefs/applicationInteractionGroup.js:200
 msgid "Grouped Application Click Action"
 msgstr "Csoportosított alkalmazások kattintási művelete"
 
-#: src/prefs/applicationInteractionGroup.js:205
+#: src/prefs/applicationInteractionGroup.js:206
 msgid "Window Click Actions"
 msgstr "Ablakok kattintási műveletei"
 
-#: src/prefs/applicationInteractionGroup.js:206
+#: src/prefs/applicationInteractionGroup.js:207
 msgid "Configure modifier-click and middle-click actions"
 msgstr "A módosítóbillentyűs és középső gombos kattintási műveletek beállítása"
 
-#: src/prefs/applicationInteractionGroup.js:217
+#: src/prefs/applicationInteractionGroup.js:218
 msgid "Click Animation"
 msgstr "Kattintási animáció"
 
-#: src/prefs/applicationInteractionGroup.js:218
+#: src/prefs/applicationInteractionGroup.js:219
 msgid "Choose the animation shown when an application is clicked"
 msgstr "Válassza ki az alkalmazásra kattintáskor megjelenő animációt"
 
-#: src/prefs/applicationInteractionGroup.js:226
-#: src/prefs/panelPreferenceRows.js:317
+#: src/prefs/applicationInteractionGroup.js:227
+#: src/prefs/panelPreferenceRows.js:319
 msgid "Switch Workspace"
 msgstr "Munkaterület váltása"
 
-#: src/prefs/applicationInteractionGroup.js:230
-#: src/prefs/panelPreferenceRows.js:321
+#: src/prefs/applicationInteractionGroup.js:231
+#: src/prefs/panelPreferenceRows.js:323
 msgid "Cycle Windows"
 msgstr "Ablakok léptetése"
 
-#: src/prefs/applicationInteractionGroup.js:234
-#: src/prefs/applicationInteractionGroup.js:354
-#: src/prefs/panelPreferenceRows.js:329
+#: src/prefs/applicationInteractionGroup.js:235
+#: src/prefs/applicationInteractionGroup.js:351
+#: src/prefs/panelPreferenceRows.js:331
 msgid "Do Nothing"
 msgstr "Ne történjen semmi"
 
-#: src/prefs/applicationInteractionGroup.js:242
+#: src/prefs/applicationInteractionGroup.js:243
 msgid "Scroll App/Icon Action"
 msgstr "Alkalmazás-/ikongörgetési művelet"
 
-#: src/prefs/applicationInteractionGroup.js:261
-#: src/prefs/panelPreferenceRows.js:292
+#: src/prefs/applicationInteractionGroup.js:262
+#: src/prefs/panelPreferenceRows.js:294
 msgid "Scroll Delay"
 msgstr "Görgetési késleltetés"
 
-#: src/prefs/applicationInteractionGroup.js:262
+#: src/prefs/applicationInteractionGroup.js:263
 msgid "Minimum delay between app icon scrolls in milliseconds"
 msgstr ""
 "Az alkalmazásikon-görgetések közötti legkisebb késleltetés ezredmásodpercben"
 
-#: src/prefs/applicationInteractionGroup.js:279
-#: src/prefs/applicationInteractionGroup.js:325
+#: src/prefs/applicationInteractionGroup.js:280
+#: src/prefs/applicationInteractionGroup.js:326
 msgid "Follow Taskbar Scroll Delay"
 msgstr "A tálca görgetési késleltetésének követése"
 
-#: src/prefs/applicationInteractionGroup.js:296
+#: src/prefs/applicationInteractionGroup.js:297
 msgid "Configure Scroll Delay"
 msgstr "Görgetési késleltetés beállítása"
 
-#: src/prefs/applicationInteractionGroup.js:324
+#: src/prefs/applicationInteractionGroup.js:325
 msgid "Follow Dock Scroll Delay"
 msgstr "A dokk görgetési késleltetésének követése"
 
-#: src/prefs/applicationInteractionGroup.js:339
+#: src/prefs/applicationInteractionGroup.js:336
 msgid "Application Hover Action"
 msgstr "Alkalmazás rámutatási művelete"
 
-#: src/prefs/applicationInteractionGroup.js:341
+#: src/prefs/applicationInteractionGroup.js:338
 msgid "Choose what happens when hovering over an application icon"
 msgstr "Válassza ki, mi történjen egy alkalmazásikonra mutatáskor"
 
-#: src/prefs/applicationInteractionGroup.js:346
+#: src/prefs/applicationInteractionGroup.js:343
 msgid "Show Previews"
 msgstr "Előnézetek megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:350
+#: src/prefs/applicationInteractionGroup.js:347
 msgid "Show Tooltip"
 msgstr "Buboréksúgó megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:363
+#: src/prefs/applicationInteractionGroup.js:360
 msgid "Window Management"
 msgstr "Ablakkezelés"
 
-#: src/prefs/applicationInteractionGroup.js:364
+#: src/prefs/applicationInteractionGroup.js:361
 msgid "Show always on top, sticky and workspace actions"
 msgstr "A mindig felül, a rögzítés és a munkaterület-műveletek megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:365
 #: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill Process"
 msgstr "Folyamat kilövése"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:366
 msgid "Show an action that force-stops the application"
 msgstr "Az alkalmazást kényszerítve leállító művelet megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:373
+#: src/prefs/applicationInteractionGroup.js:370
 msgid "App Details"
 msgstr "Alkalmazás részletei"
 
-#: src/prefs/applicationInteractionGroup.js:374
+#: src/prefs/applicationInteractionGroup.js:371
 msgid "Show the link to the application in Software"
 msgstr "Az alkalmazás Szoftverekben lévő hivatkozásának megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:396
+#: src/prefs/applicationInteractionGroup.js:393
 msgid "Simple"
 msgstr "Egyszerű"
 
-#: src/prefs/applicationInteractionGroup.js:400
+#: src/prefs/applicationInteractionGroup.js:397
 msgid "Ripple"
 msgstr "Fodrozódás"
 
-#: src/prefs/applicationInteractionGroup.js:404
+#: src/prefs/applicationInteractionGroup.js:401
 msgid "Magnify"
 msgstr "Nagyítás"
 
-#: src/prefs/applicationInteractionGroup.js:412
+#: src/prefs/applicationInteractionGroup.js:409
 msgid "Hover Animation Type"
 msgstr "Rámutatási animáció típusa"
 
-#: src/prefs/applicationInteractionGroup.js:414
+#: src/prefs/applicationInteractionGroup.js:411
 msgid "Choose the animation style for application icon hover"
 msgstr "Válassza ki az alkalmazásikon rámutatási animációjának stílusát"
 
-#: src/prefs/applicationInteractionGroup.js:430
+#: src/prefs/applicationInteractionGroup.js:427
 msgid "Window Effects"
 msgstr "Ablakeffektusok"
 
-#: src/prefs/applicationInteractionGroup.js:431
+#: src/prefs/applicationInteractionGroup.js:428
 msgid "Choose the animation used when windows are minimized or restored"
 msgstr ""
 "Az ablakok kis méretre állításakor vagy visszaállításakor használt animáció "
 "kiválasztása"
 
-#: src/prefs/applicationInteractionGroup.js:439
+#: src/prefs/applicationInteractionGroup.js:436
 msgid "Window Minimize Effect"
 msgstr "Ablak kis méretre állításának effektusa"
 
-#: src/prefs/applicationInteractionGroup.js:441
+#: src/prefs/applicationInteractionGroup.js:438
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr ""
 "Válassza ki az ablak kis méretre állításakor vagy visszaállításakor "
 "megjelenő effektust"
 
-#: src/prefs/applicationInteractionGroup.js:446
+#: src/prefs/applicationInteractionGroup.js:443
 msgid "GNOME Default"
 msgstr "GNOME alapértelmezett"
 
-#: src/prefs/applicationInteractionGroup.js:450
+#: src/prefs/applicationInteractionGroup.js:447
 msgid "Magic Lamp"
 msgstr "Varázslámpa"
 
-#: src/prefs/classicHighlightDialog.js:85
-#: src/prefs/classicHighlightDialog.js:96
+#: src/prefs/classicHighlightDialog.js:88
+#: src/prefs/classicHighlightDialog.js:99
 msgid "Highlight Options"
 msgstr "Kiemelés beállításai"
 
-#: src/prefs/classicHighlightDialog.js:109
+#: src/prefs/classicHighlightDialog.js:112
 msgid "Highlight Size"
 msgstr "Kiemelés mérete"
 
-#: src/prefs/classicHighlightDialog.js:111
+#: src/prefs/classicHighlightDialog.js:114
 msgid "Set how far the highlight reaches across the panel"
 msgstr "Annak megadása, meddig ér a kiemelés a panelen"
 
-#: src/prefs/classicHighlightDialog.js:121
+#: src/prefs/classicHighlightDialog.js:124
 msgid "Highlight Border Radius"
 msgstr "Kiemelés sarokkerekítése"
 
-#: src/prefs/classicHighlightDialog.js:122
+#: src/prefs/classicHighlightDialog.js:125
 msgid "Border radius in pixels"
 msgstr "Sarokkerekítés képpontban"
 
-#: src/prefs/classicHighlightDialog.js:129
+#: src/prefs/classicHighlightDialog.js:132
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
@@ -1654,112 +1657,125 @@ msgstr ""
 "A kiemelés az ikon és a futásjelző körül maradjon a panel vastagságának "
 "követése helyett"
 
-#: src/prefs/classicHighlightDialog.js:133
+#: src/prefs/classicHighlightDialog.js:136
 msgid "Fit Highlight to Icon"
 msgstr "Kiemelés igazítása az ikonhoz"
 
-#: src/prefs/classicHighlightDialog.js:144
+#: src/prefs/classicHighlightDialog.js:147
 msgid "Custom Highlight Thickness"
 msgstr "Egyéni kiemelésvastagság"
 
-#: src/prefs/classicHighlightDialog.js:146
+#: src/prefs/classicHighlightDialog.js:149
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr "A kiemelés rögzített méretű marad a panel vastagsága helyett"
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:151
 msgid "Highlight Thickness"
 msgstr "Kiemelés vastagsága"
 
-#: src/prefs/classicHighlightDialog.js:149
+#: src/prefs/classicHighlightDialog.js:152
 msgid "Size across the panel in pixels"
 msgstr "Méret a panelen keresztben, képpontban"
 
-#: src/prefs/classicHighlightDialog.js:162
+#: src/prefs/classicHighlightDialog.js:165
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr "Nincs hatása, amíg a panel vastagsága az ikonmérethez igazodik"
 
-#: src/prefs/classicHighlightDialog.js:186
+#: src/prefs/classicHighlightDialog.js:189
 msgid "Custom Highlight Length"
 msgstr "Egyéni kiemeléshossz"
 
-#: src/prefs/classicHighlightDialog.js:188
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr "A kiemelés megnyújtása a panel mentén az alkalmazásikonon túl"
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:193
 msgid "Highlight Length"
 msgstr "Kiemelés hossza"
 
-#: src/prefs/classicHighlightDialog.js:191
+#: src/prefs/classicHighlightDialog.js:194
 msgid "Size along the panel in pixels"
 msgstr "Méret a panel mentén, képpontban"
 
-#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:204
+#: src/prefs/classicHighlightDialog.js:215
+msgid "Highlight Color"
+msgstr "Kiemelés színe"
+
+#: src/prefs/classicHighlightDialog.js:205
+msgid "Choose the color of the hover and focus highlights"
+msgstr "A rámutatás és a fókusz kiemelésének színe"
+
+#: src/prefs/classicHighlightDialog.js:209
+msgid "Custom Highlight Color"
+msgstr "Egyéni kiemelési szín"
+
+#: src/prefs/classicHighlightDialog.js:222
+msgid "Blend the highlight color with a second color"
+msgstr "A kiemelés színének keverése egy második színnel"
+
+#: src/prefs/classicHighlightDialog.js:228
+msgid "Highlight Transparency"
+msgstr "Kiemelés átlátszósága"
+
+#: src/prefs/classicHighlightDialog.js:229
+msgid "How see-through the highlight is"
+msgstr "Mennyire átlátszó a kiemelés"
+
+#: src/prefs/classicHighlightDialog.js:255
 msgid "Hover Highlight"
 msgstr "Rámutatási kiemelés"
 
-#: src/prefs/classicHighlightDialog.js:202
+#: src/prefs/classicHighlightDialog.js:256
 msgid "Customize the hover and pressed highlight"
 msgstr "A rámutatáskori és lenyomott kiemelés testreszabása"
 
-#: src/prefs/classicHighlightDialog.js:206
+#: src/prefs/classicHighlightDialog.js:260
 msgid "Highlight Hovering Application Icons"
 msgstr "Alkalmazásikonok kiemelése rámutatáskor"
 
-#: src/prefs/classicHighlightDialog.js:216
-msgid "Hover Highlight Color"
-msgstr "Rámutatási kiemelés színe"
-
-#: src/prefs/classicHighlightDialog.js:225
-msgid "Pressed Highlight Color"
-msgstr "Lenyomási kiemelés színe"
-
-#: src/prefs/classicHighlightDialog.js:231
+#: src/prefs/classicHighlightDialog.js:265
 msgid "Focused Application Highlight"
 msgstr "Fókuszban lévő alkalmazás kiemelése"
 
-#: src/prefs/classicHighlightDialog.js:232
+#: src/prefs/classicHighlightDialog.js:266
 msgid "Customize the highlight for the focused application"
 msgstr "A fókuszált alkalmazás kiemelésének testreszabása"
 
-#: src/prefs/classicHighlightDialog.js:236
+#: src/prefs/classicHighlightDialog.js:270
 msgid "Highlight the Focused Application"
 msgstr "Fókuszban lévő alkalmazás kiemelése"
 
-#: src/prefs/classicHighlightDialog.js:243
+#: src/prefs/classicHighlightDialog.js:277
 msgid "Use Icon Dominant Color"
 msgstr "Az ikon uralkodó színének használata"
 
-#: src/prefs/classicHighlightDialog.js:251
-msgid "Custom Focus Highlight Color"
-msgstr "Fókuszkiemelés egyéni színe"
-
-#: src/prefs/classicHighlightDialog.js:261
+#: src/prefs/classicHighlightDialog.js:286
 msgid "Focus Highlight Opacity"
 msgstr "Fókuszkiemelés átlátszatlansága"
 
-#: src/prefs/classicHighlightDialog.js:262
+#: src/prefs/classicHighlightDialog.js:287
 msgid "Opacity percentage"
 msgstr "Átlátszatlanság százalékban"
 
-#: src/prefs/classicHighlightDialog.js:278
+#: src/prefs/classicHighlightDialog.js:300
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "A beállítás használatához váltson a Klasszikus kiemelési stílusra"
 
-#: src/prefs/classicHighlightDialog.js:282
+#: src/prefs/classicHighlightDialog.js:304
 msgid "Highlight Blur"
 msgstr "Kiemelés elmosása"
 
-#: src/prefs/classicHighlightDialog.js:283
+#: src/prefs/classicHighlightDialog.js:305
 msgid "Blur the background behind the hover and focus highlights"
 msgstr "A mutató alatti és a fókuszált kiemelések mögötti háttér elmosása"
 
-#: src/prefs/classicHighlightDialog.js:287
+#: src/prefs/classicHighlightDialog.js:309
 msgid "Blur Highlights"
 msgstr "Kiemelések elmosása"
 
-#: src/prefs/classicHighlightDialog.js:288
+#: src/prefs/classicHighlightDialog.js:310
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
@@ -1767,11 +1783,11 @@ msgstr ""
 "Jégüveg hatást ad a kiemelések mögötti területnek. Áttetsző kiemelési "
 "színnel működik a legjobban."
 
-#: src/prefs/classicHighlightDialog.js:296
+#: src/prefs/classicHighlightDialog.js:318
 msgid "Highlight Blur Amount"
 msgstr "Kiemelés elmosásának mértéke"
 
-#: src/prefs/classicHighlightDialog.js:297 src/prefs/panelPreferenceRows.js:126
+#: src/prefs/classicHighlightDialog.js:319 src/prefs/panelPreferenceRows.js:128
 msgid "Higher values blur more"
 msgstr "A magasabb értékek erősebb elmosást adnak"
 
@@ -1779,7 +1795,7 @@ msgstr "A magasabb értékek erősebb elmosást adnak"
 msgid "Clock Options"
 msgstr "Órabeállítások"
 
-#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:360
+#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:361
 msgid "Clock"
 msgstr "Óra"
 
@@ -2011,7 +2027,7 @@ msgid "Place the Dock at a different screen edge from the taskbar"
 msgstr "A Dockot a tálcától eltérő képernyőszélen helyezze el"
 
 #: src/prefs/dockAppearanceGroup.js:134 src/prefs/panelAppearancePage.js:77
-#: src/prefs/progressBarDialog.js:63
+#: src/prefs/progressBarDialog.js:64
 msgid "Thickness"
 msgstr "Vastagság"
 
@@ -2055,7 +2071,7 @@ msgstr ""
 msgid "Dock Thickness"
 msgstr "Dock vastagsága"
 
-#: src/prefs/dockAppearanceGroup.js:190 src/prefs/panelAppearancePage.js:253
+#: src/prefs/dockAppearanceGroup.js:190 src/prefs/panelAppearancePage.js:254
 msgid "Theme and Styling"
 msgstr "Téma és stílus"
 
@@ -2085,8 +2101,8 @@ msgstr "A lebegő Dockra érvényes, a dinamikus és a statikus elmosással egy�
 msgid "Apply Blur My Shell panel blur to the Dock"
 msgstr "A Blur My Shell panelelmosásának alkalmazása a Dockon"
 
-#: src/prefs/dockAppearanceGroup.js:235 src/prefs/panelAppearancePage.js:259
-#: src/prefs/startMenuAppearanceGroup.js:52
+#: src/prefs/dockAppearanceGroup.js:235 src/prefs/panelAppearancePage.js:260
+#: src/prefs/startMenuAppearanceGroup.js:51
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr ""
 "A Blur My Shell panel elmosásának kikapcsolása a lehetőség használatához"
@@ -2285,10 +2301,6 @@ msgstr ""
 "A lebegési távolság megszüntetése maximalizált ablakoknál; a teljes "
 "hosszúságú panelek a képernyő széléig is kiterjednek"
 
-#: src/prefs/floatingPanelRow.js:66
-msgid "Turn off snapping to use this setting"
-msgstr "A beállítás használatához kapcsolja ki a képernyőszélhez igazítást"
-
 #: src/prefs/dockBehaviorGroup.js:17
 msgid "Auto-hide Dock"
 msgstr "Dock automatikus elrejtése"
@@ -2374,19 +2386,19 @@ msgstr "Dock megjelenítése minden monitoron"
 msgid "Show the Dock on every connected monitor"
 msgstr "A Dock megjelenítése minden csatlakoztatott monitoron"
 
-#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:36
+#: src/prefs/bottomHotEdgeGroup.js:15 src/prefs/generalPage.js:36
 msgid "Bottom Hot Edge"
 msgstr "Alsó forró él"
 
-#: src/prefs/bottomHotEdgeGroup.js:15 src/prefs/overviewBehaviorDialog.js:62
+#: src/prefs/bottomHotEdgeGroup.js:16 src/prefs/overviewBehaviorDialog.js:62
 msgid "These options apply to the mode that is currently active"
 msgstr "Ezek a beállítások a jelenleg aktív módra vonatkoznak"
 
-#: src/prefs/bottomHotEdgeGroup.js:19
+#: src/prefs/bottomHotEdgeGroup.js:20
 msgid "Enable Bottom Hot Edge"
 msgstr "Alsó forró szél engedélyezése"
 
-#: src/prefs/bottomHotEdgeGroup.js:21
+#: src/prefs/bottomHotEdgeGroup.js:22
 msgid ""
 "Push the pointer against the bottom screen edge to toggle Overview. Turns "
 "off pressure reveal."
@@ -2394,26 +2406,26 @@ msgstr ""
 "Nyomja az egérmutatót a képernyő alsó széléhez az Áttekintés váltásához. "
 "Kikapcsolja a nyomásra megjelenítést."
 
-#: src/prefs/bottomHotEdgeGroup.js:34
+#: src/prefs/bottomHotEdgeGroup.js:35
 msgid ""
 "Pixels the pointer must travel past the bottom edge before Overview activates"
 msgstr ""
 "A képpontok száma, amennyit a mutatónak el kell mozdulnia az alsó szélén túl "
 "az Áttekintés aktiválásához"
 
-#: src/prefs/bottomHotEdgeGroup.js:45
+#: src/prefs/bottomHotEdgeGroup.js:46
 msgid "Hot Edge Animation"
 msgstr "Forró él animáció"
 
-#: src/prefs/bottomHotEdgeGroup.js:46
+#: src/prefs/bottomHotEdgeGroup.js:47
 msgid "Show a ripple when the bottom hot edge activates"
 msgstr "Hullámeffektus megjelenítése az alsó forró él aktiválásakor"
 
-#: src/prefs/bottomHotEdgeGroup.js:52
+#: src/prefs/bottomHotEdgeGroup.js:53
 msgid "Open App Grid"
 msgstr "Alkalmazásrács megnyitása"
 
-#: src/prefs/bottomHotEdgeGroup.js:53
+#: src/prefs/bottomHotEdgeGroup.js:54
 msgid "Open the app grid instead of the window overview"
 msgstr "Az alkalmazásrács megnyitása az ablakáttekintés helyett"
 
@@ -2425,7 +2437,7 @@ msgstr "Saját mappa"
 msgid "Add the Home folder"
 msgstr "A Saját mappa hozzáadása"
 
-#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:603
+#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:597
 #: src/startMenu/startButtonContextMenuController.js:138
 msgid "Desktop"
 msgstr "Asztal"
@@ -2682,66 +2694,66 @@ msgstr ""
 "Dinamikus panelmódban nem érhető el: a tálca nagyításához módosítsa az "
 "ikonméretet"
 
-#: src/prefs/panelAppearancePage.js:255
+#: src/prefs/panelAppearancePage.js:256
 msgid "Choose the taskbar theme, colours, gradient, and text appearance"
 msgstr ""
 "Válassza ki a tálca témáját, színeit, színátmenetét és a szöveg megjelenését"
 
-#: src/prefs/panelAppearancePage.js:266
+#: src/prefs/panelAppearancePage.js:267
 msgid ""
 "Match the active GNOME Shell theme, independently of application colours"
 msgstr ""
 "Igazodás az aktív GNOME Shell témához, az alkalmazások színeitől függetlenül"
 
-#: src/prefs/panelAppearancePage.js:267
+#: src/prefs/panelAppearancePage.js:268
 msgid "Taskbar Theme"
 msgstr "Tálca témája"
 
-#: src/prefs/panelAppearancePage.js:273
+#: src/prefs/panelAppearancePage.js:274
 msgid "Control the taskbar background transparency"
 msgstr "A tálca hátterének átlátszóságának beállítása"
 
-#: src/prefs/panelAppearancePage.js:277
+#: src/prefs/panelAppearancePage.js:278
 msgid "Make the taskbar background transparent"
 msgstr "Tálca hátterének átlátszóvá tétele"
 
-#: src/prefs/panelAppearancePage.js:278
+#: src/prefs/panelAppearancePage.js:279
 msgid "Dynamic Transparency Options"
 msgstr "A dinamikus átlátszóság beállításai"
 
-#: src/prefs/panelAppearancePage.js:290
+#: src/prefs/panelAppearancePage.js:291
 msgid "Blur the taskbar background without Blur My Shell"
 msgstr "A tálca hátterének elmosása a Blur My Shell nélkül"
 
-#: src/prefs/panelAppearancePage.js:304
+#: src/prefs/panelAppearancePage.js:305
 msgid "Custom Taskbar Color"
 msgstr "Egyéni tálcaszín"
 
-#: src/prefs/panelAppearancePage.js:305
+#: src/prefs/panelAppearancePage.js:306
 msgid "Taskbar Color"
 msgstr "Tálca színe"
 
-#: src/prefs/panelAppearancePage.js:306
+#: src/prefs/panelAppearancePage.js:307
 msgid "Use Taskbar Gradient"
 msgstr "Színátmenet használata a tálcán"
 
-#: src/prefs/panelAppearancePage.js:307
+#: src/prefs/panelAppearancePage.js:308
 msgid "Blend the taskbar color with a second color"
 msgstr "A tálca színének keverése egy második színnel"
 
-#: src/prefs/panelAppearancePage.js:308
+#: src/prefs/panelAppearancePage.js:309
 msgid "Taskbar Gradient Color"
 msgstr "A tálca színátmenetének színe"
 
-#: src/prefs/panelAppearancePage.js:309
+#: src/prefs/panelAppearancePage.js:310
 msgid "Taskbar Gradient Direction"
 msgstr "A tálca színátmenetének iránya"
 
-#: src/prefs/panelAppearancePage.js:310
+#: src/prefs/panelAppearancePage.js:311
 msgid "Taskbar Text Color"
 msgstr "Tálca szövegszíne"
 
-#: src/prefs/panelAppearancePage.js:311
+#: src/prefs/panelAppearancePage.js:312
 msgid ""
 "White text uses the dark taskbar theme; black text uses the light taskbar "
 "theme"
@@ -2749,7 +2761,7 @@ msgstr ""
 "A fehér szöveg a sötét tálcatémát, a fekete szöveg a világos tálcatémát "
 "használja"
 
-#: src/prefs/panelAppearancePage.js:331
+#: src/prefs/panelAppearancePage.js:333
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr "Vékony szegély megjelenítése a munkaterület felőli tálcaszélen"
 
@@ -2777,11 +2789,11 @@ msgstr "Az átlátszóság beállítása a kiválasztott ablakállapot alapján"
 msgid "Enable Transparency"
 msgstr "Átlátszóság engedélyezése"
 
-#: src/prefs/panelPreferenceRows.js:107
+#: src/prefs/panelPreferenceRows.js:109
 msgid "Native Blur"
 msgstr "Natív elmosás"
 
-#: src/prefs/panelPreferenceRows.js:109
+#: src/prefs/panelPreferenceRows.js:111
 msgid ""
 "Blur the background behind the Dock without Blur My Shell. Visible only when "
 "transparency is enabled."
@@ -2789,7 +2801,7 @@ msgstr ""
 "A Dock mögötti háttér elmosása a Blur My Shell nélkül. Csak engedélyezett "
 "átlátszóság esetén látható."
 
-#: src/prefs/panelPreferenceRows.js:110
+#: src/prefs/panelPreferenceRows.js:112
 msgid ""
 "Blur the background behind the taskbar without Blur My Shell. Visible only "
 "when transparency is enabled."
@@ -2797,57 +2809,57 @@ msgstr ""
 "A tálca mögötti háttér elmosása a Blur My Shell nélkül. Csak engedélyezett "
 "átlátszóság esetén látható."
 
-#: src/prefs/panelPreferenceRows.js:116
+#: src/prefs/panelPreferenceRows.js:118
 msgid "Static blur is computed once and uses the least resources."
 msgstr ""
 "A statikus elmosás egyszer számítódik ki, és a legkevesebb erőforrást "
 "használja."
 
-#: src/prefs/panelPreferenceRows.js:168
+#: src/prefs/panelPreferenceRows.js:170
 msgid "Choose how the gradient flows"
 msgstr "Válassza ki a színátmenet irányát"
 
-#: src/prefs/panelPreferenceRows.js:170
+#: src/prefs/panelPreferenceRows.js:172
 msgid "Vertical"
 msgstr "Függőleges"
 
-#: src/prefs/panelPreferenceRows.js:171
+#: src/prefs/panelPreferenceRows.js:173
 msgid "Horizontal"
 msgstr "Vízszintes"
 
-#: src/prefs/panelPreferenceRows.js:221
+#: src/prefs/panelPreferenceRows.js:223
 msgid "White"
 msgstr "Fehér"
 
-#: src/prefs/panelPreferenceRows.js:222
+#: src/prefs/panelPreferenceRows.js:224
 msgid "Black"
 msgstr "Fekete"
 
-#: src/prefs/panelPreferenceRows.js:257
+#: src/prefs/panelPreferenceRows.js:259
 msgid "Borders"
 msgstr "Szegélyek"
 
-#: src/prefs/panelPreferenceRows.js:258
+#: src/prefs/panelPreferenceRows.js:260
 msgid "Choose whether to show a border in light and dark themes"
 msgstr "Válassza ki, hogy jelenjen-e meg szegély világos és sötét témákban"
 
-#: src/prefs/panelPreferenceRows.js:262
+#: src/prefs/panelPreferenceRows.js:264
 msgid "Show Border in Dark Mode"
 msgstr "Keret megjelenítése sötét módban"
 
-#: src/prefs/panelPreferenceRows.js:267
+#: src/prefs/panelPreferenceRows.js:269
 msgid "Show Border in Light Mode"
 msgstr "Keret megjelenítése világos módban"
 
-#: src/prefs/panelPreferenceRows.js:285
+#: src/prefs/panelPreferenceRows.js:287
 msgid "Scroll Action"
 msgstr "Görgetési művelet"
 
-#: src/prefs/panelPreferenceRows.js:300
+#: src/prefs/panelPreferenceRows.js:302
 msgid "Ignore Natural Scrolling"
 msgstr "Természetes görgetés figyelmen kívül hagyása"
 
-#: src/prefs/panelPreferenceRows.js:301
+#: src/prefs/panelPreferenceRows.js:303
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -2855,7 +2867,7 @@ msgstr ""
 "Hagyományos görgetés használata a tálcán, a Dockon, az ablakelőnézeteken, a "
 "hangerő ikonon és a Gyorsbeállítások csúszkáin"
 
-#: src/prefs/panelPreferenceRows.js:325
+#: src/prefs/panelPreferenceRows.js:327
 msgid "Change Volume"
 msgstr "Hangerő módosítása"
 
@@ -2917,17 +2929,17 @@ msgstr ""
 msgid "Middle"
 msgstr "Közép"
 
-#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:389
+#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:390
 #: src/prefs/dockItemsPage.js:116
 msgid "Left Items"
 msgstr "Bal oldali elemek"
 
-#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:389
+#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:390
 #: src/prefs/dockItemsPage.js:116
 msgid "Center Items"
 msgstr "Középső elemek"
 
-#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:389
+#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:390
 #: src/prefs/dockItemsPage.js:116
 msgid "Right Items"
 msgstr "Jobb oldali elemek"
@@ -2988,139 +3000,139 @@ msgstr ""
 "sarokkerekítésének alkalmazása az órára, a gyorsbeállításokra és a "
 "bővítmények jelzőire"
 
-#: src/prefs/panelItemsPage.js:148
+#: src/prefs/panelItemsPage.js:149
 msgid "Tray Icon Arrow"
 msgstr "Tálcaikon-nyíl"
 
-#: src/prefs/panelItemsPage.js:149
+#: src/prefs/panelItemsPage.js:150
 msgid "Gather application tray icons behind a taskbar arrow"
 msgstr ""
 "Az alkalmazások értesítési ikonainak összegyűjtése egy tálcanyíl mögött"
 
-#: src/prefs/panelItemsPage.js:152
+#: src/prefs/panelItemsPage.js:153
 msgid "Focused Application"
 msgstr "Fókuszban lévő alkalmazás"
 
-#: src/prefs/panelItemsPage.js:153
+#: src/prefs/panelItemsPage.js:154
 msgid "Icon and name of the application in focus"
 msgstr "A fókuszban lévő alkalmazás ikonja és neve"
 
-#: src/prefs/panelItemsPage.js:157
+#: src/prefs/panelItemsPage.js:158
 msgid "Selected folder shortcuts"
 msgstr "Kiválasztott mappa gyorslinkek"
 
-#: src/prefs/panelItemsPage.js:161
+#: src/prefs/panelItemsPage.js:162
 msgid "Modules"
 msgstr "Modulok"
 
-#: src/prefs/panelItemsPage.js:162
+#: src/prefs/panelItemsPage.js:163
 msgid "Optional features you can turn on or off"
 msgstr "Be- vagy kikapcsolható opcionális funkciók"
 
-#: src/prefs/panelItemsPage.js:170
+#: src/prefs/panelItemsPage.js:171
 msgid "Application Volume Mixer"
 msgstr "Alkalmazások hangerőkeverője"
 
-#: src/prefs/panelItemsPage.js:171
+#: src/prefs/panelItemsPage.js:172
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Alkalmazásonkénti hangerőszabályzók hozzáadása a Gyorsbeállításokhoz"
 
-#: src/prefs/panelItemsPage.js:185
+#: src/prefs/panelItemsPage.js:186
 msgid "Folder Menu Location"
 msgstr "Mappamenü helye"
 
-#: src/prefs/panelItemsPage.js:188 src/prefs/startMenuPage.js:297
+#: src/prefs/panelItemsPage.js:189 src/prefs/startMenuPage.js:297
 msgid "Choose…"
 msgstr "Kiválasztás…"
 
-#: src/prefs/panelItemsPage.js:203
+#: src/prefs/panelItemsPage.js:204
 msgid "No folder selected"
 msgstr "Nincs mappa kiválasztva"
 
-#: src/prefs/panelItemsPage.js:266
+#: src/prefs/panelItemsPage.js:267
 msgid "Move items only within their current taskbar position."
 msgstr "Az elemek csak a jelenlegi tálcapozíciójukon belül mozgathatók."
 
-#: src/prefs/panelItemsPage.js:279 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:280 src/prefs/panelItemsPage.js:393
 msgid "Left Box"
 msgstr "Bal doboz"
 
-#: src/prefs/panelItemsPage.js:280 src/prefs/panelItemsPage.js:286
-#: src/prefs/panelItemsPage.js:292
+#: src/prefs/panelItemsPage.js:281 src/prefs/panelItemsPage.js:287
+#: src/prefs/panelItemsPage.js:293
 msgid "Other GNOME Shell and extension items"
 msgstr "Egyéb GNOME Shell- és kiterjesztéselemek"
 
-#: src/prefs/panelItemsPage.js:285 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:286 src/prefs/panelItemsPage.js:393
 msgid "Center Box"
 msgstr "Középső doboz"
 
-#: src/prefs/panelItemsPage.js:291 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:292 src/prefs/panelItemsPage.js:393
 msgid "Right Box"
 msgstr "Jobb doboz"
 
-#: src/prefs/panelItemsPage.js:305 src/prefs/startButtonDialog.js:33
+#: src/prefs/panelItemsPage.js:306 src/prefs/startButtonDialog.js:33
 #: src/prefs/startMenuPage.js:59
 msgid "Start Button"
 msgstr "Start gomb"
 
-#: src/prefs/panelItemsPage.js:306 src/prefs/dockItemsPage.js:66
+#: src/prefs/panelItemsPage.js:307 src/prefs/dockItemsPage.js:66
 msgid "Opens the Start menu or the GNOME app grid"
 msgstr "Megnyitja a Start menüt vagy a GNOME alkalmazásrácsát"
 
-#: src/prefs/panelItemsPage.js:313
+#: src/prefs/panelItemsPage.js:314
 msgid "Activities"
 msgstr "Tevékenységek"
 
-#: src/prefs/panelItemsPage.js:314
+#: src/prefs/panelItemsPage.js:315
 msgid "GNOME workspace overview button"
 msgstr "GNOME munkaterület-áttekintő gomb"
 
-#: src/prefs/panelItemsPage.js:326 src/prefs/dockItemsPage.js:72
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:867
+#: src/prefs/panelItemsPage.js:327 src/prefs/dockItemsPage.js:72
+#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:872
 msgid "Applications"
 msgstr "Alkalmazások"
 
-#: src/prefs/panelItemsPage.js:327
+#: src/prefs/panelItemsPage.js:328
 msgid "Taskbar applications"
 msgstr "Tálca alkalmazásai"
 
-#: src/prefs/panelItemsPage.js:353
+#: src/prefs/panelItemsPage.js:354
 msgid "System Menu"
 msgstr "Rendszermenü"
 
-#: src/prefs/panelItemsPage.js:354
+#: src/prefs/panelItemsPage.js:355
 msgid "Quick Settings, volume, network, and power"
 msgstr "Gyorsbeállítások, hangerő, hálózat és kikapcsolás"
 
-#: src/prefs/panelItemsPage.js:367 src/prefs/showDesktopButtonDialog.js:38
+#: src/prefs/panelItemsPage.js:368 src/prefs/showDesktopButtonDialog.js:38
 msgid "Show Desktop Button"
 msgstr "Asztal megjelenítése gomb"
 
-#: src/prefs/panelItemsPage.js:368
+#: src/prefs/panelItemsPage.js:369
 msgid "Minimize or restore all windows"
 msgstr "Minden ablak kis méretűre kicsinyítése vagy visszaállítása"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:389 src/prefs/dockItemsPage.js:115
 msgid "Top Items"
 msgstr "Felső elemek"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:389 src/prefs/dockItemsPage.js:115
 msgid "Middle Items"
 msgstr "Középső elemek"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:389 src/prefs/dockItemsPage.js:115
 msgid "Bottom Items"
 msgstr "Alsó elemek"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:392
 msgid "Top Box"
 msgstr "Felső doboz"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:392
 msgid "Middle Box"
 msgstr "Középső doboz"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:392
 msgid "Bottom Box"
 msgstr "Alsó terület"
 
@@ -3294,47 +3306,47 @@ msgstr ""
 msgid "Choose a Folder"
 msgstr "Mappa kiválasztása"
 
-#: src/prefs/progressBarDialog.js:23 src/prefs/progressBarDialog.js:34
+#: src/prefs/progressBarDialog.js:24 src/prefs/progressBarDialog.js:35
 msgid "Progress Bar Options"
 msgstr "Folyamatjelzők beállításai"
 
-#: src/prefs/progressBarDialog.js:42
+#: src/prefs/progressBarDialog.js:43
 msgid "Color"
 msgstr "Szín"
 
-#: src/prefs/progressBarDialog.js:43
+#: src/prefs/progressBarDialog.js:44
 msgid "Choose the color of the progress bar fill"
 msgstr "Válassza ki a folyamatjelző kitöltésének színét"
 
-#: src/prefs/progressBarDialog.js:48
+#: src/prefs/progressBarDialog.js:49
 msgid "Follow Running Indicator Colors"
 msgstr "A futó alkalmazás jelzőfény színeinek követése"
 
-#: src/prefs/progressBarDialog.js:49
+#: src/prefs/progressBarDialog.js:50
 msgid "Use the running indicator color settings"
 msgstr "A futó alkalmazás jelzőfény színbeállításainak használata"
 
-#: src/prefs/progressBarDialog.js:57
+#: src/prefs/progressBarDialog.js:58
 msgid "Custom Progress Bar Color"
 msgstr "Egyéni folyamatjelző szín"
 
-#: src/prefs/progressBarDialog.js:64
+#: src/prefs/progressBarDialog.js:65
 msgid "Choose how thick the progress bar fill is"
 msgstr "Válassza ki a folyamatjelző kitöltésének vastagságát"
 
-#: src/prefs/progressBarDialog.js:69
+#: src/prefs/progressBarDialog.js:70
 msgid "Automatic Thickness"
 msgstr "Automatikus vastagság"
 
-#: src/prefs/progressBarDialog.js:70
+#: src/prefs/progressBarDialog.js:71
 msgid "Scale the thickness with the application icon size"
 msgstr "A vastagság igazítása az alkalmazásikonok méretéhez"
 
-#: src/prefs/progressBarDialog.js:78
+#: src/prefs/progressBarDialog.js:79
 msgid "Custom Thickness"
 msgstr "Egyéni vastagság"
 
-#: src/prefs/progressBarDialog.js:79
+#: src/prefs/progressBarDialog.js:80
 msgid "Fill thickness in pixels"
 msgstr "Kitöltés vastagsága képpontban"
 
@@ -3474,52 +3486,52 @@ msgstr "Visszaállítás az alapértékekre"
 msgid "Close"
 msgstr "Bezárás"
 
-#: src/prefs/preferencesWidgets.js:245
+#: src/prefs/preferencesWidgets.js:262
 msgid "Item Position"
 msgstr "Elem helyzete"
 
-#: src/prefs/preferencesWidgets.js:297
+#: src/prefs/preferencesWidgets.js:314
 msgid "Move Up"
 msgstr "Mozgatás fel"
 
-#: src/prefs/preferencesWidgets.js:301
+#: src/prefs/preferencesWidgets.js:318
 msgid "Move Down"
 msgstr "Mozgatás le"
 
-#: src/prefs/preferencesWidgets.js:325
+#: src/prefs/preferencesWidgets.js:342
 msgid "Visible"
 msgstr "Látható"
 
-#: src/prefs/runningIndicatorReserveDialog.js:22
-#: src/prefs/runningIndicatorReserveDialog.js:33
+#: src/prefs/runningIndicatorReserveDialog.js:23
+#: src/prefs/runningIndicatorReserveDialog.js:34
 msgid "Running Indicator Reserve"
 msgstr "Futásjelző térköze"
 
-#: src/prefs/runningIndicatorReserveDialog.js:40
+#: src/prefs/runningIndicatorReserveDialog.js:41
 msgid "Indicator Reserve"
 msgstr "Jelző térköze"
 
-#: src/prefs/runningIndicatorReserveDialog.js:42
+#: src/prefs/runningIndicatorReserveDialog.js:43
 msgid "Add space beside indicators for Glass and Classic effects"
 msgstr "Hely hozzáadása a jelzők mellett az Üveg és Klasszikus effektekhez"
 
-#: src/prefs/runningIndicatorReserveDialog.js:48
+#: src/prefs/runningIndicatorReserveDialog.js:49
 msgid "Enable Reserve"
 msgstr "Térköz engedélyezése"
 
-#: src/prefs/runningIndicatorReserveDialog.js:53
+#: src/prefs/runningIndicatorReserveDialog.js:54
 msgid "Symmetrical Reserve"
 msgstr "Szimmetrikus térköz"
 
-#: src/prefs/runningIndicatorReserveDialog.js:54
+#: src/prefs/runningIndicatorReserveDialog.js:55
 msgid "Add the same reserve to the opposite side"
 msgstr "Ugyanakkora térköz hozzáadása az ellenkező oldalon"
 
-#: src/prefs/runningIndicatorReserveDialog.js:62
+#: src/prefs/runningIndicatorReserveDialog.js:63
 msgid "Reserve Size"
 msgstr "Térköz mérete"
 
-#: src/prefs/runningIndicatorReserveDialog.js:63
+#: src/prefs/runningIndicatorReserveDialog.js:64
 msgid "Reserve in pixels"
 msgstr "Térköz képpontban"
 
@@ -3707,11 +3719,11 @@ msgstr ""
 "Alkalmazások, fájlok, beállítások és egyebek keresése bárhonnan "
 "billentyűparanccsal"
 
-#: src/prefs/startMenuPage.js:376 src/prefs/startMenuPage.js:419
+#: src/prefs/startMenuPage.js:376 src/prefs/startMenuPage.js:411
 msgid "Start Menu Options"
 msgstr "Start menü beállításai"
 
-#: src/prefs/startMenuPage.js:377 src/prefs/startMenuPage.js:420
+#: src/prefs/startMenuPage.js:377 src/prefs/startMenuPage.js:412
 msgid "Configure Start Menu content and behavior"
 msgstr "A Start menü tartalmának és viselkedésének beállítása"
 
@@ -3731,16 +3743,16 @@ msgstr "Mappaparancsikonok"
 msgid "Choose which folders appear beside the Settings icon"
 msgstr "Válassza ki, mely mappák jelenjenek meg a Beállítások ikonja mellett"
 
-#: src/prefs/startMenuPage.js:391 src/prefs/startMenuPage.js:609
+#: src/prefs/startMenuPage.js:391 src/prefs/startMenuPage.js:603
 msgid "Start Button Context Menu"
 msgstr "Start gomb helyi menüje"
 
-#: src/prefs/startMenuPage.js:392 src/prefs/startMenuPage.js:611
+#: src/prefs/startMenuPage.js:392 src/prefs/startMenuPage.js:605
 msgid "Choose which shortcuts appear in the Start button’s context menu"
 msgstr ""
 "Válassza ki, mely parancsikonok jelenjenek meg a Start gomb helyi menüjében"
 
-#: src/prefs/startMenuPage.js:396 src/prefs/startMenuKeybindingsGroup.js:46
+#: src/prefs/startMenuPage.js:396 src/prefs/startMenuKeybindingsGroup.js:45
 msgid "Keyboard Shortcuts"
 msgstr "Gyorsbillentyűk"
 
@@ -3748,73 +3760,73 @@ msgstr "Gyorsbillentyűk"
 msgid "Configure Start menu shortcuts"
 msgstr "A Start menü gyorsbillentyűinek beállítása"
 
-#: src/prefs/startMenuPage.js:425
+#: src/prefs/startMenuPage.js:417
 msgid "Show Profile Picture"
 msgstr "Profilkép megjelenítése"
 
-#: src/prefs/startMenuPage.js:426
+#: src/prefs/startMenuPage.js:418
 msgid "Use your account picture in the Start Menu"
 msgstr "A fiók képének használata a Start menüben"
 
-#: src/prefs/startMenuPage.js:431
+#: src/prefs/startMenuPage.js:423
 msgid "Power Options in Start Menu"
 msgstr "Tápellátási lehetőségek a Start menüben"
 
-#: src/prefs/startMenuPage.js:433
+#: src/prefs/startMenuPage.js:425
 msgid "Show power actions here instead of in Quick Settings"
 msgstr "Kikapcsolási műveletek megjelenítése itt a Gyorsbeállítások helyett"
 
-#: src/prefs/startMenuPage.js:439
+#: src/prefs/startMenuPage.js:431
 msgid "Open All Apps by Default"
 msgstr "Összes alkalmazás megnyitása alapértelmezés szerint"
 
-#: src/prefs/startMenuPage.js:440
+#: src/prefs/startMenuPage.js:432
 msgid "Skip Pinned and open directly to applications and categories"
 msgstr ""
 "Rögzítettek kihagyása és megnyitás közvetlenül az alkalmazásokhoz és "
 "kategóriákhoz"
 
-#: src/prefs/startMenuPage.js:445
+#: src/prefs/startMenuPage.js:437
 msgid "Show Recommended Apps"
 msgstr "Ajánlott alkalmazások megjelenítése"
 
-#: src/prefs/startMenuPage.js:446
+#: src/prefs/startMenuPage.js:438
 msgid "Display frequently used applications below pinned apps"
 msgstr ""
 "Gyakran használt alkalmazások megjelenítése a rögzített alkalmazások alatt"
 
-#: src/prefs/startMenuPage.js:450
+#: src/prefs/startMenuPage.js:442
 msgid "Hide Pinned App Titles"
 msgstr "Rögzített alkalmazások címeinek elrejtése"
 
-#: src/prefs/startMenuPage.js:452
+#: src/prefs/startMenuPage.js:444
 msgid ""
 "Hide the names below pinned icons and show them in a tooltip when hovered"
 msgstr ""
 "Név elrejtése a rögzített ikonok alatt, megjelenítés buboréksúgóban "
 "föléhúzáskor"
 
-#: src/prefs/startMenuPage.js:457
+#: src/prefs/startMenuPage.js:449
 msgid "Show Running App Indicators"
 msgstr "Futó alkalmazások jelzőinek megjelenítése"
 
-#: src/prefs/startMenuPage.js:458
+#: src/prefs/startMenuPage.js:450
 msgid "Show taskbar-style indicators below running application icons"
 msgstr "Tálcastílusú jelzők megjelenítése a futó alkalmazások ikonjai alatt"
 
-#: src/prefs/startMenuPage.js:492
+#: src/prefs/startMenuPage.js:485
 msgid "Organize All Apps into Categories"
 msgstr "Összes alkalmazás kategóriákba rendezése"
 
-#: src/prefs/startMenuPage.js:493
+#: src/prefs/startMenuPage.js:486
 msgid "Browse applications by category in the Start menu"
 msgstr "Alkalmazások böngészése kategóriák szerint a Start menüben"
 
-#: src/prefs/startMenuPage.js:510
+#: src/prefs/startMenuPage.js:504
 msgid "Show App Grid Button"
 msgstr "Alkalmazásrács gomb megjelenítése"
 
-#: src/prefs/startMenuPage.js:511
+#: src/prefs/startMenuPage.js:505
 msgid ""
 "Show a Start button that opens the GNOME app grid when the Start Menu is "
 "disabled"
@@ -3822,114 +3834,114 @@ msgstr ""
 "Start gomb megjelenítése, amely a GNOME alkalmazásrácsát nyitja meg, ha a "
 "Start menü ki van kapcsolva"
 
-#: src/prefs/startMenuPage.js:549
+#: src/prefs/startMenuPage.js:543
 #: src/startMenu/startButtonContextMenuController.js:76
 msgid "Installed Apps"
 msgstr "Telepített alkalmazások"
 
-#: src/prefs/startMenuPage.js:550
+#: src/prefs/startMenuPage.js:544
 msgid "Open installed applications in Settings"
 msgstr "A telepített alkalmazások megnyitása a Beállításokban"
 
-#: src/prefs/startMenuPage.js:555
+#: src/prefs/startMenuPage.js:549
 #: src/startMenu/startButtonContextMenuController.js:83
 msgid "Event Viewer"
 msgstr "Eseménynapló"
 
-#: src/prefs/startMenuPage.js:556
+#: src/prefs/startMenuPage.js:550
 msgid "Open system logs"
 msgstr "Rendszernaplók megnyitása"
 
-#: src/prefs/startMenuPage.js:561 src/startMenu/startMenuAppModel.js:51
+#: src/prefs/startMenuPage.js:555 src/startMenu/startMenuAppModel.js:51
 #: src/startMenu/startButtonContextMenuController.js:90
 msgid "System"
 msgstr "Rendszer"
 
-#: src/prefs/startMenuPage.js:562
+#: src/prefs/startMenuPage.js:556
 msgid "Open system information in Settings"
 msgstr "Rendszerinformációk megnyitása a Beállításokban"
 
-#: src/prefs/startMenuPage.js:567
+#: src/prefs/startMenuPage.js:561
 #: src/startMenu/startButtonContextMenuController.js:95
 msgid "Network Connections"
 msgstr "Hálózati kapcsolatok"
 
-#: src/prefs/startMenuPage.js:568
+#: src/prefs/startMenuPage.js:562
 msgid "Open network settings"
 msgstr "Hálózati beállítások megnyitása"
 
-#: src/prefs/startMenuPage.js:573
+#: src/prefs/startMenuPage.js:567
 #: src/startMenu/startButtonContextMenuController.js:102
 msgid "Disk Management"
 msgstr "Lemezkezelés"
 
-#: src/prefs/startMenuPage.js:574
+#: src/prefs/startMenuPage.js:568
 msgid "Open GNOME Disks"
 msgstr "A GNOME Lemezek megnyitása"
 
-#: src/prefs/startMenuPage.js:579
+#: src/prefs/startMenuPage.js:573
 #: src/startMenu/startButtonContextMenuController.js:107
 msgid "Terminal"
 msgstr "Terminál"
 
-#: src/prefs/startMenuPage.js:580
+#: src/prefs/startMenuPage.js:574
 msgid "Open the available terminal application"
 msgstr "Az elérhető terminálalkalmazás megnyitása"
 
-#: src/prefs/startMenuPage.js:585
+#: src/prefs/startMenuPage.js:579
 #: src/startMenu/startButtonContextMenuController.js:117
 #: src/panel/panelInteractionController.js:134
 msgid "Task Manager"
 msgstr "Feladatkezelő"
 
-#: src/prefs/startMenuPage.js:586
+#: src/prefs/startMenuPage.js:580
 msgid "Open the configured task manager"
 msgstr "A beállított feladatkezelő megnyitása"
 
-#: src/prefs/startMenuPage.js:591
+#: src/prefs/startMenuPage.js:585
 #: src/startMenu/startButtonContextMenuController.js:126
 msgid "File Explorer"
 msgstr "Fájlkezelő"
 
-#: src/prefs/startMenuPage.js:592
+#: src/prefs/startMenuPage.js:586
 msgid "Open the default file manager"
 msgstr "Az alapértelmezett fájlkezelő megnyitása"
 
-#: src/prefs/startMenuPage.js:597
+#: src/prefs/startMenuPage.js:591
 #: src/startMenu/startButtonContextMenuController.js:133
 msgid "Run"
 msgstr "Futtatás"
 
-#: src/prefs/startMenuPage.js:598
+#: src/prefs/startMenuPage.js:592
 msgid "Open the Run Command dialog"
 msgstr "A Parancs futtatása párbeszédablak megnyitása"
 
-#: src/prefs/startMenuPage.js:604
+#: src/prefs/startMenuPage.js:598
 msgid "Show the desktop"
 msgstr "Asztal megjelenítése"
 
-#: src/prefs/startMenuPage.js:616
+#: src/prefs/startMenuPage.js:610
 msgid "Show Context Menu Shortcuts"
 msgstr "Környezeti menü parancsikonjainak megjelenítése"
 
-#: src/prefs/startMenuPage.js:617
+#: src/prefs/startMenuPage.js:611
 msgid "Add selected system shortcuts to the Start button context menu"
 msgstr ""
 "A kiválasztott rendszerparancsikonok hozzáadása a Start gomb környezeti "
 "menüjéhez"
 
-#: src/prefs/startMenuPage.js:645
+#: src/prefs/startMenuPage.js:637
 msgid "Center Start Menu on Monitor"
 msgstr "Start menü középre igazítása a monitoron"
 
-#: src/prefs/startMenuPage.js:647
+#: src/prefs/startMenuPage.js:639
 msgid ""
 "Place the menu at the true horizontal center instead of over the Start button"
 msgstr ""
 "A menü elhelyezése a tényleges vízszintes középpontban a Start gomb feletti "
 "helyett"
 
-#: src/prefs/startMenuPage.js:677
+#: src/prefs/startMenuPage.js:669
 msgid ""
 "Set the Start button location to Panel to use the Start Menu in Default "
 "GNOME Panel mode."
@@ -3937,129 +3949,129 @@ msgstr ""
 "A Start menü alapértelmezett GNOME panel módban való használatához állítsa a "
 "Start gomb helyét Panelre."
 
-#: src/prefs/taskbarBehaviorGroup.js:28
+#: src/prefs/taskbarBehaviorGroup.js:29
 msgid "Auto-hide Taskbar"
 msgstr "A tálca automatikus elrejtése"
 
-#: src/prefs/taskbarBehaviorGroup.js:29
+#: src/prefs/taskbarBehaviorGroup.js:30
 msgid "Reveal the taskbar when the pointer reaches its screen edge"
 msgstr "Tálca megjelenítése, ha az egérmutató eléri a képernyő szélét"
 
-#: src/prefs/taskbarBehaviorGroup.js:42
+#: src/prefs/taskbarBehaviorGroup.js:43
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr "A tálca automatikus elrejtése és ablakkerülése"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:92
+#: src/prefs/taskbarBehaviorGroup.js:45 src/prefs/panelSettingsHubs.js:92
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "Válassza ki, mikor rejtse el a tálcát, és hogyan jelenjen meg"
 
-#: src/prefs/taskbarBehaviorGroup.js:47
+#: src/prefs/taskbarBehaviorGroup.js:48
 msgid "Hide the taskbar when a qualifying window overlaps it"
 msgstr "A tálca elrejtése, ha egy megfelelő ablak átfedi"
 
-#: src/prefs/taskbarBehaviorGroup.js:50
+#: src/prefs/taskbarBehaviorGroup.js:51
 msgid "Choose which windows make the taskbar hide"
 msgstr "Válassza ki, mely ablakok rejtsék el a tálcát"
 
-#: src/prefs/taskbarBehaviorGroup.js:53
+#: src/prefs/taskbarBehaviorGroup.js:54
 msgid "Let the pointer reveal the hidden taskbar at its screen edge"
 msgstr "Az elrejtett tálca megjelenítése az egérmutatóval a képernyő szélén"
 
-#: src/prefs/taskbarBehaviorGroup.js:57
+#: src/prefs/taskbarBehaviorGroup.js:58
 msgid "Choose how quickly the pointer brings the taskbar back"
 msgstr "Válassza ki, milyen gyorsan hozza vissza az egérmutató a tálcaát"
 
-#: src/prefs/taskbarBehaviorGroup.js:60
+#: src/prefs/taskbarBehaviorGroup.js:61
 msgid "Choose when the taskbar appears at the screen edge"
 msgstr "Válassza ki, mikor jelenjen meg a tálca a képernyő szélén"
 
-#: src/prefs/taskbarBehaviorGroup.js:62
+#: src/prefs/taskbarBehaviorGroup.js:63
 msgid "Choose how soon the taskbar hides again"
 msgstr "Válassza ki, milyen hamar rejtőzzön el újra a tálca"
 
-#: src/prefs/taskbarBehaviorGroup.js:64
+#: src/prefs/taskbarBehaviorGroup.js:65
 msgid "How long the taskbar waits after the pointer leaves, in milliseconds"
 msgstr ""
 "Meddig várjon a tálca, miután az egérmutató elhagyja, ezredmásodpercben"
 
-#: src/prefs/taskbarBehaviorGroup.js:69
+#: src/prefs/taskbarBehaviorGroup.js:70
 msgid "Limit Reveal to Taskbar Edge"
 msgstr "Megjelenítés korlátozása a tálca szélére"
 
-#: src/prefs/taskbarBehaviorGroup.js:70
+#: src/prefs/taskbarBehaviorGroup.js:71
 msgid ""
 "Only reveal a dynamic or floating taskbar when the pointer reaches its edge"
 msgstr ""
 "Dinamikus vagy lebegő tálca megjelenítése csak akkor, amikor a mutató eléri "
 "a szélét"
 
-#: src/prefs/taskbarBehaviorGroup.js:79
+#: src/prefs/taskbarBehaviorGroup.js:80
 msgid "Taskbar Scroll"
 msgstr "Görgetés a tálcán"
 
-#: src/prefs/taskbarBehaviorGroup.js:80
+#: src/prefs/taskbarBehaviorGroup.js:81
 msgid "Configure scrolling over empty taskbar space"
 msgstr "A tálca üres területén történő görgetés beállítása"
 
-#: src/prefs/taskbarBehaviorGroup.js:82
+#: src/prefs/taskbarBehaviorGroup.js:83
 msgid "Action used when scrolling over empty taskbar space"
 msgstr "A tálca üres területén történő görgetéskor használt művelet"
 
-#: src/prefs/taskbarBehaviorGroup.js:84
+#: src/prefs/taskbarBehaviorGroup.js:85
 msgid "Minimum delay between taskbar scroll actions in milliseconds"
 msgstr ""
 "A tálca görgetési műveletei közötti minimális késleltetés ezredmásodpercben"
 
-#: src/prefs/taskbarBehaviorGroup.js:88
+#: src/prefs/taskbarBehaviorGroup.js:89
 msgid "Taskbar Menus and Notifications"
 msgstr "Tálcamenük és értesítések"
 
-#: src/prefs/taskbarBehaviorGroup.js:90
+#: src/prefs/taskbarBehaviorGroup.js:91
 msgid "Configure taskbar menu activation and notification banner placement"
 msgstr ""
 "A tálcamenük aktiválásának és az értesítési sávok elhelyezésének beállítása"
 
-#: src/prefs/taskbarBehaviorGroup.js:95
+#: src/prefs/taskbarBehaviorGroup.js:96
 msgid "Taskbar Menus Require Click"
 msgstr "A tálcamenükhöz kattintás szükséges"
 
-#: src/prefs/taskbarBehaviorGroup.js:96
+#: src/prefs/taskbarBehaviorGroup.js:97
 msgid "Switch between clock, system, and tray menus only when clicked"
 msgstr "Váltás az óra-, rendszer- és tálcamenük között csak kattintásra"
 
-#: src/prefs/taskbarBehaviorGroup.js:102
+#: src/prefs/taskbarBehaviorGroup.js:103
 msgid "Taskbar-aligned Notification Banners"
 msgstr "Tálcához igazított értesítési sávok"
 
-#: src/prefs/taskbarBehaviorGroup.js:103
+#: src/prefs/taskbarBehaviorGroup.js:104
 msgid "Follow the taskbar edge and the clock position"
 msgstr "A tálca szélének és az óra helyzetének követése"
 
-#: src/prefs/taskbarBehaviorGroup.js:108
+#: src/prefs/taskbarBehaviorGroup.js:109
 msgid "Taskbar Behavior"
 msgstr "Tálca viselkedése"
 
-#: src/prefs/taskbarBehaviorGroup.js:109
+#: src/prefs/taskbarBehaviorGroup.js:110
 msgid "Choose the task manager and which monitors show the taskbar"
 msgstr "A feladatkezelő és a tálcát megjelenítő monitorok kiválasztása"
 
-#: src/prefs/taskbarBehaviorGroup.js:136
+#: src/prefs/taskbarBehaviorGroup.js:137
 msgid "Automatic Fallback"
 msgstr "Automatikus tartalék"
 
-#: src/prefs/taskbarBehaviorGroup.js:144
+#: src/prefs/taskbarBehaviorGroup.js:145
 msgid "Task Manager Application"
 msgstr "Feladatkezelő alkalmazás"
 
-#: src/prefs/taskbarBehaviorGroup.js:145
+#: src/prefs/taskbarBehaviorGroup.js:146
 msgid "Application opened from the taskbar context menu"
 msgstr "A tálca helyi menüjéből megnyitott alkalmazás"
 
-#: src/prefs/taskbarBehaviorGroup.js:164
+#: src/prefs/taskbarBehaviorGroup.js:165
 msgid "Show Taskbar on All Monitors"
 msgstr "Tálca megjelenítése az összes monitoron"
 
-#: src/prefs/taskbarBehaviorGroup.js:165
+#: src/prefs/taskbarBehaviorGroup.js:166
 msgid "Show Activities, applications, clock, and system menu on every monitor"
 msgstr ""
 "Tevékenységek, alkalmazások, óra és rendszermenü megjelenítése minden "
@@ -4191,46 +4203,46 @@ msgstr ""
 "Mutatós megjelenítés, időzítés és áttekintésbeli viselkedés az automatikus "
 "elrejtéshez és az ablakok kikerüléséhez"
 
-#: src/prefs/windowSwitchingGroup.js:13
+#: src/prefs/windowSwitchingGroup.js:14
 msgid "Grid Alt-Tab"
 msgstr "Rácsos Alt-Tab"
 
-#: src/prefs/windowSwitchingGroup.js:15
+#: src/prefs/windowSwitchingGroup.js:16
 msgid "Switch directly between open windows using live previews."
 msgstr "Váltás közvetlenül a nyitott ablakok között élő előnézettel."
 
-#: src/prefs/windowSwitchingGroup.js:21
+#: src/prefs/windowSwitchingGroup.js:22
 msgid "Enable Grid Alt-Tab"
 msgstr "Rácsos Alt-Tab engedélyezése"
 
-#: src/prefs/windowSwitchingGroup.js:23
+#: src/prefs/windowSwitchingGroup.js:24
 msgid "Replace GNOME’s application switcher with a responsive window grid"
 msgstr "A GNOME alkalmazásváltójának lecserélése válaszkész ablakrácsra"
 
-#: src/prefs/windowSwitchingGroup.js:30
+#: src/prefs/windowSwitchingGroup.js:31
 msgid "Maximum Card Size"
 msgstr "Kártya maximális mérete"
 
-#: src/prefs/windowSwitchingGroup.js:32
+#: src/prefs/windowSwitchingGroup.js:33
 msgid "Largest preview height in pixels; widths follow each window’s shape"
 msgstr ""
 "A legnagyobb előnézet magassága képpontban; a szélesség az ablak alakját "
 "követi"
 
-#: src/prefs/windowSwitchingGroup.js:42
+#: src/prefs/windowSwitchingGroup.js:43
 msgid "Show windows from the current workspace instead of all workspaces"
 msgstr ""
 "Ablakok megjelenítése csak az aktuális munkaterületről az összes helyett"
 
-#: src/prefs/windowSwitchingGroup.js:50
+#: src/prefs/windowSwitchingGroup.js:51
 msgid "Show only windows from the monitor displaying the switcher"
 msgstr "Csak a váltót megjelenítő monitor ablakainak megjelenítése"
 
-#: src/prefs/windowSwitchingGroup.js:56
+#: src/prefs/windowSwitchingGroup.js:57
 msgid "Show on Primary Monitor"
 msgstr "Megjelenítés az elsődleges monitoron"
 
-#: src/prefs/windowSwitchingGroup.js:58
+#: src/prefs/windowSwitchingGroup.js:59
 msgid "Always display the switcher on the primary monitor"
 msgstr "A váltó mindig az elsődleges monitoron jelenjen meg"
 
@@ -4663,18 +4675,18 @@ msgstr "Kuka"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1097
+#: src/taskbar/windowPreviewController.js:1095
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Névtelen ablak"
 
-#: src/taskbar/taskbarAppearanceController.js:748
+#: src/taskbar/taskbarAppearanceController.js:754
 #: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
 msgid "running"
 msgstr "fut"
 
-#: src/startMenu/startButtonController.js:867
+#: src/startMenu/startButtonController.js:872
 msgid "Start"
 msgstr "Start"
 
@@ -4791,7 +4803,7 @@ msgstr "Áthelyezés a bal oldali munkaterületre"
 msgid "Move to Workspace on the Right"
 msgstr "Áthelyezés a jobb oldali munkaterületre"
 
-#: src/taskbar/windowPreviewController.js:1168
+#: src/taskbar/windowPreviewController.js:1166
 msgid "Close Window"
 msgstr "Ablak bezárása"
 
@@ -4900,22 +4912,22 @@ msgstr "Egyéni megjelenés használata vagy a GNOME Shell téma követése"
 msgid "GNOME Shell"
 msgstr "GNOME Shell"
 
-#: src/prefs/startMenuAppearanceGroup.js:49
+#: src/prefs/startMenuAppearanceGroup.js:48
 msgid "Use the taskbar’s configured transparency level"
 msgstr "A tálca beállított átlátszósági szintjének használata"
 
-#: src/prefs/startMenuAppearanceGroup.js:55
+#: src/prefs/startMenuAppearanceGroup.js:54
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr ""
 "A Blur My Shell felbukkanó elmosásának kikapcsolása a lehetőség használatához"
 
-#: src/prefs/startMenuAppearanceGroup.js:58
+#: src/prefs/startMenuAppearanceGroup.js:57
 msgid "Disable Blur My Shell panel and popup blur to use this option"
 msgstr ""
 "A Blur My Shell panel- és felbukkanó-elmosásának kikapcsolása a lehetőség "
 "használatához"
 
-#: src/prefs/startMenuAppearanceGroup.js:62
+#: src/prefs/startMenuAppearanceGroup.js:61
 msgid "Follow Taskbar Transparency"
 msgstr "A tálca átlátszóságának követése"
 
@@ -4929,27 +4941,27 @@ msgstr ""
 "A kiválasztott mappák megjelenítése a Beállítások ikonja mellett a Start "
 "menüben"
 
-#: src/prefs/startMenuKeybindingsGroup.js:13
+#: src/prefs/startMenuKeybindingsGroup.js:12
 msgid "Not set"
 msgstr "Nincs beállítva"
 
-#: src/prefs/startMenuKeybindingsGroup.js:17
+#: src/prefs/startMenuKeybindingsGroup.js:16
 msgid "Set custom shortcut"
 msgstr "Egyéni gyorsbillentyű beállítása"
 
-#: src/prefs/startMenuKeybindingsGroup.js:22
+#: src/prefs/startMenuKeybindingsGroup.js:21
 msgid "Clear custom shortcut"
 msgstr "Egyéni gyorsbillentyű törlése"
 
-#: src/prefs/startMenuKeybindingsGroup.js:47
+#: src/prefs/startMenuKeybindingsGroup.js:46
 msgid "Configure Start menu shortcuts."
 msgstr "Start menü gyorsbillentyűk beállítása."
 
-#: src/prefs/startMenuKeybindingsGroup.js:52
+#: src/prefs/startMenuKeybindingsGroup.js:51
 msgid "Super Opens Start Menu"
 msgstr "Super billentyű megnyitja a Start menüt"
 
-#: src/prefs/startMenuKeybindingsGroup.js:53
+#: src/prefs/startMenuKeybindingsGroup.js:52
 msgid ""
 "Use Super for the Start Menu and move the Overview to Super+Tab or your own "
 "shortcut"
@@ -4957,15 +4969,15 @@ msgstr ""
 "Super billentyű használata a Start menühöz, és az Áttekintés áthelyezése a "
 "Super+Tab-ra vagy saját gyorsbillentyűre"
 
-#: src/prefs/startMenuKeybindingsGroup.js:58
+#: src/prefs/startMenuKeybindingsGroup.js:57
 msgid "Overview Shortcut"
 msgstr "Áttekintés gyorsbillentyű"
 
-#: src/prefs/startMenuKeybindingsGroup.js:66
+#: src/prefs/startMenuKeybindingsGroup.js:65
 msgid "Super+Tab Opens Start Menu"
 msgstr "Super+Tab megnyitja a Start menüt"
 
-#: src/prefs/startMenuKeybindingsGroup.js:68
+#: src/prefs/startMenuKeybindingsGroup.js:67
 msgid ""
 "Use GNOME’s application-switch shortcut for the Eleven-style Start Menu "
 "while it is enabled"
@@ -4973,7 +4985,7 @@ msgstr ""
 "A GNOME alkalmazásváltó gyorsbillentyűjének használata a Windows 11 stílusú "
 "Start menühöz, amíg az engedélyezve van"
 
-#: src/prefs/startMenuKeybindingsGroup.js:81
+#: src/prefs/startMenuKeybindingsGroup.js:83
 msgid ""
 "Opens the Overview while Super opens the Start Menu; clear it to use "
 "Super+Tab"
@@ -4981,38 +4993,38 @@ msgstr ""
 "Megnyitja az Áttekintést, amíg a Super a Start menüt nyitja meg; törölje a "
 "Super+Tab használatához"
 
-#: src/prefs/startMenuKeybindingsGroup.js:82
+#: src/prefs/startMenuKeybindingsGroup.js:84
 msgid "Turn on the Super shortcut to change the Overview shortcut"
 msgstr ""
 "Kapcsolja be a Super gyorsbillentyűt az Áttekintés gyorsbillentyűjének "
 "módosításához"
 
-#: src/prefs/startMenuKeybindingsGroup.js:102
+#: src/prefs/startMenuKeybindingsGroup.js:105
 msgid "Custom Start Menu Shortcut"
 msgstr "Egyéni Start menü gyorsbillentyű"
 
-#: src/prefs/startMenuKeybindingsGroup.js:113
+#: src/prefs/startMenuKeybindingsGroup.js:116
 msgid "Turn off the Super shortcut to use a custom shortcut"
 msgstr ""
 "Kapcsolja ki a Super gyorsbillentyűt egyéni billentyűkombináció használatához"
 
-#: src/prefs/startMenuKeybindingsGroup.js:116
+#: src/prefs/startMenuKeybindingsGroup.js:119
 msgid "Turn off Super+Tab to use a custom shortcut"
 msgstr ""
 "Kapcsolja ki a Super+Tab gyorsbillentyűt egyéni billentyűkombináció "
 "használatához"
 
-#: src/prefs/startMenuKeybindingsGroup.js:119
+#: src/prefs/startMenuKeybindingsGroup.js:122
 msgid "Choose any unused keyboard shortcut; none is assigned by default"
 msgstr ""
 "Válasszon egy szabad gyorsbillentyűt; alapértelmezés szerint nincs "
 "hozzárendelve semmi"
 
-#: src/prefs/startMenuKeybindingsGroup.js:129
+#: src/prefs/startMenuKeybindingsGroup.js:132
 msgid "Spotlight Shortcut"
 msgstr "Spotlight billentyűparancs"
 
-#: src/prefs/startMenuKeybindingsGroup.js:132
+#: src/prefs/startMenuKeybindingsGroup.js:135
 msgid ""
 "If GNOME’s input source switching uses the same shortcut, Spotlight takes it "
 "over while it is on"

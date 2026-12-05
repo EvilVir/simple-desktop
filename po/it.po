@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 20:57+0100\n"
+"POT-Creation-Date: 2026-12-05 15:49+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Italian\n"
@@ -26,7 +26,7 @@ msgstr "Mostra desktop"
 msgid "Application overflow"
 msgstr "Overflow delle applicazioni"
 
-#: prefs.js:52 src/prefs/applicationIconsGroup.js:398
+#: prefs.js:52 src/prefs/applicationIconsGroup.js:381
 #: src/prefs/choiceCards.js:133
 msgid "Left"
 msgstr "Sinistra"
@@ -35,7 +35,7 @@ msgstr "Sinistra"
 msgid "Center"
 msgstr "Centro"
 
-#: prefs.js:54 src/prefs/applicationIconsGroup.js:399
+#: prefs.js:54 src/prefs/applicationIconsGroup.js:382
 #: src/prefs/choiceCards.js:134
 msgid "Right"
 msgstr "Destra"
@@ -285,7 +285,7 @@ msgstr "Ritardo di visualizzazione"
 msgid "How long the pointer rests on the edge, in milliseconds"
 msgstr "Per quanto tempo il puntatore resta sul bordo, in millisecondi"
 
-#: src/prefs/intellihideDialog.js:127 src/prefs/bottomHotEdgeGroup.js:32
+#: src/prefs/intellihideDialog.js:127 src/prefs/bottomHotEdgeGroup.js:33
 msgid "Activation Pressure"
 msgstr "Pressione di attivazione"
 
@@ -362,7 +362,7 @@ msgstr "Apri cartella"
 msgid "Window Action"
 msgstr "Azione sulle finestre"
 
-#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:156
+#: src/prefs/applicationFoldersDialog.js:138 src/prefs/panelItemsPage.js:157
 msgid "Folder Menu"
 msgstr "Menu cartella"
 
@@ -453,7 +453,7 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:227
 #: src/prefs/applicationFoldersDialog.js:669
-#: src/taskbar/taskbarAppFolderMenu.js:164
+#: src/taskbar/taskbarAppFolderMenu.js:170
 msgid "When No Apps Are Running"
 msgstr "Quando nessuna app è in esecuzione"
 
@@ -521,8 +521,8 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:296
 #: src/prefs/applicationFoldersDialog.js:478
-#: src/prefs/applicationInteractionGroup.js:45
-#: src/prefs/applicationInteractionGroup.js:392
+#: src/prefs/applicationInteractionGroup.js:46
+#: src/prefs/applicationInteractionGroup.js:389
 msgid "None"
 msgstr "Nessuna"
 
@@ -531,7 +531,7 @@ msgid "Grayscale"
 msgstr "Scala di grigi"
 
 #: src/prefs/applicationFoldersDialog.js:299
-#: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:69
+#: src/prefs/panelAppearancePage.js:273 src/prefs/panelPreferenceRows.js:69
 msgid "Transparency"
 msgstr "Trasparenza"
 
@@ -605,7 +605,7 @@ msgid "List"
 msgstr "Elenco"
 
 #: src/prefs/applicationFoldersDialog.js:372
-#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
+#: src/prefs/applicationIconsGroup.js:84 src/prefs/defaultPanelIconSizing.js:39
 msgid "Icon Size"
 msgstr "Dimensione icone"
 
@@ -647,11 +647,12 @@ msgid "Custom Background Color"
 msgstr "Colore di sfondo personalizzato"
 
 #: src/prefs/applicationFoldersDialog.js:403
-#: src/prefs/panelPreferenceRows.js:192
+#: src/prefs/classicHighlightDialog.js:210 src/prefs/panelPreferenceRows.js:194
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Usa un colore scelto invece del colore del tema chiaro o scuro"
 
 #: src/prefs/applicationFoldersDialog.js:413
+#: src/prefs/classicHighlightDialog.js:221
 msgid "Use Gradient"
 msgstr "Usa una sfumatura"
 
@@ -660,10 +661,12 @@ msgid "Blend the background color with a second color"
 msgstr "Miscela il colore di sfondo con un secondo colore"
 
 #: src/prefs/applicationFoldersDialog.js:415
+#: src/prefs/classicHighlightDialog.js:223
 msgid "Gradient Color"
 msgstr "Colore della sfumatura"
 
 #: src/prefs/applicationFoldersDialog.js:416
+#: src/prefs/classicHighlightDialog.js:224
 msgid "Gradient Direction"
 msgstr "Direzione della sfumatura"
 
@@ -684,7 +687,7 @@ msgid "How see-through the folder popup border is"
 msgstr "Quanto è trasparente il bordo del popup della cartella"
 
 #: src/prefs/applicationFoldersDialog.js:445
-#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
+#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:290
 msgid "Blur"
 msgstr "Sfocatura"
 
@@ -693,7 +696,7 @@ msgid "Blur the content behind the folder popup"
 msgstr "Sfoca il contenuto dietro il popup della cartella"
 
 #: src/prefs/applicationFoldersDialog.js:450
-#: src/prefs/panelPreferenceRows.js:115
+#: src/prefs/panelPreferenceRows.js:117
 msgid "Blur Mode"
 msgstr "Modalità di sfocatura"
 
@@ -702,17 +705,17 @@ msgid "Choose what is blurred behind the folder popup"
 msgstr "Scegli cosa viene sfocato dietro il popup della cartella"
 
 #: src/prefs/applicationFoldersDialog.js:453
-#: src/prefs/panelPreferenceRows.js:118
+#: src/prefs/panelPreferenceRows.js:120
 msgid "Static (wallpaper only)"
 msgstr "Statica (solo sfondo)"
 
 #: src/prefs/applicationFoldersDialog.js:454
-#: src/prefs/panelPreferenceRows.js:119
+#: src/prefs/panelPreferenceRows.js:121
 msgid "Dynamic (windows behind too)"
 msgstr "Dinamica (anche le finestre dietro)"
 
 #: src/prefs/applicationFoldersDialog.js:459
-#: src/prefs/panelPreferenceRows.js:125
+#: src/prefs/panelPreferenceRows.js:127
 msgid "Blur Amount"
 msgstr "Intensità della sfocatura"
 
@@ -812,7 +815,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Trascina un'app bloccata su un'altra per creare una cartella."
 
 #: src/prefs/applicationFoldersDialog.js:636
-#: src/taskbar/taskbarAppFolderMenu.js:174
+#: src/taskbar/taskbarAppFolderMenu.js:180
 msgid "Remove Folder"
 msgstr "Rimuovi cartella"
 
@@ -825,7 +828,7 @@ msgid "Name"
 msgstr "Nome"
 
 #: src/prefs/applicationFoldersDialog.js:657
-#: src/taskbar/taskbarAppFolderMenu.js:154
+#: src/taskbar/taskbarAppFolderMenu.js:160
 msgid "Icon Style"
 msgstr "Stile icona"
 
@@ -989,309 +992,309 @@ msgstr ""
 "Regola il profilo selezionato nelle impostazioni delle icone delle "
 "applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:70
+#: src/prefs/applicationIconsGroup.js:71
 msgid "Application Icon Appearance"
 msgstr "Aspetto delle icone delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:71
+#: src/prefs/applicationIconsGroup.js:72
 msgid "Adjust icon size, spacing, and hover/focus effects"
 msgstr ""
 "Regola la dimensione, la spaziatura e gli effetti al passaggio del mouse e "
 "del focus delle icone"
 
-#: src/prefs/applicationIconsGroup.js:84
+#: src/prefs/applicationIconsGroup.js:85
 msgid "The panel grows automatically when larger icons need more room"
 msgstr ""
 "Il pannello si ingrandisce automaticamente quando le icone più grandi "
 "necessitano di più spazio"
 
-#: src/prefs/applicationIconsGroup.js:97
+#: src/prefs/applicationIconsGroup.js:98
 msgid "Minimum Icon Size"
 msgstr "Dimensione minima delle icone"
 
-#: src/prefs/applicationIconsGroup.js:99
+#: src/prefs/applicationIconsGroup.js:100
 msgid "Smallest application icon size used when space is limited"
 msgstr ""
 "Dimensione minima delle icone delle applicazioni usata quando lo spazio è "
 "limitato"
 
-#: src/prefs/applicationIconsGroup.js:111
+#: src/prefs/applicationIconsGroup.js:112
 msgid "Icon Spacing"
 msgstr "Spaziatura icone"
 
-#: src/prefs/applicationIconsGroup.js:112
+#: src/prefs/applicationIconsGroup.js:113
 msgid "Space between application icons"
 msgstr "Spazio tra le icone delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:123
+#: src/prefs/applicationIconsGroup.js:124
 #: src/prefs/defaultPanelIconSizing.js:46
 msgid "Icon Edge Padding"
 msgstr "Margine icone"
 
-#: src/prefs/applicationIconsGroup.js:138
+#: src/prefs/applicationIconsGroup.js:139
 msgid "Hover and Focus Effect"
 msgstr "Effetto al passaggio del mouse e del focus"
 
-#: src/prefs/applicationIconsGroup.js:139
+#: src/prefs/applicationIconsGroup.js:140
 msgid "Choose the effect used by application icons"
 msgstr "Scegli l’effetto usato dalle icone delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:143
+#: src/prefs/applicationIconsGroup.js:144
 msgid "Glass"
 msgstr "Vetro"
 
-#: src/prefs/applicationIconsGroup.js:147
+#: src/prefs/applicationIconsGroup.js:148
 msgid "Classic"
 msgstr "Classico"
 
-#: src/prefs/applicationIconsGroup.js:178
+#: src/prefs/applicationIconsGroup.js:179
 msgid "Icon Alignment"
 msgstr "Allineamento icone"
 
-#: src/prefs/applicationIconsGroup.js:179
+#: src/prefs/applicationIconsGroup.js:180
 msgid "Choose the application icon alignment"
 msgstr "Scegli l’allineamento delle icone delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:242
+#: src/prefs/applicationIconsGroup.js:243
 msgid "Application Layout and Behavior"
 msgstr "Disposizione e comportamento delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:244
+#: src/prefs/applicationIconsGroup.js:245
 msgid "Configure window grouping, badges, and progress bars"
 msgstr ""
 "Configura il raggruppamento delle finestre, i badge e le barre di avanzamento"
 
-#: src/prefs/applicationIconsGroup.js:245
+#: src/prefs/applicationIconsGroup.js:246
 msgid "Choose which applications appear and how they are grouped and indicated"
 msgstr "Scegli quali applicazioni visualizzare e come raggrupparle e indicarle"
 
-#: src/prefs/applicationIconsGroup.js:252
+#: src/prefs/applicationIconsGroup.js:253
 #: src/prefs/pinnedApplicationBehaviorDialog.js:28
 #: src/prefs/pinnedApplicationBehaviorDialog.js:39
 msgid "Pinned Application Behavior"
 msgstr "Comportamento delle applicazioni bloccate"
 
-#: src/prefs/applicationIconsGroup.js:253
+#: src/prefs/applicationIconsGroup.js:254
 msgid "Choose how pinned and running applications appear"
 msgstr "Scegli come visualizzare le applicazioni bloccate e in esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:261
+#: src/prefs/applicationIconsGroup.js:262
 #: src/prefs/pinnedApplicationBehaviorDialog.js:105
 msgid "Always"
 msgstr "Sempre"
 
-#: src/prefs/applicationIconsGroup.js:262
-#: src/prefs/applicationIconsGroup.js:266
-#: src/prefs/applicationIconsGroup.js:271
+#: src/prefs/applicationIconsGroup.js:263
+#: src/prefs/applicationIconsGroup.js:267
+#: src/prefs/applicationIconsGroup.js:272
 msgid "Only When Full"
 msgstr "Solo quando piena"
 
-#: src/prefs/applicationIconsGroup.js:263
-#: src/prefs/applicationIconsGroup.js:267
-#: src/prefs/applicationIconsGroup.js:270
+#: src/prefs/applicationIconsGroup.js:264
+#: src/prefs/applicationIconsGroup.js:268
+#: src/prefs/applicationIconsGroup.js:271
 #: src/prefs/pinnedApplicationBehaviorDialog.js:104
 msgid "Never"
 msgstr "Mai"
 
-#: src/prefs/applicationIconsGroup.js:280
+#: src/prefs/applicationIconsGroup.js:281
 msgid "Combine Application Windows"
 msgstr "Combina finestre delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:281
+#: src/prefs/applicationIconsGroup.js:282
 msgid "Choose when windows share one application icon"
 msgstr "Scegli quando le finestre condividono un’unica icona dell’applicazione"
 
-#: src/prefs/applicationIconsGroup.js:302
+#: src/prefs/applicationIconsGroup.js:303
 msgid "Show Progress Bars"
 msgstr "Mostra le barre di avanzamento"
 
-#: src/prefs/applicationIconsGroup.js:303
+#: src/prefs/applicationIconsGroup.js:304
 msgid "Display file transfer and install progress on application icons"
 msgstr ""
 "Mostra l’avanzamento di trasferimenti di file e installazioni sulle icone "
 "delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:321
+#: src/prefs/applicationIconsGroup.js:313
 msgid "Show Notification Badges"
 msgstr "Mostra i badge delle notifiche"
 
-#: src/prefs/applicationIconsGroup.js:322
+#: src/prefs/applicationIconsGroup.js:314
 msgid "Display unread counts on application icons"
 msgstr ""
 "Visualizza il numero di notifiche non lette sulle icone delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:338
+#: src/prefs/applicationIconsGroup.js:321
 msgid "Show Pinned App Separator"
 msgstr "Mostra il separatore delle applicazioni bloccate"
 
-#: src/prefs/applicationIconsGroup.js:339
+#: src/prefs/applicationIconsGroup.js:322
 msgid "Show a line between pinned and running applications"
 msgstr "Mostra una linea tra le applicazioni bloccate e quelle in esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:56
+#: src/prefs/applicationIconsGroup.js:372 src/prefs/panelSettingsHubs.js:56
 msgid "Running Indicators"
 msgstr "Indicatori delle applicazioni in esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:391
+#: src/prefs/applicationIconsGroup.js:374
 msgid "Configure the position, style, size, and colours of running indicators"
 msgstr ""
 "Configura la posizione, lo stile, la dimensione e i colori degli indicatori "
 "di esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:396 src/prefs/panelPositionChoices.js:13
+#: src/prefs/applicationIconsGroup.js:379 src/prefs/panelPositionChoices.js:13
 #: src/prefs/choiceCards.js:131
 msgid "Top"
 msgstr "In alto"
 
-#: src/prefs/applicationIconsGroup.js:397 src/prefs/panelPositionChoices.js:15
+#: src/prefs/applicationIconsGroup.js:380 src/prefs/panelPositionChoices.js:15
 #: src/prefs/choiceCards.js:132
 msgid "Bottom"
 msgstr "In basso"
 
-#: src/prefs/applicationIconsGroup.js:402
+#: src/prefs/applicationIconsGroup.js:385
 msgid "Rounded"
 msgstr "Arrotondato"
 
-#: src/prefs/applicationIconsGroup.js:403
+#: src/prefs/applicationIconsGroup.js:386
 msgid "Dots"
 msgstr "Punti"
 
-#: src/prefs/applicationIconsGroup.js:404
+#: src/prefs/applicationIconsGroup.js:387
 msgid "Squares"
 msgstr "Quadrati"
 
-#: src/prefs/applicationIconsGroup.js:405
+#: src/prefs/applicationIconsGroup.js:388
 msgid "Dashes"
 msgstr "Trattini"
 
-#: src/prefs/applicationIconsGroup.js:406
+#: src/prefs/applicationIconsGroup.js:389
 msgid "Segmented"
 msgstr "Segmentato"
 
-#: src/prefs/applicationIconsGroup.js:407
+#: src/prefs/applicationIconsGroup.js:390
 msgid "Solid"
 msgstr "Pieno"
 
-#: src/prefs/applicationIconsGroup.js:408
+#: src/prefs/applicationIconsGroup.js:391
 msgid "Ciliora"
 msgstr "Ciliora"
 
-#: src/prefs/applicationIconsGroup.js:409
+#: src/prefs/applicationIconsGroup.js:392
 msgid "Metro"
 msgstr "Metro"
 
-#: src/prefs/applicationIconsGroup.js:419
+#: src/prefs/applicationIconsGroup.js:402
 msgid "Running Indicator Position"
 msgstr "Posizione dell’indicatore di esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:420
+#: src/prefs/applicationIconsGroup.js:403
 msgid "Choose which edge of the application icon to use"
 msgstr "Scegli quale bordo dell’icona dell’applicazione usare"
 
-#: src/prefs/applicationIconsGroup.js:434
+#: src/prefs/applicationIconsGroup.js:417
 msgid "Running Indicator Style"
 msgstr "Stile dell’indicatore di esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:436
+#: src/prefs/applicationIconsGroup.js:419
 msgid "Choose the shape of indicators around running applications"
 msgstr ""
 "Scegli la forma degli indicatori attorno alle applicazioni in esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:450
+#: src/prefs/applicationIconsGroup.js:433
 msgid "Running Indicator Size"
 msgstr "Dimensione dell’indicatore di esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:451
+#: src/prefs/applicationIconsGroup.js:434
 msgid "Choose the indicator thickness in pixels"
 msgstr "Scegli lo spessore dell’indicatore in pixel"
 
-#: src/prefs/applicationIconsGroup.js:459
+#: src/prefs/applicationIconsGroup.js:442
 msgid "Stretch Indicators"
 msgstr "Allunga indicatori"
 
-#: src/prefs/applicationIconsGroup.js:461
+#: src/prefs/applicationIconsGroup.js:444
 msgid "Run indicators the full length of the application icon"
 msgstr ""
 "Mostra gli indicatori per tutta la lunghezza dell’icona dell’applicazione"
 
-#: src/prefs/applicationIconsGroup.js:467
+#: src/prefs/applicationIconsGroup.js:450
 msgid "Custom Indicator Colors"
 msgstr "Colori personalizzati degli indicatori"
 
-#: src/prefs/applicationIconsGroup.js:468
+#: src/prefs/applicationIconsGroup.js:451
 msgid "Choose colors for running application indicators"
 msgstr "Scegli i colori per gli indicatori delle applicazioni in esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:473
+#: src/prefs/applicationIconsGroup.js:456
 msgid "Match Icon Color"
 msgstr "Abbina il colore dell’icona"
 
-#: src/prefs/applicationIconsGroup.js:475
+#: src/prefs/applicationIconsGroup.js:458
 msgid "Color the focused indicator from the application icon"
 msgstr "Colora l’indicatore attivo con il colore dell’icona dell’applicazione"
 
-#: src/prefs/applicationIconsGroup.js:484
+#: src/prefs/applicationIconsGroup.js:467
 msgid "Focused Indicator Color"
 msgstr "Colore dell’indicatore per la finestra attiva"
 
-#: src/prefs/applicationIconsGroup.js:493
+#: src/prefs/applicationIconsGroup.js:476
 msgid "Unfocused Indicator Color"
 msgstr "Colore dell’indicatore per la finestra non attiva"
 
-#: src/prefs/applicationIconsGroup.js:561
+#: src/prefs/applicationIconsGroup.js:544
 msgid "Application Overflow"
 msgstr "Overflow delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:562
+#: src/prefs/applicationIconsGroup.js:545
 msgid "Choose how overflowing applications are handled"
 msgstr "Scegli come gestire le applicazioni oltre il limite"
 
-#: src/prefs/applicationIconsGroup.js:567
+#: src/prefs/applicationIconsGroup.js:550
 msgid "Enable Application Overflow"
 msgstr "Abilita il menu di overflow delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:577
+#: src/prefs/applicationIconsGroup.js:560
 msgid "Overflow Style"
 msgstr "Stile dell’overflow"
 
-#: src/prefs/applicationIconsGroup.js:579
+#: src/prefs/applicationIconsGroup.js:562
 msgid "Taskbar Flyout"
 msgstr "Menu a comparsa della barra delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:580
+#: src/prefs/applicationIconsGroup.js:563
 msgid "Application List"
 msgstr "Elenco delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:605 src/prefs/windowSwitchingGroup.js:40
+#: src/prefs/applicationIconsGroup.js:588 src/prefs/windowSwitchingGroup.js:41
 msgid "Isolate Workspaces"
 msgstr "Isola gli spazi di lavoro"
 
-#: src/prefs/applicationIconsGroup.js:606
+#: src/prefs/applicationIconsGroup.js:589
 msgid "Show running applications from the current workspace only"
 msgstr ""
 "Mostra solo le applicazioni in esecuzione dello spazio di lavoro corrente"
 
-#: src/prefs/applicationIconsGroup.js:610 src/prefs/windowSwitchingGroup.js:48
+#: src/prefs/applicationIconsGroup.js:593 src/prefs/windowSwitchingGroup.js:49
 msgid "Isolate Monitors"
 msgstr "Isola i monitor"
 
-#: src/prefs/applicationIconsGroup.js:614
+#: src/prefs/applicationIconsGroup.js:597
 msgid "Running Application Isolation"
 msgstr "Isolamento delle applicazioni in esecuzione"
 
-#: src/prefs/applicationIconsGroup.js:616
+#: src/prefs/applicationIconsGroup.js:599
 msgid "Limit this panel’s running windows to the current workspace or monitor"
 msgstr ""
 "Limita le finestre in esecuzione di questo pannello allo spazio di lavoro o "
 "al monitor corrente"
 
-#: src/prefs/applicationIconsGroup.js:617
+#: src/prefs/applicationIconsGroup.js:600
 msgid "Limit running applications to the current workspace or monitor"
 msgstr ""
 "Limita le applicazioni in esecuzione allo spazio di lavoro o al monitor "
 "corrente"
 
-#: src/prefs/applicationIconsGroup.js:688
+#: src/prefs/applicationIconsGroup.js:671
 msgid ""
 "Space between icons and the Dock edges; lower it to fit larger icons in a "
 "thinner Dock"
@@ -1299,7 +1302,7 @@ msgstr ""
 "Spazio tra le icone e i bordi del Dock; riducilo per far stare icone più "
 "grandi in un Dock più sottile"
 
-#: src/prefs/applicationIconsGroup.js:691
+#: src/prefs/applicationIconsGroup.js:674
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the Dock"
@@ -1307,17 +1310,17 @@ msgstr ""
 "Mostra in un pop-up di overflow le applicazioni che non entrano, invece di "
 "scorrere il Dock"
 
-#: src/prefs/applicationIconsGroup.js:694
+#: src/prefs/applicationIconsGroup.js:677
 msgid "Show running applications only in the Dock for their monitor"
 msgstr ""
 "Mostra le applicazioni in esecuzione nel Dock solo sul monitor corrispondente"
 
-#: src/prefs/applicationIconsGroup.js:714
+#: src/prefs/applicationIconsGroup.js:697
 #: src/prefs/defaultPanelIconSizing.js:47
 msgid "Space between window icons and the panel edges"
 msgstr "Spazio tra le icone delle finestre e i bordi del pannello"
 
-#: src/prefs/applicationIconsGroup.js:715
+#: src/prefs/applicationIconsGroup.js:698
 msgid ""
 "Show windows that do not fit in an overflow popup instead of scrolling the "
 "panel"
@@ -1325,11 +1328,11 @@ msgstr ""
 "Mostra in un pop-up di overflow le finestre che non entrano, invece di "
 "scorrere il pannello"
 
-#: src/prefs/applicationIconsGroup.js:716
+#: src/prefs/applicationIconsGroup.js:699
 msgid "Show running windows only on the panel for their monitor"
 msgstr "Mostra le finestre in esecuzione solo sul pannello del proprio monitor"
 
-#: src/prefs/applicationIconsGroup.js:750
+#: src/prefs/applicationIconsGroup.js:729
 msgid ""
 "Space between icons and the taskbar edges; lower it to fit larger icons in a "
 "thinner taskbar"
@@ -1337,7 +1340,7 @@ msgstr ""
 "Spazio tra le icone e i bordi della barra delle applicazioni; riducilo per "
 "far stare icone più grandi in una barra più sottile"
 
-#: src/prefs/applicationIconsGroup.js:753
+#: src/prefs/applicationIconsGroup.js:732
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the taskbar"
@@ -1345,7 +1348,7 @@ msgstr ""
 "Mostra le applicazioni che non trovano spazio in un popup di overflow invece "
 "di scorrere la barra delle applicazioni"
 
-#: src/prefs/applicationIconsGroup.js:756
+#: src/prefs/applicationIconsGroup.js:735
 msgid "Show running applications only on the taskbar for their monitor"
 msgstr ""
 "Mostra le applicazioni in esecuzione solo sulla barra delle applicazioni del "
@@ -1356,328 +1359,328 @@ msgid "Icon size is limited by the current panel thickness"
 msgstr ""
 "La dimensione delle icone è limitata dallo spessore attuale del pannello"
 
-#: src/prefs/applicationInteractionGroup.js:49
+#: src/prefs/applicationInteractionGroup.js:50
 msgid "GNOME Launch Zoom"
 msgstr "Zoom di avvio GNOME"
 
-#: src/prefs/applicationInteractionGroup.js:53
+#: src/prefs/applicationInteractionGroup.js:54
 msgid "Bounce"
 msgstr "Rimbalzo"
 
-#: src/prefs/applicationInteractionGroup.js:57
+#: src/prefs/applicationInteractionGroup.js:58
 msgid "Jump"
 msgstr "Salto"
 
-#: src/prefs/applicationInteractionGroup.js:61
+#: src/prefs/applicationInteractionGroup.js:62
 msgid "Heartbeat"
 msgstr "Battito cardiaco"
 
-#: src/prefs/applicationInteractionGroup.js:65
+#: src/prefs/applicationInteractionGroup.js:66
 msgid "Squish"
 msgstr "Schiacciamento"
 
-#: src/prefs/applicationInteractionGroup.js:69
+#: src/prefs/applicationInteractionGroup.js:70
 msgid "Jelly"
 msgstr "Gelatina"
 
-#: src/prefs/applicationInteractionGroup.js:73
+#: src/prefs/applicationInteractionGroup.js:74
 msgid "Spin"
 msgstr "Rotazione"
 
-#: src/prefs/applicationInteractionGroup.js:77
+#: src/prefs/applicationInteractionGroup.js:78
 msgid "3D Spin"
 msgstr "Rotazione 3D"
 
-#: src/prefs/applicationInteractionGroup.js:81
+#: src/prefs/applicationInteractionGroup.js:82
 msgid "Horizontal Flip"
 msgstr "Ribaltamento orizzontale"
 
-#: src/prefs/applicationInteractionGroup.js:85
+#: src/prefs/applicationInteractionGroup.js:86
 msgid "Roll"
 msgstr "Rotolamento"
 
-#: src/prefs/applicationInteractionGroup.js:89
+#: src/prefs/applicationInteractionGroup.js:90
 msgid "Zoom Out & Fade"
 msgstr "Riduci e dissolvi"
 
-#: src/prefs/applicationInteractionGroup.js:93
+#: src/prefs/applicationInteractionGroup.js:94
 msgid "Squeeze"
 msgstr "Compressione"
 
-#: src/prefs/applicationInteractionGroup.js:97
+#: src/prefs/applicationInteractionGroup.js:98
 msgid "Glow"
 msgstr "Bagliore"
 
-#: src/prefs/applicationInteractionGroup.js:101
+#: src/prefs/applicationInteractionGroup.js:102
 msgid "Dim"
 msgstr "Oscuramento"
 
-#: src/prefs/applicationInteractionGroup.js:105
+#: src/prefs/applicationInteractionGroup.js:106
 msgid "Tada"
 msgstr "Tadà"
 
-#: src/prefs/applicationInteractionGroup.js:109
+#: src/prefs/applicationInteractionGroup.js:110
 msgid "Swing"
 msgstr "Oscillazione"
 
-#: src/prefs/applicationInteractionGroup.js:113
+#: src/prefs/applicationInteractionGroup.js:114
 msgid "Shake"
 msgstr "Scuotimento"
 
-#: src/prefs/applicationInteractionGroup.js:117
+#: src/prefs/applicationInteractionGroup.js:118
 msgid "Nudge Up"
 msgstr "Sposta leggermente in alto"
 
-#: src/prefs/applicationInteractionGroup.js:121
+#: src/prefs/applicationInteractionGroup.js:122
 msgid "Nudge Down"
 msgstr "Sposta leggermente in basso"
 
-#: src/prefs/applicationInteractionGroup.js:125
+#: src/prefs/applicationInteractionGroup.js:126
 msgid "Nudge Left"
 msgstr "Sposta leggermente a sinistra"
 
-#: src/prefs/applicationInteractionGroup.js:129
+#: src/prefs/applicationInteractionGroup.js:130
 msgid "Nudge Right"
 msgstr "Sposta leggermente a destra"
 
-#: src/prefs/applicationInteractionGroup.js:133
+#: src/prefs/applicationInteractionGroup.js:134
 msgid "Pulse Larger"
 msgstr "Impulso più grande"
 
-#: src/prefs/applicationInteractionGroup.js:137
+#: src/prefs/applicationInteractionGroup.js:138
 msgid "Pulse Smaller"
 msgstr "Impulso più piccolo"
 
-#: src/prefs/applicationInteractionGroup.js:150
+#: src/prefs/applicationInteractionGroup.js:151
 msgid "Clicking"
 msgstr "Clic"
 
-#: src/prefs/applicationInteractionGroup.js:151
+#: src/prefs/applicationInteractionGroup.js:152
 msgid "Choose what happens when an application icon is clicked"
 msgstr "Scegli cosa succede quando si fa clic sull’icona di un’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:154
+#: src/prefs/applicationInteractionGroup.js:155
 msgid "Scrolling"
 msgstr "Scorrimento"
 
-#: src/prefs/applicationInteractionGroup.js:155
-#: src/prefs/applicationInteractionGroup.js:243
+#: src/prefs/applicationInteractionGroup.js:156
+#: src/prefs/applicationInteractionGroup.js:244
 msgid "Choose what happens when scrolling over an application icon"
 msgstr "Scegli cosa accade scorrendo su un’icona dell’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:158
+#: src/prefs/applicationInteractionGroup.js:159
 msgid "Hovering"
 msgstr "Passaggio del puntatore"
 
-#: src/prefs/applicationInteractionGroup.js:159
+#: src/prefs/applicationInteractionGroup.js:160
 msgid "Choose what happens when the pointer rests on an application icon"
 msgstr ""
 "Scegli cosa succede quando il puntatore si ferma sull’icona di "
 "un’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:162
+#: src/prefs/applicationInteractionGroup.js:163
 msgid "Context Menu"
 msgstr "Menu contestuale"
 
-#: src/prefs/applicationInteractionGroup.js:163
+#: src/prefs/applicationInteractionGroup.js:164
 msgid "Choose what appears when an application icon is right-clicked"
 msgstr ""
 "Scegli cosa appare quando si fa clic destro sull’icona di un’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:166
+#: src/prefs/applicationInteractionGroup.js:167
 msgid "Application Animations"
 msgstr "Animazioni delle applicazioni"
 
-#: src/prefs/applicationInteractionGroup.js:167
+#: src/prefs/applicationInteractionGroup.js:168
 msgid "Choose how application icons animate when clicked or hovered"
 msgstr ""
 "Scegliere come animare le icone delle applicazioni al clic o al passaggio "
 "del puntatore"
 
-#: src/prefs/applicationInteractionGroup.js:184
+#: src/prefs/applicationInteractionGroup.js:185
 msgid "Click Action"
 msgstr "Azione clic"
 
-#: src/prefs/applicationInteractionGroup.js:185
+#: src/prefs/applicationInteractionGroup.js:186
 msgid "Choose what happens when a running application is clicked"
 msgstr "Scegli cosa accade quando si fa clic su un’applicazione in esecuzione"
 
-#: src/prefs/applicationInteractionGroup.js:199
+#: src/prefs/applicationInteractionGroup.js:200
 msgid "Grouped Application Click Action"
 msgstr "Azione di clic sulle applicazioni raggruppate"
 
-#: src/prefs/applicationInteractionGroup.js:205
+#: src/prefs/applicationInteractionGroup.js:206
 msgid "Window Click Actions"
 msgstr "Azioni di clic sulle finestre"
 
-#: src/prefs/applicationInteractionGroup.js:206
+#: src/prefs/applicationInteractionGroup.js:207
 msgid "Configure modifier-click and middle-click actions"
 msgstr "Configura le azioni per i clic con modificatore e il clic centrale"
 
-#: src/prefs/applicationInteractionGroup.js:217
+#: src/prefs/applicationInteractionGroup.js:218
 msgid "Click Animation"
 msgstr "Animazione clic"
 
-#: src/prefs/applicationInteractionGroup.js:218
+#: src/prefs/applicationInteractionGroup.js:219
 msgid "Choose the animation shown when an application is clicked"
 msgstr "Scegli l’animazione mostrata quando si fa clic su un’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:226
-#: src/prefs/panelPreferenceRows.js:317
+#: src/prefs/applicationInteractionGroup.js:227
+#: src/prefs/panelPreferenceRows.js:319
 msgid "Switch Workspace"
 msgstr "Cambia spazio di lavoro"
 
-#: src/prefs/applicationInteractionGroup.js:230
-#: src/prefs/panelPreferenceRows.js:321
+#: src/prefs/applicationInteractionGroup.js:231
+#: src/prefs/panelPreferenceRows.js:323
 msgid "Cycle Windows"
 msgstr "Scorri le finestre"
 
-#: src/prefs/applicationInteractionGroup.js:234
-#: src/prefs/applicationInteractionGroup.js:354
-#: src/prefs/panelPreferenceRows.js:329
+#: src/prefs/applicationInteractionGroup.js:235
+#: src/prefs/applicationInteractionGroup.js:351
+#: src/prefs/panelPreferenceRows.js:331
 msgid "Do Nothing"
 msgstr "Non fare nulla"
 
-#: src/prefs/applicationInteractionGroup.js:242
+#: src/prefs/applicationInteractionGroup.js:243
 msgid "Scroll App/Icon Action"
 msgstr "Azione scorrimento applicazione/icona"
 
-#: src/prefs/applicationInteractionGroup.js:261
-#: src/prefs/panelPreferenceRows.js:292
+#: src/prefs/applicationInteractionGroup.js:262
+#: src/prefs/panelPreferenceRows.js:294
 msgid "Scroll Delay"
 msgstr "Ritardo scorrimento"
 
-#: src/prefs/applicationInteractionGroup.js:262
+#: src/prefs/applicationInteractionGroup.js:263
 msgid "Minimum delay between app icon scrolls in milliseconds"
 msgstr ""
 "Ritardo minimo in millisecondi tra gli scorrimenti sulle icone delle "
 "applicazioni"
 
-#: src/prefs/applicationInteractionGroup.js:279
-#: src/prefs/applicationInteractionGroup.js:325
+#: src/prefs/applicationInteractionGroup.js:280
+#: src/prefs/applicationInteractionGroup.js:326
 msgid "Follow Taskbar Scroll Delay"
 msgstr "Segui ritardo scorrimento barra delle applicazioni"
 
-#: src/prefs/applicationInteractionGroup.js:296
+#: src/prefs/applicationInteractionGroup.js:297
 msgid "Configure Scroll Delay"
 msgstr "Configura ritardo scorrimento"
 
-#: src/prefs/applicationInteractionGroup.js:324
+#: src/prefs/applicationInteractionGroup.js:325
 msgid "Follow Dock Scroll Delay"
 msgstr "Segui ritardo scorrimento dock"
 
-#: src/prefs/applicationInteractionGroup.js:339
+#: src/prefs/applicationInteractionGroup.js:336
 msgid "Application Hover Action"
 msgstr "Azione al passaggio sull’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:341
+#: src/prefs/applicationInteractionGroup.js:338
 msgid "Choose what happens when hovering over an application icon"
 msgstr "Scegli cosa accade passando il puntatore su un’icona dell’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:346
+#: src/prefs/applicationInteractionGroup.js:343
 msgid "Show Previews"
 msgstr "Mostra anteprime"
 
-#: src/prefs/applicationInteractionGroup.js:350
+#: src/prefs/applicationInteractionGroup.js:347
 msgid "Show Tooltip"
 msgstr "Mostra suggerimento"
 
-#: src/prefs/applicationInteractionGroup.js:363
+#: src/prefs/applicationInteractionGroup.js:360
 msgid "Window Management"
 msgstr "Gestione finestre"
 
-#: src/prefs/applicationInteractionGroup.js:364
+#: src/prefs/applicationInteractionGroup.js:361
 msgid "Show always on top, sticky and workspace actions"
 msgstr "Mostra le azioni sempre in primo piano, fissa e spazi di lavoro"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:365
 #: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill Process"
 msgstr "Uccidi processo"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:366
 msgid "Show an action that force-stops the application"
 msgstr "Mostra un’azione che forza la chiusura dell’applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:373
+#: src/prefs/applicationInteractionGroup.js:370
 msgid "App Details"
 msgstr "Dettagli applicazione"
 
-#: src/prefs/applicationInteractionGroup.js:374
+#: src/prefs/applicationInteractionGroup.js:371
 msgid "Show the link to the application in Software"
 msgstr "Mostra il collegamento all’applicazione in Software"
 
-#: src/prefs/applicationInteractionGroup.js:396
+#: src/prefs/applicationInteractionGroup.js:393
 msgid "Simple"
 msgstr "Semplice"
 
-#: src/prefs/applicationInteractionGroup.js:400
+#: src/prefs/applicationInteractionGroup.js:397
 msgid "Ripple"
 msgstr "Increspatura"
 
-#: src/prefs/applicationInteractionGroup.js:404
+#: src/prefs/applicationInteractionGroup.js:401
 msgid "Magnify"
 msgstr "Ingrandimento"
 
-#: src/prefs/applicationInteractionGroup.js:412
+#: src/prefs/applicationInteractionGroup.js:409
 msgid "Hover Animation Type"
 msgstr "Tipo animazione al passaggio"
 
-#: src/prefs/applicationInteractionGroup.js:414
+#: src/prefs/applicationInteractionGroup.js:411
 msgid "Choose the animation style for application icon hover"
 msgstr ""
 "Scegli lo stile di animazione al passaggio sulle icone delle applicazioni"
 
-#: src/prefs/applicationInteractionGroup.js:430
+#: src/prefs/applicationInteractionGroup.js:427
 msgid "Window Effects"
 msgstr "Effetti delle finestre"
 
-#: src/prefs/applicationInteractionGroup.js:431
+#: src/prefs/applicationInteractionGroup.js:428
 msgid "Choose the animation used when windows are minimized or restored"
 msgstr ""
 "Scegli l’animazione usata quando le finestre vengono minimizzate o "
 "ripristinate"
 
-#: src/prefs/applicationInteractionGroup.js:439
+#: src/prefs/applicationInteractionGroup.js:436
 msgid "Window Minimize Effect"
 msgstr "Effetto minimizzazione finestra"
 
-#: src/prefs/applicationInteractionGroup.js:441
+#: src/prefs/applicationInteractionGroup.js:438
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr ""
 "Scegli l’effetto mostrato quando una finestra viene minimizzata o "
 "ripristinata"
 
-#: src/prefs/applicationInteractionGroup.js:446
+#: src/prefs/applicationInteractionGroup.js:443
 msgid "GNOME Default"
 msgstr "Predefinito GNOME"
 
-#: src/prefs/applicationInteractionGroup.js:450
+#: src/prefs/applicationInteractionGroup.js:447
 msgid "Magic Lamp"
 msgstr "Lampada magica"
 
-#: src/prefs/classicHighlightDialog.js:85
-#: src/prefs/classicHighlightDialog.js:96
+#: src/prefs/classicHighlightDialog.js:88
+#: src/prefs/classicHighlightDialog.js:99
 msgid "Highlight Options"
 msgstr "Opzioni evidenziazione"
 
-#: src/prefs/classicHighlightDialog.js:109
+#: src/prefs/classicHighlightDialog.js:112
 msgid "Highlight Size"
 msgstr "Dimensione evidenziazione"
 
-#: src/prefs/classicHighlightDialog.js:111
+#: src/prefs/classicHighlightDialog.js:114
 msgid "Set how far the highlight reaches across the panel"
 msgstr "Imposta quanto si estende l’evidenziazione sul pannello"
 
-#: src/prefs/classicHighlightDialog.js:121
+#: src/prefs/classicHighlightDialog.js:124
 msgid "Highlight Border Radius"
 msgstr "Raggio degli angoli dell’evidenziazione"
 
-#: src/prefs/classicHighlightDialog.js:122
+#: src/prefs/classicHighlightDialog.js:125
 msgid "Border radius in pixels"
 msgstr "Raggio degli angoli in pixel"
 
-#: src/prefs/classicHighlightDialog.js:129
+#: src/prefs/classicHighlightDialog.js:132
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
@@ -1685,120 +1688,134 @@ msgstr ""
 "Mantiene l’evidenziazione attorno all’icona e all’indicatore di esecuzione "
 "invece di adattarla allo spessore del pannello"
 
-#: src/prefs/classicHighlightDialog.js:133
+#: src/prefs/classicHighlightDialog.js:136
 msgid "Fit Highlight to Icon"
 msgstr "Adatta l’evidenziazione all’icona"
 
-#: src/prefs/classicHighlightDialog.js:144
+#: src/prefs/classicHighlightDialog.js:147
 msgid "Custom Highlight Thickness"
 msgstr "Spessore evidenziazione personalizzato"
 
-#: src/prefs/classicHighlightDialog.js:146
+#: src/prefs/classicHighlightDialog.js:149
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr ""
 "Mantieni l’evidenziazione a dimensione fissa invece di seguire lo spessore "
 "del pannello"
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:151
 msgid "Highlight Thickness"
 msgstr "Spessore evidenziazione"
 
-#: src/prefs/classicHighlightDialog.js:149
+#: src/prefs/classicHighlightDialog.js:152
 msgid "Size across the panel in pixels"
 msgstr "Dimensione attraverso il pannello in pixel"
 
-#: src/prefs/classicHighlightDialog.js:162
+#: src/prefs/classicHighlightDialog.js:165
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr ""
 "Non ha effetto mentre lo spessore del pannello segue la dimensione delle "
 "icone"
 
-#: src/prefs/classicHighlightDialog.js:186
+#: src/prefs/classicHighlightDialog.js:189
 msgid "Custom Highlight Length"
 msgstr "Lunghezza evidenziazione personalizzata"
 
-#: src/prefs/classicHighlightDialog.js:188
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr ""
 "Estendi l’evidenziazione lungo il pannello oltre l’icona dell’applicazione"
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:193
 msgid "Highlight Length"
 msgstr "Lunghezza evidenziazione"
 
-#: src/prefs/classicHighlightDialog.js:191
+#: src/prefs/classicHighlightDialog.js:194
 msgid "Size along the panel in pixels"
 msgstr "Dimensione lungo il pannello in pixel"
 
-#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:204
+#: src/prefs/classicHighlightDialog.js:215
+msgid "Highlight Color"
+msgstr "Colore evidenziazione"
+
+#: src/prefs/classicHighlightDialog.js:205
+msgid "Choose the color of the hover and focus highlights"
+msgstr ""
+"Scegli il colore delle evidenziazioni al passaggio del mouse e del focus"
+
+#: src/prefs/classicHighlightDialog.js:209
+msgid "Custom Highlight Color"
+msgstr "Colore di evidenziazione personalizzato"
+
+#: src/prefs/classicHighlightDialog.js:222
+msgid "Blend the highlight color with a second color"
+msgstr "Miscela il colore di evidenziazione con un secondo colore"
+
+#: src/prefs/classicHighlightDialog.js:228
+msgid "Highlight Transparency"
+msgstr "Trasparenza dell'evidenziazione"
+
+#: src/prefs/classicHighlightDialog.js:229
+msgid "How see-through the highlight is"
+msgstr "Quanto è trasparente l'evidenziazione"
+
+#: src/prefs/classicHighlightDialog.js:255
 msgid "Hover Highlight"
 msgstr "Evidenziazione al passaggio"
 
-#: src/prefs/classicHighlightDialog.js:202
+#: src/prefs/classicHighlightDialog.js:256
 msgid "Customize the hover and pressed highlight"
 msgstr "Personalizza l’evidenziazione al passaggio e alla pressione"
 
-#: src/prefs/classicHighlightDialog.js:206
+#: src/prefs/classicHighlightDialog.js:260
 msgid "Highlight Hovering Application Icons"
 msgstr "Evidenzia le icone delle applicazioni al passaggio del puntatore"
 
-#: src/prefs/classicHighlightDialog.js:216
-msgid "Hover Highlight Color"
-msgstr "Colore evidenziazione al passaggio"
-
-#: src/prefs/classicHighlightDialog.js:225
-msgid "Pressed Highlight Color"
-msgstr "Colore evidenziazione alla pressione"
-
-#: src/prefs/classicHighlightDialog.js:231
+#: src/prefs/classicHighlightDialog.js:265
 msgid "Focused Application Highlight"
 msgstr "Evidenziazione applicazione attiva"
 
-#: src/prefs/classicHighlightDialog.js:232
+#: src/prefs/classicHighlightDialog.js:266
 msgid "Customize the highlight for the focused application"
 msgstr "Personalizza l’evidenziazione dell’applicazione attiva"
 
-#: src/prefs/classicHighlightDialog.js:236
+#: src/prefs/classicHighlightDialog.js:270
 msgid "Highlight the Focused Application"
 msgstr "Evidenzia l’applicazione attiva"
 
-#: src/prefs/classicHighlightDialog.js:243
+#: src/prefs/classicHighlightDialog.js:277
 msgid "Use Icon Dominant Color"
 msgstr "Usa colore dominante dell’icona"
 
-#: src/prefs/classicHighlightDialog.js:251
-msgid "Custom Focus Highlight Color"
-msgstr "Colore personalizzato evidenziazione attiva"
-
-#: src/prefs/classicHighlightDialog.js:261
+#: src/prefs/classicHighlightDialog.js:286
 msgid "Focus Highlight Opacity"
 msgstr "Opacità evidenziazione attiva"
 
-#: src/prefs/classicHighlightDialog.js:262
+#: src/prefs/classicHighlightDialog.js:287
 msgid "Opacity percentage"
 msgstr "Percentuale di opacità"
 
-#: src/prefs/classicHighlightDialog.js:278
+#: src/prefs/classicHighlightDialog.js:300
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr ""
 "Passare allo stile di evidenziazione Classico per usare questa impostazione"
 
-#: src/prefs/classicHighlightDialog.js:282
+#: src/prefs/classicHighlightDialog.js:304
 msgid "Highlight Blur"
 msgstr "Sfocatura dell’evidenziazione"
 
-#: src/prefs/classicHighlightDialog.js:283
+#: src/prefs/classicHighlightDialog.js:305
 msgid "Blur the background behind the hover and focus highlights"
 msgstr ""
 "Sfoca lo sfondo dietro le evidenziazioni al passaggio del puntatore e al "
 "focus"
 
-#: src/prefs/classicHighlightDialog.js:287
+#: src/prefs/classicHighlightDialog.js:309
 msgid "Blur Highlights"
 msgstr "Sfoca le evidenziazioni"
 
-#: src/prefs/classicHighlightDialog.js:288
+#: src/prefs/classicHighlightDialog.js:310
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
@@ -1806,11 +1823,11 @@ msgstr ""
 "Applica un effetto vetro smerigliato all’area dietro ogni evidenziazione. "
 "Funziona meglio con un colore di evidenziazione traslucido."
 
-#: src/prefs/classicHighlightDialog.js:296
+#: src/prefs/classicHighlightDialog.js:318
 msgid "Highlight Blur Amount"
 msgstr "Intensità della sfocatura dell’evidenziazione"
 
-#: src/prefs/classicHighlightDialog.js:297 src/prefs/panelPreferenceRows.js:126
+#: src/prefs/classicHighlightDialog.js:319 src/prefs/panelPreferenceRows.js:128
 msgid "Higher values blur more"
 msgstr "Valori più alti sfocano di più"
 
@@ -1818,7 +1835,7 @@ msgstr "Valori più alti sfocano di più"
 msgid "Clock Options"
 msgstr "Opzioni dell’orologio"
 
-#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:360
+#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:361
 msgid "Clock"
 msgstr "Orologio"
 
@@ -2059,7 +2076,7 @@ msgstr ""
 "delle applicazioni"
 
 #: src/prefs/dockAppearanceGroup.js:134 src/prefs/panelAppearancePage.js:77
-#: src/prefs/progressBarDialog.js:63
+#: src/prefs/progressBarDialog.js:64
 msgid "Thickness"
 msgstr "Spessore"
 
@@ -2102,7 +2119,7 @@ msgstr ""
 msgid "Dock Thickness"
 msgstr "Spessore del Dock"
 
-#: src/prefs/dockAppearanceGroup.js:190 src/prefs/panelAppearancePage.js:253
+#: src/prefs/dockAppearanceGroup.js:190 src/prefs/panelAppearancePage.js:254
 msgid "Theme and Styling"
 msgstr "Tema e stile"
 
@@ -2130,8 +2147,8 @@ msgstr "Si applica al Dock flottante, inclusa la sfocatura dinamica e statica"
 msgid "Apply Blur My Shell panel blur to the Dock"
 msgstr "Applica la sfocatura del pannello di Blur My Shell al Dock"
 
-#: src/prefs/dockAppearanceGroup.js:235 src/prefs/panelAppearancePage.js:259
-#: src/prefs/startMenuAppearanceGroup.js:52
+#: src/prefs/dockAppearanceGroup.js:235 src/prefs/panelAppearancePage.js:260
+#: src/prefs/startMenuAppearanceGroup.js:51
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr ""
 "Disabilita la sfocatura del pannello di Blur My Shell per usare questa "
@@ -2339,10 +2356,6 @@ msgstr ""
 "Elimina lo spazio flottante con le finestre massimizzate; i pannelli a "
 "lunghezza intera si estendono anche fino al bordo dello schermo"
 
-#: src/prefs/floatingPanelRow.js:66
-msgid "Turn off snapping to use this setting"
-msgstr "Disattivare l’aggancio al bordo per usare questa impostazione"
-
 #: src/prefs/dockBehaviorGroup.js:17
 msgid "Auto-hide Dock"
 msgstr "Nascondi automaticamente il dock"
@@ -2429,19 +2442,19 @@ msgstr "Mostra il dock su tutti i monitor"
 msgid "Show the Dock on every connected monitor"
 msgstr "Mostra il Dock su ogni monitor collegato"
 
-#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:36
+#: src/prefs/bottomHotEdgeGroup.js:15 src/prefs/generalPage.js:36
 msgid "Bottom Hot Edge"
 msgstr "Bordo attivo inferiore"
 
-#: src/prefs/bottomHotEdgeGroup.js:15 src/prefs/overviewBehaviorDialog.js:62
+#: src/prefs/bottomHotEdgeGroup.js:16 src/prefs/overviewBehaviorDialog.js:62
 msgid "These options apply to the mode that is currently active"
 msgstr "Queste opzioni si applicano alla modalità attualmente attiva"
 
-#: src/prefs/bottomHotEdgeGroup.js:19
+#: src/prefs/bottomHotEdgeGroup.js:20
 msgid "Enable Bottom Hot Edge"
 msgstr "Abilita il bordo attivo inferiore"
 
-#: src/prefs/bottomHotEdgeGroup.js:21
+#: src/prefs/bottomHotEdgeGroup.js:22
 msgid ""
 "Push the pointer against the bottom screen edge to toggle Overview. Turns "
 "off pressure reveal."
@@ -2449,26 +2462,26 @@ msgstr ""
 "Spingi il puntatore contro il bordo inferiore dello schermo per aprire la "
 "panoramica. Disattiva la visualizzazione a pressione."
 
-#: src/prefs/bottomHotEdgeGroup.js:34
+#: src/prefs/bottomHotEdgeGroup.js:35
 msgid ""
 "Pixels the pointer must travel past the bottom edge before Overview activates"
 msgstr ""
 "Pixel che il puntatore deve percorrere oltre il bordo inferiore prima che si "
 "attivi la Panoramica"
 
-#: src/prefs/bottomHotEdgeGroup.js:45
+#: src/prefs/bottomHotEdgeGroup.js:46
 msgid "Hot Edge Animation"
 msgstr "Animazione del bordo attivo"
 
-#: src/prefs/bottomHotEdgeGroup.js:46
+#: src/prefs/bottomHotEdgeGroup.js:47
 msgid "Show a ripple when the bottom hot edge activates"
 msgstr "Mostra un’onda quando si attiva il bordo attivo inferiore"
 
-#: src/prefs/bottomHotEdgeGroup.js:52
+#: src/prefs/bottomHotEdgeGroup.js:53
 msgid "Open App Grid"
 msgstr "Apri la griglia delle applicazioni"
 
-#: src/prefs/bottomHotEdgeGroup.js:53
+#: src/prefs/bottomHotEdgeGroup.js:54
 msgid "Open the app grid instead of the window overview"
 msgstr ""
 "Apri la griglia delle applicazioni invece della panoramica delle finestre"
@@ -2481,7 +2494,7 @@ msgstr "Home"
 msgid "Add the Home folder"
 msgstr "Aggiungi la cartella Home"
 
-#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:603
+#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:597
 #: src/startMenu/startButtonContextMenuController.js:138
 msgid "Desktop"
 msgstr "Scrivania"
@@ -2753,68 +2766,68 @@ msgstr ""
 "Non disponibile in modalità pannello dinamico: modifica la dimensione delle "
 "icone per ingrandire la barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:255
+#: src/prefs/panelAppearancePage.js:256
 msgid "Choose the taskbar theme, colours, gradient, and text appearance"
 msgstr ""
 "Scegli il tema, i colori, la sfumatura e l’aspetto del testo della barra "
 "delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:266
+#: src/prefs/panelAppearancePage.js:267
 msgid ""
 "Match the active GNOME Shell theme, independently of application colours"
 msgstr ""
 "Corrisponde al tema attivo di GNOME Shell, indipendentemente dai colori "
 "delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:267
+#: src/prefs/panelAppearancePage.js:268
 msgid "Taskbar Theme"
 msgstr "Tema della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:273
+#: src/prefs/panelAppearancePage.js:274
 msgid "Control the taskbar background transparency"
 msgstr "Controlla la trasparenza dello sfondo della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:277
+#: src/prefs/panelAppearancePage.js:278
 msgid "Make the taskbar background transparent"
 msgstr "Rende trasparente lo sfondo della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:278
+#: src/prefs/panelAppearancePage.js:279
 msgid "Dynamic Transparency Options"
 msgstr "Opzioni della trasparenza dinamica"
 
-#: src/prefs/panelAppearancePage.js:290
+#: src/prefs/panelAppearancePage.js:291
 msgid "Blur the taskbar background without Blur My Shell"
 msgstr "Sfoca lo sfondo della barra delle applicazioni senza Blur My Shell"
 
-#: src/prefs/panelAppearancePage.js:304
+#: src/prefs/panelAppearancePage.js:305
 msgid "Custom Taskbar Color"
 msgstr "Colore personalizzato della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:305
+#: src/prefs/panelAppearancePage.js:306
 msgid "Taskbar Color"
 msgstr "Colore della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:306
+#: src/prefs/panelAppearancePage.js:307
 msgid "Use Taskbar Gradient"
 msgstr "Usa una sfumatura per la barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:307
+#: src/prefs/panelAppearancePage.js:308
 msgid "Blend the taskbar color with a second color"
 msgstr "Miscela il colore della barra delle applicazioni con un secondo colore"
 
-#: src/prefs/panelAppearancePage.js:308
+#: src/prefs/panelAppearancePage.js:309
 msgid "Taskbar Gradient Color"
 msgstr "Colore della sfumatura della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:309
+#: src/prefs/panelAppearancePage.js:310
 msgid "Taskbar Gradient Direction"
 msgstr "Direzione della sfumatura della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:310
+#: src/prefs/panelAppearancePage.js:311
 msgid "Taskbar Text Color"
 msgstr "Colore del testo della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:311
+#: src/prefs/panelAppearancePage.js:312
 msgid ""
 "White text uses the dark taskbar theme; black text uses the light taskbar "
 "theme"
@@ -2822,7 +2835,7 @@ msgstr ""
 "Il testo bianco usa il tema scuro della barra delle applicazioni; il testo "
 "nero usa il tema chiaro della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:331
+#: src/prefs/panelAppearancePage.js:333
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr ""
 "Mostra un bordo sottile lungo il bordo della barra delle applicazioni "
@@ -2853,11 +2866,11 @@ msgstr "Regola la trasparenza in base allo stato della finestra selezionata"
 msgid "Enable Transparency"
 msgstr "Abilita trasparenza"
 
-#: src/prefs/panelPreferenceRows.js:107
+#: src/prefs/panelPreferenceRows.js:109
 msgid "Native Blur"
 msgstr "Sfocatura nativa"
 
-#: src/prefs/panelPreferenceRows.js:109
+#: src/prefs/panelPreferenceRows.js:111
 msgid ""
 "Blur the background behind the Dock without Blur My Shell. Visible only when "
 "transparency is enabled."
@@ -2865,7 +2878,7 @@ msgstr ""
 "Sfoca lo sfondo dietro il Dock senza Blur My Shell. Visibile solo quando la "
 "trasparenza è attiva."
 
-#: src/prefs/panelPreferenceRows.js:110
+#: src/prefs/panelPreferenceRows.js:112
 msgid ""
 "Blur the background behind the taskbar without Blur My Shell. Visible only "
 "when transparency is enabled."
@@ -2873,56 +2886,56 @@ msgstr ""
 "Sfoca lo sfondo dietro la barra delle applicazioni senza Blur My Shell. "
 "Visibile solo quando la trasparenza è attiva."
 
-#: src/prefs/panelPreferenceRows.js:116
+#: src/prefs/panelPreferenceRows.js:118
 msgid "Static blur is computed once and uses the least resources."
 msgstr ""
 "La sfocatura statica viene calcolata una sola volta e usa meno risorse."
 
-#: src/prefs/panelPreferenceRows.js:168
+#: src/prefs/panelPreferenceRows.js:170
 msgid "Choose how the gradient flows"
 msgstr "Scegli come orientare la sfumatura"
 
-#: src/prefs/panelPreferenceRows.js:170
+#: src/prefs/panelPreferenceRows.js:172
 msgid "Vertical"
 msgstr "Verticale"
 
-#: src/prefs/panelPreferenceRows.js:171
+#: src/prefs/panelPreferenceRows.js:173
 msgid "Horizontal"
 msgstr "Orizzontale"
 
-#: src/prefs/panelPreferenceRows.js:221
+#: src/prefs/panelPreferenceRows.js:223
 msgid "White"
 msgstr "Bianco"
 
-#: src/prefs/panelPreferenceRows.js:222
+#: src/prefs/panelPreferenceRows.js:224
 msgid "Black"
 msgstr "Nero"
 
-#: src/prefs/panelPreferenceRows.js:257
+#: src/prefs/panelPreferenceRows.js:259
 msgid "Borders"
 msgstr "Bordi"
 
-#: src/prefs/panelPreferenceRows.js:258
+#: src/prefs/panelPreferenceRows.js:260
 msgid "Choose whether to show a border in light and dark themes"
 msgstr "Scegli se mostrare un bordo nei temi chiari e scuri"
 
-#: src/prefs/panelPreferenceRows.js:262
+#: src/prefs/panelPreferenceRows.js:264
 msgid "Show Border in Dark Mode"
 msgstr "Mostra bordo in modalità scura"
 
-#: src/prefs/panelPreferenceRows.js:267
+#: src/prefs/panelPreferenceRows.js:269
 msgid "Show Border in Light Mode"
 msgstr "Mostra bordo in modalità chiara"
 
-#: src/prefs/panelPreferenceRows.js:285
+#: src/prefs/panelPreferenceRows.js:287
 msgid "Scroll Action"
 msgstr "Azione di scorrimento"
 
-#: src/prefs/panelPreferenceRows.js:300
+#: src/prefs/panelPreferenceRows.js:302
 msgid "Ignore Natural Scrolling"
 msgstr "Ignora lo scorrimento naturale"
 
-#: src/prefs/panelPreferenceRows.js:301
+#: src/prefs/panelPreferenceRows.js:303
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -2931,7 +2944,7 @@ msgstr ""
 "sulle anteprime delle finestre, sull’icona del volume e sui cursori delle "
 "Impostazioni rapide"
 
-#: src/prefs/panelPreferenceRows.js:325
+#: src/prefs/panelPreferenceRows.js:327
 msgid "Change Volume"
 msgstr "Cambia volume"
 
@@ -2993,17 +3006,17 @@ msgstr ""
 msgid "Middle"
 msgstr "Centro"
 
-#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:389
+#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:390
 #: src/prefs/dockItemsPage.js:116
 msgid "Left Items"
 msgstr "Elementi a sinistra"
 
-#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:389
+#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:390
 #: src/prefs/dockItemsPage.js:116
 msgid "Center Items"
 msgstr "Elementi al centro"
 
-#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:389
+#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:390
 #: src/prefs/dockItemsPage.js:116
 msgid "Right Items"
 msgstr "Elementi a destra"
@@ -3068,143 +3081,143 @@ msgstr ""
 "estensioni lo stile di evidenziazione al passaggio del puntatore, le "
 "dimensioni e il raggio degli angoli delle icone delle applicazioni"
 
-#: src/prefs/panelItemsPage.js:148
+#: src/prefs/panelItemsPage.js:149
 msgid "Tray Icon Arrow"
 msgstr "Freccia delle icone dell’area di notifica"
 
-#: src/prefs/panelItemsPage.js:149
+#: src/prefs/panelItemsPage.js:150
 msgid "Gather application tray icons behind a taskbar arrow"
 msgstr ""
 "Raggruppa le icone dell’area di notifica delle applicazioni dietro una "
 "freccia della barra delle applicazioni"
 
-#: src/prefs/panelItemsPage.js:152
+#: src/prefs/panelItemsPage.js:153
 msgid "Focused Application"
 msgstr "Applicazione attiva"
 
-#: src/prefs/panelItemsPage.js:153
+#: src/prefs/panelItemsPage.js:154
 msgid "Icon and name of the application in focus"
 msgstr "Icona e nome dell’applicazione attiva"
 
-#: src/prefs/panelItemsPage.js:157
+#: src/prefs/panelItemsPage.js:158
 msgid "Selected folder shortcuts"
 msgstr "Scorciatoie della cartella selezionata"
 
-#: src/prefs/panelItemsPage.js:161
+#: src/prefs/panelItemsPage.js:162
 msgid "Modules"
 msgstr "Moduli"
 
-#: src/prefs/panelItemsPage.js:162
+#: src/prefs/panelItemsPage.js:163
 msgid "Optional features you can turn on or off"
 msgstr "Funzionalità opzionali che puoi attivare o disattivare"
 
-#: src/prefs/panelItemsPage.js:170
+#: src/prefs/panelItemsPage.js:171
 msgid "Application Volume Mixer"
 msgstr "Mixer del volume delle applicazioni"
 
-#: src/prefs/panelItemsPage.js:171
+#: src/prefs/panelItemsPage.js:172
 msgid "Add per-application volume controls to Quick Settings"
 msgstr ""
 "Aggiunge controlli del volume per applicazione alle Impostazioni rapide"
 
-#: src/prefs/panelItemsPage.js:185
+#: src/prefs/panelItemsPage.js:186
 msgid "Folder Menu Location"
 msgstr "Posizione del menu cartella"
 
-#: src/prefs/panelItemsPage.js:188 src/prefs/startMenuPage.js:297
+#: src/prefs/panelItemsPage.js:189 src/prefs/startMenuPage.js:297
 msgid "Choose…"
 msgstr "Scegli…"
 
-#: src/prefs/panelItemsPage.js:203
+#: src/prefs/panelItemsPage.js:204
 msgid "No folder selected"
 msgstr "Nessuna cartella selezionata"
 
-#: src/prefs/panelItemsPage.js:266
+#: src/prefs/panelItemsPage.js:267
 msgid "Move items only within their current taskbar position."
 msgstr ""
 "Sposta gli elementi solo all’interno della loro posizione attuale nella "
 "barra delle applicazioni."
 
-#: src/prefs/panelItemsPage.js:279 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:280 src/prefs/panelItemsPage.js:393
 msgid "Left Box"
 msgstr "Riquadro sinistro"
 
-#: src/prefs/panelItemsPage.js:280 src/prefs/panelItemsPage.js:286
-#: src/prefs/panelItemsPage.js:292
+#: src/prefs/panelItemsPage.js:281 src/prefs/panelItemsPage.js:287
+#: src/prefs/panelItemsPage.js:293
 msgid "Other GNOME Shell and extension items"
 msgstr "Altri elementi di GNOME Shell e delle estensioni"
 
-#: src/prefs/panelItemsPage.js:285 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:286 src/prefs/panelItemsPage.js:393
 msgid "Center Box"
 msgstr "Riquadro centrale"
 
-#: src/prefs/panelItemsPage.js:291 src/prefs/panelItemsPage.js:392
+#: src/prefs/panelItemsPage.js:292 src/prefs/panelItemsPage.js:393
 msgid "Right Box"
 msgstr "Riquadro destro"
 
-#: src/prefs/panelItemsPage.js:305 src/prefs/startButtonDialog.js:33
+#: src/prefs/panelItemsPage.js:306 src/prefs/startButtonDialog.js:33
 #: src/prefs/startMenuPage.js:59
 msgid "Start Button"
 msgstr "Pulsante Start"
 
-#: src/prefs/panelItemsPage.js:306 src/prefs/dockItemsPage.js:66
+#: src/prefs/panelItemsPage.js:307 src/prefs/dockItemsPage.js:66
 msgid "Opens the Start menu or the GNOME app grid"
 msgstr "Apre il menu Start o la griglia applicazioni di GNOME"
 
-#: src/prefs/panelItemsPage.js:313
+#: src/prefs/panelItemsPage.js:314
 msgid "Activities"
 msgstr "Attività"
 
-#: src/prefs/panelItemsPage.js:314
+#: src/prefs/panelItemsPage.js:315
 msgid "GNOME workspace overview button"
 msgstr "Pulsante della panoramica degli spazi di lavoro di GNOME"
 
-#: src/prefs/panelItemsPage.js:326 src/prefs/dockItemsPage.js:72
-#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:867
+#: src/prefs/panelItemsPage.js:327 src/prefs/dockItemsPage.js:72
+#: src/prefs/panelSettingsHubs.js:34 src/startMenu/startButtonController.js:872
 msgid "Applications"
 msgstr "Applicazioni"
 
-#: src/prefs/panelItemsPage.js:327
+#: src/prefs/panelItemsPage.js:328
 msgid "Taskbar applications"
 msgstr "Applicazioni nella barra delle applicazioni"
 
-#: src/prefs/panelItemsPage.js:353
+#: src/prefs/panelItemsPage.js:354
 msgid "System Menu"
 msgstr "Menu di sistema"
 
-#: src/prefs/panelItemsPage.js:354
+#: src/prefs/panelItemsPage.js:355
 msgid "Quick Settings, volume, network, and power"
 msgstr "Impostazioni rapide, volume, rete e alimentazione"
 
-#: src/prefs/panelItemsPage.js:367 src/prefs/showDesktopButtonDialog.js:38
+#: src/prefs/panelItemsPage.js:368 src/prefs/showDesktopButtonDialog.js:38
 msgid "Show Desktop Button"
 msgstr "Pulsante Mostra scrivania"
 
-#: src/prefs/panelItemsPage.js:368
+#: src/prefs/panelItemsPage.js:369
 msgid "Minimize or restore all windows"
 msgstr "Minimizza o ripristina tutte le finestre"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:389 src/prefs/dockItemsPage.js:115
 msgid "Top Items"
 msgstr "Elementi superiori"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:389 src/prefs/dockItemsPage.js:115
 msgid "Middle Items"
 msgstr "Elementi centrali"
 
-#: src/prefs/panelItemsPage.js:388 src/prefs/dockItemsPage.js:115
+#: src/prefs/panelItemsPage.js:389 src/prefs/dockItemsPage.js:115
 msgid "Bottom Items"
 msgstr "Elementi inferiori"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:392
 msgid "Top Box"
 msgstr "Riquadro superiore"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:392
 msgid "Middle Box"
 msgstr "Riquadro centrale"
 
-#: src/prefs/panelItemsPage.js:391
+#: src/prefs/panelItemsPage.js:392
 msgid "Bottom Box"
 msgstr "Riquadro inferiore"
 
@@ -3379,47 +3392,47 @@ msgstr "Quella scorciatoia è già in uso. Premi una scorciatoia diversa."
 msgid "Choose a Folder"
 msgstr "Scegli una cartella"
 
-#: src/prefs/progressBarDialog.js:23 src/prefs/progressBarDialog.js:34
+#: src/prefs/progressBarDialog.js:24 src/prefs/progressBarDialog.js:35
 msgid "Progress Bar Options"
 msgstr "Opzioni delle barre di avanzamento"
 
-#: src/prefs/progressBarDialog.js:42
+#: src/prefs/progressBarDialog.js:43
 msgid "Color"
 msgstr "Colore"
 
-#: src/prefs/progressBarDialog.js:43
+#: src/prefs/progressBarDialog.js:44
 msgid "Choose the color of the progress bar fill"
 msgstr "Scegli il colore di riempimento della barra di avanzamento"
 
-#: src/prefs/progressBarDialog.js:48
+#: src/prefs/progressBarDialog.js:49
 msgid "Follow Running Indicator Colors"
 msgstr "Segui i colori dell’indicatore di esecuzione"
 
-#: src/prefs/progressBarDialog.js:49
+#: src/prefs/progressBarDialog.js:50
 msgid "Use the running indicator color settings"
 msgstr "Usa le impostazioni di colore dell’indicatore di esecuzione"
 
-#: src/prefs/progressBarDialog.js:57
+#: src/prefs/progressBarDialog.js:58
 msgid "Custom Progress Bar Color"
 msgstr "Colore personalizzato della barra di avanzamento"
 
-#: src/prefs/progressBarDialog.js:64
+#: src/prefs/progressBarDialog.js:65
 msgid "Choose how thick the progress bar fill is"
 msgstr "Scegli lo spessore del riempimento della barra di avanzamento"
 
-#: src/prefs/progressBarDialog.js:69
+#: src/prefs/progressBarDialog.js:70
 msgid "Automatic Thickness"
 msgstr "Spessore automatico"
 
-#: src/prefs/progressBarDialog.js:70
+#: src/prefs/progressBarDialog.js:71
 msgid "Scale the thickness with the application icon size"
 msgstr "Adatta lo spessore alla dimensione delle icone delle applicazioni"
 
-#: src/prefs/progressBarDialog.js:78
+#: src/prefs/progressBarDialog.js:79
 msgid "Custom Thickness"
 msgstr "Spessore personalizzato"
 
-#: src/prefs/progressBarDialog.js:79
+#: src/prefs/progressBarDialog.js:80
 msgid "Fill thickness in pixels"
 msgstr "Spessore del riempimento in pixel"
 
@@ -3558,53 +3571,53 @@ msgstr "Ripristina valori predefiniti"
 msgid "Close"
 msgstr "Chiudi"
 
-#: src/prefs/preferencesWidgets.js:245
+#: src/prefs/preferencesWidgets.js:262
 msgid "Item Position"
 msgstr "Posizione dell’elemento"
 
-#: src/prefs/preferencesWidgets.js:297
+#: src/prefs/preferencesWidgets.js:314
 msgid "Move Up"
 msgstr "Sposta su"
 
-#: src/prefs/preferencesWidgets.js:301
+#: src/prefs/preferencesWidgets.js:318
 msgid "Move Down"
 msgstr "Sposta giù"
 
-#: src/prefs/preferencesWidgets.js:325
+#: src/prefs/preferencesWidgets.js:342
 msgid "Visible"
 msgstr "Visibile"
 
-#: src/prefs/runningIndicatorReserveDialog.js:22
-#: src/prefs/runningIndicatorReserveDialog.js:33
+#: src/prefs/runningIndicatorReserveDialog.js:23
+#: src/prefs/runningIndicatorReserveDialog.js:34
 msgid "Running Indicator Reserve"
 msgstr "Spazio indicatore di esecuzione"
 
-#: src/prefs/runningIndicatorReserveDialog.js:40
+#: src/prefs/runningIndicatorReserveDialog.js:41
 msgid "Indicator Reserve"
 msgstr "Spazio indicatore"
 
-#: src/prefs/runningIndicatorReserveDialog.js:42
+#: src/prefs/runningIndicatorReserveDialog.js:43
 msgid "Add space beside indicators for Glass and Classic effects"
 msgstr ""
 "Aggiunge spazio accanto agli indicatori per gli effetti Vetro e Classico"
 
-#: src/prefs/runningIndicatorReserveDialog.js:48
+#: src/prefs/runningIndicatorReserveDialog.js:49
 msgid "Enable Reserve"
 msgstr "Abilita spazio"
 
-#: src/prefs/runningIndicatorReserveDialog.js:53
+#: src/prefs/runningIndicatorReserveDialog.js:54
 msgid "Symmetrical Reserve"
 msgstr "Spazio simmetrico"
 
-#: src/prefs/runningIndicatorReserveDialog.js:54
+#: src/prefs/runningIndicatorReserveDialog.js:55
 msgid "Add the same reserve to the opposite side"
 msgstr "Aggiunge lo stesso spazio sul lato opposto"
 
-#: src/prefs/runningIndicatorReserveDialog.js:62
+#: src/prefs/runningIndicatorReserveDialog.js:63
 msgid "Reserve Size"
 msgstr "Dimensione spazio"
 
-#: src/prefs/runningIndicatorReserveDialog.js:63
+#: src/prefs/runningIndicatorReserveDialog.js:64
 msgid "Reserve in pixels"
 msgstr "Spazio in pixel"
 
@@ -3793,11 +3806,11 @@ msgid ""
 msgstr ""
 "Cerca app, file, impostazioni e altro ovunque con una scorciatoia da tastiera"
 
-#: src/prefs/startMenuPage.js:376 src/prefs/startMenuPage.js:419
+#: src/prefs/startMenuPage.js:376 src/prefs/startMenuPage.js:411
 msgid "Start Menu Options"
 msgstr "Opzioni del menu Start"
 
-#: src/prefs/startMenuPage.js:377 src/prefs/startMenuPage.js:420
+#: src/prefs/startMenuPage.js:377 src/prefs/startMenuPage.js:412
 msgid "Configure Start Menu content and behavior"
 msgstr "Configura il contenuto e il comportamento del menu Start"
 
@@ -3817,16 +3830,16 @@ msgstr "Scorciatoie delle cartelle"
 msgid "Choose which folders appear beside the Settings icon"
 msgstr "Scegli quali cartelle visualizzare accanto all’icona Impostazioni"
 
-#: src/prefs/startMenuPage.js:391 src/prefs/startMenuPage.js:609
+#: src/prefs/startMenuPage.js:391 src/prefs/startMenuPage.js:603
 msgid "Start Button Context Menu"
 msgstr "Menu contestuale del pulsante Start"
 
-#: src/prefs/startMenuPage.js:392 src/prefs/startMenuPage.js:611
+#: src/prefs/startMenuPage.js:392 src/prefs/startMenuPage.js:605
 msgid "Choose which shortcuts appear in the Start button’s context menu"
 msgstr ""
 "Scegli quali scorciatoie visualizzare nel menu contestuale del pulsante Start"
 
-#: src/prefs/startMenuPage.js:396 src/prefs/startMenuKeybindingsGroup.js:46
+#: src/prefs/startMenuPage.js:396 src/prefs/startMenuKeybindingsGroup.js:45
 msgid "Keyboard Shortcuts"
 msgstr "Scorciatoie da tastiera"
 
@@ -3834,73 +3847,73 @@ msgstr "Scorciatoie da tastiera"
 msgid "Configure Start menu shortcuts"
 msgstr "Configura le scorciatoie del menu Start"
 
-#: src/prefs/startMenuPage.js:425
+#: src/prefs/startMenuPage.js:417
 msgid "Show Profile Picture"
 msgstr "Mostra immagine del profilo"
 
-#: src/prefs/startMenuPage.js:426
+#: src/prefs/startMenuPage.js:418
 msgid "Use your account picture in the Start Menu"
 msgstr "Usa l’immagine del tuo account nel menu Start"
 
-#: src/prefs/startMenuPage.js:431
+#: src/prefs/startMenuPage.js:423
 msgid "Power Options in Start Menu"
 msgstr "Opzioni di alimentazione nel menu Start"
 
-#: src/prefs/startMenuPage.js:433
+#: src/prefs/startMenuPage.js:425
 msgid "Show power actions here instead of in Quick Settings"
 msgstr ""
 "Mostra qui le azioni di alimentazione invece che nelle Impostazioni rapide"
 
-#: src/prefs/startMenuPage.js:439
+#: src/prefs/startMenuPage.js:431
 msgid "Open All Apps by Default"
 msgstr "Apri Tutte le app come impostazione predefinita"
 
-#: src/prefs/startMenuPage.js:440
+#: src/prefs/startMenuPage.js:432
 msgid "Skip Pinned and open directly to applications and categories"
 msgstr "Salta Bloccate e apri direttamente su applicazioni e categorie"
 
-#: src/prefs/startMenuPage.js:445
+#: src/prefs/startMenuPage.js:437
 msgid "Show Recommended Apps"
 msgstr "Mostra app consigliate"
 
-#: src/prefs/startMenuPage.js:446
+#: src/prefs/startMenuPage.js:438
 msgid "Display frequently used applications below pinned apps"
 msgstr "Mostra le applicazioni usate di frequente sotto le app bloccate"
 
-#: src/prefs/startMenuPage.js:450
+#: src/prefs/startMenuPage.js:442
 msgid "Hide Pinned App Titles"
 msgstr "Nascondi titoli delle app bloccate"
 
-#: src/prefs/startMenuPage.js:452
+#: src/prefs/startMenuPage.js:444
 msgid ""
 "Hide the names below pinned icons and show them in a tooltip when hovered"
 msgstr ""
 "Nasconde i nomi sotto le icone bloccate e li mostra in un suggerimento al "
 "passaggio del mouse"
 
-#: src/prefs/startMenuPage.js:457
+#: src/prefs/startMenuPage.js:449
 msgid "Show Running App Indicators"
 msgstr "Mostra gli indicatori delle app in esecuzione"
 
-#: src/prefs/startMenuPage.js:458
+#: src/prefs/startMenuPage.js:450
 msgid "Show taskbar-style indicators below running application icons"
 msgstr ""
 "Mostra indicatori in stile barra delle applicazioni sotto le icone delle "
 "applicazioni in esecuzione"
 
-#: src/prefs/startMenuPage.js:492
+#: src/prefs/startMenuPage.js:485
 msgid "Organize All Apps into Categories"
 msgstr "Organizza tutte le app in categorie"
 
-#: src/prefs/startMenuPage.js:493
+#: src/prefs/startMenuPage.js:486
 msgid "Browse applications by category in the Start menu"
 msgstr "Sfoglia le applicazioni per categoria nel menu Start"
 
-#: src/prefs/startMenuPage.js:510
+#: src/prefs/startMenuPage.js:504
 msgid "Show App Grid Button"
 msgstr "Mostra pulsante griglia applicazioni"
 
-#: src/prefs/startMenuPage.js:511
+#: src/prefs/startMenuPage.js:505
 msgid ""
 "Show a Start button that opens the GNOME app grid when the Start Menu is "
 "disabled"
@@ -3908,114 +3921,114 @@ msgstr ""
 "Mostra un pulsante Start che apre la griglia applicazioni di GNOME quando il "
 "menu Start è disattivato"
 
-#: src/prefs/startMenuPage.js:549
+#: src/prefs/startMenuPage.js:543
 #: src/startMenu/startButtonContextMenuController.js:76
 msgid "Installed Apps"
 msgstr "Applicazioni installate"
 
-#: src/prefs/startMenuPage.js:550
+#: src/prefs/startMenuPage.js:544
 msgid "Open installed applications in Settings"
 msgstr "Apri le applicazioni installate nelle Impostazioni"
 
-#: src/prefs/startMenuPage.js:555
+#: src/prefs/startMenuPage.js:549
 #: src/startMenu/startButtonContextMenuController.js:83
 msgid "Event Viewer"
 msgstr "Visualizzatore eventi"
 
-#: src/prefs/startMenuPage.js:556
+#: src/prefs/startMenuPage.js:550
 msgid "Open system logs"
 msgstr "Apri i log di sistema"
 
-#: src/prefs/startMenuPage.js:561 src/startMenu/startMenuAppModel.js:51
+#: src/prefs/startMenuPage.js:555 src/startMenu/startMenuAppModel.js:51
 #: src/startMenu/startButtonContextMenuController.js:90
 msgid "System"
 msgstr "Sistema"
 
-#: src/prefs/startMenuPage.js:562
+#: src/prefs/startMenuPage.js:556
 msgid "Open system information in Settings"
 msgstr "Apri le informazioni di sistema nelle Impostazioni"
 
-#: src/prefs/startMenuPage.js:567
+#: src/prefs/startMenuPage.js:561
 #: src/startMenu/startButtonContextMenuController.js:95
 msgid "Network Connections"
 msgstr "Connessioni di rete"
 
-#: src/prefs/startMenuPage.js:568
+#: src/prefs/startMenuPage.js:562
 msgid "Open network settings"
 msgstr "Apri le impostazioni di rete"
 
-#: src/prefs/startMenuPage.js:573
+#: src/prefs/startMenuPage.js:567
 #: src/startMenu/startButtonContextMenuController.js:102
 msgid "Disk Management"
 msgstr "Gestione disco"
 
-#: src/prefs/startMenuPage.js:574
+#: src/prefs/startMenuPage.js:568
 msgid "Open GNOME Disks"
 msgstr "Apri GNOME Disks"
 
-#: src/prefs/startMenuPage.js:579
+#: src/prefs/startMenuPage.js:573
 #: src/startMenu/startButtonContextMenuController.js:107
 msgid "Terminal"
 msgstr "Terminale"
 
-#: src/prefs/startMenuPage.js:580
+#: src/prefs/startMenuPage.js:574
 msgid "Open the available terminal application"
 msgstr "Apri l’applicazione terminale disponibile"
 
-#: src/prefs/startMenuPage.js:585
+#: src/prefs/startMenuPage.js:579
 #: src/startMenu/startButtonContextMenuController.js:117
 #: src/panel/panelInteractionController.js:134
 msgid "Task Manager"
 msgstr "Gestore attività"
 
-#: src/prefs/startMenuPage.js:586
+#: src/prefs/startMenuPage.js:580
 msgid "Open the configured task manager"
 msgstr "Apri il gestore attività configurato"
 
-#: src/prefs/startMenuPage.js:591
+#: src/prefs/startMenuPage.js:585
 #: src/startMenu/startButtonContextMenuController.js:126
 msgid "File Explorer"
 msgstr "Esplora file"
 
-#: src/prefs/startMenuPage.js:592
+#: src/prefs/startMenuPage.js:586
 msgid "Open the default file manager"
 msgstr "Apri il gestore file predefinito"
 
-#: src/prefs/startMenuPage.js:597
+#: src/prefs/startMenuPage.js:591
 #: src/startMenu/startButtonContextMenuController.js:133
 msgid "Run"
 msgstr "Esegui"
 
-#: src/prefs/startMenuPage.js:598
+#: src/prefs/startMenuPage.js:592
 msgid "Open the Run Command dialog"
 msgstr "Apri la finestra di dialogo Esegui comando"
 
-#: src/prefs/startMenuPage.js:604
+#: src/prefs/startMenuPage.js:598
 msgid "Show the desktop"
 msgstr "Mostra il desktop"
 
-#: src/prefs/startMenuPage.js:616
+#: src/prefs/startMenuPage.js:610
 msgid "Show Context Menu Shortcuts"
 msgstr "Mostra le scorciatoie del menu contestuale"
 
-#: src/prefs/startMenuPage.js:617
+#: src/prefs/startMenuPage.js:611
 msgid "Add selected system shortcuts to the Start button context menu"
 msgstr ""
 "Aggiungi le scorciatoie di sistema selezionate al menu contestuale del "
 "pulsante Start"
 
-#: src/prefs/startMenuPage.js:645
+#: src/prefs/startMenuPage.js:637
 msgid "Center Start Menu on Monitor"
 msgstr "Centra il menu Start sul monitor"
 
-#: src/prefs/startMenuPage.js:647
+#: src/prefs/startMenuPage.js:639
 msgid ""
 "Place the menu at the true horizontal center instead of over the Start button"
 msgstr ""
 "Posiziona il menu al vero centro orizzontale invece che sopra il pulsante "
 "Start"
 
-#: src/prefs/startMenuPage.js:677
+#: src/prefs/startMenuPage.js:669
 msgid ""
 "Set the Start button location to Panel to use the Start Menu in Default "
 "GNOME Panel mode."
@@ -4023,150 +4036,150 @@ msgstr ""
 "Imposta la posizione del pulsante Start su Pannello per usare il menu Start "
 "nella modalità pannello GNOME predefinito."
 
-#: src/prefs/taskbarBehaviorGroup.js:28
+#: src/prefs/taskbarBehaviorGroup.js:29
 msgid "Auto-hide Taskbar"
 msgstr "Nascondi automaticamente la barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:29
+#: src/prefs/taskbarBehaviorGroup.js:30
 msgid "Reveal the taskbar when the pointer reaches its screen edge"
 msgstr ""
 "Mostra la barra delle applicazioni quando il puntatore raggiunge il bordo "
 "dello schermo"
 
-#: src/prefs/taskbarBehaviorGroup.js:42
+#: src/prefs/taskbarBehaviorGroup.js:43
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr ""
 "Nascondimento automatico e schivamento delle finestre della barra delle "
 "applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:92
+#: src/prefs/taskbarBehaviorGroup.js:45 src/prefs/panelSettingsHubs.js:92
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "Scegli quando nascondere la barra delle applicazioni e come mostrarla"
 
-#: src/prefs/taskbarBehaviorGroup.js:47
+#: src/prefs/taskbarBehaviorGroup.js:48
 msgid "Hide the taskbar when a qualifying window overlaps it"
 msgstr ""
 "Nascondi la barra delle applicazioni quando una finestra idonea la sovrappone"
 
-#: src/prefs/taskbarBehaviorGroup.js:50
+#: src/prefs/taskbarBehaviorGroup.js:51
 msgid "Choose which windows make the taskbar hide"
 msgstr "Scegli quali finestre nascondono la barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:53
+#: src/prefs/taskbarBehaviorGroup.js:54
 msgid "Let the pointer reveal the hidden taskbar at its screen edge"
 msgstr ""
 "Consenti al puntatore di mostrare la barra delle applicazioni nascosta sul "
 "bordo dello schermo"
 
-#: src/prefs/taskbarBehaviorGroup.js:57
+#: src/prefs/taskbarBehaviorGroup.js:58
 msgid "Choose how quickly the pointer brings the taskbar back"
 msgstr ""
 "Scegli quanto rapidamente il puntatore fa riapparire la barra delle "
 "applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:60
+#: src/prefs/taskbarBehaviorGroup.js:61
 msgid "Choose when the taskbar appears at the screen edge"
 msgstr ""
 "Scegli quando la barra delle applicazioni appare sul bordo dello schermo"
 
-#: src/prefs/taskbarBehaviorGroup.js:62
+#: src/prefs/taskbarBehaviorGroup.js:63
 msgid "Choose how soon the taskbar hides again"
 msgstr "Scegli quanto presto la barra delle applicazioni si nasconde di nuovo"
 
-#: src/prefs/taskbarBehaviorGroup.js:64
+#: src/prefs/taskbarBehaviorGroup.js:65
 msgid "How long the taskbar waits after the pointer leaves, in milliseconds"
 msgstr ""
 "Quanto attende la barra delle applicazioni dopo che il puntatore se ne va, "
 "in millisecondi"
 
-#: src/prefs/taskbarBehaviorGroup.js:69
+#: src/prefs/taskbarBehaviorGroup.js:70
 msgid "Limit Reveal to Taskbar Edge"
 msgstr "Limita la visualizzazione al bordo della barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:70
+#: src/prefs/taskbarBehaviorGroup.js:71
 msgid ""
 "Only reveal a dynamic or floating taskbar when the pointer reaches its edge"
 msgstr ""
 "Mostra una barra delle applicazioni dinamica o fluttuante solo quando il "
 "puntatore raggiunge il suo bordo"
 
-#: src/prefs/taskbarBehaviorGroup.js:79
+#: src/prefs/taskbarBehaviorGroup.js:80
 msgid "Taskbar Scroll"
 msgstr "Scorrimento della barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:80
+#: src/prefs/taskbarBehaviorGroup.js:81
 msgid "Configure scrolling over empty taskbar space"
 msgstr ""
 "Configura lo scorrimento sullo spazio vuoto della barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:82
+#: src/prefs/taskbarBehaviorGroup.js:83
 msgid "Action used when scrolling over empty taskbar space"
 msgstr ""
 "Azione usata scorrendo sullo spazio vuoto della barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:84
+#: src/prefs/taskbarBehaviorGroup.js:85
 msgid "Minimum delay between taskbar scroll actions in milliseconds"
 msgstr ""
 "Ritardo minimo tra le azioni di scorrimento della barra delle applicazioni "
 "in millisecondi"
 
-#: src/prefs/taskbarBehaviorGroup.js:88
+#: src/prefs/taskbarBehaviorGroup.js:89
 msgid "Taskbar Menus and Notifications"
 msgstr "Menu e notifiche della barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:90
+#: src/prefs/taskbarBehaviorGroup.js:91
 msgid "Configure taskbar menu activation and notification banner placement"
 msgstr ""
 "Configura l’attivazione dei menu della barra delle applicazioni e il "
 "posizionamento dei banner di notifica"
 
-#: src/prefs/taskbarBehaviorGroup.js:95
+#: src/prefs/taskbarBehaviorGroup.js:96
 msgid "Taskbar Menus Require Click"
 msgstr "I menu della barra delle applicazioni richiedono un clic"
 
-#: src/prefs/taskbarBehaviorGroup.js:96
+#: src/prefs/taskbarBehaviorGroup.js:97
 msgid "Switch between clock, system, and tray menus only when clicked"
 msgstr ""
 "Passa tra i menu di orologio, sistema e area di notifica solo quando vengono "
 "cliccati"
 
-#: src/prefs/taskbarBehaviorGroup.js:102
+#: src/prefs/taskbarBehaviorGroup.js:103
 msgid "Taskbar-aligned Notification Banners"
 msgstr "Banner di notifica allineati alla barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:103
+#: src/prefs/taskbarBehaviorGroup.js:104
 msgid "Follow the taskbar edge and the clock position"
 msgstr ""
 "Segui il bordo della barra delle applicazioni e la posizione dell’orologio"
 
-#: src/prefs/taskbarBehaviorGroup.js:108
+#: src/prefs/taskbarBehaviorGroup.js:109
 msgid "Taskbar Behavior"
 msgstr "Comportamento della barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:109
+#: src/prefs/taskbarBehaviorGroup.js:110
 msgid "Choose the task manager and which monitors show the taskbar"
 msgstr ""
 "Scegli il gestore attività e i monitor che mostrano la barra delle "
 "applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:136
+#: src/prefs/taskbarBehaviorGroup.js:137
 msgid "Automatic Fallback"
 msgstr "Ripiego automatico"
 
-#: src/prefs/taskbarBehaviorGroup.js:144
+#: src/prefs/taskbarBehaviorGroup.js:145
 msgid "Task Manager Application"
 msgstr "Applicazione gestore attività"
 
-#: src/prefs/taskbarBehaviorGroup.js:145
+#: src/prefs/taskbarBehaviorGroup.js:146
 msgid "Application opened from the taskbar context menu"
 msgstr ""
 "Applicazione aperta dal menu contestuale della barra delle applicazioni"
 
-#: src/prefs/taskbarBehaviorGroup.js:164
+#: src/prefs/taskbarBehaviorGroup.js:165
 msgid "Show Taskbar on All Monitors"
 msgstr "Mostra la barra delle applicazioni su tutti i monitor"
 
-#: src/prefs/taskbarBehaviorGroup.js:165
+#: src/prefs/taskbarBehaviorGroup.js:166
 msgid "Show Activities, applications, clock, and system menu on every monitor"
 msgstr ""
 "Mostra Attività, applicazioni, orologio e menu di sistema su ogni monitor"
@@ -4298,49 +4311,49 @@ msgstr ""
 "Visualizzazione con il puntatore, tempi e comportamento nella panoramica per "
 "il nascondimento automatico e l’evitamento delle finestre"
 
-#: src/prefs/windowSwitchingGroup.js:13
+#: src/prefs/windowSwitchingGroup.js:14
 msgid "Grid Alt-Tab"
 msgstr "Alt-Tab a griglia"
 
-#: src/prefs/windowSwitchingGroup.js:15
+#: src/prefs/windowSwitchingGroup.js:16
 msgid "Switch directly between open windows using live previews."
 msgstr "Passa direttamente tra le finestre aperte usando anteprime dal vivo."
 
-#: src/prefs/windowSwitchingGroup.js:21
+#: src/prefs/windowSwitchingGroup.js:22
 msgid "Enable Grid Alt-Tab"
 msgstr "Abilita Alt-Tab a griglia"
 
-#: src/prefs/windowSwitchingGroup.js:23
+#: src/prefs/windowSwitchingGroup.js:24
 msgid "Replace GNOME’s application switcher with a responsive window grid"
 msgstr ""
 "Sostituisce il selettore di applicazioni di GNOME con una griglia di "
 "finestre responsiva"
 
-#: src/prefs/windowSwitchingGroup.js:30
+#: src/prefs/windowSwitchingGroup.js:31
 msgid "Maximum Card Size"
 msgstr "Dimensione massima delle schede"
 
-#: src/prefs/windowSwitchingGroup.js:32
+#: src/prefs/windowSwitchingGroup.js:33
 msgid "Largest preview height in pixels; widths follow each window’s shape"
 msgstr ""
 "Altezza massima dell’anteprima in pixel; la larghezza segue la forma di "
 "ciascuna finestra"
 
-#: src/prefs/windowSwitchingGroup.js:42
+#: src/prefs/windowSwitchingGroup.js:43
 msgid "Show windows from the current workspace instead of all workspaces"
 msgstr ""
 "Mostra le finestre dello spazio di lavoro corrente invece di tutti gli spazi "
 "di lavoro"
 
-#: src/prefs/windowSwitchingGroup.js:50
+#: src/prefs/windowSwitchingGroup.js:51
 msgid "Show only windows from the monitor displaying the switcher"
 msgstr "Mostra solo le finestre del monitor che visualizza il selettore"
 
-#: src/prefs/windowSwitchingGroup.js:56
+#: src/prefs/windowSwitchingGroup.js:57
 msgid "Show on Primary Monitor"
 msgstr "Mostra sul monitor principale"
 
-#: src/prefs/windowSwitchingGroup.js:58
+#: src/prefs/windowSwitchingGroup.js:59
 msgid "Always display the switcher on the primary monitor"
 msgstr "Mostra sempre il selettore sul monitor principale"
 
@@ -4777,18 +4790,18 @@ msgstr "Cestino"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1097
+#: src/taskbar/windowPreviewController.js:1095
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Finestra senza titolo"
 
-#: src/taskbar/taskbarAppearanceController.js:748
+#: src/taskbar/taskbarAppearanceController.js:754
 #: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
 msgid "running"
 msgstr "in esecuzione"
 
-#: src/startMenu/startButtonController.js:867
+#: src/startMenu/startButtonController.js:872
 msgid "Start"
 msgstr "Start"
 
@@ -4905,7 +4918,7 @@ msgstr "Sposta sullo spazio di lavoro a sinistra"
 msgid "Move to Workspace on the Right"
 msgstr "Sposta sullo spazio di lavoro a destra"
 
-#: src/taskbar/windowPreviewController.js:1168
+#: src/taskbar/windowPreviewController.js:1166
 msgid "Close Window"
 msgstr "Chiudi finestra"
 
@@ -5012,23 +5025,23 @@ msgstr "Usa un aspetto personalizzato o segui il tema di GNOME Shell"
 msgid "GNOME Shell"
 msgstr "GNOME Shell"
 
-#: src/prefs/startMenuAppearanceGroup.js:49
+#: src/prefs/startMenuAppearanceGroup.js:48
 msgid "Use the taskbar’s configured transparency level"
 msgstr ""
 "Usa il livello di trasparenza configurato della barra delle applicazioni"
 
-#: src/prefs/startMenuAppearanceGroup.js:55
+#: src/prefs/startMenuAppearanceGroup.js:54
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr ""
 "Disabilita la sfocatura dei popup di Blur My Shell per usare questa opzione"
 
-#: src/prefs/startMenuAppearanceGroup.js:58
+#: src/prefs/startMenuAppearanceGroup.js:57
 msgid "Disable Blur My Shell panel and popup blur to use this option"
 msgstr ""
 "Disabilita la sfocatura del pannello e dei popup di Blur My Shell per usare "
 "questa opzione"
 
-#: src/prefs/startMenuAppearanceGroup.js:62
+#: src/prefs/startMenuAppearanceGroup.js:61
 msgid "Follow Taskbar Transparency"
 msgstr "Segui la trasparenza della barra delle applicazioni"
 
@@ -5041,27 +5054,27 @@ msgid "Show selected folders beside the Settings icon in the Start Menu"
 msgstr ""
 "Mostra le cartelle selezionate accanto all’icona Impostazioni nel menu Start"
 
-#: src/prefs/startMenuKeybindingsGroup.js:13
+#: src/prefs/startMenuKeybindingsGroup.js:12
 msgid "Not set"
 msgstr "Non impostato"
 
-#: src/prefs/startMenuKeybindingsGroup.js:17
+#: src/prefs/startMenuKeybindingsGroup.js:16
 msgid "Set custom shortcut"
 msgstr "Imposta scorciatoia personalizzata"
 
-#: src/prefs/startMenuKeybindingsGroup.js:22
+#: src/prefs/startMenuKeybindingsGroup.js:21
 msgid "Clear custom shortcut"
 msgstr "Cancella scorciatoia personalizzata"
 
-#: src/prefs/startMenuKeybindingsGroup.js:47
+#: src/prefs/startMenuKeybindingsGroup.js:46
 msgid "Configure Start menu shortcuts."
 msgstr "Configura le scorciatoie del menu Start."
 
-#: src/prefs/startMenuKeybindingsGroup.js:52
+#: src/prefs/startMenuKeybindingsGroup.js:51
 msgid "Super Opens Start Menu"
 msgstr "Super apre il menu Start"
 
-#: src/prefs/startMenuKeybindingsGroup.js:53
+#: src/prefs/startMenuKeybindingsGroup.js:52
 msgid ""
 "Use Super for the Start Menu and move the Overview to Super+Tab or your own "
 "shortcut"
@@ -5069,15 +5082,15 @@ msgstr ""
 "Usa Super per il menu Start e sposta la Panoramica su Super+Tab o su una "
 "scorciatoia personalizzata"
 
-#: src/prefs/startMenuKeybindingsGroup.js:58
+#: src/prefs/startMenuKeybindingsGroup.js:57
 msgid "Overview Shortcut"
 msgstr "Scorciatoia della Panoramica"
 
-#: src/prefs/startMenuKeybindingsGroup.js:66
+#: src/prefs/startMenuKeybindingsGroup.js:65
 msgid "Super+Tab Opens Start Menu"
 msgstr "Super+Tab apre il menu Start"
 
-#: src/prefs/startMenuKeybindingsGroup.js:68
+#: src/prefs/startMenuKeybindingsGroup.js:67
 msgid ""
 "Use GNOME’s application-switch shortcut for the Eleven-style Start Menu "
 "while it is enabled"
@@ -5085,7 +5098,7 @@ msgstr ""
 "Usa la scorciatoia di cambio applicazione di GNOME per il menu Start in "
 "stile Eleven mentre è abilitato"
 
-#: src/prefs/startMenuKeybindingsGroup.js:81
+#: src/prefs/startMenuKeybindingsGroup.js:83
 msgid ""
 "Opens the Overview while Super opens the Start Menu; clear it to use "
 "Super+Tab"
@@ -5093,35 +5106,35 @@ msgstr ""
 "Apre la Panoramica mentre Super apre il menu Start; cancellala per usare "
 "Super+Tab"
 
-#: src/prefs/startMenuKeybindingsGroup.js:82
+#: src/prefs/startMenuKeybindingsGroup.js:84
 msgid "Turn on the Super shortcut to change the Overview shortcut"
 msgstr ""
 "Attiva la scorciatoia Super per cambiare la scorciatoia della Panoramica"
 
-#: src/prefs/startMenuKeybindingsGroup.js:102
+#: src/prefs/startMenuKeybindingsGroup.js:105
 msgid "Custom Start Menu Shortcut"
 msgstr "Scorciatoia personalizzata del menu Start"
 
-#: src/prefs/startMenuKeybindingsGroup.js:113
+#: src/prefs/startMenuKeybindingsGroup.js:116
 msgid "Turn off the Super shortcut to use a custom shortcut"
 msgstr ""
 "Disattiva la scorciatoia Super per usare una scorciatoia personalizzata"
 
-#: src/prefs/startMenuKeybindingsGroup.js:116
+#: src/prefs/startMenuKeybindingsGroup.js:119
 msgid "Turn off Super+Tab to use a custom shortcut"
 msgstr "Disattiva Super+Tab per usare una scorciatoia personalizzata"
 
-#: src/prefs/startMenuKeybindingsGroup.js:119
+#: src/prefs/startMenuKeybindingsGroup.js:122
 msgid "Choose any unused keyboard shortcut; none is assigned by default"
 msgstr ""
 "Scegli una qualsiasi scorciatoia da tastiera non utilizzata; nessuna è "
 "assegnata per impostazione predefinita"
 
-#: src/prefs/startMenuKeybindingsGroup.js:129
+#: src/prefs/startMenuKeybindingsGroup.js:132
 msgid "Spotlight Shortcut"
 msgstr "Scorciatoia di Spotlight"
 
-#: src/prefs/startMenuKeybindingsGroup.js:132
+#: src/prefs/startMenuKeybindingsGroup.js:135
 msgid ""
 "If GNOME’s input source switching uses the same shortcut, Spotlight takes it "
 "over while it is on"

@@ -7,7 +7,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
-    GLASS_HIGHLIGHT_SETTINGS,
+    HIGHLIGHT_APPEARANCE_SETTINGS,
     HIGHLIGHT_BLUR_SETTINGS,
     HIGHLIGHT_DIALOG_SETTING_KEYS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
@@ -26,11 +26,13 @@ import {
 } from '../shared/panelSizing.js';
 import {
     addColorRow,
+    bindVisibleToSetting,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
+import {addGradientRows} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 
 function addHighlightExtentRows(group, settings, connectSettings, {
@@ -198,6 +200,57 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             );
         }
 
+        const colorGroup = addGroup({
+            title: _('Highlight Color'),
+            description: _('Choose the color of the hover and focus highlights'),
+        });
+        const customColorSwitch = createSwitchRow(settings, {
+            key: HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
+            title: _('Custom Highlight Color'),
+            subtitle: _('Use a chosen color instead of the light or dark theme color'),
+        });
+        colorGroup.add(customColorSwitch);
+        const colorRow = addColorRow(colorGroup, settings, {
+            key: HIGHLIGHT_APPEARANCE_SETTINGS.color,
+            title: _('Highlight Color'),
+        }, connectSettings);
+        const gradientRows = addGradientRows(colorGroup, settings, connectSettings, {
+            enabledKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
+            colorKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor,
+            directionKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection,
+            title: _('Use Gradient'),
+            subtitle: _('Blend the highlight color with a second color'),
+            colorTitle: _('Gradient Color'),
+            directionTitle: _('Gradient Direction'),
+        });
+        const transparencyRow = addSliderRow(colorGroup, settings, {
+            key: HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
+            title: _('Highlight Transparency'),
+            subtitle: _('How see-through the highlight is'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        for (const row of [colorRow, gradientRows.switchRow, transparencyRow]) {
+            bindVisibleToSetting(
+                row,
+                settings,
+                HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled
+            );
+        }
+        const syncGradientRows = () => {
+            const gradient = settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled) &&
+                settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled);
+            gradientRows.colorRow.visible = gradient;
+            gradientRows.directionRow.visible = gradient;
+        };
+        for (const key of [
+            HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
+            HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
+        ])
+            connectSettings(settings, `changed::${key}`, syncGradientRows);
+        syncGradientRows();
+
         const hoverGroup = addGroup({
             title: _('Hover Highlight'),
             description: _('Customize the hover and pressed highlight'),
@@ -208,45 +261,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             getKey: () => CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
         }, connectSettings);
         hoverGroup.add(hoverExpander);
-        const hoverRows = {add: row => hoverExpander.add_row(row)};
-        const hoverColorRow = addColorRow(
-            hoverRows,
-            settings,
-            {
-                key: CLASSIC_HIGHLIGHT_SETTINGS.hoverColor,
-                title: _('Hover Highlight Color'),
-            },
-            connectSettings
-        );
-        const pressedColorRow = addColorRow(
-            hoverRows,
-            settings,
-            {
-                key: CLASSIC_HIGHLIGHT_SETTINGS.pressedColor,
-                title: _('Pressed Highlight Color'),
-            },
-            connectSettings
-        );
-
-        const glassHoverColorRow = addColorRow(
-            hoverRows,
-            settings,
-            {
-                key: GLASS_HIGHLIGHT_SETTINGS.hoverColor,
-                title: _('Hover Highlight Color'),
-            },
-            connectSettings
-        );
-        const glassPressedColorRow = addColorRow(
-            hoverRows,
-            settings,
-            {
-                key: GLASS_HIGHLIGHT_SETTINGS.pressedColor,
-                title: _('Pressed Highlight Color'),
-            },
-            connectSettings
-        );
-
         const focusGroup = addGroup({
             title: _('Focused Application Highlight'),
             description: _('Customize the highlight for the focused application'),
@@ -263,24 +277,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             title: _('Use Icon Dominant Color'),
         });
         focusRows.add(focusDominantSwitch);
-        const focusColorRow = addColorRow(
-            focusRows,
-            settings,
-            {
-                key: CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
-                title: _('Custom Focus Highlight Color'),
-            },
-            connectSettings
-        );
-        const glassFocusColorRow = addColorRow(
-            focusRows,
-            settings,
-            {
-                key: GLASS_HIGHLIGHT_SETTINGS.focusColor,
-                title: _('Custom Focus Highlight Color'),
-            },
-            connectSettings
-        );
         const focusOpacityRow = addSliderRow(
             focusRows,
             settings,
@@ -303,20 +299,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             ])
                 row.subtitle = _('Switch to the Classic highlight style to use this setting');
         }
-
-        const syncStyleRows = () => {
-            const classic = settings.get_string('taskbar-highlight-style') ===
-                TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
-            for (const row of [hoverColorRow, pressedColorRow])
-                row.visible = classic;
-            focusColorRow.visible = classic &&
-                !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusDominant);
-            for (const row of [glassHoverColorRow, glassPressedColorRow, glassFocusColorRow])
-                row.visible = !classic;
-        };
-        for (const key of ['taskbar-highlight-style', CLASSIC_HIGHLIGHT_SETTINGS.focusDominant])
-            connectSettings(settings, `changed::${key}`, syncStyleRows);
-        syncStyleRows();
 
         const blurGroup = addGroup({
             title: _('Highlight Blur'),
@@ -354,8 +336,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             const sensitive = settings.get_boolean(
                 CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
             );
-            hoverColorRow.sensitive = isClassic;
-            pressedColorRow.sensitive = isClassic;
             borderRadiusRow.visible = sensitive ||
                 settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
             borderRadiusRow.sensitive = !windows10Theme;
@@ -373,7 +353,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         syncHoverSensitivity();
 
         focusDominantSwitch.sensitive = isClassic;
-        focusColorRow.sensitive = isClassic;
         focusOpacityRow.sensitive = isClassic;
     }
 

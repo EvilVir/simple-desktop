@@ -4,9 +4,12 @@
 import Cogl from 'gi://Cogl';
 
 import {preservePanelBlurRadiusStyle, syncPanelBlurCornerRadius} from '../integration/blurMyShellRuntime.js';
+import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {syncPanelBlurClasses} from './panelStyleClasses.js';
 import {dynamicTransparencyStyle, panelTransparencyOpacity} from './dynamicTransparency.js';
+
+export {gradientBackgroundStyle};
 
 const DARK_BORDER_COLOR = '255, 255, 255';
 const LIGHT_BORDER_COLOR = '0, 0, 0';
@@ -24,13 +27,6 @@ function panelBackgroundColor(settings, light) {
         return light ? '224, 229, 238' : '24, 24, 27';
 
     return colorComponents(settings.get_string('custom-panel-color'));
-}
-
-export function gradientBackgroundStyle(direction, start, end, priority = '') {
-    return `background-color: transparent${priority}; ` +
-        `background-gradient-direction: ${direction}${priority}; ` +
-        `background-gradient-start: ${start}${priority}; ` +
-        `background-gradient-end: ${end}${priority}; `;
 }
 
 export function panelBorderWidth(scale) {

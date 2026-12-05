@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {gradientBackgroundStyle} from './gradientStyle.js';
+
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
     GLASS: 'glass',
     CLASSIC: 'classic',
@@ -27,19 +29,19 @@ export const HIGHLIGHT_LENGTH_SETTING_KEYS = Object.freeze(
 
 export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     hoverEnabled: 'classic-highlight-appicon-hover',
-    hoverColor: 'classic-highlight-appicon-hover-background-color',
-    pressedColor: 'classic-highlight-appicon-pressed-background-color',
     borderRadius: 'classic-highlight-appicon-hover-border-radius',
     focusEnabled: 'classic-focus-highlight',
     focusDominant: 'classic-focus-highlight-dominant',
-    focusColor: 'classic-focus-highlight-color',
     focusOpacity: 'classic-focus-highlight-opacity',
 });
 
-export const GLASS_HIGHLIGHT_SETTINGS = Object.freeze({
-    hoverColor: 'glass-highlight-hover-color',
-    pressedColor: 'glass-highlight-pressed-color',
-    focusColor: 'glass-highlight-focus-color',
+export const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({
+    customEnabled: 'highlight-custom-color-enabled',
+    color: 'highlight-color',
+    gradientEnabled: 'highlight-gradient-enabled',
+    gradientColor: 'highlight-gradient-color',
+    gradientDirection: 'highlight-gradient-direction',
+    transparency: 'highlight-transparency',
 });
 
 export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
@@ -57,27 +59,26 @@ export function taskbarItemHighlightTest(settings) {
     return item => hover || focus && Boolean(item._taskbarFocused);
 }
 
-export function customClassicHighlightColorStyle(settings, key) {
-    if (!settings.get_user_value(key))
-        return '';
-
-    return `background-color: ${settings.get_string(key)};`;
-}
-
 export const CLASSIC_HIGHLIGHT_SETTING_KEYS = Object.freeze(
     Object.values(CLASSIC_HIGHLIGHT_SETTINGS)
 );
 
-export const GLASS_HIGHLIGHT_SETTING_KEYS = Object.freeze(
-    Object.values(GLASS_HIGHLIGHT_SETTINGS)
+export const HIGHLIGHT_APPEARANCE_SETTING_KEYS = Object.freeze(
+    Object.values(HIGHLIGHT_APPEARANCE_SETTINGS)
 );
 
+// Alpha of the pressed classic highlight as a multiple of the hover alpha,
+// taken from the stock classic highlight (0.18 against 0.1).
+const CLASSIC_PRESSED_LEVEL = 1.8;
+
 // Alpha of the gradient start, gradient end and border as multiples of the
-// alpha of the chosen colour, taken from the stock glass highlight.
+// hover alpha, taken from the stock glass highlight (0.16, 0.09 and 0.12 at
+// the stock 0.1).
 const GLASS_LEVELS = Object.freeze({
-    hover: [1, 9 / 16, 3 / 4],
-    focus: [1, 3 / 7, 11 / 14],
-    focusHover: [17 / 14, 9 / 14, 1],
+    hover: [1.6, 0.9, 1.2],
+    pressed: [2.8, 1.2, 2.2],
+    focus: [2.8, 1.2, 2.2],
+    focusHover: [3.4, 1.8, 2.8],
 });
 
 function parseCssColor(text) {
@@ -101,62 +102,93 @@ function parseCssColor(text) {
     return [channel(0), channel(1), channel(2), digits.length === 8 ? channel(3) / 255 : 1];
 }
 
-function glassColorStyle(settings, key, levels) {
-    if (!settings.get_user_value(key))
-        return '';
+// Returns null while the highlight keeps the stock look of the stylesheet.
+function customHighlight(settings) {
+    if (!settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled))
+        return null;
 
-    const color = parseCssColor(settings.get_string(key));
+    const color = parseCssColor(
+        settings.get_string(HIGHLIGHT_APPEARANCE_SETTINGS.color)
+    );
     if (!color)
-        return '';
+        return null;
 
-    const [red, green, blue, alpha] = color;
-    const tint = level =>
-        `rgba(${red}, ${green}, ${blue}, ${Math.min(1, alpha * level).toFixed(3)})`;
-    return 'background-gradient-direction: vertical; ' +
-        `background-gradient-start: ${tint(levels[0])}; ` +
-        `background-gradient-end: ${tint(levels[1])}; ` +
-        `border-color: ${tint(levels[2])};`;
+    const second = settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled)
+        ? parseCssColor(settings.get_string(HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor))
+        : null;
+    const transparency = Math.min(
+        100,
+        Math.max(0, settings.get_int(HIGHLIGHT_APPEARANCE_SETTINGS.transparency))
+    );
+    return {
+        color,
+        second,
+        direction: settings.get_string(HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection),
+        opacity: 1 - transparency / 100,
+    };
 }
 
-// Returns an empty string while the colour that applies to the state is not
-// customised, so the stylesheet keeps drawing the stock glass highlight.
+function rgba([red, green, blue, alpha], level) {
+    return `rgba(${red}, ${green}, ${blue}, ${Math.min(1, alpha * level).toFixed(3)})`;
+}
+
+// The focused classic highlight ignores the transparency because the Focus
+// Highlight Opacity row already sets how strong it is.
+export function customClassicHighlightStyle(settings, state) {
+    const highlight = customHighlight(settings);
+    if (!highlight)
+        return '';
+
+    const level = {
+        hover: highlight.opacity,
+        pressed: highlight.opacity * CLASSIC_PRESSED_LEVEL,
+        focus: 1,
+    }[state];
+    if (highlight.second) {
+        return gradientBackgroundStyle(
+            highlight.direction,
+            rgba(highlight.color, level),
+            rgba(highlight.second, level)
+        );
+    }
+
+    return `background-color: ${rgba(highlight.color, level)};`;
+}
+
+function glassStyle(highlight, [start, end, border]) {
+    const {color, second, direction, opacity} = highlight;
+    return (second ? `background-gradient-direction: ${direction}; ` : '') +
+        `background-gradient-start: ${rgba(color, opacity * start)}; ` +
+        `background-gradient-end: ${rgba(second ?? color, opacity * end)}; ` +
+        `border-color: ${rgba(color, opacity * border)};`;
+}
+
+// Returns an empty string while the highlight is not customised, so the
+// stylesheet keeps drawing the stock glass highlight.
 export function customGlassHighlightStyle(settings, {hovered, focused, pressed = false}) {
-    if (pressed) {
-        const style = glassColorStyle(
-            settings,
-            GLASS_HIGHLIGHT_SETTINGS.pressedColor,
-            GLASS_LEVELS.hover
-        );
-        if (style)
-            return style;
-    }
-    if (focused) {
-        return glassColorStyle(
-            settings,
-            GLASS_HIGHLIGHT_SETTINGS.focusColor,
-            hovered ? GLASS_LEVELS.focusHover : GLASS_LEVELS.focus
-        );
-    }
-    if (hovered) {
-        return glassColorStyle(
-            settings,
-            GLASS_HIGHLIGHT_SETTINGS.hoverColor,
-            GLASS_LEVELS.hover
-        );
-    }
+    const highlight = customHighlight(settings);
+    if (!highlight)
+        return '';
+
+    if (pressed)
+        return glassStyle(highlight, GLASS_LEVELS.pressed);
+    if (focused)
+        return glassStyle(highlight, hovered ? GLASS_LEVELS.focusHover : GLASS_LEVELS.focus);
+    if (hovered)
+        return glassStyle(highlight, GLASS_LEVELS.hover);
     return '';
 }
 
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
-    ...GLASS_HIGHLIGHT_SETTING_KEYS,
+    ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
 ]);
 
 export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
     ...HIGHLIGHT_LENGTH_SETTING_KEYS,
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
-    ...GLASS_HIGHLIGHT_SETTING_KEYS,
+    ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     ...HIGHLIGHT_BLUR_SETTING_KEYS,
 ]);

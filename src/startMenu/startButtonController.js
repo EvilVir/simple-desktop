@@ -37,7 +37,7 @@ import {
     HIGHLIGHT_SIZE_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
-    customClassicHighlightColorStyle,
+    customClassicHighlightStyle,
     customGlassHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
@@ -752,13 +752,10 @@ export class StartButtonController {
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * this._highlightRenderScale;
         const pressed = this.actor.pressed || this.actor.checked;
-        const colorKey = pressed
-            ? CLASSIC_HIGHLIGHT_SETTINGS.pressedColor
-            : CLASSIC_HIGHLIGHT_SETTINGS.hoverColor;
         this._classicHover.set_style(
-            `${customClassicHighlightColorStyle(
+            `${customClassicHighlightStyle(
                 this._settings,
-                colorKey
+                pressed ? 'pressed' : 'hover'
             )}border-radius: ${radius}px;`
         );
         setStylePseudoClass(this._classicHover, 'active', pressed);
