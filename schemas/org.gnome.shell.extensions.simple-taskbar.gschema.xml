@@ -1633,6 +1633,11 @@
       <default>8</default>
       <summary>Distance in pixels between the folder icon and its popup</summary>
     </key>
+    <key name="app-folder-popup-columns" type="i">
+      <range min="0" max="12"/>
+      <default>0</default>
+      <summary>Number of columns in the grid folder popup, 0 for automatic</summary>
+    </key>
     <key name="app-folder-popup-icon-size" type="i">
       <range min="50" max="200"/>
       <default>100</default>

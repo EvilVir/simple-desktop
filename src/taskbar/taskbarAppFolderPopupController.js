@@ -27,6 +27,7 @@ import {panelUsesLightTheme} from '../themeUtils.js';
 const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-layout',
     'app-folder-popup-gap',
+    'app-folder-popup-columns',
     'app-folder-popup-icon-size',
     'app-folder-popup-highlight-enabled',
     'app-folder-popup-hover-zoom-enabled',
@@ -722,10 +723,10 @@ export class TaskbarAppFolderPopupController {
             return;
         }
 
-        this._arrangeGrid(surface, Math.min(
-            GRID_MAX_COLUMNS,
-            Math.ceil(Math.sqrt(cells.length))
-        ));
+        const customColumns = this._settings.get_int('app-folder-popup-columns');
+        this._arrangeGrid(surface, customColumns > 0
+            ? Math.min(customColumns, cells.length)
+            : Math.min(GRID_MAX_COLUMNS, Math.ceil(Math.sqrt(cells.length))));
         this._sizeMemberHolders(surface);
         if (!surface.showAppNames)
             return;

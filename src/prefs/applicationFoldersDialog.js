@@ -52,6 +52,7 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-animation',
     'app-folder-popup-animation-duration',
     'app-folder-popup-gap',
+    'app-folder-popup-columns',
     'app-folder-popup-icon-size',
     'app-folder-popup-highlight-enabled',
     'app-folder-popup-hover-zoom-enabled',
@@ -364,6 +365,20 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
                 {value: 'list', label: _('List')},
             ],
         }, connectSettings);
+        const columnsRow = addSliderRow(layoutGroup, settings, {
+            key: 'app-folder-popup-columns',
+            title: _('Grid Columns'),
+            subtitle: _('Number of columns in the grid layout, 0 for automatic'),
+            lower: 0,
+            upper: 12,
+            format: value => value === 0 ? _('Automatic') : `${value}`,
+        }, connectSettings);
+        const syncColumnsSensitivity = () => {
+            columnsRow.sensitive =
+                settings.get_string('app-folder-popup-layout') === 'grid';
+        };
+        connectSettings(settings, 'changed::app-folder-popup-layout', syncColumnsSensitivity);
+        syncColumnsSensitivity();
         addSliderRow(layoutGroup, settings, {
             key: 'app-folder-popup-icon-size',
             title: _('Icon Size'),
