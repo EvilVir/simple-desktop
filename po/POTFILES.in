@@ -84,4 +84,5 @@ src/startMenu/startMenuPinnedViewController.js
 src/prefs/startMenuAppearanceGroup.js
 src/prefs/startMenuFoldersGroup.js
 src/prefs/startMenuKeybindingsGroup.js
+src/prefs/windowAttentionDialog.js
 src/startMenu/startButtonMenuController.js

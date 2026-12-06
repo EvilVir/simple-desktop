@@ -237,6 +237,8 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Notification badges** showing unread counts on application icons, with adjustable size and a choice of corner
 - **Progress bars** for file transfers and installations reported by supported applications,
   with running-indicator or custom colours and automatic or manual thickness; disabled by default
+- **Window attention** — when a window asks for attention, keep GNOME's notification (the default), focus the window,
+  or mark its icon with a glow, fill or underline and a bounce, squeeze, shake, pulse or wiggle that repeats a chosen number of times
 - **Overflow** — a *Taskbar Flyout* or *Application List* popup for what does not fit. Dragging works across visible and overflow entries, and the popup stays open while dragging
 - **Scrolling taskbar** when overflow is off, moving through applications instead of switching workspaces
 - **Pinned launchers** — keep favourites as launchers and show their windows separately

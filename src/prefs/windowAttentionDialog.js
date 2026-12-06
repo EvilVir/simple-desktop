@@ -1,0 +1,195 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import GObject from 'gi://GObject';
+
+import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+import {
+    WINDOW_ATTENTION_ACTION,
+    WINDOW_ATTENTION_ANIMATION,
+    WINDOW_ATTENTION_HIGHLIGHT_STYLE,
+    WINDOW_ATTENTION_SETTING_KEYS,
+    WINDOW_ATTENTION_SETTINGS,
+} from '../shared/windowAttentionSettings.js';
+import {
+    addColorRow,
+    addComboRow,
+    createPreferencesDialogButton,
+    createSwitchExpanderRow,
+    PreferencesOptionsDialog,
+} from './preferencesWidgets.js';
+import {addSliderRow} from './sliderRow.js';
+
+export function createWindowAttentionOptionsButton(settings) {
+    return createPreferencesDialogButton(
+        settings,
+        _('Window Attention'),
+        WindowAttentionDialog
+    );
+}
+
+const WindowAttentionDialog = GObject.registerClass(
+class WindowAttentionDialog extends PreferencesOptionsDialog {
+    constructor({settings, parent}) {
+        super({
+            settings,
+            parent,
+            title: _('Window Attention'),
+            width: 640,
+            height: 680,
+        });
+
+        const {addGroup, connectSettings} = this._dialogContent;
+
+        const actionGroup = addGroup({
+            title: _('Behavior'),
+            description: _(
+                'Applications can ask for attention, for example when a message arrives or a task finishes'
+            ),
+        });
+        addComboRow(
+            actionGroup,
+            settings,
+            {
+                key: WINDOW_ATTENTION_SETTINGS.action,
+                title: _('When a Window Wants Attention'),
+                subtitle: _('A window that was just opened is always focused, and the application in use is left alone'),
+                choices: [
+                    {value: WINDOW_ATTENTION_ACTION.NOTIFY, label: _('Show a Notification')},
+                    {value: WINDOW_ATTENTION_ACTION.FOCUS, label: _('Focus the Window')},
+                    {value: WINDOW_ATTENTION_ACTION.MARK, label: _('Mark the Taskbar Icon')},
+                ],
+            },
+            connectSettings
+        );
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Mark the icon until its window is focused'),
+        });
+        const highlightExpander = createSwitchExpanderRow(settings, {
+            title: _('Highlight the Icon'),
+            getKey: () => WINDOW_ATTENTION_SETTINGS.highlightEnabled,
+        }, connectSettings);
+        highlightGroup.add(highlightExpander);
+        const highlightRows = {add: row => highlightExpander.add_row(row)};
+        addComboRow(
+            highlightRows,
+            settings,
+            {
+                key: WINDOW_ATTENTION_SETTINGS.highlightStyle,
+                title: _('Highlight Style'),
+                choices: [
+                    {value: WINDOW_ATTENTION_HIGHLIGHT_STYLE.GLOW, label: _('Glow')},
+                    {value: WINDOW_ATTENTION_HIGHLIGHT_STYLE.FILL, label: _('Background Fill')},
+                    {value: WINDOW_ATTENTION_HIGHLIGHT_STYLE.UNDERLINE, label: _('Underline')},
+                ],
+            },
+            connectSettings
+        );
+        addColorRow(highlightRows, settings, {
+            key: WINDOW_ATTENTION_SETTINGS.highlightColor,
+            title: _('Highlight Color'),
+        }, connectSettings);
+        addSliderRow(
+            highlightRows,
+            settings,
+            {
+                key: WINDOW_ATTENTION_SETTINGS.highlightOpacity,
+                unit: '%',
+                title: _('Highlight Opacity'),
+                subtitle: _('Opacity percentage'),
+                lower: 10,
+                upper: 100,
+                step: 5,
+            },
+            connectSettings
+        );
+
+        const animationGroup = addGroup({
+            title: _('Animation'),
+            description: _('Move the icon to catch your eye'),
+        });
+        addComboRow(
+            animationGroup,
+            settings,
+            {
+                key: WINDOW_ATTENTION_SETTINGS.animation,
+                title: _('Animation'),
+                subtitle: _('Animations are skipped when animations are turned off in GNOME'),
+                choices: [
+                    {value: WINDOW_ATTENTION_ANIMATION.NONE, label: _('None')},
+                    {value: WINDOW_ATTENTION_ANIMATION.BOUNCE, label: _('Bounce')},
+                    {value: WINDOW_ATTENTION_ANIMATION.SQUEEZE, label: _('Squeeze')},
+                    {value: WINDOW_ATTENTION_ANIMATION.SHAKE, label: _('Shake')},
+                    {value: WINDOW_ATTENTION_ANIMATION.PULSE, label: _('Pulse')},
+                    {value: WINDOW_ATTENTION_ANIMATION.WIGGLE, label: _('Wiggle')},
+                ],
+            },
+            connectSettings
+        );
+        const motionRows = [
+            addSliderRow(
+                animationGroup,
+                settings,
+                {
+                    key: WINDOW_ATTENTION_SETTINGS.repeatCount,
+                    unit: '',
+                    title: _('Repeat'),
+                    subtitle: _('How many times the animation plays'),
+                    lower: 0,
+                    upper: 10,
+                    format: value => value === 0 ? _('Until Focused') : `${value}`,
+                },
+                connectSettings
+            ),
+            addSliderRow(
+                animationGroup,
+                settings,
+                {
+                    key: WINDOW_ATTENTION_SETTINGS.repeatInterval,
+                    unit: 's',
+                    title: _('Interval Between Repeats'),
+                    subtitle: _('Seconds between two plays of the animation'),
+                    lower: 1,
+                    upper: 30,
+                },
+                connectSettings
+            ),
+            addSliderRow(
+                animationGroup,
+                settings,
+                {
+                    key: WINDOW_ATTENTION_SETTINGS.animationSpeed,
+                    unit: '%',
+                    title: _('Animation Speed'),
+                    subtitle: _('Percentage of the normal speed'),
+                    lower: 50,
+                    upper: 200,
+                    step: 5,
+                },
+                connectSettings
+            ),
+        ];
+
+        const syncSensitivity = () => {
+            const marking = settings.get_string(WINDOW_ATTENTION_SETTINGS.action) ===
+                WINDOW_ATTENTION_ACTION.MARK;
+            highlightGroup.sensitive = marking;
+            animationGroup.sensitive = marking;
+            const animated = settings.get_string(WINDOW_ATTENTION_SETTINGS.animation) !==
+                WINDOW_ATTENTION_ANIMATION.NONE;
+            for (const row of motionRows)
+                row.sensitive = animated;
+        };
+        for (const key of [WINDOW_ATTENTION_SETTINGS.action, WINDOW_ATTENTION_SETTINGS.animation])
+            connectSettings(settings, `changed::${key}`, syncSensitivity);
+        syncSensitivity();
+    }
+
+    _resetKeys() {
+        return WINDOW_ATTENTION_SETTING_KEYS;
+    }
+}
+);

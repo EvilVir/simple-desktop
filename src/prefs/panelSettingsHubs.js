@@ -4,6 +4,7 @@
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {createApplicationFoldersOptionsButton} from './applicationFoldersDialog.js';
+import {createWindowAttentionOptionsButton} from './windowAttentionDialog.js';
 import {addSettingsHub} from './settingsSubpage.js';
 
 function panelHubSections({panelTitle, itemsTitle, autoHideSubtitle, settings}) {
@@ -87,6 +88,13 @@ function panelHubSections({panelTitle, itemsTitle, autoHideSubtitle, settings}) 
                     title: _('Scrolling, Menus, and Monitors'),
                     subtitle: _('Scroll actions, menus, notifications, and multiple monitors'),
                     iconName: 'preferences-desktop-multitasking-symbolic',
+                },
+                {
+                    id: 'attention',
+                    title: _('Window Attention'),
+                    subtitle: _('What happens when a window wants attention'),
+                    iconName: 'preferences-system-notifications-symbolic',
+                    dialogButton: createWindowAttentionOptionsButton(settings),
                 },
             ],
         },
