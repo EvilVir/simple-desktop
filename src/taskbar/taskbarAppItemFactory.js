@@ -171,7 +171,19 @@ export class TaskbarAppItemFactory {
             reactive: false,
         });
         attentionMark.set_pivot_point(0, 0);
-        glassHost.add_child(attentionMark);
+        // A clone paints the opacity of its source itself, so the mark is
+        // mirrored through this holder to keep its own opacity.
+        const attentionHost = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
+            reactive: false,
+            clip_to_allocation: false,
+        });
+        attentionHost.add_constraint(new Clutter.BindConstraint({
+            source: glassHost,
+            coordinate: Clutter.BindCoordinate.SIZE,
+        }));
+        attentionHost.add_child(attentionMark);
+        glassHost.add_child(attentionHost);
         new HighlightBlur({
             settings: this._settings,
             targets: [glass, classicHover, classicFocus],
@@ -332,6 +344,7 @@ export class TaskbarAppItemFactory {
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
             _taskbarAttentionMark: attentionMark,
+            _taskbarAttentionHost: attentionHost,
             _taskbarIndicator: indicator,
             _taskbarIndicatorHost: indicatorHost,
             _taskbarFocused: false,
