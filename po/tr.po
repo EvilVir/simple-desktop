@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 03:50+0100\n"
+"POT-Creation-Date: 2026-12-06 20:15+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -40,13 +40,13 @@ msgstr "Orta"
 msgid "Right"
 msgstr "Sağ"
 
-#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:98
-#: src/taskbar/taskbarAppMenu.js:227
+#: prefs.js:60 src/prefs/panelModeGroup.js:92
+#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:227
 msgid "Taskbar"
 msgstr "Görev çubuğu"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:115 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:123 src/taskbar/taskbarAppMenu.js:227
 msgid "Dock"
 msgstr "Dock"
 
@@ -371,7 +371,7 @@ msgstr "Klasör Menüsü"
 msgid "Nothing"
 msgstr "Hiçbir Şey"
 
-#: src/prefs/applicationFoldersDialog.js:165 src/prefs/panelSettingsHubs.js:45
+#: src/prefs/applicationFoldersDialog.js:165 src/prefs/panelSettingsHubs.js:46
 msgid "Folders"
 msgstr "Klasörler"
 
@@ -514,6 +514,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
+#: src/prefs/windowAttentionDialog.js:122
 msgid "None"
 msgstr "Yok"
 
@@ -1125,7 +1126,7 @@ msgstr "Sabitlenmiş Uygulama Ayırıcısını Göster"
 msgid "Show a line between pinned and running applications"
 msgstr "Sabitlenmiş ve çalışan uygulamalar arasında bir çizgi göster"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:64
+#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:65
 msgid "Running Indicators"
 msgstr "Çalışan Uygulama Göstergeleri"
 
@@ -1348,6 +1349,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME Başlatma Yakınlaştırması"
 
 #: src/prefs/applicationInteractionGroup.js:53
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Bounce"
 msgstr "Zıplama"
 
@@ -1388,10 +1390,12 @@ msgid "Zoom Out & Fade"
 msgstr "Uzaklaş ve Soluklaş"
 
 #: src/prefs/applicationInteractionGroup.js:93
+#: src/prefs/windowAttentionDialog.js:124
 msgid "Squeeze"
 msgstr "Sıkma"
 
 #: src/prefs/applicationInteractionGroup.js:97
+#: src/prefs/windowAttentionDialog.js:84
 msgid "Glow"
 msgstr "Parlama"
 
@@ -1408,6 +1412,7 @@ msgid "Swing"
 msgstr "Sallanma"
 
 #: src/prefs/applicationInteractionGroup.js:113
+#: src/prefs/windowAttentionDialog.js:125
 msgid "Shake"
 msgstr "Titreme"
 
@@ -1707,6 +1712,7 @@ msgstr "Panel boyunca uzunluk (piksel)"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/windowAttentionDialog.js:93
 msgid "Highlight Color"
 msgstr "Vurgulama Rengi"
 
@@ -1752,6 +1758,7 @@ msgstr "Basılı Vurgu Opaklığı"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
+#: src/prefs/windowAttentionDialog.js:102
 msgid "Opacity percentage"
 msgstr "Opaklık yüzdesi"
 
@@ -2329,7 +2336,7 @@ msgstr "İşaretçi ekran kenarına ulaştığında Dock'u göster"
 msgid "Dock Auto-hide and Window Dodge"
 msgstr "Dock Otomatik Gizleme ve Pencerelerden Kaçınma"
 
-#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:117
+#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:125
 msgid "Choose when the Dock hides and how it is revealed"
 msgstr "Dock'un ne zaman gizleneceğini ve nasıl gösterileceğini seç"
 
@@ -2953,7 +2960,7 @@ msgstr "Orta Öğeler"
 msgid "Right Items"
 msgstr "Sağ Öğeler"
 
-#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:99
+#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:107
 msgid "Taskbar Items"
 msgstr "Görev Çubuğu Öğeleri"
 
@@ -3095,7 +3102,7 @@ msgid "GNOME workspace overview button"
 msgstr "GNOME çalışma alanı genel bakış düğmesi"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:881
+#: src/prefs/panelSettingsHubs.js:36 src/startMenu/startButtonController.js:881
 msgid "Applications"
 msgstr "Uygulamalar"
 
@@ -3538,7 +3545,8 @@ msgstr "Rezerv (piksel)"
 msgid "Show Desktop Button Options"
 msgstr "Masaüstünü Göster Düğmesi Seçenekleri"
 
-#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:77
+#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:78
+#: src/prefs/windowAttentionDialog.js:46
 msgid "Behavior"
 msgstr "Davranış"
 
@@ -3556,7 +3564,7 @@ msgstr ""
 "Bir sonraki tıklama diğerlerini geri yüklemek yerine görünür pencereleri "
 "gizler."
 
-#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:22
+#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:23
 msgid "Appearance"
 msgstr "Görünüm"
 
@@ -3949,7 +3957,7 @@ msgstr "İşaretçi ekran kenarına ulaştığında görev çubuğunu göster"
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr "Görev Çubuğu Otomatik Gizleme ve Pencerelerden Kaçınma"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:100
+#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:108
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "Görev çubuğunun ne zaman gizleneceğini ve nasıl gösterileceğini seç"
 
@@ -4339,87 +4347,96 @@ msgstr "Super+E, Dosya Yöneticisini Açar"
 msgid "Open your home folder with the system’s default file manager"
 msgstr "Ev klasörünüzü sistemin varsayılan dosya yöneticisiyle aç"
 
-#: src/prefs/panelSettingsHubs.js:16
+#: src/prefs/panelSettingsHubs.js:17
 msgid "Size and Position"
 msgstr "Boyut ve Konum"
 
-#: src/prefs/panelSettingsHubs.js:17
+#: src/prefs/panelSettingsHubs.js:18
 msgid "Thickness, length, and screen edge"
 msgstr "Kalınlık, uzunluk ve ekran kenarı"
 
-#: src/prefs/panelSettingsHubs.js:23
+#: src/prefs/panelSettingsHubs.js:24
 msgid "Theme, colours, transparency, and borders"
 msgstr "Tema, renkler, saydamlık ve kenarlıklar"
 
-#: src/prefs/panelSettingsHubs.js:29
+#: src/prefs/panelSettingsHubs.js:30
 msgid "Order, visibility, and spacing of items"
 msgstr "Öğelerin sırası, görünürlüğü ve aralığı"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:40
 msgid "Application Icons"
 msgstr "Uygulama Simgeleri"
 
-#: src/prefs/panelSettingsHubs.js:40
+#: src/prefs/panelSettingsHubs.js:41
 msgid "Size, spacing, grouping, and overflow"
 msgstr "Boyut, aralık, gruplama ve taşma"
 
-#: src/prefs/panelSettingsHubs.js:46
+#: src/prefs/panelSettingsHubs.js:47
 msgid "Group applications into folders"
 msgstr "Uygulamaları klasörlerde grupla"
 
-#: src/prefs/panelSettingsHubs.js:52
+#: src/prefs/panelSettingsHubs.js:53
 msgid "Clicking, Scrolling and Hovering"
 msgstr "Tıklama, Kaydırma ve Üzerine Gelme"
 
-#: src/prefs/panelSettingsHubs.js:53
+#: src/prefs/panelSettingsHubs.js:54
 msgid ""
 "Click, scroll and hover actions for application icons, and window previews"
 msgstr ""
 "Uygulama simgeleri ve pencere önizlemeleri için tıklama, kaydırma ve üzerine "
 "gelme eylemleri"
 
-#: src/prefs/panelSettingsHubs.js:58
+#: src/prefs/panelSettingsHubs.js:59
 msgid "Animations"
 msgstr "Animasyonlar"
 
-#: src/prefs/panelSettingsHubs.js:59
+#: src/prefs/panelSettingsHubs.js:60
 msgid "Click, hover and window minimize animations"
 msgstr "Tıklama, üzerine gelme ve pencere küçültme animasyonları"
 
-#: src/prefs/panelSettingsHubs.js:65
+#: src/prefs/panelSettingsHubs.js:66
 msgid "Position, style, size, and colours"
 msgstr "Konum, stil, boyut ve renkler"
 
-#: src/prefs/panelSettingsHubs.js:70
+#: src/prefs/panelSettingsHubs.js:71
 msgid "Locations"
 msgstr "Konumlar"
 
-#: src/prefs/panelSettingsHubs.js:71
+#: src/prefs/panelSettingsHubs.js:72
 msgid "Folders, drives, and Trash"
 msgstr "Klasörler, sürücüler ve Çöp Kutusu"
 
-#: src/prefs/panelSettingsHubs.js:81
+#: src/prefs/panelSettingsHubs.js:82
 msgid "Auto-hide and Dodge"
 msgstr "Otomatik Gizleme ve Kaçınma"
 
-#: src/prefs/panelSettingsHubs.js:87
+#: src/prefs/panelSettingsHubs.js:88
 msgid "Scrolling, Menus, and Monitors"
 msgstr "Kaydırma, Menüler ve Monitörler"
 
-#: src/prefs/panelSettingsHubs.js:88
+#: src/prefs/panelSettingsHubs.js:89
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Kaydırma eylemleri, menüler, bildirimler ve birden fazla monitör"
 
-#: src/prefs/panelSettingsHubs.js:116
+#: src/prefs/panelSettingsHubs.js:94 src/prefs/windowAttentionDialog.js:27
+#: src/prefs/windowAttentionDialog.js:38
+msgid "Window Attention"
+msgstr "Pencere Dikkat İstekleri"
+
+#: src/prefs/panelSettingsHubs.js:95
+msgid "What happens when a window wants attention"
+msgstr "Bir pencere dikkat istediğinde ne olacağı"
+
+#: src/prefs/panelSettingsHubs.js:124
 msgid "Dock Items"
 msgstr "Dock Öğeleri"
 
-#: src/prefs/panelSettingsHubs.js:126
+#: src/prefs/panelSettingsHubs.js:134
 msgid "Select Dock Mode in General to use these settings."
 msgstr "Bu ayarları kullanmak için Genel bölümünden Dock Modu'nu seç."
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:210
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:212
 msgid "Folder"
 msgstr "Klasör"
 
@@ -4669,14 +4686,14 @@ msgstr "Çöp Kutusu"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1095
+#: src/taskbar/windowPreviewController.js:1107
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Adsız Pencere"
 
-#: src/taskbar/taskbarAppearanceController.js:777
-#: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
+#: src/taskbar/taskbarAppearanceController.js:780
+#: src/taskbar/taskbarController.js:1688 src/taskbar/taskbarController.js:1690
 msgid "running"
 msgstr "çalışıyor"
 
@@ -4797,7 +4814,7 @@ msgstr "Soldaki Çalışma Alanına Taşı"
 msgid "Move to Workspace on the Right"
 msgstr "Sağdaki Çalışma Alanına Taşı"
 
-#: src/taskbar/windowPreviewController.js:1166
+#: src/taskbar/windowPreviewController.js:1178
 msgid "Close Window"
 msgstr "Pencereyi Kapat"
 
@@ -5015,6 +5032,115 @@ msgid ""
 msgstr ""
 "GNOME giriş kaynağı değiştirme aynı kısayolu kullanıyorsa, Spotlight açıkken "
 "bu kısayolu devralır"
+
+#: src/prefs/windowAttentionDialog.js:48
+msgid ""
+"Applications can ask for attention, for example when a message arrives or a "
+"task finishes"
+msgstr ""
+"Uygulamalar, örneğin bir ileti geldiğinde veya bir görev bittiğinde "
+"dikkat isteyebilir"
+
+#: src/prefs/windowAttentionDialog.js:56
+msgid "When a Window Wants Attention"
+msgstr "Bir Pencere Dikkat İstediğinde"
+
+#: src/prefs/windowAttentionDialog.js:57
+msgid ""
+"A window that was just opened is always focused, and the application in use "
+"is left alone"
+msgstr ""
+"Yeni açılan pencere her zaman odaklanır, kullanılan uygulamaya "
+"dokunulmaz"
+
+#: src/prefs/windowAttentionDialog.js:59
+msgid "Show a Notification"
+msgstr "Bildirim Göster"
+
+#: src/prefs/windowAttentionDialog.js:60
+msgid "Focus the Window"
+msgstr "Pencereye Odaklan"
+
+#: src/prefs/windowAttentionDialog.js:61
+msgid "Mark the Taskbar Icon"
+msgstr "Görev Çubuğu Simgesini İşaretle"
+
+#: src/prefs/windowAttentionDialog.js:68
+msgid "Highlight"
+msgstr "Vurgulama"
+
+#: src/prefs/windowAttentionDialog.js:69
+msgid "Mark the icon until its window is focused"
+msgstr "Pencere odaklanana kadar simgeyi işaretle"
+
+#: src/prefs/windowAttentionDialog.js:72
+msgid "Highlight the Icon"
+msgstr "Simgeyi Vurgula"
+
+#: src/prefs/windowAttentionDialog.js:82
+msgid "Highlight Style"
+msgstr "Vurgulama Stili"
+
+#: src/prefs/windowAttentionDialog.js:85
+msgid "Background Fill"
+msgstr "Arka Plan Dolgusu"
+
+#: src/prefs/windowAttentionDialog.js:86
+msgid "Underline"
+msgstr "Altı Çizili"
+
+#: src/prefs/windowAttentionDialog.js:101
+msgid "Highlight Opacity"
+msgstr "Vurgulama Opaklığı"
+
+#: src/prefs/windowAttentionDialog.js:111
+#: src/prefs/windowAttentionDialog.js:119
+msgid "Animation"
+msgstr "Animasyon"
+
+#: src/prefs/windowAttentionDialog.js:112
+msgid "Move the icon to catch your eye"
+msgstr "Dikkat çekmek için simgeyi hareket ettirir"
+
+#: src/prefs/windowAttentionDialog.js:120
+msgid "Animations are skipped when animations are turned off in GNOME"
+msgstr "GNOME’da animasyonlar kapalıysa animasyonlar atlanır"
+
+#: src/prefs/windowAttentionDialog.js:126
+msgid "Pulse"
+msgstr "Nabız"
+
+#: src/prefs/windowAttentionDialog.js:127
+msgid "Wiggle"
+msgstr "Sallanma"
+
+#: src/prefs/windowAttentionDialog.js:139
+msgid "Repeat"
+msgstr "Tekrar"
+
+#: src/prefs/windowAttentionDialog.js:140
+msgid "How many times the animation plays"
+msgstr "Animasyonun kaç kez oynatılacağı"
+
+#: src/prefs/windowAttentionDialog.js:143
+msgid "Until Focused"
+msgstr "Odaklanana kadar"
+
+#: src/prefs/windowAttentionDialog.js:153
+msgid "Interval Between Repeats"
+msgstr "Tekrarlar Arasındaki Aralık"
+
+#: src/prefs/windowAttentionDialog.js:154
+msgid "Seconds between two plays of the animation"
+msgstr "Animasyonun iki oynatımı arasındaki saniye"
+
+#: src/prefs/windowAttentionDialog.js:166
+msgid "Animation Speed"
+msgstr "Animasyon Hızı"
+
+#: src/prefs/windowAttentionDialog.js:167
+msgid "Percentage of the normal speed"
+msgstr "Normal hızın yüzdesi"
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"

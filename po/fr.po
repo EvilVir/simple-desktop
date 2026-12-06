@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 03:50+0100\n"
+"POT-Creation-Date: 2026-12-06 20:15+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -42,13 +42,13 @@ msgstr "Centre"
 msgid "Right"
 msgstr "Droite"
 
-#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:98
-#: src/taskbar/taskbarAppMenu.js:227
+#: prefs.js:60 src/prefs/panelModeGroup.js:92
+#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:227
 msgid "Taskbar"
 msgstr "Barre des tâches"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:115 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:123 src/taskbar/taskbarAppMenu.js:227
 msgid "Dock"
 msgstr "Dock"
 
@@ -377,7 +377,7 @@ msgstr "Menu Dossier"
 msgid "Nothing"
 msgstr "Rien"
 
-#: src/prefs/applicationFoldersDialog.js:165 src/prefs/panelSettingsHubs.js:45
+#: src/prefs/applicationFoldersDialog.js:165 src/prefs/panelSettingsHubs.js:46
 msgid "Folders"
 msgstr "Dossiers"
 
@@ -523,6 +523,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
+#: src/prefs/windowAttentionDialog.js:122
 msgid "None"
 msgstr "Aucune"
 
@@ -1147,7 +1148,7 @@ msgid "Show a line between pinned and running applications"
 msgstr ""
 "Afficher une ligne entre les applications épinglées et en cours d’exécution"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:64
+#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:65
 msgid "Running Indicators"
 msgstr "Indicateurs d’exécution"
 
@@ -1387,6 +1388,7 @@ msgid "GNOME Launch Zoom"
 msgstr "Zoom de lancement GNOME"
 
 #: src/prefs/applicationInteractionGroup.js:53
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Bounce"
 msgstr "Rebond"
 
@@ -1427,10 +1429,12 @@ msgid "Zoom Out & Fade"
 msgstr "Zoom arrière et fondu"
 
 #: src/prefs/applicationInteractionGroup.js:93
+#: src/prefs/windowAttentionDialog.js:124
 msgid "Squeeze"
 msgstr "Compression"
 
 #: src/prefs/applicationInteractionGroup.js:97
+#: src/prefs/windowAttentionDialog.js:84
 msgid "Glow"
 msgstr "Lueur"
 
@@ -1447,6 +1451,7 @@ msgid "Swing"
 msgstr "Balancement"
 
 #: src/prefs/applicationInteractionGroup.js:113
+#: src/prefs/windowAttentionDialog.js:125
 msgid "Shake"
 msgstr "Secousse"
 
@@ -1755,6 +1760,7 @@ msgstr "Taille le long du panneau en pixels"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/windowAttentionDialog.js:93
 msgid "Highlight Color"
 msgstr "Couleur de surbrillance"
 
@@ -1800,6 +1806,7 @@ msgstr "Opacité de la surbrillance au clic"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
+#: src/prefs/windowAttentionDialog.js:102
 msgid "Opacity percentage"
 msgstr "Pourcentage d’opacité"
 
@@ -2399,7 +2406,7 @@ msgstr "Afficher le dock lorsque le curseur atteint le bord de l’écran"
 msgid "Dock Auto-hide and Window Dodge"
 msgstr "Masquage automatique et évitement des fenêtres du Dock"
 
-#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:117
+#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:125
 msgid "Choose when the Dock hides and how it is revealed"
 msgstr "Choisir quand le Dock se masque et comment il réapparaît"
 
@@ -3048,7 +3055,7 @@ msgstr "Éléments au centre"
 msgid "Right Items"
 msgstr "Éléments à droite"
 
-#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:99
+#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:107
 msgid "Taskbar Items"
 msgstr "Éléments de la barre des tâches"
 
@@ -3199,7 +3206,7 @@ msgid "GNOME workspace overview button"
 msgstr "Bouton de l’aperçu des espaces de travail GNOME"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:881
+#: src/prefs/panelSettingsHubs.js:36 src/startMenu/startButtonController.js:881
 msgid "Applications"
 msgstr "Applications"
 
@@ -3653,7 +3660,8 @@ msgstr "Espace en pixels"
 msgid "Show Desktop Button Options"
 msgstr "Options du bouton Afficher le bureau"
 
-#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:77
+#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:78
+#: src/prefs/windowAttentionDialog.js:46
 msgid "Behavior"
 msgstr "Comportement"
 
@@ -3670,7 +3678,7 @@ msgid "The next click hides visible windows instead of restoring the others."
 msgstr ""
 "Le clic suivant masque les fenêtres visibles au lieu de restaurer les autres."
 
-#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:22
+#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:23
 msgid "Appearance"
 msgstr "Apparence"
 
@@ -4083,7 +4091,7 @@ msgstr ""
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr "Masquage automatique et évitement des fenêtres de la barre des tâches"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:100
+#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:108
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "Choisir quand la barre des tâches se masque et comment elle réapparaît"
 
@@ -4489,87 +4497,96 @@ msgstr ""
 "Ouvrir votre dossier personnel avec le gestionnaire de fichiers par défaut "
 "du système"
 
-#: src/prefs/panelSettingsHubs.js:16
+#: src/prefs/panelSettingsHubs.js:17
 msgid "Size and Position"
 msgstr "Taille et position"
 
-#: src/prefs/panelSettingsHubs.js:17
+#: src/prefs/panelSettingsHubs.js:18
 msgid "Thickness, length, and screen edge"
 msgstr "Épaisseur, longueur et bord de l’écran"
 
-#: src/prefs/panelSettingsHubs.js:23
+#: src/prefs/panelSettingsHubs.js:24
 msgid "Theme, colours, transparency, and borders"
 msgstr "Thème, couleurs, transparence et bordures"
 
-#: src/prefs/panelSettingsHubs.js:29
+#: src/prefs/panelSettingsHubs.js:30
 msgid "Order, visibility, and spacing of items"
 msgstr "Ordre, visibilité et espacement des éléments"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:40
 msgid "Application Icons"
 msgstr "Icônes d’applications"
 
-#: src/prefs/panelSettingsHubs.js:40
+#: src/prefs/panelSettingsHubs.js:41
 msgid "Size, spacing, grouping, and overflow"
 msgstr "Taille, espacement, regroupement et débordement"
 
-#: src/prefs/panelSettingsHubs.js:46
+#: src/prefs/panelSettingsHubs.js:47
 msgid "Group applications into folders"
 msgstr "Regrouper les applications dans des dossiers"
 
-#: src/prefs/panelSettingsHubs.js:52
+#: src/prefs/panelSettingsHubs.js:53
 msgid "Clicking, Scrolling and Hovering"
 msgstr "Clic, défilement et survol"
 
-#: src/prefs/panelSettingsHubs.js:53
+#: src/prefs/panelSettingsHubs.js:54
 msgid ""
 "Click, scroll and hover actions for application icons, and window previews"
 msgstr ""
 "Actions au clic, au défilement et au survol des icônes d’application, et "
 "aperçus des fenêtres"
 
-#: src/prefs/panelSettingsHubs.js:58
+#: src/prefs/panelSettingsHubs.js:59
 msgid "Animations"
 msgstr "Animations"
 
-#: src/prefs/panelSettingsHubs.js:59
+#: src/prefs/panelSettingsHubs.js:60
 msgid "Click, hover and window minimize animations"
 msgstr "Animations au clic, au survol et à la réduction des fenêtres"
 
-#: src/prefs/panelSettingsHubs.js:65
+#: src/prefs/panelSettingsHubs.js:66
 msgid "Position, style, size, and colours"
 msgstr "Position, style, taille et couleurs"
 
-#: src/prefs/panelSettingsHubs.js:70
+#: src/prefs/panelSettingsHubs.js:71
 msgid "Locations"
 msgstr "Emplacements"
 
-#: src/prefs/panelSettingsHubs.js:71
+#: src/prefs/panelSettingsHubs.js:72
 msgid "Folders, drives, and Trash"
 msgstr "Dossiers, lecteurs et Corbeille"
 
-#: src/prefs/panelSettingsHubs.js:81
+#: src/prefs/panelSettingsHubs.js:82
 msgid "Auto-hide and Dodge"
 msgstr "Masquage automatique et évitement"
 
-#: src/prefs/panelSettingsHubs.js:87
+#: src/prefs/panelSettingsHubs.js:88
 msgid "Scrolling, Menus, and Monitors"
 msgstr "Défilement, menus et moniteurs"
 
-#: src/prefs/panelSettingsHubs.js:88
+#: src/prefs/panelSettingsHubs.js:89
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Actions de défilement, menus, notifications et plusieurs moniteurs"
 
-#: src/prefs/panelSettingsHubs.js:116
+#: src/prefs/panelSettingsHubs.js:94 src/prefs/windowAttentionDialog.js:27
+#: src/prefs/windowAttentionDialog.js:38
+msgid "Window Attention"
+msgstr "Attention des fenêtres"
+
+#: src/prefs/panelSettingsHubs.js:95
+msgid "What happens when a window wants attention"
+msgstr "Ce qui se passe quand une fenêtre demande de l’attention"
+
+#: src/prefs/panelSettingsHubs.js:124
 msgid "Dock Items"
 msgstr "Éléments du Dock"
 
-#: src/prefs/panelSettingsHubs.js:126
+#: src/prefs/panelSettingsHubs.js:134
 msgid "Select Dock Mode in General to use these settings."
 msgstr "Sélectionnez le mode Dock dans Général pour utiliser ces réglages."
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:210
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:212
 msgid "Folder"
 msgstr "Dossier"
 
@@ -4819,14 +4836,14 @@ msgstr "Corbeille"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1095
+#: src/taskbar/windowPreviewController.js:1107
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
-#: src/taskbar/taskbarAppearanceController.js:777
-#: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
+#: src/taskbar/taskbarAppearanceController.js:780
+#: src/taskbar/taskbarController.js:1688 src/taskbar/taskbarController.js:1690
 msgid "running"
 msgstr "En cours d’exécution"
 
@@ -4947,7 +4964,7 @@ msgstr "Déplacer vers l’espace de travail de gauche"
 msgid "Move to Workspace on the Right"
 msgstr "Déplacer vers l’espace de travail de droite"
 
-#: src/taskbar/windowPreviewController.js:1166
+#: src/taskbar/windowPreviewController.js:1178
 msgid "Close Window"
 msgstr "Fermer la fenêtre"
 
@@ -5179,6 +5196,115 @@ msgid ""
 msgstr ""
 "Si le changement de source de saisie de GNOME utilise le même raccourci, "
 "Spotlight le reprend tant qu’il est activé"
+
+#: src/prefs/windowAttentionDialog.js:48
+msgid ""
+"Applications can ask for attention, for example when a message arrives or a "
+"task finishes"
+msgstr ""
+"Les applications peuvent demander de l’attention, par exemple à "
+"l’arrivée d’un message ou à la fin d’une tâche"
+
+#: src/prefs/windowAttentionDialog.js:56
+msgid "When a Window Wants Attention"
+msgstr "Quand une fenêtre demande de l’attention"
+
+#: src/prefs/windowAttentionDialog.js:57
+msgid ""
+"A window that was just opened is always focused, and the application in use "
+"is left alone"
+msgstr ""
+"Une fenêtre qui vient de s’ouvrir est toujours activée, et l’application"
+" en cours d’utilisation n’est pas modifiée"
+
+#: src/prefs/windowAttentionDialog.js:59
+msgid "Show a Notification"
+msgstr "Afficher une notification"
+
+#: src/prefs/windowAttentionDialog.js:60
+msgid "Focus the Window"
+msgstr "Activer la fenêtre"
+
+#: src/prefs/windowAttentionDialog.js:61
+msgid "Mark the Taskbar Icon"
+msgstr "Marquer l’icône de la barre des tâches"
+
+#: src/prefs/windowAttentionDialog.js:68
+msgid "Highlight"
+msgstr "Surbrillance"
+
+#: src/prefs/windowAttentionDialog.js:69
+msgid "Mark the icon until its window is focused"
+msgstr "Marquer l’icône jusqu’à ce que sa fenêtre soit activée"
+
+#: src/prefs/windowAttentionDialog.js:72
+msgid "Highlight the Icon"
+msgstr "Mettre l’icône en surbrillance"
+
+#: src/prefs/windowAttentionDialog.js:82
+msgid "Highlight Style"
+msgstr "Style de surbrillance"
+
+#: src/prefs/windowAttentionDialog.js:85
+msgid "Background Fill"
+msgstr "Remplissage de l’arrière-plan"
+
+#: src/prefs/windowAttentionDialog.js:86
+msgid "Underline"
+msgstr "Soulignement"
+
+#: src/prefs/windowAttentionDialog.js:101
+msgid "Highlight Opacity"
+msgstr "Opacité de la surbrillance"
+
+#: src/prefs/windowAttentionDialog.js:111
+#: src/prefs/windowAttentionDialog.js:119
+msgid "Animation"
+msgstr "Animation"
+
+#: src/prefs/windowAttentionDialog.js:112
+msgid "Move the icon to catch your eye"
+msgstr "Déplacer l’icône pour attirer le regard"
+
+#: src/prefs/windowAttentionDialog.js:120
+msgid "Animations are skipped when animations are turned off in GNOME"
+msgstr "Les animations sont ignorées lorsqu’elles sont désactivées dans GNOME"
+
+#: src/prefs/windowAttentionDialog.js:126
+msgid "Pulse"
+msgstr "Pulsation"
+
+#: src/prefs/windowAttentionDialog.js:127
+msgid "Wiggle"
+msgstr "Frétillement"
+
+#: src/prefs/windowAttentionDialog.js:139
+msgid "Repeat"
+msgstr "Répétitions"
+
+#: src/prefs/windowAttentionDialog.js:140
+msgid "How many times the animation plays"
+msgstr "Combien de fois l’animation est jouée"
+
+#: src/prefs/windowAttentionDialog.js:143
+msgid "Until Focused"
+msgstr "Jusqu’à l’activation"
+
+#: src/prefs/windowAttentionDialog.js:153
+msgid "Interval Between Repeats"
+msgstr "Intervalle entre les répétitions"
+
+#: src/prefs/windowAttentionDialog.js:154
+msgid "Seconds between two plays of the animation"
+msgstr "Secondes entre deux lectures de l’animation"
+
+#: src/prefs/windowAttentionDialog.js:166
+msgid "Animation Speed"
+msgstr "Vitesse de l’animation"
+
+#: src/prefs/windowAttentionDialog.js:167
+msgid "Percentage of the normal speed"
+msgstr "Pourcentage de la vitesse normale"
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 03:50+0100\n"
+"POT-Creation-Date: 2026-12-06 20:15+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -40,13 +40,13 @@ msgstr "居中"
 msgid "Right"
 msgstr "右侧"
 
-#: prefs.js:60 src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:98
-#: src/taskbar/taskbarAppMenu.js:227
+#: prefs.js:60 src/prefs/panelModeGroup.js:92
+#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:227
 msgid "Taskbar"
 msgstr "任务栏"
 
 #: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:115 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:123 src/taskbar/taskbarAppMenu.js:227
 msgid "Dock"
 msgstr "Dock"
 
@@ -364,7 +364,7 @@ msgstr "文件夹菜单"
 msgid "Nothing"
 msgstr "无"
 
-#: src/prefs/applicationFoldersDialog.js:165 src/prefs/panelSettingsHubs.js:45
+#: src/prefs/applicationFoldersDialog.js:165 src/prefs/panelSettingsHubs.js:46
 msgid "Folders"
 msgstr "文件夹"
 
@@ -500,6 +500,7 @@ msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
+#: src/prefs/windowAttentionDialog.js:122
 msgid "None"
 msgstr "无"
 
@@ -1101,7 +1102,7 @@ msgstr "显示已固定应用分隔线"
 msgid "Show a line between pinned and running applications"
 msgstr "在已固定和正在运行的应用之间显示分隔线"
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:64
+#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:65
 msgid "Running Indicators"
 msgstr "运行指示器"
 
@@ -1311,6 +1312,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME 启动缩放"
 
 #: src/prefs/applicationInteractionGroup.js:53
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Bounce"
 msgstr "弹跳"
 
@@ -1351,10 +1353,12 @@ msgid "Zoom Out & Fade"
 msgstr "缩小并淡出"
 
 #: src/prefs/applicationInteractionGroup.js:93
+#: src/prefs/windowAttentionDialog.js:124
 msgid "Squeeze"
 msgstr "挤压"
 
 #: src/prefs/applicationInteractionGroup.js:97
+#: src/prefs/windowAttentionDialog.js:84
 msgid "Glow"
 msgstr "发光"
 
@@ -1371,6 +1375,7 @@ msgid "Swing"
 msgstr "摆动"
 
 #: src/prefs/applicationInteractionGroup.js:113
+#: src/prefs/windowAttentionDialog.js:125
 msgid "Shake"
 msgstr "抖动"
 
@@ -1664,6 +1669,7 @@ msgstr "沿面板方向的尺寸（像素）"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
+#: src/prefs/windowAttentionDialog.js:93
 msgid "Highlight Color"
 msgstr "高亮颜色"
 
@@ -1709,6 +1715,7 @@ msgstr "按下高亮不透明度"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
+#: src/prefs/windowAttentionDialog.js:102
 msgid "Opacity percentage"
 msgstr "不透明度百分比"
 
@@ -2269,7 +2276,7 @@ msgstr "当指针到达屏幕边缘时展示 Dock"
 msgid "Dock Auto-hide and Window Dodge"
 msgstr "Dock 自动隐藏和窗口避让"
 
-#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:117
+#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:125
 msgid "Choose when the Dock hides and how it is revealed"
 msgstr "选择 Dock 何时隐藏以及如何显示"
 
@@ -2861,7 +2868,7 @@ msgstr "居中项目"
 msgid "Right Items"
 msgstr "右侧项目"
 
-#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:99
+#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:107
 msgid "Taskbar Items"
 msgstr "任务栏项目"
 
@@ -3000,7 +3007,7 @@ msgid "GNOME workspace overview button"
 msgstr "GNOME 工作区概览按钮"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:881
+#: src/prefs/panelSettingsHubs.js:36 src/startMenu/startButtonController.js:881
 msgid "Applications"
 msgstr "应用程序"
 
@@ -3433,7 +3440,8 @@ msgstr "留白（像素）"
 msgid "Show Desktop Button Options"
 msgstr "显示桌面按钮选项"
 
-#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:77
+#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:78
+#: src/prefs/windowAttentionDialog.js:46
 msgid "Behavior"
 msgstr "行为"
 
@@ -3449,7 +3457,7 @@ msgstr "恢复窗口时取消显示桌面"
 msgid "The next click hides visible windows instead of restoring the others."
 msgstr "下次点击将隐藏可见窗口，而不是恢复其他窗口。"
 
-#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:22
+#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:23
 msgid "Appearance"
 msgstr "外观"
 
@@ -3827,7 +3835,7 @@ msgstr "当指针到达屏幕边缘时展示任务栏"
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr "任务栏自动隐藏和窗口避让"
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:100
+#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:108
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "选择任务栏何时隐藏以及如何显示"
 
@@ -4195,85 +4203,94 @@ msgstr "按 Super+E 以打开文件管理器"
 msgid "Open your home folder with the system’s default file manager"
 msgstr "使用系统默认的文件管理器打开主文件夹"
 
-#: src/prefs/panelSettingsHubs.js:16
+#: src/prefs/panelSettingsHubs.js:17
 msgid "Size and Position"
 msgstr "大小和位置"
 
-#: src/prefs/panelSettingsHubs.js:17
+#: src/prefs/panelSettingsHubs.js:18
 msgid "Thickness, length, and screen edge"
 msgstr "厚度、长度和屏幕边缘"
 
-#: src/prefs/panelSettingsHubs.js:23
+#: src/prefs/panelSettingsHubs.js:24
 msgid "Theme, colours, transparency, and borders"
 msgstr "主题、颜色、透明度和边框"
 
-#: src/prefs/panelSettingsHubs.js:29
+#: src/prefs/panelSettingsHubs.js:30
 msgid "Order, visibility, and spacing of items"
 msgstr "项目的顺序、可见性和间距"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:40
 msgid "Application Icons"
 msgstr "应用程序图标"
 
-#: src/prefs/panelSettingsHubs.js:40
+#: src/prefs/panelSettingsHubs.js:41
 msgid "Size, spacing, grouping, and overflow"
 msgstr "大小、间距、分组和溢出"
 
-#: src/prefs/panelSettingsHubs.js:46
+#: src/prefs/panelSettingsHubs.js:47
 msgid "Group applications into folders"
 msgstr "将应用分组到文件夹中"
 
-#: src/prefs/panelSettingsHubs.js:52
+#: src/prefs/panelSettingsHubs.js:53
 msgid "Clicking, Scrolling and Hovering"
 msgstr "点击、滚动和悬停"
 
-#: src/prefs/panelSettingsHubs.js:53
+#: src/prefs/panelSettingsHubs.js:54
 msgid ""
 "Click, scroll and hover actions for application icons, and window previews"
 msgstr "应用图标的点击、滚动和悬停操作，以及窗口预览"
 
-#: src/prefs/panelSettingsHubs.js:58
+#: src/prefs/panelSettingsHubs.js:59
 msgid "Animations"
 msgstr "动画"
 
-#: src/prefs/panelSettingsHubs.js:59
+#: src/prefs/panelSettingsHubs.js:60
 msgid "Click, hover and window minimize animations"
 msgstr "点击、悬停和窗口最小化动画"
 
-#: src/prefs/panelSettingsHubs.js:65
+#: src/prefs/panelSettingsHubs.js:66
 msgid "Position, style, size, and colours"
 msgstr "位置、样式、大小和颜色"
 
-#: src/prefs/panelSettingsHubs.js:70
+#: src/prefs/panelSettingsHubs.js:71
 msgid "Locations"
 msgstr "位置"
 
-#: src/prefs/panelSettingsHubs.js:71
+#: src/prefs/panelSettingsHubs.js:72
 msgid "Folders, drives, and Trash"
 msgstr "文件夹、驱动器和回收站"
 
-#: src/prefs/panelSettingsHubs.js:81
+#: src/prefs/panelSettingsHubs.js:82
 msgid "Auto-hide and Dodge"
 msgstr "自动隐藏和躲避"
 
-#: src/prefs/panelSettingsHubs.js:87
+#: src/prefs/panelSettingsHubs.js:88
 msgid "Scrolling, Menus, and Monitors"
 msgstr "滚动、菜单和显示器"
 
-#: src/prefs/panelSettingsHubs.js:88
+#: src/prefs/panelSettingsHubs.js:89
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "滚动操作、菜单、通知和多显示器"
 
-#: src/prefs/panelSettingsHubs.js:116
+#: src/prefs/panelSettingsHubs.js:94 src/prefs/windowAttentionDialog.js:27
+#: src/prefs/windowAttentionDialog.js:38
+msgid "Window Attention"
+msgstr "窗口提醒"
+
+#: src/prefs/panelSettingsHubs.js:95
+msgid "What happens when a window wants attention"
+msgstr "窗口请求关注时的行为"
+
+#: src/prefs/panelSettingsHubs.js:124
 msgid "Dock Items"
 msgstr "Dock 项目"
 
-#: src/prefs/panelSettingsHubs.js:126
+#: src/prefs/panelSettingsHubs.js:134
 msgid "Select Dock Mode in General to use these settings."
 msgstr "请在“常规”中选择 Dock 模式以使用这些设置。"
 
 #: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:210
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:212
 msgid "Folder"
 msgstr "文件夹"
 
@@ -4523,14 +4540,14 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1095
+#: src/taskbar/windowPreviewController.js:1107
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
-#: src/taskbar/taskbarAppearanceController.js:777
-#: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
+#: src/taskbar/taskbarAppearanceController.js:780
+#: src/taskbar/taskbarController.js:1688 src/taskbar/taskbarController.js:1690
 msgid "running"
 msgstr "正在运行"
 
@@ -4649,7 +4666,7 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:1166
+#: src/taskbar/windowPreviewController.js:1178
 msgid "Close Window"
 msgstr "关闭窗口"
 
@@ -4853,6 +4870,111 @@ msgid ""
 "If GNOME’s input source switching uses the same shortcut, Spotlight takes it "
 "over while it is on"
 msgstr "如果 GNOME 的输入源切换使用相同的快捷键，Spotlight 开启时会接管它"
+
+#: src/prefs/windowAttentionDialog.js:48
+msgid ""
+"Applications can ask for attention, for example when a message arrives or a "
+"task finishes"
+msgstr "应用程序可以请求关注，例如收到消息或任务完成时"
+
+#: src/prefs/windowAttentionDialog.js:56
+msgid "When a Window Wants Attention"
+msgstr "窗口请求关注时"
+
+#: src/prefs/windowAttentionDialog.js:57
+msgid ""
+"A window that was just opened is always focused, and the application in use "
+"is left alone"
+msgstr "刚打开的窗口总是获得焦点，正在使用的应用不受影响"
+
+#: src/prefs/windowAttentionDialog.js:59
+msgid "Show a Notification"
+msgstr "显示通知"
+
+#: src/prefs/windowAttentionDialog.js:60
+msgid "Focus the Window"
+msgstr "聚焦窗口"
+
+#: src/prefs/windowAttentionDialog.js:61
+msgid "Mark the Taskbar Icon"
+msgstr "标记任务栏图标"
+
+#: src/prefs/windowAttentionDialog.js:68
+msgid "Highlight"
+msgstr "高亮"
+
+#: src/prefs/windowAttentionDialog.js:69
+msgid "Mark the icon until its window is focused"
+msgstr "在窗口获得焦点前一直标记图标"
+
+#: src/prefs/windowAttentionDialog.js:72
+msgid "Highlight the Icon"
+msgstr "高亮图标"
+
+#: src/prefs/windowAttentionDialog.js:82
+msgid "Highlight Style"
+msgstr "高亮样式"
+
+#: src/prefs/windowAttentionDialog.js:85
+msgid "Background Fill"
+msgstr "背景填充"
+
+#: src/prefs/windowAttentionDialog.js:86
+msgid "Underline"
+msgstr "下划线"
+
+#: src/prefs/windowAttentionDialog.js:101
+msgid "Highlight Opacity"
+msgstr "高亮不透明度"
+
+#: src/prefs/windowAttentionDialog.js:111
+#: src/prefs/windowAttentionDialog.js:119
+msgid "Animation"
+msgstr "动画"
+
+#: src/prefs/windowAttentionDialog.js:112
+msgid "Move the icon to catch your eye"
+msgstr "移动图标以引起注意"
+
+#: src/prefs/windowAttentionDialog.js:120
+msgid "Animations are skipped when animations are turned off in GNOME"
+msgstr "若 GNOME 中关闭了动画，则会跳过动画"
+
+#: src/prefs/windowAttentionDialog.js:126
+msgid "Pulse"
+msgstr "脉冲"
+
+#: src/prefs/windowAttentionDialog.js:127
+msgid "Wiggle"
+msgstr "摇摆"
+
+#: src/prefs/windowAttentionDialog.js:139
+msgid "Repeat"
+msgstr "重复次数"
+
+#: src/prefs/windowAttentionDialog.js:140
+msgid "How many times the animation plays"
+msgstr "动画播放的次数"
+
+#: src/prefs/windowAttentionDialog.js:143
+msgid "Until Focused"
+msgstr "直到获得焦点"
+
+#: src/prefs/windowAttentionDialog.js:153
+msgid "Interval Between Repeats"
+msgstr "重复间隔"
+
+#: src/prefs/windowAttentionDialog.js:154
+msgid "Seconds between two plays of the animation"
+msgstr "两次播放动画之间的秒数"
+
+#: src/prefs/windowAttentionDialog.js:166
+msgid "Animation Speed"
+msgstr "动画速度"
+
+#: src/prefs/windowAttentionDialog.js:167
+msgid "Percentage of the normal speed"
+msgstr "正常速度的百分比"
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
