@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:37+0100\n"
+"POT-Creation-Date: 2026-12-06 03:50+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -1700,56 +1700,65 @@ msgid "Highlight Hovering Application Icons"
 msgstr "悬停时高亮应用图标"
 
 #: src/prefs/classicHighlightDialog.js:246
-msgid "Focused Application Highlight"
-msgstr "焦点应用高亮"
+msgid "Hover Highlight Opacity"
+msgstr "悬停高亮不透明度"
 
 #: src/prefs/classicHighlightDialog.js:247
-msgid "Customize the highlight for the focused application"
-msgstr "自定义聚焦应用的高亮"
+msgid "Pressed Highlight Opacity"
+msgstr "按下高亮不透明度"
 
-#: src/prefs/classicHighlightDialog.js:251
-msgid "Highlight the Focused Application"
-msgstr "高亮焦点应用"
-
-#: src/prefs/classicHighlightDialog.js:258
-msgid "Use Icon Dominant Color"
-msgstr "使用图标主色"
-
-#: src/prefs/classicHighlightDialog.js:267
-msgid "Focus Highlight Opacity"
-msgstr "焦点高亮不透明度"
-
-#: src/prefs/classicHighlightDialog.js:268
+#: src/prefs/classicHighlightDialog.js:256
+#: src/prefs/classicHighlightDialog.js:287
 msgid "Opacity percentage"
 msgstr "不透明度百分比"
 
-#: src/prefs/classicHighlightDialog.js:281
+#: src/prefs/classicHighlightDialog.js:265
+msgid "Focused Application Highlight"
+msgstr "焦点应用高亮"
+
+#: src/prefs/classicHighlightDialog.js:266
+msgid "Customize the highlight for the focused application"
+msgstr "自定义聚焦应用的高亮"
+
+#: src/prefs/classicHighlightDialog.js:270
+msgid "Highlight the Focused Application"
+msgstr "高亮焦点应用"
+
+#: src/prefs/classicHighlightDialog.js:277
+msgid "Use Icon Dominant Color"
+msgstr "使用图标主色"
+
+#: src/prefs/classicHighlightDialog.js:286
+msgid "Focus Highlight Opacity"
+msgstr "焦点高亮不透明度"
+
+#: src/prefs/classicHighlightDialog.js:300
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "切换到经典高亮样式以使用此设置"
 
-#: src/prefs/classicHighlightDialog.js:285
+#: src/prefs/classicHighlightDialog.js:304
 msgid "Highlight Blur"
 msgstr "高亮模糊"
 
-#: src/prefs/classicHighlightDialog.js:286
+#: src/prefs/classicHighlightDialog.js:305
 msgid "Blur the background behind the hover and focus highlights"
 msgstr "模糊悬停和焦点高亮后面的背景"
 
-#: src/prefs/classicHighlightDialog.js:289
+#: src/prefs/classicHighlightDialog.js:308
 msgid "Blur Highlights"
 msgstr "模糊高亮"
 
-#: src/prefs/classicHighlightDialog.js:290
+#: src/prefs/classicHighlightDialog.js:309
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
 msgstr "为每个高亮后面的区域添加磨砂效果。搭配半透明的高亮颜色效果最佳。"
 
-#: src/prefs/classicHighlightDialog.js:299
+#: src/prefs/classicHighlightDialog.js:318
 msgid "Highlight Blur Amount"
 msgstr "高亮模糊程度"
 
-#: src/prefs/classicHighlightDialog.js:300 src/prefs/panelPreferenceRows.js:128
+#: src/prefs/classicHighlightDialog.js:319 src/prefs/panelPreferenceRows.js:128
 msgid "Higher values blur more"
 msgstr "值越大越模糊"
 
@@ -2991,7 +3000,7 @@ msgid "GNOME workspace overview button"
 msgstr "GNOME 工作区概览按钮"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:872
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:881
 msgid "Applications"
 msgstr "应用程序"
 
@@ -4520,12 +4529,12 @@ msgstr "回收站"
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
-#: src/taskbar/taskbarAppearanceController.js:754
+#: src/taskbar/taskbarAppearanceController.js:777
 #: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
 msgid "running"
 msgstr "正在运行"
 
-#: src/startMenu/startButtonController.js:872
+#: src/startMenu/startButtonController.js:881
 msgid "Start"
 msgstr "开始"
 

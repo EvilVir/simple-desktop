@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:37+0100\n"
+"POT-Creation-Date: 2026-12-06 03:50+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -1791,46 +1791,55 @@ msgid "Highlight Hovering Application Icons"
 msgstr "Mettre en surbrillance les icônes d’application survolées"
 
 #: src/prefs/classicHighlightDialog.js:246
-msgid "Focused Application Highlight"
-msgstr "Surbrillance de l’application active"
+msgid "Hover Highlight Opacity"
+msgstr "Opacité de la surbrillance au survol"
 
 #: src/prefs/classicHighlightDialog.js:247
-msgid "Customize the highlight for the focused application"
-msgstr "Personnaliser la surbrillance de l’application active"
+msgid "Pressed Highlight Opacity"
+msgstr "Opacité de la surbrillance au clic"
 
-#: src/prefs/classicHighlightDialog.js:251
-msgid "Highlight the Focused Application"
-msgstr "Mettre en surbrillance l’application active"
-
-#: src/prefs/classicHighlightDialog.js:258
-msgid "Use Icon Dominant Color"
-msgstr "Utiliser la couleur dominante de l’icône"
-
-#: src/prefs/classicHighlightDialog.js:267
-msgid "Focus Highlight Opacity"
-msgstr "Opacité de la surbrillance active"
-
-#: src/prefs/classicHighlightDialog.js:268
+#: src/prefs/classicHighlightDialog.js:256
+#: src/prefs/classicHighlightDialog.js:287
 msgid "Opacity percentage"
 msgstr "Pourcentage d’opacité"
 
-#: src/prefs/classicHighlightDialog.js:281
+#: src/prefs/classicHighlightDialog.js:265
+msgid "Focused Application Highlight"
+msgstr "Surbrillance de l’application active"
+
+#: src/prefs/classicHighlightDialog.js:266
+msgid "Customize the highlight for the focused application"
+msgstr "Personnaliser la surbrillance de l’application active"
+
+#: src/prefs/classicHighlightDialog.js:270
+msgid "Highlight the Focused Application"
+msgstr "Mettre en surbrillance l’application active"
+
+#: src/prefs/classicHighlightDialog.js:277
+msgid "Use Icon Dominant Color"
+msgstr "Utiliser la couleur dominante de l’icône"
+
+#: src/prefs/classicHighlightDialog.js:286
+msgid "Focus Highlight Opacity"
+msgstr "Opacité de la surbrillance active"
+
+#: src/prefs/classicHighlightDialog.js:300
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "Passer au style de surbrillance Classique pour utiliser ce réglage"
 
-#: src/prefs/classicHighlightDialog.js:285
+#: src/prefs/classicHighlightDialog.js:304
 msgid "Highlight Blur"
 msgstr "Flou de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:286
+#: src/prefs/classicHighlightDialog.js:305
 msgid "Blur the background behind the hover and focus highlights"
 msgstr "Floute l’arrière-plan derrière les surbrillances de survol et de focus"
 
-#: src/prefs/classicHighlightDialog.js:289
+#: src/prefs/classicHighlightDialog.js:308
 msgid "Blur Highlights"
 msgstr "Flouter les surbrillances"
 
-#: src/prefs/classicHighlightDialog.js:290
+#: src/prefs/classicHighlightDialog.js:309
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
@@ -1838,11 +1847,11 @@ msgstr ""
 "Donne un aspect dépoli à la zone derrière chaque surbrillance. Idéal avec "
 "une couleur de surbrillance translucide."
 
-#: src/prefs/classicHighlightDialog.js:299
+#: src/prefs/classicHighlightDialog.js:318
 msgid "Highlight Blur Amount"
 msgstr "Intensité du flou de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:300 src/prefs/panelPreferenceRows.js:128
+#: src/prefs/classicHighlightDialog.js:319 src/prefs/panelPreferenceRows.js:128
 msgid "Higher values blur more"
 msgstr "Des valeurs plus élevées floutent davantage"
 
@@ -3190,7 +3199,7 @@ msgid "GNOME workspace overview button"
 msgstr "Bouton de l’aperçu des espaces de travail GNOME"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:872
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:881
 msgid "Applications"
 msgstr "Applications"
 
@@ -4816,12 +4825,12 @@ msgstr "Corbeille"
 msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
-#: src/taskbar/taskbarAppearanceController.js:754
+#: src/taskbar/taskbarAppearanceController.js:777
 #: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
 msgid "running"
 msgstr "En cours d’exécution"
 
-#: src/startMenu/startButtonController.js:872
+#: src/startMenu/startButtonController.js:881
 msgid "Start"
 msgstr "Démarrer"
 

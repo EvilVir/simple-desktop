@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:37+0100\n"
+"POT-Creation-Date: 2026-12-06 03:50+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -1760,48 +1760,57 @@ msgid "Highlight Hovering Application Icons"
 msgstr "Destacar ícones de aplicativos sob o ponteiro"
 
 #: src/prefs/classicHighlightDialog.js:246
-msgid "Focused Application Highlight"
-msgstr "Destaque do aplicativo em foco"
+msgid "Hover Highlight Opacity"
+msgstr "Opacidade do destaque ao passar o ponteiro"
 
 #: src/prefs/classicHighlightDialog.js:247
-msgid "Customize the highlight for the focused application"
-msgstr "Personalizar o destaque do aplicativo em foco"
+msgid "Pressed Highlight Opacity"
+msgstr "Opacidade do destaque ao pressionar"
 
-#: src/prefs/classicHighlightDialog.js:251
-msgid "Highlight the Focused Application"
-msgstr "Destacar o aplicativo em foco"
-
-#: src/prefs/classicHighlightDialog.js:258
-msgid "Use Icon Dominant Color"
-msgstr "Usar a cor dominante do ícone"
-
-#: src/prefs/classicHighlightDialog.js:267
-msgid "Focus Highlight Opacity"
-msgstr "Opacidade do destaque em foco"
-
-#: src/prefs/classicHighlightDialog.js:268
+#: src/prefs/classicHighlightDialog.js:256
+#: src/prefs/classicHighlightDialog.js:287
 msgid "Opacity percentage"
 msgstr "Porcentagem de opacidade"
 
-#: src/prefs/classicHighlightDialog.js:281
+#: src/prefs/classicHighlightDialog.js:265
+msgid "Focused Application Highlight"
+msgstr "Destaque do aplicativo em foco"
+
+#: src/prefs/classicHighlightDialog.js:266
+msgid "Customize the highlight for the focused application"
+msgstr "Personalizar o destaque do aplicativo em foco"
+
+#: src/prefs/classicHighlightDialog.js:270
+msgid "Highlight the Focused Application"
+msgstr "Destacar o aplicativo em foco"
+
+#: src/prefs/classicHighlightDialog.js:277
+msgid "Use Icon Dominant Color"
+msgstr "Usar a cor dominante do ícone"
+
+#: src/prefs/classicHighlightDialog.js:286
+msgid "Focus Highlight Opacity"
+msgstr "Opacidade do destaque em foco"
+
+#: src/prefs/classicHighlightDialog.js:300
 msgid "Switch to the Classic highlight style to use this setting"
 msgstr "Mude para o estilo de destaque Clássico para usar esta configuração"
 
-#: src/prefs/classicHighlightDialog.js:285
+#: src/prefs/classicHighlightDialog.js:304
 msgid "Highlight Blur"
 msgstr "Desfoque do destaque"
 
-#: src/prefs/classicHighlightDialog.js:286
+#: src/prefs/classicHighlightDialog.js:305
 msgid "Blur the background behind the hover and focus highlights"
 msgstr ""
 "Desfoca o plano de fundo atrás dos destaques de passagem do ponteiro e de "
 "foco"
 
-#: src/prefs/classicHighlightDialog.js:289
+#: src/prefs/classicHighlightDialog.js:308
 msgid "Blur Highlights"
 msgstr "Desfocar destaques"
 
-#: src/prefs/classicHighlightDialog.js:290
+#: src/prefs/classicHighlightDialog.js:309
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
@@ -1809,11 +1818,11 @@ msgstr ""
 "Dá um aspecto fosco à área atrás de cada destaque. Funciona melhor com uma "
 "cor de destaque translúcida."
 
-#: src/prefs/classicHighlightDialog.js:299
+#: src/prefs/classicHighlightDialog.js:318
 msgid "Highlight Blur Amount"
 msgstr "Intensidade do desfoque do destaque"
 
-#: src/prefs/classicHighlightDialog.js:300 src/prefs/panelPreferenceRows.js:128
+#: src/prefs/classicHighlightDialog.js:319 src/prefs/panelPreferenceRows.js:128
 msgid "Higher values blur more"
 msgstr "Valores mais altos desfocam mais"
 
@@ -3135,7 +3144,7 @@ msgid "GNOME workspace overview button"
 msgstr "Botão de panorâmica de espaços de trabalho do GNOME"
 
 #: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:872
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:881
 msgid "Applications"
 msgstr "Aplicativos"
 
@@ -4734,12 +4743,12 @@ msgstr "Lixeira"
 msgid "Untitled Window"
 msgstr "Janela sem título"
 
-#: src/taskbar/taskbarAppearanceController.js:754
+#: src/taskbar/taskbarAppearanceController.js:777
 #: src/taskbar/taskbarController.js:1673 src/taskbar/taskbarController.js:1675
 msgid "running"
 msgstr "em execução"
 
-#: src/startMenu/startButtonController.js:872
+#: src/startMenu/startButtonController.js:881
 msgid "Start"
 msgstr "Iniciar"
 
