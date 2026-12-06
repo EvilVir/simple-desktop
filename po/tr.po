@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:15+0100\n"
+"POT-Creation-Date: 2026-12-06 23:13+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -514,7 +514,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:128
 msgid "None"
 msgstr "Yok"
 
@@ -754,6 +754,7 @@ msgstr "Soldurma"
 
 #: src/prefs/applicationFoldersDialog.js:498
 #: src/prefs/applicationHoverAnimationDialog.js:75
+#: src/prefs/windowAttentionDialog.js:199
 msgid "Zoom"
 msgstr "Yakınlaştırma"
 
@@ -1349,7 +1350,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME Başlatma Yakınlaştırması"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:123
+#: src/prefs/windowAttentionDialog.js:129
 msgid "Bounce"
 msgstr "Zıplama"
 
@@ -1390,7 +1391,7 @@ msgid "Zoom Out & Fade"
 msgstr "Uzaklaş ve Soluklaş"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:124
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Squeeze"
 msgstr "Sıkma"
 
@@ -1412,7 +1413,7 @@ msgid "Swing"
 msgstr "Sallanma"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:125
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Shake"
 msgstr "Titreme"
 
@@ -1712,7 +1713,7 @@ msgstr "Panel boyunca uzunluk (piksel)"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:93
+#: src/prefs/windowAttentionDialog.js:99
 msgid "Highlight Color"
 msgstr "Vurgulama Rengi"
 
@@ -1758,7 +1759,7 @@ msgstr "Basılı Vurgu Opaklığı"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionDialog.js:108
 msgid "Opacity percentage"
 msgstr "Opaklık yüzdesi"
 
@@ -4769,7 +4770,7 @@ msgstr ""
 "Resources gibi bir görev yöneticisi yükleyin veya Simple Taskbar "
 "ayarlarından birini seçin"
 
-#: src/overflow/trayOverflowController.js:295
+#: src/overflow/trayOverflowController.js:310
 msgid "Tray icons"
 msgstr "Sistem tepsisi simgeleri"
 
@@ -5038,8 +5039,8 @@ msgid ""
 "Applications can ask for attention, for example when a message arrives or a "
 "task finishes"
 msgstr ""
-"Uygulamalar, örneğin bir ileti geldiğinde veya bir görev bittiğinde "
-"dikkat isteyebilir"
+"Uygulamalar, örneğin bir ileti geldiğinde veya bir görev bittiğinde dikkat "
+"isteyebilir"
 
 #: src/prefs/windowAttentionDialog.js:56
 msgid "When a Window Wants Attention"
@@ -5050,8 +5051,7 @@ msgid ""
 "A window that was just opened is always focused, and the application in use "
 "is left alone"
 msgstr ""
-"Yeni açılan pencere her zaman odaklanır, kullanılan uygulamaya "
-"dokunulmaz"
+"Yeni açılan pencere her zaman odaklanır, kullanılan uygulamaya dokunulmaz"
 
 #: src/prefs/windowAttentionDialog.js:59
 msgid "Show a Notification"
@@ -5089,58 +5089,78 @@ msgstr "Arka Plan Dolgusu"
 msgid "Underline"
 msgstr "Altı Çizili"
 
-#: src/prefs/windowAttentionDialog.js:101
+#: src/prefs/windowAttentionDialog.js:92
+msgid "Custom Color"
+msgstr "Özel Renk"
+
+#: src/prefs/windowAttentionDialog.js:93
+msgid "Use a chosen color instead of the system accent color"
+msgstr "Sistem vurgu rengi yerine seçilen bir rengi kullan"
+
+#: src/prefs/windowAttentionDialog.js:107
 msgid "Highlight Opacity"
 msgstr "Vurgulama Opaklığı"
 
-#: src/prefs/windowAttentionDialog.js:111
-#: src/prefs/windowAttentionDialog.js:119
+#: src/prefs/windowAttentionDialog.js:117
+#: src/prefs/windowAttentionDialog.js:125
 msgid "Animation"
 msgstr "Animasyon"
 
-#: src/prefs/windowAttentionDialog.js:112
+#: src/prefs/windowAttentionDialog.js:118
 msgid "Move the icon to catch your eye"
 msgstr "Dikkat çekmek için simgeyi hareket ettirir"
 
-#: src/prefs/windowAttentionDialog.js:120
+#: src/prefs/windowAttentionDialog.js:126
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "GNOME’da animasyonlar kapalıysa animasyonlar atlanır"
 
-#: src/prefs/windowAttentionDialog.js:126
+#: src/prefs/windowAttentionDialog.js:132
 msgid "Pulse"
 msgstr "Nabız"
 
-#: src/prefs/windowAttentionDialog.js:127
+#: src/prefs/windowAttentionDialog.js:133
 msgid "Wiggle"
 msgstr "Sallanma"
 
-#: src/prefs/windowAttentionDialog.js:139
+#: src/prefs/windowAttentionDialog.js:145
 msgid "Repeat"
 msgstr "Tekrar"
 
-#: src/prefs/windowAttentionDialog.js:140
+#: src/prefs/windowAttentionDialog.js:146
 msgid "How many times the animation plays"
 msgstr "Animasyonun kaç kez oynatılacağı"
 
-#: src/prefs/windowAttentionDialog.js:143
+#: src/prefs/windowAttentionDialog.js:149
 msgid "Until Focused"
 msgstr "Odaklanana kadar"
 
-#: src/prefs/windowAttentionDialog.js:153
+#: src/prefs/windowAttentionDialog.js:159
 msgid "Interval Between Repeats"
 msgstr "Tekrarlar Arasındaki Aralık"
 
-#: src/prefs/windowAttentionDialog.js:154
+#: src/prefs/windowAttentionDialog.js:160
 msgid "Seconds between two plays of the animation"
 msgstr "Animasyonun iki oynatımı arasındaki saniye"
 
-#: src/prefs/windowAttentionDialog.js:166
+#: src/prefs/windowAttentionDialog.js:172
 msgid "Animation Speed"
 msgstr "Animasyon Hızı"
 
-#: src/prefs/windowAttentionDialog.js:167
+#: src/prefs/windowAttentionDialog.js:173
 msgid "Percentage of the normal speed"
 msgstr "Normal hızın yüzdesi"
+
+#: src/prefs/windowAttentionDialog.js:186
+msgid "Distance"
+msgstr "Mesafe"
+
+#: src/prefs/windowAttentionDialog.js:187
+msgid "How far the icon moves at the peak of the animation"
+msgstr "Simgenin animasyonun zirvesinde ne kadar hareket edeceği"
+
+#: src/prefs/windowAttentionDialog.js:200
+msgid "How large the icon gets at the peak, 100% keeps its size"
+msgstr "Simgenin zirvede ne kadar büyüyeceği, %100 boyutunu korur"
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"

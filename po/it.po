@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:15+0100\n"
+"POT-Creation-Date: 2026-12-06 23:13+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Italian\n"
@@ -523,7 +523,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:128
 msgid "None"
 msgstr "Nessuna"
 
@@ -764,6 +764,7 @@ msgstr "Dissolvenza"
 
 #: src/prefs/applicationFoldersDialog.js:498
 #: src/prefs/applicationHoverAnimationDialog.js:75
+#: src/prefs/windowAttentionDialog.js:199
 msgid "Zoom"
 msgstr "Ingrandimento"
 
@@ -1375,7 +1376,7 @@ msgid "GNOME Launch Zoom"
 msgstr "Zoom di avvio GNOME"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:123
+#: src/prefs/windowAttentionDialog.js:129
 msgid "Bounce"
 msgstr "Rimbalzo"
 
@@ -1416,7 +1417,7 @@ msgid "Zoom Out & Fade"
 msgstr "Riduci e dissolvi"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:124
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Squeeze"
 msgstr "Compressione"
 
@@ -1438,7 +1439,7 @@ msgid "Swing"
 msgstr "Oscillazione"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:125
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Shake"
 msgstr "Scuotimento"
 
@@ -1751,7 +1752,7 @@ msgstr "Dimensione lungo il pannello in pixel"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:93
+#: src/prefs/windowAttentionDialog.js:99
 msgid "Highlight Color"
 msgstr "Colore evidenziazione"
 
@@ -1798,7 +1799,7 @@ msgstr "Opacità evidenziazione alla pressione"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionDialog.js:108
 msgid "Opacity percentage"
 msgstr "Percentuale di opacità"
 
@@ -4918,7 +4919,7 @@ msgstr ""
 "Installa un gestore attività come Resources o scegline uno nelle "
 "impostazioni di Simple Taskbar"
 
-#: src/overflow/trayOverflowController.js:295
+#: src/overflow/trayOverflowController.js:310
 msgid "Tray icons"
 msgstr "Icone dell’area di notifica"
 
@@ -5192,8 +5193,8 @@ msgid ""
 "Applications can ask for attention, for example when a message arrives or a "
 "task finishes"
 msgstr ""
-"Le applicazioni possono richiedere attenzione, ad esempio quando arriva "
-"un messaggio o termina un’attività"
+"Le applicazioni possono richiedere attenzione, ad esempio quando arriva un "
+"messaggio o termina un’attività"
 
 #: src/prefs/windowAttentionDialog.js:56
 msgid "When a Window Wants Attention"
@@ -5204,8 +5205,8 @@ msgid ""
 "A window that was just opened is always focused, and the application in use "
 "is left alone"
 msgstr ""
-"Una finestra appena aperta viene sempre attivata e l’applicazione in uso"
-" non viene toccata"
+"Una finestra appena aperta viene sempre attivata e l’applicazione in uso non "
+"viene toccata"
 
 #: src/prefs/windowAttentionDialog.js:59
 msgid "Show a Notification"
@@ -5243,58 +5244,78 @@ msgstr "Riempimento sfondo"
 msgid "Underline"
 msgstr "Sottolineatura"
 
-#: src/prefs/windowAttentionDialog.js:101
+#: src/prefs/windowAttentionDialog.js:92
+msgid "Custom Color"
+msgstr "Colore personalizzato"
+
+#: src/prefs/windowAttentionDialog.js:93
+msgid "Use a chosen color instead of the system accent color"
+msgstr "Usa un colore scelto invece del colore d’accento del sistema"
+
+#: src/prefs/windowAttentionDialog.js:107
 msgid "Highlight Opacity"
 msgstr "Opacità dell’evidenziazione"
 
-#: src/prefs/windowAttentionDialog.js:111
-#: src/prefs/windowAttentionDialog.js:119
+#: src/prefs/windowAttentionDialog.js:117
+#: src/prefs/windowAttentionDialog.js:125
 msgid "Animation"
 msgstr "Animazione"
 
-#: src/prefs/windowAttentionDialog.js:112
+#: src/prefs/windowAttentionDialog.js:118
 msgid "Move the icon to catch your eye"
 msgstr "Muove l’icona per attirare l’attenzione"
 
-#: src/prefs/windowAttentionDialog.js:120
+#: src/prefs/windowAttentionDialog.js:126
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "Le animazioni vengono saltate se sono disattivate in GNOME"
 
-#: src/prefs/windowAttentionDialog.js:126
+#: src/prefs/windowAttentionDialog.js:132
 msgid "Pulse"
 msgstr "Pulsazione"
 
-#: src/prefs/windowAttentionDialog.js:127
+#: src/prefs/windowAttentionDialog.js:133
 msgid "Wiggle"
 msgstr "Ondeggiamento"
 
-#: src/prefs/windowAttentionDialog.js:139
+#: src/prefs/windowAttentionDialog.js:145
 msgid "Repeat"
 msgstr "Ripetizioni"
 
-#: src/prefs/windowAttentionDialog.js:140
+#: src/prefs/windowAttentionDialog.js:146
 msgid "How many times the animation plays"
 msgstr "Quante volte viene riprodotta l’animazione"
 
-#: src/prefs/windowAttentionDialog.js:143
+#: src/prefs/windowAttentionDialog.js:149
 msgid "Until Focused"
 msgstr "Fino all’attivazione"
 
-#: src/prefs/windowAttentionDialog.js:153
+#: src/prefs/windowAttentionDialog.js:159
 msgid "Interval Between Repeats"
 msgstr "Intervallo tra le ripetizioni"
 
-#: src/prefs/windowAttentionDialog.js:154
+#: src/prefs/windowAttentionDialog.js:160
 msgid "Seconds between two plays of the animation"
 msgstr "Secondi tra due riproduzioni dell’animazione"
 
-#: src/prefs/windowAttentionDialog.js:166
+#: src/prefs/windowAttentionDialog.js:172
 msgid "Animation Speed"
 msgstr "Velocità dell’animazione"
 
-#: src/prefs/windowAttentionDialog.js:167
+#: src/prefs/windowAttentionDialog.js:173
 msgid "Percentage of the normal speed"
 msgstr "Percentuale della velocità normale"
+
+#: src/prefs/windowAttentionDialog.js:186
+msgid "Distance"
+msgstr "Distanza"
+
+#: src/prefs/windowAttentionDialog.js:187
+msgid "How far the icon moves at the peak of the animation"
+msgstr "Di quanto si sposta l’icona al culmine dell’animazione"
+
+#: src/prefs/windowAttentionDialog.js:200
+msgid "How large the icon gets at the peak, 100% keeps its size"
+msgstr "Quanto diventa grande l’icona al culmine, 100% mantiene la dimensione"
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:15+0100\n"
+"POT-Creation-Date: 2026-12-06 23:13+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -500,7 +500,7 @@ msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:128
 msgid "None"
 msgstr "无"
 
@@ -738,6 +738,7 @@ msgstr "淡入淡出"
 
 #: src/prefs/applicationFoldersDialog.js:498
 #: src/prefs/applicationHoverAnimationDialog.js:75
+#: src/prefs/windowAttentionDialog.js:199
 msgid "Zoom"
 msgstr "缩放"
 
@@ -1312,7 +1313,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME 启动缩放"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:123
+#: src/prefs/windowAttentionDialog.js:129
 msgid "Bounce"
 msgstr "弹跳"
 
@@ -1353,7 +1354,7 @@ msgid "Zoom Out & Fade"
 msgstr "缩小并淡出"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:124
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Squeeze"
 msgstr "挤压"
 
@@ -1375,7 +1376,7 @@ msgid "Swing"
 msgstr "摆动"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:125
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Shake"
 msgstr "抖动"
 
@@ -1669,7 +1670,7 @@ msgstr "沿面板方向的尺寸（像素）"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:93
+#: src/prefs/windowAttentionDialog.js:99
 msgid "Highlight Color"
 msgstr "高亮颜色"
 
@@ -1715,7 +1716,7 @@ msgstr "按下高亮不透明度"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionDialog.js:108
 msgid "Opacity percentage"
 msgstr "不透明度百分比"
 
@@ -4621,7 +4622,7 @@ msgid ""
 "Taskbar settings"
 msgstr "请安装任务管理器（例如 Resources），或在 Simple Taskbar 设置中选择一个"
 
-#: src/overflow/trayOverflowController.js:295
+#: src/overflow/trayOverflowController.js:310
 msgid "Tray icons"
 msgstr "托盘图标"
 
@@ -4923,58 +4924,78 @@ msgstr "背景填充"
 msgid "Underline"
 msgstr "下划线"
 
-#: src/prefs/windowAttentionDialog.js:101
+#: src/prefs/windowAttentionDialog.js:92
+msgid "Custom Color"
+msgstr "自定义颜色"
+
+#: src/prefs/windowAttentionDialog.js:93
+msgid "Use a chosen color instead of the system accent color"
+msgstr "使用所选颜色而不是系统强调色"
+
+#: src/prefs/windowAttentionDialog.js:107
 msgid "Highlight Opacity"
 msgstr "高亮不透明度"
 
-#: src/prefs/windowAttentionDialog.js:111
-#: src/prefs/windowAttentionDialog.js:119
+#: src/prefs/windowAttentionDialog.js:117
+#: src/prefs/windowAttentionDialog.js:125
 msgid "Animation"
 msgstr "动画"
 
-#: src/prefs/windowAttentionDialog.js:112
+#: src/prefs/windowAttentionDialog.js:118
 msgid "Move the icon to catch your eye"
 msgstr "移动图标以引起注意"
 
-#: src/prefs/windowAttentionDialog.js:120
+#: src/prefs/windowAttentionDialog.js:126
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "若 GNOME 中关闭了动画，则会跳过动画"
 
-#: src/prefs/windowAttentionDialog.js:126
+#: src/prefs/windowAttentionDialog.js:132
 msgid "Pulse"
 msgstr "脉冲"
 
-#: src/prefs/windowAttentionDialog.js:127
+#: src/prefs/windowAttentionDialog.js:133
 msgid "Wiggle"
 msgstr "摇摆"
 
-#: src/prefs/windowAttentionDialog.js:139
+#: src/prefs/windowAttentionDialog.js:145
 msgid "Repeat"
 msgstr "重复次数"
 
-#: src/prefs/windowAttentionDialog.js:140
+#: src/prefs/windowAttentionDialog.js:146
 msgid "How many times the animation plays"
 msgstr "动画播放的次数"
 
-#: src/prefs/windowAttentionDialog.js:143
+#: src/prefs/windowAttentionDialog.js:149
 msgid "Until Focused"
 msgstr "直到获得焦点"
 
-#: src/prefs/windowAttentionDialog.js:153
+#: src/prefs/windowAttentionDialog.js:159
 msgid "Interval Between Repeats"
 msgstr "重复间隔"
 
-#: src/prefs/windowAttentionDialog.js:154
+#: src/prefs/windowAttentionDialog.js:160
 msgid "Seconds between two plays of the animation"
 msgstr "两次播放动画之间的秒数"
 
-#: src/prefs/windowAttentionDialog.js:166
+#: src/prefs/windowAttentionDialog.js:172
 msgid "Animation Speed"
 msgstr "动画速度"
 
-#: src/prefs/windowAttentionDialog.js:167
+#: src/prefs/windowAttentionDialog.js:173
 msgid "Percentage of the normal speed"
 msgstr "正常速度的百分比"
+
+#: src/prefs/windowAttentionDialog.js:186
+msgid "Distance"
+msgstr "距离"
+
+#: src/prefs/windowAttentionDialog.js:187
+msgid "How far the icon moves at the peak of the animation"
+msgstr "动画峰值时图标移动的距离"
+
+#: src/prefs/windowAttentionDialog.js:200
+msgid "How large the icon gets at the peak, 100% keeps its size"
+msgstr "动画峰值时图标放大的程度，100% 表示保持大小"
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"

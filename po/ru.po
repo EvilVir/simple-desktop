@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:15+0100\n"
+"POT-Creation-Date: 2026-12-06 23:13+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -515,7 +515,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:128
 msgid "None"
 msgstr "Нет"
 
@@ -755,6 +755,7 @@ msgstr "Затухание"
 
 #: src/prefs/applicationFoldersDialog.js:498
 #: src/prefs/applicationHoverAnimationDialog.js:75
+#: src/prefs/windowAttentionDialog.js:199
 msgid "Zoom"
 msgstr "Масштаб"
 
@@ -1346,7 +1347,7 @@ msgid "GNOME Launch Zoom"
 msgstr "Масштабирование запуска GNOME"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:123
+#: src/prefs/windowAttentionDialog.js:129
 msgid "Bounce"
 msgstr "Отскок"
 
@@ -1387,7 +1388,7 @@ msgid "Zoom Out & Fade"
 msgstr "Уменьшение и затухание"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:124
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Squeeze"
 msgstr "Сжатие"
 
@@ -1409,7 +1410,7 @@ msgid "Swing"
 msgstr "Раскачивание"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:125
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Shake"
 msgstr "Тряска"
 
@@ -1706,7 +1707,7 @@ msgstr "Размер вдоль панели в пикселях"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:93
+#: src/prefs/windowAttentionDialog.js:99
 msgid "Highlight Color"
 msgstr "Цвет подсветки"
 
@@ -1752,7 +1753,7 @@ msgstr "Непрозрачность подсветки при нажатии"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionDialog.js:108
 msgid "Opacity percentage"
 msgstr "Непрозрачность в процентах"
 
@@ -4776,7 +4777,7 @@ msgstr ""
 "Установите диспетчер задач, например Resources, или выберите его в "
 "настройках Simple Taskbar"
 
-#: src/overflow/trayOverflowController.js:295
+#: src/overflow/trayOverflowController.js:310
 msgid "Tray icons"
 msgstr "Значки области уведомлений"
 
@@ -5048,8 +5049,8 @@ msgid ""
 "Applications can ask for attention, for example when a message arrives or a "
 "task finishes"
 msgstr ""
-"Приложения могут запрашивать внимание, например при получении сообщения "
-"или завершении задачи"
+"Приложения могут запрашивать внимание, например при получении сообщения или "
+"завершении задачи"
 
 #: src/prefs/windowAttentionDialog.js:56
 msgid "When a Window Wants Attention"
@@ -5060,8 +5061,8 @@ msgid ""
 "A window that was just opened is always focused, and the application in use "
 "is left alone"
 msgstr ""
-"Только что открытое окно всегда получает фокус, а используемое "
-"приложение не затрагивается"
+"Только что открытое окно всегда получает фокус, а используемое приложение не "
+"затрагивается"
 
 #: src/prefs/windowAttentionDialog.js:59
 msgid "Show a Notification"
@@ -5099,58 +5100,78 @@ msgstr "Заливка фона"
 msgid "Underline"
 msgstr "Подчёркивание"
 
-#: src/prefs/windowAttentionDialog.js:101
+#: src/prefs/windowAttentionDialog.js:92
+msgid "Custom Color"
+msgstr "Свой цвет"
+
+#: src/prefs/windowAttentionDialog.js:93
+msgid "Use a chosen color instead of the system accent color"
+msgstr "Использовать выбранный цвет вместо акцентного цвета системы"
+
+#: src/prefs/windowAttentionDialog.js:107
 msgid "Highlight Opacity"
 msgstr "Непрозрачность подсветки"
 
-#: src/prefs/windowAttentionDialog.js:111
-#: src/prefs/windowAttentionDialog.js:119
+#: src/prefs/windowAttentionDialog.js:117
+#: src/prefs/windowAttentionDialog.js:125
 msgid "Animation"
 msgstr "Анимация"
 
-#: src/prefs/windowAttentionDialog.js:112
+#: src/prefs/windowAttentionDialog.js:118
 msgid "Move the icon to catch your eye"
 msgstr "Двигать значок, чтобы привлечь внимание"
 
-#: src/prefs/windowAttentionDialog.js:120
+#: src/prefs/windowAttentionDialog.js:126
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "Анимации пропускаются, если они отключены в GNOME"
 
-#: src/prefs/windowAttentionDialog.js:126
+#: src/prefs/windowAttentionDialog.js:132
 msgid "Pulse"
 msgstr "Пульсация"
 
-#: src/prefs/windowAttentionDialog.js:127
+#: src/prefs/windowAttentionDialog.js:133
 msgid "Wiggle"
 msgstr "Покачивание"
 
-#: src/prefs/windowAttentionDialog.js:139
+#: src/prefs/windowAttentionDialog.js:145
 msgid "Repeat"
 msgstr "Повторы"
 
-#: src/prefs/windowAttentionDialog.js:140
+#: src/prefs/windowAttentionDialog.js:146
 msgid "How many times the animation plays"
 msgstr "Сколько раз воспроизводится анимация"
 
-#: src/prefs/windowAttentionDialog.js:143
+#: src/prefs/windowAttentionDialog.js:149
 msgid "Until Focused"
 msgstr "Пока не получит фокус"
 
-#: src/prefs/windowAttentionDialog.js:153
+#: src/prefs/windowAttentionDialog.js:159
 msgid "Interval Between Repeats"
 msgstr "Интервал между повторами"
 
-#: src/prefs/windowAttentionDialog.js:154
+#: src/prefs/windowAttentionDialog.js:160
 msgid "Seconds between two plays of the animation"
 msgstr "Секунды между двумя воспроизведениями анимации"
 
-#: src/prefs/windowAttentionDialog.js:166
+#: src/prefs/windowAttentionDialog.js:172
 msgid "Animation Speed"
 msgstr "Скорость анимации"
 
-#: src/prefs/windowAttentionDialog.js:167
+#: src/prefs/windowAttentionDialog.js:173
 msgid "Percentage of the normal speed"
 msgstr "Процент от обычной скорости"
+
+#: src/prefs/windowAttentionDialog.js:186
+msgid "Distance"
+msgstr "Расстояние"
+
+#: src/prefs/windowAttentionDialog.js:187
+msgid "How far the icon moves at the peak of the animation"
+msgstr "На сколько значок смещается в пике анимации"
+
+#: src/prefs/windowAttentionDialog.js:200
+msgid "How large the icon gets at the peak, 100% keeps its size"
+msgstr "Насколько значок увеличивается в пике, 100% сохраняет размер"
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
