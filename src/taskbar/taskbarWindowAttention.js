@@ -3,6 +3,7 @@
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
@@ -136,6 +137,21 @@ function restActor(actor) {
     actor.rotation_angle_z = 0;
 }
 
+// The mark moves with the icon, so it is transformed about the center of the
+// icon, which is not the center of the glass it is drawn in.
+function restMark(item) {
+    const motion = item._taskbarAttentionMotion;
+    restActor(motion);
+    const [width, height] = motion.get_size();
+    const [iconWidth, iconHeight] = item._taskbarIconContainer.get_size();
+    const center = item._taskbarIconContainer.apply_transform_to_point(
+        new Graphene.Point3D({x: iconWidth / 2, y: iconHeight / 2, z: 0})
+    );
+    const [ok, x, y] = motion.transform_stage_point(center.x, center.y);
+    if (ok && width > 0 && height > 0)
+        motion.set_pivot_point(x / width, y / height);
+}
+
 // Marks the application icons whose windows asked for attention: a highlight
 // that stays until the window is focused and an animation that repeats the
 // configured number of times while the application is not in front.
@@ -147,6 +163,7 @@ export class TaskbarWindowAttentionController {
         windowsForItem,
         getIconSize,
         appearanceController,
+        onPlaying,
     }) {
         this._settings = settings;
         this._attentionModel = attentionModel;
@@ -154,6 +171,7 @@ export class TaskbarWindowAttentionController {
         this._windowsForItem = windowsForItem;
         this._getIconSize = getIconSize;
         this._appearanceController = appearanceController;
+        this._onPlaying = onPlaying;
         this._states = new Map();
     }
 
@@ -186,6 +204,7 @@ export class TaskbarWindowAttentionController {
         this._windowsForItem = null;
         this._getIconSize = null;
         this._appearanceController = null;
+        this._onPlaying = null;
     }
 
     sync() {
@@ -233,6 +252,8 @@ export class TaskbarWindowAttentionController {
         this._states.set(item, state);
         // The item is gone by then, so only the timer needs to be released.
         item.connectObject('destroy', () => {
+            if (state.playing)
+                this._onPlaying(item, false);
             this._releaseTimer(state);
             this._states?.delete(item);
         }, this);
@@ -358,7 +379,9 @@ export class TaskbarWindowAttentionController {
             this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationZoom) / 100
         );
         restActor(actor);
+        restMark(item);
         state.playing = true;
+        this._onPlaying(item, true);
         let index = 0;
         const next = () => {
             if (!this._states?.has(item))
@@ -366,17 +389,24 @@ export class TaskbarWindowAttentionController {
 
             if (index === frames.length) {
                 state.playing = false;
+                this._onPlaying(item, false);
                 this._finishPlay(item, state);
                 return;
             }
 
             const {duration, mode, ...properties} = frames[index++];
+            const frameDuration = Math.max(
+                MIN_FRAME_DURATION,
+                Math.round(duration * 100 / (speed * SPEED_REFERENCE))
+            );
+            item._taskbarAttentionMotion.ease({
+                ...properties,
+                duration: frameDuration,
+                mode,
+            });
             actor.ease({
                 ...properties,
-                duration: Math.max(
-                    MIN_FRAME_DURATION,
-                    Math.round(duration * 100 / (speed * SPEED_REFERENCE))
-                ),
+                duration: frameDuration,
                 mode,
                 onComplete: next,
             });
@@ -423,8 +453,11 @@ export class TaskbarWindowAttentionController {
             return;
 
         state.playing = false;
+        this._onPlaying(item, false);
         const actor = item._taskbarIconClickTarget;
         actor.remove_all_transitions();
         restActor(actor);
+        item._taskbarAttentionMotion.remove_all_transitions();
+        restActor(item._taskbarAttentionMotion);
     }
 }

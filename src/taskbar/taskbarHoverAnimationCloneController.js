@@ -56,6 +56,9 @@ export class TaskbarHoverAnimationCloneController {
         this._onCloneActivate = onCloneActivate;
         this._onCloneScroll = onCloneScroll;
         this._clones = new Map();
+        this._attention = new Set();
+        this._attentionClones = new Map();
+        this._hiddenSources = new Map();
         this._pendingCloneContainers = new Map();
         this._dragEndListener = () => this._releasePendingClones();
         this._dragController.addListener(this._dragEndListener);
@@ -93,8 +96,10 @@ export class TaskbarHoverAnimationCloneController {
         this._popupItem = item;
         this._popup.connectObject('destroy', () => this._clearPopup(), this);
         this._lowHost = this._createHost();
-        const entry = this._clones.get(item);
-        if (entry) {
+        for (const entry of [this._clones.get(item), this._attentionClones.get(item)]) {
+            if (!entry)
+                continue;
+
             if (entry.markMirror)
                 this._lowHost.add_child(this._detach(entry.markMirror.host));
             this._lowHost.add_child(this._detach(entry.cloneContainer));
@@ -314,14 +319,13 @@ export class TaskbarHoverAnimationCloneController {
             stretchProperty,
             GObject.BindingFlags.SYNC_CREATE
         );
-        const sourceOpacity = source.opacity;
-        source.opacity = 0;
+        this._hideSource(source);
         this._updateHostClip();
         if (this._stackAbovePositionActor) {
             Main.uiGroup.set_child_above_sibling(this._host, this._geometry.getPositionActor());
             this._stackPopup();
         }
-        const host = item === this._popupItem ? this._lowHost : this._host;
+        const host = this._hostFor(item);
         host.add_child(cloneContainer);
         this._geometry.positionCloneContainer(
             cloneContainer,
@@ -335,7 +339,6 @@ export class TaskbarHoverAnimationCloneController {
             cloneContainer,
             inputSignalIds,
             source,
-            sourceOpacity,
             sourceDestroyId: 0,
             stretchActor,
             stretchProperty,
@@ -348,7 +351,139 @@ export class TaskbarHoverAnimationCloneController {
             entry.sourceDestroyId = 0;
             this._removeClone(item, false);
         });
+        this._syncAttention(item);
         return entry;
+    }
+
+    _hostFor(item) {
+        return item === this._popupItem ? this._lowHost : this._host;
+    }
+
+    // An original that is replaced by a clone is hidden for as long as any
+    // clone of it exists.
+    _hideSource(actor) {
+        const hidden = this._hiddenSources.get(actor);
+        if (hidden) {
+            hidden.count++;
+            return;
+        }
+
+        this._hiddenSources.set(actor, {opacity: actor.opacity, count: 1});
+        actor.opacity = 0;
+    }
+
+    _showSource(actor, restore) {
+        const hidden = this._hiddenSources.get(actor);
+        if (!hidden || --hidden.count > 0)
+            return;
+
+        this._hiddenSources.delete(actor);
+        if (restore)
+            actor.opacity = hidden.opacity;
+    }
+
+    // The icon of an item whose attention animation plays is shown through a
+    // clone above the panel, which does not clip it, unless a hover animation
+    // shows a clone of the item already. That clone takes over, and gives
+    // back when it goes while the animation still plays.
+    setAttention(item, playing) {
+        if (playing)
+            this._attention.add(item);
+        else
+            this._attention.delete(item);
+        this._syncAttention(item);
+    }
+
+    // The taskbar is being taken down, so no clone is wanted any longer.
+    clearAttention() {
+        this._attention.clear();
+        for (const item of [...this._attentionClones.keys()])
+            this._removeAttentionClone(item, true);
+    }
+
+    _syncAttention(item) {
+        const wanted = this._attention.has(item) && !this._clones.has(item);
+        const shown = this._attentionClones.has(item);
+        if (wanted && !shown)
+            this._createAttentionClone(item);
+        else if (!wanted && shown)
+            this._removeAttentionClone(item, true);
+    }
+
+    _createAttentionClone(item) {
+        const source = item._taskbarIconContainer;
+        const geometry = this._geometry.getActorGeometry(source);
+        if (!geometry)
+            return;
+
+        const stretchProperty = this._getVertical()
+            ? 'translation_y'
+            : 'translation_x';
+        const stretchActor = this._getStretchActor(item);
+        const stretchOffset = stretchActor[stretchProperty];
+        const clone = new Clutter.Clone({
+            source,
+            width: geometry.width,
+            height: geometry.height,
+            reactive: false,
+            pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
+        });
+        const cloneContainer = new St.Bin({
+            child: clone,
+            width: geometry.width,
+            height: geometry.height,
+            clip_to_allocation: false,
+            reactive: false,
+        });
+        stretchActor.bind_property(
+            stretchProperty,
+            cloneContainer,
+            stretchProperty,
+            GObject.BindingFlags.SYNC_CREATE
+        );
+        this._hideSource(source);
+        this._updateHostClip();
+        if (this._stackAbovePositionActor) {
+            Main.uiGroup.set_child_above_sibling(this._host, this._geometry.getPositionActor());
+            this._stackPopup();
+        }
+        const host = this._hostFor(item);
+        host.add_child(cloneContainer);
+        this._geometry.positionCloneContainer(
+            cloneContainer,
+            geometry,
+            stretchProperty,
+            stretchOffset
+        );
+        this._raiseOverlays();
+        const entry = {
+            clone,
+            cloneContainer,
+            source,
+            sourceDestroyId: 0,
+            stretchActor,
+            stretchProperty,
+            markMirror: null,
+        };
+        this._attentionClones.set(item, entry);
+        this._attachMarkMirror(item, entry, host);
+        entry.sourceDestroyId = source.connect('destroy', () => {
+            entry.sourceDestroyId = 0;
+            this._removeAttentionClone(item, false);
+        });
+    }
+
+    _removeAttentionClone(item, restoreSource) {
+        const entry = this._attentionClones.get(item);
+        if (!entry)
+            return;
+
+        this._attentionClones.delete(item);
+        if (entry.sourceDestroyId)
+            entry.source.disconnect(entry.sourceDestroyId);
+        this._detachMarkMirror(entry, restoreSource);
+        this._showSource(entry.source, restoreSource);
+        entry.cloneContainer.destroy();
     }
 
     updateGeometry(item = null) {
@@ -358,7 +493,7 @@ export class TaskbarHoverAnimationCloneController {
             return;
         }
 
-        for (const trackedItem of this._clones.keys())
+        for (const trackedItem of [...this._clones.keys(), ...this._attentionClones.keys()])
             this._updateGeometryForItem(trackedItem);
     }
 
@@ -455,11 +590,12 @@ export class TaskbarHoverAnimationCloneController {
 
         entry.clone.remove_all_transitions();
         this._detachMarkMirror(entry, restoreSource);
-        if (restoreSource)
-            entry.source.opacity = entry.sourceOpacity;
+        this._showSource(entry.source, restoreSource);
         entry.cloneContainer.hide();
         this._pendingCloneContainers.set(entry.clone, entry.cloneContainer);
         this._releasePendingClones();
+        if (restoreSource)
+            this._syncAttention(item);
     }
 
     // A clone of the icon container paints only the icon, so the attention
@@ -510,10 +646,9 @@ export class TaskbarHoverAnimationCloneController {
             inner,
             markClone,
             holder,
-            holderOpacity: holder.opacity,
             bindings,
         };
-        holder.opacity = 0;
+        this._hideSource(holder);
         host.insert_child_below(mirrorHost, entry.cloneContainer);
         this._syncMarkMirror(entry);
     }
@@ -549,8 +684,7 @@ export class TaskbarHoverAnimationCloneController {
         for (const binding of mirror.bindings)
             binding.unbind();
         mirror.host.destroy();
-        if (restoreSource)
-            mirror.holder.opacity = mirror.holderOpacity;
+        this._showSource(mirror.holder, restoreSource);
     }
 
     _releasePendingClones(releaseActive = false) {
@@ -570,6 +704,7 @@ export class TaskbarHoverAnimationCloneController {
     }
 
     destroy() {
+        this.clearAttention();
         this._clearPopup();
         this._dragController.removeListener(this._dragEndListener);
         this._dragEndListener = null;
@@ -582,6 +717,9 @@ export class TaskbarHoverAnimationCloneController {
         this._hostGeometry = null;
         this._getMonitor = null;
         this._clones = null;
+        this._attention = null;
+        this._attentionClones = null;
+        this._hiddenSources = null;
         this._stretchActors = null;
         this._hoveredCloneItem = null;
         this._onCloneButtonPress = null;
@@ -694,12 +832,13 @@ export class TaskbarHoverAnimationCloneController {
     }
 
     _updateGeometryForItem(item) {
-        const entry = this._clones.get(item);
-        if (!entry)
-            return;
+        for (const entry of [this._clones.get(item), this._attentionClones.get(item)]) {
+            if (!entry)
+                continue;
 
-        this._geometry.updateCloneGeometry(entry);
-        this._syncMarkMirror(entry);
+            this._geometry.updateCloneGeometry(entry);
+            this._syncMarkMirror(entry);
+        }
     }
 
 }

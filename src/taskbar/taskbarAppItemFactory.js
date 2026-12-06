@@ -182,7 +182,19 @@ export class TaskbarAppItemFactory {
             source: glassHost,
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
-        attentionHost.add_child(attentionMark);
+        // The mark moves with the icon through this actor, which the attention
+        // animation transforms about the center of the icon.
+        const attentionMotion = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
+            reactive: false,
+            clip_to_allocation: false,
+        });
+        attentionMotion.add_constraint(new Clutter.BindConstraint({
+            source: glassHost,
+            coordinate: Clutter.BindCoordinate.SIZE,
+        }));
+        attentionMotion.add_child(attentionMark);
+        attentionHost.add_child(attentionMotion);
         glassHost.add_child(attentionHost);
         new HighlightBlur({
             settings: this._settings,
@@ -345,6 +357,7 @@ export class TaskbarAppItemFactory {
             _taskbarGlassBorder: glassBorder,
             _taskbarAttentionMark: attentionMark,
             _taskbarAttentionHost: attentionHost,
+            _taskbarAttentionMotion: attentionMotion,
             _taskbarIndicator: indicator,
             _taskbarIndicatorHost: indicatorHost,
             _taskbarFocused: false,

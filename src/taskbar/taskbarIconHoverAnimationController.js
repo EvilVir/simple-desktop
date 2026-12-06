@@ -223,6 +223,7 @@ export class TaskbarIconHoverAnimationController {
     }
 
     disable() {
+        this._cloneController.clearAttention();
         this._removeLaterSources();
         this._disconnectSignals();
         this._animator.resetAnimations();
@@ -308,6 +309,10 @@ export class TaskbarIconHoverAnimationController {
             this._animator.getOutwardReserve(),
             this._animator.getPointerExtents()
         );
+    }
+
+    setAttentionPlaying(item, playing) {
+        this._cloneController.setAttention(item, playing);
     }
 
     getCloneHost() {
