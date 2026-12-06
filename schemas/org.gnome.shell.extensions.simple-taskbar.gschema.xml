@@ -366,6 +366,11 @@
       <default>'glow'</default>
       <summary>Window attention highlight style</summary>
     </key>
+    <key name="window-attention-highlight-custom-color" type="b">
+      <default>false</default>
+      <summary>Use a custom window attention highlight color</summary>
+      <description>Use the chosen color instead of the system accent color</description>
+    </key>
     <key name="window-attention-highlight-color" type="s">
       <default>'#ff9800'</default>
       <summary>Window attention highlight color</summary>
@@ -396,7 +401,7 @@
     </key>
     <key name="window-attention-repeat-interval" type="i">
       <range min="1" max="30"/>
-      <default>2</default>
+      <default>1</default>
       <summary>Window attention repeat interval</summary>
       <description>Seconds between two plays of the animation</description>
     </key>
@@ -405,6 +410,18 @@
       <default>100</default>
       <summary>Window attention animation speed</summary>
       <description>Animation speed as a percentage of the normal speed</description>
+    </key>
+    <key name="window-attention-animation-distance" type="i">
+      <range min="0" max="32"/>
+      <default>8</default>
+      <summary>Window attention animation distance</summary>
+      <description>How far in pixels the icon travels at the peak of the animation</description>
+    </key>
+    <key name="window-attention-animation-zoom" type="i">
+      <range min="100" max="200"/>
+      <default>115</default>
+      <summary>Window attention animation zoom</summary>
+      <description>How large the icon gets at the peak of the animation, as a percentage of its size</description>
     </key>
     <key name="running-indicator-style" type="s">
       <choices>

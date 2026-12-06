@@ -88,7 +88,13 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
-        addColorRow(highlightRows, settings, {
+        const customColorExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Color'),
+            subtitle: _('Use a chosen color instead of the system accent color'),
+            getKey: () => WINDOW_ATTENTION_SETTINGS.highlightCustomColor,
+        }, connectSettings);
+        highlightRows.add(customColorExpander);
+        addColorRow({add: row => customColorExpander.add_row(row)}, settings, {
             key: WINDOW_ATTENTION_SETTINGS.highlightColor,
             title: _('Highlight Color'),
         }, connectSettings);
@@ -166,6 +172,33 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
                     title: _('Animation Speed'),
                     subtitle: _('Percentage of the normal speed'),
                     lower: 50,
+                    upper: 200,
+                    step: 5,
+                },
+                connectSettings
+            ),
+            addSliderRow(
+                animationGroup,
+                settings,
+                {
+                    key: WINDOW_ATTENTION_SETTINGS.animationDistance,
+                    unit: 'px',
+                    title: _('Distance'),
+                    subtitle: _('How far the icon moves at the peak of the animation'),
+                    lower: 0,
+                    upper: 32,
+                },
+                connectSettings
+            ),
+            addSliderRow(
+                animationGroup,
+                settings,
+                {
+                    key: WINDOW_ATTENTION_SETTINGS.animationZoom,
+                    unit: '%',
+                    title: _('Zoom'),
+                    subtitle: _('How large the icon gets at the peak, 100% keeps its size'),
+                    lower: 100,
                     upper: 200,
                     step: 5,
                 },

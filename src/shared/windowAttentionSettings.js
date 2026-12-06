@@ -5,12 +5,15 @@ export const WINDOW_ATTENTION_SETTINGS = Object.freeze({
     action: 'window-attention-action',
     highlightEnabled: 'window-attention-highlight-enabled',
     highlightStyle: 'window-attention-highlight-style',
+    highlightCustomColor: 'window-attention-highlight-custom-color',
     highlightColor: 'window-attention-highlight-color',
     highlightOpacity: 'window-attention-highlight-opacity',
     animation: 'window-attention-animation',
     repeatCount: 'window-attention-repeat-count',
     repeatInterval: 'window-attention-repeat-interval',
     animationSpeed: 'window-attention-animation-speed',
+    animationDistance: 'window-attention-animation-distance',
+    animationZoom: 'window-attention-animation-zoom',
 });
 
 export const WINDOW_ATTENTION_SETTING_KEYS = Object.freeze(

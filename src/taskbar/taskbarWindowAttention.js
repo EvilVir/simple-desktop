@@ -15,6 +15,8 @@ import {
 import {taskbarFocusWindow} from './taskbarItemWindows.js';
 
 const DEFAULT_COLOR = [255, 152, 0];
+// The base durations were tuned at this speed, which is shown as 100%.
+const SPEED_REFERENCE = 1.5;
 const GLOW_BLUR = 12;
 const UNDERLINE_THICKNESS = 3;
 const UNDERLINE_LENGTH_RATIO = 0.7;
@@ -39,64 +41,88 @@ function parseColor(value) {
     return DEFAULT_COLOR;
 }
 
-function clamp(value, minimum, maximum) {
-    return Math.min(maximum, Math.max(minimum, value));
-}
-
-// Every effect ends back at rest. The bounce travels away from the screen
-// edge the panel sits on, the shake along the panel.
-function attentionFrames(effect, iconSize, position) {
+// Every effect ends back at rest. Distance is how far the icon travels at the
+// peak and zoom how large it gets there (1 keeps the size); "away" is the
+// direction from the screen edge the panel sits on, "along" the panel.
+// - Bounce: jumps distance away and is zoom large at the top.
+// - Squeeze: squashes to zoom wide, then stretches to zoom tall while lifting
+//   distance away; the other axis follows at 1 / zoom.
+// - Shake: swings distance along the panel to either side, zoom large while
+//   it shakes.
+// - Pulse: grows to zoom and lifts distance away at the peak.
+// - Wiggle: the tip swings distance to either side, which sets the angle from
+//   half the icon size (at most 45 degrees), and the icon is zoom large while
+//   it wiggles.
+// The second, smaller beat of an effect uses a fraction of both amounts.
+function attentionFrames(effect, iconSize, position, distance, zoom) {
     const vertical = position === 'left' || position === 'right';
     const away = position === 'top' || position === 'left' ? 1 : -1;
-    const lift = clamp(iconSize * 0.35, 8, 22);
-    const shift = clamp(iconSize * 0.14, 3, 8);
     const moveAway = amount => vertical
         ? {translation_x: away * amount}
         : {translation_y: away * amount};
     const moveAlong = amount => vertical
         ? {translation_y: amount}
         : {translation_x: amount};
+    const grow = amount => ({scale_x: amount, scale_y: amount});
+    const part = fraction => 1 + (zoom - 1) * fraction;
     const out = Clutter.AnimationMode.EASE_OUT_QUAD;
     const into = Clutter.AnimationMode.EASE_IN_QUAD;
     const smooth = Clutter.AnimationMode.EASE_IN_OUT_QUAD;
     switch (effect) {
     case WINDOW_ATTENTION_ANIMATION.BOUNCE:
         return [
-            {...moveAway(lift), duration: 200, mode: out},
-            {...moveAway(0), duration: 180, mode: into},
-            {...moveAway(lift * 0.45), duration: 130, mode: out},
-            {...moveAway(0), duration: 120, mode: into},
+            {...moveAway(distance), ...grow(zoom), duration: 200, mode: out},
+            {...moveAway(0), ...grow(1), duration: 180, mode: into},
+            {...moveAway(distance * 0.45), ...grow(part(0.45)), duration: 130, mode: out},
+            {...moveAway(0), ...grow(1), duration: 120, mode: into},
         ];
     case WINDOW_ATTENTION_ANIMATION.SQUEEZE:
         return [
-            {scale_x: 1.22, scale_y: 0.78, duration: 130, mode: out},
-            {scale_x: 0.84, scale_y: 1.18, duration: 150, mode: smooth},
-            {scale_x: 1.1, scale_y: 0.92, duration: 120, mode: smooth},
-            {scale_x: 1, scale_y: 1, duration: 120, mode: out},
+            {scale_x: zoom, scale_y: 1 / zoom, duration: 130, mode: out},
+            {
+                ...moveAway(distance),
+                scale_x: 1 / zoom,
+                scale_y: zoom,
+                duration: 150,
+                mode: smooth,
+            },
+            {
+                ...moveAway(distance * 0.4),
+                scale_x: part(0.45),
+                scale_y: 1 / part(0.45),
+                duration: 120,
+                mode: smooth,
+            },
+            {...moveAway(0), ...grow(1), duration: 120, mode: out},
         ];
     case WINDOW_ATTENTION_ANIMATION.SHAKE:
         return [
-            {...moveAlong(shift), duration: 50, mode: smooth},
-            {...moveAlong(-shift), duration: 100, mode: smooth},
-            {...moveAlong(shift), duration: 100, mode: smooth},
-            {...moveAlong(-shift), duration: 100, mode: smooth},
-            {...moveAlong(0), duration: 50, mode: smooth},
+            {...moveAlong(distance), ...grow(zoom), duration: 50, mode: smooth},
+            {...moveAlong(-distance), duration: 100, mode: smooth},
+            {...moveAlong(distance), duration: 100, mode: smooth},
+            {...moveAlong(-distance), duration: 100, mode: smooth},
+            {...moveAlong(0), ...grow(1), duration: 50, mode: smooth},
         ];
     case WINDOW_ATTENTION_ANIMATION.PULSE:
         return [
-            {scale_x: 1.25, scale_y: 1.25, duration: 160, mode: out},
-            {scale_x: 1, scale_y: 1, duration: 160, mode: into},
-            {scale_x: 1.15, scale_y: 1.15, duration: 130, mode: out},
-            {scale_x: 1, scale_y: 1, duration: 130, mode: into},
+            {...grow(zoom), ...moveAway(distance), duration: 160, mode: out},
+            {...grow(1), ...moveAway(0), duration: 160, mode: into},
+            {...grow(part(0.6)), ...moveAway(distance * 0.6), duration: 130, mode: out},
+            {...grow(1), ...moveAway(0), duration: 130, mode: into},
         ];
-    case WINDOW_ATTENTION_ANIMATION.WIGGLE:
+    case WINDOW_ATTENTION_ANIMATION.WIGGLE: {
+        const angle = Math.min(
+            45,
+            Math.atan2(distance, iconSize / 2) * 180 / Math.PI
+        );
         return [
-            {rotation_angle_z: -14, duration: 70, mode: smooth},
-            {rotation_angle_z: 14, duration: 140, mode: smooth},
-            {rotation_angle_z: -10, duration: 120, mode: smooth},
-            {rotation_angle_z: 8, duration: 110, mode: smooth},
-            {rotation_angle_z: 0, duration: 80, mode: out},
+            {rotation_angle_z: -angle, ...grow(zoom), duration: 70, mode: smooth},
+            {rotation_angle_z: angle, duration: 140, mode: smooth},
+            {rotation_angle_z: -angle * 0.7, duration: 120, mode: smooth},
+            {rotation_angle_z: angle * 0.55, duration: 110, mode: smooth},
+            {rotation_angle_z: 0, ...grow(1), duration: 80, mode: out},
         ];
+    }
     }
     return [];
 }
@@ -243,10 +269,17 @@ export class TaskbarWindowAttentionController {
             return;
         }
 
+        // The shell resolves -st-accent-color itself and restyles the mark when
+        // the accent color changes.
+        const custom = this._settings.get_boolean(
+            WINDOW_ATTENTION_SETTINGS.highlightCustomColor
+        );
         const [red, green, blue] = parseColor(
             this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightColor)
         );
-        const rgba = alpha => `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+        const rgba = alpha => custom
+            ? `rgba(${red}, ${green}, ${blue}, ${alpha})`
+            : `st-transparentize(-st-accent-color, ${Math.round((1 - alpha) * 100) / 100})`;
         const renderScale = hoverRenderScale(this._settings);
         const glass = this._appearanceController.glassRect(item);
         const radius = (this._appearanceController.highlightCornerRadius() ?? 0) *
@@ -320,7 +353,9 @@ export class TaskbarWindowAttentionController {
         const frames = attentionFrames(
             effect,
             this._getIconSize(),
-            this._settings.get_string('panel-position')
+            this._settings.get_string('panel-position'),
+            this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationDistance),
+            this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationZoom) / 100
         );
         restActor(actor);
         state.playing = true;
@@ -340,7 +375,7 @@ export class TaskbarWindowAttentionController {
                 ...properties,
                 duration: Math.max(
                     MIN_FRAME_DURATION,
-                    Math.round(duration * 100 / speed)
+                    Math.round(duration * 100 / (speed * SPEED_REFERENCE))
                 ),
                 mode,
                 onComplete: next,
