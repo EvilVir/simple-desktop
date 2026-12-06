@@ -45,6 +45,7 @@ export class TrayOverflowController {
         this._icon = null;
         this._rescanId = 0;
         this._relayoutId = 0;
+        this._actorsDestroyed = false;
         this._menuRaiseId = 0;
         this._activationCloseId = 0;
         this._alignBeforeUpdateId = 0;
@@ -97,8 +98,11 @@ export class TrayOverflowController {
         this._menu.actor.connectObject(
             'captured-event',
             (_actor, event) => this._switchToHoveredPanelMenu(event),
+            'destroy',
+            () => this._onActorDestroyed(),
             this
         );
+        this._button.connectObject('destroy', () => this._onActorDestroyed(), this);
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
             'changed::windows-xp-theme-enabled',
@@ -148,6 +152,7 @@ export class TrayOverflowController {
         this._menu.disconnectObject(this);
         this._button.menu.disconnectObject(this);
         this._menu.actor.disconnectObject(this);
+        this._button.disconnectObject(this);
         this._settings.disconnectObject(this);
         Main.panel._leftBox.disconnectObject(this);
         Main.panel._centerBox.disconnectObject(this);
@@ -173,6 +178,16 @@ export class TrayOverflowController {
         this._button = null;
         this._icon = null;
         this._settings = null;
+    }
+
+    // The shell destroys the panel and uiGroup actors on shutdown without
+    // disabling extensions first, so a queued relayout must not touch them.
+    _onActorDestroyed() {
+        this._actorsDestroyed = true;
+        if (this._relayoutId) {
+            GLib.Source.remove(this._relayoutId);
+            this._relayoutId = 0;
+        }
     }
 
     close() {
@@ -403,6 +418,9 @@ export class TrayOverflowController {
     }
 
     _queueRelayout() {
+        if (this._actorsDestroyed)
+            return;
+
         if (this._relayoutId) {
             GLib.Source.remove(this._relayoutId);
             this._relayoutId = 0;
@@ -722,6 +740,9 @@ export class TrayOverflowController {
     }
 
     _relayoutGrid() {
+        if (this._actorsDestroyed)
+            return;
+
         const retainedCells = new Set(
             [...this._stashed.values()].map(({cell}) => cell)
         );
