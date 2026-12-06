@@ -1232,10 +1232,10 @@ export class TaskbarAppFolderPopupController {
         if (!surface.hoverZoom && !surface.hoverLift)
             return;
 
-        // The member stays enlarged while its preview is open, so the preview
-        // does not move when the pointer travels from the member into it.
+        // The member stays enlarged while the pointer is in its preview, so the
+        // preview does not move when the pointer travels from the member into it.
         const hovered = surface === this._surface && (cell.hover ||
-            this._getPreviewController().currentItem === item);
+            this._getPreviewController().hoverItem === item);
         const entry = hovered
             ? this._raiseMember(surface, item)
             : surface.raised.get(item);

@@ -180,6 +180,7 @@ export class TaskbarItemInteractionController {
         const hoverActionRan = item._taskbarApp._simpleTaskbarAppFolder &&
             this._syncFolderHover(item, hovering);
         if (hovering) {
+            previews.dropHoverItem(item);
             styleItem.add_style_pseudo_class('hover');
             if (hoverActionRan)
                 return;

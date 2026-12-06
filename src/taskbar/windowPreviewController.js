@@ -916,6 +916,18 @@ export class WindowPreviewController {
         this._tooltipController.raise();
     }
 
+    // The pointer is on another item, so the one kept highlighted for its
+    // preview no longer has a reason to be.
+    dropHoverItem(except) {
+        const item = this._previewHoverItem;
+        if (!item || item === except)
+            return;
+
+        this._previewHoverItem = null;
+        item.remove_style_pseudo_class('hover');
+        item._taskbarAppFolderReleaseHover?.();
+    }
+
     _releaseHoverItem() {
         const item = this._previewHoverItem;
         this._previewHoverItem = null;
