@@ -14,6 +14,7 @@ import {
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
+    highlightLayerOpacity,
 } from '../shared/classicHighlightSettings.js';
 import {HighlightBlur} from './highlightBlur.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
@@ -30,6 +31,7 @@ const WATCHED_KEYS = [
     CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
     CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
+    CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity,
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
 ];
@@ -227,6 +229,9 @@ class PanelButtonHighlightLayer extends St.Widget {
             else
                 item.remove_style_class_name('simple-taskbar-panel-button-open');
             glass.set_style(`${radiusStyle}${customGlassHighlightStyle(this._settings, {hovered, focused})}`);
+            glass.opacity = hovered && !focused
+                ? highlightLayerOpacity(this._settings, CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity)
+                : 255;
             item.visible = button.mapped && (focused || (hoverEnabled && hovered));
             return;
         }
@@ -236,7 +241,9 @@ class PanelButtonHighlightLayer extends St.Widget {
         classicFocus.set_style(`${customClassicHighlightStyle(this._settings, 'focus')}${radiusStyle}`);
         const hoverShown = hoverEnabled && hovered;
         const focusShown = focused && focusEnabled;
-        classicHover.opacity = hoverShown ? 255 : 0;
+        classicHover.opacity = hoverShown
+            ? highlightLayerOpacity(this._settings, CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity)
+            : 0;
         classicFocus.opacity = focusShown
             ? Math.round(this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity) * 2.55)
             : 0;

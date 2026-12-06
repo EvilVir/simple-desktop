@@ -39,6 +39,7 @@ import {
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
+    highlightLayerOpacity,
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
 import {
@@ -773,12 +774,20 @@ export class StartButtonController {
                 pressed,
             }))
         );
-        this._hover.opacity = !hoverEnabled && (hovered || pressed) ? 0 : 255;
+        const activeOpacity = highlightLayerOpacity(
+            this._settings,
+            pressed
+                ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
+                : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity
+        );
+        this._hover.opacity = hovered || pressed
+            ? hoverEnabled ? activeOpacity : 0
+            : 255;
         if (windowsXpTheme)
             return;
 
         const active = hoverEnabled && (hovered || pressed);
-        this._classicHover.opacity = active && classic ? 255 : 0;
+        this._classicHover.opacity = active && classic ? activeOpacity : 0;
     }
 
     _currentGIcon() {

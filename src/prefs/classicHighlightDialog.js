@@ -242,6 +242,25 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             getKey: () => CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
         }, connectSettings);
         hoverGroup.add(hoverExpander);
+        for (const [key, title] of [
+            [CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity, _('Hover Highlight Opacity')],
+            [CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity, _('Pressed Highlight Opacity')],
+        ]) {
+            addSliderRow(
+                {add: row => hoverExpander.add_row(row)},
+                settings,
+                {
+                    key,
+                    unit: '%',
+                    title,
+                    subtitle: _('Opacity percentage'),
+                    lower: 5,
+                    upper: 100,
+                    step: 5,
+                },
+                connectSettings
+            );
+        }
         const focusGroup = addGroup({
             title: _('Focused Application Highlight'),
             description: _('Customize the highlight for the focused application'),

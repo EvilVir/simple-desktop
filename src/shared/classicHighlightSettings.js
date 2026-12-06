@@ -30,6 +30,8 @@ export const HIGHLIGHT_LENGTH_SETTING_KEYS = Object.freeze(
 export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     hoverEnabled: 'classic-highlight-appicon-hover',
     borderRadius: 'classic-highlight-appicon-hover-border-radius',
+    hoverOpacity: 'classic-highlight-appicon-hover-opacity',
+    pressedOpacity: 'classic-highlight-appicon-pressed-opacity',
     focusEnabled: 'classic-focus-highlight',
     focusDominant: 'classic-focus-highlight-dominant',
     focusOpacity: 'classic-focus-highlight-opacity',
@@ -52,6 +54,13 @@ export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
 export const HIGHLIGHT_BLUR_SETTING_KEYS = Object.freeze(
     Object.values(HIGHLIGHT_BLUR_SETTINGS)
 );
+
+// The hover and pressed opacity rows scale the whole highlight layer, so the
+// stock stylesheet look, a custom color and a gradient all follow them and
+// the default 100% leaves the drawing untouched.
+export function highlightLayerOpacity(settings, key) {
+    return Math.round(settings.get_int(key) * 2.55);
+}
 
 export function taskbarItemHighlightTest(settings) {
     const hover = settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled);

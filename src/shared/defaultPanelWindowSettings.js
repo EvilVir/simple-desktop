@@ -31,6 +31,8 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'taskbar-highlight-size',
     'classic-highlight-appicon-hover',
     'classic-highlight-appicon-hover-border-radius',
+    'classic-highlight-appicon-hover-opacity',
+    'classic-highlight-appicon-pressed-opacity',
     'highlight-blur-enabled',
     'highlight-blur-radius',
     'classic-focus-highlight',
