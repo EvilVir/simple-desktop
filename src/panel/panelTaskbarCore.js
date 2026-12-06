@@ -18,6 +18,7 @@ export class PanelTaskbarCore {
         tracker,
         favorites,
         overlayModel,
+        attentionModel,
         spreadAppWindows,
         openPreferences,
         getMonitor,
@@ -47,6 +48,7 @@ export class PanelTaskbarCore {
         this.interactionController = null;
         this.windowController = new TaskbarWindowController(tracker, {
             settings,
+            attentionModel,
             spreadAppWindows,
             getMonitor,
             getTaskbarController: () => this.taskbarController,
@@ -58,6 +60,7 @@ export class PanelTaskbarCore {
             tracker,
             favorites,
             overlayModel,
+            attentionModel,
             iconSize,
             panelHeight,
             getInterestingWindows: app => this.windowController.getInterestingWindows(app),

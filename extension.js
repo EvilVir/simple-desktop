@@ -27,6 +27,7 @@ import {PrimaryPanelController} from './src/panel/primaryPanelController.js';
 import {SecondaryPanelManager} from './src/secondaryPanel/secondaryPanelManager.js';
 import {DockPanelManager} from './src/dock/dockPanelManager.js';
 import {NotificationBannerController} from './src/integration/notificationBannerController.js';
+import {WindowAttentionController} from './src/integration/windowAttentionController.js';
 import {QuickSettingsIntegrations} from './src/integration/quickSettingsIntegrations.js';
 import {
     ShowDesktopButtonController,
@@ -76,6 +77,8 @@ export default class SimpleTaskbarExtension extends Extension {
             new ExtensionConflictController(this._settings);
         this._extensionConflictController.enable();
         this._overlayModel = new TaskbarOverlayModel();
+        this._windowAttentionController = new WindowAttentionController(this._settings);
+        this._windowAttentionController.enable();
         this._favoritesIntegration = new FavoritesIntegration(this._settings);
         this._favoritesIntegration.enable();
         this._notificationBannerController =
@@ -110,6 +113,7 @@ export default class SimpleTaskbarExtension extends Extension {
             tracker: this._tracker,
             favorites: this._favorites,
             overlayModel: this._overlayModel,
+            attentionModel: this._windowAttentionController,
             spreadAppWindows: app => this._overviewIntegration.showAppWindows(app),
             openPreferences: () => this.openPreferences(),
             getMonitor: () => Main.layoutManager.primaryMonitor,
@@ -207,6 +211,7 @@ export default class SimpleTaskbarExtension extends Extension {
             tracker: this._tracker,
             favorites: this._favorites,
             overlayModel: this._overlayModel,
+            attentionModel: this._windowAttentionController,
             spreadAppWindows: app =>
                 this._overviewIntegration.showAppWindows(app),
             openPreferences: () => this.openPreferences(),
@@ -311,6 +316,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._switcherKeybindings = null;
         this._overlayModel.destroy();
         this._overlayModel = null;
+        this._windowAttentionController.destroy();
+        this._windowAttentionController = null;
         this._showDesktopButtonController.destroy();
         this._showDesktopButtonController = null;
         this._overviewIntegration.destroy();

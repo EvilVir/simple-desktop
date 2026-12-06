@@ -342,6 +342,70 @@
       <summary>Progress bar thickness</summary>
       <description>Progress bar fill thickness in pixels</description>
     </key>
+    <key name="window-attention-action" type="s">
+      <choices>
+        <choice value="notify"/>
+        <choice value="focus"/>
+        <choice value="mark"/>
+      </choices>
+      <default>'notify'</default>
+      <summary>When a window wants attention</summary>
+      <description>Show the GNOME notification, focus the window, or mark its taskbar icon</description>
+    </key>
+    <key name="window-attention-highlight-enabled" type="b">
+      <default>true</default>
+      <summary>Highlight icons of windows that want attention</summary>
+      <description>Draw a highlight on the application icon until its window is focused</description>
+    </key>
+    <key name="window-attention-highlight-style" type="s">
+      <choices>
+        <choice value="glow"/>
+        <choice value="fill"/>
+        <choice value="underline"/>
+      </choices>
+      <default>'glow'</default>
+      <summary>Window attention highlight style</summary>
+    </key>
+    <key name="window-attention-highlight-color" type="s">
+      <default>'#ff9800'</default>
+      <summary>Window attention highlight color</summary>
+    </key>
+    <key name="window-attention-highlight-opacity" type="i">
+      <range min="10" max="100"/>
+      <default>70</default>
+      <summary>Window attention highlight opacity</summary>
+      <description>Opacity percentage of the window attention highlight</description>
+    </key>
+    <key name="window-attention-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="bounce"/>
+        <choice value="squeeze"/>
+        <choice value="shake"/>
+        <choice value="pulse"/>
+        <choice value="wiggle"/>
+      </choices>
+      <default>'bounce'</default>
+      <summary>Window attention animation</summary>
+    </key>
+    <key name="window-attention-repeat-count" type="i">
+      <range min="0" max="10"/>
+      <default>3</default>
+      <summary>Window attention animation repeats</summary>
+      <description>How many times the animation plays, or 0 to repeat until the window is focused</description>
+    </key>
+    <key name="window-attention-repeat-interval" type="i">
+      <range min="1" max="30"/>
+      <default>2</default>
+      <summary>Window attention repeat interval</summary>
+      <description>Seconds between two plays of the animation</description>
+    </key>
+    <key name="window-attention-animation-speed" type="i">
+      <range min="50" max="200"/>
+      <default>100</default>
+      <summary>Window attention animation speed</summary>
+      <description>Animation speed as a percentage of the normal speed</description>
+    </key>
     <key name="running-indicator-style" type="s">
       <choices>
         <choice value="rounded"/>

@@ -65,6 +65,7 @@ export class TaskbarAppearanceController {
         getIconSize,
         getPanelHeight,
         showAppLabels,
+        onGlassGeometry = () => {},
     }) {
         this._settings = settings;
         this._taskbarActor = taskbarActor;
@@ -74,6 +75,7 @@ export class TaskbarAppearanceController {
         this._getIconSize = getIconSize;
         this._getPanelHeight = getPanelHeight;
         this._showAppLabels = showAppLabels;
+        this._onGlassGeometry = onGlassGeometry;
         this._iconColors = new IconDominantColorCache();
     }
 
@@ -247,6 +249,7 @@ export class TaskbarAppearanceController {
             width: glassOuterWidth,
             height: glassOuterHeight,
         });
+        this._onGlassGeometry(item);
     }
 
     indicatorThickness() {

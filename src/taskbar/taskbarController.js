@@ -32,6 +32,7 @@ import {
     taskbarEntriesLength,
 } from './taskbarLengthModel.js';
 import {TaskbarOverlayController} from './taskbarOverlayController.js';
+import {TaskbarWindowAttentionController} from './taskbarWindowAttention.js';
 import {
     TaskbarItemInteractionController,
 } from './taskbarItemInteractionController.js';
@@ -90,6 +91,7 @@ export class TaskbarController {
         tracker,
         favorites,
         overlayModel,
+        attentionModel,
         iconSize,
         panelHeight,
         getInterestingWindows,
@@ -228,6 +230,7 @@ export class TaskbarController {
             getIconSize: () => this._iconSize,
             getPanelHeight: () => this._panelHeight,
             showAppLabels: () => this._showAppLabels(),
+            onGlassGeometry: item => this._attentionController?.syncGeometry(item),
         });
         this._pinnedSeparatorController = new TaskbarPinnedSeparator({
             settings: this._settings,
@@ -242,6 +245,14 @@ export class TaskbarController {
             appButtons: this._appButtons,
             getAppFolderMemberItems: () => this._appFolderMemberItems,
             getOrderedApplicationItems: () => this.getOrderedApplicationItems(),
+            getIconSize: () => this._iconSize,
+            appearanceController: this._appearanceController,
+        });
+        this._attentionController = new TaskbarWindowAttentionController({
+            settings: this._settings,
+            attentionModel,
+            getItems: () => this._appItems(),
+            windowsForItem: item => this._windowsForItem(item),
             getIconSize: () => this._iconSize,
             appearanceController: this._appearanceController,
         });
@@ -704,6 +715,8 @@ export class TaskbarController {
         this._appFolderMemberItems = null;
         this._appFolderModel.disconnectObject(this);
 
+        this._attentionController.destroy();
+        this._attentionController = null;
         this._overlayController.destroy();
         this._overlayController = null;
         this._iconGeometryController.destroy();
@@ -809,6 +822,7 @@ export class TaskbarController {
             this._queueRedisplay();
         }, this);
         this._overlayController.enable();
+        this._attentionController.enable();
         global.display.connectObject('notify::focus-window', () => {
             this._appFolderModel.refreshActivity();
             this.syncButtonStates();
@@ -1651,6 +1665,7 @@ export class TaskbarController {
         );
         item._taskbarFocused = focused;
         item._taskbarRunning = running;
+        this._attentionController.syncItem(item);
         item._taskbarWindowCount = Math.min(
             windowCount,
             MAX_RUNNING_INDICATORS

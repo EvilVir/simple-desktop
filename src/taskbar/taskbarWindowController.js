@@ -14,6 +14,7 @@ const CYCLE_MEMORY_TIME = 3000;
 export class TaskbarWindowController {
     constructor(tracker, {
         settings,
+        attentionModel,
         spreadAppWindows,
         getMonitor,
         getTaskbarController,
@@ -21,6 +22,7 @@ export class TaskbarWindowController {
     }) {
         this._tracker = tracker;
         this._settings = settings;
+        this._attentionModel = attentionModel;
         this._spreadAppWindows = spreadAppWindows;
         this._getMonitor = getMonitor;
         this._getTaskbar = getTaskbarController;
@@ -360,6 +362,19 @@ export class TaskbarWindowController {
         if (!isCycleAction)
             this._resetCycleState();
 
+        // A window that asked for attention comes first, unless the click
+        // was meant to open or close the application.
+        const attentionWindow = action !== CLICK_ACTION.LAUNCH &&
+            action !== CLICK_ACTION.QUIT
+            ? this._attentionModel.markedWindow(windows)
+            : null;
+        if (attentionWindow && attentionWindow !== taskbarFocusWindow()) {
+            this._resetCycleState();
+            previews.hide();
+            Main.activateWindow(attentionWindow);
+            return;
+        }
+
         if (action === CLICK_ACTION.TOGGLE_SPREAD && windows.length > 1) {
             previews.hideTooltip(false);
             previews.hide();
@@ -627,6 +642,7 @@ export class TaskbarWindowController {
         this._spreadAppWindows = null;
         this._getMonitor = null;
         this._settings = null;
+        this._attentionModel = null;
         this._tracker = null;
     }
 }

@@ -15,6 +15,7 @@ export class PanelManagerBase {
         tracker,
         favorites,
         overlayModel,
+        attentionModel,
         spreadAppWindows,
         openPreferences,
     }) {
@@ -24,6 +25,7 @@ export class PanelManagerBase {
         this._tracker = tracker;
         this._favorites = favorites;
         this._overlayModel = overlayModel;
+        this._attentionModel = attentionModel;
         this._spreadAppWindows = spreadAppWindows;
         this._openPreferences = openPreferences;
         this._panels = [];
@@ -50,6 +52,7 @@ export class PanelManagerBase {
         this._tracker = null;
         this._favorites = null;
         this._overlayModel = null;
+        this._attentionModel = null;
         this._spreadAppWindows = null;
         this._openPreferences = null;
         this._panels = null;
@@ -63,6 +66,7 @@ export class PanelManagerBase {
             tracker: this._tracker,
             favorites: this._favorites,
             overlayModel: this._overlayModel,
+            attentionModel: this._attentionModel,
             spreadAppWindows: this._spreadAppWindows,
             monitor,
             openPreferences: this._openPreferences,

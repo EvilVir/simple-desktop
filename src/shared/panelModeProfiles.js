@@ -19,6 +19,7 @@ import {
 } from './windowsXpTheme.js';
 import {applyWindows10ThemeDefaults} from './windows10Theme.js';
 import {applyMacosDockDefaults} from './macosDockTheme.js';
+import {WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
 export const PANEL_MODE_DEFAULT = 'default-panel';
@@ -167,6 +168,8 @@ const MODE_SETTING_KEYS = new Set([
     'start-menu-pinned-apps',
     'taskbar-app-folders',
     'notification-badge-hidden-apps',
+    // One display-wide hook serves every panel, so these are not per mode.
+    ...WINDOW_ATTENTION_SETTING_KEYS,
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',

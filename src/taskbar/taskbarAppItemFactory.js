@@ -165,6 +165,13 @@ export class TaskbarAppItemFactory {
         glassHost.add_child(glass);
         glassHost.add_child(glassTexture);
         glassHost.add_child(glassBorder);
+        const attentionMark = new St.Widget({
+            style_class: 'simple-taskbar-attention-mark',
+            visible: false,
+            reactive: false,
+        });
+        attentionMark.set_pivot_point(0, 0);
+        glassHost.add_child(attentionMark);
         new HighlightBlur({
             settings: this._settings,
             targets: [glass, classicHover, classicFocus],
@@ -324,6 +331,7 @@ export class TaskbarAppItemFactory {
             _taskbarGlass: glass,
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
+            _taskbarAttentionMark: attentionMark,
             _taskbarIndicator: indicator,
             _taskbarIndicatorHost: indicatorHost,
             _taskbarFocused: false,
