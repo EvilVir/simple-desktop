@@ -44,7 +44,7 @@ function panelHubSections({panelTitle, itemsTitle, autoHideSubtitle, settings}) 
                     id: 'folders',
                     title: _('Folders'),
                     subtitle: _('Group applications into folders'),
-                    iconName: 'folder-symbolic',
+                    iconName: 'folder-open-symbolic',
                     dialogButton: createApplicationFoldersOptionsButton(settings),
                 },
                 {
