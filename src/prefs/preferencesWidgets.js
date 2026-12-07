@@ -169,6 +169,12 @@ export function createSwitchExpanderRow(settings, {
     if (keyChangedKey)
         connectSettings(settings, `changed::${keyChangedKey}`, bindKey);
     bindKey();
+    // The section follows its switch: open while it is on, folded while it
+    // is off. The chevron still folds and unfolds it by hand in between.
+    row.expanded = row.enable_expansion;
+    row.connect('notify::enable-expansion', () => {
+        row.expanded = row.enable_expansion;
+    });
     return row;
 }
 
