@@ -205,7 +205,9 @@ export class TaskbarItemInteractionController {
                 if (windowCount > 0)
                     previews.scheduleSwitch(item);
                 else
-                    previews.scheduleClose();
+                    // The pointer is on another icon, so it can't be heading
+                    // for the open preview: close it as promptly as a switch.
+                    previews.hide(true);
             } else {
                 previews.schedule(item);
             }
