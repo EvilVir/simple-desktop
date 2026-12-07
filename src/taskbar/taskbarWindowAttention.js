@@ -288,6 +288,7 @@ export class TaskbarWindowAttentionController {
         state = {
             timeoutId: 0,
             playing: false,
+            overlay: false,
             plays: 0,
             done: false,
             preview: false,
@@ -297,7 +298,7 @@ export class TaskbarWindowAttentionController {
         // The item is gone by then, so only the timer needs to be released.
         item.connectObject('destroy', () => {
             state.bindings = [];
-            if (state.playing)
+            if (state.playing || state.overlay)
                 this._onPlaying(item, false);
             this._releaseTimer(state);
             this._states?.delete(item);
@@ -312,13 +313,30 @@ export class TaskbarWindowAttentionController {
 
         item.disconnectObject(this);
         this._stopMotion(item, state);
-        this._states.delete(item);
         this._hideHighlight(item);
+        this._states.delete(item);
     }
 
     _hideHighlight(item) {
         item._taskbarAttentionMark.hide();
         item._taskbarAttentionLine.hide();
+        this._syncOverlay(item);
+    }
+
+    // The scroll view of the taskbar and the panel clip a halo drawn past the
+    // item, so a mark with a glow is drawn above the panel, like the icon is
+    // while it jumps, for as long as the mark is shown.
+    _syncOverlay(item) {
+        const state = this._states?.get(item);
+        const wanted = Boolean(state) && (state.playing || (
+            item._taskbarAttentionMark.visible &&
+            this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
+                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW));
+        if (!state || wanted === state.overlay)
+            return;
+
+        state.overlay = wanted;
+        this._onPlaying(item, wanted);
     }
 
     _syncHighlights() {
@@ -393,6 +411,7 @@ export class TaskbarWindowAttentionController {
         );
         mark.opacity = opacity;
         mark.show();
+        this._syncOverlay(item);
 
         if (effect !== WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE) {
             line.hide();
@@ -469,7 +488,7 @@ export class TaskbarWindowAttentionController {
             )));
         state.playing = true;
         this._setGlassHidden(item, true);
-        this._onPlaying(item, true);
+        this._syncOverlay(item);
         let index = 0;
         const next = () => {
             if (!this._states?.has(item))
@@ -479,7 +498,7 @@ export class TaskbarWindowAttentionController {
                 this._releaseBindings(state);
                 state.playing = false;
                 this._setGlassHidden(item, false);
-                this._onPlaying(item, false);
+                this._syncOverlay(item);
                 this._finishPlay(item, state);
                 return;
             }
@@ -581,7 +600,7 @@ export class TaskbarWindowAttentionController {
 
         state.playing = false;
         this._setGlassHidden(item, false);
-        this._onPlaying(item, false);
+        this._syncOverlay(item);
         this._releaseBindings(state);
         const actor = item._taskbarIconClickTarget;
         actor.remove_all_transitions();
