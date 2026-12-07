@@ -1367,6 +1367,15 @@ export class TaskbarAppFolderPopupController {
                 (right - left) / container.width,
                 (bottom - top) / container.height
             );
+            // A clone added after the frame's layout pass is painted before it
+            // is allocated, at the overlay's origin. Allocating it here puts
+            // it on its slot in its very first frame.
+            if (!container.get_allocation_box().get_width()) {
+                const box = new Clutter.ActorBox();
+                box.set_origin(container.x, container.y);
+                box.set_size(container.width, container.height);
+                container.allocate(box);
+            }
         }
     }
 
