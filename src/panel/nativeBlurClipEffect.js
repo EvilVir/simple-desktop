@@ -13,6 +13,10 @@ const CORNER_CLIP_INSET = 0.5;
 const REPAIR_TIME = 150000;
 const REPAIR_TIME_MAX = 1200000;
 const REPAIR_RETRIGGER_TIME = 100000;
+const HOLD_TIME = 100000;
+// The frame that follows a redraw of the shapes is theirs only if it comes
+// right after it.
+const OWN_FRAME_TIME = 50000;
 
 function tangentExtent(halfWidth, halfHeight, radius, angle) {
     return (halfWidth - radius) * Math.abs(Math.cos(angle)) +
@@ -26,18 +30,30 @@ const repairedEffects = new Set();
 const frameCounter = {};
 let frame = 0;
 let ownRedrawFrame = -1;
+let holdUntil = 0;
+let ownRedrawTime = 0;
 
 // A frame that is not a consequence of a redraw of the shapes redraws every
 // shape in full, so no shape is ever drawn from a part of the stale frame
 // around it. The damage that the redraws of the shapes cause around the
 // shapes is not a change that needs another one, or they would never stop.
 function expandDamage() {
-    if (frame > ownRedrawFrame)
+    const now = GLib.get_monotonic_time();
+    if (frame > ownRedrawFrame || now < holdUntil || now - ownRedrawTime > OWN_FRAME_TIME)
         redrawShapes();
+}
+
+// Damage that does not come from the shapes, such as that of an animation
+// over them, is redrawn in full in every frame until it has stopped for a
+// moment, so the frame after a redraw is not left to redraw them in part.
+export function holdShapeRedraws() {
+    holdUntil = GLib.get_monotonic_time() + HOLD_TIME;
+    redrawShapes();
 }
 
 function redrawShapes() {
     ownRedrawFrame = frame + 1;
+    ownRedrawTime = GLib.get_monotonic_time();
     for (const effect of repairedEffects)
         effect.get_actor()?.queue_redraw();
 }
