@@ -8,7 +8,11 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 
-import {WINDOW_ATTENTION_ACTION, WINDOW_ATTENTION_SETTINGS} from '../shared/windowAttentionSettings.js';
+import {
+    WINDOW_ATTENTION_ACTION,
+    WINDOW_ATTENTION_SETTING_KEYS,
+    WINDOW_ATTENTION_SETTINGS,
+} from '../shared/windowAttentionSettings.js';
 
 const ATTENTION_SIGNALS = ['window-demands-attention', 'window-marked-urgent'];
 
@@ -20,14 +24,29 @@ const ATTENTION_SIGNALS = ['window-demands-attention', 'window-marked-urgent'];
 // that existed before the extension was enabled never count as fresh.
 const FRESH_WINDOW_TIME = 5000;
 
+// The window attention settings are previewed on the taskbar icon of the
+// preferences window, which is the application the user is working in while
+// changing them. The preview starts once the settings stay unchanged for the
+// debounce time, stays for the hold time after the last play and is dropped
+// at the latest after the timeout.
+const PREFS_APP_ID = 'org.gnome.Shell.Extensions';
+const PREVIEW_DEBOUNCE = 350;
+const PREVIEW_HOLD = 700;
+// Without a play to wait for the mark would flash by, so it stays this long.
+const PREVIEW_STATIC_HOLD = 2500;
+const PREVIEW_TIMEOUT = 20000;
+
 // Decides what happens when a window wants attention and owns the shared
 // state of the windows marked that way. GNOME's own handler is displaced
 // while the action is not "notify" and put back exactly as it was.
 export class WindowAttentionController extends EventEmitter {
-    constructor(settings) {
+    constructor(settings, extensionName = null) {
         super();
 
         this._settings = settings;
+        this._extensionName = extensionName;
+        this._preview = new Set();
+        this._previewTimers = {debounce: 0, hold: 0, timeout: 0};
         this._tracker = Shell.WindowTracker.get_default();
         this._marked = new Map();
         this._createdAt = new WeakMap();
@@ -41,6 +60,11 @@ export class WindowAttentionController extends EventEmitter {
             () => this._syncAction(),
             this
         );
+        for (const key of WINDOW_ATTENTION_SETTING_KEYS) {
+            this._settings.connectObject(
+                `changed::${key}`, () => this._onSettingChanged(), this
+            );
+        }
         global.display.connectObject(
             'window-created', (_display, window) => {
                 this._createdAt.set(window, GLib.get_monotonic_time() / 1000);
@@ -61,8 +85,14 @@ export class WindowAttentionController extends EventEmitter {
         this._restoreHandler();
         for (const window of this._marked.keys())
             window.disconnectObject(this);
+        for (const window of this._preview)
+            window.disconnectObject(this._preview);
         this._marked.clear();
+        this._preview.clear();
+        this._releasePreviewTimers();
         this.disconnectAll();
+        this._preview = null;
+        this._previewTimers = null;
         this._marked = null;
         this._createdAt = null;
         this._tracker = null;
@@ -74,7 +104,7 @@ export class WindowAttentionController extends EventEmitter {
     }
 
     hasMarks() {
-        return this._marked.size > 0;
+        return this._marked.size > 0 || this._preview.size > 0;
     }
 
     isMarked(window) {
@@ -82,13 +112,36 @@ export class WindowAttentionController extends EventEmitter {
     }
 
     // The windows among the given ones that asked for attention, the one that
-    // asked first coming first.
+    // asked first coming first, followed by the previewed ones.
     markedWindows(windows) {
-        return [...this._marked.keys()].filter(window => windows.includes(window));
+        return [...this._marked.keys(), ...this._preview]
+            .filter(window => windows.includes(window));
     }
 
     markedWindow(windows) {
-        return this.markedWindows(windows)[0] ?? null;
+        return [...this._marked.keys()]
+            .find(window => windows.includes(window)) ?? null;
+    }
+
+    isPreview(window) {
+        return this._preview.has(window);
+    }
+
+    // A taskbar item played the preview to its end.
+    previewFinished(played = true) {
+        if (this._preview.size === 0)
+            return;
+
+        this._releasePreviewTimer('hold');
+        this._previewTimers.hold = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            played ? PREVIEW_HOLD : PREVIEW_STATIC_HOLD,
+            () => {
+                this._previewTimers.hold = 0;
+                this._clearPreview();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
     }
 
     applicationOf(window) {
@@ -101,8 +154,106 @@ export class WindowAttentionController extends EventEmitter {
             this._restoreHandler();
         else
             this._displaceHandler();
-        if (action !== WINDOW_ATTENTION_ACTION.MARK)
+        if (action !== WINDOW_ATTENTION_ACTION.MARK) {
             this._clearMarks();
+            this._clearPreview();
+        }
+    }
+
+    // Any change restarts the preview with the latest values.
+    _onSettingChanged() {
+        this._clearPreview();
+        if (this.action !== WINDOW_ATTENTION_ACTION.MARK)
+            return;
+
+        this._previewTimers.debounce = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT, PREVIEW_DEBOUNCE, () => {
+                this._previewTimers.debounce = 0;
+                this._startPreview();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    // The window the taskbar shows for the preferences window of this
+    // extension, which the extensions service runs as the application
+    // org.gnome.Shell.Extensions. A dialog of the window stands for the window,
+    // and a window the taskbar skips for the window it belongs to. The window
+    // of another extension is taken only when none has the extension's name.
+    _prefsWindows() {
+        const isPrefs = window =>
+            window.get_gtk_application_id() === PREFS_APP_ID ||
+            window.get_wm_class() === PREFS_APP_ID;
+        const windows = new Set();
+        for (const actor of global.get_window_actors()) {
+            let window = actor.meta_window;
+            if (!window || !isPrefs(window))
+                continue;
+
+            for (let parent = window.get_transient_for();
+                parent && isPrefs(parent);
+                parent = window.get_transient_for())
+                window = parent;
+            while (window && window.skip_taskbar)
+                window = window.get_transient_for();
+            if (window)
+                windows.add(window);
+        }
+
+        const own = [...windows].filter(window =>
+            this._extensionName &&
+            window.get_title()?.includes(this._extensionName));
+        return own.length > 0 ? own : [...windows];
+    }
+
+    _startPreview() {
+        if (this.action !== WINDOW_ATTENTION_ACTION.MARK)
+            return;
+
+        const windows = this._prefsWindows();
+        if (windows.length === 0)
+            return;
+
+        for (const window of windows) {
+            this._preview.add(window);
+            window.connectObject('unmanaged', () => {
+                window.disconnectObject(this._preview);
+                if (this._preview.delete(window))
+                    this.emit('changed');
+            }, this._preview);
+        }
+        this._previewTimers.timeout = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT, PREVIEW_TIMEOUT, () => {
+                this._previewTimers.timeout = 0;
+                this._clearPreview();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+        this.emit('changed');
+    }
+
+    _clearPreview() {
+        this._releasePreviewTimers();
+        if (this._preview.size === 0)
+            return;
+
+        for (const window of this._preview)
+            window.disconnectObject(this._preview);
+        this._preview.clear();
+        this.emit('changed');
+    }
+
+    _releasePreviewTimer(name) {
+        if (!this._previewTimers[name])
+            return;
+
+        GLib.Source.remove(this._previewTimers[name]);
+        this._previewTimers[name] = 0;
+    }
+
+    _releasePreviewTimers() {
+        for (const name of Object.keys(this._previewTimers))
+            this._releasePreviewTimer(name);
     }
 
     _handlerCount(signalName) {

@@ -3,25 +3,44 @@
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
+    HIGHLIGHT_APPEARANCE_SETTINGS,
+    TASKBAR_HIGHLIGHT_SETTING_KEYS,
+} from '../shared/classicHighlightSettings.js';
+import {
     WINDOW_ATTENTION_ANIMATION,
-    WINDOW_ATTENTION_HIGHLIGHT_STYLE,
+    WINDOW_ATTENTION_HIGHLIGHT_EFFECT,
     WINDOW_ATTENTION_SETTING_KEYS,
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
 import {taskbarFocusWindow} from './taskbarItemWindows.js';
 
 const DEFAULT_COLOR = [255, 152, 0];
-// The base durations were tuned at this speed, which is shown as 100%.
-const SPEED_REFERENCE = 1.5;
+// The base durations are played this much faster at the speed shown as 100%.
+const SPEED_REFERENCE = 1.125;
 const GLOW_BLUR = 12;
-const UNDERLINE_THICKNESS = 3;
-const UNDERLINE_LENGTH_RATIO = 0.7;
+const LINE_THICKNESS = 3;
+const LINE_LENGTH_RATIO = 0.7;
+// The settings preview plays at most this many times, at most this many
+// seconds apart.
+const PREVIEW_PLAYS = 2;
+const PREVIEW_MAX_INTERVAL = 2;
+// The stock highlight color of the dark and the light theme.
+const STOCK_COLOR = '#eeeeec';
+const STOCK_LIGHT_COLOR = '#000000';
 const MIN_FRAME_DURATION = 20;
+const MOTION_PROPERTIES = [
+    'scale_x',
+    'scale_y',
+    'translation_x',
+    'translation_y',
+    'rotation_angle_z',
+];
 const RETRY_DELAY = 250;
 const OPPOSITE_EDGE = {
     top: 'bottom',
@@ -50,7 +69,6 @@ function parseColor(value) {
 //   distance away; the other axis follows at 1 / zoom.
 // - Shake: swings distance along the panel to either side, zoom large while
 //   it shakes.
-// - Pulse: grows to zoom and lifts distance away at the peak.
 // - Wiggle: the tip swings distance to either side, which sets the angle from
 //   half the icon size (at most 45 degrees), and the icon is zoom large while
 //   it wiggles.
@@ -104,13 +122,6 @@ function attentionFrames(effect, iconSize, position, distance, zoom) {
             {...moveAlong(-distance), duration: 100, mode: smooth},
             {...moveAlong(0), ...grow(1), duration: 50, mode: smooth},
         ];
-    case WINDOW_ATTENTION_ANIMATION.PULSE:
-        return [
-            {...grow(zoom), ...moveAway(distance), duration: 160, mode: out},
-            {...grow(1), ...moveAway(0), duration: 160, mode: into},
-            {...grow(part(0.6)), ...moveAway(distance * 0.6), duration: 130, mode: out},
-            {...grow(1), ...moveAway(0), duration: 130, mode: into},
-        ];
     case WINDOW_ATTENTION_ANIMATION.WIGGLE: {
         const angle = Math.min(
             45,
@@ -137,19 +148,33 @@ function restActor(actor) {
     actor.rotation_angle_z = 0;
 }
 
-// The mark moves with the icon, so it is transformed about the center of the
-// icon, which is not the center of the glass it is drawn in.
-function restMark(item) {
-    const motion = item._taskbarAttentionMotion;
-    restActor(motion);
-    const [width, height] = motion.get_size();
+// The mark and the running indicators move with the icon, so they are
+// transformed about the center of the icon, which is not the center of the
+// glass they are drawn in.
+function restMotions(item) {
     const [iconWidth, iconHeight] = item._taskbarIconContainer.get_size();
     const center = item._taskbarIconContainer.apply_transform_to_point(
         new Graphene.Point3D({x: iconWidth / 2, y: iconHeight / 2, z: 0})
     );
-    const [ok, x, y] = motion.transform_stage_point(center.x, center.y);
-    if (ok && width > 0 && height > 0)
-        motion.set_pivot_point(x / width, y / height);
+    for (const motion of [
+        item._taskbarAttentionMotion,
+        item._taskbarIndicatorMotion,
+    ]) {
+        restActor(motion);
+        const [width, height] = motion.get_size();
+        const [ok, x, y] = motion.transform_stage_point(center.x, center.y);
+        if (ok && width > 0 && height > 0)
+            motion.set_pivot_point(x / width, y / height);
+    }
+}
+
+function isLightTheme(actor) {
+    for (let parent = actor; parent; parent = parent.get_parent()) {
+        if (parent.has_style_class_name?.('simple-taskbar-theme-light'))
+            return true;
+    }
+
+    return false;
 }
 
 // Marks the application icons whose windows asked for attention: a highlight
@@ -182,6 +207,15 @@ export class TaskbarWindowAttentionController {
                 `changed::${key}`, () => this._restart(), this
             );
         }
+        for (const key of [
+            ...TASKBAR_HIGHLIGHT_SETTING_KEYS,
+            'running-indicator-position',
+            'windows-xp-theme-enabled',
+        ]) {
+            this._settings.connectObject(
+                `changed::${key}`, () => this._syncHighlights(), this
+            );
+        }
         St.Settings.get().connectObject(
             'notify::enable-animations', () => this._restart(), this
         );
@@ -194,7 +228,7 @@ export class TaskbarWindowAttentionController {
         for (const [item, state] of this._states) {
             item.disconnectObject(this);
             this._stopMotion(item, state);
-            item._taskbarAttentionMark.hide();
+            this._hideHighlight(item);
         }
         this._states.clear();
         this._states = null;
@@ -222,6 +256,8 @@ export class TaskbarWindowAttentionController {
         }
 
         const state = this._state(item);
+        state.preview = marked.every(window =>
+            this._attentionModel.isPreview(window));
         this._syncHighlight(item);
         if (this._isInFront(marked))
             this._stopMotion(item, state);
@@ -248,10 +284,18 @@ export class TaskbarWindowAttentionController {
         if (state)
             return state;
 
-        state = {timeoutId: 0, playing: false, plays: 0, done: false};
+        state = {
+            timeoutId: 0,
+            playing: false,
+            plays: 0,
+            done: false,
+            preview: false,
+            bindings: [],
+        };
         this._states.set(item, state);
         // The item is gone by then, so only the timer needs to be released.
         item.connectObject('destroy', () => {
+            state.bindings = [];
             if (state.playing)
                 this._onPlaying(item, false);
             this._releaseTimer(state);
@@ -268,11 +312,22 @@ export class TaskbarWindowAttentionController {
         item.disconnectObject(this);
         this._stopMotion(item, state);
         this._states.delete(item);
+        this._hideHighlight(item);
+    }
+
+    _hideHighlight(item) {
         item._taskbarAttentionMark.hide();
+        item._taskbarAttentionLine.hide();
+    }
+
+    _syncHighlights() {
+        for (const item of this._states.keys())
+            this._syncHighlight(item);
     }
 
     // The application of a marked window is in front. For a folder that is
     // the member the window belongs to, not any application in the folder.
+    // The preview of the settings is played whether it is in front or not.
     _isInFront(markedWindows) {
         const focused = taskbarFocusWindow();
         if (!focused)
@@ -280,71 +335,89 @@ export class TaskbarWindowAttentionController {
 
         const focusedApp = this._attentionModel.applicationOf(focused);
         return markedWindows.some(window =>
+            !this._attentionModel.isPreview(window) &&
             this._attentionModel.applicationOf(window) === focusedApp);
     }
 
+    // The mark is the highlight of the chosen highlight style drawn on the
+    // icon, tinted with the attention color, with an optional effect on top.
     _syncHighlight(item) {
         const mark = item._taskbarAttentionMark;
+        const line = item._taskbarAttentionLine;
         if (!this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled)) {
-            mark.hide();
+            this._hideHighlight(item);
             return;
         }
 
-        // The shell resolves -st-accent-color itself and restyles the mark when
-        // the accent color changes.
         const custom = this._settings.get_boolean(
             WINDOW_ATTENTION_SETTINGS.highlightCustomColor
         );
-        const [red, green, blue] = parseColor(
-            this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightColor)
+        const customColor = this._settings.get_string(
+            WINDOW_ATTENTION_SETTINGS.highlightColor
         );
-        const rgba = alpha => custom
-            ? `rgba(${red}, ${green}, ${blue}, ${alpha})`
-            : `st-transparentize(-st-accent-color, ${Math.round((1 - alpha) * 100) / 100})`;
+        const highlightColor = this._settings.get_boolean(
+            HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled
+        )
+            ? this._settings.get_string(HIGHLIGHT_APPEARANCE_SETTINGS.color)
+            : isLightTheme(item) ? STOCK_LIGHT_COLOR : STOCK_COLOR;
+        const [red, green, blue] = parseColor(custom ? customColor : highlightColor);
+        const rgba = alpha => `rgba(${red}, ${green}, ${blue}, ${alpha})`;
         const renderScale = hoverRenderScale(this._settings);
+        const effect = this._settings.get_string(
+            WINDOW_ATTENTION_SETTINGS.highlightEffect
+        );
         const glass = this._appearanceController.glassRect(item);
-        const radius = (this._appearanceController.highlightCornerRadius() ?? 0) *
-            renderScale;
-        let {x, y, width, height} = glass;
-        let style;
-        switch (this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightStyle)) {
-        case WINDOW_ATTENTION_HIGHLIGHT_STYLE.FILL:
-            style = `background-color: ${rgba(0.6)};border-radius: ${radius}px;`;
-            break;
-        case WINDOW_ATTENTION_HIGHLIGHT_STYLE.UNDERLINE: {
-            const edge = OPPOSITE_EDGE[this._appearanceController.indicatorPosition()] ??
-                'top';
-            const horizontal = edge === 'top' || edge === 'bottom';
-            const length = Math.round(
-                (horizontal ? width : height) * UNDERLINE_LENGTH_RATIO
-            );
-            if (horizontal) {
-                x += Math.round((width - length) / 2);
-                y += edge === 'bottom' ? height - UNDERLINE_THICKNESS : 0;
-                width = length;
-                height = UNDERLINE_THICKNESS;
-            } else {
-                y += Math.round((height - length) / 2);
-                x += edge === 'right' ? width - UNDERLINE_THICKNESS : 0;
-                height = length;
-                width = UNDERLINE_THICKNESS;
-            }
-            style = `background-color: ${rgba(1)};` +
-                `border-radius: ${UNDERLINE_THICKNESS * renderScale}px;`;
-            break;
+        const look = this._appearanceController.highlightLook(
+            custom ? customColor : null,
+            item.has_style_class_name('focused')
+        );
+        mark.set_style_class_name(
+            `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`
+        );
+        let style = look?.style ?? 'background-color: rgba(255, 255, 255, 0.35);';
+        if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW) {
+            style += `box-shadow: inset 0 0 ${GLOW_BLUR * renderScale}px ` +
+                `${2 * renderScale}px ${rgba(0.95)};`;
         }
-        default:
-            style = `background-color: ${rgba(0.22)};border-radius: ${radius}px;` +
-                `box-shadow: inset 0 0 ${GLOW_BLUR * renderScale}px ${2 * renderScale}px ${rgba(0.95)};`;
-        }
-        mark.set_position(x, y);
-        mark.set_size(width * renderScale, height * renderScale);
+        mark.set_position(glass.x, glass.y);
+        mark.set_size(glass.width * renderScale, glass.height * renderScale);
         mark.set_scale(1 / renderScale, 1 / renderScale);
         mark.set_style(style);
-        mark.opacity = Math.round(
+        const opacity = Math.round(
             this._settings.get_int(WINDOW_ATTENTION_SETTINGS.highlightOpacity) * 2.55
         );
+        mark.opacity = opacity;
         mark.show();
+
+        if (effect !== WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE) {
+            line.hide();
+            return;
+        }
+
+        // The line sits on the edge opposite to the running indicators.
+        const edge = OPPOSITE_EDGE[this._appearanceController.indicatorPosition()] ??
+            'top';
+        const horizontal = edge === 'top' || edge === 'bottom';
+        const length = Math.round(
+            (horizontal ? glass.width : glass.height) * LINE_LENGTH_RATIO
+        );
+        const [width, height] = horizontal
+            ? [length, LINE_THICKNESS]
+            : [LINE_THICKNESS, length];
+        line.set_position(
+            horizontal
+                ? glass.x + Math.round((glass.width - length) / 2)
+                : glass.x + (edge === 'right' ? glass.width - LINE_THICKNESS : 0),
+            horizontal
+                ? glass.y + (edge === 'bottom' ? glass.height - LINE_THICKNESS : 0)
+                : glass.y + Math.round((glass.height - length) / 2)
+        );
+        line.set_size(width, height);
+        line.set_style(
+            `background-color: ${rgba(1)};border-radius: ${LINE_THICKNESS / 2}px;`
+        );
+        line.opacity = opacity;
+        line.show();
     }
 
     _startMotion(item, state) {
@@ -359,7 +432,7 @@ export class TaskbarWindowAttentionController {
         const effect = this._settings.get_string(WINDOW_ATTENTION_SETTINGS.animation);
         if (effect === WINDOW_ATTENTION_ANIMATION.NONE ||
             !St.Settings.get().enable_animations) {
-            state.done = true;
+            this._finish(state, false);
             return;
         }
 
@@ -379,7 +452,16 @@ export class TaskbarWindowAttentionController {
             this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationZoom) / 100
         );
         restActor(actor);
-        restMark(item);
+        restMotions(item);
+        // The mark and the indicators follow the icon through bindings, so that
+        // they are never a frame behind it.
+        state.bindings = [
+            item._taskbarAttentionMotion,
+            item._taskbarIndicatorMotion,
+        ].flatMap(motion => MOTION_PROPERTIES.map(property =>
+            actor.bind_property(
+                property, motion, property, GObject.BindingFlags.SYNC_CREATE
+            )));
         state.playing = true;
         this._onPlaying(item, true);
         let index = 0;
@@ -388,6 +470,7 @@ export class TaskbarWindowAttentionController {
                 return;
 
             if (index === frames.length) {
+                this._releaseBindings(state);
                 state.playing = false;
                 this._onPlaying(item, false);
                 this._finishPlay(item, state);
@@ -399,34 +482,57 @@ export class TaskbarWindowAttentionController {
                 MIN_FRAME_DURATION,
                 Math.round(duration * 100 / (speed * SPEED_REFERENCE))
             );
-            item._taskbarAttentionMotion.ease({
-                ...properties,
-                duration: frameDuration,
-                mode,
-            });
             actor.ease({
                 ...properties,
                 duration: frameDuration,
                 mode,
-                onComplete: next,
             });
+            // ease() reports only the first property, but on a busy shell
+            // the others can finish a frame later and would be cut short by
+            // the next beat, so the beat ends with the last of them.
+            const transitions = Object.keys(properties)
+                .map(name => actor.get_transition(name.replaceAll('_', '-')))
+                .filter(transition => transition);
+            let remaining = transitions.length;
+            if (remaining === 0) {
+                next();
+                return;
+            }
+
+            for (const transition of transitions) {
+                transition.connect('stopped', (_transition, finished) => {
+                    if (finished && --remaining === 0)
+                        next();
+                });
+            }
         };
         next();
     }
 
     _finishPlay(item, state) {
         state.plays++;
-        const count = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.repeatCount);
+        let count = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.repeatCount);
+        if (state.preview)
+            count = count === 0 ? PREVIEW_PLAYS : Math.min(count, PREVIEW_PLAYS);
         if (count > 0 && state.plays >= count) {
-            state.done = true;
+            this._finish(state);
             return;
         }
 
+        const interval = this._settings.get_int(
+            WINDOW_ATTENTION_SETTINGS.repeatInterval
+        );
         this._schedule(
             item,
             state,
-            this._settings.get_int(WINDOW_ATTENTION_SETTINGS.repeatInterval) * 1000
+            (state.preview ? Math.min(interval, PREVIEW_MAX_INTERVAL) : interval) * 1000
         );
+    }
+
+    _finish(state, played = true) {
+        state.done = true;
+        if (state.preview)
+            this._attentionModel.previewFinished(played);
     }
 
     _schedule(item, state, delay) {
@@ -437,6 +543,12 @@ export class TaskbarWindowAttentionController {
                 this.syncItem(item);
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    _releaseBindings(state) {
+        for (const binding of state.bindings)
+            binding.unbind();
+        state.bindings = [];
     }
 
     _releaseTimer(state) {
@@ -454,10 +566,14 @@ export class TaskbarWindowAttentionController {
 
         state.playing = false;
         this._onPlaying(item, false);
+        this._releaseBindings(state);
         const actor = item._taskbarIconClickTarget;
         actor.remove_all_transitions();
         restActor(actor);
-        item._taskbarAttentionMotion.remove_all_transitions();
-        restActor(item._taskbarAttentionMotion);
+        for (const motion of [
+            item._taskbarAttentionMotion,
+            item._taskbarIndicatorMotion,
+        ])
+            restActor(motion);
     }
 }

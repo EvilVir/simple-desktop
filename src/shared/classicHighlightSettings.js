@@ -111,8 +111,20 @@ function parseCssColor(text) {
     return [channel(0), channel(1), channel(2), digits.length === 8 ? channel(3) / 255 : 1];
 }
 
-// Returns null while the highlight keeps the stock look of the stylesheet.
-function customHighlight(settings) {
+// How strong a tint color is drawn, where the hover highlight of the stock
+// look has an alpha of 0.1.
+const TINT_OPACITY = 0.4;
+
+// Returns null while the highlight keeps the stock look of the stylesheet. A
+// tint color replaces the configured highlight color and gradient.
+function customHighlight(settings, tint = null) {
+    if (tint) {
+        const color = parseCssColor(tint);
+        return color
+            ? {color, second: null, direction: 'vertical', opacity: TINT_OPACITY}
+            : null;
+    }
+
     if (!settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled))
         return null;
 
@@ -143,8 +155,8 @@ function rgba([red, green, blue, alpha], level) {
 
 // The focused classic highlight ignores the transparency because the Focus
 // Highlight Opacity row already sets how strong it is.
-export function customClassicHighlightStyle(settings, state) {
-    const highlight = customHighlight(settings);
+export function customClassicHighlightStyle(settings, state, tint = null) {
+    const highlight = customHighlight(settings, tint);
     if (!highlight)
         return '';
 
@@ -174,8 +186,12 @@ function glassStyle(highlight, [start, end, border]) {
 
 // Returns an empty string while the highlight is not customised, so the
 // stylesheet keeps drawing the stock glass highlight.
-export function customGlassHighlightStyle(settings, {hovered, focused, pressed = false}) {
-    const highlight = customHighlight(settings);
+export function customGlassHighlightStyle(
+    settings,
+    {hovered, focused, pressed = false},
+    tint = null
+) {
+    const highlight = customHighlight(settings, tint);
     if (!highlight)
         return '';
 

@@ -8,7 +8,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {
     WINDOW_ATTENTION_ACTION,
     WINDOW_ATTENTION_ANIMATION,
-    WINDOW_ATTENTION_HIGHLIGHT_STYLE,
+    WINDOW_ATTENTION_HIGHLIGHT_EFFECT,
     WINDOW_ATTENTION_SETTING_KEYS,
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
@@ -44,9 +44,9 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
 
         const actionGroup = addGroup({
             title: _('Behavior'),
-            description: _(
+            description: `${_(
                 'Applications can ask for attention, for example when a message arrives or a task finishes'
-            ),
+            )}\n${_("Changes are previewed on this window's taskbar icon")}`,
         });
         addComboRow(
             actionGroup,
@@ -78,19 +78,20 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             highlightRows,
             settings,
             {
-                key: WINDOW_ATTENTION_SETTINGS.highlightStyle,
-                title: _('Highlight Style'),
+                key: WINDOW_ATTENTION_SETTINGS.highlightEffect,
+                title: _('Extra Effect'),
+                subtitle: _('Drawn on top of the highlight of the icon'),
                 choices: [
-                    {value: WINDOW_ATTENTION_HIGHLIGHT_STYLE.GLOW, label: _('Glow')},
-                    {value: WINDOW_ATTENTION_HIGHLIGHT_STYLE.FILL, label: _('Background Fill')},
-                    {value: WINDOW_ATTENTION_HIGHLIGHT_STYLE.UNDERLINE, label: _('Underline')},
+                    {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE, label: _('None')},
+                    {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW, label: _('Glow')},
+                    {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE, label: _('Line')},
                 ],
             },
             connectSettings
         );
         const customColorExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Color'),
-            subtitle: _('Use a chosen color instead of the system accent color'),
+            subtitle: _('Use a chosen color instead of the highlight color'),
             getKey: () => WINDOW_ATTENTION_SETTINGS.highlightCustomColor,
         }, connectSettings);
         highlightRows.add(customColorExpander);
@@ -129,7 +130,6 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
                     {value: WINDOW_ATTENTION_ANIMATION.BOUNCE, label: _('Bounce')},
                     {value: WINDOW_ATTENTION_ANIMATION.SQUEEZE, label: _('Squeeze')},
                     {value: WINDOW_ATTENTION_ANIMATION.SHAKE, label: _('Shake')},
-                    {value: WINDOW_ATTENTION_ANIMATION.PULSE, label: _('Pulse')},
                     {value: WINDOW_ATTENTION_ANIMATION.WIGGLE, label: _('Wiggle')},
                 ],
             },
@@ -186,7 +186,7 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
                     title: _('Distance'),
                     subtitle: _('How far the icon moves at the peak of the animation'),
                     lower: 0,
-                    upper: 32,
+                    upper: 64,
                 },
                 connectSettings
             ),

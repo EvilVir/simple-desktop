@@ -100,8 +100,8 @@ export class TaskbarHoverAnimationCloneController {
             if (!entry)
                 continue;
 
-            if (entry.markMirror)
-                this._lowHost.add_child(this._detach(entry.markMirror.host));
+            for (const mirror of entry.mirrors)
+                this._lowHost.add_child(this._detach(mirror.host));
             this._lowHost.add_child(this._detach(entry.cloneContainer));
         }
         this._stackPopup();
@@ -342,10 +342,10 @@ export class TaskbarHoverAnimationCloneController {
             sourceDestroyId: 0,
             stretchActor,
             stretchProperty,
-            markMirror: null,
+            mirrors: [],
         };
         this._clones.set(item, entry);
-        this._attachMarkMirror(item, entry, host);
+        this._attachMirrors(item, entry, host);
         registerHighlightClone(source, {clone, cloneContainer});
         entry.sourceDestroyId = source.connect('destroy', () => {
             entry.sourceDestroyId = 0;
@@ -392,6 +392,10 @@ export class TaskbarHoverAnimationCloneController {
         else
             this._attention.delete(item);
         this._syncAttention(item);
+        for (const entry of [this._clones.get(item), this._attentionClones.get(item)]) {
+            if (entry)
+                this._syncIndicatorMirror(item, entry);
+        }
     }
 
     // The taskbar is being taken down, so no clone is wanted any longer.
@@ -463,10 +467,10 @@ export class TaskbarHoverAnimationCloneController {
             sourceDestroyId: 0,
             stretchActor,
             stretchProperty,
-            markMirror: null,
+            mirrors: [],
         };
         this._attentionClones.set(item, entry);
-        this._attachMarkMirror(item, entry, host);
+        this._attachMirrors(item, entry, host);
         entry.sourceDestroyId = source.connect('destroy', () => {
             entry.sourceDestroyId = 0;
             this._removeAttentionClone(item, false);
@@ -481,7 +485,7 @@ export class TaskbarHoverAnimationCloneController {
         this._attentionClones.delete(item);
         if (entry.sourceDestroyId)
             entry.source.disconnect(entry.sourceDestroyId);
-        this._detachMarkMirror(entry, restoreSource);
+        this._detachMirrors(entry, restoreSource);
         this._showSource(entry.source, restoreSource);
         entry.cloneContainer.destroy();
     }
@@ -589,7 +593,7 @@ export class TaskbarHoverAnimationCloneController {
         }
 
         entry.clone.remove_all_transitions();
-        this._detachMarkMirror(entry, restoreSource);
+        this._detachMirrors(entry, restoreSource);
         this._showSource(entry.source, restoreSource);
         entry.cloneContainer.hide();
         this._pendingCloneContainers.set(entry.clone, entry.cloneContainer);
@@ -600,11 +604,28 @@ export class TaskbarHoverAnimationCloneController {
 
     // A clone of the icon container paints only the icon, so the attention
     // mark, which sits in the glass host, is drawn by a second clone below it
-    // that repeats the transform of the first. The original is hidden through
-    // its holder, which only this controller touches. A clone of the whole
-    // slot paints the mark itself.
-    _attachMarkMirror(item, entry, host) {
-        const holder = item._taskbarAttentionHost;
+    // that repeats the transform of the first. The running indicators are
+    // drawn the same way while the attention animation plays, so that they
+    // move with the icon, but they stay where the hover animation leaves
+    // them. The original is hidden through its holder, which only this
+    // controller touches. A clone of the whole slot paints both itself.
+    _attachMirrors(item, entry, host) {
+        this._attachMirror(entry, host, item._taskbarAttentionHost);
+        this._syncIndicatorMirror(item, entry, host);
+    }
+
+    _syncIndicatorMirror(item, entry, host = null) {
+        const holder = item._taskbarIndicatorHost;
+        const mirror = entry.mirrors.find(other => other.holder === holder);
+        if (this._attention.has(item) && !mirror) {
+            this._attachMirror(entry, host ?? this._hostFor(item), holder, false);
+        } else if (!this._attention.has(item) && mirror) {
+            entry.mirrors.splice(entry.mirrors.indexOf(mirror), 1);
+            this._destroyMirror(mirror, true);
+        }
+    }
+
+    _attachMirror(entry, host, holder, followClone = true) {
         if (!holder || entry.source.contains(holder))
             return;
 
@@ -626,7 +647,7 @@ export class TaskbarHoverAnimationCloneController {
             reactive: false,
         });
         mirrorHost.add_child(inner);
-        const bindings = [
+        const bindings = followClone ? [
             'scale_x',
             'scale_y',
             'translation_x',
@@ -634,30 +655,32 @@ export class TaskbarHoverAnimationCloneController {
             'rotation_angle_z',
         ].map(property => entry.clone.bind_property(
             property, inner, property, GObject.BindingFlags.SYNC_CREATE
-        ));
+        )) : [];
         bindings.push(entry.stretchActor.bind_property(
             entry.stretchProperty,
             mirrorHost,
             entry.stretchProperty,
             GObject.BindingFlags.SYNC_CREATE
         ));
-        entry.markMirror = {
+        const mirror = {
             host: mirrorHost,
             inner,
             markClone,
             holder,
             bindings,
         };
+        entry.mirrors.push(mirror);
         this._hideSource(holder);
         host.insert_child_below(mirrorHost, entry.cloneContainer);
-        this._syncMarkMirror(entry);
+        this._syncMirror(entry, mirror);
     }
 
-    _syncMarkMirror(entry) {
-        const mirror = entry.markMirror;
-        if (!mirror)
-            return;
+    _syncMirrors(entry) {
+        for (const mirror of entry.mirrors)
+            this._syncMirror(entry, mirror);
+    }
 
+    _syncMirror(entry, mirror) {
         const {cloneContainer, source, stretchActor, stretchProperty} = entry;
         const [width, height] = cloneContainer.get_size();
         mirror.host.set_position(cloneContainer.x, cloneContainer.y);
@@ -675,12 +698,14 @@ export class TaskbarHoverAnimationCloneController {
         mirror.markClone.set_size(...mirror.holder.get_size());
     }
 
-    _detachMarkMirror(entry, restoreSource) {
-        const mirror = entry.markMirror;
-        if (!mirror)
-            return;
+    _detachMirrors(entry, restoreSource) {
+        const mirrors = entry.mirrors;
+        entry.mirrors = [];
+        for (const mirror of mirrors)
+            this._destroyMirror(mirror, restoreSource);
+    }
 
-        entry.markMirror = null;
+    _destroyMirror(mirror, restoreSource) {
         for (const binding of mirror.bindings)
             binding.unbind();
         mirror.host.destroy();
@@ -837,7 +862,7 @@ export class TaskbarHoverAnimationCloneController {
                 continue;
 
             this._geometry.updateCloneGeometry(entry);
-            this._syncMarkMirror(entry);
+            this._syncMirrors(entry);
         }
     }
 

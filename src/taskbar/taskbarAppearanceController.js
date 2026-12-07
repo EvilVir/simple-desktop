@@ -380,6 +380,40 @@ export class TaskbarAppearanceController {
         );
     }
 
+    // The highlight of the chosen highlight style, for a mark that is drawn
+    // like it: the style class and inline style of the highlight layer. It is
+    // the hover highlight, or the focus highlight of a focused item, which
+    // the stylesheet applies to the mark as well. A tint color replaces the
+    // highlight color. Null while the Windows XP theme draws its own buttons.
+    highlightLook(tint = null, focused = false) {
+        if (this._settings.get_boolean('windows-xp-theme-enabled'))
+            return null;
+
+        const renderScale = hoverRenderScale(this._settings);
+        const radius = `border-radius: ${
+            this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius) *
+            renderScale
+        }px;`;
+        if (this._settings.get_string('taskbar-highlight-style') ===
+            TASKBAR_HIGHLIGHT_STYLE.CLASSIC) {
+            return {
+                styleClass: 'simple-taskbar-classic-hover',
+                style: radius +
+                    customClassicHighlightStyle(this._settings, 'hover', tint),
+            };
+        }
+
+        return {
+            styleClass: 'simple-taskbar-app-glass',
+            style: `${radius}border-width: ${renderScale}px;` +
+                customGlassHighlightStyle(
+                    this._settings,
+                    {hovered: !focused, focused},
+                    tint
+                ),
+        };
+    }
+
     _syncGlassHighlightState(item) {
         const hovered = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover'));

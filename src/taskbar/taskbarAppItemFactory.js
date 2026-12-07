@@ -171,6 +171,12 @@ export class TaskbarAppItemFactory {
             reactive: false,
         });
         attentionMark.set_pivot_point(0, 0);
+        const attentionLine = new St.Widget({
+            style_class: 'simple-taskbar-attention-line',
+            visible: false,
+            reactive: false,
+        });
+        attentionLine.set_pivot_point(0, 0);
         // A clone paints the opacity of its source itself, so the mark is
         // mirrored through this holder to keep its own opacity.
         const attentionHost = new St.Widget({
@@ -183,8 +189,10 @@ export class TaskbarAppItemFactory {
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
         // The mark moves with the icon through this actor, which the attention
-        // animation transforms about the center of the icon.
+        // animation transforms about the center of the icon. It is styled as
+        // a hovered item so that the mark can borrow the hover highlight.
         const attentionMotion = new St.Widget({
+            style_class: 'simple-taskbar-app-item simple-taskbar-attention-scope',
             layout_manager: new Clutter.FixedLayout(),
             reactive: false,
             clip_to_allocation: false,
@@ -193,7 +201,9 @@ export class TaskbarAppItemFactory {
             source: glassHost,
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
+        attentionMotion.add_style_pseudo_class('hover');
         attentionMotion.add_child(attentionMark);
+        attentionMotion.add_child(attentionLine);
         attentionHost.add_child(attentionMotion);
         glassHost.add_child(attentionHost);
         new HighlightBlur({
@@ -314,7 +324,19 @@ export class TaskbarAppItemFactory {
             'simple-taskbar-running-indicator',
             glass
         );
-        indicatorHost.add_child(indicator);
+        // The running indicators move with the icon through this actor while
+        // the attention animation plays.
+        const indicatorMotion = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
+            reactive: false,
+            clip_to_allocation: false,
+        });
+        indicatorMotion.add_constraint(new Clutter.BindConstraint({
+            source: indicatorHost,
+            coordinate: Clutter.BindCoordinate.SIZE,
+        }));
+        indicatorMotion.add_child(indicator);
+        indicatorHost.add_child(indicatorMotion);
         layout.add_child(topSpacer);
         layout.add_child(content);
         layout.add_child(bottomSpacer);
@@ -358,6 +380,8 @@ export class TaskbarAppItemFactory {
             _taskbarAttentionMark: attentionMark,
             _taskbarAttentionHost: attentionHost,
             _taskbarAttentionMotion: attentionMotion,
+            _taskbarAttentionLine: attentionLine,
+            _taskbarIndicatorMotion: indicatorMotion,
             _taskbarIndicator: indicator,
             _taskbarIndicatorHost: indicatorHost,
             _taskbarFocused: false,

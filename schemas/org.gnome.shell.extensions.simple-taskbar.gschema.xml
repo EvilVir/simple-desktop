@@ -357,19 +357,20 @@
       <summary>Highlight icons of windows that want attention</summary>
       <description>Draw a highlight on the application icon until its window is focused</description>
     </key>
-    <key name="window-attention-highlight-style" type="s">
+    <key name="window-attention-highlight-effect" type="s">
       <choices>
+        <choice value="none"/>
         <choice value="glow"/>
-        <choice value="fill"/>
-        <choice value="underline"/>
+        <choice value="line"/>
       </choices>
-      <default>'glow'</default>
-      <summary>Window attention highlight style</summary>
+      <default>'none'</default>
+      <summary>Window attention highlight extra effect</summary>
+      <description>Effect drawn on top of the application highlight of the icon</description>
     </key>
     <key name="window-attention-highlight-custom-color" type="b">
       <default>false</default>
       <summary>Use a custom window attention highlight color</summary>
-      <description>Use the chosen color instead of the system accent color</description>
+      <description>Use the chosen color instead of the highlight color</description>
     </key>
     <key name="window-attention-highlight-color" type="s">
       <default>'#ff9800'</default>
@@ -377,7 +378,7 @@
     </key>
     <key name="window-attention-highlight-opacity" type="i">
       <range min="10" max="100"/>
-      <default>70</default>
+      <default>100</default>
       <summary>Window attention highlight opacity</summary>
       <description>Opacity percentage of the window attention highlight</description>
     </key>
@@ -387,7 +388,6 @@
         <choice value="bounce"/>
         <choice value="squeeze"/>
         <choice value="shake"/>
-        <choice value="pulse"/>
         <choice value="wiggle"/>
       </choices>
       <default>'bounce'</default>
@@ -412,7 +412,7 @@
       <description>Animation speed as a percentage of the normal speed</description>
     </key>
     <key name="window-attention-animation-distance" type="i">
-      <range min="0" max="32"/>
+      <range min="0" max="64"/>
       <default>8</default>
       <summary>Window attention animation distance</summary>
       <description>How far in pixels the icon travels at the peak of the animation</description>

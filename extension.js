@@ -77,7 +77,10 @@ export default class SimpleTaskbarExtension extends Extension {
             new ExtensionConflictController(this._settings);
         this._extensionConflictController.enable();
         this._overlayModel = new TaskbarOverlayModel();
-        this._windowAttentionController = new WindowAttentionController(this._settings);
+        this._windowAttentionController = new WindowAttentionController(
+            this._settings,
+            this.metadata.name
+        );
         this._windowAttentionController.enable();
         this._favoritesIntegration = new FavoritesIntegration(this._settings);
         this._favoritesIntegration.enable();

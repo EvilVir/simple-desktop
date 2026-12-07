@@ -4,7 +4,7 @@
 export const WINDOW_ATTENTION_SETTINGS = Object.freeze({
     action: 'window-attention-action',
     highlightEnabled: 'window-attention-highlight-enabled',
-    highlightStyle: 'window-attention-highlight-style',
+    highlightEffect: 'window-attention-highlight-effect',
     highlightCustomColor: 'window-attention-highlight-custom-color',
     highlightColor: 'window-attention-highlight-color',
     highlightOpacity: 'window-attention-highlight-opacity',
@@ -26,10 +26,10 @@ export const WINDOW_ATTENTION_ACTION = Object.freeze({
     MARK: 'mark',
 });
 
-export const WINDOW_ATTENTION_HIGHLIGHT_STYLE = Object.freeze({
+export const WINDOW_ATTENTION_HIGHLIGHT_EFFECT = Object.freeze({
+    NONE: 'none',
     GLOW: 'glow',
-    FILL: 'fill',
-    UNDERLINE: 'underline',
+    LINE: 'line',
 });
 
 export const WINDOW_ATTENTION_ANIMATION = Object.freeze({
@@ -37,6 +37,5 @@ export const WINDOW_ATTENTION_ANIMATION = Object.freeze({
     BOUNCE: 'bounce',
     SQUEEZE: 'squeeze',
     SHAKE: 'shake',
-    PULSE: 'pulse',
     WIGGLE: 'wiggle',
 });
