@@ -1323,8 +1323,27 @@ export class TaskbarAppFolderPopupController {
         return entry;
     }
 
+    // The attention animation of a member is clipped by the popup box, so the
+    // member is drawn in the overlay while it plays, like a hovered one.
+    setMemberAttention(item, playing) {
+        const surface = this._surface;
+        if (!surface?.overlay || !surface.members.some(member => member.item === item))
+            return;
+
+        let entry = surface.raised.get(item);
+        if (!entry && playing) {
+            entry = this._raiseMember(surface, item);
+            entry.hovered = false;
+        }
+        if (!entry)
+            return;
+
+        entry.attention = playing;
+        this._lowerMember(surface, item, entry);
+    }
+
     _lowerMember(surface, item, entry) {
-        if (entry.hovered || surface.raised.get(item) !== entry)
+        if (entry.hovered || entry.attention || surface.raised.get(item) !== entry)
             return;
 
         surface.raised.delete(item);

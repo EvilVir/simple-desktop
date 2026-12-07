@@ -255,9 +255,11 @@ export class TaskbarController {
             windowsForItem: item => this._windowsForItem(item),
             getIconSize: () => this._iconSize,
             appearanceController: this._appearanceController,
-            // A member of a folder popup is animated inside the popup.
+            // A member of a folder popup is drawn above the popup box.
             onPlaying: (item, playing) => {
-                if (!this._appFolderMemberItems?.has(item))
+                if (this._appFolderMemberItems?.has(item))
+                    this._appFolderPopupController?.setMemberAttention(item, playing);
+                else
                     this._iconHoverAnimationController?.setAttentionPlaying(item, playing);
             },
         });
