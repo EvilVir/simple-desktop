@@ -454,10 +454,12 @@ export class TaskbarHoverAnimationCloneController {
         );
         this._hideSource(source);
         this._updateHostClip();
-        if (this._stackAbovePositionActor) {
+        if (this._stackAbovePositionActor)
             Main.uiGroup.set_child_above_sibling(this._host, this._geometry.getPositionActor());
-            this._stackPopup();
-        }
+        // The jump reaches over an open folder popup, so the clone is drawn
+        // above it, and the blur shapes it moves over are redrawn in full.
+        this._stackPopup();
+        holdShapeRedraws();
         const host = this._hostFor(item);
         host.add_child(cloneContainer);
         this._geometry.positionCloneContainer(
@@ -490,6 +492,7 @@ export class TaskbarHoverAnimationCloneController {
             return;
 
         this._attentionClones.delete(item);
+        holdShapeRedraws();
         if (entry.sourceDestroyId)
             entry.source.disconnect(entry.sourceDestroyId);
         this._detachMirrors(entry, restoreSource);
