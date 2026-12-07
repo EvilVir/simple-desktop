@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:42+0100\n"
+"POT-Creation-Date: 2026-12-07 13:56+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -3385,19 +3385,19 @@ msgstr "恢复默认设置"
 msgid "Close"
 msgstr "关闭"
 
-#: src/prefs/preferencesWidgets.js:245
+#: src/prefs/preferencesWidgets.js:251
 msgid "Item Position"
 msgstr "项目位置"
 
-#: src/prefs/preferencesWidgets.js:297
+#: src/prefs/preferencesWidgets.js:303
 msgid "Move Up"
 msgstr "上移"
 
-#: src/prefs/preferencesWidgets.js:301
+#: src/prefs/preferencesWidgets.js:307
 msgid "Move Down"
 msgstr "下移"
 
-#: src/prefs/preferencesWidgets.js:325
+#: src/prefs/preferencesWidgets.js:331
 msgid "Visible"
 msgstr "可见"
 
@@ -4544,7 +4544,7 @@ msgstr "回收站"
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
-#: src/taskbar/taskbarAppearanceController.js:814
+#: src/taskbar/taskbarAppearanceController.js:821
 #: src/taskbar/taskbarController.js:1695 src/taskbar/taskbarController.js:1697
 msgid "running"
 msgstr "正在运行"
@@ -4930,8 +4930,8 @@ msgid "Custom Color"
 msgstr "自定义颜色"
 
 #: src/prefs/windowAttentionDialog.js:94
-msgid "Use a chosen color instead of the highlight color"
-msgstr "使用所选颜色而不是高亮颜色"
+msgid "Off: use the color of the running indicator"
+msgstr "关闭：使用运行指示器的颜色"
 
 #: src/prefs/windowAttentionDialog.js:119
 #: src/prefs/windowAttentionDialog.js:127

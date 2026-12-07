@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:42+0100\n"
+"POT-Creation-Date: 2026-12-07 13:56+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -3521,19 +3521,19 @@ msgstr "Visszaállítás az alapértékekre"
 msgid "Close"
 msgstr "Bezárás"
 
-#: src/prefs/preferencesWidgets.js:245
+#: src/prefs/preferencesWidgets.js:251
 msgid "Item Position"
 msgstr "Elem helyzete"
 
-#: src/prefs/preferencesWidgets.js:297
+#: src/prefs/preferencesWidgets.js:303
 msgid "Move Up"
 msgstr "Mozgatás fel"
 
-#: src/prefs/preferencesWidgets.js:301
+#: src/prefs/preferencesWidgets.js:307
 msgid "Move Down"
 msgstr "Mozgatás le"
 
-#: src/prefs/preferencesWidgets.js:325
+#: src/prefs/preferencesWidgets.js:331
 msgid "Visible"
 msgstr "Látható"
 
@@ -4726,7 +4726,7 @@ msgstr "Kuka"
 msgid "Untitled Window"
 msgstr "Névtelen ablak"
 
-#: src/taskbar/taskbarAppearanceController.js:814
+#: src/taskbar/taskbarAppearanceController.js:821
 #: src/taskbar/taskbarController.js:1695 src/taskbar/taskbarController.js:1697
 msgid "running"
 msgstr "fut"
@@ -5142,8 +5142,8 @@ msgid "Custom Color"
 msgstr "Egyéni szín"
 
 #: src/prefs/windowAttentionDialog.js:94
-msgid "Use a chosen color instead of the highlight color"
-msgstr "A kiemelés színe helyett egy választott színt használ"
+msgid "Off: use the color of the running indicator"
+msgstr "Kikapcsolva: a futásjelző színének használata"
 
 #: src/prefs/windowAttentionDialog.js:119
 #: src/prefs/windowAttentionDialog.js:127

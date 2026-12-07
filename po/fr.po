@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:42+0100\n"
+"POT-Creation-Date: 2026-12-07 13:56+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -3605,19 +3605,19 @@ msgstr "Rétablir les valeurs par défaut"
 msgid "Close"
 msgstr "Fermer"
 
-#: src/prefs/preferencesWidgets.js:245
+#: src/prefs/preferencesWidgets.js:251
 msgid "Item Position"
 msgstr "Position de l’élément"
 
-#: src/prefs/preferencesWidgets.js:297
+#: src/prefs/preferencesWidgets.js:303
 msgid "Move Up"
 msgstr "Déplacer vers le haut"
 
-#: src/prefs/preferencesWidgets.js:301
+#: src/prefs/preferencesWidgets.js:307
 msgid "Move Down"
 msgstr "Déplacer vers le bas"
 
-#: src/prefs/preferencesWidgets.js:325
+#: src/prefs/preferencesWidgets.js:331
 msgid "Visible"
 msgstr "Visible"
 
@@ -4841,7 +4841,7 @@ msgstr "Corbeille"
 msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
-#: src/taskbar/taskbarAppearanceController.js:814
+#: src/taskbar/taskbarAppearanceController.js:821
 #: src/taskbar/taskbarController.js:1695 src/taskbar/taskbarController.js:1697
 msgid "running"
 msgstr "En cours d’exécution"
@@ -5263,8 +5263,10 @@ msgid "Custom Color"
 msgstr "Couleur personnalisée"
 
 #: src/prefs/windowAttentionDialog.js:94
-msgid "Use a chosen color instead of the highlight color"
-msgstr "Utilise une couleur choisie au lieu de la couleur de surbrillance"
+msgid "Off: use the color of the running indicator"
+msgstr ""
+"Désactivé : utiliser la couleur de l'indicateur d'exécutionSélectionner les "
+"couleurs pour les indicateurs des applications en cours d’exécution"
 
 #: src/prefs/windowAttentionDialog.js:119
 #: src/prefs/windowAttentionDialog.js:127

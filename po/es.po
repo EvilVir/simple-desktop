@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:42+0100\n"
+"POT-Creation-Date: 2026-12-07 13:56+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -3573,19 +3573,19 @@ msgstr "Restablecer valores predeterminados"
 msgid "Close"
 msgstr "Cerrar"
 
-#: src/prefs/preferencesWidgets.js:245
+#: src/prefs/preferencesWidgets.js:251
 msgid "Item Position"
 msgstr "Posición del elemento"
 
-#: src/prefs/preferencesWidgets.js:297
+#: src/prefs/preferencesWidgets.js:303
 msgid "Move Up"
 msgstr "Subir"
 
-#: src/prefs/preferencesWidgets.js:301
+#: src/prefs/preferencesWidgets.js:307
 msgid "Move Down"
 msgstr "Bajar"
 
-#: src/prefs/preferencesWidgets.js:325
+#: src/prefs/preferencesWidgets.js:331
 msgid "Visible"
 msgstr "Visible"
 
@@ -4803,7 +4803,7 @@ msgstr "Papelera"
 msgid "Untitled Window"
 msgstr "Ventana sin título"
 
-#: src/taskbar/taskbarAppearanceController.js:814
+#: src/taskbar/taskbarAppearanceController.js:821
 #: src/taskbar/taskbarController.js:1695 src/taskbar/taskbarController.js:1697
 msgid "running"
 msgstr "en ejecución"
@@ -5216,8 +5216,8 @@ msgid "Custom Color"
 msgstr "Color personalizado"
 
 #: src/prefs/windowAttentionDialog.js:94
-msgid "Use a chosen color instead of the highlight color"
-msgstr "Usa un color elegido en lugar del color del resaltado"
+msgid "Off: use the color of the running indicator"
+msgstr "Desactivado: usar el color del indicador de ejecución"
 
 #: src/prefs/windowAttentionDialog.js:119
 #: src/prefs/windowAttentionDialog.js:127
