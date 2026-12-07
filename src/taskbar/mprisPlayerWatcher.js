@@ -11,23 +11,6 @@ const PROPERTIES_INTERFACE = 'org.freedesktop.DBus.Properties';
 const LOAD_RETRY_INTERVAL = 1000;
 const LOAD_RETRY_LIMIT = 3;
 
-const NO_TRACK = '/org/mpris/MediaPlayer2/TrackList/NoTrack';
-
-// Browsers keep the same track id for every video, so the URL and title tell
-// tracks apart.
-function trackIdentity(metadata) {
-    const id = metadata?.['mpris:trackid'];
-    const url = metadata?.['xesam:url'];
-    const title = metadata?.['xesam:title'];
-    const parts = [
-        typeof id === 'string' && id !== NO_TRACK ? id : '',
-        typeof url === 'string' ? url : '',
-    ];
-    if (!parts[1] && typeof title === 'string')
-        parts.push(title);
-    return parts.some(Boolean) ? parts.join('\n') : null;
-}
-
 function dbusCall(busName, path, iface, method, parameters, cancellable, callback) {
     Gio.DBus.session.call(
         busName,
@@ -63,24 +46,9 @@ export class MprisPlayer {
         this._cancellable = new Gio.Cancellable();
         this._root = null;
         this._player = null;
-        this._lastLength = null;
         this._listeners = new Map();
-        this._seekedListeners = new Map();
         this._retryId = 0;
         this._retries = 0;
-        this._seekedSubscriptionId = Gio.DBus.session.signal_subscribe(
-            busName,
-            PLAYER_INTERFACE,
-            'Seeked',
-            MPRIS_PATH,
-            null,
-            Gio.DBusSignalFlags.NONE,
-            (_connection, _sender, _path, _iface, _signal, parameters) => {
-                const [position] = parameters.deepUnpack();
-                for (const callback of [...this._seekedListeners.values()])
-                    callback(position);
-            }
-        );
         this._subscriptionId = Gio.DBus.session.signal_subscribe(
             busName,
             PROPERTIES_INTERFACE,
@@ -142,25 +110,6 @@ export class MprisPlayer {
         return typeof volume === 'number' ? volume : null;
     }
 
-    // Browsers may leave out the track id, and report the length late or
-    // only while paused.
-    get seekTrack() {
-        const metadata = this._player?.Metadata;
-        const id = metadata?.['mpris:trackid'];
-        const length = Math.round(metadata?.['mpris:length']);
-        if (this._player?.CanSeek === false || !Number.isSafeInteger(length) || length <= 0)
-            return null;
-
-        const rate = this._player.Rate;
-        return {
-            id: typeof id === 'string' && GLib.variant_is_object_path(id) &&
-                id !== NO_TRACK ? id : null,
-            key: trackIdentity(metadata),
-            length,
-            rate: Number.isFinite(rate) ? rate : 1,
-        };
-    }
-
     get desktopEntry() {
         return this._root?.DesktopEntry ?? '';
     }
@@ -177,14 +126,6 @@ export class MprisPlayer {
         this._listeners?.delete(owner);
     }
 
-    subscribeSeeked(owner, callback) {
-        this._seekedListeners.set(owner, callback);
-    }
-
-    unsubscribeSeeked(owner) {
-        this._seekedListeners?.delete(owner);
-    }
-
     playPause() {
         this._invoke('PlayPause');
     }
@@ -195,35 +136,6 @@ export class MprisPlayer {
 
     previous() {
         this._invoke('Previous');
-    }
-
-    getPosition(cancellable, callback) {
-        dbusCall(
-            this.busName,
-            MPRIS_PATH,
-            PROPERTIES_INTERFACE,
-            'Get',
-            new GLib.Variant('(ss)', [PLAYER_INTERFACE, 'Position']),
-            cancellable,
-            reply => {
-                const position = reply?.recursiveUnpack()[0];
-                callback(Number.isSafeInteger(position) && position >= 0 ? position : null);
-            }
-        );
-    }
-
-    // Without a track id the position can only be reached relative to where
-    // the player is.
-    setPosition(trackId, position, currentPosition) {
-        const track = this.seekTrack;
-        if (!this._cancellable || !track || track.id !== trackId)
-            return;
-
-        const target = Math.round(Math.min(track.length, Math.max(0, position)));
-        if (trackId)
-            this._invoke('SetPosition', new GLib.Variant('(ox)', [trackId, target]));
-        else
-            this._invoke('Seek', new GLib.Variant('(x)', [target - Math.round(currentPosition)]));
     }
 
     refresh() {
@@ -243,7 +155,6 @@ export class MprisPlayer {
 
                 const properties = {...reply.recursiveUnpack()[0]};
                 delete properties.Position;
-                this._rememberLength(properties);
                 if (JSON.stringify(properties) === JSON.stringify(this._player))
                     return;
 
@@ -282,12 +193,8 @@ export class MprisPlayer {
         this._retryId = 0;
         Gio.DBus.session.signal_unsubscribe(this._subscriptionId);
         this._subscriptionId = 0;
-        Gio.DBus.session.signal_unsubscribe(this._seekedSubscriptionId);
-        this._seekedSubscriptionId = 0;
         this._listeners.clear();
         this._listeners = null;
-        this._seekedListeners.clear();
-        this._seekedListeners = null;
         this._onChanged = null;
         this._root = null;
         this._player = null;
@@ -313,7 +220,6 @@ export class MprisPlayer {
             this._root = properties;
         });
         this._loadInterface(PLAYER_INTERFACE, properties => {
-            this._rememberLength(properties);
             this._player = properties;
         });
     }
@@ -352,10 +258,7 @@ export class MprisPlayer {
                 if (!this._root)
                     this._loadInterface(MPRIS_NAMESPACE, p => (this._root = p));
                 if (!this._player) {
-                    this._loadInterface(PLAYER_INTERFACE, p => {
-                        this._rememberLength(p);
-                        this._player = p;
-                    });
+                    this._loadInterface(PLAYER_INTERFACE, p => (this._player = p));
                 }
                 return GLib.SOURCE_REMOVE;
             }
@@ -370,8 +273,6 @@ export class MprisPlayer {
         if (!target)
             return;
 
-        if (target === this._player && changed.Metadata)
-            this._rememberLength(changed);
         Object.assign(target, changed);
         for (const name of invalidated)
             delete target[name];
@@ -379,25 +280,6 @@ export class MprisPlayer {
         // An invalidated property carries no value, so ask for it.
         if (invalidated.length > 0 && target === this._player)
             this.refresh();
-    }
-
-    // Players such as Firefox send the length only with some updates. A
-    // metadata update without one keeps the length of the same track and
-    // forgets it when another track begins.
-    _rememberLength(properties) {
-        const metadata = properties.Metadata;
-        if (!metadata)
-            return;
-
-        const identity = trackIdentity(metadata);
-        const length = metadata['mpris:length'];
-        if (typeof length === 'number' && length > 0) {
-            this._lastLength = {identity, length};
-        } else if (identity !== null && this._lastLength?.identity === identity) {
-            metadata['mpris:length'] = this._lastLength.length;
-        } else {
-            this._lastLength = null;
-        }
     }
 
     _changed() {

@@ -13,7 +13,6 @@ import {getMixerControl} from 'resource:///org/gnome/shell/ui/status/volume.js';
 
 import {clickCameFromKeyboard, getScrollDelta} from '../inputUtils.js';
 import {findStreamApp} from '../integration/volumeMixerController.js';
-import {PreviewMediaTimeline} from './previewMediaTimeline.js';
 import {PreviewVolumePopover} from './previewVolumePopover.js';
 
 const MAX_PLAYERS_PER_APP = 3;
@@ -166,14 +165,8 @@ class PreviewMediaStrip extends St.BoxLayout {
         ])
             buttons.add_child(button);
         this.add_child(buttons);
-        this._timeline = new PreviewMediaTimeline(player);
-        this.add_child(this._timeline);
-        this._timeline.connectObject('notify::visible', () => this._syncCompact(), this);
-        this._syncCompact();
         this.connect('notify::mapped', () => {
-            if (this.mapped)
-                this._timeline.setActive(true);
-            else
+            if (!this.mapped)
                 this.deactivate();
         });
 
@@ -217,15 +210,6 @@ class PreviewMediaStrip extends St.BoxLayout {
         return button;
     }
 
-    // Without the seek row the buttons are the last row, and their own padding
-    // leaves more room below the visible controls than the seek row does.
-    _syncCompact() {
-        if (this._timeline.visible)
-            this.remove_style_class_name('simple-taskbar-preview-media-compact');
-        else
-            this.add_style_class_name('simple-taskbar-preview-media-compact');
-    }
-
     _syncPlayer() {
         const player = this._player;
         this._setSensitive(this._previousButton, player.canGoPrevious);
@@ -240,7 +224,6 @@ class PreviewMediaStrip extends St.BoxLayout {
         this._playButton.accessible_name = player.playing ? _('Pause') : _('Play');
         if (this._streams.length === 0)
             this._syncSlider();
-        this._timeline.sync();
     }
 
     _setSensitive(button, sensitive) {
@@ -267,7 +250,6 @@ class PreviewMediaStrip extends St.BoxLayout {
     }
 
     deactivate() {
-        this._timeline.setActive(false);
         this._volumePopover.dismiss();
         if (this._volumeSetId)
             GLib.Source.remove(this._volumeSetId);

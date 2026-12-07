@@ -1282,27 +1282,13 @@
     -barlevel-background-color: rgba(26, 36, 52, 0.26);
 }
 
-.simple-taskbar-preview-media-timeline {
-    spacing: 8px;
-    font-size: 9pt;
-    font-feature-settings: "tnum";
-}
-
-.simple-taskbar-preview-media-seek-slider {
-    min-width: 60px;
-}
-
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
-    .simple-taskbar-preview-media-button,
-.simple-taskbar-preview-menu.simple-taskbar-preview-dark
-    .simple-taskbar-preview-media-timeline {
+    .simple-taskbar-preview-media-button {
     color: #f4f4f4;
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-media-button,
-.simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-media-timeline {
+    .simple-taskbar-preview-media-button {
     color: #202124;
 }
 
@@ -1338,11 +1324,6 @@
     .simple-taskbar-preview-media-button:insensitive {
     color: rgba(32, 33, 36, 0.32);
     background-color: transparent;
-}
-
-.simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-media-seek-slider {
-    -barlevel-background-color: rgba(26, 36, 52, 0.18);
 }
 
 .simple-taskbar-preview-close {
@@ -1402,30 +1383,14 @@
     padding: 0;
 }
 
-/* The visible controls start 9px below their box (the padding of the buttons)
-   and end 2px above it. With the 12px the box keeps below its cards (its
-   padding and the room the scroll view reserves for its scrollbar), a 5px top
-   margin leaves equal space above and below the controls. */
 .simple-taskbar-preview-enhanced .simple-taskbar-preview-media {
-    margin-top: 5px;
+    margin-top: 12px;
     padding: 0 4px;
     spacing: 3px;
 }
 
 .simple-taskbar-preview-enhanced .simple-taskbar-preview-media-row
     .simple-taskbar-preview-media {
-    margin-top: 0;
-    padding-bottom: 5px;
-}
-
-/* No seek row: the buttons' own padding leaves about 7px more below the ink,
-   so the controls take that much more room above. */
-.simple-taskbar-preview-enhanced .simple-taskbar-preview-media.simple-taskbar-preview-media-compact {
-    margin-top: 12px;
-}
-
-.simple-taskbar-preview-enhanced .simple-taskbar-preview-media-row
-    .simple-taskbar-preview-media.simple-taskbar-preview-media-compact {
     margin-top: 0;
     padding-bottom: 0;
     padding-top: 2px;
