@@ -299,10 +299,11 @@ class ApplicationFoldersOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
         const inactiveOpacityRow = addSliderRow(iconGroup, settings, {
             key: 'app-folder-icon-inactive-opacity',
-            title: _('Inactive App Opacity'),
-            subtitle: _('How opaque applications that are not running are'),
+            title: _('Inactive App Transparency'),
+            subtitle: _('How see-through applications that are not running are'),
             lower: 10,
             upper: 90,
+            invertFrom: 100,
             unit: '%',
         }, connectSettings);
         const syncInactiveOpacity = () => {

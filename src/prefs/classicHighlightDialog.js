@@ -243,8 +243,8 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
         hoverGroup.add(hoverExpander);
         for (const [key, title] of [
-            [CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity, _('Hover Highlight Opacity')],
-            [CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity, _('Pressed Highlight Opacity')],
+            [CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity, _('Hover Highlight Transparency')],
+            [CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity, _('Pressed Highlight Transparency')],
         ]) {
             addSliderRow(
                 {add: row => hoverExpander.add_row(row)},
@@ -253,9 +253,10 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
                     key,
                     unit: '%',
                     title,
-                    subtitle: _('Opacity percentage'),
+                    subtitle: _('0% is opaque and 100% is fully transparent'),
                     lower: 5,
                     upper: 100,
+                    invertFrom: 100,
                     step: 5,
                 },
                 connectSettings
@@ -283,10 +284,11 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             {
                 key: CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
                 unit: '%',
-                title: _('Focus Highlight Opacity'),
-                subtitle: _('Opacity percentage'),
+                title: _('Focus Highlight Transparency'),
+                subtitle: _('0% is opaque and 100% is fully transparent'),
                 lower: 5,
                 upper: 100,
+                invertFrom: 100,
                 step: 5,
             },
             connectSettings

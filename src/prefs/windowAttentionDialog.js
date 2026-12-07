@@ -105,10 +105,11 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             {
                 key: WINDOW_ATTENTION_SETTINGS.highlightOpacity,
                 unit: '%',
-                title: _('Highlight Opacity'),
-                subtitle: _('Opacity percentage'),
+                title: _('Highlight Transparency'),
+                subtitle: _('0% is opaque and 100% is fully transparent'),
                 lower: 10,
                 upper: 100,
+                invertFrom: 100,
                 step: 5,
             },
             connectSettings

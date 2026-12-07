@@ -226,7 +226,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Modifier clicks** — Shift+click, Ctrl+click, middle-click and Shift+middle-click each take their own action, including *Quit* and *Minimize Window*
 - **Hover action** — show window previews, show a tooltip, or do nothing
 - **Window previews** with separate show and hide delays up to 2000ms, and optional middle-click to close the window
-- **Window peeking** brings the hovered window to the front temporarily, with its own delay and an adjustable opacity for the other windows
+- **Window peeking** brings the hovered window to the front temporarily, with its own delay and an adjustable transparency for the other windows
 - **Spread windows** — one click spreads just that application's windows in Overview, including windows on other workspaces
 - **Scroll over an icon** to switch workspace or cycle that application's windows, with an adjustable delay
 - **Drag to reorder** pinned applications and move running groups
@@ -261,7 +261,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   Horizontal Flip, Roll, Zoom Out & Fade, Squeeze, Glow, Dim, Tada, Swing, Shake, Nudge
   Up/Down/Left/Right, Pulse Larger, Pulse Smaller and GNOME Launch Zoom
 - **Hover and focus effect** — *Glass*, or *Classic* with its own hover and pressed
-  colours, highlight border radius, focused-application highlight, opacity, and an
+  colours, highlight border radius, focused-application highlight, transparency, and an
   option to take the colour from the icon itself
 - **Highlight dimensions** — adjustable size and length, plus configurable space beside running indicators
 - **Window minimize effect** — GNOME's default or **Magic Lamp**

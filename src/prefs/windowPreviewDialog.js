@@ -139,10 +139,11 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             {
                 key: 'peek-mode-opacity',
                 format: value => `${Math.round(value / 255 * 100)}%`,
-                title: _('Other Window Opacity'),
-                subtitle: _('Opacity of other windows while peeking'),
+                title: _('Other Window Transparency'),
+                subtitle: _('How see-through other windows are while peeking'),
                 lower: 0,
                 upper: 255,
+                invertFrom: 255,
                 step: 10,
             },
             connectSettings
