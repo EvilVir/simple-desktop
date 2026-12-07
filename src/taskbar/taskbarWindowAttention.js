@@ -24,6 +24,7 @@ const DEFAULT_COLOR = [255, 152, 0];
 // The base durations are played this much faster at the speed shown as 100%.
 const SPEED_REFERENCE = 1.125;
 const GLOW_BLUR = 12;
+const GLOW_SPREAD = 1;
 const LINE_THICKNESS = 3;
 const LINE_LENGTH_RATIO = 0.7;
 // The settings preview plays at most this many times, at most this many
@@ -367,8 +368,12 @@ export class TaskbarWindowAttentionController {
             WINDOW_ATTENTION_SETTINGS.highlightEffect
         );
         const glass = this._appearanceController.glassRect(item);
+        // An effect carries the color, so that the base stays the normal
+        // highlight and the effect does not drown in a colored fill.
         const look = this._appearanceController.highlightLook(
-            custom ? customColor : null,
+            custom && effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
+                ? customColor
+                : null,
             item.has_style_class_name('focused')
         );
         mark.set_style_class_name(
@@ -376,8 +381,8 @@ export class TaskbarWindowAttentionController {
         );
         let style = look?.style ?? 'background-color: rgba(255, 255, 255, 0.35);';
         if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW) {
-            style += `box-shadow: inset 0 0 ${GLOW_BLUR * renderScale}px ` +
-                `${2 * renderScale}px ${rgba(0.95)};`;
+            style += `box-shadow: 0 0 ${GLOW_BLUR * renderScale}px ` +
+                `${GLOW_SPREAD * renderScale}px ${rgba(0.6)};`;
         }
         mark.set_position(glass.x, glass.y);
         mark.set_size(glass.width * renderScale, glass.height * renderScale);
@@ -463,6 +468,7 @@ export class TaskbarWindowAttentionController {
                 property, motion, property, GObject.BindingFlags.SYNC_CREATE
             )));
         state.playing = true;
+        this._setGlassHidden(item, true);
         this._onPlaying(item, true);
         let index = 0;
         const next = () => {
@@ -472,6 +478,7 @@ export class TaskbarWindowAttentionController {
             if (index === frames.length) {
                 this._releaseBindings(state);
                 state.playing = false;
+                this._setGlassHidden(item, false);
                 this._onPlaying(item, false);
                 this._finishPlay(item, state);
                 return;
@@ -545,6 +552,14 @@ export class TaskbarWindowAttentionController {
         });
     }
 
+    // The mark is drawn as the highlight of the icon and moves with it, so the
+    // normal highlight, which stays in its slot, is not drawn a second time
+    // while it plays.
+    _setGlassHidden(item, hidden) {
+        item._taskbarGlassHost.opacity =
+            hidden && item._taskbarAttentionMark.visible ? 0 : 255;
+    }
+
     _releaseBindings(state) {
         for (const binding of state.bindings)
             binding.unbind();
@@ -565,6 +580,7 @@ export class TaskbarWindowAttentionController {
             return;
 
         state.playing = false;
+        this._setGlassHidden(item, false);
         this._onPlaying(item, false);
         this._releaseBindings(state);
         const actor = item._taskbarIconClickTarget;

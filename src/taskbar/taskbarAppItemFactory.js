@@ -179,15 +179,8 @@ export class TaskbarAppItemFactory {
         attentionLine.set_pivot_point(0, 0);
         // A clone paints the opacity of its source itself, so the mark is
         // mirrored through this holder to keep its own opacity.
-        const attentionHost = new St.Widget({
-            layout_manager: new Clutter.FixedLayout(),
-            reactive: false,
-            clip_to_allocation: false,
-        });
-        attentionHost.add_constraint(new Clutter.BindConstraint({
-            source: glassHost,
-            coordinate: Clutter.BindCoordinate.SIZE,
-        }));
+        const attentionHost = createFixedHost(glassWidth, panelHeight);
+        attentionHost.reactive = false;
         // The mark moves with the icon through this actor, which the attention
         // animation transforms about the center of the icon. It is styled as
         // a hovered item so that the mark can borrow the hover highlight.
@@ -205,7 +198,6 @@ export class TaskbarAppItemFactory {
         attentionMotion.add_child(attentionMark);
         attentionMotion.add_child(attentionLine);
         attentionHost.add_child(attentionMotion);
-        glassHost.add_child(attentionHost);
         new HighlightBlur({
             settings: this._settings,
             targets: [glass, classicHover, classicFocus],
@@ -341,6 +333,9 @@ export class TaskbarAppItemFactory {
         layout.add_child(content);
         layout.add_child(bottomSpacer);
         visual.add_child(glassHost);
+        // Beside the glass host, so that the glass can be hidden while the
+        // mark that replaces it moves with the icon.
+        visual.add_child(attentionHost);
         visual.add_child(indicatorHost);
         slot.add_child(visual);
         slot.add_child(button);

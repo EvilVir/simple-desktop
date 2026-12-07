@@ -162,6 +162,7 @@ export class TaskbarAppearanceController {
         );
         item._taskbarVisual.set_size(itemWidth, itemHeight);
         item._taskbarGlassHost.set_size(itemWidth, itemHeight);
+        item._taskbarAttentionHost.set_size(itemWidth, itemHeight);
         item._taskbarIndicatorHost.set_size(itemWidth, itemHeight);
         const glassInset = this.glassInset();
         const glassOuterWidth = vertical ? glassHeight : glassWidth;
