@@ -456,6 +456,13 @@ class RunningIndicator extends St.Widget {
         this._secondary.set_style(secondaryStyle);
     }
 
+    // The color the indicator is drawn in for a color setting (null for the
+    // color of the theme), as [red, green, blue].
+    resolveColor(value) {
+        const color = this._resolveColors(value ? [value] : null)[0];
+        return [color.red, color.green, color.blue];
+    }
+
     _resolveColors(colors) {
         let theme = null;
         const resolve = value => {

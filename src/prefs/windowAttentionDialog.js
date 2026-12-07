@@ -91,7 +91,7 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
         );
         const customColorExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Color'),
-            subtitle: _('Use a chosen color instead of the highlight color'),
+            subtitle: _('Off: use the color of the running indicator'),
             getKey: () => WINDOW_ATTENTION_SETTINGS.highlightCustomColor,
         }, connectSettings);
         highlightRows.add(customColorExpander);

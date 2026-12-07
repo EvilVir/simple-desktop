@@ -556,6 +556,12 @@ export class TaskbarAppearanceController {
         );
     }
 
+    // The color the running indicator of the item is drawn in, as
+    // [red, green, blue]: the configured, the icon or the theme color.
+    resolvedIndicatorColor(item) {
+        return item._taskbarIndicator.resolveColor(this.indicatorColor(item));
+    }
+
     indicatorColors(item) {
         const app = item._taskbarApp;
         if (!app._simpleTaskbarAppFolder ||

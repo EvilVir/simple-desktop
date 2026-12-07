@@ -212,6 +212,10 @@ export class TaskbarWindowAttentionController {
             ...TASKBAR_HIGHLIGHT_SETTING_KEYS,
             'running-indicator-position',
             'windows-xp-theme-enabled',
+            'custom-indicator-colors-enabled',
+            'match-icon-color',
+            'focused-indicator-color',
+            'unfocused-indicator-color',
         ]) {
             this._settings.connectObject(
                 `changed::${key}`, () => this._syncHighlights(), this
@@ -379,12 +383,18 @@ export class TaskbarWindowAttentionController {
         )
             ? this._settings.get_string(HIGHLIGHT_APPEARANCE_SETTINGS.color)
             : isLightTheme(item) ? STOCK_LIGHT_COLOR : STOCK_COLOR;
-        const [red, green, blue] = parseColor(custom ? customColor : highlightColor);
-        const rgba = alpha => `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-        const renderScale = hoverRenderScale(this._settings);
         const effect = this._settings.get_string(
             WINDOW_ATTENTION_SETTINGS.highlightEffect
         );
+        // Glow and line carry the color: the custom one or, when that is off,
+        // the one of the running indicator of the icon.
+        const [red, green, blue] = custom
+            ? parseColor(customColor)
+            : effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
+                ? parseColor(highlightColor)
+                : this._appearanceController.resolvedIndicatorColor(item);
+        const rgba = alpha => `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+        const renderScale = hoverRenderScale(this._settings);
         const glass = this._appearanceController.glassRect(item);
         // An effect carries the color, so that the base stays the normal
         // highlight and the effect does not drown in a colored fill.
