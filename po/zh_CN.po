@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:13+0100\n"
+"POT-Creation-Date: 2026-12-07 00:05+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -500,7 +500,7 @@ msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:128
+#: src/prefs/windowAttentionDialog.js:85 src/prefs/windowAttentionDialog.js:129
 msgid "None"
 msgstr "无"
 
@@ -1313,7 +1313,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME 启动缩放"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:129
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Bounce"
 msgstr "弹跳"
 
@@ -1354,12 +1354,12 @@ msgid "Zoom Out & Fade"
 msgstr "缩小并淡出"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Squeeze"
 msgstr "挤压"
 
 #: src/prefs/applicationInteractionGroup.js:97
-#: src/prefs/windowAttentionDialog.js:84
+#: src/prefs/windowAttentionDialog.js:86
 msgid "Glow"
 msgstr "发光"
 
@@ -1376,7 +1376,7 @@ msgid "Swing"
 msgstr "摆动"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:131
+#: src/prefs/windowAttentionDialog.js:132
 msgid "Shake"
 msgstr "抖动"
 
@@ -1670,7 +1670,7 @@ msgstr "沿面板方向的尺寸（像素）"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:99
+#: src/prefs/windowAttentionDialog.js:100
 msgid "Highlight Color"
 msgstr "高亮颜色"
 
@@ -1716,7 +1716,7 @@ msgstr "按下高亮不透明度"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
-#: src/prefs/windowAttentionDialog.js:108
+#: src/prefs/windowAttentionDialog.js:109
 msgid "Opacity percentage"
 msgstr "不透明度百分比"
 
@@ -4547,8 +4547,8 @@ msgstr "回收站"
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
-#: src/taskbar/taskbarAppearanceController.js:780
-#: src/taskbar/taskbarController.js:1688 src/taskbar/taskbarController.js:1690
+#: src/taskbar/taskbarAppearanceController.js:813
+#: src/taskbar/taskbarController.js:1693 src/taskbar/taskbarController.js:1695
 msgid "running"
 msgstr "正在运行"
 
@@ -4878,6 +4878,10 @@ msgid ""
 "task finishes"
 msgstr "应用程序可以请求关注，例如收到消息或任务完成时"
 
+#: src/prefs/windowAttentionDialog.js:49
+msgid "Changes are previewed on this window's taskbar icon"
+msgstr "更改会在此窗口的任务栏图标上预览"
+
 #: src/prefs/windowAttentionDialog.js:56
 msgid "When a Window Wants Attention"
 msgstr "窗口请求关注时"
@@ -4913,45 +4917,41 @@ msgid "Highlight the Icon"
 msgstr "高亮图标"
 
 #: src/prefs/windowAttentionDialog.js:82
-msgid "Highlight Style"
-msgstr "高亮样式"
+msgid "Extra Effect"
+msgstr "额外效果"
 
-#: src/prefs/windowAttentionDialog.js:85
-msgid "Background Fill"
-msgstr "背景填充"
+#: src/prefs/windowAttentionDialog.js:83
+msgid "Drawn on top of the highlight of the icon"
+msgstr "绘制在图标高亮之上"
 
-#: src/prefs/windowAttentionDialog.js:86
-msgid "Underline"
-msgstr "下划线"
+#: src/prefs/windowAttentionDialog.js:87
+msgid "Line"
+msgstr "线条"
 
-#: src/prefs/windowAttentionDialog.js:92
+#: src/prefs/windowAttentionDialog.js:93
 msgid "Custom Color"
 msgstr "自定义颜色"
 
-#: src/prefs/windowAttentionDialog.js:93
-msgid "Use a chosen color instead of the system accent color"
-msgstr "使用所选颜色而不是系统强调色"
+#: src/prefs/windowAttentionDialog.js:94
+msgid "Use a chosen color instead of the highlight color"
+msgstr "使用所选颜色而不是高亮颜色"
 
-#: src/prefs/windowAttentionDialog.js:107
+#: src/prefs/windowAttentionDialog.js:108
 msgid "Highlight Opacity"
 msgstr "高亮不透明度"
 
-#: src/prefs/windowAttentionDialog.js:117
-#: src/prefs/windowAttentionDialog.js:125
+#: src/prefs/windowAttentionDialog.js:118
+#: src/prefs/windowAttentionDialog.js:126
 msgid "Animation"
 msgstr "动画"
 
-#: src/prefs/windowAttentionDialog.js:118
+#: src/prefs/windowAttentionDialog.js:119
 msgid "Move the icon to catch your eye"
 msgstr "移动图标以引起注意"
 
-#: src/prefs/windowAttentionDialog.js:126
+#: src/prefs/windowAttentionDialog.js:127
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "若 GNOME 中关闭了动画，则会跳过动画"
-
-#: src/prefs/windowAttentionDialog.js:132
-msgid "Pulse"
-msgstr "脉冲"
 
 #: src/prefs/windowAttentionDialog.js:133
 msgid "Wiggle"

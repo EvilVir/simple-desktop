@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:13+0100\n"
+"POT-Creation-Date: 2026-12-07 00:05+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -522,7 +522,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:128
+#: src/prefs/windowAttentionDialog.js:85 src/prefs/windowAttentionDialog.js:129
 msgid "None"
 msgstr "Nenhuma"
 
@@ -1362,7 +1362,7 @@ msgid "GNOME Launch Zoom"
 msgstr "Zoom de inicialização do GNOME"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:129
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Bounce"
 msgstr "Quicar"
 
@@ -1403,12 +1403,12 @@ msgid "Zoom Out & Fade"
 msgstr "Reduzir e desvanecer"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Squeeze"
 msgstr "Comprimir"
 
 #: src/prefs/applicationInteractionGroup.js:97
-#: src/prefs/windowAttentionDialog.js:84
+#: src/prefs/windowAttentionDialog.js:86
 msgid "Glow"
 msgstr "Brilho"
 
@@ -1425,7 +1425,7 @@ msgid "Swing"
 msgstr "Balançar"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:131
+#: src/prefs/windowAttentionDialog.js:132
 msgid "Shake"
 msgstr "Sacudir"
 
@@ -1730,7 +1730,7 @@ msgstr "Tamanho ao longo do painel em pixels"
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:99
+#: src/prefs/windowAttentionDialog.js:100
 msgid "Highlight Color"
 msgstr "Cor do destaque"
 
@@ -1776,7 +1776,7 @@ msgstr "Opacidade do destaque ao pressionar"
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
-#: src/prefs/windowAttentionDialog.js:108
+#: src/prefs/windowAttentionDialog.js:109
 msgid "Opacity percentage"
 msgstr "Porcentagem de opacidade"
 
@@ -4761,8 +4761,8 @@ msgstr "Lixeira"
 msgid "Untitled Window"
 msgstr "Janela sem título"
 
-#: src/taskbar/taskbarAppearanceController.js:780
-#: src/taskbar/taskbarController.js:1688 src/taskbar/taskbarController.js:1690
+#: src/taskbar/taskbarAppearanceController.js:813
+#: src/taskbar/taskbarController.js:1693 src/taskbar/taskbarController.js:1695
 msgid "running"
 msgstr "em execução"
 
@@ -5111,6 +5111,10 @@ msgstr ""
 "Os aplicativos podem pedir atenção, por exemplo quando chega uma mensagem ou "
 "uma tarefa termina"
 
+#: src/prefs/windowAttentionDialog.js:49
+msgid "Changes are previewed on this window's taskbar icon"
+msgstr "As alterações são pré-visualizadas no ícone da barra de tarefas desta janela"
+
 #: src/prefs/windowAttentionDialog.js:56
 msgid "When a Window Wants Attention"
 msgstr "Quando uma janela pede atenção"
@@ -5148,45 +5152,41 @@ msgid "Highlight the Icon"
 msgstr "Destacar o ícone"
 
 #: src/prefs/windowAttentionDialog.js:82
-msgid "Highlight Style"
-msgstr "Estilo do destaque"
+msgid "Extra Effect"
+msgstr "Efeito extra"
 
-#: src/prefs/windowAttentionDialog.js:85
-msgid "Background Fill"
-msgstr "Preenchimento do fundo"
+#: src/prefs/windowAttentionDialog.js:83
+msgid "Drawn on top of the highlight of the icon"
+msgstr "Desenhado sobre o destaque do ícone"
 
-#: src/prefs/windowAttentionDialog.js:86
-msgid "Underline"
-msgstr "Sublinhado"
+#: src/prefs/windowAttentionDialog.js:87
+msgid "Line"
+msgstr "Linha"
 
-#: src/prefs/windowAttentionDialog.js:92
+#: src/prefs/windowAttentionDialog.js:93
 msgid "Custom Color"
 msgstr "Cor personalizada"
 
-#: src/prefs/windowAttentionDialog.js:93
-msgid "Use a chosen color instead of the system accent color"
-msgstr "Usar uma cor escolhida em vez da cor de destaque do sistema"
+#: src/prefs/windowAttentionDialog.js:94
+msgid "Use a chosen color instead of the highlight color"
+msgstr "Usa uma cor escolhida em vez da cor do destaque"
 
-#: src/prefs/windowAttentionDialog.js:107
+#: src/prefs/windowAttentionDialog.js:108
 msgid "Highlight Opacity"
 msgstr "Opacidade do destaque"
 
-#: src/prefs/windowAttentionDialog.js:117
-#: src/prefs/windowAttentionDialog.js:125
+#: src/prefs/windowAttentionDialog.js:118
+#: src/prefs/windowAttentionDialog.js:126
 msgid "Animation"
 msgstr "Animação"
 
-#: src/prefs/windowAttentionDialog.js:118
+#: src/prefs/windowAttentionDialog.js:119
 msgid "Move the icon to catch your eye"
 msgstr "Move o ícone para chamar sua atenção"
 
-#: src/prefs/windowAttentionDialog.js:126
+#: src/prefs/windowAttentionDialog.js:127
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "As animações são ignoradas quando estão desativadas no GNOME"
-
-#: src/prefs/windowAttentionDialog.js:132
-msgid "Pulse"
-msgstr "Pulsar"
 
 #: src/prefs/windowAttentionDialog.js:133
 msgid "Wiggle"

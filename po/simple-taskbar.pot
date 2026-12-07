@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:13+0100\n"
+"POT-Creation-Date: 2026-12-07 00:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -498,7 +498,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:496
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:128
+#: src/prefs/windowAttentionDialog.js:85 src/prefs/windowAttentionDialog.js:129
 msgid "None"
 msgstr ""
 
@@ -1311,7 +1311,7 @@ msgid "GNOME Launch Zoom"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:129
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Bounce"
 msgstr ""
 
@@ -1352,12 +1352,12 @@ msgid "Zoom Out & Fade"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Squeeze"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:97
-#: src/prefs/windowAttentionDialog.js:84
+#: src/prefs/windowAttentionDialog.js:86
 msgid "Glow"
 msgstr ""
 
@@ -1374,7 +1374,7 @@ msgid "Swing"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:131
+#: src/prefs/windowAttentionDialog.js:132
 msgid "Shake"
 msgstr ""
 
@@ -1668,7 +1668,7 @@ msgstr ""
 
 #: src/prefs/classicHighlightDialog.js:203
 #: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:99
+#: src/prefs/windowAttentionDialog.js:100
 msgid "Highlight Color"
 msgstr ""
 
@@ -1714,7 +1714,7 @@ msgstr ""
 
 #: src/prefs/classicHighlightDialog.js:256
 #: src/prefs/classicHighlightDialog.js:287
-#: src/prefs/windowAttentionDialog.js:108
+#: src/prefs/windowAttentionDialog.js:109
 msgid "Opacity percentage"
 msgstr ""
 
@@ -4534,8 +4534,8 @@ msgstr ""
 msgid "Untitled Window"
 msgstr ""
 
-#: src/taskbar/taskbarAppearanceController.js:780
-#: src/taskbar/taskbarController.js:1688 src/taskbar/taskbarController.js:1690
+#: src/taskbar/taskbarAppearanceController.js:813
+#: src/taskbar/taskbarController.js:1693 src/taskbar/taskbarController.js:1695
 msgid "running"
 msgstr ""
 
@@ -4865,6 +4865,10 @@ msgid ""
 "task finishes"
 msgstr ""
 
+#: src/prefs/windowAttentionDialog.js:49
+msgid "Changes are previewed on this window's taskbar icon"
+msgstr ""
+
 #: src/prefs/windowAttentionDialog.js:56
 msgid "When a Window Wants Attention"
 msgstr ""
@@ -4900,44 +4904,40 @@ msgid "Highlight the Icon"
 msgstr ""
 
 #: src/prefs/windowAttentionDialog.js:82
-msgid "Highlight Style"
+msgid "Extra Effect"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:85
-msgid "Background Fill"
+#: src/prefs/windowAttentionDialog.js:83
+msgid "Drawn on top of the highlight of the icon"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:86
-msgid "Underline"
-msgstr ""
-
-#: src/prefs/windowAttentionDialog.js:92
-msgid "Custom Color"
+#: src/prefs/windowAttentionDialog.js:87
+msgid "Line"
 msgstr ""
 
 #: src/prefs/windowAttentionDialog.js:93
-msgid "Use a chosen color instead of the system accent color"
+msgid "Custom Color"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:107
+#: src/prefs/windowAttentionDialog.js:94
+msgid "Use a chosen color instead of the highlight color"
+msgstr ""
+
+#: src/prefs/windowAttentionDialog.js:108
 msgid "Highlight Opacity"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:117
-#: src/prefs/windowAttentionDialog.js:125
+#: src/prefs/windowAttentionDialog.js:118
+#: src/prefs/windowAttentionDialog.js:126
 msgid "Animation"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:118
+#: src/prefs/windowAttentionDialog.js:119
 msgid "Move the icon to catch your eye"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:126
+#: src/prefs/windowAttentionDialog.js:127
 msgid "Animations are skipped when animations are turned off in GNOME"
-msgstr ""
-
-#: src/prefs/windowAttentionDialog.js:132
-msgid "Pulse"
 msgstr ""
 
 #: src/prefs/windowAttentionDialog.js:133
