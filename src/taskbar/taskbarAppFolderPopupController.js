@@ -605,7 +605,13 @@ export class TaskbarAppFolderPopupController {
             item._taskbarAppFolderIconRect = () =>
                 this._memberIconRect(surface, item);
             item._taskbarAppFolderTopSource = () => {
-                const source = surface.raised.get(item)?.container ?? item._taskbarSlot;
+                const entry = surface.raised.get(item);
+                // The jump of the icon stays below the preview, which is the
+                // only copy of the member drawn while it plays.
+                if (entry?.jumping)
+                    return null;
+
+                const source = entry?.container ?? item._taskbarSlot;
                 return surface === this._surface && source?.get_stage() ? source : null;
             };
             item._taskbarAppFolderTooltipRect = () =>
@@ -1325,7 +1331,7 @@ export class TaskbarAppFolderPopupController {
 
     // The attention animation of a member is clipped by the popup box, so the
     // member is drawn in the overlay while it plays, like a hovered one.
-    setMemberAttention(item, playing) {
+    setMemberAttention(item, playing, jumping = false) {
         const surface = this._surface;
         if (!surface?.overlay || !surface.members.some(member => member.item === item))
             return;
@@ -1339,7 +1345,9 @@ export class TaskbarAppFolderPopupController {
             return;
 
         entry.attention = playing;
+        entry.jumping = jumping;
         this._lowerMember(surface, item, entry);
+        this._getPreviewController().syncPreviewPosition();
     }
 
     _lowerMember(surface, item, entry) {

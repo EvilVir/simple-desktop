@@ -293,6 +293,7 @@ export class TaskbarWindowAttentionController {
             timeoutId: 0,
             playing: false,
             overlay: false,
+            jumping: false,
             plays: 0,
             done: false,
             preview: false,
@@ -336,11 +337,12 @@ export class TaskbarWindowAttentionController {
             item._taskbarAttentionMark.visible &&
             this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
                 WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW));
-        if (!state || wanted === state.overlay)
+        if (!state || (wanted === state.overlay && state.playing === state.jumping))
             return;
 
         state.overlay = wanted;
-        this._onPlaying(item, wanted);
+        state.jumping = state.playing;
+        this._onPlaying(item, wanted, state.playing);
     }
 
     _syncHighlights() {

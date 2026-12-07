@@ -93,19 +93,18 @@ export class TaskbarHoverAnimationCloneController {
         return this._host;
     }
 
-    // A folder popup is drawn above every clone but the one of its own
+    // A folder popup is drawn above every clone but the hover clone of its own
     // folder, which keeps the popup above its highlight. A clone drawn below
-    // the popup lives in a second host under it.
+    // the popup lives in a second host under it. The attention clone of the
+    // folder jumps over the popup, which would smear it through the blur.
     setPopup(popup, item) {
         this._clearPopup();
         this._popup = popup;
         this._popupItem = item;
         this._popup.connectObject('destroy', () => this._clearPopup(), this);
         this._lowHost = this._createHost();
-        for (const entry of [this._clones.get(item), this._attentionClones.get(item)]) {
-            if (!entry)
-                continue;
-
+        const entry = this._clones.get(item);
+        if (entry) {
             for (const mirror of entry.mirrors)
                 this._lowHost.add_child(this._detach(mirror.host));
             this._lowHost.add_child(this._detach(entry.cloneContainer));
@@ -460,7 +459,7 @@ export class TaskbarHoverAnimationCloneController {
         // above it, and the blur shapes it moves over are redrawn in full.
         this._stackPopup();
         holdShapeRedraws();
-        const host = this._hostFor(item);
+        const host = this._host;
         host.add_child(cloneContainer);
         this._geometry.positionCloneContainer(
             cloneContainer,
@@ -629,7 +628,7 @@ export class TaskbarHoverAnimationCloneController {
         const holder = item._taskbarIndicatorHost;
         const mirror = entry.mirrors.find(other => other.holder === holder);
         if (this._attention.has(item) && !mirror) {
-            this._attachMirror(entry, host ?? this._hostFor(item), holder, false);
+            this._attachMirror(entry, host ?? entry.cloneContainer.get_parent(), holder, false);
         } else if (!this._attention.has(item) && mirror) {
             entry.mirrors.splice(entry.mirrors.indexOf(mirror), 1);
             this._destroyMirror(mirror, true);
