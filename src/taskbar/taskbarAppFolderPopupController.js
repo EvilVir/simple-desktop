@@ -1242,6 +1242,10 @@ export class TaskbarAppFolderPopupController {
         if (!entry)
             return;
 
+        // A member that is still shrinking from an earlier hover is drawn after
+        // the ones raised before it, which would cover the one hovered again.
+        if (hovered && !entry.hovered)
+            surface.overlay.set_child_above_sibling(entry.container, null);
         entry.hovered = hovered;
         const actor = entry.clone;
         const target = {};
