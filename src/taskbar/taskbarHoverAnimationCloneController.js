@@ -8,6 +8,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
+import {NativeBlurDamageEffect} from '../panel/nativeBlurDamageEffect.js';
 import {
     registerHighlightClone,
     unregisterHighlightClone,
@@ -78,6 +80,10 @@ export class TaskbarHoverAnimationCloneController {
             layout_manager: new Clutter.FixedLayout(),
             reactive: false,
         });
+        // The clones change over the blur shapes without being a part of them,
+        // so their damage is a reason to redraw the shapes in full that the
+        // redraws of the shapes themselves never cause.
+        host.add_effect(new NativeBlurDamageEffect(holdShapeRedraws));
         Main.uiGroup.add_child(host);
         this._clipHost(host);
         return host;
@@ -347,6 +353,7 @@ export class TaskbarHoverAnimationCloneController {
         this._clones.set(item, entry);
         this._attachMirrors(item, entry, host);
         registerHighlightClone(source, {clone, cloneContainer});
+        holdShapeRedraws();
         entry.sourceDestroyId = source.connect('destroy', () => {
             entry.sourceDestroyId = 0;
             this._removeClone(item, false);
@@ -582,6 +589,7 @@ export class TaskbarHoverAnimationCloneController {
 
         this._clones.delete(item);
         unregisterHighlightClone(entry.source);
+        holdShapeRedraws();
         if (entry.sourceDestroyId)
             entry.source.disconnect(entry.sourceDestroyId);
         for (const id of entry.inputSignalIds)
