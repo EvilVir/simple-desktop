@@ -839,6 +839,14 @@ export class WindowPreviewController {
             this._volumeStrip?.volumePopover.contains(actor) === true;
     }
 
+    // The pointer is inside the open preview of a member of a folder popup.
+    isPointerInMemberPreview() {
+        const item = this._previewItem;
+        const menu = item?._taskbarButton._taskbarPreviewMenu;
+        return Boolean(item?._taskbarAppFolderPopupActor && menu &&
+            this._pointerIsInsideBox(menu));
+    }
+
     _pointerIsInsideBox(menu) {
         if (!menu.box.mapped)
             return false;
