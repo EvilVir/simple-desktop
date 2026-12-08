@@ -254,6 +254,10 @@ export class TaskbarItemInteractionController {
     beginPrimaryPress(item, event) {
         this._endLongPress();
         this._longPressFiredItem = null;
+        // The click runs the folder's click action, so hovering must not open
+        // the popup in the middle of the click, which then gets lost.
+        if (this._folderHoverItem === item)
+            this._clearFolderHover();
         if (!item._taskbarApp?._simpleTaskbarAppFolder ||
             this._isDragging() ||
             this._settings.get_string('app-folder-long-press-action') ===
