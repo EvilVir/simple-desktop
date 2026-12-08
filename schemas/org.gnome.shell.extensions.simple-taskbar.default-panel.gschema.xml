@@ -690,6 +690,24 @@
       <default>15</default>
       <summary>Distance from the application icon to the window preview box</summary>
     </key>
+    <key name="default-panel-window-window-preview-animation" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="none"/>
+        <choice value="fade"/>
+        <choice value="zoom"/>
+        <choice value="slide"/>
+        <choice value="pop"/>
+      </choices>
+      <default>'default'</default>
+      <summary>Open and close animation of the window preview</summary>
+      <description>Default keeps the animation GNOME gives menus.</description>
+    </key>
+    <key name="default-panel-window-window-preview-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>150</default>
+      <summary>Duration in milliseconds of the window preview open and close animation</summary>
+    </key>
     <key name="default-panel-window-isolate-workspaces" type="b">
       <default>false</default>
       <summary>Show running applications from the active workspace only</summary>

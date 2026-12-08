@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:04+0100\n"
+"POT-Creation-Date: 2026-12-08 21:15+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -409,7 +409,7 @@ msgstr "Felülbírálja a „Mappaikon“ alatt beállított stílust"
 
 #: src/prefs/applicationFoldersDialog.js:242
 #: src/prefs/applicationFoldersDialog.js:254
-#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/prefs/windowPreviewDialog.js:145 src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:37
 msgid "Default"
 msgstr "Alapértelmezett"
@@ -561,7 +561,8 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:574
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
-#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowPreviewDialog.js:146 src/prefs/windowAttentionDialog.js:87
+#: src/prefs/windowAttentionDialog.js:133
 msgid "None"
 msgstr "Nincs"
 
@@ -599,7 +600,7 @@ msgstr "Háttérszín"
 #: src/prefs/applicationFoldersDialog.js:464
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
 #: src/prefs/notificationBadgeDialog.js:112
-#: src/prefs/windowPreviewDialog.js:165
+#: src/prefs/windowPreviewDialog.js:201
 msgid "Use Gradient"
 msgstr "Színátmenet használata"
 
@@ -612,14 +613,14 @@ msgstr "A háttérszín keverése egy második színnel"
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
 #: src/prefs/notificationBadgeDialog.js:114
-#: src/prefs/windowPreviewDialog.js:167
+#: src/prefs/windowPreviewDialog.js:203
 msgid "Gradient Color"
 msgstr "A színátmenet színe"
 
 #: src/prefs/applicationFoldersDialog.js:467
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:115
-#: src/prefs/windowPreviewDialog.js:168
+#: src/prefs/windowPreviewDialog.js:204
 msgid "Gradient Direction"
 msgstr "A színátmenet iránya"
 
@@ -696,7 +697,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "Az alkalmazások mérete a panel ikonjaihoz képest"
 
 #: src/prefs/applicationFoldersDialog.js:532
-#: src/prefs/windowPreviewDialog.js:116
+#: src/prefs/windowPreviewDialog.js:119
 msgid "Distance From Icon"
 msgstr "Távolság az ikontól"
 
@@ -758,6 +759,7 @@ msgid "Popup Animation"
 msgstr "Felugró ablak animációja"
 
 #: src/prefs/applicationFoldersDialog.js:571
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Open and Close Animation"
 msgstr "Megnyitási és bezárási animáció"
 
@@ -767,24 +769,28 @@ msgstr ""
 "A mappa felugró ablakának megnyitásakor és bezárásakor használt animáció"
 
 #: src/prefs/applicationFoldersDialog.js:575
+#: src/prefs/windowPreviewDialog.js:147
 msgid "Fade"
 msgstr "Elhalványítás"
 
 #: src/prefs/applicationFoldersDialog.js:576
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:212
+#: src/prefs/windowPreviewDialog.js:148 src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "Nagyítás"
 
 #: src/prefs/applicationFoldersDialog.js:577
+#: src/prefs/windowPreviewDialog.js:149
 msgid "Slide"
 msgstr "Csúsztatás"
 
 #: src/prefs/applicationFoldersDialog.js:578
+#: src/prefs/windowPreviewDialog.js:150
 msgid "Pop"
 msgstr "Felpattanás"
 
 #: src/prefs/applicationFoldersDialog.js:583
+#: src/prefs/windowPreviewDialog.js:155
 msgid "Animation Duration"
 msgstr "Animáció időtartama"
 
@@ -1708,7 +1714,7 @@ msgid "Size along the panel in pixels"
 msgstr "Méret a panel mentén, képpontban"
 
 #: src/prefs/classicHighlightDialog.js:201
-#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:159
+#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:195
 msgid "Highlight Color"
 msgstr "Kiemelés színe"
 
@@ -1728,15 +1734,15 @@ msgstr ""
 "Egyéni szín használata a világos vagy sötét témaszín helyett, a felugró "
 "ablakok hátteréhez hasonlóan rajzolva"
 
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:166
+#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:202
 msgid "Blend the highlight color with a second color"
 msgstr "A kiemelés színének keverése egy második színnel"
 
-#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:172
+#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:208
 msgid "Highlight Transparency"
 msgstr "Kiemelés átlátszósága"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:173
+#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:209
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr ""
 "Ennyivel csökkenti a kiválasztott szín fedettségét, akárcsak a felugró "
@@ -2006,7 +2012,7 @@ msgstr "Értesítéslista és médiavezérlők"
 msgid "Column"
 msgstr "Oszlop"
 
-#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:130
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:133
 msgid "Media Controls"
 msgstr "Médiavezérlők"
 
@@ -4940,102 +4946,114 @@ msgstr "Az óra megjelenítése a másodlagos monitorokon"
 msgid "Show the desktop button on secondary monitors"
 msgstr "Az asztalgomb megjelenítése a másodlagos monitorokon"
 
-#: src/prefs/windowPreviewDialog.js:45 src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:48 src/prefs/windowPreviewDialog.js:59
 msgid "Window Preview Options"
 msgstr "Ablakelőnézet beállításai"
 
-#: src/prefs/windowPreviewDialog.js:64
+#: src/prefs/windowPreviewDialog.js:67
 msgid "Preview Timing"
 msgstr "Előnézet időzítése"
 
-#: src/prefs/windowPreviewDialog.js:65
+#: src/prefs/windowPreviewDialog.js:68
 msgid "Control when previews open and close"
 msgstr "Az előnézetek megnyitási és bezárási idejének szabályozása"
 
-#: src/prefs/windowPreviewDialog.js:73
+#: src/prefs/windowPreviewDialog.js:76
 msgid "Time Before Showing"
 msgstr "Megjelenítés előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:74
+#: src/prefs/windowPreviewDialog.js:77
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Késleltetés ezredmásodpercben az előnézet megnyitása előtt"
 
-#: src/prefs/windowPreviewDialog.js:87
+#: src/prefs/windowPreviewDialog.js:90
 msgid "Time Before Hiding"
 msgstr "Elrejtés előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:88
+#: src/prefs/windowPreviewDialog.js:91
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Késleltetés ezredmásodpercben az előnézet bezárása előtt"
 
-#: src/prefs/windowPreviewDialog.js:97
+#: src/prefs/windowPreviewDialog.js:100
 msgid "Preview Box"
 msgstr "Előnézeti doboz"
 
-#: src/prefs/windowPreviewDialog.js:101
+#: src/prefs/windowPreviewDialog.js:104
 msgid "Enhanced"
 msgstr "Továbbfejlesztett"
 
-#: src/prefs/windowPreviewDialog.js:102
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Use a more spacious style for the preview box"
 msgstr "Tágasabb elrendezés használata az előnézeti dobozban"
 
-#: src/prefs/windowPreviewDialog.js:105
+#: src/prefs/windowPreviewDialog.js:108
 msgid "Custom Preview Distance"
 msgstr "Egyéni előnézeti távolság"
 
-#: src/prefs/windowPreviewDialog.js:106
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Measure the distance of the preview from the icon"
 msgstr "Az előnézet távolságának mérése az ikontól"
 
-#: src/prefs/windowPreviewDialog.js:117
+#: src/prefs/windowPreviewDialog.js:120
 msgid "Negative values tuck the preview under the icons"
 msgstr "Negatív értékeknél az előnézet az ikonok alá csúszik"
 
-#: src/prefs/windowPreviewDialog.js:125
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Middle-Click Closes the Window"
 msgstr "A középső kattintás bezárja az ablakot"
 
-#: src/prefs/windowPreviewDialog.js:126
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Close a window by middle-clicking its preview"
 msgstr "Ablak bezárása az előnézetére történő középső kattintással"
 
-#: src/prefs/windowPreviewDialog.js:131
+#: src/prefs/windowPreviewDialog.js:134
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr ""
 "Lejátszásvezérlők és hangerő megjelenítése a médiát lejátszó alkalmazások "
 "előnézete alatt."
 
-#: src/prefs/windowPreviewDialog.js:135
+#: src/prefs/windowPreviewDialog.js:138
+msgid "Preview Animation"
+msgstr "Előnézet animációja"
+
+#: src/prefs/windowPreviewDialog.js:143
+msgid "Animation used when the window preview opens and closes"
+msgstr "Az ablakelőnézet megnyitásakor és bezárásakor használt animáció"
+
+#: src/prefs/windowPreviewDialog.js:156
+msgid "How long the window preview takes to open and close"
+msgstr "Mennyi ideig tart az ablakelőnézet megnyitása és bezárása"
+
+#: src/prefs/windowPreviewDialog.js:171
 msgid "Preview Appearance"
 msgstr "Előnézet megjelenése"
 
-#: src/prefs/windowPreviewDialog.js:139
+#: src/prefs/windowPreviewDialog.js:175
 msgid "Give the window preview its own background, border and blur"
 msgstr "Saját háttér, szegély és elmosás beállítása az ablakelőnézethez"
 
-#: src/prefs/windowPreviewDialog.js:140
+#: src/prefs/windowPreviewDialog.js:176
 msgid "How see-through the window preview is"
 msgstr "Mennyire átlátszó az ablakelőnézet"
 
-#: src/prefs/windowPreviewDialog.js:141
+#: src/prefs/windowPreviewDialog.js:177
 msgid "How see-through the window preview border is"
 msgstr "Mennyire átlátszó az ablakelőnézet szegélye"
 
-#: src/prefs/windowPreviewDialog.js:142
+#: src/prefs/windowPreviewDialog.js:178
 msgid "Blur the content behind the window preview"
 msgstr "Az ablakelőnézet mögötti tartalom elmosása"
 
-#: src/prefs/windowPreviewDialog.js:143
+#: src/prefs/windowPreviewDialog.js:179
 msgid "Choose what is blurred behind the window preview"
 msgstr "Válassza ki, mi legyen elmosva az ablakelőnézet mögött"
 
-#: src/prefs/windowPreviewDialog.js:147
+#: src/prefs/windowPreviewDialog.js:183
 msgid "Preview Highlight"
 msgstr "Előnézet kiemelése"
 
-#: src/prefs/windowPreviewDialog.js:148
+#: src/prefs/windowPreviewDialog.js:184
 msgid ""
 "By default the preview highlight uses the custom application icon highlight "
 "color"
@@ -5043,45 +5061,45 @@ msgstr ""
 "Alapértelmezés szerint az előnézet kiemelése az alkalmazásikonok egyéni "
 "kiemelési színét használja"
 
-#: src/prefs/windowPreviewDialog.js:151
+#: src/prefs/windowPreviewDialog.js:187
 msgid "Custom Highlight"
 msgstr "Egyéni kiemelés"
 
-#: src/prefs/windowPreviewDialog.js:152
+#: src/prefs/windowPreviewDialog.js:188
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr ""
 "Kiválasztott szín használata a rámutatott és a fókuszban lévő "
 "ablakelőnézetekhez"
 
-#: src/prefs/windowPreviewDialog.js:180
+#: src/prefs/windowPreviewDialog.js:216
 msgid "Window Peeking"
 msgstr "Ablak ideiglenes előtérbe hozása"
 
-#: src/prefs/windowPreviewDialog.js:181
+#: src/prefs/windowPreviewDialog.js:217
 msgid "Show a window above other windows while hovering its preview"
 msgstr "Ablak megjelenítése a többi felett az előnézetére mutatáskor"
 
-#: src/prefs/windowPreviewDialog.js:185
+#: src/prefs/windowPreviewDialog.js:221
 msgid "Enable Window Peeking"
 msgstr "Ablak ideiglenes előtérbe hozásának engedélyezése"
 
-#: src/prefs/windowPreviewDialog.js:186
+#: src/prefs/windowPreviewDialog.js:222
 msgid "Bring the hovered window to the front temporarily"
 msgstr "A rámutatott ablak ideiglenes előtérbe hozása"
 
-#: src/prefs/windowPreviewDialog.js:194
+#: src/prefs/windowPreviewDialog.js:230
 msgid "Time Before Peeking"
 msgstr "Előtérbe hozás előtti idő"
 
-#: src/prefs/windowPreviewDialog.js:195
+#: src/prefs/windowPreviewDialog.js:231
 msgid "Delay in milliseconds before peeking"
 msgstr "Késleltetés ezredmásodpercben az előtérbe hozás előtt"
 
-#: src/prefs/windowPreviewDialog.js:208
+#: src/prefs/windowPreviewDialog.js:244
 msgid "Other Window Transparency"
 msgstr "Más ablakok átlátszósága"
 
-#: src/prefs/windowPreviewDialog.js:209
+#: src/prefs/windowPreviewDialog.js:245
 msgid "How see-through other windows are while peeking"
 msgstr "Mennyire átlátszóak a többi ablakok az előnézet közben"
 
@@ -5593,7 +5611,7 @@ msgstr "Kuka"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1363
+#: src/taskbar/windowPreviewController.js:1411
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -5718,7 +5736,7 @@ msgstr "Áthelyezés a bal oldali munkaterületre"
 msgid "Move to Workspace on the Right"
 msgstr "Áthelyezés a jobb oldali munkaterületre"
 
-#: src/taskbar/windowPreviewController.js:1464
+#: src/taskbar/windowPreviewController.js:1512
 msgid "Close Window"
 msgstr "Ablak bezárása"
 

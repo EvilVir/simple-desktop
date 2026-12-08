@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -16,6 +17,7 @@ import {
     getPopupBlur,
 } from '../integration/blurMyShellRuntime.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
+import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {
@@ -53,6 +55,7 @@ import {
     mediaEntriesForApp,
     PreviewMediaStrip,
 } from './previewMediaControls.js';
+import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
@@ -67,8 +70,17 @@ const MEDIA_ENABLED_KEY = 'window-preview-media-controls-enabled';
 const ENHANCED_STYLE_KEY = 'window-preview-enhanced-style';
 const PREVIEW_OFFSET_ENABLED_KEY = 'window-preview-offset-enabled';
 const PREVIEW_OFFSET_KEY = 'window-preview-offset';
+const ANIMATION_KEY = 'window-preview-animation';
+const ANIMATION_DURATION_KEY = 'window-preview-animation-duration';
 const ENHANCED_STYLE_CLASS = 'simple-taskbar-preview-enhanced';
 const MEDIA_STYLE_CLASS = 'simple-taskbar-preview-media-controls';
+// A box that zooms in and out grows from its side next to the panel.
+const PREVIEW_PIVOTS = Object.freeze({
+    top: [0.5, 0],
+    bottom: [0.5, 1],
+    left: [0, 0.5],
+    right: [1, 0.5],
+});
 
 function extentsRect(actor) {
     const bounds = actor.get_transformed_extents();
@@ -516,6 +528,7 @@ export class WindowPreviewController {
         // must not consume the first click intended for the source icon.
         menu.actor.track_hover = true;
         menu.actor.hide();
+        fadeBlursWith(menu.actor);
         Main.uiGroup.add_child(menu.actor);
         menu._taskbarPreviewOffset = this._settings.get_boolean(PREVIEW_OFFSET_ENABLED_KEY);
         if (menu._taskbarPreviewOffset) {
@@ -577,15 +590,21 @@ export class WindowPreviewController {
             return Clutter.EVENT_PROPAGATE;
         });
         menu.connect('open-state-changed', (_popup, isOpen) => {
-            if (!isOpen && this._previewItem === item)
+            if (!isOpen && this._previewItem === item &&
+                button._taskbarPreviewMenu === menu)
                 this.scheduleClose();
         });
 
-        openPopupMenu(menu);
+        const animation = this._settings.get_string(ANIMATION_KEY);
+        openPopupMenu(menu, animation === 'default');
         if (menu._taskbarPreviewOffset)
             menu._boxPointer.setPosition(menu._taskbarPreviewAnchor, 0.5);
         else
             this._positionPreview(menu, item);
+        if (animation !== 'default') {
+            menu.actor.set_pivot_point(...PREVIEW_PIVOTS[panelPosition(this._settings)]);
+            animatePopupIn(menu.actor, this._animationOptions(menu));
+        }
         menu._taskbarPreviewBlur = new MenuPopupBlur({
             menu,
             getMonitorIndex: () => monitor.index,
@@ -637,7 +656,36 @@ export class WindowPreviewController {
                 this._destroyPreviewMenu(menu);
         });
         this._followClosingTopClone(menu, item);
-        closePopupMenu(menu);
+        const options = this._animationOptions(menu);
+        if (options.style === 'default') {
+            closePopupMenu(menu);
+            return;
+        }
+
+        // The box takes no input while it animates out, as it does while
+        // GNOME closes it.
+        Shell.util_set_hidden_from_pick(menu.actor, true);
+        animatePopupOut(menu.actor, options, () => {
+            if (!this._closingPreviewMenus.delete(menu))
+                return;
+
+            closePopupMenu(menu, false);
+            this._destroyPreviewMenu(menu);
+        });
+    }
+
+    // The box rests at the translation that keeps it clear of the hover
+    // animation, which the animations start from and return to.
+    _animationOptions(menu) {
+        return {
+            style: this._settings.get_string(ANIMATION_KEY),
+            duration: this._settings.get_int(ANIMATION_DURATION_KEY),
+            position: panelPosition(this._settings),
+            rest: {
+                translation_x: menu.actor.translation_x,
+                translation_y: menu.actor.translation_y,
+            },
+        };
     }
 
     // The icon eases back while its preview fades out, and the copy above the
