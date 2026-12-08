@@ -6,6 +6,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
+import Pango from 'gi://Pango';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
@@ -129,8 +130,7 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
         const previewLabel = new Gtk.Label({
             xalign: 1,
             justify: Gtk.Justification.RIGHT,
-            wrap: true,
-            wrap_mode: Gtk.WrapMode.WORD_CHAR,
+            ellipsize: Pango.EllipsizeMode.END,
             max_width_chars: 24,
             valign: Gtk.Align.CENTER,
         });
