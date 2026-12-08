@@ -32,6 +32,7 @@ const EXCLUDED_KEYS = new Set([
     'panel-profile-transition',
     'start-menu-displaced-overlay-key',
     'spotlight-displaced-input-source-keys',
+    'system-menu-control-state',
     'target-prefs-page',
 ]);
 
