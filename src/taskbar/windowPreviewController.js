@@ -96,7 +96,7 @@ export class WindowPreviewController {
         this._mediaStrips = [];
         this._volumeStrip = null;
         this._mediaWatcher = null;
-        this._closingPreviewMenus = new Map();
+        this._closingPreviewMenus = new Set();
         this._peekController = new WindowPeekController(settings, () => Boolean(this._previewItem));
         this._tooltipController = new TaskbarTooltipController({
             settings,
@@ -192,10 +192,7 @@ export class WindowPreviewController {
         this._tooltipController.destroy();
         this._tooltipController = null;
 
-        const closingMenus = [...this._closingPreviewMenus.keys()];
-        this._closingPreviewMenus.clear();
-        for (const menu of closingMenus)
-            this._destroyPreviewMenu(menu);
+        this.destroyClosingPreviews();
         for (const copy of [...this._draggedCopies])
             copy.destroy();
         this._draggedCopies = null;
@@ -226,14 +223,15 @@ export class WindowPreviewController {
             this.hideTooltip();
         if (this._previewItem === item)
             this.hide();
-        // A closing preview goes with its item, while the taskbar that made
-        // its copy of the icon draggable is still there to release the copy.
-        for (const [menu, owner] of [...this._closingPreviewMenus]) {
-            if (owner !== item)
-                continue;
-            this._closingPreviewMenus.delete(menu);
+    }
+
+    // The taskbar calls this before it destroys the drag controller that
+    // made the copies of the icons above the previews draggable.
+    destroyClosingPreviews() {
+        const menus = [...this._closingPreviewMenus];
+        this._closingPreviewMenus.clear();
+        for (const menu of menus)
             this._destroyPreviewMenu(menu);
-        }
     }
 
     destroyButton(button) {
@@ -571,7 +569,7 @@ export class WindowPreviewController {
             return;
         }
 
-        this._closingPreviewMenus.set(menu, item);
+        this._closingPreviewMenus.add(menu);
         menu.connect('menu-closed', () => {
             if (this._closingPreviewMenus.delete(menu))
                 this._destroyPreviewMenu(menu);
