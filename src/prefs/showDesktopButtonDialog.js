@@ -9,12 +9,15 @@ import {
     addColorRow,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
+    createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
 
 const SHOW_DESKTOP_BUTTON_SETTINGS = [
     'show-desktop-cancel-on-restore',
+    'show-desktop-peek',
+    'show-desktop-peek-delay',
     'show-desktop-button-width',
     'show-desktop-button-invisible',
     'show-desktop-button-custom-line-color-enabled',
@@ -37,13 +40,13 @@ class ShowDesktopButtonOptionsDialog extends PreferencesOptionsDialog {
             parent,
             title: _('Show Desktop Button'),
             width: 560,
-            height: 560,
+            height: 640,
         });
 
         const {addGroup, connectSettings} = this._dialogContent;
         const behaviorGroup = addGroup({
             title: _('Behavior'),
-            description: _('Choose what the button does after you restore a window'),
+            description: _('Choose how the button shows and restores the desktop'),
         });
         behaviorGroup.add(createSwitchRow(settings, {
             key: 'show-desktop-cancel-on-restore',
@@ -52,6 +55,22 @@ class ShowDesktopButtonOptionsDialog extends PreferencesOptionsDialog {
                 'The next click hides visible windows instead of restoring the others.'
             ),
         }));
+        const peekExpander = createSwitchExpanderRow(settings, {
+            title: _('Peek'),
+            subtitle: _('Show the desktop while the pointer rests on the button'),
+            getKey: () => 'show-desktop-peek',
+        }, connectSettings);
+        behaviorGroup.add(peekExpander);
+        addSliderRow({add: row => peekExpander.add_row(row)}, settings, {
+            key: 'show-desktop-peek-delay',
+            title: _('Peek Delay'),
+            subtitle: _('Delay in milliseconds before windows move aside'),
+            lower: 0,
+            upper: 2000,
+            step: 50,
+            unit: 'ms',
+        }, connectSettings);
+
         const appearanceGroup = addGroup({
             title: _('Appearance'),
             description: _('Customize the Show Desktop button'),
