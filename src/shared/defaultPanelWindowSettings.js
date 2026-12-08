@@ -90,6 +90,8 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'window-preview-enhanced-style',
     'window-preview-offset-enabled',
     'window-preview-offset',
+    'window-preview-animation',
+    'window-preview-animation-duration',
     'show-notification-badges',
     'notification-badge-size',
     'notification-badge-position',

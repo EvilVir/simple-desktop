@@ -15,6 +15,7 @@ import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     addColorRow,
+    addComboRow,
     createPreferencesDialogButton,
     createSwitchExpanderRow,
     PreferencesOptionsDialog,
@@ -35,6 +36,8 @@ const WINDOW_PREVIEW_SETTINGS = [
     'window-preview-enhanced-style',
     'window-preview-offset-enabled',
     'window-preview-offset',
+    'window-preview-animation',
+    'window-preview-animation-duration',
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
     ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
 ];
@@ -130,6 +133,39 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             title: _('Media Controls'),
             subtitle: _('Show playback controls and volume under previews of apps that play media.'),
         }));
+
+        const animationGroup = addGroup({
+            title: _('Preview Animation'),
+        });
+        addComboRow(animationGroup, settings, {
+            key: 'window-preview-animation',
+            title: _('Open and Close Animation'),
+            subtitle: _('Animation used when the window preview opens and closes'),
+            choices: [
+                {value: 'default', label: _('Default')},
+                {value: 'none', label: _('None')},
+                {value: 'fade', label: _('Fade')},
+                {value: 'zoom', label: _('Zoom')},
+                {value: 'slide', label: _('Slide')},
+                {value: 'pop', label: _('Pop')},
+            ],
+        }, connectSettings);
+        const animationDurationRow = addSliderRow(animationGroup, settings, {
+            key: 'window-preview-animation-duration',
+            title: _('Animation Duration'),
+            subtitle: _('How long the window preview takes to open and close'),
+            lower: 0,
+            upper: 1000,
+            step: 10,
+            unit: 'ms',
+        }, connectSettings);
+        // Default keeps GNOME's own animation, which has a duration of its own.
+        const syncAnimationDuration = () => {
+            animationDurationRow.sensitive = !['default', 'none'].includes(
+                settings.get_string('window-preview-animation'));
+        };
+        connectSettings(settings, 'changed::window-preview-animation', syncAnimationDuration);
+        syncAnimationDuration();
 
         const appearanceGroup = addGroup({
             title: _('Preview Appearance'),

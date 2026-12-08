@@ -17,8 +17,8 @@ function popupAnimation(animate) {
         : BoxPointer.PopupAnimation.NONE;
 }
 
-export function openPopupMenu(menu) {
-    return menu.open(popupAnimation(true));
+export function openPopupMenu(menu, animate = true) {
+    return menu.open(popupAnimation(animate));
 }
 
 export function restingStagePosition(actor) {

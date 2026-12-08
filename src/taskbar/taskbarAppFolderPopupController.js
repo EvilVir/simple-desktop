@@ -25,6 +25,7 @@ import {
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
+import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
@@ -34,6 +35,7 @@ import {
     disconnectPanelThemeChanged,
     panelUsesLightTheme,
 } from '../themeUtils.js';
+import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
     'icon-size',
@@ -60,10 +62,20 @@ const GRID_CELL_MIN_WIDTH = 84;
 const GRID_CELL_PADDING = 16;
 const LIST_MIN_WIDTH = 220;
 const SCROLL_MIN_HEIGHT = 48;
-const ZOOM_SCALE = 0.86;
-const POP_SCALE = 0.6;
-const SLIDE_DISTANCE = 24;
 const HOVER_CLOSE_DELAY = 300;
+
+// A magnified folder icon receives input through a clone of its slot.
+function isOnItem(item, target) {
+    return Boolean(target) && (item.contains(target) ||
+        (target instanceof Clutter.Clone && Boolean(target.source) &&
+            item.contains(target.source)));
+}
+
+function pointerIsOnItem(item) {
+    const [x, y] = global.get_pointer();
+    return isOnItem(item,
+        global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y));
+}
 
 export class TaskbarAppFolderPopupController {
     constructor({settings, taskbarController, getPreviewController}) {
@@ -80,6 +92,7 @@ export class TaskbarAppFolderPopupController {
         this._followStill = 0;
         this._raisedLaterId = 0;
         this._reopening = false;
+        this._hoverHold = null;
     }
 
     get isOpen() {
@@ -104,7 +117,7 @@ export class TaskbarAppFolderPopupController {
     }
 
     openOnHover(item, interactionItem = item) {
-        if (this._surface?.sourceItem === item)
+        if (this._surface?.sourceItem === item || this._hoverHold?.item === item)
             return;
 
         this.open(item, interactionItem, true);
@@ -202,6 +215,8 @@ export class TaskbarAppFolderPopupController {
         this._disconnectOpenSignals(surface);
         this._setIconHighlightSuppressed(surface, false);
         this._releaseIconHighlightPin(surface);
+        if (!this._reopening && pointerIsOnItem(surface.sourceItem))
+            this._holdHoverOpen(surface.sourceItem);
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
@@ -237,6 +252,7 @@ export class TaskbarAppFolderPopupController {
 
     destroy() {
         this.close(false);
+        this._releaseHoverOpen();
         if (this._destroyIdleId) {
             GLib.Source.remove(this._destroyIdleId);
             this._destroyIdleId = 0;
@@ -433,6 +449,34 @@ export class TaskbarAppFolderPopupController {
         return Clutter.EVENT_PROPAGATE;
     }
 
+    // A popup that closes with the pointer on its folder icon, after a click
+    // on the icon or Escape, opens on hover again only once the pointer has
+    // left the icon. Grabs and the magnified clone of the icon also unset its
+    // hover while the pointer stays on it.
+    _holdHoverOpen(item) {
+        this._releaseHoverOpen();
+        this._hoverHold = {
+            item,
+            ids: [
+                item.connect('notify::hover', () => {
+                    if (!pointerIsOnItem(item))
+                        this._releaseHoverOpen();
+                }),
+                item.connect('destroy', () => this._releaseHoverOpen()),
+            ],
+        };
+    }
+
+    _releaseHoverOpen() {
+        const hold = this._hoverHold;
+        if (!hold)
+            return;
+
+        this._hoverHold = null;
+        for (const id of hold.ids)
+            hold.item.disconnect(id);
+    }
+
     // The first click on a hover-opened popup keeps it open.
     _pin(surface) {
         if (!surface.hoverOpened)
@@ -480,19 +524,14 @@ export class TaskbarAppFolderPopupController {
     }
 
     // Presses on the folder icon count as inside, so the click that follows
-    // toggles the popup closed instead of closing and reopening it. A
-    // magnified folder icon receives input through a clone of its slot.
+    // toggles the popup closed instead of closing and reopening it.
     _targetIsInside(surface, target) {
         if (!target)
             return false;
 
         const contains = actor => actor &&
             (actor === target || actor.contains(target));
-        if (contains(surface.wrapper) || contains(surface.sourceItem))
-            return true;
-        if (target instanceof Clutter.Clone && target.source &&
-            (surface.sourceItem === target.source ||
-                surface.sourceItem.contains(target.source)))
+        if (contains(surface.wrapper) || isOnItem(surface.sourceItem, target))
             return true;
 
         for (const {item} of surface.members) {
@@ -586,6 +625,7 @@ export class TaskbarAppFolderPopupController {
         surface.wrapper._delegate = {
             acceptDrop: source => this._acceptMemberDrop(surface, source),
         };
+        fadeBlursWith(surface.wrapper);
         Main.uiGroup.add_child(surface.wrapper);
         this._syncStyle(surface);
 
@@ -1038,84 +1078,23 @@ export class TaskbarAppFolderPopupController {
         return rect;
     }
 
-    _animationState(style) {
-        const state = {
-            opacity: 0,
-            scale_x: 1,
-            scale_y: 1,
-            translation_x: 0,
-            translation_y: 0,
+    _animationOptions() {
+        return {
+            style: this._settings.get_string('app-folder-popup-animation'),
+            duration: this._settings.get_int('app-folder-popup-animation-duration'),
+            position: panelPosition(this._settings),
         };
-        if (style === 'zoom' || style === 'pop') {
-            const scale = style === 'pop' ? POP_SCALE : ZOOM_SCALE;
-            state.scale_x = scale;
-            state.scale_y = scale;
-        } else if (style === 'slide') {
-            const position = panelPosition(this._settings);
-            const vertical = position === 'left' || position === 'right';
-            const sign = position === 'bottom' || position === 'right' ? 1 : -1;
-            state[vertical ? 'translation_x' : 'translation_y'] =
-                sign * SLIDE_DISTANCE;
-        }
-        return state;
-    }
-
-    _animationStyle(wrapper) {
-        const style = this._settings.get_string('app-folder-popup-animation');
-        return style === 'none' || !St.Settings.get().enable_animations ||
-            this._animationDuration() === 0 || !wrapper.get_stage()
-            ? 'none'
-            : style;
-    }
-
-    _animationDuration() {
-        return this._settings.get_int('app-folder-popup-animation-duration');
     }
 
     _animateIn(surface) {
-        const wrapper = surface.wrapper;
-        const style = this._animationStyle(wrapper);
-        if (style === 'none')
-            return;
-
-        Object.assign(wrapper, this._animationState(style));
-        // The overshoot of EASE_OUT_BACK must not reach the opacity, which
-        // would wrap around past 255 and flash the popup.
-        wrapper.ease({
-            opacity: 255,
-            duration: this._animationDuration(),
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-        wrapper.ease({
-            scale_x: 1,
-            scale_y: 1,
-            translation_x: 0,
-            translation_y: 0,
-            duration: this._animationDuration(),
-            mode: style === 'pop'
-                ? Clutter.AnimationMode.EASE_OUT_BACK
-                : Clutter.AnimationMode.EASE_OUT_CUBIC,
-        });
+        animatePopupIn(surface.wrapper, this._animationOptions());
     }
 
     _animateOut(surface, animate, onDone) {
         const wrapper = surface.wrapper;
-        const style = animate ? this._animationStyle(wrapper) : 'none';
-        wrapper.remove_all_transitions();
-        if (style === 'none') {
+        animatePopupOut(wrapper, animate ? this._animationOptions() : {}, () => {
             wrapper.hide();
             onDone();
-            return;
-        }
-
-        wrapper.ease({
-            ...this._animationState(style),
-            duration: this._animationDuration(),
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onStopped: () => {
-                wrapper.hide();
-                onDone();
-            },
         });
     }
 

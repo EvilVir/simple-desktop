@@ -25,9 +25,18 @@ const CORNERS = Object.freeze({
 // the blur where it is until the changes have stopped for a moment.
 const GEOMETRY_THRESHOLD = 2;
 const GEOMETRY_SETTLE_TIME = 100;
+const FADE_ACTOR_FLAG = '_taskbarBlurFadeActor';
 
 function createBlurEffect(mode) {
     return new Shell.BlurEffect({mode, brightness: 1});
+}
+
+// Shell draws a background blur at full strength whatever the opacity it is
+// painted with, so it would stay behind while a popup fades out around it.
+// The background blurs in and next to an actor marked here thin out with the
+// opacity of that actor instead.
+export function fadeBlursWith(actor) {
+    actor[FADE_ACTOR_FLAG] = true;
 }
 
 function setBlurRadius(effect, radius) {
@@ -58,6 +67,7 @@ export class NativeBlurSurface {
         this._appliedGeometry = null;
         this._settleId = 0;
         this._geometryLaterId = 0;
+        this._fadeActor = null;
         this.actor = null;
     }
 
@@ -81,6 +91,16 @@ export class NativeBlurSurface {
             this._destroyContent();
             this._queueSync();
         }, this);
+        this._fadeActor = this._findFadeActor();
+        this._fadeActor?.connectObject('notify::opacity', () => this._syncRadius(), this);
+    }
+
+    _findFadeActor() {
+        for (let actor = this._mirrorSource(); actor; actor = actor.get_parent()) {
+            if (actor[FADE_ACTOR_FLAG])
+                return actor;
+        }
+        return null;
     }
 
     _attachment() {
@@ -112,6 +132,8 @@ export class NativeBlurSurface {
             this._syncLaterId = 0;
         }
         Main.layoutManager.disconnectObject(this);
+        this._fadeActor?.disconnectObject(this);
+        this._fadeActor = null;
         this._target.disconnectObject(this);
         this._parent.disconnectObject(this);
         this.actor.disconnectObject(this);
@@ -157,9 +179,21 @@ export class NativeBlurSurface {
         if (!this._content)
             return;
 
-        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        setBlurRadius(this._blurEffect, Math.round(this._radius * scale));
+        this._syncRadius();
         this._syncCornerRadius();
+    }
+
+    _syncRadius() {
+        if (!this._blurEffect)
+            return;
+
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        // A blur hides the detail behind it until its radius is small, so the
+        // radius follows the square of the opacity to fade with the rest.
+        const fade = this._fadeActor && this._contentMode === 'dynamic'
+            ? (this._fadeActor.opacity / 255) ** 2
+            : 1;
+        setBlurRadius(this._blurEffect, Math.round(this._radius * scale * fade));
     }
 
     // The static blur is cached, so its clip is kept out of every repaint by
