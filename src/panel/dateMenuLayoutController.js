@@ -20,6 +20,16 @@ function childIndex(parent, actor) {
     return parent.get_children().indexOf(actor);
 }
 
+// Clutter shows an actor again when it gets a parent, unless it was hidden
+// while it had none, but GNOME hides parts such as World Clocks while they
+// are in the menu. Keep the visibility GNOME set through every move.
+function moveActor(actor, addToParent) {
+    const {visible} = actor;
+    actor.get_parent()?.remove_child(actor);
+    actor.show_on_set_parent = visible;
+    addToParent();
+}
+
 export class DateMenuLayoutController {
     constructor({settings, dateMenu}) {
         this._settings = settings;
@@ -186,8 +196,7 @@ export class DateMenuLayoutController {
             return;
         }
 
-        actor.get_parent().remove_child(actor);
-        parent.insert_child_at_index(actor, index);
+        moveActor(actor, () => parent.insert_child_at_index(actor, index));
     }
 
     _stashActor(actor) {
@@ -197,13 +206,14 @@ export class DateMenuLayoutController {
         const focus = global.stage.key_focus;
         if (focus && actor.contains(focus))
             this._dateMenu.menu.actor.grab_key_focus();
-        actor.get_parent().remove_child(actor);
-        this._stash.add_child(actor);
+        moveActor(actor, () => this._stash.add_child(actor));
     }
 
     _restoreLayout() {
         const moved = this._snapshot.some(({actor, parent, index}) =>
             actor.get_parent() !== parent || childIndex(parent, actor) !== index);
+        // Keep the visibility GNOME set, as moveActor() does.
+        const visible = new Map(this._snapshot.map(({actor}) => [actor, actor.visible]));
         if (moved) {
             for (const {actor} of this._snapshot)
                 actor.get_parent()?.remove_child(actor);
@@ -213,8 +223,10 @@ export class DateMenuLayoutController {
             return;
 
         const entries = [...this._snapshot].sort((a, b) => a.index - b.index);
-        for (const {actor, parent, index} of entries)
+        for (const {actor, parent, index} of entries) {
+            actor.show_on_set_parent = visible.get(actor);
             parent.insert_child_at_index(actor, index);
+        }
     }
 
     // Players go through MessageView's own add and remove, so the empty
