@@ -13,6 +13,13 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+    blurMyShellStylesPopups,
+    getPopupBlur,
+} from '../integration/blurMyShellRuntime.js';
+import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
+import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
 const CARD_HEADER_HEIGHT = 30;
@@ -324,7 +331,7 @@ const GridAltTabList = GObject.registerClass({
         'item-removed': {param_types: [GObject.TYPE_INT]},
     },
 }, class GridAltTabList extends St.ScrollView {
-    constructor(windows, monitor, maxPreviewHeight) {
+    constructor(windows, monitor, maxPreviewHeight, settings) {
         const availableWidth = Math.floor(
             monitor.width * POPUP_WIDTH_RATIO
         );
@@ -360,9 +367,10 @@ const GridAltTabList = GObject.registerClass({
         const height = visibleRows * cardHeight +
             Math.max(0, visibleRows - 1) * CARD_SPACING +
             CARD_PADDING;
-        const themeClass = Main.panel.has_style_class_name(
+        const light = Main.panel.has_style_class_name(
             'simple-taskbar-theme-light'
-        )
+        );
+        const themeClass = light
             ? 'simple-taskbar-grid-alt-tab-light'
             : 'simple-taskbar-grid-alt-tab-dark';
 
@@ -377,6 +385,13 @@ const GridAltTabList = GObject.registerClass({
             width,
             height,
         });
+        // The switcher has no style of its own to override the global one.
+        const popupStyle = resolvePopupStyle(settings, null, light, {
+            important: blurMyShellStylesPopups(),
+        });
+        if (popupStyle.style)
+            this.set_style(popupStyle.style);
+        this.popupBlur = getPopupBlur() ? null : popupStyle.blur;
 
         const visualOrder = rows.flat();
         this.windows = visualOrder.map(index => windows[index]);
@@ -613,19 +628,37 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
         monitor,
         maxPreviewHeight,
         switchActions,
-        focusedWindowFirst
+        focusedWindowFirst,
+        settings
     ) {
         super();
 
         this._monitor = monitor;
         this._switchActions = switchActions;
         this._focusedWindowFirst = focusedWindowFirst;
+        this._blur = null;
         this._switcherList = new GridAltTabList(
             windows,
             this._monitor,
-            maxPreviewHeight
+            maxPreviewHeight,
+            settings
         );
         this._items = this._switcherList.cards;
+    }
+
+    show(backward, binding, mask) {
+        if (!super.show(backward, binding, mask))
+            return false;
+
+        if (this._switcherList.popupBlur) {
+            this._blur = new PopupBlurSurface({
+                target: this._switcherList,
+                getMonitorIndex: () => this._monitor.index,
+            });
+            this._blur.enable();
+            this._blur.update(this._switcherList.popupBlur);
+        }
+        return true;
     }
 
     vfunc_allocate(box) {
@@ -650,9 +683,12 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
             Math.floor((this._monitor.height - naturalHeight) / 2);
         childBox.y2 = childBox.y1 + naturalHeight;
         this._switcherList.allocate(childBox);
+        this._blur?.actor.allocate_preferred_size(0, 0);
     }
 
     destroy() {
+        this._blur?.destroy();
+        this._blur = null;
         this._monitor = null;
         this._switchActions = null;
         this._focusedWindowFirst = false;

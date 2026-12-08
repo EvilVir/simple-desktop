@@ -15,6 +15,11 @@ const BLUR_MY_SHELL_DOCK_BLUR_VERSION = 76;
 const DOCK_BLUR_TARGET_NAME = 'SimpleTaskbarDock';
 const DOCK_PANEL_BLUR_NAME = 'panelBox';
 export const DOCK_BOX_NAME = 'simpleTaskbarDockBox';
+const BLUR_MY_SHELL_POPUP_CLASSES = [
+    'bms-popup-background-transparent',
+    'bms-popup-background-light',
+    'bms-popup-background-dark',
+];
 
 const suppressedPanels = new WeakSet();
 
@@ -170,6 +175,14 @@ function dockBlurSurfaces(dockBlur, panel) {
 export function getPopupBlur() {
     const popupBlur = global.blur_my_shell?._popup;
     return popupBlur?.enabled ? popupBlur : null;
+}
+
+// Blur My Shell can also restyle popups through these classes on uiGroup
+// while its own popup blur is off.
+export function blurMyShellStylesPopups() {
+    return Boolean(getPopupBlur()) ||
+        BLUR_MY_SHELL_POPUP_CLASSES.some(styleClass =>
+            Main.uiGroup.has_style_class_name(styleClass));
 }
 
 // panel_hide_blur_dynamically() was added in a later Blur My Shell build.

@@ -19,8 +19,13 @@ import {
     restingStagePosition,
 } from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
-import {SURFACE_KEYS, resolveSurface, surfaceCss} from '../shared/surfaceStyle.js';
+import {
+    GLOBAL_POPUP_STYLE_KEYS,
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
+import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
@@ -37,20 +42,10 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-hover-lift',
     'app-folder-popup-show-app-names',
     'app-folder-popup-show-folder-name',
-    'app-folder-popup-custom-color-enabled',
-    'app-folder-popup-color',
-    'app-folder-popup-gradient-enabled',
-    'app-folder-popup-gradient-color',
-    'app-folder-popup-gradient-direction',
-    'app-folder-popup-transparency',
-    'app-folder-popup-border-custom-color-enabled',
-    'app-folder-popup-border-color',
-    'app-folder-popup-border-transparency',
 ]);
-const BLUR_SETTING_KEYS = Object.freeze([
-    'app-folder-popup-blur-enabled',
-    'app-folder-popup-blur-mode',
-    'app-folder-popup-blur-radius',
+const STYLE_SETTING_KEYS = Object.freeze([
+    ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
+    ...GLOBAL_POPUP_STYLE_KEYS,
 ]);
 const POPUP_MARGIN = 8;
 const GRID_MAX_COLUMNS = 4;
@@ -294,7 +289,7 @@ export class TaskbarAppFolderPopupController {
         }
         Main.panel.connectObject(
             'notify::style-class',
-            () => this._syncTheme(surface),
+            () => this._syncStyle(surface),
             this
         );
         this._settings.connectObject(
@@ -302,10 +297,10 @@ export class TaskbarAppFolderPopupController {
             () => this._syncIconHighlight(surface),
             this
         );
-        for (const key of BLUR_SETTING_KEYS) {
+        for (const key of STYLE_SETTING_KEYS) {
             this._settings.connectObject(
                 `changed::${key}`,
-                () => this._syncBlur(surface),
+                () => this._syncStyle(surface),
                 this
             );
         }
@@ -589,8 +584,7 @@ export class TaskbarAppFolderPopupController {
             acceptDrop: source => this._acceptMemberDrop(surface, source),
         };
         Main.uiGroup.add_child(surface.wrapper);
-        this._syncTheme(surface);
-        this._syncBlur(surface);
+        this._syncStyle(surface);
 
         const apps = folderApp.getMemberApps();
         for (const app of apps) {
@@ -771,8 +765,17 @@ export class TaskbarAppFolderPopupController {
         });
     }
 
-    _syncTheme(surface) {
+    _syncStyle(surface) {
         const light = panelUsesLightTheme(this._settings);
+        const scope = POPUP_STYLE_SCOPES.folderPopup;
+        let resolved = resolvePopupStyle(this._settings, scope, light);
+        if (!resolved.style)
+            resolved = defaultPopupStyle(this._settings, scope, light);
+        this._syncTheme(surface, light, resolved.style);
+        this._syncBlur(surface, resolved.blur);
+    }
+
+    _syncTheme(surface, light, css) {
         surface.wrapper.remove_style_class_name(
             light
                 ? 'simple-taskbar-app-folder-popup-dark'
@@ -784,14 +787,11 @@ export class TaskbarAppFolderPopupController {
                 : 'simple-taskbar-app-folder-popup-dark'
         );
         // Without a custom border colour the stylesheet keeps the theme border.
-        surface.content.set_style(surfaceCss(
-            resolveSurface(this._settings, SURFACE_KEYS.folderPopup, {light})
-        ));
+        surface.content.set_style(css);
     }
 
-    _syncBlur(surface) {
-        const {blur} = resolveSurface(this._settings, SURFACE_KEYS.folderPopup);
-        if (!blur.enabled) {
+    _syncBlur(surface, blur) {
+        if (!blur) {
             this._destroyBlur(surface);
             return;
         }
@@ -803,10 +803,7 @@ export class TaskbarAppFolderPopupController {
             });
             surface.blur.enable();
         }
-        surface.blur.update({
-            mode: blur.mode,
-            radius: blur.radius,
-        });
+        surface.blur.update(blur);
     }
 
     _destroyBlur(surface) {

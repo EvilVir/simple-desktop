@@ -15,6 +15,7 @@ import {
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {
     addColorRow,
@@ -22,6 +23,7 @@ import {
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
+import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {addSliderRow} from './sliderRow.js';
 
@@ -63,6 +65,7 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-hover-lift',
     'app-folder-popup-show-app-names',
     'app-folder-popup-show-folder-name',
+    'app-folder-popup-style-override',
     'app-folder-popup-custom-color-enabled',
     'app-folder-popup-color',
     'app-folder-popup-gradient-enabled',
@@ -545,76 +548,8 @@ export function addApplicationFoldersPage({window, page, settings, connectSettin
     const appearanceGroup = addGroup({
         title: _('Popup Appearance'),
     });
-    const customColorExpander = createSwitchExpanderRow(settings, {
-        title: _('Custom Background Color'),
-        subtitle: _('Use a chosen color instead of the light or dark theme color'),
-        getKey: () => 'app-folder-popup-custom-color-enabled',
-    }, connectSettings);
-    appearanceGroup.add(customColorExpander);
-    const customColorRows = {add: row => customColorExpander.add_row(row)};
-    addColorRow(customColorRows, settings, {
-        key: 'app-folder-popup-color',
-        title: _('Background Color'),
-    }, connectSettings);
-    addGradientExpanderRow(customColorRows, settings, connectSettings, {
-        enabledKey: 'app-folder-popup-gradient-enabled',
-        colorKey: 'app-folder-popup-gradient-color',
-        directionKey: 'app-folder-popup-gradient-direction',
-        title: _('Use Gradient'),
-        subtitle: _('Blend the background color with a second color'),
-        colorTitle: _('Gradient Color'),
-        directionTitle: _('Gradient Direction'),
-    });
-    addSliderRow(appearanceGroup, settings, {
-        key: 'app-folder-popup-transparency',
-        title: _('Background Transparency'),
-        subtitle: _('How see-through the folder popup is'),
-        lower: 0,
-        upper: 100,
-        unit: '%',
-    }, connectSettings);
-    const customBorderExpander = createSwitchExpanderRow(settings, {
-        title: _('Custom Border Color'),
-        subtitle: _('Use a chosen color instead of the light or dark theme border'),
-        getKey: () => 'app-folder-popup-border-custom-color-enabled',
-    }, connectSettings);
-    appearanceGroup.add(customBorderExpander);
-    const customBorderRows = {add: row => customBorderExpander.add_row(row)};
-    addColorRow(customBorderRows, settings, {
-        key: 'app-folder-popup-border-color',
-        title: _('Border Color'),
-    }, connectSettings);
-    addSliderRow(customBorderRows, settings, {
-        key: 'app-folder-popup-border-transparency',
-        title: _('Border Transparency'),
-        subtitle: _('How see-through the folder popup border is'),
-        lower: 0,
-        upper: 100,
-        unit: '%',
-    }, connectSettings);
-    const blurExpander = createSwitchExpanderRow(settings, {
-        title: _('Blur'),
-        subtitle: _('Blur the content behind the folder popup'),
-        getKey: () => 'app-folder-popup-blur-enabled',
-    }, connectSettings);
-    appearanceGroup.add(blurExpander);
-    const blurRows = {add: row => blurExpander.add_row(row)};
-    addComboRow(blurRows, settings, {
-        key: 'app-folder-popup-blur-mode',
-        title: _('Blur Mode'),
-        subtitle: _('Choose what is blurred behind the folder popup'),
-        choices: [
-            {value: 'static', label: _('Static (wallpaper only)')},
-            {value: 'dynamic', label: _('Dynamic (windows behind too)')},
-        ],
-    }, connectSettings);
-    addSliderRow(blurRows, settings, {
-        key: 'app-folder-popup-blur-radius',
-        title: _('Blur Amount'),
-        subtitle: _('Blur strength in pixels'),
-        lower: 1,
-        upper: 100,
-    }, connectSettings);
+    addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
+        POPUP_STYLE_SCOPES.folderPopup, {subject: _('the folder popup')});
     appearanceGroup.add(createSwitchRow(settings, {
         key: 'app-folder-popup-highlight-enabled',
         title: _('Highlight Items'),

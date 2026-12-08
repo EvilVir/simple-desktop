@@ -141,7 +141,8 @@ export class GridAltTabController {
                 forward: switchActionSet(this._forwardAction, SYSTEM_FORWARD_ACTIONS),
                 backward: switchActionSet(this._backwardAction, SYSTEM_BACKWARD_ACTIONS),
             },
-            windows[0] === this._getFocusedWindow()
+            windows[0] === this._getFocusedWindow(),
+            this._settings
         );
         this._popup = popup;
         popup.connect('destroy', () => {
