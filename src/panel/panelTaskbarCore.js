@@ -20,6 +20,8 @@ export class PanelTaskbarCore {
         overlayModel,
         attentionModel,
         spreadAppWindows,
+        showDesktopState = null,
+        toggleDesktop = null,
         openPreferences,
         getMonitor,
         getPositionActor,
@@ -50,6 +52,7 @@ export class PanelTaskbarCore {
             settings,
             attentionModel,
             spreadAppWindows,
+            showDesktopState,
             getMonitor,
             getTaskbarController: () => this.taskbarController,
             getPreviewController: () => this.windowPreviews,
@@ -120,7 +123,8 @@ export class PanelTaskbarCore {
             openPreferences,
             closeApp: (app, timestamp) => this.taskbarController.closeApp(app, timestamp),
             getInterestingWindows: app => this.windowController.getInterestingWindows(app),
-            toggleDesktop: () => this.windowController.toggleDesktop(),
+            toggleDesktop: toggleDesktop ??
+                (() => this.windowController.toggleDesktop()),
             onMenuOpenStateChanged: open => {
                 this.taskbarController.setStartMenuOpen(open);
                 onStartMenuOpenChanged(open);

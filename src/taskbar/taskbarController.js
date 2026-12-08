@@ -293,6 +293,7 @@ export class TaskbarController {
         this._showDesktopController = new TaskbarShowDesktopController({
             settings: this._settings,
             taskbarActor: this.actor,
+            isSecondary: this._isSecondary,
             cancelDrag: () => this._dragController.cancel(),
             dragIsEnabled: item => this._dragIsEnabled(item),
             finishDrag: item => this._dragController.finish(item),
@@ -859,6 +860,7 @@ export class TaskbarController {
                 'hide-pinned-taskbar-apps',
                 'hide-pinned-secondary-monitors',
                 'hide-unpinned-taskbar-apps',
+                'hide-unpinned-secondary-monitors',
             ]) {
                 this._settings.connectObject(
                     `changed::${pinnedKey}`,

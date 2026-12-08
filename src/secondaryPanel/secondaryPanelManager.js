@@ -52,6 +52,11 @@ export class SecondaryPanelManager extends PanelManagerBase {
         super.destroy();
     }
 
+    startButtonVisibleAt(x, y) {
+        return this._panels.some(panel =>
+            panel.containsPoint(x, y) && panel.startButtonVisible);
+    }
+
     toggleStartMenuAt(x, y) {
         const target = this._panels.find(panel => panel.containsPoint(x, y));
         if (!target)

@@ -17,6 +17,9 @@ export class PanelManagerBase {
         overlayModel,
         attentionModel,
         spreadAppWindows,
+        toggleDesktop = null,
+        showDesktopState = null,
+        trayOverflowController = null,
         openPreferences,
     }) {
         this._extensionDir = extensionDir;
@@ -27,6 +30,9 @@ export class PanelManagerBase {
         this._overlayModel = overlayModel;
         this._attentionModel = attentionModel;
         this._spreadAppWindows = spreadAppWindows;
+        this._toggleDesktop = toggleDesktop;
+        this._showDesktopState = showDesktopState;
+        this._trayOverflowController = trayOverflowController;
         this._openPreferences = openPreferences;
         this._panels = [];
         this._rebuildId = 0;
@@ -54,6 +60,9 @@ export class PanelManagerBase {
         this._overlayModel = null;
         this._attentionModel = null;
         this._spreadAppWindows = null;
+        this._toggleDesktop = null;
+        this._showDesktopState = null;
+        this._trayOverflowController = null;
         this._openPreferences = null;
         this._panels = null;
     }
@@ -68,6 +77,9 @@ export class PanelManagerBase {
             overlayModel: this._overlayModel,
             attentionModel: this._attentionModel,
             spreadAppWindows: this._spreadAppWindows,
+            toggleDesktop: this._toggleDesktop,
+            showDesktopState: this._showDesktopState,
+            trayOverflowController: this._trayOverflowController,
             monitor,
             openPreferences: this._openPreferences,
         };
@@ -75,6 +87,11 @@ export class PanelManagerBase {
 
     hasPanelAt(x, y) {
         return this._panels.some(panel => panel.containsPoint(x, y));
+    }
+
+    autoHideHiddenForOverviewAt(monitorIndex) {
+        return this._panels?.some(panel =>
+            panel.monitorIndex === monitorIndex && panel.autoHideHiddenForOverview) ?? false;
     }
 
     closeStartMenus() {

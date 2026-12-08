@@ -22,17 +22,21 @@ const PINNED_APPLICATION_BEHAVIOR_SETTINGS = [
     'app-grid-pinned-apps-mode',
 ];
 
-export function createPinnedApplicationBehaviorOptionsButton(settings) {
+export function createPinnedApplicationBehaviorOptionsButton(
+    settings,
+    {showSecondaryMonitorRow = false} = {}
+) {
     return createPreferencesDialogButton(
         settings,
         _('Pinned Application Behavior'),
-        PinnedApplicationBehaviorOptionsDialog
+        PinnedApplicationBehaviorOptionsDialog,
+        {showSecondaryMonitorRow}
     );
 }
 
 export const PinnedApplicationBehaviorOptionsDialog = GObject.registerClass(
 class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
-    constructor({settings, parent}) {
+    constructor({settings, parent, showSecondaryMonitorRow = false}) {
         super({
             settings,
             parent,
@@ -56,14 +60,17 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
         });
         applicationsGroup.add(hidePinnedAppsSwitch);
 
-        const hidePinnedSecondarySwitch = createSwitchRow(settings, {
-            key: 'hide-pinned-secondary-monitors',
-            title: _('Hide Pinned Applications on Secondary Monitors'),
-            subtitle: _(
-                'Show pinned applications only on the primary monitor'
-            ),
-        });
-        applicationsGroup.add(hidePinnedSecondarySwitch);
+        // The taskbar hub sets this key in its secondary-monitor rows; the
+        // Dock hub has no such rows, so the Dock dialog keeps it here.
+        if (showSecondaryMonitorRow) {
+            applicationsGroup.add(createSwitchRow(settings, {
+                key: 'hide-pinned-secondary-monitors',
+                title: _('Hide Pinned Applications on Secondary Monitors'),
+                subtitle: _(
+                    'Show pinned applications only on the primary monitor'
+                ),
+            }));
+        }
 
         const hideUnpinnedAppsSwitch = createSwitchRow(settings, {
             key: 'hide-unpinned-taskbar-apps',

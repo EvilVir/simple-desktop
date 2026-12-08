@@ -10,6 +10,40 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 
+export function showDesktopPanelCorner({
+    settings,
+    hasGeometry,
+    button,
+    panel,
+    leftBox,
+    rightBox,
+    thickness,
+}) {
+    if (!hasGeometry || settings.get_boolean('windows-xp-theme-enabled'))
+        return null;
+
+    const box = button?.get_parent();
+    if (!box)
+        return null;
+
+    const visibleChildren = box.get_children().filter(child => child.visible);
+    let edge = null;
+    if (box === leftBox && visibleChildren[0] === button)
+        edge = 'start';
+    else if (box === rightBox && visibleChildren.at(-1) === button)
+        edge = 'end';
+    if (!edge)
+        return null;
+
+    const themeNode = panel.get_theme_node();
+    return {
+        edge,
+        radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
+        border: themeNode.get_border_width(St.Side.TOP),
+        thickness,
+    };
+}
+
 export class ShowDesktopButtonController {
     constructor(settings, extensionDir, onClicked, onReplaced, onHoverChanged) {
         this._settings = settings;
@@ -64,10 +98,11 @@ export class ShowDesktopButtonController {
 
     replace(button) {
         const checked = button.checked;
+        const oldButton = button;
         this._destroyButton();
         this._createButton();
         this._button.checked = checked;
-        this._onReplaced(this._button);
+        this._onReplaced(this._button, oldButton);
         this._onHoverChanged(this._button.hover);
         return this._button;
     }

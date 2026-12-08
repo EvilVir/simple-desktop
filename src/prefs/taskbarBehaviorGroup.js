@@ -8,9 +8,11 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {resolveTaskManagerAppId} from '../shared/systemApps.js';
 import {AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
+import {SECONDARY_PANEL_ITEMS} from '../shared/secondaryPanelItems.js';
 import {TASKBAR_GEOMETRY_KEYS, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {
     addComboRow,
+    createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addWindowDodgeGroup} from './windowDodgeGroup.js';
@@ -104,6 +106,21 @@ export function addTaskbarBehaviorGroup({
     });
     panelNotificationGroup.add(notificationBannerSwitch);
 
+    const overviewGroup = behaviorPage.addGroup({
+        title: _('Overview'),
+        description: _('Choose when the taskbar stays on screen in the Overview'),
+    });
+    overviewGroup.add(createSwitchRow(settings, {
+        key: 'panel-show-in-overview',
+        title: _('Show in Overview'),
+        subtitle: _('When off, the taskbar slides to its screen edge while the Overview is open'),
+    }));
+    overviewGroup.add(createSwitchRow(settings, {
+        key: 'panel-show-in-app-grid',
+        title: _('Show in Apps Grid'),
+        subtitle: _('When off, the taskbar slides to its screen edge while the Apps Grid is open'),
+    }));
+
     const behaviorGroup = behaviorPage.addGroup({
         title: _('Taskbar Behavior'),
         description: _('Choose the task manager and which monitors show the taskbar'),
@@ -159,12 +176,73 @@ export function addTaskbarBehaviorGroup({
         connectSettings
     );
 
-    const multiMonitorPanelsSwitch = createSwitchRow(settings, {
-        key: 'multi-monitor-panels',
+    const multiMonitorPanelsSwitch = createSwitchExpanderRow(settings, {
+        getKey: () => 'multi-monitor-panels',
         title: _('Show Taskbar on All Monitors'),
-        subtitle: _('Show Activities, applications, clock, and system menu on every monitor'),
-    });
+        subtitle: _('Choose what the taskbar shows on secondary monitors'),
+    }, connectSettings);
     behaviorGroup.add(multiMonitorPanelsSwitch);
+    const secondaryLabels = {
+        'left-box': {
+            title: _('Left Box'),
+            subtitle: _('Show items assigned to the left section'),
+        },
+        'activities': {
+            title: _('Activities'),
+            subtitle: _('Show Activities on secondary monitors'),
+        },
+        'focused-app': {
+            title: _('Focused Application'),
+            subtitle: _('Show the focused application on secondary monitors'),
+        },
+        'center-box': {
+            title: _('Center Box'),
+            subtitle: _('Show items assigned to the center section'),
+        },
+        'start-button': {
+            title: _('Start Button'),
+            subtitle: _('Show the Start button on secondary monitors'),
+        },
+        'pinned-applications': {
+            title: _('Pinned Applications and Folders'),
+            subtitle: _('Show pinned applications and folders on secondary monitors. Also applies to secondary Docks'),
+        },
+        'unpinned-applications': {
+            title: _('Not Pinned Applications'),
+            subtitle: _('Show running applications that are not pinned on secondary monitors'),
+        },
+        'folder-menu': {
+            title: _('Folder Menu'),
+            subtitle: _('Show the folder menu on secondary monitors'),
+        },
+        'tray-overflow': {
+            title: _('Tray Icon Arrow'),
+            subtitle: _('Show the tray overflow arrow on secondary monitors'),
+        },
+        'right-box': {
+            title: _('Right Box'),
+            subtitle: _('Show items assigned to the right section'),
+        },
+        'system-menu': {
+            title: _('System Menu'),
+            subtitle: _('Show the system menu on secondary monitors'),
+        },
+        'clock': {
+            title: _('Clock'),
+            subtitle: _('Show the clock on secondary monitors'),
+        },
+        'show-desktop': {
+            title: _('Show Desktop Button'),
+            subtitle: _('Show the desktop button on secondary monitors'),
+        },
+    };
+    for (const item of SECONDARY_PANEL_ITEMS) {
+        multiMonitorPanelsSwitch.add_row(createSwitchRow(settings, {
+            key: item.key,
+            inverted: true,
+            ...secondaryLabels[item.id],
+        }));
+    }
     const syncMonitorIsolationSensitivity = () => {
         isolateMonitorsSwitch.sensitive =
             settings.get_boolean('multi-monitor-panels');

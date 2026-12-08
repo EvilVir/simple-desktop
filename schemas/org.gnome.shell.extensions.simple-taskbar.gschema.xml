@@ -79,6 +79,16 @@
       <default>true</default>
       <summary>Reveal the auto-hidden taskbar or panel while the Overview is open</summary>
     </key>
+    <key name="panel-show-in-overview" type="b">
+      <default>true</default>
+      <summary>Show the taskbar while the Overview is open</summary>
+      <description>Slide the taskbar to its screen edge while the Overview is open when disabled</description>
+    </key>
+    <key name="panel-show-in-app-grid" type="b">
+      <default>true</default>
+      <summary>Show the taskbar while the Apps Grid is open</summary>
+      <description>Slide the taskbar to its screen edge while the Apps Grid is open when disabled</description>
+    </key>
     <key name="panel-autohide-reveal-delay" type="i">
       <range min="50" max="2000"/>
       <default>250</default>
@@ -1096,6 +1106,54 @@
       <default>false</default>
       <summary>Hide pinned applications on secondary monitor taskbars</summary>
       <description>Show pinned applications only on the primary monitor taskbar, while secondary monitors show running windows alone</description>
+    </key>
+    <key name="hide-left-box-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the left section on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-activities-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide Activities on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-focused-app-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the focused application on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-center-box-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the center section on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-start-button-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the Start button on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-unpinned-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide unpinned applications on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-folder-menu-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the folder menu on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-tray-overflow-secondary-monitors" type="b">
+      <default>true</default>
+      <summary>Hide the tray overflow arrow on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-right-box-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the right section on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-system-menu-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the system menu on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-clock-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the clock on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-show-desktop-secondary-monitors" type="b">
+      <default>true</default>
+      <summary>Hide the Show Desktop button on secondary monitor taskbars</summary>
     </key>
     <key name="use-pinned-apps-as-launchers" type="b">
       <default>false</default>
