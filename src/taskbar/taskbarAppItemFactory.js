@@ -402,6 +402,7 @@ export class TaskbarAppItemFactory {
             _taskbarClassicRenderScale: 1,
             _taskbarHighlightTheme: null,
             _taskbarGlass: glass,
+            _taskbarHighlightLayers: [glass, classicHover, classicFocus],
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
             _taskbarAttentionMark: attentionMark,
