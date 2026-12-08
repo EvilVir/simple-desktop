@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:04+0100\n"
+"POT-Creation-Date: 2026-12-08 21:12+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -62,6 +62,7 @@ msgid "About"
 msgstr "关于"
 
 #: src/prefs/aboutPage.js:66
+#: src/integration/systemMenuControls/simpleTaskbar.js:8
 msgid "Simple Taskbar"
 msgstr "Simple Taskbar"
 
@@ -387,6 +388,7 @@ msgid "Ungroup the applications. They stay pinned."
 msgstr "取消应用分组。它们仍保持固定。"
 
 #: src/prefs/applicationFoldersDialog.js:227
+#: src/prefs/systemMenuControlsGroups.js:186
 msgid "Name"
 msgstr "名称"
 
@@ -1898,7 +1900,7 @@ msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr "任务栏时钟的字体、样式和大小。关闭时使用主题字体。"
 
 #: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
-#: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
+#: src/prefs/systemMenuDialog.js:394 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "菜单外观"
 
@@ -3101,7 +3103,7 @@ msgstr "显示运行窗口"
 msgid "Show running windows with labels on horizontal default panels"
 msgstr "在水平默认面板上显示带标签的运行窗口"
 
-#: src/prefs/overviewBehaviorDialog.js:107 src/prefs/profileTransfer.js:197
+#: src/prefs/overviewBehaviorDialog.js:107 src/prefs/profileTransfer.js:198
 msgid "Profiles"
 msgstr "配置文件"
 
@@ -3218,6 +3220,7 @@ msgid "Folder Menu Location"
 msgstr "文件夹菜单位置"
 
 #: src/prefs/panelItemsPage.js:186 src/prefs/startMenuPage.js:297
+#: src/prefs/systemMenuControlsGroups.js:189
 msgid "Choose…"
 msgstr "选择…"
 
@@ -3274,7 +3277,7 @@ msgstr "应用和文件夹"
 msgid "Taskbar applications"
 msgstr "任务栏应用"
 
-#: src/prefs/panelItemsPage.js:353 src/prefs/systemMenuDialog.js:127
+#: src/prefs/panelItemsPage.js:353 src/prefs/systemMenuDialog.js:244
 #: src/prefs/taskbarBehaviorGroup.js:227
 msgid "System Menu"
 msgstr "系统菜单"
@@ -3425,7 +3428,7 @@ msgstr ""
 "目（包括文件夹及其顺序）将被保留。"
 
 #: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:232
-#: src/prefs/startIconChooser.js:122
+#: src/prefs/startIconChooser.js:122 src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "取消"
 
@@ -3758,61 +3761,61 @@ msgstr "没有应用隐藏了角标"
 msgid "Show Badge Again"
 msgstr "重新显示角标"
 
-#: src/prefs/profileTransfer.js:73
+#: src/prefs/profileTransfer.js:74
 msgid "The selected file is not a valid Simple Taskbar profile."
 msgstr "所选文件不是有效的 Simple Taskbar 配置文件。"
 
-#: src/prefs/profileTransfer.js:85 src/prefs/profileTransfer.js:104
-#: src/prefs/profileTransfer.js:109
+#: src/prefs/profileTransfer.js:86 src/prefs/profileTransfer.js:105
+#: src/prefs/profileTransfer.js:110
 msgid "The selected profile is invalid."
 msgstr "所选配置文件无效。"
 
-#: src/prefs/profileTransfer.js:90
+#: src/prefs/profileTransfer.js:91
 msgid "The selected profile is incompatible with this version."
 msgstr "所选配置文件与此版本不兼容。"
 
-#: src/prefs/profileTransfer.js:181
+#: src/prefs/profileTransfer.js:182
 msgid "The profile could not be exported."
 msgstr "无法导出配置文件。"
 
-#: src/prefs/profileTransfer.js:198
+#: src/prefs/profileTransfer.js:199
 msgid "Save all settings to a file or load them from one"
 msgstr "将所有设置保存到文件或从文件加载"
 
-#: src/prefs/profileTransfer.js:203
+#: src/prefs/profileTransfer.js:204
 msgid "Export and Import Profiles"
 msgstr "导出和导入配置文件"
 
-#: src/prefs/profileTransfer.js:204
+#: src/prefs/profileTransfer.js:205
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr "将任务栏设置、Dock 设置和开始菜单固定项目保存到文件"
 
-#: src/prefs/profileTransfer.js:207
+#: src/prefs/profileTransfer.js:208
 msgid "Export…"
 msgstr "导出…"
 
-#: src/prefs/profileTransfer.js:211
+#: src/prefs/profileTransfer.js:212
 msgid "Import…"
 msgstr "导入…"
 
-#: src/prefs/profileTransfer.js:223
+#: src/prefs/profileTransfer.js:224
 #, javascript-format
 msgid "The profile operation failed: %s"
 msgstr "配置文件操作失败：%s"
 
-#: src/prefs/profileTransfer.js:231
+#: src/prefs/profileTransfer.js:232
 msgid "Export Profiles"
 msgstr "导出配置文件"
 
-#: src/prefs/profileTransfer.js:246
+#: src/prefs/profileTransfer.js:247
 msgid "Profile exported."
 msgstr "配置文件已导出。"
 
-#: src/prefs/profileTransfer.js:257
+#: src/prefs/profileTransfer.js:258
 msgid "Import Profiles"
 msgstr "导入配置文件"
 
-#: src/prefs/profileTransfer.js:272
+#: src/prefs/profileTransfer.js:273
 msgid "Profile imported."
 msgstr "配置文件已导入。"
 
@@ -3907,6 +3910,7 @@ msgid "Delay in milliseconds before windows move aside"
 msgstr "窗口移开前的延迟（毫秒）"
 
 #: src/prefs/showDesktopButtonDialog.js:75 src/prefs/panelSettingsHubs.js:22
+#: src/integration/systemMenuControls/appearance.js:8
 msgid "Appearance"
 msgstr "外观"
 
@@ -4208,6 +4212,7 @@ msgstr "打开系统日志"
 
 #: src/prefs/startMenuPage.js:561 src/startMenu/startMenuAppModel.js:51
 #: src/startMenu/startButtonContextMenuController.js:90
+#: src/integration/systemMenuControls/system.js:8
 msgid "System"
 msgstr "系统"
 
@@ -4297,206 +4302,216 @@ msgid ""
 "GNOME Panel mode."
 msgstr "将开始按钮位置设为“面板”，即可在默认 GNOME 面板模式下使用开始菜单。"
 
-#: src/prefs/systemMenuDialog.js:49
+#: src/prefs/systemMenuDialog.js:65
 msgid "System Menu Options"
 msgstr "系统菜单选项"
 
-#: src/prefs/systemMenuDialog.js:135 src/prefs/systemMenuDialog.js:220
+#: src/prefs/systemMenuDialog.js:147
+msgid "Separator"
+msgstr "分隔线"
+
+#: src/prefs/systemMenuDialog.js:173
+msgid "Add Separator"
+msgstr "添加分隔线"
+
+#: src/prefs/systemMenuDialog.js:252 src/prefs/systemMenuDialog.js:335
 msgid "System Buttons"
 msgstr "系统按钮"
 
-#: src/prefs/systemMenuDialog.js:136
+#: src/prefs/systemMenuDialog.js:253
 msgid "Battery, Screenshot, Settings, Lock and Power Off"
 msgstr "电池、截图、设置、锁定和关机"
 
-#: src/prefs/systemMenuDialog.js:138 src/prefs/systemMenuDialog.js:179
+#: src/prefs/systemMenuDialog.js:255 src/prefs/systemMenuDialog.js:296
 #: src/taskbar/previewMediaControls.js:142
 msgid "Volume"
 msgstr "音量"
 
-#: src/prefs/systemMenuDialog.js:139 src/prefs/systemMenuDialog.js:167
+#: src/prefs/systemMenuDialog.js:256 src/prefs/systemMenuDialog.js:284
 msgid "Microphone"
 msgstr "麦克风"
 
-#: src/prefs/systemMenuDialog.js:140
+#: src/prefs/systemMenuDialog.js:257
 msgid "Brightness"
 msgstr "亮度"
 
-#: src/prefs/systemMenuDialog.js:141
+#: src/prefs/systemMenuDialog.js:258
 msgid "Wired"
 msgstr "有线"
 
-#: src/prefs/systemMenuDialog.js:142
+#: src/prefs/systemMenuDialog.js:259
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: src/prefs/systemMenuDialog.js:143
+#: src/prefs/systemMenuDialog.js:260
 msgid "Mobile Broadband"
 msgstr "移动宽带"
 
-#: src/prefs/systemMenuDialog.js:144
+#: src/prefs/systemMenuDialog.js:261
 msgid "Bluetooth Tethering"
 msgstr "蓝牙网络共享"
 
-#: src/prefs/systemMenuDialog.js:145
+#: src/prefs/systemMenuDialog.js:262
 msgid "VPN"
 msgstr "VPN"
 
-#: src/prefs/systemMenuDialog.js:146 src/prefs/systemMenuDialog.js:177
+#: src/prefs/systemMenuDialog.js:263 src/prefs/systemMenuDialog.js:294
 msgid "Bluetooth"
 msgstr "蓝牙"
 
-#: src/prefs/systemMenuDialog.js:147 src/prefs/systemMenuDialog.js:180
+#: src/prefs/systemMenuDialog.js:264 src/prefs/systemMenuDialog.js:297
 msgid "Power Mode"
 msgstr "电源模式"
 
-#: src/prefs/systemMenuDialog.js:148 src/prefs/systemMenuDialog.js:174
+#: src/prefs/systemMenuDialog.js:265 src/prefs/systemMenuDialog.js:291
+#: src/integration/systemMenuControls/nightLight.js:8
 msgid "Night Light"
 msgstr "夜灯"
 
-#: src/prefs/systemMenuDialog.js:149
+#: src/prefs/systemMenuDialog.js:266
 msgid "Dark Style"
 msgstr "暗色样式"
 
-#: src/prefs/systemMenuDialog.js:150 src/prefs/systemMenuDialog.js:176
+#: src/prefs/systemMenuDialog.js:267 src/prefs/systemMenuDialog.js:293
+#: src/integration/systemMenuControls/notificationsPrivacy.js:21
 msgid "Do Not Disturb"
 msgstr "请勿打扰"
 
-#: src/prefs/systemMenuDialog.js:151
+#: src/prefs/systemMenuDialog.js:268
 msgid "Keyboard Brightness"
 msgstr "键盘亮度"
 
-#: src/prefs/systemMenuDialog.js:152 src/prefs/systemMenuDialog.js:178
+#: src/prefs/systemMenuDialog.js:269 src/prefs/systemMenuDialog.js:295
 msgid "Airplane Mode"
 msgstr "飞行模式"
 
-#: src/prefs/systemMenuDialog.js:153
+#: src/prefs/systemMenuDialog.js:270
 msgid "Auto Rotate"
 msgstr "自动旋转"
 
-#: src/prefs/systemMenuDialog.js:155
+#: src/prefs/systemMenuDialog.js:272
 msgid "Application Volume Mixer"
 msgstr "应用音量混成器"
 
-#: src/prefs/systemMenuDialog.js:156
+#: src/prefs/systemMenuDialog.js:273
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "在快速设置中添加一个按应用区分的音量控制器"
 
-#: src/prefs/systemMenuDialog.js:159 src/prefs/systemMenuDialog.js:170
+#: src/prefs/systemMenuDialog.js:276 src/prefs/systemMenuDialog.js:287
 msgid "Other Extensions"
 msgstr "其他扩展"
 
-#: src/prefs/systemMenuDialog.js:160
+#: src/prefs/systemMenuDialog.js:277
 msgid "Toggles added by other extensions"
 msgstr "其他扩展添加的开关"
 
-#: src/prefs/systemMenuDialog.js:163
+#: src/prefs/systemMenuDialog.js:280
 msgid "Privacy indicator, always shown while in use"
 msgstr "隐私指示器，使用期间始终显示"
 
-#: src/prefs/systemMenuDialog.js:165
+#: src/prefs/systemMenuDialog.js:282
 msgid "Screen Sharing"
 msgstr "屏幕共享"
 
-#: src/prefs/systemMenuDialog.js:166
+#: src/prefs/systemMenuDialog.js:283
 msgid "Camera"
 msgstr "摄像头"
 
-#: src/prefs/systemMenuDialog.js:168
+#: src/prefs/systemMenuDialog.js:285
 msgid "Location Services"
 msgstr "定位服务"
 
-#: src/prefs/systemMenuDialog.js:171
+#: src/prefs/systemMenuDialog.js:288
 msgid "Icons added by other extensions"
 msgstr "其他扩展添加的图标"
 
-#: src/prefs/systemMenuDialog.js:173
+#: src/prefs/systemMenuDialog.js:290
 msgid "Thunderbolt"
 msgstr "雷电接口"
 
-#: src/prefs/systemMenuDialog.js:175
+#: src/prefs/systemMenuDialog.js:292
 msgid "Network"
 msgstr "网络"
 
-#: src/prefs/systemMenuDialog.js:182
+#: src/prefs/systemMenuDialog.js:299
 msgid "Battery"
 msgstr "电池"
 
-#: src/prefs/systemMenuDialog.js:183
+#: src/prefs/systemMenuDialog.js:300
 msgid "Battery level, or the power icon without a battery"
 msgstr "电池电量；没有电池时显示电源图标"
 
-#: src/prefs/systemMenuDialog.js:188
+#: src/prefs/systemMenuDialog.js:305
 msgid "Full-Width Rows"
 msgstr "全宽行"
 
-#: src/prefs/systemMenuDialog.js:189
+#: src/prefs/systemMenuDialog.js:306
 msgid "Sliders and buttons that span the whole menu"
 msgstr "横跨整个菜单的滑块和按钮"
 
-#: src/prefs/systemMenuDialog.js:192
+#: src/prefs/systemMenuDialog.js:309
 msgid "Toggles"
 msgstr "开关"
 
-#: src/prefs/systemMenuDialog.js:193
+#: src/prefs/systemMenuDialog.js:310
 msgid "A toggle only appears while its device or service is available"
 msgstr "开关仅在其设备或服务可用时显示"
 
-#: src/prefs/systemMenuDialog.js:221
+#: src/prefs/systemMenuDialog.js:336
 msgid "Buttons in the top row of the menu"
 msgstr "菜单顶行的按钮"
 
-#: src/prefs/systemMenuDialog.js:224
+#: src/prefs/systemMenuDialog.js:339
 msgid "Screenshot"
 msgstr "截图"
 
-#: src/prefs/systemMenuDialog.js:225
+#: src/prefs/systemMenuDialog.js:340
 #: src/startMenu/startMenuFooterController.js:99
 msgid "Settings"
 msgstr "设置"
 
-#: src/prefs/systemMenuDialog.js:226
+#: src/prefs/systemMenuDialog.js:341
 msgid "Lock"
 msgstr "锁定"
 
-#: src/prefs/systemMenuDialog.js:238
+#: src/prefs/systemMenuDialog.js:353
 #: src/startMenu/startMenuPowerController.js:116
 msgid "Power Off"
 msgstr "关机"
 
-#: src/prefs/systemMenuDialog.js:247
+#: src/prefs/systemMenuDialog.js:362
 msgid "The Start Menu shows the power options"
 msgstr "电源选项显示在开始菜单中"
 
-#: src/prefs/systemMenuDialog.js:255
+#: src/prefs/systemMenuDialog.js:370
 msgid "Status Icons"
 msgstr "状态图标"
 
-#: src/prefs/systemMenuDialog.js:256
+#: src/prefs/systemMenuDialog.js:371
 msgid "Icons on the System Menu button"
 msgstr "系统菜单按钮上的图标"
 
-#: src/prefs/systemMenuDialog.js:280
+#: src/prefs/systemMenuDialog.js:395
 msgid "Background, border and blur of the system menu"
 msgstr "系统菜单的背景、边框和模糊"
 
-#: src/prefs/systemMenuDialog.js:284
+#: src/prefs/systemMenuDialog.js:399
 msgid "Give the system menu its own background, border and blur"
 msgstr "为系统菜单使用独立的背景、边框和模糊"
 
-#: src/prefs/systemMenuDialog.js:285
+#: src/prefs/systemMenuDialog.js:400
 msgid "How see-through the system menu is"
 msgstr "系统菜单的透明程度"
 
-#: src/prefs/systemMenuDialog.js:286
+#: src/prefs/systemMenuDialog.js:401
 msgid "How see-through the system menu border is"
 msgstr "系统菜单边框的透明程度"
 
-#: src/prefs/systemMenuDialog.js:287
+#: src/prefs/systemMenuDialog.js:402
 msgid "Blur the content behind the system menu"
 msgstr "模糊系统菜单后方的内容"
 
-#: src/prefs/systemMenuDialog.js:288
+#: src/prefs/systemMenuDialog.js:403
 msgid "Choose what is blurred behind the system menu"
 msgstr "选择系统菜单后方模糊的内容"
 
@@ -5330,6 +5345,8 @@ msgid "Pin to Taskbar"
 msgstr "固定到任务栏"
 
 #: src/locations/locationApp.js:125
+#: src/integration/systemMenuControls/shortcuts.js:13
+#: src/integration/systemMenuControls/shortcuts.js:18
 msgid "Empty Trash"
 msgstr "清空回收站"
 
@@ -5551,11 +5568,11 @@ msgstr "搜索所有设置"
 msgid "Find settings in any page or options dialog"
 msgstr "在任意页面或选项对话框中查找设置"
 
-#: src/prefs/settingsSearchController.js:140
+#: src/prefs/settingsSearchController.js:141
 msgid "No Results Found"
 msgstr "未找到结果"
 
-#: src/prefs/settingsSearchController.js:141
+#: src/prefs/settingsSearchController.js:142
 msgid "Try a different search"
 msgstr "尝试其他搜索"
 
@@ -5845,3 +5862,271 @@ msgstr "动画峰值时图标放大的程度，100% 表示保持大小"
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "开始菜单设置"
+
+#: src/integration/systemMenuCommands.js:133
+msgid "The command took too long and was stopped"
+msgstr "命令运行时间过长，已被停止"
+
+#: src/integration/systemMenuCommands.js:135
+msgid "The command was stopped"
+msgstr "命令已被停止"
+
+#: src/integration/systemMenuCommands.js:137
+#, javascript-format
+msgid "The command failed with exit status %d"
+msgstr "命令失败，退出状态为 %d"
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:24
+msgid "On"
+msgstr "开启"
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:25
+msgid "For 1 hour"
+msgstr "持续 1 小时"
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:26
+msgid "Until tomorrow"
+msgstr "直到明天"
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:87
+msgid "Notifications & privacy"
+msgstr "通知和隐私"
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:88
+msgid "Notifications & Privacy"
+msgstr "通知和隐私"
+
+#: src/integration/systemMenuControls/appearance.js:15
+msgid "Text size"
+msgstr "文本大小"
+
+#: src/integration/systemMenuControls/appearance.js:16
+msgid "Text Size"
+msgstr "文本大小"
+
+#: src/integration/systemMenuControls/powerScreen.js:8
+msgid "Power & screen"
+msgstr "电源和屏幕"
+
+#: src/integration/systemMenuControls/powerScreen.js:9
+msgid "Power & Screen"
+msgstr "电源和屏幕"
+
+#: src/integration/systemMenuControls/sound.js:8
+msgid "Sound"
+msgstr "声音"
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:8
+msgid "Mouse & touchpad"
+msgstr "鼠标和触摸板"
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:9
+msgid "Mouse & Touchpad"
+msgstr "鼠标和触摸板"
+
+#: src/integration/systemMenuControls/keyboard.js:8
+msgid "Keyboard"
+msgstr "键盘"
+
+#: src/integration/systemMenuControls/accessibility.js:8
+msgid "Accessibility"
+msgstr "无障碍"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:8
+msgid "Windows & workspaces"
+msgstr "窗口和工作区"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:9
+msgid "Windows & Workspaces"
+msgstr "窗口和工作区"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:14
+msgid "Hot corner"
+msgstr "触发角"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:15
+msgid "Hot Corner"
+msgstr "触发角"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:22
+msgid "Focus mode"
+msgstr "焦点模式"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:23
+msgid "Focus Mode"
+msgstr "焦点模式"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:28
+msgid "Click to focus"
+msgstr "点击获取焦点"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:29
+msgid "Focus on hover"
+msgstr "悬停获取焦点"
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:30
+msgid "Focus follows mouse"
+msgstr "焦点跟随鼠标"
+
+#: src/integration/systemMenuControls/dateTime.js:8
+msgid "Date & time"
+msgstr "日期和时间"
+
+#: src/integration/systemMenuControls/dateTime.js:9
+msgid "Date & Time"
+msgstr "日期和时间"
+
+#: src/integration/systemMenuControls/sharing.js:8
+msgid "Sharing"
+msgstr "共享"
+
+#: src/integration/systemMenuControls/displays.js:8
+msgid "Displays"
+msgstr "显示器"
+
+#: src/integration/systemMenuControls/shortcuts.js:8
+msgid "Shortcuts"
+msgstr "快捷操作"
+
+#: src/prefs/symbolicIconChooser.js:18
+msgid "Choose an Icon"
+msgstr "选择图标"
+
+#: src/prefs/symbolicIconChooser.js:35
+msgid "Search icons"
+msgstr "搜索图标"
+
+#: src/prefs/systemMenuControlsGroups.js:68
+msgid "Controls"
+msgstr "控件"
+
+#: src/prefs/systemMenuControlsGroups.js:69
+msgid ""
+"Settings and actions to add to the menu, by category. The menu leaves out "
+"what this computer can't use."
+msgstr ""
+"要添加到菜单的设置和操作，按类别分组。菜单会略去此计算机无法使用的项目。"
+
+#: src/prefs/systemMenuControlsGroups.js:84
+msgid "Show As"
+msgstr "显示为"
+
+#: src/prefs/systemMenuControlsGroups.js:86
+msgid "One tile with a menu"
+msgstr "一个带菜单的磁贴"
+
+#: src/prefs/systemMenuControlsGroups.js:87
+msgid "Separate tiles"
+msgstr "单独的磁贴"
+
+#: src/prefs/systemMenuControlsGroups.js:105
+msgid "Not shown in the menu: enter a name"
+msgstr "未在菜单中显示：请输入名称"
+
+#: src/prefs/systemMenuControlsGroups.js:107
+msgid "Not shown in the menu: choose an icon"
+msgstr "未在菜单中显示：请选择图标"
+
+#: src/prefs/systemMenuControlsGroups.js:109
+msgid "Not shown in the menu: enter a command"
+msgstr "未在菜单中显示：请输入命令"
+
+#: src/prefs/systemMenuControlsGroups.js:111
+msgid "Not shown in the menu: enter a Get command"
+msgstr "未在菜单中显示：请输入读取命令"
+
+#: src/prefs/systemMenuControlsGroups.js:113
+msgid "Not shown in the menu: enter a Set command"
+msgstr "未在菜单中显示：请输入设置命令"
+
+#: src/prefs/systemMenuControlsGroups.js:115
+msgid "Not shown in the menu: the Set command needs {value}"
+msgstr "未在菜单中显示：设置命令需要包含 {value}"
+
+#: src/prefs/systemMenuControlsGroups.js:117
+msgid "Not shown in the menu: the maximum must be above the minimum"
+msgstr "未在菜单中显示：最大值必须大于最小值"
+
+#: src/prefs/systemMenuControlsGroups.js:126
+msgid "Unnamed Slider"
+msgstr "未命名滑块"
+
+#: src/prefs/systemMenuControlsGroups.js:126
+msgid "Unnamed Button"
+msgstr "未命名按钮"
+
+#: src/prefs/systemMenuControlsGroups.js:131
+msgid "Custom slider"
+msgstr "自定义滑块"
+
+#: src/prefs/systemMenuControlsGroups.js:131
+msgid "Custom button"
+msgstr "自定义按钮"
+
+#: src/prefs/systemMenuControlsGroups.js:162
+msgid "Remove Separator"
+msgstr "移除分隔线"
+
+#: src/prefs/systemMenuControlsGroups.js:171
+msgid "Remove"
+msgstr "移除"
+
+#: src/prefs/systemMenuControlsGroups.js:197
+msgid "Icon"
+msgstr "图标"
+
+#: src/prefs/systemMenuControlsGroups.js:204
+msgid "Get Command"
+msgstr "读取命令"
+
+#: src/prefs/systemMenuControlsGroups.js:205
+msgid "Prints the current value; the first number in its output is used"
+msgstr "输出当前值；使用其输出中的第一个数字"
+
+#: src/prefs/systemMenuControlsGroups.js:206
+msgid "Set Command"
+msgstr "设置命令"
+
+#: src/prefs/systemMenuControlsGroups.js:207
+msgid "{value} is replaced by the value of the slider"
+msgstr "{value} 会被替换为滑块的值"
+
+#: src/prefs/systemMenuControlsGroups.js:209
+msgid "Minimum"
+msgstr "最小值"
+
+#: src/prefs/systemMenuControlsGroups.js:209
+msgid "Maximum"
+msgstr "最大值"
+
+#: src/prefs/systemMenuControlsGroups.js:220
+msgid "Command"
+msgstr "命令"
+
+#: src/prefs/systemMenuControlsGroups.js:224
+msgid "Run in Shell"
+msgstr "在 Shell 中运行"
+
+#: src/prefs/systemMenuControlsGroups.js:225
+msgid "Run the command with /bin/sh -c, for pipes, variables and quoting"
+msgstr "使用 /bin/sh -c 运行命令，以支持管道、变量和引号"
+
+#: src/prefs/systemMenuControlsGroups.js:244
+msgid "No icon chosen"
+msgstr "未选择图标"
+
+#: src/prefs/systemMenuControlsGroups.js:257
+msgid "Custom Controls"
+msgstr "自定义控件"
+
+#: src/prefs/systemMenuControlsGroups.js:258
+msgid "Buttons and sliders that run your own commands"
+msgstr "运行您自己的命令的按钮和滑块"
+
+#: src/prefs/systemMenuControlsGroups.js:261
+msgid "Add Button"
+msgstr "添加按钮"
+
+#: src/prefs/systemMenuControlsGroups.js:262
+msgid "Add Slider"
+msgstr "添加滑块"
