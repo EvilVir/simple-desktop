@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:22+0100\n"
+"POT-Creation-Date: 2026-12-08 15:45+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -561,7 +561,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:573
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:132
+#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
 msgid "None"
 msgstr "Nincs"
 
@@ -772,7 +772,7 @@ msgstr "Elhalványítás"
 
 #: src/prefs/applicationFoldersDialog.js:575
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:209
+#: src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "Nagyítás"
 
@@ -1348,7 +1348,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME indítási nagyítás"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowAttentionDialog.js:134
 msgid "Bounce"
 msgstr "Pattogás"
 
@@ -1389,7 +1389,7 @@ msgid "Zoom Out & Fade"
 msgstr "Kicsinyítés és elhalványítás"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:134
+#: src/prefs/windowAttentionDialog.js:135
 msgid "Squeeze"
 msgstr "Összeszorítás"
 
@@ -1411,7 +1411,7 @@ msgid "Swing"
 msgstr "Lengés"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:135
+#: src/prefs/windowAttentionDialog.js:136
 msgid "Shake"
 msgstr "Rázás"
 
@@ -1754,7 +1754,7 @@ msgstr "Kiválasztott szegélyszín használata a kiemeléshez"
 #: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
 #: src/prefs/popupAppearanceGroup.js:98 src/prefs/popupAppearanceGroup.js:107
 #: src/prefs/notificationBadgeDialog.js:120
-#: src/prefs/windowAttentionDialog.js:111
+#: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "A 0% teljesen fedett, a 100% teljesen átlátszó"
 
@@ -3750,6 +3750,7 @@ msgid "Blur Radius"
 msgstr "Elmosás sugara"
 
 #: src/prefs/notificationBadgeDialog.js:139
+#: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "Szegély"
 
@@ -5451,7 +5452,7 @@ msgstr "Kuka"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1326
+#: src/taskbar/windowPreviewController.js:1333
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -5576,7 +5577,7 @@ msgstr "Áthelyezés a bal oldali munkaterületre"
 msgid "Move to Workspace on the Right"
 msgstr "Áthelyezés a jobb oldali munkaterületre"
 
-#: src/taskbar/windowPreviewController.js:1426
+#: src/taskbar/windowPreviewController.js:1433
 msgid "Close Window"
 msgstr "Ablak bezárása"
 
@@ -5881,44 +5882,45 @@ msgstr "A jelölés fölé rajzolva"
 msgid "Line"
 msgstr "Vonal"
 
-#: src/prefs/windowAttentionDialog.js:95
+#: src/prefs/windowAttentionDialog.js:96
 msgid "Custom Color"
 msgstr "Egyéni szín"
 
-#: src/prefs/windowAttentionDialog.js:96
-msgid "Off: the glow and the line use the running indicator color"
-msgstr "Kikapcsolva: a ragyogás és a vonal a futásjelző színét használja"
+#: src/prefs/windowAttentionDialog.js:97
+msgid "Off: the glow, the line and the border use the running indicator color"
+msgstr ""
+"Kikapcsolva: a ragyogás, a vonal és a szegély a futásjelző színét használja"
 
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionDialog.js:103
 msgid "Mark Color"
 msgstr "Jelölés színe"
 
-#: src/prefs/windowAttentionDialog.js:110
+#: src/prefs/windowAttentionDialog.js:111
 msgid "Mark Transparency"
 msgstr "Jelölés átlátszósága"
 
-#: src/prefs/windowAttentionDialog.js:121
-#: src/prefs/windowAttentionDialog.js:129
+#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Animation"
 msgstr "Animáció"
 
-#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Move the icon to catch your eye"
 msgstr "Az ikon mozgatása a figyelem felkeltésére"
 
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "Az animációk kimaradnak, ha a GNOME-ban ki vannak kapcsolva"
 
-#: src/prefs/windowAttentionDialog.js:136
+#: src/prefs/windowAttentionDialog.js:137
 msgid "Wiggle"
 msgstr "Ficánkolás"
 
-#: src/prefs/windowAttentionDialog.js:143
+#: src/prefs/windowAttentionDialog.js:144
 msgid "Animate with Icon Highlight"
 msgstr "Animálás az ikon kiemelésével együtt"
 
-#: src/prefs/windowAttentionDialog.js:144
+#: src/prefs/windowAttentionDialog.js:145
 msgid "The highlight behind the icon, and the mark, move and zoom with it"
 msgstr ""
 "Az ikon mögötti kiemelés és a jelölés az ikonnal együtt mozog és nagyítódik"
@@ -5951,15 +5953,15 @@ msgstr "Animáció sebessége"
 msgid "Percentage of the normal speed"
 msgstr "A normál sebesség százaléka"
 
-#: src/prefs/windowAttentionDialog.js:196
+#: src/prefs/windowAttentionDialog.js:199
 msgid "Distance"
 msgstr "Távolság"
 
-#: src/prefs/windowAttentionDialog.js:197
+#: src/prefs/windowAttentionDialog.js:200
 msgid "How far the icon moves at the peak of the animation"
 msgstr "Mennyit mozdul az ikon az animáció csúcspontján"
 
-#: src/prefs/windowAttentionDialog.js:210
+#: src/prefs/windowAttentionDialog.js:213
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "Mekkorára nő az ikon a csúcspontnál, a 100% megtartja a méretét"
 

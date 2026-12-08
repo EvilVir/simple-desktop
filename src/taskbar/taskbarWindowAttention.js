@@ -11,6 +11,8 @@ import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
     HIGHLIGHT_APPEARANCE_SETTINGS,
+    HIGHLIGHT_THEME,
+    highlightTheme,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/classicHighlightSettings.js';
 import {
@@ -28,6 +30,9 @@ const GLOW_BLUR = 12;
 const GLOW_SPREAD = 1;
 const LINE_THICKNESS = 3;
 const LINE_LENGTH_RATIO = 0.7;
+// The spark of the border runs one lap in this many milliseconds, before the
+// speed is applied.
+const BORDER_LAP_DURATION = 1125;
 // The settings preview plays at most this many times, at most this many
 // seconds apart.
 const PREVIEW_PLAYS = 2;
@@ -293,6 +298,7 @@ export class TaskbarWindowAttentionController {
         state = {
             timeoutId: 0,
             playing: false,
+            lapping: false,
             overlay: false,
             jumping: false,
             plays: 0,
@@ -326,6 +332,7 @@ export class TaskbarWindowAttentionController {
     _hideHighlight(item) {
         item._taskbarAttentionMark.hide();
         item._taskbarAttentionLine.hide();
+        item._taskbarAttentionBorder.hide();
         this._syncOverlay(item);
     }
 
@@ -370,6 +377,7 @@ export class TaskbarWindowAttentionController {
     _syncHighlight(item) {
         const mark = item._taskbarAttentionMark;
         const line = item._taskbarAttentionLine;
+        const border = item._taskbarAttentionBorder;
         if (!this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled)) {
             this._hideHighlight(item);
             return;
@@ -389,8 +397,8 @@ export class TaskbarWindowAttentionController {
         const effect = this._settings.get_string(
             WINDOW_ATTENTION_SETTINGS.highlightEffect
         );
-        // Glow and line carry the color: the custom one or, when that is off,
-        // the one of the running indicator of the icon.
+        // Glow, line and border carry the color: the custom one or, when that
+        // is off, the one of the running indicator of the icon.
         const [red, green, blue] = custom
             ? parseColor(customColor)
             : effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
@@ -426,6 +434,27 @@ export class TaskbarWindowAttentionController {
         mark.show();
         this._syncOverlay(item);
 
+        if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER) {
+            // The spark is shown only while it runs its lap, and the border
+            // stands still while animations are off.
+            border.set_position(glass.x, glass.y);
+            border.set_size(glass.width * renderScale, glass.height * renderScale);
+            border.set_scale(1 / renderScale, 1 / renderScale);
+            border.opacity = opacity;
+            // St scales the lengths in the style of the mark by the theme
+            // scale factor, so the border does the same.
+            border.sync({
+                radius: this._appearanceController.highlightCornerRadius() ?? 0,
+                renderScale,
+                scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
+                color: [red, green, blue],
+                still: !St.Settings.get().enable_animations,
+                light: highlightTheme(item) !== HIGHLIGHT_THEME.DARK,
+            });
+        } else {
+            border.hide();
+        }
+
         if (effect !== WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE) {
             line.hide();
             return;
@@ -458,7 +487,7 @@ export class TaskbarWindowAttentionController {
     }
 
     _startMotion(item, state) {
-        if (state.timeoutId || state.playing || state.done)
+        if (state.timeoutId || state.playing || state.lapping || state.done)
             return;
 
         this._play(item, state);
@@ -467,7 +496,12 @@ export class TaskbarWindowAttentionController {
     _play(item, state) {
         state.timeoutId = 0;
         const effect = this._settings.get_string(WINDOW_ATTENTION_SETTINGS.animation);
-        if (effect === WINDOW_ATTENTION_ANIMATION.NONE ||
+        // The spark of the border runs a lap each time, with or without an
+        // animation of the icon.
+        const lap = item._taskbarAttentionMark.visible &&
+            this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
+                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
+        if ((effect === WINDOW_ATTENTION_ANIMATION.NONE && !lap) ||
             !St.Settings.get().enable_animations) {
             this._finish(state, false);
             return;
@@ -481,6 +515,25 @@ export class TaskbarWindowAttentionController {
         }
 
         const speed = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationSpeed);
+        // The play ends once both the icon and the spark came to rest.
+        let parts = lap && effect !== WINDOW_ATTENTION_ANIMATION.NONE ? 2 : 1;
+        const partDone = () => {
+            if (--parts === 0 && this._states?.has(item))
+                this._finishPlay(item, state);
+        };
+        if (lap) {
+            state.lapping = true;
+            item._taskbarAttentionBorder.playLap(
+                Math.round(BORDER_LAP_DURATION * 100 / (speed * SPEED_REFERENCE)),
+                () => {
+                    state.lapping = false;
+                    partDone();
+                }
+            );
+        }
+        if (effect === WINDOW_ATTENTION_ANIMATION.NONE)
+            return;
+
         const frames = attentionFrames(
             effect,
             this._getIconSize(),
@@ -514,7 +567,7 @@ export class TaskbarWindowAttentionController {
             state.playing = false;
             this._setGlassHidden(item, false);
             this._syncOverlay(item);
-            this._finishPlay(item, state);
+            partDone();
         };
         const next = () => {
             if (!this._states?.has(item))
@@ -639,6 +692,10 @@ export class TaskbarWindowAttentionController {
 
     _stopMotion(item, state) {
         this._releaseTimer(state);
+        if (state.lapping) {
+            state.lapping = false;
+            item._taskbarAttentionBorder.stop();
+        }
         if (!state.playing)
             return;
 
