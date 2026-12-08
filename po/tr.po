@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:02+0100\n"
+"POT-Creation-Date: 2026-12-08 11:06+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -27,17 +27,17 @@ msgid "Application overflow"
 msgstr "Uygulama taşması"
 
 #: prefs.js:54 src/prefs/applicationIconsGroup.js:401
-#: src/prefs/clockDialog.js:151 src/prefs/clockMenuLayoutGroup.js:67
+#: src/prefs/clockDialog.js:148 src/prefs/clockMenuLayoutGroup.js:67
 #: src/prefs/clockMenuLayoutGroup.js:68 src/prefs/choiceCards.js:133
 msgid "Left"
 msgstr "Sol"
 
-#: prefs.js:55 src/prefs/clockDialog.js:152
+#: prefs.js:55 src/prefs/clockDialog.js:149
 msgid "Center"
 msgstr "Orta"
 
 #: prefs.js:56 src/prefs/applicationIconsGroup.js:402
-#: src/prefs/clockDialog.js:153 src/prefs/clockMenuLayoutGroup.js:67
+#: src/prefs/clockDialog.js:150 src/prefs/clockMenuLayoutGroup.js:67
 #: src/prefs/clockMenuLayoutGroup.js:68 src/prefs/choiceCards.js:134
 msgid "Right"
 msgstr "Sağ"
@@ -1913,35 +1913,23 @@ msgstr "Tarih Sırası"
 msgid "Order of the day, month and year in the Windows-style clock"
 msgstr "Windows tarzı saatte gün, ay ve yıl sırası"
 
-#: src/prefs/clockDialog.js:121
-msgid "DD/MM/YYYY"
-msgstr "GG/AA/YYYY"
-
-#: src/prefs/clockDialog.js:122
-msgid "MM/DD/YYYY"
-msgstr "AA/GG/YYYY"
-
-#: src/prefs/clockDialog.js:123
-msgid "YYYY/MM/DD"
-msgstr "YYYY/AA/GG"
-
-#: src/prefs/clockDialog.js:138
+#: src/prefs/clockDialog.js:135
 msgid "Custom Pattern"
 msgstr "Özel Biçim"
 
-#: src/prefs/clockDialog.js:148
+#: src/prefs/clockDialog.js:145
 msgid "Text Alignment"
 msgstr "Metin Hizalaması"
 
-#: src/prefs/clockDialog.js:149
+#: src/prefs/clockDialog.js:146
 msgid "How the lines of the custom clock line up"
 msgstr "Özel saatin satırlarının nasıl hizalanacağı"
 
-#: src/prefs/clockDialog.js:177 src/prefs/clockDialog.js:189
+#: src/prefs/clockDialog.js:174 src/prefs/clockDialog.js:186
 msgid "Preview"
 msgstr "Önizleme"
 
-#: src/prefs/clockDialog.js:182
+#: src/prefs/clockDialog.js:179
 msgid ""
 "GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and "
 "\\t for a tab; spaces are kept."
@@ -1949,50 +1937,50 @@ msgstr ""
 "GLib tarih kodları, örneğin %H:%M\\n%d.%m.%Y. Yeni satır için \\n, sekme "
 "için \\t yaz; boşluklar korunur."
 
-#: src/prefs/clockDialog.js:205
+#: src/prefs/clockDialog.js:202
 msgid "Invalid pattern"
 msgstr "Geçersiz biçim"
 
-#: src/prefs/clockDialog.js:235 src/prefs/clockDialog.js:245
+#: src/prefs/clockDialog.js:232 src/prefs/clockDialog.js:242
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:156
+#: src/prefs/clockDialog.js:234 src/prefs/notificationBadgeDialog.js:156
 msgid "Custom Font"
 msgstr "Özel Yazı Tipi"
 
-#: src/prefs/clockDialog.js:238
+#: src/prefs/clockDialog.js:235
 msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr ""
 "Görev çubuğu saatinin yazı tipi, stili ve boyutu. Kapalıyken tema yazı tipi "
 "kullanılır."
 
-#: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
+#: src/prefs/clockDialog.js:269 src/prefs/folderMenuDialog.js:39
 #: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "Menü Görünümü"
 
-#: src/prefs/clockDialog.js:273
+#: src/prefs/clockDialog.js:270
 msgid "Background, border and blur of the calendar menu"
 msgstr "Takvim menüsünün arka planı, kenarlığı ve bulanıklığı"
 
-#: src/prefs/clockDialog.js:277
+#: src/prefs/clockDialog.js:274
 msgid "Give the calendar menu its own background, border and blur"
 msgstr "Takvim menüsüne kendi arka planını, kenarlığını ve bulanıklığını ver"
 
-#: src/prefs/clockDialog.js:278
+#: src/prefs/clockDialog.js:275
 msgid "How see-through the calendar menu is"
 msgstr "Takvim menüsünün ne kadar saydam olduğu"
 
-#: src/prefs/clockDialog.js:279
+#: src/prefs/clockDialog.js:276
 msgid "How see-through the calendar menu border is"
 msgstr "Takvim menüsü kenarlığının ne kadar saydam olduğu"
 
-#: src/prefs/clockDialog.js:280
+#: src/prefs/clockDialog.js:277
 msgid "Blur the content behind the calendar menu"
 msgstr "Takvim menüsünün arkasındaki içeriği bulanıklaştır"
 
-#: src/prefs/clockDialog.js:281
+#: src/prefs/clockDialog.js:278
 msgid "Choose what is blurred behind the calendar menu"
 msgstr "Takvim menüsünün arkasında nelerin bulanıklaştırılacağını seçin"
 

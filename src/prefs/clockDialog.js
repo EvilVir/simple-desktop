@@ -20,7 +20,7 @@ import {
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
-import {formatClockPattern} from '../shared/clockFormat.js';
+import {formatClockPattern, WINDOWS_DATE_FORMATS} from '../shared/clockFormat.js';
 import {clockStyleKey} from '../shared/panelModeSettings.js';
 import {
     POPUP_STYLE_SCOPES,
@@ -117,11 +117,8 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
                 key: 'clock-date-order',
                 title: _('Date Order'),
                 subtitle: _('Order of the day, month and year in the Windows-style clock'),
-                choices: [
-                    {value: 'day-month-year', label: _('DD/MM/YYYY')},
-                    {value: 'month-day-year', label: _('MM/DD/YYYY')},
-                    {value: 'year-month-day', label: _('YYYY/MM/DD')},
-                ],
+                choices: Object.entries(WINDOWS_DATE_FORMATS)
+                    .map(([value, label]) => ({value, label})),
             },
             connectSettings
         );

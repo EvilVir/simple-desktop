@@ -7,7 +7,11 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import {clockPatternHasSeconds, formatClockPattern} from '../shared/clockFormat.js';
+import {
+    clockPatternHasSeconds,
+    formatClockPattern,
+    WINDOWS_DATE_FORMATS,
+} from '../shared/clockFormat.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {customClockEnabled, windowsClockEnabled} from '../shared/panelModeSettings.js';
 
@@ -21,11 +25,6 @@ const CLOCK_TEXT_X_ALIGNS = {
     left: Clutter.ActorAlign.START,
     center: Clutter.ActorAlign.CENTER,
     right: Clutter.ActorAlign.END,
-};
-const WINDOWS_DATE_FORMATS = {
-    'day-month-year': '%d/%m/%Y',
-    'month-day-year': '%m/%d/%Y',
-    'year-month-day': '%Y/%m/%d',
 };
 const GNOME_DATE_FORMAT = '%b %-e';
 const WINDOWS_STACKED_FONT = 'size="9.75pt" weight="500" font_features="tnum"';

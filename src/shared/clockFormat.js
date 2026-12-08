@@ -3,6 +3,12 @@
 
 import GLib from 'gi://GLib';
 
+export const WINDOWS_DATE_FORMATS = {
+    'day-month-year': '%d/%m/%Y',
+    'month-day-year': '%m/%d/%Y',
+    'year-month-day': '%Y/%m/%d',
+};
+
 const CLOCK_ESCAPES = {
     'n': '\n',
     't': '\t',
