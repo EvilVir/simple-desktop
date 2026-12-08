@@ -25,6 +25,11 @@ import {
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
+import {
+    registerHighlightClone,
+    unregisterHighlightClone,
+} from '../panel/highlightCloneRegistry.js';
+import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
@@ -1164,8 +1169,15 @@ export class TaskbarAppFolderPopupController {
 
         // A member that is still shrinking from an earlier hover is drawn after
         // the ones raised before it, which would cover the one hovered again.
-        if (hovered && !entry.hovered)
+        if (hovered && !entry.hovered) {
             surface.overlay.set_child_above_sibling(entry.container, null);
+            // The highlight blur is recreated below the container it follows.
+            unregisterHighlightClone(entry.slot);
+            registerHighlightClone(entry.slot, {
+                clone: entry.clone,
+                cloneContainer: entry.container,
+            });
+        }
         entry.hovered = hovered;
         const actor = entry.clone;
         const target = {};
@@ -1248,6 +1260,8 @@ export class TaskbarAppFolderPopupController {
             source: slot,
             layers: item._taskbarHighlightLayers ?? [],
         });
+        registerHighlightClone(slot, {clone, cloneContainer: container});
+        holdShapeRedraws();
         this._queueRaisedSync();
         return entry;
     }
@@ -1278,6 +1292,8 @@ export class TaskbarAppFolderPopupController {
             return;
 
         surface.raised.delete(item);
+        unregisterHighlightClone(entry.slot);
+        holdShapeRedraws();
         entry.highlight.destroy();
         entry.slot.opacity = entry.opacity;
         entry.container.destroy();
@@ -1680,8 +1696,10 @@ export class TaskbarAppFolderPopupController {
             this._abortMemberDrag(surface);
 
         surface.destroyed = true;
-        for (const entry of surface.raised.values())
+        for (const entry of surface.raised.values()) {
+            unregisterHighlightClone(entry.slot);
             entry.highlight.destroy();
+        }
         surface.raised.clear();
         if (surface.dragMonitor) {
             DND.removeDragMonitor(surface.dragMonitor);

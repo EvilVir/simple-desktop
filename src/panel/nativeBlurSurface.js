@@ -119,6 +119,7 @@ export class NativeBlurSurface {
         this._mode = mode;
         this._radius = radius;
         this._sync();
+        this._syncGeometry(true);
     }
 
     destroy({actorsDestroyed = false} = {}) {
@@ -360,8 +361,11 @@ export class NativeBlurSurface {
                 bottomLeft: radii.bottomLeft * rect.scale,
             });
         }
-        this._content.set_position(x, y);
-        this._content.set_size(width, height);
+        // The background blur reaches past the shape so its edges are blurred
+        // as evenly as its middle; the clip keeps the painting on the shape.
+        const margin = this._wallpaper ? 0 : Math.ceil(this._radius * St.ThemeContext.get_for_stage(global.stage).scale_factor * 1.5);
+        this._content.set_position(x - margin, y - margin);
+        this._content.set_size(width + 2 * margin, height + 2 * margin);
         if (!this._wallpaper || !Number.isFinite(stageX) || !Number.isFinite(stageY))
             return;
 
