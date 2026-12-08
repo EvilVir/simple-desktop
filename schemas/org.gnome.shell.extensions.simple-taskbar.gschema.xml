@@ -548,6 +548,24 @@
       <default>false</default>
       <summary>Show the panel border in light mode</summary>
     </key>
+    <key name="panel-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Panel border color in dark mode</summary>
+    </key>
+    <key name="panel-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+      <summary>Percentage of transparency of the panel border in dark mode</summary>
+    </key>
+    <key name="panel-border-light-color" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Panel border color in light mode</summary>
+    </key>
+    <key name="panel-border-light-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+      <summary>Percentage of transparency of the panel border in light mode</summary>
+    </key>
     <key name="custom-panel-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom taskbar color</summary>

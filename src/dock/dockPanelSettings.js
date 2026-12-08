@@ -46,6 +46,13 @@ const DOCK_SETTING_KEYS = new Map([
     ['panel-theme', 'dock-panel-theme'],
     ['panel-border-enabled', 'dock-panel-border-enabled'],
     ['panel-border-light-enabled', 'dock-panel-border-light-enabled'],
+    ['panel-border-color', 'dock-panel-border-color'],
+    ['panel-border-transparency', 'dock-panel-border-transparency'],
+    ['panel-border-light-color', 'dock-panel-border-light-color'],
+    [
+        'panel-border-light-transparency',
+        'dock-panel-border-light-transparency',
+    ],
     ['panel-autohide-enabled', 'dock-autohide-enabled'],
     ['edge-reveal-enabled', 'dock-edge-reveal-enabled'],
     ['taskbar-floating-gap', 'dock-floating-gap'],
