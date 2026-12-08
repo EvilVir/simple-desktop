@@ -192,6 +192,7 @@ export class TaskbarAppFolderPopupController {
         this._buildSurface(surface);
         this._positionSurface(surface);
         this._followAnchor(surface);
+        this._syncIconTop(surface);
         if (animate)
             this._animateIn(surface);
 
@@ -866,16 +867,17 @@ export class TaskbarAppFolderPopupController {
             surface.monitor.index
         );
         const position = panelPosition(this._settings);
+        const gap = this._settings.get_int('app-folder-popup-gap');
         // The side next to the panel has no margin, so a small distance from
-        // the icon is not pushed out by the clamp.
-        const margin = side => side === position ? 0 : POPUP_MARGIN;
+        // the icon is not pushed out by the clamp, and a negative one lets
+        // the popup reach over the panel.
+        const margin = side => side === position ? Math.min(0, gap) : POPUP_MARGIN;
         const left = workArea.x + margin('left');
         const top = workArea.y + margin('top');
         const right = workArea.x + workArea.width - margin('right');
         const bottom = workArea.y + workArea.height - margin('bottom');
         let maxWidth = right - left;
         let maxHeight = bottom - top;
-        const gap = this._settings.get_int('app-folder-popup-gap');
         if (position === 'bottom')
             maxHeight = Math.min(maxHeight, rect.y - gap - top);
         else if (position === 'top')
@@ -960,6 +962,7 @@ export class TaskbarAppFolderPopupController {
                     return GLib.SOURCE_REMOVE;
                 }
 
+                surface.syncIconTop?.();
                 const rect = this._taskbarController.getHoverAnimationIconRect(
                     surface.sourceItem
                 ) ?? this._restingRect(surface);
@@ -976,6 +979,54 @@ export class TaskbarAppFolderPopupController {
                 return GLib.SOURCE_CONTINUE;
             }
         );
+    }
+
+    // With a negative distance the popup overlaps the folder icon, which is
+    // drawn again above the popup like above a window preview, while its
+    // highlight stays below.
+    _syncIconTop(surface) {
+        if (this._settings.get_int('app-folder-popup-gap') >= 0)
+            return;
+
+        const item = surface.sourceItem;
+        const source = item._taskbarIconContainer ?? item._taskbarIcon;
+        if (!source)
+            return;
+
+        const top = new Clutter.Clone({source, reactive: false});
+        surface.iconTop = top;
+        Main.uiGroup.add_child(top);
+        const sync = () => {
+            if (!source.mapped || !surface.wrapper?.get_stage()) {
+                top.hide();
+                return;
+            }
+            let rect = this._taskbarController.getHoverAnimationIconRect(item);
+            if (!rect) {
+                const bounds = source.get_transformed_extents();
+                rect = {
+                    x1: bounds.get_x(),
+                    y1: bounds.get_y(),
+                    x2: bounds.get_x() + bounds.get_width(),
+                    y2: bounds.get_y() + bounds.get_height(),
+                };
+            }
+            top.set_position(rect.x1, rect.y1);
+            top.set_size(rect.x2 - rect.x1, rect.y2 - rect.y1);
+            const children = Main.uiGroup.get_children();
+            if (children.indexOf(top) < children.indexOf(surface.wrapper))
+                Main.uiGroup.set_child_above_sibling(top, surface.wrapper);
+            top.show();
+        };
+        // It moves with the icon whenever the popup follows the icon.
+        surface.syncIconTop = sync;
+        sync();
+    }
+
+    _destroyIconTop(surface) {
+        surface.syncIconTop = null;
+        surface.iconTop?.destroy();
+        surface.iconTop = null;
     }
 
     _resumeFollow(surface) {
@@ -1696,6 +1747,7 @@ export class TaskbarAppFolderPopupController {
             this._abortMemberDrag(surface);
 
         surface.destroyed = true;
+        this._destroyIconTop(surface);
         for (const entry of surface.raised.values()) {
             unregisterHighlightClone(entry.slot);
             entry.highlight.destroy();

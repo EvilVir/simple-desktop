@@ -531,7 +531,7 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         key: 'app-folder-popup-gap',
         title: _('Distance From Icon'),
         subtitle: _('Space between the folder icon and its popup'),
-        lower: 0,
+        lower: -48,
         upper: 48,
         unit: 'px',
     }, connectSettings);

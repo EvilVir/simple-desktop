@@ -2123,7 +2123,7 @@
       <summary>Raise the application under the pointer in the folder popup</summary>
     </key>
     <key name="app-folder-popup-gap" type="i">
-      <range min="0" max="48"/>
+      <range min="-48" max="48"/>
       <default>8</default>
       <summary>Distance in pixels between the folder icon and its popup</summary>
     </key>
