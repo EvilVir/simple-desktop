@@ -7,6 +7,7 @@ import {highlightOverrideKey} from '../shared/highlightStyleScopes.js';
 import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addColorRow, createSwitchExpanderRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+import {addHighlightStyleCopyButton} from './styleCopyMenu.js';
 
 function addExpander(group, settings, connectSettings, {title, subtitle, key}) {
     const expander = createSwitchExpanderRow(settings, {
@@ -39,6 +40,7 @@ export function addHighlightStyleOverrideRows(group, settings, connectSettings, 
         subtitle: override,
         key: highlightOverrideKey(scope),
     });
+    addHighlightStyleCopyButton(expander, settings, scope);
     const {rows: colorRows} = addExpander(rows, settings, connectSettings, {
         title: _('Custom Highlight Color'),
         subtitle: _('Use a chosen color instead of the light or dark theme color, drawn like the popup background'),

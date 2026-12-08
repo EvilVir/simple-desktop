@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:33+0100\n"
+"POT-Creation-Date: 2026-12-09 00:38+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -59,6 +59,7 @@ msgstr "Dock"
 
 #: prefs.js:96 src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:66
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
+#: src/prefs/styleCopyMenu.js:28
 #: src/integration/systemMenuControls/shortcuts.js:325
 msgid "Start Menu"
 msgstr "Menu démarrer"
@@ -381,7 +382,8 @@ msgid "Window Action"
 msgstr "Action sur les fenêtres"
 
 #: src/prefs/applicationFoldersDialog.js:147 src/prefs/folderMenuDialog.js:34
-#: src/prefs/panelItemsPage.js:159 src/prefs/taskbarBehaviorGroup.js:215
+#: src/prefs/panelItemsPage.js:159 src/prefs/styleCopyMenu.js:27
+#: src/prefs/taskbarBehaviorGroup.js:215
 msgid "Folder Menu"
 msgstr "Menu Dossier"
 
@@ -428,7 +430,7 @@ msgstr "Remplace le style défini dans « Icône du dossier »"
 
 #: src/prefs/applicationFoldersDialog.js:254
 #: src/prefs/applicationFoldersDialog.js:267
-#: src/prefs/windowPreviewDialog.js:145 src/taskbar/taskbarAppFolderMenu.js:23
+#: src/prefs/windowPreviewDialog.js:146 src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
 #: src/integration/systemMenuControls/keyboard.js:134
@@ -609,7 +611,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:661
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
-#: src/prefs/windowPreviewDialog.js:146 src/prefs/windowAttentionDialog.js:87
+#: src/prefs/windowPreviewDialog.js:147 src/prefs/windowAttentionDialog.js:87
 #: src/prefs/windowAttentionDialog.js:133
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
@@ -645,40 +647,43 @@ msgstr ""
 "Placer au premier plan l'application en cours la plus récemment utilisée"
 
 #: src/prefs/applicationFoldersDialog.js:540
-#: src/prefs/popupAppearanceGroup.js:87 src/prefs/popupAppearanceGroup.js:154
+#: src/prefs/popupAppearanceGroup.js:88 src/prefs/popupAppearanceGroup.js:156
 #: src/prefs/notificationBadgeDialog.js:96
 msgid "Background Color"
 msgstr "Couleur d'arrière-plan"
 
 #: src/prefs/applicationFoldersDialog.js:547
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/popupAppearanceGroup.js:32
+#: src/prefs/classicHighlightDialog.js:220
+#: src/prefs/highlightOverrideRows.js:58 src/prefs/popupAppearanceGroup.js:33
 #: src/prefs/notificationBadgeDialog.js:103
-#: src/prefs/windowPreviewDialog.js:202 src/prefs/highlightOverrideRows.js:56
+#: src/prefs/windowPreviewDialog.js:204
 msgid "Use Gradient"
 msgstr "Utiliser un dégradé"
 
 #: src/prefs/applicationFoldersDialog.js:548
-#: src/prefs/popupAppearanceGroup.js:33
+#: src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:104
 msgid "Blend the background color with a second color"
 msgstr "Mélanger la couleur d'arrière-plan avec une seconde couleur"
 
 #: src/prefs/applicationFoldersDialog.js:549
-#: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
+#: src/prefs/classicHighlightDialog.js:222
+#: src/prefs/highlightOverrideRows.js:60 src/prefs/popupAppearanceGroup.js:35
 #: src/prefs/notificationBadgeDialog.js:105
-#: src/prefs/windowPreviewDialog.js:204 src/prefs/highlightOverrideRows.js:58
+#: src/prefs/windowPreviewDialog.js:206
 msgid "Gradient Color"
 msgstr "Couleur du dégradé"
 
 #: src/prefs/applicationFoldersDialog.js:550
-#: src/prefs/classicHighlightDialog.js:223 src/prefs/popupAppearanceGroup.js:35
+#: src/prefs/classicHighlightDialog.js:223
+#: src/prefs/highlightOverrideRows.js:61 src/prefs/popupAppearanceGroup.js:36
 #: src/prefs/notificationBadgeDialog.js:106
-#: src/prefs/windowPreviewDialog.js:205 src/prefs/highlightOverrideRows.js:59
+#: src/prefs/windowPreviewDialog.js:207
 msgid "Gradient Direction"
 msgstr "Direction du dégradé"
 
 #: src/prefs/applicationFoldersDialog.js:554
-#: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:159
+#: src/prefs/popupAppearanceGroup.js:93 src/prefs/popupAppearanceGroup.js:161
 #: src/prefs/notificationBadgeDialog.js:110
 msgid "Background Transparency"
 msgstr "Transparence de l'arrière-plan"
@@ -688,17 +693,17 @@ msgid "How see-through the folder icon background is"
 msgstr "Degré de transparence de l'arrière-plan de l'icône du dossier"
 
 #: src/prefs/applicationFoldersDialog.js:562
-#: src/prefs/classicHighlightDialog.js:243 src/prefs/panelPreferenceRows.js:268
-#: src/prefs/popupAppearanceGroup.js:97 src/prefs/popupAppearanceGroup.js:169
+#: src/prefs/classicHighlightDialog.js:243
+#: src/prefs/highlightOverrideRows.js:71 src/prefs/panelPreferenceRows.js:268
+#: src/prefs/popupAppearanceGroup.js:98 src/prefs/popupAppearanceGroup.js:171
 #: src/prefs/notificationBadgeDialog.js:138
-#: src/prefs/highlightOverrideRows.js:69
 msgid "Border Color"
 msgstr "Couleur de la bordure"
 
 #: src/prefs/applicationFoldersDialog.js:566
-#: src/prefs/classicHighlightDialog.js:247 src/prefs/panelPreferenceRows.js:273
-#: src/prefs/popupAppearanceGroup.js:101 src/prefs/popupAppearanceGroup.js:173
-#: src/prefs/highlightOverrideRows.js:71
+#: src/prefs/classicHighlightDialog.js:247
+#: src/prefs/highlightOverrideRows.js:73 src/prefs/panelPreferenceRows.js:273
+#: src/prefs/popupAppearanceGroup.js:102 src/prefs/popupAppearanceGroup.js:175
 msgid "Border Transparency"
 msgstr "Transparence de la bordure"
 
@@ -754,7 +759,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "Taille des applications par rapport aux icônes du panneau"
 
 #: src/prefs/applicationFoldersDialog.js:615
-#: src/prefs/windowPreviewDialog.js:119
+#: src/prefs/windowPreviewDialog.js:120
 msgid "Distance From Icon"
 msgstr "Distance de l’icône"
 
@@ -814,14 +819,16 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:650
 msgid "Give apps in the folder popup their own hover and focus highlight"
-msgstr "Donner aux applications de la fenêtre du dossier leur propre surbrillance au survol et au focus"
+msgstr ""
+"Donner aux applications de la fenêtre du dossier leur propre surbrillance au "
+"survol et au focus"
 
 #: src/prefs/applicationFoldersDialog.js:654
 msgid "Popup Animation"
 msgstr "Animation de la fenêtre contextuelle"
 
 #: src/prefs/applicationFoldersDialog.js:658
-#: src/prefs/windowPreviewDialog.js:142
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Open and Close Animation"
 msgstr "Animation d'ouverture et de fermeture"
 
@@ -830,28 +837,28 @@ msgid "Animation used when the folder popup opens and closes"
 msgstr "Animation à l'ouverture et à la fermeture du popup du dossier"
 
 #: src/prefs/applicationFoldersDialog.js:662
-#: src/prefs/windowPreviewDialog.js:147
+#: src/prefs/windowPreviewDialog.js:148
 msgid "Fade"
 msgstr "Fondu"
 
 #: src/prefs/applicationFoldersDialog.js:663
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowPreviewDialog.js:148 src/prefs/windowAttentionDialog.js:212
+#: src/prefs/windowPreviewDialog.js:149 src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "Zoom"
 
 #: src/prefs/applicationFoldersDialog.js:664
-#: src/prefs/windowPreviewDialog.js:149
+#: src/prefs/windowPreviewDialog.js:150
 msgid "Slide"
 msgstr "Glissement"
 
 #: src/prefs/applicationFoldersDialog.js:665
-#: src/prefs/windowPreviewDialog.js:150
+#: src/prefs/windowPreviewDialog.js:151
 msgid "Pop"
 msgstr "Apparition"
 
 #: src/prefs/applicationFoldersDialog.js:670
-#: src/prefs/windowPreviewDialog.js:155
+#: src/prefs/windowPreviewDialog.js:156
 msgid "Animation Duration"
 msgstr "Durée de l'animation"
 
@@ -1811,8 +1818,8 @@ msgid "Size along the panel in pixels"
 msgstr "Taille le long du panneau en pixels"
 
 #: src/prefs/classicHighlightDialog.js:201
-#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:195
-#: src/prefs/highlightOverrideRows.js:49
+#: src/prefs/classicHighlightDialog.js:213
+#: src/prefs/highlightOverrideRows.js:51 src/prefs/windowPreviewDialog.js:197
 msgid "Highlight Color"
 msgstr "Couleur de surbrillance"
 
@@ -1821,12 +1828,12 @@ msgid "Choose the color of the hover and focus highlights"
 msgstr "Choisir la couleur des surbrillances de survol et de focus"
 
 #: src/prefs/classicHighlightDialog.js:205
-#: src/prefs/highlightOverrideRows.js:43
+#: src/prefs/highlightOverrideRows.js:45
 msgid "Custom Highlight Color"
 msgstr "Couleur de surbrillance personnalisée"
 
 #: src/prefs/classicHighlightDialog.js:206
-#: src/prefs/highlightOverrideRows.js:44
+#: src/prefs/highlightOverrideRows.js:46
 msgid ""
 "Use a chosen color instead of the light or dark theme color, drawn like the "
 "popup background"
@@ -1834,38 +1841,39 @@ msgstr ""
 "Utiliser une couleur choisie au lieu de celle du thème clair ou sombre, "
 "dessinée comme l’arrière-plan des fenêtres contextuelles"
 
-#: src/prefs/classicHighlightDialog.js:221 src/prefs/windowPreviewDialog.js:203
-#: src/prefs/highlightOverrideRows.js:57
+#: src/prefs/classicHighlightDialog.js:221
+#: src/prefs/highlightOverrideRows.js:59 src/prefs/windowPreviewDialog.js:205
 msgid "Blend the highlight color with a second color"
 msgstr "Mélanger la couleur de surbrillance avec une seconde couleur"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:209
-#: src/prefs/highlightOverrideRows.js:61
+#: src/prefs/classicHighlightDialog.js:227
+#: src/prefs/highlightOverrideRows.js:63 src/prefs/windowPreviewDialog.js:211
 msgid "Highlight Transparency"
 msgstr "Transparence de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:228 src/prefs/windowPreviewDialog.js:210
+#: src/prefs/classicHighlightDialog.js:228 src/prefs/windowPreviewDialog.js:212
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr ""
 "Réduit l’opacité de la couleur choisie de cette valeur, comme dans les "
 "fenêtres contextuelles"
 
 #: src/prefs/classicHighlightDialog.js:235
-#: src/prefs/highlightOverrideRows.js:63
+#: src/prefs/highlightOverrideRows.js:65
 msgid "Custom Highlight Border"
 msgstr "Bordure de surbrillance personnalisée"
 
 #: src/prefs/classicHighlightDialog.js:236
-#: src/prefs/highlightOverrideRows.js:64
+#: src/prefs/highlightOverrideRows.js:66
 msgid "Use a chosen border color for the highlight"
 msgstr "Utiliser une couleur de bordure choisie pour la surbrillance"
 
 #: src/prefs/classicHighlightDialog.js:248
+#: src/prefs/highlightOverrideRows.js:26
 #: src/prefs/dynamicTransparencyDialog.js:96
 #: src/prefs/panelPreferenceRows.js:60 src/prefs/panelPreferenceRows.js:274
-#: src/prefs/popupAppearanceGroup.js:93 src/prefs/popupAppearanceGroup.js:102
+#: src/prefs/popupAppearanceGroup.js:94 src/prefs/popupAppearanceGroup.js:103
 #: src/prefs/notificationBadgeDialog.js:111
-#: src/prefs/windowAttentionDialog.js:112 src/prefs/highlightOverrideRows.js:25
+#: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0% est opaque et 100% est complètement transparent"
 
@@ -1878,12 +1886,12 @@ msgid "Blur the background behind the hover and focus highlights"
 msgstr "Floute l’arrière-plan derrière les surbrillances de survol et de focus"
 
 #: src/prefs/classicHighlightDialog.js:259
-#: src/prefs/highlightOverrideRows.js:73
+#: src/prefs/highlightOverrideRows.js:75
 msgid "Blur Highlights"
 msgstr "Flouter les surbrillances"
 
 #: src/prefs/classicHighlightDialog.js:260
-#: src/prefs/highlightOverrideRows.js:74
+#: src/prefs/highlightOverrideRows.js:76
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
@@ -2105,8 +2113,9 @@ msgstr "Surbrillance"
 
 #: src/prefs/clockDialog.js:287
 msgid "Hover and focus highlight of the clock"
-msgstr "Surbrillance de l'horloge au survol et au focus"
-"Afficher la surbrillance au survol et au focus sur les applications du popup"
+msgstr ""
+"Surbrillance de l'horloge au survol et au focusAfficher la surbrillance au "
+"survol et au focus sur les applications du popup"
 
 #: src/prefs/clockDialog.js:291
 msgid "Give the clock its own hover and focus highlight"
@@ -2137,7 +2146,7 @@ msgstr "Liste des notifications et commandes multimédia"
 msgid "Column"
 msgstr "Colonne"
 
-#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:133
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:134
 msgid "Media Controls"
 msgstr "Commandes multimédia"
 
@@ -2248,12 +2257,15 @@ msgstr "Choisir ce qui est flouté derrière le menu Dossier"
 
 #: src/prefs/folderMenuDialog.js:55
 msgid "Hover and focus highlight of the Folder Menu button"
-msgstr "Surbrillance du bouton Menu des dossiers au survol et au focus"
-"Afficher la surbrillance au survol et au focus sur les applications du popup"
+msgstr ""
+"Surbrillance du bouton Menu des dossiers au survol et au focusAfficher la "
+"surbrillance au survol et au focus sur les applications du popup"
 
 #: src/prefs/folderMenuDialog.js:59
 msgid "Give the Folder Menu button its own hover and focus highlight"
-msgstr "Donner au bouton Menu des dossiers sa propre surbrillance au survol et au focus"
+msgstr ""
+"Donner au bouton Menu des dossiers sa propre surbrillance au survol et au "
+"focus"
 
 #: src/prefs/fontRows.js:22
 msgctxt "font weight"
@@ -2311,6 +2323,19 @@ msgstr "Graisse"
 #: src/prefs/fontRows.js:122
 msgid "Italic"
 msgstr "Italique"
+
+#: src/prefs/highlightOverrideRows.js:39
+msgid "Override Icon Highlight"
+msgstr "Remplacer la surbrillance de l'icône"
+
+#: src/prefs/highlightOverrideRows.js:81 src/prefs/panelPreferenceRows.js:129
+#: src/prefs/popupAppearanceGroup.js:63
+msgid "Blur Amount"
+msgstr "Intensité du flou"
+
+#: src/prefs/highlightOverrideRows.js:82 src/prefs/popupAppearanceGroup.js:64
+msgid "Blur strength in pixels"
+msgstr "Intensité du flou en pixels"
 
 #: src/prefs/pinnedApplicationBehaviorDialog.js:50
 msgid "Pinned and Running Applications"
@@ -2552,7 +2577,7 @@ msgid "Dock Dynamic Transparency Options"
 msgstr "Options de transparence dynamique du dock"
 
 #: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:293
-#: src/prefs/popupAppearanceGroup.js:116 src/prefs/popupAppearanceGroup.js:177
+#: src/prefs/popupAppearanceGroup.js:117 src/prefs/popupAppearanceGroup.js:179
 msgid "Blur"
 msgstr "Flou"
 
@@ -3277,28 +3302,23 @@ msgstr ""
 "Floute l’arrière-plan derrière la barre des tâches sans Blur My Shell. "
 "Visible uniquement lorsque la transparence est activée."
 
-#: src/prefs/panelPreferenceRows.js:119 src/prefs/popupAppearanceGroup.js:53
+#: src/prefs/panelPreferenceRows.js:119 src/prefs/popupAppearanceGroup.js:54
 msgid "Blur Mode"
 msgstr "Mode de flou"
 
-#: src/prefs/panelPreferenceRows.js:120 src/prefs/popupAppearanceGroup.js:122
+#: src/prefs/panelPreferenceRows.js:120 src/prefs/popupAppearanceGroup.js:123
 msgid "Static blur is computed once and uses the least resources."
 msgstr ""
 "Le flou statique est calculé une seule fois et consomme le moins de "
 "ressources."
 
-#: src/prefs/panelPreferenceRows.js:122 src/prefs/popupAppearanceGroup.js:56
+#: src/prefs/panelPreferenceRows.js:122 src/prefs/popupAppearanceGroup.js:57
 msgid "Static (wallpaper only)"
 msgstr "Statique (fond d’écran uniquement)"
 
-#: src/prefs/panelPreferenceRows.js:123 src/prefs/popupAppearanceGroup.js:57
+#: src/prefs/panelPreferenceRows.js:123 src/prefs/popupAppearanceGroup.js:58
 msgid "Dynamic (windows behind too)"
 msgstr "Dynamique (fenêtres derrière incluses)"
-
-#: src/prefs/panelPreferenceRows.js:129 src/prefs/popupAppearanceGroup.js:62
-#: src/prefs/highlightOverrideRows.js:79
-msgid "Blur Amount"
-msgstr "Intensité du flou"
 
 #: src/prefs/panelPreferenceRows.js:168
 msgid "Swap the background and gradient colors"
@@ -3316,7 +3336,7 @@ msgstr "Vertical"
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/prefs/panelPreferenceRows.js:207 src/prefs/popupAppearanceGroup.js:149
+#: src/prefs/panelPreferenceRows.js:207 src/prefs/popupAppearanceGroup.js:151
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Utiliser une couleur choisie au lieu de celle du thème clair ou sombre"
 
@@ -3365,15 +3385,11 @@ msgstr ""
 msgid "Change Volume"
 msgstr "Modifier le volume"
 
-#: src/prefs/popupAppearanceGroup.js:63 src/prefs/highlightOverrideRows.js:80
-msgid "Blur strength in pixels"
-msgstr "Intensité du flou en pixels"
-
-#: src/prefs/popupAppearanceGroup.js:76
+#: src/prefs/popupAppearanceGroup.js:77 src/prefs/styleCopyMenu.js:89
 msgid "Menus and Popups"
 msgstr "Menus et fenêtres contextuelles"
 
-#: src/prefs/popupAppearanceGroup.js:77
+#: src/prefs/popupAppearanceGroup.js:78
 msgid ""
 "Background, border and blur of the folder popup, clock, system menu, tray "
 "icon arrow, folder menu, Start menu and window previews. Right-click menus "
@@ -3385,45 +3401,45 @@ msgstr ""
 "droit conservent leur propre apparence. Chaque fenêtre contextuelle peut "
 "remplacer ce style dans ses propres options."
 
-#: src/prefs/popupAppearanceGroup.js:81
+#: src/prefs/popupAppearanceGroup.js:82
 msgid "Custom Style"
 msgstr "Style personnalisé"
 
-#: src/prefs/popupAppearanceGroup.js:106
+#: src/prefs/popupAppearanceGroup.js:107
 msgid "Used while menus and popups have a light theme"
 msgstr "Utilisé lorsque les menus et fenêtres contextuelles ont un thème clair"
 
-#: src/prefs/popupAppearanceGroup.js:107
+#: src/prefs/popupAppearanceGroup.js:108
 msgid "Used while menus and popups have a dark theme"
 msgstr ""
 "Utilisé lorsque les menus et fenêtres contextuelles ont un thème sombre"
 
-#: src/prefs/popupAppearanceGroup.js:113
+#: src/prefs/popupAppearanceGroup.js:114
 msgid "Blur the content behind menus and popups that use a custom style"
 msgstr ""
 "Flouter le contenu derrière les menus et fenêtres contextuelles qui "
 "utilisent un style personnalisé"
 
-#: src/prefs/popupAppearanceGroup.js:129
+#: src/prefs/popupAppearanceGroup.js:130
 #: src/prefs/startMenuAppearanceGroup.js:55
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr ""
 "Désactiver le flou des fenêtres contextuelles de Blur My Shell pour utiliser "
 "cette option"
 
-#: src/prefs/popupAppearanceGroup.js:143
+#: src/prefs/popupAppearanceGroup.js:144
 msgid "Override Menus and Popups Style"
 msgstr "Remplacer le style des menus et fenêtres contextuelles"
 
-#: src/prefs/popupAppearanceGroup.js:148
+#: src/prefs/popupAppearanceGroup.js:150
 msgid "Custom Background Color"
 msgstr "Couleur d'arrière-plan personnalisée"
 
-#: src/prefs/popupAppearanceGroup.js:163
+#: src/prefs/popupAppearanceGroup.js:165
 msgid "Custom Border Color"
 msgstr "Couleur de bordure personnalisée"
 
-#: src/prefs/popupAppearanceGroup.js:164
+#: src/prefs/popupAppearanceGroup.js:166
 msgid "Use a chosen color instead of the light or dark theme border"
 msgstr ""
 "Utilise une couleur choisie au lieu de la bordure du thème clair ou sombre"
@@ -3653,8 +3669,8 @@ msgstr "Applications et dossiers"
 msgid "Taskbar applications"
 msgstr "Applications de la barre des tâches"
 
-#: src/prefs/panelItemsPage.js:353 src/prefs/systemMenuDialog.js:246
-#: src/prefs/taskbarBehaviorGroup.js:227
+#: src/prefs/panelItemsPage.js:353 src/prefs/styleCopyMenu.js:25
+#: src/prefs/systemMenuDialog.js:246 src/prefs/taskbarBehaviorGroup.js:227
 msgid "System Menu"
 msgstr "Menu système"
 
@@ -4768,6 +4784,66 @@ msgstr ""
 "Définissez l’emplacement du bouton démarrer sur Panneau pour utiliser le "
 "menu démarrer en mode panneau GNOME par défaut."
 
+#: src/prefs/styleCopyMenu.js:23
+msgid "Folder Popup"
+msgstr "Fenêtre du dossier"
+
+#: src/prefs/styleCopyMenu.js:24
+msgid "Clock Menu"
+msgstr "Menu de l'horloge"
+
+#: src/prefs/styleCopyMenu.js:26
+msgid "Tray Icon Arrow Menu"
+msgstr "Menu de la flèche des icônes de la zone de notification"
+
+#: src/prefs/styleCopyMenu.js:29
+msgid "Window Previews"
+msgstr "Aperçus des fenêtres"
+
+#: src/prefs/styleCopyMenu.js:37
+msgid "Folder Popup Highlight"
+msgstr "Surbrillance de la fenêtre du dossier"
+
+#: src/prefs/styleCopyMenu.js:38
+msgid "Start Button Highlight"
+msgstr "Surbrillance du bouton démarrer"
+
+#: src/prefs/styleCopyMenu.js:39
+msgid "Clock Highlight"
+msgstr "Surbrillance de l'horloge"
+
+#: src/prefs/styleCopyMenu.js:40
+msgid "System Menu Button Highlight"
+msgstr "Surbrillance du bouton du menu système"
+
+#: src/prefs/styleCopyMenu.js:41
+msgid "Tray Icon Arrow Highlight"
+msgstr "Surbrillance de la flèche des icônes de la zone de notification"
+
+#: src/prefs/styleCopyMenu.js:42
+msgid "Folder Menu Button Highlight"
+msgstr "Surbrillance du bouton Menu des dossiers"
+
+#: src/prefs/styleCopyMenu.js:43
+msgid "Window Preview Highlight"
+msgstr "Surbrillance de l'aperçu des fenêtres"
+
+#: src/prefs/styleCopyMenu.js:91 src/prefs/styleCopyMenu.js:109
+msgid "This Style in the Dark Theme"
+msgstr "Ce style dans le thème sombre"
+
+#: src/prefs/styleCopyMenu.js:91 src/prefs/styleCopyMenu.js:109
+msgid "This Style in the Light Theme"
+msgstr "Ce style dans le thème clair"
+
+#: src/prefs/styleCopyMenu.js:105
+msgid "Application Icon Highlight"
+msgstr "Surbrillance des icônes d'applications"
+
+#: src/prefs/styleCopyMenu.js:135
+msgid "Copy another style"
+msgstr "Copier un autre style"
+
 #: src/prefs/systemMenuDialog.js:67
 msgid "System Menu Options"
 msgstr "Options du menu système"
@@ -4996,7 +5072,8 @@ msgstr "Surbrillance du bouton du menu système au survol et au focus"
 
 #: src/prefs/systemMenuDialog.js:414
 msgid "Give the System menu button its own hover and focus highlight"
-msgstr "Donner au bouton du menu système sa propre surbrillance au survol et au focus"
+msgstr ""
+"Donner au bouton du menu système sa propre surbrillance au survol et au focus"
 
 #: src/prefs/trayOverflowDialog.js:23
 msgid "Tray Icon Arrow Options"
@@ -5040,12 +5117,16 @@ msgstr ""
 
 #: src/prefs/trayOverflowDialog.js:55
 msgid "Hover and focus highlight of the tray icon arrow"
-msgstr "Surbrillance de la flèche des icônes de la zone de notification au survol et au focus"
-"Afficher la surbrillance au survol et au focus sur les applications du popup"
+msgstr ""
+"Surbrillance de la flèche des icônes de la zone de notification au survol et "
+"au focusAfficher la surbrillance au survol et au focus sur les applications "
+"du popup"
 
 #: src/prefs/trayOverflowDialog.js:59
 msgid "Give the tray icon arrow its own hover and focus highlight"
-msgstr "Donner à la flèche des icônes de la zone de notification sa propre surbrillance au survol et au focus"
+msgstr ""
+"Donner à la flèche des icônes de la zone de notification sa propre "
+"surbrillance au survol et au focus"
 
 #: src/prefs/taskbarBehaviorGroup.js:30
 msgid "Auto-hide Taskbar"
@@ -5274,115 +5355,115 @@ msgid "Show the desktop button on secondary monitors"
 msgstr ""
 "Afficher le bouton « Afficher le bureau » sur les moniteurs secondaires"
 
-#: src/prefs/windowPreviewDialog.js:48 src/prefs/windowPreviewDialog.js:59
+#: src/prefs/windowPreviewDialog.js:49 src/prefs/windowPreviewDialog.js:60
 msgid "Window Preview Options"
 msgstr "Options d’aperçu des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:67
+#: src/prefs/windowPreviewDialog.js:68
 msgid "Preview Timing"
 msgstr "Temporisation de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:68
+#: src/prefs/windowPreviewDialog.js:69
 msgid "Control when previews open and close"
 msgstr "Contrôler l’ouverture et la fermeture des aperçus"
 
-#: src/prefs/windowPreviewDialog.js:76
+#: src/prefs/windowPreviewDialog.js:77
 msgid "Time Before Showing"
 msgstr "Délai avant l’affichage"
 
-#: src/prefs/windowPreviewDialog.js:77
+#: src/prefs/windowPreviewDialog.js:78
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Délai en millisecondes avant l’ouverture d’un aperçu"
 
-#: src/prefs/windowPreviewDialog.js:90
+#: src/prefs/windowPreviewDialog.js:91
 msgid "Time Before Hiding"
 msgstr "Délai avant le masquage"
 
-#: src/prefs/windowPreviewDialog.js:91
+#: src/prefs/windowPreviewDialog.js:92
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Délai en millisecondes avant la fermeture d’un aperçu"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:101
 msgid "Preview Box"
 msgstr "Boîte d’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:104
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Enhanced"
 msgstr "Amélioré"
 
-#: src/prefs/windowPreviewDialog.js:105
+#: src/prefs/windowPreviewDialog.js:106
 msgid "Use a more spacious style for the preview box"
 msgstr "Utiliser une disposition plus aérée pour la boîte d’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:108
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Custom Preview Distance"
 msgstr "Distance d’aperçu personnalisée"
 
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:110
 msgid "Measure the distance of the preview from the icon"
 msgstr "Mesurer la distance de l’aperçu à partir de l’icône"
 
-#: src/prefs/windowPreviewDialog.js:120
+#: src/prefs/windowPreviewDialog.js:121
 msgid "Negative values tuck the preview under the icons"
 msgstr "Les valeurs négatives glissent l’aperçu sous les icônes"
 
-#: src/prefs/windowPreviewDialog.js:128
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Middle-Click Closes the Window"
 msgstr "Le clic central ferme la fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:129
+#: src/prefs/windowPreviewDialog.js:130
 msgid "Close a window by middle-clicking its preview"
 msgstr "Fermer une fenêtre par un clic central sur son aperçu"
 
-#: src/prefs/windowPreviewDialog.js:134
+#: src/prefs/windowPreviewDialog.js:135
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr ""
 "Affiche les commandes de lecture et le volume sous les aperçus des "
 "applications qui lisent des médias."
 
-#: src/prefs/windowPreviewDialog.js:138
+#: src/prefs/windowPreviewDialog.js:139
 msgid "Preview Animation"
 msgstr "Animation de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:143
+#: src/prefs/windowPreviewDialog.js:144
 msgid "Animation used when the window preview opens and closes"
 msgstr "Animation à l’ouverture et à la fermeture de l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:156
+#: src/prefs/windowPreviewDialog.js:157
 msgid "How long the window preview takes to open and close"
 msgstr "Durée d’ouverture et de fermeture de l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:171
+#: src/prefs/windowPreviewDialog.js:172
 msgid "Preview Appearance"
 msgstr "Apparence de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:175
+#: src/prefs/windowPreviewDialog.js:176
 msgid "Give the window preview its own background, border and blur"
 msgstr ""
 "Définir un arrière-plan, une bordure et un flou propres à l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:176
+#: src/prefs/windowPreviewDialog.js:177
 msgid "How see-through the window preview is"
 msgstr "Degré de transparence de l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:177
+#: src/prefs/windowPreviewDialog.js:178
 msgid "How see-through the window preview border is"
 msgstr "Degré de transparence de la bordure de l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:178
+#: src/prefs/windowPreviewDialog.js:179
 msgid "Blur the content behind the window preview"
 msgstr "Flouter le contenu derrière l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:179
+#: src/prefs/windowPreviewDialog.js:180
 msgid "Choose what is blurred behind the window preview"
 msgstr "Choisir ce qui est flouté derrière l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:183
+#: src/prefs/windowPreviewDialog.js:184
 msgid "Preview Highlight"
 msgstr "Surbrillance de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:184
+#: src/prefs/windowPreviewDialog.js:185
 msgid ""
 "By default the preview highlight uses the custom application icon highlight "
 "color"
@@ -5390,45 +5471,45 @@ msgstr ""
 "Par défaut, la surbrillance de l’aperçu de fenêtre utilise la couleur de "
 "surbrillance personnalisée des icônes d’applications"
 
-#: src/prefs/windowPreviewDialog.js:187
+#: src/prefs/windowPreviewDialog.js:188
 msgid "Custom Highlight"
 msgstr "Surbrillance personnalisée"
 
-#: src/prefs/windowPreviewDialog.js:188
+#: src/prefs/windowPreviewDialog.js:189
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr ""
 "Utiliser une couleur choisie pour les aperçus de fenêtres survolés et ayant "
 "le focus"
 
-#: src/prefs/windowPreviewDialog.js:217
+#: src/prefs/windowPreviewDialog.js:219
 msgid "Window Peeking"
 msgstr "Mise en avant des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:218
+#: src/prefs/windowPreviewDialog.js:220
 msgid "Show a window above other windows while hovering its preview"
 msgstr "Afficher une fenêtre au-dessus des autres lors du survol de son aperçu"
 
-#: src/prefs/windowPreviewDialog.js:222
+#: src/prefs/windowPreviewDialog.js:224
 msgid "Enable Window Peeking"
 msgstr "Activer la mise en avant des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:223
+#: src/prefs/windowPreviewDialog.js:225
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Placer temporairement la fenêtre survolée au premier plan"
 
-#: src/prefs/windowPreviewDialog.js:231
+#: src/prefs/windowPreviewDialog.js:233
 msgid "Time Before Peeking"
 msgstr "Délai avant la mise en avant"
 
-#: src/prefs/windowPreviewDialog.js:232
+#: src/prefs/windowPreviewDialog.js:234
 msgid "Delay in milliseconds before peeking"
 msgstr "Délai en millisecondes avant la mise en avant"
 
-#: src/prefs/windowPreviewDialog.js:245
+#: src/prefs/windowPreviewDialog.js:247
 msgid "Other Window Transparency"
 msgstr "Transparence des autres fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:246
+#: src/prefs/windowPreviewDialog.js:248
 msgid "How see-through other windows are while peeking"
 msgstr "Degré de transparence des autres fenêtres pendant l'aperçu"
 
@@ -7756,7 +7837,3 @@ msgstr "Ajouter un bouton"
 #: src/prefs/systemMenuControlsGroups.js:262
 msgid "Add Slider"
 msgstr "Ajouter un curseur"
-
-#: src/prefs/highlightOverrideRows.js:38
-msgid "Override Icon Highlight"
-msgstr "Remplacer la surbrillance de l'icône"

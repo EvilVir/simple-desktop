@@ -10,6 +10,7 @@ import {
     createSwitchExpanderRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+import {addPopupStyleCopyButton} from './styleCopyMenu.js';
 
 const SCHEMES = ['dark', 'light'];
 
@@ -144,6 +145,7 @@ export function addPopupStyleOverrideRows(group, settings, connectSettings, scop
         subtitle: subtitles.override,
         key: `${scope}-style-override`,
     });
+    addPopupStyleCopyButton(override, settings, scope);
     const {rows: customColorRows} = addExpander(rows, settings, connectSettings, {
         title: _('Custom Background Color'),
         subtitle: _('Use a chosen color instead of the light or dark theme color'),

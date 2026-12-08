@@ -92,6 +92,11 @@ export class ThemedSettings {
         return this._light;
     }
 
+    // The settings under the theme, whose keys are read as they are named.
+    get baseSettings() {
+        return this._settings;
+    }
+
     // True while the rows move to the values of a new theme, so that a
     // handler can tell this from an edit.
     get syncingTheme() {

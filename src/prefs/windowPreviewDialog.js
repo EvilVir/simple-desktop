@@ -22,6 +22,7 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+import {addHighlightStyleCopyButton, PREVIEW_HIGHLIGHT} from './styleCopyMenu.js';
 
 const PREVIEW_HIGHLIGHT_KEYS = SURFACE_KEYS.previewHighlight;
 
@@ -189,6 +190,7 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             getKey: () => PREVIEW_HIGHLIGHT_KEYS.customEnabled,
         }, connectSettings);
         highlightGroup.add(customHighlightExpander);
+        addHighlightStyleCopyButton(customHighlightExpander, settings, PREVIEW_HIGHLIGHT);
         const highlightRows = {add: row => customHighlightExpander.add_row(row)};
         addColorRow(highlightRows, settings, {
             key: PREVIEW_HIGHLIGHT_KEYS.color,
