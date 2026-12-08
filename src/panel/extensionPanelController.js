@@ -57,6 +57,7 @@ import {
     dockFloatingEnabled,
     dynamicTaskbarEnabled,
     panelApplicationAlignment,
+    panelStartButtonPosition,
     taskbarGeometryEnabled,
 } from '../shared/panelModeSettings.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -589,12 +590,16 @@ export class ExtensionPanelController {
 
     get startButtonVisible() {
         return startButtonVisible(this._settings) &&
-            (!this._isSecondaryMonitor ||
-                this._settings.isDock ||
-                !secondaryPanelItemHidden(
-                    this._settings,
-                    'start-button'
-                ));
+            !this._secondaryItemHidden(
+                'start-button',
+                panelStartButtonPosition(this._settings)
+            );
+    }
+
+    _secondaryItemHidden(id, position) {
+        return this._isSecondaryMonitor && !this._settings.isDock &&
+            (secondaryPanelItemHidden(this._settings, id) ||
+                secondaryPanelItemHidden(this._settings, `${position}-box`));
     }
 
     _connectSignals() {
@@ -744,27 +749,10 @@ export class ExtensionPanelController {
         const configuredItems = this._visiblePanelItemIds
             ? allItems.filter(item => this._visiblePanelItemIds.has(item.id))
             : allItems;
-        const hideSecondaryItems = this._isSecondaryMonitor &&
-            !this._settings.isDock;
-        const hiddenSections = new Set();
-        for (const position of ['left', 'center', 'right']) {
-            if (hideSecondaryItems &&
-                secondaryPanelItemHidden(
-                    this._settings,
-                    `${position}-box`
-                )) {
-                hiddenSections.add(position);
-            }
-        }
         const items = configuredItems.map(item => ({
             ...item,
             visible: item.visible &&
-                !(hideSecondaryItems &&
-                    (secondaryPanelItemHidden(
-                        this._settings,
-                        item.id
-                    ) ||
-                        hiddenSections.has(item.position))),
+                !this._secondaryItemHidden(item.id, item.position),
         }));
         placePanelItems(
             boxes,

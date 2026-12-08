@@ -490,12 +490,12 @@ export default class SimpleTaskbarExtension extends Extension {
             this._dockPanelManager.toggleStartMenuAt(x, y);
             return;
         }
-        if (this._secondaryPanelManager.hasPanelAt(x, y)) {
+        // A secondary panel without a visible Start button uses the primary
+        // Start menu, so it must take the primary path unchanged.
+        if (this._secondaryPanelManager.startButtonVisibleAt(x, y)) {
             this._core.startButtonController.closeMenus();
             this._dockPanelManager.closeStartMenus();
-            if (this._secondaryPanelManager.toggleStartMenuAt(x, y))
-                return;
-            this._core.startButtonController.toggleStartMenu();
+            this._secondaryPanelManager.toggleStartMenuAt(x, y);
             return;
         }
 
