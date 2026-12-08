@@ -1,18 +1,28 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Gtk from 'gi://Gtk';
+import Pango from 'gi://Pango';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {addClockMenuLayoutGroup, CLOCK_MENU_LAYOUT_KEYS} from './clockMenuLayoutGroup.js';
 import {
+    addFontRow,
     addToggleChoiceRow,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
+    createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
+import {formatClockPattern} from '../shared/clockFormat.js';
 import {clockStyleKey} from '../shared/panelModeSettings.js';
+
+const CUSTOM_FORMAT_KEY = 'clock-custom-format';
 
 export function createClockOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -30,7 +40,7 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             parent,
             title: _('Clock'),
             width: 560,
-            height: 620,
+            height: 720,
         });
 
         this._styleKey = clockStyleKey(settings);
@@ -83,6 +93,7 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
                 choices: [
                     {value: 'gnome', label: _('GNOME')},
                     {value: 'windows', label: _('Windows')},
+                    {value: 'custom', label: _('Custom')},
                 ],
             },
             connectSettings
@@ -110,10 +121,93 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
         connectSettings(settings, `changed::${this._styleKey}`, syncDateOrder);
         connectSettings(desktopSettings, 'changed::clock-show-date', syncDateOrder);
         syncDateOrder();
+
+        const patternRow = new Adw.EntryRow({
+            title: _('Custom Pattern'),
+            text: settings.get_string(CUSTOM_FORMAT_KEY),
+            show_apply_button: true,
+        });
+        const previewLabel = new Gtk.Label({
+            xalign: 1,
+            justify: Gtk.Justification.RIGHT,
+            ellipsize: Pango.EllipsizeMode.END,
+            max_width_chars: 24,
+            valign: Gtk.Align.CENTER,
+        });
+        const previewRow = new Adw.ActionRow({
+            title: _('Preview'),
+            subtitle: _('GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and \\t for a tab; spaces are kept.'),
+        });
+        previewRow.add_suffix(previewLabel);
+        const formatPattern = () =>
+            formatClockPattern(GLib.DateTime.new_now_local(), patternRow.text);
+        const syncPreview = () => {
+            const text = formatPattern();
+            previewLabel.label = text || _('Invalid pattern');
+            if (text) {
+                patternRow.remove_css_class('error');
+                previewLabel.remove_css_class('error');
+            } else {
+                patternRow.add_css_class('error');
+                previewLabel.add_css_class('error');
+            }
+        };
+        patternRow.connect('changed', syncPreview);
+        patternRow.connect('apply', () => {
+            if (formatPattern())
+                settings.set_string(CUSTOM_FORMAT_KEY, patternRow.text);
+        });
+        connectSettings(settings, `changed::${CUSTOM_FORMAT_KEY}`, () => {
+            const pattern = settings.get_string(CUSTOM_FORMAT_KEY);
+            if (patternRow.text !== pattern)
+                patternRow.text = pattern;
+        });
+        syncPreview();
+        styleGroup.add(patternRow);
+        styleGroup.add(previewRow);
+        const syncCustomPattern = () => {
+            const custom = settings.get_string(this._styleKey) === 'custom';
+            patternRow.sensitive = custom;
+            previewRow.sensitive = custom;
+        };
+        connectSettings(settings, `changed::${this._styleKey}`, syncCustomPattern);
+        syncCustomPattern();
+
+        const fontGroup = addGroup({title: _('Font')});
+        const fontRow = createSwitchExpanderRow(settings, {
+            title: _('Custom Font'),
+            subtitle: _('Font, style and size of the taskbar clock. Off uses the theme font.'),
+            getKey: () => 'clock-custom-font-enabled',
+        }, connectSettings);
+        fontGroup.add(fontRow);
+        const fallbackFont = desktopSettings.get_string('font-name');
+        addFontRow({add: row => fontRow.add_row(row)}, settings, {
+            key: 'clock-custom-font',
+            title: _('Font'),
+            fallback: fallbackFont,
+        }, connectSettings);
+        // Store the font the button shows, so the taskbar uses the same font
+        // when Custom Font is switched on without picking one.
+        connectSettings(settings, 'changed::clock-custom-font-enabled', () => {
+            if (settings.get_boolean('clock-custom-font-enabled') &&
+                !settings.get_string('clock-custom-font')) {
+                settings.set_string('clock-custom-font',
+                    Pango.FontDescription.from_string(fallbackFont).to_string());
+            }
+        });
+
+        addClockMenuLayoutGroup({settings, addGroup, connectSettings});
     }
 
     _resetKeys() {
-        return [this._styleKey, 'clock-date-order'];
+        return [
+            this._styleKey,
+            'clock-date-order',
+            CUSTOM_FORMAT_KEY,
+            'clock-custom-font-enabled',
+            'clock-custom-font',
+            ...CLOCK_MENU_LAYOUT_KEYS,
+        ];
     }
 }
 );

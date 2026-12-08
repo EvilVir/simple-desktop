@@ -38,7 +38,7 @@ export const DEFAULT_DOCK_ITEM_ORDER = Object.freeze([
     'applications',
 ]);
 
-function normalizeItemOrder(order, defaultOrder, leadingItems = []) {
+export function normalizeItemOrder(order, defaultOrder, leadingItems = []) {
     const validItems = new Set(defaultOrder);
     const normalized = [];
 

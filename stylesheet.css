@@ -52,6 +52,34 @@
     text-align: center;
 }
 
+#calendarArea.simple-taskbar-datemenu-notifications-end .message-list:ltr {
+    margin-left: 4px;
+    margin-right: 0;
+    padding-left: 6px;
+    padding-right: 0;
+    border-left-width: 1px;
+    border-right-width: 0;
+}
+
+#calendarArea.simple-taskbar-datemenu-notifications-end .message-list:rtl {
+    margin-left: 0;
+    margin-right: 4px;
+    padding-left: 0;
+    padding-right: 6px;
+    border-left-width: 0;
+    border-right-width: 1px;
+}
+
+#calendarArea.simple-taskbar-datemenu-notifications-end .datemenu-calendar-column:ltr {
+    margin-left: 0;
+    margin-right: 6px;
+}
+
+#calendarArea.simple-taskbar-datemenu-notifications-end .datemenu-calendar-column:rtl {
+    margin-left: 6px;
+    margin-right: 0;
+}
+
 #panel.simple-taskbar-panel.simple-taskbar-panel-vertical
     .panel-button .system-status-icon,
 #panel.simple-taskbar-panel.simple-taskbar-panel-vertical

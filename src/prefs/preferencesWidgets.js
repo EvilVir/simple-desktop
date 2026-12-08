@@ -158,18 +158,40 @@ export function createSwitchExpanderRow(settings, {
     getKey,
     keyChangedKey = null,
     inverted = false,
+    state = null,
 }, connectSettings) {
     const row = new Adw.ExpanderRow({title, subtitle, show_enable_switch: true});
-    const flags = inverted
-        ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
-        : Gio.SettingsBindFlags.DEFAULT;
-    const bindKey = () => {
-        Gio.Settings.unbind(row, 'enable-expansion');
-        settings.bind(getKey(), row, 'enable-expansion', flags);
-    };
-    if (keyChangedKey)
-        connectSettings(settings, `changed::${keyChangedKey}`, bindKey);
-    bindKey();
+    if (state) {
+        let syncing = false;
+        const syncState = () => {
+            syncing = true;
+            row.enable_expansion = state.get();
+            syncing = false;
+        };
+        row.connect('notify::enable-expansion', () => {
+            if (syncing || row.enable_expansion === state.get())
+                return;
+
+            state.set(row.enable_expansion);
+            // The state may refuse the change; show what it kept.
+            if (row.enable_expansion !== state.get())
+                syncState();
+        });
+        for (const changedKey of state.changedKeys)
+            connectSettings(settings, `changed::${changedKey}`, syncState);
+        syncState();
+    } else {
+        const flags = inverted
+            ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
+            : Gio.SettingsBindFlags.DEFAULT;
+        const bindKey = () => {
+            Gio.Settings.unbind(row, 'enable-expansion');
+            settings.bind(getKey(), row, 'enable-expansion', flags);
+        };
+        if (keyChangedKey)
+            connectSettings(settings, `changed::${keyChangedKey}`, bindKey);
+        bindKey();
+    }
     // The section follows its switch: open while it is on, folded while it
     // is off. The chevron still folds and unfolds it by hand in between.
     row.expanded = row.enable_expansion;
@@ -300,26 +322,7 @@ export function createPanelOrderRow(settings, {
         }
     }
 
-    const upButton = new Gtk.Button({
-        tooltip_text: _('Move Up'),
-        valign: Gtk.Align.CENTER,
-    });
-    const downButton = new Gtk.Button({
-        tooltip_text: _('Move Down'),
-        valign: Gtk.Align.CENTER,
-    });
-    setButtonIcon(upButton, 'go-up-symbolic');
-    setButtonIcon(downButton, 'go-down-symbolic');
-    upButton.add_css_class('flat');
-    downButton.add_css_class('flat');
-    const moveBox = new Gtk.Box({
-        orientation: Gtk.Orientation.HORIZONTAL,
-        spacing: 2,
-        valign: Gtk.Align.CENTER,
-    });
-    moveBox.append(upButton);
-    moveBox.append(downButton);
-
+    const {moveBox, upButton, downButton} = createItemMoveButtons();
     const visibility = visibleState ?? (visibleKey
         ? {
             get: () => settings.get_boolean(visibleKey),
@@ -328,30 +331,8 @@ export function createPanelOrderRow(settings, {
         }
         : null);
     const visibleSwitch = visibility
-        ? new Gtk.Switch({
-            tooltip_text: _('Visible'),
-            active: visibility.get(),
-            valign: Gtk.Align.CENTER,
-        })
+        ? createVisibilitySwitch(settings, visibility, connectSettings)
         : null;
-    if (visibleSwitch) {
-        let syncingVisibility = false;
-        const syncVisibility = () => {
-            const active = visibility.get();
-            if (visibleSwitch.active === active)
-                return;
-
-            syncingVisibility = true;
-            visibleSwitch.active = active;
-            syncingVisibility = false;
-        };
-        visibleSwitch.connect('notify::active', widget => {
-            if (!syncingVisibility)
-                visibility.set(widget.active);
-        });
-        for (const key of visibility.changedKeys)
-            connectSettings(settings, `changed::${key}`, syncVisibility);
-    }
 
     const row = new Adw.ActionRow({title, subtitle});
     row.add_prefix(moveBox);
@@ -373,6 +354,68 @@ export function createPanelOrderRow(settings, {
         syncPosition,
         group: null,
     };
+}
+
+export function createItemMoveButtons() {
+    const upButton = new Gtk.Button({
+        tooltip_text: _('Move Up'),
+        valign: Gtk.Align.CENTER,
+    });
+    const downButton = new Gtk.Button({
+        tooltip_text: _('Move Down'),
+        valign: Gtk.Align.CENTER,
+    });
+    setButtonIcon(upButton, 'go-up-symbolic');
+    setButtonIcon(downButton, 'go-down-symbolic');
+    upButton.add_css_class('flat');
+    downButton.add_css_class('flat');
+    const moveBox = new Gtk.Box({
+        orientation: Gtk.Orientation.HORIZONTAL,
+        spacing: 2,
+        valign: Gtk.Align.CENTER,
+    });
+    moveBox.append(upButton);
+    moveBox.append(downButton);
+    return {moveBox, upButton, downButton};
+}
+
+function createVisibilitySwitch(settings, visibility, connectSettings) {
+    const visibleSwitch = new Gtk.Switch({
+        tooltip_text: _('Visible'),
+        active: visibility.get(),
+        valign: Gtk.Align.CENTER,
+    });
+    let syncingVisibility = false;
+    const syncVisibility = () => {
+        const active = visibility.get();
+        if (visibleSwitch.active === active)
+            return;
+
+        syncingVisibility = true;
+        visibleSwitch.active = active;
+        syncingVisibility = false;
+    };
+    visibleSwitch.connect('notify::active', widget => {
+        if (!syncingVisibility)
+            visibility.set(widget.active);
+    });
+    for (const key of visibility.changedKeys)
+        connectSettings(settings, `changed::${key}`, syncVisibility);
+    return visibleSwitch;
+}
+
+export function createOrderedSwitchRow(settings, {
+    title,
+    subtitle = '',
+    visibleState,
+}, connectSettings) {
+    const {moveBox, upButton, downButton} = createItemMoveButtons();
+    const visibleSwitch = createVisibilitySwitch(settings, visibleState, connectSettings);
+    const row = new Adw.ActionRow({title, subtitle});
+    row.add_prefix(moveBox);
+    row.add_suffix(visibleSwitch);
+    row.activatable_widget = visibleSwitch;
+    return {row, upButton, downButton, visibleSwitch, group: null};
 }
 
 export function addComboRow(group, settings, {
@@ -477,10 +520,12 @@ export function addColorRow(group, settings, {
 export function addFontRow(group, settings, {
     key,
     title,
+    fallback = '',
+    level = Gtk.FontLevel.FONT,
 }, connectSettings) {
     const button = new Gtk.FontDialogButton({
         dialog: new Gtk.FontDialog({title}),
-        level: Gtk.FontLevel.FACE,
+        level,
         use_font: true,
         valign: Gtk.Align.CENTER,
     });
@@ -491,7 +536,9 @@ export function addFontRow(group, settings, {
     let syncing = false;
     const syncFont = () => {
         syncing = true;
-        button.font_desc = Pango.FontDescription.from_string(settings.get_string(key));
+        button.font_desc = Pango.FontDescription.from_string(
+            settings.get_string(key) || fallback
+        );
         syncing = false;
     };
     button.connect('notify::font-desc', () => {

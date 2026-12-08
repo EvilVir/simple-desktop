@@ -160,6 +160,7 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
         addFontRow({add: row => fontExpander.add_row(row)}, settings, {
             key: keys.font,
             title: _('Font Face'),
+            level: Gtk.FontLevel.FACE,
         }, connectSettings);
 
         const hiddenGroup = addGroup({
