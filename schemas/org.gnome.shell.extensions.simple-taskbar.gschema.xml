@@ -1846,6 +1846,26 @@
       <default>true</default>
       <summary>Show per-application volume controls in Quick Settings</summary>
     </key>
+    <key name="system-menu-item-order" type="as">
+      <default>['system', 'volume-output', 'volume-input', 'brightness', 'network-wired', 'network-wireless', 'network-modem', 'network-bluetooth', 'network-vpn', 'bluetooth', 'power-profiles', 'night-light', 'dark-mode', 'do-not-disturb', 'keyboard-brightness', 'airplane-mode', 'auto-rotate', 'volume-mixer', 'other-extensions']</default>
+      <summary>Order of the Quick Settings menu items</summary>
+      <description>Full-width rows and toggles are ordered separately; 'other-extensions' places the toggles of other extensions. The default keeps GNOME's own order</description>
+    </key>
+    <key name="system-menu-hidden-items" type="as">
+      <default>[]</default>
+      <summary>Hidden Quick Settings menu items</summary>
+      <description>Item ids of system-menu-item-order, plus 'screenshot', 'settings', 'lock' and 'shutdown' for the system buttons</description>
+    </key>
+    <key name="system-menu-indicator-order" type="as">
+      <default>['screen-sharing', 'camera', 'microphone', 'location', 'other-extensions', 'thunderbolt', 'night-light', 'network', 'do-not-disturb', 'bluetooth', 'airplane-mode', 'volume', 'power-profiles', 'system']</default>
+      <summary>Order of the Quick Settings status icons</summary>
+      <description>'other-extensions' places the icons of other extensions. The default keeps GNOME's own order</description>
+    </key>
+    <key name="system-menu-hidden-indicators" type="as">
+      <default>[]</default>
+      <summary>Hidden Quick Settings status icons</summary>
+      <description>Privacy icons and the battery are never hidden</description>
+    </key>
     <key name="tray-overflow-position" type="s">
       <choices>
         <choice value="left"/>

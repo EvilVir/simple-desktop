@@ -528,6 +528,10 @@ export class VolumeMixerController {
         this._appSystem = null;
     }
 
+    get quickSettingsItems() {
+        return this._indicator?.quickSettingsItems ?? [];
+    }
+
     _sync() {
         if (this._settings.get_boolean('volume-mixer-enabled')) {
             if (!this._indicator) {
