@@ -17,6 +17,7 @@ export class PanelOverviewVisibilityController {
         this._adjustment = null;
         this._canFocus = actor.can_focus;
         this._reactive = actor.reactive;
+        this._ctrlAltTabItem = null;
     }
 
     enable() {
@@ -54,6 +55,7 @@ export class PanelOverviewVisibilityController {
         this._actor.translation_y = 0;
         this._actor.can_focus = this._canFocus;
         this._actor.reactive = this._reactive;
+        this._restoreCtrlAltTabGroup();
         this._adjustment = null;
         this._actor = null;
         this._positionActor = null;
@@ -78,5 +80,38 @@ export class PanelOverviewVisibilityController {
         const fullyHidden = visibility <= 0;
         this._actor.can_focus = !fullyHidden && this._canFocus;
         this._actor.reactive = !fullyHidden && this._reactive;
+        if (fullyHidden)
+            this._removeCtrlAltTabGroup();
+        else
+            this._restoreCtrlAltTabGroup();
+    }
+
+    // A slid-out panel stays mapped, so Ctrl+Alt+Tab would still list it
+    // and could move key focus to buttons nobody can see.
+    _removeCtrlAltTabGroup() {
+        const focus = global.stage.get_key_focus();
+        if (focus && (focus === this._actor || this._actor.contains(focus)))
+            global.stage.set_key_focus(null);
+        if (this._ctrlAltTabItem)
+            return;
+
+        const manager = Main.ctrlAltTabManager;
+        const item = manager._items.find(entry => entry.root === this._actor);
+        if (!item)
+            return;
+
+        this._ctrlAltTabItem = item;
+        manager.removeGroup(this._actor);
+    }
+
+    _restoreCtrlAltTabGroup() {
+        if (!this._ctrlAltTabItem)
+            return;
+
+        // Re-adding the saved item keeps GNOME's name, icon, sort group and
+        // focus callback without connecting another 'destroy' handler.
+        Main.ctrlAltTabManager._items.push(this._ctrlAltTabItem);
+        global.focus_manager.add_group(this._actor);
+        this._ctrlAltTabItem = null;
     }
 }
