@@ -42,6 +42,7 @@ class ContainerLayout {
         this._nativeOrder = container.get_children();
         this._held = new Map();
         this._changing = false;
+        this._arranged = false;
         container.connectObject(
             'child-added', (_container, child) => this._childAdded(child),
             'child-removed', (_container, child) => this._childRemoved(child),
@@ -58,6 +59,7 @@ class ContainerLayout {
     }
 
     setHidden(children) {
+        this._refreshNativeOrder();
         for (const child of [...this._held.keys()]) {
             if (!children.has(child))
                 this._show(child);
@@ -71,6 +73,49 @@ class ContainerLayout {
     // Moves the given children into this order with as few moves as
     // possible. Children that are not listed keep their place.
     arrange(children) {
+        this._refreshNativeOrder();
+        this._arranged = true;
+        this._move(children);
+    }
+
+    // Puts the children back in GNOME's order, only if arrange() changed it.
+    restore() {
+        if (!this._arranged)
+            return;
+
+        this._arranged = false;
+        this._move(this.nativeChildren());
+    }
+
+    destroy() {
+        this._container.disconnectObject(this);
+        this._refreshNativeOrder();
+        for (const child of [...this._held.keys()])
+            this._show(child);
+        this.restore();
+        this._nativeOrder = null;
+        this._held = null;
+        this._onChildAdded = null;
+        this._holder = null;
+        this._container = null;
+    }
+
+    // Until arrange() changes the order, the container keeps its children in
+    // GNOME's order. That includes in-place moves by other extensions, which
+    // emit no child-added or child-removed, so the recorded order follows it.
+    _refreshNativeOrder() {
+        if (this._arranged)
+            return;
+
+        const tracked = new Set(this._nativeOrder);
+        const present = this._container.get_children()
+            .filter(child => tracked.has(child));
+        let index = 0;
+        this._nativeOrder = this._nativeOrder.map(child =>
+            child.get_parent() === this._container ? present[index++] : child);
+    }
+
+    _move(children) {
         const listed = new Set(children);
         const nextListed = child => {
             let next = child.get_next_sibling();
@@ -92,18 +137,6 @@ class ContainerLayout {
             previous = child;
         }
         this._changing = false;
-    }
-
-    destroy() {
-        this._container.disconnectObject(this);
-        for (const child of [...this._held.keys()])
-            this._show(child);
-        this.arrange(this.nativeChildren());
-        this._nativeOrder = null;
-        this._held = null;
-        this._onChildAdded = null;
-        this._holder = null;
-        this._container = null;
     }
 
     _childAdded(child) {
@@ -277,7 +310,7 @@ export class QuickSettingsLayoutController {
             this._settings.get_strv('system-menu-item-order')
         );
         if (isDefaultQuickSettingsOrder(order, DEFAULT_QUICK_SETTINGS_ITEM_ORDER)) {
-            this._grid.arrange(children);
+            this._grid.restore();
             return;
         }
 
@@ -317,7 +350,7 @@ export class QuickSettingsLayoutController {
             this._settings.get_strv('system-menu-indicator-order')
         );
         if (isDefaultQuickSettingsOrder(order, DEFAULT_QUICK_SETTINGS_INDICATOR_ORDER)) {
-            this._indicators.arrange(children);
+            this._indicators.restore();
             return;
         }
 
