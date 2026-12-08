@@ -737,11 +737,36 @@ export class ExtensionPanelController {
             'windows-xp-theme-enabled'
         );
         const trayEnabled = windowsXpThemeEnabled && Boolean(dateMenu);
+        const notificationAreaPosition = this._settings.get_string('clock-position');
+        const trayOverflowPosition = this._settings.get_string('tray-overflow-position');
+        const trayInNotificationArea = trayEnabled && Boolean(this._trayOverflowButton) &&
+            trayOverflowPosition === 'right';
+        const systemMenuHidden = this._secondaryItemHidden('system-menu', notificationAreaPosition);
+        const clockHidden = this._secondaryItemHidden('clock', notificationAreaPosition);
+        const notificationAreaCandidates = trayEnabled
+            ? [trayInNotificationArea ? this._trayOverflowButton : null, quickSettings, dateMenu]
+            : [];
+        const notificationAreaActors = notificationAreaCandidates.map(actor => {
+            if (actor === this._trayOverflowButton &&
+                this._secondaryItemHidden('tray-overflow', trayOverflowPosition))
+                return null;
+            if (actor === quickSettings && systemMenuHidden)
+                return null;
+            if (actor === dateMenu && clockHidden)
+                return null;
+            return actor;
+        });
         this._notificationAreaController.sync(
-            trayEnabled ? [quickSettings, dateMenu] : [],
+            notificationAreaActors,
             dateMenu,
             trayEnabled
         );
+        // An actor left out of the notification area returns to its old
+        // parent; unparent it so it stays hidden on this monitor.
+        for (const actor of notificationAreaCandidates) {
+            if (actor && !notificationAreaActors.includes(actor))
+                actor.get_parent()?.remove_child(actor);
+        }
         this._indicatorController.syncPopupOffsets();
         if (this._showDesktopButton) {
             const showDesktopLeft = this._settings.get_string(
@@ -773,17 +798,20 @@ export class ExtensionPanelController {
                 notificationArea: this._notificationAreaController.actor,
                 showDesktop: this._showDesktopButton,
             },
-            includeTrayOverflow: Boolean(this._trayOverflowButton),
+            includeTrayOverflow: Boolean(this._trayOverflowButton) && !trayInNotificationArea,
             includeShowDesktop: Boolean(this._showDesktopButton),
             isSecondary: this._isSecondaryMonitor,
         });
         const configuredItems = this._visiblePanelItemIds
             ? allItems.filter(item => this._visiblePanelItemIds.has(item.id))
             : allItems;
+        const itemHidden = item => trayEnabled &&
+            item.actor === this._notificationAreaController.actor
+            ? systemMenuHidden && clockHidden
+            : this._secondaryItemHidden(item.id, item.position);
         const items = configuredItems.map(item => ({
             ...item,
-            visible: item.visible &&
-                !this._secondaryItemHidden(item.id, item.position),
+            visible: item.visible && !itemHidden(item),
         }));
         placePanelItems(
             boxes,
