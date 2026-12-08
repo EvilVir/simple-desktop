@@ -723,6 +723,15 @@ export class ExtensionPanelController {
             trayEnabled
         );
         this._indicatorController.syncPopupOffsets();
+        if (this._showDesktopButton) {
+            const showDesktopLeft = this._settings.get_string(
+                'show-desktop-button-position'
+            ) === 'left';
+            if (showDesktopLeft)
+                this._showDesktopButton.add_style_class_name('simple-taskbar-show-desktop-left');
+            else
+                this._showDesktopButton.remove_style_class_name('simple-taskbar-show-desktop-left');
+        }
 
         const boxes = {
             left: this._leftBox,
