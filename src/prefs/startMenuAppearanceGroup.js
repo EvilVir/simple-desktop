@@ -63,20 +63,39 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
         subtitle: followPanelTransparencySubtitle,
     });
     startMenuAppearanceGroup.add(followPanelTransparencySwitch);
+    // The Menus and Popups style replaces the transparency for the scheme it
+    // styles. The scheme of a menu that follows the taskbar or GNOME Shell is
+    // not known here, so such a menu counts only when both schemes are styled.
+    const menusAndPopupsStyleApplies = () => {
+        const dark = settings.get_boolean('popup-dark-style-enabled');
+        const light = settings.get_boolean('popup-light-style-enabled');
+        if (dark && light)
+            return true;
+        if (settings.get_boolean('start-menu-follow-panel-theme'))
+            return false;
+
+        const theme = settings.get_string('start-menu-theme');
+        return (theme === 'dark' && dark) || (theme === 'light' && light);
+    };
     const updateStartMenuTransparencyRow = () => {
         const panelBlur = blurMyShellPanelBlurEnabled();
         const popupBlur = blurMyShellPopupBlurEnabled();
         const blocked = panelBlur || popupBlur;
         const overridden = settings.get_boolean('start-menu-style-override');
+        const globallyStyled = !overridden && menusAndPopupsStyleApplies();
         const windowsXpThemeEnabled = settings.get_boolean(
             'windows-xp-theme-enabled'
         );
         followPanelTransparencySwitch.sensitive =
-            menuEnabled() && !blocked && !overridden &&
+            menuEnabled() && !blocked && !overridden && !globallyStyled &&
             !windowsXpThemeEnabled;
         if (overridden && !blocked) {
             followPanelTransparencySwitch.subtitle = _(
                 'Overridden by the Start menu style in the Start button options'
+            );
+        } else if (globallyStyled && !blocked) {
+            followPanelTransparencySwitch.subtitle = _(
+                'Overridden by the Menus and Popups style on the Appearance page'
             );
         } else if (!blocked) {
             followPanelTransparencySwitch.subtitle =
@@ -93,7 +112,14 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
         }
     };
     onMenuChanged(updateStartMenuTransparencyRow);
-    for (const key of ['windows-xp-theme-enabled', 'start-menu-style-override']) {
+    for (const key of [
+        'windows-xp-theme-enabled',
+        'start-menu-style-override',
+        'popup-dark-style-enabled',
+        'popup-light-style-enabled',
+        'start-menu-theme',
+        'start-menu-follow-panel-theme',
+    ]) {
         connectSettings(
             settings,
             `changed::${key}`,
