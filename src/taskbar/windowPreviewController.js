@@ -568,10 +568,37 @@ export class WindowPreviewController {
             if (this._closingPreviewMenus.delete(menu))
                 this._destroyPreviewMenu(menu);
         });
+        this._followClosingTopClone(menu, item);
         closePopupMenu(menu);
     }
 
+    // The icon eases back while its preview fades out, and the copy above the
+    // preview has to move with it, or the icon is drawn twice until the
+    // preview is gone. The box itself closes where it is.
+    _followClosingTopClone(menu, item) {
+        const top = menu._taskbarPreviewTop;
+        if (!top)
+            return;
+
+        menu._taskbarPreviewTopLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                if (item.mapped && !top._taskbarIsDragging?.())
+                    this._syncTopClone(menu, item, this._enlargedIconRect(item));
+                return GLib.SOURCE_CONTINUE;
+            }
+        );
+        item.connectObject('destroy', () => this._stopClosingTopClone(menu), top);
+    }
+
+    _stopClosingTopClone(menu) {
+        if (menu._taskbarPreviewTopLaterId)
+            global.compositor.get_laters().remove(menu._taskbarPreviewTopLaterId);
+        menu._taskbarPreviewTopLaterId = 0;
+    }
+
     _destroyPreviewMenu(menu) {
+        this._stopClosingTopClone(menu);
         const anchor = menu._taskbarPreviewAnchor;
         const top = menu._taskbarPreviewTop;
         menu._taskbarPreviewAnchor = null;
