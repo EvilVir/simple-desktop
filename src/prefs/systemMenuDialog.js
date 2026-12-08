@@ -12,6 +12,7 @@ import {
     swapItemOrderNeighbour,
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
 import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
@@ -35,6 +36,7 @@ import {
 } from '../shared/systemMenuEntries.js';
 import {CUSTOM_ITEMS_KEY} from '../shared/systemMenuCustomItems.js';
 import {connectItemMoveButtons} from './panelItemOrderRows.js';
+import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     addControlCategoriesGroup,
@@ -402,6 +404,15 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
                 blur: _('Blur the content behind the system menu'),
                 blurMode: _('Choose what is blurred behind the system menu'),
             });
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover and focus highlight of the System menu button'),
+        });
+        addHighlightStyleOverrideRows(highlightGroup, settings, connectSettings,
+            HIGHLIGHT_STYLE_SCOPES.system, {
+                override: _('Give the System menu button its own hover and focus highlight'),
+            });
     }
 
     _resetKeys() {
@@ -413,6 +424,7 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             ...SYSTEM_MENU_ADDED_ITEM_KEYS,
             'volume-mixer-enabled',
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.system),
+            ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.system),
         ];
     }
 }

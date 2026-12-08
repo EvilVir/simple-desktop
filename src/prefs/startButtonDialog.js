@@ -10,11 +10,13 @@ import {
     startButtonAlignmentKey,
     startButtonInPanel,
 } from '../shared/panelModeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
 import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {startButtonPlaced} from '../shared/startButtonLocation.js';
+import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     createPreferencesDialogButton,
@@ -95,6 +97,15 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
                 blur: _('Blur the content behind the Start menu'),
                 blurMode: _('Choose what is blurred behind the Start menu'),
             });
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover highlight of the Start button'),
+        });
+        addHighlightStyleOverrideRows(highlightGroup, settings, connectSettings,
+            HIGHLIGHT_STYLE_SCOPES.startButton, {
+                override: _('Give the Start button its own hover highlight'),
+            });
     }
 
     // A Start button in the Dock takes these from the Dock options.
@@ -109,6 +120,7 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
                 ? []
                 : [this._followAppAlignmentKey, 'windows-start-menu-enabled'],
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
+            ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.startButton),
         ];
     }
 }

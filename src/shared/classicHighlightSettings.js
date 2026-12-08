@@ -9,6 +9,7 @@ import {
     surfaceCss,
     withAlpha,
 } from './surfaceStyle.js';
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from './highlightStyleScopes.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
 
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
@@ -418,10 +419,16 @@ export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze(withThemedSiblings([
     HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
 ]));
 
+// The keys of every highlight that can override the application icon one.
+export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
+    Object.values(HIGHLIGHT_STYLE_SCOPES).flatMap(highlightScopeKeys)
+));
+
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    ...HIGHLIGHT_SCOPE_SETTING_KEYS,
 ]));
 
 export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([

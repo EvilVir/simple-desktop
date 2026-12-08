@@ -459,7 +459,7 @@ export class TaskbarAppearanceController {
     }
 
     _syncGlassHighlightState(item, geometryStyle, theme) {
-        const settings = this._settings;
+        const settings = item._taskbarHighlightSettings ?? this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const hovered = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover'));
@@ -535,7 +535,7 @@ export class TaskbarAppearanceController {
         }
 
         setHighlightLayerStyle(item._taskbarGlass, glassStyle);
-        const settings = this._settings;
+        const settings = item._taskbarHighlightSettings ?? this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
         const hovered = !item._taskbarHoverHighlightHidden &&

@@ -12,6 +12,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {addClockMenuLayoutGroup, CLOCK_MENU_LAYOUT_KEYS} from './clockMenuLayoutGroup.js';
 import {addFontRows} from './fontRows.js';
+import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     addToggleChoiceRow,
@@ -22,6 +23,7 @@ import {
 } from './preferencesWidgets.js';
 import {formatClockPattern, WINDOWS_DATE_FORMATS} from '../shared/clockFormat.js';
 import {clockStyleKey} from '../shared/panelModeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
 import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
@@ -279,6 +281,15 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
                 blur: _('Blur the content behind the calendar menu'),
                 blurMode: _('Choose what is blurred behind the calendar menu'),
             });
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover and focus highlight of the clock'),
+        });
+        addHighlightStyleOverrideRows(highlightGroup, settings, connectSettings,
+            HIGHLIGHT_STYLE_SCOPES.clock, {
+                override: _('Give the clock its own hover and focus highlight'),
+            });
     }
 
     _resetKeys() {
@@ -291,6 +302,7 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             'clock-custom-font',
             ...CLOCK_MENU_LAYOUT_KEYS,
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.clock),
+            ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.clock),
         ];
     }
 }

@@ -88,7 +88,8 @@ export class TaskbarAppItemFactory {
         window = null,
         isLauncher = false,
         isCombined = false,
-        isPinnedPrimary = false
+        isPinnedPrimary = false,
+        highlightSettings = this._settings
     ) {
         const glassWidth = this._getButtonWidth(window, isCombined);
         const slotWidth = this._getSlotWidth(window, isLauncher, isCombined);
@@ -212,7 +213,7 @@ export class TaskbarAppItemFactory {
         attentionMotion.add_child(attentionBorder);
         attentionHost.add_child(attentionMotion);
         new HighlightBlur({
-            settings: this._settings,
+            settings: highlightSettings,
             targets: [glass, classicHover, classicFocus],
         }).enable();
         const layout = new St.Widget({

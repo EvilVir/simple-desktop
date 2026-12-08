@@ -7,11 +7,14 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    HIGHLIGHT_SCOPE_SETTING_KEYS,
     classicFocusStrength,
     customClassicHighlight,
     customGlassHighlight,
@@ -21,6 +24,8 @@ import {
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
 import {HighlightBlur} from './highlightBlur.js';
+import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
 import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -43,6 +48,7 @@ const WATCHED_KEYS = [
     CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity,
     CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity,
     ...withThemedSiblings(HIGHLIGHT_APPEARANCE_SETTING_KEYS),
+    ...HIGHLIGHT_SCOPE_SETTING_KEYS,
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
 ];
 
@@ -54,6 +60,23 @@ function findStyledDescendant(actor, styleClass) {
         if (descendant)
             return descendant;
     }
+    return null;
+}
+
+// The scope whose highlight override a panel button uses, or null for the
+// application icon highlight.
+function buttonHighlightScope(button) {
+    const actors = [button, ...button.get_children()];
+    const hasClass = styleClass => actors.some(actor => actor.has_style_class_name?.(styleClass));
+    const quickSettings = Main.panel.statusArea.quickSettings;
+    if (hasClass('clock-display'))
+        return HIGHLIGHT_STYLE_SCOPES.clock;
+    if (quickSettings && actors.some(actor => actor === quickSettings || actor === quickSettings.container))
+        return HIGHLIGHT_STYLE_SCOPES.system;
+    if (hasClass('simple-taskbar-tray-overflow'))
+        return HIGHLIGHT_STYLE_SCOPES.tray;
+    if (hasClass('simple-taskbar-folder-menu-button'))
+        return HIGHLIGHT_STYLE_SCOPES.folderMenu;
     return null;
 }
 
@@ -129,12 +152,14 @@ class PanelButtonHighlightLayer extends St.Widget {
         item.add_child(classicFocus);
         item.add_child(glass);
         this.add_child(item);
+        const scope = buttonHighlightScope(button);
+        const settings = scope ? new HighlightScopeSettings(this._settings, scope) : this._settings;
         const highlightBlur = new HighlightBlur({
-            settings: this._settings,
+            settings,
             targets: [glass, classicHover, classicFocus],
         });
         highlightBlur.enable();
-        const entry = {button, target, chain, item, glass, classicHover, classicFocus, highlightBlur};
+        const entry = {button, target, chain, item, glass, classicHover, classicFocus, highlightBlur, settings};
         this._entries.set(button, entry);
         for (const source of chain) {
             source.connectObject(
@@ -231,8 +256,7 @@ class PanelButtonHighlightLayer extends St.Widget {
     }
 
     _syncState(entry) {
-        const {button, item, glass, classicHover, classicFocus} = entry;
-        const settings = this._settings;
+        const {button, item, glass, classicHover, classicFocus, settings} = entry;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const hovered = HOVER_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
         const pressed = button instanceof St.Button && button.pressed;

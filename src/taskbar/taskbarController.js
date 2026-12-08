@@ -84,6 +84,8 @@ import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
+import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
 
 const STARTUP_SETTLE_DELAY = 750;
@@ -638,7 +640,11 @@ export class TaskbarController {
     }
 
     createAppFolderMemberItem(app, folderApp) {
-        const item = this._createAppButton(app, null, false, false, true);
+        this._folderMemberHighlightSettings ??= new HighlightScopeSettings(
+            this._settings, HIGHLIGHT_STYLE_SCOPES.folderPopup);
+        const item = this._createAppButton(
+            app, null, false, false, true, this._folderMemberHighlightSettings);
+        item._taskbarHighlightSettings = this._folderMemberHighlightSettings;
         item._taskbarAppFolderId = folderApp.folderId;
         this._appFolderMemberItems.add(item);
         this.registerAuxiliaryItem(item);
@@ -792,6 +798,7 @@ export class TaskbarController {
         this._alignmentActor = null;
         this._ignoreTaskbarLock = false;
         this._settings = null;
+        this._folderMemberHighlightSettings = null;
         this._appSystem = null;
         this._tracker = null;
         this._favorites = null;
@@ -2036,14 +2043,16 @@ export class TaskbarController {
         window = null,
         isLauncher = false,
         isCombined = false,
-        isPinnedPrimary = false
+        isPinnedPrimary = false,
+        highlightSettings = undefined
     ) {
         return this._appItemFactory.create(
             app,
             window,
             isLauncher,
             isCombined,
-            isPinnedPrimary
+            isPinnedPrimary,
+            highlightSettings
         );
     }
 

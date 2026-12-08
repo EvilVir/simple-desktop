@@ -2123,6 +2123,588 @@
       <default>false</default>
       <summary>Raise the application under the pointer in the folder popup</summary>
     </key>
+    <key name="app-folder-popup-highlight-style-override" type="b">
+      <default>false</default>
+      <summary>Override the application icon highlight for the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-highlight-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-color" type="s">
+      <default>'#eeeeec'</default>
+      <summary>Highlight color (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-color-light" type="s">
+      <default>'#000000'</default>
+      <summary>Highlight color in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the highlight (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights (the folder popup)</summary>
+    </key>
+    <key name="app-folder-popup-highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels (the folder popup)</summary>
+    </key>
+    <key name="start-button-highlight-style-override" type="b">
+      <default>false</default>
+      <summary>Override the application icon highlight for the Start button</summary>
+    </key>
+    <key name="start-button-highlight-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-color" type="s">
+      <default>'#eeeeec'</default>
+      <summary>Highlight color (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-color-light" type="s">
+      <default>'#000000'</default>
+      <summary>Highlight color in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the highlight (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights (the Start button)</summary>
+    </key>
+    <key name="start-button-highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels (the Start button)</summary>
+    </key>
+    <key name="clock-highlight-style-override" type="b">
+      <default>false</default>
+      <summary>Override the application icon highlight for the clock</summary>
+    </key>
+    <key name="clock-highlight-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color (the clock)</summary>
+    </key>
+    <key name="clock-highlight-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-color" type="s">
+      <default>'#eeeeec'</default>
+      <summary>Highlight color (the clock)</summary>
+    </key>
+    <key name="clock-highlight-color-light" type="s">
+      <default>'#000000'</default>
+      <summary>Highlight color in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color (the clock)</summary>
+    </key>
+    <key name="clock-highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color (the clock)</summary>
+    </key>
+    <key name="clock-highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction (the clock)</summary>
+    </key>
+    <key name="clock-highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the highlight (the clock)</summary>
+    </key>
+    <key name="clock-highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border (the clock)</summary>
+    </key>
+    <key name="clock-highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color (the clock)</summary>
+    </key>
+    <key name="clock-highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency (the clock)</summary>
+    </key>
+    <key name="clock-highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme (the clock)</summary>
+    </key>
+    <key name="clock-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights (the clock)</summary>
+    </key>
+    <key name="clock-highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels (the clock)</summary>
+    </key>
+    <key name="system-menu-highlight-style-override" type="b">
+      <default>false</default>
+      <summary>Override the application icon highlight for the System menu button</summary>
+    </key>
+    <key name="system-menu-highlight-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-color" type="s">
+      <default>'#eeeeec'</default>
+      <summary>Highlight color (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-color-light" type="s">
+      <default>'#000000'</default>
+      <summary>Highlight color in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the highlight (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights (the System menu button)</summary>
+    </key>
+    <key name="system-menu-highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels (the System menu button)</summary>
+    </key>
+    <key name="tray-overflow-highlight-style-override" type="b">
+      <default>false</default>
+      <summary>Override the application icon highlight for the tray icon arrow</summary>
+    </key>
+    <key name="tray-overflow-highlight-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-color" type="s">
+      <default>'#eeeeec'</default>
+      <summary>Highlight color (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-color-light" type="s">
+      <default>'#000000'</default>
+      <summary>Highlight color in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the highlight (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights (the tray icon arrow)</summary>
+    </key>
+    <key name="tray-overflow-highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels (the tray icon arrow)</summary>
+    </key>
+    <key name="folder-menu-highlight-style-override" type="b">
+      <default>false</default>
+      <summary>Override the application icon highlight for the Folder Menu button</summary>
+    </key>
+    <key name="folder-menu-highlight-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-color" type="s">
+      <default>'#eeeeec'</default>
+      <summary>Highlight color (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-color-light" type="s">
+      <default>'#000000'</default>
+      <summary>Highlight color in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>90</default>
+      <summary>Percentage of transparency of the highlight (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights (the Folder Menu button)</summary>
+    </key>
+    <key name="folder-menu-highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels (the Folder Menu button)</summary>
+    </key>
     <key name="app-folder-popup-gap" type="i">
       <range min="-48" max="48"/>
       <default>8</default>

@@ -5,10 +5,12 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
 import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
+import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     createPreferencesDialogButton,
@@ -47,10 +49,22 @@ class FolderMenuOptionsDialog extends PreferencesOptionsDialog {
                 blur: _('Blur the content behind the folder menu'),
                 blurMode: _('Choose what is blurred behind the folder menu'),
             });
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover and focus highlight of the Folder Menu button'),
+        });
+        addHighlightStyleOverrideRows(highlightGroup, settings, connectSettings,
+            HIGHLIGHT_STYLE_SCOPES.folderMenu, {
+                override: _('Give the Folder Menu button its own hover and focus highlight'),
+            });
     }
 
     _resetKeys() {
-        return popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderMenu);
+        return [
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderMenu),
+            ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.folderMenu),
+        ];
     }
 }
 );

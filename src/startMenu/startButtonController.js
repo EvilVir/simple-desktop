@@ -21,6 +21,8 @@ import {
     getBlurMyShellSettings,
 } from '../shared/blurMyShellUtils.js';
 import {HighlightBlur} from '../panel/highlightBlur.js';
+import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     taskbarGlassHeight,
@@ -251,8 +253,9 @@ export class StartButtonController {
     }
 
     enable() {
+        this._highlightSettings ??= new HighlightScopeSettings(this._settings, HIGHLIGHT_STYLE_SCOPES.startButton);
         this._highlightBlur = new HighlightBlur({
-            settings: this._settings,
+            settings: this._highlightSettings,
             targets: [this._hover, this._classicHover],
         });
         this._highlightBlur.enable();
@@ -311,6 +314,7 @@ export class StartButtonController {
         this._extensionDir = null;
         this._previews = null;
         this._settings = null;
+        this._highlightSettings = null;
         this._positionAnimationStart = null;
     }
 
@@ -758,6 +762,8 @@ export class StartButtonController {
     }
 
     _syncClassicHighlight() {
+        this._highlightSettings ??= new HighlightScopeSettings(this._settings, HIGHLIGHT_STYLE_SCOPES.startButton);
+        const highlightSettings = this._highlightSettings;
         const classic = this._settings.get_string(
             'taskbar-highlight-style'
         ) === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
@@ -779,7 +785,7 @@ export class StartButtonController {
         const theme = highlightTheme(this.actor);
         this._highlightTheme = theme;
         const classicHighlight = customClassicHighlight(
-            this._settings,
+            highlightSettings,
             pressed ? 'pressed' : 'hover',
             null,
             {strength, theme, renderScale: this._highlightRenderScale}
@@ -796,7 +802,7 @@ export class StartButtonController {
         const hoverEnabled = this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );
-        const glassHighlight = classic ? null : customGlassHighlight(this._settings, {
+        const glassHighlight = classic ? null : customGlassHighlight(highlightSettings, {
             hovered,
             focused: false,
             pressed,
@@ -811,9 +817,9 @@ export class StartButtonController {
             glassHighlight?.opaque
         );
         const activeOpacity = highlightLayerOpacity(
-            this._settings,
+            highlightSettings,
             opacityKey,
-            customHighlightShown(this._settings, null, theme)
+            customHighlightShown(highlightSettings, null, theme)
         );
         this._hover.opacity = hovered || pressed
             ? hoverEnabled ? activeOpacity : 0

@@ -16,6 +16,7 @@ import {
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {
@@ -24,6 +25,7 @@ import {
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
+import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {SymbolicIconChooserDialog} from './symbolicIconChooser.js';
@@ -81,6 +83,7 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-blur-enabled',
     'app-folder-popup-blur-mode',
     'app-folder-popup-blur-radius',
+    ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.folderPopup),
 ];
 
 function readFolders(settings) {
@@ -642,6 +645,10 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         title: _('Highlight Items'),
         subtitle: _('Show the hover and focus highlight on apps in the popup'),
     }));
+    addHighlightStyleOverrideRows(appearanceGroup, themedSettings, connectSettings,
+        HIGHLIGHT_STYLE_SCOPES.folderPopup, {
+            override: _('Give apps in the folder popup their own hover and focus highlight'),
+        });
 
     const animationGroup = addGroup({
         title: _('Popup Animation'),

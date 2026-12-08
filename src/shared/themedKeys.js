@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeBlocks} from './highlightStyleScopes.js';
 import {POPUP_STYLE_SCOPES} from './popupStyleSettings.js';
 
 // A setting whose look depends on the theme keeps one value per theme. The
@@ -106,6 +107,7 @@ const FOLDER_ICON_BLOCK = {keys: [
 // decide whether a block is drawn.
 const SIBLING_BLOCKS = Object.freeze([
     ...Object.values(POPUP_STYLE_SCOPES).flatMap(scopeBlocks),
+    ...Object.values(HIGHLIGHT_STYLE_SCOPES).flatMap(highlightScopeBlocks),
     ...applicationBlocks(''),
     ...applicationBlocks('default-panel-window-'),
     {keys: [
@@ -158,6 +160,7 @@ const DOCK_SECTION_SHARED_KEYS = new Set([
             POPUP_STYLE_SCOPES.preview,
             POPUP_STYLE_SCOPES.startMenu,
         ].flatMap(scopeBlocks),
+        ...highlightScopeBlocks(HIGHLIGHT_STYLE_SCOPES.folderPopup),
         ...applicationBlocks(''),
         WINDOW_PREVIEW_HIGHLIGHT_BLOCK,
         FOLDER_ICON_BLOCK,

@@ -5,10 +5,12 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
 import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
+import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     createPreferencesDialogButton,
@@ -47,10 +49,22 @@ class TrayOverflowOptionsDialog extends PreferencesOptionsDialog {
                 blur: _('Blur the content behind the tray icon arrow menu'),
                 blurMode: _('Choose what is blurred behind the tray icon arrow menu'),
             });
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover and focus highlight of the tray icon arrow'),
+        });
+        addHighlightStyleOverrideRows(highlightGroup, settings, connectSettings,
+            HIGHLIGHT_STYLE_SCOPES.tray, {
+                override: _('Give the tray icon arrow its own hover and focus highlight'),
+            });
     }
 
     _resetKeys() {
-        return popupStyleOverrideKeys(POPUP_STYLE_SCOPES.tray);
+        return [
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.tray),
+            ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.tray),
+        ];
     }
 }
 );
