@@ -81,7 +81,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
             event => this._closeWindows(event.get_time())
         );
         this._killProcessItem = this.addAction(
-            _('Kill All Processes'),
+            _('Kill all processes'),
             () => this._killProcesses()
         );
         this._quitItem = this.addAction(

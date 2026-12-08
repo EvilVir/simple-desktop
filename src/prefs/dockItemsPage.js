@@ -66,7 +66,7 @@ export function addDockItemsPage({
         }],
         ['applications', {
             key: 'app-alignment',
-            title: _('Applications'),
+            title: _('Applications and Folders'),
             subtitle: _('Dock applications'),
             visibleState: applicationsVisibility,
         }],

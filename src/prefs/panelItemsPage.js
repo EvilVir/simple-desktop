@@ -320,7 +320,7 @@ export function addPanelItemsPage({
                     'default-gnome-panel', 'default-panel-show-running-windows', 'panel-position'],
             },
             visibleState: applicationsVisibility,
-            title: _('Applications'),
+            title: _('Applications and Folders'),
             subtitle: _('Taskbar applications'),
             choices: initialPositions.slice(0, 2),
         }],

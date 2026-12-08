@@ -85,7 +85,7 @@ function panelHubSections({panelTitle, itemsTitle, autoHideSubtitle, settings}) 
                 },
                 {
                     id: 'behavior',
-                    title: _('Scrolling, Menus, and Monitors'),
+                    title: _('Scrolling, Menus and Monitors'),
                     subtitle: _('Scroll actions, menus, notifications, and multiple monitors'),
                     iconName: 'preferences-desktop-multitasking-symbolic',
                 },
