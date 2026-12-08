@@ -577,7 +577,7 @@ msgid "Grayscale"
 msgstr "Scala di grigi"
 
 #: src/prefs/applicationFoldersDialog.js:427
-#: src/prefs/panelAppearancePage.js:274 src/prefs/panelPreferenceRows.js:71
+#: src/prefs/panelAppearancePage.js:275 src/prefs/panelPreferenceRows.js:71
 msgid "Transparency"
 msgstr "Trasparenza"
 
@@ -841,7 +841,7 @@ msgid "How long the hover animations take"
 msgstr "Durata delle animazioni al passaggio del puntatore"
 
 #: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:28
-#: src/prefs/preferencesDialogs.js:81
+#: src/prefs/preferencesDialogs.js:81 src/prefs/preferencesDialogs.js:145
 msgid "Reset"
 msgstr "Ripristina"
 
@@ -855,7 +855,8 @@ msgstr ""
 "Ripristina i valori predefiniti di aspetto e azioni delle cartelle senza "
 "rimuovere le cartelle"
 
-#: src/prefs/applicationFoldersDialog.js:651 src/prefs/preferencesWidgets.js:28
+#: src/prefs/applicationFoldersDialog.js:651
+#: src/prefs/preferencesDialogs.js:117 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "Ripristina valori predefiniti"
 
@@ -2261,7 +2262,7 @@ msgstr "Lunghezza massima del Dock"
 msgid "Limit the Dock to this percentage of the monitor length"
 msgstr "Limita il Dock a questa percentuale della lunghezza del monitor"
 
-#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:105
+#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:106
 msgid "Highlight Edge Gap"
 msgstr "Distanza dell’evidenziazione dai bordi"
 
@@ -2279,7 +2280,7 @@ msgstr ""
 "Posiziona il Dock su un bordo dello schermo diverso da quello della barra "
 "delle applicazioni"
 
-#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:79
+#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:80
 #: src/prefs/progressBarDialog.js:63
 msgid "Thickness"
 msgstr "Spessore"
@@ -2297,7 +2298,7 @@ msgid "Choose the Dock length, floating and corners"
 msgstr "Scegli la lunghezza, la modalità fluttuante e gli angoli del Dock"
 
 #: src/prefs/dockAppearanceGroup.js:147 src/prefs/dockAppearanceGroup.js:155
-#: src/prefs/panelAppearancePage.js:124 src/prefs/panelAppearancePage.js:132
+#: src/prefs/panelAppearancePage.js:125 src/prefs/panelAppearancePage.js:133
 msgid "Side Padding"
 msgstr "Spaziatura laterale interna"
 
@@ -2323,7 +2324,7 @@ msgstr ""
 msgid "Dock Thickness"
 msgstr "Spessore del Dock"
 
-#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:255
+#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:256
 msgid "Theme and Styling"
 msgstr "Tema e stile"
 
@@ -2351,7 +2352,7 @@ msgstr "Si applica al Dock flottante, inclusa la sfocatura dinamica e statica"
 msgid "Apply Blur My Shell panel blur to the Dock"
 msgstr "Applica la sfocatura del pannello di Blur My Shell al Dock"
 
-#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:261
+#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:262
 #: src/prefs/startMenuAppearanceGroup.js:52
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr ""
@@ -2391,7 +2392,7 @@ msgstr "Rendi trasparente lo sfondo del Dock"
 msgid "Dock Dynamic Transparency Options"
 msgstr "Opzioni della trasparenza dinamica del Dock"
 
-#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:291
+#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:292
 #: src/prefs/popupAppearanceGroup.js:115 src/prefs/popupAppearanceGroup.js:176
 msgid "Blur"
 msgstr "Sfocatura"
@@ -2889,98 +2890,98 @@ msgstr "Aggiungi il Cestino al Dock"
 msgid "Add mounted or connected drives to the Dock"
 msgstr "Aggiungi le unità montate o collegate al Dock"
 
-#: src/prefs/panelAppearancePage.js:54
+#: src/prefs/panelAppearancePage.js:55
 msgid "Taskbar Position"
 msgstr "Posizione della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:55
+#: src/prefs/panelAppearancePage.js:56
 msgid "Place the taskbar at a screen edge"
 msgstr "Posiziona la barra delle applicazioni su un bordo dello schermo"
 
-#: src/prefs/panelAppearancePage.js:80
+#: src/prefs/panelAppearancePage.js:81
 msgid "Choose how thick the taskbar is"
 msgstr "Scegli lo spessore della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:83
+#: src/prefs/panelAppearancePage.js:84
 msgid "Panel Layout"
 msgstr "Disposizione del pannello"
 
-#: src/prefs/panelAppearancePage.js:84
+#: src/prefs/panelAppearancePage.js:85
 msgid "Choose dynamic sizing and floating independently"
 msgstr ""
 "Scegli il dimensionamento dinamico e la modalità fluttuante in modo "
 "indipendente"
 
-#: src/prefs/panelAppearancePage.js:87
+#: src/prefs/panelAppearancePage.js:88
 msgid "Dynamic Panel Mode"
 msgstr "Modalità pannello dinamico"
 
-#: src/prefs/panelAppearancePage.js:88
+#: src/prefs/panelAppearancePage.js:89
 msgid "Size the taskbar to its contents and expand as items are added"
 msgstr ""
 "Adatta la barra delle applicazioni al contenuto ed espandila quando vengono "
 "aggiunti elementi"
 
-#: src/prefs/panelAppearancePage.js:96
+#: src/prefs/panelAppearancePage.js:97
 msgid "Maximum Taskbar Length"
 msgstr "Lunghezza massima della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:97
+#: src/prefs/panelAppearancePage.js:98
 msgid "Limit the dynamic taskbar to this percentage of the monitor length"
 msgstr ""
 "Limita la barra delle applicazioni dinamica a questa percentuale della "
 "lunghezza del monitor"
 
-#: src/prefs/panelAppearancePage.js:106 src/prefs/panelAppearancePage.js:116
+#: src/prefs/panelAppearancePage.js:107 src/prefs/panelAppearancePage.js:117
 msgid "Space between the highlight and the edges of the dynamic taskbar"
 msgstr ""
 "Spazio tra l’evidenziazione e i bordi della barra delle applicazioni dinamica"
 
-#: src/prefs/panelAppearancePage.js:115
+#: src/prefs/panelAppearancePage.js:116
 msgid ""
 "Not used in Default GNOME Panel mode, where Panel Height sets the thickness"
 msgstr ""
 "Non usato nella modalità Pannello GNOME predefinito, dove l’altezza del "
 "pannello determina lo spessore"
 
-#: src/prefs/panelAppearancePage.js:125
+#: src/prefs/panelAppearancePage.js:126
 msgid "Space inside both ends of the dynamic or floating taskbar"
 msgstr ""
 "Spazio interno a entrambe le estremità della barra delle applicazioni "
 "dinamica o flottante"
 
-#: src/prefs/panelAppearancePage.js:133
+#: src/prefs/panelAppearancePage.js:134
 msgid "Space inside both ends of the full-width taskbar"
 msgstr ""
 "Spazio interno a entrambe le estremità della barra delle applicazioni a "
 "larghezza intera"
 
-#: src/prefs/panelAppearancePage.js:139
+#: src/prefs/panelAppearancePage.js:140
 msgid "Corner Radius"
 msgstr "Raggio degli angoli"
 
-#: src/prefs/panelAppearancePage.js:140
+#: src/prefs/panelAppearancePage.js:141
 msgid "Round the corners of the dynamic or floating taskbar"
 msgstr ""
 "Arrotonda gli angoli della barra delle applicazioni dinamica o fluttuante"
 
-#: src/prefs/panelAppearancePage.js:155
+#: src/prefs/panelAppearancePage.js:156
 msgid "Keep the taskbar only as thick as its icons need"
 msgstr ""
 "Mantieni la barra delle applicazioni spessa solo quanto richiedono le sue "
 "icone"
 
-#: src/prefs/panelAppearancePage.js:169
+#: src/prefs/panelAppearancePage.js:170
 msgid "Oversized icons shrink automatically when the taskbar is reduced"
 msgstr ""
 "Le icone troppo grandi si riducono automaticamente quando la barra delle "
 "applicazioni viene ridotta"
 
-#: src/prefs/panelAppearancePage.js:175
+#: src/prefs/panelAppearancePage.js:176
 msgid "Taskbar Thickness"
 msgstr "Spessore della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:213
+#: src/prefs/panelAppearancePage.js:214
 msgid ""
 "Not available with the Default GNOME Panel: set the Taskbar Thickness below "
 "and the window icons resize to fit"
@@ -2988,7 +2989,7 @@ msgstr ""
 "Non disponibile con il pannello GNOME predefinito: imposta lo spessore della "
 "barra delle applicazioni qui sotto e le icone delle finestre si adattano"
 
-#: src/prefs/panelAppearancePage.js:215
+#: src/prefs/panelAppearancePage.js:216
 msgid ""
 "Unavailable in Dynamic Panel Mode, which always matches the thickness to the "
 "icon size"
@@ -2996,7 +2997,7 @@ msgstr ""
 "Non disponibile in modalità pannello dinamico, che adatta sempre lo spessore "
 "alla dimensione delle icone"
 
-#: src/prefs/panelAppearancePage.js:219
+#: src/prefs/panelAppearancePage.js:220
 msgid ""
 "Unavailable in Dynamic Panel Mode: change the Icon Size to make the taskbar "
 "bigger"
@@ -3004,68 +3005,68 @@ msgstr ""
 "Non disponibile in modalità pannello dinamico: modifica la dimensione delle "
 "icone per ingrandire la barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:257
+#: src/prefs/panelAppearancePage.js:258
 msgid "Choose the taskbar theme, colours, gradient, and text appearance"
 msgstr ""
 "Scegli il tema, i colori, la sfumatura e l’aspetto del testo della barra "
 "delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:268
+#: src/prefs/panelAppearancePage.js:269
 msgid ""
 "Match the active GNOME Shell theme, independently of application colours"
 msgstr ""
 "Corrisponde al tema attivo di GNOME Shell, indipendentemente dai colori "
 "delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:269
+#: src/prefs/panelAppearancePage.js:270
 msgid "Taskbar Theme"
 msgstr "Tema della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:275
+#: src/prefs/panelAppearancePage.js:276
 msgid "Control the taskbar background transparency"
 msgstr "Controlla la trasparenza dello sfondo della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:279
+#: src/prefs/panelAppearancePage.js:280
 msgid "Make the taskbar background transparent"
 msgstr "Rende trasparente lo sfondo della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:280
+#: src/prefs/panelAppearancePage.js:281
 msgid "Dynamic Transparency Options"
 msgstr "Opzioni della trasparenza dinamica"
 
-#: src/prefs/panelAppearancePage.js:292
+#: src/prefs/panelAppearancePage.js:293
 msgid "Blur the taskbar background without Blur My Shell"
 msgstr "Sfoca lo sfondo della barra delle applicazioni senza Blur My Shell"
 
-#: src/prefs/panelAppearancePage.js:307
+#: src/prefs/panelAppearancePage.js:308
 msgid "Custom Taskbar Color"
 msgstr "Colore personalizzato della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:308
+#: src/prefs/panelAppearancePage.js:309
 msgid "Taskbar Color"
 msgstr "Colore della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:309
+#: src/prefs/panelAppearancePage.js:310
 msgid "Use Taskbar Gradient"
 msgstr "Usa una sfumatura per la barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:310
+#: src/prefs/panelAppearancePage.js:311
 msgid "Blend the taskbar color with a second color"
 msgstr "Miscela il colore della barra delle applicazioni con un secondo colore"
 
-#: src/prefs/panelAppearancePage.js:311
+#: src/prefs/panelAppearancePage.js:312
 msgid "Taskbar Gradient Color"
 msgstr "Colore della sfumatura della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:312
+#: src/prefs/panelAppearancePage.js:313
 msgid "Taskbar Gradient Direction"
 msgstr "Direzione della sfumatura della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:313
+#: src/prefs/panelAppearancePage.js:314
 msgid "Taskbar Text Color"
 msgstr "Colore del testo della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:314
+#: src/prefs/panelAppearancePage.js:315
 msgid ""
 "White text uses the dark taskbar theme; black text uses the light taskbar "
 "theme"
@@ -3073,7 +3074,7 @@ msgstr ""
 "Il testo bianco usa il tema scuro della barra delle applicazioni; il testo "
 "nero usa il tema chiaro della barra delle applicazioni"
 
-#: src/prefs/panelAppearancePage.js:334
+#: src/prefs/panelAppearancePage.js:336
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr ""
 "Mostra un bordo sottile lungo il bordo della barra delle applicazioni "
@@ -3649,7 +3650,8 @@ msgstr ""
 "della barra delle applicazioni e gli elementi del menu Start, incluse le "
 "cartelle e il loro ordine, verranno mantenuti."
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/startIconChooser.js:122
+#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:144
+#: src/prefs/startIconChooser.js:122
 msgid "Cancel"
 msgstr "Annulla"
 
@@ -3668,33 +3670,69 @@ msgstr ""
 "Ripristina i valori predefiniti senza modificare le app bloccate nella barra "
 "delle applicazioni o gli elementi del menu Start"
 
-#: src/prefs/preferencesDialogs.js:91
+#: src/prefs/preferencesDialogs.js:91 src/prefs/preferencesDialogs.js:120
 msgid "Reset…"
 msgstr "Ripristina…"
 
-#: src/prefs/preferencesDialogs.js:105
+#: src/prefs/preferencesDialogs.js:130
+msgid "Reset the colors and styles of the light theme"
+msgstr "Ripristina i colori e gli stili del tema chiaro"
+
+#: src/prefs/preferencesDialogs.js:131
+msgid "Reset the colors and styles of the dark theme"
+msgstr "Ripristina i colori e gli stili del tema scuro"
+
+#: src/prefs/preferencesDialogs.js:139
+msgid "Reset the light theme?"
+msgstr "Ripristinare il tema chiaro?"
+
+#: src/prefs/preferencesDialogs.js:139
+msgid "Reset the dark theme?"
+msgstr "Ripristinare il tema scuro?"
+
+#: src/prefs/preferencesDialogs.js:141
+msgid ""
+"The colors and styles of the light theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The dark theme and all other "
+"settings are kept."
+msgstr ""
+"I colori e gli stili del tema chiaro tornano ai valori predefiniti nella "
+"barra delle applicazioni, nel Dock e in menu e popup. Il tema scuro e tutte "
+"le altre impostazioni vengono mantenuti."
+
+#: src/prefs/preferencesDialogs.js:142
+msgid ""
+"The colors and styles of the dark theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The light theme and all other "
+"settings are kept."
+msgstr ""
+"I colori e gli stili del tema scuro tornano ai valori predefiniti nella "
+"barra delle applicazioni, nel Dock e in menu e popup. Il tema chiaro e tutte "
+"le altre impostazioni vengono mantenuti."
+
+#: src/prefs/preferencesDialogs.js:158
 msgid "Set Custom Shortcut"
 msgstr "Imposta scorciatoia personalizzata"
 
-#: src/prefs/preferencesDialogs.js:118
+#: src/prefs/preferencesDialogs.js:171
 msgid "Press a keyboard shortcut"
 msgstr "Premi una scorciatoia da tastiera"
 
-#: src/prefs/preferencesDialogs.js:119
+#: src/prefs/preferencesDialogs.js:172
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Premi Backspace per cancellarla, o Esc per annullare."
 
-#: src/prefs/preferencesDialogs.js:159
+#: src/prefs/preferencesDialogs.js:212
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "Quella scorciatoia richiede un tasto modificatore. Prova un’altra "
 "scorciatoia."
 
-#: src/prefs/preferencesDialogs.js:173
+#: src/prefs/preferencesDialogs.js:226
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Quella scorciatoia è già in uso. Premi una scorciatoia diversa."
 
-#: src/prefs/preferencesDialogs.js:188
+#: src/prefs/preferencesDialogs.js:241
 msgid "Choose a Folder"
 msgstr "Scegli una cartella"
 

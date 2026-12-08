@@ -576,7 +576,7 @@ msgid "Grayscale"
 msgstr "Tons de cinza"
 
 #: src/prefs/applicationFoldersDialog.js:427
-#: src/prefs/panelAppearancePage.js:274 src/prefs/panelPreferenceRows.js:71
+#: src/prefs/panelAppearancePage.js:275 src/prefs/panelPreferenceRows.js:71
 msgid "Transparency"
 msgstr "Transparência"
 
@@ -837,7 +837,7 @@ msgid "How long the hover animations take"
 msgstr "Quanto tempo duram as animações ao passar o ponteiro"
 
 #: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:28
-#: src/prefs/preferencesDialogs.js:81
+#: src/prefs/preferencesDialogs.js:81 src/prefs/preferencesDialogs.js:145
 msgid "Reset"
 msgstr "Redefinir"
 
@@ -849,7 +849,8 @@ msgstr "Redefinir configurações das pastas"
 msgid "Restore folder appearance and action defaults without removing folders"
 msgstr "Restaurar os padrões de aparência e de ações das pastas sem removê-las"
 
-#: src/prefs/applicationFoldersDialog.js:651 src/prefs/preferencesWidgets.js:28
+#: src/prefs/applicationFoldersDialog.js:651
+#: src/prefs/preferencesDialogs.js:117 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "Restaurar padrões"
 
@@ -2233,7 +2234,7 @@ msgstr "Comprimento máximo do Dock"
 msgid "Limit the Dock to this percentage of the monitor length"
 msgstr "Limitar o Dock a esta porcentagem do comprimento do monitor"
 
-#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:105
+#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:106
 msgid "Highlight Edge Gap"
 msgstr "Distância do destaque às bordas"
 
@@ -2249,7 +2250,7 @@ msgstr "Posição do Dock"
 msgid "Place the Dock at a different screen edge from the taskbar"
 msgstr "Posicionar o Dock em uma borda da tela diferente da barra de tarefas"
 
-#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:79
+#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:80
 #: src/prefs/progressBarDialog.js:63
 msgid "Thickness"
 msgstr "Espessura"
@@ -2267,7 +2268,7 @@ msgid "Choose the Dock length, floating and corners"
 msgstr "Escolha o comprimento, a flutuação e os cantos do Dock"
 
 #: src/prefs/dockAppearanceGroup.js:147 src/prefs/dockAppearanceGroup.js:155
-#: src/prefs/panelAppearancePage.js:124 src/prefs/panelAppearancePage.js:132
+#: src/prefs/panelAppearancePage.js:125 src/prefs/panelAppearancePage.js:133
 msgid "Side Padding"
 msgstr "Espaçamento lateral interno"
 
@@ -2293,7 +2294,7 @@ msgstr ""
 msgid "Dock Thickness"
 msgstr "Espessura do Dock"
 
-#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:255
+#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:256
 msgid "Theme and Styling"
 msgstr "Tema e estilo"
 
@@ -2321,7 +2322,7 @@ msgstr "Aplica-se ao Dock flutuante, incluindo o Desfoque dinâmico e estático"
 msgid "Apply Blur My Shell panel blur to the Dock"
 msgstr "Aplicar o desfoque do painel do Blur My Shell ao Dock"
 
-#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:261
+#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:262
 #: src/prefs/startMenuAppearanceGroup.js:52
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr "Desative o desfoque de painel do Blur My Shell para usar esta opção"
@@ -2358,7 +2359,7 @@ msgstr "Tornar o plano de fundo do Dock transparente"
 msgid "Dock Dynamic Transparency Options"
 msgstr "Opções de transparência dinâmica do Dock"
 
-#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:291
+#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:292
 #: src/prefs/popupAppearanceGroup.js:115 src/prefs/popupAppearanceGroup.js:176
 msgid "Blur"
 msgstr "Desfoque"
@@ -2847,92 +2848,92 @@ msgstr "Adicionar a Lixeira ao Dock"
 msgid "Add mounted or connected drives to the Dock"
 msgstr "Adicionar unidades montadas ou conectadas ao Dock"
 
-#: src/prefs/panelAppearancePage.js:54
+#: src/prefs/panelAppearancePage.js:55
 msgid "Taskbar Position"
 msgstr "Posição da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:55
+#: src/prefs/panelAppearancePage.js:56
 msgid "Place the taskbar at a screen edge"
 msgstr "Posicionar a barra de tarefas em uma borda da tela"
 
-#: src/prefs/panelAppearancePage.js:80
+#: src/prefs/panelAppearancePage.js:81
 msgid "Choose how thick the taskbar is"
 msgstr "Escolha a espessura da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:83
+#: src/prefs/panelAppearancePage.js:84
 msgid "Panel Layout"
 msgstr "Layout do painel"
 
-#: src/prefs/panelAppearancePage.js:84
+#: src/prefs/panelAppearancePage.js:85
 msgid "Choose dynamic sizing and floating independently"
 msgstr "Escolha o dimensionamento dinâmico e a flutuação de forma independente"
 
-#: src/prefs/panelAppearancePage.js:87
+#: src/prefs/panelAppearancePage.js:88
 msgid "Dynamic Panel Mode"
 msgstr "Modo de painel dinâmico"
 
-#: src/prefs/panelAppearancePage.js:88
+#: src/prefs/panelAppearancePage.js:89
 msgid "Size the taskbar to its contents and expand as items are added"
 msgstr ""
 "Ajustar a barra de tarefas ao conteúdo e expandi-la conforme novos itens são "
 "adicionados"
 
-#: src/prefs/panelAppearancePage.js:96
+#: src/prefs/panelAppearancePage.js:97
 msgid "Maximum Taskbar Length"
 msgstr "Comprimento máximo da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:97
+#: src/prefs/panelAppearancePage.js:98
 msgid "Limit the dynamic taskbar to this percentage of the monitor length"
 msgstr ""
 "Limitar a barra de tarefas dinâmica a esta porcentagem do comprimento do "
 "monitor"
 
-#: src/prefs/panelAppearancePage.js:106 src/prefs/panelAppearancePage.js:116
+#: src/prefs/panelAppearancePage.js:107 src/prefs/panelAppearancePage.js:117
 msgid "Space between the highlight and the edges of the dynamic taskbar"
 msgstr "Espaço entre o destaque e as bordas da barra de tarefas dinâmica"
 
-#: src/prefs/panelAppearancePage.js:115
+#: src/prefs/panelAppearancePage.js:116
 msgid ""
 "Not used in Default GNOME Panel mode, where Panel Height sets the thickness"
 msgstr ""
 "Não usado no modo Painel padrão do GNOME, onde a altura do painel define a "
 "espessura"
 
-#: src/prefs/panelAppearancePage.js:125
+#: src/prefs/panelAppearancePage.js:126
 msgid "Space inside both ends of the dynamic or floating taskbar"
 msgstr ""
 "Espaço interno nas duas extremidades da barra de tarefas dinâmica ou "
 "flutuante"
 
-#: src/prefs/panelAppearancePage.js:133
+#: src/prefs/panelAppearancePage.js:134
 msgid "Space inside both ends of the full-width taskbar"
 msgstr ""
 "Espaço interno nas duas extremidades da barra de tarefas de largura total"
 
-#: src/prefs/panelAppearancePage.js:139
+#: src/prefs/panelAppearancePage.js:140
 msgid "Corner Radius"
 msgstr "Raio dos cantos"
 
-#: src/prefs/panelAppearancePage.js:140
+#: src/prefs/panelAppearancePage.js:141
 msgid "Round the corners of the dynamic or floating taskbar"
 msgstr "Arredondar os cantos da barra de tarefas dinâmica ou flutuante"
 
-#: src/prefs/panelAppearancePage.js:155
+#: src/prefs/panelAppearancePage.js:156
 msgid "Keep the taskbar only as thick as its icons need"
 msgstr ""
 "Manter a barra de tarefas apenas tão espessa quanto seus ícones precisam"
 
-#: src/prefs/panelAppearancePage.js:169
+#: src/prefs/panelAppearancePage.js:170
 msgid "Oversized icons shrink automatically when the taskbar is reduced"
 msgstr ""
 "Ícones muito grandes encolhem automaticamente quando a barra de tarefas é "
 "reduzida"
 
-#: src/prefs/panelAppearancePage.js:175
+#: src/prefs/panelAppearancePage.js:176
 msgid "Taskbar Thickness"
 msgstr "Espessura da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:213
+#: src/prefs/panelAppearancePage.js:214
 msgid ""
 "Not available with the Default GNOME Panel: set the Taskbar Thickness below "
 "and the window icons resize to fit"
@@ -2940,7 +2941,7 @@ msgstr ""
 "Indisponível com o painel padrão do GNOME: defina a espessura da barra de "
 "tarefas abaixo e os ícones das janelas se ajustam"
 
-#: src/prefs/panelAppearancePage.js:215
+#: src/prefs/panelAppearancePage.js:216
 msgid ""
 "Unavailable in Dynamic Panel Mode, which always matches the thickness to the "
 "icon size"
@@ -2948,7 +2949,7 @@ msgstr ""
 "Indisponível no modo de painel dinâmico, que sempre ajusta a espessura ao "
 "tamanho do ícone"
 
-#: src/prefs/panelAppearancePage.js:219
+#: src/prefs/panelAppearancePage.js:220
 msgid ""
 "Unavailable in Dynamic Panel Mode: change the Icon Size to make the taskbar "
 "bigger"
@@ -2956,68 +2957,68 @@ msgstr ""
 "Indisponível no modo de painel dinâmico: altere o tamanho do ícone para "
 "aumentar a barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:257
+#: src/prefs/panelAppearancePage.js:258
 msgid "Choose the taskbar theme, colours, gradient, and text appearance"
 msgstr ""
 "Escolha o tema, as cores, o gradiente e a aparência do texto da barra de "
 "tarefas"
 
-#: src/prefs/panelAppearancePage.js:268
+#: src/prefs/panelAppearancePage.js:269
 msgid ""
 "Match the active GNOME Shell theme, independently of application colours"
 msgstr ""
 "Corresponde ao tema ativo do GNOME Shell, independentemente das cores dos "
 "aplicativos"
 
-#: src/prefs/panelAppearancePage.js:269
+#: src/prefs/panelAppearancePage.js:270
 msgid "Taskbar Theme"
 msgstr "Tema da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:275
+#: src/prefs/panelAppearancePage.js:276
 msgid "Control the taskbar background transparency"
 msgstr "Controle a transparência do plano de fundo da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:279
+#: src/prefs/panelAppearancePage.js:280
 msgid "Make the taskbar background transparent"
 msgstr "Torna o plano de fundo da barra de tarefas transparente"
 
-#: src/prefs/panelAppearancePage.js:280
+#: src/prefs/panelAppearancePage.js:281
 msgid "Dynamic Transparency Options"
 msgstr "Opções de transparência dinâmica"
 
-#: src/prefs/panelAppearancePage.js:292
+#: src/prefs/panelAppearancePage.js:293
 msgid "Blur the taskbar background without Blur My Shell"
 msgstr "Desfocar o fundo da barra de tarefas sem o Blur My Shell"
 
-#: src/prefs/panelAppearancePage.js:307
+#: src/prefs/panelAppearancePage.js:308
 msgid "Custom Taskbar Color"
 msgstr "Cor personalizada da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:308
+#: src/prefs/panelAppearancePage.js:309
 msgid "Taskbar Color"
 msgstr "Cor da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:309
+#: src/prefs/panelAppearancePage.js:310
 msgid "Use Taskbar Gradient"
 msgstr "Usar gradiente da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:310
+#: src/prefs/panelAppearancePage.js:311
 msgid "Blend the taskbar color with a second color"
 msgstr "Mesclar a cor da barra de tarefas com uma segunda cor"
 
-#: src/prefs/panelAppearancePage.js:311
+#: src/prefs/panelAppearancePage.js:312
 msgid "Taskbar Gradient Color"
 msgstr "Cor do gradiente da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:312
+#: src/prefs/panelAppearancePage.js:313
 msgid "Taskbar Gradient Direction"
 msgstr "Direção do gradiente da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:313
+#: src/prefs/panelAppearancePage.js:314
 msgid "Taskbar Text Color"
 msgstr "Cor do texto da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:314
+#: src/prefs/panelAppearancePage.js:315
 msgid ""
 "White text uses the dark taskbar theme; black text uses the light taskbar "
 "theme"
@@ -3025,7 +3026,7 @@ msgstr ""
 "O texto branco usa o tema escuro da barra de tarefas; o texto preto usa o "
 "tema claro da barra de tarefas"
 
-#: src/prefs/panelAppearancePage.js:334
+#: src/prefs/panelAppearancePage.js:336
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr ""
 "Exibir uma borda fina ao longo da borda da barra de tarefas voltada para o "
@@ -3588,7 +3589,8 @@ msgstr ""
 "aplicativos fixados na barra de tarefas, as pastas da barra de tarefas e os "
 "itens do Menu Iniciar, incluindo pastas e sua ordem, serão mantidos."
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/startIconChooser.js:122
+#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:144
+#: src/prefs/startIconChooser.js:122
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3607,31 +3609,67 @@ msgstr ""
 "Restaurar os padrões sem alterar os aplicativos fixados na barra de tarefas "
 "ou os itens do Menu Iniciar"
 
-#: src/prefs/preferencesDialogs.js:91
+#: src/prefs/preferencesDialogs.js:91 src/prefs/preferencesDialogs.js:120
 msgid "Reset…"
 msgstr "Redefinir…"
 
-#: src/prefs/preferencesDialogs.js:105
+#: src/prefs/preferencesDialogs.js:130
+msgid "Reset the colors and styles of the light theme"
+msgstr "Redefinir as cores e os estilos do tema claro"
+
+#: src/prefs/preferencesDialogs.js:131
+msgid "Reset the colors and styles of the dark theme"
+msgstr "Redefinir as cores e os estilos do tema escuro"
+
+#: src/prefs/preferencesDialogs.js:139
+msgid "Reset the light theme?"
+msgstr "Redefinir o tema claro?"
+
+#: src/prefs/preferencesDialogs.js:139
+msgid "Reset the dark theme?"
+msgstr "Redefinir o tema escuro?"
+
+#: src/prefs/preferencesDialogs.js:141
+msgid ""
+"The colors and styles of the light theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The dark theme and all other "
+"settings are kept."
+msgstr ""
+"As cores e os estilos do tema claro voltam aos padrões na barra de tarefas, "
+"no Dock e nos menus e pop-ups. O tema escuro e todas as outras configurações "
+"são mantidos."
+
+#: src/prefs/preferencesDialogs.js:142
+msgid ""
+"The colors and styles of the dark theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The light theme and all other "
+"settings are kept."
+msgstr ""
+"As cores e os estilos do tema escuro voltam aos padrões na barra de tarefas, "
+"no Dock e nos menus e pop-ups. O tema claro e todas as outras configurações "
+"são mantidos."
+
+#: src/prefs/preferencesDialogs.js:158
 msgid "Set Custom Shortcut"
 msgstr "Definir atalho personalizado"
 
-#: src/prefs/preferencesDialogs.js:118
+#: src/prefs/preferencesDialogs.js:171
 msgid "Press a keyboard shortcut"
 msgstr "Pressione um atalho de teclado"
 
-#: src/prefs/preferencesDialogs.js:119
+#: src/prefs/preferencesDialogs.js:172
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Pressione Backspace para limpá-lo ou Escape para cancelar."
 
-#: src/prefs/preferencesDialogs.js:159
+#: src/prefs/preferencesDialogs.js:212
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr "Esse atalho precisa de uma tecla modificadora. Tente outro atalho."
 
-#: src/prefs/preferencesDialogs.js:173
+#: src/prefs/preferencesDialogs.js:226
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Esse atalho já está em uso. Pressione um atalho diferente."
 
-#: src/prefs/preferencesDialogs.js:188
+#: src/prefs/preferencesDialogs.js:241
 msgid "Choose a Folder"
 msgstr "Escolha uma pasta"
 

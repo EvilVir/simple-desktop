@@ -13,7 +13,7 @@ import {
     isDefaultPanelWithoutDock,
     PANEL_PROFILE_STATE_KEYS,
 } from '../shared/panelModeProfiles.js';
-import {THEMED_VALUES_MIGRATED_KEY} from '../shared/themedKeys.js';
+import {THEMED_VALUES_MIGRATED_KEY, themedSettingKeys} from '../shared/themedKeys.js';
 
 export const SETTINGS_BATCH_SIZE = 255;
 
@@ -98,6 +98,59 @@ export function addResetGroup(page, window, createSettings) {
     resetRow.add_suffix(resetButton);
     resetRow.activatable_widget = resetButton;
     resetGroup.add(resetRow);
+}
+
+function resetThemeValues(settings, light) {
+    settings.delay();
+    for (const key of themedSettingKeys(light)) {
+        if (settings.get_user_value(key) !== null)
+            settings.reset(key);
+    }
+    settings.apply();
+}
+
+// Restores the values of the theme chosen under Theme and Styling, on the
+// taskbar, the Dock, the default panel, and in menus and popups. The values
+// of the other theme and the theme choice are kept.
+export function addThemeResetRow(group, themedSettings, connectSettings, createSettings) {
+    const row = new Adw.ActionRow({
+        title: _('Reset to Defaults'),
+    });
+    const button = new Gtk.Button({
+        label: _('Reset…'),
+        valign: Gtk.Align.CENTER,
+    });
+    button.add_css_class('destructive-action');
+    row.add_suffix(button);
+    row.activatable_widget = button;
+    group.add(row);
+
+    const syncSubtitle = () => {
+        row.subtitle = themedSettings.light
+            ? _('Reset the colors and styles of the light theme')
+            : _('Reset the colors and styles of the dark theme');
+    };
+    connectSettings(themedSettings, 'theme-changed', syncSubtitle);
+    syncSubtitle();
+
+    button.connect('clicked', () => {
+        const light = themedSettings.light;
+        const dialog = new Adw.AlertDialog({
+            heading: light ? _('Reset the light theme?') : _('Reset the dark theme?'),
+            body: light
+                ? _('The colors and styles of the light theme return to their defaults on the taskbar, the Dock, and in menus and popups. The dark theme and all other settings are kept.')
+                : _('The colors and styles of the dark theme return to their defaults on the taskbar, the Dock, and in menus and popups. The light theme and all other settings are kept.'),
+        });
+        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('reset', _('Reset'));
+        dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.set_default_response('cancel');
+        dialog.set_close_response('cancel');
+        dialog.choose(button, null, (source, result) => {
+            if (source.choose_finish(result) === 'reset')
+                resetThemeValues(createSettings(), light);
+        });
+    });
 }
 
 export function openCustomShortcutDialog(window, key) {

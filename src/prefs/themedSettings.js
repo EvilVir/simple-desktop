@@ -134,8 +134,8 @@ export class ThemedSettings {
                     this._settings.bind(this._key(key), object, property, flags);
                 }
             }
-            for (const [id, {key, handler}] of [...this._handlers]) {
-                if (key !== null && this._handlers.has(id))
+            for (const [id, {key, themeChanged, handler}] of [...this._handlers]) {
+                if ((key !== null || themeChanged) && this._handlers.has(id))
                     handler(this, key);
             }
         } finally {
@@ -227,9 +227,15 @@ export class ThemedSettings {
     }
 
     // A themed handler listens to the keys of both themes and runs for the
-    // active one, and again when the theme changes.
+    // active one, and again when the theme changes. A theme-changed handler
+    // runs only when the theme changes.
     connect(signal, handler) {
         const id = this._nextHandlerId++;
+        if (signal === 'theme-changed') {
+            this._handlers.set(id, {key: null, themeChanged: true, handler, ids: []});
+            return id;
+        }
+
         const key = signal.startsWith('changed::') ? signal.slice('changed::'.length) : null;
         if (key === null || !isThemedKey(key)) {
             this._handlers.set(id, {key: null, handler, ids: [this._settings.connect(signal, handler)]});

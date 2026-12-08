@@ -19,6 +19,7 @@ import {
     floatingTaskbarEnabled,
     taskbarGeometryEnabled,
 } from '../shared/panelModeSettings.js';
+import {addThemeResetRow} from './preferencesDialogs.js';
 import {createSwitchExpanderRow} from './preferencesWidgets.js';
 import {
     addBordersGroup,
@@ -314,6 +315,7 @@ export function addPanelAppearancePage({
         textColorSubtitle: _('White text uses the dark taskbar theme; black text uses the light taskbar theme'),
         onChanged: () => updateCustomPanelColorControls(),
     });
+    addThemeResetRow(themeGroup, themedSettings, connectSettings, createSettings);
     const updateCustomPanelColorControls = () =>
         customColor.sync(!windowsXpEnabled(), panelBlurBlocksAppearance(), blockedText);
     const syncPanelThemeControls = () => {

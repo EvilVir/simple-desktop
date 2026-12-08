@@ -570,7 +570,7 @@ msgid "Grayscale"
 msgstr "Gri tonlama"
 
 #: src/prefs/applicationFoldersDialog.js:427
-#: src/prefs/panelAppearancePage.js:274 src/prefs/panelPreferenceRows.js:71
+#: src/prefs/panelAppearancePage.js:275 src/prefs/panelPreferenceRows.js:71
 msgid "Transparency"
 msgstr "Saydamlık"
 
@@ -835,7 +835,7 @@ msgid "How long the hover animations take"
 msgstr "Üzerine gelme animasyonlarının süresi"
 
 #: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:28
-#: src/prefs/preferencesDialogs.js:81
+#: src/prefs/preferencesDialogs.js:81 src/prefs/preferencesDialogs.js:145
 msgid "Reset"
 msgstr "Sıfırla"
 
@@ -848,7 +848,8 @@ msgid "Restore folder appearance and action defaults without removing folders"
 msgstr ""
 "Klasörleri kaldırmadan klasör görünümü ve eylem varsayılanlarını geri yükle"
 
-#: src/prefs/applicationFoldersDialog.js:651 src/prefs/preferencesWidgets.js:28
+#: src/prefs/applicationFoldersDialog.js:651
+#: src/prefs/preferencesDialogs.js:117 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "Varsayılanlara Sıfırla"
 
@@ -2215,7 +2216,7 @@ msgstr "Maksimum Dock Uzunluğu"
 msgid "Limit the Dock to this percentage of the monitor length"
 msgstr "Dock'u monitör uzunluğunun bu yüzdesiyle sınırla"
 
-#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:105
+#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:106
 msgid "Highlight Edge Gap"
 msgstr "Vurgu Kenar Boşluğu"
 
@@ -2231,7 +2232,7 @@ msgstr "Dock Konumu"
 msgid "Place the Dock at a different screen edge from the taskbar"
 msgstr "Dock'u görev çubuğundan farklı bir ekran kenarına yerleştir"
 
-#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:79
+#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:80
 #: src/prefs/progressBarDialog.js:63
 msgid "Thickness"
 msgstr "Kalınlık"
@@ -2249,7 +2250,7 @@ msgid "Choose the Dock length, floating and corners"
 msgstr "Dock uzunluğunu, yüzen modu ve köşeleri seç"
 
 #: src/prefs/dockAppearanceGroup.js:147 src/prefs/dockAppearanceGroup.js:155
-#: src/prefs/panelAppearancePage.js:124 src/prefs/panelAppearancePage.js:132
+#: src/prefs/panelAppearancePage.js:125 src/prefs/panelAppearancePage.js:133
 msgid "Side Padding"
 msgstr "Yan Dolgu"
 
@@ -2273,7 +2274,7 @@ msgstr "Dock inceltildiğinde aşırı büyük simgeler otomatik olarak küçül
 msgid "Dock Thickness"
 msgstr "Dock Kalınlığı"
 
-#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:255
+#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:256
 msgid "Theme and Styling"
 msgstr "Tema ve Biçimlendirme"
 
@@ -2301,7 +2302,7 @@ msgstr "Yüzen Dock için geçerlidir; Dinamik ve Statik Bulanıklık dahil"
 msgid "Apply Blur My Shell panel blur to the Dock"
 msgstr "Blur My Shell panel bulanıklığını Dock'a uygula"
 
-#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:261
+#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:262
 #: src/prefs/startMenuAppearanceGroup.js:52
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr ""
@@ -2340,7 +2341,7 @@ msgstr "Dock arka planını saydam yap"
 msgid "Dock Dynamic Transparency Options"
 msgstr "Dock Dinamik Saydamlık Seçenekleri"
 
-#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:291
+#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:292
 #: src/prefs/popupAppearanceGroup.js:115 src/prefs/popupAppearanceGroup.js:176
 msgid "Blur"
 msgstr "Bulanıklık"
@@ -2818,83 +2819,83 @@ msgstr "Çöp Kutusu'nu Dock'a ekle"
 msgid "Add mounted or connected drives to the Dock"
 msgstr "Takılı veya bağlanmış sürücüleri Dock'a ekle"
 
-#: src/prefs/panelAppearancePage.js:54
+#: src/prefs/panelAppearancePage.js:55
 msgid "Taskbar Position"
 msgstr "Görev Çubuğu Konumu"
 
-#: src/prefs/panelAppearancePage.js:55
+#: src/prefs/panelAppearancePage.js:56
 msgid "Place the taskbar at a screen edge"
 msgstr "Görev çubuğunu bir ekran kenarına yerleştir"
 
-#: src/prefs/panelAppearancePage.js:80
+#: src/prefs/panelAppearancePage.js:81
 msgid "Choose how thick the taskbar is"
 msgstr "Görev çubuğunun ne kadar kalın olacağını seç"
 
-#: src/prefs/panelAppearancePage.js:83
+#: src/prefs/panelAppearancePage.js:84
 msgid "Panel Layout"
 msgstr "Panel Düzeni"
 
-#: src/prefs/panelAppearancePage.js:84
+#: src/prefs/panelAppearancePage.js:85
 msgid "Choose dynamic sizing and floating independently"
 msgstr "Dinamik boyutlandırmayı ve yüzen modu bağımsız olarak seç"
 
-#: src/prefs/panelAppearancePage.js:87
+#: src/prefs/panelAppearancePage.js:88
 msgid "Dynamic Panel Mode"
 msgstr "Dinamik Panel Modu"
 
-#: src/prefs/panelAppearancePage.js:88
+#: src/prefs/panelAppearancePage.js:89
 msgid "Size the taskbar to its contents and expand as items are added"
 msgstr "Görev çubuğunu içeriğine göre boyutlandır ve öğe eklendikçe genişlet"
 
-#: src/prefs/panelAppearancePage.js:96
+#: src/prefs/panelAppearancePage.js:97
 msgid "Maximum Taskbar Length"
 msgstr "Maksimum Görev Çubuğu Uzunluğu"
 
-#: src/prefs/panelAppearancePage.js:97
+#: src/prefs/panelAppearancePage.js:98
 msgid "Limit the dynamic taskbar to this percentage of the monitor length"
 msgstr "Dinamik görev çubuğunu monitör uzunluğunun bu yüzdesiyle sınırla"
 
-#: src/prefs/panelAppearancePage.js:106 src/prefs/panelAppearancePage.js:116
+#: src/prefs/panelAppearancePage.js:107 src/prefs/panelAppearancePage.js:117
 msgid "Space between the highlight and the edges of the dynamic taskbar"
 msgstr "Vurgu ile dinamik görev çubuğu kenarları arasındaki boşluk"
 
-#: src/prefs/panelAppearancePage.js:115
+#: src/prefs/panelAppearancePage.js:116
 msgid ""
 "Not used in Default GNOME Panel mode, where Panel Height sets the thickness"
 msgstr ""
 "Panel Yüksekliği'nin kalınlığı belirlediği Varsayılan GNOME Paneli modunda "
 "kullanılmaz"
 
-#: src/prefs/panelAppearancePage.js:125
+#: src/prefs/panelAppearancePage.js:126
 msgid "Space inside both ends of the dynamic or floating taskbar"
 msgstr "Dinamik veya yüzen görev çubuğunun iki ucu içindeki boşluk"
 
-#: src/prefs/panelAppearancePage.js:133
+#: src/prefs/panelAppearancePage.js:134
 msgid "Space inside both ends of the full-width taskbar"
 msgstr "Tam genişlikteki görev çubuğunun iki ucundaki iç boşluk"
 
-#: src/prefs/panelAppearancePage.js:139
+#: src/prefs/panelAppearancePage.js:140
 msgid "Corner Radius"
 msgstr "Köşe Yarıçapı"
 
-#: src/prefs/panelAppearancePage.js:140
+#: src/prefs/panelAppearancePage.js:141
 msgid "Round the corners of the dynamic or floating taskbar"
 msgstr "Dinamik veya yüzen görev çubuğunun köşelerini yuvarla"
 
-#: src/prefs/panelAppearancePage.js:155
+#: src/prefs/panelAppearancePage.js:156
 msgid "Keep the taskbar only as thick as its icons need"
 msgstr "Görev çubuğunu yalnızca simgelerinin ihtiyaç duyduğu kadar kalın tut"
 
-#: src/prefs/panelAppearancePage.js:169
+#: src/prefs/panelAppearancePage.js:170
 msgid "Oversized icons shrink automatically when the taskbar is reduced"
 msgstr ""
 "Görev çubuğu küçültüldüğünde aşırı büyük simgeler otomatik olarak küçülür"
 
-#: src/prefs/panelAppearancePage.js:175
+#: src/prefs/panelAppearancePage.js:176
 msgid "Taskbar Thickness"
 msgstr "Görev Çubuğu Kalınlığı"
 
-#: src/prefs/panelAppearancePage.js:213
+#: src/prefs/panelAppearancePage.js:214
 msgid ""
 "Not available with the Default GNOME Panel: set the Taskbar Thickness below "
 "and the window icons resize to fit"
@@ -2902,7 +2903,7 @@ msgstr ""
 "Varsayılan GNOME Paneli ile kullanılamaz: aşağıdan Görev Çubuğu Kalınlığı'nı "
 "ayarla; pencere simgeleri sığacak şekilde yeniden boyutlandırılır"
 
-#: src/prefs/panelAppearancePage.js:215
+#: src/prefs/panelAppearancePage.js:216
 msgid ""
 "Unavailable in Dynamic Panel Mode, which always matches the thickness to the "
 "icon size"
@@ -2910,7 +2911,7 @@ msgstr ""
 "Dinamik Panel Modunda kullanılamaz; bu mod kalınlığı her zaman simge "
 "boyutuyla eşleştirir"
 
-#: src/prefs/panelAppearancePage.js:219
+#: src/prefs/panelAppearancePage.js:220
 msgid ""
 "Unavailable in Dynamic Panel Mode: change the Icon Size to make the taskbar "
 "bigger"
@@ -2918,65 +2919,65 @@ msgstr ""
 "Dinamik Panel Modunda kullanılamaz: görev çubuğunu büyütmek için Simge "
 "Boyutunu değiştirin"
 
-#: src/prefs/panelAppearancePage.js:257
+#: src/prefs/panelAppearancePage.js:258
 msgid "Choose the taskbar theme, colours, gradient, and text appearance"
 msgstr "Görev çubuğu temasını, renklerini, degradesini ve metin görünümünü seç"
 
-#: src/prefs/panelAppearancePage.js:268
+#: src/prefs/panelAppearancePage.js:269
 msgid ""
 "Match the active GNOME Shell theme, independently of application colours"
 msgstr ""
 "Etkin GNOME Shell temasıyla, uygulama renklerinden bağımsız olarak eşleştir"
 
-#: src/prefs/panelAppearancePage.js:269
+#: src/prefs/panelAppearancePage.js:270
 msgid "Taskbar Theme"
 msgstr "Görev Çubuğu Teması"
 
-#: src/prefs/panelAppearancePage.js:275
+#: src/prefs/panelAppearancePage.js:276
 msgid "Control the taskbar background transparency"
 msgstr "Görev çubuğu arka plan saydamlığını kontrol et"
 
-#: src/prefs/panelAppearancePage.js:279
+#: src/prefs/panelAppearancePage.js:280
 msgid "Make the taskbar background transparent"
 msgstr "Görev çubuğu arka planını saydam yap"
 
-#: src/prefs/panelAppearancePage.js:280
+#: src/prefs/panelAppearancePage.js:281
 msgid "Dynamic Transparency Options"
 msgstr "Dinamik Saydamlık Seçenekleri"
 
-#: src/prefs/panelAppearancePage.js:292
+#: src/prefs/panelAppearancePage.js:293
 msgid "Blur the taskbar background without Blur My Shell"
 msgstr "Görev çubuğu arka planını Blur My Shell olmadan bulanıklaştır"
 
-#: src/prefs/panelAppearancePage.js:307
+#: src/prefs/panelAppearancePage.js:308
 msgid "Custom Taskbar Color"
 msgstr "Özel Görev Çubuğu Rengi"
 
-#: src/prefs/panelAppearancePage.js:308
+#: src/prefs/panelAppearancePage.js:309
 msgid "Taskbar Color"
 msgstr "Görev Çubuğu Rengi"
 
-#: src/prefs/panelAppearancePage.js:309
+#: src/prefs/panelAppearancePage.js:310
 msgid "Use Taskbar Gradient"
 msgstr "Görev Çubuğu Degradesini Kullan"
 
-#: src/prefs/panelAppearancePage.js:310
+#: src/prefs/panelAppearancePage.js:311
 msgid "Blend the taskbar color with a second color"
 msgstr "Görev çubuğu rengini ikinci bir renkle harmanla"
 
-#: src/prefs/panelAppearancePage.js:311
+#: src/prefs/panelAppearancePage.js:312
 msgid "Taskbar Gradient Color"
 msgstr "Görev Çubuğu Degrade Rengi"
 
-#: src/prefs/panelAppearancePage.js:312
+#: src/prefs/panelAppearancePage.js:313
 msgid "Taskbar Gradient Direction"
 msgstr "Görev Çubuğu Degrade Yönü"
 
-#: src/prefs/panelAppearancePage.js:313
+#: src/prefs/panelAppearancePage.js:314
 msgid "Taskbar Text Color"
 msgstr "Görev Çubuğu Metin Rengi"
 
-#: src/prefs/panelAppearancePage.js:314
+#: src/prefs/panelAppearancePage.js:315
 msgid ""
 "White text uses the dark taskbar theme; black text uses the light taskbar "
 "theme"
@@ -2984,7 +2985,7 @@ msgstr ""
 "Beyaz metin koyu görev çubuğu temasını, siyah metin açık görev çubuğu "
 "temasını kullanır"
 
-#: src/prefs/panelAppearancePage.js:334
+#: src/prefs/panelAppearancePage.js:336
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr ""
 "Görev çubuğunun çalışma alanına bakan kenarı boyunca ince bir kenarlık göster"
@@ -3541,7 +3542,8 @@ msgstr ""
 "çubuğu uygulamaları, görev çubuğu klasörleri ve klasörler ile sıralamaları "
 "dahil Başlat Menüsü öğeleri korunur."
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/startIconChooser.js:122
+#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:144
+#: src/prefs/startIconChooser.js:122
 msgid "Cancel"
 msgstr "İptal"
 
@@ -3560,31 +3562,67 @@ msgstr ""
 "Sabitlenmiş görev çubuğu uygulamalarını veya Başlat Menüsü öğelerini "
 "değiştirmeden varsayılanları geri yükle"
 
-#: src/prefs/preferencesDialogs.js:91
+#: src/prefs/preferencesDialogs.js:91 src/prefs/preferencesDialogs.js:120
 msgid "Reset…"
 msgstr "Sıfırla…"
 
-#: src/prefs/preferencesDialogs.js:105
+#: src/prefs/preferencesDialogs.js:130
+msgid "Reset the colors and styles of the light theme"
+msgstr "Açık temanın renklerini ve stillerini sıfırla"
+
+#: src/prefs/preferencesDialogs.js:131
+msgid "Reset the colors and styles of the dark theme"
+msgstr "Koyu temanın renklerini ve stillerini sıfırla"
+
+#: src/prefs/preferencesDialogs.js:139
+msgid "Reset the light theme?"
+msgstr "Açık tema sıfırlansın mı?"
+
+#: src/prefs/preferencesDialogs.js:139
+msgid "Reset the dark theme?"
+msgstr "Koyu tema sıfırlansın mı?"
+
+#: src/prefs/preferencesDialogs.js:141
+msgid ""
+"The colors and styles of the light theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The dark theme and all other "
+"settings are kept."
+msgstr ""
+"Açık temanın görev çubuğundaki, Dock'taki, menülerdeki ve açılır "
+"pencerelerdeki renkleri ve stilleri varsayılanlarına döner. Koyu tema ve "
+"diğer tüm ayarlar korunur."
+
+#: src/prefs/preferencesDialogs.js:142
+msgid ""
+"The colors and styles of the dark theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The light theme and all other "
+"settings are kept."
+msgstr ""
+"Koyu temanın görev çubuğundaki, Dock'taki, menülerdeki ve açılır "
+"pencerelerdeki renkleri ve stilleri varsayılanlarına döner. Açık tema ve "
+"diğer tüm ayarlar korunur."
+
+#: src/prefs/preferencesDialogs.js:158
 msgid "Set Custom Shortcut"
 msgstr "Özel Kısayol Ayarla"
 
-#: src/prefs/preferencesDialogs.js:118
+#: src/prefs/preferencesDialogs.js:171
 msgid "Press a keyboard shortcut"
 msgstr "Bir klavye kısayoluna bas"
 
-#: src/prefs/preferencesDialogs.js:119
+#: src/prefs/preferencesDialogs.js:172
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Temizlemek için Backspace'e, iptal etmek için Escape'e bas."
 
-#: src/prefs/preferencesDialogs.js:159
+#: src/prefs/preferencesDialogs.js:212
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr "Bu kısayol bir değiştirici tuş gerektiriyor. Başka bir kısayol dene."
 
-#: src/prefs/preferencesDialogs.js:173
+#: src/prefs/preferencesDialogs.js:226
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Bu kısayol zaten kullanılıyor. Farklı bir kısayola bas."
 
-#: src/prefs/preferencesDialogs.js:188
+#: src/prefs/preferencesDialogs.js:241
 msgid "Choose a Folder"
 msgstr "Bir Klasör Seç"
 
