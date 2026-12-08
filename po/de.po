@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:04+0100\n"
+"POT-Creation-Date: 2026-12-08 21:15+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -605,40 +605,40 @@ msgstr "Die zuletzt verwendete laufende App nach vorne stellen"
 
 #: src/prefs/applicationFoldersDialog.js:458
 #: src/prefs/popupAppearanceGroup.js:86 src/prefs/popupAppearanceGroup.js:153
-#: src/prefs/notificationBadgeDialog.js:106
+#: src/prefs/notificationBadgeDialog.js:96
 msgid "Background Color"
 msgstr "Hintergrundfarbe"
 
 #: src/prefs/applicationFoldersDialog.js:464
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
-#: src/prefs/notificationBadgeDialog.js:112
+#: src/prefs/notificationBadgeDialog.js:102
 #: src/prefs/windowPreviewDialog.js:165
 msgid "Use Gradient"
 msgstr "Verlauf verwenden"
 
 #: src/prefs/applicationFoldersDialog.js:465
 #: src/prefs/popupAppearanceGroup.js:32
-#: src/prefs/notificationBadgeDialog.js:113
+#: src/prefs/notificationBadgeDialog.js:103
 msgid "Blend the background color with a second color"
 msgstr "Hintergrundfarbe mit einer zweiten Farbe verblenden"
 
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
-#: src/prefs/notificationBadgeDialog.js:114
+#: src/prefs/notificationBadgeDialog.js:104
 #: src/prefs/windowPreviewDialog.js:167
 msgid "Gradient Color"
 msgstr "Verlaufsfarbe"
 
 #: src/prefs/applicationFoldersDialog.js:467
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
-#: src/prefs/notificationBadgeDialog.js:115
+#: src/prefs/notificationBadgeDialog.js:105
 #: src/prefs/windowPreviewDialog.js:168
 msgid "Gradient Direction"
 msgstr "Richtung des Verlaufs"
 
 #: src/prefs/applicationFoldersDialog.js:471
 #: src/prefs/popupAppearanceGroup.js:91 src/prefs/popupAppearanceGroup.js:158
-#: src/prefs/notificationBadgeDialog.js:119
+#: src/prefs/notificationBadgeDialog.js:109
 msgid "Background Transparency"
 msgstr "Hintergrundtransparenz"
 
@@ -649,7 +649,7 @@ msgstr "Wie durchsichtig der Hintergrund des Ordnersymbols ist"
 #: src/prefs/applicationFoldersDialog.js:479
 #: src/prefs/classicHighlightDialog.js:242 src/prefs/panelPreferenceRows.js:252
 #: src/prefs/popupAppearanceGroup.js:96 src/prefs/popupAppearanceGroup.js:168
-#: src/prefs/notificationBadgeDialog.js:147
+#: src/prefs/notificationBadgeDialog.js:137
 msgid "Border Color"
 msgstr "Rahmenfarbe"
 
@@ -860,7 +860,7 @@ msgstr ""
 "ohne Ordner zu entfernen"
 
 #: src/prefs/applicationFoldersDialog.js:651
-#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:27
 msgid "Reset to Defaults"
 msgstr "Auf Standardeinstellungen zurücksetzen"
 
@@ -1780,7 +1780,7 @@ msgstr "Verwendet eine gewählte Rahmenfarbe für die Hervorhebung"
 #: src/prefs/dynamicTransparencyDialog.js:96
 #: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
 #: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:101
-#: src/prefs/notificationBadgeDialog.js:120
+#: src/prefs/notificationBadgeDialog.js:110
 #: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0 % ist undurchsichtig und 100 % ist vollständig transparent"
@@ -1810,7 +1810,7 @@ msgid "Highlight Blur Amount"
 msgstr "Stärke der Hervorhebungs-Unschärfe"
 
 #: src/prefs/classicHighlightDialog.js:269 src/prefs/panelPreferenceRows.js:128
-#: src/prefs/notificationBadgeDialog.js:134
+#: src/prefs/notificationBadgeDialog.js:124
 msgid "Higher values blur more"
 msgstr "Höhere Werte erhöhen die Unschärfe"
 
@@ -1965,11 +1965,12 @@ msgstr ""
 msgid "Invalid pattern"
 msgstr "Ungültiges Muster"
 
-#: src/prefs/clockDialog.js:235 src/prefs/clockDialog.js:245
+#: src/prefs/clockDialog.js:235 src/prefs/fontRows.js:55
+#: src/prefs/fontRows.js:60
 msgid "Font"
 msgstr "Schriftart"
 
-#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:156
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:146
 msgid "Custom Font"
 msgstr "Eigene Schriftart"
 
@@ -1979,32 +1980,32 @@ msgstr ""
 "Schriftart, Stil und Größe der Taskleistenuhr. Wenn ausgeschaltet, wird die "
 "Schriftart des Themas verwendet."
 
-#: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
+#: src/prefs/clockDialog.js:271 src/prefs/folderMenuDialog.js:39
 #: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "Erscheinungsbild des Menüs"
 
-#: src/prefs/clockDialog.js:273
+#: src/prefs/clockDialog.js:272
 msgid "Background, border and blur of the calendar menu"
 msgstr "Hintergrund, Rahmen und Unschärfe des Kalendermenüs"
 
-#: src/prefs/clockDialog.js:277
+#: src/prefs/clockDialog.js:276
 msgid "Give the calendar menu its own background, border and blur"
 msgstr "Hintergrund, Rahmen und Unschärfe des Kalendermenüs separat festlegen"
 
-#: src/prefs/clockDialog.js:278
+#: src/prefs/clockDialog.js:277
 msgid "How see-through the calendar menu is"
 msgstr "Wie durchsichtig das Kalendermenü ist"
 
-#: src/prefs/clockDialog.js:279
+#: src/prefs/clockDialog.js:278
 msgid "How see-through the calendar menu border is"
 msgstr "Wie durchsichtig der Rahmen des Kalendermenüs ist"
 
-#: src/prefs/clockDialog.js:280
+#: src/prefs/clockDialog.js:279
 msgid "Blur the content behind the calendar menu"
 msgstr "Inhalt hinter dem Kalendermenü unscharf darstellen"
 
-#: src/prefs/clockDialog.js:281
+#: src/prefs/clockDialog.js:280
 msgid "Choose what is blurred behind the calendar menu"
 msgstr "Legt fest, was hinter dem Kalendermenü unscharf dargestellt wird"
 
@@ -2139,6 +2140,63 @@ msgstr "Inhalt hinter dem Ordnermenü unscharf darstellen"
 #: src/prefs/folderMenuDialog.js:48
 msgid "Choose what is blurred behind the folder menu"
 msgstr "Legt fest, was hinter dem Ordnermenü unscharf dargestellt wird"
+
+#: src/prefs/fontRows.js:22
+msgctxt "font weight"
+msgid "Thin"
+msgstr "Dünn"
+
+#: src/prefs/fontRows.js:23
+msgctxt "font weight"
+msgid "Extra Light"
+msgstr "Extraleicht"
+
+#: src/prefs/fontRows.js:24
+msgctxt "font weight"
+msgid "Light"
+msgstr "Leicht"
+
+#: src/prefs/fontRows.js:25
+msgctxt "font weight"
+msgid "Regular"
+msgstr "Normal"
+
+#: src/prefs/fontRows.js:26
+msgctxt "font weight"
+msgid "Medium"
+msgstr "Mittel"
+
+#: src/prefs/fontRows.js:27
+msgctxt "font weight"
+msgid "Semi Bold"
+msgstr "Halbfett"
+
+#: src/prefs/fontRows.js:28
+msgctxt "font weight"
+msgid "Bold"
+msgstr "Fett"
+
+#: src/prefs/fontRows.js:29
+msgctxt "font weight"
+msgid "Extra Bold"
+msgstr "Extrafett"
+
+#: src/prefs/fontRows.js:30
+msgctxt "font weight"
+msgid "Black"
+msgstr "Schwarz"
+
+#: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:163
+msgid "Font Size"
+msgstr "Schriftgröße"
+
+#: src/prefs/fontRows.js:110
+msgid "Font Weight"
+msgstr "Schriftstärke"
+
+#: src/prefs/fontRows.js:122
+msgid "Italic"
+msgstr "Kursiv"
 
 #: src/prefs/pinnedApplicationBehaviorDialog.js:50
 msgid "Pinned and Running Applications"
@@ -3162,7 +3220,7 @@ msgstr ""
 "und Transparenz er hat"
 
 #: src/prefs/panelPreferenceRows.js:244
-#: src/prefs/notificationBadgeDialog.js:141
+#: src/prefs/notificationBadgeDialog.js:131
 msgid "Show Border"
 msgstr "Rahmen anzeigen"
 
@@ -3898,94 +3956,92 @@ msgstr "Abzeichengröße"
 msgid "Percentage of the automatic badge size"
 msgstr "Prozentsatz der automatischen Abzeichengröße"
 
-#: src/prefs/notificationBadgeDialog.js:71
-msgid "Custom Font Size"
-msgstr "Eigene Schriftgröße"
-
-#: src/prefs/notificationBadgeDialog.js:77
-msgid "Font Size"
-msgstr "Schriftgröße"
-
-#: src/prefs/notificationBadgeDialog.js:78
-msgid "Font size in pixels at 100% badge size"
-msgstr "Schriftgröße in Pixeln bei 100 % Abzeichengröße"
-
-#: src/prefs/notificationBadgeDialog.js:84
+#: src/prefs/notificationBadgeDialog.js:72
 msgid "Position"
 msgstr "Position"
 
-#: src/prefs/notificationBadgeDialog.js:85
-msgid "Choose which corner of the application icon shows the badge"
-msgstr ""
-"Wählen Sie, in welcher Ecke des Anwendungssymbols das Abzeichen angezeigt "
-"wird"
+#: src/prefs/notificationBadgeDialog.js:73
+msgid "Choose where on the application icon the badge is shown"
+msgstr "Wählen Sie, wo auf dem Anwendungssymbol das Abzeichen angezeigt wird"
 
-#: src/prefs/notificationBadgeDialog.js:92
+#: src/prefs/notificationBadgeDialog.js:80
 msgid "Badge Position"
 msgstr "Abzeichenposition"
 
-#: src/prefs/notificationBadgeDialog.js:94
+#: src/prefs/notificationBadgeDialog.js:82
 msgid "Top Right"
 msgstr "Oben rechts"
 
-#: src/prefs/notificationBadgeDialog.js:95
+#: src/prefs/notificationBadgeDialog.js:83
 msgid "Top Left"
 msgstr "Oben links"
 
-#: src/prefs/notificationBadgeDialog.js:96
+#: src/prefs/notificationBadgeDialog.js:84
+msgid "Top Center"
+msgstr "Oben Mitte"
+
+#: src/prefs/notificationBadgeDialog.js:85
 msgid "Bottom Right"
 msgstr "Unten rechts"
 
-#: src/prefs/notificationBadgeDialog.js:97
+#: src/prefs/notificationBadgeDialog.js:86
 msgid "Bottom Left"
 msgstr "Unten links"
 
-#: src/prefs/notificationBadgeDialog.js:103
+#: src/prefs/notificationBadgeDialog.js:87
+msgid "Bottom Center"
+msgstr "Unten Mitte"
+
+#: src/prefs/notificationBadgeDialog.js:93
 msgid "Background"
 msgstr "Hintergrund"
 
-#: src/prefs/notificationBadgeDialog.js:126
+#: src/prefs/notificationBadgeDialog.js:116
 msgid "Blur Background"
 msgstr "Hintergrund weichzeichnen"
 
-#: src/prefs/notificationBadgeDialog.js:127
+#: src/prefs/notificationBadgeDialog.js:117
 msgid "Visible only while the badge background is translucent"
 msgstr "Nur sichtbar, solange der Abzeichenhintergrund durchscheinend ist"
 
-#: src/prefs/notificationBadgeDialog.js:133
+#: src/prefs/notificationBadgeDialog.js:123
 msgid "Blur Radius"
 msgstr "Unschärferadius"
 
-#: src/prefs/notificationBadgeDialog.js:139
+#: src/prefs/notificationBadgeDialog.js:129
 #: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "Rahmen"
 
-#: src/prefs/notificationBadgeDialog.js:150
+#: src/prefs/notificationBadgeDialog.js:140
 msgid "Text"
 msgstr "Text"
 
-#: src/prefs/notificationBadgeDialog.js:153
+#: src/prefs/notificationBadgeDialog.js:143
 msgid "Text Color"
 msgstr "Textfarbe"
 
-#: src/prefs/notificationBadgeDialog.js:162
-msgid "Font Face"
-msgstr "Schriftart"
+#: src/prefs/notificationBadgeDialog.js:157
+msgid "Custom Font Size"
+msgstr "Eigene Schriftgröße"
 
-#: src/prefs/notificationBadgeDialog.js:167
+#: src/prefs/notificationBadgeDialog.js:164
+msgid "Font size in pixels at 100% badge size"
+msgstr "Schriftgröße in Pixeln bei 100 % Abzeichengröße"
+
+#: src/prefs/notificationBadgeDialog.js:170
 msgid "Hidden Applications"
 msgstr "Ausgeblendete Anwendungen"
 
-#: src/prefs/notificationBadgeDialog.js:168
+#: src/prefs/notificationBadgeDialog.js:171
 msgid "Applications that never show a notification badge"
 msgstr "Anwendungen, die nie ein Benachrichtigungsabzeichen anzeigen"
 
-#: src/prefs/notificationBadgeDialog.js:179
+#: src/prefs/notificationBadgeDialog.js:182
 msgid "No applications have hidden badges"
 msgstr "Bei keiner Anwendung ist das Abzeichen ausgeblendet"
 
-#: src/prefs/notificationBadgeDialog.js:200
+#: src/prefs/notificationBadgeDialog.js:203
 msgid "Show Badge Again"
 msgstr "Abzeichen wieder anzeigen"
 
@@ -4049,23 +4105,23 @@ msgstr "Profile importieren"
 msgid "Profile imported."
 msgstr "Profil importiert."
 
-#: src/prefs/preferencesWidgets.js:35
+#: src/prefs/preferencesWidgets.js:34
 msgid "Close"
 msgstr "Schließen"
 
-#: src/prefs/preferencesWidgets.js:289
+#: src/prefs/preferencesWidgets.js:288
 msgid "Item Position"
 msgstr "Elementposition"
 
-#: src/prefs/preferencesWidgets.js:387
+#: src/prefs/preferencesWidgets.js:386
 msgid "Move Up"
 msgstr "Nach oben verschieben"
 
-#: src/prefs/preferencesWidgets.js:391
+#: src/prefs/preferencesWidgets.js:390
 msgid "Move Down"
 msgstr "Nach unten verschieben"
 
-#: src/prefs/preferencesWidgets.js:410
+#: src/prefs/preferencesWidgets.js:409
 msgid "Visible"
 msgstr "Sichtbar"
 

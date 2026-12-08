@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:04+0100\n"
+"POT-Creation-Date: 2026-12-08 21:15+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -576,40 +576,40 @@ msgstr "将最近使用的运行中应用置于最前"
 
 #: src/prefs/applicationFoldersDialog.js:458
 #: src/prefs/popupAppearanceGroup.js:86 src/prefs/popupAppearanceGroup.js:153
-#: src/prefs/notificationBadgeDialog.js:106
+#: src/prefs/notificationBadgeDialog.js:96
 msgid "Background Color"
 msgstr "背景颜色"
 
 #: src/prefs/applicationFoldersDialog.js:464
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
-#: src/prefs/notificationBadgeDialog.js:112
+#: src/prefs/notificationBadgeDialog.js:102
 #: src/prefs/windowPreviewDialog.js:165
 msgid "Use Gradient"
 msgstr "使用渐变"
 
 #: src/prefs/applicationFoldersDialog.js:465
 #: src/prefs/popupAppearanceGroup.js:32
-#: src/prefs/notificationBadgeDialog.js:113
+#: src/prefs/notificationBadgeDialog.js:103
 msgid "Blend the background color with a second color"
 msgstr "将背景颜色与第二种颜色混合"
 
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
-#: src/prefs/notificationBadgeDialog.js:114
+#: src/prefs/notificationBadgeDialog.js:104
 #: src/prefs/windowPreviewDialog.js:167
 msgid "Gradient Color"
 msgstr "渐变颜色"
 
 #: src/prefs/applicationFoldersDialog.js:467
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
-#: src/prefs/notificationBadgeDialog.js:115
+#: src/prefs/notificationBadgeDialog.js:105
 #: src/prefs/windowPreviewDialog.js:168
 msgid "Gradient Direction"
 msgstr "渐变方向"
 
 #: src/prefs/applicationFoldersDialog.js:471
 #: src/prefs/popupAppearanceGroup.js:91 src/prefs/popupAppearanceGroup.js:158
-#: src/prefs/notificationBadgeDialog.js:119
+#: src/prefs/notificationBadgeDialog.js:109
 msgid "Background Transparency"
 msgstr "背景透明度"
 
@@ -620,7 +620,7 @@ msgstr "文件夹图标背景的透明程度"
 #: src/prefs/applicationFoldersDialog.js:479
 #: src/prefs/classicHighlightDialog.js:242 src/prefs/panelPreferenceRows.js:252
 #: src/prefs/popupAppearanceGroup.js:96 src/prefs/popupAppearanceGroup.js:168
-#: src/prefs/notificationBadgeDialog.js:147
+#: src/prefs/notificationBadgeDialog.js:137
 msgid "Border Color"
 msgstr "边框颜色"
 
@@ -828,7 +828,7 @@ msgid "Restore folder appearance and action defaults without removing folders"
 msgstr "恢复文件夹外观和操作的默认设置，且不移除文件夹"
 
 #: src/prefs/applicationFoldersDialog.js:651
-#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:27
 msgid "Reset to Defaults"
 msgstr "恢复默认设置"
 
@@ -1703,7 +1703,7 @@ msgstr "为高亮使用所选的边框颜色"
 #: src/prefs/dynamicTransparencyDialog.js:96
 #: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
 #: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:101
-#: src/prefs/notificationBadgeDialog.js:120
+#: src/prefs/notificationBadgeDialog.js:110
 #: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0% 为不透明，100% 为完全透明"
@@ -1731,7 +1731,7 @@ msgid "Highlight Blur Amount"
 msgstr "高亮模糊程度"
 
 #: src/prefs/classicHighlightDialog.js:269 src/prefs/panelPreferenceRows.js:128
-#: src/prefs/notificationBadgeDialog.js:134
+#: src/prefs/notificationBadgeDialog.js:124
 msgid "Higher values blur more"
 msgstr "值越大越模糊"
 
@@ -1885,11 +1885,12 @@ msgstr ""
 msgid "Invalid pattern"
 msgstr "格式无效"
 
-#: src/prefs/clockDialog.js:235 src/prefs/clockDialog.js:245
+#: src/prefs/clockDialog.js:235 src/prefs/fontRows.js:55
+#: src/prefs/fontRows.js:60
 msgid "Font"
 msgstr "字体"
 
-#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:156
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:146
 msgid "Custom Font"
 msgstr "自定义字体"
 
@@ -1897,32 +1898,32 @@ msgstr "自定义字体"
 msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr "任务栏时钟的字体、样式和大小。关闭时使用主题字体。"
 
-#: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
+#: src/prefs/clockDialog.js:271 src/prefs/folderMenuDialog.js:39
 #: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "菜单外观"
 
-#: src/prefs/clockDialog.js:273
+#: src/prefs/clockDialog.js:272
 msgid "Background, border and blur of the calendar menu"
 msgstr "日历菜单的背景、边框和模糊"
 
-#: src/prefs/clockDialog.js:277
+#: src/prefs/clockDialog.js:276
 msgid "Give the calendar menu its own background, border and blur"
 msgstr "为日历菜单使用独立的背景、边框和模糊"
 
-#: src/prefs/clockDialog.js:278
+#: src/prefs/clockDialog.js:277
 msgid "How see-through the calendar menu is"
 msgstr "日历菜单的透明程度"
 
-#: src/prefs/clockDialog.js:279
+#: src/prefs/clockDialog.js:278
 msgid "How see-through the calendar menu border is"
 msgstr "日历菜单边框的透明程度"
 
-#: src/prefs/clockDialog.js:280
+#: src/prefs/clockDialog.js:279
 msgid "Blur the content behind the calendar menu"
 msgstr "模糊日历菜单后方的内容"
 
-#: src/prefs/clockDialog.js:281
+#: src/prefs/clockDialog.js:280
 msgid "Choose what is blurred behind the calendar menu"
 msgstr "选择日历菜单后方模糊的内容"
 
@@ -2056,6 +2057,63 @@ msgstr "模糊文件夹菜单后方的内容"
 #: src/prefs/folderMenuDialog.js:48
 msgid "Choose what is blurred behind the folder menu"
 msgstr "选择文件夹菜单后方模糊的内容"
+
+#: src/prefs/fontRows.js:22
+msgctxt "font weight"
+msgid "Thin"
+msgstr "纤细"
+
+#: src/prefs/fontRows.js:23
+msgctxt "font weight"
+msgid "Extra Light"
+msgstr "特细"
+
+#: src/prefs/fontRows.js:24
+msgctxt "font weight"
+msgid "Light"
+msgstr "细体"
+
+#: src/prefs/fontRows.js:25
+msgctxt "font weight"
+msgid "Regular"
+msgstr "常规"
+
+#: src/prefs/fontRows.js:26
+msgctxt "font weight"
+msgid "Medium"
+msgstr "中等"
+
+#: src/prefs/fontRows.js:27
+msgctxt "font weight"
+msgid "Semi Bold"
+msgstr "半粗"
+
+#: src/prefs/fontRows.js:28
+msgctxt "font weight"
+msgid "Bold"
+msgstr "粗体"
+
+#: src/prefs/fontRows.js:29
+msgctxt "font weight"
+msgid "Extra Bold"
+msgstr "特粗"
+
+#: src/prefs/fontRows.js:30
+msgctxt "font weight"
+msgid "Black"
+msgstr "极粗"
+
+#: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:163
+msgid "Font Size"
+msgstr "字体大小"
+
+#: src/prefs/fontRows.js:110
+msgid "Font Weight"
+msgstr "字重"
+
+#: src/prefs/fontRows.js:122
+msgid "Italic"
+msgstr "斜体"
 
 #: src/prefs/pinnedApplicationBehaviorDialog.js:50
 msgid "Pinned and Running Applications"
@@ -2993,7 +3051,7 @@ msgid ""
 msgstr "选择是否在当前主题中显示边框，以及边框的颜色和透明度"
 
 #: src/prefs/panelPreferenceRows.js:244
-#: src/prefs/notificationBadgeDialog.js:141
+#: src/prefs/notificationBadgeDialog.js:131
 msgid "Show Border"
 msgstr "显示边框"
 
@@ -3669,92 +3727,92 @@ msgstr "徽章大小"
 msgid "Percentage of the automatic badge size"
 msgstr "自动徽章大小的百分比"
 
-#: src/prefs/notificationBadgeDialog.js:71
-msgid "Custom Font Size"
-msgstr "自定义字体大小"
-
-#: src/prefs/notificationBadgeDialog.js:77
-msgid "Font Size"
-msgstr "字体大小"
-
-#: src/prefs/notificationBadgeDialog.js:78
-msgid "Font size in pixels at 100% badge size"
-msgstr "徽章大小为 100% 时的字体大小（像素）"
-
-#: src/prefs/notificationBadgeDialog.js:84
+#: src/prefs/notificationBadgeDialog.js:72
 msgid "Position"
 msgstr "位置"
 
-#: src/prefs/notificationBadgeDialog.js:85
-msgid "Choose which corner of the application icon shows the badge"
-msgstr "选择徽章显示在应用图标的哪个角"
+#: src/prefs/notificationBadgeDialog.js:73
+msgid "Choose where on the application icon the badge is shown"
+msgstr "选择徽章显示在应用图标的哪个位置"
 
-#: src/prefs/notificationBadgeDialog.js:92
+#: src/prefs/notificationBadgeDialog.js:80
 msgid "Badge Position"
 msgstr "徽章位置"
 
-#: src/prefs/notificationBadgeDialog.js:94
+#: src/prefs/notificationBadgeDialog.js:82
 msgid "Top Right"
 msgstr "右上"
 
-#: src/prefs/notificationBadgeDialog.js:95
+#: src/prefs/notificationBadgeDialog.js:83
 msgid "Top Left"
 msgstr "左上"
 
-#: src/prefs/notificationBadgeDialog.js:96
+#: src/prefs/notificationBadgeDialog.js:84
+msgid "Top Center"
+msgstr "顶部居中"
+
+#: src/prefs/notificationBadgeDialog.js:85
 msgid "Bottom Right"
 msgstr "右下"
 
-#: src/prefs/notificationBadgeDialog.js:97
+#: src/prefs/notificationBadgeDialog.js:86
 msgid "Bottom Left"
 msgstr "左下"
 
-#: src/prefs/notificationBadgeDialog.js:103
+#: src/prefs/notificationBadgeDialog.js:87
+msgid "Bottom Center"
+msgstr "底部居中"
+
+#: src/prefs/notificationBadgeDialog.js:93
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/notificationBadgeDialog.js:126
+#: src/prefs/notificationBadgeDialog.js:116
 msgid "Blur Background"
 msgstr "模糊背景"
 
-#: src/prefs/notificationBadgeDialog.js:127
+#: src/prefs/notificationBadgeDialog.js:117
 msgid "Visible only while the badge background is translucent"
 msgstr "仅在徽章背景半透明时可见"
 
-#: src/prefs/notificationBadgeDialog.js:133
+#: src/prefs/notificationBadgeDialog.js:123
 msgid "Blur Radius"
 msgstr "模糊半径"
 
-#: src/prefs/notificationBadgeDialog.js:139
+#: src/prefs/notificationBadgeDialog.js:129
 #: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "边框"
 
-#: src/prefs/notificationBadgeDialog.js:150
+#: src/prefs/notificationBadgeDialog.js:140
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/notificationBadgeDialog.js:153
+#: src/prefs/notificationBadgeDialog.js:143
 msgid "Text Color"
 msgstr "文本颜色"
 
-#: src/prefs/notificationBadgeDialog.js:162
-msgid "Font Face"
-msgstr "字体"
+#: src/prefs/notificationBadgeDialog.js:157
+msgid "Custom Font Size"
+msgstr "自定义字体大小"
 
-#: src/prefs/notificationBadgeDialog.js:167
+#: src/prefs/notificationBadgeDialog.js:164
+msgid "Font size in pixels at 100% badge size"
+msgstr "徽章大小为 100% 时的字体大小（像素）"
+
+#: src/prefs/notificationBadgeDialog.js:170
 msgid "Hidden Applications"
 msgstr "已隐藏的应用"
 
-#: src/prefs/notificationBadgeDialog.js:168
+#: src/prefs/notificationBadgeDialog.js:171
 msgid "Applications that never show a notification badge"
 msgstr "从不显示通知角标的应用"
 
-#: src/prefs/notificationBadgeDialog.js:179
+#: src/prefs/notificationBadgeDialog.js:182
 msgid "No applications have hidden badges"
 msgstr "没有应用隐藏了角标"
 
-#: src/prefs/notificationBadgeDialog.js:200
+#: src/prefs/notificationBadgeDialog.js:203
 msgid "Show Badge Again"
 msgstr "重新显示角标"
 
@@ -3816,23 +3874,23 @@ msgstr "导入配置文件"
 msgid "Profile imported."
 msgstr "配置文件已导入。"
 
-#: src/prefs/preferencesWidgets.js:35
+#: src/prefs/preferencesWidgets.js:34
 msgid "Close"
 msgstr "关闭"
 
-#: src/prefs/preferencesWidgets.js:289
+#: src/prefs/preferencesWidgets.js:288
 msgid "Item Position"
 msgstr "项目位置"
 
-#: src/prefs/preferencesWidgets.js:387
+#: src/prefs/preferencesWidgets.js:386
 msgid "Move Up"
 msgstr "上移"
 
-#: src/prefs/preferencesWidgets.js:391
+#: src/prefs/preferencesWidgets.js:390
 msgid "Move Down"
 msgstr "下移"
 
-#: src/prefs/preferencesWidgets.js:410
+#: src/prefs/preferencesWidgets.js:409
 msgid "Visible"
 msgstr "可见"
 
