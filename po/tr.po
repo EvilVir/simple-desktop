@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:23+0100\n"
+"POT-Creation-Date: 2026-12-09 00:26+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -317,7 +317,7 @@ msgid "Hide Delay"
 msgstr "Gizleme Gecikmesi"
 
 #: src/prefs/applicationFoldersDialog.js:128
-#: src/prefs/applicationFoldersDialog.js:583
+#: src/prefs/applicationFoldersDialog.js:584
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr "Izgara"
@@ -597,7 +597,7 @@ msgstr ""
 "Klasördeki başka bir uygulama çalışırken çalışmayan uygulamaların görünümü"
 
 #: src/prefs/applicationFoldersDialog.js:503
-#: src/prefs/applicationFoldersDialog.js:653
+#: src/prefs/applicationFoldersDialog.js:654
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
 #: src/prefs/windowPreviewDialog.js:146 src/prefs/windowAttentionDialog.js:87
@@ -613,7 +613,7 @@ msgid "Grayscale"
 msgstr "Gri tonlama"
 
 #: src/prefs/applicationFoldersDialog.js:506
-#: src/prefs/panelAppearancePage.js:276 src/prefs/panelPreferenceRows.js:71
+#: src/prefs/panelAppearancePage.js:276 src/prefs/panelPreferenceRows.js:73
 msgid "Transparency"
 msgstr "Saydamlık"
 
@@ -634,269 +634,269 @@ msgid "Put the most recently used running app in front"
 msgstr "En son kullanılan çalışan uygulamayı öne al"
 
 #: src/prefs/applicationFoldersDialog.js:537
-#: src/prefs/popupAppearanceGroup.js:86 src/prefs/popupAppearanceGroup.js:153
+#: src/prefs/popupAppearanceGroup.js:87 src/prefs/popupAppearanceGroup.js:154
 #: src/prefs/notificationBadgeDialog.js:96
 msgid "Background Color"
 msgstr "Arka Plan Rengi"
 
-#: src/prefs/applicationFoldersDialog.js:543
-#: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
-#: src/prefs/notificationBadgeDialog.js:102
-#: src/prefs/windowPreviewDialog.js:201
+#: src/prefs/applicationFoldersDialog.js:544
+#: src/prefs/classicHighlightDialog.js:220 src/prefs/popupAppearanceGroup.js:32
+#: src/prefs/notificationBadgeDialog.js:103
+#: src/prefs/windowPreviewDialog.js:202
 msgid "Use Gradient"
 msgstr "Degrade Kullan"
 
-#: src/prefs/applicationFoldersDialog.js:544
-#: src/prefs/popupAppearanceGroup.js:32
-#: src/prefs/notificationBadgeDialog.js:103
+#: src/prefs/applicationFoldersDialog.js:545
+#: src/prefs/popupAppearanceGroup.js:33
+#: src/prefs/notificationBadgeDialog.js:104
 msgid "Blend the background color with a second color"
 msgstr "Arka plan rengini ikinci bir renkle harmanla"
-
-#: src/prefs/applicationFoldersDialog.js:545
-#: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
-#: src/prefs/notificationBadgeDialog.js:104
-#: src/prefs/windowPreviewDialog.js:203
-msgid "Gradient Color"
-msgstr "Degrade Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:546
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:105
 #: src/prefs/windowPreviewDialog.js:204
+msgid "Gradient Color"
+msgstr "Degrade Rengi"
+
+#: src/prefs/applicationFoldersDialog.js:547
+#: src/prefs/classicHighlightDialog.js:223 src/prefs/popupAppearanceGroup.js:35
+#: src/prefs/notificationBadgeDialog.js:106
+#: src/prefs/windowPreviewDialog.js:205
 msgid "Gradient Direction"
 msgstr "Degrade Yönü"
 
-#: src/prefs/applicationFoldersDialog.js:550
-#: src/prefs/popupAppearanceGroup.js:91 src/prefs/popupAppearanceGroup.js:158
-#: src/prefs/notificationBadgeDialog.js:109
+#: src/prefs/applicationFoldersDialog.js:551
+#: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:159
+#: src/prefs/notificationBadgeDialog.js:110
 msgid "Background Transparency"
 msgstr "Arka Plan Saydamlığı"
 
-#: src/prefs/applicationFoldersDialog.js:551
+#: src/prefs/applicationFoldersDialog.js:552
 msgid "How see-through the folder icon background is"
 msgstr "Klasör simgesi arka planının ne kadar saydam olduğu"
 
-#: src/prefs/applicationFoldersDialog.js:558
-#: src/prefs/classicHighlightDialog.js:242 src/prefs/panelPreferenceRows.js:252
-#: src/prefs/popupAppearanceGroup.js:96 src/prefs/popupAppearanceGroup.js:168
-#: src/prefs/notificationBadgeDialog.js:137
+#: src/prefs/applicationFoldersDialog.js:559
+#: src/prefs/classicHighlightDialog.js:243 src/prefs/panelPreferenceRows.js:268
+#: src/prefs/popupAppearanceGroup.js:97 src/prefs/popupAppearanceGroup.js:169
+#: src/prefs/notificationBadgeDialog.js:138
 msgid "Border Color"
 msgstr "Kenarlık Rengi"
 
-#: src/prefs/applicationFoldersDialog.js:562
-#: src/prefs/classicHighlightDialog.js:246 src/prefs/panelPreferenceRows.js:257
-#: src/prefs/popupAppearanceGroup.js:100 src/prefs/popupAppearanceGroup.js:172
+#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/classicHighlightDialog.js:247 src/prefs/panelPreferenceRows.js:273
+#: src/prefs/popupAppearanceGroup.js:101 src/prefs/popupAppearanceGroup.js:173
 msgid "Border Transparency"
 msgstr "Kenarlık Saydamlığı"
 
-#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/applicationFoldersDialog.js:564
 msgid "How see-through the folder icon border is"
 msgstr "Klasör simgesi kenarlığının ne kadar saydam olduğu"
 
-#: src/prefs/applicationFoldersDialog.js:571
+#: src/prefs/applicationFoldersDialog.js:572
 msgid "Keep Folder Highlighted"
 msgstr "Klasörü Vurgulu Tut"
 
-#: src/prefs/applicationFoldersDialog.js:572
+#: src/prefs/applicationFoldersDialog.js:573
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "Açılır penceresi açıkken klasör simgesini vurgulu tutar"
 
-#: src/prefs/applicationFoldersDialog.js:576
+#: src/prefs/applicationFoldersDialog.js:577
 msgid "Popup Layout"
 msgstr "Açılır Pencere Düzeni"
 
-#: src/prefs/applicationFoldersDialog.js:580
+#: src/prefs/applicationFoldersDialog.js:581
 msgid "Layout"
 msgstr "Düzen"
 
-#: src/prefs/applicationFoldersDialog.js:581
+#: src/prefs/applicationFoldersDialog.js:582
 msgid "How applications are arranged in the folder popup"
 msgstr "Uygulamaların klasörün açılır penceresinde nasıl düzenlendiği"
 
-#: src/prefs/applicationFoldersDialog.js:584
+#: src/prefs/applicationFoldersDialog.js:585
 msgid "List"
 msgstr "Liste"
 
-#: src/prefs/applicationFoldersDialog.js:589
+#: src/prefs/applicationFoldersDialog.js:590
 msgid "Grid Columns"
 msgstr "Izgara Sütunları"
 
-#: src/prefs/applicationFoldersDialog.js:590
+#: src/prefs/applicationFoldersDialog.js:591
 msgid "Number of columns in the grid layout, 0 for automatic"
 msgstr "Izgara düzenindeki sütun sayısı, otomatik için 0"
 
-#: src/prefs/applicationFoldersDialog.js:593 src/prefs/appGridGroup.js:23
+#: src/prefs/applicationFoldersDialog.js:594 src/prefs/appGridGroup.js:23
 msgid "Automatic"
 msgstr "Otomatik"
 
-#: src/prefs/applicationFoldersDialog.js:603
+#: src/prefs/applicationFoldersDialog.js:604
 #: src/prefs/applicationIconsGroup.js:84 src/prefs/defaultPanelIconSizing.js:39
 msgid "Icon Size"
 msgstr "Simge Boyutu"
 
-#: src/prefs/applicationFoldersDialog.js:604
+#: src/prefs/applicationFoldersDialog.js:605
 msgid "Size of the applications compared to the panel icons"
 msgstr "Uygulamaların panel simgelerine göre boyutu"
 
-#: src/prefs/applicationFoldersDialog.js:611
+#: src/prefs/applicationFoldersDialog.js:612
 #: src/prefs/windowPreviewDialog.js:119
 msgid "Distance From Icon"
 msgstr "Simgeye Uzaklık"
 
-#: src/prefs/applicationFoldersDialog.js:612
+#: src/prefs/applicationFoldersDialog.js:613
 msgid "Space between the folder icon and its popup"
 msgstr "Klasör simgesi ile açılır penceresi arasındaki boşluk"
 
-#: src/prefs/applicationFoldersDialog.js:619
+#: src/prefs/applicationFoldersDialog.js:620
 msgid "Show App Names"
 msgstr "Uygulama Adlarını Göster"
 
-#: src/prefs/applicationFoldersDialog.js:620
+#: src/prefs/applicationFoldersDialog.js:621
 msgid "Show the application names next to their icons"
 msgstr "Uygulama adlarını simgelerinin yanında göster"
 
-#: src/prefs/applicationFoldersDialog.js:624
+#: src/prefs/applicationFoldersDialog.js:625
 msgid "Show Folder Name"
 msgstr "Klasör Adını Göster"
 
-#: src/prefs/applicationFoldersDialog.js:625
+#: src/prefs/applicationFoldersDialog.js:626
 msgid "Show the folder name at the top of the popup"
 msgstr "Klasör adını açılır pencerenin üstünde göster"
 
-#: src/prefs/applicationFoldersDialog.js:629
+#: src/prefs/applicationFoldersDialog.js:630
 msgid "Popup Appearance"
 msgstr "Açılır Pencere Görünümü"
 
-#: src/prefs/applicationFoldersDialog.js:633
+#: src/prefs/applicationFoldersDialog.js:634
 msgid "Give the folder popup its own background, border and blur"
 msgstr ""
 "Klasörün açılır penceresine kendi arka planını, kenarlığını ve bulanıklığını "
 "ver"
 
-#: src/prefs/applicationFoldersDialog.js:634
+#: src/prefs/applicationFoldersDialog.js:635
 msgid "How see-through the folder popup is"
 msgstr "Klasörün açılır penceresinin ne kadar saydam olduğu"
 
-#: src/prefs/applicationFoldersDialog.js:635
+#: src/prefs/applicationFoldersDialog.js:636
 msgid "How see-through the folder popup border is"
 msgstr "Klasör açılır penceresinin kenarlığının ne kadar saydam olduğu"
 
-#: src/prefs/applicationFoldersDialog.js:636
+#: src/prefs/applicationFoldersDialog.js:637
 msgid "Blur the content behind the folder popup"
 msgstr "Klasörün açılır penceresinin arkasındaki içeriği bulanıklaştır"
 
-#: src/prefs/applicationFoldersDialog.js:637
+#: src/prefs/applicationFoldersDialog.js:638
 msgid "Choose what is blurred behind the folder popup"
 msgstr ""
 "Klasörün açılır penceresinin arkasında nelerin bulanıklaştırılacağını seçin"
 
-#: src/prefs/applicationFoldersDialog.js:641
+#: src/prefs/applicationFoldersDialog.js:642
 msgid "Highlight Items"
 msgstr "Öğeleri vurgula"
 
-#: src/prefs/applicationFoldersDialog.js:642
+#: src/prefs/applicationFoldersDialog.js:643
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr ""
 "Açılır pencerede uygulamaların üzerine gelince ve odaklanınca vurguyu göster"
 
-#: src/prefs/applicationFoldersDialog.js:646
+#: src/prefs/applicationFoldersDialog.js:647
 msgid "Popup Animation"
 msgstr "Açılır Pencere Animasyonu"
 
-#: src/prefs/applicationFoldersDialog.js:650
+#: src/prefs/applicationFoldersDialog.js:651
 #: src/prefs/windowPreviewDialog.js:142
 msgid "Open and Close Animation"
 msgstr "Açma ve Kapatma Animasyonu"
 
-#: src/prefs/applicationFoldersDialog.js:651
+#: src/prefs/applicationFoldersDialog.js:652
 msgid "Animation used when the folder popup opens and closes"
 msgstr "Klasörün açılır penceresi açılırken ve kapanırken kullanılan animasyon"
 
-#: src/prefs/applicationFoldersDialog.js:654
+#: src/prefs/applicationFoldersDialog.js:655
 #: src/prefs/windowPreviewDialog.js:147
 msgid "Fade"
 msgstr "Soldurma"
 
-#: src/prefs/applicationFoldersDialog.js:655
+#: src/prefs/applicationFoldersDialog.js:656
 #: src/prefs/applicationHoverAnimationDialog.js:75
 #: src/prefs/windowPreviewDialog.js:148 src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "Yakınlaştırma"
 
-#: src/prefs/applicationFoldersDialog.js:656
+#: src/prefs/applicationFoldersDialog.js:657
 #: src/prefs/windowPreviewDialog.js:149
 msgid "Slide"
 msgstr "Kaydırma"
 
-#: src/prefs/applicationFoldersDialog.js:657
+#: src/prefs/applicationFoldersDialog.js:658
 #: src/prefs/windowPreviewDialog.js:150
 msgid "Pop"
 msgstr "Belirme"
 
-#: src/prefs/applicationFoldersDialog.js:662
+#: src/prefs/applicationFoldersDialog.js:663
 #: src/prefs/windowPreviewDialog.js:155
 msgid "Animation Duration"
 msgstr "Animasyon Süresi"
 
-#: src/prefs/applicationFoldersDialog.js:663
+#: src/prefs/applicationFoldersDialog.js:664
 msgid "How long the folder popup takes to open and close"
 msgstr "Klasörün açılır penceresinin açılması ve kapanması ne kadar sürer"
 
-#: src/prefs/applicationFoldersDialog.js:670
+#: src/prefs/applicationFoldersDialog.js:671
 msgid "Hover Zoom"
 msgstr "Üzerine Gelince Yakınlaştır"
 
-#: src/prefs/applicationFoldersDialog.js:671
+#: src/prefs/applicationFoldersDialog.js:672
 msgid "Enlarge the application under the pointer"
 msgstr "İşaretçinin altındaki uygulamayı büyütür"
 
-#: src/prefs/applicationFoldersDialog.js:677
+#: src/prefs/applicationFoldersDialog.js:678
 msgid "Hover Zoom Size"
 msgstr "Üzerine Gelince Yakınlaştırma Boyutu"
 
-#: src/prefs/applicationFoldersDialog.js:678
+#: src/prefs/applicationFoldersDialog.js:679
 msgid "How much the application under the pointer is enlarged"
 msgstr "İşaretçinin altındaki uygulamanın ne kadar büyütüleceği"
 
-#: src/prefs/applicationFoldersDialog.js:684
+#: src/prefs/applicationFoldersDialog.js:685
 msgid "Hover Lift"
 msgstr "Üzerine Gelince Kaldır"
 
-#: src/prefs/applicationFoldersDialog.js:685
+#: src/prefs/applicationFoldersDialog.js:686
 msgid "Raise the application under the pointer"
 msgstr "İşaretçinin altındaki uygulamayı yükseltir"
 
-#: src/prefs/applicationFoldersDialog.js:691
+#: src/prefs/applicationFoldersDialog.js:692
 msgid "Hover Lift Height"
 msgstr "Üzerine Gelince Kaldırma Yüksekliği"
 
-#: src/prefs/applicationFoldersDialog.js:692
+#: src/prefs/applicationFoldersDialog.js:693
 msgid "How far the application under the pointer is raised"
 msgstr "İşaretçinin altındaki uygulamanın ne kadar yükseltileceği"
 
-#: src/prefs/applicationFoldersDialog.js:699
+#: src/prefs/applicationFoldersDialog.js:700
 msgid "Hover Animation Duration"
 msgstr "Üzerine Gelme Animasyonu Süresi"
 
-#: src/prefs/applicationFoldersDialog.js:700
+#: src/prefs/applicationFoldersDialog.js:701
 msgid "How long the hover animations take"
 msgstr "Üzerine gelme animasyonlarının süresi"
 
-#: src/prefs/applicationFoldersDialog.js:723 src/prefs/preferencesDialogs.js:32
+#: src/prefs/applicationFoldersDialog.js:724 src/prefs/preferencesDialogs.js:32
 #: src/prefs/preferencesDialogs.js:85 src/prefs/preferencesDialogs.js:233
 msgid "Reset"
 msgstr "Sıfırla"
 
-#: src/prefs/applicationFoldersDialog.js:726
+#: src/prefs/applicationFoldersDialog.js:727
 msgid "Reset Folder Settings"
 msgstr "Klasör Ayarlarını Sıfırla"
 
-#: src/prefs/applicationFoldersDialog.js:727
+#: src/prefs/applicationFoldersDialog.js:728
 msgid "Restore folder appearance and action defaults without removing folders"
 msgstr ""
 "Klasörleri kaldırmadan klasör görünümü ve eylem varsayılanlarını geri yükle"
 
-#: src/prefs/applicationFoldersDialog.js:730
+#: src/prefs/applicationFoldersDialog.js:731
 #: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:27
 msgid "Reset to Defaults"
 msgstr "Varsayılanlara Sıfırla"
@@ -1562,18 +1562,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "Bir uygulamaya tıklandığında gösterilen animasyonu seç"
 
 #: src/prefs/applicationInteractionGroup.js:227
-#: src/prefs/panelPreferenceRows.js:309
+#: src/prefs/panelPreferenceRows.js:325
 msgid "Switch Workspace"
 msgstr "Çalışma Alanını Değiştir"
 
 #: src/prefs/applicationInteractionGroup.js:231
-#: src/prefs/panelPreferenceRows.js:313
+#: src/prefs/panelPreferenceRows.js:329
 msgid "Cycle Windows"
 msgstr "Pencereler Arasında Geçiş Yap"
 
 #: src/prefs/applicationInteractionGroup.js:235
 #: src/prefs/applicationInteractionGroup.js:355
-#: src/prefs/panelPreferenceRows.js:321
+#: src/prefs/panelPreferenceRows.js:337
 msgid "Do Nothing"
 msgstr "Hiçbir Şey Yapma"
 
@@ -1582,7 +1582,7 @@ msgid "Scroll App/Icon Action"
 msgstr "Uygulama/Simge Kaydırma Eylemi"
 
 #: src/prefs/applicationInteractionGroup.js:262
-#: src/prefs/panelPreferenceRows.js:284
+#: src/prefs/panelPreferenceRows.js:300
 msgid "Scroll Delay"
 msgstr "Kaydırma Gecikmesi"
 
@@ -1776,51 +1776,51 @@ msgstr ""
 "Açık veya koyu tema rengi yerine seçilen bir renk kullan; açılır pencere "
 "arka planı gibi çizilir"
 
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:202
+#: src/prefs/classicHighlightDialog.js:221 src/prefs/windowPreviewDialog.js:203
 msgid "Blend the highlight color with a second color"
 msgstr "Vurgulama rengini ikinci bir renkle harmanla"
 
-#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:208
+#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:209
 msgid "Highlight Transparency"
 msgstr "Vurgulama Saydamlığı"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:209
+#: src/prefs/classicHighlightDialog.js:228 src/prefs/windowPreviewDialog.js:210
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr ""
 "Açılır pencerelerde olduğu gibi, seçilen rengin opaklığını bu miktar kadar "
 "düşürür"
 
-#: src/prefs/classicHighlightDialog.js:234
+#: src/prefs/classicHighlightDialog.js:235
 msgid "Custom Highlight Border"
 msgstr "Özel Vurgulama Kenarlığı"
 
-#: src/prefs/classicHighlightDialog.js:235
+#: src/prefs/classicHighlightDialog.js:236
 msgid "Use a chosen border color for the highlight"
 msgstr "Vurgulama için seçilen bir kenarlık rengi kullan"
 
-#: src/prefs/classicHighlightDialog.js:247
+#: src/prefs/classicHighlightDialog.js:248
 #: src/prefs/dynamicTransparencyDialog.js:96
-#: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
-#: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:101
-#: src/prefs/notificationBadgeDialog.js:110
+#: src/prefs/panelPreferenceRows.js:60 src/prefs/panelPreferenceRows.js:274
+#: src/prefs/popupAppearanceGroup.js:93 src/prefs/popupAppearanceGroup.js:102
+#: src/prefs/notificationBadgeDialog.js:111
 #: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "%0 opaktır ve %100 tamamen saydamdır"
 
-#: src/prefs/classicHighlightDialog.js:254
+#: src/prefs/classicHighlightDialog.js:255
 msgid "Highlight Blur"
 msgstr "Vurgulama Bulanıklığı"
 
-#: src/prefs/classicHighlightDialog.js:255
+#: src/prefs/classicHighlightDialog.js:256
 msgid "Blur the background behind the hover and focus highlights"
 msgstr ""
 "Üzerine gelme ve odak vurgularının arkasındaki arka planı bulanıklaştır"
 
-#: src/prefs/classicHighlightDialog.js:258
+#: src/prefs/classicHighlightDialog.js:259
 msgid "Blur Highlights"
 msgstr "Vurguları Bulanıklaştır"
 
-#: src/prefs/classicHighlightDialog.js:259
+#: src/prefs/classicHighlightDialog.js:260
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
@@ -1828,57 +1828,57 @@ msgstr ""
 "Her vurgunun arkasındaki alanı buzlu cam gibi göster. Yarı saydam bir vurgu "
 "rengiyle en iyi sonucu verir."
 
-#: src/prefs/classicHighlightDialog.js:268
+#: src/prefs/classicHighlightDialog.js:269
 msgid "Highlight Blur Amount"
 msgstr "Vurgulama Bulanıklık Miktarı"
 
-#: src/prefs/classicHighlightDialog.js:269 src/prefs/panelPreferenceRows.js:128
-#: src/prefs/notificationBadgeDialog.js:124
+#: src/prefs/classicHighlightDialog.js:270 src/prefs/panelPreferenceRows.js:130
+#: src/prefs/notificationBadgeDialog.js:125
 msgid "Higher values blur more"
 msgstr "Daha yüksek değerler daha fazla bulanıklaştırır"
 
-#: src/prefs/classicHighlightDialog.js:277
+#: src/prefs/classicHighlightDialog.js:278
 msgid "Hover Highlight"
 msgstr "Üzerine Gelme Vurgusu"
 
-#: src/prefs/classicHighlightDialog.js:278
+#: src/prefs/classicHighlightDialog.js:279
 msgid "Customize the hover and pressed highlight"
 msgstr "Üzerine gelme ve basılı vurgusunu özelleştir"
 
-#: src/prefs/classicHighlightDialog.js:282
+#: src/prefs/classicHighlightDialog.js:283
 msgid "Highlight Hovering Application Icons"
 msgstr "Üzerine Gelinen Uygulama Simgelerini Vurgula"
 
-#: src/prefs/classicHighlightDialog.js:287
+#: src/prefs/classicHighlightDialog.js:288
 msgid "Hover Highlight Strength"
 msgstr "Üzerine Gelme Vurgusu Yoğunluğu"
 
-#: src/prefs/classicHighlightDialog.js:288
+#: src/prefs/classicHighlightDialog.js:289
 msgid "Pressed Highlight Strength"
 msgstr "Basılı Tutma Vurgusu Yoğunluğu"
 
-#: src/prefs/classicHighlightDialog.js:297
-#: src/prefs/classicHighlightDialog.js:325
+#: src/prefs/classicHighlightDialog.js:298
+#: src/prefs/classicHighlightDialog.js:326
 msgid "100% is the normal highlight"
 msgstr "%100 normal vurgudur"
 
-#: src/prefs/classicHighlightDialog.js:306
+#: src/prefs/classicHighlightDialog.js:307
 msgid "Focused Application Highlight"
 msgstr "Odaklanmış Uygulama Vurgusu"
 
-#: src/prefs/classicHighlightDialog.js:307
+#: src/prefs/classicHighlightDialog.js:308
 msgid "Customize the highlight for the focused application"
 msgstr "Odaklanmış uygulama için vurguyu özelleştir"
 
-#: src/prefs/classicHighlightDialog.js:311
+#: src/prefs/classicHighlightDialog.js:312
 msgid "Highlight the Focused Application"
 msgstr "Odaklanmış Uygulamayı Vurgula"
 
-#: src/prefs/classicHighlightDialog.js:318
+#: src/prefs/classicHighlightDialog.js:319
 msgid "Use Icon Dominant Color"
 msgstr "Baskın Simge Rengini Kullan"
 
-#: src/prefs/classicHighlightDialog.js:324
+#: src/prefs/classicHighlightDialog.js:325
 msgid "Focus Highlight Strength"
 msgstr "Odak Vurgusu Yoğunluğu"
 
@@ -1993,7 +1993,7 @@ msgstr "Geçersiz biçim"
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:146
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:147
 msgid "Custom Font"
 msgstr "Özel Yazı Tipi"
 
@@ -2210,7 +2210,7 @@ msgctxt "font weight"
 msgid "Black"
 msgstr "Siyah"
 
-#: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:163
+#: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:164
 msgid "Font Size"
 msgstr "Yazı Tipi Boyutu"
 
@@ -2450,7 +2450,7 @@ msgid "Dock Dynamic Transparency Options"
 msgstr "Dock Dinamik Saydamlık Seçenekleri"
 
 #: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:293
-#: src/prefs/popupAppearanceGroup.js:115 src/prefs/popupAppearanceGroup.js:176
+#: src/prefs/popupAppearanceGroup.js:116 src/prefs/popupAppearanceGroup.js:177
 msgid "Blur"
 msgstr "Bulanıklık"
 
@@ -2513,7 +2513,7 @@ msgstr ""
 "değiştirin"
 
 #: src/prefs/dynamicTransparencyDialog.js:54
-#: src/prefs/panelPreferenceRows.js:85
+#: src/prefs/panelPreferenceRows.js:87
 msgid "Dynamic Transparency"
 msgstr "Dinamik Saydamlık"
 
@@ -3099,35 +3099,35 @@ msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr ""
 "Görev çubuğunun çalışma alanına bakan kenarı boyunca ince bir kenarlık göster"
 
-#: src/prefs/panelPreferenceRows.js:30
+#: src/prefs/panelPreferenceRows.js:32
 msgid "Follow System Theme"
 msgstr "Sistem Temasını İzle"
 
-#: src/prefs/panelPreferenceRows.js:37
+#: src/prefs/panelPreferenceRows.js:39
 msgid "Choose the colour scheme when system matching is off"
 msgstr "Sistem eşleştirmesi kapalıyken renk şemasını seç"
 
-#: src/prefs/panelPreferenceRows.js:39 src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/panelPreferenceRows.js:41 src/prefs/startMenuAppearanceGroup.js:30
 msgid "Light"
 msgstr "Açık"
 
-#: src/prefs/panelPreferenceRows.js:40 src/prefs/startMenuAppearanceGroup.js:29
+#: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:29
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/prefs/panelPreferenceRows.js:59
+#: src/prefs/panelPreferenceRows.js:61
 msgid "Adjust transparency according to the selected window state"
 msgstr "Saydamlığı seçilen pencere durumuna göre ayarla"
 
-#: src/prefs/panelPreferenceRows.js:62
+#: src/prefs/panelPreferenceRows.js:64
 msgid "Enable Transparency"
 msgstr "Saydamlığı Etkinleştir"
 
-#: src/prefs/panelPreferenceRows.js:107
+#: src/prefs/panelPreferenceRows.js:109
 msgid "Native Blur"
 msgstr "Yerel Bulanıklık"
 
-#: src/prefs/panelPreferenceRows.js:109
+#: src/prefs/panelPreferenceRows.js:111
 msgid ""
 "Blur the background behind the Dock without Blur My Shell. Visible only when "
 "transparency is enabled."
@@ -3135,7 +3135,7 @@ msgstr ""
 "Dock'un arkasındaki arka planı Blur My Shell olmadan bulanıklaştırır. "
 "Yalnızca saydamlık etkinken görünür."
 
-#: src/prefs/panelPreferenceRows.js:110
+#: src/prefs/panelPreferenceRows.js:112
 msgid ""
 "Blur the background behind the taskbar without Blur My Shell. Visible only "
 "when transparency is enabled."
@@ -3143,55 +3143,59 @@ msgstr ""
 "Görev çubuğunun arkasındaki arka planı Blur My Shell olmadan "
 "bulanıklaştırır. Yalnızca saydamlık etkinken görünür."
 
-#: src/prefs/panelPreferenceRows.js:117 src/prefs/popupAppearanceGroup.js:52
+#: src/prefs/panelPreferenceRows.js:119 src/prefs/popupAppearanceGroup.js:53
 msgid "Blur Mode"
 msgstr "Bulanıklık Modu"
 
-#: src/prefs/panelPreferenceRows.js:118 src/prefs/popupAppearanceGroup.js:121
+#: src/prefs/panelPreferenceRows.js:120 src/prefs/popupAppearanceGroup.js:122
 msgid "Static blur is computed once and uses the least resources."
 msgstr "Statik bulanıklık bir kez hesaplanır ve en az kaynağı kullanır."
 
-#: src/prefs/panelPreferenceRows.js:120 src/prefs/popupAppearanceGroup.js:55
+#: src/prefs/panelPreferenceRows.js:122 src/prefs/popupAppearanceGroup.js:56
 msgid "Static (wallpaper only)"
 msgstr "Statik (yalnızca duvar kâğıdı)"
 
-#: src/prefs/panelPreferenceRows.js:121 src/prefs/popupAppearanceGroup.js:56
+#: src/prefs/panelPreferenceRows.js:123 src/prefs/popupAppearanceGroup.js:57
 msgid "Dynamic (windows behind too)"
 msgstr "Dinamik (arkadaki pencereler de)"
 
-#: src/prefs/panelPreferenceRows.js:127 src/prefs/popupAppearanceGroup.js:61
+#: src/prefs/panelPreferenceRows.js:129 src/prefs/popupAppearanceGroup.js:62
 msgid "Blur Amount"
 msgstr "Bulanıklık Miktarı"
 
-#: src/prefs/panelPreferenceRows.js:166
+#: src/prefs/panelPreferenceRows.js:168
+msgid "Swap the background and gradient colors"
+msgstr "Arka plan ve geçiş renklerini değiştir"
+
+#: src/prefs/panelPreferenceRows.js:181
 msgid "Choose how the gradient flows"
 msgstr "Degradenin nasıl akacağını seç"
 
-#: src/prefs/panelPreferenceRows.js:168
+#: src/prefs/panelPreferenceRows.js:183
 msgid "Vertical"
 msgstr "Dikey"
 
-#: src/prefs/panelPreferenceRows.js:169
+#: src/prefs/panelPreferenceRows.js:184
 msgid "Horizontal"
 msgstr "Yatay"
 
-#: src/prefs/panelPreferenceRows.js:192 src/prefs/popupAppearanceGroup.js:148
+#: src/prefs/panelPreferenceRows.js:207 src/prefs/popupAppearanceGroup.js:149
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "Açık veya koyu tema rengi yerine seçilen bir renk kullan"
 
-#: src/prefs/panelPreferenceRows.js:218
+#: src/prefs/panelPreferenceRows.js:234
 msgid "White"
 msgstr "Beyaz"
 
-#: src/prefs/panelPreferenceRows.js:219
+#: src/prefs/panelPreferenceRows.js:235
 msgid "Black"
 msgstr "Siyah"
 
-#: src/prefs/panelPreferenceRows.js:240
+#: src/prefs/panelPreferenceRows.js:256
 msgid "Borders"
 msgstr "Kenarlıklar"
 
-#: src/prefs/panelPreferenceRows.js:241
+#: src/prefs/panelPreferenceRows.js:257
 msgid ""
 "Choose whether to show a border in the current theme, and its color and "
 "transparency"
@@ -3199,20 +3203,20 @@ msgstr ""
 "Geçerli temada kenarlık gösterilip gösterilmeyeceğini, rengini ve "
 "saydamlığını seç"
 
-#: src/prefs/panelPreferenceRows.js:244
-#: src/prefs/notificationBadgeDialog.js:131
+#: src/prefs/panelPreferenceRows.js:260
+#: src/prefs/notificationBadgeDialog.js:132
 msgid "Show Border"
 msgstr "Kenarlığı Göster"
 
-#: src/prefs/panelPreferenceRows.js:277
+#: src/prefs/panelPreferenceRows.js:293
 msgid "Scroll Action"
 msgstr "Kaydırma Eylemi"
 
-#: src/prefs/panelPreferenceRows.js:292
+#: src/prefs/panelPreferenceRows.js:308
 msgid "Ignore Natural Scrolling"
 msgstr "Doğal Kaydırmayı Yok Say"
 
-#: src/prefs/panelPreferenceRows.js:293
+#: src/prefs/panelPreferenceRows.js:309
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -3220,19 +3224,19 @@ msgstr ""
 "Görev çubuğunda, Dock'ta, pencere önizlemelerinde, ses simgesinde ve Hızlı "
 "Ayarlar kaydırıcılarında geleneksel kaydırmayı kullan"
 
-#: src/prefs/panelPreferenceRows.js:317
+#: src/prefs/panelPreferenceRows.js:333
 msgid "Change Volume"
 msgstr "Sesi Değiştir"
 
-#: src/prefs/popupAppearanceGroup.js:62
+#: src/prefs/popupAppearanceGroup.js:63
 msgid "Blur strength in pixels"
 msgstr "Piksel cinsinden bulanıklık gücü"
 
-#: src/prefs/popupAppearanceGroup.js:75
+#: src/prefs/popupAppearanceGroup.js:76
 msgid "Menus and Popups"
 msgstr "Menüler ve Açılır Pencereler"
 
-#: src/prefs/popupAppearanceGroup.js:76
+#: src/prefs/popupAppearanceGroup.js:77
 msgid ""
 "Background, border and blur of the folder popup, clock, system menu, tray "
 "icon arrow, folder menu, Start menu and window previews. Right-click menus "
@@ -3244,44 +3248,44 @@ msgstr ""
 "kendi görünümlerini korur. Her açılır pencere bunu kendi seçeneklerinde "
 "geçersiz kılabilir."
 
-#: src/prefs/popupAppearanceGroup.js:80
+#: src/prefs/popupAppearanceGroup.js:81
 msgid "Custom Style"
 msgstr "Özel Stil"
 
-#: src/prefs/popupAppearanceGroup.js:105
+#: src/prefs/popupAppearanceGroup.js:106
 msgid "Used while menus and popups have a light theme"
 msgstr "Menüler ve açılır pencereler açık temadayken kullanılır"
 
-#: src/prefs/popupAppearanceGroup.js:106
+#: src/prefs/popupAppearanceGroup.js:107
 msgid "Used while menus and popups have a dark theme"
 msgstr "Menüler ve açılır pencereler koyu temadayken kullanılır"
 
-#: src/prefs/popupAppearanceGroup.js:112
+#: src/prefs/popupAppearanceGroup.js:113
 msgid "Blur the content behind menus and popups that use a custom style"
 msgstr ""
 "Özel stil kullanan menülerin ve açılır pencerelerin arkasındaki içeriği "
 "bulanıklaştır"
 
-#: src/prefs/popupAppearanceGroup.js:128
+#: src/prefs/popupAppearanceGroup.js:129
 #: src/prefs/startMenuAppearanceGroup.js:55
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr ""
 "Bu seçeneği kullanmak için Blur My Shell açılır pencere bulanıklığını devre "
 "dışı bırak"
 
-#: src/prefs/popupAppearanceGroup.js:142
+#: src/prefs/popupAppearanceGroup.js:143
 msgid "Override Menus and Popups Style"
 msgstr "Menüler ve Açılır Pencereler Stilini Geçersiz Kıl"
 
-#: src/prefs/popupAppearanceGroup.js:147
+#: src/prefs/popupAppearanceGroup.js:148
 msgid "Custom Background Color"
 msgstr "Özel Arka Plan Rengi"
 
-#: src/prefs/popupAppearanceGroup.js:162
+#: src/prefs/popupAppearanceGroup.js:163
 msgid "Custom Border Color"
 msgstr "Özel Kenarlık Rengi"
 
-#: src/prefs/popupAppearanceGroup.js:163
+#: src/prefs/popupAppearanceGroup.js:164
 msgid "Use a chosen color instead of the light or dark theme border"
 msgstr "Açık veya koyu temanın kenarlığı yerine seçilen bir rengi kullanır"
 
@@ -3954,52 +3958,52 @@ msgstr "Alt Orta"
 msgid "Background"
 msgstr "Arka Plan"
 
-#: src/prefs/notificationBadgeDialog.js:116
+#: src/prefs/notificationBadgeDialog.js:117
 msgid "Blur Background"
 msgstr "Arka Planı Bulanıklaştır"
 
-#: src/prefs/notificationBadgeDialog.js:117
+#: src/prefs/notificationBadgeDialog.js:118
 msgid "Visible only while the badge background is translucent"
 msgstr "Yalnızca rozet arka planı yarı saydamken görünür"
 
-#: src/prefs/notificationBadgeDialog.js:123
+#: src/prefs/notificationBadgeDialog.js:124
 msgid "Blur Radius"
 msgstr "Bulanıklık Yarıçapı"
 
-#: src/prefs/notificationBadgeDialog.js:129
+#: src/prefs/notificationBadgeDialog.js:130
 #: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "Kenarlık"
 
-#: src/prefs/notificationBadgeDialog.js:140
+#: src/prefs/notificationBadgeDialog.js:141
 msgid "Text"
 msgstr "Metin"
 
-#: src/prefs/notificationBadgeDialog.js:143
+#: src/prefs/notificationBadgeDialog.js:144
 msgid "Text Color"
 msgstr "Metin Rengi"
 
-#: src/prefs/notificationBadgeDialog.js:157
+#: src/prefs/notificationBadgeDialog.js:158
 msgid "Custom Font Size"
 msgstr "Özel Yazı Tipi Boyutu"
 
-#: src/prefs/notificationBadgeDialog.js:164
+#: src/prefs/notificationBadgeDialog.js:165
 msgid "Font size in pixels at 100% badge size"
 msgstr "%100 rozet boyutunda yazı tipi boyutu (piksel)"
 
-#: src/prefs/notificationBadgeDialog.js:170
+#: src/prefs/notificationBadgeDialog.js:171
 msgid "Hidden Applications"
 msgstr "Gizlenen Uygulamalar"
 
-#: src/prefs/notificationBadgeDialog.js:171
+#: src/prefs/notificationBadgeDialog.js:172
 msgid "Applications that never show a notification badge"
 msgstr "Bildirim rozeti hiç gösterilmeyen uygulamalar"
 
-#: src/prefs/notificationBadgeDialog.js:182
+#: src/prefs/notificationBadgeDialog.js:183
 msgid "No applications have hidden badges"
 msgstr "Hiçbir uygulamanın rozeti gizlenmemiş"
 
-#: src/prefs/notificationBadgeDialog.js:203
+#: src/prefs/notificationBadgeDialog.js:204
 msgid "Show Badge Again"
 msgstr "Rozeti Yeniden Göster"
 
@@ -5153,36 +5157,36 @@ msgid "Use a chosen color for hovered and focused window previews"
 msgstr ""
 "Üzerine gelinen ve odaktaki pencere önizlemeleri için seçilen bir renk kullan"
 
-#: src/prefs/windowPreviewDialog.js:216
+#: src/prefs/windowPreviewDialog.js:217
 msgid "Window Peeking"
 msgstr "Pencere Gözetleme"
 
-#: src/prefs/windowPreviewDialog.js:217
+#: src/prefs/windowPreviewDialog.js:218
 msgid "Show a window above other windows while hovering its preview"
 msgstr ""
 "Önizlemesinin üzerine gelindiğinde pencereyi diğerlerinin üstünde göster"
 
-#: src/prefs/windowPreviewDialog.js:221
+#: src/prefs/windowPreviewDialog.js:222
 msgid "Enable Window Peeking"
 msgstr "Pencere Gözetlemeyi Etkinleştir"
 
-#: src/prefs/windowPreviewDialog.js:222
+#: src/prefs/windowPreviewDialog.js:223
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Üzerine gelinen pencereyi geçici olarak öne getir"
 
-#: src/prefs/windowPreviewDialog.js:230
+#: src/prefs/windowPreviewDialog.js:231
 msgid "Time Before Peeking"
 msgstr "Gözetlemeden Önceki Süre"
 
-#: src/prefs/windowPreviewDialog.js:231
+#: src/prefs/windowPreviewDialog.js:232
 msgid "Delay in milliseconds before peeking"
 msgstr "Gözetlemeden önceki gecikme (milisaniye)"
 
-#: src/prefs/windowPreviewDialog.js:244
+#: src/prefs/windowPreviewDialog.js:245
 msgid "Other Window Transparency"
 msgstr "Diğer Pencerelerin Saydamlığı"
 
-#: src/prefs/windowPreviewDialog.js:245
+#: src/prefs/windowPreviewDialog.js:246
 msgid "How see-through other windows are while peeking"
 msgstr "Önizleme sırasında diğer pencerelerin ne kadar saydam olduğu"
 

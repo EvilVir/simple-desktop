@@ -538,6 +538,7 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     }, connectSettings);
     addGradientExpanderRow(iconGroup, themedSettings, connectSettings, {
         enabledKey: 'app-folder-icon-gradient-enabled',
+        startKey: 'app-folder-icon-background-color',
         colorKey: 'app-folder-icon-gradient-color',
         directionKey: 'app-folder-icon-gradient-direction',
         title: _('Use Gradient'),

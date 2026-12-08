@@ -26,6 +26,7 @@ function addExpander(group, settings, connectSettings, {title, subtitle, key}) {
 function addGradientRows(rows, settings, connectSettings, prefix) {
     addGradientExpanderRow(rows, settings, connectSettings, {
         enabledKey: `${prefix}-gradient-enabled`,
+        startKey: `${prefix}-color`,
         colorKey: `${prefix}-gradient-color`,
         directionKey: `${prefix}-gradient-direction`,
         title: _('Use Gradient'),

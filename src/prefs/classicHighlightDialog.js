@@ -214,6 +214,7 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
         addGradientExpanderRow(colorRows, settings, connectSettings, {
             enabledKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
+            startKey: HIGHLIGHT_APPEARANCE_SETTINGS.color,
             colorKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor,
             directionKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection,
             title: _('Use Gradient'),

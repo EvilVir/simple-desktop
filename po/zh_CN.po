@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:23+0100\n"
+"POT-Creation-Date: 2026-12-09 00:26+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -310,7 +310,7 @@ msgid "Hide Delay"
 msgstr "隐藏延迟"
 
 #: src/prefs/applicationFoldersDialog.js:128
-#: src/prefs/applicationFoldersDialog.js:583
+#: src/prefs/applicationFoldersDialog.js:584
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr "网格"
@@ -581,7 +581,7 @@ msgid ""
 msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示方式"
 
 #: src/prefs/applicationFoldersDialog.js:503
-#: src/prefs/applicationFoldersDialog.js:653
+#: src/prefs/applicationFoldersDialog.js:654
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
 #: src/prefs/windowPreviewDialog.js:146 src/prefs/windowAttentionDialog.js:87
@@ -597,7 +597,7 @@ msgid "Grayscale"
 msgstr "灰度"
 
 #: src/prefs/applicationFoldersDialog.js:506
-#: src/prefs/panelAppearancePage.js:276 src/prefs/panelPreferenceRows.js:71
+#: src/prefs/panelAppearancePage.js:276 src/prefs/panelPreferenceRows.js:73
 msgid "Transparency"
 msgstr "透明度"
 
@@ -618,264 +618,264 @@ msgid "Put the most recently used running app in front"
 msgstr "将最近使用的运行中应用置于最前"
 
 #: src/prefs/applicationFoldersDialog.js:537
-#: src/prefs/popupAppearanceGroup.js:86 src/prefs/popupAppearanceGroup.js:153
+#: src/prefs/popupAppearanceGroup.js:87 src/prefs/popupAppearanceGroup.js:154
 #: src/prefs/notificationBadgeDialog.js:96
 msgid "Background Color"
 msgstr "背景颜色"
 
-#: src/prefs/applicationFoldersDialog.js:543
-#: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
-#: src/prefs/notificationBadgeDialog.js:102
-#: src/prefs/windowPreviewDialog.js:201
+#: src/prefs/applicationFoldersDialog.js:544
+#: src/prefs/classicHighlightDialog.js:220 src/prefs/popupAppearanceGroup.js:32
+#: src/prefs/notificationBadgeDialog.js:103
+#: src/prefs/windowPreviewDialog.js:202
 msgid "Use Gradient"
 msgstr "使用渐变"
 
-#: src/prefs/applicationFoldersDialog.js:544
-#: src/prefs/popupAppearanceGroup.js:32
-#: src/prefs/notificationBadgeDialog.js:103
+#: src/prefs/applicationFoldersDialog.js:545
+#: src/prefs/popupAppearanceGroup.js:33
+#: src/prefs/notificationBadgeDialog.js:104
 msgid "Blend the background color with a second color"
 msgstr "将背景颜色与第二种颜色混合"
-
-#: src/prefs/applicationFoldersDialog.js:545
-#: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
-#: src/prefs/notificationBadgeDialog.js:104
-#: src/prefs/windowPreviewDialog.js:203
-msgid "Gradient Color"
-msgstr "渐变颜色"
 
 #: src/prefs/applicationFoldersDialog.js:546
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:105
 #: src/prefs/windowPreviewDialog.js:204
+msgid "Gradient Color"
+msgstr "渐变颜色"
+
+#: src/prefs/applicationFoldersDialog.js:547
+#: src/prefs/classicHighlightDialog.js:223 src/prefs/popupAppearanceGroup.js:35
+#: src/prefs/notificationBadgeDialog.js:106
+#: src/prefs/windowPreviewDialog.js:205
 msgid "Gradient Direction"
 msgstr "渐变方向"
 
-#: src/prefs/applicationFoldersDialog.js:550
-#: src/prefs/popupAppearanceGroup.js:91 src/prefs/popupAppearanceGroup.js:158
-#: src/prefs/notificationBadgeDialog.js:109
+#: src/prefs/applicationFoldersDialog.js:551
+#: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:159
+#: src/prefs/notificationBadgeDialog.js:110
 msgid "Background Transparency"
 msgstr "背景透明度"
 
-#: src/prefs/applicationFoldersDialog.js:551
+#: src/prefs/applicationFoldersDialog.js:552
 msgid "How see-through the folder icon background is"
 msgstr "文件夹图标背景的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:558
-#: src/prefs/classicHighlightDialog.js:242 src/prefs/panelPreferenceRows.js:252
-#: src/prefs/popupAppearanceGroup.js:96 src/prefs/popupAppearanceGroup.js:168
-#: src/prefs/notificationBadgeDialog.js:137
+#: src/prefs/applicationFoldersDialog.js:559
+#: src/prefs/classicHighlightDialog.js:243 src/prefs/panelPreferenceRows.js:268
+#: src/prefs/popupAppearanceGroup.js:97 src/prefs/popupAppearanceGroup.js:169
+#: src/prefs/notificationBadgeDialog.js:138
 msgid "Border Color"
 msgstr "边框颜色"
 
-#: src/prefs/applicationFoldersDialog.js:562
-#: src/prefs/classicHighlightDialog.js:246 src/prefs/panelPreferenceRows.js:257
-#: src/prefs/popupAppearanceGroup.js:100 src/prefs/popupAppearanceGroup.js:172
+#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/classicHighlightDialog.js:247 src/prefs/panelPreferenceRows.js:273
+#: src/prefs/popupAppearanceGroup.js:101 src/prefs/popupAppearanceGroup.js:173
 msgid "Border Transparency"
 msgstr "边框透明度"
 
-#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/applicationFoldersDialog.js:564
 msgid "How see-through the folder icon border is"
 msgstr "文件夹图标边框的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:571
+#: src/prefs/applicationFoldersDialog.js:572
 msgid "Keep Folder Highlighted"
 msgstr "保持文件夹高亮"
 
-#: src/prefs/applicationFoldersDialog.js:572
+#: src/prefs/applicationFoldersDialog.js:573
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "在文件夹的弹出窗口打开时保持其图标高亮"
 
-#: src/prefs/applicationFoldersDialog.js:576
+#: src/prefs/applicationFoldersDialog.js:577
 msgid "Popup Layout"
 msgstr "弹出窗口布局"
 
-#: src/prefs/applicationFoldersDialog.js:580
+#: src/prefs/applicationFoldersDialog.js:581
 msgid "Layout"
 msgstr "布局"
 
-#: src/prefs/applicationFoldersDialog.js:581
+#: src/prefs/applicationFoldersDialog.js:582
 msgid "How applications are arranged in the folder popup"
 msgstr "应用在文件夹弹出窗口中的排列方式"
 
-#: src/prefs/applicationFoldersDialog.js:584
+#: src/prefs/applicationFoldersDialog.js:585
 msgid "List"
 msgstr "列表"
 
-#: src/prefs/applicationFoldersDialog.js:589
+#: src/prefs/applicationFoldersDialog.js:590
 msgid "Grid Columns"
 msgstr "网格列数"
 
-#: src/prefs/applicationFoldersDialog.js:590
+#: src/prefs/applicationFoldersDialog.js:591
 msgid "Number of columns in the grid layout, 0 for automatic"
 msgstr "网格布局中的列数，0 表示自动"
 
-#: src/prefs/applicationFoldersDialog.js:593 src/prefs/appGridGroup.js:23
+#: src/prefs/applicationFoldersDialog.js:594 src/prefs/appGridGroup.js:23
 msgid "Automatic"
 msgstr "自动"
 
-#: src/prefs/applicationFoldersDialog.js:603
+#: src/prefs/applicationFoldersDialog.js:604
 #: src/prefs/applicationIconsGroup.js:84 src/prefs/defaultPanelIconSizing.js:39
 msgid "Icon Size"
 msgstr "图标尺寸"
 
-#: src/prefs/applicationFoldersDialog.js:604
+#: src/prefs/applicationFoldersDialog.js:605
 msgid "Size of the applications compared to the panel icons"
 msgstr "应用程序相对于面板图标的大小"
 
-#: src/prefs/applicationFoldersDialog.js:611
+#: src/prefs/applicationFoldersDialog.js:612
 #: src/prefs/windowPreviewDialog.js:119
 msgid "Distance From Icon"
 msgstr "与图标的距离"
 
-#: src/prefs/applicationFoldersDialog.js:612
+#: src/prefs/applicationFoldersDialog.js:613
 msgid "Space between the folder icon and its popup"
 msgstr "文件夹图标与其弹出窗口之间的间距"
 
-#: src/prefs/applicationFoldersDialog.js:619
+#: src/prefs/applicationFoldersDialog.js:620
 msgid "Show App Names"
 msgstr "显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:620
+#: src/prefs/applicationFoldersDialog.js:621
 msgid "Show the application names next to their icons"
 msgstr "在图标旁显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:624
+#: src/prefs/applicationFoldersDialog.js:625
 msgid "Show Folder Name"
 msgstr "显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:625
+#: src/prefs/applicationFoldersDialog.js:626
 msgid "Show the folder name at the top of the popup"
 msgstr "在弹出窗口顶部显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:629
+#: src/prefs/applicationFoldersDialog.js:630
 msgid "Popup Appearance"
 msgstr "弹出窗口外观"
 
-#: src/prefs/applicationFoldersDialog.js:633
+#: src/prefs/applicationFoldersDialog.js:634
 msgid "Give the folder popup its own background, border and blur"
 msgstr "为文件夹弹出窗口使用独立的背景、边框和模糊"
 
-#: src/prefs/applicationFoldersDialog.js:634
+#: src/prefs/applicationFoldersDialog.js:635
 msgid "How see-through the folder popup is"
 msgstr "文件夹弹出窗口的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:635
+#: src/prefs/applicationFoldersDialog.js:636
 msgid "How see-through the folder popup border is"
 msgstr "文件夹弹出窗口边框的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:636
+#: src/prefs/applicationFoldersDialog.js:637
 msgid "Blur the content behind the folder popup"
 msgstr "模糊文件夹弹出窗口后方的内容"
 
-#: src/prefs/applicationFoldersDialog.js:637
+#: src/prefs/applicationFoldersDialog.js:638
 msgid "Choose what is blurred behind the folder popup"
 msgstr "选择文件夹弹出窗口后方模糊的内容"
 
-#: src/prefs/applicationFoldersDialog.js:641
+#: src/prefs/applicationFoldersDialog.js:642
 msgid "Highlight Items"
 msgstr "高亮项目"
 
-#: src/prefs/applicationFoldersDialog.js:642
+#: src/prefs/applicationFoldersDialog.js:643
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr "在弹出窗口中的应用上显示悬停和焦点高亮"
 
-#: src/prefs/applicationFoldersDialog.js:646
+#: src/prefs/applicationFoldersDialog.js:647
 msgid "Popup Animation"
 msgstr "弹出窗口动画"
 
-#: src/prefs/applicationFoldersDialog.js:650
+#: src/prefs/applicationFoldersDialog.js:651
 #: src/prefs/windowPreviewDialog.js:142
 msgid "Open and Close Animation"
 msgstr "打开和关闭动画"
 
-#: src/prefs/applicationFoldersDialog.js:651
+#: src/prefs/applicationFoldersDialog.js:652
 msgid "Animation used when the folder popup opens and closes"
 msgstr "文件夹弹出窗口打开和关闭时使用的动画"
 
-#: src/prefs/applicationFoldersDialog.js:654
+#: src/prefs/applicationFoldersDialog.js:655
 #: src/prefs/windowPreviewDialog.js:147
 msgid "Fade"
 msgstr "淡入淡出"
 
-#: src/prefs/applicationFoldersDialog.js:655
+#: src/prefs/applicationFoldersDialog.js:656
 #: src/prefs/applicationHoverAnimationDialog.js:75
 #: src/prefs/windowPreviewDialog.js:148 src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "缩放"
 
-#: src/prefs/applicationFoldersDialog.js:656
+#: src/prefs/applicationFoldersDialog.js:657
 #: src/prefs/windowPreviewDialog.js:149
 msgid "Slide"
 msgstr "滑动"
 
-#: src/prefs/applicationFoldersDialog.js:657
+#: src/prefs/applicationFoldersDialog.js:658
 #: src/prefs/windowPreviewDialog.js:150
 msgid "Pop"
 msgstr "弹出"
 
-#: src/prefs/applicationFoldersDialog.js:662
+#: src/prefs/applicationFoldersDialog.js:663
 #: src/prefs/windowPreviewDialog.js:155
 msgid "Animation Duration"
 msgstr "动画时长"
 
-#: src/prefs/applicationFoldersDialog.js:663
+#: src/prefs/applicationFoldersDialog.js:664
 msgid "How long the folder popup takes to open and close"
 msgstr "文件夹弹出窗口打开和关闭所需的时间"
 
-#: src/prefs/applicationFoldersDialog.js:670
+#: src/prefs/applicationFoldersDialog.js:671
 msgid "Hover Zoom"
 msgstr "悬停缩放"
 
-#: src/prefs/applicationFoldersDialog.js:671
+#: src/prefs/applicationFoldersDialog.js:672
 msgid "Enlarge the application under the pointer"
 msgstr "放大指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:677
+#: src/prefs/applicationFoldersDialog.js:678
 msgid "Hover Zoom Size"
 msgstr "悬停缩放大小"
 
-#: src/prefs/applicationFoldersDialog.js:678
+#: src/prefs/applicationFoldersDialog.js:679
 msgid "How much the application under the pointer is enlarged"
 msgstr "指针下方的应用放大的程度"
 
-#: src/prefs/applicationFoldersDialog.js:684
+#: src/prefs/applicationFoldersDialog.js:685
 msgid "Hover Lift"
 msgstr "悬停抬升"
 
-#: src/prefs/applicationFoldersDialog.js:685
+#: src/prefs/applicationFoldersDialog.js:686
 msgid "Raise the application under the pointer"
 msgstr "抬起指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:691
+#: src/prefs/applicationFoldersDialog.js:692
 msgid "Hover Lift Height"
 msgstr "悬停抬升高度"
 
-#: src/prefs/applicationFoldersDialog.js:692
+#: src/prefs/applicationFoldersDialog.js:693
 msgid "How far the application under the pointer is raised"
 msgstr "指针下方的应用上浮的距离"
 
-#: src/prefs/applicationFoldersDialog.js:699
+#: src/prefs/applicationFoldersDialog.js:700
 msgid "Hover Animation Duration"
 msgstr "悬停动画时长"
 
-#: src/prefs/applicationFoldersDialog.js:700
+#: src/prefs/applicationFoldersDialog.js:701
 msgid "How long the hover animations take"
 msgstr "悬停动画的持续时间"
 
-#: src/prefs/applicationFoldersDialog.js:723 src/prefs/preferencesDialogs.js:32
+#: src/prefs/applicationFoldersDialog.js:724 src/prefs/preferencesDialogs.js:32
 #: src/prefs/preferencesDialogs.js:85 src/prefs/preferencesDialogs.js:233
 msgid "Reset"
 msgstr "重置"
 
-#: src/prefs/applicationFoldersDialog.js:726
+#: src/prefs/applicationFoldersDialog.js:727
 msgid "Reset Folder Settings"
 msgstr "重置文件夹设置"
 
-#: src/prefs/applicationFoldersDialog.js:727
+#: src/prefs/applicationFoldersDialog.js:728
 msgid "Restore folder appearance and action defaults without removing folders"
 msgstr "恢复文件夹外观和操作的默认设置，且不移除文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:730
+#: src/prefs/applicationFoldersDialog.js:731
 #: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:27
 msgid "Reset to Defaults"
 msgstr "恢复默认设置"
@@ -1520,18 +1520,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "选择点击应用时显示的动画"
 
 #: src/prefs/applicationInteractionGroup.js:227
-#: src/prefs/panelPreferenceRows.js:309
+#: src/prefs/panelPreferenceRows.js:325
 msgid "Switch Workspace"
 msgstr "切换工作区"
 
 #: src/prefs/applicationInteractionGroup.js:231
-#: src/prefs/panelPreferenceRows.js:313
+#: src/prefs/panelPreferenceRows.js:329
 msgid "Cycle Windows"
 msgstr "循环切换窗口"
 
 #: src/prefs/applicationInteractionGroup.js:235
 #: src/prefs/applicationInteractionGroup.js:355
-#: src/prefs/panelPreferenceRows.js:321
+#: src/prefs/panelPreferenceRows.js:337
 msgid "Do Nothing"
 msgstr "不执行操作"
 
@@ -1540,7 +1540,7 @@ msgid "Scroll App/Icon Action"
 msgstr "应用/图标滚动操作"
 
 #: src/prefs/applicationInteractionGroup.js:262
-#: src/prefs/panelPreferenceRows.js:284
+#: src/prefs/panelPreferenceRows.js:300
 msgid "Scroll Delay"
 msgstr "滚动延迟"
 
@@ -1728,104 +1728,104 @@ msgid ""
 "popup background"
 msgstr "使用选定的颜色，而不是浅色或深色的主题颜色，绘制方式与弹出窗口背景相同"
 
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:202
+#: src/prefs/classicHighlightDialog.js:221 src/prefs/windowPreviewDialog.js:203
 msgid "Blend the highlight color with a second color"
 msgstr "将高亮颜色与第二种颜色混合"
 
-#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:208
+#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:209
 msgid "Highlight Transparency"
 msgstr "高亮透明度"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:209
+#: src/prefs/classicHighlightDialog.js:228 src/prefs/windowPreviewDialog.js:210
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr "按此数值降低所选颜色的不透明度，与弹出窗口一致"
 
-#: src/prefs/classicHighlightDialog.js:234
+#: src/prefs/classicHighlightDialog.js:235
 msgid "Custom Highlight Border"
 msgstr "自定义高亮边框"
 
-#: src/prefs/classicHighlightDialog.js:235
+#: src/prefs/classicHighlightDialog.js:236
 msgid "Use a chosen border color for the highlight"
 msgstr "为高亮使用所选的边框颜色"
 
-#: src/prefs/classicHighlightDialog.js:247
+#: src/prefs/classicHighlightDialog.js:248
 #: src/prefs/dynamicTransparencyDialog.js:96
-#: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
-#: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:101
-#: src/prefs/notificationBadgeDialog.js:110
+#: src/prefs/panelPreferenceRows.js:60 src/prefs/panelPreferenceRows.js:274
+#: src/prefs/popupAppearanceGroup.js:93 src/prefs/popupAppearanceGroup.js:102
+#: src/prefs/notificationBadgeDialog.js:111
 #: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0% 为不透明，100% 为完全透明"
 
-#: src/prefs/classicHighlightDialog.js:254
+#: src/prefs/classicHighlightDialog.js:255
 msgid "Highlight Blur"
 msgstr "高亮模糊"
 
-#: src/prefs/classicHighlightDialog.js:255
+#: src/prefs/classicHighlightDialog.js:256
 msgid "Blur the background behind the hover and focus highlights"
 msgstr "模糊悬停和焦点高亮后面的背景"
 
-#: src/prefs/classicHighlightDialog.js:258
+#: src/prefs/classicHighlightDialog.js:259
 msgid "Blur Highlights"
 msgstr "模糊高亮"
 
-#: src/prefs/classicHighlightDialog.js:259
+#: src/prefs/classicHighlightDialog.js:260
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
 msgstr "为每个高亮后面的区域添加磨砂效果。搭配半透明的高亮颜色效果最佳。"
 
-#: src/prefs/classicHighlightDialog.js:268
+#: src/prefs/classicHighlightDialog.js:269
 msgid "Highlight Blur Amount"
 msgstr "高亮模糊程度"
 
-#: src/prefs/classicHighlightDialog.js:269 src/prefs/panelPreferenceRows.js:128
-#: src/prefs/notificationBadgeDialog.js:124
+#: src/prefs/classicHighlightDialog.js:270 src/prefs/panelPreferenceRows.js:130
+#: src/prefs/notificationBadgeDialog.js:125
 msgid "Higher values blur more"
 msgstr "值越大越模糊"
 
-#: src/prefs/classicHighlightDialog.js:277
+#: src/prefs/classicHighlightDialog.js:278
 msgid "Hover Highlight"
 msgstr "悬停高亮"
 
-#: src/prefs/classicHighlightDialog.js:278
+#: src/prefs/classicHighlightDialog.js:279
 msgid "Customize the hover and pressed highlight"
 msgstr "自定义悬停和按下时的高亮"
 
-#: src/prefs/classicHighlightDialog.js:282
+#: src/prefs/classicHighlightDialog.js:283
 msgid "Highlight Hovering Application Icons"
 msgstr "悬停时高亮应用图标"
 
-#: src/prefs/classicHighlightDialog.js:287
+#: src/prefs/classicHighlightDialog.js:288
 msgid "Hover Highlight Strength"
 msgstr "悬停高亮强度"
 
-#: src/prefs/classicHighlightDialog.js:288
+#: src/prefs/classicHighlightDialog.js:289
 msgid "Pressed Highlight Strength"
 msgstr "按下高亮强度"
 
-#: src/prefs/classicHighlightDialog.js:297
-#: src/prefs/classicHighlightDialog.js:325
+#: src/prefs/classicHighlightDialog.js:298
+#: src/prefs/classicHighlightDialog.js:326
 msgid "100% is the normal highlight"
 msgstr "100% 为正常高亮"
 
-#: src/prefs/classicHighlightDialog.js:306
+#: src/prefs/classicHighlightDialog.js:307
 msgid "Focused Application Highlight"
 msgstr "焦点应用高亮"
 
-#: src/prefs/classicHighlightDialog.js:307
+#: src/prefs/classicHighlightDialog.js:308
 msgid "Customize the highlight for the focused application"
 msgstr "自定义聚焦应用的高亮"
 
-#: src/prefs/classicHighlightDialog.js:311
+#: src/prefs/classicHighlightDialog.js:312
 msgid "Highlight the Focused Application"
 msgstr "高亮焦点应用"
 
-#: src/prefs/classicHighlightDialog.js:318
+#: src/prefs/classicHighlightDialog.js:319
 msgid "Use Icon Dominant Color"
 msgstr "使用图标主色"
 
-#: src/prefs/classicHighlightDialog.js:324
+#: src/prefs/classicHighlightDialog.js:325
 msgid "Focus Highlight Strength"
 msgstr "焦点高亮强度"
 
@@ -1939,7 +1939,7 @@ msgstr "格式无效"
 msgid "Font"
 msgstr "字体"
 
-#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:146
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:147
 msgid "Custom Font"
 msgstr "自定义字体"
 
@@ -2153,7 +2153,7 @@ msgctxt "font weight"
 msgid "Black"
 msgstr "极粗"
 
-#: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:163
+#: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:164
 msgid "Font Size"
 msgstr "字体大小"
 
@@ -2388,7 +2388,7 @@ msgid "Dock Dynamic Transparency Options"
 msgstr "Dock 动态透明度选项"
 
 #: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:293
-#: src/prefs/popupAppearanceGroup.js:115 src/prefs/popupAppearanceGroup.js:176
+#: src/prefs/popupAppearanceGroup.js:116 src/prefs/popupAppearanceGroup.js:177
 msgid "Blur"
 msgstr "模糊"
 
@@ -2446,7 +2446,7 @@ msgid ""
 msgstr "在动态 Dock 模式下不可用：更改图标尺寸可让 Dock 变大"
 
 #: src/prefs/dynamicTransparencyDialog.js:54
-#: src/prefs/panelPreferenceRows.js:85
+#: src/prefs/panelPreferenceRows.js:87
 msgid "Dynamic Transparency"
 msgstr "动态透明度"
 
@@ -3007,132 +3007,136 @@ msgstr "白色文字使用深色任务栏主题；黑色文字使用浅色任务
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr "在任务栏朝向工作区的一侧显示细边框"
 
-#: src/prefs/panelPreferenceRows.js:30
+#: src/prefs/panelPreferenceRows.js:32
 msgid "Follow System Theme"
 msgstr "跟随系统主题"
 
-#: src/prefs/panelPreferenceRows.js:37
+#: src/prefs/panelPreferenceRows.js:39
 msgid "Choose the colour scheme when system matching is off"
 msgstr "当系统捕获关闭时选择配色方案"
 
-#: src/prefs/panelPreferenceRows.js:39 src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/panelPreferenceRows.js:41 src/prefs/startMenuAppearanceGroup.js:30
 msgid "Light"
 msgstr "浅色"
 
-#: src/prefs/panelPreferenceRows.js:40 src/prefs/startMenuAppearanceGroup.js:29
+#: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:29
 msgid "Dark"
 msgstr "深色"
 
-#: src/prefs/panelPreferenceRows.js:59
+#: src/prefs/panelPreferenceRows.js:61
 msgid "Adjust transparency according to the selected window state"
 msgstr "根据所选窗口状态调整透明度"
 
-#: src/prefs/panelPreferenceRows.js:62
+#: src/prefs/panelPreferenceRows.js:64
 msgid "Enable Transparency"
 msgstr "启用透明度"
 
-#: src/prefs/panelPreferenceRows.js:107
+#: src/prefs/panelPreferenceRows.js:109
 msgid "Native Blur"
 msgstr "原生模糊"
 
-#: src/prefs/panelPreferenceRows.js:109
+#: src/prefs/panelPreferenceRows.js:111
 msgid ""
 "Blur the background behind the Dock without Blur My Shell. Visible only when "
 "transparency is enabled."
 msgstr "不使用 Blur My Shell 模糊 Dock 后方的背景。仅在启用透明度时可见。"
 
-#: src/prefs/panelPreferenceRows.js:110
+#: src/prefs/panelPreferenceRows.js:112
 msgid ""
 "Blur the background behind the taskbar without Blur My Shell. Visible only "
 "when transparency is enabled."
 msgstr "不使用 Blur My Shell 模糊任务栏后方的背景。仅在启用透明度时可见。"
 
-#: src/prefs/panelPreferenceRows.js:117 src/prefs/popupAppearanceGroup.js:52
+#: src/prefs/panelPreferenceRows.js:119 src/prefs/popupAppearanceGroup.js:53
 msgid "Blur Mode"
 msgstr "模糊模式"
 
-#: src/prefs/panelPreferenceRows.js:118 src/prefs/popupAppearanceGroup.js:121
+#: src/prefs/panelPreferenceRows.js:120 src/prefs/popupAppearanceGroup.js:122
 msgid "Static blur is computed once and uses the least resources."
 msgstr "静态模糊只计算一次，占用资源最少。"
 
-#: src/prefs/panelPreferenceRows.js:120 src/prefs/popupAppearanceGroup.js:55
+#: src/prefs/panelPreferenceRows.js:122 src/prefs/popupAppearanceGroup.js:56
 msgid "Static (wallpaper only)"
 msgstr "静态（仅壁纸）"
 
-#: src/prefs/panelPreferenceRows.js:121 src/prefs/popupAppearanceGroup.js:56
+#: src/prefs/panelPreferenceRows.js:123 src/prefs/popupAppearanceGroup.js:57
 msgid "Dynamic (windows behind too)"
 msgstr "动态（包含后方窗口）"
 
-#: src/prefs/panelPreferenceRows.js:127 src/prefs/popupAppearanceGroup.js:61
+#: src/prefs/panelPreferenceRows.js:129 src/prefs/popupAppearanceGroup.js:62
 msgid "Blur Amount"
 msgstr "模糊程度"
 
-#: src/prefs/panelPreferenceRows.js:166
+#: src/prefs/panelPreferenceRows.js:168
+msgid "Swap the background and gradient colors"
+msgstr "交换背景色和渐变色"
+
+#: src/prefs/panelPreferenceRows.js:181
 msgid "Choose how the gradient flows"
 msgstr "选择渐变方向"
 
-#: src/prefs/panelPreferenceRows.js:168
+#: src/prefs/panelPreferenceRows.js:183
 msgid "Vertical"
 msgstr "垂直"
 
-#: src/prefs/panelPreferenceRows.js:169
+#: src/prefs/panelPreferenceRows.js:184
 msgid "Horizontal"
 msgstr "水平"
 
-#: src/prefs/panelPreferenceRows.js:192 src/prefs/popupAppearanceGroup.js:148
+#: src/prefs/panelPreferenceRows.js:207 src/prefs/popupAppearanceGroup.js:149
 msgid "Use a chosen color instead of the light or dark theme color"
 msgstr "使用选定的颜色，而不是浅色或深色的主题颜色"
 
-#: src/prefs/panelPreferenceRows.js:218
+#: src/prefs/panelPreferenceRows.js:234
 msgid "White"
 msgstr "白色"
 
-#: src/prefs/panelPreferenceRows.js:219
+#: src/prefs/panelPreferenceRows.js:235
 msgid "Black"
 msgstr "黑色"
 
-#: src/prefs/panelPreferenceRows.js:240
+#: src/prefs/panelPreferenceRows.js:256
 msgid "Borders"
 msgstr "边框"
 
-#: src/prefs/panelPreferenceRows.js:241
+#: src/prefs/panelPreferenceRows.js:257
 msgid ""
 "Choose whether to show a border in the current theme, and its color and "
 "transparency"
 msgstr "选择是否在当前主题中显示边框，以及边框的颜色和透明度"
 
-#: src/prefs/panelPreferenceRows.js:244
-#: src/prefs/notificationBadgeDialog.js:131
+#: src/prefs/panelPreferenceRows.js:260
+#: src/prefs/notificationBadgeDialog.js:132
 msgid "Show Border"
 msgstr "显示边框"
 
-#: src/prefs/panelPreferenceRows.js:277
+#: src/prefs/panelPreferenceRows.js:293
 msgid "Scroll Action"
 msgstr "滚动操作"
 
-#: src/prefs/panelPreferenceRows.js:292
+#: src/prefs/panelPreferenceRows.js:308
 msgid "Ignore Natural Scrolling"
 msgstr "忽略自然滚动"
 
-#: src/prefs/panelPreferenceRows.js:293
+#: src/prefs/panelPreferenceRows.js:309
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
 msgstr "在任务栏、Dock、窗口预览、音量图标和快速设置滑块上使用传统滚动"
 
-#: src/prefs/panelPreferenceRows.js:317
+#: src/prefs/panelPreferenceRows.js:333
 msgid "Change Volume"
 msgstr "更改音量"
 
-#: src/prefs/popupAppearanceGroup.js:62
+#: src/prefs/popupAppearanceGroup.js:63
 msgid "Blur strength in pixels"
 msgstr "模糊强度（像素）"
 
-#: src/prefs/popupAppearanceGroup.js:75
+#: src/prefs/popupAppearanceGroup.js:76
 msgid "Menus and Popups"
 msgstr "菜单和弹出窗口"
 
-#: src/prefs/popupAppearanceGroup.js:76
+#: src/prefs/popupAppearanceGroup.js:77
 msgid ""
 "Background, border and blur of the folder popup, clock, system menu, tray "
 "icon arrow, folder menu, Start menu and window previews. Right-click menus "
@@ -3142,40 +3146,40 @@ msgstr ""
 "的背景、边框和模糊。右键菜单保留各自的外观。每个弹出窗口都可以在各自的选项中"
 "覆盖此设置。"
 
-#: src/prefs/popupAppearanceGroup.js:80
+#: src/prefs/popupAppearanceGroup.js:81
 msgid "Custom Style"
 msgstr "自定义样式"
 
-#: src/prefs/popupAppearanceGroup.js:105
+#: src/prefs/popupAppearanceGroup.js:106
 msgid "Used while menus and popups have a light theme"
 msgstr "菜单和弹出窗口使用浅色主题时使用"
 
-#: src/prefs/popupAppearanceGroup.js:106
+#: src/prefs/popupAppearanceGroup.js:107
 msgid "Used while menus and popups have a dark theme"
 msgstr "菜单和弹出窗口使用深色主题时使用"
 
-#: src/prefs/popupAppearanceGroup.js:112
+#: src/prefs/popupAppearanceGroup.js:113
 msgid "Blur the content behind menus and popups that use a custom style"
 msgstr "模糊使用自定义样式的菜单和弹出窗口后方的内容"
 
-#: src/prefs/popupAppearanceGroup.js:128
+#: src/prefs/popupAppearanceGroup.js:129
 #: src/prefs/startMenuAppearanceGroup.js:55
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr "要使用此选项，请禁用 Blur My Shell 的弹出窗口模糊"
 
-#: src/prefs/popupAppearanceGroup.js:142
+#: src/prefs/popupAppearanceGroup.js:143
 msgid "Override Menus and Popups Style"
 msgstr "覆盖菜单和弹出窗口样式"
 
-#: src/prefs/popupAppearanceGroup.js:147
+#: src/prefs/popupAppearanceGroup.js:148
 msgid "Custom Background Color"
 msgstr "自定义背景颜色"
 
-#: src/prefs/popupAppearanceGroup.js:162
+#: src/prefs/popupAppearanceGroup.js:163
 msgid "Custom Border Color"
 msgstr "自定义边框颜色"
 
-#: src/prefs/popupAppearanceGroup.js:163
+#: src/prefs/popupAppearanceGroup.js:164
 msgid "Use a chosen color instead of the light or dark theme border"
 msgstr "使用所选颜色代替浅色或深色主题的边框"
 
@@ -3819,52 +3823,52 @@ msgstr "底部居中"
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/notificationBadgeDialog.js:116
+#: src/prefs/notificationBadgeDialog.js:117
 msgid "Blur Background"
 msgstr "模糊背景"
 
-#: src/prefs/notificationBadgeDialog.js:117
+#: src/prefs/notificationBadgeDialog.js:118
 msgid "Visible only while the badge background is translucent"
 msgstr "仅在徽章背景半透明时可见"
 
-#: src/prefs/notificationBadgeDialog.js:123
+#: src/prefs/notificationBadgeDialog.js:124
 msgid "Blur Radius"
 msgstr "模糊半径"
 
-#: src/prefs/notificationBadgeDialog.js:129
+#: src/prefs/notificationBadgeDialog.js:130
 #: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "边框"
 
-#: src/prefs/notificationBadgeDialog.js:140
+#: src/prefs/notificationBadgeDialog.js:141
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/notificationBadgeDialog.js:143
+#: src/prefs/notificationBadgeDialog.js:144
 msgid "Text Color"
 msgstr "文本颜色"
 
-#: src/prefs/notificationBadgeDialog.js:157
+#: src/prefs/notificationBadgeDialog.js:158
 msgid "Custom Font Size"
 msgstr "自定义字体大小"
 
-#: src/prefs/notificationBadgeDialog.js:164
+#: src/prefs/notificationBadgeDialog.js:165
 msgid "Font size in pixels at 100% badge size"
 msgstr "徽章大小为 100% 时的字体大小（像素）"
 
-#: src/prefs/notificationBadgeDialog.js:170
+#: src/prefs/notificationBadgeDialog.js:171
 msgid "Hidden Applications"
 msgstr "已隐藏的应用"
 
-#: src/prefs/notificationBadgeDialog.js:171
+#: src/prefs/notificationBadgeDialog.js:172
 msgid "Applications that never show a notification badge"
 msgstr "从不显示通知角标的应用"
 
-#: src/prefs/notificationBadgeDialog.js:182
+#: src/prefs/notificationBadgeDialog.js:183
 msgid "No applications have hidden badges"
 msgstr "没有应用隐藏了角标"
 
-#: src/prefs/notificationBadgeDialog.js:203
+#: src/prefs/notificationBadgeDialog.js:204
 msgid "Show Badge Again"
 msgstr "重新显示角标"
 
@@ -4974,35 +4978,35 @@ msgstr "自定义高亮"
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr "为悬停和焦点窗口预览使用所选颜色"
 
-#: src/prefs/windowPreviewDialog.js:216
+#: src/prefs/windowPreviewDialog.js:217
 msgid "Window Peeking"
 msgstr "窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:217
+#: src/prefs/windowPreviewDialog.js:218
 msgid "Show a window above other windows while hovering its preview"
 msgstr "悬停在窗口预览上时将该窗口显示在其他窗口上方"
 
-#: src/prefs/windowPreviewDialog.js:221
+#: src/prefs/windowPreviewDialog.js:222
 msgid "Enable Window Peeking"
 msgstr "启用窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:222
+#: src/prefs/windowPreviewDialog.js:223
 msgid "Bring the hovered window to the front temporarily"
 msgstr "暂时将指针下的窗口置于前台"
 
-#: src/prefs/windowPreviewDialog.js:230
+#: src/prefs/windowPreviewDialog.js:231
 msgid "Time Before Peeking"
 msgstr "窥视前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:231
+#: src/prefs/windowPreviewDialog.js:232
 msgid "Delay in milliseconds before peeking"
 msgstr "窥视前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:244
+#: src/prefs/windowPreviewDialog.js:245
 msgid "Other Window Transparency"
 msgstr "其他窗口透明度"
 
-#: src/prefs/windowPreviewDialog.js:245
+#: src/prefs/windowPreviewDialog.js:246
 msgid "How see-through other windows are while peeking"
 msgstr "预览时其他窗口的透明程度"
 

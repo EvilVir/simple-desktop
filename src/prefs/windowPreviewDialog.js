@@ -196,6 +196,7 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
         addGradientExpanderRow(highlightRows, settings, connectSettings, {
             enabledKey: PREVIEW_HIGHLIGHT_KEYS.gradientEnabled,
+            startKey: PREVIEW_HIGHLIGHT_KEYS.color,
             colorKey: PREVIEW_HIGHLIGHT_KEYS.gradientColor,
             directionKey: PREVIEW_HIGHLIGHT_KEYS.direction,
             title: _('Use Gradient'),

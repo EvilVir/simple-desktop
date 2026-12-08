@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gtk from 'gi://Gtk';
+
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
@@ -142,6 +144,7 @@ export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix})
 
 export function addGradientExpanderRow(group, settings, connectSettings, {
     enabledKey,
+    startKey,
     colorKey,
     directionKey,
     title,
@@ -156,10 +159,22 @@ export function addGradientExpanderRow(group, settings, connectSettings, {
     }, connectSettings);
     group.add(expander);
     const rows = {add: row => expander.add_row(row)};
-    addColorRow(rows, settings, {
+    const colorRow = addColorRow(rows, settings, {
         key: colorKey,
         title: colorTitle,
     }, connectSettings);
+    const swapButton = new Gtk.Button({
+        icon_name: 'object-flip-horizontal-symbolic',
+        tooltip_text: _('Swap the background and gradient colors'),
+        valign: Gtk.Align.CENTER,
+    });
+    swapButton.add_css_class('flat');
+    swapButton.connect('clicked', () => {
+        const start = settings.get_string(startKey);
+        settings.set_string(startKey, settings.get_string(colorKey));
+        settings.set_string(colorKey, start);
+    });
+    colorRow.add_suffix(swapButton);
     addToggleChoiceRow(rows, settings, {
         key: directionKey,
         title: directionTitle,
@@ -203,6 +218,7 @@ export function addCustomColorRows(group, settings, connectSettings, {
     }, connectSettings);
     addGradientExpanderRow(rows, colorSettings, connectSettings, {
         enabledKey: `${keyPrefix}custom-panel-gradient-enabled`,
+        startKey: `${keyPrefix}custom-panel-color`,
         colorKey: `${keyPrefix}custom-panel-gradient-color`,
         directionKey: `${keyPrefix}custom-panel-gradient-direction`,
         title: gradientTitle,

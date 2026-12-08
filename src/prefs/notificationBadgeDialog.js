@@ -97,6 +97,7 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
         addGradientExpanderRow(backgroundGroup, settings, connectSettings, {
             enabledKey: keys.gradientEnabled,
+            startKey: keys.color,
             colorKey: keys.gradientColor,
             directionKey: keys.gradientDirection,
             title: _('Use Gradient'),
