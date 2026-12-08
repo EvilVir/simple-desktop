@@ -10,6 +10,7 @@ import Mtk from 'gi://Mtk';
 const CORNER_CLIP_STEPS = 3;
 const CORNER_CLIP_ANGLE = 90 / (CORNER_CLIP_STEPS + 1);
 const CORNER_CLIP_INSET = 0.5;
+const CORNERS = ['topLeft', 'topRight', 'bottomRight', 'bottomLeft'];
 const REPAIR_TIME = 150000;
 const REPAIR_TIME_MAX = 1200000;
 const REPAIR_RETRIGGER_TIME = 100000;
@@ -66,7 +67,10 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     constructor(getRepairMonitor = null) {
         super();
         this._getRepairMonitor = getRepairMonitor;
-        this._shape = {x: 0, y: 0, width: 0, height: 0, radius: 0};
+        this._shape = {
+            x: 0, y: 0, width: 0, height: 0,
+            topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0,
+        };
         this._cornerClip = null;
         this._rect = new Mtk.Rectangle();
         this._corner = new Graphene.Point3D();
@@ -181,7 +185,7 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     // the shape. They are not antialiased and are inset to stay below the
     // antialiased edge of the surface.
     _addCornerClip(node) {
-        if (this._shape.radius <= 0)
+        if (CORNERS.every(corner => this._shape[corner] <= 0))
             return node;
 
         this._cornerClip ??= this._createCornerClip();
@@ -197,22 +201,33 @@ export class NativeBlurClipEffect extends Clutter.Effect {
         return restoreNode;
     }
 
+    // Each side of a rotated clip touches the arc of the corner it faces. A
+    // rotation by a positive angle turns the x axis towards the bottom right
+    // corner and the y axis towards the bottom left one.
     _createCornerClip() {
         const {x, y, width, height} = this._shape;
-        const radius = Math.min(this._shape.radius, width / 2, height / 2);
+        const extent = (corner, angle) => tangentExtent(
+            width / 2,
+            height / 2,
+            Math.min(this._shape[corner], width / 2, height / 2),
+            angle
+        ) - CORNER_CLIP_INSET;
         const axis = Graphene.Vec3.z_axis();
         const centre = new Graphene.Point3D({x: x + width / 2, y: y + height / 2, z: 0});
         const steps = [];
         for (let step = 1; step <= CORNER_CLIP_STEPS; step++) {
             const angle = step * CORNER_CLIP_ANGLE * Math.PI / 180;
-            const extentX = tangentExtent(width / 2, height / 2, radius, angle) - CORNER_CLIP_INSET;
-            const extentY = tangentExtent(width / 2, height / 2, radius, angle + Math.PI / 2) - CORNER_CLIP_INSET;
             const transform = new Graphene.Matrix().init_rotate(CORNER_CLIP_ANGLE, axis);
             if (step === 1)
                 transform.translate(centre);
             steps.push({
                 transform,
-                box: new Clutter.ActorBox({x1: -extentX, y1: -extentY, x2: extentX, y2: extentY}),
+                box: new Clutter.ActorBox({
+                    x1: -extent('topLeft', angle),
+                    y1: -extent('topRight', angle + Math.PI / 2),
+                    x2: extent('bottomRight', angle),
+                    y2: extent('bottomLeft', angle + Math.PI / 2),
+                }),
             });
         }
         const restore = new Graphene.Matrix().init_translate(

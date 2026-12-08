@@ -2498,6 +2498,36 @@
       <default>30</default>
       <summary>Blur radius of the window preview in pixels</summary>
     </key>
+    <key name="window-preview-highlight-custom-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color for window previews</summary>
+      <description>When disabled, the highlight of a hovered or focused window preview uses the custom application icon highlight color, or the theme look when that is off</description>
+    </key>
+    <key name="window-preview-highlight-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>Highlight color of window previews</summary>
+    </key>
+    <key name="window-preview-highlight-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the highlight color of window previews</summary>
+    </key>
+    <key name="window-preview-highlight-gradient-color" type="s">
+      <default>'#9a9996'</default>
+      <summary>Secondary highlight color of window previews</summary>
+    </key>
+    <key name="window-preview-highlight-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction of window previews</summary>
+    </key>
+    <key name="window-preview-highlight-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Percentage of transparency of the highlight of window previews</summary>
+    </key>
     <key name="popup-style-migrated" type="b">
       <default>false</default>
       <summary>Whether the folder popup style override was set up from earlier settings</summary>

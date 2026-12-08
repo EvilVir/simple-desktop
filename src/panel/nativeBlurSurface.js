@@ -15,6 +15,12 @@ import {NativeBlurClipEffect} from './nativeBlurClipEffect.js';
 import {NativeBlurDamageEffect} from './nativeBlurDamageEffect.js';
 
 const MIRRORED_PROPERTIES = ['visible', 'opacity', 'translation-x', 'translation-y'];
+const CORNERS = Object.freeze({
+    topLeft: St.Corner.TOPLEFT,
+    topRight: St.Corner.TOPRIGHT,
+    bottomRight: St.Corner.BOTTOMRIGHT,
+    bottomLeft: St.Corner.BOTTOMLEFT,
+});
 // A target that moves or resizes by less than this many logical pixels keeps
 // the blur where it is until the changes have stopped for a moment.
 const GEOMETRY_THRESHOLD = 2;
@@ -48,7 +54,7 @@ export class NativeBlurSurface {
         this._clipEffect = null;
         this._damageEffect = null;
         this._backgroundManager = null;
-        this._cornerRadius = 0;
+        this._cornerRadii = {topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0};
         this._appliedGeometry = null;
         this._settleId = 0;
         this._geometryLaterId = 0;
@@ -164,8 +170,10 @@ export class NativeBlurSurface {
             return;
 
         const dynamic = this._contentMode === 'dynamic';
-        this._cornerRadius = this._target.get_theme_node().get_border_radius(St.Corner.TOPLEFT);
-        if (!dynamic && !this._cornerRadius) {
+        const node = this._target.get_theme_node();
+        for (const [name, corner] of Object.entries(CORNERS))
+            this._cornerRadii[name] = node.get_border_radius(corner);
+        if (!dynamic && Object.values(this._cornerRadii).every(radius => !radius)) {
             this._removeClipEffect();
         } else if (!this._clipEffect) {
             this._clipEffect = new NativeBlurClipEffect(dynamic ? () => this._monitor : null);
@@ -309,9 +317,13 @@ export class NativeBlurSurface {
         this._appliedGeometry = {x, y, width, height, stageX, stageY};
         this.actor.set_clip(x, y, width, height);
         if (this._clipEffect) {
+            const radii = this._cornerRadii;
             this._clipEffect.setShape({
                 x, y, width, height,
-                radius: this._cornerRadius * rect.scale,
+                topLeft: radii.topLeft * rect.scale,
+                topRight: radii.topRight * rect.scale,
+                bottomRight: radii.bottomRight * rect.scale,
+                bottomLeft: radii.bottomLeft * rect.scale,
             });
         }
         this._content.set_position(x, y);

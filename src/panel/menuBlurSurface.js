@@ -60,11 +60,11 @@ export class MenuBlurSurface extends PopupBlurSurface {
     }
 
     _syncGeometry() {
-        this._restack();
+        this.restack();
         super._syncGeometry();
     }
 
-    _restack() {
+    restack() {
         if (this.actor.get_next_sibling() !== this._boxPointer &&
             this._boxPointer.get_parent() === this._parent)
             this._parent.set_child_below_sibling(this.actor, this._boxPointer);

@@ -5,12 +5,24 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {PREVIEW_HIGHLIGHT_SETTING_KEYS} from '../shared/classicHighlightSettings.js';
 import {
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
+import {SURFACE_KEYS} from '../shared/surfaceStyle.js';
+import {addGradientExpanderRow} from './panelPreferenceRows.js';
+import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
+import {
+    addColorRow,
     createPreferencesDialogButton,
+    createSwitchExpanderRow,
     PreferencesOptionsDialog,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+
+const PREVIEW_HIGHLIGHT_KEYS = SURFACE_KEYS.previewHighlight;
 
 const WINDOW_PREVIEW_SETTINGS = [
     'show-window-previews-timeout',
@@ -22,6 +34,8 @@ const WINDOW_PREVIEW_SETTINGS = [
     'window-preview-media-controls-enabled',
     'window-preview-enhanced-style',
     'window-preview-offset',
+    ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
+    ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
 ];
 
 export function createWindowPreviewOptionsButton(settings) {
@@ -109,6 +123,51 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             title: _('Media Controls'),
             subtitle: _('Show playback controls and volume under previews of apps that play media.'),
         }));
+
+        const appearanceGroup = addGroup({
+            title: _('Preview Appearance'),
+        });
+        addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
+            POPUP_STYLE_SCOPES.preview, {
+                override: _('Give the window preview its own background, border and blur'),
+                transparency: _('How see-through the window preview is'),
+                borderTransparency: _('How see-through the window preview border is'),
+                blur: _('Blur the content behind the window preview'),
+                blurMode: _('Choose what is blurred behind the window preview'),
+            });
+
+        const highlightGroup = addGroup({
+            title: _('Preview Highlight'),
+            description: _('By default the preview highlight uses the custom application icon highlight color'),
+        });
+        const customHighlightExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Highlight'),
+            subtitle: _('Use a chosen color for hovered and focused window previews'),
+            getKey: () => PREVIEW_HIGHLIGHT_KEYS.customEnabled,
+        }, connectSettings);
+        highlightGroup.add(customHighlightExpander);
+        const highlightRows = {add: row => customHighlightExpander.add_row(row)};
+        addColorRow(highlightRows, settings, {
+            key: PREVIEW_HIGHLIGHT_KEYS.color,
+            title: _('Highlight Color'),
+        }, connectSettings);
+        addGradientExpanderRow(highlightRows, settings, connectSettings, {
+            enabledKey: PREVIEW_HIGHLIGHT_KEYS.gradientEnabled,
+            colorKey: PREVIEW_HIGHLIGHT_KEYS.gradientColor,
+            directionKey: PREVIEW_HIGHLIGHT_KEYS.direction,
+            title: _('Use Gradient'),
+            subtitle: _('Blend the highlight color with a second color'),
+            colorTitle: _('Gradient Color'),
+            directionTitle: _('Gradient Direction'),
+        });
+        addSliderRow(highlightRows, settings, {
+            key: PREVIEW_HIGHLIGHT_KEYS.transparency,
+            title: _('Highlight Transparency'),
+            subtitle: _('Lowers the opacity of the chosen color by this amount, as in popups'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
 
         const peekGroup = addGroup({
             title: _('Window Peeking'),

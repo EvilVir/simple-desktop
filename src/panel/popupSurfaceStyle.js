@@ -8,7 +8,7 @@ import {
 } from '../shared/popupStyleSettings.js';
 import {resolveSurface, surfaceCss} from '../shared/surfaceStyle.js';
 
-const NO_POPUP_STYLE = Object.freeze({style: null, blur: null, translucent: false});
+const NO_POPUP_STYLE = Object.freeze({style: null, blur: null, translucent: false, surface: null});
 
 // The shadow of a theme popup shows through a translucent fill.
 function popupStyle(surface, important) {
@@ -22,6 +22,7 @@ function popupStyle(surface, important) {
             ? {mode: surface.blur.mode, radius: surface.blur.radius}
             : null,
         translucent: surface.translucent,
+        surface,
     };
 }
 
