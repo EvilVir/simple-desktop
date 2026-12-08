@@ -6,6 +6,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {HighlightBlur} from '../panel/highlightBlur.js';
+import {highlightTheme} from '../shared/classicHighlightSettings.js';
 import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {RunningIndicator} from './runningIndicator.js';
 import {TaskbarItemContainer} from './taskbarItemContainer.js';
@@ -386,6 +387,7 @@ export class TaskbarAppItemFactory {
             _taskbarClassicHover: classicHover,
             _taskbarClassicFocus: classicFocus,
             _taskbarClassicRenderScale: 1,
+            _taskbarHighlightTheme: null,
             _taskbarGlass: glass,
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
@@ -409,6 +411,12 @@ export class TaskbarAppItemFactory {
         });
         item.connect('notify::pseudo-class', () => {
             this._syncClassicHighlight(item);
+        });
+        // A panel theme switch or a move into a folder popup changes the
+        // stock palette that a strength above 100% draws inline.
+        item.connect('style-changed', () => {
+            if (item._taskbarHighlightTheme !== highlightTheme(item))
+                this._syncClassicHighlight(item);
         });
 
         this._makeDraggable(item, button, icon, app);

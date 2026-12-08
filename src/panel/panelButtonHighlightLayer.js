@@ -10,12 +10,13 @@ import St from 'gi://St';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
     highlightLayerOpacity,
-    highlightThemeIsLight,
+    highlightTheme,
 } from '../shared/classicHighlightSettings.js';
 import {HighlightBlur} from './highlightBlur.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
@@ -68,8 +69,13 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._getIconSize = getIconSize;
         this._entries = new Map();
         this._relayoutLaterId = 0;
+        this._theme = null;
         for (const key of WATCHED_KEYS)
             this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
+        this.connect('style-changed', () => {
+            if (this._settings && this._theme !== highlightTheme(this))
+                this.sync();
+        });
         // A destroy() override is skipped when the shell destroys the panel
         // from C at shutdown, so clean up from the destroy signal instead.
         this.connect('destroy', () => this._onDestroy());
@@ -173,6 +179,7 @@ class PanelButtonHighlightLayer extends St.Widget {
     }
 
     sync() {
+        this._theme = highlightTheme(this);
         for (const entry of this._entries.values())
             this._syncState(entry);
         this.queue_relayout();
@@ -230,7 +237,8 @@ class PanelButtonHighlightLayer extends St.Widget {
         const focusShown = open && settings.get_boolean(keys.focusEnabled);
         const radiusStyle = `border-radius: ${settings.get_int(keys.borderRadius)}px;`;
         const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
-        const light = highlightThemeIsLight(item);
+        const theme = highlightTheme(item);
+        const light = theme === HIGHLIGHT_THEME.LIGHT;
         glass.visible = !classic;
         classicHover.visible = classic;
         classicFocus.visible = classic;
@@ -244,7 +252,7 @@ class PanelButtonHighlightLayer extends St.Widget {
                 focused: focusShown,
                 pressed: pressed && hoverEnabled,
                 strength: settings.get_int(key),
-                light,
+                theme,
                 panelButton: true,
             }));
             glass.opacity = highlightLayerOpacity(settings, key);

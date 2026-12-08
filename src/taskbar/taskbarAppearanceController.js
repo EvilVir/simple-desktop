@@ -10,11 +10,12 @@ import {IconDominantColorCache} from './iconDominantColor.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
     highlightLayerOpacity,
-    highlightThemeIsLight,
+    highlightTheme,
 } from '../shared/classicHighlightSettings.js';
 import {
     MAX_RUNNING_INDICATORS,
@@ -451,7 +452,7 @@ export class TaskbarAppearanceController {
         };
     }
 
-    _syncGlassHighlightState(item, geometryStyle) {
+    _syncGlassHighlightState(item, geometryStyle, theme) {
         const settings = this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const hovered = !item._taskbarHoverHighlightHidden &&
@@ -469,7 +470,7 @@ export class TaskbarAppearanceController {
             focused: focusShown,
             pressed: pressed && (hoverEnabled || focusShown),
             strength: strengthKey ? settings.get_int(strengthKey) : 100,
-            light: highlightThemeIsLight(item),
+            theme,
             tintOpacity: 0.1,
             useCustom: !useDominant,
         }, tint));
@@ -496,6 +497,8 @@ export class TaskbarAppearanceController {
             'windows-xp-theme-enabled'
         );
         const enabled = classic && !windowsXpTheme;
+        const theme = highlightTheme(item);
+        item._taskbarHighlightTheme = theme;
         for (const actor of [
             item._taskbarGlass,
             item._taskbarGlassTexture,
@@ -519,14 +522,14 @@ export class TaskbarAppearanceController {
         const radiusStyle = `border-radius: ${radius}px;`;
         const glassStyle = radiusStyle + `border-width: ${renderScale}px;`;
         if (!enabled) {
-            this._syncGlassHighlightState(item, glassStyle);
+            this._syncGlassHighlightState(item, glassStyle, theme);
             return;
         }
 
         item._taskbarGlass.set_style(glassStyle);
         const settings = this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
-        const light = highlightThemeIsLight(item);
+        const light = theme === HIGHLIGHT_THEME.LIGHT;
         const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
         const hovered = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover'));

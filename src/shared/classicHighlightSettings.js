@@ -63,13 +63,24 @@ export function highlightLayerOpacity(settings, key) {
     return Math.round(Math.min(settings.get_int(key), 100) * 2.55);
 }
 
-export function highlightThemeIsLight(actor) {
+export const HIGHLIGHT_THEME = Object.freeze({
+    DARK: 'dark',
+    LIGHT: 'light',
+    POPUP_LIGHT: 'popup-light',
+});
+
+// The stylesheet palette behind an actor. A light folder popup has its own
+// Glass palette and keeps the dark Classic one, because it never sits below
+// a panel with the light theme.
+export function highlightTheme(actor) {
     for (let parent = actor; parent; parent = parent.get_parent()) {
+        if (parent.has_style_class_name?.('simple-taskbar-app-folder-popup-light'))
+            return HIGHLIGHT_THEME.POPUP_LIGHT;
         if (parent.has_style_class_name?.('simple-taskbar-theme-light'))
-            return true;
+            return HIGHLIGHT_THEME.LIGHT;
     }
 
-    return false;
+    return HIGHLIGHT_THEME.DARK;
 }
 
 export function taskbarItemHighlightTest(settings) {
@@ -220,8 +231,16 @@ function glassStyle(highlight, [start, end, border], gain, borderOverride) {
         `border-color: ${borderOverride || rgba(color, opacity * border * gain)};`;
 }
 
-function stockGlassHighlight(state, light, panelButton, hovered) {
-    if (!light) {
+function stockGlassHighlight(state, theme, panelButton, hovered) {
+    const focused = state !== 'hover';
+    if (theme === HIGHLIGHT_THEME.POPUP_LIGHT) {
+        return {
+            color: [0, 0, 0, 1],
+            levels: focused ? [0.14, 0.14, 0.12] : [0.09, 0.09, 0.09],
+            opacity: 1,
+        };
+    }
+    if (theme !== HIGHLIGHT_THEME.LIGHT) {
         return {
             color: [255, 255, 255, 1],
             levels: GLASS_LEVELS[panelButton && state === 'focusHover' ? 'focus' : state],
@@ -229,7 +248,6 @@ function stockGlassHighlight(state, light, panelButton, hovered) {
         };
     }
 
-    const focused = state !== 'hover';
     const focusHover = state === 'focusHover' || panelButton && hovered && focused;
     const value = focusHover ? 249 : focused ? 255 : 0;
     const level = focusHover ? 0.5 : focused ? 0.7 : 0.09;
@@ -238,8 +256,8 @@ function stockGlassHighlight(state, light, panelButton, hovered) {
 
 export function customGlassHighlightStyle(
     settings,
-    {hovered, focused, pressed = false, strength = 100, light = false, panelButton = false,
-        tintOpacity, useCustom = true},
+    {hovered, focused, pressed = false, strength = 100, theme = HIGHLIGHT_THEME.DARK,
+        panelButton = false, tintOpacity, useCustom = true},
     tint = null
 ) {
     if (!hovered && !focused && !pressed)
@@ -258,7 +276,7 @@ export function customGlassHighlightStyle(
         const stockState = pressed
             ? panelButton ? 'focus' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover'
             : state;
-        const stock = stockGlassHighlight(stockState, light, panelButton, hovered);
+        const stock = stockGlassHighlight(stockState, theme, panelButton, hovered);
         return glassStyle(stock, stock.levels, gain, border);
     }
 
