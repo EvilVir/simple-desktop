@@ -28,9 +28,10 @@ export function normalizeClockMenuOrder(order) {
     return normalizeItemOrder(order, DEFAULT_CLOCK_MENU_ORDER);
 }
 
-// GNOME may still hide a shown part itself, for example World Clocks without
-// the Clocks app; these only follow the settings.
-export function clockMenuShowsColumn(hidden) {
+// These only follow the settings. GNOME may still hide a shown part itself,
+// for example World Clocks without the Clocks app, and the shell then shows
+// the notifications instead.
+function clockMenuShowsColumn(hidden) {
     return !hidden.has('today') || !hidden.has('calendar') ||
         !hidden.has('displays') && CLOCK_MENU_DISPLAY_ITEMS.some(id => !hidden.has(id));
 }

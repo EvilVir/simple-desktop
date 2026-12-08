@@ -7,11 +7,14 @@ import {SafeInjectionManager} from '../injectionManager.js';
 import {
     CLOCK_MENU_DISPLAY_ITEMS,
     clockMenuItemGroup,
-    clockMenuShowsColumn,
+    DEFAULT_CLOCK_MENU_ORDER,
     normalizeClockMenuOrder,
 } from '../shared/clockMenuItems.js';
 
 const NOTIFICATIONS_END_CLASS = 'simple-taskbar-datemenu-notifications-end';
+// GNOME may show or hide these parts itself, for example World Clocks only
+// when the Clocks app is installed.
+const GNOME_VISIBILITY_ITEMS = ['today', 'calendar', 'displays', ...CLOCK_MENU_DISPLAY_ITEMS];
 
 function childIndex(parent, actor) {
     return parent.get_children().indexOf(actor);
@@ -81,14 +84,19 @@ export class DateMenuLayoutController {
             'changed::clock-menu-order', () => this.sync(),
             'changed::clock-menu-hidden', () => this.sync(),
             'changed::clock-menu-notifications-position', () => this.sync(),
+            'changed::windows-xp-theme-enabled', () => this.sync(),
             this
         );
+        for (const id of GNOME_VISIBILITY_ITEMS)
+            actors.get(id).connectObject('notify::visible', () => this.sync(), this);
         this.sync();
     }
 
     destroy() {
         this._settings.disconnectObject(this);
         if (this._snapshot) {
+            for (const id of GNOME_VISIBILITY_ITEMS)
+                this._actors.get(id).disconnectObject(this);
             this._showMedia();
             this._calendarArea.remove_style_class_name(NOTIFICATIONS_END_CLASS);
             this._restoreLayout();
@@ -106,19 +114,28 @@ export class DateMenuLayoutController {
     }
 
     sync() {
-        const order = normalizeClockMenuOrder(this._settings.get_strv('clock-menu-order'));
-        const hidden = new Set(this._settings.get_strv('clock-menu-hidden'));
+        // Windows XP mode has no Clock options to change the layout, so it
+        // keeps the GNOME menu.
+        const stock = this._settings.get_boolean('windows-xp-theme-enabled');
+        const order = stock
+            ? DEFAULT_CLOCK_MENU_ORDER
+            : normalizeClockMenuOrder(this._settings.get_strv('clock-menu-order'));
+        const hidden = new Set(stock ? [] : this._settings.get_strv('clock-menu-hidden'));
+        const notificationsEnd = !stock &&
+            this._settings.get_string('clock-menu-notifications-position') === 'end';
         const shown = new Set([...this._actors.keys()].filter(id => !hidden.has(id)));
         if (!CLOCK_MENU_DISPLAY_ITEMS.some(id => shown.has(id)))
             shown.delete('displays');
-        // Never leave the menu empty.
-        if (!clockMenuShowsColumn(hidden)) {
+        // Never leave the menu empty, also when GNOME hides the parts that
+        // are left.
+        const visible = id => shown.has(id) && this._actors.get(id).visible;
+        const columnVisible = visible('today') || visible('calendar') ||
+            visible('displays') && CLOCK_MENU_DISPLAY_ITEMS.some(visible);
+        if (!columnVisible) {
             shown.delete('column');
             shown.add('notifications');
         }
 
-        const notificationsEnd =
-            this._settings.get_string('clock-menu-notifications-position') === 'end';
         this._placeItems(
             this._calendarArea,
             notificationsEnd ? ['column', 'notifications'] : ['notifications', 'column'],
