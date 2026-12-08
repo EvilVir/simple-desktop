@@ -11,12 +11,29 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+    blurMyShellStylesPopups,
+    getPopupBlur,
+} from '../integration/blurMyShellRuntime.js';
+import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
+import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {
     closePopupMenu,
     openPopupMenu,
 } from '../popupMenuUtils.js';
+import {
+    PREVIEW_HIGHLIGHT_STYLE_KEYS,
+    previewHighlightStyle,
+} from '../shared/classicHighlightSettings.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
+import {
+    GLOBAL_POPUP_STYLE_KEYS,
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
+import {appendStyle} from '../shared/styleUtils.js';
+import {surfaceCss} from '../shared/surfaceStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 import {getScrollDelta, PanelScrollDirection, pointerButtonIsPressed} from '../inputUtils.js';
 import {sortWindowsByRecentUse, windowsForTaskbarItem} from './taskbarItemWindows.js';
@@ -97,6 +114,7 @@ export class WindowPreviewController {
         this._volumeStrip = null;
         this._mediaWatcher = null;
         this._closingPreviewMenus = new Set();
+        this._previewHighlights = new Set();
         this._peekController = new WindowPeekController(settings, () => Boolean(this._previewItem));
         this._tooltipController = new TaskbarTooltipController({
             settings,
@@ -146,6 +164,17 @@ export class WindowPreviewController {
             if (menu)
                 this._applyPreviewOffset(menu);
         }, this);
+        for (const key of [
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
+            ...GLOBAL_POPUP_STYLE_KEYS,
+        ])
+            settings.connectObject(`changed::${key}`, () => this._syncPreviewStyle(), this);
+        for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS) {
+            settings.connectObject(`changed::${key}`, () => {
+                for (const syncHighlight of this._previewHighlights)
+                    syncHighlight();
+            }, this);
+        }
         this._syncMediaWatcher();
     }
 
@@ -194,6 +223,7 @@ export class WindowPreviewController {
 
         this.destroyDraggableCopies();
         this._draggedCopies = null;
+        this._previewHighlights = null;
 
         this._getTaskbarItems = null;
         this._getInterestingWindows = null;
@@ -411,7 +441,8 @@ export class WindowPreviewController {
             0.5,
             panelArrowSide(this._settings)
         );
-        const themeClass = panelUsesLightTheme(this._settings)
+        const light = panelUsesLightTheme(this._settings);
+        const themeClass = light
             ? 'simple-taskbar-preview-light'
             : 'simple-taskbar-preview-dark';
         menu.actor.add_style_class_name('simple-taskbar-preview-menu');
@@ -419,6 +450,9 @@ export class WindowPreviewController {
         menu.box.add_style_class_name(
             'simple-taskbar-preview-popup-content'
         );
+        menu._taskbarPreviewLight = light;
+        menu._taskbarPreviewBoxStyle = menu.box.get_style();
+        const blur = this._applyPreviewStyle(menu);
         const section = new PopupMenu.PopupMenuSection();
         const previewBox = new St.BoxLayout({
             style_class: 'simple-taskbar-preview-list',
@@ -533,6 +567,12 @@ export class WindowPreviewController {
 
         openPopupMenu(menu);
         menu._boxPointer.setPosition(menu._taskbarPreviewAnchor, 0.5);
+        menu._taskbarPreviewBlur = new MenuPopupBlur({
+            menu,
+            getMonitorIndex: () => monitor.index,
+        });
+        menu._taskbarPreviewBlur.enable();
+        menu._taskbarPreviewBlur.sync(blur);
         this._stackPreview(menu, item);
         this._queueAnchorFollow();
         if (!item._taskbarAppFolderPopupActor)
@@ -622,6 +662,8 @@ export class WindowPreviewController {
         const top = menu._taskbarPreviewTop;
         menu._taskbarPreviewAnchor = null;
         menu._taskbarPreviewTop = null;
+        menu._taskbarPreviewBlur?.destroy();
+        menu._taskbarPreviewBlur = null;
         menu.destroy();
         anchor?.destroy();
         // A copy being dragged lives until the drag ends.
@@ -752,7 +794,8 @@ export class WindowPreviewController {
 
     // The preview of a bar item sits above the panel and its highlight, the
     // preview of a folder popup member above the popup background, and the
-    // icon is drawn again above either.
+    // icon is drawn again above either. The blur of the box stays right
+    // below the box.
     _stackPreview(menu, item) {
         let base = item._taskbarAppFolderPopupActor?.();
         const children = Main.uiGroup.get_children();
@@ -763,6 +806,7 @@ export class WindowPreviewController {
             base = host;
         if (base?.get_parent() === Main.uiGroup)
             Main.uiGroup.set_child_above_sibling(menu.actor, base);
+        menu._taskbarPreviewBlur?.surface?.restack();
         if (menu._taskbarPreviewTop)
             Main.uiGroup.set_child_above_sibling(menu._taskbarPreviewTop, menu.actor);
     }
@@ -825,6 +869,41 @@ export class WindowPreviewController {
         const distance = this._settings.get_int(PREVIEW_OFFSET_KEY);
         menu.actor.set_style(`-boxpointer-gap: ${distance - inset / theme.scale_factor}px;`);
         menu.actor.queue_relayout();
+    }
+
+    // The box takes the override of the window preview or the Menus and
+    // Popups style, with the theme the preview was built with, and the bubble
+    // of its volume slider the same background. The stylesheet gives the box
+    // no border width, so a border color comes with one. Returns the blur the
+    // style asks for.
+    _applyPreviewStyle(menu) {
+        const important = blurMyShellStylesPopups();
+        const {style, blur, surface} = resolvePopupStyle(
+            this._settings,
+            POPUP_STYLE_SCOPES.preview,
+            menu._taskbarPreviewLight,
+            {important}
+        );
+        if (style || menu._taskbarPreviewStyled) {
+            const boxStyle = style && surface.border
+                ? `${style}border-width: 1px${important ? ' !important' : ''}; `
+                : style;
+            menu.box.set_style(boxStyle
+                ? appendStyle(menu._taskbarPreviewBoxStyle, boxStyle)
+                : menu._taskbarPreviewBoxStyle);
+            menu._taskbarPreviewStyled = Boolean(style);
+            menu.actor._taskbarPreviewTrackStyle = style
+                ? surfaceCss({...surface, border: null})
+                : null;
+            this._volumeStrip?.volumePopover.syncTheme();
+        }
+        return blur && !getPopupBlur() ? blur : null;
+    }
+
+    _syncPreviewStyle() {
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (menu)
+            menu._taskbarPreviewBlur?.sync(this._applyPreviewStyle(menu));
     }
 
     _overviewIsVisible() {
@@ -1212,6 +1291,28 @@ export class WindowPreviewController {
         });
         preview._taskbarPreviewWidth = previewWidth;
         preview.add_child(previewButton);
+        // An inline highlight has no :hover or :focus, so it is set and
+        // cleared with each state.
+        let focused = false;
+        const syncHighlight = () => {
+            preview.set_style(preview.hover
+                ? previewHighlightStyle(this._settings, 'hover')
+                : null);
+            previewButton.set_style(focused
+                ? previewHighlightStyle(this._settings, 'focus')
+                : null);
+        };
+        previewButton.connect('key-focus-in', () => {
+            focused = true;
+            syncHighlight();
+        });
+        previewButton.connect('key-focus-out', () => {
+            focused = false;
+            syncHighlight();
+        });
+        preview.connect('notify::hover', syncHighlight);
+        this._previewHighlights.add(syncHighlight);
+        preview.connect('destroy', () => this._previewHighlights?.delete(syncHighlight));
         preview.connect('notify::hover', actor => {
             if (actor.hover)
                 this._peekController.schedule(window, actor);

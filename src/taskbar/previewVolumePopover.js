@@ -83,11 +83,11 @@ class PreviewVolumePopover extends BoxPointer {
         this.slider.set_pivot_point(0.5, 0.5);
         this.slider.rotation_angle_z = -90;
 
-        const box = new VerticalSliderBox({
+        this._track = new VerticalSliderBox({
             style_class: 'simple-taskbar-preview-media-volume-track',
         });
-        box.add_child(this.slider);
-        this.bin.set_child(box);
+        this._track.add_child(this.slider);
+        this.bin.set_child(this._track);
 
         button.connectObject('notify::hover', () => this._syncHover(), this);
         this.connect('notify::hover', () => this._syncHover());
@@ -118,6 +118,7 @@ class PreviewVolumePopover extends BoxPointer {
             global.stage.disconnectObject(this);
             this._button.disconnectObject(this);
             this._button = null;
+            this._track = null;
             this._onClosed = null;
         });
     }
@@ -126,13 +127,7 @@ class PreviewVolumePopover extends BoxPointer {
         if (!this.get_parent())
             Main.uiGroup.add_child(this);
 
-        let preview = this._button.get_parent();
-        while (preview && !preview.has_style_class_name?.('simple-taskbar-preview-menu'))
-            preview = preview.get_parent();
-        const light = preview?.has_style_class_name('simple-taskbar-preview-light');
-        this.remove_style_class_name(light ? 'simple-taskbar-preview-dark' : 'simple-taskbar-preview-light');
-        this.add_style_class_name(light ? 'simple-taskbar-preview-light' : 'simple-taskbar-preview-dark');
-
+        this.syncTheme();
         this.setPosition(this._button, 0.5);
         this.raise();
         super.open(PopupAnimation.NONE);
@@ -142,6 +137,18 @@ class PreviewVolumePopover extends BoxPointer {
         );
         this._openedFromKeyboard = fromKeyboard;
         this.slider.grab_key_focus();
+    }
+
+    // The bubble has the theme of its preview, and the background of the
+    // preview box while a popup style draws that.
+    syncTheme() {
+        let preview = this._button.get_parent();
+        while (preview && !preview.has_style_class_name?.('simple-taskbar-preview-menu'))
+            preview = preview.get_parent();
+        const light = preview?.has_style_class_name('simple-taskbar-preview-light');
+        this.remove_style_class_name(light ? 'simple-taskbar-preview-dark' : 'simple-taskbar-preview-light');
+        this.add_style_class_name(light ? 'simple-taskbar-preview-light' : 'simple-taskbar-preview-dark');
+        this._track.set_style(preview?._taskbarPreviewTrackStyle ?? null);
     }
 
     dismiss(restoreFocus = false) {

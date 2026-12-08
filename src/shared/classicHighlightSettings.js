@@ -344,6 +344,40 @@ export function customGlassHighlightStyle(settings, options, tint = null) {
     return customGlassHighlight(settings, options, tint).style;
 }
 
+export const PREVIEW_HIGHLIGHT_SETTING_KEYS = Object.freeze(
+    Object.values(SURFACE_KEYS.previewHighlight)
+);
+
+// Alpha of the highlight of a keyboard-focused window preview as a multiple
+// of the hovered one, taken from the stock look (0.16 against 0.12).
+const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
+    hover: 1,
+    focus: 0.16 / 0.12,
+});
+
+// The highlight of a hovered or keyboard-focused window preview, drawn like a
+// popup background: the preview color, or else the fill of the custom
+// application icon highlight color. Null keeps the stylesheet look.
+export function previewHighlightStyle(settings, state) {
+    const surface = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null}) ??
+        customHighlightSurface(settings);
+    if (!surface)
+        return null;
+
+    return surfaceCss({...surface, border: null}, {scale: PREVIEW_HIGHLIGHT_SCALE[state]});
+}
+
+// The keys the highlight of a window preview is drawn from.
+export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze([
+    ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
+    HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
+    HIGHLIGHT_APPEARANCE_SETTINGS.color,
+    HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
+    HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor,
+    HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection,
+    HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
+]);
+
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,

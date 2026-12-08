@@ -77,6 +77,14 @@ export const SURFACE_KEYS = Object.freeze({
         blurEnabled: 'highlight-blur-enabled',
         blurRadius: 'highlight-blur-radius',
     }),
+    previewHighlight: Object.freeze({
+        customEnabled: 'window-preview-highlight-custom-enabled',
+        color: 'window-preview-highlight-color',
+        gradientEnabled: 'window-preview-highlight-gradient-enabled',
+        gradientColor: 'window-preview-highlight-gradient-color',
+        direction: 'window-preview-highlight-gradient-direction',
+        transparency: 'window-preview-highlight-transparency',
+    }),
 });
 
 function clamp(value, lower, upper) {
