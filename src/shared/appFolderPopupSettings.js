@@ -27,8 +27,16 @@ export function migrateAppFolderPopupStyleOverride(settings) {
     if (settings.get_boolean('popup-style-migrated'))
         return;
 
+    // Without a styled folder popup there is nothing to carry over, and a
+    // fresh install keeps an empty dconf. An override the user already set
+    // is kept as it is.
     const scope = POPUP_STYLE_SCOPES.folderPopup;
-    if (POPUP_STYLE_FIELDS.some(field => settings.get_user_value(`${scope}-${field}`) !== null))
+    const overrideSet = settings.get_user_value(`${scope}-style-override`) !== null;
+    if (!overrideSet &&
+        !POPUP_STYLE_FIELDS.some(field => settings.get_user_value(`${scope}-${field}`) !== null))
+        return;
+
+    if (!overrideSet)
         settings.set_boolean(`${scope}-style-override`, true);
     settings.set_boolean('popup-style-migrated', true);
 }

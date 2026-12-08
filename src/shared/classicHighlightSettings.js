@@ -36,11 +36,14 @@ export const HIGHLIGHT_LENGTH_SETTING_KEYS = Object.freeze(
 
 export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     hoverEnabled: 'classic-highlight-appicon-hover',
+    hoverColor: 'classic-highlight-appicon-hover-background-color',
+    pressedColor: 'classic-highlight-appicon-pressed-background-color',
     borderRadius: 'classic-highlight-appicon-hover-border-radius',
     hoverOpacity: 'classic-highlight-appicon-hover-opacity',
     pressedOpacity: 'classic-highlight-appicon-pressed-opacity',
     focusEnabled: 'classic-focus-highlight',
     focusDominant: 'classic-focus-highlight-dominant',
+    focusColor: 'classic-focus-highlight-color',
     focusOpacity: 'classic-focus-highlight-opacity',
     glassFocusOpacity: 'glass-focus-highlight-opacity',
 });
@@ -212,6 +215,30 @@ function stockClassicColor(state, light, gain) {
     return rgba(light ? [0, 0, 0, 1] : [238, 238, 236, 1], level * gain);
 }
 
+const CLASSIC_STATE_COLOR_KEYS = Object.freeze({
+    hover: CLASSIC_HIGHLIGHT_SETTINGS.hoverColor,
+    pressed: CLASSIC_HIGHLIGHT_SETTINGS.pressedColor,
+    focus: CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
+});
+
+// The Classic color the user set for a state. A key counts only once it is
+// set, so that the stylesheet keeps its light and dark colors, and only while
+// the custom highlight color is off, which replaces it.
+function userClassicColor(settings, state) {
+    if (settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled))
+        return null;
+
+    const key = CLASSIC_STATE_COLOR_KEYS[state];
+    return settings.get_user_value(key) !== null ? settings.get_string(key) : null;
+}
+
+// A strength above 100 raises the alpha of the user color, as it does for the
+// stock one, and the color is used as written otherwise.
+function scaledUserClassicColor(text, gain) {
+    const color = gain === 1 ? null : parseCssColor(text);
+    return color ? rgba(color, gain) : text;
+}
+
 // The stock look and a tint keep their blur, so only a custom color reports
 // an opaque fill.
 function stockLook(style) {
@@ -248,7 +275,10 @@ export function customClassicHighlight(settings, state, tint = null, {
     const borderStyle = border ? `border: ${renderScale}px solid ${border};` : '';
     const highlight = tint ? tintHighlight(tint) : null;
     if (!highlight) {
-        const color = scalesColor ? stockClassicColor(state, light, gain) : '';
+        const userColor = userClassicColor(settings, state);
+        const color = userColor !== null
+            ? scaledUserClassicColor(userColor, gain)
+            : scalesColor ? stockClassicColor(state, light, gain) : '';
         return stockLook((color ? `background-color: ${color};` : '') + borderStyle);
     }
 

@@ -8,6 +8,8 @@ import Shell from 'gi://Shell';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {normalizePopupMenuSeparators} from '../popupMenuUtils.js';
+
 const WORKSPACE_RIGHT = 1;
 const WORKSPACE_LEFT = -1;
 
@@ -126,6 +128,7 @@ export class WindowManagementMenuItem {
         });
         subMenu.addMenuItem(this._alwaysOnVisibleWorkspaceItem);
 
+        subMenu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._moveLeftItem = subMenu.addAction(
             _('Move to Workspace on the Left'),
             () => this._moveToNeighborWorkspace(WORKSPACE_LEFT)
@@ -163,6 +166,7 @@ export class WindowManagementMenuItem {
             neighborWorkspaceIndex(window, WORKSPACE_RIGHT) >= 0);
         this._moveLeftItem.visible = windows.some(window =>
             neighborWorkspaceIndex(window, WORKSPACE_LEFT) >= 0);
+        normalizePopupMenuSeparators(this.item.menu);
     }
 
     destroy() {

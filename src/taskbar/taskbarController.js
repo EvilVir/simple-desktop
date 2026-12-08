@@ -418,6 +418,7 @@ export class TaskbarController {
                 onReserveChanged: () => {
                     this._getPreviews().syncTooltipPosition();
                     this._getPreviews().syncPreviewPosition();
+                    this._getPreviews().syncPreviewReserve();
                     this._onHoverAnimationReserveChanged();
                 },
                 onExtentsChanged: (before, after) =>

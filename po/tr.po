@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:14+0100\n"
+"POT-Creation-Date: 2026-12-08 11:22+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -43,12 +43,12 @@ msgid "Right"
 msgstr "Sağ"
 
 #: prefs.js:62 src/prefs/panelModeGroup.js:92
-#: src/prefs/panelSettingsHubs.js:104 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:104
 msgid "Taskbar"
 msgstr "Görev çubuğu"
 
 #: prefs.js:69 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:121 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:121
 msgid "Dock"
 msgstr "Dock"
 
@@ -179,13 +179,13 @@ msgid "Minimize Window"
 msgstr "Pencereyi Küçült"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:33
+#: src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "Çık"
 
 #: src/prefs/applicationClickActionDialog.js:30
 #: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
+#: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "Süreci öldür"
 
@@ -369,7 +369,7 @@ msgid "Folder Menu"
 msgstr "Klasör Menüsü"
 
 #: src/prefs/applicationFoldersDialog.js:137
-#: src/taskbar/taskbarAppFolderMenu.js:84
+#: src/taskbar/taskbarAppFolderMenu.js:73
 msgid "Kill all processes"
 msgstr "Tüm süreçleri öldür"
 
@@ -387,7 +387,7 @@ msgstr ""
 "sürükleyin."
 
 #: src/prefs/applicationFoldersDialog.js:218
-#: src/taskbar/taskbarAppFolderMenu.js:197
+#: src/taskbar/taskbarAppFolderMenu.js:170
 msgid "Remove Folder"
 msgstr "Klasörü kaldır"
 
@@ -400,8 +400,7 @@ msgid "Name"
 msgstr "Ad"
 
 #: src/prefs/applicationFoldersDialog.js:239
-#: src/taskbar/taskbarAppFolderMenu.js:160
-#: src/taskbar/taskbarAppFolderMenu.js:167
+#: src/taskbar/taskbarAppFolderMenu.js:149
 msgid "Icon Style"
 msgstr "Simge Stili"
 
@@ -418,8 +417,6 @@ msgstr "Varsayılan"
 
 #: src/prefs/applicationFoldersDialog.js:251
 #: src/prefs/applicationFoldersDialog.js:358
-#: src/taskbar/taskbarAppFolderMenu.js:180
-#: src/taskbar/taskbarAppFolderMenu.js:186
 msgid "When No Apps Are Running"
 msgstr "Çalışan Uygulama Yokken"
 
@@ -602,7 +599,7 @@ msgstr "Arka Plan Rengi"
 #: src/prefs/applicationFoldersDialog.js:463
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
 #: src/prefs/notificationBadgeDialog.js:112
-#: src/prefs/windowPreviewDialog.js:158
+#: src/prefs/windowPreviewDialog.js:165
 msgid "Use Gradient"
 msgstr "Degrade Kullan"
 
@@ -615,14 +612,14 @@ msgstr "Arka plan rengini ikinci bir renkle harmanla"
 #: src/prefs/applicationFoldersDialog.js:465
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
 #: src/prefs/notificationBadgeDialog.js:114
-#: src/prefs/windowPreviewDialog.js:160
+#: src/prefs/windowPreviewDialog.js:167
 msgid "Gradient Color"
 msgstr "Degrade Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:115
-#: src/prefs/windowPreviewDialog.js:161
+#: src/prefs/windowPreviewDialog.js:168
 msgid "Gradient Direction"
 msgstr "Degrade Yönü"
 
@@ -699,7 +696,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "Uygulamaların panel simgelerine göre boyutu"
 
 #: src/prefs/applicationFoldersDialog.js:531
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:116
 msgid "Distance From Icon"
 msgstr "Simgeye Uzaklık"
 
@@ -1709,7 +1706,7 @@ msgid "Size along the panel in pixels"
 msgstr "Panel boyunca uzunluk (piksel)"
 
 #: src/prefs/classicHighlightDialog.js:201
-#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:152
+#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:159
 msgid "Highlight Color"
 msgstr "Vurgulama Rengi"
 
@@ -1729,15 +1726,15 @@ msgstr ""
 "Açık veya koyu tema rengi yerine seçilen bir renk kullan; açılır pencere "
 "arka planı gibi çizilir"
 
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:159
+#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:166
 msgid "Blend the highlight color with a second color"
 msgstr "Vurgulama rengini ikinci bir renkle harmanla"
 
-#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:165
+#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:172
 msgid "Highlight Transparency"
 msgstr "Vurgulama Saydamlığı"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:166
+#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:173
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr ""
 "Açılır pencerelerde olduğu gibi, seçilen rengin opaklığını bu miktar kadar "
@@ -2008,7 +2005,7 @@ msgstr "Bildirim listesi ve medya denetimleri"
 msgid "Column"
 msgstr "Sütun"
 
-#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:123
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:130
 msgid "Media Controls"
 msgstr "Medya Denetimleri"
 
@@ -4761,95 +4758,103 @@ msgstr "Saati ikincil monitörlerde göster"
 msgid "Show the desktop button on secondary monitors"
 msgstr "Masaüstünü Göster düğmesini ikincil monitörlerde göster"
 
-#: src/prefs/windowPreviewDialog.js:44 src/prefs/windowPreviewDialog.js:55
+#: src/prefs/windowPreviewDialog.js:45 src/prefs/windowPreviewDialog.js:56
 msgid "Window Preview Options"
 msgstr "Pencere Önizleme Seçenekleri"
 
-#: src/prefs/windowPreviewDialog.js:63
+#: src/prefs/windowPreviewDialog.js:64
 msgid "Preview Timing"
 msgstr "Önizleme Zamanlaması"
 
-#: src/prefs/windowPreviewDialog.js:64
+#: src/prefs/windowPreviewDialog.js:65
 msgid "Control when previews open and close"
 msgstr "Önizlemelerin ne zaman açılıp kapanacağını kontrol et"
 
-#: src/prefs/windowPreviewDialog.js:72
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Time Before Showing"
 msgstr "Göstermeden Önceki Süre"
 
-#: src/prefs/windowPreviewDialog.js:73
+#: src/prefs/windowPreviewDialog.js:74
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Bir önizleme açmadan önceki gecikme (milisaniye)"
 
-#: src/prefs/windowPreviewDialog.js:86
+#: src/prefs/windowPreviewDialog.js:87
 msgid "Time Before Hiding"
 msgstr "Gizlemeden Önceki Süre"
 
-#: src/prefs/windowPreviewDialog.js:87
+#: src/prefs/windowPreviewDialog.js:88
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Bir önizlemeyi kapatmadan önceki gecikme (milisaniye)"
 
-#: src/prefs/windowPreviewDialog.js:96
+#: src/prefs/windowPreviewDialog.js:97
 msgid "Preview Box"
 msgstr "Önizleme Kutusu"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:101
 msgid "Enhanced"
 msgstr "Geliştirilmiş"
 
-#: src/prefs/windowPreviewDialog.js:101
+#: src/prefs/windowPreviewDialog.js:102
 msgid "Use a more spacious style for the preview box"
 msgstr "Önizleme kutusu için daha geniş aralıklı bir düzen kullan"
 
-#: src/prefs/windowPreviewDialog.js:110
+#: src/prefs/windowPreviewDialog.js:105
+msgid "Custom Preview Distance"
+msgstr "Özel Önizleme Uzaklığı"
+
+#: src/prefs/windowPreviewDialog.js:106
+msgid "Measure the distance of the preview from the icon"
+msgstr "Önizlemenin uzaklığını simgeden ölç"
+
+#: src/prefs/windowPreviewDialog.js:117
 msgid "Negative values tuck the preview under the icons"
 msgstr "Negatif değerler önizlemeyi simgelerin altına kaydırır"
 
-#: src/prefs/windowPreviewDialog.js:118
+#: src/prefs/windowPreviewDialog.js:125
 msgid "Middle-Click Closes the Window"
 msgstr "Orta Tıklama Pencereyi Kapatır"
 
-#: src/prefs/windowPreviewDialog.js:119
+#: src/prefs/windowPreviewDialog.js:126
 msgid "Close a window by middle-clicking its preview"
 msgstr "Bir pencereyi önizlemesine orta tıklayarak kapat"
 
-#: src/prefs/windowPreviewDialog.js:124
+#: src/prefs/windowPreviewDialog.js:131
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr ""
 "Medya oynatan uygulamaların önizlemelerinin altında oynatma denetimlerini ve "
 "ses düzeyini gösterir."
 
-#: src/prefs/windowPreviewDialog.js:128
+#: src/prefs/windowPreviewDialog.js:135
 msgid "Preview Appearance"
 msgstr "Önizleme Görünümü"
 
-#: src/prefs/windowPreviewDialog.js:132
+#: src/prefs/windowPreviewDialog.js:139
 msgid "Give the window preview its own background, border and blur"
 msgstr ""
 "Pencere önizlemesine kendi arka planını, kenarlığını ve bulanıklığını ver"
 
-#: src/prefs/windowPreviewDialog.js:133
+#: src/prefs/windowPreviewDialog.js:140
 msgid "How see-through the window preview is"
 msgstr "Pencere önizlemesinin ne kadar saydam olduğu"
 
-#: src/prefs/windowPreviewDialog.js:134
+#: src/prefs/windowPreviewDialog.js:141
 msgid "How see-through the window preview border is"
 msgstr "Pencere önizlemesi kenarlığının ne kadar saydam olduğu"
 
-#: src/prefs/windowPreviewDialog.js:135
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Blur the content behind the window preview"
 msgstr "Pencere önizlemesinin arkasındaki içeriği bulanıklaştır"
 
-#: src/prefs/windowPreviewDialog.js:136
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Choose what is blurred behind the window preview"
 msgstr "Pencere önizlemesinin arkasında nelerin bulanıklaştırılacağını seçin"
 
-#: src/prefs/windowPreviewDialog.js:140
+#: src/prefs/windowPreviewDialog.js:147
 msgid "Preview Highlight"
 msgstr "Önizleme Vurgusu"
 
-#: src/prefs/windowPreviewDialog.js:141
+#: src/prefs/windowPreviewDialog.js:148
 msgid ""
 "By default the preview highlight uses the custom application icon highlight "
 "color"
@@ -4857,45 +4862,45 @@ msgstr ""
 "Önizleme vurgusu varsayılan olarak uygulama simgelerinin özel vurgulama "
 "rengini kullanır"
 
-#: src/prefs/windowPreviewDialog.js:144
+#: src/prefs/windowPreviewDialog.js:151
 msgid "Custom Highlight"
 msgstr "Özel Vurgulama"
 
-#: src/prefs/windowPreviewDialog.js:145
+#: src/prefs/windowPreviewDialog.js:152
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr ""
 "Üzerine gelinen ve odaktaki pencere önizlemeleri için seçilen bir renk kullan"
 
-#: src/prefs/windowPreviewDialog.js:173
+#: src/prefs/windowPreviewDialog.js:180
 msgid "Window Peeking"
 msgstr "Pencere Gözetleme"
 
-#: src/prefs/windowPreviewDialog.js:174
+#: src/prefs/windowPreviewDialog.js:181
 msgid "Show a window above other windows while hovering its preview"
 msgstr ""
 "Önizlemesinin üzerine gelindiğinde pencereyi diğerlerinin üstünde göster"
 
-#: src/prefs/windowPreviewDialog.js:178
+#: src/prefs/windowPreviewDialog.js:185
 msgid "Enable Window Peeking"
 msgstr "Pencere Gözetlemeyi Etkinleştir"
 
-#: src/prefs/windowPreviewDialog.js:179
+#: src/prefs/windowPreviewDialog.js:186
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Üzerine gelinen pencereyi geçici olarak öne getir"
 
-#: src/prefs/windowPreviewDialog.js:187
+#: src/prefs/windowPreviewDialog.js:194
 msgid "Time Before Peeking"
 msgstr "Gözetlemeden Önceki Süre"
 
-#: src/prefs/windowPreviewDialog.js:188
+#: src/prefs/windowPreviewDialog.js:195
 msgid "Delay in milliseconds before peeking"
 msgstr "Gözetlemeden önceki gecikme (milisaniye)"
 
-#: src/prefs/windowPreviewDialog.js:201
+#: src/prefs/windowPreviewDialog.js:208
 msgid "Other Window Transparency"
 msgstr "Diğer Pencerelerin Saydamlığı"
 
-#: src/prefs/windowPreviewDialog.js:202
+#: src/prefs/windowPreviewDialog.js:209
 msgid "How see-through other windows are while peeking"
 msgstr "Önizleme sırasında diğer pencerelerin ne kadar saydam olduğu"
 
@@ -5164,7 +5169,7 @@ msgid "Select Dock Mode in General to use these settings."
 msgstr "Bu ayarları kullanmak için Genel bölümünden Dock Modu'nu seç."
 
 #: src/startMenu/startMenuController.js:155
-#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:215
+#: src/taskbar/taskbarController.js:215
 msgid "Folder"
 msgstr "Klasör"
 
@@ -5328,43 +5333,51 @@ msgstr "Odaktaki uygulama"
 msgid "Unable to open folder"
 msgstr "Klasör açılamadı"
 
-#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:385
-msgid "Close all windows"
-msgstr "Tüm pencereleri kapat"
+#: src/taskbar/taskbarAppFolderMenu.js:77
+msgid "Quit all processes"
+msgstr "Tüm süreçleri kapat"
 
-#: src/taskbar/taskbarAppFolderMenu.js:114
+#: src/taskbar/taskbarAppFolderMenu.js:103
 msgid "Rename…"
 msgstr "Yeniden adlandır…"
 
-#: src/taskbar/taskbarAppMenu.js:38
+#: src/taskbar/taskbarAppFolderMenu.js:159
+msgid "Default action"
+msgstr "Varsayılan eylem"
+
+#: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
 msgstr "Pencereyi kapat"
 
-#: src/taskbar/taskbarAppMenu.js:65
-msgid "Show Notification Badge"
-msgstr "Bildirim Rozetini Göster"
+#: src/taskbar/taskbarAppMenu.js:54
+msgid "Show badge"
+msgstr "Rozeti göster"
 
-#: src/taskbar/taskbarAppMenu.js:257
-msgid "Add to Folder"
+#: src/taskbar/taskbarAppMenu.js:218
+msgid "Add to folder"
 msgstr "Klasöre ekle"
 
-#: src/taskbar/taskbarAppMenu.js:261
-msgid "Remove from Folder"
+#: src/taskbar/taskbarAppMenu.js:222
+msgid "Remove from folder"
 msgstr "Klasörden kaldır"
 
-#: src/taskbar/taskbarAppMenu.js:427 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:341
+msgid "Close all windows"
+msgstr "Tüm pencereleri kapat"
+
+#: src/taskbar/taskbarAppMenu.js:380 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Dock'tan Ayır"
 
-#: src/taskbar/taskbarAppMenu.js:428 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:381 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "Dock'a Sabitle"
 
-#: src/taskbar/taskbarAppMenu.js:433 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:386 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Görev Çubuğundan Ayır"
 
-#: src/taskbar/taskbarAppMenu.js:434 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:387 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "Görev Çubuğuna Sabitle"
 
@@ -5402,14 +5415,14 @@ msgstr "Çöp Kutusu"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1240
+#: src/taskbar/windowPreviewController.js:1326
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
 msgstr "Adsız Pencere"
 
 #: src/taskbar/taskbarAppearanceController.js:831
-#: src/taskbar/taskbarController.js:1702 src/taskbar/taskbarController.js:1704
+#: src/taskbar/taskbarController.js:1703 src/taskbar/taskbarController.js:1705
 msgid "running"
 msgstr "çalışıyor"
 
@@ -5507,27 +5520,27 @@ msgstr "Sonraki"
 msgid "Pause"
 msgstr "Duraklat"
 
-#: src/taskbar/taskbarWindowManagement.js:95
+#: src/taskbar/taskbarWindowManagement.js:97
 msgid "Window management"
 msgstr "Pencere yönetimi"
 
-#: src/taskbar/taskbarWindowManagement.js:99
+#: src/taskbar/taskbarWindowManagement.js:101
 msgid "Always on Top"
 msgstr "Her Zaman Üstte"
 
-#: src/taskbar/taskbarWindowManagement.js:114
+#: src/taskbar/taskbarWindowManagement.js:116
 msgid "Always on Visible Workspace"
 msgstr "Her Zaman Görünür Çalışma Alanında"
 
-#: src/taskbar/taskbarWindowManagement.js:130
+#: src/taskbar/taskbarWindowManagement.js:133
 msgid "Move to Workspace on the Left"
 msgstr "Soldaki Çalışma Alanına Taşı"
 
-#: src/taskbar/taskbarWindowManagement.js:134
+#: src/taskbar/taskbarWindowManagement.js:137
 msgid "Move to Workspace on the Right"
 msgstr "Sağdaki Çalışma Alanına Taşı"
 
-#: src/taskbar/windowPreviewController.js:1340
+#: src/taskbar/windowPreviewController.js:1426
 msgid "Close Window"
 msgstr "Pencereyi Kapat"
 

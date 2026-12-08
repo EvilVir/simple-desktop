@@ -281,6 +281,15 @@ const DOCK_AXIS_EXCLUDED_SETTING_KEYS = new Set([
     'dock-axis-profiles-enabled',
 ]);
 const DOCK_AXIS_PROFILE_VERSION_KEY = 'dock-axis-profile-version';
+const DOCK_AXIS_PROFILE_VERSION = 2;
+// These joined the dock axis profiles in version 2. An older profile does
+// not hold them, so they keep their current value.
+const DOCK_AXIS_VERSION_2_KEYS = new Set([
+    'classic-highlight-appicon-hover-background-color',
+    'classic-highlight-appicon-pressed-background-color',
+    'classic-focus-highlight-color',
+    'window-preview-offset-enabled',
+]);
 
 const PANEL_AXIS_DOMAIN = Object.freeze({
     positionKey: 'panel-position',
@@ -416,7 +425,7 @@ function savePanelAxisSettings(settings, mode, axis) {
     const profile = axisProfile(mode, axis);
     const values = savedSettingValues(settings, panelAxisSettingKeys(settings, mode));
     if (mode === PANEL_MODE_DOCK)
-        values[DOCK_AXIS_PROFILE_VERSION_KEY] = new GLib.Variant('u', 1);
+        values[DOCK_AXIS_PROFILE_VERSION_KEY] = new GLib.Variant('u', DOCK_AXIS_PROFILE_VERSION);
     settings.set_value(profile.settings, new GLib.Variant('a{sv}', values));
     settings.set_boolean(profile.saved, true);
 }
@@ -427,10 +436,13 @@ function restorePanelAxisSettings(settings, mode, axis) {
         return false;
 
     const values = settings.get_value(profile.settings).deepUnpack();
-    const legacyDockProfile = mode === PANEL_MODE_DOCK && !values[DOCK_AXIS_PROFILE_VERSION_KEY];
+    const dockVersion = mode === PANEL_MODE_DOCK
+        ? values[DOCK_AXIS_PROFILE_VERSION_KEY]?.unpack() ?? 0
+        : DOCK_AXIS_PROFILE_VERSION;
     const missingKeys = new Set();
     for (const key of panelAxisSettingKeys(settings, mode)) {
-        if (legacyDockProfile && !values[key])
+        if (!values[key] && (dockVersion === 0 ||
+            (dockVersion < 2 && DOCK_AXIS_VERSION_2_KEYS.has(key))))
             continue;
         if (!values[key])
             missingKeys.add(key);

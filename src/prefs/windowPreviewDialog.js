@@ -33,6 +33,7 @@ const WINDOW_PREVIEW_SETTINGS = [
     'preview-middle-click-close',
     'window-preview-media-controls-enabled',
     'window-preview-enhanced-style',
+    'window-preview-offset-enabled',
     'window-preview-offset',
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
     ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
@@ -100,8 +101,14 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             title: _('Enhanced'),
             subtitle: _('Use a more spacious style for the preview box'),
         }));
+        const offsetExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Preview Distance'),
+            subtitle: _('Measure the distance of the preview from the icon'),
+            getKey: () => 'window-preview-offset-enabled',
+        }, connectSettings);
+        previewBoxGroup.add(offsetExpander);
         addSliderRow(
-            previewBoxGroup,
+            {add: row => offsetExpander.add_row(row)},
             settings,
             {
                 key: 'window-preview-offset',

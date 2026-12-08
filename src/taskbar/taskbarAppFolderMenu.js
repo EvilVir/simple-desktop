@@ -60,14 +60,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         this._getInterestingWindows = getInterestingWindows;
         this._appMenuSettings = appMenuSettings;
 
-        this._folderItem = new PopupMenu.PopupSubMenuMenuItem(_('Folder'));
-        this.addMenuItem(this._folderItem);
-        this._folderSection = new PopupMenu.PopupMenuSection();
-        this.addMenuItem(this._folderSection);
-        this._folderParts = [
-            this._buildFolderItems(this._folderItem.menu),
-            this._buildFolderItems(this._folderSection, {submenus: true}),
-        ];
+        this._folderParts = this._buildFolderItems(this);
 
         this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._windowManagement = new WindowManagementMenuItem({
@@ -76,16 +69,12 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         });
         this.addMenuItem(this._windowManagement.item);
         this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this._closeWindowsItem = this.addAction(
-            _('Close all windows'),
-            event => this._closeWindows(event.get_time())
-        );
         this._killProcessItem = this.addAction(
             _('Kill all processes'),
             () => this._killProcesses()
         );
         this._quitItem = this.addAction(
-            _('Quit'),
+            _('Quit all processes'),
             event => this._quit(event.get_time())
         );
 
@@ -109,7 +98,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
     }
 
-    _buildFolderItems(menu, {submenus = false} = {}) {
+    _buildFolderItems(menu) {
         const parts = {};
         parts.renameItem = new PopupMenu.PopupMenuItem(_('Rename…'));
         parts.renameItem.activate = () => this._showRenameEntry();
@@ -154,41 +143,25 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
         saveButton.connect('clicked', () => this._saveName());
 
-        let styleMenu = menu;
-        if (submenus) {
-            parts.styleSubmenu =
-                new PopupMenu.PopupSubMenuMenuItem(_('Icon Style'));
-            menu.addMenuItem(parts.styleSubmenu);
-            styleMenu = parts.styleSubmenu.menu;
-        } else {
-            // GNOME's popup menus track a single open submenu. Nested
-            // choices therefore stay under headings inside this submenu.
-            menu.addMenuItem(
-                new PopupMenu.PopupSeparatorMenuItem(_('Icon Style'))
-            );
-        }
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        parts.styleSubmenu =
+            new PopupMenu.PopupSubMenuMenuItem(_('Icon Style'));
+        menu.addMenuItem(parts.styleSubmenu);
         parts.styleItems = iconStyleChoices().map(({value, label}) => ({
             value,
-            item: styleMenu.addAction(label, () => {
+            item: parts.styleSubmenu.menu.addAction(label, () => {
                 this._model.setFolderStyle(this._folderId, value);
             }),
         }));
 
-        let fallbackMenu = menu;
-        if (submenus) {
-            parts.fallbackSubmenu = new PopupMenu.PopupSubMenuMenuItem(
-                _('When No Apps Are Running')
-            );
-            menu.addMenuItem(parts.fallbackSubmenu);
-            fallbackMenu = parts.fallbackSubmenu.menu;
-        } else {
-            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(
-                _('When No Apps Are Running')
-            ));
-        }
+        parts.fallbackSubmenu = new PopupMenu.PopupSubMenuMenuItem(
+            _('Default action')
+        );
+        menu.addMenuItem(parts.fallbackSubmenu);
         parts.fallbackItems = fallbackChoices().map(({value, label}) => ({
             value,
-            item: fallbackMenu.addAction(label, () => {
+            item: parts.fallbackSubmenu.menu.addAction(label, () => {
                 this._model.setFolderFallback(this._folderId, value);
             }),
         }));
@@ -202,30 +175,26 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
     }
 
     open(animate) {
-        for (const {renameItem, renameEntryItem} of this._folderParts) {
-            renameItem.show();
-            renameEntryItem.hide();
-        }
+        const {renameItem, renameEntryItem, styleItems, fallbackItems} =
+            this._folderParts;
+        renameItem.show();
+        renameEntryItem.hide();
         this._syncAppMenuItems();
         const style = knownFolderStyle(
             this._model.getFolder(this._folderId)?.style
         );
-        for (const {styleItems} of this._folderParts) {
-            for (const {value, item} of styleItems) {
-                item.setOrnament(value === style
-                    ? PopupMenu.Ornament.CHECK
-                    : PopupMenu.Ornament.NONE);
-            }
+        for (const {value, item} of styleItems) {
+            item.setOrnament(value === style
+                ? PopupMenu.Ornament.CHECK
+                : PopupMenu.Ornament.NONE);
         }
         const fallback = knownFolderFallback(
             this._model.getFolder(this._folderId)?.fallback
         );
-        for (const {fallbackItems} of this._folderParts) {
-            for (const {value, item} of fallbackItems) {
-                item.setOrnament(value === fallback
-                    ? PopupMenu.Ornament.CHECK
-                    : PopupMenu.Ornament.NONE);
-            }
+        for (const {value, item} of fallbackItems) {
+            item.setOrnament(value === fallback
+                ? PopupMenu.Ornament.CHECK
+                : PopupMenu.Ornament.NONE);
         }
         super.open(animate);
         this._separators.normalize();
@@ -239,11 +208,8 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         global.workspace_manager.disconnectObject(this);
         this._windowManagement.destroy();
         this._windowManagement = null;
-        this._closeWindowsItem = null;
         this._killProcessItem = null;
         this._quitItem = null;
-        this._folderItem = null;
-        this._folderSection = null;
         this._appMenuSettings = null;
         this._getInterestingWindows = null;
         this._closeApp = null;
@@ -276,24 +242,11 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         this._windowManagement.sync(this._appMenuSettings.get_boolean(
             'app-menu-window-management-enabled'
         ));
-        this._closeWindowsItem.visible =
-            this._getInterestingWindows(this._app).length > 0;
         this._killProcessItem.visible = this._appMenuSettings.get_boolean(
             'app-menu-kill-process-enabled'
         ) && this._killableProcessIds().length > 0;
-        const running = this._runningMembers().length > 0;
-        this._quitItem.visible = running;
-        // The Folder submenu only earns its place next to the app-wide actions.
-        this._folderItem.visible = running;
-        this._folderSection.actor.visible = !running;
+        this._quitItem.visible = this._runningMembers().length > 0;
         this._separators.normalize();
-    }
-
-    _closeWindows(timestamp) {
-        for (const window of this._getInterestingWindows(this._app)) {
-            if (window.get_compositor_private() !== null)
-                window.delete(timestamp);
-        }
     }
 
     _quit(timestamp) {
@@ -315,8 +268,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
 
     _showRenameEntry() {
         const folder = this._model.getFolder(this._folderId);
-        const {renameItem, renameEntryItem, renameEntry} =
-            this._folderParts[this._folderItem.visible ? 0 : 1];
+        const {renameItem, renameEntryItem, renameEntry} = this._folderParts;
         renameEntry.set_text(folder?.name ?? '');
         renameItem.hide();
         renameEntryItem.show();
@@ -326,8 +278,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
     }
 
     _saveName() {
-        const {renameEntry} =
-            this._folderParts[this._folderItem.visible ? 0 : 1];
+        const {renameEntry} = this._folderParts;
         this._model.renameFolder(this._folderId, renameEntry.get_text());
         closePopupMenu(this);
     }

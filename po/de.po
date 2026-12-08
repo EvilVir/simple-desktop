@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:14+0100\n"
+"POT-Creation-Date: 2026-12-08 11:22+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -43,12 +43,12 @@ msgid "Right"
 msgstr "Rechts"
 
 #: prefs.js:62 src/prefs/panelModeGroup.js:92
-#: src/prefs/panelSettingsHubs.js:104 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:104
 msgid "Taskbar"
 msgstr "Taskleiste"
 
 #: prefs.js:69 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:121 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:121
 msgid "Dock"
 msgstr "Dock"
 
@@ -180,13 +180,13 @@ msgid "Minimize Window"
 msgstr "Fenster minimieren"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:33
+#: src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "Beenden"
 
 #: src/prefs/applicationClickActionDialog.js:30
 #: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
+#: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "Prozess zwangsweise beenden"
 
@@ -377,7 +377,7 @@ msgid "Folder Menu"
 msgstr "Ordnermenü"
 
 #: src/prefs/applicationFoldersDialog.js:137
-#: src/taskbar/taskbarAppFolderMenu.js:84
+#: src/taskbar/taskbarAppFolderMenu.js:73
 msgid "Kill all processes"
 msgstr "Alle Prozesse zwangsweise beenden"
 
@@ -395,7 +395,7 @@ msgstr ""
 "erstellen."
 
 #: src/prefs/applicationFoldersDialog.js:218
-#: src/taskbar/taskbarAppFolderMenu.js:197
+#: src/taskbar/taskbarAppFolderMenu.js:170
 msgid "Remove Folder"
 msgstr "Ordner entfernen"
 
@@ -408,8 +408,7 @@ msgid "Name"
 msgstr "Name"
 
 #: src/prefs/applicationFoldersDialog.js:239
-#: src/taskbar/taskbarAppFolderMenu.js:160
-#: src/taskbar/taskbarAppFolderMenu.js:167
+#: src/taskbar/taskbarAppFolderMenu.js:149
 msgid "Icon Style"
 msgstr "Symbolstil"
 
@@ -426,8 +425,6 @@ msgstr "Standard"
 
 #: src/prefs/applicationFoldersDialog.js:251
 #: src/prefs/applicationFoldersDialog.js:358
-#: src/taskbar/taskbarAppFolderMenu.js:180
-#: src/taskbar/taskbarAppFolderMenu.js:186
 msgid "When No Apps Are Running"
 msgstr "Wenn keine Apps laufen"
 
@@ -615,7 +612,7 @@ msgstr "Hintergrundfarbe"
 #: src/prefs/applicationFoldersDialog.js:463
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
 #: src/prefs/notificationBadgeDialog.js:112
-#: src/prefs/windowPreviewDialog.js:158
+#: src/prefs/windowPreviewDialog.js:165
 msgid "Use Gradient"
 msgstr "Verlauf verwenden"
 
@@ -628,14 +625,14 @@ msgstr "Hintergrundfarbe mit einer zweiten Farbe verblenden"
 #: src/prefs/applicationFoldersDialog.js:465
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
 #: src/prefs/notificationBadgeDialog.js:114
-#: src/prefs/windowPreviewDialog.js:160
+#: src/prefs/windowPreviewDialog.js:167
 msgid "Gradient Color"
 msgstr "Verlaufsfarbe"
 
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:115
-#: src/prefs/windowPreviewDialog.js:161
+#: src/prefs/windowPreviewDialog.js:168
 msgid "Gradient Direction"
 msgstr "Richtung des Verlaufs"
 
@@ -712,7 +709,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "Größe der Anwendungen im Vergleich zu den Symbolen der Leiste"
 
 #: src/prefs/applicationFoldersDialog.js:531
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:116
 msgid "Distance From Icon"
 msgstr "Abstand zum Symbol"
 
@@ -1737,7 +1734,7 @@ msgid "Size along the panel in pixels"
 msgstr "Größe entlang des Panels in Pixeln"
 
 #: src/prefs/classicHighlightDialog.js:201
-#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:152
+#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:159
 msgid "Highlight Color"
 msgstr "Hervorhebungsfarbe"
 
@@ -1757,15 +1754,15 @@ msgstr ""
 "Verwendet eine gewählte Farbe anstelle der Farbe des hellen oder dunklen "
 "Themas, dargestellt wie der Popup-Hintergrund"
 
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:159
+#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:166
 msgid "Blend the highlight color with a second color"
 msgstr "Hervorhebungsfarbe mit einer zweiten Farbe verblenden"
 
-#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:165
+#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:172
 msgid "Highlight Transparency"
 msgstr "Transparenz der Hervorhebung"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:166
+#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:173
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr ""
 "Verringert die Deckkraft der gewählten Farbe um diesen Wert, wie bei Popups"
@@ -2034,7 +2031,7 @@ msgstr "Benachrichtigungsliste und Mediensteuerung"
 msgid "Column"
 msgstr "Spalte"
 
-#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:123
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:130
 msgid "Media Controls"
 msgstr "Mediensteuerung"
 
@@ -4878,95 +4875,103 @@ msgstr "Die Uhr auf sekundären Monitoren anzeigen"
 msgid "Show the desktop button on secondary monitors"
 msgstr "Die Schaltfläche »Desktop anzeigen« auf sekundären Monitoren anzeigen"
 
-#: src/prefs/windowPreviewDialog.js:44 src/prefs/windowPreviewDialog.js:55
+#: src/prefs/windowPreviewDialog.js:45 src/prefs/windowPreviewDialog.js:56
 msgid "Window Preview Options"
 msgstr "Optionen für Fenstervorschauen"
 
-#: src/prefs/windowPreviewDialog.js:63
+#: src/prefs/windowPreviewDialog.js:64
 msgid "Preview Timing"
 msgstr "Vorschau-Zeitsteuerung"
 
-#: src/prefs/windowPreviewDialog.js:64
+#: src/prefs/windowPreviewDialog.js:65
 msgid "Control when previews open and close"
 msgstr "Steuern, wann Vorschauen geöffnet und geschlossen werden"
 
-#: src/prefs/windowPreviewDialog.js:72
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Time Before Showing"
 msgstr "Zeit bis zum Anzeigen"
 
-#: src/prefs/windowPreviewDialog.js:73
+#: src/prefs/windowPreviewDialog.js:74
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Verzögerung vor dem Öffnen einer Vorschau in Millisekunden"
 
-#: src/prefs/windowPreviewDialog.js:86
+#: src/prefs/windowPreviewDialog.js:87
 msgid "Time Before Hiding"
 msgstr "Zeit bis zum Ausblenden"
 
-#: src/prefs/windowPreviewDialog.js:87
+#: src/prefs/windowPreviewDialog.js:88
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Verzögerung vor dem Schließen einer Vorschau in Millisekunden"
 
-#: src/prefs/windowPreviewDialog.js:96
+#: src/prefs/windowPreviewDialog.js:97
 msgid "Preview Box"
 msgstr "Vorschaufenster"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:101
 msgid "Enhanced"
 msgstr "Erweitert"
 
-#: src/prefs/windowPreviewDialog.js:101
+#: src/prefs/windowPreviewDialog.js:102
 msgid "Use a more spacious style for the preview box"
 msgstr "Ein großzügigeres Layout für das Vorschaufenster verwenden"
 
-#: src/prefs/windowPreviewDialog.js:110
+#: src/prefs/windowPreviewDialog.js:105
+msgid "Custom Preview Distance"
+msgstr "Eigener Vorschauabstand"
+
+#: src/prefs/windowPreviewDialog.js:106
+msgid "Measure the distance of the preview from the icon"
+msgstr "Den Abstand der Vorschau vom Symbol aus messen"
+
+#: src/prefs/windowPreviewDialog.js:117
 msgid "Negative values tuck the preview under the icons"
 msgstr "Bei negativen Werten schiebt sich die Vorschau unter die Symbole"
 
-#: src/prefs/windowPreviewDialog.js:118
+#: src/prefs/windowPreviewDialog.js:125
 msgid "Middle-Click Closes the Window"
 msgstr "Mittelklick schließt das Fenster"
 
-#: src/prefs/windowPreviewDialog.js:119
+#: src/prefs/windowPreviewDialog.js:126
 msgid "Close a window by middle-clicking its preview"
 msgstr "Ein Fenster durch Mittelklicken auf seine Vorschau schließen"
 
-#: src/prefs/windowPreviewDialog.js:124
+#: src/prefs/windowPreviewDialog.js:131
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr ""
 "Zeigt Wiedergabesteuerung und Lautstärke unter den Vorschauen von "
 "Anwendungen an, die Medien abspielen."
 
-#: src/prefs/windowPreviewDialog.js:128
+#: src/prefs/windowPreviewDialog.js:135
 msgid "Preview Appearance"
 msgstr "Erscheinungsbild der Vorschau"
 
-#: src/prefs/windowPreviewDialog.js:132
+#: src/prefs/windowPreviewDialog.js:139
 msgid "Give the window preview its own background, border and blur"
 msgstr ""
 "Hintergrund, Rahmen und Unschärfe der Fenstervorschau separat festlegen"
 
-#: src/prefs/windowPreviewDialog.js:133
+#: src/prefs/windowPreviewDialog.js:140
 msgid "How see-through the window preview is"
 msgstr "Wie durchsichtig die Fenstervorschau ist"
 
-#: src/prefs/windowPreviewDialog.js:134
+#: src/prefs/windowPreviewDialog.js:141
 msgid "How see-through the window preview border is"
 msgstr "Wie durchsichtig der Rahmen der Fenstervorschau ist"
 
-#: src/prefs/windowPreviewDialog.js:135
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Blur the content behind the window preview"
 msgstr "Inhalt hinter der Fenstervorschau unscharf darstellen"
 
-#: src/prefs/windowPreviewDialog.js:136
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Choose what is blurred behind the window preview"
 msgstr "Legt fest, was hinter der Fenstervorschau unscharf dargestellt wird"
 
-#: src/prefs/windowPreviewDialog.js:140
+#: src/prefs/windowPreviewDialog.js:147
 msgid "Preview Highlight"
 msgstr "Vorschau-Hervorhebung"
 
-#: src/prefs/windowPreviewDialog.js:141
+#: src/prefs/windowPreviewDialog.js:148
 msgid ""
 "By default the preview highlight uses the custom application icon highlight "
 "color"
@@ -4974,47 +4979,47 @@ msgstr ""
 "Standardmäßig verwendet die Vorschau-Hervorhebung die eigene "
 "Hervorhebungsfarbe der Anwendungssymbole"
 
-#: src/prefs/windowPreviewDialog.js:144
+#: src/prefs/windowPreviewDialog.js:151
 msgid "Custom Highlight"
 msgstr "Eigene Hervorhebung"
 
-#: src/prefs/windowPreviewDialog.js:145
+#: src/prefs/windowPreviewDialog.js:152
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr ""
 "Eine gewählte Farbe für Fenstervorschauen beim Darüberfahren und im Fokus "
 "verwenden"
 
-#: src/prefs/windowPreviewDialog.js:173
+#: src/prefs/windowPreviewDialog.js:180
 msgid "Window Peeking"
 msgstr "Fenster-Vorschau im Vordergrund"
 
-#: src/prefs/windowPreviewDialog.js:174
+#: src/prefs/windowPreviewDialog.js:181
 msgid "Show a window above other windows while hovering its preview"
 msgstr ""
 "Ein Fenster beim Bewegen des Zeigers über seine Vorschau über anderen "
 "Fenstern anzeigen"
 
-#: src/prefs/windowPreviewDialog.js:178
+#: src/prefs/windowPreviewDialog.js:185
 msgid "Enable Window Peeking"
 msgstr "Fenster-Vorschau im Vordergrund aktivieren"
 
-#: src/prefs/windowPreviewDialog.js:179
+#: src/prefs/windowPreviewDialog.js:186
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Das Fenster unter dem Zeiger vorübergehend in den Vordergrund bringen"
 
-#: src/prefs/windowPreviewDialog.js:187
+#: src/prefs/windowPreviewDialog.js:194
 msgid "Time Before Peeking"
 msgstr "Zeit bis zur Vorschau im Vordergrund"
 
-#: src/prefs/windowPreviewDialog.js:188
+#: src/prefs/windowPreviewDialog.js:195
 msgid "Delay in milliseconds before peeking"
 msgstr "Verzögerung bis zur Vorschau im Vordergrund in Millisekunden"
 
-#: src/prefs/windowPreviewDialog.js:201
+#: src/prefs/windowPreviewDialog.js:208
 msgid "Other Window Transparency"
 msgstr "Transparenz anderer Fenster"
 
-#: src/prefs/windowPreviewDialog.js:202
+#: src/prefs/windowPreviewDialog.js:209
 msgid "How see-through other windows are while peeking"
 msgstr ""
 "Wie durchsichtig andere Fenster während der Vorschau im Vordergrund sind"
@@ -5286,7 +5291,7 @@ msgstr ""
 "verwenden."
 
 #: src/startMenu/startMenuController.js:155
-#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:215
+#: src/taskbar/taskbarController.js:215
 msgid "Folder"
 msgstr "Ordner"
 
@@ -5450,43 +5455,51 @@ msgstr "Fokussierte Anwendung"
 msgid "Unable to open folder"
 msgstr "Ordner kann nicht geöffnet werden"
 
-#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:385
-msgid "Close all windows"
-msgstr "Alle Fenster schließen"
+#: src/taskbar/taskbarAppFolderMenu.js:77
+msgid "Quit all processes"
+msgstr "Alle Prozesse beenden"
 
-#: src/taskbar/taskbarAppFolderMenu.js:114
+#: src/taskbar/taskbarAppFolderMenu.js:103
 msgid "Rename…"
 msgstr "Umbenennen…"
 
-#: src/taskbar/taskbarAppMenu.js:38
+#: src/taskbar/taskbarAppFolderMenu.js:159
+msgid "Default action"
+msgstr "Standardaktion"
+
+#: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
 msgstr "Fenster schließen"
 
-#: src/taskbar/taskbarAppMenu.js:65
-msgid "Show Notification Badge"
-msgstr "Benachrichtigungsabzeichen anzeigen"
+#: src/taskbar/taskbarAppMenu.js:54
+msgid "Show badge"
+msgstr "Abzeichen anzeigen"
 
-#: src/taskbar/taskbarAppMenu.js:257
-msgid "Add to Folder"
+#: src/taskbar/taskbarAppMenu.js:218
+msgid "Add to folder"
 msgstr "Zum Ordner hinzufügen"
 
-#: src/taskbar/taskbarAppMenu.js:261
-msgid "Remove from Folder"
+#: src/taskbar/taskbarAppMenu.js:222
+msgid "Remove from folder"
 msgstr "Aus Ordner entfernen"
 
-#: src/taskbar/taskbarAppMenu.js:427 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:341
+msgid "Close all windows"
+msgstr "Alle Fenster schließen"
+
+#: src/taskbar/taskbarAppMenu.js:380 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "Vom Dock lösen"
 
-#: src/taskbar/taskbarAppMenu.js:428 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:381 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "An Dock anheften"
 
-#: src/taskbar/taskbarAppMenu.js:433 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:386 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "Von Taskleiste lösen"
 
-#: src/taskbar/taskbarAppMenu.js:434 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:387 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "An Taskleiste anheften"
 
@@ -5524,14 +5537,14 @@ msgstr "Papierkorb"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1240
+#: src/taskbar/windowPreviewController.js:1326
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
 msgstr "Unbenanntes Fenster"
 
 #: src/taskbar/taskbarAppearanceController.js:831
-#: src/taskbar/taskbarController.js:1702 src/taskbar/taskbarController.js:1704
+#: src/taskbar/taskbarController.js:1703 src/taskbar/taskbarController.js:1705
 msgid "running"
 msgstr "läuft"
 
@@ -5629,27 +5642,27 @@ msgstr "Nächster Titel"
 msgid "Pause"
 msgstr "Pause"
 
-#: src/taskbar/taskbarWindowManagement.js:95
+#: src/taskbar/taskbarWindowManagement.js:97
 msgid "Window management"
 msgstr "Fensterverwaltung"
 
-#: src/taskbar/taskbarWindowManagement.js:99
+#: src/taskbar/taskbarWindowManagement.js:101
 msgid "Always on Top"
 msgstr "Immer im Vordergrund"
 
-#: src/taskbar/taskbarWindowManagement.js:114
+#: src/taskbar/taskbarWindowManagement.js:116
 msgid "Always on Visible Workspace"
 msgstr "Immer auf der sichtbaren Arbeitsfläche"
 
-#: src/taskbar/taskbarWindowManagement.js:130
+#: src/taskbar/taskbarWindowManagement.js:133
 msgid "Move to Workspace on the Left"
 msgstr "Auf die Arbeitsfläche links verschieben"
 
-#: src/taskbar/taskbarWindowManagement.js:134
+#: src/taskbar/taskbarWindowManagement.js:137
 msgid "Move to Workspace on the Right"
 msgstr "Auf die Arbeitsfläche rechts verschieben"
 
-#: src/taskbar/windowPreviewController.js:1340
+#: src/taskbar/windowPreviewController.js:1426
 msgid "Close Window"
 msgstr "Fenster schließen"
 

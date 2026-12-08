@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:14+0100\n"
+"POT-Creation-Date: 2026-12-08 11:22+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -43,12 +43,12 @@ msgid "Right"
 msgstr "右侧"
 
 #: prefs.js:62 src/prefs/panelModeGroup.js:92
-#: src/prefs/panelSettingsHubs.js:104 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:104
 msgid "Taskbar"
 msgstr "任务栏"
 
 #: prefs.js:69 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:121 src/taskbar/taskbarAppMenu.js:227
+#: src/prefs/panelSettingsHubs.js:121
 msgid "Dock"
 msgstr "Dock"
 
@@ -177,13 +177,13 @@ msgid "Minimize Window"
 msgstr "最小化窗口"
 
 #: src/prefs/applicationClickActionDialog.js:29
-#: src/taskbar/taskbarAppFolderMenu.js:88 src/taskbar/taskbarAppMenu.js:33
+#: src/taskbar/taskbarAppMenu.js:32
 msgid "Quit"
 msgstr "退出"
 
 #: src/prefs/applicationClickActionDialog.js:30
 #: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
+#: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "强制结束进程"
 
@@ -362,7 +362,7 @@ msgid "Folder Menu"
 msgstr "文件夹菜单"
 
 #: src/prefs/applicationFoldersDialog.js:137
-#: src/taskbar/taskbarAppFolderMenu.js:84
+#: src/taskbar/taskbarAppFolderMenu.js:73
 msgid "Kill all processes"
 msgstr "强制结束所有进程"
 
@@ -378,7 +378,7 @@ msgid "Drag a pinned app onto another one to create a folder."
 msgstr "将已固定的应用拖到另一个应用上即可创建文件夹。"
 
 #: src/prefs/applicationFoldersDialog.js:218
-#: src/taskbar/taskbarAppFolderMenu.js:197
+#: src/taskbar/taskbarAppFolderMenu.js:170
 msgid "Remove Folder"
 msgstr "移除文件夹"
 
@@ -391,8 +391,7 @@ msgid "Name"
 msgstr "名称"
 
 #: src/prefs/applicationFoldersDialog.js:239
-#: src/taskbar/taskbarAppFolderMenu.js:160
-#: src/taskbar/taskbarAppFolderMenu.js:167
+#: src/taskbar/taskbarAppFolderMenu.js:149
 msgid "Icon Style"
 msgstr "图标样式"
 
@@ -409,8 +408,6 @@ msgstr "默认"
 
 #: src/prefs/applicationFoldersDialog.js:251
 #: src/prefs/applicationFoldersDialog.js:358
-#: src/taskbar/taskbarAppFolderMenu.js:180
-#: src/taskbar/taskbarAppFolderMenu.js:186
 msgid "When No Apps Are Running"
 msgstr "没有应用运行时"
 
@@ -586,7 +583,7 @@ msgstr "背景颜色"
 #: src/prefs/applicationFoldersDialog.js:463
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
 #: src/prefs/notificationBadgeDialog.js:112
-#: src/prefs/windowPreviewDialog.js:158
+#: src/prefs/windowPreviewDialog.js:165
 msgid "Use Gradient"
 msgstr "使用渐变"
 
@@ -599,14 +596,14 @@ msgstr "将背景颜色与第二种颜色混合"
 #: src/prefs/applicationFoldersDialog.js:465
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
 #: src/prefs/notificationBadgeDialog.js:114
-#: src/prefs/windowPreviewDialog.js:160
+#: src/prefs/windowPreviewDialog.js:167
 msgid "Gradient Color"
 msgstr "渐变颜色"
 
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:115
-#: src/prefs/windowPreviewDialog.js:161
+#: src/prefs/windowPreviewDialog.js:168
 msgid "Gradient Direction"
 msgstr "渐变方向"
 
@@ -683,7 +680,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "应用程序相对于面板图标的大小"
 
 #: src/prefs/applicationFoldersDialog.js:531
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:116
 msgid "Distance From Icon"
 msgstr "与图标的距离"
 
@@ -1663,7 +1660,7 @@ msgid "Size along the panel in pixels"
 msgstr "沿面板方向的尺寸（像素）"
 
 #: src/prefs/classicHighlightDialog.js:201
-#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:152
+#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:159
 msgid "Highlight Color"
 msgstr "高亮颜色"
 
@@ -1681,15 +1678,15 @@ msgid ""
 "popup background"
 msgstr "使用选定的颜色，而不是浅色或深色的主题颜色，绘制方式与弹出窗口背景相同"
 
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:159
+#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:166
 msgid "Blend the highlight color with a second color"
 msgstr "将高亮颜色与第二种颜色混合"
 
-#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:165
+#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:172
 msgid "Highlight Transparency"
 msgstr "高亮透明度"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:166
+#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:173
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr "按此数值降低所选颜色的不透明度，与弹出窗口一致"
 
@@ -1951,7 +1948,7 @@ msgstr "通知列表和媒体控制"
 msgid "Column"
 msgstr "所在列"
 
-#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:123
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:130
 msgid "Media Controls"
 msgstr "媒体控制"
 
@@ -4602,134 +4599,142 @@ msgstr "在次要显示器上显示时钟"
 msgid "Show the desktop button on secondary monitors"
 msgstr "在次要显示器上显示“显示桌面”按钮"
 
-#: src/prefs/windowPreviewDialog.js:44 src/prefs/windowPreviewDialog.js:55
+#: src/prefs/windowPreviewDialog.js:45 src/prefs/windowPreviewDialog.js:56
 msgid "Window Preview Options"
 msgstr "窗口预览选项"
 
-#: src/prefs/windowPreviewDialog.js:63
+#: src/prefs/windowPreviewDialog.js:64
 msgid "Preview Timing"
 msgstr "预览计时"
 
-#: src/prefs/windowPreviewDialog.js:64
+#: src/prefs/windowPreviewDialog.js:65
 msgid "Control when previews open and close"
 msgstr "控制预览何时打开和关闭"
 
-#: src/prefs/windowPreviewDialog.js:72
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Time Before Showing"
 msgstr "显示前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:73
+#: src/prefs/windowPreviewDialog.js:74
 msgid "Delay in milliseconds before opening a preview"
 msgstr "打开预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:86
+#: src/prefs/windowPreviewDialog.js:87
 msgid "Time Before Hiding"
 msgstr "隐藏前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:87
+#: src/prefs/windowPreviewDialog.js:88
 msgid "Delay in milliseconds before closing a preview"
 msgstr "关闭预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:96
+#: src/prefs/windowPreviewDialog.js:97
 msgid "Preview Box"
 msgstr "预览框"
 
-#: src/prefs/windowPreviewDialog.js:100
+#: src/prefs/windowPreviewDialog.js:101
 msgid "Enhanced"
 msgstr "增强样式"
 
-#: src/prefs/windowPreviewDialog.js:101
+#: src/prefs/windowPreviewDialog.js:102
 msgid "Use a more spacious style for the preview box"
 msgstr "为预览框使用更宽松的布局"
 
-#: src/prefs/windowPreviewDialog.js:110
+#: src/prefs/windowPreviewDialog.js:105
+msgid "Custom Preview Distance"
+msgstr "自定义预览距离"
+
+#: src/prefs/windowPreviewDialog.js:106
+msgid "Measure the distance of the preview from the icon"
+msgstr "从图标开始测量预览的距离"
+
+#: src/prefs/windowPreviewDialog.js:117
 msgid "Negative values tuck the preview under the icons"
 msgstr "负值会将预览移到图标下方"
 
-#: src/prefs/windowPreviewDialog.js:118
+#: src/prefs/windowPreviewDialog.js:125
 msgid "Middle-Click Closes the Window"
 msgstr "中键点击关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:119
+#: src/prefs/windowPreviewDialog.js:126
 msgid "Close a window by middle-clicking its preview"
 msgstr "中键点击窗口预览以关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:124
+#: src/prefs/windowPreviewDialog.js:131
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr "在播放媒体的应用的预览下方显示播放控制和音量。"
 
-#: src/prefs/windowPreviewDialog.js:128
+#: src/prefs/windowPreviewDialog.js:135
 msgid "Preview Appearance"
 msgstr "预览外观"
 
-#: src/prefs/windowPreviewDialog.js:132
+#: src/prefs/windowPreviewDialog.js:139
 msgid "Give the window preview its own background, border and blur"
 msgstr "为窗口预览使用独立的背景、边框和模糊"
 
-#: src/prefs/windowPreviewDialog.js:133
+#: src/prefs/windowPreviewDialog.js:140
 msgid "How see-through the window preview is"
 msgstr "窗口预览的透明程度"
 
-#: src/prefs/windowPreviewDialog.js:134
+#: src/prefs/windowPreviewDialog.js:141
 msgid "How see-through the window preview border is"
 msgstr "窗口预览边框的透明程度"
 
-#: src/prefs/windowPreviewDialog.js:135
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Blur the content behind the window preview"
 msgstr "模糊窗口预览后方的内容"
 
-#: src/prefs/windowPreviewDialog.js:136
+#: src/prefs/windowPreviewDialog.js:143
 msgid "Choose what is blurred behind the window preview"
 msgstr "选择窗口预览后方模糊的内容"
 
-#: src/prefs/windowPreviewDialog.js:140
+#: src/prefs/windowPreviewDialog.js:147
 msgid "Preview Highlight"
 msgstr "预览高亮"
 
-#: src/prefs/windowPreviewDialog.js:141
+#: src/prefs/windowPreviewDialog.js:148
 msgid ""
 "By default the preview highlight uses the custom application icon highlight "
 "color"
 msgstr "默认情况下，预览高亮使用应用图标的自定义高亮颜色"
 
-#: src/prefs/windowPreviewDialog.js:144
+#: src/prefs/windowPreviewDialog.js:151
 msgid "Custom Highlight"
 msgstr "自定义高亮"
 
-#: src/prefs/windowPreviewDialog.js:145
+#: src/prefs/windowPreviewDialog.js:152
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr "为悬停和焦点窗口预览使用所选颜色"
 
-#: src/prefs/windowPreviewDialog.js:173
+#: src/prefs/windowPreviewDialog.js:180
 msgid "Window Peeking"
 msgstr "窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:174
+#: src/prefs/windowPreviewDialog.js:181
 msgid "Show a window above other windows while hovering its preview"
 msgstr "悬停在窗口预览上时将该窗口显示在其他窗口上方"
 
-#: src/prefs/windowPreviewDialog.js:178
+#: src/prefs/windowPreviewDialog.js:185
 msgid "Enable Window Peeking"
 msgstr "启用窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:179
+#: src/prefs/windowPreviewDialog.js:186
 msgid "Bring the hovered window to the front temporarily"
 msgstr "暂时将指针下的窗口置于前台"
 
-#: src/prefs/windowPreviewDialog.js:187
+#: src/prefs/windowPreviewDialog.js:194
 msgid "Time Before Peeking"
 msgstr "窥视前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:188
+#: src/prefs/windowPreviewDialog.js:195
 msgid "Delay in milliseconds before peeking"
 msgstr "窥视前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:201
+#: src/prefs/windowPreviewDialog.js:208
 msgid "Other Window Transparency"
 msgstr "其他窗口透明度"
 
-#: src/prefs/windowPreviewDialog.js:202
+#: src/prefs/windowPreviewDialog.js:209
 msgid "How see-through other windows are while peeking"
 msgstr "预览时其他窗口的透明程度"
 
@@ -4986,7 +4991,7 @@ msgid "Select Dock Mode in General to use these settings."
 msgstr "请在“常规”中选择 Dock 模式以使用这些设置。"
 
 #: src/startMenu/startMenuController.js:155
-#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:215
+#: src/taskbar/taskbarController.js:215
 msgid "Folder"
 msgstr "文件夹"
 
@@ -5150,43 +5155,51 @@ msgstr "焦点应用程序"
 msgid "Unable to open folder"
 msgstr "无法打开文件夹"
 
-#: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:385
-msgid "Close all windows"
-msgstr "关闭所有窗口"
+#: src/taskbar/taskbarAppFolderMenu.js:77
+msgid "Quit all processes"
+msgstr "退出所有进程"
 
-#: src/taskbar/taskbarAppFolderMenu.js:114
+#: src/taskbar/taskbarAppFolderMenu.js:103
 msgid "Rename…"
 msgstr "重命名…"
 
-#: src/taskbar/taskbarAppMenu.js:38
+#: src/taskbar/taskbarAppFolderMenu.js:159
+msgid "Default action"
+msgstr "默认操作"
+
+#: src/taskbar/taskbarAppMenu.js:37
 msgid "Close window"
 msgstr "关闭窗口"
 
-#: src/taskbar/taskbarAppMenu.js:65
-msgid "Show Notification Badge"
-msgstr "显示通知角标"
+#: src/taskbar/taskbarAppMenu.js:54
+msgid "Show badge"
+msgstr "显示角标"
 
-#: src/taskbar/taskbarAppMenu.js:257
-msgid "Add to Folder"
+#: src/taskbar/taskbarAppMenu.js:218
+msgid "Add to folder"
 msgstr "添加到文件夹"
 
-#: src/taskbar/taskbarAppMenu.js:261
-msgid "Remove from Folder"
+#: src/taskbar/taskbarAppMenu.js:222
+msgid "Remove from folder"
 msgstr "从文件夹中移除"
 
-#: src/taskbar/taskbarAppMenu.js:427 src/integration/favoritesIntegration.js:40
+#: src/taskbar/taskbarAppMenu.js:341
+msgid "Close all windows"
+msgstr "关闭所有窗口"
+
+#: src/taskbar/taskbarAppMenu.js:380 src/integration/favoritesIntegration.js:40
 msgid "Unpin from Dock"
 msgstr "从 Dock 取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:428 src/integration/favoritesIntegration.js:41
+#: src/taskbar/taskbarAppMenu.js:381 src/integration/favoritesIntegration.js:41
 msgid "Pin to Dock"
 msgstr "固定到 Dock"
 
-#: src/taskbar/taskbarAppMenu.js:433 src/integration/favoritesIntegration.js:43
+#: src/taskbar/taskbarAppMenu.js:386 src/integration/favoritesIntegration.js:43
 msgid "Unpin from Taskbar"
 msgstr "从任务栏取消固定"
 
-#: src/taskbar/taskbarAppMenu.js:434 src/integration/favoritesIntegration.js:44
+#: src/taskbar/taskbarAppMenu.js:387 src/integration/favoritesIntegration.js:44
 msgid "Pin to Taskbar"
 msgstr "固定到任务栏"
 
@@ -5224,14 +5237,14 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1240
+#: src/taskbar/windowPreviewController.js:1326
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
 #: src/taskbar/taskbarAppearanceController.js:831
-#: src/taskbar/taskbarController.js:1702 src/taskbar/taskbarController.js:1704
+#: src/taskbar/taskbarController.js:1703 src/taskbar/taskbarController.js:1705
 msgid "running"
 msgstr "正在运行"
 
@@ -5327,27 +5340,27 @@ msgstr "下一个"
 msgid "Pause"
 msgstr "暂停"
 
-#: src/taskbar/taskbarWindowManagement.js:95
+#: src/taskbar/taskbarWindowManagement.js:97
 msgid "Window management"
 msgstr "窗口管理"
 
-#: src/taskbar/taskbarWindowManagement.js:99
+#: src/taskbar/taskbarWindowManagement.js:101
 msgid "Always on Top"
 msgstr "置顶"
 
-#: src/taskbar/taskbarWindowManagement.js:114
+#: src/taskbar/taskbarWindowManagement.js:116
 msgid "Always on Visible Workspace"
 msgstr "总在可见工作区"
 
-#: src/taskbar/taskbarWindowManagement.js:130
+#: src/taskbar/taskbarWindowManagement.js:133
 msgid "Move to Workspace on the Left"
 msgstr "移至左侧工作区"
 
-#: src/taskbar/taskbarWindowManagement.js:134
+#: src/taskbar/taskbarWindowManagement.js:137
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:1340
+#: src/taskbar/windowPreviewController.js:1426
 msgid "Close Window"
 msgstr "关闭窗口"
 

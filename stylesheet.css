@@ -1162,6 +1162,10 @@
 }
 
 .simple-taskbar-preview-scroll {
+    max-height: 220px;
+}
+
+.simple-taskbar-preview-media-controls .simple-taskbar-preview-scroll {
     max-height: 300px;
 }
 

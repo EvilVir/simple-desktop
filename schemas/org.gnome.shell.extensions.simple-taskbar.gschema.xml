@@ -1408,12 +1408,17 @@
       <summary>Close a window when its preview is middle-clicked</summary>
     </key>
     <key name="window-preview-media-controls-enabled" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Show media controls in window previews</summary>
     </key>
     <key name="window-preview-enhanced-style" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Use enhanced styling for the window preview box</summary>
+    </key>
+    <key name="window-preview-offset-enabled" type="b">
+      <default>false</default>
+      <summary>Measure the window preview distance from the icon</summary>
+      <description>When off, the preview is placed against the taskbar button as GNOME places menus.</description>
     </key>
     <key name="window-preview-offset" type="i">
       <range min="-64" max="64"/>

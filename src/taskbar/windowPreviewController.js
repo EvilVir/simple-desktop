@@ -27,6 +27,8 @@ import {
     previewHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
+import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {panelPosition} from '../shared/panelPositionUtils.js';
 import {
     GLOBAL_POPUP_STYLE_KEYS,
     POPUP_STYLE_SCOPES,
@@ -53,12 +55,15 @@ import {TaskbarTooltipController} from './taskbarTooltipController.js';
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
 const PREVIEW_CLOSE_RECHECK_INTERVAL = 50;
+const PREVIEW_REPOSITION_DURATION = 150;
 const ANCHOR_STABLE_FRAMES = 8;
 const MEDIA_STRIP_MIN_WIDTH = 190;
 const MEDIA_ENABLED_KEY = 'window-preview-media-controls-enabled';
 const ENHANCED_STYLE_KEY = 'window-preview-enhanced-style';
+const PREVIEW_OFFSET_ENABLED_KEY = 'window-preview-offset-enabled';
 const PREVIEW_OFFSET_KEY = 'window-preview-offset';
 const ENHANCED_STYLE_CLASS = 'simple-taskbar-preview-enhanced';
+const MEDIA_STYLE_CLASS = 'simple-taskbar-preview-media-controls';
 
 function extentsRect(actor) {
     const bounds = actor.get_transformed_extents();
@@ -159,9 +164,10 @@ export class WindowPreviewController {
             if (this._previewItem)
                 this._queueRefresh(this._previewItem._taskbarApp);
         }, this);
+        settings.connectObject(`changed::${PREVIEW_OFFSET_ENABLED_KEY}`, () => this.hide(), this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_KEY}`, () => {
             const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
-            if (menu)
+            if (menu?._taskbarPreviewOffset)
                 this._applyPreviewOffset(menu);
         }, this);
         for (const key of [
@@ -504,9 +510,12 @@ export class WindowPreviewController {
         menu.actor.track_hover = true;
         menu.actor.hide();
         Main.uiGroup.add_child(menu.actor);
-        menu._taskbarPreviewAnchor = this._createAnchor();
-        this._syncAnchor(menu, item);
-        this._applyPreviewOffset(menu);
+        menu._taskbarPreviewOffset = this._settings.get_boolean(PREVIEW_OFFSET_ENABLED_KEY);
+        if (menu._taskbarPreviewOffset) {
+            menu._taskbarPreviewAnchor = this._createAnchor();
+            this._syncAnchor(menu, item);
+            this._applyPreviewOffset(menu);
+        }
         button._taskbarPreviewMenu = menu;
         button._taskbarPreviewBox = previewBox;
         this._previewMediaRow = mediaRow;
@@ -566,15 +575,20 @@ export class WindowPreviewController {
         });
 
         openPopupMenu(menu);
-        menu._boxPointer.setPosition(menu._taskbarPreviewAnchor, 0.5);
+        if (menu._taskbarPreviewOffset)
+            menu._boxPointer.setPosition(menu._taskbarPreviewAnchor, 0.5);
+        else
+            this._positionPreview(menu, item);
         menu._taskbarPreviewBlur = new MenuPopupBlur({
             menu,
             getMonitorIndex: () => monitor.index,
         });
         menu._taskbarPreviewBlur.enable();
         menu._taskbarPreviewBlur.sync(blur);
-        this._stackPreview(menu, item);
-        this._queueAnchorFollow();
+        if (menu._taskbarPreviewOffset) {
+            this._stackPreview(menu, item);
+            this._queueAnchorFollow();
+        }
         if (!item._taskbarAppFolderPopupActor)
             this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
     }
@@ -677,9 +691,9 @@ export class WindowPreviewController {
         }
     }
 
-    // The box is positioned against an invisible actor that mirrors the live
-    // extents of the enlarged icon, which a plain icon actor does not report
-    // while a hover animation draws a clone of it.
+    // With a custom distance the box is positioned against an invisible actor
+    // that mirrors the live extents of the enlarged icon, which a plain icon
+    // actor does not report while a hover animation draws a clone of it.
     _createAnchor() {
         const anchor = new St.Widget({opacity: 0, reactive: false});
         Main.uiGroup.add_child(anchor);
@@ -814,7 +828,7 @@ export class WindowPreviewController {
     syncPreviewPosition() {
         const item = this._previewItem;
         const menu = item?._taskbarButton._taskbarPreviewMenu;
-        if (!menu?.isOpen || !this._syncAnchor(menu, item))
+        if (!menu?.isOpen || !menu._taskbarPreviewOffset || !this._syncAnchor(menu, item))
             return;
 
         menu.actor.queue_relayout();
@@ -822,8 +836,37 @@ export class WindowPreviewController {
     }
 
     followPreviewPosition() {
-        if (this._previewItem?._taskbarButton._taskbarPreviewMenu?.isOpen)
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (menu?.isOpen && menu._taskbarPreviewOffset)
             this._queueAnchorFollow();
+    }
+
+    // Without a custom distance the box keeps GNOME's placement against its
+    // button, moved outward by the room the hover animation takes whenever
+    // that room changes. That room belongs to the bar, so the preview of a
+    // folder member stays against the member.
+    syncPreviewReserve() {
+        const item = this._previewItem;
+        const menu = item?._taskbarButton._taskbarPreviewMenu;
+        if (!menu?.isOpen || menu._taskbarPreviewOffset || item._taskbarAppFolderPopupActor)
+            return;
+
+        const outward = this._getHoverAnimationOutwardReserve();
+        if (!outward && !menu._taskbarPreviewAnchor)
+            return;
+
+        if (!menu._taskbarPreviewAnchor)
+            this._anchorPreview(menu, item);
+        const [property, target] = this._previewOffset(outward);
+        if (menu.actor[property] === target)
+            return;
+
+        menu.actor.remove_transition(property);
+        menu.actor.ease({
+            [property]: target,
+            duration: PREVIEW_REPOSITION_DURATION,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
     }
 
     // Follows an enlarged icon that is still animating, frame by frame, and
@@ -859,6 +902,46 @@ export class WindowPreviewController {
         if (this._anchorLaterId)
             global.compositor.get_laters().remove(this._anchorLaterId);
         this._anchorLaterId = 0;
+    }
+
+    _positionPreview(menu, item) {
+        if (dynamicTaskbarEnabled(this._settings))
+            menu._boxPointer.setPosition(item, 0.5);
+
+        if (item._taskbarAppFolderPopupActor)
+            return;
+
+        const outward = this._getHoverAnimationOutwardReserve();
+        if (!outward)
+            return;
+
+        this._anchorPreview(menu, item);
+        const [property, offset] = this._previewOffset(outward);
+        menu.actor.remove_transition(property);
+        menu.actor[property] = offset;
+    }
+
+    _anchorPreview(menu, item) {
+        const source = dynamicTaskbarEnabled(this._settings) ? item : item._taskbarButton;
+        const [x, y] = source.get_transformed_position();
+        const [width, height] = source.get_transformed_size();
+        const anchor = this._createAnchor();
+        anchor.set_position(x, y);
+        anchor.set_size(width, height);
+        anchor.allocate_preferred_size(x, y);
+        menu._taskbarPreviewAnchor = anchor;
+        menu._boxPointer.setPosition(anchor, 0.5);
+    }
+
+    _previewOffset(outward) {
+        const position = panelPosition(this._settings);
+        const property = position === 'top' || position === 'bottom'
+            ? 'translation_y'
+            : 'translation_x';
+        const direction = position === 'top' || position === 'left'
+            ? 1
+            : -1;
+        return [property, direction * outward];
     }
 
     _applyPreviewOffset(menu) {
@@ -981,9 +1064,11 @@ export class WindowPreviewController {
         return x >= x1 && x < x2 && y >= y1 && y < y2;
     }
 
+    // Only a box at a custom distance holds the preview open across the gap;
+    // with GNOME's placement it closes as it always did.
     _pointerIsBetweenIconAndPreview(item) {
         const menu = item._taskbarButton._taskbarPreviewMenu;
-        if (!item.mapped || !menu?.box.mapped)
+        if (!item.mapped || !menu?._taskbarPreviewOffset || !menu.box.mapped)
             return false;
 
         const [x, y] = global.get_pointer();
@@ -1043,8 +1128,12 @@ export class WindowPreviewController {
 
     raiseOverlays() {
         const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
-        if (menu)
+        if (menu?._taskbarPreviewOffset) {
             this._stackPreview(menu, this._previewItem);
+        } else if (menu) {
+            Main.uiGroup.set_child_above_sibling(menu.actor, null);
+            menu._taskbarPreviewBlur?.surface?.restack();
+        }
         this._volumeStrip?.volumePopover.raise();
         this._tooltipController.raise();
     }
@@ -1133,6 +1222,10 @@ export class WindowPreviewController {
             menuActor.add_style_class_name(ENHANCED_STYLE_CLASS);
         else
             menuActor.remove_style_class_name(ENHANCED_STYLE_CLASS);
+        if (this._settings.get_boolean(MEDIA_ENABLED_KEY))
+            menuActor.add_style_class_name(MEDIA_STYLE_CLASS);
+        else
+            menuActor.remove_style_class_name(MEDIA_STYLE_CLASS);
 
         const entries = this._mediaWatcher
             ? mediaEntriesForApp(this._mediaWatcher.players, item._taskbarApp, windows)

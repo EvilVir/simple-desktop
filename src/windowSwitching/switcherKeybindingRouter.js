@@ -97,8 +97,9 @@ export class SwitcherKeybindingRouter {
         });
     }
 
-    // Returns the modifiers of the Super+Tab accelerators that arrive through
-    // the system switcher bindings, and the accelerators left to bind.
+    // Returns the modifiers of the Super+Tab accelerators, which run the
+    // action when they, or their Shift variant, arrive through the system
+    // switcher bindings, and the accelerators left to bind.
     routeSuperTabAccelerators(accelerators) {
         const bound = this._systemCombos();
         const modifiers = new Set();
@@ -107,10 +108,10 @@ export class SwitcherKeybindingRouter {
             const combo = parseAccelerator(accelerator);
             if (!combo)
                 continue;
-            if (bound.has(combo.id) && (combo.modifiers & SUPER_MASK) &&
-                SUPER_TAB_KEYS.has(combo.key))
+            const superTab = (combo.modifiers & SUPER_MASK) && SUPER_TAB_KEYS.has(combo.key);
+            if (superTab)
                 modifiers.add(combo.modifiers);
-            else
+            if (!superTab || !bound.has(combo.id))
                 remaining.push(accelerator);
         }
         return {modifiers, remaining};
@@ -201,7 +202,7 @@ export class SwitcherKeybindingRouter {
 
     _handleBinding(display, window, event, binding) {
         if (this._superTabHandler && this._isSuperTab(event) &&
-            this._superTabModifiers.has(binding.get_modifiers())) {
+            this._routesSuperTab(binding.get_modifiers())) {
             // Unlike the extension's own Super+Tab binding, the system
             // switcher bindings do not ignore autorepeat.
             if (!(event.get_flags() & Clutter.EventFlags.FLAG_REPEATED))
@@ -215,6 +216,13 @@ export class SwitcherKeybindingRouter {
             return;
         }
         this._defaultHandler(display, window, event, binding);
+    }
+
+    // Shift+Super+Tab arrives through the backward switcher binding and,
+    // as before the bindings were deduplicated, runs the Super+Tab action.
+    _routesSuperTab(modifiers) {
+        return this._superTabModifiers.has(modifiers) ||
+            this._superTabModifiers.has(modifiers & ~Clutter.ModifierType.SHIFT_MASK);
     }
 
     _isSuperTab(event) {
