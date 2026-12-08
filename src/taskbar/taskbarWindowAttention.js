@@ -275,6 +275,12 @@ export class TaskbarWindowAttentionController {
         const state = this._state(item);
         state.preview = marked.every(window =>
             this._attentionModel.isPreview(window));
+        // The preview can be among real marks, like those of a folder with
+        // the preferences and another application in it.
+        state.hasPreview = marked.some(window =>
+            this._attentionModel.isPreview(window));
+        if (!state.hasPreview)
+            state.previewReported = false;
         this._syncHighlight(item);
         if (this._isInFront(marked))
             this._stopMotion(item, state);
@@ -292,6 +298,7 @@ export class TaskbarWindowAttentionController {
             this._stopMotion(item, state);
             state.plays = 0;
             state.done = false;
+            state.previewReported = false;
         }
         this.sync();
     }
@@ -310,6 +317,8 @@ export class TaskbarWindowAttentionController {
             plays: 0,
             done: false,
             preview: false,
+            hasPreview: false,
+            previewReported: false,
             bindings: [],
         };
         this._states.set(item, state);
@@ -525,6 +534,10 @@ export class TaskbarWindowAttentionController {
     }
 
     _startMotion(item, state) {
+        // The plays of an item can be over before a preview joins its marks,
+        // like at once with Animation None.
+        if (state.done)
+            this._reportPreview(state, false);
         if (state.timeoutId || state.playing || state.lapping || state.done)
             return;
 
@@ -546,7 +559,7 @@ export class TaskbarWindowAttentionController {
 
         for (const item of this._getItems()) {
             if (item._taskbarAppFolderId !== folder._taskbarApp.folderId ||
-                !item.get_stage())
+                !item.mapped)
                 continue;
 
             this.syncItem(item);
@@ -717,6 +730,8 @@ export class TaskbarWindowAttentionController {
             return;
 
         state.plays++;
+        if (state.plays >= PREVIEW_PLAYS)
+            this._reportPreview(state);
         let count = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.repeatCount);
         if (state.preview)
             count = count === 0 ? PREVIEW_PLAYS : Math.min(count, PREVIEW_PLAYS);
@@ -737,8 +752,19 @@ export class TaskbarWindowAttentionController {
 
     _finish(state, played = true) {
         state.done = true;
-        if (state.preview)
-            this._attentionModel.previewFinished(played);
+        this._reportPreview(state, played);
+    }
+
+    // A preview among the marks of an item is reported once, after the item
+    // played as often as a preview does or once its plays are over, even if
+    // real marks keep it playing. The members of a folder popup leave this
+    // to the folder, as it counts their plays.
+    _reportPreview(state, played = true) {
+        if (!state.hasPreview || state.previewReported)
+            return;
+
+        state.previewReported = true;
+        this._attentionModel.previewFinished(played);
     }
 
     _schedule(item, state, delay) {
