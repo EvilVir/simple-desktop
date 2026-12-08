@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:15+0100\n"
+"POT-Creation-Date: 2026-12-08 23:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,7 @@ msgstr ""
 
 #: src/panel/showDesktopButtonController.js:198
 #: src/overflow/applicationOverflowItemController.js:129
+#: src/integration/systemMenuControls/shortcuts.js:294
 msgid "Show desktop"
 msgstr ""
 
@@ -44,16 +45,19 @@ msgstr ""
 
 #: prefs.js:82 src/prefs/panelModeGroup.js:92
 #: src/prefs/panelSettingsHubs.js:104
+#: src/integration/systemMenuControls/simpleTaskbar.js:22
 msgid "Taskbar"
 msgstr ""
 
 #: prefs.js:89 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
 #: src/prefs/panelSettingsHubs.js:121
+#: src/integration/systemMenuControls/simpleTaskbar.js:23
 msgid "Dock"
 msgstr ""
 
 #: prefs.js:96 src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:64
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
+#: src/integration/systemMenuControls/shortcuts.js:325
 msgid "Start Menu"
 msgstr ""
 
@@ -62,6 +66,7 @@ msgid "About"
 msgstr ""
 
 #: src/prefs/aboutPage.js:66
+#: src/integration/systemMenuControls/simpleTaskbar.js:12
 msgid "Simple Taskbar"
 msgstr ""
 
@@ -368,6 +373,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:256
 #: src/prefs/applicationFoldersDialog.js:363
 #: src/taskbar/taskbarAppFolderMenu.js:39
+#: src/integration/systemMenuControls/powerScreen.js:482
 msgid "Nothing"
 msgstr ""
 
@@ -385,6 +391,7 @@ msgid "Ungroup the applications. They stay pinned."
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:227
+#: src/prefs/systemMenuControlsGroups.js:186
 msgid "Name"
 msgstr ""
 
@@ -401,6 +408,8 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:254
 #: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:37
+#: src/integration/systemMenuControls/mouseTouchpad.js:82
+#: src/integration/systemMenuControls/keyboard.js:134
 msgid "Default"
 msgstr ""
 
@@ -544,10 +553,13 @@ msgstr ""
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
 #: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
+#: src/integration/systemMenuControls/appearance.js:189
+#: src/integration/systemMenuControls/appearance.js:202
 msgid "None"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:425
+#: src/integration/systemMenuControls/appearance.js:190
 msgid "Grayscale"
 msgstr ""
 
@@ -1063,6 +1075,7 @@ msgstr ""
 #: src/prefs/applicationIconsGroup.js:268
 #: src/prefs/applicationIconsGroup.js:272
 #: src/prefs/applicationIconsGroup.js:275
+#: src/integration/systemMenuControls/powerScreen.js:293
 msgid "Never"
 msgstr ""
 
@@ -1894,7 +1907,7 @@ msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr ""
 
 #: src/prefs/clockDialog.js:271 src/prefs/folderMenuDialog.js:39
-#: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
+#: src/prefs/systemMenuDialog.js:394 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr ""
 
@@ -1933,6 +1946,7 @@ msgid ""
 msgstr ""
 
 #: src/prefs/clockMenuLayoutGroup.js:56
+#: src/integration/systemMenuControls/shortcuts.js:21
 msgid "Notifications"
 msgstr ""
 
@@ -2552,6 +2566,7 @@ msgstr ""
 
 #: src/prefs/dockBehaviorGroup.js:76 src/prefs/overviewBehaviorDialog.js:61
 #: src/prefs/taskbarBehaviorGroup.js:110
+#: src/integration/systemMenuControls/shortcuts.js:302
 msgid "Overview"
 msgstr ""
 
@@ -3147,7 +3162,7 @@ msgstr ""
 msgid "Show running windows with labels on horizontal default panels"
 msgstr ""
 
-#: src/prefs/overviewBehaviorDialog.js:107 src/prefs/profileTransfer.js:197
+#: src/prefs/overviewBehaviorDialog.js:107 src/prefs/profileTransfer.js:198
 msgid "Profiles"
 msgstr ""
 
@@ -3259,6 +3274,7 @@ msgid "Folder Menu Location"
 msgstr ""
 
 #: src/prefs/panelItemsPage.js:186 src/prefs/startMenuPage.js:297
+#: src/prefs/systemMenuControlsGroups.js:189
 msgid "Choose…"
 msgstr ""
 
@@ -3315,7 +3331,7 @@ msgstr ""
 msgid "Taskbar applications"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:353 src/prefs/systemMenuDialog.js:127
+#: src/prefs/panelItemsPage.js:353 src/prefs/systemMenuDialog.js:244
 #: src/prefs/taskbarBehaviorGroup.js:227
 msgid "System Menu"
 msgstr ""
@@ -3464,7 +3480,7 @@ msgid ""
 msgstr ""
 
 #: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:232
-#: src/prefs/startIconChooser.js:122
+#: src/prefs/startIconChooser.js:122 src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr ""
 
@@ -3771,61 +3787,61 @@ msgstr ""
 msgid "Show Badge Again"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:73
+#: src/prefs/profileTransfer.js:74
 msgid "The selected file is not a valid Simple Taskbar profile."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:85 src/prefs/profileTransfer.js:104
-#: src/prefs/profileTransfer.js:109
+#: src/prefs/profileTransfer.js:86 src/prefs/profileTransfer.js:105
+#: src/prefs/profileTransfer.js:110
 msgid "The selected profile is invalid."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:90
+#: src/prefs/profileTransfer.js:91
 msgid "The selected profile is incompatible with this version."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:181
+#: src/prefs/profileTransfer.js:182
 msgid "The profile could not be exported."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:198
+#: src/prefs/profileTransfer.js:199
 msgid "Save all settings to a file or load them from one"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:203
+#: src/prefs/profileTransfer.js:204
 msgid "Export and Import Profiles"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:204
+#: src/prefs/profileTransfer.js:205
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:207
+#: src/prefs/profileTransfer.js:208
 msgid "Export…"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:211
+#: src/prefs/profileTransfer.js:212
 msgid "Import…"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:223
+#: src/prefs/profileTransfer.js:224
 #, javascript-format
 msgid "The profile operation failed: %s"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:231
+#: src/prefs/profileTransfer.js:232
 msgid "Export Profiles"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:246
+#: src/prefs/profileTransfer.js:247
 msgid "Profile exported."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:257
+#: src/prefs/profileTransfer.js:258
 msgid "Import Profiles"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:272
+#: src/prefs/profileTransfer.js:273
 msgid "Profile imported."
 msgstr ""
 
@@ -3920,6 +3936,8 @@ msgid "Delay in milliseconds before windows move aside"
 msgstr ""
 
 #: src/prefs/showDesktopButtonDialog.js:75 src/prefs/panelSettingsHubs.js:22
+#: src/integration/systemMenuControls/appearance.js:114
+#: src/integration/systemMenuControls/shortcuts.js:20
 msgid "Appearance"
 msgstr ""
 
@@ -4221,6 +4239,8 @@ msgstr ""
 
 #: src/prefs/startMenuPage.js:561 src/startMenu/startMenuAppModel.js:51
 #: src/startMenu/startButtonContextMenuController.js:90
+#: src/integration/systemMenuControls/system.js:945
+#: src/integration/systemMenuControls/shortcuts.js:29
 msgid "System"
 msgstr ""
 
@@ -4248,6 +4268,7 @@ msgstr ""
 
 #: src/prefs/startMenuPage.js:579
 #: src/startMenu/startButtonContextMenuController.js:107
+#: src/integration/systemMenuControls/shortcuts.js:151
 msgid "Terminal"
 msgstr ""
 
@@ -4310,206 +4331,221 @@ msgid ""
 "GNOME Panel mode."
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:49
+#: src/prefs/systemMenuDialog.js:65
 msgid "System Menu Options"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:135 src/prefs/systemMenuDialog.js:220
+#: src/prefs/systemMenuDialog.js:147
+msgid "Separator"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:173
+msgid "Add Separator"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:252 src/prefs/systemMenuDialog.js:335
 msgid "System Buttons"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:136
+#: src/prefs/systemMenuDialog.js:253
 msgid "Battery, Screenshot, Settings, Lock and Power Off"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:138 src/prefs/systemMenuDialog.js:179
+#: src/prefs/systemMenuDialog.js:255 src/prefs/systemMenuDialog.js:296
 #: src/taskbar/previewMediaControls.js:142
 msgid "Volume"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:139 src/prefs/systemMenuDialog.js:167
+#: src/prefs/systemMenuDialog.js:256 src/prefs/systemMenuDialog.js:284
 msgid "Microphone"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:140
+#: src/prefs/systemMenuDialog.js:257
 msgid "Brightness"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:141
+#: src/prefs/systemMenuDialog.js:258
 msgid "Wired"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:142
+#: src/prefs/systemMenuDialog.js:259
+#: src/integration/systemMenuControls/shortcuts.js:14
 msgid "Wi-Fi"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:143
+#: src/prefs/systemMenuDialog.js:260
 msgid "Mobile Broadband"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:144
+#: src/prefs/systemMenuDialog.js:261
 msgid "Bluetooth Tethering"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:145
+#: src/prefs/systemMenuDialog.js:262
 msgid "VPN"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:146 src/prefs/systemMenuDialog.js:177
+#: src/prefs/systemMenuDialog.js:263 src/prefs/systemMenuDialog.js:294
+#: src/integration/systemMenuControls/shortcuts.js:16
 msgid "Bluetooth"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:147 src/prefs/systemMenuDialog.js:180
+#: src/prefs/systemMenuDialog.js:264 src/prefs/systemMenuDialog.js:297
 msgid "Power Mode"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:148 src/prefs/systemMenuDialog.js:174
+#: src/prefs/systemMenuDialog.js:265 src/prefs/systemMenuDialog.js:291
+#: src/integration/systemMenuControls/nightLight.js:46
 msgid "Night Light"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:149
+#: src/prefs/systemMenuDialog.js:266
 msgid "Dark Style"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:150 src/prefs/systemMenuDialog.js:176
+#: src/prefs/systemMenuDialog.js:267 src/prefs/systemMenuDialog.js:293
+#: src/integration/systemMenuControls/notificationsPrivacy.js:25
 msgid "Do Not Disturb"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:151
+#: src/prefs/systemMenuDialog.js:268
 msgid "Keyboard Brightness"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:152 src/prefs/systemMenuDialog.js:178
+#: src/prefs/systemMenuDialog.js:269 src/prefs/systemMenuDialog.js:295
 msgid "Airplane Mode"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:153
+#: src/prefs/systemMenuDialog.js:270
 msgid "Auto Rotate"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:155
+#: src/prefs/systemMenuDialog.js:272
 msgid "Application Volume Mixer"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:156
+#: src/prefs/systemMenuDialog.js:273
 msgid "Add per-application volume controls to Quick Settings"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:159 src/prefs/systemMenuDialog.js:170
+#: src/prefs/systemMenuDialog.js:276 src/prefs/systemMenuDialog.js:287
 msgid "Other Extensions"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:160
+#: src/prefs/systemMenuDialog.js:277
 msgid "Toggles added by other extensions"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:163
+#: src/prefs/systemMenuDialog.js:280
 msgid "Privacy indicator, always shown while in use"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:165
+#: src/prefs/systemMenuDialog.js:282
 msgid "Screen Sharing"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:166
+#: src/prefs/systemMenuDialog.js:283
 msgid "Camera"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:168
+#: src/prefs/systemMenuDialog.js:285
+#: src/integration/systemMenuControls/notificationsPrivacy.js:146
 msgid "Location Services"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:171
+#: src/prefs/systemMenuDialog.js:288
 msgid "Icons added by other extensions"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:173
+#: src/prefs/systemMenuDialog.js:290
 msgid "Thunderbolt"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:175
+#: src/prefs/systemMenuDialog.js:292
+#: src/integration/systemMenuControls/shortcuts.js:15
 msgid "Network"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:182
+#: src/prefs/systemMenuDialog.js:299
 msgid "Battery"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:183
+#: src/prefs/systemMenuDialog.js:300
 msgid "Battery level, or the power icon without a battery"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:188
+#: src/prefs/systemMenuDialog.js:305
 msgid "Full-Width Rows"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:189
+#: src/prefs/systemMenuDialog.js:306
 msgid "Sliders and buttons that span the whole menu"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:192
+#: src/prefs/systemMenuDialog.js:309
 msgid "Toggles"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:193
+#: src/prefs/systemMenuDialog.js:310
 msgid "A toggle only appears while its device or service is available"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:221
+#: src/prefs/systemMenuDialog.js:336
 msgid "Buttons in the top row of the menu"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:224
+#: src/prefs/systemMenuDialog.js:339
 msgid "Screenshot"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:225
+#: src/prefs/systemMenuDialog.js:340
 #: src/startMenu/startMenuFooterController.js:99
+#: src/integration/systemMenuControls/shortcuts.js:135
 msgid "Settings"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:226
+#: src/prefs/systemMenuDialog.js:341
 msgid "Lock"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:238
+#: src/prefs/systemMenuDialog.js:353
 #: src/startMenu/startMenuPowerController.js:116
 msgid "Power Off"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:247
+#: src/prefs/systemMenuDialog.js:362
 msgid "The Start Menu shows the power options"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:255
+#: src/prefs/systemMenuDialog.js:370
 msgid "Status Icons"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:256
+#: src/prefs/systemMenuDialog.js:371
 msgid "Icons on the System Menu button"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:280
+#: src/prefs/systemMenuDialog.js:395
 msgid "Background, border and blur of the system menu"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:284
+#: src/prefs/systemMenuDialog.js:399
 msgid "Give the system menu its own background, border and blur"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:285
+#: src/prefs/systemMenuDialog.js:400
 msgid "How see-through the system menu is"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:286
+#: src/prefs/systemMenuDialog.js:401
 msgid "How see-through the system menu border is"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:287
+#: src/prefs/systemMenuDialog.js:402
 msgid "Blur the content behind the system menu"
 msgstr ""
 
-#: src/prefs/systemMenuDialog.js:288
+#: src/prefs/systemMenuDialog.js:403
 msgid "Choose what is blurred behind the system menu"
 msgstr ""
 
@@ -4951,6 +4987,7 @@ msgid "General"
 msgstr ""
 
 #: src/prefs/generalPage.js:30 src/prefs/appGridGroup.js:14
+#: src/integration/systemMenuControls/shortcuts.js:310
 msgid "App Grid"
 msgstr ""
 
@@ -5055,7 +5092,7 @@ msgstr ""
 msgid "Order, visibility, and spacing of items"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:914
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:916
 msgid "Applications"
 msgstr ""
 
@@ -5081,6 +5118,7 @@ msgid ""
 msgstr ""
 
 #: src/prefs/panelSettingsHubs.js:57
+#: src/integration/systemMenuControls/appearance.js:166
 msgid "Animations"
 msgstr ""
 
@@ -5242,6 +5280,7 @@ msgid "Power Options"
 msgstr ""
 
 #: src/startMenu/startMenuPowerController.js:102
+#: src/integration/systemMenuControls/powerScreen.js:479
 msgid "Suspend"
 msgstr ""
 
@@ -5343,6 +5382,8 @@ msgid "Pin to Taskbar"
 msgstr ""
 
 #: src/locations/locationApp.js:125
+#: src/integration/systemMenuControls/shortcuts.js:348
+#: src/integration/systemMenuControls/shortcuts.js:353
 msgid "Empty Trash"
 msgstr ""
 
@@ -5387,7 +5428,7 @@ msgstr ""
 msgid "running"
 msgstr ""
 
-#: src/startMenu/startButtonController.js:914
+#: src/startMenu/startButtonController.js:916
 msgid "Start"
 msgstr ""
 
@@ -5564,11 +5605,11 @@ msgstr ""
 msgid "Find settings in any page or options dialog"
 msgstr ""
 
-#: src/prefs/settingsSearchController.js:140
+#: src/prefs/settingsSearchController.js:141
 msgid "No Results Found"
 msgstr ""
 
-#: src/prefs/settingsSearchController.js:141
+#: src/prefs/settingsSearchController.js:142
 msgid "Try a different search"
 msgstr ""
 
@@ -5857,4 +5898,1274 @@ msgstr ""
 
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
+msgstr ""
+
+#: src/integration/systemMenuCommands.js:133
+msgid "The command took too long and was stopped"
+msgstr ""
+
+#: src/integration/systemMenuCommands.js:135
+msgid "The command was stopped"
+msgstr ""
+
+#: src/integration/systemMenuCommands.js:137
+#, javascript-format
+msgid "The command failed with exit status %d"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:28
+#: src/integration/systemMenuControls/powerScreen.js:111
+#: src/integration/systemMenuControls/mouseTouchpad.js:100
+msgid "On"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:29
+#: src/integration/systemMenuControls/powerScreen.js:113
+msgid "For 1 hour"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:30
+#: src/integration/systemMenuControls/powerScreen.js:115
+msgid "Until tomorrow"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:95
+#: src/integration/systemMenuControls/notificationsPrivacy.js:120
+msgid "Recent files"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:96
+msgid "Recent Files"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:99
+msgid "Clear history"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:130
+msgid "Notifications & privacy"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:131
+msgid "Notifications & Privacy"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:137
+msgid "Notifications on lock screen"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:138
+msgid "Notifications on Lock Screen"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:145
+msgid "Location services"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:153
+msgid "Block camera"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:154
+msgid "Block Camera"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:161
+msgid "Block microphone"
+msgstr ""
+
+#: src/integration/systemMenuControls/notificationsPrivacy.js:162
+msgid "Block Microphone"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:27
+msgid "Battery percentage"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:28
+msgid "Battery Percentage"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:103
+#: src/integration/systemMenuControls/appearance.js:210
+msgid "Next wallpaper"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:104
+msgid "The folder of the wallpaper has no other pictures."
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:121
+msgid "Text size"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:122
+msgid "Text Size"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:133
+msgid "Accent color"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:134
+msgid "Accent Color"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:139
+msgid "Blue"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:140
+msgid "Teal"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:141
+msgid "Green"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:142
+msgid "Yellow"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:143
+msgid "Orange"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:144
+msgid "Red"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:145
+msgid "Pink"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:146
+msgid "Purple"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:147
+msgid "Slate"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:154
+msgid "Cursor size"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:155
+msgid "Cursor Size"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:173
+msgid "Always show scrollbars"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:174
+msgid "Always Show Scrollbars"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:183
+msgid "Font antialiasing"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:184
+msgid "Font Antialiasing"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:191
+msgid "Subpixel"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:196
+msgid "Font hinting"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:197
+msgid "Font Hinting"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:203
+msgid "Slight"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:204
+msgid "Medium"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:205
+msgid "Full"
+msgstr ""
+
+#: src/integration/systemMenuControls/appearance.js:211
+msgid "Next Wallpaper"
+msgstr ""
+
+#: src/integration/systemMenuControls/nightLight.js:17
+msgid "Pause until tomorrow"
+msgstr ""
+
+#: src/integration/systemMenuControls/nightLight.js:18
+msgid "Pause Until Tomorrow"
+msgstr ""
+
+#: src/integration/systemMenuControls/nightLight.js:52
+msgid "Color temperature"
+msgstr ""
+
+#: src/integration/systemMenuControls/nightLight.js:53
+msgid "Color Temperature"
+msgstr ""
+
+#: src/integration/systemMenuControls/nightLight.js:63
+msgid "Sunset to sunrise"
+msgstr ""
+
+#: src/integration/systemMenuControls/nightLight.js:64
+msgid "Sunset to Sunrise"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:48
+#: src/integration/systemMenuControls/powerScreen.js:292
+msgid "15 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:49
+msgid "20 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:50
+#: src/integration/systemMenuControls/powerScreen.js:509
+msgid "30 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:51
+msgid "45 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:52
+#: src/integration/systemMenuControls/powerScreen.js:510
+msgid "1 hour"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:53
+msgid "2 hours"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:107
+#: src/integration/systemMenuControls/powerScreen.js:155
+#: src/integration/systemMenuControls/powerScreen.js:175
+msgid "Keep awake"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:108
+msgid "Keep Awake"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:112
+msgid "For 30 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:114
+msgid "For 2 hours"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:278
+msgid "Screen blank"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:279
+msgid "Screen Blank"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:284
+#: src/integration/systemMenuControls/powerScreen.js:505
+msgid "1 minute"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:285
+#: src/integration/systemMenuControls/powerScreen.js:506
+msgid "2 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:286
+#: src/integration/systemMenuControls/powerScreen.js:507
+msgid "3 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:287
+msgid "4 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:288
+#: src/integration/systemMenuControls/powerScreen.js:508
+msgid "5 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:289
+msgid "8 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:290
+msgid "10 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:291
+msgid "12 minutes"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:301
+msgid "Automatic suspend"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:302
+msgid "Automatic Suspend"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:364
+msgid "Dim when idle"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:365
+msgid "Dim When Idle"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:390
+msgid "Automatic brightness"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:391
+msgid "Automatic Brightness"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:428
+msgid "Power saver on low battery"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:429
+msgid "Power Saver on Low Battery"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:473
+msgid "Power button action"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:474
+msgid "Power Button Action"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:480
+msgid "Power off"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:481
+#: src/integration/systemMenuControls/system.js:311
+msgid "Hibernate"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:488
+msgid "Automatic screen lock"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:489
+msgid "Automatic Screen Lock"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:497
+msgid "Lock delay"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:498
+msgid "Lock Delay"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:503
+msgid "Immediately"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:504
+msgid "30 seconds"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:516
+msgid "Power & screen"
+msgstr ""
+
+#: src/integration/systemMenuControls/powerScreen.js:517
+msgid "Power & Screen"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:13
+msgid "Alert volume"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:14
+msgid "Alert Volume"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:57
+msgid "Output profile"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:58
+msgid "Output Profile"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:97
+#: src/integration/systemMenuControls/shortcuts.js:18
+msgid "Sound"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:102
+msgid "Over-amplification"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:109
+msgid "System sounds"
+msgstr ""
+
+#: src/integration/systemMenuControls/sound.js:110
+msgid "System Sounds"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:83
+msgid "Adaptive"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:84
+msgid "Flat"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:89
+#: src/integration/systemMenuControls/shortcuts.js:24
+msgid "Mouse & touchpad"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:90
+msgid "Mouse & Touchpad"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:95
+msgid "Touchpad"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:101
+msgid "Off"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:102
+msgid "Off with a mouse"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:107
+msgid "Tap to click"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:108
+msgid "Tap to Click"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:115
+msgid "Touchpad natural scrolling"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:116
+msgid "Touchpad Natural Scrolling"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:123
+msgid "Disable touchpad while typing"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:124
+msgid "Disable Touchpad While Typing"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:131
+msgid "Touchpad speed"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:132
+msgid "Touchpad Speed"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:142
+msgid "Mouse speed"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:143
+msgid "Mouse Speed"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:153
+msgid "Mouse acceleration"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:154
+msgid "Mouse Acceleration"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:162
+msgid "Mouse natural scrolling"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:163
+msgid "Mouse Natural Scrolling"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:170
+msgid "Left-handed"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:171
+msgid "Left-Handed"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:178
+msgid "Double-click delay"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:179
+msgid "Double-Click Delay"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:189
+msgid "Locate pointer"
+msgstr ""
+
+#: src/integration/systemMenuControls/mouseTouchpad.js:190
+msgid "Locate Pointer"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:26
+msgid "Input source"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:27
+msgid "Input Source"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:100
+msgid "Repeat speed"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:101
+msgid "Repeat Speed"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:123
+#: src/integration/systemMenuControls/shortcuts.js:25
+msgid "Keyboard"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:129
+msgid "Caps Lock behavior"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:130
+msgid "Caps Lock Behavior"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:135
+msgid "Ctrl"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:136
+msgid "Escape"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:137
+msgid "Swap with Escape"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:138
+msgid "Backspace"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:139
+msgid "Super"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:140
+#: src/integration/systemMenuControls/keyboard.js:150
+msgid "Disabled"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:145
+msgid "Compose key"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:146
+msgid "Compose Key"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:151
+msgid "Right Alt"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:152
+msgid "Left Super"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:153
+msgid "Right Super"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:154
+msgid "Menu"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:155
+msgid "Left Ctrl"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:156
+msgid "Right Ctrl"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:157
+msgid "Caps Lock"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:158
+msgid "Scroll Lock"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:159
+msgid "Print Screen"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:160
+msgid "Insert"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:165
+msgid "Key repeat"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:166
+msgid "Key Repeat"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:173
+msgid "Repeat delay"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:174
+msgid "Repeat Delay"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:185
+msgid "Remember Num Lock state"
+msgstr ""
+
+#: src/integration/systemMenuControls/keyboard.js:186
+msgid "Remember Num Lock State"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:22
+msgid "Large text"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:23
+msgid "Large Text"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:46
+#: src/integration/systemMenuControls/shortcuts.js:27
+msgid "Accessibility"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:51
+msgid "High contrast"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:52
+msgid "High Contrast"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:60
+msgid "Screen reader"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:61
+msgid "Screen Reader"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:68
+msgid "Screen keyboard"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:69
+msgid "Screen Keyboard"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:76
+msgid "Magnifier"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:83
+msgid "Magnifier zoom"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:84
+msgid "Magnifier Zoom"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:94
+msgid "Sticky keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:95
+msgid "Sticky Keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:102
+msgid "Slow keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:103
+msgid "Slow Keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:110
+msgid "Bounce keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:111
+msgid "Bounce Keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:118
+msgid "Mouse keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:119
+msgid "Mouse Keys"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:126
+msgid "Visual alerts"
+msgstr ""
+
+#: src/integration/systemMenuControls/accessibility.js:127
+msgid "Visual Alerts"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:13
+msgid "Number of workspaces"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:14
+msgid "Number of Workspaces"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:38
+msgid "Windows & workspaces"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:39
+msgid "Windows & Workspaces"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:44
+msgid "Hot corner"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:45
+msgid "Hot Corner"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:52
+msgid "Focus mode"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:53
+msgid "Focus Mode"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:58
+msgid "Click to focus"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:59
+msgid "Focus on hover"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:60
+msgid "Focus follows mouse"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:65
+msgid "Edge tiling"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:66
+msgid "Edge Tiling"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:73
+msgid "Dynamic workspaces"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:74
+msgid "Dynamic Workspaces"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:82
+msgid "Workspaces on primary display only"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:83
+msgid "Workspaces on Primary Display Only"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:90
+msgid "Center new windows"
+msgstr ""
+
+#: src/integration/systemMenuControls/windowsWorkspaces.js:91
+msgid "Center New Windows"
+msgstr ""
+
+#: src/integration/systemMenuControls/dateTime.js:8
+msgid "Date & time"
+msgstr ""
+
+#: src/integration/systemMenuControls/dateTime.js:9
+msgid "Date & Time"
+msgstr ""
+
+#: src/integration/systemMenuControls/dateTime.js:14
+msgid "Automatic time zone"
+msgstr ""
+
+#: src/integration/systemMenuControls/dateTime.js:15
+msgid "Automatic Time Zone"
+msgstr ""
+
+#: src/integration/systemMenuControls/sharing.js:21
+#: src/integration/systemMenuControls/sharing.js:42
+msgid "Remote desktop"
+msgstr ""
+
+#: src/integration/systemMenuControls/sharing.js:22
+msgid "Remote Desktop"
+msgstr ""
+
+#: src/integration/systemMenuControls/sharing.js:97
+msgid "Sharing"
+msgstr ""
+
+#: src/integration/systemMenuControls/sharing.js:103
+msgid "File sharing"
+msgstr ""
+
+#: src/integration/systemMenuControls/sharing.js:104
+msgid "File Sharing"
+msgstr ""
+
+#: src/integration/systemMenuControls/sharing.js:111
+msgid "Media sharing"
+msgstr ""
+
+#: src/integration/systemMenuControls/sharing.js:112
+msgid "Media Sharing"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:69
+#, javascript-format
+msgid "%s Hz"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:126
+msgid "Built-in display"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:387
+msgid "Display mode"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:388
+msgid "Display Mode"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:391
+#: src/integration/systemMenuControls/displays.js:403
+msgid "Mirror"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:392
+#: src/integration/systemMenuControls/displays.js:404
+msgid "Join displays"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:393
+#: src/integration/systemMenuControls/displays.js:405
+msgid "External only"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:394
+#: src/integration/systemMenuControls/displays.js:406
+msgid "Built-in only"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:450
+#: src/integration/systemMenuControls/displays.js:518
+msgid "Scale"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:554
+#: src/integration/systemMenuControls/displays.js:623
+msgid "Refresh rate"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:555
+msgid "Refresh Rate"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:635
+#: src/integration/systemMenuControls/displays.js:671
+msgid "Turn off a monitor"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:636
+msgid "Turn Off a Monitor"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:683
+#: src/integration/systemMenuControls/displays.js:716
+msgid "HDR"
+msgstr ""
+
+#: src/integration/systemMenuControls/displays.js:727
+#: src/integration/systemMenuControls/shortcuts.js:17
+msgid "Displays"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:180
+#: src/integration/systemMenuControls/system.js:224
+#: src/integration/systemMenuControls/system.js:244
+msgid "Don't suspend on lid close"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:181
+msgid "Don't Suspend on Lid Close"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:319
+msgid "Hybrid sleep"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:320
+msgid "Hybrid Sleep"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:329
+#: src/integration/systemMenuControls/system.js:376
+#: src/integration/systemMenuControls/system.js:379
+msgid "Restart into firmware setup"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:330
+msgid "Restart into Firmware Setup"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:389
+#: src/integration/systemMenuControls/system.js:448
+#: src/integration/systemMenuControls/system.js:451
+msgid "Restart into another boot entry"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:390
+msgid "Restart into Another Boot Entry"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:461
+#: src/integration/systemMenuControls/system.js:589
+msgid "Battery charge limit"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:462
+msgid "Battery Charge Limit"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:603
+#: src/integration/systemMenuControls/system.js:742
+msgid "Bluetooth discoverable"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:604
+msgid "Bluetooth Discoverable"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:760
+#: src/integration/systemMenuControls/system.js:809
+#: src/integration/systemMenuControls/system.js:830
+#: src/integration/systemMenuControls/system.js:853
+msgid "Metered connection"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:761
+msgid "Metered Connection"
+msgstr ""
+
+#: src/integration/systemMenuControls/system.js:864
+#: src/integration/systemMenuControls/system.js:934
+msgid "Networking"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:19
+msgid "Power"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:22
+msgid "Multitasking"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:23
+msgid "Apps"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:26
+msgid "Printers"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:28
+msgid "Privacy & security"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:107
+msgid "The drive can be removed now"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:129
+msgid "Shortcuts"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:173
+msgid "Files"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:191
+msgid "System monitor"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:192
+msgid "System Monitor"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:198
+msgid "Extensions"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:205
+msgid "Removable drives"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:206
+msgid "Removable Drives"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:216
+#, javascript-format
+msgid "Eject %s"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:235
+#: src/integration/systemMenuControls/shortcuts.js:264
+msgid "Color picker"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:236
+msgid "Color Picker"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:265
+#, javascript-format
+msgid "%s copied to the clipboard"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:281
+msgid "Clear all notifications"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:282
+msgid "Clear All Notifications"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:295
+msgid "Show Desktop"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:309
+msgid "App grid"
+msgstr ""
+
+#: src/integration/systemMenuControls/shortcuts.js:324
+msgid "Start menu"
+msgstr ""
+
+#: src/integration/systemMenuControls/simpleTaskbar.js:18
+msgid "Panel mode"
+msgstr ""
+
+#: src/integration/systemMenuControls/simpleTaskbar.js:19
+msgid "Panel Mode"
+msgstr ""
+
+#: src/integration/systemMenuControls/simpleTaskbar.js:43
+msgid "Dynamic taskbar"
+msgstr ""
+
+#: src/integration/systemMenuControls/simpleTaskbar.js:44
+msgid "Dynamic Taskbar"
+msgstr ""
+
+#: src/integration/systemMenuControls/simpleTaskbar.js:61
+msgid "Auto-hide"
+msgstr ""
+
+#: src/integration/systemMenuControls/simpleTaskbar.js:62
+msgid "Auto-Hide"
+msgstr ""
+
+#: src/prefs/symbolicIconChooser.js:18
+msgid "Choose an Icon"
+msgstr ""
+
+#: src/prefs/symbolicIconChooser.js:35
+msgid "Search icons"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:68
+msgid "Controls"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:69
+msgid ""
+"Settings and actions to add to the menu, by category. The menu leaves out "
+"what this computer can't use."
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:84
+msgid "Show As"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:86
+msgid "One tile with a menu"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:87
+msgid "Separate tiles"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:105
+msgid "Not shown in the menu: enter a name"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:107
+msgid "Not shown in the menu: choose an icon"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:109
+msgid "Not shown in the menu: enter a command"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:111
+msgid "Not shown in the menu: enter a Get command"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:113
+msgid "Not shown in the menu: enter a Set command"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:115
+msgid "Not shown in the menu: the Set command needs {value}"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:117
+msgid "Not shown in the menu: the maximum must be above the minimum"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:126
+msgid "Unnamed Slider"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:126
+msgid "Unnamed Button"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:131
+msgid "Custom slider"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:131
+msgid "Custom button"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:162
+msgid "Remove Separator"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:171
+msgid "Remove"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:197
+msgid "Icon"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:204
+msgid "Get Command"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:205
+msgid "Prints the current value; the first number in its output is used"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:206
+msgid "Set Command"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:207
+msgid "{value} is replaced by the value of the slider"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:209
+msgid "Minimum"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:209
+msgid "Maximum"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:220
+msgid "Command"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:224
+msgid "Run in Shell"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:225
+msgid "Run the command with /bin/sh -c, for pipes, variables and quoting"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:244
+msgid "No icon chosen"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:257
+msgid "Custom Controls"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:258
+msgid "Buttons and sliders that run your own commands"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:261
+msgid "Add Button"
+msgstr ""
+
+#: src/prefs/systemMenuControlsGroups.js:262
+msgid "Add Slider"
 msgstr ""
