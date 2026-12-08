@@ -47,6 +47,8 @@ const DOCK_SETTING_KEYS = new Map([
     ['panel-border-enabled', 'dock-panel-border-enabled'],
     ['panel-border-light-enabled', 'dock-panel-border-light-enabled'],
     ['panel-autohide-enabled', 'dock-autohide-enabled'],
+    ['panel-show-in-overview', 'dock-show-in-overview'],
+    ['panel-show-in-app-grid', 'dock-show-in-app-grid'],
     ['edge-reveal-enabled', 'dock-edge-reveal-enabled'],
     ['taskbar-floating-gap', 'dock-floating-gap'],
     ['taskbar-floating-snap-to-edge', 'dock-floating-snap-to-edge'],

@@ -57,6 +57,7 @@ import {
     fitPanelTaskbar,
 } from './panelLayout.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
+import {PanelOverviewVisibilityController} from './panelOverviewVisibilityController.js';
 import {FocusedAppController} from './focusedAppController.js';
 import {PanelHoverRepair} from './panelHoverRepair.js';
 const JUST_PERFECTION_UUID = 'just-perfection-desktop@just-perfection';
@@ -148,6 +149,12 @@ export class PrimaryPanelController {
             getOutwardReserve: () => core.taskbarController.getHoverAnimationOutwardReserve(),
             onHidden: () => core.onPanelHidden(),
         });
+        this._overviewVisibilityController =
+            new PanelOverviewVisibilityController({
+                settings,
+                actor: Main.panel,
+                positionActor: Main.layoutManager.panelBox,
+            });
         this._windowDodgeController = new PanelWindowDodgeController({
             settings,
             getMonitor: () => Main.layoutManager.primaryMonitor,
@@ -246,6 +253,7 @@ export class PrimaryPanelController {
         this._themeController.queueBlurMyShellSync();
         this._autoHideController.enable();
         this._windowDodgeController.enable();
+        this._overviewVisibilityController.enable();
     }
 
     destroy() {
@@ -271,6 +279,8 @@ export class PrimaryPanelController {
 
         this._windowDodgeController.destroy();
         this._windowDodgeController = null;
+        this._overviewVisibilityController.destroy();
+        this._overviewVisibilityController = null;
         this._autoHideController.destroy();
         this._autoHideController = null;
         this._magnifyController.destroy();

@@ -72,6 +72,20 @@ export function addDockBehaviorGroup({visibilityPage, behaviorPage, settings, co
         delaySubtitle: _('Minimum delay between Dock scroll actions in milliseconds'),
         isAvailable: dockAvailable,
     });
+    const overviewGroup = behaviorPage.addGroup({
+        title: _('Overview'),
+        description: _('Choose when the Dock stays on screen in the Overview'),
+    });
+    overviewGroup.add(createSwitchRow(settings, {
+        key: 'dock-show-in-overview',
+        title: _('Show in Overview'),
+        subtitle: _('Slide the Dock to its screen edge while the Overview is open'),
+    }));
+    overviewGroup.add(createSwitchRow(settings, {
+        key: 'dock-show-in-app-grid',
+        title: _('Show in Apps Grid'),
+        subtitle: _('Slide the Dock to its screen edge while the Apps Grid is open'),
+    }));
     const behaviorGroup = behaviorPage.addGroup({
         title: _('Monitors'),
         description: _('Choose which monitors show the Dock'),
@@ -83,7 +97,12 @@ export function addDockBehaviorGroup({visibilityPage, behaviorPage, settings, co
     });
     behaviorGroup.add(multiMonitorSwitch);
 
-    const groups = [dodgeWindows.group, workspaceScroll.group, behaviorGroup];
+    const groups = [
+        dodgeWindows.group,
+        workspaceScroll.group,
+        overviewGroup,
+        behaviorGroup,
+    ];
     const syncAvailability = () => {
         const available = dockAvailable();
         for (const group of groups)

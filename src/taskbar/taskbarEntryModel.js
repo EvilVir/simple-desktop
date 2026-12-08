@@ -4,6 +4,7 @@
 import {
     defaultPanelWindowsEnabled,
     shouldHidePinnedApplications,
+    shouldHideUnpinnedApplications,
 } from '../shared/panelApplicationVisibility.js';
 
 function windowEntry(app, window, isPinnedPrimary) {
@@ -161,7 +162,10 @@ export class TaskbarEntryModel {
         });
         const usePinnedAppLaunchers = this.usePinnedAppLaunchers();
         const hideUnpinnedApps = !defaultPanelWindowsEnabled(this._settings) &&
-            this._settings.get_boolean('hide-unpinned-taskbar-apps');
+            shouldHideUnpinnedApplications(
+                this._settings,
+                this._isSecondary
+            );
         const orderPinnedRunningApps = usePinnedAppLaunchers ||
             combineMode !== 'always';
         const appsToOrder = hideUnpinnedApps

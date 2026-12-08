@@ -32,6 +32,7 @@ import {QuickSettingsIntegrations} from './src/integration/quickSettingsIntegrat
 import {
     ShowDesktopButtonController,
 } from './src/panel/showDesktopButtonController.js';
+import {ShowDesktopState} from './src/taskbar/showDesktopState.js';
 import {
     SwitcherKeybindingRouter,
 } from './src/windowSwitching/switcherKeybindingRouter.js';
@@ -109,6 +110,7 @@ export default class SimpleTaskbarExtension extends Extension {
         );
         this._appGridLayout = new AppGridLayout(this._settings);
         this._appGridPinnedApps = new AppGridPinnedApps(this._settings);
+        this._showDesktopState = new ShowDesktopState();
         this._core = new PanelTaskbarCore({
             extensionDir: this.dir,
             settings: this._applicationSettings,
@@ -118,6 +120,7 @@ export default class SimpleTaskbarExtension extends Extension {
             overlayModel: this._overlayModel,
             attentionModel: this._windowAttentionController,
             spreadAppWindows: app => this._overviewIntegration.showAppWindows(app),
+            showDesktopState: this._showDesktopState,
             openPreferences: () => this.openPreferences(),
             getMonitor: () => Main.layoutManager.primaryMonitor,
             getPositionActor: () => Main.layoutManager.panelBox,
@@ -217,6 +220,9 @@ export default class SimpleTaskbarExtension extends Extension {
             attentionModel: this._windowAttentionController,
             spreadAppWindows: app =>
                 this._overviewIntegration.showAppWindows(app),
+            toggleDesktop: () => this._core.windowController.toggleDesktop(),
+            showDesktopState: this._showDesktopState,
+            trayOverflowController: this._trayOverflowController,
             openPreferences: () => this.openPreferences(),
         };
         this._secondaryPanelManager = new SecondaryPanelManager(panelManagerOptions);
@@ -323,6 +329,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._windowAttentionController = null;
         this._showDesktopButtonController.destroy();
         this._showDesktopButtonController = null;
+        this._showDesktopState.destroy();
+        this._showDesktopState = null;
         this._overviewIntegration.destroy();
         this._overviewIntegration = null;
 
@@ -485,7 +493,9 @@ export default class SimpleTaskbarExtension extends Extension {
         if (this._secondaryPanelManager.hasPanelAt(x, y)) {
             this._core.startButtonController.closeMenus();
             this._dockPanelManager.closeStartMenus();
-            this._secondaryPanelManager.toggleStartMenuAt(x, y);
+            if (this._secondaryPanelManager.toggleStartMenuAt(x, y))
+                return;
+            this._core.startButtonController.toggleStartMenu();
             return;
         }
 

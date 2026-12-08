@@ -81,6 +81,13 @@ import {PanelTaskbarCore} from './panelTaskbarCore.js';
 import {fitPanelTaskbar} from './panelLayout.js';
 import {taskbarPanelHeight} from '../shared/panelSizing.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
+import {PanelOverviewVisibilityController} from './panelOverviewVisibilityController.js';
+import {ShowDesktopButtonController} from './showDesktopButtonController.js';
+import {
+    SECONDARY_PANEL_ITEM_KEYS,
+    secondaryPanelItemHidden,
+} from '../shared/secondaryPanelItems.js';
+import {startButtonVisible} from '../shared/startButtonLocation.js';
 
 export class ExtensionPanelController {
     constructor({
@@ -96,17 +103,26 @@ export class ExtensionPanelController {
         openPreferences,
         visiblePanelItemIds = null,
         mainPanelSettings = null,
+        toggleDesktop = null,
+        showDesktopState = null,
+        trayOverflowController = null,
     }) {
         this._applicationSettings = null;
         if (!settings.isDock) {
             this._applicationSettings = cachedPanelApplicationSettings(settings);
             settings = this._applicationSettings;
         }
+        const isDock = settings.isDock === true;
         this._settings = settings;
         this._extensionDir = extensionDir;
         this._monitor = monitor;
         this._isSecondaryMonitor = monitor.index !== Main.layoutManager.primaryIndex;
         this._visiblePanelItemIds = visiblePanelItemIds;
+        this._toggleDesktop = toggleDesktop;
+        this._showDesktopState = showDesktopState;
+        this._trayOverflowController = isDock
+            ? null
+            : trayOverflowController;
         this._windowDodgeController = null;
         this._dockController = null;
         this._geometryController = null;
@@ -115,7 +131,6 @@ export class ExtensionPanelController {
         this._blurActive = false;
         this._themeSyncLaterId = 0;
         this._panelLayoutUpdater = new PanelLayoutUpdater(() => this._updateTaskbarWidth());
-        const isDock = settings.isDock;
         const configuredIconSize = isDock
             ? settings.getConfiguredIconSize()
             : settings.get_int('icon-size');
@@ -169,11 +184,34 @@ export class ExtensionPanelController {
                 ignoreTaskbarLock: isDock,
                 locationScope: isDock ? 'dock' : 'taskbar',
                 isSecondary: this._isSecondaryMonitor,
+                onShowDesktopClicked: (isDock ? null : toggleDesktop) ??
+                    (() => this._core.windowController.toggleDesktop()),
+                onShowDesktopModeChanged: () => this._applyLayout(),
             },
+            toggleDesktop: isDock ? null : toggleDesktop,
             startButtonOptions: {manageKeybindings: false},
         });
         this._folderMenuController = new FolderMenuController(settings);
         this._focusedAppController = new FocusedAppController(settings);
+        this._showDesktopButtonController = !isDock &&
+            Boolean(showDesktopState)
+            ? new ShowDesktopButtonController(
+                settings,
+                extensionDir,
+                () => this._toggleDesktop(),
+                (button, oldButton) => {
+                    this._showDesktopState.replaceButton(
+                        oldButton,
+                        button
+                    );
+                    this._showDesktopButton = button;
+                }
+            )
+            : null;
+        this._showDesktopButton =
+            this._showDesktopButtonController?.actor ?? null;
+        this._trayOverflowButton =
+            this._trayOverflowController?.createSecondaryButton() ?? null;
         this._hoverRepair = new PanelHoverRepair(this.actor);
         this._magnifyController = new PanelMagnifyController({
             actor: this.actor,
@@ -223,6 +261,12 @@ export class ExtensionPanelController {
                 () => this._core.iconSizer.iconSize
             );
         this._autoHideController = null;
+        this._overviewVisibilityController =
+            new PanelOverviewVisibilityController({
+                settings,
+                actor: this.actor,
+                positionActor: this._panelBox,
+            });
         this._menuManager = null;
         this._indicatorController = null;
         this._quickSettingsIntegrations = null;
@@ -344,6 +388,14 @@ export class ExtensionPanelController {
             this._buttonPaddingController.enable();
         this._core.startButtonController.enable();
         this._core.overflowController.enable();
+        if (this._showDesktopButtonController) {
+            this._showDesktopButtonController.enable();
+            this._showDesktopState.addButton(this._showDesktopButton);
+            this._core.taskbarController.setShowDesktopButton(
+                this._showDesktopButton,
+                button => this._showDesktopButtonController.replace(button)
+            );
+        }
         this._core.taskbarController.enable();
         this._core.createInteractionController({
             getQuickSettings: () => quickSettings,
@@ -381,6 +433,7 @@ export class ExtensionPanelController {
         this._windowDodgeController.enable();
         if (this._windowDragController)
             this._windowDragController.enable();
+        this._overviewVisibilityController.enable();
         this._connectSignals();
     }
 
@@ -407,6 +460,8 @@ export class ExtensionPanelController {
 
         this._windowDodgeController.destroy();
         this._windowDodgeController = null;
+        this._overviewVisibilityController.destroy();
+        this._overviewVisibilityController = null;
         this._autoHideController.destroy();
         this._autoHideController = null;
         this._nativeBlurController.destroy();
@@ -443,6 +498,18 @@ export class ExtensionPanelController {
             this._clockController = null;
         }
         this._core.destroy();
+        if (this._showDesktopButtonController) {
+            this._showDesktopState.removeButton(this._showDesktopButton);
+            this._showDesktopButtonController.destroy();
+            this._showDesktopButtonController = null;
+            this._showDesktopButton = null;
+        }
+        if (this._trayOverflowButton) {
+            this._trayOverflowController.destroySecondaryButton(
+                this._trayOverflowButton
+            );
+            this._trayOverflowButton = null;
+        }
         this._core = null;
         if (this._quickSettingsIntegrations) {
             this._quickSettingsIntegrations.destroy();
@@ -482,6 +549,9 @@ export class ExtensionPanelController {
             this._applicationSettings.destroy();
             this._applicationSettings = null;
         }
+        this._toggleDesktop = null;
+        this._showDesktopState = null;
+        this._trayOverflowController = null;
         this._settings = null;
     }
 
@@ -514,6 +584,17 @@ export class ExtensionPanelController {
     closePanelMenu() {
         this._menuManager.activeMenu?.close();
         this._core.overflowController.close();
+        this._trayOverflowController?.close();
+    }
+
+    get startButtonVisible() {
+        return startButtonVisible(this._settings) &&
+            (!this._isSecondaryMonitor ||
+                this._settings.isDock ||
+                !secondaryPanelItemHidden(
+                    this._settings,
+                    'start-button'
+                ));
     }
 
     _connectSignals() {
@@ -575,7 +656,12 @@ export class ExtensionPanelController {
             owner: this,
             core: this._core,
             boxes: [this._leftBox, this._centerBox, this._rightBox],
-            extraLayoutKeys: ['hide-pinned-secondary-monitors'],
+            extraLayoutKeys: [
+                ...SECONDARY_PANEL_ITEM_KEYS,
+                'show-desktop-button-position',
+                'show-desktop-button-visible',
+                'tray-overflow-position',
+            ],
             applyLayout: () => this._applyLayout(),
             updateWidth: () => this._panelLayoutUpdater.update(),
             queueWidth: () => this._queueTaskbarWidth(),
@@ -645,17 +731,41 @@ export class ExtensionPanelController {
                 taskbar: this._core.taskbarBin,
                 folderMenu: folderMenuButton,
                 focusedApp: this._focusedAppController.actor,
+                trayOverflow: this._trayOverflowButton,
                 quickSettings,
                 dateMenu,
                 notificationArea: this._notificationAreaController.actor,
+                showDesktop: this._showDesktopButton,
             },
-            includeTrayOverflow: false,
-            includeShowDesktop: false,
+            includeTrayOverflow: Boolean(this._trayOverflowButton),
+            includeShowDesktop: Boolean(this._showDesktopButton),
             isSecondary: this._isSecondaryMonitor,
         });
-        const items = this._visiblePanelItemIds
+        const configuredItems = this._visiblePanelItemIds
             ? allItems.filter(item => this._visiblePanelItemIds.has(item.id))
             : allItems;
+        const hideSecondaryItems = this._isSecondaryMonitor &&
+            !this._settings.isDock;
+        const hiddenSections = new Set();
+        for (const position of ['left', 'center', 'right']) {
+            if (hideSecondaryItems &&
+                secondaryPanelItemHidden(
+                    this._settings,
+                    `${position}-box`
+                )) {
+                hiddenSections.add(position);
+            }
+        }
+        const items = configuredItems.map(item => ({
+            ...item,
+            visible: item.visible &&
+                !(hideSecondaryItems &&
+                    (secondaryPanelItemHidden(
+                        this._settings,
+                        item.id
+                    ) ||
+                        hiddenSections.has(item.position))),
+        }));
         placePanelItems(
             boxes,
             items,

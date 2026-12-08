@@ -24,6 +24,10 @@ import {
 import {dockFloatingEnabled, floatingTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {CachedSettings} from '../shared/remappedSettings.js';
 import {DOCK_AUTO_HIDE_SETTINGS, autoHideRevealsInOverview} from '../shared/autoHideSettings.js';
+import {
+    DOCK_OVERVIEW_VISIBILITY_SETTINGS,
+    overviewPanelVisibility,
+} from '../shared/overviewVisibilitySettings.js';
 
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const OVERVIEW_LABEL_MARGIN = 60;
@@ -96,6 +100,10 @@ export class OverviewIntegration {
             'changed::panel-autohide-enabled', () => this.queueRelayout(),
             'changed::panel-autohide-reveal-overview', () => this.queueRelayout(),
             `changed::${DOCK_AUTO_HIDE_SETTINGS.revealOverview}`, () => this.queueRelayout(),
+            'changed::panel-show-in-overview', () => this.queueRelayout(),
+            'changed::panel-show-in-app-grid', () => this.queueRelayout(),
+            'changed::dock-show-in-overview', () => this.queueRelayout(),
+            'changed::dock-show-in-app-grid', () => this.queueRelayout(),
             'changed::panel-dodge-windows-enabled', () =>
                 this.queueRelayout(),
             this
@@ -428,13 +436,17 @@ export class OverviewIntegration {
                 const panelHiddenInOverview = panelAutohide &&
                     !autoHideRevealsInOverview(integration._settings);
                 if (!panelHiddenInOverview && position === 'bottom') {
-                    const inset = panelAutohide
+                    const baseInset = panelAutohide
                         ? integration._panelOverviewInset() * Math.clamp(
                             controls._stateAdjustment.value,
                             0,
                             1
                         )
                         : integration._panelOverviewInset();
+                    const inset = baseInset *
+                        integration._overviewPanelVisibility(
+                            controls._stateAdjustment
+                        );
                     box.y2 -= inset;
                 } else if (!panelHiddenInOverview && (panelAutohide || panelDodge)) {
                     const progress = Math.clamp(
@@ -442,7 +454,10 @@ export class OverviewIntegration {
                         0,
                         1
                     );
-                    const inset = integration._panelOverviewInset() * progress;
+                    const inset = integration._panelOverviewInset() * progress *
+                        integration._overviewPanelVisibility(
+                            controls._stateAdjustment
+                        );
                     insetBoxEdge(box, position, inset);
                 }
                 integration._reserveDockSpace(
@@ -473,8 +488,11 @@ export class OverviewIntegration {
                         1
                     );
                     const inset = integration._panelOverviewInset() * progress;
+                    const visibility = integration._overviewPanelVisibility(
+                        this._overviewAdjustment
+                    );
                     const position = panelPosition(integration._settings);
-                    insetBoxEdge(box, position, inset);
+                    insetBoxEdge(box, position, inset * visibility);
                 }
                 integration._reserveDockSpace(
                     box,
@@ -551,8 +569,23 @@ export class OverviewIntegration {
         const progress = dockAutohide || dockDodge
             ? Math.clamp(overviewAdjustment.value, 0, 1)
             : 1;
-        const inset = dockHeight * progress;
+        const visibility = Main.overview.visible
+            ? overviewPanelVisibility(
+                this._settings,
+                overviewAdjustment.value,
+                DOCK_OVERVIEW_VISIBILITY_SETTINGS
+            )
+            : 1;
+        if (visibility <= 0)
+            return;
+        const inset = dockHeight * progress * visibility;
         insetBoxEdge(box, position, inset);
+    }
+
+    _overviewPanelVisibility(adjustment) {
+        return Main.overview.visible
+            ? overviewPanelVisibility(this._settings, adjustment.value)
+            : 1;
     }
 
     _beginAppSpread() {

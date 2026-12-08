@@ -15,14 +15,26 @@ export function panelApplicationsEnabled(settings) {
 }
 
 export function panelApplicationsVisible(settings, isSecondary) {
-    return defaultPanelWindowsEnabled(settings) ||
-        (!settings.get_boolean('default-gnome-panel') &&
-            !(shouldHidePinnedApplications(settings, isSecondary) &&
-                settings.get_boolean('hide-unpinned-taskbar-apps')));
+    const hideUnpinned = shouldHideUnpinnedApplications(
+        settings,
+        isSecondary
+    );
+    if (defaultPanelWindowsEnabled(settings))
+        return !hideUnpinned;
+
+    return !settings.get_boolean('default-gnome-panel') &&
+        !(shouldHidePinnedApplications(settings, isSecondary) &&
+            hideUnpinned);
 }
 
 export function shouldHidePinnedApplications(settings, isSecondary) {
     return settings.get_boolean('hide-pinned-taskbar-apps') ||
         (isSecondary &&
             settings.get_boolean('hide-pinned-secondary-monitors'));
+}
+
+export function shouldHideUnpinnedApplications(settings, isSecondary) {
+    return settings.get_boolean('hide-unpinned-taskbar-apps') ||
+        (isSecondary && !settings.isDock &&
+            settings.get_boolean('hide-unpinned-secondary-monitors'));
 }

@@ -113,6 +113,8 @@ const MODE_SETTING_KEYS = new Set([
     'blur-my-shell-dock-mode',
     'dock-autohide-enabled',
     ...Object.values(DOCK_AUTO_HIDE_SETTINGS),
+    'dock-show-in-overview',
+    'dock-show-in-app-grid',
     'dock-dodge-windows-enabled',
     'dock-dodge-windows-mode',
     'dock-dodge-pointer-reveal-enabled',

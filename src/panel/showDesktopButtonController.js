@@ -62,10 +62,11 @@ export class ShowDesktopButtonController {
 
     replace(button) {
         const checked = button.checked;
+        const oldButton = button;
         this._destroyButton();
         this._createButton();
         this._button.checked = checked;
-        this._onReplaced(this._button);
+        this._onReplaced(this._button, oldButton);
         return this._button;
     }
 

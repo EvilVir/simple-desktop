@@ -139,11 +139,15 @@ export function createSwitchRow(settings, {
     subtitle = '',
     getKey = () => key,
     keyChangedKey = null,
+    inverted = false,
 }, connectSettings = null) {
     const row = new Adw.SwitchRow({title, subtitle});
+    const flags = inverted
+        ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
+        : Gio.SettingsBindFlags.DEFAULT;
     const bindKey = () => {
         Gio.Settings.unbind(row, 'active');
-        settings.bind(getKey(), row, 'active', Gio.SettingsBindFlags.DEFAULT);
+        settings.bind(getKey(), row, 'active', flags);
     };
     if (keyChangedKey)
         connectSettings(settings, `changed::${keyChangedKey}`, bindKey);

@@ -17,7 +17,6 @@ import {
     closePopupMenu,
     openPanelPopupMenu,
     openPopupMenu,
-    togglePopupMenu,
 } from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
@@ -43,6 +42,9 @@ export class TrayOverflowController {
         this._grid = null;
         this._button = null;
         this._icon = null;
+        this._secondaryButtons = new Map();
+        this._secondaryButtonsVisible = false;
+        this._activeMenuSource = null;
         this._rescanId = 0;
         this._relayoutId = 0;
         this._actorsDestroyed = false;
@@ -80,11 +82,13 @@ export class TrayOverflowController {
 
         this._menu.connectObject('open-state-changed', (_menu, open) => {
             if (open) {
-                this._button.add_style_pseudo_class('active');
+                const source = this._menu.sourceActor ?? this._button;
+                this._activeMenuSource = source;
+                source.add_style_pseudo_class('active');
                 this._syncTheme();
                 this._queueMenuArrowAlignment();
             } else {
-                this._button.remove_style_pseudo_class('active');
+                this._restoreMenuSource();
                 this._closeStashedMenus();
             }
         }, this);
@@ -93,7 +97,7 @@ export class TrayOverflowController {
                 return;
 
             menu.close();
-            openPanelPopupMenu(this._menu, this._button, dynamicTaskbarEnabled(this._settings));
+            this._toggleMenuFrom(this._button);
         }, this);
         this._menu.actor.connectObject(
             'captured-event',
@@ -175,8 +179,12 @@ export class TrayOverflowController {
             delete Main.panel.statusArea[TRAY_OVERFLOW_ROLE];
             this._button.destroy();
         }
+        for (const button of [...this._secondaryButtons.keys()])
+            this.destroySecondaryButton(button);
         this._button = null;
         this._icon = null;
+        this._secondaryButtons = null;
+        this._activeMenuSource = null;
         this._settings = null;
     }
 
@@ -226,9 +234,52 @@ export class TrayOverflowController {
         );
     }
 
+    createSecondaryButton() {
+        const button = new St.Button({
+            style_class:
+                'panel-button simple-taskbar-tray-overflow',
+            accessible_name: _('Tray icons'),
+            reactive: true,
+            can_focus: true,
+            track_hover: true,
+            visible: this._secondaryButtonsVisible,
+        });
+        const icon = new St.Icon({
+            icon_name: this._icon.icon_name,
+            style_class: 'system-status-icon',
+        });
+        button.child = icon;
+        button.connectObject(
+            'button-press-event',
+            () => {
+                this._toggleMenuFrom(button);
+                return Clutter.EVENT_STOP;
+            },
+            this
+        );
+        this._secondaryButtons.set(button, icon);
+        return button;
+    }
+
+    destroySecondaryButton(button) {
+        if (!this._secondaryButtons.has(button))
+            return;
+
+        if (this._menu?.sourceActor === button) {
+            closePopupMenu(this._menu, false);
+            this._restoreMenuSource();
+        }
+        button.disconnectObject(this);
+        this._secondaryButtons.delete(button);
+        button.destroy();
+    }
+
     _syncButtonVisibility(visible) {
+        this._secondaryButtonsVisible = visible;
         this._button.visible = visible;
         this._button.container.visible = visible;
+        for (const button of this._secondaryButtons.keys())
+            button.visible = visible;
     }
 
     _syncTheme() {
@@ -277,7 +328,7 @@ export class TrayOverflowController {
 
     _syncPanelPosition() {
         syncMenuArrowSide(this._menu, this._settings);
-        this._menu._boxPointer.setPosition(this._button, 0.5);
+        this._setMenuSource(this._button);
         const xpPopupOffset = this._settings.get_boolean(
             'windows-xp-theme-enabled'
         ) && panelPosition(this._settings) === 'bottom';
@@ -286,24 +337,28 @@ export class TrayOverflowController {
         else
             this._menu._boxPointer.remove_style_class_name(XP_POPUP_OFFSET_CLASS);
         const position = panelPosition(this._settings);
+        let iconName;
         if (position === 'top') {
-            this._icon.icon_name = 'pan-down-symbolic';
+            iconName = 'pan-down-symbolic';
             this._menu.actor.remove_style_class_name(
                 'simple-taskbar-bottom-panel-menu'
             );
         } else if (position === 'bottom') {
-            this._icon.icon_name = 'pan-up-symbolic';
+            iconName = 'pan-up-symbolic';
             this._menu.actor.add_style_class_name(
                 'simple-taskbar-bottom-panel-menu'
             );
         } else {
-            this._icon.icon_name = position === 'left'
+            iconName = position === 'left'
                 ? 'pan-end-symbolic'
                 : 'pan-start-symbolic';
             this._menu.actor.remove_style_class_name(
                 'simple-taskbar-bottom-panel-menu'
             );
         }
+        this._icon.icon_name = iconName;
+        for (const icon of this._secondaryButtons.values())
+            icon.icon_name = iconName;
     }
 
     _createButton() {
@@ -315,7 +370,7 @@ export class TrayOverflowController {
         });
         this._button.add_child(this._icon);
         this._button.connect('button-press-event', () => {
-            togglePopupMenu(this._menu, this._button, dynamicTaskbarEnabled(this._settings));
+            this._toggleMenuFrom(this._button);
             return Clutter.EVENT_STOP;
         });
         Main.panel.addToStatusArea(
@@ -324,6 +379,36 @@ export class TrayOverflowController {
             0,
             this._settings.get_string('tray-overflow-position')
         );
+    }
+
+    _toggleMenuFrom(source) {
+        if (this._menu.isOpen && this._menu.sourceActor === source) {
+            closePopupMenu(this._menu);
+            return;
+        }
+        if (this._menu.isOpen)
+            closePopupMenu(this._menu, false);
+
+        this._setMenuSource(source);
+        openPanelPopupMenu(
+            this._menu,
+            source,
+            dynamicTaskbarEnabled(this._settings)
+        );
+    }
+
+    _setMenuSource(source) {
+        this._menu.sourceActor = source;
+        this._menu.focusActor = source;
+        this._menu._boxPointer.setPosition(source, 0.5);
+    }
+
+    _restoreMenuSource() {
+        if (this._activeMenuSource)
+            this._activeMenuSource.remove_style_pseudo_class('active');
+        this._activeMenuSource = null;
+        if (this._button && this._menu)
+            this._setMenuSource(this._button);
     }
 
     _overrideOutsideClicks() {

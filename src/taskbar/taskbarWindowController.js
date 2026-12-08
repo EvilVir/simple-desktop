@@ -16,6 +16,7 @@ export class TaskbarWindowController {
         settings,
         attentionModel,
         spreadAppWindows,
+        showDesktopState = null,
         getMonitor,
         getTaskbarController,
         getPreviewController,
@@ -24,6 +25,7 @@ export class TaskbarWindowController {
         this._settings = settings;
         this._attentionModel = attentionModel;
         this._spreadAppWindows = spreadAppWindows;
+        this._showDesktopState = showDesktopState;
         this._getMonitor = getMonitor;
         this._getTaskbar = getTaskbarController;
         this._getPreviews = getPreviewController;
@@ -46,7 +48,11 @@ export class TaskbarWindowController {
     }
 
     setShowDesktopButton(button) {
+        if (this._showDesktopState)
+            this._showDesktopState.removeButton(this._showDesktopButton);
         this._showDesktopButton = button;
+        if (this._showDesktopState)
+            this._showDesktopState.addButton(button);
         this._syncShowDesktopButton();
     }
 
@@ -621,12 +627,16 @@ export class TaskbarWindowController {
     }
 
     _syncShowDesktopButton() {
-        if (!this._showDesktopButton)
+        if (!this._showDesktopButton && !this._showDesktopState)
             return;
 
-        this._showDesktopButton.checked = this._desktopStates.has(
+        const checked = this._desktopStates.has(
             global.workspace_manager.get_active_workspace()
         );
+        if (this._showDesktopState)
+            this._showDesktopState.setChecked(checked);
+        else
+            this._showDesktopButton.checked = checked;
     }
 
     destroy() {
@@ -636,7 +646,10 @@ export class TaskbarWindowController {
             global.workspace_manager.disconnect(id);
         this._workspaceSignalIds = [];
         this.restoreAllDesktops();
+        if (this._showDesktopState)
+            this._showDesktopState.removeButton(this._showDesktopButton);
         this._showDesktopButton = null;
+        this._showDesktopState = null;
         this._getPreviews = null;
         this._getTaskbar = null;
         this._spreadAppWindows = null;
