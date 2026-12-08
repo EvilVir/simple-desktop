@@ -141,7 +141,11 @@ export class AppGridPinnedApps {
     }
 
     _redisplay() {
-        // AppDisplay._redisplay() also refreshes the folder views.
-        Main.overview._overview?.controls?._appDisplay?._redisplay();
+        // AppDisplay._redisplay() also refreshes the folder views, but not
+        // the folder icons' previews and visibility, which are only rebuilt
+        // when a folder's or the favourites' settings change.
+        const appDisplay = Main.overview._overview?.controls?._appDisplay;
+        appDisplay?._redisplay();
+        appDisplay?._folderIcons?.forEach(icon => icon._sync());
     }
 }
