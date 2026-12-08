@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:04+0100\n"
+"POT-Creation-Date: 2026-12-08 21:15+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -592,40 +592,40 @@ msgstr "En son kullanılan çalışan uygulamayı öne al"
 
 #: src/prefs/applicationFoldersDialog.js:458
 #: src/prefs/popupAppearanceGroup.js:86 src/prefs/popupAppearanceGroup.js:153
-#: src/prefs/notificationBadgeDialog.js:106
+#: src/prefs/notificationBadgeDialog.js:96
 msgid "Background Color"
 msgstr "Arka Plan Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:464
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
-#: src/prefs/notificationBadgeDialog.js:112
+#: src/prefs/notificationBadgeDialog.js:102
 #: src/prefs/windowPreviewDialog.js:165
 msgid "Use Gradient"
 msgstr "Degrade Kullan"
 
 #: src/prefs/applicationFoldersDialog.js:465
 #: src/prefs/popupAppearanceGroup.js:32
-#: src/prefs/notificationBadgeDialog.js:113
+#: src/prefs/notificationBadgeDialog.js:103
 msgid "Blend the background color with a second color"
 msgstr "Arka plan rengini ikinci bir renkle harmanla"
 
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
-#: src/prefs/notificationBadgeDialog.js:114
+#: src/prefs/notificationBadgeDialog.js:104
 #: src/prefs/windowPreviewDialog.js:167
 msgid "Gradient Color"
 msgstr "Degrade Rengi"
 
 #: src/prefs/applicationFoldersDialog.js:467
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
-#: src/prefs/notificationBadgeDialog.js:115
+#: src/prefs/notificationBadgeDialog.js:105
 #: src/prefs/windowPreviewDialog.js:168
 msgid "Gradient Direction"
 msgstr "Degrade Yönü"
 
 #: src/prefs/applicationFoldersDialog.js:471
 #: src/prefs/popupAppearanceGroup.js:91 src/prefs/popupAppearanceGroup.js:158
-#: src/prefs/notificationBadgeDialog.js:119
+#: src/prefs/notificationBadgeDialog.js:109
 msgid "Background Transparency"
 msgstr "Arka Plan Saydamlığı"
 
@@ -636,7 +636,7 @@ msgstr "Klasör simgesi arka planının ne kadar saydam olduğu"
 #: src/prefs/applicationFoldersDialog.js:479
 #: src/prefs/classicHighlightDialog.js:242 src/prefs/panelPreferenceRows.js:252
 #: src/prefs/popupAppearanceGroup.js:96 src/prefs/popupAppearanceGroup.js:168
-#: src/prefs/notificationBadgeDialog.js:147
+#: src/prefs/notificationBadgeDialog.js:137
 msgid "Border Color"
 msgstr "Kenarlık Rengi"
 
@@ -849,7 +849,7 @@ msgstr ""
 "Klasörleri kaldırmadan klasör görünümü ve eylem varsayılanlarını geri yükle"
 
 #: src/prefs/applicationFoldersDialog.js:651
-#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:27
 msgid "Reset to Defaults"
 msgstr "Varsayılanlara Sıfırla"
 
@@ -1753,7 +1753,7 @@ msgstr "Vurgulama için seçilen bir kenarlık rengi kullan"
 #: src/prefs/dynamicTransparencyDialog.js:96
 #: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
 #: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:101
-#: src/prefs/notificationBadgeDialog.js:120
+#: src/prefs/notificationBadgeDialog.js:110
 #: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "%0 opaktır ve %100 tamamen saydamdır"
@@ -1784,7 +1784,7 @@ msgid "Highlight Blur Amount"
 msgstr "Vurgulama Bulanıklık Miktarı"
 
 #: src/prefs/classicHighlightDialog.js:269 src/prefs/panelPreferenceRows.js:128
-#: src/prefs/notificationBadgeDialog.js:134
+#: src/prefs/notificationBadgeDialog.js:124
 msgid "Higher values blur more"
 msgstr "Daha yüksek değerler daha fazla bulanıklaştırır"
 
@@ -1939,11 +1939,12 @@ msgstr ""
 msgid "Invalid pattern"
 msgstr "Geçersiz biçim"
 
-#: src/prefs/clockDialog.js:235 src/prefs/clockDialog.js:245
+#: src/prefs/clockDialog.js:235 src/prefs/fontRows.js:55
+#: src/prefs/fontRows.js:60
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:156
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:146
 msgid "Custom Font"
 msgstr "Özel Yazı Tipi"
 
@@ -1953,32 +1954,32 @@ msgstr ""
 "Görev çubuğu saatinin yazı tipi, stili ve boyutu. Kapalıyken tema yazı tipi "
 "kullanılır."
 
-#: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
+#: src/prefs/clockDialog.js:271 src/prefs/folderMenuDialog.js:39
 #: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "Menü Görünümü"
 
-#: src/prefs/clockDialog.js:273
+#: src/prefs/clockDialog.js:272
 msgid "Background, border and blur of the calendar menu"
 msgstr "Takvim menüsünün arka planı, kenarlığı ve bulanıklığı"
 
-#: src/prefs/clockDialog.js:277
+#: src/prefs/clockDialog.js:276
 msgid "Give the calendar menu its own background, border and blur"
 msgstr "Takvim menüsüne kendi arka planını, kenarlığını ve bulanıklığını ver"
 
-#: src/prefs/clockDialog.js:278
+#: src/prefs/clockDialog.js:277
 msgid "How see-through the calendar menu is"
 msgstr "Takvim menüsünün ne kadar saydam olduğu"
 
-#: src/prefs/clockDialog.js:279
+#: src/prefs/clockDialog.js:278
 msgid "How see-through the calendar menu border is"
 msgstr "Takvim menüsü kenarlığının ne kadar saydam olduğu"
 
-#: src/prefs/clockDialog.js:280
+#: src/prefs/clockDialog.js:279
 msgid "Blur the content behind the calendar menu"
 msgstr "Takvim menüsünün arkasındaki içeriği bulanıklaştır"
 
-#: src/prefs/clockDialog.js:281
+#: src/prefs/clockDialog.js:280
 msgid "Choose what is blurred behind the calendar menu"
 msgstr "Takvim menüsünün arkasında nelerin bulanıklaştırılacağını seçin"
 
@@ -2113,6 +2114,63 @@ msgstr "Klasör menüsünün arkasındaki içeriği bulanıklaştır"
 #: src/prefs/folderMenuDialog.js:48
 msgid "Choose what is blurred behind the folder menu"
 msgstr "Klasör menüsünün arkasında nelerin bulanıklaştırılacağını seçin"
+
+#: src/prefs/fontRows.js:22
+msgctxt "font weight"
+msgid "Thin"
+msgstr "İnce"
+
+#: src/prefs/fontRows.js:23
+msgctxt "font weight"
+msgid "Extra Light"
+msgstr "Ekstra Açık"
+
+#: src/prefs/fontRows.js:24
+msgctxt "font weight"
+msgid "Light"
+msgstr "Açık"
+
+#: src/prefs/fontRows.js:25
+msgctxt "font weight"
+msgid "Regular"
+msgstr "Normal"
+
+#: src/prefs/fontRows.js:26
+msgctxt "font weight"
+msgid "Medium"
+msgstr "Orta"
+
+#: src/prefs/fontRows.js:27
+msgctxt "font weight"
+msgid "Semi Bold"
+msgstr "Yarı Kalın"
+
+#: src/prefs/fontRows.js:28
+msgctxt "font weight"
+msgid "Bold"
+msgstr "Kalın"
+
+#: src/prefs/fontRows.js:29
+msgctxt "font weight"
+msgid "Extra Bold"
+msgstr "Ekstra Kalın"
+
+#: src/prefs/fontRows.js:30
+msgctxt "font weight"
+msgid "Black"
+msgstr "Siyah"
+
+#: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:163
+msgid "Font Size"
+msgstr "Yazı Tipi Boyutu"
+
+#: src/prefs/fontRows.js:110
+msgid "Font Weight"
+msgstr "Yazı Tipi Kalınlığı"
+
+#: src/prefs/fontRows.js:122
+msgid "Italic"
+msgstr "İtalik"
 
 #: src/prefs/pinnedApplicationBehaviorDialog.js:50
 msgid "Pinned and Running Applications"
@@ -3091,7 +3149,7 @@ msgstr ""
 "saydamlığını seç"
 
 #: src/prefs/panelPreferenceRows.js:244
-#: src/prefs/notificationBadgeDialog.js:141
+#: src/prefs/notificationBadgeDialog.js:131
 msgid "Show Border"
 msgstr "Kenarlığı Göster"
 
@@ -3804,92 +3862,92 @@ msgstr "Rozet Boyutu"
 msgid "Percentage of the automatic badge size"
 msgstr "Otomatik rozet boyutunun yüzdesi"
 
-#: src/prefs/notificationBadgeDialog.js:71
-msgid "Custom Font Size"
-msgstr "Özel Yazı Tipi Boyutu"
-
-#: src/prefs/notificationBadgeDialog.js:77
-msgid "Font Size"
-msgstr "Yazı Tipi Boyutu"
-
-#: src/prefs/notificationBadgeDialog.js:78
-msgid "Font size in pixels at 100% badge size"
-msgstr "%100 rozet boyutunda yazı tipi boyutu (piksel)"
-
-#: src/prefs/notificationBadgeDialog.js:84
+#: src/prefs/notificationBadgeDialog.js:72
 msgid "Position"
 msgstr "Konum"
 
-#: src/prefs/notificationBadgeDialog.js:85
-msgid "Choose which corner of the application icon shows the badge"
-msgstr "Rozetin uygulama simgesinin hangi köşesinde gösterileceğini seçin"
+#: src/prefs/notificationBadgeDialog.js:73
+msgid "Choose where on the application icon the badge is shown"
+msgstr "Rozetin uygulama simgesinde nerede gösterileceğini seçin"
 
-#: src/prefs/notificationBadgeDialog.js:92
+#: src/prefs/notificationBadgeDialog.js:80
 msgid "Badge Position"
 msgstr "Rozet Konumu"
 
-#: src/prefs/notificationBadgeDialog.js:94
+#: src/prefs/notificationBadgeDialog.js:82
 msgid "Top Right"
 msgstr "Sağ Üst"
 
-#: src/prefs/notificationBadgeDialog.js:95
+#: src/prefs/notificationBadgeDialog.js:83
 msgid "Top Left"
 msgstr "Sol Üst"
 
-#: src/prefs/notificationBadgeDialog.js:96
+#: src/prefs/notificationBadgeDialog.js:84
+msgid "Top Center"
+msgstr "Üst Orta"
+
+#: src/prefs/notificationBadgeDialog.js:85
 msgid "Bottom Right"
 msgstr "Sağ Alt"
 
-#: src/prefs/notificationBadgeDialog.js:97
+#: src/prefs/notificationBadgeDialog.js:86
 msgid "Bottom Left"
 msgstr "Sol Alt"
 
-#: src/prefs/notificationBadgeDialog.js:103
+#: src/prefs/notificationBadgeDialog.js:87
+msgid "Bottom Center"
+msgstr "Alt Orta"
+
+#: src/prefs/notificationBadgeDialog.js:93
 msgid "Background"
 msgstr "Arka Plan"
 
-#: src/prefs/notificationBadgeDialog.js:126
+#: src/prefs/notificationBadgeDialog.js:116
 msgid "Blur Background"
 msgstr "Arka Planı Bulanıklaştır"
 
-#: src/prefs/notificationBadgeDialog.js:127
+#: src/prefs/notificationBadgeDialog.js:117
 msgid "Visible only while the badge background is translucent"
 msgstr "Yalnızca rozet arka planı yarı saydamken görünür"
 
-#: src/prefs/notificationBadgeDialog.js:133
+#: src/prefs/notificationBadgeDialog.js:123
 msgid "Blur Radius"
 msgstr "Bulanıklık Yarıçapı"
 
-#: src/prefs/notificationBadgeDialog.js:139
+#: src/prefs/notificationBadgeDialog.js:129
 #: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "Kenarlık"
 
-#: src/prefs/notificationBadgeDialog.js:150
+#: src/prefs/notificationBadgeDialog.js:140
 msgid "Text"
 msgstr "Metin"
 
-#: src/prefs/notificationBadgeDialog.js:153
+#: src/prefs/notificationBadgeDialog.js:143
 msgid "Text Color"
 msgstr "Metin Rengi"
 
-#: src/prefs/notificationBadgeDialog.js:162
-msgid "Font Face"
-msgstr "Yazı Yüzü"
+#: src/prefs/notificationBadgeDialog.js:157
+msgid "Custom Font Size"
+msgstr "Özel Yazı Tipi Boyutu"
 
-#: src/prefs/notificationBadgeDialog.js:167
+#: src/prefs/notificationBadgeDialog.js:164
+msgid "Font size in pixels at 100% badge size"
+msgstr "%100 rozet boyutunda yazı tipi boyutu (piksel)"
+
+#: src/prefs/notificationBadgeDialog.js:170
 msgid "Hidden Applications"
 msgstr "Gizlenen Uygulamalar"
 
-#: src/prefs/notificationBadgeDialog.js:168
+#: src/prefs/notificationBadgeDialog.js:171
 msgid "Applications that never show a notification badge"
 msgstr "Bildirim rozeti hiç gösterilmeyen uygulamalar"
 
-#: src/prefs/notificationBadgeDialog.js:179
+#: src/prefs/notificationBadgeDialog.js:182
 msgid "No applications have hidden badges"
 msgstr "Hiçbir uygulamanın rozeti gizlenmemiş"
 
-#: src/prefs/notificationBadgeDialog.js:200
+#: src/prefs/notificationBadgeDialog.js:203
 msgid "Show Badge Again"
 msgstr "Rozeti Yeniden Göster"
 
@@ -3953,23 +4011,23 @@ msgstr "Profilleri İçe Aktar"
 msgid "Profile imported."
 msgstr "Profil içe aktarıldı."
 
-#: src/prefs/preferencesWidgets.js:35
+#: src/prefs/preferencesWidgets.js:34
 msgid "Close"
 msgstr "Kapat"
 
-#: src/prefs/preferencesWidgets.js:289
+#: src/prefs/preferencesWidgets.js:288
 msgid "Item Position"
 msgstr "Öğe Konumu"
 
-#: src/prefs/preferencesWidgets.js:387
+#: src/prefs/preferencesWidgets.js:386
 msgid "Move Up"
 msgstr "Yukarı Taşı"
 
-#: src/prefs/preferencesWidgets.js:391
+#: src/prefs/preferencesWidgets.js:390
 msgid "Move Down"
 msgstr "Aşağı Taşı"
 
-#: src/prefs/preferencesWidgets.js:410
+#: src/prefs/preferencesWidgets.js:409
 msgid "Visible"
 msgstr "Görünür"
 

@@ -18,11 +18,11 @@ import {
 import {
     addColorRow,
     addComboRow,
-    addFontRow,
     createPreferencesDialogButton,
     createSwitchExpanderRow,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
+import {addFontRows} from './fontRows.js';
 import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 
@@ -67,22 +67,10 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
-        const fontSizeExpander = createSwitchExpanderRow(settings, {
-            title: _('Custom Font Size'),
-            getKey: () => keys.customFontSizeEnabled,
-        }, connectSettings);
-        sizeGroup.add(fontSizeExpander);
-        addSliderRow({add: row => fontSizeExpander.add_row(row)}, settings, {
-            key: keys.fontSize,
-            title: _('Font Size'),
-            subtitle: _('Font size in pixels at 100% badge size'),
-            lower: 5,
-            upper: 32,
-        }, connectSettings);
 
         const positionGroup = addGroup({
             title: _('Position'),
-            description: _('Choose which corner of the application icon shows the badge'),
+            description: _('Choose where on the application icon the badge is shown'),
         });
         addComboRow(
             positionGroup,
@@ -93,8 +81,10 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
                 choices: [
                     {value: NOTIFICATION_BADGE_POSITION.TOP_RIGHT, label: _('Top Right')},
                     {value: NOTIFICATION_BADGE_POSITION.TOP_LEFT, label: _('Top Left')},
+                    {value: NOTIFICATION_BADGE_POSITION.TOP_CENTER, label: _('Top Center')},
                     {value: NOTIFICATION_BADGE_POSITION.BOTTOM_RIGHT, label: _('Bottom Right')},
                     {value: NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT, label: _('Bottom Left')},
+                    {value: NOTIFICATION_BADGE_POSITION.BOTTOM_CENTER, label: _('Bottom Center')},
                 ],
             },
             connectSettings
@@ -157,10 +147,23 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
             getKey: () => keys.customFontEnabled,
         }, connectSettings);
         textGroup.add(fontExpander);
-        addFontRow({add: row => fontExpander.add_row(row)}, settings, {
+        // The count's size follows the badge size and the icon size unless it
+        // is set here, so it has its own switch next to the font.
+        addFontRows({add: row => fontExpander.add_row(row)}, settings, {
             key: keys.font,
-            title: _('Font Face'),
-            level: Gtk.FontLevel.FACE,
+            showSize: false,
+        }, connectSettings);
+        const fontSizeExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Font Size'),
+            getKey: () => keys.customFontSizeEnabled,
+        }, connectSettings);
+        textGroup.add(fontSizeExpander);
+        addSliderRow({add: row => fontSizeExpander.add_row(row)}, settings, {
+            key: keys.fontSize,
+            title: _('Font Size'),
+            subtitle: _('Font size in pixels at 100% badge size'),
+            lower: 5,
+            upper: 32,
         }, connectSettings);
 
         const hiddenGroup = addGroup({
