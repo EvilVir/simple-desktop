@@ -27,6 +27,7 @@ import {
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
     connectPanelThemeChanged,
@@ -1258,6 +1259,7 @@ export class TaskbarAppFolderPopupController {
         };
         slot.opacity = 0;
         surface.raised.set(item, entry);
+        followIconClickTarget(item, clone);
         this._syncRaised(surface);
         // The hover zoom would scale the border of the highlight with the
         // member, so the highlight is drawn beside the clone.

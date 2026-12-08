@@ -17,6 +17,7 @@ import {
 import {
     APP_ICON_HOVER_ANIMATION,
 } from '../shared/applicationAnimations.js';
+import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
     applySmoothedProperties,
@@ -365,6 +366,8 @@ export class TaskbarHoverAnimationCloneController {
             highlight: this._createHighlight(item, clone, cloneContainer, source),
         };
         this._clones.set(item, entry);
+        if (source === item._taskbarSlot)
+            followIconClickTarget(item, clone);
         this._attachMirrors(item, entry, host);
         registerHighlightClone(source, {clone, cloneContainer});
         holdShapeRedraws();
@@ -625,6 +628,7 @@ export class TaskbarHoverAnimationCloneController {
             entry.source.disconnect(entry.sourceDestroyId);
         for (const id of entry.inputSignalIds)
             entry.clone.disconnect(id);
+        item._taskbarIconClickTarget?.disconnectObject(entry.clone);
         if (this._hoveredCloneItem === item) {
             this._hoveredCloneItem = null;
             if (restoreSource)
