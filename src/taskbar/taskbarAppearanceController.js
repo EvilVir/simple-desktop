@@ -12,8 +12,10 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
+    classicFocusStrength,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
+    customHighlightShown,
     highlightLayerOpacity,
     highlightTheme,
 } from '../shared/classicHighlightSettings.js';
@@ -474,9 +476,10 @@ export class TaskbarAppearanceController {
             tintOpacity: 0.1,
             useCustom: !useDominant,
         }, tint));
+        const custom = !useDominant && customHighlightShown(settings);
         item._taskbarGlass.opacity = (hovered || pressed) && !hoverEnabled && !focusShown
             ? 0
-            : strengthKey ? highlightLayerOpacity(settings, strengthKey) : 255;
+            : strengthKey ? highlightLayerOpacity(settings, strengthKey, custom) : 255;
     }
 
     syncClassicHighlight(item) {
@@ -543,15 +546,19 @@ export class TaskbarAppearanceController {
                 strength: settings.get_int(hoverKey), light, renderScale,
             })
             : ''));
-        item._taskbarClassicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey) : 0;
+        item._taskbarClassicHover.opacity = hoverShown
+            ? highlightLayerOpacity(settings, hoverKey, customHighlightShown(settings))
+            : 0;
         const tint = focusShown && settings.get_boolean(keys.focusDominant)
             ? this._iconColors.getColor(this._colorSourceApp(item))
             : null;
         item._taskbarClassicFocus.set_style(radiusStyle + (focusShown
-            ? customClassicHighlightStyle(settings, 'focus', tint, {light, renderScale})
+            ? customClassicHighlightStyle(settings, 'focus', tint, {
+                strength: classicFocusStrength(settings), light, renderScale,
+            })
             : ''));
         item._taskbarClassicFocus.opacity = focusShown
-            ? highlightLayerOpacity(settings, keys.focusOpacity)
+            ? highlightLayerOpacity(settings, keys.focusOpacity, customHighlightShown(settings, tint))
             : 0;
     }
 

@@ -13,8 +13,10 @@ import {
     HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    classicFocusStrength,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
+    customHighlightShown,
     highlightLayerOpacity,
     highlightTheme,
 } from '../shared/classicHighlightSettings.js';
@@ -239,6 +241,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
         const theme = highlightTheme(item);
         const light = theme === HIGHLIGHT_THEME.LIGHT;
+        const custom = customHighlightShown(settings);
         glass.visible = !classic;
         classicHover.visible = classic;
         classicFocus.visible = classic;
@@ -255,7 +258,7 @@ class PanelButtonHighlightLayer extends St.Widget {
                 theme,
                 panelButton: true,
             }));
-            glass.opacity = highlightLayerOpacity(settings, key);
+            glass.opacity = highlightLayerOpacity(settings, key, custom);
             return;
         }
 
@@ -263,8 +266,10 @@ class PanelButtonHighlightLayer extends St.Widget {
         classicHover.set_style(radiusStyle + customClassicHighlightStyle(settings, pressed ? 'pressed' : 'hover', null, {
             strength: settings.get_int(hoverKey), light,
         }));
-        classicFocus.set_style(radiusStyle + customClassicHighlightStyle(settings, 'focus', null, {light}));
-        classicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey) : 0;
-        classicFocus.opacity = focusShown ? highlightLayerOpacity(settings, keys.focusOpacity) : 0;
+        classicFocus.set_style(radiusStyle + customClassicHighlightStyle(settings, 'focus', null, {
+            strength: classicFocusStrength(settings), light,
+        }));
+        classicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey, custom) : 0;
+        classicFocus.opacity = focusShown ? highlightLayerOpacity(settings, keys.focusOpacity, custom) : 0;
     }
 });

@@ -40,6 +40,7 @@ import {
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
+    customHighlightShown,
     highlightLayerOpacity,
     highlightTheme,
 } from '../shared/classicHighlightSettings.js';
@@ -793,7 +794,11 @@ export class StartButtonController {
                 panelButton: true,
             }))
         );
-        const activeOpacity = highlightLayerOpacity(this._settings, opacityKey);
+        const activeOpacity = highlightLayerOpacity(
+            this._settings,
+            opacityKey,
+            customHighlightShown(this._settings)
+        );
         this._hover.opacity = hovered || pressed
             ? hoverEnabled ? activeOpacity : 0
             : 255;
