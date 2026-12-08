@@ -65,24 +65,34 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
     startMenuAppearanceGroup.add(followPanelTransparencySwitch);
     // The Menus and Popups style replaces the transparency for the scheme it
     // styles. The scheme of a menu that follows the taskbar or GNOME Shell is
-    // not known here, so such a menu counts only when both schemes are styled.
+    // not known here, so with one scheme styled such a menu may or may not be
+    // styled.
+    const startMenuSchemeKnown = () =>
+        !settings.get_boolean('start-menu-follow-panel-theme') &&
+        settings.get_string('start-menu-theme') !== 'shell';
     const menusAndPopupsStyleApplies = () => {
         const dark = settings.get_boolean('popup-dark-style-enabled');
         const light = settings.get_boolean('popup-light-style-enabled');
         if (dark && light)
             return true;
-        if (settings.get_boolean('start-menu-follow-panel-theme'))
+        if (!startMenuSchemeKnown())
             return false;
 
         const theme = settings.get_string('start-menu-theme');
         return (theme === 'dark' && dark) || (theme === 'light' && light);
     };
+    const menusAndPopupsStyleMayApply = () =>
+        settings.get_boolean('popup-dark-style-enabled') !==
+            settings.get_boolean('popup-light-style-enabled') &&
+        !startMenuSchemeKnown();
     const updateStartMenuTransparencyRow = () => {
         const panelBlur = blurMyShellPanelBlurEnabled();
         const popupBlur = blurMyShellPopupBlurEnabled();
         const blocked = panelBlur || popupBlur;
         const overridden = settings.get_boolean('start-menu-style-override');
         const globallyStyled = !overridden && menusAndPopupsStyleApplies();
+        const maybeGloballyStyled = !overridden && !globallyStyled &&
+            menusAndPopupsStyleMayApply();
         const windowsXpThemeEnabled = settings.get_boolean(
             'windows-xp-theme-enabled'
         );
@@ -96,6 +106,10 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
         } else if (globallyStyled && !blocked) {
             followPanelTransparencySwitch.subtitle = _(
                 'Overridden by the Menus and Popups style on the Appearance page'
+            );
+        } else if (maybeGloballyStyled && !blocked) {
+            followPanelTransparencySwitch.subtitle = _(
+                'Has no effect while the Menus and Popups style on the Appearance page styles the Start menu'
             );
         } else if (!blocked) {
             followPanelTransparencySwitch.subtitle =
