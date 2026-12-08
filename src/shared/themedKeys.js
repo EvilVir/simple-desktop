@@ -164,18 +164,11 @@ const DOCK_SECTION_SHARED_KEYS = new Set([
     ].flatMap(block => block.keys),
 ]);
 
-const PANEL_COLOR_KEYS = new Set(['', 'dock-'].flatMap(prefix => panelColorBlock(prefix).keys));
-
-const START_MENU_KEYS = new Set(scopeBlocks(POPUP_STYLE_SCOPES.startMenu).flatMap(block => block.keys));
-
 // The dark keys whose values the taskbar or the Dock sections of the
-// preferences show, each with how its theme is chosen there: a custom panel
-// color by the text color chosen with it, and the Start menu style by the
-// Start menu theme.
+// preferences show.
 export function themedSectionKeys(dock) {
-    return themedSettingKeys(false)
-        .filter(key => key.startsWith('dock-') ? dock : !dock || DOCK_SECTION_SHARED_KEYS.has(key))
-        .map(key => ({key, textColor: PANEL_COLOR_KEYS.has(key), startMenu: START_MENU_KEYS.has(key)}));
+    return themedSettingKeys(false).filter(key => key.startsWith('dock-')
+        ? dock : !dock || DOCK_SECTION_SHARED_KEYS.has(key));
 }
 
 // The keys with the keys of both themes, for lists of change signals.

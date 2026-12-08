@@ -18,7 +18,6 @@ import {
     themedKey,
     themedSectionKeys,
 } from '../shared/themedKeys.js';
-import {prefsUsesLightTheme} from './themedSettings.js';
 
 export const SETTINGS_BATCH_SIZE = 255;
 
@@ -105,15 +104,13 @@ export function addResetGroup(page, window, createSettings) {
     resetGroup.add(resetRow);
 }
 
-// The keys of the values that the taskbar and the Dock sections show, each
-// in the theme they show it in.
-function themeResetKeys(settings) {
-    const keys = new Set();
-    for (const keyPrefix of ['', 'dock-']) {
-        for (const {key, textColor, startMenu} of themedSectionKeys(keyPrefix === 'dock-'))
-            keys.add(themedKey(key, prefsUsesLightTheme(settings, {keyPrefix, textColor, startMenu})));
-    }
-    return keys;
+// The keys of the values that the taskbar sections show in the taskbar theme
+// and the Dock sections in the Dock theme.
+function themeResetKeys(taskbarLight, dockLight) {
+    return new Set([
+        ...themedSectionKeys(false).map(key => themedKey(key, taskbarLight)),
+        ...themedSectionKeys(true).map(key => themedKey(key, dockLight)),
+    ]);
 }
 
 function resetThemeValues(settings, keys) {
@@ -173,9 +170,9 @@ export function addThemeResetRow(group, themedSettings, dockThemedSettings, conn
     syncSubtitle();
 
     button.connect('clicked', () => {
-        const settings = createSettings();
-        const keys = themeResetKeys(settings);
-        const {heading, body} = themeResetText(themedSettings.light, dockThemedSettings.light);
+        const taskbarLight = themedSettings.light;
+        const dockLight = dockThemedSettings.light;
+        const {heading, body} = themeResetText(taskbarLight, dockLight);
         const dialog = new Adw.AlertDialog({heading, body});
         dialog.add_response('cancel', _('Cancel'));
         dialog.add_response('reset', _('Reset'));
@@ -184,7 +181,7 @@ export function addThemeResetRow(group, themedSettings, dockThemedSettings, conn
         dialog.set_close_response('cancel');
         dialog.choose(button, null, (source, result) => {
             if (source.choose_finish(result) === 'reset')
-                resetThemeValues(settings, keys);
+                resetThemeValues(createSettings(), themeResetKeys(taskbarLight, dockLight));
         });
     });
 }
