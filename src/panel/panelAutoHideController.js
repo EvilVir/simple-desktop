@@ -182,7 +182,8 @@ export class PanelAutoHideController {
     }
 
     get hiddenForOverview() {
-        return this._overviewSuspended && this._hidden && !this._positionAnimating;
+        return this._overviewSuspended && this._hidden &&
+            (!this._positionAnimating || Main.overview.visibleTarget);
     }
 
     destroy() {

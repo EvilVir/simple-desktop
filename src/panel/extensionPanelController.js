@@ -739,10 +739,12 @@ export class ExtensionPanelController {
         const trayEnabled = windowsXpThemeEnabled && Boolean(dateMenu);
         const notificationAreaPosition = this._settings.get_string('clock-position');
         const trayOverflowPosition = this._settings.get_string('tray-overflow-position');
-        const trayInNotificationArea = trayEnabled && Boolean(this._trayOverflowButton) &&
-            trayOverflowPosition === 'right';
         const systemMenuHidden = this._secondaryItemHidden('system-menu', notificationAreaPosition);
         const clockHidden = this._secondaryItemHidden('clock', notificationAreaPosition);
+        // With both hidden the area is hidden too, so the arrow stays a
+        // standalone item instead of disappearing with it.
+        const trayInNotificationArea = trayEnabled && Boolean(this._trayOverflowButton) &&
+            trayOverflowPosition === 'right' && !(systemMenuHidden && clockHidden);
         const notificationAreaCandidates = trayEnabled
             ? [trayInNotificationArea ? this._trayOverflowButton : null, quickSettings, dateMenu]
             : [];
