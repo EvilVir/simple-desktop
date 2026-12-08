@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 13:56+0100\n"
+"POT-Creation-Date: 2026-12-08 06:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,40 +17,42 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/panel/showDesktopButtonController.js:151
+#: src/panel/showDesktopButtonController.js:154
 #: src/overflow/applicationOverflowItemController.js:129
 msgid "Show desktop"
 msgstr ""
 
-#: src/overflow/applicationOverflowController.js:555
+#: src/overflow/applicationOverflowController.js:561
 msgid "Application overflow"
 msgstr ""
 
-#: prefs.js:52 src/prefs/applicationIconsGroup.js:398
+#: prefs.js:54 src/prefs/applicationIconsGroup.js:398
+#: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 #: src/prefs/choiceCards.js:133
 msgid "Left"
 msgstr ""
 
-#: prefs.js:53
+#: prefs.js:55
 msgid "Center"
 msgstr ""
 
-#: prefs.js:54 src/prefs/applicationIconsGroup.js:399
+#: prefs.js:56 src/prefs/applicationIconsGroup.js:399
+#: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 #: src/prefs/choiceCards.js:134
 msgid "Right"
 msgstr ""
 
-#: prefs.js:60 src/prefs/panelModeGroup.js:92
-#: src/prefs/panelSettingsHubs.js:106 src/taskbar/taskbarAppMenu.js:227
+#: prefs.js:62 src/prefs/panelModeGroup.js:92
+#: src/prefs/panelSettingsHubs.js:104 src/taskbar/taskbarAppMenu.js:227
 msgid "Taskbar"
 msgstr ""
 
-#: prefs.js:67 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
-#: src/prefs/panelSettingsHubs.js:123 src/taskbar/taskbarAppMenu.js:227
+#: prefs.js:69 src/prefs/panelModeGroup.js:103 src/prefs/startMenuPage.js:183
+#: src/prefs/panelSettingsHubs.js:121 src/taskbar/taskbarAppMenu.js:227
 msgid "Dock"
 msgstr ""
 
-#: prefs.js:74 src/prefs/dockItemsPage.js:62 src/prefs/startButtonDialog.js:54
+#: prefs.js:76 src/prefs/dockItemsPage.js:62 src/prefs/startButtonDialog.js:59
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
 msgid "Start Menu"
 msgstr ""
@@ -177,48 +179,52 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:69
+#: src/prefs/applicationClickActionDialog.js:30
+msgid "Kill process"
+msgstr ""
+
+#: src/prefs/applicationClickActionDialog.js:72
 msgid "Shift+Click Action"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:70
+#: src/prefs/applicationClickActionDialog.js:73
 msgid "Choose what happens when Shift+Clicking an application"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:74
+#: src/prefs/applicationClickActionDialog.js:77
 msgid "Ctrl+Click Action"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:75
+#: src/prefs/applicationClickActionDialog.js:78
 msgid "Choose what happens when Ctrl+Clicking an application"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:79
+#: src/prefs/applicationClickActionDialog.js:82
 msgid "Middle-Click Action"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:80
+#: src/prefs/applicationClickActionDialog.js:83
 msgid "Choose what happens when middle-clicking an application"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:84
+#: src/prefs/applicationClickActionDialog.js:87
 msgid "Shift+Middle-Click Action"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:85
+#: src/prefs/applicationClickActionDialog.js:88
 msgid "Choose what happens when Shift+Middle-Clicking an application"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:94
-#: src/prefs/applicationClickActionDialog.js:105
+#: src/prefs/applicationClickActionDialog.js:97
+#: src/prefs/applicationClickActionDialog.js:108
 msgid "Click Action Options"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:112
+#: src/prefs/applicationClickActionDialog.js:115
 msgid "Application Click Actions"
 msgstr ""
 
-#: src/prefs/applicationClickActionDialog.js:113
+#: src/prefs/applicationClickActionDialog.js:116
 msgid "Customize actions for modifier and middle clicks"
 msgstr ""
 
@@ -286,7 +292,7 @@ msgid ""
 "edge when placed at the bottom."
 msgstr ""
 
-#: src/prefs/intellihideDialog.js:137 src/prefs/applicationFoldersDialog.js:296
+#: src/prefs/intellihideDialog.js:137 src/prefs/applicationFoldersDialog.js:425
 msgid "Hide"
 msgstr ""
 
@@ -294,543 +300,530 @@ msgstr ""
 msgid "Hide Delay"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:83
-#: src/prefs/applicationFoldersDialog.js:157
-msgid "Application Folders"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:125
-#: src/prefs/applicationFoldersDialog.js:365
+#: src/prefs/applicationFoldersDialog.js:121
+#: src/prefs/applicationFoldersDialog.js:503
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:126
+#: src/prefs/applicationFoldersDialog.js:122
 #: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "Stack"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:127
+#: src/prefs/applicationFoldersDialog.js:123
 #: src/taskbar/taskbarAppFolderMenu.js:26
 msgid "Fan"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:128
+#: src/prefs/applicationFoldersDialog.js:124
 #: src/taskbar/taskbarAppFolderMenu.js:27
 msgid "Fan (Two Icons)"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:129
+#: src/prefs/applicationFoldersDialog.js:125
 #: src/taskbar/taskbarAppFolderMenu.js:28
 msgid "Duo"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:130
+#: src/prefs/applicationFoldersDialog.js:126
 #: src/taskbar/taskbarAppFolderMenu.js:29
 msgid "Center Stack"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:131
+#: src/prefs/applicationFoldersDialog.js:127
 #: src/taskbar/taskbarAppFolderMenu.js:30
 msgid "First Icon with Counter"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:132
+#: src/prefs/applicationFoldersDialog.js:128
 #: src/taskbar/taskbarAppFolderMenu.js:31
 msgid "First Icon"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:138
-#: src/prefs/applicationFoldersDialog.js:232
-#: src/prefs/applicationFoldersDialog.js:648
+#: src/prefs/applicationFoldersDialog.js:134
+#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:361
 #: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Open Folder"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:139
+#: src/prefs/applicationFoldersDialog.js:135
 msgid "Window Action"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:140 src/prefs/panelItemsPage.js:155
+#: src/prefs/applicationFoldersDialog.js:136 src/prefs/panelItemsPage.js:156
 msgid "Folder Menu"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:141
-#: src/prefs/applicationFoldersDialog.js:233
-#: src/prefs/applicationFoldersDialog.js:649
+#: src/prefs/applicationFoldersDialog.js:137
+#: src/taskbar/taskbarAppFolderMenu.js:84
+msgid "Kill all processes"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:138
+#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:362
 #: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Nothing"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:165 src/prefs/panelSettingsHubs.js:46
-msgid "Folders"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:177
-msgid "Actions"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:178
-msgid ""
-"Window Action runs the application click action on the windows of all "
-"applications in the folder."
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:188
-msgid "Left Click"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:189
-msgid "Runs when the folder is clicked with the left button"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:193
-msgid "Long Left Click"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:194
-msgid "Hold the left button on the folder"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:198
-msgid "Long Press Duration"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:199
-msgid "How long to hold before the long left click runs"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:206
-msgid "Middle Click"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:207
-msgid "Runs when the folder is clicked with the middle button"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:211
-msgid "Right Click"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:212
-msgid "Runs when the folder is clicked with the right button"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:216
-msgid "Hover"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:217
-msgid "Runs when the pointer rests on the folder"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:221
-msgid "Hover Delay"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:222
-msgid "How long the pointer rests on the folder before the action runs"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:229
-#: src/prefs/applicationFoldersDialog.js:644
-#: src/taskbar/taskbarAppFolderMenu.js:170
-msgid "When No Apps Are Running"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:230
-msgid "Used by Window Action when no app in the folder has a window."
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:234
-#: src/prefs/applicationFoldersDialog.js:650
-#: src/taskbar/taskbarAppFolderMenu.js:40
-msgid "Open First App"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:257
-msgid "Folder Icon"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:261 src/prefs/clockDialog.js:81
-msgid "Style"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:262
-msgid "How the folder shows its applications on the panel"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:267
-msgid "Padding"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:268
-msgid "Space between the folder icon edge and the applications"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:274
-msgid "Outline Overlapping Icons"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:275
-msgid "Cut a transparent outline around front icons so the panel shows through"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:281
-msgid "Outline Width"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:282
-msgid "Thickness of the transparent outline in pixels"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:291
-msgid "Mark Inactive Apps"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:292
-msgid ""
-"How applications that are not running look while another one in the folder "
-"is running"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:294
-#: src/prefs/applicationFoldersDialog.js:497
-#: src/prefs/applicationInteractionGroup.js:45
-#: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:85 src/prefs/windowAttentionDialog.js:130
-msgid "None"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:295
-msgid "Grayscale"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:297
-#: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:70
-msgid "Transparency"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:302
-msgid "Inactive App Transparency"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:303
-msgid "How see-through applications that are not running are"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:317
-msgid "Reorder by Activity"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:318
-msgid "Put the most recently used running app in front"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:328
-#: src/prefs/applicationFoldersDialog.js:422
-msgid "Background Color"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:332
-#: src/prefs/applicationFoldersDialog.js:435
-msgid "Background Transparency"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:333
-msgid "How see-through the folder icon background is"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:340
-#: src/prefs/applicationFoldersDialog.js:450
-msgid "Border Color"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:344
-#: src/prefs/applicationFoldersDialog.js:454
-msgid "Border Transparency"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:345
-msgid "How see-through the folder icon border is"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:353
-msgid "Keep Folder Highlighted"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:354
-msgid "Keep the folder icon highlighted while its popup is open"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:358
-msgid "Popup Layout"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:362
-msgid "Layout"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:363
-msgid "How applications are arranged in the folder popup"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:366
-msgid "List"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:371
-msgid "Grid Columns"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:372
-msgid "Number of columns in the grid layout, 0 for automatic"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:375 src/prefs/appGridGroup.js:23
-msgid "Automatic"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:385
-#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
-msgid "Icon Size"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:386
-msgid "Size of the applications compared to the panel icons"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:393
-#: src/prefs/windowPreviewDialog.js:95
-msgid "Distance From Icon"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:394
-msgid "Space between the folder icon and its popup"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:401
-msgid "Show App Names"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:402
-msgid "Show the application names next to their icons"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:406
-msgid "Show Folder Name"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:407
-msgid "Show the folder name at the top of the popup"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:411
-msgid "Popup Appearance"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:414
-msgid "Custom Background Color"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:415
-#: src/prefs/classicHighlightDialog.js:208 src/prefs/panelPreferenceRows.js:221
-msgid "Use a chosen color instead of the light or dark theme color"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:428
-#: src/prefs/classicHighlightDialog.js:221
-msgid "Use Gradient"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:429
-msgid "Blend the background color with a second color"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:430
-#: src/prefs/classicHighlightDialog.js:223
-msgid "Gradient Color"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:431
-#: src/prefs/classicHighlightDialog.js:224
-msgid "Gradient Direction"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:436
-msgid "How see-through the folder popup is"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:442
-msgid "Custom Border Color"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:443
-msgid "Use a chosen color instead of the light or dark theme border"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:455
-msgid "How see-through the folder popup border is"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:461
-#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
-msgid "Blur"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:462
-msgid "Blur the content behind the folder popup"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:469
-#: src/prefs/panelPreferenceRows.js:117
-msgid "Blur Mode"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:470
-msgid "Choose what is blurred behind the folder popup"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:472
-#: src/prefs/panelPreferenceRows.js:120
-msgid "Static (wallpaper only)"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:473
-#: src/prefs/panelPreferenceRows.js:121
-msgid "Dynamic (windows behind too)"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:478
-#: src/prefs/panelPreferenceRows.js:127
-msgid "Blur Amount"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:479
-msgid "Blur strength in pixels"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:485
-msgid "Highlight Items"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:486
-msgid "Show the hover and focus highlight on apps in the popup"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:490
-msgid "Popup Animation"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:494
-msgid "Open and Close Animation"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:495
-msgid "Animation used when the folder popup opens and closes"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:498
-msgid "Fade"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:499
-#: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:200
-msgid "Zoom"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:500
-msgid "Slide"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:501
-msgid "Pop"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:506
-msgid "Animation Duration"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:507
-msgid "How long the folder popup takes to open and close"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:514
-msgid "Hover Zoom"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:515
-msgid "Enlarge the application under the pointer"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:521
-msgid "Hover Zoom Size"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:522
-msgid "How much the application under the pointer is enlarged"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:528
-msgid "Hover Lift"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:529
-msgid "Raise the application under the pointer"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:535
-msgid "Hover Lift Height"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:536
-msgid "How far the application under the pointer is raised"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:543
-msgid "Hover Animation Duration"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:544
-msgid "How long the hover animations take"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:596
+#: src/prefs/applicationFoldersDialog.js:201
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:611
-#: src/taskbar/taskbarAppFolderMenu.js:180
+#: src/prefs/applicationFoldersDialog.js:218
+#: src/taskbar/taskbarAppFolderMenu.js:197
 msgid "Remove Folder"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:612
+#: src/prefs/applicationFoldersDialog.js:219
 msgid "Ungroup the applications. They stay pinned."
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:620
+#: src/prefs/applicationFoldersDialog.js:227
 msgid "Name"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:632
+#: src/prefs/applicationFoldersDialog.js:239
 #: src/taskbar/taskbarAppFolderMenu.js:160
+#: src/taskbar/taskbarAppFolderMenu.js:167
 msgid "Icon Style"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:633
+#: src/prefs/applicationFoldersDialog.js:240
 msgid "Overrides the style set under Folder Icon"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:635
-#: src/prefs/applicationFoldersDialog.js:647
+#: src/prefs/applicationFoldersDialog.js:242
+#: src/prefs/applicationFoldersDialog.js:254
 #: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:37
 msgid "Default"
 msgstr ""
 
-#: src/prefs/applicationFoldersDialog.js:645
+#: src/prefs/applicationFoldersDialog.js:251
+#: src/prefs/applicationFoldersDialog.js:358
+#: src/taskbar/taskbarAppFolderMenu.js:180
+#: src/taskbar/taskbarAppFolderMenu.js:186
+msgid "When No Apps Are Running"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:252
 msgid "Overrides the setting under Actions"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:257
+#: src/prefs/applicationFoldersDialog.js:363
+#: src/taskbar/taskbarAppFolderMenu.js:40
+msgid "Open First App"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:299 src/prefs/panelSettingsHubs.js:45
+msgid "Folders"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:306
+msgid "Actions"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:307
+msgid ""
+"Window Action runs the application click action on the windows of all "
+"applications in the folder."
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:317
+msgid "Left Click"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:318
+msgid "Runs when the folder is clicked with the left button"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:322
+msgid "Long Left Click"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:323
+msgid "Hold the left button on the folder"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:327
+msgid "Long Press Duration"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:328
+msgid "How long to hold before the long left click runs"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:335
+msgid "Middle Click"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:336
+msgid "Runs when the folder is clicked with the middle button"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:340
+msgid "Right Click"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:341
+msgid "Runs when the folder is clicked with the right button"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:345
+msgid "Hover"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:346
+msgid "Runs when the pointer rests on the folder"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:350
+msgid "Hover Delay"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:351
+msgid "How long the pointer rests on the folder before the action runs"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:359
+msgid "Used by Window Action when no app in the folder has a window."
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:386
+msgid "Folder Icon"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:390 src/prefs/clockDialog.js:91
+msgid "Style"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:391
+msgid "How the folder shows its applications on the panel"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:396
+msgid "Padding"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:397
+msgid "Space between the folder icon edge and the applications"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:403
+msgid "Outline Overlapping Icons"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:404
+msgid "Cut a transparent outline around front icons so the panel shows through"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:410
+msgid "Outline Width"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:411
+msgid "Thickness of the transparent outline in pixels"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:420
+msgid "Mark Inactive Apps"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:421
+msgid ""
+"How applications that are not running look while another one in the folder "
+"is running"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:423
+#: src/prefs/applicationFoldersDialog.js:573
+#: src/prefs/applicationInteractionGroup.js:45
+#: src/prefs/applicationInteractionGroup.js:392
+#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:132
+msgid "None"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:424
+msgid "Grayscale"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:426
+#: src/prefs/panelAppearancePage.js:272 src/prefs/panelPreferenceRows.js:71
+msgid "Transparency"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:431
+msgid "Inactive App Transparency"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:432
+msgid "How see-through applications that are not running are"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:446
+msgid "Reorder by Activity"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:447
+msgid "Put the most recently used running app in front"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:457
+#: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:152
+#: src/prefs/notificationBadgeDialog.js:106
+msgid "Background Color"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:463
+#: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
+#: src/prefs/notificationBadgeDialog.js:112
+msgid "Use Gradient"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:464
+#: src/prefs/popupAppearanceGroup.js:32
+#: src/prefs/notificationBadgeDialog.js:113
+msgid "Blend the background color with a second color"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:465
+#: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
+#: src/prefs/notificationBadgeDialog.js:114
+msgid "Gradient Color"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:466
+#: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
+#: src/prefs/notificationBadgeDialog.js:115
+msgid "Gradient Direction"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:470
+#: src/prefs/popupAppearanceGroup.js:97 src/prefs/popupAppearanceGroup.js:157
+#: src/prefs/notificationBadgeDialog.js:119
+msgid "Background Transparency"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:471
+msgid "How see-through the folder icon background is"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:478
+#: src/prefs/classicHighlightDialog.js:242 src/prefs/panelPreferenceRows.js:252
+#: src/prefs/popupAppearanceGroup.js:102 src/prefs/popupAppearanceGroup.js:167
+#: src/prefs/notificationBadgeDialog.js:147
+msgid "Border Color"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:482
+#: src/prefs/classicHighlightDialog.js:246 src/prefs/panelPreferenceRows.js:257
+#: src/prefs/popupAppearanceGroup.js:106 src/prefs/popupAppearanceGroup.js:171
+msgid "Border Transparency"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:483
+msgid "How see-through the folder icon border is"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:491
+msgid "Keep Folder Highlighted"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:492
+msgid "Keep the folder icon highlighted while its popup is open"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:496
+msgid "Popup Layout"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:500
+msgid "Layout"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:501
+msgid "How applications are arranged in the folder popup"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:504
+msgid "List"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:509
+msgid "Grid Columns"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:510
+msgid "Number of columns in the grid layout, 0 for automatic"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:513 src/prefs/appGridGroup.js:23
+msgid "Automatic"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:523
+#: src/prefs/applicationIconsGroup.js:83 src/prefs/defaultPanelIconSizing.js:39
+msgid "Icon Size"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:524
+msgid "Size of the applications compared to the panel icons"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:531
+#: src/prefs/windowPreviewDialog.js:95
+msgid "Distance From Icon"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:532
+msgid "Space between the folder icon and its popup"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:539
+msgid "Show App Names"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:540
+msgid "Show the application names next to their icons"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:544
+msgid "Show Folder Name"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:545
+msgid "Show the folder name at the top of the popup"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:549
+msgid "Popup Appearance"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:553
+msgid "Give the folder popup its own background, border and blur"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:554
+msgid "How see-through the folder popup is"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:555
+msgid "How see-through the folder popup border is"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:556
+msgid "Blur the content behind the folder popup"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:557
+msgid "Choose what is blurred behind the folder popup"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:561
+msgid "Highlight Items"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:562
+msgid "Show the hover and focus highlight on apps in the popup"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:566
+msgid "Popup Animation"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:570
+msgid "Open and Close Animation"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:571
+msgid "Animation used when the folder popup opens and closes"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:574
+msgid "Fade"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:575
+#: src/prefs/applicationHoverAnimationDialog.js:75
+#: src/prefs/windowAttentionDialog.js:209
+msgid "Zoom"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:576
+msgid "Slide"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:577
+msgid "Pop"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:582
+msgid "Animation Duration"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:583
+msgid "How long the folder popup takes to open and close"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:590
+msgid "Hover Zoom"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:591
+msgid "Enlarge the application under the pointer"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:597
+msgid "Hover Zoom Size"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:598
+msgid "How much the application under the pointer is enlarged"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:604
+msgid "Hover Lift"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:605
+msgid "Raise the application under the pointer"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:611
+msgid "Hover Lift Height"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:612
+msgid "How far the application under the pointer is raised"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:619
+msgid "Hover Animation Duration"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:620
+msgid "How long the hover animations take"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:643 src/prefs/preferencesDialogs.js:27
+#: src/prefs/preferencesDialogs.js:79
+msgid "Reset"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:646
+msgid "Reset Folder Settings"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:647
+msgid "Restore folder appearance and action defaults without removing folders"
+msgstr ""
+
+#: src/prefs/applicationFoldersDialog.js:650 src/prefs/preferencesWidgets.js:27
+msgid "Reset to Defaults"
 msgstr ""
 
 #: src/prefs/applicationGroupingDialog.js:27
@@ -1101,7 +1094,7 @@ msgstr ""
 msgid "Show a line between pinned and running applications"
 msgstr ""
 
-#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:65
+#: src/prefs/applicationIconsGroup.js:389 src/prefs/panelSettingsHubs.js:63
 msgid "Running Indicators"
 msgstr ""
 
@@ -1311,7 +1304,7 @@ msgid "GNOME Launch Zoom"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:131
+#: src/prefs/windowAttentionDialog.js:133
 msgid "Bounce"
 msgstr ""
 
@@ -1352,12 +1345,12 @@ msgid "Zoom Out & Fade"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:132
+#: src/prefs/windowAttentionDialog.js:134
 msgid "Squeeze"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:97
-#: src/prefs/windowAttentionDialog.js:86
+#: src/prefs/windowAttentionDialog.js:88
 msgid "Glow"
 msgstr ""
 
@@ -1374,7 +1367,7 @@ msgid "Swing"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowAttentionDialog.js:135
 msgid "Shake"
 msgstr ""
 
@@ -1472,18 +1465,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:226
-#: src/prefs/panelPreferenceRows.js:346
+#: src/prefs/panelPreferenceRows.js:310
 msgid "Switch Workspace"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:230
-#: src/prefs/panelPreferenceRows.js:350
+#: src/prefs/panelPreferenceRows.js:314
 msgid "Cycle Windows"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:234
 #: src/prefs/applicationInteractionGroup.js:354
-#: src/prefs/panelPreferenceRows.js:358
+#: src/prefs/panelPreferenceRows.js:322
 msgid "Do Nothing"
 msgstr ""
 
@@ -1492,7 +1485,7 @@ msgid "Scroll App/Icon Action"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:261
-#: src/prefs/panelPreferenceRows.js:321
+#: src/prefs/panelPreferenceRows.js:285
 msgid "Scroll Delay"
 msgstr ""
 
@@ -1603,254 +1596,370 @@ msgstr ""
 msgid "Highlight Options"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:111
+#: src/prefs/classicHighlightDialog.js:109
 msgid "Highlight Size"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:113
+#: src/prefs/classicHighlightDialog.js:111
 msgid "Set how far the highlight reaches across the panel"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:123
+#: src/prefs/classicHighlightDialog.js:121
 msgid "Highlight Border Radius"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:124
+#: src/prefs/classicHighlightDialog.js:122
 msgid "Border radius in pixels"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:131
+#: src/prefs/classicHighlightDialog.js:129
 msgid ""
 "Keep the highlight around the icon and running indicator instead of "
 "following the panel thickness"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:135
+#: src/prefs/classicHighlightDialog.js:133
 msgid "Fit Highlight to Icon"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:146
+#: src/prefs/classicHighlightDialog.js:144
 msgid "Custom Highlight Thickness"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:148
+#: src/prefs/classicHighlightDialog.js:146
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:150
+#: src/prefs/classicHighlightDialog.js:148
 msgid "Highlight Thickness"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:151
+#: src/prefs/classicHighlightDialog.js:149
 msgid "Size across the panel in pixels"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:164
+#: src/prefs/classicHighlightDialog.js:162
 msgid "Has no effect while the panel thickness follows the icon size"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:188
+#: src/prefs/classicHighlightDialog.js:186
 msgid "Custom Highlight Length"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:190
+#: src/prefs/classicHighlightDialog.js:188
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:192
+#: src/prefs/classicHighlightDialog.js:190
 msgid "Highlight Length"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:193
+#: src/prefs/classicHighlightDialog.js:191
 msgid "Size along the panel in pixels"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:203
-#: src/prefs/classicHighlightDialog.js:215
-#: src/prefs/windowAttentionDialog.js:100
+#: src/prefs/classicHighlightDialog.js:201
+#: src/prefs/classicHighlightDialog.js:213
 msgid "Highlight Color"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:204
+#: src/prefs/classicHighlightDialog.js:202
 msgid "Choose the color of the hover and focus highlights"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:207
+#: src/prefs/classicHighlightDialog.js:205
 msgid "Custom Highlight Color"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:222
+#: src/prefs/classicHighlightDialog.js:206
+msgid ""
+"Use a chosen color instead of the light or dark theme color, drawn like the "
+"popup background"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:220
 msgid "Blend the highlight color with a second color"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:228
-#: src/prefs/windowAttentionDialog.js:108
+#: src/prefs/classicHighlightDialog.js:226
 msgid "Highlight Transparency"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:229
-msgid "How see-through the highlight is"
+#: src/prefs/classicHighlightDialog.js:227
+msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:236
-msgid "Hover Highlight"
+#: src/prefs/classicHighlightDialog.js:234
+msgid "Custom Highlight Border"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:237
-msgid "Customize the hover and pressed highlight"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:241
-msgid "Highlight Hovering Application Icons"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:246
-msgid "Hover Highlight Transparency"
+#: src/prefs/classicHighlightDialog.js:235
+msgid "Use a chosen border color for the highlight"
 msgstr ""
 
 #: src/prefs/classicHighlightDialog.js:247
-msgid "Pressed Highlight Transparency"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:256
-#: src/prefs/classicHighlightDialog.js:288
 #: src/prefs/dynamicTransparencyDialog.js:96
-#: src/prefs/panelPreferenceRows.js:58 src/prefs/windowAttentionDialog.js:109
+#: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
+#: src/prefs/popupAppearanceGroup.js:98 src/prefs/popupAppearanceGroup.js:107
+#: src/prefs/notificationBadgeDialog.js:120
+#: src/prefs/windowAttentionDialog.js:111
 msgid "0% is opaque and 100% is fully transparent"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:266
-msgid "Focused Application Highlight"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:267
-msgid "Customize the highlight for the focused application"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:271
-msgid "Highlight the Focused Application"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:278
-msgid "Use Icon Dominant Color"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:287
-msgid "Focus Highlight Transparency"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:302
-msgid "Switch to the Classic highlight style to use this setting"
-msgstr ""
-
-#: src/prefs/classicHighlightDialog.js:306
+#: src/prefs/classicHighlightDialog.js:254
 msgid "Highlight Blur"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:307
+#: src/prefs/classicHighlightDialog.js:255
 msgid "Blur the background behind the hover and focus highlights"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:310
+#: src/prefs/classicHighlightDialog.js:258
 msgid "Blur Highlights"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:311
+#: src/prefs/classicHighlightDialog.js:259
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:320
+#: src/prefs/classicHighlightDialog.js:268
 msgid "Highlight Blur Amount"
 msgstr ""
 
-#: src/prefs/classicHighlightDialog.js:321 src/prefs/panelPreferenceRows.js:128
+#: src/prefs/classicHighlightDialog.js:269 src/prefs/panelPreferenceRows.js:128
+#: src/prefs/notificationBadgeDialog.js:134
 msgid "Higher values blur more"
 msgstr ""
 
-#: src/prefs/clockDialog.js:20
+#: src/prefs/classicHighlightDialog.js:277
+msgid "Hover Highlight"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:278
+msgid "Customize the hover and pressed highlight"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:282
+msgid "Highlight Hovering Application Icons"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:287
+msgid "Hover Highlight Strength"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:288
+msgid "Pressed Highlight Strength"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:297
+#: src/prefs/classicHighlightDialog.js:325
+msgid "100% is the normal highlight"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:306
+msgid "Focused Application Highlight"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:307
+msgid "Customize the highlight for the focused application"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:311
+msgid "Highlight the Focused Application"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:318
+msgid "Use Icon Dominant Color"
+msgstr ""
+
+#: src/prefs/classicHighlightDialog.js:324
+msgid "Focus Highlight Strength"
+msgstr ""
+
+#: src/prefs/clockDialog.js:30
 msgid "Clock Options"
 msgstr ""
 
-#: src/prefs/clockDialog.js:31 src/prefs/panelItemsPage.js:356
+#: src/prefs/clockDialog.js:41 src/prefs/panelItemsPage.js:354
 msgid "Clock"
 msgstr ""
 
-#: src/prefs/clockDialog.js:43
+#: src/prefs/clockDialog.js:53
 msgid "GNOME Clock"
 msgstr ""
 
-#: src/prefs/clockDialog.js:44
+#: src/prefs/clockDialog.js:54
 msgid "These GNOME settings also change the clock on the lock screen"
 msgstr ""
 
-#: src/prefs/clockDialog.js:48
+#: src/prefs/clockDialog.js:58
 msgid "Show Date"
 msgstr ""
 
-#: src/prefs/clockDialog.js:52
+#: src/prefs/clockDialog.js:62
 msgid "Show Weekday"
 msgstr ""
 
-#: src/prefs/clockDialog.js:56
+#: src/prefs/clockDialog.js:66
 msgid "Show Seconds"
 msgstr ""
 
-#: src/prefs/clockDialog.js:63
+#: src/prefs/clockDialog.js:73
 msgid "Time Format"
 msgstr ""
 
-#: src/prefs/clockDialog.js:65
+#: src/prefs/clockDialog.js:75
 msgid "24-hour"
 msgstr ""
 
-#: src/prefs/clockDialog.js:66
+#: src/prefs/clockDialog.js:76
 msgid "12-hour"
 msgstr ""
 
-#: src/prefs/clockDialog.js:73
+#: src/prefs/clockDialog.js:83
 msgid "Clock Style"
 msgstr ""
 
-#: src/prefs/clockDialog.js:74
+#: src/prefs/clockDialog.js:84
 msgid "Choose how the taskbar shows the time and date"
 msgstr ""
 
-#: src/prefs/clockDialog.js:82
+#: src/prefs/clockDialog.js:92
 msgid ""
 "Windows uses a lighter font and stacks the time above the date or weekday "
 "when the taskbar has room"
 msgstr ""
 
-#: src/prefs/clockDialog.js:84 src/prefs/startIconChooser.js:80
+#: src/prefs/clockDialog.js:94 src/prefs/startIconChooser.js:80
 #: src/prefs/startIconChooser.js:203
 msgid "GNOME"
 msgstr ""
 
-#: src/prefs/clockDialog.js:85
+#: src/prefs/clockDialog.js:95
 msgid "Windows"
 msgstr ""
 
-#: src/prefs/clockDialog.js:95
+#: src/prefs/clockDialog.js:96 src/prefs/appGridGroup.js:24
+msgid "Custom"
+msgstr ""
+
+#: src/prefs/clockDialog.js:106
 msgid "Date Order"
 msgstr ""
 
-#: src/prefs/clockDialog.js:96
+#: src/prefs/clockDialog.js:107
 msgid "Order of the day, month and year in the Windows-style clock"
 msgstr ""
 
-#: src/prefs/clockDialog.js:98
+#: src/prefs/clockDialog.js:109
 msgid "DD/MM/YYYY"
 msgstr ""
 
-#: src/prefs/clockDialog.js:99
+#: src/prefs/clockDialog.js:110
 msgid "MM/DD/YYYY"
 msgstr ""
 
-#: src/prefs/clockDialog.js:100
+#: src/prefs/clockDialog.js:111
 msgid "YYYY/MM/DD"
+msgstr ""
+
+#: src/prefs/clockDialog.js:126
+msgid "Custom Pattern"
+msgstr ""
+
+#: src/prefs/clockDialog.js:138
+msgid "Preview"
+msgstr ""
+
+#: src/prefs/clockDialog.js:139
+msgid ""
+"GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and "
+"\\t for a tab; spaces are kept."
+msgstr ""
+
+#: src/prefs/clockDialog.js:146
+msgid "Invalid pattern"
+msgstr ""
+
+#: src/prefs/clockDialog.js:176 src/prefs/clockDialog.js:186
+msgid "Font"
+msgstr ""
+
+#: src/prefs/clockDialog.js:178 src/prefs/notificationBadgeDialog.js:156
+msgid "Custom Font"
+msgstr ""
+
+#: src/prefs/clockDialog.js:179
+msgid "Font, style and size of the taskbar clock. Off uses the theme font."
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:51
+msgid "Menu Layout"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:52
+msgid ""
+"Hide or reorder the parts of the clock menu. Parts that are not set up in "
+"GNOME stay hidden."
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:56
+msgid "Notifications"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:57
+msgid "Notification list and media controls"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:65
+msgid "Column"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:109
+msgid "Media Controls"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:75
+msgid "Music and video players in the notification list"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:79
+msgid "Clear Button"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:80
+msgid "On GNOME 48 this also hides Do Not Disturb"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:99
+msgid "Events, World Clocks and Weather"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:107
+msgid "Today"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:108
+msgid "Weekday and date"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:111
+msgid "Calendar"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:114
+msgid "Events"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:117
+msgid "World Clocks"
+msgstr ""
+
+#: src/prefs/clockMenuLayoutGroup.js:120
+msgid "Weather"
 msgstr ""
 
 #: src/prefs/focusedAppDialog.js:18 src/prefs/focusedAppDialog.js:29
@@ -2109,6 +2218,11 @@ msgstr ""
 msgid "Dock Dynamic Transparency Options"
 msgstr ""
 
+#: src/prefs/dockAppearanceGroup.js:275 src/prefs/panelAppearancePage.js:289
+#: src/prefs/popupAppearanceGroup.js:114 src/prefs/popupAppearanceGroup.js:175
+msgid "Blur"
+msgstr ""
+
 #: src/prefs/dockAppearanceGroup.js:276
 msgid "Blur the Dock background without Blur My Shell"
 msgstr ""
@@ -2163,7 +2277,7 @@ msgid ""
 msgstr ""
 
 #: src/prefs/dynamicTransparencyDialog.js:54
-#: src/prefs/panelPreferenceRows.js:84
+#: src/prefs/panelPreferenceRows.js:85
 msgid "Dynamic Transparency"
 msgstr ""
 
@@ -2269,7 +2383,7 @@ msgstr ""
 msgid "Dock Auto-hide and Window Dodge"
 msgstr ""
 
-#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:125
+#: src/prefs/dockBehaviorGroup.js:33 src/prefs/panelSettingsHubs.js:123
 msgid "Choose when the Dock hides and how it is revealed"
 msgstr ""
 
@@ -2736,62 +2850,140 @@ msgid ""
 "when transparency is enabled."
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:118
+#: src/prefs/panelPreferenceRows.js:117 src/prefs/popupAppearanceGroup.js:52
+msgid "Blur Mode"
+msgstr ""
+
+#: src/prefs/panelPreferenceRows.js:118 src/prefs/popupAppearanceGroup.js:120
 msgid "Static blur is computed once and uses the least resources."
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:166 src/prefs/panelPreferenceRows.js:197
+#: src/prefs/panelPreferenceRows.js:120 src/prefs/popupAppearanceGroup.js:55
+msgid "Static (wallpaper only)"
+msgstr ""
+
+#: src/prefs/panelPreferenceRows.js:121 src/prefs/popupAppearanceGroup.js:56
+msgid "Dynamic (windows behind too)"
+msgstr ""
+
+#: src/prefs/panelPreferenceRows.js:127 src/prefs/popupAppearanceGroup.js:61
+msgid "Blur Amount"
+msgstr ""
+
+#: src/prefs/panelPreferenceRows.js:166
 msgid "Choose how the gradient flows"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:168 src/prefs/panelPreferenceRows.js:199
+#: src/prefs/panelPreferenceRows.js:168
 msgid "Vertical"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:169 src/prefs/panelPreferenceRows.js:200
+#: src/prefs/panelPreferenceRows.js:169
 msgid "Horizontal"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:250
+#: src/prefs/panelPreferenceRows.js:189 src/prefs/popupAppearanceGroup.js:147
+msgid "Use a chosen color instead of the light or dark theme color"
+msgstr ""
+
+#: src/prefs/panelPreferenceRows.js:215
 msgid "White"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:251
+#: src/prefs/panelPreferenceRows.js:216
 msgid "Black"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:286
+#: src/prefs/panelPreferenceRows.js:236
 msgid "Borders"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:287
-msgid "Choose whether to show a border in light and dark themes"
+#: src/prefs/panelPreferenceRows.js:237
+msgid ""
+"Choose whether to show a border in light and dark themes, and its color and "
+"transparency"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:291
+#: src/prefs/panelPreferenceRows.js:240
 msgid "Show Border in Dark Mode"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:296
+#: src/prefs/panelPreferenceRows.js:241
 msgid "Show Border in Light Mode"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:314
+#: src/prefs/panelPreferenceRows.js:278
 msgid "Scroll Action"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:329
+#: src/prefs/panelPreferenceRows.js:293
 msgid "Ignore Natural Scrolling"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:330
+#: src/prefs/panelPreferenceRows.js:294
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
 msgstr ""
 
-#: src/prefs/panelPreferenceRows.js:354
+#: src/prefs/panelPreferenceRows.js:318
 msgid "Change Volume"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:62
+msgid "Blur strength in pixels"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:72
+msgid "Menus and Popups"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:73
+msgid ""
+"Background, border and blur of the folder popup, clock, system menu, tray "
+"icon arrow, folder menu, Start menu and window previews. Right-click menus "
+"keep their own look. Each popup can override this in its own options."
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:76
+msgid "Custom Dark Style"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:77
+msgid "Custom Light Style"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:80
+msgid "Used while menus and popups have a dark theme"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:81
+msgid "Used while menus and popups have a light theme"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:111
+msgid "Blur the content behind menus and popups that use a custom style"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:127
+#: src/prefs/startMenuAppearanceGroup.js:55
+msgid "Disable Blur My Shell popup blur to use this option"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:141
+msgid "Override Menus and Popups Style"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:146
+msgid "Custom Background Color"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:161
+msgid "Custom Border Color"
+msgstr ""
+
+#: src/prefs/popupAppearanceGroup.js:162
+msgid "Use a chosen color instead of the light or dark theme border"
 msgstr ""
 
 #: src/prefs/overviewBehaviorDialog.js:61
@@ -2829,7 +3021,7 @@ msgstr ""
 msgid "Show running windows with labels on horizontal default panels"
 msgstr ""
 
-#: src/prefs/overviewBehaviorDialog.js:107 src/prefs/profileTransfer.js:169
+#: src/prefs/overviewBehaviorDialog.js:107 src/prefs/profileTransfer.js:196
 msgid "Profiles"
 msgstr ""
 
@@ -2845,200 +3037,191 @@ msgstr ""
 msgid "Middle"
 msgstr ""
 
-#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:385
+#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:383
 #: src/prefs/dockItemsPage.js:112
 msgid "Left Items"
 msgstr ""
 
-#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:385
+#: src/prefs/panelItemOrderRows.js:15 src/prefs/panelItemsPage.js:383
 #: src/prefs/dockItemsPage.js:112
 msgid "Center Items"
 msgstr ""
 
-#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:385
+#: src/prefs/panelItemOrderRows.js:18 src/prefs/panelItemsPage.js:383
 #: src/prefs/dockItemsPage.js:112
 msgid "Right Items"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:59 src/prefs/panelSettingsHubs.js:107
+#: src/prefs/panelItemsPage.js:60 src/prefs/panelSettingsHubs.js:105
 msgid "Taskbar Items"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:60
+#: src/prefs/panelItemsPage.js:61
 msgid "Configure optional taskbar items and the folder menu."
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:73
+#: src/prefs/panelItemsPage.js:74
 msgid "Taskbar Button Padding"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:75
+#: src/prefs/panelItemsPage.js:76
 msgid ""
 "Space between taskbar buttons. Use -1 for automatic: Just Perfection’s value "
 "when it is configured, otherwise 3 px"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:87
+#: src/prefs/panelItemsPage.js:88
 msgid "Quick Settings Icon Spacing"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:89
+#: src/prefs/panelItemsPage.js:90
 msgid ""
 "Space between the Quick Settings status icons. Use -1 for the GNOME default"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:106
+#: src/prefs/panelItemsPage.js:107
 msgid "Taskbar Buttons Corner Radius"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:108
+#: src/prefs/panelItemsPage.js:109
 msgid ""
 "Rounding of the clock, Quick Settings and other taskbar item highlights. Use "
 "-1 for the theme default"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:118
+#: src/prefs/panelItemsPage.js:119
 msgid "Match Application Highlight"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:120
+#: src/prefs/panelItemsPage.js:121
 msgid ""
 "Give the clock, Quick Settings and extension indicators the hover highlight "
 "style, size and corner radius of application icons"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:147
+#: src/prefs/panelItemsPage.js:148
 msgid "Tray Icon Arrow"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:148
+#: src/prefs/panelItemsPage.js:149
 msgid "Gather application tray icons behind a taskbar arrow"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:151
+#: src/prefs/panelItemsPage.js:152
 msgid "Focused Application"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:152
+#: src/prefs/panelItemsPage.js:153
 msgid "Icon and name of the application in focus"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:156
+#: src/prefs/panelItemsPage.js:157
 msgid "Selected folder shortcuts"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:160
+#: src/prefs/panelItemsPage.js:161
 msgid "Modules"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:161
+#: src/prefs/panelItemsPage.js:162
 msgid "Optional features you can turn on or off"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:169
-msgid "Application Volume Mixer"
-msgstr ""
-
-#: src/prefs/panelItemsPage.js:170
-msgid "Add per-application volume controls to Quick Settings"
-msgstr ""
-
-#: src/prefs/panelItemsPage.js:184
+#: src/prefs/panelItemsPage.js:180
 msgid "Folder Menu Location"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:187 src/prefs/startMenuPage.js:297
+#: src/prefs/panelItemsPage.js:183 src/prefs/startMenuPage.js:297
 msgid "Choose…"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:202
+#: src/prefs/panelItemsPage.js:198
 msgid "No folder selected"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:265
+#: src/prefs/panelItemsPage.js:261
 msgid "Move items only within their current taskbar position."
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:276 src/prefs/panelItemsPage.js:388
+#: src/prefs/panelItemsPage.js:273 src/prefs/panelItemsPage.js:386
 msgid "Left Box"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:277 src/prefs/panelItemsPage.js:283
-#: src/prefs/panelItemsPage.js:289
+#: src/prefs/panelItemsPage.js:274 src/prefs/panelItemsPage.js:280
+#: src/prefs/panelItemsPage.js:286
 msgid "Other GNOME Shell and extension items"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:282 src/prefs/panelItemsPage.js:388
+#: src/prefs/panelItemsPage.js:279 src/prefs/panelItemsPage.js:386
 msgid "Center Box"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:288 src/prefs/panelItemsPage.js:388
+#: src/prefs/panelItemsPage.js:285 src/prefs/panelItemsPage.js:386
 msgid "Right Box"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:302 src/prefs/startButtonDialog.js:33
+#: src/prefs/panelItemsPage.js:299 src/prefs/startButtonDialog.js:38
 #: src/prefs/startMenuPage.js:59
 msgid "Start Button"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:303 src/prefs/dockItemsPage.js:63
+#: src/prefs/panelItemsPage.js:300 src/prefs/dockItemsPage.js:63
 msgid "Opens the Start menu or the GNOME app grid"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:310
+#: src/prefs/panelItemsPage.js:307
 msgid "Activities"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:311
+#: src/prefs/panelItemsPage.js:308
 msgid "GNOME workspace overview button"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:323 src/prefs/dockItemsPage.js:69
-#: src/prefs/panelSettingsHubs.js:36 src/startMenu/startButtonController.js:881
-msgid "Applications"
+#: src/prefs/panelItemsPage.js:320 src/prefs/dockItemsPage.js:69
+msgid "Applications and Folders"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:324
+#: src/prefs/panelItemsPage.js:321
 msgid "Taskbar applications"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:349
+#: src/prefs/panelItemsPage.js:346 src/prefs/systemMenuDialog.js:122
 msgid "System Menu"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:350
+#: src/prefs/panelItemsPage.js:347
 msgid "Quick Settings, volume, network, and power"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:363 src/prefs/showDesktopButtonDialog.js:38
+#: src/prefs/panelItemsPage.js:361 src/prefs/showDesktopButtonDialog.js:41
 msgid "Show Desktop Button"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:364
+#: src/prefs/panelItemsPage.js:362
 msgid "Minimize or restore all windows"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
+#: src/prefs/panelItemsPage.js:382 src/prefs/dockItemsPage.js:111
 msgid "Top Items"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
+#: src/prefs/panelItemsPage.js:382 src/prefs/dockItemsPage.js:111
 msgid "Middle Items"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:384 src/prefs/dockItemsPage.js:111
+#: src/prefs/panelItemsPage.js:382 src/prefs/dockItemsPage.js:111
 msgid "Bottom Items"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:387
+#: src/prefs/panelItemsPage.js:385
 msgid "Top Box"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:387
+#: src/prefs/panelItemsPage.js:385
 msgid "Middle Box"
 msgstr ""
 
-#: src/prefs/panelItemsPage.js:387
+#: src/prefs/panelItemsPage.js:385
 msgid "Bottom Box"
 msgstr ""
 
@@ -3152,10 +3335,6 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:79
-msgid "Reset"
-msgstr ""
-
 #: src/prefs/preferencesDialogs.js:80
 msgid "Restore the default settings"
 msgstr ""
@@ -3241,150 +3420,194 @@ msgstr ""
 msgid "Fill thickness in pixels"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:28
-#: src/prefs/notificationBadgeDialog.js:39
+#: src/prefs/notificationBadgeDialog.js:32
+#: src/prefs/notificationBadgeDialog.js:43
 msgid "Notification Badge Options"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:47
+#: src/prefs/notificationBadgeDialog.js:52
 msgid "Size"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:48
+#: src/prefs/notificationBadgeDialog.js:53
 msgid "Make notification badges larger or smaller than their automatic size"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:56
+#: src/prefs/notificationBadgeDialog.js:61
 msgid "Badge Size"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:57
+#: src/prefs/notificationBadgeDialog.js:62
 msgid "Percentage of the automatic badge size"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:66
-msgid "Position"
-msgstr ""
-
-#: src/prefs/notificationBadgeDialog.js:67
-msgid "Choose which corner of the application icon shows the badge"
-msgstr ""
-
-#: src/prefs/notificationBadgeDialog.js:74
-msgid "Badge Position"
-msgstr ""
-
-#: src/prefs/notificationBadgeDialog.js:76
-msgid "Top Right"
+#: src/prefs/notificationBadgeDialog.js:71
+msgid "Custom Font Size"
 msgstr ""
 
 #: src/prefs/notificationBadgeDialog.js:77
-msgid "Top Left"
+msgid "Font Size"
 msgstr ""
 
 #: src/prefs/notificationBadgeDialog.js:78
+msgid "Font size in pixels at 100% badge size"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:84
+msgid "Position"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:85
+msgid "Choose which corner of the application icon shows the badge"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:92
+msgid "Badge Position"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:94
+msgid "Top Right"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:95
+msgid "Top Left"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:96
 msgid "Bottom Right"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:79
+#: src/prefs/notificationBadgeDialog.js:97
 msgid "Bottom Left"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:86
+#: src/prefs/notificationBadgeDialog.js:103
+msgid "Background"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:126
+msgid "Blur Background"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:127
+msgid "Visible only while the badge background is translucent"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:133
+msgid "Blur Radius"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:139
+msgid "Border"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:141
+msgid "Show Border"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:150
+msgid "Text"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:153
+msgid "Text Color"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:162
+msgid "Font Face"
+msgstr ""
+
+#: src/prefs/notificationBadgeDialog.js:167
 msgid "Hidden Applications"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:87
+#: src/prefs/notificationBadgeDialog.js:168
 msgid "Applications that never show a notification badge"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:98
+#: src/prefs/notificationBadgeDialog.js:179
 msgid "No applications have hidden badges"
 msgstr ""
 
-#: src/prefs/notificationBadgeDialog.js:119
+#: src/prefs/notificationBadgeDialog.js:200
 msgid "Show Badge Again"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:68
+#: src/prefs/profileTransfer.js:72
 msgid "The selected file is not a valid Simple Taskbar profile."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:80 src/prefs/profileTransfer.js:99
-#: src/prefs/profileTransfer.js:104
+#: src/prefs/profileTransfer.js:84 src/prefs/profileTransfer.js:103
+#: src/prefs/profileTransfer.js:108
 msgid "The selected profile is invalid."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:85
+#: src/prefs/profileTransfer.js:89
 msgid "The selected profile is incompatible with this version."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:153
+#: src/prefs/profileTransfer.js:180
 msgid "The profile could not be exported."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:170
+#: src/prefs/profileTransfer.js:197
 msgid "Save all settings to a file or load them from one"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:175
+#: src/prefs/profileTransfer.js:202
 msgid "Export and Import Profiles"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:176
+#: src/prefs/profileTransfer.js:203
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:179
+#: src/prefs/profileTransfer.js:206
 msgid "Export…"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:183
+#: src/prefs/profileTransfer.js:210
 msgid "Import…"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:195
+#: src/prefs/profileTransfer.js:222
 #, javascript-format
 msgid "The profile operation failed: %s"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:203
+#: src/prefs/profileTransfer.js:230
 msgid "Export Profiles"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:218
+#: src/prefs/profileTransfer.js:245
 msgid "Profile exported."
 msgstr ""
 
-#: src/prefs/profileTransfer.js:229
+#: src/prefs/profileTransfer.js:256
 msgid "Import Profiles"
 msgstr ""
 
-#: src/prefs/profileTransfer.js:244
+#: src/prefs/profileTransfer.js:271
 msgid "Profile imported."
 msgstr ""
 
-#: src/prefs/preferencesWidgets.js:26
-msgid "Reset to Defaults"
-msgstr ""
-
-#: src/prefs/preferencesWidgets.js:33
+#: src/prefs/preferencesWidgets.js:34
 msgid "Close"
 msgstr ""
 
-#: src/prefs/preferencesWidgets.js:251
+#: src/prefs/preferencesWidgets.js:275
 msgid "Item Position"
 msgstr ""
 
-#: src/prefs/preferencesWidgets.js:303
+#: src/prefs/preferencesWidgets.js:373
 msgid "Move Up"
 msgstr ""
 
-#: src/prefs/preferencesWidgets.js:307
+#: src/prefs/preferencesWidgets.js:377
 msgid "Move Down"
 msgstr ""
 
-#: src/prefs/preferencesWidgets.js:331
+#: src/prefs/preferencesWidgets.js:396
 msgid "Visible"
 msgstr ""
 
@@ -3421,83 +3644,128 @@ msgstr ""
 msgid "Reserve in pixels"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:27
+#: src/prefs/showDesktopButtonDialog.js:30
 msgid "Show Desktop Button Options"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:45 src/prefs/panelSettingsHubs.js:78
-#: src/prefs/windowAttentionDialog.js:46
+#: src/prefs/showDesktopButtonDialog.js:48 src/prefs/panelSettingsHubs.js:76
+#: src/prefs/windowAttentionDialog.js:47
 msgid "Behavior"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:46
-msgid "Choose what the button does after you restore a window"
+#: src/prefs/showDesktopButtonDialog.js:49
+msgid "Choose how the button shows and restores the desktop"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:50
+#: src/prefs/showDesktopButtonDialog.js:53
 msgid "Cancel Show Desktop When a Window Is Restored"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:52
+#: src/prefs/showDesktopButtonDialog.js:55
 msgid "The next click hides visible windows instead of restoring the others."
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:56 src/prefs/panelSettingsHubs.js:23
-msgid "Appearance"
+#: src/prefs/showDesktopButtonDialog.js:59
+msgid "Peek"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:57
-msgid "Customize the Show Desktop button"
+#: src/prefs/showDesktopButtonDialog.js:60
+msgid "Show the desktop while the pointer rests on the button"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:65
-msgid "Button Width"
+#: src/prefs/showDesktopButtonDialog.js:66
+msgid "Peek Delay"
 msgstr ""
 
 #: src/prefs/showDesktopButtonDialog.js:67
+msgid "Delay in milliseconds before windows move aside"
+msgstr ""
+
+#: src/prefs/showDesktopButtonDialog.js:75 src/prefs/panelSettingsHubs.js:22
+msgid "Appearance"
+msgstr ""
+
+#: src/prefs/showDesktopButtonDialog.js:76
+msgid "Customize the Show Desktop button"
+msgstr ""
+
+#: src/prefs/showDesktopButtonDialog.js:84
+msgid "Button Width"
+msgstr ""
+
+#: src/prefs/showDesktopButtonDialog.js:86
 msgid "Width in pixels; height is used when the taskbar or Dock is vertical"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:77
+#: src/prefs/showDesktopButtonDialog.js:96
 msgid "Invisible Button"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:79
+#: src/prefs/showDesktopButtonDialog.js:98
 msgid ""
 "Leave the button undrawn while it stays clickable and still highlights on "
 "hover"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:86
+#: src/prefs/showDesktopButtonDialog.js:105
 msgid "Custom Separator Color"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:87
+#: src/prefs/showDesktopButtonDialog.js:106
 msgid "Use a chosen color for the Show Desktop separator"
 msgstr ""
 
-#: src/prefs/showDesktopButtonDialog.js:96
+#: src/prefs/showDesktopButtonDialog.js:115
 msgid "Separator Color"
 msgstr ""
 
-#: src/prefs/startButtonDialog.js:22 src/prefs/startMenuPage.js:63
+#: src/prefs/startButtonDialog.js:27 src/prefs/startMenuPage.js:63
 msgid "Start Button Options"
 msgstr ""
 
-#: src/prefs/startButtonDialog.js:42
+#: src/prefs/startButtonDialog.js:47
 msgid "Alignment and Menu"
 msgstr ""
 
-#: src/prefs/startButtonDialog.js:47 src/prefs/startMenuPage.js:122
+#: src/prefs/startButtonDialog.js:52 src/prefs/startMenuPage.js:122
 msgid "Follow Application Alignment"
 msgstr ""
 
-#: src/prefs/startButtonDialog.js:48 src/prefs/startMenuPage.js:123
+#: src/prefs/startButtonDialog.js:53 src/prefs/startMenuPage.js:123
 msgid "Move the Start button with the application icons"
 msgstr ""
 
-#: src/prefs/startButtonDialog.js:55 src/prefs/startMenuPage.js:355
+#: src/prefs/startButtonDialog.js:60 src/prefs/startMenuPage.js:355
 msgid "Replace the GNOME app grid with an Eleven-style menu"
+msgstr ""
+
+#: src/prefs/startButtonDialog.js:82 src/prefs/startMenuPage.js:381
+#: src/prefs/startMenuAppearanceGroup.js:15
+msgid "Start Menu Appearance"
+msgstr ""
+
+#: src/prefs/startButtonDialog.js:83
+msgid "Background, border and blur of the Start menu and Spotlight"
+msgstr ""
+
+#: src/prefs/startButtonDialog.js:87
+msgid "Give the Start menu its own background, border and blur"
+msgstr ""
+
+#: src/prefs/startButtonDialog.js:88
+msgid "How see-through the Start menu is"
+msgstr ""
+
+#: src/prefs/startButtonDialog.js:89
+msgid "How see-through the Start menu border is"
+msgstr ""
+
+#: src/prefs/startButtonDialog.js:90
+msgid "Blur the content behind the Start menu"
+msgstr ""
+
+#: src/prefs/startButtonDialog.js:91
+msgid "Choose what is blurred behind the Start menu"
 msgstr ""
 
 #: src/prefs/startMenuPage.js:64
@@ -3598,10 +3866,6 @@ msgstr ""
 
 #: src/prefs/startMenuPage.js:377 src/prefs/startMenuPage.js:420
 msgid "Configure Start Menu content and behavior"
-msgstr ""
-
-#: src/prefs/startMenuPage.js:381 src/prefs/startMenuAppearanceGroup.js:15
-msgid "Start Menu Appearance"
 msgstr ""
 
 #: src/prefs/startMenuPage.js:382 src/prefs/startMenuAppearanceGroup.js:16
@@ -3808,6 +4072,185 @@ msgid ""
 "GNOME Panel mode."
 msgstr ""
 
+#: src/prefs/systemMenuDialog.js:44
+msgid "System Menu Options"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:130 src/prefs/systemMenuDialog.js:215
+msgid "System Buttons"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:131
+msgid "Battery, Screenshot, Settings, Lock and Power Off"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:133 src/prefs/systemMenuDialog.js:174
+#: src/taskbar/previewMediaControls.js:142
+msgid "Volume"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:134 src/prefs/systemMenuDialog.js:162
+msgid "Microphone"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:135
+msgid "Brightness"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:136
+msgid "Wired"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:137
+msgid "Wi-Fi"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:138
+msgid "Mobile Broadband"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:139
+msgid "Bluetooth Tethering"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:140
+msgid "VPN"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:141 src/prefs/systemMenuDialog.js:172
+msgid "Bluetooth"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:142 src/prefs/systemMenuDialog.js:175
+msgid "Power Mode"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:143 src/prefs/systemMenuDialog.js:169
+msgid "Night Light"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:144
+msgid "Dark Style"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:145 src/prefs/systemMenuDialog.js:171
+msgid "Do Not Disturb"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:146
+msgid "Keyboard Brightness"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:147 src/prefs/systemMenuDialog.js:173
+msgid "Airplane Mode"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:148
+msgid "Auto Rotate"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:150
+msgid "Application Volume Mixer"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:151
+msgid "Add per-application volume controls to Quick Settings"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:154 src/prefs/systemMenuDialog.js:165
+msgid "Other Extensions"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:155
+msgid "Toggles added by other extensions"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:158
+msgid "Privacy indicator, always shown while in use"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:160
+msgid "Screen Sharing"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:161
+msgid "Camera"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:163
+msgid "Location Services"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:166
+msgid "Icons added by other extensions"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:168
+msgid "Thunderbolt"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:170
+msgid "Network"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:177
+msgid "Battery"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:178
+msgid "Battery level, or the power icon without a battery"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:183
+msgid "Full-Width Rows"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:184
+msgid "Sliders and buttons that span the whole menu"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:187
+msgid "Toggles"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:188
+msgid "A toggle only appears while its device or service is available"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:216
+msgid "Buttons in the top row of the menu"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:219
+msgid "Screenshot"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:220
+#: src/startMenu/startMenuFooterController.js:99
+msgid "Settings"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:221
+msgid "Lock"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:233
+#: src/startMenu/startMenuPowerController.js:116
+msgid "Power Off"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:242
+msgid "The Start Menu shows the power options"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:250
+msgid "Status Icons"
+msgstr ""
+
+#: src/prefs/systemMenuDialog.js:251
+msgid "Icons on the System Menu button"
+msgstr ""
+
 #: src/prefs/taskbarBehaviorGroup.js:28
 msgid "Auto-hide Taskbar"
 msgstr ""
@@ -3820,7 +4263,7 @@ msgstr ""
 msgid "Taskbar Auto-hide and Window Dodge"
 msgstr ""
 
-#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:108
+#: src/prefs/taskbarBehaviorGroup.js:44 src/prefs/panelSettingsHubs.js:106
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr ""
 
@@ -3981,10 +4424,6 @@ msgstr ""
 msgid "Close a window by middle-clicking its preview"
 msgstr ""
 
-#: src/prefs/windowPreviewDialog.js:109
-msgid "Media Controls"
-msgstr ""
-
 #: src/prefs/windowPreviewDialog.js:110
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
@@ -4139,10 +4578,6 @@ msgstr ""
 msgid "App Grid Layout"
 msgstr ""
 
-#: src/prefs/appGridGroup.js:24
-msgid "Custom"
-msgstr ""
-
 #: src/prefs/appGridGroup.js:34
 msgid "App Grid Columns"
 msgstr ""
@@ -4188,133 +4623,137 @@ msgstr ""
 msgid "Open your home folder with the system’s default file manager"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:17
+#: src/prefs/panelSettingsHubs.js:16
 msgid "Size and Position"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:18
+#: src/prefs/panelSettingsHubs.js:17
 msgid "Thickness, length, and screen edge"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:24
+#: src/prefs/panelSettingsHubs.js:23
 msgid "Theme, colours, transparency, and borders"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:30
+#: src/prefs/panelSettingsHubs.js:29
 msgid "Order, visibility, and spacing of items"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:40
+#: src/prefs/panelSettingsHubs.js:35 src/startMenu/startButtonController.js:914
+msgid "Applications"
+msgstr ""
+
+#: src/prefs/panelSettingsHubs.js:39
 msgid "Application Icons"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:41
+#: src/prefs/panelSettingsHubs.js:40
 msgid "Size, spacing, grouping, and overflow"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:47
+#: src/prefs/panelSettingsHubs.js:46
 msgid "Group applications into folders"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:53
+#: src/prefs/panelSettingsHubs.js:51
 msgid "Clicking, Scrolling and Hovering"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:54
+#: src/prefs/panelSettingsHubs.js:52
 msgid ""
 "Click, scroll and hover actions for application icons, and window previews"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:59
+#: src/prefs/panelSettingsHubs.js:57
 msgid "Animations"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:60
+#: src/prefs/panelSettingsHubs.js:58
 msgid "Click, hover and window minimize animations"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:66
+#: src/prefs/panelSettingsHubs.js:64
 msgid "Position, style, size, and colours"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:71
+#: src/prefs/panelSettingsHubs.js:69
 msgid "Locations"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:72
+#: src/prefs/panelSettingsHubs.js:70
 msgid "Folders, drives, and Trash"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:82
+#: src/prefs/panelSettingsHubs.js:80
 msgid "Auto-hide and Dodge"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:88
-msgid "Scrolling, Menus, and Monitors"
+#: src/prefs/panelSettingsHubs.js:86
+msgid "Scrolling, Menus and Monitors"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:89
+#: src/prefs/panelSettingsHubs.js:87
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:94 src/prefs/windowAttentionDialog.js:27
-#: src/prefs/windowAttentionDialog.js:38
+#: src/prefs/panelSettingsHubs.js:92 src/prefs/windowAttentionDialog.js:28
+#: src/prefs/windowAttentionDialog.js:39
 msgid "Window Attention"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:95
+#: src/prefs/panelSettingsHubs.js:93
 msgid "What happens when a window wants attention"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:124
+#: src/prefs/panelSettingsHubs.js:122
 msgid "Dock Items"
 msgstr ""
 
-#: src/prefs/panelSettingsHubs.js:134
+#: src/prefs/panelSettingsHubs.js:132
 msgid "Select Dock Mode in General to use these settings."
 msgstr ""
 
-#: src/startMenu/startMenuController.js:156
-#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:212
+#: src/startMenu/startMenuController.js:155
+#: src/taskbar/taskbarAppFolderMenu.js:63 src/taskbar/taskbarController.js:215
 msgid "Folder"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:170
+#: src/startMenu/startMenuController.js:169
 msgid "Remove folder"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:171
+#: src/startMenu/startMenuController.js:170
 msgid "Open All"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:515
+#: src/startMenu/startMenuController.js:522
 msgid "Search"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:866
-#: src/startMenu/startMenuController.js:974
+#: src/startMenu/startMenuController.js:888
+#: src/startMenu/startMenuController.js:996
 msgid "Pinned"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:871
-#: src/startMenu/startMenuController.js:1069
+#: src/startMenu/startMenuController.js:893
+#: src/startMenu/startMenuController.js:1091
 msgid "All apps"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:885
+#: src/startMenu/startMenuController.js:907
 msgid "Back"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:1047
+#: src/startMenu/startMenuController.js:1069
 #: src/panel/folderMenuController.js:261
 msgid "This folder is empty"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:1112
+#: src/startMenu/startMenuController.js:1134
 msgid "Search results"
 msgstr ""
 
-#: src/startMenu/startMenuController.js:1138
+#: src/startMenu/startMenuController.js:1160
 msgid "No results found"
 msgstr ""
 
@@ -4382,10 +4821,6 @@ msgstr ""
 msgid "Utilities"
 msgstr ""
 
-#: src/startMenu/startMenuFooterController.js:99
-msgid "Settings"
-msgstr ""
-
 #: src/startMenu/startMenuFooterController.js:107
 msgid "Power Options"
 msgstr ""
@@ -4396,10 +4831,6 @@ msgstr ""
 
 #: src/startMenu/startMenuPowerController.js:109
 msgid "Restart"
-msgstr ""
-
-#: src/startMenu/startMenuPowerController.js:116
-msgid "Power Off"
 msgstr ""
 
 #: src/startMenu/startMenuPowerController.js:127
@@ -4449,10 +4880,6 @@ msgstr ""
 
 #: src/taskbar/taskbarAppFolderMenu.js:80 src/taskbar/taskbarAppMenu.js:385
 msgid "Close all windows"
-msgstr ""
-
-#: src/taskbar/taskbarAppFolderMenu.js:84
-msgid "Kill All Processes"
 msgstr ""
 
 #: src/taskbar/taskbarAppFolderMenu.js:114
@@ -4525,18 +4952,18 @@ msgstr ""
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1107
-#: src/windowSwitching/gridAltTabPopup.js:221
-#: src/windowSwitching/gridAltTabPopup.js:306
+#: src/taskbar/windowPreviewController.js:1161
+#: src/windowSwitching/gridAltTabPopup.js:228
+#: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
 msgstr ""
 
-#: src/taskbar/taskbarAppearanceController.js:821
-#: src/taskbar/taskbarController.js:1695 src/taskbar/taskbarController.js:1697
+#: src/taskbar/taskbarAppearanceController.js:831
+#: src/taskbar/taskbarController.js:1700 src/taskbar/taskbarController.js:1702
 msgid "running"
 msgstr ""
 
-#: src/startMenu/startButtonController.js:881
+#: src/startMenu/startButtonController.js:914
 msgid "Start"
 msgstr ""
 
@@ -4610,48 +5037,44 @@ msgstr ""
 msgid "Tray icons"
 msgstr ""
 
-#: src/taskbar/previewMediaControls.js:127
+#: src/taskbar/previewMediaControls.js:126
 msgid "Previous"
 msgstr ""
 
-#: src/taskbar/previewMediaControls.js:132
-#: src/taskbar/previewMediaControls.js:240
+#: src/taskbar/previewMediaControls.js:131
+#: src/taskbar/previewMediaControls.js:224
 msgid "Play"
 msgstr ""
 
-#: src/taskbar/previewMediaControls.js:137
+#: src/taskbar/previewMediaControls.js:136
 msgid "Next"
 msgstr ""
 
-#: src/taskbar/previewMediaControls.js:143
-msgid "Volume"
-msgstr ""
-
-#: src/taskbar/previewMediaControls.js:240
+#: src/taskbar/previewMediaControls.js:224
 msgid "Pause"
 msgstr ""
 
-#: src/taskbar/taskbarWindowManagement.js:82
+#: src/taskbar/taskbarWindowManagement.js:95
 msgid "Window management"
 msgstr ""
 
-#: src/taskbar/taskbarWindowManagement.js:86
+#: src/taskbar/taskbarWindowManagement.js:99
 msgid "Always on Top"
 msgstr ""
 
-#: src/taskbar/taskbarWindowManagement.js:101
+#: src/taskbar/taskbarWindowManagement.js:114
 msgid "Always on Visible Workspace"
 msgstr ""
 
-#: src/taskbar/taskbarWindowManagement.js:117
+#: src/taskbar/taskbarWindowManagement.js:130
 msgid "Move to Workspace on the Left"
 msgstr ""
 
-#: src/taskbar/taskbarWindowManagement.js:121
+#: src/taskbar/taskbarWindowManagement.js:134
 msgid "Move to Workspace on the Right"
 msgstr ""
 
-#: src/taskbar/windowPreviewController.js:1178
+#: src/taskbar/windowPreviewController.js:1232
 msgid "Close Window"
 msgstr ""
 
@@ -4760,16 +5183,26 @@ msgstr ""
 msgid "Use the taskbar’s configured transparency level"
 msgstr ""
 
-#: src/prefs/startMenuAppearanceGroup.js:55
-msgid "Disable Blur My Shell popup blur to use this option"
-msgstr ""
-
 #: src/prefs/startMenuAppearanceGroup.js:58
 msgid "Disable Blur My Shell panel and popup blur to use this option"
 msgstr ""
 
 #: src/prefs/startMenuAppearanceGroup.js:62
 msgid "Follow Taskbar Transparency"
+msgstr ""
+
+#: src/prefs/startMenuAppearanceGroup.js:104
+msgid "Overridden by the Start menu style in the Start button options"
+msgstr ""
+
+#: src/prefs/startMenuAppearanceGroup.js:108
+msgid "Overridden by the Menus and Popups style on the Appearance page"
+msgstr ""
+
+#: src/prefs/startMenuAppearanceGroup.js:112
+msgid ""
+"Has no effect while the Menus and Popups style on the Appearance page styles "
+"the Start menu"
 msgstr ""
 
 #: src/prefs/startMenuFoldersGroup.js:15
@@ -4856,124 +5289,144 @@ msgid ""
 "over while it is on"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:48
+#: src/prefs/windowAttentionDialog.js:49
 msgid ""
 "Applications can ask for attention, for example when a message arrives or a "
 "task finishes"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:49
+#: src/prefs/windowAttentionDialog.js:50
 msgid "Changes are previewed on this window's taskbar icon"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:56
+#: src/prefs/windowAttentionDialog.js:57
 msgid "When a Window Wants Attention"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:57
+#: src/prefs/windowAttentionDialog.js:58
 msgid ""
 "A window that was just opened is always focused, and the application in use "
 "is left alone"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:59
+#: src/prefs/windowAttentionDialog.js:60
 msgid "Show a Notification"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:60
+#: src/prefs/windowAttentionDialog.js:61
 msgid "Focus the Window"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:61
+#: src/prefs/windowAttentionDialog.js:62
 msgid "Mark the Taskbar Icon"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:68
-msgid "Highlight"
+#: src/prefs/windowAttentionDialog.js:69
+msgid "Attention Mark"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:69
+#: src/prefs/windowAttentionDialog.js:70
 msgid "Mark the icon until its window is focused"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:72
-msgid "Highlight the Icon"
+#: src/prefs/windowAttentionDialog.js:73
+msgid "Mark the Icon"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:82
+#: src/prefs/windowAttentionDialog.js:74
+msgid "Drawn like the highlight of your taskbar style"
+msgstr ""
+
+#: src/prefs/windowAttentionDialog.js:84
 msgid "Extra Effect"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:83
-msgid "Drawn on top of the highlight of the icon"
+#: src/prefs/windowAttentionDialog.js:85
+msgid "Drawn on top of the mark"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:87
+#: src/prefs/windowAttentionDialog.js:89
 msgid "Line"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:93
+#: src/prefs/windowAttentionDialog.js:95
 msgid "Custom Color"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:94
-msgid "Off: use the color of the running indicator"
+#: src/prefs/windowAttentionDialog.js:96
+msgid "Off: the glow and the line use the running indicator color"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:119
-#: src/prefs/windowAttentionDialog.js:127
+#: src/prefs/windowAttentionDialog.js:102
+msgid "Mark Color"
+msgstr ""
+
+#: src/prefs/windowAttentionDialog.js:110
+msgid "Mark Transparency"
+msgstr ""
+
+#: src/prefs/windowAttentionDialog.js:121
+#: src/prefs/windowAttentionDialog.js:129
 msgid "Animation"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:120
+#: src/prefs/windowAttentionDialog.js:122
 msgid "Move the icon to catch your eye"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:128
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:134
+#: src/prefs/windowAttentionDialog.js:136
 msgid "Wiggle"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:146
+#: src/prefs/windowAttentionDialog.js:143
+msgid "Animate with Icon Highlight"
+msgstr ""
+
+#: src/prefs/windowAttentionDialog.js:144
+msgid "The highlight behind the icon, and the mark, move and zoom with it"
+msgstr ""
+
+#: src/prefs/windowAttentionDialog.js:155
 msgid "Repeat"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:147
+#: src/prefs/windowAttentionDialog.js:156
 msgid "How many times the animation plays"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:150
+#: src/prefs/windowAttentionDialog.js:159
 msgid "Until Focused"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:160
+#: src/prefs/windowAttentionDialog.js:169
 msgid "Interval Between Repeats"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:161
+#: src/prefs/windowAttentionDialog.js:170
 msgid "Seconds between two plays of the animation"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:173
+#: src/prefs/windowAttentionDialog.js:182
 msgid "Animation Speed"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:174
+#: src/prefs/windowAttentionDialog.js:183
 msgid "Percentage of the normal speed"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:187
+#: src/prefs/windowAttentionDialog.js:196
 msgid "Distance"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:188
+#: src/prefs/windowAttentionDialog.js:197
 msgid "How far the icon moves at the peak of the animation"
 msgstr ""
 
-#: src/prefs/windowAttentionDialog.js:201
+#: src/prefs/windowAttentionDialog.js:210
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr ""
 
