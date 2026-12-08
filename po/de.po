@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:33+0100\n"
+"POT-Creation-Date: 2026-12-08 18:17+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -52,7 +52,7 @@ msgstr "Taskleiste"
 msgid "Dock"
 msgstr "Dock"
 
-#: prefs.js:96 src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:59
+#: prefs.js:96 src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:62
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
 msgid "Start Menu"
 msgstr "Startmenü"
@@ -574,7 +574,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:574
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
-#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:132
+#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
 msgid "None"
 msgstr "Keine"
 
@@ -784,7 +784,7 @@ msgstr "Einblenden"
 
 #: src/prefs/applicationFoldersDialog.js:576
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:209
+#: src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "Vergrößerung"
 
@@ -1248,59 +1248,59 @@ msgstr "Farbe der Anzeige für fokussierte Fenster"
 msgid "Unfocused Indicator Color"
 msgstr "Farbe der Anzeige für nicht fokussierte Fenster"
 
-#: src/prefs/applicationIconsGroup.js:568
+#: src/prefs/applicationIconsGroup.js:572
 msgid "Application Overflow"
 msgstr "Anwendungsüberlauf"
 
-#: src/prefs/applicationIconsGroup.js:569
+#: src/prefs/applicationIconsGroup.js:573
 msgid "Choose how overflowing applications are handled"
 msgstr "Festlegen, wie überlaufende Anwendungen behandelt werden"
 
-#: src/prefs/applicationIconsGroup.js:574
+#: src/prefs/applicationIconsGroup.js:578
 msgid "Enable Application Overflow"
 msgstr "Anwendungsüberlauf aktivieren"
 
-#: src/prefs/applicationIconsGroup.js:584
+#: src/prefs/applicationIconsGroup.js:588
 msgid "Overflow Style"
 msgstr "Überlaufstil"
 
-#: src/prefs/applicationIconsGroup.js:586
+#: src/prefs/applicationIconsGroup.js:590
 msgid "Taskbar Flyout"
 msgstr "Taskleisten-Flyout"
 
-#: src/prefs/applicationIconsGroup.js:587
+#: src/prefs/applicationIconsGroup.js:591
 msgid "Application List"
 msgstr "Anwendungsliste"
 
-#: src/prefs/applicationIconsGroup.js:612 src/prefs/windowSwitchingGroup.js:40
+#: src/prefs/applicationIconsGroup.js:616 src/prefs/windowSwitchingGroup.js:40
 msgid "Isolate Workspaces"
 msgstr "Arbeitsflächen isolieren"
 
-#: src/prefs/applicationIconsGroup.js:613
+#: src/prefs/applicationIconsGroup.js:617
 msgid "Show running applications from the current workspace only"
 msgstr "Zeigt nur laufende Anwendungen der aktuellen Arbeitsfläche"
 
-#: src/prefs/applicationIconsGroup.js:617 src/prefs/windowSwitchingGroup.js:48
+#: src/prefs/applicationIconsGroup.js:621 src/prefs/windowSwitchingGroup.js:48
 msgid "Isolate Monitors"
 msgstr "Monitore isolieren"
 
-#: src/prefs/applicationIconsGroup.js:621
+#: src/prefs/applicationIconsGroup.js:625
 msgid "Running Application Isolation"
 msgstr "Isolierung laufender Anwendungen"
 
-#: src/prefs/applicationIconsGroup.js:623
+#: src/prefs/applicationIconsGroup.js:627
 msgid "Limit this panel’s running windows to the current workspace or monitor"
 msgstr ""
 "Die laufenden Fenster dieses Panels auf die aktuelle Arbeitsfläche oder den "
 "aktuellen Monitor beschränken"
 
-#: src/prefs/applicationIconsGroup.js:624
+#: src/prefs/applicationIconsGroup.js:628
 msgid "Limit running applications to the current workspace or monitor"
 msgstr ""
 "Laufende Anwendungen auf die aktuelle Arbeitsfläche oder den aktuellen "
 "Monitor beschränken"
 
-#: src/prefs/applicationIconsGroup.js:707
+#: src/prefs/applicationIconsGroup.js:711
 msgid ""
 "Space between icons and the Dock edges; lower it to fit larger icons in a "
 "thinner Dock"
@@ -1308,7 +1308,7 @@ msgstr ""
 "Abstand zwischen Symbolen und den Rändern des Docks; verringern Sie ihn, um "
 "größere Symbole in einem dünneren Dock unterzubringen"
 
-#: src/prefs/applicationIconsGroup.js:710
+#: src/prefs/applicationIconsGroup.js:714
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the Dock"
@@ -1316,16 +1316,16 @@ msgstr ""
 "Anwendungen, die nicht passen, in einem Überlauf-Popup anzeigen, statt durch "
 "das Dock zu scrollen"
 
-#: src/prefs/applicationIconsGroup.js:713
+#: src/prefs/applicationIconsGroup.js:717
 msgid "Show running applications only in the Dock for their monitor"
 msgstr "Laufende Anwendungen im Dock nur auf dem jeweiligen Monitor anzeigen"
 
-#: src/prefs/applicationIconsGroup.js:741
+#: src/prefs/applicationIconsGroup.js:745
 #: src/prefs/defaultPanelIconSizing.js:47
 msgid "Space between window icons and the panel edges"
 msgstr "Abstand zwischen Fenstersymbolen und den Panelrändern"
 
-#: src/prefs/applicationIconsGroup.js:742
+#: src/prefs/applicationIconsGroup.js:746
 msgid ""
 "Show windows that do not fit in an overflow popup instead of scrolling the "
 "panel"
@@ -1333,11 +1333,11 @@ msgstr ""
 "Fenster, die nicht passen, in einem Überlauf-Popup anzeigen, statt durch das "
 "Panel zu scrollen"
 
-#: src/prefs/applicationIconsGroup.js:743
+#: src/prefs/applicationIconsGroup.js:747
 msgid "Show running windows only on the panel for their monitor"
 msgstr "Laufende Fenster nur auf dem Panel ihres Monitors anzeigen"
 
-#: src/prefs/applicationIconsGroup.js:783
+#: src/prefs/applicationIconsGroup.js:787
 msgid ""
 "Space between icons and the taskbar edges; lower it to fit larger icons in a "
 "thinner taskbar"
@@ -1345,7 +1345,7 @@ msgstr ""
 "Abstand zwischen Symbolen und den Rändern der Taskleiste; verringern Sie "
 "ihn, um größere Symbole in einer dünneren Taskleiste unterzubringen"
 
-#: src/prefs/applicationIconsGroup.js:786
+#: src/prefs/applicationIconsGroup.js:790
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the taskbar"
@@ -1353,7 +1353,7 @@ msgstr ""
 "Anwendungen, die nicht in das Überlaufmenü passen, anzeigen, anstatt die "
 "Taskleiste zu scrollen"
 
-#: src/prefs/applicationIconsGroup.js:789
+#: src/prefs/applicationIconsGroup.js:793
 msgid "Show running applications only on the taskbar for their monitor"
 msgstr "Zeigt laufende Anwendungen nur auf der Taskleiste ihres Monitors"
 
@@ -1366,7 +1366,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME-Startvergrößerung"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowAttentionDialog.js:134
 msgid "Bounce"
 msgstr "Springen"
 
@@ -1407,7 +1407,7 @@ msgid "Zoom Out & Fade"
 msgstr "Herauszoomen und ausblenden"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:134
+#: src/prefs/windowAttentionDialog.js:135
 msgid "Squeeze"
 msgstr "Zusammendrücken"
 
@@ -1429,7 +1429,7 @@ msgid "Swing"
 msgstr "Schwingen"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:135
+#: src/prefs/windowAttentionDialog.js:136
 msgid "Shake"
 msgstr "Schütteln"
 
@@ -1781,7 +1781,7 @@ msgstr "Verwendet eine gewählte Rahmenfarbe für die Hervorhebung"
 #: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
 #: src/prefs/popupAppearanceGroup.js:92 src/prefs/popupAppearanceGroup.js:101
 #: src/prefs/notificationBadgeDialog.js:120
-#: src/prefs/windowAttentionDialog.js:111
+#: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0 % ist undurchsichtig und 100 % ist vollständig transparent"
 
@@ -3439,7 +3439,7 @@ msgstr "Mittlerer Bereich"
 msgid "Right Box"
 msgstr "Rechter Bereich"
 
-#: src/prefs/panelItemsPage.js:304 src/prefs/startButtonDialog.js:38
+#: src/prefs/panelItemsPage.js:304 src/prefs/startButtonDialog.js:41
 #: src/prefs/startMenuPage.js:59 src/prefs/taskbarBehaviorGroup.js:203
 msgid "Start Button"
 msgstr "Start-Schaltfläche"
@@ -3837,6 +3837,7 @@ msgid "Blur Radius"
 msgstr "Unschärferadius"
 
 #: src/prefs/notificationBadgeDialog.js:139
+#: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "Rahmen"
 
@@ -3932,19 +3933,19 @@ msgstr "Profil importiert."
 msgid "Close"
 msgstr "Schließen"
 
-#: src/prefs/preferencesWidgets.js:288
+#: src/prefs/preferencesWidgets.js:289
 msgid "Item Position"
 msgstr "Elementposition"
 
-#: src/prefs/preferencesWidgets.js:386
+#: src/prefs/preferencesWidgets.js:387
 msgid "Move Up"
 msgstr "Nach oben verschieben"
 
-#: src/prefs/preferencesWidgets.js:390
+#: src/prefs/preferencesWidgets.js:391
 msgid "Move Down"
 msgstr "Nach unten verschieben"
 
-#: src/prefs/preferencesWidgets.js:409
+#: src/prefs/preferencesWidgets.js:410
 msgid "Visible"
 msgstr "Sichtbar"
 
@@ -4065,52 +4066,52 @@ msgstr ""
 msgid "Separator Color"
 msgstr "Trennlinienfarbe"
 
-#: src/prefs/startButtonDialog.js:27 src/prefs/startMenuPage.js:63
+#: src/prefs/startButtonDialog.js:28 src/prefs/startMenuPage.js:63
 msgid "Start Button Options"
 msgstr "Optionen für die Start-Schaltfläche"
 
-#: src/prefs/startButtonDialog.js:47
+#: src/prefs/startButtonDialog.js:50
 msgid "Alignment and Menu"
 msgstr "Ausrichtung und Menü"
 
-#: src/prefs/startButtonDialog.js:52 src/prefs/startMenuPage.js:122
+#: src/prefs/startButtonDialog.js:55 src/prefs/startMenuPage.js:122
 msgid "Follow Application Alignment"
 msgstr "Anwendungsausrichtung folgen"
 
-#: src/prefs/startButtonDialog.js:53 src/prefs/startMenuPage.js:123
+#: src/prefs/startButtonDialog.js:56 src/prefs/startMenuPage.js:123
 msgid "Move the Start button with the application icons"
 msgstr "Bewegt die Start-Schaltfläche zusammen mit den Anwendungssymbolen"
 
-#: src/prefs/startButtonDialog.js:60 src/prefs/startMenuPage.js:355
+#: src/prefs/startButtonDialog.js:63 src/prefs/startMenuPage.js:355
 msgid "Replace the GNOME app grid with an Eleven-style menu"
 msgstr "Ersetzt das GNOME-App-Raster durch ein Menü im Eleven-Stil"
 
-#: src/prefs/startButtonDialog.js:82 src/prefs/startMenuPage.js:381
+#: src/prefs/startButtonDialog.js:85 src/prefs/startMenuPage.js:381
 #: src/prefs/startMenuAppearanceGroup.js:15
 msgid "Start Menu Appearance"
 msgstr "Erscheinungsbild des Startmenüs"
 
-#: src/prefs/startButtonDialog.js:83
+#: src/prefs/startButtonDialog.js:86
 msgid "Background, border and blur of the Start menu and Spotlight"
 msgstr "Hintergrund, Rahmen und Unschärfe von Startmenü und Spotlight"
 
-#: src/prefs/startButtonDialog.js:87
+#: src/prefs/startButtonDialog.js:90
 msgid "Give the Start menu its own background, border and blur"
 msgstr "Hintergrund, Rahmen und Unschärfe des Startmenüs separat festlegen"
 
-#: src/prefs/startButtonDialog.js:88
+#: src/prefs/startButtonDialog.js:91
 msgid "How see-through the Start menu is"
 msgstr "Wie durchsichtig das Startmenü ist"
 
-#: src/prefs/startButtonDialog.js:89
+#: src/prefs/startButtonDialog.js:92
 msgid "How see-through the Start menu border is"
 msgstr "Wie durchsichtig der Rahmen des Startmenüs ist"
 
-#: src/prefs/startButtonDialog.js:90
+#: src/prefs/startButtonDialog.js:93
 msgid "Blur the content behind the Start menu"
 msgstr "Inhalt hinter dem Startmenü unscharf darstellen"
 
-#: src/prefs/startButtonDialog.js:91
+#: src/prefs/startButtonDialog.js:94
 msgid "Choose what is blurred behind the Start menu"
 msgstr "Legt fest, was hinter dem Startmenü unscharf dargestellt wird"
 
@@ -5571,7 +5572,7 @@ msgid "Untitled Window"
 msgstr "Unbenanntes Fenster"
 
 #: src/taskbar/taskbarAppearanceController.js:844
-#: src/taskbar/taskbarController.js:1714 src/taskbar/taskbarController.js:1716
+#: src/taskbar/taskbarController.js:1716 src/taskbar/taskbarController.js:1718
 msgid "running"
 msgstr "läuft"
 
@@ -5999,45 +6000,46 @@ msgstr "Wird über der Markierung gezeichnet"
 msgid "Line"
 msgstr "Linie"
 
-#: src/prefs/windowAttentionDialog.js:95
+#: src/prefs/windowAttentionDialog.js:96
 msgid "Custom Color"
 msgstr "Eigene Farbe"
 
-#: src/prefs/windowAttentionDialog.js:96
-msgid "Off: the glow and the line use the running indicator color"
+#: src/prefs/windowAttentionDialog.js:97
+msgid "Off: the glow, the line and the border use the running indicator color"
 msgstr ""
-"Aus: Leuchten und Linie verwenden die Farbe der Anzeige laufender Anwendungen"
+"Aus: Leuchten, Linie und Rahmen verwenden die Farbe der Anzeige laufender "
+"Anwendungen"
 
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionDialog.js:103
 msgid "Mark Color"
 msgstr "Markierungsfarbe"
 
-#: src/prefs/windowAttentionDialog.js:110
+#: src/prefs/windowAttentionDialog.js:111
 msgid "Mark Transparency"
 msgstr "Transparenz der Markierung"
 
-#: src/prefs/windowAttentionDialog.js:121
-#: src/prefs/windowAttentionDialog.js:129
+#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Animation"
 msgstr "Animation"
 
-#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Move the icon to catch your eye"
 msgstr "Das Symbol bewegen, um Aufmerksamkeit zu erregen"
 
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "Animationen entfallen, wenn Animationen in GNOME ausgeschaltet sind"
 
-#: src/prefs/windowAttentionDialog.js:136
+#: src/prefs/windowAttentionDialog.js:137
 msgid "Wiggle"
 msgstr "Wackeln"
 
-#: src/prefs/windowAttentionDialog.js:143
+#: src/prefs/windowAttentionDialog.js:144
 msgid "Animate with Icon Highlight"
 msgstr "Symbolhervorhebung mitanimieren"
 
-#: src/prefs/windowAttentionDialog.js:144
+#: src/prefs/windowAttentionDialog.js:145
 msgid "The highlight behind the icon, and the mark, move and zoom with it"
 msgstr ""
 "Die Hervorhebung hinter dem Symbol und die Markierung werden mit ihm bewegt "
@@ -6071,15 +6073,15 @@ msgstr "Animationsgeschwindigkeit"
 msgid "Percentage of the normal speed"
 msgstr "Prozentsatz der normalen Geschwindigkeit"
 
-#: src/prefs/windowAttentionDialog.js:196
+#: src/prefs/windowAttentionDialog.js:199
 msgid "Distance"
 msgstr "Abstand"
 
-#: src/prefs/windowAttentionDialog.js:197
+#: src/prefs/windowAttentionDialog.js:200
 msgid "How far the icon moves at the peak of the animation"
 msgstr "Wie weit sich das Symbol auf dem Höhepunkt der Animation bewegt"
 
-#: src/prefs/windowAttentionDialog.js:210
+#: src/prefs/windowAttentionDialog.js:213
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "Wie groß das Symbol auf dem Höhepunkt wird, 100 % behält die Größe"
 

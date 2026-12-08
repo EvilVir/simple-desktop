@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import {highlightBlurEnabled} from '../panel/highlightBlur.js';
@@ -12,8 +13,8 @@ import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
     HIGHLIGHT_APPEARANCE_SETTINGS,
     HIGHLIGHT_THEME,
-    TASKBAR_HIGHLIGHT_SETTING_KEYS,
     highlightTheme,
+    TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/classicHighlightSettings.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {
@@ -31,6 +32,9 @@ const GLOW_BLUR = 12;
 const GLOW_SPREAD = 1;
 const LINE_THICKNESS = 3;
 const LINE_LENGTH_RATIO = 0.7;
+// The spark of the border runs one lap in this many milliseconds, before the
+// speed is applied.
+const BORDER_LAP_DURATION = 1125;
 // The settings preview plays at most this many times, at most this many
 // seconds apart.
 const PREVIEW_PLAYS = 2;
@@ -203,6 +207,8 @@ export class TaskbarWindowAttentionController {
         this._appearanceController = appearanceController;
         this._onPlaying = onPlaying;
         this._states = new Map();
+        this._laidOut = new Set();
+        this._laidOutLaterId = 0;
     }
 
     enable() {
@@ -234,6 +240,9 @@ export class TaskbarWindowAttentionController {
         this._attentionModel.disconnectObject(this);
         this._settings.disconnectObject(this);
         St.Settings.get().disconnectObject(this);
+        if (this._laidOutLaterId)
+            global.compositor.get_laters().remove(this._laidOutLaterId);
+        this._laidOut = null;
         for (const [item, state] of this._states) {
             item.disconnectObject(this);
             this._stopMotion(item, state);
@@ -267,11 +276,21 @@ export class TaskbarWindowAttentionController {
         const state = this._state(item);
         state.preview = marked.every(window =>
             this._attentionModel.isPreview(window));
+        // The preview can be among real marks, like those of a folder with
+        // the preferences and another application in it.
+        state.hasPreview = marked.some(window =>
+            this._attentionModel.isPreview(window));
+        if (!state.hasPreview)
+            state.previewReported = false;
         this._syncHighlight(item);
-        if (this._isInFront(marked))
+        if (this._isInFront(marked)) {
             this._stopMotion(item, state);
-        else
+            // Nothing plays while the application of a real mark is in
+            // front, the preview among the marks included.
+            this._reportPreview(state, false);
+        } else {
             this._startMotion(item, state);
+        }
     }
 
     syncGeometry(item) {
@@ -284,6 +303,7 @@ export class TaskbarWindowAttentionController {
             this._stopMotion(item, state);
             state.plays = 0;
             state.done = false;
+            state.previewReported = false;
         }
         this.sync();
     }
@@ -296,11 +316,14 @@ export class TaskbarWindowAttentionController {
         state = {
             timeoutId: 0,
             playing: false,
+            lapping: false,
             overlay: false,
             jumping: false,
             plays: 0,
             done: false,
             preview: false,
+            hasPreview: false,
+            previewReported: false,
             bindings: [],
         };
         this._states.set(item, state);
@@ -312,7 +335,35 @@ export class TaskbarWindowAttentionController {
             this._releaseTimer(state);
             this._states?.delete(item);
         }, this);
+        // An item synced before it was on the stage, like a member of a
+        // folder popup, takes the colors of its theme once it is laid out
+        // there.
+        item.connectObject('stage-views-changed', () => {
+            if (item.mapped)
+                this._queueHighlight(item);
+        }, this);
         return state;
+    }
+
+    // The stage views of an item change while the stage is laid out, so its
+    // highlight is synced before the next redraw.
+    _queueHighlight(item) {
+        this._laidOut.add(item);
+        if (this._laidOutLaterId)
+            return;
+
+        this._laidOutLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._laidOutLaterId = 0;
+                for (const laidOut of this._laidOut) {
+                    if (this._states.has(laidOut))
+                        this._syncHighlight(laidOut);
+                }
+                this._laidOut.clear();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
     }
 
     _clear(item) {
@@ -329,6 +380,7 @@ export class TaskbarWindowAttentionController {
     _hideHighlight(item) {
         item._taskbarAttentionMark.hide();
         item._taskbarAttentionLine.hide();
+        item._taskbarAttentionBorder.hide();
         this._syncOverlay(item);
     }
 
@@ -371,8 +423,13 @@ export class TaskbarWindowAttentionController {
     // The mark is the highlight of the chosen highlight style drawn on the
     // icon, tinted with the attention color, with an optional effect on top.
     _syncHighlight(item) {
+        // Off the stage, the item has no theme to take the colors from.
+        if (!item.get_stage())
+            return;
+
         const mark = item._taskbarAttentionMark;
         const line = item._taskbarAttentionLine;
+        const border = item._taskbarAttentionBorder;
         if (!this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled)) {
             this._hideHighlight(item);
             return;
@@ -394,8 +451,8 @@ export class TaskbarWindowAttentionController {
         const effect = this._settings.get_string(
             WINDOW_ATTENTION_SETTINGS.highlightEffect
         );
-        // Glow and line carry the color: the custom one or, when that is off,
-        // the one of the running indicator of the icon.
+        // Glow, line and border carry the color: the custom one or, when that
+        // is off, the one of the running indicator of the icon.
         const [red, green, blue] = custom
             ? parseColor(customColor)
             : effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
@@ -432,6 +489,27 @@ export class TaskbarWindowAttentionController {
         mark.show();
         this._syncOverlay(item);
 
+        if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER) {
+            // The spark is shown only while it runs its lap, and the border
+            // stands still while animations are off.
+            border.set_position(glass.x, glass.y);
+            border.set_size(glass.width * renderScale, glass.height * renderScale);
+            border.set_scale(1 / renderScale, 1 / renderScale);
+            border.opacity = opacity;
+            // St scales the lengths in the style of the mark by the theme
+            // scale factor, so the border does the same.
+            border.sync({
+                radius: this._appearanceController.highlightCornerRadius() ?? 0,
+                renderScale,
+                scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
+                color: [red, green, blue],
+                still: !St.Settings.get().enable_animations,
+                light: highlightTheme(item) !== HIGHLIGHT_THEME.DARK,
+            });
+        } else {
+            border.hide();
+        }
+
         if (effect !== WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE) {
             line.hide();
             return;
@@ -464,16 +542,64 @@ export class TaskbarWindowAttentionController {
     }
 
     _startMotion(item, state) {
-        if (state.timeoutId || state.playing || state.done)
+        // The plays of an item can be over before a preview joins its marks,
+        // like at once with Animation None.
+        if (state.done)
+            this._reportPreview(state, false);
+        if (state.timeoutId || state.playing || state.lapping || state.done)
+            return;
+
+        // A member in the popup of a folder plays only along with the
+        // folder, so that both share one count of plays and stop together.
+        if (this._folderOf(item))
             return;
 
         this._play(item, state);
+        if (state.playing || state.lapping)
+            this._playMembers(item);
+    }
+
+    // The members shown in the popup of a folder start each play of the
+    // folder with it, on the same beats.
+    _playMembers(folder) {
+        if (!folder._taskbarApp._simpleTaskbarAppFolder)
+            return;
+
+        for (const item of this._getItems()) {
+            if (item._taskbarAppFolderId !== folder._taskbarApp.folderId ||
+                !item.mapped)
+                continue;
+
+            this.syncItem(item);
+            const state = this._states.get(item);
+            if (state && !state.timeoutId && !state.playing && !state.lapping)
+                this._play(item, state);
+        }
+    }
+
+    // The state of the folder whose popup shows the item.
+    _folderOf(item) {
+        if (!item._taskbarAppFolderId)
+            return null;
+
+        for (const [folder, state] of this._states) {
+            if (folder._taskbarApp._simpleTaskbarAppFolder &&
+                folder._taskbarApp.folderId === item._taskbarAppFolderId)
+                return state;
+        }
+        return null;
     }
 
     _play(item, state) {
         state.timeoutId = 0;
         const effect = this._settings.get_string(WINDOW_ATTENTION_SETTINGS.animation);
-        if (effect === WINDOW_ATTENTION_ANIMATION.NONE ||
+        // The spark of the border runs a lap each time, with or without an
+        // animation of the icon.
+        const lap =
+            this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled) &&
+            this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
+                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
+        if ((effect === WINDOW_ATTENTION_ANIMATION.NONE && !lap) ||
             !St.Settings.get().enable_animations) {
             this._finish(state, false);
             return;
@@ -487,6 +613,25 @@ export class TaskbarWindowAttentionController {
         }
 
         const speed = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationSpeed);
+        // The play ends once both the icon and the spark came to rest.
+        let parts = lap && effect !== WINDOW_ATTENTION_ANIMATION.NONE ? 2 : 1;
+        const partDone = () => {
+            if (--parts === 0 && this._states?.has(item))
+                this._finishPlay(item, state);
+        };
+        if (lap) {
+            state.lapping = true;
+            item._taskbarAttentionBorder.playLap(
+                Math.round(BORDER_LAP_DURATION * 100 / (speed * SPEED_REFERENCE)),
+                () => {
+                    state.lapping = false;
+                    partDone();
+                }
+            );
+        }
+        if (effect === WINDOW_ATTENTION_ANIMATION.NONE)
+            return;
+
         const frames = attentionFrames(
             effect,
             this._getIconSize(),
@@ -513,16 +658,21 @@ export class TaskbarWindowAttentionController {
         this._setGlassHidden(item, hideGlass);
         this._syncOverlay(item);
         let index = 0;
+        let ended = false;
+        const end = () => {
+            ended = true;
+            this._releaseBindings(state);
+            state.playing = false;
+            this._setGlassHidden(item, false);
+            this._syncOverlay(item);
+            partDone();
+        };
         const next = () => {
             if (!this._states?.has(item))
                 return;
 
             if (index === frames.length) {
-                this._releaseBindings(state);
-                state.playing = false;
-                this._setGlassHidden(item, false);
-                this._syncOverlay(item);
-                this._finishPlay(item, state);
+                end();
                 return;
             }
 
@@ -550,8 +700,32 @@ export class TaskbarWindowAttentionController {
 
             for (const transition of transitions) {
                 transition.connect('stopped', (_transition, finished) => {
-                    if (finished && --remaining === 0)
-                        next();
+                    if (finished) {
+                        if (--remaining === 0)
+                            next();
+                        return;
+                    }
+
+                    // Something else, like the click animation, took the
+                    // icon over in the middle of a beat. The play ends there,
+                    // so that the next one still comes after the interval.
+                    // It ends once the stop is over, as destroying the item
+                    // stops it too, and by then the item's state is gone.
+                    if (ended || !state.playing || state.timeoutId ||
+                        !this._states?.has(item))
+                        return;
+
+                    state.timeoutId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                        state.timeoutId = 0;
+                        end();
+                        // The mark and the indicators stop following the icon.
+                        for (const motion of [
+                            item._taskbarAttentionMotion,
+                            item._taskbarIndicatorMotion,
+                        ])
+                            restActor(motion);
+                        return GLib.SOURCE_REMOVE;
+                    });
                 });
             }
         };
@@ -559,7 +733,13 @@ export class TaskbarWindowAttentionController {
     }
 
     _finishPlay(item, state) {
+        // The folder counts the plays of the members in its popup.
+        if (this._folderOf(item))
+            return;
+
         state.plays++;
+        if (state.plays >= PREVIEW_PLAYS)
+            this._reportPreview(state);
         let count = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.repeatCount);
         if (state.preview)
             count = count === 0 ? PREVIEW_PLAYS : Math.min(count, PREVIEW_PLAYS);
@@ -580,8 +760,20 @@ export class TaskbarWindowAttentionController {
 
     _finish(state, played = true) {
         state.done = true;
-        if (state.preview)
-            this._attentionModel.previewFinished(played);
+        this._reportPreview(state, played);
+    }
+
+    // A preview among the marks of an item is reported once, after the item
+    // played as often as a preview does or once its plays are over, even if
+    // real marks keep it playing, and at once as a static one when the item
+    // does not play it. The members of a folder popup leave this to the
+    // folder, as it counts their plays.
+    _reportPreview(state, played = true) {
+        if (!state.hasPreview || state.previewReported)
+            return;
+
+        state.previewReported = true;
+        this._attentionModel.previewFinished(played);
     }
 
     _schedule(item, state, delay) {
@@ -616,6 +808,10 @@ export class TaskbarWindowAttentionController {
 
     _stopMotion(item, state) {
         this._releaseTimer(state);
+        if (state.lapping) {
+            state.lapping = false;
+            item._taskbarAttentionBorder.stop();
+        }
         if (!state.playing)
             return;
 

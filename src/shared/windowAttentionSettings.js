@@ -31,6 +31,7 @@ export const WINDOW_ATTENTION_HIGHLIGHT_EFFECT = Object.freeze({
     NONE: 'none',
     GLOW: 'glow',
     LINE: 'line',
+    BORDER: 'border',
 });
 
 export const WINDOW_ATTENTION_ANIMATION = Object.freeze({

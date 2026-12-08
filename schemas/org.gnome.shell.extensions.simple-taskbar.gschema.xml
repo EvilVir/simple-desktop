@@ -513,6 +513,7 @@
         <choice value="none"/>
         <choice value="glow"/>
         <choice value="line"/>
+        <choice value="border"/>
       </choices>
       <default>'none'</default>
       <summary>Window attention mark extra effect</summary>
