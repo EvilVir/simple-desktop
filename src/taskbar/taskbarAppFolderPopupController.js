@@ -24,6 +24,7 @@ import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
@@ -43,10 +44,10 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-show-app-names',
     'app-folder-popup-show-folder-name',
 ]);
-const STYLE_SETTING_KEYS = Object.freeze([
+const STYLE_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
     ...GLOBAL_POPUP_STYLE_KEYS,
-]);
+]));
 const POPUP_MARGIN = 8;
 const GRID_MAX_COLUMNS = 4;
 const GRID_CELL_MIN_WIDTH = 84;

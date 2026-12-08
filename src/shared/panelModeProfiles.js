@@ -19,6 +19,13 @@ import {
 } from './windowsXpTheme.js';
 import {applyWindows10ThemeDefaults} from './windows10Theme.js';
 import {applyMacosDockDefaults} from './macosDockTheme.js';
+import {
+    THEMED_VALUES_MIGRATED_KEY,
+    THEMED_VALUES_VERSION,
+    THEMED_VALUES_VERSION_KEY,
+    withThemedProfileValues,
+    withThemedSiblings,
+} from './themedKeys.js';
 import {WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
@@ -216,9 +223,13 @@ const MODE_SETTING_KEYS = new Set([
     'default-panel-button-corner-radius',
     'panel-buttons-follow-app-highlight',
     'default-panel-buttons-follow-app-highlight',
+    THEMED_VALUES_MIGRATED_KEY,
 ]);
 for (const key of DEFAULT_PANEL_WINDOW_SETTING_KEYS)
     MODE_SETTING_KEYS.add(defaultPanelWindowSettingKey(key));
+// The value of each theme is kept where the other one is.
+for (const key of withThemedSiblings([...MODE_SETTING_KEYS]))
+    MODE_SETTING_KEYS.add(key);
 
 for (const profile of PROFILE_KEYS.values()) {
     MODE_SETTING_KEYS.add(profile.settings);
@@ -349,7 +360,9 @@ function panelModeSettingKeys(settings, mode) {
 }
 
 function savedSettingValues(settings, keys) {
-    const values = {};
+    const values = {
+        [THEMED_VALUES_VERSION_KEY]: new GLib.Variant('u', THEMED_VALUES_VERSION),
+    };
     for (const key of keys) {
         const value = settings.get_user_value(key);
         if (value)
@@ -377,7 +390,8 @@ function restorePanelModeSettings(settings, mode) {
     if (!settings.get_boolean(profile.saved))
         return false;
 
-    const values = settings.get_value(profile.settings).deepUnpack();
+    const values = withThemedProfileValues(settings,
+        settings.get_value(profile.settings).deepUnpack());
     for (const key of panelModeSettingKeys(settings, mode))
         restoreSettingValue(settings, key, values[key]);
     if (mode === PANEL_MODE_TASKBAR && !values['dock-min-icon-size'] && axisProfilesEnabled(settings, mode)) {
@@ -399,7 +413,8 @@ function saveDockLayout(settings) {
 }
 
 function restoreDockLayout(settings) {
-    const values = settings.get_value('dock-layout-settings').deepUnpack();
+    const values = withThemedProfileValues(settings,
+        settings.get_value('dock-layout-settings').deepUnpack());
     for (const key of DOCK_LAYOUT_SETTING_KEYS)
         restoreSettingValue(settings, key, values[key]);
 }
@@ -435,7 +450,8 @@ function restorePanelAxisSettings(settings, mode, axis) {
     if (!settings.get_boolean(profile.saved))
         return false;
 
-    const values = settings.get_value(profile.settings).deepUnpack();
+    const values = withThemedProfileValues(settings,
+        settings.get_value(profile.settings).deepUnpack());
     const dockVersion = mode === PANEL_MODE_DOCK
         ? values[DOCK_AXIS_PROFILE_VERSION_KEY]?.unpack() ?? 0
         : DOCK_AXIS_PROFILE_VERSION;

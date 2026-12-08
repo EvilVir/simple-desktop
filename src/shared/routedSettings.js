@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {migrateThemedValues} from './themedKeys.js';
+
 const SETTINGS_ROUTES = Object.freeze([
     {schema: 'dock', prefix: 'dock-', keys: ['active-dock-axis', 'blur-my-shell-dock-mode']},
     {schema: 'default-panel', prefix: 'default-panel-', keys: []},
@@ -25,6 +27,7 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     }));
     const routedSettings = new RoutedSettings(mainSettings, routes);
     moveLegacyValues(legacySettings, routedSettings);
+    migrateThemedValues(routedSettings);
     return routedSettings;
 }
 

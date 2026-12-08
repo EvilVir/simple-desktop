@@ -38,6 +38,7 @@ export function addPanelAppearancePage({
     sizePage,
     appearancePage,
     settings,
+    themedSettings,
     connectSettings,
     createSettings,
     blurMyShellPanelBlurEnabled,
@@ -326,7 +327,7 @@ export function addPanelAppearancePage({
     syncPanelThemeControls();
     updateCustomPanelColorControls();
 
-    const bordersGroup = addBordersGroup(appearancePage, settings, connectSettings, {
+    const bordersGroup = addBordersGroup(appearancePage, themedSettings, connectSettings, {
         keyPrefix: '',
         subtitle: _('Display a thin border along the taskbar’s workspace-facing edge'),
     });

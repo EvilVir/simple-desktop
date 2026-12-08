@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+// A setting whose look depends on the theme keeps one value per theme. The
+// original key holds the dark value and a sibling key holds the light value.
+
+const BORDER_FIELDS = ['enabled', 'color', 'transparency'];
+
+const POPUP_FIELDS = [
+    'style-enabled',
+    'color',
+    'gradient-enabled',
+    'gradient-color',
+    'gradient-direction',
+    'transparency',
+    'border-color',
+    'border-transparency',
+];
+
+// These pairs had a dark and a light key before the other settings got a
+// light sibling, so their two values were already independent.
+const EXISTING_PAIRS = [
+    ...['', 'dock-'].flatMap(prefix => BORDER_FIELDS.map(field =>
+        [`${prefix}panel-border-${field}`, `${prefix}panel-border-light-${field}`])),
+    ...POPUP_FIELDS.map(field => [`popup-dark-${field}`, `popup-light-${field}`]),
+];
+
+function scopeBlocks(scope) {
+    const keys = fields => fields.map(field => `${scope}-${field}`);
+    return [
+        {keys: keys([
+            'custom-color-enabled',
+            'color',
+            'gradient-enabled',
+            'gradient-color',
+            'gradient-direction',
+        ])},
+        {keys: keys(['transparency'])},
+        {keys: keys(['border-custom-color-enabled', 'border-color', 'border-transparency'])},
+    ];
+}
+
+// The keys whose light sibling is the key name followed by -light, grouped
+// by the part of a surface they draw together. Before the siblings existed
+// one value was drawn in both themes. The triggers are shared keys that
+// decide whether a block is drawn.
+const SIBLING_BLOCKS = Object.freeze([
+    ...scopeBlocks('app-folder-popup'),
+].map(({keys, triggers = []}) => Object.freeze({keys, triggers})));
+
+const DARK_TO_LIGHT = new Map([
+    ...EXISTING_PAIRS,
+    ...SIBLING_BLOCKS.flatMap(block => block.keys.map(key => [key, `${key}-light`])),
+]);
+
+const LIGHT_TO_DARK = new Map([...DARK_TO_LIGHT].map(([dark, light]) => [light, dark]));
+
+export const THEMED_DARK_TO_LIGHT = Object.freeze(Object.fromEntries(DARK_TO_LIGHT));
+
+export const THEMED_VALUES_MIGRATED_KEY = 'themed-values-migrated';
+
+// Saved profiles carry this marker once they hold light values of their own.
+export const THEMED_VALUES_VERSION_KEY = 'themed-values-version';
+export const THEMED_VALUES_VERSION = 1;
+
+// The key that holds the value of the theme, given either key of a pair.
+// Keys without a theme are returned as they are.
+export function themedKey(key, light) {
+    return (light ? DARK_TO_LIGHT : LIGHT_TO_DARK).get(key) ?? key;
+}
+
+export function isThemedKey(key) {
+    return DARK_TO_LIGHT.has(key) || LIGHT_TO_DARK.has(key);
+}
+
+// Every key that holds a value of the theme.
+export function themedSettingKeys(light) {
+    return [...(light ? DARK_TO_LIGHT.values() : DARK_TO_LIGHT.keys())];
+}
+
+// The keys with the keys of both themes, for lists of change signals.
+export function withThemedSiblings(keys) {
+    return [...new Set(keys.flatMap(key =>
+        [key, themedKey(key, false), themedKey(key, true)]))];
+}
+
+// The light values a block takes over from its dark values: all of them,
+// once any of its keys was set, so the light look stays as it was drawn
+// with the one value. A block that was never set keeps its light defaults.
+function lightSiblingCopies(isSet, darkValue) {
+    return SIBLING_BLOCKS
+        .filter(block => [...block.keys, ...block.triggers].some(isSet))
+        .flatMap(block => block.keys.map(key => [`${key}-light`, darkValue(key)]));
+}
+
+// Runs once. The flag is kept by Reset All, so a dark value set later is
+// never copied.
+export function migrateThemedValues(settings) {
+    if (settings.get_boolean(THEMED_VALUES_MIGRATED_KEY))
+        return;
+
+    const copies = lightSiblingCopies(
+        key => settings.get_user_value(key) !== null,
+        key => settings.get_value(key)
+    );
+    for (const [key, value] of copies) {
+        if (settings.get_user_value(key) === null)
+            settings.set_value(key, value);
+    }
+    settings.set_boolean(THEMED_VALUES_MIGRATED_KEY, true);
+}
+
+// The values of a saved profile that holds only set values. A profile
+// without the marker was saved before the light siblings existed.
+export function withThemedProfileValues(settings, values) {
+    if (values[THEMED_VALUES_VERSION_KEY])
+        return values;
+
+    const copies = lightSiblingCopies(
+        key => Boolean(values[key]),
+        key => values[key] ?? settings.get_default_value(key)
+    );
+    return {
+        ...values,
+        ...Object.fromEntries(copies.filter(([key]) => !values[key])),
+    };
+}
+
+// The values of an exported profile, which holds every key. A block of a
+// profile exported before the light siblings existed counts as set once a
+// value differs from its default.
+export function withThemedImportValues(settings, values) {
+    const imported = new Map(values);
+    const isSet = key => {
+        const value = imported.get(key);
+        return Boolean(value) && !value.equal(settings.get_default_value(key));
+    };
+    const copies = lightSiblingCopies(
+        isSet,
+        key => imported.get(key) ?? settings.get_default_value(key)
+    );
+    return [
+        ...values,
+        ...copies.filter(([key]) => !imported.has(key)),
+    ];
+}

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {gradientBackgroundStyle} from './gradientStyle.js';
+import {themedKey} from './themedKeys.js';
 
 // The default look of the popups. Each border is drawn by the stylesheet; it
 // is listed here so every surface can share the same values.
@@ -143,14 +144,22 @@ function surfaceOpacity(settings, keys) {
     return settingsOpacity(settings, keys.transparency);
 }
 
+// The keys that hold the values of the theme.
+function themedSurfaceKeys(keys, light) {
+    return Object.fromEntries(Object.entries(keys).map(([name, key]) =>
+        [name, themedKey(key, light)]));
+}
+
 // The opacity argument replaces the transparency keys, for example while
 // dynamic transparency is active. Without a custom colour the fallback theme
 // is used, and a null fallback returns null so the stylesheet look stays.
-export function resolveSurface(settings, keys, {
+// The values are read from the keys of the theme the surface is drawn in.
+export function resolveSurface(settings, surfaceKeys, {
     light = false,
     opacity = null,
     fallback = THEME_SURFACE,
 } = {}) {
+    const keys = themedSurfaceKeys(surfaceKeys, light);
     const factor = opacity ?? surfaceOpacity(settings, keys);
     const color = keys.customEnabled && settings.get_boolean(keys.customEnabled)
         ? settingsColor(settings, keys.color)

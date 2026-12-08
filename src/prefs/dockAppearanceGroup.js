@@ -121,6 +121,7 @@ export function addDockAppearanceGroup({
     sizePage,
     appearancePage,
     settings,
+    themedSettings,
     connectSettings,
     createSettings,
     blurMyShellPanelBlurEnabled,
@@ -293,7 +294,7 @@ export function addDockAppearanceGroup({
         },
     });
 
-    const bordersGroup = addBordersGroup(appearancePage, settings, connectSettings, {
+    const bordersGroup = addBordersGroup(appearancePage, themedSettings, connectSettings, {
         keyPrefix: 'dock-',
         subtitle: _('Display a thin border along the Dock’s workspace-facing edge'),
     });

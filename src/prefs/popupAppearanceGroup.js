@@ -65,48 +65,49 @@ function addBlurRows(rows, settings, connectSettings, {prefix, modeSubtitle}) {
     }, connectSettings);
 }
 
+// The style rows edit the style of the active theme, which the subtitle
+// names.
 export function addPopupAppearanceGroup(appearancePage, settings, connectSettings, {
+    themedSettings,
     blurMyShellPopupBlurEnabled,
 }) {
     const group = appearancePage.addGroup({
         title: _('Menus and Popups'),
         description: _('Background, border and blur of the folder popup, clock, system menu, tray icon arrow, folder menu, Start menu and window previews. Right-click menus keep their own look. Each popup can override this in its own options.'),
     });
-    const schemeTitles = {
-        dark: _('Custom Dark Style'),
-        light: _('Custom Light Style'),
+    const prefix = 'popup-dark';
+    const {expander: styleExpander, rows} = addExpander(group, themedSettings, connectSettings, {
+        title: _('Custom Style'),
+        subtitle: '',
+        key: `${prefix}-style-enabled`,
+    });
+    addColorRow(rows, themedSettings, {
+        key: `${prefix}-color`,
+        title: _('Background Color'),
+    }, connectSettings);
+    addGradientRows(rows, themedSettings, connectSettings, prefix);
+    addTransparencyRow(rows, themedSettings, connectSettings, {
+        key: `${prefix}-transparency`,
+        title: _('Background Transparency'),
+        subtitle: _('0% is opaque and 100% is fully transparent'),
+    });
+    addColorRow(rows, themedSettings, {
+        key: `${prefix}-border-color`,
+        title: _('Border Color'),
+    }, connectSettings);
+    addTransparencyRow(rows, themedSettings, connectSettings, {
+        key: `${prefix}-border-transparency`,
+        title: _('Border Transparency'),
+        subtitle: _('0% is opaque and 100% is fully transparent'),
+    });
+    const syncStyleSubtitle = () => {
+        styleExpander.subtitle = themedSettings.light
+            ? _('Used while menus and popups have a light theme')
+            : _('Used while menus and popups have a dark theme');
     };
-    const schemeSubtitles = {
-        dark: _('Used while menus and popups have a dark theme'),
-        light: _('Used while menus and popups have a light theme'),
-    };
-    for (const scheme of SCHEMES) {
-        const prefix = `popup-${scheme}`;
-        const {rows} = addExpander(group, settings, connectSettings, {
-            title: schemeTitles[scheme],
-            subtitle: schemeSubtitles[scheme],
-            key: `${prefix}-style-enabled`,
-        });
-        addColorRow(rows, settings, {
-            key: `${prefix}-color`,
-            title: _('Background Color'),
-        }, connectSettings);
-        addGradientRows(rows, settings, connectSettings, prefix);
-        addTransparencyRow(rows, settings, connectSettings, {
-            key: `${prefix}-transparency`,
-            title: _('Background Transparency'),
-            subtitle: _('0% is opaque and 100% is fully transparent'),
-        });
-        addColorRow(rows, settings, {
-            key: `${prefix}-border-color`,
-            title: _('Border Color'),
-        }, connectSettings);
-        addTransparencyRow(rows, settings, connectSettings, {
-            key: `${prefix}-border-transparency`,
-            title: _('Border Transparency'),
-            subtitle: _('0% is opaque and 100% is fully transparent'),
-        });
-    }
+    // A themed handler runs again when the theme changes.
+    connectSettings(themedSettings, `changed::${prefix}-style-enabled`, syncStyleSubtitle);
+    syncStyleSubtitle();
 
     const blurSubtitle = _('Blur the content behind menus and popups that use a custom style');
     const {expander: blurExpander, rows: blurRows} = addExpander(

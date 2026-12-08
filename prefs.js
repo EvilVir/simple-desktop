@@ -26,6 +26,7 @@ import {SettingsSearchController} from './src/prefs/settingsSearchController.js'
 import {addGeneralPage} from './src/prefs/generalPage.js';
 import {addDockHub, addTaskbarHub} from './src/prefs/panelSettingsHubs.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
+import {ThemedSettings} from './src/prefs/themedSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -40,10 +41,16 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         window._settings = createSettings();
         const settings = window._settings;
         const settingsSignalTracker = new SettingsSignalTracker();
+        // The taskbar pages edit the values of the taskbar theme, and the
+        // Dock appearance page those of the Dock theme.
+        const themedSettings = new ThemedSettings(settings);
+        const dockThemedSettings = new ThemedSettings(settings, {keyPrefix: 'dock-'});
         window.connect('close-request', () => {
             window._settingsSearch.destroy();
             window._settingsSearch = null;
             settingsSignalTracker.destroy();
+            themedSettings.destroy();
+            dockThemedSettings.destroy();
         });
         const connectSettings = (object, signal, callback) =>
             settingsSignalTracker.connect(object, signal, callback);
@@ -103,6 +110,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             sizePage: taskbar.size,
             appearancePage: taskbar.appearance,
             settings,
+            themedSettings,
             connectSettings,
             createSettings,
             blurMyShellPanelBlurEnabled,
@@ -122,6 +130,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             sizePage: dock.size,
             appearancePage: dock.appearance,
             settings,
+            themedSettings: dockThemedSettings,
             connectSettings,
             createSettings,
             blurMyShellPanelBlurEnabled,
@@ -131,9 +140,13 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             dockAppearance.syncTransparency,
             dockAppearance.syncCustomColor
         );
-        for (const appearancePage of [taskbar.appearance, dock.appearance]) {
+        for (const [appearancePage, pageThemedSettings] of [
+            [taskbar.appearance, themedSettings],
+            [dock.appearance, dockThemedSettings],
+        ]) {
             blurMyShell.addPopupSync(addPopupAppearanceGroup(
                 appearancePage, settings, connectSettings, {
+                    themedSettings: pageThemedSettings,
                     blurMyShellPopupBlurEnabled: blurMyShell.blurMyShellPopupBlurEnabled,
                 }));
         }
@@ -171,12 +184,14 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             window,
             page: taskbar.folders,
             settings,
+            themedSettings,
             connectSettings,
         });
         addApplicationFoldersPage({
             window,
             page: dock.folders,
             settings,
+            themedSettings,
             connectSettings,
         });
 

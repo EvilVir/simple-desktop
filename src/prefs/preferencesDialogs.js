@@ -13,6 +13,7 @@ import {
     isDefaultPanelWithoutDock,
     PANEL_PROFILE_STATE_KEYS,
 } from '../shared/panelModeProfiles.js';
+import {THEMED_VALUES_MIGRATED_KEY} from '../shared/themedKeys.js';
 
 export const SETTINGS_BATCH_SIZE = 255;
 
@@ -43,6 +44,7 @@ export function confirmReset(window, createSettings) {
             'taskbar-app-folders',
             'notification-badge-hidden-apps',
             'panel-profile-transition',
+            THEMED_VALUES_MIGRATED_KEY,
         ]);
         const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);
         const storesUserValue = key =>

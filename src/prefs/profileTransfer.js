@@ -14,6 +14,7 @@ import {
     POPUP_STYLE_FIELDS,
     POPUP_STYLE_SCOPES,
 } from '../shared/popupStyleSettings.js';
+import {withThemedImportValues} from '../shared/themedKeys.js';
 import {SETTINGS_BATCH_SIZE} from './preferencesDialogs.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -110,7 +111,7 @@ function parseProfile(contents, settings) {
 
         values.push([key, value]);
     }
-    return withFolderPopupStyleOverride(settings, values);
+    return withThemedImportValues(settings, withFolderPopupStyleOverride(settings, values));
 }
 
 // Profiles saved before the Menus and Popups style have no folder popup

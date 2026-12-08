@@ -231,35 +231,31 @@ export function addCustomColorRows(group, settings, connectSettings, {
     };
 }
 
-export function addBordersGroup(page, settings, connectSettings, {keyPrefix, subtitle}) {
+// The rows edit the border of the active theme.
+export function addBordersGroup(page, themedSettings, connectSettings, {keyPrefix, subtitle}) {
     const group = page.addGroup({
         title: _('Borders'),
-        description: _('Choose whether to show a border in light and dark themes, and its color and transparency'),
+        description: _('Choose whether to show a border in the current theme, and its color and transparency'),
     });
-    for (const [title, infix] of [
-        [_('Show Border in Dark Mode'), ''],
-        [_('Show Border in Light Mode'), 'light-'],
-    ]) {
-        const expander = createSwitchExpanderRow(settings, {
-            title,
-            subtitle,
-            getKey: () => `${keyPrefix}panel-border-${infix}enabled`,
-        }, connectSettings);
-        group.add(expander);
-        const rows = {add: row => expander.add_row(row)};
-        addColorRow(rows, settings, {
-            key: `${keyPrefix}panel-border-${infix}color`,
-            title: _('Border Color'),
-        }, connectSettings);
-        addSliderRow(rows, settings, {
-            key: `${keyPrefix}panel-border-${infix}transparency`,
-            unit: '%',
-            title: _('Border Transparency'),
-            subtitle: _('0% is opaque and 100% is fully transparent'),
-            lower: 0,
-            upper: 100,
-        }, connectSettings);
-    }
+    const expander = createSwitchExpanderRow(themedSettings, {
+        title: _('Show Border'),
+        subtitle,
+        getKey: () => `${keyPrefix}panel-border-enabled`,
+    }, connectSettings);
+    group.add(expander);
+    const rows = {add: row => expander.add_row(row)};
+    addColorRow(rows, themedSettings, {
+        key: `${keyPrefix}panel-border-color`,
+        title: _('Border Color'),
+    }, connectSettings);
+    addSliderRow(rows, themedSettings, {
+        key: `${keyPrefix}panel-border-transparency`,
+        unit: '%',
+        title: _('Border Transparency'),
+        subtitle: _('0% is opaque and 100% is fully transparent'),
+        lower: 0,
+        upper: 100,
+    }, connectSettings);
     return group;
 }
 

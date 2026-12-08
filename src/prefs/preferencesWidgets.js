@@ -11,6 +11,7 @@ import Pango from 'gi://Pango';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
+import {ThemedSettings} from './themedSettings.js';
 
 function createPreferencesDialogContent(dialog, cleanup) {
     const signalTracker = new SettingsSignalTracker();
@@ -56,6 +57,8 @@ function createPreferencesDialogContent(dialog, cleanup) {
         signalTracker.destroy();
         if (cleanup)
             cleanup();
+        dialog._themedSettings?.destroy();
+        dialog._themedSettings = null;
         dialog._settings = null;
     };
     const closeRequestId = dialog.connect('close-request', releaseSettings);
@@ -115,12 +118,17 @@ export function createPreferencesDialogButton(
     setButtonIcon(button, 'emblem-system-symbolic');
     button.add_css_class('flat');
     button.add_css_class('circular');
-    button._settingsSearchCreateDialog = parent =>
-        new DialogClass({
-            settings,
+    // An options dialog shows and edits the values of the active theme.
+    button._settingsSearchCreateDialog = parent => {
+        const themedSettings = new ThemedSettings(settings);
+        const dialog = new DialogClass({
+            settings: themedSettings,
             parent,
             ...dialogOptions,
         });
+        dialog._themedSettings = themedSettings;
+        return dialog;
+    };
     button.connect('clicked', () => {
         const dialog = button._settingsSearchCreateDialog(button.get_root());
         dialog.present();

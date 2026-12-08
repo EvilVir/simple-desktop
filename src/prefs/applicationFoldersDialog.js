@@ -290,7 +290,8 @@ class FolderListGroup {
     }
 }
 
-export function addApplicationFoldersPage({window, page, settings, connectSettings}) {
+// The appearance rows edit the values of the active theme.
+export function addApplicationFoldersPage({window, page, settings, themedSettings, connectSettings}) {
     const addGroup = params => page.addGroup(params);
 
     new FolderListGroup({
@@ -548,7 +549,7 @@ export function addApplicationFoldersPage({window, page, settings, connectSettin
     const appearanceGroup = addGroup({
         title: _('Popup Appearance'),
     });
-    addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
+    addPopupStyleOverrideRows(appearanceGroup, themedSettings, connectSettings,
         POPUP_STYLE_SCOPES.folderPopup, {
             override: _('Give the folder popup its own background, border and blur'),
             transparency: _('How see-through the folder popup is'),
@@ -653,7 +654,7 @@ export function addApplicationFoldersPage({window, page, settings, connectSettin
     resetButton.add_css_class('destructive-action');
     resetButton.connect('clicked', () => {
         for (const key of APPLICATION_FOLDER_SETTINGS)
-            settings.reset(key);
+            themedSettings.reset(key);
     });
     resetRow.add_suffix(resetButton);
     resetRow.activatable_widget = resetButton;
