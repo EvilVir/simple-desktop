@@ -10,10 +10,12 @@ import {IconDominantColorCache} from './iconDominantColor.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
     highlightLayerOpacity,
+    highlightTheme,
 } from '../shared/classicHighlightSettings.js';
 import {
     MAX_RUNNING_INDICATORS,
@@ -435,7 +437,7 @@ export class TaskbarAppearanceController {
             return {
                 styleClass: 'simple-taskbar-classic-hover',
                 style: radius +
-                    customClassicHighlightStyle(this._settings, 'hover', tint),
+                    customClassicHighlightStyle(this._settings, 'hover', tint, {renderScale}),
             };
         }
 
@@ -450,35 +452,31 @@ export class TaskbarAppearanceController {
         };
     }
 
-    _syncGlassHighlightState(item) {
+    _syncGlassHighlightState(item, geometryStyle, theme) {
+        const settings = this._settings;
+        const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const hovered = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover'));
-        const hoverEnabled = this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
-        );
-        const focusShown = item._taskbarFocused &&
-            !item._taskbarFocusHighlightHidden &&
-            this._settings.get_boolean(
-                CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled
-            );
-        if (hovered && !hoverEnabled && !focusShown) {
-            item._taskbarGlass.opacity = 0;
-            return;
-        }
-
-        let opacity = 255;
-        if (item._taskbarButton.pressed) {
-            opacity = highlightLayerOpacity(
-                this._settings,
-                CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
-            );
-        } else if (hovered && !item._taskbarFocused) {
-            opacity = highlightLayerOpacity(
-                this._settings,
-                CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity
-            );
-        }
-        item._taskbarGlass.opacity = opacity;
+        const hoverEnabled = settings.get_boolean(keys.hoverEnabled);
+        const focusShown = item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
+            settings.get_boolean(keys.focusEnabled);
+        const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
+        const strengthKey = pressed ? keys.pressedOpacity
+            : focusShown ? keys.glassFocusOpacity : hovered ? keys.hoverOpacity : null;
+        const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
+        const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
+        item._taskbarGlass.set_style(geometryStyle + customGlassHighlightStyle(settings, {
+            hovered: hovered && (hoverEnabled || focusShown),
+            focused: focusShown,
+            pressed: pressed && (hoverEnabled || focusShown),
+            strength: strengthKey ? settings.get_int(strengthKey) : 100,
+            theme,
+            tintOpacity: 0.1,
+            useCustom: !useDominant,
+        }, tint));
+        item._taskbarGlass.opacity = (hovered || pressed) && !hoverEnabled && !focusShown
+            ? 0
+            : strengthKey ? highlightLayerOpacity(settings, strengthKey) : 255;
     }
 
     syncClassicHighlight(item) {
@@ -499,6 +497,8 @@ export class TaskbarAppearanceController {
             'windows-xp-theme-enabled'
         );
         const enabled = classic && !windowsXpTheme;
+        const theme = highlightTheme(item);
+        item._taskbarHighlightTheme = theme;
         for (const actor of [
             item._taskbarGlass,
             item._taskbarGlassTexture,
@@ -519,55 +519,39 @@ export class TaskbarAppearanceController {
         const radius = this._settings.get_int(
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * renderScale;
-        item._taskbarGlass.set_style(
-            `border-radius: ${radius}px;border-width: ${renderScale}px;` +
-            (enabled ? '' : this._glassColorStyle(item))
-        );
+        const radiusStyle = `border-radius: ${radius}px;`;
+        const glassStyle = radiusStyle + `border-width: ${renderScale}px;`;
         if (!enabled) {
-            this._syncGlassHighlightState(item);
+            this._syncGlassHighlightState(item, glassStyle, theme);
             return;
         }
 
-        const radiusStyle = `border-radius: ${radius}px;`;
-        const pressed = item._taskbarButton.pressed;
-        item._taskbarClassicHover.set_style(
-            `${customClassicHighlightStyle(
-                this._settings,
-                pressed ? 'pressed' : 'hover'
-            )}${radiusStyle}`
-        );
-        setStylePseudoClass(item._taskbarClassicHover, 'active', pressed);
-        const focusEnabled = this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled
-        );
-        if (focusEnabled) {
-            item._taskbarClassicFocus.set_style(
-                `${this._classicFocusColorStyle(item)}${radiusStyle}`
-            );
-        }
-
+        item._taskbarGlass.set_style(glassStyle);
+        const settings = this._settings;
+        const keys = CLASSIC_HIGHLIGHT_SETTINGS;
+        const light = theme === HIGHLIGHT_THEME.LIGHT;
+        const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
         const hovered = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover'));
-        const hoverEnabled = this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
-        );
-        item._taskbarClassicHover.opacity = hoverEnabled &&
-            (hovered || pressed)
-            ? highlightLayerOpacity(
-                this._settings,
-                pressed
-                    ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
-                    : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity
-            )
-            : 0;
-        const focused = item._taskbarFocused && focusEnabled &&
-            !item._taskbarFocusHighlightHidden;
-        item._taskbarClassicFocus.opacity = focused
-            ? Math.round(
-                this._settings.get_int(
-                    CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity
-                ) * 2.55
-            )
+        const hoverShown = settings.get_boolean(keys.hoverEnabled) && (hovered || pressed);
+        const focusShown = item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
+            settings.get_boolean(keys.focusEnabled);
+        const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
+        setStylePseudoClass(item._taskbarClassicHover, 'active', pressed);
+        item._taskbarClassicHover.set_style(radiusStyle + (hoverShown
+            ? customClassicHighlightStyle(settings, pressed ? 'pressed' : 'hover', null, {
+                strength: settings.get_int(hoverKey), light, renderScale,
+            })
+            : ''));
+        item._taskbarClassicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey) : 0;
+        const tint = focusShown && settings.get_boolean(keys.focusDominant)
+            ? this._iconColors.getColor(this._colorSourceApp(item))
+            : null;
+        item._taskbarClassicFocus.set_style(radiusStyle + (focusShown
+            ? customClassicHighlightStyle(settings, 'focus', tint, {light, renderScale})
+            : ''));
+        item._taskbarClassicFocus.opacity = focusShown
+            ? highlightLayerOpacity(settings, keys.focusOpacity)
             : 0;
     }
 
@@ -625,28 +609,6 @@ export class TaskbarAppearanceController {
         return app._simpleTaskbarAppFolder
             ? app.getMemberApps()[0] ?? app
             : app;
-    }
-
-    _glassColorStyle(item) {
-        return customGlassHighlightStyle(this._settings, {
-            hovered: !item._taskbarHoverHighlightHidden &&
-                (item.hover || item.has_style_pseudo_class('hover')),
-            focused: item.has_style_class_name('focused') &&
-                !item._taskbarFocusHighlightHidden,
-            pressed: item._taskbarButton.pressed,
-        });
-    }
-
-    _classicFocusColorStyle(item) {
-        if (this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.focusDominant
-        )) {
-            const color = this._iconColors.getColor(this._colorSourceApp(item));
-            if (color)
-                return `background-color: ${color};`;
-        }
-
-        return customClassicHighlightStyle(this._settings, 'focus');
     }
 
     syncIndicatorVisibility(item) {

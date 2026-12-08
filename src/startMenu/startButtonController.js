@@ -35,11 +35,13 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlightStyle,
     customGlassHighlightStyle,
     highlightLayerOpacity,
+    highlightTheme,
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
 import {
@@ -155,6 +157,7 @@ export class StartButtonController {
             visible: false,
         });
         this._highlightRenderScale = 1;
+        this._highlightTheme = null;
         this._highlightHost = new St.Widget({
             layout_manager: new Clutter.FixedLayout(),
             reactive: false,
@@ -199,6 +202,10 @@ export class StartButtonController {
             'notify::pressed', () => this._syncClassicHighlight(),
             'notify::checked', () => this._syncClassicHighlight(),
             'notify::pseudo-class', () => this._syncClassicHighlight(),
+            'style-changed', () => {
+                if (this._highlightTheme !== highlightTheme(this.actor))
+                    this._syncClassicHighlight();
+            },
             this
         );
         this._syncWindowsXpStartButton();
@@ -283,6 +290,7 @@ export class StartButtonController {
         this._separatorVertical = null;
         this._hover = null;
         this._classicHover = null;
+        this._highlightTheme = null;
         this._highlightHost = null;
         this._contentContainer = null;
         this._content = null;
@@ -753,10 +761,18 @@ export class StartButtonController {
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * this._highlightRenderScale;
         const pressed = this.actor.pressed || this.actor.checked;
+        const opacityKey = pressed
+            ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
+            : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity;
+        const strength = this._settings.get_int(opacityKey);
+        const theme = highlightTheme(this.actor);
+        this._highlightTheme = theme;
         this._classicHover.set_style(
             `${customClassicHighlightStyle(
                 this._settings,
-                pressed ? 'pressed' : 'hover'
+                pressed ? 'pressed' : 'hover',
+                null,
+                {strength, light: theme === HIGHLIGHT_THEME.LIGHT, renderScale: this._highlightRenderScale}
             )}border-radius: ${radius}px;`
         );
         setStylePseudoClass(this._classicHover, 'active', pressed);
@@ -772,14 +788,12 @@ export class StartButtonController {
                 hovered,
                 focused: false,
                 pressed,
+                strength,
+                theme,
+                panelButton: true,
             }))
         );
-        const activeOpacity = highlightLayerOpacity(
-            this._settings,
-            pressed
-                ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
-                : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity
-        );
+        const activeOpacity = highlightLayerOpacity(this._settings, opacityKey);
         this._hover.opacity = hovered || pressed
             ? hoverEnabled ? activeOpacity : 0
             : 255;

@@ -16,10 +16,14 @@ import {
     NOTIFICATION_BADGE_SETTING_KEYS,
 } from '../shared/iconOverlaySettings.js';
 import {
+    addColorRow,
     addComboRow,
+    addFontRow,
     createPreferencesDialogButton,
+    createSwitchExpanderRow,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
+import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 
 export function createNotificationBadgeOptionsButton(settings) {
@@ -38,10 +42,11 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
             parent,
             title: _('Notification Badge Options'),
             width: 640,
-            height: 560,
+            height: 650,
         });
 
         const {addGroup, connectSettings} = this._dialogContent;
+        const keys = NOTIFICATION_BADGE_SETTINGS;
 
         const sizeGroup = addGroup({
             title: _('Size'),
@@ -62,6 +67,19 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
+        const fontSizeExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Font Size'),
+            getKey: () => keys.customFontSizeEnabled,
+        }, connectSettings);
+        sizeGroup.add(fontSizeExpander);
+        addSliderRow({add: row => fontSizeExpander.add_row(row)}, settings, {
+            key: keys.fontSize,
+            title: _('Font Size'),
+            subtitle: _('Font size in pixels at 100% badge size'),
+            lower: 5,
+            upper: 32,
+        }, connectSettings);
+
         const positionGroup = addGroup({
             title: _('Position'),
             description: _('Choose which corner of the application icon shows the badge'),
@@ -81,6 +99,68 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
+
+        const backgroundGroup = addGroup({title: _('Background')});
+        addColorRow(backgroundGroup, settings, {
+            key: keys.color,
+            title: _('Background Color'),
+        }, connectSettings);
+        addGradientExpanderRow(backgroundGroup, settings, connectSettings, {
+            enabledKey: keys.gradientEnabled,
+            colorKey: keys.gradientColor,
+            directionKey: keys.gradientDirection,
+            title: _('Use Gradient'),
+            subtitle: _('Blend the background color with a second color'),
+            colorTitle: _('Gradient Color'),
+            directionTitle: _('Gradient Direction'),
+        });
+        addSliderRow(backgroundGroup, settings, {
+            key: keys.transparency,
+            title: _('Background Transparency'),
+            subtitle: _('0% is opaque and 100% is fully transparent'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        const blurExpander = createSwitchExpanderRow(settings, {
+            title: _('Blur Background'),
+            subtitle: _('Visible only while the badge background is translucent'),
+            getKey: () => keys.blurEnabled,
+        }, connectSettings);
+        backgroundGroup.add(blurExpander);
+        addSliderRow({add: row => blurExpander.add_row(row)}, settings, {
+            key: keys.blurRadius,
+            title: _('Blur Radius'),
+            subtitle: _('Higher values blur more'),
+            lower: 1,
+            upper: 100,
+        }, connectSettings);
+
+        const borderGroup = addGroup({title: _('Border')});
+        const borderExpander = createSwitchExpanderRow(settings, {
+            title: _('Show Border'),
+            getKey: () => keys.borderEnabled,
+        }, connectSettings);
+        borderGroup.add(borderExpander);
+        addColorRow({add: row => borderExpander.add_row(row)}, settings, {
+            key: keys.borderColor,
+            title: _('Border Color'),
+        }, connectSettings);
+
+        const textGroup = addGroup({title: _('Text')});
+        addColorRow(textGroup, settings, {
+            key: keys.textColor,
+            title: _('Text Color'),
+        }, connectSettings);
+        const fontExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Font'),
+            getKey: () => keys.customFontEnabled,
+        }, connectSettings);
+        textGroup.add(fontExpander);
+        addFontRow({add: row => fontExpander.add_row(row)}, settings, {
+            key: keys.font,
+            title: _('Font Face'),
+        }, connectSettings);
 
         const hiddenGroup = addGroup({
             title: _('Hidden Applications'),

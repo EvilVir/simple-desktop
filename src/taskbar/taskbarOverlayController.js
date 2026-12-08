@@ -2,7 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import Pango from 'gi://Pango';
 
+import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {
     hoverRenderScale,
     iconRenderScale,
@@ -41,6 +44,63 @@ const PROGRESS_BAR_BORDER_WIDTH = 1;
 const PROGRESS_BAR_BOTTOM_GAP_RATIO = 0.08;
 const PROGRESS_BAR_MINIMUM_BOTTOM_GAP = 1;
 const PROGRESS_BAR_SIDE_GAP_RATIO = 0.2;
+
+function badgeFontStyle(description) {
+    const font = Pango.FontDescription.from_string(description);
+    const fields = font.get_set_fields();
+    let style = '';
+    if (fields & Pango.FontMask.FAMILY) {
+        const family = font.get_family().replace(/[\r\n\f]/g, ' ').replace(/["\\]/g, '\\$&');
+        style += `font-family: "${family}";`;
+    }
+    if (fields & Pango.FontMask.WEIGHT) {
+        const weight = Math.clamp(Math.round(font.get_weight() / 100) * 100, 100, 900);
+        style += `font-weight: ${weight};`;
+    }
+    if (fields & Pango.FontMask.STYLE) {
+        const face = font.get_style();
+        const value = face === Pango.Style.ITALIC ? 'italic' : face === Pango.Style.OBLIQUE ? 'oblique' : 'normal';
+        style += `font-style: ${value};`;
+    }
+    return style;
+}
+
+function badgeColor(text, opacity = 1) {
+    const [parsed, color] = Cogl.Color.from_string(text);
+    return parsed
+        ? `rgba(${color.red}, ${color.green}, ${color.blue}, ${(color.alpha / 255 * opacity).toFixed(3)})`
+        : '';
+}
+
+function badgeAppearanceStyle(settings, renderScale) {
+    const keys = NOTIFICATION_BADGE_SETTINGS;
+    const opacity = 1 - settings.get_int(keys.transparency) / 100;
+    const colorText = settings.get_string(keys.color);
+    const textColor = settings.get_string(keys.textColor);
+    const shadow = `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * opacity).toFixed(3)});`;
+    if (
+        !settings.get_boolean(keys.gradientEnabled) &&
+        !settings.get_boolean(keys.borderEnabled) &&
+        opacity === 1 &&
+        colorText.toLowerCase() === '#e01b24' &&
+        textColor.toLowerCase() === '#ffffff'
+    )
+        return shadow;
+    const color = badgeColor(colorText, opacity) || badgeColor('#e01b24', opacity);
+    const gradient = settings.get_boolean(keys.gradientEnabled)
+        ? badgeColor(settings.get_string(keys.gradientColor), opacity)
+        : '';
+    const border = settings.get_boolean(keys.borderEnabled) ? badgeColor(settings.get_string(keys.borderColor)) : '';
+    const text = badgeColor(textColor);
+    let style = gradient
+        ? gradientBackgroundStyle(settings.get_string(keys.gradientDirection), color, gradient)
+        : `background-color: ${color};`;
+    if (border)
+        style += `border: ${renderScale}px solid ${border};`;
+    if (text)
+        style += `color: ${text};`;
+    return style + shadow;
+}
 
 export class TaskbarOverlayController {
     constructor({
@@ -278,16 +338,15 @@ export class TaskbarOverlayController {
 
     syncNotificationBadgeGeometry(item) {
         const iconSize = this._getIconSize();
-        const badgeScale = this._settings.get_int(NOTIFICATION_BADGE_SETTINGS.size) / 100;
-        const fontSize = Math.max(
-            BADGE_MINIMUM_FONT_SIZE,
-            Math.round(badgeScale * Math.min(
-                iconSize < BADGE_LARGE_FONT_ICON_SIZE
-                    ? BADGE_FONT_SIZE
-                    : BADGE_LARGE_FONT_SIZE,
-                Math.floor(iconSize * BADGE_FONT_SIZE_RATIO)
-            ))
+        const keys = NOTIFICATION_BADGE_SETTINGS;
+        const badgeScale = this._settings.get_int(keys.size) / 100;
+        const customSize = this._settings.get_boolean(keys.customFontSizeEnabled);
+        const customFont = this._settings.get_boolean(keys.customFontEnabled);
+        const baseFontSize = customSize ? this._settings.get_int(keys.fontSize) : Math.min(
+            iconSize < BADGE_LARGE_FONT_ICON_SIZE ? BADGE_FONT_SIZE : BADGE_LARGE_FONT_SIZE,
+            Math.floor(iconSize * BADGE_FONT_SIZE_RATIO)
         );
+        const fontSize = Math.max(BADGE_MINIMUM_FONT_SIZE, Math.round(badgeScale * baseFontSize));
         const horizontalPadding = Math.max(
             BADGE_MINIMUM_PADDING,
             Math.round(badgeScale * Math.min(
@@ -339,7 +398,10 @@ export class TaskbarOverlayController {
             }, this);
             return;
         }
-        item._taskbarNotificationBadge.set_style(`font-size: ${fontSize * renderScale}px;`);
+        let fontStyle = `font-size: ${fontSize * renderScale}px;`;
+        if (customFont)
+            fontStyle += badgeFontStyle(this._settings.get_string(keys.font));
+        item._taskbarNotificationBadge.set_style(fontStyle);
         badgeLabel.ensure_style();
         const [, labelWidth] = badgeLabel.get_preferred_width(-1);
         const [, labelHeight] = badgeLabel.get_preferred_height(-1);
@@ -352,12 +414,16 @@ export class TaskbarOverlayController {
             Math.ceil(labelHeight)
         );
         const circleExtent = circleSize + (circleSize - circleWidth) % 2;
+        const padding = singleDigit ? 0 : horizontalPadding * renderScale;
+        const pillWidth = customFont || customSize
+            ? Math.ceil(labelHeight)
+            : 0;
         item._taskbarNotificationBadge.set_style(
-            `font-size: ${fontSize * renderScale}px;` +
-            `min-width: ${singleDigit ? circleExtent : 0}px;` +
+            fontStyle +
+            `min-width: ${singleDigit ? circleExtent : pillWidth}px;` +
             `min-height: ${singleDigit ? circleExtent : 0}px;` +
-            `padding: 0 ${singleDigit ? 0 : horizontalPadding * renderScale}px;` +
-            `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, 0.45);`
+            `padding: 0 ${padding}px;` +
+            badgeAppearanceStyle(this._settings, renderScale)
         );
         const position = this._settings.get_string(NOTIFICATION_BADGE_SETTINGS.position);
         const left = position === NOTIFICATION_BADGE_POSITION.TOP_LEFT ||
