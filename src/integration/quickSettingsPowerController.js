@@ -28,6 +28,8 @@ export class QuickSettingsPowerController {
             this._sync.bind(this),
             `changed::${START_BUTTON_LOCATION_KEY}`,
             this._sync.bind(this),
+            'changed::system-menu-hidden-items',
+            this._sync.bind(this),
             this
         );
         const grid = this._quickSettings.menu._grid;
@@ -64,7 +66,7 @@ export class QuickSettingsPowerController {
         this._setSystemIndicator(systemIndicator);
         this._setShutdownItem(this._findShutdownItem());
         if (this._shutdownItem) {
-            if (this._shouldReplacePowerMenu()) {
+            if (this._shouldHideShutdown()) {
                 this._shutdownItem.menu.close();
                 this._shutdownItem.hide();
             } else {
@@ -94,7 +96,7 @@ export class QuickSettingsPowerController {
         this._shutdownVisibilityId = item.connect(
             'notify::visible',
             () => {
-                if (this._shouldReplacePowerMenu() && item.visible)
+                if (this._shouldHideShutdown() && item.visible)
                     item.hide();
             }
         );
@@ -149,5 +151,10 @@ export class QuickSettingsPowerController {
             'start-menu-power-options-enabled'
         );
         return powerOptionsEnabled && startMenuAvailable(this._settings);
+    }
+
+    _shouldHideShutdown() {
+        return this._shouldReplacePowerMenu() ||
+            this._settings.get_strv('system-menu-hidden-items').includes('shutdown');
     }
 }

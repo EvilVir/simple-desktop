@@ -262,20 +262,25 @@ export function createPanelOrderRow(settings, {
     positionState = null,
     title,
     subtitle = '',
-    choices,
+    choices = null,
     fixedPosition = null,
     visibleKey = null,
     visibleState = null,
     optionsButton = null,
 }, connectSettings) {
     let currentChoices = choices;
-    const positionDropDown = new Gtk.DropDown({
-        model: createChoiceModel(currentChoices),
-        tooltip_text: _('Item Position'),
-        valign: Gtk.Align.CENTER,
-    });
+    const positionDropDown = choices
+        ? new Gtk.DropDown({
+            model: createChoiceModel(currentChoices),
+            tooltip_text: _('Item Position'),
+            valign: Gtk.Align.CENTER,
+        })
+        : null;
     let syncingPosition = false;
     const syncPosition = value => {
+        if (!positionDropDown)
+            return;
+
         const index = currentChoices.findIndex(
             choice => choice.value === value
         );
@@ -287,6 +292,9 @@ export function createPanelOrderRow(settings, {
         syncingPosition = false;
     };
     const setChoices = availableChoices => {
+        if (!positionDropDown)
+            return;
+
         currentChoices = availableChoices;
         syncingPosition = true;
         positionDropDown.set_model(createChoiceModel(currentChoices));
@@ -300,7 +308,7 @@ export function createPanelOrderRow(settings, {
     if (fixedPosition) {
         syncPosition(fixedPosition);
         positionDropDown.sensitive = false;
-    } else {
+    } else if (positionDropDown) {
         const position = positionState ?? {
             get: () => settings.get_string(key),
             set: value => settings.set_string(key, value),
@@ -340,8 +348,12 @@ export function createPanelOrderRow(settings, {
         row.add_suffix(optionsButton);
     if (visibleSwitch)
         row.add_suffix(visibleSwitch);
-    row.add_suffix(positionDropDown);
-    row.activatable_widget = positionDropDown;
+    if (positionDropDown) {
+        row.add_suffix(positionDropDown);
+        row.activatable_widget = positionDropDown;
+    } else if (visibleSwitch) {
+        row.activatable_widget = visibleSwitch;
+    }
 
     return {
         row,

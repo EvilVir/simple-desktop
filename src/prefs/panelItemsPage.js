@@ -37,6 +37,7 @@ import {
 } from './showDesktopButtonDialog.js';
 import {createClockOptionsButton} from './clockDialog.js';
 import {createFocusedAppOptionsButton} from './focusedAppDialog.js';
+import {createSystemMenuOptionsButton} from './systemMenuDialog.js';
 import {
     createStartButtonOptionsButton,
 } from './startButtonDialog.js';
@@ -162,15 +163,10 @@ export function addPanelItemsPage({
     });
     panelGroup.add(modulesExpander);
     const moduleRows = {add: row => modulesExpander.add_row(row)};
-    for (const module of [
-        {key: 'tray-overflow-enabled', ...moduleLabels['tray-overflow']},
-        {
-            key: 'volume-mixer-enabled',
-            title: _('Application Volume Mixer'),
-            subtitle: _('Add per-application volume controls to Quick Settings'),
-        },
-    ])
-        addSwitchRow(moduleRows, settings, module);
+    addSwitchRow(moduleRows, settings, {
+        key: 'tray-overflow-enabled',
+        ...moduleLabels['tray-overflow'],
+    });
     const {row: focusedAppModuleRow} = addSwitchRow(moduleRows, settings, {
         key: 'focused-app-visible',
         ...moduleLabels['focused-app'],
@@ -271,6 +267,7 @@ export function addPanelItemsPage({
         createStartButtonOptionsButton(settings);
     const clockOptionsButton = createClockOptionsButton(settings);
     const focusedAppOptionsButton = createFocusedAppOptionsButton(settings);
+    const systemMenuOptionsButton = createSystemMenuOptionsButton(settings);
     const panelOrderDefinitions = new Map([
         ['left-box', {
             title: _('Left Box'),
@@ -349,6 +346,7 @@ export function addPanelItemsPage({
             title: _('System Menu'),
             subtitle: _('Quick Settings, volume, network, and power'),
             choices: initialPositions,
+            optionsButton: systemMenuOptionsButton,
         }],
         ['clock', {
             key: 'clock-position',
@@ -588,6 +586,9 @@ export function addPanelItemsPage({
             !dynamicTaskbarEnabled(settings) && applicationsAreVisible();
         panelOrderRows.get('system-menu').positionDropDown.sensitive =
             !windowsXpTheme && systemMenuVisibility.get();
+        // The Windows XP theme keeps Quick Settings in the notification area.
+        systemMenuOptionsButton.sensitive =
+            windowsXpTheme || settings.get_boolean('system-menu-visible');
         const clockActive = !windowsXpTheme && settings.get_boolean('clock-visible');
         panelOrderRows.get('clock').positionDropDown.sensitive = clockActive;
         clockOptionsButton.sensitive = clockActive;

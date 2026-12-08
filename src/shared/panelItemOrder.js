@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {
+    DEFAULT_QUICK_SETTINGS_INDICATOR_ORDER,
+    DEFAULT_QUICK_SETTINGS_ITEM_ORDER,
+} from './quickSettingsItems.js';
+
 export const PANEL_BOX_ITEMS = Object.freeze([
     Object.freeze({id: 'left-box', position: 'left'}),
     Object.freeze({id: 'center-box', position: 'center'}),
@@ -60,6 +65,14 @@ export function normalizeItemOrder(order, defaultOrder, leadingItems = []) {
 
 export function normalizeDockItemOrder(order) {
     return normalizeItemOrder(order, DEFAULT_DOCK_ITEM_ORDER);
+}
+
+export function normalizeQuickSettingsItemOrder(order) {
+    return normalizeItemOrder(order, DEFAULT_QUICK_SETTINGS_ITEM_ORDER);
+}
+
+export function normalizeQuickSettingsIndicatorOrder(order) {
+    return normalizeItemOrder(order, DEFAULT_QUICK_SETTINGS_INDICATOR_ORDER);
 }
 
 export function normalizePanelItemOrder(order) {

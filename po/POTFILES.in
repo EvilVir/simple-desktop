@@ -41,6 +41,7 @@ src/prefs/runningIndicatorReserveDialog.js
 src/prefs/showDesktopButtonDialog.js
 src/prefs/startButtonDialog.js
 src/prefs/startMenuPage.js
+src/prefs/systemMenuDialog.js
 src/prefs/taskbarBehaviorGroup.js
 src/prefs/windowPreviewDialog.js
 src/prefs/windowDodgeGroup.js
