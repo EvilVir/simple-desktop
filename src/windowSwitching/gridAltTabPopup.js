@@ -650,6 +650,11 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
         if (!super.show(backward, binding, mask))
             return false;
 
+        // When the modifier was already released, show() has switched and
+        // destroyed the popup, which clears the monitor.
+        if (!this._monitor)
+            return true;
+
         if (this._switcherList.popupBlur) {
             this._blur = new PopupBlurSurface({
                 target: this._switcherList,
