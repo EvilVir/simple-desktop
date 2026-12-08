@@ -91,6 +91,12 @@ const WINDOW_PREVIEW_HIGHLIGHT_BLOCK = {keys: [
     'window-preview-highlight-transparency',
 ]};
 
+const WINDOW_PREVIEW_HIGHLIGHT_BORDER_BLOCK = {keys: [
+    'window-preview-highlight-border-custom-color-enabled',
+    'window-preview-highlight-border-color',
+    'window-preview-highlight-border-transparency',
+]};
+
 const FOLDER_ICON_BLOCK = {keys: [
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
@@ -115,6 +121,7 @@ const SIBLING_BLOCKS = Object.freeze([
         'show-desktop-button-custom-line-color',
     ]},
     WINDOW_PREVIEW_HIGHLIGHT_BLOCK,
+    WINDOW_PREVIEW_HIGHLIGHT_BORDER_BLOCK,
     FOLDER_ICON_BLOCK,
     panelColorBlock(''),
     panelColorBlock('dock-'),
@@ -163,6 +170,7 @@ const DOCK_SECTION_SHARED_KEYS = new Set([
         ...highlightScopeBlocks(HIGHLIGHT_STYLE_SCOPES.folderPopup),
         ...applicationBlocks(''),
         WINDOW_PREVIEW_HIGHLIGHT_BLOCK,
+        WINDOW_PREVIEW_HIGHLIGHT_BORDER_BLOCK,
         FOLDER_ICON_BLOCK,
     ].flatMap(block => block.keys),
 ]);

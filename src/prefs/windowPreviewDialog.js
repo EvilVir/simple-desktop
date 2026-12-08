@@ -26,6 +26,10 @@ import {addHighlightStyleCopyButton, PREVIEW_HIGHLIGHT} from './styleCopyMenu.js
 
 const PREVIEW_HIGHLIGHT_KEYS = SURFACE_KEYS.previewHighlight;
 
+const PREVIEW_HIGHLIGHT_BLUR_KEYS = Object.freeze({
+    enabled: 'window-preview-highlight-blur-enabled',
+    radius: 'window-preview-highlight-blur-radius',
+});
 const WINDOW_PREVIEW_SETTINGS = [
     'show-window-previews-timeout',
     'leave-timeout',
@@ -41,6 +45,7 @@ const WINDOW_PREVIEW_SETTINGS = [
     'window-preview-animation-duration',
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
     ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
+    ...Object.values(PREVIEW_HIGHLIGHT_BLUR_KEYS),
 ];
 
 export function createWindowPreviewOptionsButton(settings) {
@@ -213,6 +218,38 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             lower: 0,
             upper: 100,
             unit: '%',
+        }, connectSettings);
+        const borderExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Highlight Border'),
+            subtitle: _('Use a chosen border color for the highlight'),
+            getKey: () => PREVIEW_HIGHLIGHT_KEYS.borderCustomEnabled,
+        }, connectSettings);
+        highlightRows.add(borderExpander);
+        const borderRows = {add: row => borderExpander.add_row(row)};
+        addColorRow(borderRows, settings, {
+            key: PREVIEW_HIGHLIGHT_KEYS.borderColor,
+            title: _('Border Color'),
+        }, connectSettings);
+        addSliderRow(borderRows, settings, {
+            key: PREVIEW_HIGHLIGHT_KEYS.borderTransparency,
+            title: _('Border Transparency'),
+            subtitle: _('0% is opaque and 100% is fully transparent'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        const blurExpander = createSwitchExpanderRow(settings, {
+            title: _('Blur Highlights'),
+            subtitle: _('Frost the area behind each highlight. Best with a translucent highlight color.'),
+            getKey: () => PREVIEW_HIGHLIGHT_BLUR_KEYS.enabled,
+        }, connectSettings);
+        highlightRows.add(blurExpander);
+        addSliderRow({add: row => blurExpander.add_row(row)}, settings, {
+            key: PREVIEW_HIGHLIGHT_BLUR_KEYS.radius,
+            title: _('Blur Amount'),
+            subtitle: _('Blur strength in pixels'),
+            lower: 1,
+            upper: 100,
         }, connectSettings);
 
         const peekGroup = addGroup({

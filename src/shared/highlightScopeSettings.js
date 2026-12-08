@@ -52,3 +52,39 @@ export class HighlightScopeSettings extends RemappedSettings {
             : [signal];
     }
 }
+
+const PREVIEW_BLUR_KEYS = new Map([
+    ['highlight-blur-enabled', 'window-preview-highlight-blur-enabled'],
+    ['highlight-blur-radius', 'window-preview-highlight-blur-radius'],
+]);
+const PREVIEW_CUSTOM_KEY = 'window-preview-highlight-custom-enabled';
+
+// Settings that read the blur of the window preview highlight while the
+// preview has a custom highlight in the theme getLight names, and the blur
+// of the application icon highlight otherwise.
+export class PreviewHighlightBlurSettings extends RemappedSettings {
+    constructor(settings, getLight) {
+        super(settings);
+        this._getLight = getLight;
+    }
+
+    _settingKey(key) {
+        const own = PREVIEW_BLUR_KEYS.get(key);
+        return own && this._settings.get_boolean(themedKey(PREVIEW_CUSTOM_KEY, this._getLight()))
+            ? own
+            : key;
+    }
+
+    _settingSignal(signal) {
+        return signal;
+    }
+
+    _settingSignals(signal) {
+        const key = signal.startsWith('changed::') ? signal.slice('changed::'.length) : null;
+        const own = key ? PREVIEW_BLUR_KEYS.get(key) : null;
+        return own
+            ? [signal, `changed::${own}`, ...[false, true].map(light =>
+                `changed::${themedKey(PREVIEW_CUSTOM_KEY, light)}`)]
+            : [signal];
+    }
+}

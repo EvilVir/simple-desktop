@@ -85,6 +85,9 @@ export const SURFACE_KEYS = Object.freeze({
         gradientColor: 'window-preview-highlight-gradient-color',
         direction: 'window-preview-highlight-gradient-direction',
         transparency: 'window-preview-highlight-transparency',
+        borderCustomEnabled: 'window-preview-highlight-border-custom-color-enabled',
+        borderColor: 'window-preview-highlight-border-color',
+        borderTransparency: 'window-preview-highlight-border-transparency',
     }),
 });
 

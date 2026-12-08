@@ -400,12 +400,18 @@ const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
 // popup background: the preview color, or else the fill of the custom
 // application icon highlight color. Null keeps the stylesheet look.
 export function previewHighlightStyle(settings, state, light = false) {
-    const surface = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light}) ??
-        customHighlightSurface(settings, light);
+    const own = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light});
+    const surface = own ?? customHighlightSurface(settings, light);
     if (!surface)
         return null;
 
-    return surfaceCss({...surface, border: null}, {scale: PREVIEW_HIGHLIGHT_SCALE[state]});
+    const scale = PREVIEW_HIGHLIGHT_SCALE[state];
+    // The preview item has no border width of its own, so its custom border
+    // is drawn inside it and the window thumbnail does not move.
+    const border = own?.border
+        ? `box-shadow: inset 0 0 0 1px ${cssRgba(withAlpha(own.border, scale))}; `
+        : '';
+    return surfaceCss({...surface, border: null}, {scale}) + border;
 }
 
 // The keys the highlight of a window preview is drawn from.

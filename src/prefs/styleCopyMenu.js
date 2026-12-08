@@ -66,6 +66,11 @@ function highlightStyle(scope) {
                 'gradient-color': keys.gradientColor,
                 'gradient-direction': keys.direction,
                 'transparency': keys.transparency,
+                'border-custom-color-enabled': keys.borderCustomEnabled,
+                'border-color': keys.borderColor,
+                'border-transparency': keys.borderTransparency,
+                'blur-enabled': 'window-preview-highlight-blur-enabled',
+                'blur-radius': 'window-preview-highlight-blur-radius',
             },
             overrideKey: keys.customEnabled,
         };

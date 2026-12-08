@@ -3643,6 +3643,41 @@
       <default>91</default>
       <summary>Percentage of transparency of the highlight of window previews in the light theme</summary>
     </key>
+    <key name="window-preview-highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border (window previews)</summary>
+    </key>
+    <key name="window-preview-highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme (window previews)</summary>
+    </key>
+    <key name="window-preview-highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color (window previews)</summary>
+    </key>
+    <key name="window-preview-highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme (window previews)</summary>
+    </key>
+    <key name="window-preview-highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency (window previews)</summary>
+    </key>
+    <key name="window-preview-highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme (window previews)</summary>
+    </key>
+    <key name="window-preview-highlight-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur the background behind highlights (window previews)</summary>
+    </key>
+    <key name="window-preview-highlight-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Highlight blur radius in pixels (window previews)</summary>
+    </key>
     <key name="popup-style-migrated" type="b">
       <default>false</default>
       <summary>Whether the folder popup style override was set up from earlier settings</summary>

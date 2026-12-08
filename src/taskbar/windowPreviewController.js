@@ -16,10 +16,12 @@ import {
     blurMyShellStylesPopups,
     getPopupBlur,
 } from '../integration/blurMyShellRuntime.js';
+import {HighlightBlur} from '../panel/highlightBlur.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
     openPopupMenu,
@@ -1490,6 +1492,11 @@ export class WindowPreviewController {
             syncHighlight();
         });
         preview.connect('notify::hover', syncHighlight);
+        new HighlightBlur({
+            settings: new PreviewHighlightBlurSettings(this._settings,
+                () => menuActor.has_style_class_name('simple-taskbar-preview-light')),
+            targets: [preview, previewButton],
+        }).enable();
         this._previewHighlights.add(syncHighlight);
         preview.connect('destroy', () => this._previewHighlights?.delete(syncHighlight));
         preview.connect('notify::hover', actor => {

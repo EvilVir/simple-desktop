@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:38+0100\n"
+"POT-Creation-Date: 2026-12-09 00:44+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -416,7 +416,7 @@ msgstr "覆盖“文件夹图标”中设置的样式"
 
 #: src/prefs/applicationFoldersDialog.js:254
 #: src/prefs/applicationFoldersDialog.js:267
-#: src/prefs/windowPreviewDialog.js:146 src/taskbar/taskbarAppFolderMenu.js:23
+#: src/prefs/windowPreviewDialog.js:151 src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
 #: src/integration/systemMenuControls/keyboard.js:134
@@ -586,7 +586,7 @@ msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示
 #: src/prefs/applicationFoldersDialog.js:661
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
-#: src/prefs/windowPreviewDialog.js:147 src/prefs/windowAttentionDialog.js:87
+#: src/prefs/windowPreviewDialog.js:152 src/prefs/windowAttentionDialog.js:87
 #: src/prefs/windowAttentionDialog.js:133
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
@@ -629,7 +629,7 @@ msgstr "背景颜色"
 #: src/prefs/classicHighlightDialog.js:220
 #: src/prefs/highlightOverrideRows.js:58 src/prefs/popupAppearanceGroup.js:33
 #: src/prefs/notificationBadgeDialog.js:103
-#: src/prefs/windowPreviewDialog.js:204
+#: src/prefs/windowPreviewDialog.js:209
 msgid "Use Gradient"
 msgstr "使用渐变"
 
@@ -643,7 +643,7 @@ msgstr "将背景颜色与第二种颜色混合"
 #: src/prefs/classicHighlightDialog.js:222
 #: src/prefs/highlightOverrideRows.js:60 src/prefs/popupAppearanceGroup.js:35
 #: src/prefs/notificationBadgeDialog.js:105
-#: src/prefs/windowPreviewDialog.js:206
+#: src/prefs/windowPreviewDialog.js:211
 msgid "Gradient Color"
 msgstr "渐变颜色"
 
@@ -651,7 +651,7 @@ msgstr "渐变颜色"
 #: src/prefs/classicHighlightDialog.js:223
 #: src/prefs/highlightOverrideRows.js:61 src/prefs/popupAppearanceGroup.js:36
 #: src/prefs/notificationBadgeDialog.js:106
-#: src/prefs/windowPreviewDialog.js:207
+#: src/prefs/windowPreviewDialog.js:212
 msgid "Gradient Direction"
 msgstr "渐变方向"
 
@@ -670,6 +670,7 @@ msgstr "文件夹图标背景的透明程度"
 #: src/prefs/highlightOverrideRows.js:71 src/prefs/panelPreferenceRows.js:268
 #: src/prefs/popupAppearanceGroup.js:98 src/prefs/popupAppearanceGroup.js:171
 #: src/prefs/notificationBadgeDialog.js:138
+#: src/prefs/windowPreviewDialog.js:231
 msgid "Border Color"
 msgstr "边框颜色"
 
@@ -677,6 +678,7 @@ msgstr "边框颜色"
 #: src/prefs/classicHighlightDialog.js:247
 #: src/prefs/highlightOverrideRows.js:73 src/prefs/panelPreferenceRows.js:273
 #: src/prefs/popupAppearanceGroup.js:102 src/prefs/popupAppearanceGroup.js:175
+#: src/prefs/windowPreviewDialog.js:235
 msgid "Border Transparency"
 msgstr "边框透明度"
 
@@ -730,7 +732,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "应用程序相对于面板图标的大小"
 
 #: src/prefs/applicationFoldersDialog.js:615
-#: src/prefs/windowPreviewDialog.js:120
+#: src/prefs/windowPreviewDialog.js:125
 msgid "Distance From Icon"
 msgstr "与图标的距离"
 
@@ -795,7 +797,7 @@ msgid "Popup Animation"
 msgstr "弹出窗口动画"
 
 #: src/prefs/applicationFoldersDialog.js:658
-#: src/prefs/windowPreviewDialog.js:143
+#: src/prefs/windowPreviewDialog.js:148
 msgid "Open and Close Animation"
 msgstr "打开和关闭动画"
 
@@ -804,28 +806,28 @@ msgid "Animation used when the folder popup opens and closes"
 msgstr "文件夹弹出窗口打开和关闭时使用的动画"
 
 #: src/prefs/applicationFoldersDialog.js:662
-#: src/prefs/windowPreviewDialog.js:148
+#: src/prefs/windowPreviewDialog.js:153
 msgid "Fade"
 msgstr "淡入淡出"
 
 #: src/prefs/applicationFoldersDialog.js:663
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowPreviewDialog.js:149 src/prefs/windowAttentionDialog.js:212
+#: src/prefs/windowPreviewDialog.js:154 src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "缩放"
 
 #: src/prefs/applicationFoldersDialog.js:664
-#: src/prefs/windowPreviewDialog.js:150
+#: src/prefs/windowPreviewDialog.js:155
 msgid "Slide"
 msgstr "滑动"
 
 #: src/prefs/applicationFoldersDialog.js:665
-#: src/prefs/windowPreviewDialog.js:151
+#: src/prefs/windowPreviewDialog.js:156
 msgid "Pop"
 msgstr "弹出"
 
 #: src/prefs/applicationFoldersDialog.js:670
-#: src/prefs/windowPreviewDialog.js:156
+#: src/prefs/windowPreviewDialog.js:161
 msgid "Animation Duration"
 msgstr "动画时长"
 
@@ -1722,7 +1724,7 @@ msgstr "沿面板方向的尺寸（像素）"
 
 #: src/prefs/classicHighlightDialog.js:201
 #: src/prefs/classicHighlightDialog.js:213
-#: src/prefs/highlightOverrideRows.js:51 src/prefs/windowPreviewDialog.js:197
+#: src/prefs/highlightOverrideRows.js:51 src/prefs/windowPreviewDialog.js:202
 msgid "Highlight Color"
 msgstr "高亮颜色"
 
@@ -1743,26 +1745,26 @@ msgid ""
 msgstr "使用选定的颜色，而不是浅色或深色的主题颜色，绘制方式与弹出窗口背景相同"
 
 #: src/prefs/classicHighlightDialog.js:221
-#: src/prefs/highlightOverrideRows.js:59 src/prefs/windowPreviewDialog.js:205
+#: src/prefs/highlightOverrideRows.js:59 src/prefs/windowPreviewDialog.js:210
 msgid "Blend the highlight color with a second color"
 msgstr "将高亮颜色与第二种颜色混合"
 
 #: src/prefs/classicHighlightDialog.js:227
-#: src/prefs/highlightOverrideRows.js:63 src/prefs/windowPreviewDialog.js:211
+#: src/prefs/highlightOverrideRows.js:63 src/prefs/windowPreviewDialog.js:216
 msgid "Highlight Transparency"
 msgstr "高亮透明度"
 
-#: src/prefs/classicHighlightDialog.js:228 src/prefs/windowPreviewDialog.js:212
+#: src/prefs/classicHighlightDialog.js:228 src/prefs/windowPreviewDialog.js:217
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr "按此数值降低所选颜色的不透明度，与弹出窗口一致"
 
 #: src/prefs/classicHighlightDialog.js:235
-#: src/prefs/highlightOverrideRows.js:65
+#: src/prefs/highlightOverrideRows.js:65 src/prefs/windowPreviewDialog.js:223
 msgid "Custom Highlight Border"
 msgstr "自定义高亮边框"
 
 #: src/prefs/classicHighlightDialog.js:236
-#: src/prefs/highlightOverrideRows.js:66
+#: src/prefs/highlightOverrideRows.js:66 src/prefs/windowPreviewDialog.js:224
 msgid "Use a chosen border color for the highlight"
 msgstr "为高亮使用所选的边框颜色"
 
@@ -1772,7 +1774,7 @@ msgstr "为高亮使用所选的边框颜色"
 #: src/prefs/panelPreferenceRows.js:60 src/prefs/panelPreferenceRows.js:274
 #: src/prefs/popupAppearanceGroup.js:94 src/prefs/popupAppearanceGroup.js:103
 #: src/prefs/notificationBadgeDialog.js:111
-#: src/prefs/windowAttentionDialog.js:112
+#: src/prefs/windowPreviewDialog.js:236 src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0% 为不透明，100% 为完全透明"
 
@@ -1785,12 +1787,12 @@ msgid "Blur the background behind the hover and focus highlights"
 msgstr "模糊悬停和焦点高亮后面的背景"
 
 #: src/prefs/classicHighlightDialog.js:259
-#: src/prefs/highlightOverrideRows.js:75
+#: src/prefs/highlightOverrideRows.js:75 src/prefs/windowPreviewDialog.js:242
 msgid "Blur Highlights"
 msgstr "模糊高亮"
 
 #: src/prefs/classicHighlightDialog.js:260
-#: src/prefs/highlightOverrideRows.js:76
+#: src/prefs/highlightOverrideRows.js:76 src/prefs/windowPreviewDialog.js:243
 msgid ""
 "Frost the area behind each highlight. Best with a translucent highlight "
 "color."
@@ -2035,7 +2037,7 @@ msgstr "通知列表和媒体控制"
 msgid "Column"
 msgstr "所在列"
 
-#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:134
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:139
 msgid "Media Controls"
 msgstr "媒体控制"
 
@@ -2213,11 +2215,12 @@ msgid "Override Icon Highlight"
 msgstr "覆盖图标高亮"
 
 #: src/prefs/highlightOverrideRows.js:81 src/prefs/panelPreferenceRows.js:129
-#: src/prefs/popupAppearanceGroup.js:63
+#: src/prefs/popupAppearanceGroup.js:63 src/prefs/windowPreviewDialog.js:249
 msgid "Blur Amount"
 msgstr "模糊程度"
 
 #: src/prefs/highlightOverrideRows.js:82 src/prefs/popupAppearanceGroup.js:64
+#: src/prefs/windowPreviewDialog.js:250
 msgid "Blur strength in pixels"
 msgstr "模糊强度（像素）"
 
@@ -3180,7 +3183,7 @@ msgstr "在任务栏、Dock、窗口预览、音量图标和快速设置滑块�
 msgid "Change Volume"
 msgstr "更改音量"
 
-#: src/prefs/popupAppearanceGroup.js:77 src/prefs/styleCopyMenu.js:89
+#: src/prefs/popupAppearanceGroup.js:77 src/prefs/styleCopyMenu.js:94
 msgid "Menus and Popups"
 msgstr "菜单和弹出窗口"
 
@@ -4161,7 +4164,7 @@ msgstr "选择开始菜单后方模糊的内容"
 msgid "Hover highlight of the Start button"
 msgstr "开始按钮的悬停高亮"
 
-#: src/prefs/startButtonDialog.js:107
+#: src/prefs/startButtonDialog.js:111
 msgid "Give the Start button its own hover highlight"
 msgstr "为开始按钮使用独立的悬停高亮"
 
@@ -4516,19 +4519,19 @@ msgstr "文件夹菜单按钮高亮"
 msgid "Window Preview Highlight"
 msgstr "窗口预览高亮"
 
-#: src/prefs/styleCopyMenu.js:91 src/prefs/styleCopyMenu.js:109
+#: src/prefs/styleCopyMenu.js:96 src/prefs/styleCopyMenu.js:114
 msgid "This Style in the Dark Theme"
 msgstr "此样式的深色主题版本"
 
-#: src/prefs/styleCopyMenu.js:91 src/prefs/styleCopyMenu.js:109
+#: src/prefs/styleCopyMenu.js:96 src/prefs/styleCopyMenu.js:114
 msgid "This Style in the Light Theme"
 msgstr "此样式的浅色主题版本"
 
-#: src/prefs/styleCopyMenu.js:105
+#: src/prefs/styleCopyMenu.js:110
 msgid "Application Icon Highlight"
 msgstr "应用图标高亮"
 
-#: src/prefs/styleCopyMenu.js:135
+#: src/prefs/styleCopyMenu.js:141
 msgid "Copy another style"
 msgstr "复制其他样式"
 
@@ -4991,154 +4994,154 @@ msgstr "在次要显示器上显示时钟"
 msgid "Show the desktop button on secondary monitors"
 msgstr "在次要显示器上显示“显示桌面”按钮"
 
-#: src/prefs/windowPreviewDialog.js:49 src/prefs/windowPreviewDialog.js:60
+#: src/prefs/windowPreviewDialog.js:54 src/prefs/windowPreviewDialog.js:65
 msgid "Window Preview Options"
 msgstr "窗口预览选项"
 
-#: src/prefs/windowPreviewDialog.js:68
+#: src/prefs/windowPreviewDialog.js:73
 msgid "Preview Timing"
 msgstr "预览计时"
 
-#: src/prefs/windowPreviewDialog.js:69
+#: src/prefs/windowPreviewDialog.js:74
 msgid "Control when previews open and close"
 msgstr "控制预览何时打开和关闭"
 
-#: src/prefs/windowPreviewDialog.js:77
+#: src/prefs/windowPreviewDialog.js:82
 msgid "Time Before Showing"
 msgstr "显示前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:78
+#: src/prefs/windowPreviewDialog.js:83
 msgid "Delay in milliseconds before opening a preview"
 msgstr "打开预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:91
+#: src/prefs/windowPreviewDialog.js:96
 msgid "Time Before Hiding"
 msgstr "隐藏前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:92
+#: src/prefs/windowPreviewDialog.js:97
 msgid "Delay in milliseconds before closing a preview"
 msgstr "关闭预览前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:101
+#: src/prefs/windowPreviewDialog.js:106
 msgid "Preview Box"
 msgstr "预览框"
 
-#: src/prefs/windowPreviewDialog.js:105
+#: src/prefs/windowPreviewDialog.js:110
 msgid "Enhanced"
 msgstr "增强样式"
 
-#: src/prefs/windowPreviewDialog.js:106
+#: src/prefs/windowPreviewDialog.js:111
 msgid "Use a more spacious style for the preview box"
 msgstr "为预览框使用更宽松的布局"
 
-#: src/prefs/windowPreviewDialog.js:109
+#: src/prefs/windowPreviewDialog.js:114
 msgid "Custom Preview Distance"
 msgstr "自定义预览距离"
 
-#: src/prefs/windowPreviewDialog.js:110
+#: src/prefs/windowPreviewDialog.js:115
 msgid "Measure the distance of the preview from the icon"
 msgstr "从图标开始测量预览的距离"
 
-#: src/prefs/windowPreviewDialog.js:121
+#: src/prefs/windowPreviewDialog.js:126
 msgid "Negative values tuck the preview under the icons"
 msgstr "负值会将预览移到图标下方"
 
-#: src/prefs/windowPreviewDialog.js:129
+#: src/prefs/windowPreviewDialog.js:134
 msgid "Middle-Click Closes the Window"
 msgstr "中键点击关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:130
+#: src/prefs/windowPreviewDialog.js:135
 msgid "Close a window by middle-clicking its preview"
 msgstr "中键点击窗口预览以关闭窗口"
 
-#: src/prefs/windowPreviewDialog.js:135
+#: src/prefs/windowPreviewDialog.js:140
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr "在播放媒体的应用的预览下方显示播放控制和音量。"
 
-#: src/prefs/windowPreviewDialog.js:139
+#: src/prefs/windowPreviewDialog.js:144
 msgid "Preview Animation"
 msgstr "预览动画"
 
-#: src/prefs/windowPreviewDialog.js:144
+#: src/prefs/windowPreviewDialog.js:149
 msgid "Animation used when the window preview opens and closes"
 msgstr "窗口预览打开和关闭时使用的动画"
 
-#: src/prefs/windowPreviewDialog.js:157
+#: src/prefs/windowPreviewDialog.js:162
 msgid "How long the window preview takes to open and close"
 msgstr "窗口预览打开和关闭所需的时间"
 
-#: src/prefs/windowPreviewDialog.js:172
+#: src/prefs/windowPreviewDialog.js:177
 msgid "Preview Appearance"
 msgstr "预览外观"
 
-#: src/prefs/windowPreviewDialog.js:176
+#: src/prefs/windowPreviewDialog.js:181
 msgid "Give the window preview its own background, border and blur"
 msgstr "为窗口预览使用独立的背景、边框和模糊"
 
-#: src/prefs/windowPreviewDialog.js:177
+#: src/prefs/windowPreviewDialog.js:182
 msgid "How see-through the window preview is"
 msgstr "窗口预览的透明程度"
 
-#: src/prefs/windowPreviewDialog.js:178
+#: src/prefs/windowPreviewDialog.js:183
 msgid "How see-through the window preview border is"
 msgstr "窗口预览边框的透明程度"
 
-#: src/prefs/windowPreviewDialog.js:179
+#: src/prefs/windowPreviewDialog.js:184
 msgid "Blur the content behind the window preview"
 msgstr "模糊窗口预览后方的内容"
 
-#: src/prefs/windowPreviewDialog.js:180
+#: src/prefs/windowPreviewDialog.js:185
 msgid "Choose what is blurred behind the window preview"
 msgstr "选择窗口预览后方模糊的内容"
 
-#: src/prefs/windowPreviewDialog.js:184
+#: src/prefs/windowPreviewDialog.js:189
 msgid "Preview Highlight"
 msgstr "预览高亮"
 
-#: src/prefs/windowPreviewDialog.js:185
+#: src/prefs/windowPreviewDialog.js:190
 msgid ""
 "By default the preview highlight uses the custom application icon highlight "
 "color"
 msgstr "默认情况下，预览高亮使用应用图标的自定义高亮颜色"
 
-#: src/prefs/windowPreviewDialog.js:188
+#: src/prefs/windowPreviewDialog.js:193
 msgid "Custom Highlight"
 msgstr "自定义高亮"
 
-#: src/prefs/windowPreviewDialog.js:189
+#: src/prefs/windowPreviewDialog.js:194
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr "为悬停和焦点窗口预览使用所选颜色"
 
-#: src/prefs/windowPreviewDialog.js:219
+#: src/prefs/windowPreviewDialog.js:256
 msgid "Window Peeking"
 msgstr "窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:220
+#: src/prefs/windowPreviewDialog.js:257
 msgid "Show a window above other windows while hovering its preview"
 msgstr "悬停在窗口预览上时将该窗口显示在其他窗口上方"
 
-#: src/prefs/windowPreviewDialog.js:224
+#: src/prefs/windowPreviewDialog.js:261
 msgid "Enable Window Peeking"
 msgstr "启用窗口窥视"
 
-#: src/prefs/windowPreviewDialog.js:225
+#: src/prefs/windowPreviewDialog.js:262
 msgid "Bring the hovered window to the front temporarily"
 msgstr "暂时将指针下的窗口置于前台"
 
-#: src/prefs/windowPreviewDialog.js:233
+#: src/prefs/windowPreviewDialog.js:270
 msgid "Time Before Peeking"
 msgstr "窥视前等待时间"
 
-#: src/prefs/windowPreviewDialog.js:234
+#: src/prefs/windowPreviewDialog.js:271
 msgid "Delay in milliseconds before peeking"
 msgstr "窥视前的延迟（毫秒）"
 
-#: src/prefs/windowPreviewDialog.js:247
+#: src/prefs/windowPreviewDialog.js:284
 msgid "Other Window Transparency"
 msgstr "其他窗口透明度"
 
-#: src/prefs/windowPreviewDialog.js:248
+#: src/prefs/windowPreviewDialog.js:285
 msgid "How see-through other windows are while peeking"
 msgstr "预览时其他窗口的透明程度"
 
@@ -5646,7 +5649,7 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1411
+#: src/taskbar/windowPreviewController.js:1413
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -5769,7 +5772,7 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:1512
+#: src/taskbar/windowPreviewController.js:1519
 msgid "Close Window"
 msgstr "关闭窗口"
 
