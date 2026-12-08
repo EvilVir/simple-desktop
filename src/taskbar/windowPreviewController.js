@@ -589,12 +589,24 @@ export class WindowPreviewController {
         menu._taskbarPreviewTopLaterId = global.compositor.get_laters().add(
             Meta.LaterType.BEFORE_REDRAW,
             () => {
-                if (item.mapped && !top._taskbarIsDragging?.())
+                if (item.mapped && !top._taskbarIsDragging?.()) {
                     this._syncTopClone(menu, item, this._enlargedIconRect(item));
+                    this._syncClosingTopOpacity(top, item);
+                }
                 return GLib.SOURCE_CONTINUE;
             }
         );
         item.connectObject('destroy', () => this._stopClosingTopClone(menu), top);
+    }
+
+    // An item that animates out fades, and so does its icon unless a hover
+    // clone draws it: the clones are not faded with the item.
+    _syncClosingTopOpacity(top, item) {
+        const icon = item._taskbarIconContainer;
+        if (item._taskbarAppFolderTopSource || !icon)
+            return;
+
+        top.opacity = this._getHoverAnimationIconRect(item) ? 255 : icon.get_paint_opacity();
     }
 
     _stopClosingTopClone(menu) {
