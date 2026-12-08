@@ -56,7 +56,7 @@ export function addDockItemsPage({
     };
 
     const startButtonOptionsButton =
-        createStartButtonOptionsButton(themedSettings);
+        createStartButtonOptionsButton(themedSettings, {dock: true});
     const definitions = new Map([
         ['start-button', {
             key: 'start-button-position',

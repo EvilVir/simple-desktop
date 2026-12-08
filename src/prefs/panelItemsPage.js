@@ -587,8 +587,6 @@ export function addPanelItemsPage({
         // taskbar theme, whose Start menu style only this dialog edits.
         const startButtonRow = panelOrderRows.get('start-button');
         const startButtonInTaskbar = !dockMode || startInPanel;
-        startButtonRow.upButton.sensitive = startButtonInTaskbar;
-        startButtonRow.downButton.sensitive = startButtonInTaskbar;
         panelOrderRows.get('applications').row.sensitive = !dockMode || runningWindows;
         startButtonRow.positionDropDown.sensitive = startButtonInTaskbar &&
             (startInPanel || !defaultPanel) && !windowsXpTheme && !dynamicTaskbarEnabled(settings) &&

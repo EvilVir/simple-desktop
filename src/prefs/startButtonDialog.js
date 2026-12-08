@@ -8,6 +8,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {
     START_BUTTON_LOCATION_KEY,
     startButtonAlignmentKey,
+    startButtonInPanel,
 } from '../shared/panelModeSettings.js';
 import {
     POPUP_STYLE_SCOPES,
@@ -22,19 +23,19 @@ import {
 } from './preferencesWidgets.js';
 
 // The Start menu style rows edit the values of the Start menu theme.
-export function createStartButtonOptionsButton(settings) {
+export function createStartButtonOptionsButton(settings, {dock = false} = {}) {
     return createPreferencesDialogButton(
         settings,
         _('Start Button Options'),
         StartButtonOptionsDialog,
-        {},
+        {dock},
         {startMenu: true}
     );
 }
 
 export const StartButtonOptionsDialog = GObject.registerClass(
 class StartButtonOptionsDialog extends PreferencesOptionsDialog {
-    constructor({settings, parent}) {
+    constructor({settings, parent, dock = false}) {
         super({
             settings,
             parent,
@@ -64,8 +65,11 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
         });
         alignmentGroup.add(windowsStartMenuSwitch);
 
+        // A Start button in the Dock takes these from the Dock options.
         const syncSensitivity = () => {
-            const sensitive = startButtonPlaced(settings) &&
+            const inDock = !dock && settings.get_boolean('dock-mode') &&
+                !startButtonInPanel(settings);
+            const sensitive = startButtonPlaced(settings) && !inDock &&
                 !settings.get_boolean('windows-xp-theme-enabled');
             followAppAlignmentSwitch.sensitive = sensitive;
             windowsStartMenuSwitch.sensitive = sensitive;
