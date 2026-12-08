@@ -83,7 +83,7 @@ export function killWindowProcesses(windows, ownsWindow) {
 
 export function setItemChecked(item, checked) {
     item.setOrnament(
-        checked ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE
+        checked ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.HIDDEN
     );
 }
 

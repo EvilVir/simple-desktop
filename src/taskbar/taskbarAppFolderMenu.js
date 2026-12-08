@@ -186,7 +186,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         for (const {value, item} of styleItems) {
             item.setOrnament(value === style
                 ? PopupMenu.Ornament.CHECK
-                : PopupMenu.Ornament.NONE);
+                : PopupMenu.Ornament.HIDDEN);
         }
         const fallback = knownFolderFallback(
             this._model.getFolder(this._folderId)?.fallback
@@ -194,7 +194,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         for (const {value, item} of fallbackItems) {
             item.setOrnament(value === fallback
                 ? PopupMenu.Ornament.CHECK
-                : PopupMenu.Ornament.NONE);
+                : PopupMenu.Ornament.HIDDEN);
         }
         super.open(animate);
         this._separators.normalize();
