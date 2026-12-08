@@ -195,12 +195,6 @@ export class TaskbarAppItemFactory {
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
         attentionMotion.add_style_pseudo_class('hover');
-        const glassMirror = new Clutter.Clone({
-            source: glassHost,
-            reactive: false,
-            visible: false,
-        });
-        attentionMotion.add_child(glassMirror);
         attentionMotion.add_child(attentionMark);
         attentionMotion.add_child(attentionLine);
         attentionHost.add_child(attentionMotion);
@@ -333,6 +327,15 @@ export class TaskbarAppItemFactory {
             source: indicatorHost,
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
+        // The mirror of the glass moves here rather than with the mark, because
+        // a hover animation carries the mark with the icon but leaves the glass
+        // in its slot.
+        const glassMirror = new Clutter.Clone({
+            source: glassHost,
+            reactive: false,
+            visible: false,
+        });
+        indicatorMotion.add_child(glassMirror);
         indicatorMotion.add_child(indicator);
         indicatorHost.add_child(indicatorMotion);
         layout.add_child(topSpacer);
