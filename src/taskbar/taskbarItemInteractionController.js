@@ -23,6 +23,10 @@ import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {knownFolderFallback} from '../shared/pinnedItemFormat.js';
 import {panelArrowSide, syncMenuArrowSide} from '../panel/panelMenuPositioner.js';
 import {openPopupMenu, pinnedPopupSource} from '../popupMenuUtils.js';
+import {
+    appOwnsWindow,
+    killWindowProcesses,
+} from './taskbarWindowManagement.js';
 
 export class TaskbarItemInteractionController {
     constructor({
@@ -429,6 +433,13 @@ export class TaskbarItemInteractionController {
         }
         case FOLDER_ACTION.MENU:
             this.popupMenu(item, button);
+            return false;
+        case FOLDER_ACTION.KILL_PROCESSES:
+            previews.hide();
+            killWindowProcesses(
+                this._getInterestingWindows(app),
+                appOwnsWindow(app)
+            );
             return false;
         }
         return false;
