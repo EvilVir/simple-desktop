@@ -25,6 +25,7 @@ import {
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
+import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {
@@ -32,6 +33,7 @@ import {
     disconnectPanelThemeChanged,
     panelUsesLightTheme,
 } from '../themeUtils.js';
+import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
     'icon-size',
@@ -58,9 +60,6 @@ const GRID_CELL_MIN_WIDTH = 84;
 const GRID_CELL_PADDING = 16;
 const LIST_MIN_WIDTH = 220;
 const SCROLL_MIN_HEIGHT = 48;
-const ZOOM_SCALE = 0.86;
-const POP_SCALE = 0.6;
-const SLIDE_DISTANCE = 24;
 const HOVER_CLOSE_DELAY = 300;
 
 export class TaskbarAppFolderPopupController {
@@ -584,6 +583,7 @@ export class TaskbarAppFolderPopupController {
         surface.wrapper._delegate = {
             acceptDrop: source => this._acceptMemberDrop(surface, source),
         };
+        fadeBlursWith(surface.wrapper);
         Main.uiGroup.add_child(surface.wrapper);
         this._syncStyle(surface);
 
@@ -1036,84 +1036,23 @@ export class TaskbarAppFolderPopupController {
         return rect;
     }
 
-    _animationState(style) {
-        const state = {
-            opacity: 0,
-            scale_x: 1,
-            scale_y: 1,
-            translation_x: 0,
-            translation_y: 0,
+    _animationOptions() {
+        return {
+            style: this._settings.get_string('app-folder-popup-animation'),
+            duration: this._settings.get_int('app-folder-popup-animation-duration'),
+            position: panelPosition(this._settings),
         };
-        if (style === 'zoom' || style === 'pop') {
-            const scale = style === 'pop' ? POP_SCALE : ZOOM_SCALE;
-            state.scale_x = scale;
-            state.scale_y = scale;
-        } else if (style === 'slide') {
-            const position = panelPosition(this._settings);
-            const vertical = position === 'left' || position === 'right';
-            const sign = position === 'bottom' || position === 'right' ? 1 : -1;
-            state[vertical ? 'translation_x' : 'translation_y'] =
-                sign * SLIDE_DISTANCE;
-        }
-        return state;
-    }
-
-    _animationStyle(wrapper) {
-        const style = this._settings.get_string('app-folder-popup-animation');
-        return style === 'none' || !St.Settings.get().enable_animations ||
-            this._animationDuration() === 0 || !wrapper.get_stage()
-            ? 'none'
-            : style;
-    }
-
-    _animationDuration() {
-        return this._settings.get_int('app-folder-popup-animation-duration');
     }
 
     _animateIn(surface) {
-        const wrapper = surface.wrapper;
-        const style = this._animationStyle(wrapper);
-        if (style === 'none')
-            return;
-
-        Object.assign(wrapper, this._animationState(style));
-        // The overshoot of EASE_OUT_BACK must not reach the opacity, which
-        // would wrap around past 255 and flash the popup.
-        wrapper.ease({
-            opacity: 255,
-            duration: this._animationDuration(),
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-        wrapper.ease({
-            scale_x: 1,
-            scale_y: 1,
-            translation_x: 0,
-            translation_y: 0,
-            duration: this._animationDuration(),
-            mode: style === 'pop'
-                ? Clutter.AnimationMode.EASE_OUT_BACK
-                : Clutter.AnimationMode.EASE_OUT_CUBIC,
-        });
+        animatePopupIn(surface.wrapper, this._animationOptions());
     }
 
     _animateOut(surface, animate, onDone) {
         const wrapper = surface.wrapper;
-        const style = animate ? this._animationStyle(wrapper) : 'none';
-        wrapper.remove_all_transitions();
-        if (style === 'none') {
+        animatePopupOut(wrapper, animate ? this._animationOptions() : {}, () => {
             wrapper.hide();
             onDone();
-            return;
-        }
-
-        wrapper.ease({
-            ...this._animationState(style),
-            duration: this._animationDuration(),
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onStopped: () => {
-                wrapper.hide();
-                onDone();
-            },
         });
     }
 
