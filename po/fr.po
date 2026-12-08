@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:02+0100\n"
+"POT-Creation-Date: 2026-12-08 23:04+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -422,7 +422,7 @@ msgstr "Remplace le style défini dans « Icône du dossier »"
 
 #: src/prefs/applicationFoldersDialog.js:242
 #: src/prefs/applicationFoldersDialog.js:254
-#: src/taskbar/taskbarAppFolderMenu.js:23
+#: src/prefs/windowPreviewDialog.js:145 src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:37
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
 #: src/integration/systemMenuControls/keyboard.js:134
@@ -578,7 +578,8 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:574
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
-#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowPreviewDialog.js:146 src/prefs/windowAttentionDialog.js:87
+#: src/prefs/windowAttentionDialog.js:133
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
 msgid "None"
@@ -621,7 +622,7 @@ msgstr "Couleur d'arrière-plan"
 #: src/prefs/applicationFoldersDialog.js:464
 #: src/prefs/classicHighlightDialog.js:219 src/prefs/popupAppearanceGroup.js:31
 #: src/prefs/notificationBadgeDialog.js:102
-#: src/prefs/windowPreviewDialog.js:165
+#: src/prefs/windowPreviewDialog.js:201
 msgid "Use Gradient"
 msgstr "Utiliser un dégradé"
 
@@ -634,14 +635,14 @@ msgstr "Mélanger la couleur d'arrière-plan avec une seconde couleur"
 #: src/prefs/applicationFoldersDialog.js:466
 #: src/prefs/classicHighlightDialog.js:221 src/prefs/popupAppearanceGroup.js:33
 #: src/prefs/notificationBadgeDialog.js:104
-#: src/prefs/windowPreviewDialog.js:167
+#: src/prefs/windowPreviewDialog.js:203
 msgid "Gradient Color"
 msgstr "Couleur du dégradé"
 
 #: src/prefs/applicationFoldersDialog.js:467
 #: src/prefs/classicHighlightDialog.js:222 src/prefs/popupAppearanceGroup.js:34
 #: src/prefs/notificationBadgeDialog.js:105
-#: src/prefs/windowPreviewDialog.js:168
+#: src/prefs/windowPreviewDialog.js:204
 msgid "Gradient Direction"
 msgstr "Direction du dégradé"
 
@@ -720,7 +721,7 @@ msgid "Size of the applications compared to the panel icons"
 msgstr "Taille des applications par rapport aux icônes du panneau"
 
 #: src/prefs/applicationFoldersDialog.js:532
-#: src/prefs/windowPreviewDialog.js:116
+#: src/prefs/windowPreviewDialog.js:119
 msgid "Distance From Icon"
 msgstr "Distance de l’icône"
 
@@ -783,6 +784,7 @@ msgid "Popup Animation"
 msgstr "Animation de la fenêtre contextuelle"
 
 #: src/prefs/applicationFoldersDialog.js:571
+#: src/prefs/windowPreviewDialog.js:142
 msgid "Open and Close Animation"
 msgstr "Animation d'ouverture et de fermeture"
 
@@ -791,24 +793,28 @@ msgid "Animation used when the folder popup opens and closes"
 msgstr "Animation à l'ouverture et à la fermeture du popup du dossier"
 
 #: src/prefs/applicationFoldersDialog.js:575
+#: src/prefs/windowPreviewDialog.js:147
 msgid "Fade"
 msgstr "Fondu"
 
 #: src/prefs/applicationFoldersDialog.js:576
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:212
+#: src/prefs/windowPreviewDialog.js:148 src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "Zoom"
 
 #: src/prefs/applicationFoldersDialog.js:577
+#: src/prefs/windowPreviewDialog.js:149
 msgid "Slide"
 msgstr "Glissement"
 
 #: src/prefs/applicationFoldersDialog.js:578
+#: src/prefs/windowPreviewDialog.js:150
 msgid "Pop"
 msgstr "Apparition"
 
 #: src/prefs/applicationFoldersDialog.js:583
+#: src/prefs/windowPreviewDialog.js:155
 msgid "Animation Duration"
 msgstr "Durée de l'animation"
 
@@ -1768,7 +1774,7 @@ msgid "Size along the panel in pixels"
 msgstr "Taille le long du panneau en pixels"
 
 #: src/prefs/classicHighlightDialog.js:201
-#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:159
+#: src/prefs/classicHighlightDialog.js:213 src/prefs/windowPreviewDialog.js:195
 msgid "Highlight Color"
 msgstr "Couleur de surbrillance"
 
@@ -1788,15 +1794,15 @@ msgstr ""
 "Utiliser une couleur choisie au lieu de celle du thème clair ou sombre, "
 "dessinée comme l’arrière-plan des fenêtres contextuelles"
 
-#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:166
+#: src/prefs/classicHighlightDialog.js:220 src/prefs/windowPreviewDialog.js:202
 msgid "Blend the highlight color with a second color"
 msgstr "Mélanger la couleur de surbrillance avec une seconde couleur"
 
-#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:172
+#: src/prefs/classicHighlightDialog.js:226 src/prefs/windowPreviewDialog.js:208
 msgid "Highlight Transparency"
 msgstr "Transparence de la surbrillance"
 
-#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:173
+#: src/prefs/classicHighlightDialog.js:227 src/prefs/windowPreviewDialog.js:209
 msgid "Lowers the opacity of the chosen color by this amount, as in popups"
 msgstr ""
 "Réduit l’opacité de la couleur choisie de cette valeur, comme dans les "
@@ -2070,7 +2076,7 @@ msgstr "Liste des notifications et commandes multimédia"
 msgid "Column"
 msgstr "Colonne"
 
-#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:130
+#: src/prefs/clockMenuLayoutGroup.js:74 src/prefs/windowPreviewDialog.js:133
 msgid "Media Controls"
 msgstr "Commandes multimédia"
 
@@ -5168,103 +5174,115 @@ msgid "Show the desktop button on secondary monitors"
 msgstr ""
 "Afficher le bouton « Afficher le bureau » sur les moniteurs secondaires"
 
-#: src/prefs/windowPreviewDialog.js:45 src/prefs/windowPreviewDialog.js:56
+#: src/prefs/windowPreviewDialog.js:48 src/prefs/windowPreviewDialog.js:59
 msgid "Window Preview Options"
 msgstr "Options d’aperçu des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:64
+#: src/prefs/windowPreviewDialog.js:67
 msgid "Preview Timing"
 msgstr "Temporisation de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:65
+#: src/prefs/windowPreviewDialog.js:68
 msgid "Control when previews open and close"
 msgstr "Contrôler l’ouverture et la fermeture des aperçus"
 
-#: src/prefs/windowPreviewDialog.js:73
+#: src/prefs/windowPreviewDialog.js:76
 msgid "Time Before Showing"
 msgstr "Délai avant l’affichage"
 
-#: src/prefs/windowPreviewDialog.js:74
+#: src/prefs/windowPreviewDialog.js:77
 msgid "Delay in milliseconds before opening a preview"
 msgstr "Délai en millisecondes avant l’ouverture d’un aperçu"
 
-#: src/prefs/windowPreviewDialog.js:87
+#: src/prefs/windowPreviewDialog.js:90
 msgid "Time Before Hiding"
 msgstr "Délai avant le masquage"
 
-#: src/prefs/windowPreviewDialog.js:88
+#: src/prefs/windowPreviewDialog.js:91
 msgid "Delay in milliseconds before closing a preview"
 msgstr "Délai en millisecondes avant la fermeture d’un aperçu"
 
-#: src/prefs/windowPreviewDialog.js:97
+#: src/prefs/windowPreviewDialog.js:100
 msgid "Preview Box"
 msgstr "Boîte d’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:101
+#: src/prefs/windowPreviewDialog.js:104
 msgid "Enhanced"
 msgstr "Amélioré"
 
-#: src/prefs/windowPreviewDialog.js:102
+#: src/prefs/windowPreviewDialog.js:105
 msgid "Use a more spacious style for the preview box"
 msgstr "Utiliser une disposition plus aérée pour la boîte d’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:105
+#: src/prefs/windowPreviewDialog.js:108
 msgid "Custom Preview Distance"
 msgstr "Distance d’aperçu personnalisée"
 
-#: src/prefs/windowPreviewDialog.js:106
+#: src/prefs/windowPreviewDialog.js:109
 msgid "Measure the distance of the preview from the icon"
 msgstr "Mesurer la distance de l’aperçu à partir de l’icône"
 
-#: src/prefs/windowPreviewDialog.js:117
+#: src/prefs/windowPreviewDialog.js:120
 msgid "Negative values tuck the preview under the icons"
 msgstr "Les valeurs négatives glissent l’aperçu sous les icônes"
 
-#: src/prefs/windowPreviewDialog.js:125
+#: src/prefs/windowPreviewDialog.js:128
 msgid "Middle-Click Closes the Window"
 msgstr "Le clic central ferme la fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:126
+#: src/prefs/windowPreviewDialog.js:129
 msgid "Close a window by middle-clicking its preview"
 msgstr "Fermer une fenêtre par un clic central sur son aperçu"
 
-#: src/prefs/windowPreviewDialog.js:131
+#: src/prefs/windowPreviewDialog.js:134
 msgid ""
 "Show playback controls and volume under previews of apps that play media."
 msgstr ""
 "Affiche les commandes de lecture et le volume sous les aperçus des "
 "applications qui lisent des médias."
 
-#: src/prefs/windowPreviewDialog.js:135
+#: src/prefs/windowPreviewDialog.js:138
+msgid "Preview Animation"
+msgstr "Animation de l’aperçu"
+
+#: src/prefs/windowPreviewDialog.js:143
+msgid "Animation used when the window preview opens and closes"
+msgstr "Animation à l’ouverture et à la fermeture de l’aperçu de fenêtre"
+
+#: src/prefs/windowPreviewDialog.js:156
+msgid "How long the window preview takes to open and close"
+msgstr "Durée d’ouverture et de fermeture de l’aperçu de fenêtre"
+
+#: src/prefs/windowPreviewDialog.js:171
 msgid "Preview Appearance"
 msgstr "Apparence de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:139
+#: src/prefs/windowPreviewDialog.js:175
 msgid "Give the window preview its own background, border and blur"
 msgstr ""
 "Définir un arrière-plan, une bordure et un flou propres à l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:140
+#: src/prefs/windowPreviewDialog.js:176
 msgid "How see-through the window preview is"
 msgstr "Degré de transparence de l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:141
+#: src/prefs/windowPreviewDialog.js:177
 msgid "How see-through the window preview border is"
 msgstr "Degré de transparence de la bordure de l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:142
+#: src/prefs/windowPreviewDialog.js:178
 msgid "Blur the content behind the window preview"
 msgstr "Flouter le contenu derrière l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:143
+#: src/prefs/windowPreviewDialog.js:179
 msgid "Choose what is blurred behind the window preview"
 msgstr "Choisir ce qui est flouté derrière l’aperçu de fenêtre"
 
-#: src/prefs/windowPreviewDialog.js:147
+#: src/prefs/windowPreviewDialog.js:183
 msgid "Preview Highlight"
 msgstr "Surbrillance de l’aperçu"
 
-#: src/prefs/windowPreviewDialog.js:148
+#: src/prefs/windowPreviewDialog.js:184
 msgid ""
 "By default the preview highlight uses the custom application icon highlight "
 "color"
@@ -5272,45 +5290,45 @@ msgstr ""
 "Par défaut, la surbrillance de l’aperçu de fenêtre utilise la couleur de "
 "surbrillance personnalisée des icônes d’applications"
 
-#: src/prefs/windowPreviewDialog.js:151
+#: src/prefs/windowPreviewDialog.js:187
 msgid "Custom Highlight"
 msgstr "Surbrillance personnalisée"
 
-#: src/prefs/windowPreviewDialog.js:152
+#: src/prefs/windowPreviewDialog.js:188
 msgid "Use a chosen color for hovered and focused window previews"
 msgstr ""
 "Utiliser une couleur choisie pour les aperçus de fenêtres survolés et ayant "
 "le focus"
 
-#: src/prefs/windowPreviewDialog.js:180
+#: src/prefs/windowPreviewDialog.js:216
 msgid "Window Peeking"
 msgstr "Mise en avant des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:181
+#: src/prefs/windowPreviewDialog.js:217
 msgid "Show a window above other windows while hovering its preview"
 msgstr "Afficher une fenêtre au-dessus des autres lors du survol de son aperçu"
 
-#: src/prefs/windowPreviewDialog.js:185
+#: src/prefs/windowPreviewDialog.js:221
 msgid "Enable Window Peeking"
 msgstr "Activer la mise en avant des fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:186
+#: src/prefs/windowPreviewDialog.js:222
 msgid "Bring the hovered window to the front temporarily"
 msgstr "Placer temporairement la fenêtre survolée au premier plan"
 
-#: src/prefs/windowPreviewDialog.js:194
+#: src/prefs/windowPreviewDialog.js:230
 msgid "Time Before Peeking"
 msgstr "Délai avant la mise en avant"
 
-#: src/prefs/windowPreviewDialog.js:195
+#: src/prefs/windowPreviewDialog.js:231
 msgid "Delay in milliseconds before peeking"
 msgstr "Délai en millisecondes avant la mise en avant"
 
-#: src/prefs/windowPreviewDialog.js:208
+#: src/prefs/windowPreviewDialog.js:244
 msgid "Other Window Transparency"
 msgstr "Transparence des autres fenêtres"
 
-#: src/prefs/windowPreviewDialog.js:209
+#: src/prefs/windowPreviewDialog.js:245
 msgid "How see-through other windows are while peeking"
 msgstr "Degré de transparence des autres fenêtres pendant l'aperçu"
 
@@ -5837,14 +5855,14 @@ msgstr "Corbeille"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1363
+#: src/taskbar/windowPreviewController.js:1411
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
 #: src/taskbar/taskbarAppearanceController.js:844
-#: src/taskbar/taskbarController.js:1716 src/taskbar/taskbarController.js:1718
+#: src/taskbar/taskbarController.js:1717 src/taskbar/taskbarController.js:1719
 msgid "running"
 msgstr "En cours d’exécution"
 
@@ -5962,7 +5980,7 @@ msgstr "Déplacer vers l’espace de travail de gauche"
 msgid "Move to Workspace on the Right"
 msgstr "Déplacer vers l’espace de travail de droite"
 
-#: src/taskbar/windowPreviewController.js:1464
+#: src/taskbar/windowPreviewController.js:1512
 msgid "Close Window"
 msgstr "Fermer la fenêtre"
 
