@@ -15,6 +15,7 @@ import {
 const PINNED_APPLICATION_BEHAVIOR_SETTINGS = [
     'super-number-keybindings-enabled',
     'hide-pinned-taskbar-apps',
+    'hide-pinned-secondary-monitors',
     'use-pinned-apps-as-launchers',
     'keep-pinned-app-windows-together',
     'hide-unpinned-taskbar-apps',
@@ -43,7 +44,6 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
             width: 560,
             height: 580,
         });
-        this._showSecondaryMonitorRow = showSecondaryMonitorRow;
 
         const {addGroup, connectSettings} = this._dialogContent;
         const applicationsGroup = addGroup({
@@ -132,9 +132,7 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetKeys() {
-        return this._showSecondaryMonitorRow
-            ? [...PINNED_APPLICATION_BEHAVIOR_SETTINGS, 'hide-pinned-secondary-monitors']
-            : PINNED_APPLICATION_BEHAVIOR_SETTINGS;
+        return PINNED_APPLICATION_BEHAVIOR_SETTINGS;
     }
 }
 );
