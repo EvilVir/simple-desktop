@@ -78,6 +78,7 @@ class AttentionBorder extends St.DrawingArea {
 
         this._radius = 0;
         this._renderScale = 1;
+        this._scaleFactor = 1;
         this._color = [255, 255, 255];
         this._still = false;
         this._light = false;
@@ -88,14 +89,16 @@ class AttentionBorder extends St.DrawingArea {
 
     // It is redrawn only when the look changes, since the mark is synced
     // often while it stays the same.
-    sync({radius, renderScale, color, still, light}) {
+    sync({radius, renderScale, scaleFactor, color, still, light}) {
         const changed = radius !== this._radius ||
             renderScale !== this._renderScale ||
+            scaleFactor !== this._scaleFactor ||
             still !== this._still ||
             light !== this._light ||
             color.some((value, index) => value !== this._color[index]);
         this._radius = radius;
         this._renderScale = renderScale;
+        this._scaleFactor = scaleFactor;
         this._color = color;
         this._still = still;
         this._light = light;
@@ -153,7 +156,7 @@ class AttentionBorder extends St.DrawingArea {
     vfunc_repaint() {
         const cr = this.get_context();
         const [width, height] = this.get_surface_size();
-        const scale = this._renderScale;
+        const scale = this._renderScale * this._scaleFactor;
         const lineWidth = BORDER_WIDTH * scale;
         const inset = lineWidth / 2;
         const radius = Math.max(0, Math.min(this._radius * scale, width / 2, height / 2));
@@ -184,7 +187,7 @@ class AttentionBorder extends St.DrawingArea {
     // it. After the lap the spark rests where it started, while the end of
     // the trail catches up and the rest fades out.
     _paintLap(cr, width, height, radius, color) {
-        const scale = this._renderScale;
+        const scale = this._renderScale * this._scaleFactor;
         const lineWidth = BORDER_WIDTH * scale;
         const inset = lineWidth / 2;
         const pieces = borderPieces(
@@ -203,11 +206,11 @@ class AttentionBorder extends St.DrawingArea {
         const strength = elapsed > this._lapDuration
             ? Math.max(0, 1 - (elapsed - this._lapDuration) / FADE_DURATION)
             : 1;
-        if (head <= tail || strength <= 0)
+        if (strength <= 0)
             return;
 
         const [red, green, blue] = color;
-        const count = Math.ceil((head - tail) / scale);
+        const count = head > tail ? Math.ceil((head - tail) / scale) : 0;
         cr.setLineCap(Cairo.LineCap.BUTT);
         for (let index = 0; index < count; index++) {
             const from = tail + (head - tail) * index / count;

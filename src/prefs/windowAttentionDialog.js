@@ -227,8 +227,9 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             const animated = settings.get_string(WINDOW_ATTENTION_SETTINGS.animation) !==
                 WINDOW_ATTENTION_ANIMATION.NONE;
             // The spark of the border runs on the schedule of the animation.
-            const lapping = settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
-                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
+            const lapping = settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled) &&
+                settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
+                    WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
             for (const row of timingRows)
                 row.sensitive = animated || lapping;
             for (const row of motionRows)
@@ -237,6 +238,7 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
         for (const key of [
             WINDOW_ATTENTION_SETTINGS.action,
             WINDOW_ATTENTION_SETTINGS.animation,
+            WINDOW_ATTENTION_SETTINGS.highlightEnabled,
             WINDOW_ATTENTION_SETTINGS.highlightEffect,
         ])
             connectSettings(settings, `changed::${key}`, syncSensitivity);

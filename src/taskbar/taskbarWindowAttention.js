@@ -441,9 +441,12 @@ export class TaskbarWindowAttentionController {
             border.set_size(glass.width * renderScale, glass.height * renderScale);
             border.set_scale(1 / renderScale, 1 / renderScale);
             border.opacity = opacity;
+            // St scales the lengths in the style of the mark by the theme
+            // scale factor, so the border does the same.
             border.sync({
                 radius: this._appearanceController.highlightCornerRadius() ?? 0,
                 renderScale,
+                scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
                 color: [red, green, blue],
                 still: !St.Settings.get().enable_animations,
                 light: highlightTheme(item) !== HIGHLIGHT_THEME.DARK,
