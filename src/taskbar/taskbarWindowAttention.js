@@ -282,10 +282,14 @@ export class TaskbarWindowAttentionController {
         if (!state.hasPreview)
             state.previewReported = false;
         this._syncHighlight(item);
-        if (this._isInFront(marked))
+        if (this._isInFront(marked)) {
             this._stopMotion(item, state);
-        else
+            // Nothing plays while the application of a real mark is in
+            // front, the preview among the marks included.
+            this._reportPreview(state, false);
+        } else {
             this._startMotion(item, state);
+        }
     }
 
     syncGeometry(item) {
@@ -757,8 +761,9 @@ export class TaskbarWindowAttentionController {
 
     // A preview among the marks of an item is reported once, after the item
     // played as often as a preview does or once its plays are over, even if
-    // real marks keep it playing. The members of a folder popup leave this
-    // to the folder, as it counts their plays.
+    // real marks keep it playing, and at once as a static one when the item
+    // does not play it. The members of a folder popup leave this to the
+    // folder, as it counts their plays.
     _reportPreview(state, played = true) {
         if (!state.hasPreview || state.previewReported)
             return;
