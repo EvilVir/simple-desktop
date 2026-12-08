@@ -30,13 +30,13 @@ function systemUsesLightTheme() {
 // The theme chosen under Theme and Styling: the system theme while that is
 // followed, else the chosen one. With textColor, only the chosen theme
 // counts, as it is the text color of a custom background color, which
-// stops following the system. With startMenu, a dark or light Start menu
-// theme chosen without the panel theme counts.
+// stops following the system. With startMenu, a Start menu theme chosen
+// without the panel theme counts, and the GNOME Shell one is the system
+// theme, as the Shell draws its menus in it.
 export function prefsUsesLightTheme(settings, {keyPrefix = '', textColor = false, startMenu = false} = {}) {
     if (startMenu && !settings.get_boolean('start-menu-follow-panel-theme')) {
         const theme = settings.get_string('start-menu-theme');
-        if (theme !== 'shell')
-            return theme === 'light';
+        return theme === 'shell' ? systemUsesLightTheme() : theme === 'light';
     }
 
     if (!textColor && settings.get_boolean(`${keyPrefix}panel-theme-follow-system`))

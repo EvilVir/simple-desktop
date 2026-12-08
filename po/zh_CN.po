@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 18:36+0100\n"
+"POT-Creation-Date: 2026-12-08 19:04+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -814,8 +814,8 @@ msgstr "悬停动画时长"
 msgid "How long the hover animations take"
 msgstr "悬停动画的持续时间"
 
-#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:33
-#: src/prefs/preferencesDialogs.js:86 src/prefs/preferencesDialogs.js:181
+#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:32
+#: src/prefs/preferencesDialogs.js:85 src/prefs/preferencesDialogs.js:233
 msgid "Reset"
 msgstr "重置"
 
@@ -828,7 +828,7 @@ msgid "Restore folder appearance and action defaults without removing folders"
 msgstr "恢复文件夹外观和操作的默认设置，且不移除文件夹"
 
 #: src/prefs/applicationFoldersDialog.js:651
-#: src/prefs/preferencesDialogs.js:157 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "恢复默认设置"
 
@@ -3411,11 +3411,11 @@ msgstr "与 Dock 一起使用的 GNOME 面板的概览和运行窗口选项"
 msgid "Match Thickness to Icon Size"
 msgstr "厚度匹配图标尺寸"
 
-#: src/prefs/preferencesDialogs.js:27
+#: src/prefs/preferencesDialogs.js:26
 msgid "Reset all settings?"
 msgstr "重置所有设置？"
 
-#: src/prefs/preferencesDialogs.js:29
+#: src/prefs/preferencesDialogs.js:28
 msgid ""
 "This will restore taskbar and Start Menu settings. Pinned taskbar apps, "
 "taskbar folders and Start Menu items, including folders and their order, "
@@ -3424,37 +3424,29 @@ msgstr ""
 "这将恢复任务栏和开始菜单的设置。已固定的任务栏应用、任务栏文件夹和开始菜单项"
 "目（包括文件夹及其顺序）将被保留。"
 
-#: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:180
+#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:232
 #: src/prefs/startIconChooser.js:122
 msgid "Cancel"
 msgstr "取消"
 
-#: src/prefs/preferencesDialogs.js:87
+#: src/prefs/preferencesDialogs.js:86
 msgid "Restore the default settings"
 msgstr "恢复默认设置"
 
-#: src/prefs/preferencesDialogs.js:92
+#: src/prefs/preferencesDialogs.js:91
 msgid "Reset All Settings"
 msgstr "重置所有设置"
 
-#: src/prefs/preferencesDialogs.js:93
+#: src/prefs/preferencesDialogs.js:92
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr "恢复默认设置，且不更改已固定的任务栏应用或开始菜单项目"
 
-#: src/prefs/preferencesDialogs.js:96 src/prefs/preferencesDialogs.js:160
+#: src/prefs/preferencesDialogs.js:95 src/prefs/preferencesDialogs.js:209
 msgid "Reset…"
 msgstr "重置…"
 
-#: src/prefs/preferencesDialogs.js:131
-msgid "Reset the colors and styles of the light theme"
-msgstr "重置浅色主题的颜色和样式"
-
-#: src/prefs/preferencesDialogs.js:132
-msgid "Reset the light theme?"
-msgstr "重置浅色主题？"
-
-#: src/prefs/preferencesDialogs.js:133
+#: src/prefs/preferencesDialogs.js:155
 msgid ""
 "The colors and styles of the light theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The dark theme and all other "
@@ -3463,15 +3455,7 @@ msgstr ""
 "任务栏、Dock 以及菜单和弹出窗口中浅色主题的颜色和样式将恢复为默认值。深色主题"
 "和所有其他设置将被保留。"
 
-#: src/prefs/preferencesDialogs.js:135
-msgid "Reset the colors and styles of the dark theme"
-msgstr "重置深色主题的颜色和样式"
-
-#: src/prefs/preferencesDialogs.js:136
-msgid "Reset the dark theme?"
-msgstr "重置深色主题？"
-
-#: src/prefs/preferencesDialogs.js:137
+#: src/prefs/preferencesDialogs.js:156
 msgid ""
 "The colors and styles of the dark theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The light theme and all other "
@@ -3480,17 +3464,29 @@ msgstr ""
 "任务栏、Dock 以及菜单和弹出窗口中深色主题的颜色和样式将恢复为默认值。浅色主题"
 "和所有其他设置将被保留。"
 
-#: src/prefs/preferencesDialogs.js:141
+#: src/prefs/preferencesDialogs.js:159
 msgid ""
-"Reset the colors and styles of the light theme of the taskbar and the dark "
-"theme of the Dock"
-msgstr "重置任务栏浅色主题和 Dock 深色主题的颜色和样式"
+"The colors and styles of the light theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The Start menu uses the dark "
+"theme, so its dark style returns to its defaults instead of its light one. "
+"All other values and settings are kept."
+msgstr ""
+"任务栏、Dock 以及菜单和弹出窗口中浅色主题的颜色和样式将恢复为默认值。开始菜单"
+"使用深色主题，因此恢复为默认值的是其深色样式，而不是浅色样式。所有其他值和设"
+"置将被保留。"
 
-#: src/prefs/preferencesDialogs.js:142 src/prefs/preferencesDialogs.js:146
-msgid "Reset the themes of the taskbar and the Dock?"
-msgstr "重置任务栏和 Dock 的主题？"
+#: src/prefs/preferencesDialogs.js:160
+msgid ""
+"The colors and styles of the dark theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The Start menu uses the light "
+"theme, so its light style returns to its defaults instead of its dark one. "
+"All other values and settings are kept."
+msgstr ""
+"任务栏、Dock 以及菜单和弹出窗口中深色主题的颜色和样式将恢复为默认值。开始菜单"
+"使用浅色主题，因此恢复为默认值的是其浅色样式，而不是深色样式。所有其他值和设"
+"置将被保留。"
 
-#: src/prefs/preferencesDialogs.js:143
+#: src/prefs/preferencesDialogs.js:164
 msgid ""
 "The colors and styles of the light theme of the taskbar and the dark theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
@@ -3499,13 +3495,7 @@ msgstr ""
 "任务栏浅色主题和 Dock 深色主题的颜色和样式，连同各自显示的菜单和弹出窗口，将"
 "恢复为默认值。所有其他值和设置将被保留。"
 
-#: src/prefs/preferencesDialogs.js:145
-msgid ""
-"Reset the colors and styles of the dark theme of the taskbar and the light "
-"theme of the Dock"
-msgstr "重置任务栏深色主题和 Dock 浅色主题的颜色和样式"
-
-#: src/prefs/preferencesDialogs.js:147
+#: src/prefs/preferencesDialogs.js:165
 msgid ""
 "The colors and styles of the dark theme of the taskbar and the light theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
@@ -3514,27 +3504,103 @@ msgstr ""
 "任务栏深色主题和 Dock 浅色主题的颜色和样式，连同各自显示的菜单和弹出窗口，将"
 "恢复为默认值。所有其他值和设置将被保留。"
 
+#: src/prefs/preferencesDialogs.js:169
+msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the light theme, so only its light style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"任务栏浅色主题和 Dock 深色主题的颜色和样式，连同各自显示的菜单和弹出窗口，将"
+"恢复为默认值。开始菜单使用浅色主题，因此只有其浅色样式会恢复为默认值。所有其"
+"他值和设置将被保留。"
+
+#: src/prefs/preferencesDialogs.js:170
+msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the dark theme, so only its dark style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"任务栏浅色主题和 Dock 深色主题的颜色和样式，连同各自显示的菜单和弹出窗口，将"
+"恢复为默认值。开始菜单使用深色主题，因此只有其深色样式会恢复为默认值。所有其"
+"他值和设置将被保留。"
+
+#: src/prefs/preferencesDialogs.js:173
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the light theme, so only its light style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"任务栏深色主题和 Dock 浅色主题的颜色和样式，连同各自显示的菜单和弹出窗口，将"
+"恢复为默认值。开始菜单使用浅色主题，因此只有其浅色样式会恢复为默认值。所有其"
+"他值和设置将被保留。"
+
+#: src/prefs/preferencesDialogs.js:174
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the dark theme, so only its dark style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"任务栏深色主题和 Dock 浅色主题的颜色和样式，连同各自显示的菜单和弹出窗口，将"
+"恢复为默认值。开始菜单使用深色主题，因此只有其深色样式会恢复为默认值。所有其"
+"他值和设置将被保留。"
+
+#: src/prefs/preferencesDialogs.js:182
+msgid "Reset the colors and styles of the light theme"
+msgstr "重置浅色主题的颜色和样式"
+
+#: src/prefs/preferencesDialogs.js:183
+msgid "Reset the light theme?"
+msgstr "重置浅色主题？"
+
+#: src/prefs/preferencesDialogs.js:186
+msgid "Reset the colors and styles of the dark theme"
+msgstr "重置深色主题的颜色和样式"
+
+#: src/prefs/preferencesDialogs.js:187
+msgid "Reset the dark theme?"
+msgstr "重置深色主题？"
+
+#: src/prefs/preferencesDialogs.js:193
+msgid ""
+"Reset the colors and styles of the light theme of the taskbar and the dark "
+"theme of the Dock"
+msgstr "重置任务栏浅色主题和 Dock 深色主题的颜色和样式"
+
 #: src/prefs/preferencesDialogs.js:194
+msgid ""
+"Reset the colors and styles of the dark theme of the taskbar and the light "
+"theme of the Dock"
+msgstr "重置任务栏深色主题和 Dock 浅色主题的颜色和样式"
+
+#: src/prefs/preferencesDialogs.js:195
+msgid "Reset the themes of the taskbar and the Dock?"
+msgstr "重置任务栏和 Dock 的主题？"
+
+#: src/prefs/preferencesDialogs.js:258
 msgid "Set Custom Shortcut"
 msgstr "设置自定义快捷键"
 
-#: src/prefs/preferencesDialogs.js:207
+#: src/prefs/preferencesDialogs.js:271
 msgid "Press a keyboard shortcut"
 msgstr "按下键盘快捷键"
 
-#: src/prefs/preferencesDialogs.js:208
+#: src/prefs/preferencesDialogs.js:272
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "按退格键清除，或按 Esc 键取消。"
 
-#: src/prefs/preferencesDialogs.js:248
+#: src/prefs/preferencesDialogs.js:312
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr "该快捷键需要包含修饰键。请尝试其他快捷键。"
 
-#: src/prefs/preferencesDialogs.js:262
+#: src/prefs/preferencesDialogs.js:326
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "该快捷键已被使用。请尝试其他快捷键。"
 
-#: src/prefs/preferencesDialogs.js:277
+#: src/prefs/preferencesDialogs.js:341
 msgid "Choose a Folder"
 msgstr "选择一个文件夹"
 

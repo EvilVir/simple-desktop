@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 18:36+0100\n"
+"POT-Creation-Date: 2026-12-08 19:04+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -832,8 +832,8 @@ msgstr "Rámutatási animáció időtartama"
 msgid "How long the hover animations take"
 msgstr "Mennyi ideig tartanak a rámutatási animációk"
 
-#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:33
-#: src/prefs/preferencesDialogs.js:86 src/prefs/preferencesDialogs.js:181
+#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:32
+#: src/prefs/preferencesDialogs.js:85 src/prefs/preferencesDialogs.js:233
 msgid "Reset"
 msgstr "Visszaállítás"
 
@@ -848,7 +848,7 @@ msgstr ""
 "eltávolítása nélkül"
 
 #: src/prefs/applicationFoldersDialog.js:651
-#: src/prefs/preferencesDialogs.js:157 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "Visszaállítás az alapértékekre"
 
@@ -3553,11 +3553,11 @@ msgstr ""
 msgid "Match Thickness to Icon Size"
 msgstr "Vastagság igazítása az ikonmérethez"
 
-#: src/prefs/preferencesDialogs.js:27
+#: src/prefs/preferencesDialogs.js:26
 msgid "Reset all settings?"
 msgstr "Visszaállít minden beállítást?"
 
-#: src/prefs/preferencesDialogs.js:29
+#: src/prefs/preferencesDialogs.js:28
 msgid ""
 "This will restore taskbar and Start Menu settings. Pinned taskbar apps, "
 "taskbar folders and Start Menu items, including folders and their order, "
@@ -3567,39 +3567,31 @@ msgstr ""
 "tálcaalkalmazások, a tálcamappák és a Start menü elemei, beleértve a "
 "mappákat és azok sorrendjét is, megmaradnak."
 
-#: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:180
+#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:232
 #: src/prefs/startIconChooser.js:122
 msgid "Cancel"
 msgstr "Mégse"
 
-#: src/prefs/preferencesDialogs.js:87
+#: src/prefs/preferencesDialogs.js:86
 msgid "Restore the default settings"
 msgstr "Az alapértelmezett beállítások visszaállítása"
 
-#: src/prefs/preferencesDialogs.js:92
+#: src/prefs/preferencesDialogs.js:91
 msgid "Reset All Settings"
 msgstr "Minden beállítás visszaállítása"
 
-#: src/prefs/preferencesDialogs.js:93
+#: src/prefs/preferencesDialogs.js:92
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Alapértelmezések visszaállítása a rögzített tálcaalkalmazások vagy Start "
 "menü-elemek módosítása nélkül"
 
-#: src/prefs/preferencesDialogs.js:96 src/prefs/preferencesDialogs.js:160
+#: src/prefs/preferencesDialogs.js:95 src/prefs/preferencesDialogs.js:209
 msgid "Reset…"
 msgstr "Visszaállítás…"
 
-#: src/prefs/preferencesDialogs.js:131
-msgid "Reset the colors and styles of the light theme"
-msgstr "A világos téma színeinek és stílusainak visszaállítása"
-
-#: src/prefs/preferencesDialogs.js:132
-msgid "Reset the light theme?"
-msgstr "Visszaállítja a világos témát?"
-
-#: src/prefs/preferencesDialogs.js:133
+#: src/prefs/preferencesDialogs.js:155
 msgid ""
 "The colors and styles of the light theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The dark theme and all other "
@@ -3609,15 +3601,7 @@ msgstr ""
 "Dockon, valamint a menükben és a felugró ablakokban. A sötét téma és minden "
 "más beállítás megmarad."
 
-#: src/prefs/preferencesDialogs.js:135
-msgid "Reset the colors and styles of the dark theme"
-msgstr "A sötét téma színeinek és stílusainak visszaállítása"
-
-#: src/prefs/preferencesDialogs.js:136
-msgid "Reset the dark theme?"
-msgstr "Visszaállítja a sötét témát?"
-
-#: src/prefs/preferencesDialogs.js:137
+#: src/prefs/preferencesDialogs.js:156
 msgid ""
 "The colors and styles of the dark theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The light theme and all other "
@@ -3627,19 +3611,31 @@ msgstr ""
 "Dockon, valamint a menükben és a felugró ablakokban. A világos téma és "
 "minden más beállítás megmarad."
 
-#: src/prefs/preferencesDialogs.js:141
+#: src/prefs/preferencesDialogs.js:159
 msgid ""
-"Reset the colors and styles of the light theme of the taskbar and the dark "
-"theme of the Dock"
+"The colors and styles of the light theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The Start menu uses the dark "
+"theme, so its dark style returns to its defaults instead of its light one. "
+"All other values and settings are kept."
 msgstr ""
-"A tálca világos témája és a Dock sötét témája színeinek és stílusainak "
-"visszaállítása"
+"A világos téma színei és stílusai visszaállnak az alapértékekre a tálcán, a "
+"Dockon, valamint a menükben és a felugró ablakokban. A Start menü a sötét "
+"témát használja, ezért a világos helyett a sötét stílusa áll vissza az "
+"alapértékekre. Minden más érték és beállítás megmarad."
 
-#: src/prefs/preferencesDialogs.js:142 src/prefs/preferencesDialogs.js:146
-msgid "Reset the themes of the taskbar and the Dock?"
-msgstr "Visszaállítja a tálca és a Dock témáit?"
+#: src/prefs/preferencesDialogs.js:160
+msgid ""
+"The colors and styles of the dark theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The Start menu uses the light "
+"theme, so its light style returns to its defaults instead of its dark one. "
+"All other values and settings are kept."
+msgstr ""
+"A sötét téma színei és stílusai visszaállnak az alapértékekre a tálcán, a "
+"Dockon, valamint a menükben és a felugró ablakokban. A Start menü a világos "
+"témát használja, ezért a sötét helyett a világos stílusa áll vissza az "
+"alapértékekre. Minden más érték és beállítás megmarad."
 
-#: src/prefs/preferencesDialogs.js:143
+#: src/prefs/preferencesDialogs.js:164
 msgid ""
 "The colors and styles of the light theme of the taskbar and the dark theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
@@ -3649,15 +3645,7 @@ msgstr ""
 "visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
 "ablakokkal együtt. Minden más érték és beállítás megmarad."
 
-#: src/prefs/preferencesDialogs.js:145
-msgid ""
-"Reset the colors and styles of the dark theme of the taskbar and the light "
-"theme of the Dock"
-msgstr ""
-"A tálca sötét témája és a Dock világos témája színeinek és stílusainak "
-"visszaállítása"
-
-#: src/prefs/preferencesDialogs.js:147
+#: src/prefs/preferencesDialogs.js:165
 msgid ""
 "The colors and styles of the dark theme of the taskbar and the light theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
@@ -3667,32 +3655,118 @@ msgstr ""
 "visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
 "ablakokkal együtt. Minden más érték és beállítás megmarad."
 
+#: src/prefs/preferencesDialogs.js:169
+msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the light theme, so only its light style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"A tálca világos témájának és a Dock sötét témájának színei és stílusai "
+"visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
+"ablakokkal együtt. A Start menü a világos témát használja, ezért csak a "
+"világos stílusa áll vissza az alapértékekre. Minden más érték és beállítás "
+"megmarad."
+
+#: src/prefs/preferencesDialogs.js:170
+msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the dark theme, so only its dark style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"A tálca világos témájának és a Dock sötét témájának színei és stílusai "
+"visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
+"ablakokkal együtt. A Start menü a sötét témát használja, ezért csak a sötét "
+"stílusa áll vissza az alapértékekre. Minden más érték és beállítás megmarad."
+
+#: src/prefs/preferencesDialogs.js:173
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the light theme, so only its light style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"A tálca sötét témájának és a Dock világos témájának színei és stílusai "
+"visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
+"ablakokkal együtt. A Start menü a világos témát használja, ezért csak a "
+"világos stílusa áll vissza az alapértékekre. Minden más érték és beállítás "
+"megmarad."
+
+#: src/prefs/preferencesDialogs.js:174
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the dark theme, so only its dark style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"A tálca sötét témájának és a Dock világos témájának színei és stílusai "
+"visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
+"ablakokkal együtt. A Start menü a sötét témát használja, ezért csak a sötét "
+"stílusa áll vissza az alapértékekre. Minden más érték és beállítás megmarad."
+
+#: src/prefs/preferencesDialogs.js:182
+msgid "Reset the colors and styles of the light theme"
+msgstr "A világos téma színeinek és stílusainak visszaállítása"
+
+#: src/prefs/preferencesDialogs.js:183
+msgid "Reset the light theme?"
+msgstr "Visszaállítja a világos témát?"
+
+#: src/prefs/preferencesDialogs.js:186
+msgid "Reset the colors and styles of the dark theme"
+msgstr "A sötét téma színeinek és stílusainak visszaállítása"
+
+#: src/prefs/preferencesDialogs.js:187
+msgid "Reset the dark theme?"
+msgstr "Visszaállítja a sötét témát?"
+
+#: src/prefs/preferencesDialogs.js:193
+msgid ""
+"Reset the colors and styles of the light theme of the taskbar and the dark "
+"theme of the Dock"
+msgstr ""
+"A tálca világos témája és a Dock sötét témája színeinek és stílusainak "
+"visszaállítása"
+
 #: src/prefs/preferencesDialogs.js:194
+msgid ""
+"Reset the colors and styles of the dark theme of the taskbar and the light "
+"theme of the Dock"
+msgstr ""
+"A tálca sötét témája és a Dock világos témája színeinek és stílusainak "
+"visszaállítása"
+
+#: src/prefs/preferencesDialogs.js:195
+msgid "Reset the themes of the taskbar and the Dock?"
+msgstr "Visszaállítja a tálca és a Dock témáit?"
+
+#: src/prefs/preferencesDialogs.js:258
 msgid "Set Custom Shortcut"
 msgstr "Egyéni gyorsbillentyű beállítása"
 
-#: src/prefs/preferencesDialogs.js:207
+#: src/prefs/preferencesDialogs.js:271
 msgid "Press a keyboard shortcut"
 msgstr "Nyomjon meg egy gyorsbillentyűt"
 
-#: src/prefs/preferencesDialogs.js:208
+#: src/prefs/preferencesDialogs.js:272
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr ""
 "Nyomja meg a Backspace-t a törléshez, vagy az Escape-et a megszakításhoz."
 
-#: src/prefs/preferencesDialogs.js:248
+#: src/prefs/preferencesDialogs.js:312
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "A gyorsbillentyűhöz módosítóbillentyű szükséges. Próbáljon egy másik "
 "gyorsbillentyűt."
 
-#: src/prefs/preferencesDialogs.js:262
+#: src/prefs/preferencesDialogs.js:326
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr ""
 "Ez a gyorsbillentyű már használatban van. Nyomjon meg egy másik "
 "gyorsbillentyűt."
 
-#: src/prefs/preferencesDialogs.js:277
+#: src/prefs/preferencesDialogs.js:341
 msgid "Choose a Folder"
 msgstr "Mappa kiválasztása"
 

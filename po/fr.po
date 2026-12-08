@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 18:36+0100\n"
+"POT-Creation-Date: 2026-12-08 19:04+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -844,8 +844,8 @@ msgstr "Durée de l'animation au survol"
 msgid "How long the hover animations take"
 msgstr "Durée des animations au survol"
 
-#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:33
-#: src/prefs/preferencesDialogs.js:86 src/prefs/preferencesDialogs.js:181
+#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:32
+#: src/prefs/preferencesDialogs.js:85 src/prefs/preferencesDialogs.js:233
 msgid "Reset"
 msgstr "Réinitialiser"
 
@@ -860,7 +860,7 @@ msgstr ""
 "supprimer"
 
 #: src/prefs/applicationFoldersDialog.js:651
-#: src/prefs/preferencesDialogs.js:157 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "Rétablir les valeurs par défaut"
 
@@ -3643,11 +3643,11 @@ msgstr ""
 msgid "Match Thickness to Icon Size"
 msgstr "Adapter l’épaisseur à la taille des icônes"
 
-#: src/prefs/preferencesDialogs.js:27
+#: src/prefs/preferencesDialogs.js:26
 msgid "Reset all settings?"
 msgstr "Réinitialiser tous les réglages ?"
 
-#: src/prefs/preferencesDialogs.js:29
+#: src/prefs/preferencesDialogs.js:28
 msgid ""
 "This will restore taskbar and Start Menu settings. Pinned taskbar apps, "
 "taskbar folders and Start Menu items, including folders and their order, "
@@ -3658,39 +3658,31 @@ msgstr ""
 "des tâches et les éléments du menu Démarrer, y compris les dossiers et leur "
 "ordre, seront conservés."
 
-#: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:180
+#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:232
 #: src/prefs/startIconChooser.js:122
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/prefs/preferencesDialogs.js:87
+#: src/prefs/preferencesDialogs.js:86
 msgid "Restore the default settings"
 msgstr "Restaurer les réglages par défaut"
 
-#: src/prefs/preferencesDialogs.js:92
+#: src/prefs/preferencesDialogs.js:91
 msgid "Reset All Settings"
 msgstr "Réinitialiser tous les réglages"
 
-#: src/prefs/preferencesDialogs.js:93
+#: src/prefs/preferencesDialogs.js:92
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Restaurer les valeurs par défaut sans modifier les applications épinglées à "
 "la barre des tâches ni les éléments du menu Démarrer"
 
-#: src/prefs/preferencesDialogs.js:96 src/prefs/preferencesDialogs.js:160
+#: src/prefs/preferencesDialogs.js:95 src/prefs/preferencesDialogs.js:209
 msgid "Reset…"
 msgstr "Réinitialiser…"
 
-#: src/prefs/preferencesDialogs.js:131
-msgid "Reset the colors and styles of the light theme"
-msgstr "Réinitialiser les couleurs et les styles du thème clair"
-
-#: src/prefs/preferencesDialogs.js:132
-msgid "Reset the light theme?"
-msgstr "Réinitialiser le thème clair ?"
-
-#: src/prefs/preferencesDialogs.js:133
+#: src/prefs/preferencesDialogs.js:155
 msgid ""
 "The colors and styles of the light theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The dark theme and all other "
@@ -3700,15 +3692,7 @@ msgstr ""
 "défaut dans la barre des tâches, le Dock, les menus et les fenêtres "
 "contextuelles. Le thème sombre et tous les autres réglages sont conservés."
 
-#: src/prefs/preferencesDialogs.js:135
-msgid "Reset the colors and styles of the dark theme"
-msgstr "Réinitialiser les couleurs et les styles du thème sombre"
-
-#: src/prefs/preferencesDialogs.js:136
-msgid "Reset the dark theme?"
-msgstr "Réinitialiser le thème sombre ?"
-
-#: src/prefs/preferencesDialogs.js:137
+#: src/prefs/preferencesDialogs.js:156
 msgid ""
 "The colors and styles of the dark theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The light theme and all other "
@@ -3718,19 +3702,33 @@ msgstr ""
 "défaut dans la barre des tâches, le Dock, les menus et les fenêtres "
 "contextuelles. Le thème clair et tous les autres réglages sont conservés."
 
-#: src/prefs/preferencesDialogs.js:141
+#: src/prefs/preferencesDialogs.js:159
 msgid ""
-"Reset the colors and styles of the light theme of the taskbar and the dark "
-"theme of the Dock"
+"The colors and styles of the light theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The Start menu uses the dark "
+"theme, so its dark style returns to its defaults instead of its light one. "
+"All other values and settings are kept."
 msgstr ""
-"Réinitialiser les couleurs et les styles du thème clair de la barre des "
-"tâches et du thème sombre du Dock"
+"Les couleurs et les styles du thème clair reprennent leurs valeurs par "
+"défaut dans la barre des tâches, le Dock, les menus et les fenêtres "
+"contextuelles. Le menu Démarrer utilise le thème sombre, donc son style "
+"sombre reprend ses valeurs par défaut à la place de son style clair. Toutes "
+"les autres valeurs et tous les autres réglages sont conservés."
 
-#: src/prefs/preferencesDialogs.js:142 src/prefs/preferencesDialogs.js:146
-msgid "Reset the themes of the taskbar and the Dock?"
-msgstr "Réinitialiser les thèmes de la barre des tâches et du Dock ?"
+#: src/prefs/preferencesDialogs.js:160
+msgid ""
+"The colors and styles of the dark theme return to their defaults on the "
+"taskbar, the Dock, and in menus and popups. The Start menu uses the light "
+"theme, so its light style returns to its defaults instead of its dark one. "
+"All other values and settings are kept."
+msgstr ""
+"Les couleurs et les styles du thème sombre reprennent leurs valeurs par "
+"défaut dans la barre des tâches, le Dock, les menus et les fenêtres "
+"contextuelles. Le menu Démarrer utilise le thème clair, donc son style clair "
+"reprend ses valeurs par défaut à la place de son style sombre. Toutes les "
+"autres valeurs et tous les autres réglages sont conservés."
 
-#: src/prefs/preferencesDialogs.js:143
+#: src/prefs/preferencesDialogs.js:164
 msgid ""
 "The colors and styles of the light theme of the taskbar and the dark theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
@@ -3741,15 +3739,7 @@ msgstr ""
 "des fenêtres contextuelles que chacun affiche. Toutes les autres valeurs et "
 "tous les autres réglages sont conservés."
 
-#: src/prefs/preferencesDialogs.js:145
-msgid ""
-"Reset the colors and styles of the dark theme of the taskbar and the light "
-"theme of the Dock"
-msgstr ""
-"Réinitialiser les couleurs et les styles du thème sombre de la barre des "
-"tâches et du thème clair du Dock"
-
-#: src/prefs/preferencesDialogs.js:147
+#: src/prefs/preferencesDialogs.js:165
 msgid ""
 "The colors and styles of the dark theme of the taskbar and the light theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
@@ -3760,29 +3750,117 @@ msgstr ""
 "et des fenêtres contextuelles que chacun affiche. Toutes les autres valeurs "
 "et tous les autres réglages sont conservés."
 
+#: src/prefs/preferencesDialogs.js:169
+msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the light theme, so only its light style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"Les couleurs et les styles du thème clair de la barre des tâches et du thème "
+"sombre du Dock reprennent leurs valeurs par défaut, avec ceux des menus et "
+"des fenêtres contextuelles que chacun affiche. Le menu Démarrer utilise le "
+"thème clair, donc seul son style clair reprend ses valeurs par défaut. "
+"Toutes les autres valeurs et tous les autres réglages sont conservés."
+
+#: src/prefs/preferencesDialogs.js:170
+msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the dark theme, so only its dark style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"Les couleurs et les styles du thème clair de la barre des tâches et du thème "
+"sombre du Dock reprennent leurs valeurs par défaut, avec ceux des menus et "
+"des fenêtres contextuelles que chacun affiche. Le menu Démarrer utilise le "
+"thème sombre, donc seul son style sombre reprend ses valeurs par défaut. "
+"Toutes les autres valeurs et tous les autres réglages sont conservés."
+
+#: src/prefs/preferencesDialogs.js:173
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the light theme, so only its light style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"Les couleurs et les styles du thème sombre de la barre des tâches et du "
+"thème clair du Dock reprennent leurs valeurs par défaut, avec ceux des menus "
+"et des fenêtres contextuelles que chacun affiche. Le menu Démarrer utilise "
+"le thème clair, donc seul son style clair reprend ses valeurs par défaut. "
+"Toutes les autres valeurs et tous les autres réglages sont conservés."
+
+#: src/prefs/preferencesDialogs.js:174
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the dark theme, so only its dark style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"Les couleurs et les styles du thème sombre de la barre des tâches et du "
+"thème clair du Dock reprennent leurs valeurs par défaut, avec ceux des menus "
+"et des fenêtres contextuelles que chacun affiche. Le menu Démarrer utilise "
+"le thème sombre, donc seul son style sombre reprend ses valeurs par défaut. "
+"Toutes les autres valeurs et tous les autres réglages sont conservés."
+
+#: src/prefs/preferencesDialogs.js:182
+msgid "Reset the colors and styles of the light theme"
+msgstr "Réinitialiser les couleurs et les styles du thème clair"
+
+#: src/prefs/preferencesDialogs.js:183
+msgid "Reset the light theme?"
+msgstr "Réinitialiser le thème clair ?"
+
+#: src/prefs/preferencesDialogs.js:186
+msgid "Reset the colors and styles of the dark theme"
+msgstr "Réinitialiser les couleurs et les styles du thème sombre"
+
+#: src/prefs/preferencesDialogs.js:187
+msgid "Reset the dark theme?"
+msgstr "Réinitialiser le thème sombre ?"
+
+#: src/prefs/preferencesDialogs.js:193
+msgid ""
+"Reset the colors and styles of the light theme of the taskbar and the dark "
+"theme of the Dock"
+msgstr ""
+"Réinitialiser les couleurs et les styles du thème clair de la barre des "
+"tâches et du thème sombre du Dock"
+
 #: src/prefs/preferencesDialogs.js:194
+msgid ""
+"Reset the colors and styles of the dark theme of the taskbar and the light "
+"theme of the Dock"
+msgstr ""
+"Réinitialiser les couleurs et les styles du thème sombre de la barre des "
+"tâches et du thème clair du Dock"
+
+#: src/prefs/preferencesDialogs.js:195
+msgid "Reset the themes of the taskbar and the Dock?"
+msgstr "Réinitialiser les thèmes de la barre des tâches et du Dock ?"
+
+#: src/prefs/preferencesDialogs.js:258
 msgid "Set Custom Shortcut"
 msgstr "Définir un raccourci personnalisé"
 
-#: src/prefs/preferencesDialogs.js:207
+#: src/prefs/preferencesDialogs.js:271
 msgid "Press a keyboard shortcut"
 msgstr "Veuillez saisir un raccourci clavier"
 
-#: src/prefs/preferencesDialogs.js:208
+#: src/prefs/preferencesDialogs.js:272
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Appuyez sur Retour arrière pour l’effacer ou Échap pour annuler."
 
-#: src/prefs/preferencesDialogs.js:248
+#: src/prefs/preferencesDialogs.js:312
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "Ce raccourci requiert une touche modificatrice. Veuillez essayer un autre "
 "raccourci."
 
-#: src/prefs/preferencesDialogs.js:262
+#: src/prefs/preferencesDialogs.js:326
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Ce raccourci est déjà utilisé. Veuillez saisir un autre raccourci."
 
-#: src/prefs/preferencesDialogs.js:277
+#: src/prefs/preferencesDialogs.js:341
 msgid "Choose a Folder"
 msgstr "Sélectionner un dossier"
 
