@@ -582,9 +582,15 @@ export function addPanelItemsPage({
         const dockMode = settings.get_boolean('dock-mode');
         const runningWindows = defaultPanelWindowsEnabled(settings);
         const startInPanel = startButtonInPanel(settings);
-        panelOrderRows.get('start-button').row.sensitive = !dockMode || startInPanel;
+        // While the Start button is in the Dock, its options stay available:
+        // Spotlight and the Start menu opened away from the Dock take the
+        // taskbar theme, whose Start menu style only this dialog edits.
+        const startButtonRow = panelOrderRows.get('start-button');
+        const startButtonInTaskbar = !dockMode || startInPanel;
+        startButtonRow.upButton.sensitive = startButtonInTaskbar;
+        startButtonRow.downButton.sensitive = startButtonInTaskbar;
         panelOrderRows.get('applications').row.sensitive = !dockMode || runningWindows;
-        panelOrderRows.get('start-button').positionDropDown.sensitive =
+        startButtonRow.positionDropDown.sensitive = startButtonInTaskbar &&
             (startInPanel || !defaultPanel) && !windowsXpTheme && !dynamicTaskbarEnabled(settings) &&
             !followAppAlignmentSwitch.active &&
             startButtonVisibility.get();
