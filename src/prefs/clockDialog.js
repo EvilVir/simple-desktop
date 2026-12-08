@@ -201,7 +201,18 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             }
         });
 
-        addClockMenuLayoutGroup({settings, addGroup, connectSettings});
+        const layoutGroup = addClockMenuLayoutGroup({settings, addGroup, connectSettings});
+
+        // The Windows XP theme shows the GNOME clock in its own font and keeps
+        // the GNOME calendar layout, so only the GNOME clock settings and the
+        // calendar menu style still apply.
+        const syncWindowsXpTheme = () => {
+            const sensitive = !settings.get_boolean('windows-xp-theme-enabled');
+            for (const group of [styleGroup, fontGroup, layoutGroup])
+                group.sensitive = sensitive;
+        };
+        connectSettings(settings, 'changed::windows-xp-theme-enabled', syncWindowsXpTheme);
+        syncWindowsXpTheme();
 
         const appearanceGroup = addGroup({
             title: _('Menu Appearance'),

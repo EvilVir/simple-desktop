@@ -595,13 +595,14 @@ export function addPanelItemsPage({
         // The Windows XP theme keeps Quick Settings in the notification area.
         systemMenuOptionsButton.sensitive =
             windowsXpTheme || settings.get_boolean('system-menu-visible');
-        const clockActive = !windowsXpTheme && settings.get_boolean('clock-visible');
-        panelOrderRows.get('clock').positionDropDown.sensitive = clockActive;
-        clockOptionsButton.sensitive = clockActive;
+        panelOrderRows.get('clock').positionDropDown.sensitive =
+            !windowsXpTheme && settings.get_boolean('clock-visible');
+        // The Windows XP theme keeps the clock, and its calendar menu keeps
+        // the style from the Clock options.
+        clockOptionsButton.sensitive = settings.get_boolean('clock-visible');
         panelOrderRows.get('start-button').visibleSwitch.sensitive =
             (startInPanel || (!dockMode && !defaultPanel)) &&
             !settings.get_boolean('windows-start-menu-enabled');
-        startButtonOptionsButton.sensitive = !windowsXpTheme;
         panelOrderRows.get('applications').visibleSwitch.sensitive =
             (runningWindows || (!dockMode && !defaultPanel)) && !windowsXpTheme;
         panelOrderRows.get('system-menu').visibleSwitch.sensitive =
