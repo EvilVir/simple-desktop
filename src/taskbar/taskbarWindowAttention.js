@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import {highlightBlurEnabled} from '../panel/highlightBlur.js';
@@ -205,6 +206,8 @@ export class TaskbarWindowAttentionController {
         this._appearanceController = appearanceController;
         this._onPlaying = onPlaying;
         this._states = new Map();
+        this._laidOut = new Set();
+        this._laidOutLaterId = 0;
     }
 
     enable() {
@@ -236,6 +239,9 @@ export class TaskbarWindowAttentionController {
         this._attentionModel.disconnectObject(this);
         this._settings.disconnectObject(this);
         St.Settings.get().disconnectObject(this);
+        if (this._laidOutLaterId)
+            global.compositor.get_laters().remove(this._laidOutLaterId);
+        this._laidOut = null;
         for (const [item, state] of this._states) {
             item.disconnectObject(this);
             this._stopMotion(item, state);
@@ -316,12 +322,34 @@ export class TaskbarWindowAttentionController {
             this._states?.delete(item);
         }, this);
         // An item synced before it was on the stage, like a member of a
-        // folder popup, takes the colors of its theme once it is shown.
-        item.connectObject('notify::mapped', () => {
+        // folder popup, takes the colors of its theme once it is laid out
+        // there.
+        item.connectObject('stage-views-changed', () => {
             if (item.mapped)
-                this._syncHighlight(item);
+                this._queueHighlight(item);
         }, this);
         return state;
+    }
+
+    // The stage views of an item change while the stage is laid out, so its
+    // highlight is synced before the next redraw.
+    _queueHighlight(item) {
+        this._laidOut.add(item);
+        if (this._laidOutLaterId)
+            return;
+
+        this._laidOutLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                this._laidOutLaterId = 0;
+                for (const laidOut of this._laidOut) {
+                    if (this._states.has(laidOut))
+                        this._syncHighlight(laidOut);
+                }
+                this._laidOut.clear();
+                return GLib.SOURCE_REMOVE;
+            }
+        );
     }
 
     _clear(item) {
