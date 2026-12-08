@@ -41,6 +41,7 @@ import {
 import {panelIconSizeIsAdaptive, panelTaskbarIconSize} from './src/panel/panelIconSizer.js';
 import {PanelTaskbarCore} from './src/panel/panelTaskbarCore.js';
 import {dynamicTaskbarEnabled, startButtonInPanel} from './src/shared/panelModeSettings.js';
+import {ShowDesktopPeekController} from './src/taskbar/showDesktopPeekController.js';
 import {
     TaskbarOverlayModel,
 } from './src/taskbar/taskbarOverlayModel.js';
@@ -274,6 +275,9 @@ export default class SimpleTaskbarExtension extends Extension {
         }
         this._settings.disconnectObject(this);
         this._applicationSettings.disconnectObject(this);
+        this._core.windowController.setShowDesktopPeek(null);
+        this._showDesktopPeekController.destroy();
+        this._showDesktopPeekController = null;
         this._appGridPinnedApps.destroy();
         this._appGridPinnedApps = null;
         this._appGridLayout.destroy();
@@ -373,6 +377,14 @@ export default class SimpleTaskbarExtension extends Extension {
     }
 
     _createShowDesktopButton() {
+        this._showDesktopPeekController = new ShowDesktopPeekController(this._settings, {
+            getWindows: () => this._core.windowController.getShowDesktopWindows(),
+            isDesktopShown: () => this._core.windowController.isDesktopShown(),
+            isBlocked: () => this._core.isInteractionBlocked(false),
+            hidePreviews: () => this._core.windowPreviews.hide(),
+        });
+        this._showDesktopPeekController.enable();
+        this._core.windowController.setShowDesktopPeek(this._showDesktopPeekController);
         this._showDesktopButtonController =
             new ShowDesktopButtonController(
                 this._settings,
@@ -382,7 +394,8 @@ export default class SimpleTaskbarExtension extends Extension {
                     this._showDesktopButton = button;
                     this._core.windowController.setShowDesktopButton(button);
                     this._primaryPanelController.setShowDesktopButton(button);
-                }
+                },
+                hovered => this._showDesktopPeekController?.setHovered(hovered)
             );
         this._showDesktopButtonController.enable();
         this._showDesktopButton = this._showDesktopButtonController.actor;
