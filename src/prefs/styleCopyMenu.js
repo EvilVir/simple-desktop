@@ -93,7 +93,7 @@ function popupSources(settings, scope, light) {
         },
         null,
         ...[...names].filter(([other]) => other !== scope &&
-            settings.get_boolean(popupStyle(other).overrideKey))
+            settings.get_boolean(themedKey(popupStyle(other).overrideKey, light)))
             .map(([other, label]) => ({label, fields: themed(popupStyle(other).fields, light)})),
     ];
 }
@@ -111,7 +111,7 @@ function highlightSources(settings, scope, light) {
         },
         null,
         ...[...names].filter(([other]) => other !== scope &&
-            settings.get_boolean(highlightStyle(other).overrideKey))
+            settings.get_boolean(themedKey(highlightStyle(other).overrideKey, light)))
             .map(([other, label]) => ({label, fields: themed(highlightStyle(other).fields, light)})),
     ];
 }
@@ -126,7 +126,8 @@ function copyStyle(settings, source, target) {
     }
 }
 
-function addCopyButton(expander, settings, getSources, getTarget) {
+// Copying into a place also turns its override on, so the copy shows.
+function addCopyButton(expander, settings, getSources, getTarget, overrideKey) {
     const base = settings.baseSettings ?? settings;
     const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
     const popover = new Gtk.Popover({child: box});
@@ -155,6 +156,7 @@ function addCopyButton(expander, settings, getSources, getTarget) {
             item.connect('clicked', () => {
                 popover.popdown();
                 copyStyle(base, source.fields, getTarget(light));
+                base.set_boolean(themedKey(overrideKey, light), true);
             });
             box.append(item);
         }
@@ -165,13 +167,15 @@ function addCopyButton(expander, settings, getSources, getTarget) {
 export function addPopupStyleCopyButton(expander, settings, scope) {
     addCopyButton(expander, settings,
         (base, light) => popupSources(base, scope, light),
-        light => themed(popupStyle(scope).fields, light));
+        light => themed(popupStyle(scope).fields, light),
+        popupStyle(scope).overrideKey);
 }
 
 export function addHighlightStyleCopyButton(expander, settings, scope) {
     addCopyButton(expander, settings,
         (base, light) => highlightSources(base, scope, light),
-        light => themed(highlightStyle(scope).fields, light));
+        light => themed(highlightStyle(scope).fields, light),
+        highlightStyle(scope).overrideKey);
 }
 
 export {PREVIEW_HIGHLIGHT};

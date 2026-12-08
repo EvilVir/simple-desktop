@@ -102,7 +102,11 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight'),
             description: _('Hover highlight of the Start button'),
         });
-        addHighlightStyleOverrideRows(highlightGroup, settings, connectSettings,
+        // The button is drawn in the panel theme, not the Start menu theme.
+        const panelThemeSettings = settings.fork?.({startMenu: false}) ?? settings;
+        if (panelThemeSettings !== settings)
+            this.connect('close-request', () => panelThemeSettings.destroy());
+        addHighlightStyleOverrideRows(highlightGroup, panelThemeSettings, connectSettings,
             HIGHLIGHT_STYLE_SCOPES.startButton, {
                 override: _('Give the Start button its own hover highlight'),
             });
