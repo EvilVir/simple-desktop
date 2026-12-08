@@ -180,6 +180,7 @@ const MODE_SETTING_KEYS = new Set([
     'default-panel-clock-style',
     'clock-date-order',
     'clock-custom-format',
+    'clock-custom-alignment',
     'clock-custom-font-enabled',
     'clock-custom-font',
     'clock-menu-order',

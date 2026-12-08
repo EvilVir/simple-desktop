@@ -28,6 +28,13 @@ import {
 } from '../shared/popupStyleSettings.js';
 
 const CUSTOM_FORMAT_KEY = 'clock-custom-format';
+const CUSTOM_ALIGNMENT_KEY = 'clock-custom-alignment';
+const PREVIEW_ALIGNMENTS = {
+    left: {xalign: 0, justify: Gtk.Justification.LEFT},
+    center: {xalign: 0.5, justify: Gtk.Justification.CENTER},
+    right: {xalign: 1, justify: Gtk.Justification.RIGHT},
+};
+const PREVIEW_SCALE = 1.6;
 
 export function createClockOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -132,18 +139,65 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             text: settings.get_string(CUSTOM_FORMAT_KEY),
             show_apply_button: true,
         });
+        styleGroup.add(patternRow);
+        const alignmentRow = addToggleChoiceRow(
+            styleGroup,
+            settings,
+            {
+                key: CUSTOM_ALIGNMENT_KEY,
+                title: _('Text Alignment'),
+                subtitle: _('How the lines of the custom clock line up'),
+                choices: [
+                    {value: 'left', label: _('Left')},
+                    {value: 'center', label: _('Center')},
+                    {value: 'right', label: _('Right')},
+                ],
+            },
+            connectSettings
+        );
+        const previewAttributes = new Pango.AttrList();
+        previewAttributes.insert(Pango.attr_scale_new(PREVIEW_SCALE));
         const previewLabel = new Gtk.Label({
-            xalign: 1,
-            justify: Gtk.Justification.RIGHT,
-            ellipsize: Pango.EllipsizeMode.END,
-            max_width_chars: 24,
-            valign: Gtk.Align.CENTER,
+            hexpand: true,
+            wrap: true,
+            wrap_mode: Pango.WrapMode.WORD_CHAR,
+            attributes: previewAttributes,
+            css_classes: ['numeric'],
+            margin_top: 6,
         });
-        const previewRow = new Adw.ActionRow({
+        const previewBox = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 3,
+            margin_top: 12,
+            margin_bottom: 12,
+            margin_start: 12,
+            margin_end: 12,
+        });
+        previewBox.append(new Gtk.Label({
+            label: _('Preview'),
+            xalign: 0,
+            wrap: true,
+        }));
+        previewBox.append(new Gtk.Label({
+            label: _('GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and \\t for a tab; spaces are kept.'),
+            xalign: 0,
+            wrap: true,
+            css_classes: ['dim-label', 'caption'],
+        }));
+        previewBox.append(previewLabel);
+        const previewRow = new Adw.PreferencesRow({
             title: _('Preview'),
-            subtitle: _('GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and \\t for a tab; spaces are kept.'),
+            activatable: false,
+            focusable: false,
+            child: previewBox,
         });
-        previewRow.add_suffix(previewLabel);
+        const syncPreviewAlignment = () => {
+            const {xalign, justify} = PREVIEW_ALIGNMENTS[settings.get_string(CUSTOM_ALIGNMENT_KEY)];
+            previewLabel.xalign = xalign;
+            previewLabel.justify = justify;
+        };
+        connectSettings(settings, `changed::${CUSTOM_ALIGNMENT_KEY}`, syncPreviewAlignment);
+        syncPreviewAlignment();
         const formatPattern = () =>
             formatClockPattern(GLib.DateTime.new_now_local(), patternRow.text);
         const syncPreview = () => {
@@ -168,11 +222,11 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
                 patternRow.text = pattern;
         });
         syncPreview();
-        styleGroup.add(patternRow);
         styleGroup.add(previewRow);
         const syncCustomPattern = () => {
             const custom = settings.get_string(this._styleKey) === 'custom';
             patternRow.sensitive = custom;
+            alignmentRow.sensitive = custom;
             previewRow.sensitive = custom;
         };
         connectSettings(settings, `changed::${this._styleKey}`, syncCustomPattern);
@@ -233,6 +287,7 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             this._styleKey,
             'clock-date-order',
             CUSTOM_FORMAT_KEY,
+            CUSTOM_ALIGNMENT_KEY,
             'clock-custom-font-enabled',
             'clock-custom-font',
             ...CLOCK_MENU_LAYOUT_KEYS,

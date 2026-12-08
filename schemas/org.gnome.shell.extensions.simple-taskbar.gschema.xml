@@ -1536,6 +1536,15 @@
       <summary>Pattern of the custom clock style</summary>
       <description>GLib date and time codes such as %H:%M or %x. Type \n for a new line and \t for a tab; spaces are kept.</description>
     </key>
+    <key name="clock-custom-alignment" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Alignment of the lines of the custom clock</summary>
+    </key>
     <key name="clock-custom-font-enabled" type="b">
       <default>false</default>
       <summary>Use a custom font for the taskbar clock</summary>

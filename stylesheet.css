@@ -52,6 +52,14 @@
     text-align: center;
 }
 
+.simple-taskbar-clock-layout.simple-taskbar-clock-align-left {
+    text-align: left;
+}
+
+.simple-taskbar-clock-layout.simple-taskbar-clock-align-right {
+    text-align: right;
+}
+
 #calendarArea.simple-taskbar-datemenu-notifications-end .message-list:ltr {
     margin-left: 4px;
     margin-right: 0;

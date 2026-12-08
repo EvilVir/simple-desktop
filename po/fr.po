@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 07:38+0100\n"
+"POT-Creation-Date: 2026-12-08 08:02+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -29,18 +29,18 @@ msgid "Application overflow"
 msgstr "Débordement des applications"
 
 #: prefs.js:54 src/prefs/applicationIconsGroup.js:401
-#: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
-#: src/prefs/choiceCards.js:133
+#: src/prefs/clockDialog.js:151 src/prefs/clockMenuLayoutGroup.js:67
+#: src/prefs/clockMenuLayoutGroup.js:68 src/prefs/choiceCards.js:133
 msgid "Left"
 msgstr "Gauche"
 
-#: prefs.js:55
+#: prefs.js:55 src/prefs/clockDialog.js:152
 msgid "Center"
 msgstr "Centre"
 
 #: prefs.js:56 src/prefs/applicationIconsGroup.js:402
-#: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
-#: src/prefs/choiceCards.js:134
+#: src/prefs/clockDialog.js:153 src/prefs/clockMenuLayoutGroup.js:67
+#: src/prefs/clockMenuLayoutGroup.js:68 src/prefs/choiceCards.js:134
 msgid "Right"
 msgstr "Droite"
 
@@ -522,7 +522,7 @@ msgstr ""
 msgid "Folder Icon"
 msgstr "Icône du dossier"
 
-#: src/prefs/applicationFoldersDialog.js:390 src/prefs/clockDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:390 src/prefs/clockDialog.js:103
 msgid "Style"
 msgstr "Style"
 
@@ -1882,57 +1882,57 @@ msgstr "Utiliser la couleur dominante de l’icône"
 msgid "Focus Highlight Strength"
 msgstr "Intensité de la surbrillance de l’application active"
 
-#: src/prefs/clockDialog.js:35
+#: src/prefs/clockDialog.js:42
 msgid "Clock Options"
 msgstr "Options de l’horloge"
 
-#: src/prefs/clockDialog.js:46 src/prefs/panelItemsPage.js:360
+#: src/prefs/clockDialog.js:53 src/prefs/panelItemsPage.js:360
 #: src/prefs/taskbarBehaviorGroup.js:231
 msgid "Clock"
 msgstr "Horloge"
 
-#: src/prefs/clockDialog.js:58
+#: src/prefs/clockDialog.js:65
 msgid "GNOME Clock"
 msgstr "Horloge GNOME"
 
-#: src/prefs/clockDialog.js:59
+#: src/prefs/clockDialog.js:66
 msgid "These GNOME settings also change the clock on the lock screen"
 msgstr ""
 "Ces réglages GNOME modifient aussi l’horloge de l’écran de verrouillage"
 
-#: src/prefs/clockDialog.js:63
+#: src/prefs/clockDialog.js:70
 msgid "Show Date"
 msgstr "Afficher la date"
 
-#: src/prefs/clockDialog.js:67
+#: src/prefs/clockDialog.js:74
 msgid "Show Weekday"
 msgstr "Afficher le jour de la semaine"
 
-#: src/prefs/clockDialog.js:71
+#: src/prefs/clockDialog.js:78
 msgid "Show Seconds"
 msgstr "Afficher les secondes"
 
-#: src/prefs/clockDialog.js:78
+#: src/prefs/clockDialog.js:85
 msgid "Time Format"
 msgstr "Format de l’heure"
 
-#: src/prefs/clockDialog.js:80
+#: src/prefs/clockDialog.js:87
 msgid "24-hour"
 msgstr "24 heures"
 
-#: src/prefs/clockDialog.js:81
+#: src/prefs/clockDialog.js:88
 msgid "12-hour"
 msgstr "12 heures"
 
-#: src/prefs/clockDialog.js:88
+#: src/prefs/clockDialog.js:95
 msgid "Clock Style"
 msgstr "Style de l’horloge"
 
-#: src/prefs/clockDialog.js:89
+#: src/prefs/clockDialog.js:96
 msgid "Choose how the taskbar shows the time and date"
 msgstr "Choisir l’affichage de l’heure et de la date dans la barre des tâches"
 
-#: src/prefs/clockDialog.js:97
+#: src/prefs/clockDialog.js:104
 msgid ""
 "Windows uses a lighter font and stacks the time above the date or weekday "
 "when the taskbar has room"
@@ -1940,48 +1940,56 @@ msgstr ""
 "Windows utilise une police plus fine et place l’heure au-dessus de la date "
 "ou du jour de la semaine lorsque la barre des tâches le permet"
 
-#: src/prefs/clockDialog.js:99 src/prefs/startIconChooser.js:80
+#: src/prefs/clockDialog.js:106 src/prefs/startIconChooser.js:80
 #: src/prefs/startIconChooser.js:203
 msgid "GNOME"
 msgstr "GNOME"
 
-#: src/prefs/clockDialog.js:100
+#: src/prefs/clockDialog.js:107
 msgid "Windows"
 msgstr "Windows"
 
-#: src/prefs/clockDialog.js:101 src/prefs/appGridGroup.js:24
+#: src/prefs/clockDialog.js:108 src/prefs/appGridGroup.js:24
 msgid "Custom"
 msgstr "Personnalisé"
 
-#: src/prefs/clockDialog.js:111
+#: src/prefs/clockDialog.js:118
 msgid "Date Order"
 msgstr "Ordre de la date"
 
-#: src/prefs/clockDialog.js:112
+#: src/prefs/clockDialog.js:119
 msgid "Order of the day, month and year in the Windows-style clock"
 msgstr "Ordre du jour, du mois et de l’année dans l’horloge de style Windows"
 
-#: src/prefs/clockDialog.js:114
+#: src/prefs/clockDialog.js:121
 msgid "DD/MM/YYYY"
 msgstr "JJ/MM/AAAA"
 
-#: src/prefs/clockDialog.js:115
+#: src/prefs/clockDialog.js:122
 msgid "MM/DD/YYYY"
 msgstr "MM/JJ/AAAA"
 
-#: src/prefs/clockDialog.js:116
+#: src/prefs/clockDialog.js:123
 msgid "YYYY/MM/DD"
 msgstr "AAAA/MM/JJ"
 
-#: src/prefs/clockDialog.js:131
+#: src/prefs/clockDialog.js:138
 msgid "Custom Pattern"
 msgstr "Format personnalisé"
 
-#: src/prefs/clockDialog.js:143
+#: src/prefs/clockDialog.js:148
+msgid "Text Alignment"
+msgstr "Alignement du texte"
+
+#: src/prefs/clockDialog.js:149
+msgid "How the lines of the custom clock line up"
+msgstr "Alignement des lignes de l’horloge personnalisée"
+
+#: src/prefs/clockDialog.js:177 src/prefs/clockDialog.js:189
 msgid "Preview"
 msgstr "Aperçu"
 
-#: src/prefs/clockDialog.js:144
+#: src/prefs/clockDialog.js:182
 msgid ""
 "GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and "
 "\\t for a tab; spaces are kept."
@@ -1989,51 +1997,51 @@ msgstr ""
 "Codes de date GLib, par exemple %H:%M\\n%d.%m.%Y. Saisissez \\n pour un "
 "retour à la ligne et \\t pour une tabulation ; les espaces sont conservés."
 
-#: src/prefs/clockDialog.js:151
+#: src/prefs/clockDialog.js:205
 msgid "Invalid pattern"
 msgstr "Format non valide"
 
-#: src/prefs/clockDialog.js:181 src/prefs/clockDialog.js:191
+#: src/prefs/clockDialog.js:235 src/prefs/clockDialog.js:245
 msgid "Font"
 msgstr "Police"
 
-#: src/prefs/clockDialog.js:183 src/prefs/notificationBadgeDialog.js:156
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:156
 msgid "Custom Font"
 msgstr "Police personnalisée"
 
-#: src/prefs/clockDialog.js:184
+#: src/prefs/clockDialog.js:238
 msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr ""
 "Police, style et taille de l’horloge de la barre des tâches. Si désactivé, "
 "la police du thème est utilisée."
 
-#: src/prefs/clockDialog.js:218 src/prefs/folderMenuDialog.js:39
+#: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
 #: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "Apparence du menu"
 
-#: src/prefs/clockDialog.js:219
+#: src/prefs/clockDialog.js:273
 msgid "Background, border and blur of the calendar menu"
 msgstr "Arrière-plan, bordure et flou du menu du calendrier"
 
-#: src/prefs/clockDialog.js:223
+#: src/prefs/clockDialog.js:277
 msgid "Give the calendar menu its own background, border and blur"
 msgstr ""
 "Définir un arrière-plan, une bordure et un flou propres au menu du calendrier"
 
-#: src/prefs/clockDialog.js:224
+#: src/prefs/clockDialog.js:278
 msgid "How see-through the calendar menu is"
 msgstr "Degré de transparence du menu du calendrier"
 
-#: src/prefs/clockDialog.js:225
+#: src/prefs/clockDialog.js:279
 msgid "How see-through the calendar menu border is"
 msgstr "Degré de transparence de la bordure du menu du calendrier"
 
-#: src/prefs/clockDialog.js:226
+#: src/prefs/clockDialog.js:280
 msgid "Blur the content behind the calendar menu"
 msgstr "Flouter le contenu derrière le menu du calendrier"
 
-#: src/prefs/clockDialog.js:227
+#: src/prefs/clockDialog.js:281
 msgid "Choose what is blurred behind the calendar menu"
 msgstr "Choisir ce qui est flouté derrière le menu du calendrier"
 

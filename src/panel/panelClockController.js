@@ -13,6 +13,15 @@ import {customClockEnabled, windowsClockEnabled} from '../shared/panelModeSettin
 
 const DIGITS = '0123456789';
 const CLOCK_LAYOUT_CLASS = 'simple-taskbar-clock-layout';
+const CLOCK_ALIGNMENT_CLASSES = {
+    left: 'simple-taskbar-clock-align-left',
+    right: 'simple-taskbar-clock-align-right',
+};
+const CLOCK_TEXT_X_ALIGNS = {
+    left: Clutter.ActorAlign.START,
+    center: Clutter.ActorAlign.CENTER,
+    right: Clutter.ActorAlign.END,
+};
 const WINDOWS_DATE_FORMATS = {
     'day-month-year': '%d/%m/%Y',
     'month-day-year': '%m/%d/%Y',
@@ -114,6 +123,7 @@ export class PanelClockController {
             'changed::windows-xp-theme-enabled', () => this.sync(),
             'changed::clock-date-order', () => this.sync(),
             'changed::clock-custom-format', () => this.sync(),
+            'changed::clock-custom-alignment', () => this.sync(),
             'changed::clock-custom-font-enabled', () => this.sync(),
             'changed::clock-custom-font', () => this.sync(),
             this
@@ -160,10 +170,22 @@ export class PanelClockController {
             this._originalClipToAllocation = clockDisplay.clip_to_allocation;
         }
         this._formatted = true;
+        const alignment = clockLayout.custom === true
+            ? this._settings.get_string('clock-custom-alignment')
+            : 'center';
+        for (const [value, className] of Object.entries(CLOCK_ALIGNMENT_CLASSES)) {
+            if (value === alignment)
+                clockDisplay.add_style_class_name(className);
+            else
+                clockDisplay.remove_style_class_name(className);
+        }
         const vertical = panelIsVertical(this._settings);
         if (vertical) {
             clockDisplay.x_expand = true;
-            clockText.x_align = Clutter.ActorAlign.CENTER;
+            clockText.x_align = CLOCK_TEXT_X_ALIGNS[alignment];
+        } else {
+            clockDisplay.x_expand = this._originalLabelXExpand;
+            clockText.x_align = this._originalTextXAlign;
         }
         // Custom text has no fitted layouts, so keep tall text inside a
         // horizontal panel.
@@ -432,6 +454,8 @@ export class PanelClockController {
     _restoreClockText() {
         const clockDisplay = this._dateMenu._clockDisplay;
         clockDisplay.remove_style_class_name(CLOCK_LAYOUT_CLASS);
+        for (const className of Object.values(CLOCK_ALIGNMENT_CLASSES))
+            clockDisplay.remove_style_class_name(className);
         clockDisplay.x_expand = this._originalLabelXExpand;
         clockDisplay.clutter_text.x_align = this._originalTextXAlign;
         clockDisplay.clip_to_allocation = this._originalClipToAllocation;
