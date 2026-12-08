@@ -15,24 +15,27 @@ import {
 const PINNED_APPLICATION_BEHAVIOR_SETTINGS = [
     'super-number-keybindings-enabled',
     'hide-pinned-taskbar-apps',
-    'hide-pinned-secondary-monitors',
     'use-pinned-apps-as-launchers',
     'keep-pinned-app-windows-together',
     'hide-unpinned-taskbar-apps',
     'app-grid-pinned-apps-mode',
 ];
 
-export function createPinnedApplicationBehaviorOptionsButton(settings) {
+export function createPinnedApplicationBehaviorOptionsButton(
+    settings,
+    {showSecondaryMonitorRow = false} = {}
+) {
     return createPreferencesDialogButton(
         settings,
         _('Pinned Application Behavior'),
-        PinnedApplicationBehaviorOptionsDialog
+        PinnedApplicationBehaviorOptionsDialog,
+        {showSecondaryMonitorRow}
     );
 }
 
 export const PinnedApplicationBehaviorOptionsDialog = GObject.registerClass(
 class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
-    constructor({settings, parent}) {
+    constructor({settings, parent, showSecondaryMonitorRow = false}) {
         super({
             settings,
             parent,
@@ -40,6 +43,7 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
             width: 560,
             height: 580,
         });
+        this._showSecondaryMonitorRow = showSecondaryMonitorRow;
 
         const {addGroup, connectSettings} = this._dialogContent;
         const applicationsGroup = addGroup({
@@ -55,6 +59,18 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
             ),
         });
         applicationsGroup.add(hidePinnedAppsSwitch);
+
+        // The taskbar hub sets this key in its secondary-monitor rows; the
+        // Dock hub has no such rows, so the Dock dialog keeps it here.
+        if (showSecondaryMonitorRow) {
+            applicationsGroup.add(createSwitchRow(settings, {
+                key: 'hide-pinned-secondary-monitors',
+                title: _('Hide Pinned Applications on Secondary Monitors'),
+                subtitle: _(
+                    'Show pinned applications only on the primary monitor'
+                ),
+            }));
+        }
 
         const hideUnpinnedAppsSwitch = createSwitchRow(settings, {
             key: 'hide-unpinned-taskbar-apps',
@@ -116,7 +132,9 @@ class PinnedApplicationBehaviorOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetKeys() {
-        return PINNED_APPLICATION_BEHAVIOR_SETTINGS;
+        return this._showSecondaryMonitorRow
+            ? [...PINNED_APPLICATION_BEHAVIOR_SETTINGS, 'hide-pinned-secondary-monitors']
+            : PINNED_APPLICATION_BEHAVIOR_SETTINGS;
     }
 }
 );

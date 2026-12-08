@@ -113,12 +113,12 @@ export function addTaskbarBehaviorGroup({
     overviewGroup.add(createSwitchRow(settings, {
         key: 'panel-show-in-overview',
         title: _('Show in Overview'),
-        subtitle: _('Slide the taskbar to its screen edge while the Overview is open'),
+        subtitle: _('When off, the taskbar slides to its screen edge while the Overview is open'),
     }));
     overviewGroup.add(createSwitchRow(settings, {
         key: 'panel-show-in-app-grid',
         title: _('Show in Apps Grid'),
-        subtitle: _('Slide the taskbar to its screen edge while the Apps Grid is open'),
+        subtitle: _('When off, the taskbar slides to its screen edge while the Apps Grid is open'),
     }));
 
     const behaviorGroup = behaviorPage.addGroup({
@@ -205,7 +205,7 @@ export function addTaskbarBehaviorGroup({
         },
         'pinned-applications': {
             title: _('Pinned Applications and Folders'),
-            subtitle: _('Show pinned applications and folders on secondary monitors'),
+            subtitle: _('Show pinned applications and folders on secondary monitors. Also applies to secondary Docks'),
         },
         'unpinned-applications': {
             title: _('Not Pinned Applications'),

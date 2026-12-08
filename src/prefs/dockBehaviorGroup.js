@@ -79,12 +79,12 @@ export function addDockBehaviorGroup({visibilityPage, behaviorPage, settings, co
     overviewGroup.add(createSwitchRow(settings, {
         key: 'dock-show-in-overview',
         title: _('Show in Overview'),
-        subtitle: _('Slide the Dock to its screen edge while the Overview is open'),
+        subtitle: _('When off, the Dock slides to its screen edge while the Overview is open'),
     }));
     overviewGroup.add(createSwitchRow(settings, {
         key: 'dock-show-in-app-grid',
         title: _('Show in Apps Grid'),
-        subtitle: _('Slide the Dock to its screen edge while the Apps Grid is open'),
+        subtitle: _('When off, the Dock slides to its screen edge while the Apps Grid is open'),
     }));
     const behaviorGroup = behaviorPage.addGroup({
         title: _('Monitors'),

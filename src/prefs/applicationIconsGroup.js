@@ -237,6 +237,7 @@ function addApplicationLayoutControls({
     groups,
     settings,
     connectSettings,
+    showSecondaryPinnedRow,
 }) {
     const layoutGroup = page.addGroup({
         title: _('Application Layout and Behavior'),
@@ -247,7 +248,9 @@ function addApplicationLayoutControls({
     groups.push(layoutGroup);
 
     const pinnedBehaviorOptionsButton =
-        createPinnedApplicationBehaviorOptionsButton(settings);
+        createPinnedApplicationBehaviorOptionsButton(settings, {
+            showSecondaryMonitorRow: showSecondaryPinnedRow,
+        });
     const pinnedBehaviorRow = new Adw.ActionRow({
         title: _('Pinned Application Behavior'),
         subtitle: _('Choose how pinned and running applications appear'),
@@ -632,6 +635,7 @@ function addApplicationSections({
     edgePaddingSubtitle,
     overflowSubtitle,
     monitorSubtitle,
+    showSecondaryPinnedRow = false,
 }) {
     const groups = [];
     const controls = addApplicationIconControls({
@@ -650,6 +654,7 @@ function addApplicationSections({
         groups,
         settings,
         connectSettings,
+        showSecondaryPinnedRow,
     });
     addApplicationOverflowControls({
         page: pages.icons,
@@ -693,6 +698,7 @@ function addDockApplicationSections({pages, settings, connectSettings, panelPosi
         monitorSubtitle: _(
             'Show running applications only in the Dock for their monitor'
         ),
+        showSecondaryPinnedRow: true,
     });
     const syncDockApplicationIcons = () => {
         controls.appAlignmentRow.sensitive = settings.get_boolean('dock-mode') &&
