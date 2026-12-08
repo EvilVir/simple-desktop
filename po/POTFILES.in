@@ -25,6 +25,7 @@ src/prefs/bottomHotEdgeGroup.js
 src/prefs/locationsGroup.js
 src/prefs/panelAppearancePage.js
 src/prefs/panelPreferenceRows.js
+src/prefs/popupAppearanceGroup.js
 src/prefs/overviewBehaviorDialog.js
 src/prefs/panelPositionChoices.js
 src/prefs/panelItemOrderRows.js
@@ -41,6 +42,7 @@ src/prefs/runningIndicatorReserveDialog.js
 src/prefs/showDesktopButtonDialog.js
 src/prefs/startButtonDialog.js
 src/prefs/startMenuPage.js
+src/prefs/systemMenuDialog.js
 src/prefs/taskbarBehaviorGroup.js
 src/prefs/windowPreviewDialog.js
 src/prefs/windowDodgeGroup.js

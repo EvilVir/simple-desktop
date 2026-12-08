@@ -29,6 +29,9 @@ import {DockPanelManager} from './src/dock/dockPanelManager.js';
 import {NotificationBannerController} from './src/integration/notificationBannerController.js';
 import {WindowAttentionController} from './src/integration/windowAttentionController.js';
 import {QuickSettingsIntegrations} from './src/integration/quickSettingsIntegrations.js';
+import {MenuPopupStyler} from './src/panel/menuPopupStyler.js';
+import {POPUP_STYLE_SCOPES} from './src/shared/popupStyleSettings.js';
+import {shellMenusUseLightTheme} from './src/themeUtils.js';
 import {
     ShowDesktopButtonController,
 } from './src/panel/showDesktopButtonController.js';
@@ -211,6 +214,14 @@ export default class SimpleTaskbarExtension extends Extension {
             Main.panel.statusArea.quickSettings
         );
         this._quickSettingsIntegrations.enable();
+        this._clockMenuStyler = this._createShellMenuStyler(
+            Main.panel.statusArea.dateMenu.menu,
+            POPUP_STYLE_SCOPES.clock
+        );
+        this._systemMenuStyler = this._createShellMenuStyler(
+            Main.panel.statusArea.quickSettings.menu,
+            POPUP_STYLE_SCOPES.system
+        );
         const panelManagerOptions = {
             extensionDir: this.dir,
             settings: this._settings,
@@ -309,6 +320,10 @@ export default class SimpleTaskbarExtension extends Extension {
         this._secondaryPanelManager = null;
         this._dockPanelManager.destroy();
         this._dockPanelManager = null;
+        this._clockMenuStyler.destroy();
+        this._clockMenuStyler = null;
+        this._systemMenuStyler.destroy();
+        this._systemMenuStyler = null;
         this._quickSettingsIntegrations.destroy();
         this._quickSettingsIntegrations = null;
         this._core.destroyInteractionController();
@@ -383,6 +398,20 @@ export default class SimpleTaskbarExtension extends Extension {
             super.openPreferences();
         }, this);
         prefsWindow.delete(global.get_current_time());
+    }
+
+    // The Shell owns the text colours of its menus, so their style follows the
+    // light or dark Shell theme.
+    _createShellMenuStyler(menu, scope) {
+        const styler = new MenuPopupStyler({
+            settings: this._settings,
+            menu,
+            scope,
+            isLight: shellMenusUseLightTheme,
+            getMonitorIndex: () => Main.layoutManager.findIndexForActor(menu.sourceActor),
+        });
+        styler.enable();
+        return styler;
     }
 
     _createShowDesktopButton() {

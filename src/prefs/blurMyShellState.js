@@ -56,12 +56,15 @@ export function createBlurMyShellState(connectSettings) {
     let syncDockTransparencyControls = () => {};
     let syncDockCustomPanelColorControls = () => {};
     let syncStartMenuTransparencyControl = () => {};
+    const popupSyncs = [];
     const syncBlurMyShellTransparencyState = () => {
         syncPanelTransparencyControls();
         syncCustomPanelColorControls();
         syncDockTransparencyControls();
         syncDockCustomPanelColorControls();
         syncStartMenuTransparencyControl();
+        for (const sync of popupSyncs)
+            sync();
     };
     for (const childSettings of [
         blurMyShellPanelSettings,
@@ -101,6 +104,9 @@ export function createBlurMyShellState(connectSettings) {
         setDockPanelSyncs(syncTransparency, syncCustomColor) {
             syncDockTransparencyControls = syncTransparency;
             syncDockCustomPanelColorControls = syncCustomColor;
+        },
+        addPopupSync(sync) {
+            popupSyncs.push(sync);
         },
     };
 }

@@ -32,6 +32,14 @@ function highlightIsPainted(target, paintTransparent) {
         node.get_border_color(St.Side.TOP).alpha > 0;
 }
 
+// A layer that a custom highlight color fills opaquely hides what is below
+// it, so it gets no blur, as an opaque popup gets none. Its controller sets
+// the flag with every style, and a new style re-syncs the blur.
+function highlightWantsBlur(target, paintTransparent) {
+    return !(target._highlightOpaqueCustom && target.opacity === 255) &&
+        highlightIsPainted(target, paintTransparent);
+}
+
 const CACHING_REDIRECTS = Clutter.OffscreenRedirect.ALWAYS | Clutter.OffscreenRedirect.ON_IDLE;
 const redirectHolds = new Map();
 
@@ -170,13 +178,13 @@ export class HighlightBlur {
         this._radius = radius;
         let pending = false;
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightIsPainted(target, Boolean(this._transparencyKey)))
+            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
                 this._destroySurface(target, surface);
             else if (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target))
                 this._destroySurface(target, surface);
         }
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightIsPainted(target, Boolean(this._transparencyKey)))
+            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
                 continue;
 
             if (!surface)
@@ -202,7 +210,7 @@ export class HighlightBlur {
     // frame the clone appears in, so it is not left for a later.
     _createClonedSurfaces(radius) {
         for (const [target, surface] of this._surfaces) {
-            if (!surface && highlightIsPainted(target, Boolean(this._transparencyKey)) && findHighlightClone(target) &&
+            if (!surface && highlightWantsBlur(target, Boolean(this._transparencyKey)) && findHighlightClone(target) &&
                 target.has_allocation() && target.get_width())
                 this._createSurface(target, radius);
         }
@@ -214,7 +222,7 @@ export class HighlightBlur {
 
         const radius = this._settings.get_int(this._keys.radius);
         for (const [target, surface] of this._surfaces) {
-            if (surface || !highlightIsPainted(target, Boolean(this._transparencyKey)))
+            if (surface || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
                 continue;
 
             if (!target.has_allocation() || !target.get_width()) {

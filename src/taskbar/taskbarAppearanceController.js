@@ -12,10 +12,15 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
+    classicFocusStrength,
+    customClassicHighlight,
     customClassicHighlightStyle,
+    customGlassHighlight,
     customGlassHighlightStyle,
+    customHighlightShown,
     highlightLayerOpacity,
     highlightTheme,
+    setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
 import {
     MAX_RUNNING_INDICATORS,
@@ -465,7 +470,7 @@ export class TaskbarAppearanceController {
             : focusShown ? keys.glassFocusOpacity : hovered ? keys.hoverOpacity : null;
         const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
         const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
-        item._taskbarGlass.set_style(geometryStyle + customGlassHighlightStyle(settings, {
+        const highlight = customGlassHighlight(settings, {
             hovered: hovered && (hoverEnabled || focusShown),
             focused: focusShown,
             pressed: pressed && (hoverEnabled || focusShown),
@@ -473,10 +478,12 @@ export class TaskbarAppearanceController {
             theme,
             tintOpacity: 0.1,
             useCustom: !useDominant,
-        }, tint));
+        }, tint);
+        setHighlightLayerStyle(item._taskbarGlass, geometryStyle + highlight.style, highlight.opaque);
+        const custom = !useDominant && customHighlightShown(settings);
         item._taskbarGlass.opacity = (hovered || pressed) && !hoverEnabled && !focusShown
             ? 0
-            : strengthKey ? highlightLayerOpacity(settings, strengthKey) : 255;
+            : strengthKey ? highlightLayerOpacity(settings, strengthKey, custom) : 255;
     }
 
     syncClassicHighlight(item) {
@@ -509,7 +516,7 @@ export class TaskbarAppearanceController {
         item._taskbarClassicHover.visible = enabled;
         item._taskbarClassicFocus.visible = enabled;
         if (windowsXpTheme) {
-            item._taskbarGlass.set_style(null);
+            setHighlightLayerStyle(item._taskbarGlass, null);
             item._taskbarGlass.opacity = 255;
             item._taskbarClassicHover.opacity = 0;
             item._taskbarClassicFocus.opacity = 0;
@@ -526,7 +533,7 @@ export class TaskbarAppearanceController {
             return;
         }
 
-        item._taskbarGlass.set_style(glassStyle);
+        setHighlightLayerStyle(item._taskbarGlass, glassStyle);
         const settings = this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const light = theme === HIGHLIGHT_THEME.LIGHT;
@@ -538,20 +545,26 @@ export class TaskbarAppearanceController {
             settings.get_boolean(keys.focusEnabled);
         const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
         setStylePseudoClass(item._taskbarClassicHover, 'active', pressed);
-        item._taskbarClassicHover.set_style(radiusStyle + (hoverShown
-            ? customClassicHighlightStyle(settings, pressed ? 'pressed' : 'hover', null, {
+        const hover = hoverShown
+            ? customClassicHighlight(settings, pressed ? 'pressed' : 'hover', null, {
                 strength: settings.get_int(hoverKey), light, renderScale,
             })
-            : ''));
-        item._taskbarClassicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey) : 0;
+            : null;
+        setHighlightLayerStyle(item._taskbarClassicHover, radiusStyle + (hover?.style ?? ''), hover?.opaque);
+        item._taskbarClassicHover.opacity = hoverShown
+            ? highlightLayerOpacity(settings, hoverKey, customHighlightShown(settings))
+            : 0;
         const tint = focusShown && settings.get_boolean(keys.focusDominant)
             ? this._iconColors.getColor(this._colorSourceApp(item))
             : null;
-        item._taskbarClassicFocus.set_style(radiusStyle + (focusShown
-            ? customClassicHighlightStyle(settings, 'focus', tint, {light, renderScale})
-            : ''));
+        const focus = focusShown
+            ? customClassicHighlight(settings, 'focus', tint, {
+                strength: classicFocusStrength(settings), light, renderScale,
+            })
+            : null;
+        setHighlightLayerStyle(item._taskbarClassicFocus, radiusStyle + (focus?.style ?? ''), focus?.opaque);
         item._taskbarClassicFocus.opacity = focusShown
-            ? highlightLayerOpacity(settings, keys.focusOpacity)
+            ? highlightLayerOpacity(settings, keys.focusOpacity, customHighlightShown(settings, tint))
             : 0;
     }
 

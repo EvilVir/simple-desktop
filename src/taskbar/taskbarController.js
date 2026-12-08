@@ -9,7 +9,10 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {migrateAppFolderPopupHoverAnimation} from '../shared/appFolderPopupSettings.js';
+import {
+    migrateAppFolderPopupHoverAnimation,
+    migrateAppFolderPopupStyleOverride,
+} from '../shared/appFolderPopupSettings.js';
 import {panelApplicationsEnabled} from '../shared/panelApplicationVisibility.js';
 import {taskbarAppLabelsVisible} from '../shared/panelSizing.js';
 import {
@@ -680,6 +683,7 @@ export class TaskbarController {
 
     enable() {
         migrateAppFolderPopupHoverAnimation(this._settings);
+        migrateAppFolderPopupStyleOverride(this._settings);
         this._appFolderModel.enable();
         this._appFolderModel.connectObject(
             'changed',
@@ -750,6 +754,7 @@ export class TaskbarController {
         this._locationController = null;
         this._iconHoverAnimationController.destroy();
         this._iconHoverAnimationController = null;
+        this._getPreviews().destroyDraggableCopies();
         this._dragController.destroy();
         this._dragController = null;
         this._dragHoverActivator.destroy();

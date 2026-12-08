@@ -189,13 +189,24 @@ export class TaskbarHoverAnimationCloneController {
         return icon;
     }
 
+    // A clone paints its source scaled to its own size, the transformed size
+    // of the source, which is smaller while the item animates in or out. Its
+    // transform does not include that scale.
     _cloneActorRect(entry, actor) {
         const [width, height] = actor.get_size();
+        const [sourceWidth, sourceHeight] = entry.source.get_size();
+        const [cloneWidth, cloneHeight] = entry.clone.get_size();
+        const scaleX = sourceWidth > 0 ? cloneWidth / sourceWidth : 1;
+        const scaleY = sourceHeight > 0 ? cloneHeight / sourceHeight : 1;
         const corners = [[0, 0], [width, height]].map(([x, y]) => {
             let point = new Graphene.Point3D({x, y, z: 0});
             if (actor !== entry.source)
                 point = actor.apply_relative_transform_to_point(entry.source, point);
-            return entry.clone.apply_transform_to_point(point);
+            return entry.clone.apply_transform_to_point(new Graphene.Point3D({
+                x: point.x * scaleX,
+                y: point.y * scaleY,
+                z: 0,
+            }));
         });
         return {
             x1: Math.min(corners[0].x, corners[1].x),

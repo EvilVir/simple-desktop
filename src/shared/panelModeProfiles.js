@@ -185,6 +185,12 @@ const MODE_SETTING_KEYS = new Set([
     'clock-menu-order',
     'clock-menu-hidden',
     'clock-menu-notifications-position',
+    // Quick Settings keeps one layout in every panel mode.
+    'volume-mixer-enabled',
+    'system-menu-item-order',
+    'system-menu-hidden-items',
+    'system-menu-indicator-order',
+    'system-menu-hidden-indicators',
     'hot-edge-overview-enabled',
     'hot-edge-pressure-threshold',
     'hot-edge-animation-enabled',

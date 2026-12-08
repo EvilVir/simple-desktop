@@ -965,7 +965,7 @@
 }
 
 .simple-taskbar-app-folder-popup-header {
-    padding: 0 8px 4px;
+    padding: 5px 8px 4px;
     font-weight: bold;
 }
 
@@ -978,7 +978,7 @@
 }
 
 .simple-taskbar-app-folder-popup-cell {
-    padding: 4px 4px 8px;
+    padding: 4px 4px 6px;
     border-radius: 10px;
     spacing: 3px;
     transition-duration: 120ms;

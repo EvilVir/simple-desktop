@@ -314,7 +314,9 @@ Three item groups — **Left**, **Center** and **Right** on horizontal panels, o
 Activities buttons, Applications, Folder Menu, the tray icon arrow, the System
 Menu (Quick Settings, volume, network and power), Clock and Show Desktop.
 
-- **Modules** — turn the tray icon arrow, application volume mixer, focused application and Folder Menu on or off in one place
+- **Modules** — turn the tray icon arrow, focused application and Folder Menu on or off in one place
+- **System Menu** cogwheel — hide or reorder the Quick Settings rows, toggles and status icons, hide the Screenshot,
+  Settings, Lock and Power Off buttons, and turn the application volume mixer on or off
 - **Focused application** shows the active application's icon with its name, its window title or both
 - **Item ordering** with Move Up and Move Down inside each group, around a fixed box row for other GNOME Shell and extension items
 - **Button padding** — Automatic follows Just Perfection when present and 3px otherwise,
