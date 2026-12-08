@@ -192,9 +192,7 @@ export class WindowPreviewController {
         this._tooltipController.destroy();
         this._tooltipController = null;
 
-        this.destroyClosingPreviews();
-        for (const copy of [...this._draggedCopies])
-            copy.destroy();
+        this.destroyDraggableCopies();
         this._draggedCopies = null;
 
         this._getTaskbarItems = null;
@@ -226,12 +224,15 @@ export class WindowPreviewController {
     }
 
     // The taskbar calls this before it destroys the drag controller that
-    // made the copies of the icons above the previews draggable.
-    destroyClosingPreviews() {
+    // made the copies of the icons above the previews draggable: the copies
+    // of closing previews and the copies still being dragged.
+    destroyDraggableCopies() {
         const menus = [...this._closingPreviewMenus];
         this._closingPreviewMenus.clear();
         for (const menu of menus)
             this._destroyPreviewMenu(menu);
+        for (const copy of [...this._draggedCopies])
+            copy.destroy();
     }
 
     destroyButton(button) {
