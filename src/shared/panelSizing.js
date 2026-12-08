@@ -204,6 +204,10 @@ export function taskbarIconButtonWidth(iconSize) {
     return Math.max(iconSize, minimumIconWidth) + 8;
 }
 
+export function appFolderMemberExtent(iconSize) {
+    return taskbarIconButtonWidth(iconSize) + 4;
+}
+
 export function taskbarCrossAxisParityOffset(settings, panelThickness, iconSize) {
     if (settings.isDock && !settings.get_boolean('dock-panel-mode'))
         return 0;
