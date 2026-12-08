@@ -15,16 +15,14 @@ export function panelApplicationsEnabled(settings) {
 }
 
 export function panelApplicationsVisible(settings, isSecondary) {
-    const hideUnpinned = shouldHideUnpinnedApplications(
-        settings,
-        isSecondary
-    );
+    // The default panel window list ignores the global unpinned filter, so
+    // only the secondary-monitor filter can empty it.
     if (defaultPanelWindowsEnabled(settings))
-        return !hideUnpinned;
+        return !secondaryHidesUnpinnedApplications(settings, isSecondary);
 
     return !settings.get_boolean('default-gnome-panel') &&
         !(shouldHidePinnedApplications(settings, isSecondary) &&
-            hideUnpinned);
+            shouldHideUnpinnedApplications(settings, isSecondary));
 }
 
 export function shouldHidePinnedApplications(settings, isSecondary) {
@@ -35,6 +33,10 @@ export function shouldHidePinnedApplications(settings, isSecondary) {
 
 export function shouldHideUnpinnedApplications(settings, isSecondary) {
     return settings.get_boolean('hide-unpinned-taskbar-apps') ||
-        (isSecondary && !settings.isDock &&
-            settings.get_boolean('hide-unpinned-secondary-monitors'));
+        secondaryHidesUnpinnedApplications(settings, isSecondary);
+}
+
+function secondaryHidesUnpinnedApplications(settings, isSecondary) {
+    return isSecondary && !settings.isDock &&
+        settings.get_boolean('hide-unpinned-secondary-monitors');
 }
