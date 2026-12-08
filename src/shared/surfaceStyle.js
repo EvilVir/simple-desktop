@@ -156,7 +156,7 @@ export function resolveSurface(settings, keys, {
         settings.get_boolean(keys.borderCustomEnabled)
         ? settingsColor(settings, keys.borderColor)
         : null;
-    const translucent = Math.max(start[3], end[3]) < 1;
+    const translucent = Math.min(start[3], end[3]) < 1;
     const radius = keys.blurRadius ? settings.get_int(keys.blurRadius) : 0;
     return {
         custom: Boolean(color),
