@@ -46,6 +46,10 @@ const PANEL_BACKGROUND_KEYS = [
 const PANEL_BORDER_KEYS = [
     'panel-border-enabled',
     'panel-border-light-enabled',
+    'panel-border-color',
+    'panel-border-transparency',
+    'panel-border-light-color',
+    'panel-border-light-transparency',
 ];
 
 const PANEL_THEME_KEYS = [

@@ -57,14 +57,15 @@ export function addTransparencyRows(group, settings, connectSettings, {
 }) {
     const levelSubtitle = _('0% is opaque and 100% is fully transparent');
     const dynamicSubtitle = _('Adjust transparency according to the selected window state');
-    const switchRow = createSwitchRow(settings, {
-        key: `${keyPrefix}transparency-enabled`,
+    const enabledKey = `${keyPrefix}transparency-enabled`;
+    const expander = createSwitchExpanderRow(settings, {
         title: _('Enable Transparency'),
         subtitle: switchSubtitle,
-    });
-    group.add(switchRow);
+        getKey: () => enabledKey,
+    }, connectSettings);
+    group.add(expander);
     addAfterSwitch();
-    const levelRow = addSliderRow(group, settings, {
+    const levelRow = addSliderRow({add: row => expander.add_row(row)}, settings, {
         key: `${keyPrefix}transparency-level`,
         unit: '%',
         title: _('Transparency'),
@@ -85,13 +86,12 @@ export function addTransparencyRows(group, settings, connectSettings, {
         subtitle: dynamicSubtitle,
         addSuffix: row => row.add_suffix(optionsButton),
     });
-    switchRow.connect('notify::active', onChanged);
+    expander.connect('notify::enable-expansion', onChanged);
     dynamicToggle.connect('notify::active', onChanged);
     return {
         sync(available, blocked, blockedText) {
-            switchRow.sensitive = available && !blocked;
-            switchRow.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
-            levelRow.sensitive = available && !blocked && switchRow.active;
+            expander.sensitive = available && !blocked;
+            expander.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
             levelRow.subtitle = blockedSubtitle(blocked, blockedText, levelSubtitle);
             dynamicRow.sensitive = available && !blocked;
             dynamicRow.subtitle = blockedSubtitle(blocked, blockedText, dynamicSubtitle);
@@ -172,37 +172,6 @@ export function addGradientExpanderRow(group, settings, connectSettings, {
     return expander;
 }
 
-export function addGradientRows(group, settings, connectSettings, {
-    enabledKey,
-    colorKey,
-    directionKey,
-    title,
-    subtitle,
-    colorTitle,
-    directionTitle,
-}) {
-    const switchRow = createSwitchRow(settings, {
-        key: enabledKey,
-        title,
-        subtitle,
-    });
-    group.add(switchRow);
-    const colorRow = addColorRow(group, settings, {
-        key: colorKey,
-        title: colorTitle,
-    }, connectSettings);
-    const directionRow = addToggleChoiceRow(group, settings, {
-        key: directionKey,
-        title: directionTitle,
-        subtitle: _('Choose how the gradient flows'),
-        choices: [
-            {value: 'vertical', label: _('Vertical')},
-            {value: 'horizontal', label: _('Horizontal')},
-        ],
-    }, connectSettings);
-    return {switchRow, colorRow, directionRow};
-}
-
 export function addCustomColorRows(group, settings, connectSettings, {
     keyPrefix,
     switchTitle,
@@ -216,25 +185,21 @@ export function addCustomColorRows(group, settings, connectSettings, {
     onChanged,
 }) {
     const enabledKey = `${keyPrefix}custom-panel-color-enabled`;
-    const gradientKey = `${keyPrefix}custom-panel-gradient-enabled`;
     const followKey = `${keyPrefix}panel-theme-follow-system`;
     const switchSubtitle = _('Use a chosen color instead of the light or dark theme color');
-    const colorSwitch = createSwitchRow(settings, {
-        key: enabledKey,
+    const expander = createSwitchExpanderRow(settings, {
         title: switchTitle,
         subtitle: switchSubtitle,
-    });
-    group.add(colorSwitch);
-    const colorRow = addColorRow(group, settings, {
+        getKey: () => enabledKey,
+    }, connectSettings);
+    group.add(expander);
+    const rows = {add: row => expander.add_row(row)};
+    addColorRow(rows, settings, {
         key: `${keyPrefix}custom-panel-color`,
         title: colorTitle,
     }, connectSettings);
-    const {
-        switchRow: gradientSwitch,
-        colorRow: gradientColorRow,
-        directionRow: gradientDirectionRow,
-    } = addGradientRows(group, settings, connectSettings, {
-        enabledKey: gradientKey,
+    addGradientExpanderRow(rows, settings, connectSettings, {
+        enabledKey: `${keyPrefix}custom-panel-gradient-enabled`,
         colorKey: `${keyPrefix}custom-panel-gradient-color`,
         directionKey: `${keyPrefix}custom-panel-gradient-direction`,
         title: gradientTitle,
@@ -242,7 +207,7 @@ export function addCustomColorRows(group, settings, connectSettings, {
         colorTitle: gradientColorTitle,
         directionTitle: gradientDirectionTitle,
     });
-    const textColorRow = addToggleChoiceRow(group, settings, {
+    addToggleChoiceRow(rows, settings, {
         key: `${keyPrefix}panel-theme`,
         title: textColorTitle,
         subtitle: textColorSubtitle,
@@ -251,51 +216,50 @@ export function addCustomColorRows(group, settings, connectSettings, {
             {value: 'light', label: _('Black')},
         ],
     }, connectSettings);
-    colorSwitch.connect('notify::active', widget => {
-        if (widget.active && settings.get_boolean(followKey))
+    expander.connect('notify::enable-expansion', () => {
+        if (expander.enable_expansion && settings.get_boolean(followKey))
             settings.set_boolean(followKey, false);
         onChanged();
     });
-    gradientSwitch.connect('notify::active', onChanged);
     return {
         sync(available, blocked, blockedText) {
             if (blocked && settings.get_boolean(enabledKey))
                 settings.set_boolean(enabledKey, false);
-            const enabled = settings.get_boolean(enabledKey);
-            const gradientEnabled = enabled && settings.get_boolean(gradientKey);
-            const usable = available && !blocked;
-            colorSwitch.sensitive = usable;
-            colorSwitch.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
-            gradientSwitch.visible = enabled;
-            gradientSwitch.sensitive = usable && enabled;
-            gradientColorRow.visible = gradientEnabled;
-            gradientColorRow.sensitive = usable && gradientEnabled;
-            gradientDirectionRow.visible = gradientEnabled;
-            gradientDirectionRow.sensitive = usable && gradientEnabled;
-            colorRow.visible = enabled;
-            colorRow.sensitive = usable && enabled;
-            textColorRow.visible = enabled;
-            textColorRow.sensitive = usable && enabled;
-            textColorRow.subtitle = blockedSubtitle(blocked, blockedText, textColorSubtitle);
+            expander.sensitive = available && !blocked;
+            expander.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
         },
     };
 }
 
-export function addBordersGroup(page, settings, {keyPrefix, subtitle}) {
+export function addBordersGroup(page, settings, connectSettings, {keyPrefix, subtitle}) {
     const group = page.addGroup({
         title: _('Borders'),
-        description: _('Choose whether to show a border in light and dark themes'),
+        description: _('Choose whether to show a border in light and dark themes, and its color and transparency'),
     });
-    group.add(createSwitchRow(settings, {
-        key: `${keyPrefix}panel-border-enabled`,
-        title: _('Show Border in Dark Mode'),
-        subtitle,
-    }));
-    group.add(createSwitchRow(settings, {
-        key: `${keyPrefix}panel-border-light-enabled`,
-        title: _('Show Border in Light Mode'),
-        subtitle,
-    }));
+    for (const [title, infix] of [
+        [_('Show Border in Dark Mode'), ''],
+        [_('Show Border in Light Mode'), 'light-'],
+    ]) {
+        const expander = createSwitchExpanderRow(settings, {
+            title,
+            subtitle,
+            getKey: () => `${keyPrefix}panel-border-${infix}enabled`,
+        }, connectSettings);
+        group.add(expander);
+        const rows = {add: row => expander.add_row(row)};
+        addColorRow(rows, settings, {
+            key: `${keyPrefix}panel-border-${infix}color`,
+            title: _('Border Color'),
+        }, connectSettings);
+        addSliderRow(rows, settings, {
+            key: `${keyPrefix}panel-border-${infix}transparency`,
+            unit: '%',
+            title: _('Border Transparency'),
+            subtitle: _('0% is opaque and 100% is fully transparent'),
+            lower: 0,
+            upper: 100,
+        }, connectSettings);
+    }
     return group;
 }
 
