@@ -12,6 +12,8 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {closePopupMenu} from '../popupMenuUtils.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {MenuPopupStyler} from './menuPopupStyler.js';
 import {panelArrowSide, syncPanelMenuPosition} from './panelMenuPositioner.js';
 
 const FILE_ATTRIBUTES = [
@@ -28,6 +30,8 @@ export class FolderMenuController {
         this._settings = settings;
         this._menuManager = null;
         this._menu = null;
+        this._styler = null;
+        this._actorsDestroyed = false;
         this._enumerationCancellable = null;
         this._enumerationGeneration = 0;
         this._themeContext = St.ThemeContext.get_for_stage(global.stage);
@@ -55,6 +59,14 @@ export class FolderMenuController {
         this._showMessage(_('Open to view folder contents'));
         this._button.setMenu(this._menu);
         this._menuManager.addMenu(this._menu);
+        this._styler = new MenuPopupStyler({
+            settings: this._settings,
+            menu: this._menu,
+            scope: POPUP_STYLE_SCOPES.folderMenu,
+            isLight: shellMenusUseLightTheme,
+            getMonitorIndex: () => Main.layoutManager.findIndexForActor(this.actor),
+        });
+        this._styler.enable();
 
         this._menu.connectObject('open-state-changed', (_menu, open) => {
             if (open)
@@ -85,6 +97,9 @@ export class FolderMenuController {
             if (!this.actor.get_parent())
                 this._button.destroy();
         }, this);
+        this._menu.actor.connectObject('destroy', () => {
+            this._actorsDestroyed = true;
+        }, this);
         this._syncTheme();
         this._syncPanelPosition();
         this._syncVisibility();
@@ -101,6 +116,9 @@ export class FolderMenuController {
         this._themeContext.disconnectObject(this);
         this._stSettings.disconnectObject(this);
         Main.uiGroup.disconnectObject(this);
+        this._menu.actor.disconnectObject(this);
+        this._styler.destroy({actorsDestroyed: this._actorsDestroyed});
+        this._styler = null;
 
         this._menuManager.removeMenu(this._menu);
         this._button.setMenu(null);

@@ -16,6 +16,7 @@ src/prefs/classicHighlightDialog.js
 src/prefs/clockDialog.js
 src/prefs/clockMenuLayoutGroup.js
 src/prefs/focusedAppDialog.js
+src/prefs/folderMenuDialog.js
 src/prefs/pinnedApplicationBehaviorDialog.js
 src/prefs/dockAppearanceGroup.js
 src/prefs/dynamicTransparencyDialog.js
@@ -43,6 +44,7 @@ src/prefs/showDesktopButtonDialog.js
 src/prefs/startButtonDialog.js
 src/prefs/startMenuPage.js
 src/prefs/systemMenuDialog.js
+src/prefs/trayOverflowDialog.js
 src/prefs/taskbarBehaviorGroup.js
 src/prefs/windowPreviewDialog.js
 src/prefs/windowDodgeGroup.js

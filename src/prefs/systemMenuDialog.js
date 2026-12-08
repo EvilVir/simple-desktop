@@ -14,6 +14,10 @@ import {
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
 import {
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
+import {
     OTHER_EXTENSIONS_ITEM,
     QUICK_SETTINGS_INDICATORS,
     QUICK_SETTINGS_ITEMS,
@@ -22,6 +26,7 @@ import {
 } from '../shared/quickSettingsItems.js';
 import {startMenuAvailable} from '../shared/startButtonLocation.js';
 import {connectItemMoveButtons} from './panelItemOrderRows.js';
+import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     createPanelOrderRow,
     createPreferencesDialogButton,
@@ -269,6 +274,19 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             groups: new Map([['icons', indicatorsGroup]]),
             getGroup: () => 'icons',
         }, connectSettings);
+
+        const appearanceGroup = addGroup({
+            title: _('Menu Appearance'),
+            description: _('Background, border and blur of the system menu'),
+        });
+        addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
+            POPUP_STYLE_SCOPES.system, {
+                override: _('Give the system menu its own background, border and blur'),
+                transparency: _('How see-through the system menu is'),
+                borderTransparency: _('How see-through the system menu border is'),
+                blur: _('Blur the content behind the system menu'),
+                blurMode: _('Choose what is blurred behind the system menu'),
+            });
     }
 
     _resetKeys() {
@@ -278,6 +296,7 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             'system-menu-indicator-order',
             'system-menu-hidden-indicators',
             'volume-mixer-enabled',
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.system),
         ];
     }
 }

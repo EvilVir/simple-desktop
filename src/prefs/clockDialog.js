@@ -11,6 +11,7 @@ import Pango from 'gi://Pango';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {addClockMenuLayoutGroup, CLOCK_MENU_LAYOUT_KEYS} from './clockMenuLayoutGroup.js';
+import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     addFontRow,
     addToggleChoiceRow,
@@ -21,6 +22,10 @@ import {
 } from './preferencesWidgets.js';
 import {formatClockPattern} from '../shared/clockFormat.js';
 import {clockStyleKey} from '../shared/panelModeSettings.js';
+import {
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
 
 const CUSTOM_FORMAT_KEY = 'clock-custom-format';
 
@@ -196,7 +201,31 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             }
         });
 
-        addClockMenuLayoutGroup({settings, addGroup, connectSettings});
+        const layoutGroup = addClockMenuLayoutGroup({settings, addGroup, connectSettings});
+
+        // The Windows XP theme shows the GNOME clock in its own font and keeps
+        // the GNOME calendar layout, so only the GNOME clock settings and the
+        // calendar menu style still apply.
+        const syncWindowsXpTheme = () => {
+            const sensitive = !settings.get_boolean('windows-xp-theme-enabled');
+            for (const group of [styleGroup, fontGroup, layoutGroup])
+                group.sensitive = sensitive;
+        };
+        connectSettings(settings, 'changed::windows-xp-theme-enabled', syncWindowsXpTheme);
+        syncWindowsXpTheme();
+
+        const appearanceGroup = addGroup({
+            title: _('Menu Appearance'),
+            description: _('Background, border and blur of the calendar menu'),
+        });
+        addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
+            POPUP_STYLE_SCOPES.clock, {
+                override: _('Give the calendar menu its own background, border and blur'),
+                transparency: _('How see-through the calendar menu is'),
+                borderTransparency: _('How see-through the calendar menu border is'),
+                blur: _('Blur the content behind the calendar menu'),
+                blurMode: _('Choose what is blurred behind the calendar menu'),
+            });
     }
 
     _resetKeys() {
@@ -207,6 +236,7 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             'clock-custom-font-enabled',
             'clock-custom-font',
             ...CLOCK_MENU_LAYOUT_KEYS,
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.clock),
         ];
     }
 }
