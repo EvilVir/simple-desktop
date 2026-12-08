@@ -27,6 +27,7 @@ function clickActionLabels() {
         [CLICK_ACTION.LAUNCH]: _('Launch New Instance'),
         [CLICK_ACTION.MINIMIZE]: _('Minimize Window'),
         [CLICK_ACTION.QUIT]: _('Quit'),
+        [CLICK_ACTION.KILL_PROCESS]: _('Kill process'),
     };
 }
 
@@ -45,6 +46,7 @@ export function getApplicationClickActionChoices() {
         CLICK_ACTION.TOGGLE_WINDOWS,
         CLICK_ACTION.RAISE_WINDOWS,
         CLICK_ACTION.LAUNCH,
+        CLICK_ACTION.KILL_PROCESS,
     ]);
 }
 
@@ -59,6 +61,7 @@ function getClickActionOptionChoices() {
         CLICK_ACTION.TOGGLE_CYCLE,
         CLICK_ACTION.TOGGLE_SPREAD,
         CLICK_ACTION.QUIT,
+        CLICK_ACTION.KILL_PROCESS,
     ]);
 }
 

@@ -8,6 +8,10 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {CLICK_ACTION} from '../shared/interactionActions.js';
 import {sortWindowsByRecentUse, taskbarFocusWindow} from './taskbarItemWindows.js';
+import {
+    appOwnsWindow,
+    killWindowProcesses,
+} from './taskbarWindowManagement.js';
 
 const CYCLE_MEMORY_TIME = 3000;
 
@@ -365,7 +369,8 @@ export class TaskbarWindowController {
         // A window that asked for attention comes first, unless the click
         // was meant to open or close the application.
         const attentionWindow = action !== CLICK_ACTION.LAUNCH &&
-            action !== CLICK_ACTION.QUIT
+            action !== CLICK_ACTION.QUIT &&
+            action !== CLICK_ACTION.KILL_PROCESS
             ? this._attentionModel.markedWindow(windows)
             : null;
         if (attentionWindow && attentionWindow !== taskbarFocusWindow()) {
@@ -438,6 +443,10 @@ export class TaskbarWindowController {
         case CLICK_ACTION.QUIT:
             this._getTaskbar().closeApp(app, global.get_current_time());
             break;
+        case CLICK_ACTION.KILL_PROCESS:
+            this._resetCycleState();
+            killWindowProcesses(windows, appOwnsWindow(app));
+            break;
         }
     }
 
@@ -450,6 +459,11 @@ export class TaskbarWindowController {
 
         if (action === CLICK_ACTION.QUIT) {
             window.delete(global.get_current_time());
+            return;
+        }
+
+        if (action === CLICK_ACTION.KILL_PROCESS) {
+            killWindowProcesses([window], appOwnsWindow(app));
             return;
         }
 

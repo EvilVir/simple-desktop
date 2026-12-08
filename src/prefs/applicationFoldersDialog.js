@@ -138,6 +138,7 @@ function folderActionChoices() {
         {value: 'open-popup', label: _('Open Folder')},
         {value: 'window-action', label: _('Window Action')},
         {value: 'menu', label: _('Folder Menu')},
+        {value: 'kill-processes', label: _('Kill all processes')},
         {value: 'none', label: _('Nothing')},
     ];
 }

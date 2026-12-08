@@ -302,6 +302,7 @@
         <choice value="toggle-windows"/>
         <choice value="raise-windows"/>
         <choice value="launch-new-instance"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'toggle-spread'</default>
       <summary>Action when a running application is clicked</summary>
@@ -407,6 +408,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'minimize-window'</default>
       <summary>Action when Shift-clicking a running application</summary>
@@ -422,6 +424,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Ctrl-clicking a running application</summary>
@@ -437,6 +440,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
         <choice value="open-new-window"/>
         <choice value="close-applications"/>
       </choices>
@@ -454,6 +458,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Shift-middle-clicking a running application</summary>

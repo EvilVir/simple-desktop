@@ -66,6 +66,19 @@ export function killProcesses(pids) {
     }
 }
 
+export function appOwnsWindow(app) {
+    return windowApp => windowApp !== null &&
+        (app._simpleTaskbarAppFolder
+            ? app.isMember(windowApp)
+            : windowApp === app);
+}
+
+export function killWindowProcesses(windows, ownsWindow) {
+    const pids = killProcessIds(windows, ownsWindow);
+    if (pids.length > 0)
+        killProcesses(pids);
+}
+
 export function setItemChecked(item, checked) {
     item.setOrnament(
         checked ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE
