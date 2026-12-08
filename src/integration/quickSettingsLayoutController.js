@@ -7,10 +7,7 @@ import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {
-    normalizeQuickSettingsIndicatorOrder,
-    normalizeQuickSettingsItemOrder,
-} from '../shared/panelItemOrder.js';
+import {normalizeQuickSettingsIndicatorOrder} from '../shared/panelItemOrder.js';
 import {
     DEFAULT_QUICK_SETTINGS_INDICATOR_ORDER,
     DEFAULT_QUICK_SETTINGS_ITEM_ORDER,
@@ -21,6 +18,10 @@ import {
     VOLUME_MIXER_ITEM,
     isDefaultQuickSettingsOrder,
 } from '../shared/quickSettingsItems.js';
+import {
+    systemMenuItemOrder,
+    systemMenuItemSection,
+} from '../shared/systemMenuEntries.js';
 
 // SystemItem keeps these buttons in local variables, so they are found by
 // class. The Power Off button belongs to QuickSettingsPowerController.
@@ -230,10 +231,11 @@ class ContainerLayout {
 }
 
 export class QuickSettingsLayoutController {
-    constructor(settings, quickSettings, volumeMixer) {
+    constructor(settings, quickSettings, volumeMixer, controlsView) {
         this._settings = settings;
         this._quickSettings = quickSettings;
         this._volumeMixer = volumeMixer;
+        this._controlsView = controlsView;
         this._holder = null;
         this._grid = null;
         this._indicators = null;
@@ -258,6 +260,9 @@ export class QuickSettingsLayoutController {
             onChildAdded,
             knownChildren: () => this._shellIndicators(),
         });
+        // The added items are made and removed by the controls view, which
+        // asks for a sync after each change.
+        this._controlsView.onChanged = () => this._queueSync();
         this._settings.connectObject(
             'changed::system-menu-item-order',
             () => this._sync(),
@@ -274,6 +279,7 @@ export class QuickSettingsLayoutController {
 
     destroy() {
         this._settings.disconnectObject(this);
+        this._controlsView.onChanged = null;
         if (this._syncLaterId)
             global.compositor.get_laters().remove(this._syncLaterId);
         this._syncLaterId = 0;
@@ -287,6 +293,7 @@ export class QuickSettingsLayoutController {
         this._holder.destroy();
         this._holder = null;
         this._volumeMixer = null;
+        this._controlsView = null;
         this._quickSettings = null;
         this._settings = null;
     }
@@ -323,13 +330,14 @@ export class QuickSettingsLayoutController {
         return indicator.quickSettingsItems;
     }
 
-    // The placeholder, the mixer and GNOME's own items; every other grid
-    // child belongs to another extension.
+    // The placeholder, the mixer, the added items and GNOME's own items;
+    // every other grid child belongs to another extension.
     _knownGridItems() {
         const quickSettings = this._quickSettings;
         return new Set([
             quickSettings.menu._grid.layout_manager._overlay,
             ...this._volumeMixer.quickSettingsItems,
+            ...this._controlsView.actors,
             ...QUICK_SETTINGS_INDICATOR_FIELDS.flatMap(field =>
                 quickSettings[field]?.quickSettingsItems ?? []),
         ]);
@@ -350,9 +358,9 @@ export class QuickSettingsLayoutController {
             .flatMap(item => itemsById.get(item.id))));
 
         const children = this._grid.nativeChildren();
-        const order = normalizeQuickSettingsItemOrder(
-            this._settings.get_strv('system-menu-item-order')
-        );
+        // Added items always need arranging, as they are added at the end.
+        const {added} = this._controlsView;
+        const order = systemMenuItemOrder(this._settings, added);
         if (isDefaultQuickSettingsOrder(order, DEFAULT_QUICK_SETTINGS_ITEM_ORDER)) {
             this._grid.restore();
             return;
@@ -362,14 +370,14 @@ export class QuickSettingsLayoutController {
         // extensions' items move as one block and Background Apps stays last.
         const knownItems = this._knownGridItems();
         const present = new Set(children);
-        const sections = new Map(QUICK_SETTINGS_ITEMS.map(item => [item.id, item.section]));
         const full = [];
         const toggles = [];
         for (const id of order) {
             const actors = id === OTHER_EXTENSIONS_ITEM
                 ? children.filter(child => !knownItems.has(child))
-                : itemsById.get(id).filter(actor => present.has(actor));
-            (sections.get(id) === 'full' ? full : toggles).push(...actors);
+                : (itemsById.get(id) ?? this._controlsView.itemActors(id))
+                    .filter(actor => present.has(actor));
+            (systemMenuItemSection(id, added) === 'full' ? full : toggles).push(...actors);
         }
         const backgroundApps = (quickSettings._backgroundApps?.quickSettingsItems ?? [])
             .filter(actor => present.has(actor));
