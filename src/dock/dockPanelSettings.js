@@ -42,6 +42,7 @@ const DOCK_SETTING_KEYS = new Map([
     ['native-blur-radius', 'dock-native-blur-radius'],
     ['custom-panel-color-enabled', 'dock-custom-panel-color-enabled'],
     ['custom-panel-color', 'dock-custom-panel-color'],
+    ['custom-panel-color-light', 'dock-custom-panel-color-light'],
     ['panel-theme-follow-system', 'dock-panel-theme-follow-system'],
     ['panel-theme', 'dock-panel-theme'],
     ['panel-border-enabled', 'dock-panel-border-enabled'],
@@ -74,12 +75,24 @@ const DOCK_SETTING_KEYS = new Map([
         'dock-custom-panel-gradient-enabled',
     ],
     [
+        'custom-panel-gradient-enabled-light',
+        'dock-custom-panel-gradient-enabled-light',
+    ],
+    [
         'custom-panel-gradient-color',
         'dock-custom-panel-gradient-color',
     ],
     [
+        'custom-panel-gradient-color-light',
+        'dock-custom-panel-gradient-color-light',
+    ],
+    [
         'custom-panel-gradient-direction',
         'dock-custom-panel-gradient-direction',
+    ],
+    [
+        'custom-panel-gradient-direction-light',
+        'dock-custom-panel-gradient-direction-light',
     ],
     [
         'panel-dodge-pointer-reveal-enabled',

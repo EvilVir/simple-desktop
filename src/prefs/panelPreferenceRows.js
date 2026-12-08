@@ -172,8 +172,11 @@ export function addGradientExpanderRow(group, settings, connectSettings, {
     return expander;
 }
 
+// The color rows edit the values of the chosen text color, through settings
+// that follow the panel theme alone.
 export function addCustomColorRows(group, settings, connectSettings, {
     keyPrefix,
+    colorSettings,
     switchTitle,
     colorTitle,
     gradientTitle,
@@ -194,11 +197,11 @@ export function addCustomColorRows(group, settings, connectSettings, {
     }, connectSettings);
     group.add(expander);
     const rows = {add: row => expander.add_row(row)};
-    addColorRow(rows, settings, {
+    addColorRow(rows, colorSettings, {
         key: `${keyPrefix}custom-panel-color`,
         title: colorTitle,
     }, connectSettings);
-    addGradientExpanderRow(rows, settings, connectSettings, {
+    addGradientExpanderRow(rows, colorSettings, connectSettings, {
         enabledKey: `${keyPrefix}custom-panel-gradient-enabled`,
         colorKey: `${keyPrefix}custom-panel-gradient-color`,
         directionKey: `${keyPrefix}custom-panel-gradient-direction`,

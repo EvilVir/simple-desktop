@@ -122,6 +122,7 @@ export function addDockAppearanceGroup({
     appearancePage,
     settings,
     themedSettings,
+    customColorSettings,
     connectSettings,
     createSettings,
     blurMyShellPanelBlurEnabled,
@@ -280,6 +281,7 @@ export function addDockAppearanceGroup({
 
     const customColor = addCustomColorRows(themeGroup, settings, connectSettings, {
         keyPrefix: 'dock-',
+        colorSettings: customColorSettings,
         switchTitle: _('Custom Dock Color'),
         colorTitle: _('Dock Color'),
         gradientTitle: _('Use Dock Gradient'),

@@ -150,16 +150,24 @@ function themedSurfaceKeys(keys, light) {
         [name, themedKey(key, light)]));
 }
 
+// The custom colour of a panel belongs to the text colour picked with it,
+// which is the chosen panel theme even while the theme follows the system.
+export function customPanelColorLight(settings) {
+    return settings.get_string('panel-theme') === 'light';
+}
+
 // The opacity argument replaces the transparency keys, for example while
 // dynamic transparency is active. Without a custom colour the fallback theme
 // is used, and a null fallback returns null so the stylesheet look stays.
-// The values are read from the keys of the theme the surface is drawn in.
+// The values are read from the keys of the theme the surface is drawn in,
+// or of keysLight for a surface whose values belong to another theme.
 export function resolveSurface(settings, surfaceKeys, {
     light = false,
+    keysLight = light,
     opacity = null,
     fallback = THEME_SURFACE,
 } = {}) {
-    const keys = themedSurfaceKeys(surfaceKeys, light);
+    const keys = themedSurfaceKeys(surfaceKeys, keysLight);
     const factor = opacity ?? surfaceOpacity(settings, keys);
     const color = keys.customEnabled && settings.get_boolean(keys.customEnabled)
         ? settingsColor(settings, keys.color)

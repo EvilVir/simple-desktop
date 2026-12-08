@@ -61,6 +61,7 @@ function addApplicationIconControls({
     animationsPage,
     groups,
     settings,
+    themedSettings,
     connectSettings,
     panelPositions,
     positionKey = 'panel-position',
@@ -129,7 +130,7 @@ function addApplicationIconControls({
     );
     if (defaultPanelSizing)
         group.add(iconEdgePaddingRow);
-    const classicOptionsButton = createClassicHighlightOptionsButton(settings);
+    const classicOptionsButton = createClassicHighlightOptionsButton(themedSettings);
     const highlightStyleRow = addToggleChoiceRow(
         group,
         settings,
@@ -192,6 +193,7 @@ function addApplicationIconControls({
         animationsPage,
         groups,
         settings,
+        themedSettings,
         connectSettings,
     });
     dockMinIconSizeRow.visible = !settings.isDefaultPanelWindows;
@@ -382,10 +384,12 @@ function addApplicationLayoutControls({
     };
 }
 
+// The color rows edit the values of the theme of the section.
 function addIndicatorControls({
     page,
     groups,
     settings,
+    themedSettings,
     connectSettings,
 }) {
     const indicatorGroup = page.addGroup({
@@ -465,7 +469,7 @@ function addIndicatorControls({
         ),
     });
     indicatorGroup.add(indicatorFullLengthSwitch);
-    const customIndicatorColorsSwitch = createSwitchRow(settings, {
+    const customIndicatorColorsSwitch = createSwitchRow(themedSettings, {
         key: 'custom-indicator-colors-enabled',
         title: _('Custom Indicator Colors'),
         subtitle: _('Choose colors for running application indicators'),
@@ -481,7 +485,7 @@ function addIndicatorControls({
     indicatorGroup.add(matchIconColorSwitch);
     const focusedIndicatorColorRow = addColorRow(
         indicatorGroup,
-        settings,
+        themedSettings,
         {
             key: 'focused-indicator-color',
             title: _('Focused Indicator Color'),
@@ -490,7 +494,7 @@ function addIndicatorControls({
     );
     const unfocusedIndicatorColorRow = addColorRow(
         indicatorGroup,
-        settings,
+        themedSettings,
         {
             key: 'unfocused-indicator-color',
             title: _('Unfocused Indicator Color'),
@@ -526,7 +530,7 @@ function addIndicatorControls({
         unfocusedIndicatorColorRow.sensitive = !blocked && enabled;
     };
     customIndicatorColorsSwitch.connect('notify::active', () => {
-        if (customIndicatorColorsSwitch.active)
+        if (customIndicatorColorsSwitch.active && !themedSettings.syncingTheme)
             matchIconColorSwitch.active = false;
         syncIndicatorControls();
     });
@@ -629,6 +633,7 @@ function addApplicationIsolationControls({
 function addApplicationSections({
     pages,
     settings,
+    themedSettings,
     connectSettings,
     panelPositions,
     positionKey,
@@ -644,6 +649,7 @@ function addApplicationSections({
         animationsPage: pages.animations,
         groups,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey,
@@ -673,6 +679,7 @@ function addApplicationSections({
         page: pages.indicators,
         groups,
         settings,
+        themedSettings,
         connectSettings,
     });
     const setVisible = visible => {
@@ -682,10 +689,17 @@ function addApplicationSections({
     return {controls, layoutControls, isolationControls, setVisible};
 }
 
-function addDockApplicationSections({pages, settings, connectSettings, panelPositions}) {
+function addDockApplicationSections({
+    pages,
+    settings,
+    themedSettings,
+    connectSettings,
+    panelPositions,
+}) {
     const {controls} = addApplicationSections({
         pages,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'dock-position',
@@ -709,11 +723,18 @@ function addDockApplicationSections({pages, settings, connectSettings, panelPosi
     syncDockApplicationIcons();
 }
 
-function addDefaultPanelApplicationSections({pages, settings, connectSettings, panelPositions}) {
+function addDefaultPanelApplicationSections({
+    pages,
+    settings,
+    themedSettings,
+    connectSettings,
+    panelPositions,
+}) {
     const windowSettings = new DefaultPanelWindowSettings(settings);
     const {isolationControls, setVisible} = addApplicationSections({
         pages,
         settings: windowSettings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -734,10 +755,15 @@ function addDefaultPanelApplicationSections({pages, settings, connectSettings, p
     syncVisibility();
 }
 
+// Each section edits the values of the theme of its surface. The default
+// panel shows its running windows in the taskbar theme.
 export function addApplicationIconsGroup({
     pages,
     dockPages,
     settings,
+    themedSettings,
+    defaultPanelThemedSettings,
+    dockThemedSettings,
     connectSettings,
     panelPositions,
 }) {
@@ -749,6 +775,7 @@ export function addApplicationIconsGroup({
     } = addApplicationSections({
         pages,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -768,10 +795,17 @@ export function addApplicationIconsGroup({
     for (const key of ['default-gnome-panel', 'dock-mode'])
         connectSettings(settings, `changed::${key}`, syncTaskbarApplicationIcons);
     syncTaskbarApplicationIcons();
-    addDefaultPanelApplicationSections({pages, settings, connectSettings, panelPositions});
+    addDefaultPanelApplicationSections({
+        pages,
+        settings,
+        themedSettings: defaultPanelThemedSettings,
+        connectSettings,
+        panelPositions,
+    });
     addDockApplicationSections({
         pages: dockPages,
         settings,
+        themedSettings: dockThemedSettings,
         connectSettings,
         panelPositions,
     });

@@ -72,7 +72,9 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
+    highlightTheme,
 } from '../shared/classicHighlightSettings.js';
 import {
     TaskbarPinnedSeparator,
@@ -81,6 +83,7 @@ import {
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
 
 const STARTUP_SETTLE_DELAY = 750;
@@ -214,6 +217,7 @@ export class TaskbarController {
             favorites: this._favorites,
             defaultFolderName: _('Folder'),
             getInterestingWindows: app => this._getInterestingWindows(app),
+            isLightTheme: () => highlightTheme(this.actor) !== HIGHLIGHT_THEME.DARK,
         });
         this._entryModel = new TaskbarEntryModel({
             settings: this._settings,
@@ -385,6 +389,11 @@ export class TaskbarController {
             syncItemLabel: item => this._syncItemLabel(item),
             syncLauncherIconPosition: item =>
                 this._syncLauncherIconPosition(item),
+            syncThemeColors: item => {
+                this._syncIndicatorColor(item);
+                this._overlayController?.syncProgressBarGeometry(item);
+                this._attentionController?.syncGeometry(item);
+            },
             updateItemGeometry: item => {
                 this._updateGlassGeometry(item);
                 if (this._showAppLabels())
@@ -1011,12 +1020,12 @@ export class TaskbarController {
             () => this.applyAppearance(),
             this
         );
-        for (const key of [
+        for (const key of withThemedSiblings([
             'custom-indicator-colors-enabled',
             'match-icon-color',
             'focused-indicator-color',
             'unfocused-indicator-color',
-        ]) {
+        ])) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._appItems()) {
                     this._syncIndicatorColor(item);
@@ -1029,9 +1038,11 @@ export class TaskbarController {
                 this._syncDragEnabled();
             }, this);
         }
-        this.actor.connectObject('notify::allocation', () => {
-            this.queueIconGeometryUpdate();
-        }, this);
+        this.actor.connectObject(
+            'notify::allocation', () => this.queueIconGeometryUpdate(),
+            'style-changed', () => this._appFolderModel.syncTheme(),
+            this
+        );
     }
 
     setAvailableWidth(width) {

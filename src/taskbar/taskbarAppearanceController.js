@@ -49,6 +49,7 @@ import {
 } from '../shared/applicationAnimations.js';
 import {windows10IndicatorInset} from '../shared/windows10Theme.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {themedKey} from '../shared/themedKeys.js';
 
 const APP_LABEL_SPACING = 8;
 const WINDOWS_XP_BUTTON_Y = 3;
@@ -428,7 +429,7 @@ export class TaskbarAppearanceController {
     // the hover highlight, or the focus highlight of a focused item, which
     // the stylesheet applies to the mark as well. A tint color replaces the
     // highlight color. Null while the Windows XP theme draws its own buttons.
-    highlightLook(tint = null, focused = false) {
+    highlightLook(tint = null, focused = false, theme = HIGHLIGHT_THEME.DARK) {
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             return null;
 
@@ -442,7 +443,7 @@ export class TaskbarAppearanceController {
             return {
                 styleClass: 'simple-taskbar-classic-hover',
                 style: radius +
-                    customClassicHighlightStyle(this._settings, 'hover', tint, {renderScale}),
+                    customClassicHighlightStyle(this._settings, 'hover', tint, {renderScale, theme}),
             };
         }
 
@@ -451,7 +452,7 @@ export class TaskbarAppearanceController {
             style: `${radius}border-width: ${renderScale}px;` +
                 customGlassHighlightStyle(
                     this._settings,
-                    {hovered: !focused, focused},
+                    {hovered: !focused, focused, theme},
                     tint
                 ),
         };
@@ -480,7 +481,7 @@ export class TaskbarAppearanceController {
             useCustom: !useDominant,
         }, tint);
         setHighlightLayerStyle(item._taskbarGlass, geometryStyle + highlight.style, highlight.opaque);
-        const custom = !useDominant && customHighlightShown(settings);
+        const custom = !useDominant && customHighlightShown(settings, null, theme);
         item._taskbarGlass.opacity = (hovered || pressed) && !hoverEnabled && !focusShown
             ? 0
             : strengthKey ? highlightLayerOpacity(settings, strengthKey, custom) : 255;
@@ -536,7 +537,6 @@ export class TaskbarAppearanceController {
         setHighlightLayerStyle(item._taskbarGlass, glassStyle);
         const settings = this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
-        const light = theme === HIGHLIGHT_THEME.LIGHT;
         const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
         const hovered = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover'));
@@ -547,30 +547,39 @@ export class TaskbarAppearanceController {
         setStylePseudoClass(item._taskbarClassicHover, 'active', pressed);
         const hover = hoverShown
             ? customClassicHighlight(settings, pressed ? 'pressed' : 'hover', null, {
-                strength: settings.get_int(hoverKey), light, renderScale,
+                strength: settings.get_int(hoverKey), theme, renderScale,
             })
             : null;
         setHighlightLayerStyle(item._taskbarClassicHover, radiusStyle + (hover?.style ?? ''), hover?.opaque);
         item._taskbarClassicHover.opacity = hoverShown
-            ? highlightLayerOpacity(settings, hoverKey, customHighlightShown(settings))
+            ? highlightLayerOpacity(settings, hoverKey, customHighlightShown(settings, null, theme))
             : 0;
         const tint = focusShown && settings.get_boolean(keys.focusDominant)
             ? this._iconColors.getColor(this._colorSourceApp(item))
             : null;
         const focus = focusShown
             ? customClassicHighlight(settings, 'focus', tint, {
-                strength: classicFocusStrength(settings), light, renderScale,
+                strength: classicFocusStrength(settings), theme, renderScale,
             })
             : null;
         setHighlightLayerStyle(item._taskbarClassicFocus, radiusStyle + (focus?.style ?? ''), focus?.opaque);
         item._taskbarClassicFocus.opacity = focusShown
-            ? highlightLayerOpacity(settings, keys.focusOpacity, customHighlightShown(settings, tint))
+            ? highlightLayerOpacity(settings, keys.focusOpacity, customHighlightShown(settings, tint, theme))
             : 0;
     }
 
+    // An item in a light panel or folder popup uses the light values of the
+    // custom indicator colors.
+    _indicatorLight(item) {
+        return highlightTheme(item) !== HIGHLIGHT_THEME.DARK;
+    }
+
     indicatorColor(item) {
-        if (!this._settings.get_boolean('custom-indicator-colors-enabled') &&
-            this._settings.get_boolean('match-icon-color')) {
+        const light = this._indicatorLight(item);
+        const custom = this._settings.get_boolean(
+            themedKey('custom-indicator-colors-enabled', light)
+        );
+        if (!custom && this._settings.get_boolean('match-icon-color')) {
             const iconColor = this._iconColors.getColor(
                 this._colorSourceApp(item)
             );
@@ -578,14 +587,15 @@ export class TaskbarAppearanceController {
                 return iconColor;
         }
 
-        if (!this._settings.get_boolean('custom-indicator-colors-enabled'))
+        if (!custom)
             return null;
 
-        return this._settings.get_string(
+        return this._settings.get_string(themedKey(
             item._taskbarFocused
                 ? 'focused-indicator-color'
-                : 'unfocused-indicator-color'
-        );
+                : 'unfocused-indicator-color',
+            light
+        ));
     }
 
     // The color the running indicator of the item is drawn in, as
@@ -597,7 +607,10 @@ export class TaskbarAppearanceController {
     indicatorColors(item) {
         const app = item._taskbarApp;
         if (!app._simpleTaskbarAppFolder ||
-            this._settings.get_boolean('custom-indicator-colors-enabled') ||
+            this._settings.get_boolean(themedKey(
+                'custom-indicator-colors-enabled',
+                this._indicatorLight(item)
+            )) ||
             !this._settings.get_boolean('match-icon-color'))
             return null;
 

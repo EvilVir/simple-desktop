@@ -150,7 +150,8 @@ export class StartMenuController {
         this._runningIndicatorController =
             new StartMenuRunningIndicatorController(
                 settings,
-                params.getInterestingWindows
+                params.getInterestingWindows,
+                () => this._usesLightTheme()
             );
         const defaultFolderName = _('Folder');
         this._searchController = new StartMenuSearchController();
@@ -547,6 +548,7 @@ export class StartMenuController {
         }
         this._contextMenuController.syncTheme();
         this._powerController.syncTheme();
+        this._runningIndicatorController.syncTheme();
         this.syncTransparency();
     }
 
@@ -575,9 +577,7 @@ export class StartMenuController {
             return;
         }
 
-        const theme = this._effectiveTheme();
-        const light = theme === 'light' ||
-            (theme === 'shell' && shellMenusUseLightTheme());
+        const light = this._usesLightTheme();
         const popupStyle = resolvePopupStyle(
             this._settings,
             POPUP_STYLE_SCOPES.startMenu,
@@ -754,6 +754,11 @@ export class StartMenuController {
         }
         for (const child of actor.get_children())
             this._syncShellButtonClasses(child);
+    }
+
+    _usesLightTheme() {
+        const theme = this._effectiveTheme();
+        return theme === 'light' || (theme === 'shell' && shellMenusUseLightTheme());
     }
 
     _effectiveTheme() {

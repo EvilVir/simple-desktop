@@ -28,12 +28,14 @@ function sameIds(left, right) {
 }
 
 export class TaskbarAppFolderModel extends EventEmitter {
-    constructor({settings, favorites, defaultFolderName, getInterestingWindows}) {
+    constructor({settings, favorites, defaultFolderName, getInterestingWindows, isLightTheme}) {
         super();
         this._settings = settings;
         this._favorites = favorites;
         this._defaultFolderName = defaultFolderName;
         this._getInterestingWindows = getInterestingWindows;
+        this._isLightTheme = isLightTheme;
+        this._light = false;
         this._iconAppearance = null;
         this._folders = null;
         this._folderApps = new Map();
@@ -73,6 +75,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
         this._iconAppearance = null;
         this._defaultFolderName = null;
         this._getInterestingWindows = null;
+        this._isLightTheme = null;
         this._favorites = null;
         this._settings = null;
     }
@@ -382,7 +385,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
     }
 
     _getIconAppearance() {
-        this._iconAppearance ??= appFolderIconAppearance(this._settings);
+        this._iconAppearance ??= appFolderIconAppearance(this._settings, this._light);
         return this._iconAppearance;
     }
 
@@ -395,6 +398,17 @@ export class TaskbarAppFolderModel extends EventEmitter {
     refreshActivity() {
         for (const folderApp of this._folderApps.values())
             folderApp.refreshActivity();
+    }
+
+    // The folder icons take the colors of a new theme of their panel.
+    syncTheme() {
+        const light = this._isLightTheme();
+        if (light === this._light)
+            return;
+
+        this._light = light;
+        this._iconAppearance = null;
+        this._syncIconAppearances();
     }
 
     _syncIconAppearances() {

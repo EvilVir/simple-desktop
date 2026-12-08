@@ -9,6 +9,7 @@ import {
     surfaceCss,
     withAlpha,
 } from './surfaceStyle.js';
+import {themedKey, withThemedSiblings} from './themedKeys.js';
 
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
     GLASS: 'glass',
@@ -162,8 +163,15 @@ const TINT_OPACITY = 0.4;
 // The custom highlight color, resolved like a popup background: the picked
 // color times 1 - transparency. Null while the highlight keeps the stock look
 // of the stylesheet.
-function customHighlightSurface(settings) {
-    return resolveSurface(settings, SURFACE_KEYS.highlight, {fallback: null});
+function customHighlightSurface(settings, light) {
+    return resolveSurface(settings, SURFACE_KEYS.highlight, {fallback: null, light});
+}
+
+// Whether a highlight in this palette uses the light values of the custom
+// colors. A light folder popup does, although it keeps the dark Classic
+// palette.
+function customColorsLight(theme) {
+    return theme !== HIGHLIGHT_THEME.DARK;
 }
 
 // Whether the custom color fills its layer opaquely at this state factor.
@@ -182,8 +190,8 @@ export function setHighlightLayerStyle(layer, style, opaque = false) {
 }
 
 // Whether the custom highlight color draws a layer, which a tint replaces.
-export function customHighlightShown(settings, tint = null) {
-    return !tint && Boolean(customHighlightSurface(settings));
+export function customHighlightShown(settings, tint = null, theme = HIGHLIGHT_THEME.DARK) {
+    return !tint && Boolean(customHighlightSurface(settings, customColorsLight(theme)));
 }
 
 // A tint color replaces the highlight color and gradient, for example the
@@ -197,13 +205,13 @@ function rgba([red, green, blue, alpha], level) {
     return `rgba(${red}, ${green}, ${blue}, ${Math.min(1, alpha * level).toFixed(3)})`;
 }
 
-function customBorder(settings, gain) {
+function customBorder(settings, gain, light) {
     const keys = HIGHLIGHT_APPEARANCE_SETTINGS;
-    if (!settings.get_boolean(keys.borderCustomEnabled))
+    if (!settings.get_boolean(themedKey(keys.borderCustomEnabled, light)))
         return '';
 
-    const color = parseCssColor(settings.get_string(keys.borderColor));
-    const opacity = 1 - settings.get_int(keys.borderTransparency) / 100;
+    const color = parseCssColor(settings.get_string(themedKey(keys.borderColor, light)));
+    const opacity = 1 - settings.get_int(themedKey(keys.borderTransparency, light)) / 100;
     return color ? rgba(color, opacity * gain) : '';
 }
 
@@ -224,8 +232,8 @@ const CLASSIC_STATE_COLOR_KEYS = Object.freeze({
 // The Classic color the user set for a state. A key counts only once it is
 // set, so that the stylesheet keeps its light and dark colors, and only while
 // the custom highlight color is off, which replaces it.
-function userClassicColor(settings, state) {
-    if (settings.get_boolean(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled))
+function userClassicColor(settings, state, light) {
+    if (settings.get_boolean(themedKey(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled, light)))
         return null;
 
     const key = CLASSIC_STATE_COLOR_KEYS[state];
@@ -262,23 +270,24 @@ function customClassicStyle(surface, state, strength, renderScale) {
 // fills the layer opaquely.
 export function customClassicHighlight(settings, state, tint = null, {
     strength = 100,
-    light = false,
+    theme = HIGHLIGHT_THEME.DARK,
     renderScale = 1,
 } = {}) {
-    const surface = tint ? null : customHighlightSurface(settings);
+    const light = customColorsLight(theme);
+    const surface = tint ? null : customHighlightSurface(settings, light);
     if (surface)
         return customClassicStyle(surface, state, strength, renderScale);
 
     const scalesColor = strength > 100 && state !== 'focus';
     const gain = scalesColor ? strength / 100 : 1;
-    const border = customBorder(settings, gain);
+    const border = customBorder(settings, gain, light);
     const borderStyle = border ? `border: ${renderScale}px solid ${border};` : '';
     const highlight = tint ? tintHighlight(tint) : null;
     if (!highlight) {
-        const userColor = userClassicColor(settings, state);
+        const userColor = userClassicColor(settings, state, light);
         const color = userColor !== null
             ? scaledUserClassicColor(userColor, gain)
-            : scalesColor ? stockClassicColor(state, light, gain) : '';
+            : scalesColor ? stockClassicColor(state, theme === HIGHLIGHT_THEME.LIGHT, gain) : '';
         return stockLook((color ? `background-color: ${color};` : '') + borderStyle);
     }
 
@@ -350,12 +359,13 @@ export function customGlassHighlight(
         return stockLook('');
 
     const state = pressed ? 'pressed' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover';
-    const surface = useCustom && !tint ? customHighlightSurface(settings) : null;
+    const light = customColorsLight(theme);
+    const surface = useCustom && !tint ? customHighlightSurface(settings, light) : null;
     if (surface)
         return customGlassStyle(surface, state, strength, panelButton);
 
     const gain = Math.max(100, strength) / 100;
-    const border = customBorder(settings, gain);
+    const border = customBorder(settings, gain, light);
     const highlight = tint ? tintHighlight(tint, tintOpacity) : null;
     if (highlight)
         return stockLook(glassStyle(highlight, GLASS_LEVELS[state], gain, border));
@@ -388,9 +398,9 @@ const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
 // The highlight of a hovered or keyboard-focused window preview, drawn like a
 // popup background: the preview color, or else the fill of the custom
 // application icon highlight color. Null keeps the stylesheet look.
-export function previewHighlightStyle(settings, state) {
-    const surface = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null}) ??
-        customHighlightSurface(settings);
+export function previewHighlightStyle(settings, state, light = false) {
+    const surface = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light}) ??
+        customHighlightSurface(settings, light);
     if (!surface)
         return null;
 
@@ -398,7 +408,7 @@ export function previewHighlightStyle(settings, state) {
 }
 
 // The keys the highlight of a window preview is drawn from.
-export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze([
+export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze(withThemedSiblings([
     ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
     HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
     HIGHLIGHT_APPEARANCE_SETTINGS.color,
@@ -406,13 +416,13 @@ export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze([
     HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor,
     HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection,
     HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
-]);
+]));
 
-export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze([
+export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
-]);
+]));
 
 export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([
     ...HIGHLIGHT_SIZE_SETTING_KEYS,

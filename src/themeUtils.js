@@ -64,3 +64,27 @@ export function panelUsesLightTheme(settings) {
 
     return shellMenusUseLightTheme();
 }
+
+// Calls back whenever panelUsesLightTheme can change. A panel reads the class
+// of the top panel, which is only set once its theme is known, and a Dock
+// works out its own theme. The settings handlers go with the other handlers
+// of the owner on the settings.
+export function connectPanelThemeChanged(settings, callback, owner) {
+    Main.panel.connectObject('notify::style-class', callback, owner);
+    if (!settings.isDock)
+        return;
+
+    settings.connectObject(
+        'changed::panel-theme', callback,
+        'changed::panel-theme-follow-system', callback,
+        owner
+    );
+    St.Settings.get().connectObject('notify::color-scheme', callback, owner);
+    St.ThemeContext.get_for_stage(global.stage).connectObject('changed', callback, owner);
+}
+
+export function disconnectPanelThemeChanged(owner) {
+    Main.panel.disconnectObject(owner);
+    St.Settings.get().disconnectObject(owner);
+    St.ThemeContext.get_for_stage(global.stage).disconnectObject(owner);
+}

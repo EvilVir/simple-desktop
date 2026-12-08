@@ -25,6 +25,7 @@ const LOCKED_SETTING_KEYS = [
     'hide-app-labels',
     'animate-appicon-hover-animation-type',
     'custom-indicator-colors-enabled',
+    'custom-indicator-colors-enabled-light',
     'match-icon-color',
     'custom-panel-color-enabled',
     'activities-button-position',

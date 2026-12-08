@@ -39,6 +39,7 @@ export function addPanelAppearancePage({
     appearancePage,
     settings,
     themedSettings,
+    customColorSettings,
     connectSettings,
     createSettings,
     blurMyShellPanelBlurEnabled,
@@ -302,6 +303,7 @@ export function addPanelAppearancePage({
 
     const customColor = addCustomColorRows(themeGroup, settings, connectSettings, {
         keyPrefix: '',
+        colorSettings: customColorSettings,
         switchTitle: _('Custom Taskbar Color'),
         colorTitle: _('Taskbar Color'),
         gradientTitle: _('Use Taskbar Gradient'),

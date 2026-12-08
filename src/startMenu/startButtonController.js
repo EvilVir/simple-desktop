@@ -35,7 +35,6 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
-    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlight,
@@ -68,6 +67,7 @@ import {REFLOW_ANIMATION_TIME} from '../taskbar/reflowAnimation.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
 import {bundledStartIconFile, isBundledStartIcon} from '../shared/startIcons.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     applyIconRenderScale,
     hoverRenderScale,
@@ -688,13 +688,13 @@ export class StartButtonController {
             () => this._forEachMenu(menu => menu.syncTheme(true)),
             this
         );
-        for (const key of [
+        for (const key of withThemedSiblings([
             'start-menu-follow-panel-transparency',
             'transparency-enabled',
             'transparency-level',
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
             ...GLOBAL_POPUP_STYLE_KEYS,
-        ]) {
+        ])) {
             this._settings.connectObject(
                 `changed::${key}`,
                 () => this._forEachMenu(menu => menu.syncTransparency()),
@@ -780,7 +780,7 @@ export class StartButtonController {
             this._settings,
             pressed ? 'pressed' : 'hover',
             null,
-            {strength, light: theme === HIGHLIGHT_THEME.LIGHT, renderScale: this._highlightRenderScale}
+            {strength, theme, renderScale: this._highlightRenderScale}
         );
         setHighlightLayerStyle(
             this._classicHover,
@@ -811,7 +811,7 @@ export class StartButtonController {
         const activeOpacity = highlightLayerOpacity(
             this._settings,
             opacityKey,
-            customHighlightShown(this._settings)
+            customHighlightShown(this._settings, null, theme)
         );
         this._hover.opacity = hovered || pressed
             ? hoverEnabled ? activeOpacity : 0

@@ -14,6 +14,7 @@ import {
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {appendStyle} from '../shared/styleUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {MenuBlurSurface} from './menuBlurSurface.js';
 import {resolvePopupStyle} from './popupSurfaceStyle.js';
 
@@ -100,10 +101,10 @@ export class MenuPopupStyler {
             if (open)
                 this._apply();
         }, this);
-        for (const key of [
+        for (const key of withThemedSiblings([
             ...popupStyleOverrideKeys(this._scope),
             ...GLOBAL_POPUP_STYLE_KEYS,
-        ])
+        ]))
             this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
         St.Settings.get().connectObject('notify::color-scheme', () => this._sync(), this);
         St.ThemeContext.get_for_stage(global.stage).connectObject(

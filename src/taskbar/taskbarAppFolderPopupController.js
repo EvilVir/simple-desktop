@@ -27,7 +27,11 @@ import {
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {panelUsesLightTheme} from '../themeUtils.js';
+import {
+    connectPanelThemeChanged,
+    disconnectPanelThemeChanged,
+    panelUsesLightTheme,
+} from '../themeUtils.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
     'icon-size',
@@ -288,11 +292,7 @@ export class TaskbarAppFolderPopupController {
                 this
             );
         }
-        Main.panel.connectObject(
-            'notify::style-class',
-            () => this._syncStyle(surface),
-            this
-        );
+        connectPanelThemeChanged(this._settings, () => this._syncStyle(surface), this);
         this._settings.connectObject(
             'changed::app-folder-keep-icon-highlight',
             () => this._syncIconHighlight(surface),
@@ -315,7 +315,7 @@ export class TaskbarAppFolderPopupController {
         global.stage.disconnectObject(this);
         Main.overview.disconnectObject(this);
         global.display.disconnectObject(this);
-        Main.panel.disconnectObject(this);
+        disconnectPanelThemeChanged(this);
         this._settings.disconnectObject(this);
         this._taskbarController.getAppFolderModel().disconnectObject(this);
         surface.folderApp.disconnectObject(this);

@@ -256,13 +256,25 @@
       <default>'#18181b'</default>
       <summary>Custom Dock color</summary>
     </key>
+    <key name="dock-custom-panel-color-light" type="s">
+      <default>'#e0e5ee'</default>
+      <summary>Custom Dock color in the light theme</summary>
+    </key>
     <key name="dock-custom-panel-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom Dock color</summary>
     </key>
+    <key name="dock-custom-panel-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom Dock color in the light theme</summary>
+    </key>
     <key name="dock-custom-panel-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary custom Dock color</summary>
+    </key>
+    <key name="dock-custom-panel-gradient-color-light" type="s">
+      <default>'#cccccc'</default>
+      <summary>Secondary custom Dock color in the light theme</summary>
     </key>
     <key name="dock-custom-panel-gradient-direction" type="s">
       <choices>
@@ -271,6 +283,14 @@
       </choices>
       <default>'vertical'</default>
       <summary>Custom Dock gradient direction</summary>
+    </key>
+    <key name="dock-custom-panel-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Custom Dock gradient direction in the light theme</summary>
     </key>
     <key name="dock-panel-theme-follow-system" type="b">
       <default>false</default>

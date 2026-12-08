@@ -47,6 +47,7 @@ export class ThemedSettings {
         this._settings = settings;
         this._themeOptions = {keyPrefix, textColor};
         this._light = prefsUsesLightTheme(settings, this._themeOptions);
+        this._syncingTheme = false;
         this._bindings = new Map();
         this._handlers = new Map();
         this._nextHandlerId = 1;
@@ -82,6 +83,12 @@ export class ThemedSettings {
         return this._light;
     }
 
+    // True while the rows move to the values of a new theme, so that a
+    // handler can tell this from an edit.
+    get syncingTheme() {
+        return this._syncingTheme;
+    }
+
     get settings_schema() {
         return this._settings.settings_schema;
     }
@@ -103,6 +110,12 @@ export class ThemedSettings {
         return themedSettingKeys(this._light);
     }
 
+    // Settings with the same theme and bindings of their own, for a dialog
+    // that releases them when it closes.
+    fork() {
+        return new ThemedSettings(this._settings, this._themeOptions);
+    }
+
     _key(key) {
         return themedKey(key, this._light);
     }
@@ -113,15 +126,20 @@ export class ThemedSettings {
             return;
 
         this._light = light;
-        for (const [object, properties] of this._bindings) {
-            for (const [property, {key, flags}] of properties) {
-                Gio.Settings.unbind(object, property);
-                this._settings.bind(this._key(key), object, property, flags);
+        this._syncingTheme = true;
+        try {
+            for (const [object, properties] of this._bindings) {
+                for (const [property, {key, flags}] of properties) {
+                    Gio.Settings.unbind(object, property);
+                    this._settings.bind(this._key(key), object, property, flags);
+                }
             }
-        }
-        for (const [id, {key, handler}] of [...this._handlers]) {
-            if (key !== null && this._handlers.has(id))
-                handler(this, key);
+            for (const [id, {key, handler}] of [...this._handlers]) {
+                if (key !== null && this._handlers.has(id))
+                    handler(this, key);
+            }
+        } finally {
+            this._syncingTheme = false;
         }
     }
 

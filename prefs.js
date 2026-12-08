@@ -27,6 +27,7 @@ import {addGeneralPage} from './src/prefs/generalPage.js';
 import {addDockHub, addTaskbarHub} from './src/prefs/panelSettingsHubs.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
 import {ThemedSettings} from './src/prefs/themedSettings.js';
+import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -42,15 +43,27 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         const settings = window._settings;
         const settingsSignalTracker = new SettingsSignalTracker();
         // The taskbar pages edit the values of the taskbar theme, and the
-        // Dock appearance page those of the Dock theme.
+        // Dock pages those of the Dock theme. A custom panel color belongs to
+        // the text color chosen with it.
         const themedSettings = new ThemedSettings(settings);
+        const defaultPanelThemedSettings =
+            new ThemedSettings(new DefaultPanelWindowSettings(settings));
         const dockThemedSettings = new ThemedSettings(settings, {keyPrefix: 'dock-'});
+        const customColorSettings = new ThemedSettings(settings, {textColor: true});
+        const dockCustomColorSettings =
+            new ThemedSettings(settings, {keyPrefix: 'dock-', textColor: true});
         window.connect('close-request', () => {
             window._settingsSearch.destroy();
             window._settingsSearch = null;
             settingsSignalTracker.destroy();
-            themedSettings.destroy();
-            dockThemedSettings.destroy();
+            for (const pageSettings of [
+                themedSettings,
+                defaultPanelThemedSettings,
+                dockThemedSettings,
+                customColorSettings,
+                dockCustomColorSettings,
+            ])
+                pageSettings.destroy();
         });
         const connectSettings = (object, signal, callback) =>
             settingsSignalTracker.connect(object, signal, callback);
@@ -102,6 +115,9 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             pages: taskbar,
             dockPages: dock,
             settings,
+            themedSettings,
+            defaultPanelThemedSettings,
+            dockThemedSettings,
             connectSettings,
             panelPositions,
         });
@@ -111,6 +127,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             appearancePage: taskbar.appearance,
             settings,
             themedSettings,
+            customColorSettings,
             connectSettings,
             createSettings,
             blurMyShellPanelBlurEnabled,
@@ -131,6 +148,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             appearancePage: dock.appearance,
             settings,
             themedSettings: dockThemedSettings,
+            customColorSettings: dockCustomColorSettings,
             connectSettings,
             createSettings,
             blurMyShellPanelBlurEnabled,
@@ -168,6 +186,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         addPanelItemsPage({
             window,
             settings,
+            themedSettings,
             connectSettings,
             page: taskbar.items,
             panelPositions,
@@ -176,6 +195,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         addDockItemsPage({
             page: dock.items,
             settings,
+            themedSettings: dockThemedSettings,
             connectSettings,
             panelPositions,
         });
@@ -191,7 +211,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             window,
             page: dock.folders,
             settings,
-            themedSettings,
+            themedSettings: dockThemedSettings,
             connectSettings,
         });
 

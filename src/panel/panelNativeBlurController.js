@@ -4,11 +4,16 @@
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 
-import {SURFACE_KEYS, resolveSurface} from '../shared/surfaceStyle.js';
+import {
+    SURFACE_KEYS,
+    customPanelColorLight,
+    resolveSurface,
+} from '../shared/surfaceStyle.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {panelDynamicTransparencyOpacity} from './dynamicTransparency.js';
 import {NativeBlurSurface} from './nativeBlurSurface.js';
 
-const NATIVE_BLUR_KEYS = [
+const NATIVE_BLUR_KEYS = withThemedSiblings([
     'native-blur-enabled',
     'native-blur-mode',
     'native-blur-radius',
@@ -21,7 +26,8 @@ const NATIVE_BLUR_KEYS = [
     'custom-panel-gradient-enabled',
     'custom-panel-gradient-color',
     'windows-xp-theme-enabled',
-];
+    'panel-theme',
+]);
 
 export function panelNativeBlurEnabled(settings) {
     return settings.get_boolean('native-blur-enabled') &&
@@ -30,7 +36,9 @@ export function panelNativeBlurEnabled(settings) {
 
 // A picked colour with alpha is translucent at any transparency level.
 function panelBackgroundIsTranslucent(settings) {
-    return resolveSurface(settings, SURFACE_KEYS.taskbar).translucent ||
+    return resolveSurface(settings, SURFACE_KEYS.taskbar, {
+        keysLight: customPanelColorLight(settings),
+    }).translucent ||
         settings.get_boolean('transparency-on-unmaximized') &&
         panelDynamicTransparencyOpacity(settings) < 1;
 }

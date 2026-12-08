@@ -225,17 +225,33 @@
       <default>false</default>
       <summary>Use a custom highlight color</summary>
     </key>
+    <key name="highlight-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color in the light theme</summary>
+    </key>
     <key name="highlight-color" type="s">
       <default>'#eeeeec'</default>
       <summary>Highlight color</summary>
+    </key>
+    <key name="highlight-color-light" type="s">
+      <default>'#000000'</default>
+      <summary>Highlight color in the light theme</summary>
     </key>
     <key name="highlight-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom highlight color</summary>
     </key>
+    <key name="highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom highlight color in the light theme</summary>
+    </key>
     <key name="highlight-gradient-color" type="s">
       <default>'#9a9996'</default>
       <summary>Secondary highlight color</summary>
+    </key>
+    <key name="highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color in the light theme</summary>
     </key>
     <key name="highlight-gradient-direction" type="s">
       <choices>
@@ -245,26 +261,52 @@
       <default>'vertical'</default>
       <summary>Highlight gradient direction</summary>
     </key>
+    <key name="highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction in the light theme</summary>
+    </key>
     <key name="highlight-transparency" type="i">
       <range min="0" max="100"/>
       <default>90</default>
       <summary>Percentage of transparency of the highlight</summary>
+    </key>
+    <key name="highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight in the light theme</summary>
     </key>
     <key name="highlight-border-custom-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom highlight border</summary>
       <description>Draw a chosen border color around hover and focus highlights</description>
     </key>
+    <key name="highlight-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border in the light theme</summary>
+    </key>
     <key name="highlight-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Highlight border color</summary>
       <description>Color of the custom hover and focus highlight border</description>
+    </key>
+    <key name="highlight-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Highlight border color in the light theme</summary>
     </key>
     <key name="highlight-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>88</default>
       <summary>Highlight border transparency</summary>
       <description>Percentage of transparency of the custom highlight border</description>
+    </key>
+    <key name="highlight-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Highlight border transparency in the light theme</summary>
     </key>
     <key name="classic-highlight-appicon-hover-opacity" type="i">
       <range min="5" max="400"/>
@@ -587,6 +629,10 @@
       <default>false</default>
       <summary>Use custom running indicator colors</summary>
     </key>
+    <key name="custom-indicator-colors-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use custom running indicator colors in the light theme</summary>
+    </key>
     <key name="match-icon-color" type="b">
       <default>false</default>
       <summary>Match the running indicator to the application icon color</summary>
@@ -595,9 +641,17 @@
       <default>'#60aef7'</default>
       <summary>Focused application indicator color</summary>
     </key>
+    <key name="focused-indicator-color-light" type="s">
+      <default>'#2b82d0'</default>
+      <summary>Focused application indicator color in the light theme</summary>
+    </key>
     <key name="unfocused-indicator-color" type="s">
       <default>'#8d8d8d'</default>
       <summary>Unfocused application indicator color</summary>
+    </key>
+    <key name="unfocused-indicator-color-light" type="s">
+      <default>'#555a60'</default>
+      <summary>Unfocused application indicator color in the light theme</summary>
     </key>
     <key name="transparency-enabled" type="b">
       <default>true</default>
@@ -688,13 +742,25 @@
       <default>'#18181b'</default>
       <summary>Custom taskbar color</summary>
     </key>
+    <key name="custom-panel-color-light" type="s">
+      <default>'#e0e5ee'</default>
+      <summary>Custom taskbar color in the light theme</summary>
+    </key>
     <key name="custom-panel-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom taskbar color</summary>
     </key>
+    <key name="custom-panel-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the custom taskbar color in the light theme</summary>
+    </key>
     <key name="custom-panel-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary custom taskbar color</summary>
+    </key>
+    <key name="custom-panel-gradient-color-light" type="s">
+      <default>'#cccccc'</default>
+      <summary>Secondary custom taskbar color in the light theme</summary>
     </key>
     <key name="custom-panel-gradient-direction" type="s">
       <choices>
@@ -703,6 +769,14 @@
       </choices>
       <default>'vertical'</default>
       <summary>Custom taskbar gradient direction</summary>
+    </key>
+    <key name="custom-panel-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Custom taskbar gradient direction in the light theme</summary>
     </key>
     <key name="panel-theme-follow-system" type="b">
       <default>true</default>
@@ -824,9 +898,17 @@
       <default>false</default>
       <summary>Use a custom Show Desktop separator color</summary>
     </key>
+    <key name="show-desktop-button-custom-line-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom Show Desktop separator color in the light theme</summary>
+    </key>
     <key name="show-desktop-button-custom-line-color" type="s">
       <default>'rgba(255,255,255,0.28)'</default>
       <summary>Show Desktop separator color</summary>
+    </key>
+    <key name="show-desktop-button-custom-line-color-light" type="s">
+      <default>'rgba(0,0,0,0.26)'</default>
+      <summary>Show Desktop separator color in the light theme</summary>
     </key>
     <key name="windows-xp-show-desktop-position" type="i">
       <default>0</default>
@@ -1837,20 +1919,37 @@
       <default>'rgb(255,255,255)'</default>
       <summary>Background color of the application folder icon</summary>
     </key>
+    <key name="app-folder-icon-background-color-light" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Background color of the application folder icon in the light theme</summary>
+    </key>
     <key name="app-folder-icon-background-transparency" type="i">
       <range min="0" max="100"/>
       <default>88</default>
       <summary>Percentage of transparency of the application folder icon background</summary>
+    </key>
+    <key name="app-folder-icon-background-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Percentage of transparency of the application folder icon background in the light theme</summary>
     </key>
     <key name="app-folder-icon-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the application folder icon background</summary>
       <description>Blend the application folder icon background color with a second color.</description>
     </key>
+    <key name="app-folder-icon-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the application folder icon background in the light theme</summary>
+    </key>
     <key name="app-folder-icon-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary background color of the application folder icon</summary>
       <description>End color used when the application folder icon background gradient is enabled.</description>
+    </key>
+    <key name="app-folder-icon-gradient-color-light" type="s">
+      <default>'#333333'</default>
+      <summary>Secondary background color of the application folder icon in the light theme</summary>
     </key>
     <key name="app-folder-icon-gradient-direction" type="s">
       <choices>
@@ -1861,14 +1960,31 @@
       <summary>Gradient direction of the application folder icon background</summary>
       <description>Direction in which the application folder icon background gradient flows.</description>
     </key>
+    <key name="app-folder-icon-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the application folder icon background in the light theme</summary>
+    </key>
     <key name="app-folder-icon-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-border-color-light" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Border color of the application folder icon in the light theme</summary>
     </key>
     <key name="app-folder-icon-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>82</default>
       <summary>Percentage of transparency of the application folder icon border</summary>
+    </key>
+    <key name="app-folder-icon-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>82</default>
+      <summary>Percentage of transparency of the application folder icon border in the light theme</summary>
     </key>
     <key name="app-folder-left-click-action" type="s">
       <choices>
@@ -2237,17 +2353,33 @@
       <default>false</default>
       <summary>Use a custom background color for the calendar popup</summary>
     </key>
+    <key name="clock-menu-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom background color for the calendar popup in the light theme</summary>
+    </key>
     <key name="clock-menu-color" type="s">
       <default>'rgb(36,36,40)'</default>
       <summary>Background color of the calendar popup</summary>
+    </key>
+    <key name="clock-menu-color-light" type="s">
+      <default>'rgb(249,250,253)'</default>
+      <summary>Background color of the calendar popup in the light theme</summary>
     </key>
     <key name="clock-menu-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom color of the calendar popup</summary>
     </key>
+    <key name="clock-menu-gradient-enabled-light" type="b">
+      <default>true</default>
+      <summary>Use a gradient for the custom color of the calendar popup in the light theme</summary>
+    </key>
     <key name="clock-menu-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary background color of the calendar popup</summary>
+    </key>
+    <key name="clock-menu-gradient-color-light" type="s">
+      <default>'rgb(230,234,242)'</default>
+      <summary>Secondary background color of the calendar popup in the light theme</summary>
     </key>
     <key name="clock-menu-gradient-direction" type="s">
       <choices>
@@ -2257,23 +2389,49 @@
       <default>'vertical'</default>
       <summary>Gradient direction of the calendar popup</summary>
     </key>
+    <key name="clock-menu-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the calendar popup in the light theme</summary>
+    </key>
     <key name="clock-menu-transparency" type="i">
       <range min="0" max="100"/>
       <default>15</default>
       <summary>Percentage of transparency of the background of the calendar popup</summary>
     </key>
+    <key name="clock-menu-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>15</default>
+      <summary>Percentage of transparency of the background of the calendar popup in the light theme</summary>
+    </key>
     <key name="clock-menu-border-custom-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom border color for the calendar popup</summary>
+    </key>
+    <key name="clock-menu-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom border color for the calendar popup in the light theme</summary>
     </key>
     <key name="clock-menu-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the calendar popup</summary>
     </key>
+    <key name="clock-menu-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Border color of the calendar popup in the light theme</summary>
+    </key>
     <key name="clock-menu-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>90</default>
       <summary>Percentage of transparency of the border of the calendar popup</summary>
+    </key>
+    <key name="clock-menu-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Percentage of transparency of the border of the calendar popup in the light theme</summary>
     </key>
     <key name="clock-menu-blur-enabled" type="b">
       <default>false</default>
@@ -2301,17 +2459,33 @@
       <default>false</default>
       <summary>Use a custom background color for the system menu</summary>
     </key>
+    <key name="system-menu-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom background color for the system menu in the light theme</summary>
+    </key>
     <key name="system-menu-color" type="s">
       <default>'rgb(36,36,40)'</default>
       <summary>Background color of the system menu</summary>
+    </key>
+    <key name="system-menu-color-light" type="s">
+      <default>'rgb(249,250,253)'</default>
+      <summary>Background color of the system menu in the light theme</summary>
     </key>
     <key name="system-menu-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom color of the system menu</summary>
     </key>
+    <key name="system-menu-gradient-enabled-light" type="b">
+      <default>true</default>
+      <summary>Use a gradient for the custom color of the system menu in the light theme</summary>
+    </key>
     <key name="system-menu-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary background color of the system menu</summary>
+    </key>
+    <key name="system-menu-gradient-color-light" type="s">
+      <default>'rgb(230,234,242)'</default>
+      <summary>Secondary background color of the system menu in the light theme</summary>
     </key>
     <key name="system-menu-gradient-direction" type="s">
       <choices>
@@ -2321,23 +2495,49 @@
       <default>'vertical'</default>
       <summary>Gradient direction of the system menu</summary>
     </key>
+    <key name="system-menu-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the system menu in the light theme</summary>
+    </key>
     <key name="system-menu-transparency" type="i">
       <range min="0" max="100"/>
       <default>15</default>
       <summary>Percentage of transparency of the background of the system menu</summary>
     </key>
+    <key name="system-menu-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>15</default>
+      <summary>Percentage of transparency of the background of the system menu in the light theme</summary>
+    </key>
     <key name="system-menu-border-custom-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom border color for the system menu</summary>
+    </key>
+    <key name="system-menu-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom border color for the system menu in the light theme</summary>
     </key>
     <key name="system-menu-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the system menu</summary>
     </key>
+    <key name="system-menu-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Border color of the system menu in the light theme</summary>
+    </key>
     <key name="system-menu-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>90</default>
       <summary>Percentage of transparency of the border of the system menu</summary>
+    </key>
+    <key name="system-menu-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Percentage of transparency of the border of the system menu in the light theme</summary>
     </key>
     <key name="system-menu-blur-enabled" type="b">
       <default>false</default>
@@ -2365,17 +2565,33 @@
       <default>false</default>
       <summary>Use a custom background color for the tray icon arrow popup</summary>
     </key>
+    <key name="tray-overflow-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom background color for the tray icon arrow popup in the light theme</summary>
+    </key>
     <key name="tray-overflow-color" type="s">
       <default>'rgb(36,36,40)'</default>
       <summary>Background color of the tray icon arrow popup</summary>
+    </key>
+    <key name="tray-overflow-color-light" type="s">
+      <default>'rgb(249,250,253)'</default>
+      <summary>Background color of the tray icon arrow popup in the light theme</summary>
     </key>
     <key name="tray-overflow-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom color of the tray icon arrow popup</summary>
     </key>
+    <key name="tray-overflow-gradient-enabled-light" type="b">
+      <default>true</default>
+      <summary>Use a gradient for the custom color of the tray icon arrow popup in the light theme</summary>
+    </key>
     <key name="tray-overflow-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary background color of the tray icon arrow popup</summary>
+    </key>
+    <key name="tray-overflow-gradient-color-light" type="s">
+      <default>'rgb(230,234,242)'</default>
+      <summary>Secondary background color of the tray icon arrow popup in the light theme</summary>
     </key>
     <key name="tray-overflow-gradient-direction" type="s">
       <choices>
@@ -2385,23 +2601,49 @@
       <default>'vertical'</default>
       <summary>Gradient direction of the tray icon arrow popup</summary>
     </key>
+    <key name="tray-overflow-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the tray icon arrow popup in the light theme</summary>
+    </key>
     <key name="tray-overflow-transparency" type="i">
       <range min="0" max="100"/>
       <default>15</default>
       <summary>Percentage of transparency of the background of the tray icon arrow popup</summary>
     </key>
+    <key name="tray-overflow-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>15</default>
+      <summary>Percentage of transparency of the background of the tray icon arrow popup in the light theme</summary>
+    </key>
     <key name="tray-overflow-border-custom-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom border color for the tray icon arrow popup</summary>
+    </key>
+    <key name="tray-overflow-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom border color for the tray icon arrow popup in the light theme</summary>
     </key>
     <key name="tray-overflow-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the tray icon arrow popup</summary>
     </key>
+    <key name="tray-overflow-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Border color of the tray icon arrow popup in the light theme</summary>
+    </key>
     <key name="tray-overflow-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>90</default>
       <summary>Percentage of transparency of the border of the tray icon arrow popup</summary>
+    </key>
+    <key name="tray-overflow-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Percentage of transparency of the border of the tray icon arrow popup in the light theme</summary>
     </key>
     <key name="tray-overflow-blur-enabled" type="b">
       <default>false</default>
@@ -2429,17 +2671,33 @@
       <default>false</default>
       <summary>Use a custom background color for the folder menu</summary>
     </key>
+    <key name="folder-menu-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom background color for the folder menu in the light theme</summary>
+    </key>
     <key name="folder-menu-color" type="s">
       <default>'rgb(36,36,40)'</default>
       <summary>Background color of the folder menu</summary>
+    </key>
+    <key name="folder-menu-color-light" type="s">
+      <default>'rgb(249,250,253)'</default>
+      <summary>Background color of the folder menu in the light theme</summary>
     </key>
     <key name="folder-menu-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom color of the folder menu</summary>
     </key>
+    <key name="folder-menu-gradient-enabled-light" type="b">
+      <default>true</default>
+      <summary>Use a gradient for the custom color of the folder menu in the light theme</summary>
+    </key>
     <key name="folder-menu-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary background color of the folder menu</summary>
+    </key>
+    <key name="folder-menu-gradient-color-light" type="s">
+      <default>'rgb(230,234,242)'</default>
+      <summary>Secondary background color of the folder menu in the light theme</summary>
     </key>
     <key name="folder-menu-gradient-direction" type="s">
       <choices>
@@ -2449,23 +2707,49 @@
       <default>'vertical'</default>
       <summary>Gradient direction of the folder menu</summary>
     </key>
+    <key name="folder-menu-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the folder menu in the light theme</summary>
+    </key>
     <key name="folder-menu-transparency" type="i">
       <range min="0" max="100"/>
       <default>15</default>
       <summary>Percentage of transparency of the background of the folder menu</summary>
     </key>
+    <key name="folder-menu-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>15</default>
+      <summary>Percentage of transparency of the background of the folder menu in the light theme</summary>
+    </key>
     <key name="folder-menu-border-custom-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom border color for the folder menu</summary>
+    </key>
+    <key name="folder-menu-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom border color for the folder menu in the light theme</summary>
     </key>
     <key name="folder-menu-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the folder menu</summary>
     </key>
+    <key name="folder-menu-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Border color of the folder menu in the light theme</summary>
+    </key>
     <key name="folder-menu-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>90</default>
       <summary>Percentage of transparency of the border of the folder menu</summary>
+    </key>
+    <key name="folder-menu-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Percentage of transparency of the border of the folder menu in the light theme</summary>
     </key>
     <key name="folder-menu-blur-enabled" type="b">
       <default>false</default>
@@ -2493,17 +2777,33 @@
       <default>false</default>
       <summary>Use a custom background color for the Start menu</summary>
     </key>
+    <key name="start-menu-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom background color for the Start menu in the light theme</summary>
+    </key>
     <key name="start-menu-color" type="s">
       <default>'rgb(36,36,40)'</default>
       <summary>Background color of the Start menu</summary>
+    </key>
+    <key name="start-menu-color-light" type="s">
+      <default>'rgb(249,250,253)'</default>
+      <summary>Background color of the Start menu in the light theme</summary>
     </key>
     <key name="start-menu-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom color of the Start menu</summary>
     </key>
+    <key name="start-menu-gradient-enabled-light" type="b">
+      <default>true</default>
+      <summary>Use a gradient for the custom color of the Start menu in the light theme</summary>
+    </key>
     <key name="start-menu-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary background color of the Start menu</summary>
+    </key>
+    <key name="start-menu-gradient-color-light" type="s">
+      <default>'rgb(230,234,242)'</default>
+      <summary>Secondary background color of the Start menu in the light theme</summary>
     </key>
     <key name="start-menu-gradient-direction" type="s">
       <choices>
@@ -2513,23 +2813,49 @@
       <default>'vertical'</default>
       <summary>Gradient direction of the Start menu</summary>
     </key>
+    <key name="start-menu-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the Start menu in the light theme</summary>
+    </key>
     <key name="start-menu-transparency" type="i">
       <range min="0" max="100"/>
       <default>2</default>
       <summary>Percentage of transparency of the background of the Start menu</summary>
     </key>
+    <key name="start-menu-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>2</default>
+      <summary>Percentage of transparency of the background of the Start menu in the light theme</summary>
+    </key>
     <key name="start-menu-border-custom-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom border color for the Start menu</summary>
+    </key>
+    <key name="start-menu-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom border color for the Start menu in the light theme</summary>
     </key>
     <key name="start-menu-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the Start menu</summary>
     </key>
+    <key name="start-menu-border-color-light" type="s">
+      <default>'rgb(20,28,42)'</default>
+      <summary>Border color of the Start menu in the light theme</summary>
+    </key>
     <key name="start-menu-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>84</default>
       <summary>Percentage of transparency of the border of the Start menu</summary>
+    </key>
+    <key name="start-menu-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>82</default>
+      <summary>Percentage of transparency of the border of the Start menu in the light theme</summary>
     </key>
     <key name="start-menu-blur-enabled" type="b">
       <default>false</default>
@@ -2557,17 +2883,33 @@
       <default>false</default>
       <summary>Use a custom background color for the window preview</summary>
     </key>
+    <key name="window-preview-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom background color for the window preview in the light theme</summary>
+    </key>
     <key name="window-preview-color" type="s">
       <default>'rgb(36,36,40)'</default>
       <summary>Background color of the window preview</summary>
+    </key>
+    <key name="window-preview-color-light" type="s">
+      <default>'rgb(249,250,253)'</default>
+      <summary>Background color of the window preview in the light theme</summary>
     </key>
     <key name="window-preview-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the custom color of the window preview</summary>
     </key>
+    <key name="window-preview-gradient-enabled-light" type="b">
+      <default>true</default>
+      <summary>Use a gradient for the custom color of the window preview in the light theme</summary>
+    </key>
     <key name="window-preview-gradient-color" type="s">
       <default>'#333333'</default>
       <summary>Secondary background color of the window preview</summary>
+    </key>
+    <key name="window-preview-gradient-color-light" type="s">
+      <default>'rgb(230,234,242)'</default>
+      <summary>Secondary background color of the window preview in the light theme</summary>
     </key>
     <key name="window-preview-gradient-direction" type="s">
       <choices>
@@ -2577,23 +2919,49 @@
       <default>'vertical'</default>
       <summary>Gradient direction of the window preview</summary>
     </key>
+    <key name="window-preview-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the window preview in the light theme</summary>
+    </key>
     <key name="window-preview-transparency" type="i">
       <range min="0" max="100"/>
       <default>2</default>
       <summary>Percentage of transparency of the background of the window preview</summary>
     </key>
+    <key name="window-preview-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>2</default>
+      <summary>Percentage of transparency of the background of the window preview in the light theme</summary>
+    </key>
     <key name="window-preview-border-custom-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom border color for the window preview</summary>
+    </key>
+    <key name="window-preview-border-custom-color-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom border color for the window preview in the light theme</summary>
     </key>
     <key name="window-preview-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the window preview</summary>
     </key>
+    <key name="window-preview-border-color-light" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Border color of the window preview in the light theme</summary>
+    </key>
     <key name="window-preview-border-transparency" type="i">
       <range min="0" max="100"/>
       <default>90</default>
       <summary>Percentage of transparency of the border of the window preview</summary>
+    </key>
+    <key name="window-preview-border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Percentage of transparency of the border of the window preview in the light theme</summary>
     </key>
     <key name="window-preview-blur-enabled" type="b">
       <default>false</default>
@@ -2617,17 +2985,33 @@
       <summary>Use a custom highlight color for window previews</summary>
       <description>When disabled, the highlight of a hovered or focused window preview uses the custom application icon highlight color, or the theme look when that is off</description>
     </key>
+    <key name="window-preview-highlight-custom-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight color for window previews in the light theme</summary>
+    </key>
     <key name="window-preview-highlight-color" type="s">
       <default>'#ffffff'</default>
       <summary>Highlight color of window previews</summary>
+    </key>
+    <key name="window-preview-highlight-color-light" type="s">
+      <default>'rgb(26,36,52)'</default>
+      <summary>Highlight color of window previews in the light theme</summary>
     </key>
     <key name="window-preview-highlight-gradient-enabled" type="b">
       <default>false</default>
       <summary>Use a gradient for the highlight color of window previews</summary>
     </key>
+    <key name="window-preview-highlight-gradient-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the highlight color of window previews in the light theme</summary>
+    </key>
     <key name="window-preview-highlight-gradient-color" type="s">
       <default>'#9a9996'</default>
       <summary>Secondary highlight color of window previews</summary>
+    </key>
+    <key name="window-preview-highlight-gradient-color-light" type="s">
+      <default>'#77767b'</default>
+      <summary>Secondary highlight color of window previews in the light theme</summary>
     </key>
     <key name="window-preview-highlight-gradient-direction" type="s">
       <choices>
@@ -2637,10 +3021,23 @@
       <default>'vertical'</default>
       <summary>Highlight gradient direction of window previews</summary>
     </key>
+    <key name="window-preview-highlight-gradient-direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Highlight gradient direction of window previews in the light theme</summary>
+    </key>
     <key name="window-preview-highlight-transparency" type="i">
       <range min="0" max="100"/>
       <default>88</default>
       <summary>Percentage of transparency of the highlight of window previews</summary>
+    </key>
+    <key name="window-preview-highlight-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>91</default>
+      <summary>Percentage of transparency of the highlight of window previews in the light theme</summary>
     </key>
     <key name="popup-style-migrated" type="b">
       <default>false</default>

@@ -118,11 +118,12 @@ export function createPreferencesDialogButton(
     setButtonIcon(button, 'emblem-system-symbolic');
     button.add_css_class('flat');
     button.add_css_class('circular');
-    // An options dialog shows and edits the values of the active theme.
+    // A dialog opened with themed settings shows and edits the values of
+    // their theme, with settings of its own.
     button._settingsSearchCreateDialog = parent => {
-        const themedSettings = new ThemedSettings(settings);
+        const themedSettings = settings instanceof ThemedSettings ? settings.fork() : null;
         const dialog = new DialogClass({
-            settings: themedSettings,
+            settings: themedSettings ?? settings,
             parent,
             ...dialogOptions,
         });

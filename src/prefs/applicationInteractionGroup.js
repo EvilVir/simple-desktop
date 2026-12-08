@@ -144,6 +144,7 @@ export function addApplicationInteractionGroup({
     animationsPage,
     groups,
     settings,
+    themedSettings,
     connectSettings,
 }) {
     const clickGroup = page.addGroup({
@@ -175,7 +176,7 @@ export function addApplicationInteractionGroup({
     );
     const clickActionOptionsButton =
         createApplicationClickActionOptionsButton(settings);
-    const previewOptionsButton = createWindowPreviewOptionsButton(settings);
+    const previewOptionsButton = createWindowPreviewOptionsButton(themedSettings);
     const clickActionRow = addComboRow(
         clickGroup,
         settings,

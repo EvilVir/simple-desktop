@@ -50,6 +50,7 @@ export class TaskbarAppItemFactory {
         syncClassicHighlight,
         syncItemLabel,
         syncLauncherIconPosition,
+        syncThemeColors,
         updateItemGeometry,
     }) {
         this._activateItem = activateItem;
@@ -76,6 +77,7 @@ export class TaskbarAppItemFactory {
         this._syncClassicHighlight = syncClassicHighlight;
         this._syncItemLabel = syncItemLabel;
         this._syncLauncherIconPosition = syncLauncherIconPosition;
+        this._syncThemeColors = syncThemeColors;
         this._updateItemGeometry = updateItemGeometry;
     }
 
@@ -416,10 +418,13 @@ export class TaskbarAppItemFactory {
             this._syncClassicHighlight(item);
         });
         // A panel theme switch or a move into a folder popup changes the
-        // stock palette that a strength above 100% draws inline.
+        // stock palette that a strength above 100% draws inline, and the
+        // values of the custom colors.
         item.connect('style-changed', () => {
-            if (item._taskbarHighlightTheme !== highlightTheme(item))
+            if (item._taskbarHighlightTheme !== highlightTheme(item)) {
                 this._syncClassicHighlight(item);
+                this._syncThemeColors(item);
+            }
         });
 
         this._makeDraggable(item, button, icon, app);
@@ -478,6 +483,7 @@ export class TaskbarAppItemFactory {
     destroy() {
         this._syncLauncherIconPosition = null;
         this._updateItemGeometry = null;
+        this._syncThemeColors = null;
         this._syncItemLabel = null;
         this._showAppLabels = null;
         this._queueIconGeometryUpdate = null;

@@ -13,8 +13,9 @@ import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
+import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 
-export const APP_FOLDER_ICON_SETTING_KEYS = [
+export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-style',
     'app-folder-icon-padding',
     'app-folder-icon-cutout',
@@ -29,7 +30,7 @@ export const APP_FOLDER_ICON_SETTING_KEYS = [
     'app-folder-icon-gradient-direction',
     'app-folder-icon-border-color',
     'app-folder-icon-border-transparency',
-];
+]);
 
 const RADIUS_RATIO = 0.22;
 const BADGE_HEIGHT_RATIO = 0.4;
@@ -568,13 +569,15 @@ function rgba(value, transparency) {
     return `rgba(${color.red}, ${color.green}, ${color.blue}, ${alpha.toFixed(3)})`;
 }
 
-export function appFolderIconAppearance(settings) {
-    const transparency = settings.get_int('app-folder-icon-background-transparency');
+// The colors are the values of the theme of the panel.
+export function appFolderIconAppearance(settings, light) {
+    const key = name => themedKey(name, light);
+    const transparency = settings.get_int(key('app-folder-icon-background-transparency'));
     const start = rgba(
-        settings.get_string('app-folder-icon-background-color'),
+        settings.get_string(key('app-folder-icon-background-color')),
         transparency
     );
-    const gradientColor = settings.get_string('app-folder-icon-gradient-color');
+    const gradientColor = settings.get_string(key('app-folder-icon-gradient-color'));
     const [gradientParsed] = Cogl.Color.from_string(gradientColor);
     return {
         style: settings.get_string('app-folder-icon-style'),
@@ -584,16 +587,16 @@ export function appFolderIconAppearance(settings) {
         inactiveStyle: settings.get_string('app-folder-icon-inactive-style'),
         inactiveOpacity: settings.get_int('app-folder-icon-inactive-opacity') / 100,
         reorder: settings.get_boolean('app-folder-icon-reorder'),
-        backgroundStyle: settings.get_boolean('app-folder-icon-gradient-enabled') && gradientParsed
+        backgroundStyle: settings.get_boolean(key('app-folder-icon-gradient-enabled')) && gradientParsed
             ? gradientBackgroundStyle(
-                settings.get_string('app-folder-icon-gradient-direction'),
+                settings.get_string(key('app-folder-icon-gradient-direction')),
                 start,
                 rgba(gradientColor, transparency)
             ).trimEnd()
             : `background-color: ${start};`,
         border: rgba(
-            settings.get_string('app-folder-icon-border-color'),
-            settings.get_int('app-folder-icon-border-transparency')
+            settings.get_string(key('app-folder-icon-border-color')),
+            settings.get_int(key('app-folder-icon-border-transparency'))
         ),
     };
 }

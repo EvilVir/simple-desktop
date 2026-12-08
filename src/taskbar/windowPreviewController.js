@@ -36,7 +36,12 @@ import {
 } from '../shared/popupStyleSettings.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceCss} from '../shared/surfaceStyle.js';
-import {panelUsesLightTheme} from '../themeUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
+import {
+    connectPanelThemeChanged,
+    disconnectPanelThemeChanged,
+    panelUsesLightTheme,
+} from '../themeUtils.js';
 import {getScrollDelta, PanelScrollDirection, pointerButtonIsPressed} from '../inputUtils.js';
 import {sortWindowsByRecentUse, windowsForTaskbarItem} from './taskbarItemWindows.js';
 import {
@@ -170,11 +175,12 @@ export class WindowPreviewController {
             if (menu?._taskbarPreviewOffset)
                 this._applyPreviewOffset(menu);
         }, this);
-        for (const key of [
+        for (const key of withThemedSiblings([
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
             ...GLOBAL_POPUP_STYLE_KEYS,
-        ])
+        ]))
             settings.connectObject(`changed::${key}`, () => this._syncPreviewStyle(), this);
+        connectPanelThemeChanged(settings, () => this._syncPreviewTheme(), this);
         for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS) {
             settings.connectObject(`changed::${key}`, () => {
                 for (const syncHighlight of this._previewHighlights)
@@ -215,6 +221,7 @@ export class WindowPreviewController {
     destroy() {
         this._clearTimeouts();
         this._settings.disconnectObject(this);
+        disconnectPanelThemeChanged(this);
         Main.overview.disconnect(this._overviewShowingId);
         this._overviewShowingId = 0;
         this._settings.disconnect(this._hoverActionChangedId);
@@ -955,7 +962,7 @@ export class WindowPreviewController {
     }
 
     // The box takes the override of the window preview or the Menus and
-    // Popups style, with the theme the preview was built with, and the bubble
+    // Popups style, with the theme of the preview, and the bubble
     // of its volume slider the same background. The stylesheet gives the box
     // no border width, so a border color comes with one. Returns the blur the
     // style asks for.
@@ -987,6 +994,29 @@ export class WindowPreviewController {
         const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
         if (menu)
             menu._taskbarPreviewBlur?.sync(this._applyPreviewStyle(menu));
+    }
+
+    // An open preview takes a new theme of its panel, with its values.
+    _syncPreviewTheme() {
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (!menu)
+            return;
+
+        const light = panelUsesLightTheme(this._settings);
+        if (menu._taskbarPreviewLight === light)
+            return;
+
+        menu.actor.remove_style_class_name(
+            light ? 'simple-taskbar-preview-dark' : 'simple-taskbar-preview-light'
+        );
+        menu.actor.add_style_class_name(
+            light ? 'simple-taskbar-preview-light' : 'simple-taskbar-preview-dark'
+        );
+        menu._taskbarPreviewLight = light;
+        this._syncPreviewStyle();
+        this._volumeStrip?.volumePopover.syncTheme();
+        for (const syncHighlight of this._previewHighlights)
+            syncHighlight();
     }
 
     _overviewIsVisible() {
@@ -1232,7 +1262,7 @@ export class WindowPreviewController {
             : [];
         const unplaced = new Set(entries);
         for (const window of windows) {
-            const preview = this._createWindowPreview(window, enhanced);
+            const preview = this._createWindowPreview(window, enhanced, menuActor);
             if (!preview)
                 continue;
 
@@ -1292,7 +1322,7 @@ export class WindowPreviewController {
         this._mediaStrips = [];
     }
 
-    _createWindowPreview(window, enhanced) {
+    _createWindowPreview(window, enhanced, menuActor) {
         const source = window.get_compositor_private();
         if (!source)
             return null;
@@ -1390,14 +1420,15 @@ export class WindowPreviewController {
         // so two gradients of different widths never meet at an edge.
         let focused = false;
         const syncHighlight = () => {
+            const light = menuActor.has_style_class_name('simple-taskbar-preview-light');
             const focusStyle = focused
-                ? previewHighlightStyle(this._settings, 'focus')
+                ? previewHighlightStyle(this._settings, 'focus', light)
                 : null;
             let itemStyle = null;
             if (preview.hover) {
                 itemStyle = focusStyle
                     ? 'background-color: transparent;'
-                    : previewHighlightStyle(this._settings, 'hover');
+                    : previewHighlightStyle(this._settings, 'hover', light);
             }
             preview.set_style(itemStyle);
             previewButton.set_style(focusStyle);

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {POPUP_STYLE_SCOPES} from './popupStyleSettings.js';
+
 // A setting whose look depends on the theme keeps one value per theme. The
 // original key holds the dark value and a sibling key holds the light value.
 
@@ -40,12 +42,76 @@ function scopeBlocks(scope) {
     ];
 }
 
+// The application settings of the default panel have twins of their own.
+function applicationBlocks(prefix) {
+    const keys = names => names.map(name => `${prefix}${name}`);
+    return [
+        {keys: keys([
+            'custom-indicator-colors-enabled',
+            'focused-indicator-color',
+            'unfocused-indicator-color',
+        ])},
+        {keys: keys([
+            'highlight-custom-color-enabled',
+            'highlight-color',
+            'highlight-gradient-enabled',
+            'highlight-gradient-color',
+            'highlight-gradient-direction',
+            'highlight-transparency',
+        ])},
+        {keys: keys([
+            'highlight-border-custom-color-enabled',
+            'highlight-border-color',
+            'highlight-border-transparency',
+        ])},
+    ];
+}
+
+// The custom background color of the taskbar and the Dock has one switch
+// for both themes, because the theme then only sets the text color.
+function panelColorBlock(prefix) {
+    return {
+        keys: [
+            'custom-panel-color',
+            'custom-panel-gradient-enabled',
+            'custom-panel-gradient-color',
+            'custom-panel-gradient-direction',
+        ].map(name => `${prefix}${name}`),
+        triggers: [`${prefix}custom-panel-color-enabled`],
+    };
+}
+
 // The keys whose light sibling is the key name followed by -light, grouped
 // by the part of a surface they draw together. Before the siblings existed
 // one value was drawn in both themes. The triggers are shared keys that
 // decide whether a block is drawn.
 const SIBLING_BLOCKS = Object.freeze([
-    ...scopeBlocks('app-folder-popup'),
+    ...Object.values(POPUP_STYLE_SCOPES).flatMap(scopeBlocks),
+    ...applicationBlocks(''),
+    ...applicationBlocks('default-panel-window-'),
+    {keys: [
+        'show-desktop-button-custom-line-color-enabled',
+        'show-desktop-button-custom-line-color',
+    ]},
+    {keys: [
+        'window-preview-highlight-custom-enabled',
+        'window-preview-highlight-color',
+        'window-preview-highlight-gradient-enabled',
+        'window-preview-highlight-gradient-color',
+        'window-preview-highlight-gradient-direction',
+        'window-preview-highlight-transparency',
+    ]},
+    {keys: [
+        'app-folder-icon-background-color',
+        'app-folder-icon-background-transparency',
+        'app-folder-icon-gradient-enabled',
+        'app-folder-icon-gradient-color',
+        'app-folder-icon-gradient-direction',
+        'app-folder-icon-border-color',
+        'app-folder-icon-border-transparency',
+    ]},
+    panelColorBlock(''),
+    panelColorBlock('dock-'),
 ].map(({keys, triggers = []}) => Object.freeze({keys, triggers})));
 
 const DARK_TO_LIGHT = new Map([

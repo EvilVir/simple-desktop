@@ -10,7 +10,6 @@ import St from 'gi://St';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
-    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     classicFocusStrength,
@@ -25,6 +24,7 @@ import {HighlightBlur} from './highlightBlur.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
 import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 
 const HOVER_PSEUDO_CLASSES = ['hover', 'focus'];
 const OPEN_PSEUDO_CLASSES = ['active', 'checked'];
@@ -42,7 +42,7 @@ const WATCHED_KEYS = [
     CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity,
     CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity,
     CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity,
-    ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    ...withThemedSiblings(HIGHLIGHT_APPEARANCE_SETTING_KEYS),
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
 ];
 
@@ -244,8 +244,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         const radiusStyle = `border-radius: ${settings.get_int(keys.borderRadius)}px;`;
         const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
         const theme = highlightTheme(item);
-        const light = theme === HIGHLIGHT_THEME.LIGHT;
-        const custom = customHighlightShown(settings);
+        const custom = customHighlightShown(settings, null, theme);
         glass.visible = !classic;
         classicHover.visible = classic;
         classicFocus.visible = classic;
@@ -269,10 +268,10 @@ class PanelButtonHighlightLayer extends St.Widget {
 
         setStylePseudoClass(classicHover, 'active', pressed);
         const hover = customClassicHighlight(settings, pressed ? 'pressed' : 'hover', null, {
-            strength: settings.get_int(hoverKey), light,
+            strength: settings.get_int(hoverKey), theme,
         });
         const focus = customClassicHighlight(settings, 'focus', null, {
-            strength: classicFocusStrength(settings), light,
+            strength: classicFocusStrength(settings), theme,
         });
         setHighlightLayerStyle(classicHover, radiusStyle + hover.style, hover.opaque);
         setHighlightLayerStyle(classicFocus, radiusStyle + focus.style, focus.opaque);

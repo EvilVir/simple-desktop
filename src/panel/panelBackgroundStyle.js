@@ -7,6 +7,7 @@ import {
     FLAT_PANEL_SURFACE,
     SURFACE_KEYS,
     cssRgba,
+    customPanelColorLight,
     resolveSurface,
     settingsColor,
     settingsOpacity,
@@ -86,6 +87,7 @@ export function panelBackgroundStyle(settings, light, borderEnabled,
     );
     const backgroundStyle = surfaceCss(resolveSurface(settings, SURFACE_KEYS.taskbar, {
         light,
+        keysLight: customPanelColorLight(settings),
         opacity: dynamicOpacity,
         fallback: FLAT_PANEL_SURFACE,
     }), {priority: ' !important'});

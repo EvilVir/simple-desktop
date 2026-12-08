@@ -453,11 +453,11 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     };
     connectSettings(settings, 'changed::app-folder-icon-style', syncReorder);
     syncReorder();
-    addColorRow(iconGroup, settings, {
+    addColorRow(iconGroup, themedSettings, {
         key: 'app-folder-icon-background-color',
         title: _('Background Color'),
     }, connectSettings);
-    addGradientExpanderRow(iconGroup, settings, connectSettings, {
+    addGradientExpanderRow(iconGroup, themedSettings, connectSettings, {
         enabledKey: 'app-folder-icon-gradient-enabled',
         colorKey: 'app-folder-icon-gradient-color',
         directionKey: 'app-folder-icon-gradient-direction',
@@ -466,7 +466,7 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         colorTitle: _('Gradient Color'),
         directionTitle: _('Gradient Direction'),
     });
-    addSliderRow(iconGroup, settings, {
+    addSliderRow(iconGroup, themedSettings, {
         key: 'app-folder-icon-background-transparency',
         title: _('Background Transparency'),
         subtitle: _('How see-through the folder icon background is'),
@@ -474,11 +474,11 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         upper: 100,
         unit: '%',
     }, connectSettings);
-    addColorRow(iconGroup, settings, {
+    addColorRow(iconGroup, themedSettings, {
         key: 'app-folder-icon-border-color',
         title: _('Border Color'),
     }, connectSettings);
-    addSliderRow(iconGroup, settings, {
+    addSliderRow(iconGroup, themedSettings, {
         key: 'app-folder-icon-border-transparency',
         title: _('Border Transparency'),
         subtitle: _('How see-through the folder icon border is'),

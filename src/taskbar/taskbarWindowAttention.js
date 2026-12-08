@@ -11,8 +11,11 @@ import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
     HIGHLIGHT_APPEARANCE_SETTINGS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
+    highlightTheme,
 } from '../shared/classicHighlightSettings.js';
+import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {
     WINDOW_ATTENTION_ANIMATION,
     WINDOW_ATTENTION_HIGHLIGHT_EFFECT,
@@ -209,7 +212,7 @@ export class TaskbarWindowAttentionController {
                 `changed::${key}`, () => this._restart(), this
             );
         }
-        for (const key of [
+        for (const key of withThemedSiblings([
             ...TASKBAR_HIGHLIGHT_SETTING_KEYS,
             'running-indicator-position',
             'windows-xp-theme-enabled',
@@ -217,7 +220,7 @@ export class TaskbarWindowAttentionController {
             'match-icon-color',
             'focused-indicator-color',
             'unfocused-indicator-color',
-        ]) {
+        ])) {
             this._settings.connectObject(
                 `changed::${key}`, () => this._syncHighlights(), this
             );
@@ -381,10 +384,12 @@ export class TaskbarWindowAttentionController {
         const customColor = this._settings.get_string(
             WINDOW_ATTENTION_SETTINGS.highlightColor
         );
+        const theme = highlightTheme(item);
+        const light = theme !== HIGHLIGHT_THEME.DARK;
         const highlightColor = this._settings.get_boolean(
-            HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled
+            themedKey(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled, light)
         )
-            ? this._settings.get_string(HIGHLIGHT_APPEARANCE_SETTINGS.color)
+            ? this._settings.get_string(themedKey(HIGHLIGHT_APPEARANCE_SETTINGS.color, light))
             : isLightTheme(item) ? STOCK_LIGHT_COLOR : STOCK_COLOR;
         const effect = this._settings.get_string(
             WINDOW_ATTENTION_SETTINGS.highlightEffect
@@ -405,7 +410,8 @@ export class TaskbarWindowAttentionController {
             custom && effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
                 ? customColor
                 : null,
-            item.has_style_class_name('focused')
+            item.has_style_class_name('focused'),
+            theme
         );
         mark.set_style_class_name(
             `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`
