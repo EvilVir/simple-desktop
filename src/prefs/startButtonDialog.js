@@ -44,6 +44,7 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             height: 640,
         });
 
+        this._dock = dock;
         this._followAppAlignmentKey =
             startButtonAlignmentKey(settings, 'start-button-follow-app-alignment');
         const {addGroup, connectSettings} = this._dialogContent;
@@ -65,11 +66,8 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
         });
         alignmentGroup.add(windowsStartMenuSwitch);
 
-        // A Start button in the Dock takes these from the Dock options.
         const syncSensitivity = () => {
-            const inDock = !dock && settings.get_boolean('dock-mode') &&
-                !startButtonInPanel(settings);
-            const sensitive = startButtonPlaced(settings) && !inDock &&
+            const sensitive = startButtonPlaced(settings) && !this._dockOwnsPlacement() &&
                 !settings.get_boolean('windows-xp-theme-enabled');
             followAppAlignmentSwitch.sensitive = sensitive;
             windowsStartMenuSwitch.sensitive = sensitive;
@@ -99,10 +97,17 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             });
     }
 
+    // A Start button in the Dock takes these from the Dock options.
+    _dockOwnsPlacement() {
+        return !this._dock && this._settings.get_boolean('dock-mode') &&
+            !startButtonInPanel(this._settings);
+    }
+
     _resetKeys() {
         return [
-            this._followAppAlignmentKey,
-            'windows-start-menu-enabled',
+            ...this._dockOwnsPlacement()
+                ? []
+                : [this._followAppAlignmentKey, 'windows-start-menu-enabled'],
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
         ];
     }
