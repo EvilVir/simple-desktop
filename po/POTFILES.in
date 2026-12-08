@@ -25,6 +25,7 @@ src/prefs/bottomHotEdgeGroup.js
 src/prefs/locationsGroup.js
 src/prefs/panelAppearancePage.js
 src/prefs/panelPreferenceRows.js
+src/prefs/popupAppearanceGroup.js
 src/prefs/overviewBehaviorDialog.js
 src/prefs/panelPositionChoices.js
 src/prefs/panelItemOrderRows.js

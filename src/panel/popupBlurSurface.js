@@ -40,12 +40,15 @@ export class PopupBlurSurface extends NativeBlurSurface {
         super._syncGeometry(true);
     }
 
-    // The rect is the allocation of the popup moved inward by the distance
-    // its edges are from whole physical pixels on the stage, which is measured
-    // with the transform of the actor that holds it, so that the transform is
-    // read in the same frame it is painted in.
     _targetRect() {
-        const rect = super._targetRect();
+        return this._snapToPixels(super._targetRect());
+    }
+
+    // The rect, in the coordinates of the actor that holds the blur, is moved
+    // inward by the distance its edges are from whole physical pixels on the
+    // stage, which is measured with the transform of that actor, so that the
+    // transform is read in the same frame it is painted in.
+    _snapToPixels(rect) {
         if (!this._parent.get_stage() || rect.width <= 0 || rect.height <= 0)
             return rect;
 

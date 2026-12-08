@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {POPUP_STYLE_FIELDS, POPUP_STYLE_SCOPES} from './popupStyleSettings.js';
+
 const LEGACY_HOVER_KEY = 'app-folder-popup-hover-animation';
 
 // The single hover animation choice was replaced by two independent switches.
@@ -16,4 +18,17 @@ export function migrateAppFolderPopupHoverAnimation(settings) {
         settings.set_boolean('app-folder-popup-hover-lift-enabled', value === 'lift');
     }
     settings.reset(LEGACY_HOVER_KEY);
+}
+
+// The folder popup was the only popup with appearance settings. A folder
+// popup the user styled keeps its look by overriding the Menus and Popups
+// style, once, so the override can be turned off for good.
+export function migrateAppFolderPopupStyleOverride(settings) {
+    if (settings.get_boolean('popup-style-migrated'))
+        return;
+
+    const scope = POPUP_STYLE_SCOPES.folderPopup;
+    if (POPUP_STYLE_FIELDS.some(field => settings.get_user_value(`${scope}-${field}`) !== null))
+        settings.set_boolean(`${scope}-style-override`, true);
+    settings.set_boolean('popup-style-migrated', true);
 }

@@ -45,6 +45,11 @@ import {
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
 import {
+    GLOBAL_POPUP_STYLE_KEYS,
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
+import {
     RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
     runningIndicatorLeftReserve,
     runningIndicatorReserveOffset,
@@ -685,6 +690,8 @@ export class StartButtonController {
             'start-menu-follow-panel-transparency',
             'transparency-enabled',
             'transparency-level',
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
+            ...GLOBAL_POPUP_STYLE_KEYS,
         ]) {
             this._settings.connectObject(
                 `changed::${key}`,

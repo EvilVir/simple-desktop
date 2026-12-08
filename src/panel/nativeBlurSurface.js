@@ -60,8 +60,9 @@ export class NativeBlurSurface {
         this._parent = parent;
         this.actor = new Clutter.Actor({width: 0, height: 0});
         this._parent.insert_child_below(this.actor, sibling);
+        const mirrorSource = this._mirrorSource();
         this._bindings = this._mirroredProperties().map(property =>
-            this._target.bind_property(property, this.actor, property, GObject.BindingFlags.SYNC_CREATE));
+            mirrorSource.bind_property(property, this.actor, property, GObject.BindingFlags.SYNC_CREATE));
         this._target.connectObject(
             'notify::allocation', () => this._queueGeometry(),
             'notify::mapped', () => this._queueSync(),
@@ -82,6 +83,10 @@ export class NativeBlurSurface {
 
     _mirroredProperties() {
         return MIRRORED_PROPERTIES;
+    }
+
+    _mirrorSource() {
+        return this._target;
     }
 
     update({mode, radius}) {
