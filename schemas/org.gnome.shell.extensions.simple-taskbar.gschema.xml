@@ -1350,6 +1350,24 @@
       <summary>Font of the taskbar clock</summary>
       <description>Pango font description with the family, style and size</description>
     </key>
+    <key name="clock-menu-order" type="as">
+      <default>['today', 'calendar', 'displays', 'events', 'world-clocks', 'weather']</default>
+      <summary>Order of the parts of the clock menu</summary>
+      <description>Today, calendar and displays are ordered within the calendar column; events, world clocks and weather within displays</description>
+    </key>
+    <key name="clock-menu-hidden" type="as">
+      <default>[]</default>
+      <summary>Hidden parts of the clock menu</summary>
+      <description>Any of notifications, media, message-footer, today, calendar, displays, events, world-clocks and weather</description>
+    </key>
+    <key name="clock-menu-notifications-position" type="s">
+      <choices>
+        <choice value="start"/>
+        <choice value="end"/>
+      </choices>
+      <default>'start'</default>
+      <summary>Side of the notification list in the clock menu</summary>
+    </key>
     <key name="windows-start-menu-enabled" type="b">
       <default>true</default>
       <summary>Replace the GNOME applications view with an Eleven-style Start Menu</summary>

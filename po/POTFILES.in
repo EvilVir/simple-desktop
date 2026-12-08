@@ -14,6 +14,7 @@ src/prefs/defaultPanelIconSizing.js
 src/prefs/applicationInteractionGroup.js
 src/prefs/classicHighlightDialog.js
 src/prefs/clockDialog.js
+src/prefs/clockMenuLayoutGroup.js
 src/prefs/focusedAppDialog.js
 src/prefs/pinnedApplicationBehaviorDialog.js
 src/prefs/dockAppearanceGroup.js

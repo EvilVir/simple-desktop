@@ -38,6 +38,7 @@ import {
     PanelButtonPaddingController,
 } from './panelButtonPaddingController.js';
 import {PanelClockController} from './panelClockController.js';
+import {DateMenuLayoutController} from './dateMenuLayoutController.js';
 import {DateMenuAlignmentController} from './dateMenuAlignmentController.js';
 import {
     connectPanelAppearanceSignals,
@@ -230,6 +231,7 @@ export class ExtensionPanelController {
         this._quickSettingsIndicatorsController = null;
         this._activitiesController = null;
         this._clockController = null;
+        this._dateMenuLayoutController = null;
         this._dateMenuAlignment = null;
         this._verticalItemsController = new PanelVerticalItemsController(
             settings,
@@ -296,6 +298,11 @@ export class ExtensionPanelController {
                 () => this._panelHeight
             );
             this._clockController.enable();
+            this._dateMenuLayoutController = new DateMenuLayoutController({
+                settings: this._settings,
+                dateMenu,
+            });
+            this._dateMenuLayoutController.enable();
             this._dateMenuAlignment = new DateMenuAlignmentController(
                 this._settings,
                 dateMenu,
@@ -441,6 +448,10 @@ export class ExtensionPanelController {
         if (this._clockController) {
             this._clockController.destroy();
             this._clockController = null;
+        }
+        if (this._dateMenuLayoutController) {
+            this._dateMenuLayoutController.destroy();
+            this._dateMenuLayoutController = null;
         }
         this._core.destroy();
         this._core = null;

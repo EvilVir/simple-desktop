@@ -9,6 +9,7 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {addClockMenuLayoutGroup, CLOCK_MENU_LAYOUT_KEYS} from './clockMenuLayoutGroup.js';
 import {
     addFontRow,
     addToggleChoiceRow,
@@ -184,6 +185,8 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             title: _('Font'),
             fallback: desktopSettings.get_string('font-name'),
         }, connectSettings);
+
+        addClockMenuLayoutGroup({settings, addGroup, connectSettings});
     }
 
     _resetKeys() {
@@ -193,6 +196,7 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             CUSTOM_FORMAT_KEY,
             'clock-custom-font-enabled',
             'clock-custom-font',
+            ...CLOCK_MENU_LAYOUT_KEYS,
         ];
     }
 }
