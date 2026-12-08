@@ -11,9 +11,9 @@ import Pango from 'gi://Pango';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {addClockMenuLayoutGroup, CLOCK_MENU_LAYOUT_KEYS} from './clockMenuLayoutGroup.js';
+import {addFontRows} from './fontRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
-    addFontRow,
     addToggleChoiceRow,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
@@ -240,12 +240,11 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
         }, connectSettings);
         fontGroup.add(fontRow);
         const fallbackFont = desktopSettings.get_string('font-name');
-        addFontRow({add: row => fontRow.add_row(row)}, settings, {
+        addFontRows({add: row => fontRow.add_row(row)}, settings, {
             key: 'clock-custom-font',
-            title: _('Font'),
             fallback: fallbackFont,
         }, connectSettings);
-        // Store the font the button shows, so the taskbar uses the same font
+        // Store the font the rows show, so the taskbar uses the same font
         // when Custom Font is switched on without picking one.
         connectSettings(settings, 'changed::clock-custom-font-enabled', () => {
             if (settings.get_boolean('clock-custom-font-enabled') &&

@@ -17,6 +17,7 @@ src/prefs/clockDialog.js
 src/prefs/clockMenuLayoutGroup.js
 src/prefs/focusedAppDialog.js
 src/prefs/folderMenuDialog.js
+src/prefs/fontRows.js
 src/prefs/pinnedApplicationBehaviorDialog.js
 src/prefs/dockAppearanceGroup.js
 src/prefs/dynamicTransparencyDialog.js
