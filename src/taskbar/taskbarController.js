@@ -320,6 +320,7 @@ export class TaskbarController {
                 animateClick: item => this._animateClick(item),
                 animatePinnedLaunch: item => this._animatePinnedLaunch(item),
                 closeApp: (app, timestamp) => this.closeApp(app, timestamp),
+                closeAppFolderPopup: () => this.closeAppFolderPopup(),
                 getInterestingWindows: app => this._getInterestingWindows(app),
                 getPreviewController: () => this._getPreviews(),
                 isDragging: () => this.isDragging,

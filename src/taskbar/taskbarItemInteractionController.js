@@ -37,6 +37,7 @@ export class TaskbarItemInteractionController {
         animateClick,
         animatePinnedLaunch,
         closeApp,
+        closeAppFolderPopup,
         getInterestingWindows,
         getPreviewController,
         isDragging,
@@ -55,6 +56,7 @@ export class TaskbarItemInteractionController {
         this._animateClick = animateClick;
         this._animatePinnedLaunch = animatePinnedLaunch;
         this._closeApp = closeApp;
+        this._closeAppFolderPopup = closeAppFolderPopup;
         this._getInterestingWindows = getInterestingWindows;
         this._getPreviewController = getPreviewController;
         this._isDragging = isDragging;
@@ -408,6 +410,10 @@ export class TaskbarItemInteractionController {
                 previews.hideTooltip();
                 previews.hide();
                 if (first) {
+                    // The folder rests like an icon that launched its app,
+                    // and the grab of its popup must not hold on to the
+                    // keyboard while the new window comes up.
+                    this._closeAppFolderPopup();
                     this._animatePinnedLaunch(item);
                     this._openNewWindow(first);
                 }
@@ -552,6 +558,7 @@ export class TaskbarItemInteractionController {
         this._getPreviewController = null;
         this._getInterestingWindows = null;
         this._closeApp = null;
+        this._closeAppFolderPopup = null;
         this._animateClick = null;
         this._animatePinnedLaunch = null;
         this._favorites = null;
