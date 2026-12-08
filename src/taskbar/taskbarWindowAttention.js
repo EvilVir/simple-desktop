@@ -315,6 +315,12 @@ export class TaskbarWindowAttentionController {
             this._releaseTimer(state);
             this._states?.delete(item);
         }, this);
+        // An item synced before it was on the stage, like a member of a
+        // folder popup, takes the colors of its theme once it is shown.
+        item.connectObject('notify::mapped', () => {
+            if (item.mapped)
+                this._syncHighlight(item);
+        }, this);
         return state;
     }
 
@@ -375,6 +381,10 @@ export class TaskbarWindowAttentionController {
     // The mark is the highlight of the chosen highlight style drawn on the
     // icon, tinted with the attention color, with an optional effect on top.
     _syncHighlight(item) {
+        // Off the stage, the item has no theme to take the colors from.
+        if (!item.get_stage())
+            return;
+
         const mark = item._taskbarAttentionMark;
         const line = item._taskbarAttentionLine;
         const border = item._taskbarAttentionBorder;
@@ -490,7 +500,45 @@ export class TaskbarWindowAttentionController {
         if (state.timeoutId || state.playing || state.lapping || state.done)
             return;
 
+        // A member in the popup of a folder plays only along with the
+        // folder, so that both share one count of plays and stop together.
+        if (this._folderOf(item))
+            return;
+
         this._play(item, state);
+        if (state.playing || state.lapping)
+            this._playMembers(item);
+    }
+
+    // The members shown in the popup of a folder start each play of the
+    // folder with it, on the same beats.
+    _playMembers(folder) {
+        if (!folder._taskbarApp._simpleTaskbarAppFolder)
+            return;
+
+        for (const item of this._getItems()) {
+            if (item._taskbarAppFolderId !== folder._taskbarApp.folderId ||
+                !item.get_stage())
+                continue;
+
+            this.syncItem(item);
+            const state = this._states.get(item);
+            if (state && !state.timeoutId && !state.playing && !state.lapping)
+                this._play(item, state);
+        }
+    }
+
+    // The state of the folder whose popup shows the item.
+    _folderOf(item) {
+        if (!item._taskbarAppFolderId)
+            return null;
+
+        for (const [folder, state] of this._states) {
+            if (folder._taskbarApp._simpleTaskbarAppFolder &&
+                folder._taskbarApp.folderId === item._taskbarAppFolderId)
+                return state;
+        }
+        return null;
     }
 
     _play(item, state) {
@@ -498,7 +546,8 @@ export class TaskbarWindowAttentionController {
         const effect = this._settings.get_string(WINDOW_ATTENTION_SETTINGS.animation);
         // The spark of the border runs a lap each time, with or without an
         // animation of the icon.
-        const lap = item._taskbarAttentionMark.visible &&
+        const lap =
+            this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled) &&
             this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
                 WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
         if ((effect === WINDOW_ATTENTION_ANIMATION.NONE && !lap) ||
@@ -635,6 +684,10 @@ export class TaskbarWindowAttentionController {
     }
 
     _finishPlay(item, state) {
+        // The folder counts the plays of the members in its popup.
+        if (this._folderOf(item))
+            return;
+
         state.plays++;
         let count = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.repeatCount);
         if (state.preview)
