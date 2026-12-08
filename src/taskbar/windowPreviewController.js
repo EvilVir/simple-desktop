@@ -1292,15 +1292,22 @@ export class WindowPreviewController {
         preview._taskbarPreviewWidth = previewWidth;
         preview.add_child(previewButton);
         // An inline highlight has no :hover or :focus, so it is set and
-        // cleared with each state.
+        // cleared with each state. A focused button draws the only layer:
+        // the hovered item under it stays clear, also of its :hover color,
+        // so two gradients of different widths never meet at an edge.
         let focused = false;
         const syncHighlight = () => {
-            preview.set_style(preview.hover
-                ? previewHighlightStyle(this._settings, 'hover')
-                : null);
-            previewButton.set_style(focused
+            const focusStyle = focused
                 ? previewHighlightStyle(this._settings, 'focus')
-                : null);
+                : null;
+            let itemStyle = null;
+            if (preview.hover) {
+                itemStyle = focusStyle
+                    ? 'background-color: transparent;'
+                    : previewHighlightStyle(this._settings, 'hover');
+            }
+            preview.set_style(itemStyle);
+            previewButton.set_style(focusStyle);
         };
         previewButton.connect('key-focus-in', () => {
             focused = true;
