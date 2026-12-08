@@ -194,19 +194,21 @@ export function withThemedProfileValues(settings, values) {
 
 // The values of an exported profile, which holds every key. A block of a
 // profile exported before the light siblings existed counts as set once a
-// value differs from its default.
+// value differs from its default, and the light values of the other blocks
+// return to their defaults.
 export function withThemedImportValues(settings, values) {
     const imported = new Map(values);
     const isSet = key => {
         const value = imported.get(key);
         return Boolean(value) && !value.equal(settings.get_default_value(key));
     };
-    const copies = lightSiblingCopies(
+    const copies = new Map(lightSiblingCopies(
         isSet,
         key => imported.get(key) ?? settings.get_default_value(key)
-    );
+    ));
+    const lightKeys = SIBLING_BLOCKS.flatMap(block => block.keys.map(key => `${key}-light`));
     return [
         ...values,
-        ...copies.filter(([key]) => !imported.has(key)),
+        ...lightKeys.filter(key => !imported.has(key)).map(key => [key, copies.get(key) ?? null]),
     ];
 }
