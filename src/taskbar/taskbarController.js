@@ -749,6 +749,7 @@ export class TaskbarController {
         this._locationController = null;
         this._iconHoverAnimationController.destroy();
         this._iconHoverAnimationController = null;
+        this._getPreviews().destroyDraggableCopies();
         this._dragController.destroy();
         this._dragController = null;
         this._dragHoverActivator.destroy();

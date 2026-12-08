@@ -192,12 +192,7 @@ export class WindowPreviewController {
         this._tooltipController.destroy();
         this._tooltipController = null;
 
-        const closingMenus = [...this._closingPreviewMenus];
-        this._closingPreviewMenus.clear();
-        for (const menu of closingMenus)
-            this._destroyPreviewMenu(menu);
-        for (const copy of [...this._draggedCopies])
-            copy.destroy();
+        this.destroyDraggableCopies();
         this._draggedCopies = null;
 
         this._getTaskbarItems = null;
@@ -226,6 +221,18 @@ export class WindowPreviewController {
             this.hideTooltip();
         if (this._previewItem === item)
             this.hide();
+    }
+
+    // The taskbar calls this before it destroys the drag controller that
+    // made the copies of the icons above the previews draggable: the copies
+    // of closing previews and the copies still being dragged.
+    destroyDraggableCopies() {
+        const menus = [...this._closingPreviewMenus];
+        this._closingPreviewMenus.clear();
+        for (const menu of menus)
+            this._destroyPreviewMenu(menu);
+        for (const copy of [...this._draggedCopies])
+            copy.destroy();
     }
 
     destroyButton(button) {
@@ -568,10 +575,49 @@ export class WindowPreviewController {
             if (this._closingPreviewMenus.delete(menu))
                 this._destroyPreviewMenu(menu);
         });
+        this._followClosingTopClone(menu, item);
         closePopupMenu(menu);
     }
 
+    // The icon eases back while its preview fades out, and the copy above the
+    // preview has to move with it, or the icon is drawn twice until the
+    // preview is gone. The box itself closes where it is.
+    _followClosingTopClone(menu, item) {
+        const top = menu._taskbarPreviewTop;
+        if (!top)
+            return;
+
+        menu._taskbarPreviewTopLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                if (item.mapped && !top._taskbarIsDragging?.()) {
+                    this._syncTopClone(menu, item, this._enlargedIconRect(item));
+                    this._syncClosingTopOpacity(top, item);
+                }
+                return GLib.SOURCE_CONTINUE;
+            }
+        );
+        item.connectObject('destroy', () => this._stopClosingTopClone(menu), top);
+    }
+
+    // An item that animates out fades, and so does its icon unless a hover
+    // clone draws it: the clones are not faded with the item.
+    _syncClosingTopOpacity(top, item) {
+        const icon = item._taskbarIconContainer;
+        if (item._taskbarAppFolderTopSource || !icon)
+            return;
+
+        top.opacity = this._getHoverAnimationIconRect(item) ? 255 : icon.get_paint_opacity();
+    }
+
+    _stopClosingTopClone(menu) {
+        if (menu._taskbarPreviewTopLaterId)
+            global.compositor.get_laters().remove(menu._taskbarPreviewTopLaterId);
+        menu._taskbarPreviewTopLaterId = 0;
+    }
+
     _destroyPreviewMenu(menu) {
+        this._stopClosingTopClone(menu);
         const anchor = menu._taskbarPreviewAnchor;
         const top = menu._taskbarPreviewTop;
         menu._taskbarPreviewAnchor = null;
