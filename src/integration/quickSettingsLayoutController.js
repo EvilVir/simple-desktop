@@ -108,7 +108,9 @@ class ContainerLayout {
     // GNOME's order. That includes in-place moves by other extensions, which
     // emit no child-added or child-removed, so the recorded order follows it.
     // A hidden child stays right after the item that came before it, skipping
-    // other extensions' items, which can be moved anywhere.
+    // other extensions' items, which can be moved anywhere. Other extensions'
+    // items that were between the two and are still right after that item
+    // stay in front of the hidden child.
     _refreshNativeOrder() {
         if (this._arranged)
             return;
@@ -118,12 +120,20 @@ class ContainerLayout {
             .filter(child => tracked.has(child));
         const known = this._knownChildren?.() ?? null;
         let anchor = null;
+        let skipped = new Set();
         for (const child of this._nativeOrder) {
             if (child.get_parent() !== this._container) {
-                order.splice(anchor ? order.indexOf(anchor) + 1 : 0, 0, child);
+                let index = anchor ? order.indexOf(anchor) + 1 : 0;
+                while (index < order.length && skipped.has(order[index]))
+                    index++;
+                order.splice(index, 0, child);
                 anchor = child;
+                skipped = new Set();
             } else if (!known || known.has(child)) {
                 anchor = child;
+                skipped = new Set();
+            } else {
+                skipped.add(child);
             }
         }
         this._nativeOrder = order;
