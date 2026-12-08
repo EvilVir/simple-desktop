@@ -919,7 +919,7 @@
 }
 
 .simple-taskbar-app-folder-popup-content {
-    padding: 8px 10px 10px;
+    padding: 10px;
     border-radius: 14px;
     spacing: 4px;
 }
@@ -937,7 +937,7 @@
 }
 
 .simple-taskbar-app-folder-popup-header {
-    padding: 2px 8px 4px;
+    padding: 0 8px 4px;
     font-weight: bold;
 }
 
@@ -950,14 +950,14 @@
 }
 
 .simple-taskbar-app-folder-popup-cell {
-    padding: 2px 4px 8px;
+    padding: 4px 4px 8px;
     border-radius: 10px;
-    spacing: 0;
+    spacing: 3px;
     transition-duration: 120ms;
 }
 
 .simple-taskbar-app-folder-popup-row {
-    padding: 0 12px 0 4px;
+    padding: 4px 12px 4px 4px;
     border-radius: 10px;
     spacing: 6px;
     transition-duration: 120ms;
@@ -974,12 +974,12 @@
 
 .simple-taskbar-app-folder-popup-names-hidden
     .simple-taskbar-app-folder-popup-cell {
-    padding: 2px 4px;
+    padding: 4px;
 }
 
 .simple-taskbar-app-folder-popup-names-hidden
     .simple-taskbar-app-folder-popup-row {
-    padding: 0 4px;
+    padding: 4px;
 }
 
 .simple-taskbar-app-folder-popup-dark

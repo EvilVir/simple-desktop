@@ -25,6 +25,7 @@ import {gradientBackgroundStyle} from '../panel/panelBackgroundStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
+    'icon-size',
     'app-folder-popup-layout',
     'app-folder-popup-gap',
     'app-folder-popup-columns',
@@ -1218,10 +1219,13 @@ export class TaskbarAppFolderPopupController {
             const [, height] = item.get_preferred_height(width);
             item.set_size(width, height);
             item.set_scale(scale, scale);
-            item.get_parent().set_size(
-                Math.ceil(width * scale),
-                Math.ceil(height * scale)
+            const holderWidth = Math.ceil(width * scale);
+            const holderHeight = Math.ceil(height * scale);
+            item.set_position(
+                (holderWidth - width * scale) / 2,
+                (holderHeight - height * scale) / 2
             );
+            item.get_parent().set_size(holderWidth, holderHeight);
         }
     }
 

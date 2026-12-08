@@ -27,6 +27,7 @@ import {
     runningIndicatorTopReserve,
 } from '../shared/runningIndicatorSettings.js';
 import {
+    appFolderMemberExtent,
     iconEdgePadding,
     taskbarCrossAxisParityOffset,
     taskbarGlassCrossOffset,
@@ -105,54 +106,76 @@ export class TaskbarAppearanceController {
     }
 
     updateGlassGeometry(item) {
-        const glassWidth = this.itemButtonWidth(item);
-        const slotWidth = this.itemSlotWidthFor(item);
+        const folderMember = Boolean(item._taskbarAppFolderId);
+        const folderExtent = folderMember
+            ? appFolderMemberExtent(this._getIconSize())
+            : 0;
+        const glassWidth = folderMember
+            ? folderExtent
+            : this.itemButtonWidth(item);
+        const slotWidth = folderMember
+            ? folderExtent
+            : this.itemSlotWidthFor(item);
         const panelHeight = this._getPanelHeight();
         const visualPanelHeight = this.visualPanelHeight();
-        const glassHeight = this.glassHeight(visualPanelHeight);
-        const vertical = panelIsVertical(this._settings);
-        const slotHeight = vertical ? slotWidth : visualPanelHeight;
+        const glassHeight = folderMember
+            ? folderExtent
+            : this.glassHeight(visualPanelHeight);
+        const vertical = !folderMember && panelIsVertical(this._settings);
+        const slotHeight = folderMember
+            ? folderExtent
+            : vertical ? slotWidth : visualPanelHeight;
         const itemWidth = vertical ? visualPanelHeight : glassWidth;
-        const itemHeight = vertical
-            ? this.verticalItemExtent()
-            : visualPanelHeight;
+        const itemHeight = folderMember
+            ? folderExtent
+            : vertical
+                ? this.verticalItemExtent()
+                : visualPanelHeight;
         const indicatorPosition = this.indicatorPosition();
 
         this.syncLauncherIconPosition(item);
         item.setVertical(vertical);
         const iconEdgeSpace = this.iconEdgeSpace();
         item._taskbarTopSpacer.set_height(
-            vertical
-                ? runningIndicatorTopReserve(
-                    this._settings,
-                    indicatorPosition
-                )
-                : iconEdgeSpace
+            folderMember
+                ? 0
+                : vertical
+                    ? runningIndicatorTopReserve(
+                        this._settings,
+                        indicatorPosition
+                    )
+                    : iconEdgeSpace
         );
         item._taskbarBottomSpacer.set_height(
-            vertical
-                ? runningIndicatorBottomReserve(
-                    this._settings,
-                    indicatorPosition
-                )
-                : iconEdgeSpace
+            folderMember
+                ? 0
+                : vertical
+                    ? runningIndicatorBottomReserve(
+                        this._settings,
+                        indicatorPosition
+                    )
+                    : iconEdgeSpace
         );
         item._taskbarButtonContent.set_height(
-            vertical ? -1 : this.buttonContentHeight(visualPanelHeight)
+            folderMember || vertical
+                ? -1
+                : this.buttonContentHeight(visualPanelHeight)
         );
         const parityOffset = this.crossAxisParityOffset();
-        item._taskbarButtonContent.translation_x = vertical
-            ? parityOffset
-            : runningIndicatorHorizontalOffset(
-                this._settings,
-                indicatorPosition
-            );
+        item._taskbarButtonContent.translation_x = folderMember
+            ? 0
+            : vertical
+                ? parityOffset
+                : runningIndicatorHorizontalOffset(
+                    this._settings,
+                    indicatorPosition
+                );
         item._taskbarVisual.y_align = vertical
             ? Clutter.ActorAlign.CENTER
             : Clutter.ActorAlign.FILL;
         item._taskbarVisual.y_expand = !vertical;
         item.set_size(
-            vertical ? panelHeight : -1,
+            folderMember ? folderExtent : vertical ? panelHeight : -1,
             vertical ? -1 : slotHeight
         );
         item._taskbarButton.set_size(itemWidth, itemHeight);
@@ -167,7 +190,9 @@ export class TaskbarAppearanceController {
         const glassInset = this.glassInset();
         const glassOuterWidth = vertical ? glassHeight : glassWidth;
         const glassOuterHeight = vertical ? itemHeight : glassHeight;
-        const glassCrossOffset = this.glassY(visualPanelHeight);
+        const glassCrossOffset = folderMember
+            ? 0
+            : this.glassY(visualPanelHeight);
         const glassX = vertical ? glassCrossOffset : 0;
         const glassY = vertical ? 0 : glassCrossOffset;
         const glassContentWidth = glassOuterWidth - glassInset * 2;
@@ -309,6 +334,16 @@ export class TaskbarAppearanceController {
     }
 
     glassRect(item) {
+        if (item._taskbarAppFolderId) {
+            const extent = appFolderMemberExtent(this._getIconSize());
+            return {
+                x: 0,
+                y: 0,
+                width: extent,
+                height: extent,
+            };
+        }
+
         const glassWidth = this.itemButtonWidth(item);
         const vertical = panelIsVertical(this._settings);
         const visualPanelHeight = this.visualPanelHeight();
