@@ -428,10 +428,17 @@ export class TaskbarOverlayController {
         const position = this._settings.get_string(NOTIFICATION_BADGE_SETTINGS.position);
         const left = position === NOTIFICATION_BADGE_POSITION.TOP_LEFT ||
             position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT;
+        const center = position === NOTIFICATION_BADGE_POSITION.TOP_CENTER ||
+            position === NOTIFICATION_BADGE_POSITION.BOTTOM_CENTER;
         const bottom = position === NOTIFICATION_BADGE_POSITION.BOTTOM_RIGHT ||
-            position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT;
+            position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT ||
+            position === NOTIFICATION_BADGE_POSITION.BOTTOM_CENTER;
         const badgeBin = item._taskbarNotificationBadgeBin;
-        const badgeAlignX = left ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
+        let badgeAlignX = Clutter.ActorAlign.END;
+        if (left)
+            badgeAlignX = Clutter.ActorAlign.START;
+        else if (center)
+            badgeAlignX = Clutter.ActorAlign.CENTER;
         const badgeAlignY = bottom ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
         item._taskbarNotificationBadge.x_expand = true;
         item._taskbarNotificationBadge.y_expand = true;
@@ -442,13 +449,24 @@ export class TaskbarOverlayController {
         const slotWidth = iconSize * renderScale * BADGE_SLOT_WIDTH_FACTOR;
         const slotHeight = iconSize * renderScale;
         badgeBin.set_size(slotWidth, slotHeight);
-        badgeBin.set_position(
-            left ? 0 : iconSize - slotWidth,
-            bottom ? iconSize - slotHeight : 0
-        );
-        badgeBin.set_pivot_point(left ? 0 : 1, bottom ? 1 : 0);
+        let slotX = iconSize - slotWidth;
+        let pivotX = 1;
+        let offsetX = cornerOffset;
+        if (left) {
+            slotX = 0;
+            pivotX = 0;
+            offsetX = -cornerOffset;
+        } else if (center) {
+            // A centred badge stays over the middle of the icon, so only the
+            // edge it sits on moves it outwards or inwards.
+            slotX = Math.round((iconSize - slotWidth) / 2);
+            pivotX = 0.5;
+            offsetX = 0;
+        }
+        badgeBin.set_position(slotX, bottom ? iconSize - slotHeight : 0);
+        badgeBin.set_pivot_point(pivotX, bottom ? 1 : 0);
         badgeBin.set_scale(1 / renderScale, 1 / renderScale);
-        badgeBin.translation_x = (left ? -cornerOffset : cornerOffset) +
+        badgeBin.translation_x = offsetX +
             this._appearanceController.launcherIconOffset(item);
         badgeBin.translation_y = bottom ? cornerOffset : -cornerOffset;
     }

@@ -82,7 +82,7 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
 
         const positionGroup = addGroup({
             title: _('Position'),
-            description: _('Choose which corner of the application icon shows the badge'),
+            description: _('Choose where on the application icon the badge is shown'),
         });
         addComboRow(
             positionGroup,
@@ -93,8 +93,10 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
                 choices: [
                     {value: NOTIFICATION_BADGE_POSITION.TOP_RIGHT, label: _('Top Right')},
                     {value: NOTIFICATION_BADGE_POSITION.TOP_LEFT, label: _('Top Left')},
+                    {value: NOTIFICATION_BADGE_POSITION.TOP_CENTER, label: _('Top Center')},
                     {value: NOTIFICATION_BADGE_POSITION.BOTTOM_RIGHT, label: _('Bottom Right')},
                     {value: NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT, label: _('Bottom Left')},
+                    {value: NOTIFICATION_BADGE_POSITION.BOTTOM_CENTER, label: _('Bottom Center')},
                 ],
             },
             connectSettings

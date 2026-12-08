@@ -300,6 +300,8 @@ export class TaskbarAppItemFactory {
         });
         progressBar.add_child(progressBarTrack);
         iconClickTarget.add_child(progressBar);
+        // A badge at the bottom of the icon stays readable over the bar.
+        iconClickTarget.set_child_above_sibling(notificationBadgeHost, progressBar);
         const buttonContent = new St.BoxLayout({
             style_class: 'simple-taskbar-app-button-content',
             x_align: Clutter.ActorAlign.CENTER,

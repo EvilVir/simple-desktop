@@ -429,12 +429,14 @@
       <choices>
         <choice value="top-right"/>
         <choice value="top-left"/>
+        <choice value="top-center"/>
         <choice value="bottom-right"/>
         <choice value="bottom-left"/>
+        <choice value="bottom-center"/>
       </choices>
       <default>'top-right'</default>
       <summary>Default panel windows: Notification badge position</summary>
-      <description>Corner of the application icon where the notification badge is shown</description>
+      <description>Corner or edge centre of the application icon where the notification badge is shown</description>
     </key>
     <key name="default-panel-window-notification-badge-color" type="s">
       <default>'#e01b24'</default>
