@@ -34,11 +34,14 @@ const SYSTEM_BUTTON_CLASSES = new Map([
 // children move to a hidden holder instead of being hidden themselves,
 // because GNOME binds and resets the visibility of most of them.
 class ContainerLayout {
-    constructor(container, holder, {onChildAdded, keepColumnSpan = false}) {
+    constructor(container, holder, {onChildAdded, keepColumnSpan = false, knownChildren = null}) {
         this._container = container;
         this._holder = holder;
         this._onChildAdded = onChildAdded;
         this._keepColumnSpan = keepColumnSpan;
+        // Returns the children that are not other extensions' items, or null
+        // when every child counts.
+        this._knownChildren = knownChildren;
         this._nativeOrder = container.get_children();
         this._held = new Map();
         this._changing = false;
@@ -96,6 +99,7 @@ class ContainerLayout {
         this._nativeOrder = null;
         this._held = null;
         this._onChildAdded = null;
+        this._knownChildren = null;
         this._holder = null;
         this._container = null;
     }
@@ -103,16 +107,26 @@ class ContainerLayout {
     // Until arrange() changes the order, the container keeps its children in
     // GNOME's order. That includes in-place moves by other extensions, which
     // emit no child-added or child-removed, so the recorded order follows it.
+    // A hidden child stays right after the item that came before it, skipping
+    // other extensions' items, which can be moved anywhere.
     _refreshNativeOrder() {
         if (this._arranged)
             return;
 
         const tracked = new Set(this._nativeOrder);
-        const present = this._container.get_children()
+        const order = this._container.get_children()
             .filter(child => tracked.has(child));
-        let index = 0;
-        this._nativeOrder = this._nativeOrder.map(child =>
-            child.get_parent() === this._container ? present[index++] : child);
+        const known = this._knownChildren?.() ?? null;
+        let anchor = null;
+        for (const child of this._nativeOrder) {
+            if (child.get_parent() !== this._container) {
+                order.splice(anchor ? order.indexOf(anchor) + 1 : 0, 0, child);
+                anchor = child;
+            } else if (!known || known.has(child)) {
+                anchor = child;
+            }
+        }
+        this._nativeOrder = order;
     }
 
     _move(children) {
@@ -228,9 +242,11 @@ export class QuickSettingsLayoutController {
         this._grid = new ContainerLayout(this._quickSettings.menu._grid, this._holder, {
             onChildAdded,
             keepColumnSpan: true,
+            knownChildren: () => this._knownGridItems(),
         });
         this._indicators = new ContainerLayout(this._quickSettings._indicators, this._holder, {
             onChildAdded,
+            knownChildren: () => this._shellIndicators(),
         });
         this._settings.connectObject(
             'changed::system-menu-item-order',
@@ -297,6 +313,24 @@ export class QuickSettingsLayoutController {
         return indicator.quickSettingsItems;
     }
 
+    // The placeholder, the mixer and GNOME's own items; every other grid
+    // child belongs to another extension.
+    _knownGridItems() {
+        const quickSettings = this._quickSettings;
+        return new Set([
+            quickSettings.menu._grid.layout_manager._overlay,
+            ...this._volumeMixer.quickSettingsItems,
+            ...QUICK_SETTINGS_INDICATOR_FIELDS.flatMap(field =>
+                quickSettings[field]?.quickSettingsItems ?? []),
+        ]);
+    }
+
+    _shellIndicators() {
+        return new Set(QUICK_SETTINGS_INDICATOR_FIELDS
+            .map(field => this._quickSettings[field])
+            .filter(Boolean));
+    }
+
     _syncGrid() {
         const quickSettings = this._quickSettings;
         const hidden = new Set(this._settings.get_strv('system-menu-hidden-items'));
@@ -316,12 +350,7 @@ export class QuickSettingsLayoutController {
 
         // The placeholder is not listed, so it keeps its place; other
         // extensions' items move as one block and Background Apps stays last.
-        const knownItems = new Set([
-            quickSettings.menu._grid.layout_manager._overlay,
-            ...this._volumeMixer.quickSettingsItems,
-            ...QUICK_SETTINGS_INDICATOR_FIELDS.flatMap(field =>
-                quickSettings[field]?.quickSettingsItems ?? []),
-        ]);
+        const knownItems = this._knownGridItems();
         const present = new Set(children);
         const sections = new Map(QUICK_SETTINGS_ITEMS.map(item => [item.id, item.section]));
         const full = [];
@@ -354,9 +383,7 @@ export class QuickSettingsLayoutController {
             return;
         }
 
-        const shellBoxes = new Set(QUICK_SETTINGS_INDICATOR_FIELDS
-            .map(field => quickSettings[field])
-            .filter(Boolean));
+        const shellBoxes = this._shellIndicators();
         const present = new Set(children);
         const indicatorsById = new Map(QUICK_SETTINGS_INDICATORS.map(item => [
             item.id,
