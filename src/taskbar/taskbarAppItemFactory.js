@@ -8,6 +8,7 @@ import St from 'gi://St';
 import {HighlightBlur} from '../panel/highlightBlur.js';
 import {highlightTheme} from '../shared/classicHighlightSettings.js';
 import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
+import {AttentionBorder} from './attentionBorder.js';
 import {RunningIndicator} from './runningIndicator.js';
 import {TaskbarItemContainer} from './taskbarItemContainer.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
@@ -179,6 +180,12 @@ export class TaskbarAppItemFactory {
             reactive: false,
         });
         attentionLine.set_pivot_point(0, 0);
+        const attentionBorder = new AttentionBorder({
+            style_class: 'simple-taskbar-attention-border',
+            visible: false,
+            reactive: false,
+        });
+        attentionBorder.set_pivot_point(0, 0);
         // A clone paints the opacity of its source itself, so the mark is
         // mirrored through this holder to keep its own opacity.
         const attentionHost = createFixedHost(glassWidth, panelHeight);
@@ -199,6 +206,7 @@ export class TaskbarAppItemFactory {
         attentionMotion.add_style_pseudo_class('hover');
         attentionMotion.add_child(attentionMark);
         attentionMotion.add_child(attentionLine);
+        attentionMotion.add_child(attentionBorder);
         attentionHost.add_child(attentionMotion);
         new HighlightBlur({
             settings: this._settings,
@@ -398,6 +406,7 @@ export class TaskbarAppItemFactory {
             _taskbarAttentionHost: attentionHost,
             _taskbarAttentionMotion: attentionMotion,
             _taskbarAttentionLine: attentionLine,
+            _taskbarAttentionBorder: attentionBorder,
             _taskbarIndicatorMotion: indicatorMotion,
             _taskbarIndicator: indicator,
             _taskbarIndicatorHost: indicatorHost,
