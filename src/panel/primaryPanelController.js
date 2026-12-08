@@ -21,6 +21,7 @@ import {
 } from './panelButtonPaddingController.js';
 import {allocatePanelButtonHighlightLayers} from './panelButtonHighlightLayer.js';
 import {PanelClockController} from './panelClockController.js';
+import {DateMenuLayoutController} from './dateMenuLayoutController.js';
 import {placePanelItems} from '../shared/panelItemOrder.js';
 import {createPanelItems, refreshPanelBoxSizes} from './panelItems.js';
 import {PanelMenuPositioner} from './panelMenuPositioner.js';
@@ -109,6 +110,7 @@ export class PrimaryPanelController {
         this._activitiesDotWidthOverride = null;
         this._activitiesController = null;
         this._clockController = null;
+        this._dateMenuLayoutController = null;
         this._verticalPanelCompatibilityController =
             new VerticalPanelCompatibilityController(settings);
         this._verticalItemsController = new PanelVerticalItemsController(
@@ -227,6 +229,11 @@ export class PrimaryPanelController {
             () => this._panelHeight
         );
         this._clockController.enable();
+        this._dateMenuLayoutController = new DateMenuLayoutController({
+            settings: this._settings,
+            dateMenu: Main.panel.statusArea.dateMenu,
+        });
+        this._dateMenuLayoutController.enable();
         this._nativeBlurController = new PanelNativeBlurController({
             settings: this._settings,
             target: Main.panel,
@@ -304,6 +311,8 @@ export class PrimaryPanelController {
         this._activitiesDotWidthOverride = null;
         this._clockController.destroy();
         this._clockController = null;
+        this._dateMenuLayoutController.destroy();
+        this._dateMenuLayoutController = null;
         this._focusedAppController.destroy();
         this._focusedAppController = null;
         this._hoverRepair.destroy();

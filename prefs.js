@@ -9,6 +9,7 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {addApplicationFoldersPage} from './src/prefs/applicationFoldersDialog.js';
 import {addApplicationIconsGroup} from './src/prefs/applicationIconsGroup.js';
 import {addDockAppearanceGroup} from './src/prefs/dockAppearanceGroup.js';
 import {addDockBehaviorGroup} from './src/prefs/dockBehaviorGroup.js';
@@ -157,6 +158,19 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             settings,
             connectSettings,
             panelPositions,
+        });
+
+        addApplicationFoldersPage({
+            window,
+            page: taskbar.folders,
+            settings,
+            connectSettings,
+        });
+        addApplicationFoldersPage({
+            window,
+            page: dock.folders,
+            settings,
+            connectSettings,
         });
 
         addLocationsGroup({

@@ -292,6 +292,24 @@
       <default>false</default>
       <summary>Show the Dock border in light mode</summary>
     </key>
+    <key name="dock-panel-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Dock border color in dark mode</summary>
+    </key>
+    <key name="dock-panel-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+      <summary>Percentage of transparency of the Dock border in dark mode</summary>
+    </key>
+    <key name="dock-panel-border-light-color" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Dock border color in light mode</summary>
+    </key>
+    <key name="dock-panel-border-light-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+      <summary>Percentage of transparency of the Dock border in light mode</summary>
+    </key>
     <key name="dock-workspace-scroll-action" type="s">
       <choices>
         <choice value="switch-workspace"/>

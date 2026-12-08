@@ -11,11 +11,12 @@ import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 
 export class ShowDesktopButtonController {
-    constructor(settings, extensionDir, onClicked, onReplaced) {
+    constructor(settings, extensionDir, onClicked, onReplaced, onHoverChanged) {
         this._settings = settings;
         this._extensionDir = extensionDir;
         this._onClicked = onClicked;
         this._onReplaced = onReplaced;
+        this._onHoverChanged = onHoverChanged;
         this._button = null;
         this._visual = null;
         this._panelCorner = null;
@@ -50,6 +51,7 @@ export class ShowDesktopButtonController {
         this._destroyButton();
         this._onReplaced = null;
         this._onClicked = null;
+        this._onHoverChanged = null;
         this._extensionDir = null;
         this._settings = null;
     }
@@ -67,6 +69,7 @@ export class ShowDesktopButtonController {
         this._createButton();
         this._button.checked = checked;
         this._onReplaced(this._button, oldButton);
+        this._onHoverChanged(this._button.hover);
         return this._button;
     }
 
@@ -154,6 +157,8 @@ export class ShowDesktopButtonController {
         this._button.connectObject(
             'clicked',
             () => this._onClicked(),
+            'notify::hover',
+            () => this._onHoverChanged(this._button.hover),
             this
         );
         this._syncIcon();
@@ -231,6 +236,8 @@ export class ShowDesktopButtonController {
     }
 
     _destroyButton() {
+        if (this._button.hover)
+            this._onHoverChanged(false);
         this._button.disconnectObject(this);
         this._button.child = null;
         this._visual.destroy();

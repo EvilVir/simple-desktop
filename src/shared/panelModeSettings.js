@@ -84,6 +84,11 @@ export function windowsClockEnabled(settings) {
         settings.get_string(clockStyleKey(settings)) === 'windows';
 }
 
+export function customClockEnabled(settings) {
+    return !settings.get_boolean('windows-xp-theme-enabled') &&
+        settings.get_string(clockStyleKey(settings)) === 'custom';
+}
+
 export function panelStartButtonPosition(settings) {
     if (dynamicTaskbarEnabled(settings))
         return 'center';

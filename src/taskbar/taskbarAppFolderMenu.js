@@ -66,7 +66,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         this.addMenuItem(this._folderSection);
         this._folderParts = [
             this._buildFolderItems(this._folderItem.menu),
-            this._buildFolderItems(this._folderSection),
+            this._buildFolderItems(this._folderSection, {submenus: true}),
         ];
 
         this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -109,7 +109,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
     }
 
-    _buildFolderItems(menu) {
+    _buildFolderItems(menu, {submenus = false} = {}) {
         const parts = {};
         parts.renameItem = new PopupMenu.PopupMenuItem(_('Rename…'));
         parts.renameItem.activate = () => this._showRenameEntry();
@@ -154,24 +154,41 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
         saveButton.connect('clicked', () => this._saveName());
 
-        // GNOME's popup menus track a single open submenu, so the choices
-        // sit under headings instead of in nested submenus.
-        menu.addMenuItem(
-            new PopupMenu.PopupSeparatorMenuItem(_('Icon Style'))
-        );
+        let styleMenu = menu;
+        if (submenus) {
+            parts.styleSubmenu =
+                new PopupMenu.PopupSubMenuMenuItem(_('Icon Style'));
+            menu.addMenuItem(parts.styleSubmenu);
+            styleMenu = parts.styleSubmenu.menu;
+        } else {
+            // GNOME's popup menus track a single open submenu. Nested
+            // choices therefore stay under headings inside this submenu.
+            menu.addMenuItem(
+                new PopupMenu.PopupSeparatorMenuItem(_('Icon Style'))
+            );
+        }
         parts.styleItems = iconStyleChoices().map(({value, label}) => ({
             value,
-            item: menu.addAction(label, () => {
+            item: styleMenu.addAction(label, () => {
                 this._model.setFolderStyle(this._folderId, value);
             }),
         }));
 
-        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(
-            _('When No Apps Are Running')
-        ));
+        let fallbackMenu = menu;
+        if (submenus) {
+            parts.fallbackSubmenu = new PopupMenu.PopupSubMenuMenuItem(
+                _('When No Apps Are Running')
+            );
+            menu.addMenuItem(parts.fallbackSubmenu);
+            fallbackMenu = parts.fallbackSubmenu.menu;
+        } else {
+            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(
+                _('When No Apps Are Running')
+            ));
+        }
         parts.fallbackItems = fallbackChoices().map(({value, label}) => ({
             value,
-            item: menu.addAction(label, () => {
+            item: fallbackMenu.addAction(label, () => {
                 this._model.setFolderFallback(this._folderId, value);
             }),
         }));

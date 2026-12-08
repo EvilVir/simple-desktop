@@ -234,7 +234,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Drag a file over an icon** to bring that application's window forward, ready to drop the file into it
 - **Grouping** — *Always* (one icon per application), *Only When Full* (split until space runs out) or *Never* (one per window)
 - **Window titles** beside split icons, with adjustable font size, weight, a 30–1000px maximum width and an optional fixed width, or hidden entirely
-- **Notification badges** showing unread counts on application icons, with adjustable size and a choice of corner
+- **Notification badges** showing unread counts on application icons, with adjustable size, a choice of corner, and a custom background (colour, gradient, transparency, blur), border, text colour, font and font size
 - **Progress bars** for file transfers and installations reported by supported applications,
   with running-indicator or custom colours and automatic or manual thickness; disabled by default
 - **Window attention** — when a window asks for attention, keep GNOME's notification (the default), focus the window,
@@ -261,7 +261,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   Horizontal Flip, Roll, Zoom Out & Fade, Squeeze, Glow, Dim, Tada, Swing, Shake, Nudge
   Up/Down/Left/Right, Pulse Larger, Pulse Smaller and GNOME Launch Zoom
 - **Hover and focus effect** — *Glass*, or *Classic* with its own hover and pressed
-  colours, highlight border radius, focused-application highlight, transparency, and an
+  colours, highlight border radius and custom border, focused-application highlight, adjustable hover, pressed and focus strength, transparency, blur, and an
   option to take the colour from the icon itself
 - **Highlight dimensions** — adjustable size and length, plus configurable space beside running indicators
 - **Window minimize effect** — GNOME's default or **Magic Lamp**

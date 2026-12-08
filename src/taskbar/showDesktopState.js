@@ -5,6 +5,22 @@ export class ShowDesktopState {
     constructor() {
         this._checked = false;
         this._buttons = new Set();
+        this._hoveredSources = new Set();
+        this._peek = null;
+    }
+
+    setPeek(peek) {
+        this._peek = peek;
+    }
+
+    // Every Show Desktop button drives the one Peek, which stays on while
+    // any of them is hovered.
+    setHovered(source, hovered) {
+        if (hovered)
+            this._hoveredSources.add(source);
+        else
+            this._hoveredSources.delete(source);
+        this._peek?.setHovered(this._hoveredSources.size > 0);
     }
 
     addButton(button) {
@@ -30,5 +46,8 @@ export class ShowDesktopState {
     destroy() {
         this._buttons.clear();
         this._buttons = null;
+        this._hoveredSources.clear();
+        this._hoveredSources = null;
+        this._peek = null;
     }
 }

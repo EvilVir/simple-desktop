@@ -250,20 +250,42 @@
       <default>90</default>
       <summary>Percentage of transparency of the highlight</summary>
     </key>
+    <key name="highlight-border-custom-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom highlight border</summary>
+      <description>Draw a chosen border color around hover and focus highlights</description>
+    </key>
+    <key name="highlight-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Highlight border color</summary>
+      <description>Color of the custom hover and focus highlight border</description>
+    </key>
+    <key name="highlight-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>88</default>
+      <summary>Highlight border transparency</summary>
+      <description>Percentage of transparency of the custom highlight border</description>
+    </key>
     <key name="classic-highlight-appicon-hover-opacity" type="i">
-      <range min="5" max="100"/>
+      <range min="5" max="400"/>
       <default>100</default>
-      <summary>Hover highlight opacity</summary>
+      <summary>Hover highlight strength</summary>
     </key>
     <key name="classic-highlight-appicon-pressed-opacity" type="i">
-      <range min="5" max="100"/>
+      <range min="5" max="400"/>
       <default>100</default>
-      <summary>Pressed highlight opacity</summary>
+      <summary>Pressed highlight strength</summary>
     </key>
     <key name="classic-focus-highlight-opacity" type="i">
-      <range min="5" max="100"/>
+      <range min="1" max="100"/>
       <default>25</default>
       <summary>Focused application highlight opacity</summary>
+    </key>
+    <key name="glass-focus-highlight-opacity" type="i">
+      <range min="5" max="400"/>
+      <default>100</default>
+      <summary>Glass focus highlight strength</summary>
+      <description>Percentage of the normal Glass focus highlight strength</description>
     </key>
     <key name="animate-appicon-hover-animation-type" type="s">
       <choices>
@@ -325,6 +347,83 @@
       <default>'top-right'</default>
       <summary>Notification badge position</summary>
       <description>Corner of the application icon where the notification badge is shown</description>
+    </key>
+    <key name="notification-badge-color" type="s">
+      <default>'#e01b24'</default>
+      <summary>Notification badge background color</summary>
+      <description>Color of the notification badge background</description>
+    </key>
+    <key name="notification-badge-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a notification badge gradient</summary>
+      <description>Blend the badge background color with a second color</description>
+    </key>
+    <key name="notification-badge-gradient-color" type="s">
+      <default>'#a51d2d'</default>
+      <summary>Notification badge gradient color</summary>
+      <description>Second color of the notification badge background gradient</description>
+    </key>
+    <key name="notification-badge-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Notification badge gradient direction</summary>
+      <description>Direction of the notification badge background gradient</description>
+    </key>
+    <key name="notification-badge-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Notification badge transparency</summary>
+      <description>Percentage of transparency of the notification badge background</description>
+    </key>
+    <key name="notification-badge-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur behind notification badges</summary>
+      <description>Blur the area behind a translucent notification badge</description>
+    </key>
+    <key name="notification-badge-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Notification badge blur radius</summary>
+      <description>Radius of the notification badge background blur in pixels</description>
+    </key>
+    <key name="notification-badge-border-enabled" type="b">
+      <default>false</default>
+      <summary>Show notification badge borders</summary>
+      <description>Draw a border around notification badges</description>
+    </key>
+    <key name="notification-badge-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Notification badge border color</summary>
+      <description>Color of the border around notification badges</description>
+    </key>
+    <key name="notification-badge-text-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>Notification badge text color</summary>
+      <description>Color of the notification count</description>
+    </key>
+    <key name="notification-badge-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font</summary>
+      <description>Choose the font family and face of the notification count</description>
+    </key>
+    <key name="notification-badge-font" type="s">
+      <default>'Sans Bold'</default>
+      <summary>Notification badge font</summary>
+      <description>Pango font description for the notification count</description>
+    </key>
+    <key name="notification-badge-custom-font-size-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font size</summary>
+      <description>Choose the base font size of the notification count</description>
+    </key>
+    <key name="notification-badge-font-size" type="i">
+      <range min="5" max="32"/>
+      <default>11</default>
+      <summary>Notification badge font size</summary>
+      <description>Notification count font size in pixels at 100% badge size</description>
     </key>
     <key name="show-progress-bars" type="b">
       <default>false</default>
@@ -563,6 +662,24 @@
       <default>false</default>
       <summary>Show the panel border in light mode</summary>
     </key>
+    <key name="panel-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Panel border color in dark mode</summary>
+    </key>
+    <key name="panel-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+      <summary>Percentage of transparency of the panel border in dark mode</summary>
+    </key>
+    <key name="panel-border-light-color" type="s">
+      <default>'rgb(0,0,0)'</default>
+      <summary>Panel border color in light mode</summary>
+    </key>
+    <key name="panel-border-light-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+      <summary>Percentage of transparency of the panel border in light mode</summary>
+    </key>
     <key name="custom-panel-color-enabled" type="b">
       <default>false</default>
       <summary>Use a custom taskbar color</summary>
@@ -629,6 +746,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
         <choice value="open-new-window"/>
         <choice value="close-applications"/>
       </choices>
@@ -686,6 +804,16 @@
       <default>true</default>
       <summary>Cancel Show Desktop when a window is restored</summary>
       <description>Restoring any tracked window cancels Show Desktop instead of keeping the remaining hidden windows available to restore</description>
+    </key>
+    <key name="show-desktop-peek" type="b">
+      <default>false</default>
+      <summary>Peek at the desktop while hovering the Show Desktop button</summary>
+      <description>Slide windows to the screen edges while the pointer rests on the Show Desktop button and bring them back when it leaves</description>
+    </key>
+    <key name="show-desktop-peek-delay" type="i">
+      <range min="0" max="2000"/>
+      <default>500</default>
+      <summary>Delay before peeking at the desktop</summary>
     </key>
     <key name="show-desktop-button-invisible" type="b">
       <default>false</default>
@@ -1133,6 +1261,7 @@
         <choice value="toggle-windows"/>
         <choice value="raise-windows"/>
         <choice value="launch-new-instance"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'toggle-spread'</default>
       <summary>Action when a running application is clicked</summary>
@@ -1186,6 +1315,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'minimize-window'</default>
       <summary>Action when Shift-clicking a running application</summary>
@@ -1201,6 +1331,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Ctrl-clicking a running application</summary>
@@ -1216,6 +1347,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Shift-middle-clicking a running application</summary>
@@ -1385,6 +1517,7 @@
       <choices>
         <choice value="gnome"/>
         <choice value="windows"/>
+        <choice value="custom"/>
       </choices>
       <default>'windows'</default>
       <summary>Show the time above the date when the taskbar has room</summary>
@@ -1397,6 +1530,38 @@
       </choices>
       <default>'day-month-year'</default>
       <summary>Date order in the Windows-style clock</summary>
+    </key>
+    <key name="clock-custom-format" type="s">
+      <default>'%R\\n%x'</default>
+      <summary>Pattern of the custom clock style</summary>
+      <description>GLib date and time codes such as %H:%M or %x. Type \n for a new line and \t for a tab; spaces are kept.</description>
+    </key>
+    <key name="clock-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom font for the taskbar clock</summary>
+    </key>
+    <key name="clock-custom-font" type="s">
+      <default>''</default>
+      <summary>Font of the taskbar clock</summary>
+      <description>Pango font description with the family, style and size</description>
+    </key>
+    <key name="clock-menu-order" type="as">
+      <default>['today', 'calendar', 'displays', 'events', 'world-clocks', 'weather']</default>
+      <summary>Order of the parts of the clock menu</summary>
+      <description>Today, calendar and displays are ordered within the calendar column; events, world clocks and weather within displays</description>
+    </key>
+    <key name="clock-menu-hidden" type="as">
+      <default>[]</default>
+      <summary>Hidden parts of the clock menu</summary>
+      <description>Any of notifications, media, message-footer, today, calendar, displays, events, world-clocks and weather</description>
+    </key>
+    <key name="clock-menu-notifications-position" type="s">
+      <choices>
+        <choice value="start"/>
+        <choice value="end"/>
+      </choices>
+      <default>'start'</default>
+      <summary>Side of the notification list in the clock menu</summary>
     </key>
     <key name="windows-start-menu-enabled" type="b">
       <default>true</default>
@@ -1663,6 +1828,25 @@
       <default>88</default>
       <summary>Percentage of transparency of the application folder icon background</summary>
     </key>
+    <key name="app-folder-icon-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the application folder icon background</summary>
+      <description>Blend the application folder icon background color with a second color.</description>
+    </key>
+    <key name="app-folder-icon-gradient-color" type="s">
+      <default>'#333333'</default>
+      <summary>Secondary background color of the application folder icon</summary>
+      <description>End color used when the application folder icon background gradient is enabled.</description>
+    </key>
+    <key name="app-folder-icon-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the application folder icon background</summary>
+      <description>Direction in which the application folder icon background gradient flows.</description>
+    </key>
     <key name="app-folder-icon-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the application folder icon</summary>
@@ -1677,6 +1861,7 @@
         <choice value="open-popup"/>
         <choice value="window-action"/>
         <choice value="menu"/>
+        <choice value="kill-processes"/>
         <choice value="none"/>
       </choices>
       <default>'open-popup'</default>
@@ -1687,6 +1872,7 @@
         <choice value="open-popup"/>
         <choice value="window-action"/>
         <choice value="menu"/>
+        <choice value="kill-processes"/>
         <choice value="none"/>
       </choices>
       <default>'none'</default>
@@ -1702,6 +1888,7 @@
         <choice value="open-popup"/>
         <choice value="window-action"/>
         <choice value="menu"/>
+        <choice value="kill-processes"/>
         <choice value="none"/>
       </choices>
       <default>'open-popup'</default>
@@ -1712,6 +1899,7 @@
         <choice value="open-popup"/>
         <choice value="window-action"/>
         <choice value="menu"/>
+        <choice value="kill-processes"/>
         <choice value="none"/>
       </choices>
       <default>'menu'</default>
@@ -1722,6 +1910,7 @@
         <choice value="open-popup"/>
         <choice value="window-action"/>
         <choice value="menu"/>
+        <choice value="kill-processes"/>
         <choice value="none"/>
       </choices>
       <default>'none'</default>

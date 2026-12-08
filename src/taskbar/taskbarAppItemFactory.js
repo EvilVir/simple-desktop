@@ -6,6 +6,8 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {HighlightBlur} from '../panel/highlightBlur.js';
+import {highlightTheme} from '../shared/classicHighlightSettings.js';
+import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {RunningIndicator} from './runningIndicator.js';
 import {TaskbarItemContainer} from './taskbarItemContainer.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
@@ -195,12 +197,6 @@ export class TaskbarAppItemFactory {
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
         attentionMotion.add_style_pseudo_class('hover');
-        const glassMirror = new Clutter.Clone({
-            source: glassHost,
-            reactive: false,
-            visible: false,
-        });
-        attentionMotion.add_child(glassMirror);
         attentionMotion.add_child(attentionMark);
         attentionMotion.add_child(attentionLine);
         attentionHost.add_child(attentionMotion);
@@ -266,6 +262,15 @@ export class TaskbarAppItemFactory {
         });
         notificationBadgeHost.add_child(notificationBadgeBin);
         iconClickTarget.add_child(notificationBadgeHost);
+        new HighlightBlur({
+            settings: this._settings,
+            targets: [notificationBadge],
+            keys: {
+                enabled: NOTIFICATION_BADGE_SETTINGS.blurEnabled,
+                radius: NOTIFICATION_BADGE_SETTINGS.blurRadius,
+            },
+            transparencyKey: NOTIFICATION_BADGE_SETTINGS.transparency,
+        }).enable();
         const progressBarFill = new St.Widget({
             style_class: 'simple-taskbar-progress-bar-fill',
             x_align: Clutter.ActorAlign.START,
@@ -333,6 +338,15 @@ export class TaskbarAppItemFactory {
             source: indicatorHost,
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
+        // The mirror of the glass moves here rather than with the mark, because
+        // a hover animation carries the mark with the icon but leaves the glass
+        // in its slot.
+        const glassMirror = new Clutter.Clone({
+            source: glassHost,
+            reactive: false,
+            visible: false,
+        });
+        indicatorMotion.add_child(glassMirror);
         indicatorMotion.add_child(indicator);
         indicatorHost.add_child(indicatorMotion);
         layout.add_child(topSpacer);
@@ -376,6 +390,7 @@ export class TaskbarAppItemFactory {
             _taskbarClassicHover: classicHover,
             _taskbarClassicFocus: classicFocus,
             _taskbarClassicRenderScale: 1,
+            _taskbarHighlightTheme: null,
             _taskbarGlass: glass,
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
@@ -399,6 +414,12 @@ export class TaskbarAppItemFactory {
         });
         item.connect('notify::pseudo-class', () => {
             this._syncClassicHighlight(item);
+        });
+        // A panel theme switch or a move into a folder popup changes the
+        // stock palette that a strength above 100% draws inline.
+        item.connect('style-changed', () => {
+            if (item._taskbarHighlightTheme !== highlightTheme(item))
+                this._syncClassicHighlight(item);
         });
 
         this._makeDraggable(item, button, icon, app);

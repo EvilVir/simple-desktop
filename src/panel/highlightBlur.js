@@ -16,17 +16,15 @@ import {
     findHighlightClone,
 } from './highlightCloneRegistry.js';
 
-const WATCHED_KEYS = [
-    ...Object.values(HIGHLIGHT_BLUR_SETTINGS),
-    'windows-xp-theme-enabled',
-];
-
 // Glass highlights are always present and only get a colour from the style of
 // their item, so a highlight counts as shown only while it paints something
 // on a monitor. A blur has no texture to sample outside every monitor.
-function highlightIsPainted(target) {
+function highlightIsPainted(target, paintTransparent) {
     if (!target.mapped || target.opacity === 0 || !target.peek_stage_views().length)
         return false;
+
+    if (paintTransparent)
+        return true;
 
     const node = target.get_theme_node();
     return node.get_background_color().alpha > 0 ||
@@ -66,17 +64,19 @@ function releaseRedirects(held) {
     }
 }
 
-export function highlightBlurEnabled(settings) {
-    return settings.get_boolean(HIGHLIGHT_BLUR_SETTINGS.enabled) &&
-        settings.get_int(HIGHLIGHT_BLUR_SETTINGS.radius) > 0 &&
+export function highlightBlurEnabled(settings, keys = HIGHLIGHT_BLUR_SETTINGS) {
+    return settings.get_boolean(keys.enabled) &&
+        settings.get_int(keys.radius) > 0 &&
         !settings.get_boolean('windows-xp-theme-enabled');
 }
 
 // Owns a blur surface below each given highlight and keeps one only while
 // that highlight is shown, so an idle taskbar carries no blur effect at all.
 export class HighlightBlur {
-    constructor({settings, targets}) {
+    constructor({settings, targets, keys = HIGHLIGHT_BLUR_SETTINGS, transparencyKey = null}) {
         this._settings = settings;
+        this._keys = keys;
+        this._transparencyKey = transparencyKey;
         this._surfaces = new Map(targets.map(target => [target, null]));
         this._held = new Map();
         this._radius = 0;
@@ -87,7 +87,10 @@ export class HighlightBlur {
     }
 
     enable() {
-        for (const key of WATCHED_KEYS)
+        const watchedKeys = [this._keys.enabled, this._keys.radius, 'windows-xp-theme-enabled'];
+        if (this._transparencyKey)
+            watchedKeys.push(this._transparencyKey);
+        for (const key of watchedKeys)
             this._settings.connectObject(`changed::${key}`, () => this._queueSync(), this);
         for (const target of this._surfaces.keys()) {
             target.connectObject(
@@ -155,20 +158,25 @@ export class HighlightBlur {
     // frame later, once the layout of a new target has settled, because
     // Clutter warns about actors added to a target that is still waiting for
     // its allocation.
+    _enabled() {
+        return highlightBlurEnabled(this._settings, this._keys) &&
+            (!this._transparencyKey || this._settings.get_int(this._transparencyKey) > 0);
+    }
+
     _sync() {
-        const enabled = highlightBlurEnabled(this._settings);
-        const radius = this._settings.get_int(HIGHLIGHT_BLUR_SETTINGS.radius);
+        const enabled = this._enabled();
+        const radius = this._settings.get_int(this._keys.radius);
         const radiusChanged = radius !== this._radius;
         this._radius = radius;
         let pending = false;
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightIsPainted(target))
+            if (!enabled || !highlightIsPainted(target, Boolean(this._transparencyKey)))
                 this._destroySurface(target, surface);
             else if (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target))
                 this._destroySurface(target, surface);
         }
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightIsPainted(target))
+            if (!enabled || !highlightIsPainted(target, Boolean(this._transparencyKey)))
                 continue;
 
             if (!surface)
@@ -194,19 +202,19 @@ export class HighlightBlur {
     // frame the clone appears in, so it is not left for a later.
     _createClonedSurfaces(radius) {
         for (const [target, surface] of this._surfaces) {
-            if (!surface && highlightIsPainted(target) && findHighlightClone(target) &&
+            if (!surface && highlightIsPainted(target, Boolean(this._transparencyKey)) && findHighlightClone(target) &&
                 target.has_allocation() && target.get_width())
                 this._createSurface(target, radius);
         }
     }
 
     _createSurfaces() {
-        if (!highlightBlurEnabled(this._settings))
+        if (!this._enabled())
             return;
 
-        const radius = this._settings.get_int(HIGHLIGHT_BLUR_SETTINGS.radius);
+        const radius = this._settings.get_int(this._keys.radius);
         for (const [target, surface] of this._surfaces) {
-            if (surface || !highlightIsPainted(target))
+            if (surface || !highlightIsPainted(target, Boolean(this._transparencyKey)))
                 continue;
 
             if (!target.has_allocation() || !target.get_width()) {
