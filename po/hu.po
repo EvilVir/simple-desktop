@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:06+0100\n"
+"POT-Creation-Date: 2026-12-08 11:14+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -1925,11 +1925,11 @@ msgstr "Szöveg igazítása"
 msgid "How the lines of the custom clock line up"
 msgstr "Az egyéni óra sorainak igazítása"
 
-#: src/prefs/clockDialog.js:174 src/prefs/clockDialog.js:186
+#: src/prefs/clockDialog.js:174 src/prefs/clockDialog.js:187
 msgid "Preview"
 msgstr "Előnézet"
 
-#: src/prefs/clockDialog.js:179
+#: src/prefs/clockDialog.js:178
 msgid ""
 "GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and "
 "\\t for a tab; spaces are kept."
@@ -1937,50 +1937,50 @@ msgstr ""
 "GLib-dátumkódok, például %H:%M\\n%d.%m.%Y. Új sorhoz a \\n, tabulátorhoz a "
 "\\t kódot írja be; a szóközök megmaradnak."
 
-#: src/prefs/clockDialog.js:202
+#: src/prefs/clockDialog.js:205
 msgid "Invalid pattern"
 msgstr "Érvénytelen formátum"
 
-#: src/prefs/clockDialog.js:232 src/prefs/clockDialog.js:242
+#: src/prefs/clockDialog.js:235 src/prefs/clockDialog.js:245
 msgid "Font"
 msgstr "Betűtípus"
 
-#: src/prefs/clockDialog.js:234 src/prefs/notificationBadgeDialog.js:156
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:156
 msgid "Custom Font"
 msgstr "Egyéni betűtípus"
 
-#: src/prefs/clockDialog.js:235
+#: src/prefs/clockDialog.js:238
 msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr ""
 "A tálcán lévő óra betűtípusa, stílusa és mérete. Kikapcsolva a téma "
 "betűtípusát használja."
 
-#: src/prefs/clockDialog.js:269 src/prefs/folderMenuDialog.js:39
+#: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
 #: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "Menü megjelenése"
 
-#: src/prefs/clockDialog.js:270
+#: src/prefs/clockDialog.js:273
 msgid "Background, border and blur of the calendar menu"
 msgstr "A naptármenü háttere, szegélye és elmosása"
 
-#: src/prefs/clockDialog.js:274
+#: src/prefs/clockDialog.js:277
 msgid "Give the calendar menu its own background, border and blur"
 msgstr "Saját háttér, szegély és elmosás beállítása a naptármenühöz"
 
-#: src/prefs/clockDialog.js:275
+#: src/prefs/clockDialog.js:278
 msgid "How see-through the calendar menu is"
 msgstr "Mennyire átlátszó a naptármenü"
 
-#: src/prefs/clockDialog.js:276
+#: src/prefs/clockDialog.js:279
 msgid "How see-through the calendar menu border is"
 msgstr "Mennyire átlátszó a naptármenü szegélye"
 
-#: src/prefs/clockDialog.js:277
+#: src/prefs/clockDialog.js:280
 msgid "Blur the content behind the calendar menu"
 msgstr "A naptármenü mögötti tartalom elmosása"
 
-#: src/prefs/clockDialog.js:278
+#: src/prefs/clockDialog.js:281
 msgid "Choose what is blurred behind the calendar menu"
 msgstr "Válassza ki, mi legyen elmosva a naptármenü mögött"
 

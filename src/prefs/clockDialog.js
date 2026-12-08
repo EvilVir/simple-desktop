@@ -175,8 +175,9 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             xalign: 0,
             wrap: true,
         }));
+        const patternHint = _('GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and \\t for a tab; spaces are kept.');
         previewBox.append(new Gtk.Label({
-            label: _('GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and \\t for a tab; spaces are kept.'),
+            label: patternHint,
             xalign: 0,
             wrap: true,
             css_classes: ['dim-label', 'caption'],
@@ -185,12 +186,14 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
         const previewRow = new Adw.PreferencesRow({
             title: _('Preview'),
             activatable: false,
-            focusable: false,
             child: previewBox,
         });
+        previewRow._settingsSearchSubtitle = patternHint;
         const syncPreviewAlignment = () => {
             const {xalign, justify} = PREVIEW_ALIGNMENTS[settings.get_string(CUSTOM_ALIGNMENT_KEY)];
-            previewLabel.xalign = xalign;
+            previewLabel.xalign = previewLabel.get_direction() === Gtk.TextDirection.RTL
+                ? 1 - xalign
+                : xalign;
             previewLabel.justify = justify;
         };
         connectSettings(settings, `changed::${CUSTOM_ALIGNMENT_KEY}`, syncPreviewAlignment);

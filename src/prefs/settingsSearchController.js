@@ -212,7 +212,7 @@ export class SettingsSearchController {
                     }
                 }
                 const subtitle = widget instanceof Adw.ActionRow || widget instanceof Adw.ExpanderRow
-                    ? widget.subtitle : '';
+                    ? widget.subtitle : widget._settingsSearchSubtitle ?? '';
                 const labels = [...path, widget.title, subtitle];
                 for (const child of widgets(widget)) {
                     if (child instanceof Gtk.DropDown) {

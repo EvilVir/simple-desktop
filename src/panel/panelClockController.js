@@ -26,6 +26,11 @@ const CLOCK_TEXT_X_ALIGNS = {
     center: Clutter.ActorAlign.CENTER,
     right: Clutter.ActorAlign.END,
 };
+const MIRRORED_ALIGNMENTS = {
+    left: 'right',
+    center: 'center',
+    right: 'left',
+};
 const GNOME_DATE_FORMAT = '%b %-e';
 const WINDOWS_STACKED_FONT = 'size="9.75pt" weight="500" font_features="tnum"';
 const WINDOWS_SINGLE_LINE_FONT = 'size="10.5pt" weight="600" font_features="tnum"';
@@ -181,7 +186,11 @@ export class PanelClockController {
         const vertical = panelIsVertical(this._settings);
         if (vertical) {
             clockDisplay.x_expand = true;
-            clockText.x_align = CLOCK_TEXT_X_ALIGNS[alignment];
+            clockText.x_align = CLOCK_TEXT_X_ALIGNS[
+                clockText.get_text_direction() === Clutter.TextDirection.RTL
+                    ? MIRRORED_ALIGNMENTS[alignment]
+                    : alignment
+            ];
         } else {
             clockDisplay.x_expand = this._originalLabelXExpand;
             clockText.x_align = this._originalTextXAlign;

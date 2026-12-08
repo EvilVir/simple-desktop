@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:06+0100\n"
+"POT-Creation-Date: 2026-12-08 11:14+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -1951,11 +1951,11 @@ msgstr "Textausrichtung"
 msgid "How the lines of the custom clock line up"
 msgstr "Wie die Zeilen der benutzerdefinierten Uhr ausgerichtet werden"
 
-#: src/prefs/clockDialog.js:174 src/prefs/clockDialog.js:186
+#: src/prefs/clockDialog.js:174 src/prefs/clockDialog.js:187
 msgid "Preview"
 msgstr "Vorschau"
 
-#: src/prefs/clockDialog.js:179
+#: src/prefs/clockDialog.js:178
 msgid ""
 "GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and "
 "\\t for a tab; spaces are kept."
@@ -1963,50 +1963,50 @@ msgstr ""
 "GLib-Datumscodes, zum Beispiel %H:%M\\n%d.%m.%Y. Mit \\n beginnt eine neue "
 "Zeile, mit \\t ein Tabulator; Leerzeichen bleiben erhalten."
 
-#: src/prefs/clockDialog.js:202
+#: src/prefs/clockDialog.js:205
 msgid "Invalid pattern"
 msgstr "Ungültiges Muster"
 
-#: src/prefs/clockDialog.js:232 src/prefs/clockDialog.js:242
+#: src/prefs/clockDialog.js:235 src/prefs/clockDialog.js:245
 msgid "Font"
 msgstr "Schriftart"
 
-#: src/prefs/clockDialog.js:234 src/prefs/notificationBadgeDialog.js:156
+#: src/prefs/clockDialog.js:237 src/prefs/notificationBadgeDialog.js:156
 msgid "Custom Font"
 msgstr "Eigene Schriftart"
 
-#: src/prefs/clockDialog.js:235
+#: src/prefs/clockDialog.js:238
 msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr ""
 "Schriftart, Stil und Größe der Taskleistenuhr. Wenn ausgeschaltet, wird die "
 "Schriftart des Themas verwendet."
 
-#: src/prefs/clockDialog.js:269 src/prefs/folderMenuDialog.js:39
+#: src/prefs/clockDialog.js:272 src/prefs/folderMenuDialog.js:39
 #: src/prefs/systemMenuDialog.js:279 src/prefs/trayOverflowDialog.js:39
 msgid "Menu Appearance"
 msgstr "Erscheinungsbild des Menüs"
 
-#: src/prefs/clockDialog.js:270
+#: src/prefs/clockDialog.js:273
 msgid "Background, border and blur of the calendar menu"
 msgstr "Hintergrund, Rahmen und Unschärfe des Kalendermenüs"
 
-#: src/prefs/clockDialog.js:274
+#: src/prefs/clockDialog.js:277
 msgid "Give the calendar menu its own background, border and blur"
 msgstr "Hintergrund, Rahmen und Unschärfe des Kalendermenüs separat festlegen"
 
-#: src/prefs/clockDialog.js:275
+#: src/prefs/clockDialog.js:278
 msgid "How see-through the calendar menu is"
 msgstr "Wie durchsichtig das Kalendermenü ist"
 
-#: src/prefs/clockDialog.js:276
+#: src/prefs/clockDialog.js:279
 msgid "How see-through the calendar menu border is"
 msgstr "Wie durchsichtig der Rahmen des Kalendermenüs ist"
 
-#: src/prefs/clockDialog.js:277
+#: src/prefs/clockDialog.js:280
 msgid "Blur the content behind the calendar menu"
 msgstr "Inhalt hinter dem Kalendermenü unscharf darstellen"
 
-#: src/prefs/clockDialog.js:278
+#: src/prefs/clockDialog.js:281
 msgid "Choose what is blurred behind the calendar menu"
 msgstr "Legt fest, was hinter dem Kalendermenü unscharf dargestellt wird"
 
