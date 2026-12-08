@@ -8,7 +8,11 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
+import {
+    HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    HIGHLIGHT_BLUR_SETTINGS,
+    customHighlightSurface,
+} from '../shared/classicHighlightSettings.js';
 import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
 import {
     connectHighlightCloneChanged,
@@ -64,10 +68,13 @@ function releaseRedirects(held) {
     }
 }
 
+// An opaque custom highlight color hides what is below it, so it gets no blur,
+// as an opaque popup gets none. The stock highlight colors are translucent.
 export function highlightBlurEnabled(settings, keys = HIGHLIGHT_BLUR_SETTINGS) {
     return settings.get_boolean(keys.enabled) &&
         settings.get_int(keys.radius) > 0 &&
-        !settings.get_boolean('windows-xp-theme-enabled');
+        !settings.get_boolean('windows-xp-theme-enabled') &&
+        (keys !== HIGHLIGHT_BLUR_SETTINGS || (customHighlightSurface(settings)?.translucent ?? true));
 }
 
 // Owns a blur surface below each given highlight and keeps one only while
@@ -90,6 +97,8 @@ export class HighlightBlur {
         const watchedKeys = [this._keys.enabled, this._keys.radius, 'windows-xp-theme-enabled'];
         if (this._transparencyKey)
             watchedKeys.push(this._transparencyKey);
+        if (this._keys === HIGHLIGHT_BLUR_SETTINGS)
+            watchedKeys.push(...HIGHLIGHT_APPEARANCE_SETTING_KEYS);
         for (const key of watchedKeys)
             this._settings.connectObject(`changed::${key}`, () => this._queueSync(), this);
         for (const target of this._surfaces.keys()) {
