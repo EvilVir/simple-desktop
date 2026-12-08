@@ -8,11 +8,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {
-    HIGHLIGHT_APPEARANCE_SETTING_KEYS,
-    HIGHLIGHT_BLUR_SETTINGS,
-    customHighlightSurface,
-} from '../shared/classicHighlightSettings.js';
+import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
 import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
 import {
     connectHighlightCloneChanged,
@@ -34,6 +30,14 @@ function highlightIsPainted(target, paintTransparent) {
     return node.get_background_color().alpha > 0 ||
         node.get_background_gradient()[0] !== St.GradientType.NONE ||
         node.get_border_color(St.Side.TOP).alpha > 0;
+}
+
+// A layer that a custom highlight color fills opaquely hides what is below
+// it, so it gets no blur, as an opaque popup gets none. Its controller sets
+// the flag with every style, and a new style re-syncs the blur.
+function highlightWantsBlur(target, paintTransparent) {
+    return !(target._highlightOpaqueCustom && target.opacity === 255) &&
+        highlightIsPainted(target, paintTransparent);
 }
 
 const CACHING_REDIRECTS = Clutter.OffscreenRedirect.ALWAYS | Clutter.OffscreenRedirect.ON_IDLE;
@@ -68,13 +72,10 @@ function releaseRedirects(held) {
     }
 }
 
-// An opaque custom highlight color hides what is below it, so it gets no blur,
-// as an opaque popup gets none. The stock highlight colors are translucent.
 export function highlightBlurEnabled(settings, keys = HIGHLIGHT_BLUR_SETTINGS) {
     return settings.get_boolean(keys.enabled) &&
         settings.get_int(keys.radius) > 0 &&
-        !settings.get_boolean('windows-xp-theme-enabled') &&
-        (keys !== HIGHLIGHT_BLUR_SETTINGS || (customHighlightSurface(settings)?.translucent ?? true));
+        !settings.get_boolean('windows-xp-theme-enabled');
 }
 
 // Owns a blur surface below each given highlight and keeps one only while
@@ -97,8 +98,6 @@ export class HighlightBlur {
         const watchedKeys = [this._keys.enabled, this._keys.radius, 'windows-xp-theme-enabled'];
         if (this._transparencyKey)
             watchedKeys.push(this._transparencyKey);
-        if (this._keys === HIGHLIGHT_BLUR_SETTINGS)
-            watchedKeys.push(...HIGHLIGHT_APPEARANCE_SETTING_KEYS);
         for (const key of watchedKeys)
             this._settings.connectObject(`changed::${key}`, () => this._queueSync(), this);
         for (const target of this._surfaces.keys()) {
@@ -179,13 +178,13 @@ export class HighlightBlur {
         this._radius = radius;
         let pending = false;
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightIsPainted(target, Boolean(this._transparencyKey)))
+            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
                 this._destroySurface(target, surface);
             else if (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target))
                 this._destroySurface(target, surface);
         }
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightIsPainted(target, Boolean(this._transparencyKey)))
+            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
                 continue;
 
             if (!surface)
@@ -211,7 +210,7 @@ export class HighlightBlur {
     // frame the clone appears in, so it is not left for a later.
     _createClonedSurfaces(radius) {
         for (const [target, surface] of this._surfaces) {
-            if (!surface && highlightIsPainted(target, Boolean(this._transparencyKey)) && findHighlightClone(target) &&
+            if (!surface && highlightWantsBlur(target, Boolean(this._transparencyKey)) && findHighlightClone(target) &&
                 target.has_allocation() && target.get_width())
                 this._createSurface(target, radius);
         }
@@ -223,7 +222,7 @@ export class HighlightBlur {
 
         const radius = this._settings.get_int(this._keys.radius);
         for (const [target, surface] of this._surfaces) {
-            if (surface || !highlightIsPainted(target, Boolean(this._transparencyKey)))
+            if (surface || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
                 continue;
 
             if (!target.has_allocation() || !target.get_width()) {

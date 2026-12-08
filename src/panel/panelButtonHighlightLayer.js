@@ -14,11 +14,12 @@ import {
     TASKBAR_HIGHLIGHT_STYLE,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     classicFocusStrength,
-    customClassicHighlightStyle,
-    customGlassHighlightStyle,
+    customClassicHighlight,
+    customGlassHighlight,
     customHighlightShown,
     highlightLayerOpacity,
     highlightTheme,
+    setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
 import {HighlightBlur} from './highlightBlur.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
@@ -250,25 +251,28 @@ class PanelButtonHighlightLayer extends St.Widget {
             setStylePseudoClass(item, 'hover', hovered && (hoverEnabled || focusShown));
             setStyleClass(item, 'simple-taskbar-panel-button-open', focusShown || (pressed && hoverEnabled));
             const key = pressed && hoverEnabled ? hoverKey : focusShown ? keys.glassFocusOpacity : hoverKey;
-            glass.set_style(radiusStyle + customGlassHighlightStyle(settings, {
+            const highlight = customGlassHighlight(settings, {
                 hovered: hovered && (hoverEnabled || focusShown),
                 focused: focusShown,
                 pressed: pressed && hoverEnabled,
                 strength: settings.get_int(key),
                 theme,
                 panelButton: true,
-            }));
+            });
+            setHighlightLayerStyle(glass, radiusStyle + highlight.style, highlight.opaque);
             glass.opacity = highlightLayerOpacity(settings, key, custom);
             return;
         }
 
         setStylePseudoClass(classicHover, 'active', pressed);
-        classicHover.set_style(radiusStyle + customClassicHighlightStyle(settings, pressed ? 'pressed' : 'hover', null, {
+        const hover = customClassicHighlight(settings, pressed ? 'pressed' : 'hover', null, {
             strength: settings.get_int(hoverKey), light,
-        }));
-        classicFocus.set_style(radiusStyle + customClassicHighlightStyle(settings, 'focus', null, {
+        });
+        const focus = customClassicHighlight(settings, 'focus', null, {
             strength: classicFocusStrength(settings), light,
-        }));
+        });
+        setHighlightLayerStyle(classicHover, radiusStyle + hover.style, hover.opaque);
+        setHighlightLayerStyle(classicFocus, radiusStyle + focus.style, focus.opaque);
         classicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey, custom) : 0;
         classicFocus.opacity = focusShown ? highlightLayerOpacity(settings, keys.focusOpacity, custom) : 0;
     }
