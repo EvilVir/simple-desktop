@@ -534,8 +534,10 @@ function addIndicatorControls({
             matchIconColorSwitch.active = false;
         syncIndicatorControls();
     });
+    // Only the shown section turns off the custom colors of its theme. The
+    // section of the other panel may show the other theme.
     matchIconColorSwitch.connect('notify::active', () => {
-        if (matchIconColorSwitch.active)
+        if (matchIconColorSwitch.active && matchIconColorSwitch.get_mapped())
             customIndicatorColorsSwitch.active = false;
     });
     for (const key of [

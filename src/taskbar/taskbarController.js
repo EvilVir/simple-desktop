@@ -1043,6 +1043,8 @@ export class TaskbarController {
             'style-changed', () => this._appFolderModel.syncTheme(),
             this
         );
+        // The taskbar may have taken the style of its panel before.
+        this._appFolderModel.syncTheme();
     }
 
     setAvailableWidth(width) {

@@ -177,14 +177,17 @@ export function migrateThemedValues(settings) {
 }
 
 // The values of a saved profile that holds only set values. A profile
-// without the marker was saved before the light siblings existed.
-export function withThemedProfileValues(settings, values) {
+// without the marker was saved before the light siblings existed. A key
+// missing from the profile returns to its default, unless keptLive says
+// that its restore keeps the current value.
+export function withThemedProfileValues(settings, values, keptLive = () => false) {
     if (values[THEMED_VALUES_VERSION_KEY])
         return values;
 
+    const kept = key => !values[key] && keptLive(key);
     const copies = lightSiblingCopies(
-        key => Boolean(values[key]),
-        key => values[key] ?? settings.get_default_value(key)
+        key => Boolean(values[key]) || (kept(key) && settings.get_user_value(key) !== null),
+        key => values[key] ?? (kept(key) ? settings.get_value(key) : settings.get_default_value(key))
     );
     return {
         ...values,
@@ -192,21 +195,29 @@ export function withThemedProfileValues(settings, values) {
     };
 }
 
-// The values of an exported profile, which holds every key. A block of a
-// profile exported before the light siblings existed counts as set once a
-// value differs from its default, and the light values of the other blocks
-// return to their defaults.
+// The values of an exported profile, which holds every key it knew of. In
+// a profile exported before the light siblings existed, a block counts as
+// set once a value differs from its default, or a key it lacks keeps a set
+// value. The light values of the other blocks return to their defaults. A
+// block the profile lacks keeps its values in both themes.
 export function withThemedImportValues(settings, values) {
     const imported = new Map(values);
     const isSet = key => {
+        if (!imported.has(key))
+            return settings.get_user_value(key) !== null;
+
         const value = imported.get(key);
         return Boolean(value) && !value.equal(settings.get_default_value(key));
     };
     const copies = new Map(lightSiblingCopies(
         isSet,
-        key => imported.get(key) ?? settings.get_default_value(key)
+        key => imported.has(key)
+            ? imported.get(key) ?? settings.get_default_value(key)
+            : settings.get_value(key)
     ));
-    const lightKeys = SIBLING_BLOCKS.flatMap(block => block.keys.map(key => `${key}-light`));
+    const lightKeys = SIBLING_BLOCKS
+        .filter(block => block.keys.some(key => imported.has(key)))
+        .flatMap(block => block.keys.map(key => `${key}-light`));
     return [
         ...values,
         ...lightKeys.filter(key => !imported.has(key)).map(key => [key, copies.get(key) ?? null]),

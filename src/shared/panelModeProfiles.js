@@ -450,15 +450,16 @@ function restorePanelAxisSettings(settings, mode, axis) {
     if (!settings.get_boolean(profile.saved))
         return false;
 
-    const values = withThemedProfileValues(settings,
-        settings.get_value(profile.settings).deepUnpack());
+    const saved = settings.get_value(profile.settings).deepUnpack();
     const dockVersion = mode === PANEL_MODE_DOCK
-        ? values[DOCK_AXIS_PROFILE_VERSION_KEY]?.unpack() ?? 0
+        ? saved[DOCK_AXIS_PROFILE_VERSION_KEY]?.unpack() ?? 0
         : DOCK_AXIS_PROFILE_VERSION;
+    const keptLive = key => dockVersion === 0 ||
+        (dockVersion < 2 && DOCK_AXIS_VERSION_2_KEYS.has(key));
+    const values = withThemedProfileValues(settings, saved, keptLive);
     const missingKeys = new Set();
     for (const key of panelAxisSettingKeys(settings, mode)) {
-        if (!values[key] && (dockVersion === 0 ||
-            (dockVersion < 2 && DOCK_AXIS_VERSION_2_KEYS.has(key))))
+        if (!values[key] && keptLive(key))
             continue;
         if (!values[key])
             missingKeys.add(key);
