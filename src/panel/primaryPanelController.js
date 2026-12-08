@@ -5,7 +5,6 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
-import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SafeInjectionManager} from '../injectionManager.js';
@@ -61,6 +60,7 @@ import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
 import {PanelOverviewVisibilityController} from './panelOverviewVisibilityController.js';
 import {FocusedAppController} from './focusedAppController.js';
 import {PanelHoverRepair} from './panelHoverRepair.js';
+import {showDesktopPanelCorner} from './showDesktopButtonController.js';
 const JUST_PERFECTION_UUID = 'just-perfection-desktop@just-perfection';
 const DASH_TO_PANEL_UUID = 'dash-to-panel@jderose9.github.com';
 const GNOME_PANEL_SIZE = 32;
@@ -578,30 +578,15 @@ export class PrimaryPanelController {
     }
 
     _showDesktopPanelCorner() {
-        if (!this._geometryController ||
-            this._settings.get_boolean('windows-xp-theme-enabled'))
-            return null;
-
-        const box = this._showDesktopButton.get_parent();
-        if (!box)
-            return null;
-
-        const visibleChildren = box.get_children().filter(child => child.visible);
-        let edge = null;
-        if (box === Main.panel._leftBox && visibleChildren[0] === this._showDesktopButton)
-            edge = 'start';
-        else if (box === Main.panel._rightBox && visibleChildren.at(-1) === this._showDesktopButton)
-            edge = 'end';
-        if (!edge)
-            return null;
-
-        const themeNode = Main.panel.get_theme_node();
-        return {
-            edge,
-            radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
-            border: themeNode.get_border_width(St.Side.TOP),
+        return showDesktopPanelCorner({
+            settings: this._settings,
+            hasGeometry: Boolean(this._geometryController),
+            button: this._showDesktopButton,
+            panel: Main.panel,
+            leftBox: Main.panel._leftBox,
+            rightBox: Main.panel._rightBox,
             thickness: this._panelHeight,
-        };
+        });
     }
 
     updateTaskbarWidth() {

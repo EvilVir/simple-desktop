@@ -84,7 +84,7 @@ import {fitPanelTaskbar} from './panelLayout.js';
 import {taskbarPanelHeight} from '../shared/panelSizing.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
 import {PanelOverviewVisibilityController} from './panelOverviewVisibilityController.js';
-import {ShowDesktopButtonController} from './showDesktopButtonController.js';
+import {ShowDesktopButtonController, showDesktopPanelCorner} from './showDesktopButtonController.js';
 import {
     SECONDARY_PANEL_ITEM_KEYS,
     secondaryPanelItemHidden,
@@ -822,6 +822,7 @@ export class ExtensionPanelController {
             this._buttonPaddingController.syncEdgePadding();
         else
             this._dockController.syncSidePadding();
+        this._syncShowDesktopPanelCorner();
         this._notificationAreaController.syncRightBoxActors(
             this._rightBox,
             new Set(items.map(item => item.actor)),
@@ -934,8 +935,21 @@ export class ExtensionPanelController {
         }
         if (this._windowDodgeController)
             this._windowDodgeController.sync();
+        this._syncShowDesktopPanelCorner();
         if (updateTaskbarWidth)
             this._panelLayoutUpdater.update();
+    }
+
+    _syncShowDesktopPanelCorner() {
+        this._showDesktopButtonController?.setPanelCorner(showDesktopPanelCorner({
+            settings: this._settings,
+            hasGeometry: Boolean(this._geometryController),
+            button: this._showDesktopButton,
+            panel: this.actor,
+            leftBox: this._leftBox,
+            rightBox: this._rightBox,
+            thickness: this._panelHeight,
+        }));
     }
 
     _panelGeometry() {
@@ -1083,6 +1097,7 @@ export class ExtensionPanelController {
             floating,
             radius: floating ? floatingPanelCornerRadius(this._settings, this._monitor) : 0,
         }));
+        this._syncShowDesktopPanelCorner();
     }
 
 }
