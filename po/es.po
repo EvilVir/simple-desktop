@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:22+0100\n"
+"POT-Creation-Date: 2026-12-08 15:45+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -566,7 +566,7 @@ msgstr ""
 #: src/prefs/applicationFoldersDialog.js:573
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:392
-#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:132
+#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
 msgid "None"
 msgstr "Ninguno"
 
@@ -782,7 +782,7 @@ msgstr "Desvanecer"
 
 #: src/prefs/applicationFoldersDialog.js:575
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:209
+#: src/prefs/windowAttentionDialog.js:212
 msgid "Zoom"
 msgstr "Zoom"
 
@@ -1371,7 +1371,7 @@ msgid "GNOME Launch Zoom"
 msgstr "Ampliación de inicio de GNOME"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowAttentionDialog.js:134
 msgid "Bounce"
 msgstr "Rebote"
 
@@ -1412,7 +1412,7 @@ msgid "Zoom Out & Fade"
 msgstr "Alejar y desvanecer"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:134
+#: src/prefs/windowAttentionDialog.js:135
 msgid "Squeeze"
 msgstr "Comprimir"
 
@@ -1434,7 +1434,7 @@ msgid "Swing"
 msgstr "Balancear"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:135
+#: src/prefs/windowAttentionDialog.js:136
 msgid "Shake"
 msgstr "Sacudida"
 
@@ -1783,7 +1783,7 @@ msgstr "Usar un color de borde elegido para el resaltado"
 #: src/prefs/panelPreferenceRows.js:58 src/prefs/panelPreferenceRows.js:258
 #: src/prefs/popupAppearanceGroup.js:98 src/prefs/popupAppearanceGroup.js:107
 #: src/prefs/notificationBadgeDialog.js:120
-#: src/prefs/windowAttentionDialog.js:111
+#: src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0% es opaco y 100% es totalmente transparente"
 
@@ -3807,6 +3807,7 @@ msgid "Blur Radius"
 msgstr "Radio del difuminado"
 
 #: src/prefs/notificationBadgeDialog.js:139
+#: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "Borde"
 
@@ -5539,7 +5540,7 @@ msgstr "Papelera"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1326
+#: src/taskbar/windowPreviewController.js:1333
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -5664,7 +5665,7 @@ msgstr "Mover al espacio de trabajo de la izquierda"
 msgid "Move to Workspace on the Right"
 msgstr "Mover al espacio de trabajo de la derecha"
 
-#: src/taskbar/windowPreviewController.js:1426
+#: src/taskbar/windowPreviewController.js:1433
 msgid "Close Window"
 msgstr "Cerrar ventana"
 
@@ -5967,45 +5968,46 @@ msgstr "Se dibuja sobre la marca"
 msgid "Line"
 msgstr "Línea"
 
-#: src/prefs/windowAttentionDialog.js:95
+#: src/prefs/windowAttentionDialog.js:96
 msgid "Custom Color"
 msgstr "Color personalizado"
 
-#: src/prefs/windowAttentionDialog.js:96
-msgid "Off: the glow and the line use the running indicator color"
+#: src/prefs/windowAttentionDialog.js:97
+msgid "Off: the glow, the line and the border use the running indicator color"
 msgstr ""
-"Desactivado: el brillo y la línea usan el color del indicador de ejecución"
+"Desactivado: el brillo, la línea y el borde usan el color del indicador de "
+"ejecución"
 
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionDialog.js:103
 msgid "Mark Color"
 msgstr "Color de la marca"
 
-#: src/prefs/windowAttentionDialog.js:110
+#: src/prefs/windowAttentionDialog.js:111
 msgid "Mark Transparency"
 msgstr "Transparencia de la marca"
 
-#: src/prefs/windowAttentionDialog.js:121
-#: src/prefs/windowAttentionDialog.js:129
+#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:130
 msgid "Animation"
 msgstr "Animación"
 
-#: src/prefs/windowAttentionDialog.js:122
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Move the icon to catch your eye"
 msgstr "Mueve el icono para llamar tu atención"
 
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:131
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "Las animaciones se omiten si están desactivadas en GNOME"
 
-#: src/prefs/windowAttentionDialog.js:136
+#: src/prefs/windowAttentionDialog.js:137
 msgid "Wiggle"
 msgstr "Meneo"
 
-#: src/prefs/windowAttentionDialog.js:143
+#: src/prefs/windowAttentionDialog.js:144
 msgid "Animate with Icon Highlight"
 msgstr "Animar con el resaltado del icono"
 
-#: src/prefs/windowAttentionDialog.js:144
+#: src/prefs/windowAttentionDialog.js:145
 msgid "The highlight behind the icon, and the mark, move and zoom with it"
 msgstr "El resaltado detrás del icono y la marca se mueven y se amplían con él"
 
@@ -6037,15 +6039,15 @@ msgstr "Velocidad de la animación"
 msgid "Percentage of the normal speed"
 msgstr "Porcentaje de la velocidad normal"
 
-#: src/prefs/windowAttentionDialog.js:196
+#: src/prefs/windowAttentionDialog.js:199
 msgid "Distance"
 msgstr "Distancia"
 
-#: src/prefs/windowAttentionDialog.js:197
+#: src/prefs/windowAttentionDialog.js:200
 msgid "How far the icon moves at the peak of the animation"
 msgstr "Cuánto se mueve el icono en el punto álgido de la animación"
 
-#: src/prefs/windowAttentionDialog.js:210
+#: src/prefs/windowAttentionDialog.js:213
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "Cuánto crece el icono en el punto álgido, 100 % conserva su tamaño"
 

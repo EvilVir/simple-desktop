@@ -87,13 +87,14 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
                     {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE, label: _('None')},
                     {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW, label: _('Glow')},
                     {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE, label: _('Line')},
+                    {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER, label: _('Border')},
                 ],
             },
             connectSettings
         );
         const customColorExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Color'),
-            subtitle: _('Off: the glow and the line use the running indicator color'),
+            subtitle: _('Off: the glow, the line and the border use the running indicator color'),
             getKey: () => WINDOW_ATTENTION_SETTINGS.highlightCustomColor,
         }, connectSettings);
         highlightRows.add(customColorExpander);
@@ -144,8 +145,7 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             subtitle: _('The highlight behind the icon, and the mark, move and zoom with it'),
         });
         animationGroup.add(highlightMotionRow);
-        const motionRows = [
-            highlightMotionRow,
+        const timingRows = [
             addSliderRow(
                 animationGroup,
                 settings,
@@ -187,6 +187,9 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
                 },
                 connectSettings
             ),
+        ];
+        const motionRows = [
+            highlightMotionRow,
             addSliderRow(
                 animationGroup,
                 settings,
@@ -223,10 +226,19 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             animationGroup.sensitive = marking;
             const animated = settings.get_string(WINDOW_ATTENTION_SETTINGS.animation) !==
                 WINDOW_ATTENTION_ANIMATION.NONE;
+            // The spark of the border runs on the schedule of the animation.
+            const lapping = settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
+                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
+            for (const row of timingRows)
+                row.sensitive = animated || lapping;
             for (const row of motionRows)
                 row.sensitive = animated;
         };
-        for (const key of [WINDOW_ATTENTION_SETTINGS.action, WINDOW_ATTENTION_SETTINGS.animation])
+        for (const key of [
+            WINDOW_ATTENTION_SETTINGS.action,
+            WINDOW_ATTENTION_SETTINGS.animation,
+            WINDOW_ATTENTION_SETTINGS.highlightEffect,
+        ])
             connectSettings(settings, `changed::${key}`, syncSensitivity);
         syncSensitivity();
     }
