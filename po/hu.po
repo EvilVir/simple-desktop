@@ -416,7 +416,7 @@ msgstr "Alapértelmezett"
 
 #: src/prefs/applicationFoldersDialog.js:251
 #: src/prefs/applicationFoldersDialog.js:359
-msgid "When No Apps Are Running"
+msgid "When no apps are running"
 msgstr "Ha nem fut alkalmazás"
 
 #: src/prefs/applicationFoldersDialog.js:252

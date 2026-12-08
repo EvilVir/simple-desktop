@@ -248,7 +248,7 @@ class FolderListGroup {
         }, connectRowSettings);
         addComboRow(null, this._settings, {
             key: APP_FOLDERS_KEY,
-            title: _('When No Apps Are Running'),
+            title: _('When no apps are running'),
             subtitle: _('Overrides the setting under Actions'),
             choices: [
                 {value: '', label: _('Default')},
@@ -356,7 +356,7 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     }, connectSettings);
     const fallbackRow = addComboRow(actionsGroup, settings, {
         key: 'app-folder-window-action-fallback',
-        title: _('When No Apps Are Running'),
+        title: _('When no apps are running'),
         subtitle: _('Used by Window Action when no app in the folder has a window.'),
         choices: [
             {value: 'open-popup', label: _('Open Folder')},

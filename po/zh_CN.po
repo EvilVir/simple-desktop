@@ -408,7 +408,7 @@ msgstr "默认"
 
 #: src/prefs/applicationFoldersDialog.js:251
 #: src/prefs/applicationFoldersDialog.js:359
-msgid "When No Apps Are Running"
+msgid "When no apps are running"
 msgstr "没有应用运行时"
 
 #: src/prefs/applicationFoldersDialog.js:252

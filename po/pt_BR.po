@@ -419,7 +419,7 @@ msgstr "Padrão"
 
 #: src/prefs/applicationFoldersDialog.js:251
 #: src/prefs/applicationFoldersDialog.js:359
-msgid "When No Apps Are Running"
+msgid "When no apps are running"
 msgstr "Quando nenhum aplicativo está em execução"
 
 #: src/prefs/applicationFoldersDialog.js:252
