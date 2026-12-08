@@ -38,10 +38,12 @@ import {
     HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
-    customClassicHighlightStyle,
-    customGlassHighlightStyle,
+    customClassicHighlight,
+    customGlassHighlight,
+    customHighlightShown,
     highlightLayerOpacity,
     highlightTheme,
+    setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
 import {
@@ -774,13 +776,16 @@ export class StartButtonController {
         const strength = this._settings.get_int(opacityKey);
         const theme = highlightTheme(this.actor);
         this._highlightTheme = theme;
-        this._classicHover.set_style(
-            `${customClassicHighlightStyle(
-                this._settings,
-                pressed ? 'pressed' : 'hover',
-                null,
-                {strength, light: theme === HIGHLIGHT_THEME.LIGHT, renderScale: this._highlightRenderScale}
-            )}border-radius: ${radius}px;`
+        const classicHighlight = customClassicHighlight(
+            this._settings,
+            pressed ? 'pressed' : 'hover',
+            null,
+            {strength, light: theme === HIGHLIGHT_THEME.LIGHT, renderScale: this._highlightRenderScale}
+        );
+        setHighlightLayerStyle(
+            this._classicHover,
+            `${classicHighlight.style}border-radius: ${radius}px;`,
+            classicHighlight.opaque
         );
         setStylePseudoClass(this._classicHover, 'active', pressed);
         const hovered = this.actor.hover ||
@@ -789,18 +794,25 @@ export class StartButtonController {
         const hoverEnabled = this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );
-        this._hover.set_style(
+        const glassHighlight = classic ? null : customGlassHighlight(this._settings, {
+            hovered,
+            focused: false,
+            pressed,
+            strength,
+            theme,
+            panelButton: true,
+        });
+        setHighlightLayerStyle(
+            this._hover,
             `border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;` +
-            (classic ? '' : customGlassHighlightStyle(this._settings, {
-                hovered,
-                focused: false,
-                pressed,
-                strength,
-                theme,
-                panelButton: true,
-            }))
+            (glassHighlight?.style ?? ''),
+            glassHighlight?.opaque
         );
-        const activeOpacity = highlightLayerOpacity(this._settings, opacityKey);
+        const activeOpacity = highlightLayerOpacity(
+            this._settings,
+            opacityKey,
+            customHighlightShown(this._settings)
+        );
         this._hover.opacity = hovered || pressed
             ? hoverEnabled ? activeOpacity : 0
             : 255;

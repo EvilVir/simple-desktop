@@ -203,7 +203,7 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         });
         const customColorExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Highlight Color'),
-            subtitle: _('Use a chosen color instead of the light or dark theme color'),
+            subtitle: _('Use a chosen color instead of the light or dark theme color, drawn like the popup background'),
             getKey: () => HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
         }, connectSettings);
         colorGroup.add(customColorExpander);
@@ -224,7 +224,7 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         addSliderRow(colorRows, settings, {
             key: HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
             title: _('Highlight Transparency'),
-            subtitle: _('How see-through the highlight is'),
+            subtitle: _('Lowers the opacity of the chosen color by this amount, as in popups'),
             lower: 0,
             upper: 100,
             unit: '%',
