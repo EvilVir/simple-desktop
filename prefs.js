@@ -127,6 +127,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             appearancePage: taskbar.appearance,
             settings,
             themedSettings,
+            dockThemedSettings,
             customColorSettings,
             connectSettings,
             createSettings,

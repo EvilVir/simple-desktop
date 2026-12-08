@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 18:17+0100\n"
+"POT-Creation-Date: 2026-12-08 18:36+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -51,7 +51,7 @@ msgstr "Tálca"
 msgid "Dock"
 msgstr "Dock"
 
-#: prefs.js:96 src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:62
+#: prefs.js:96 src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:64
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
 msgid "Start Menu"
 msgstr "Start menü"
@@ -570,7 +570,7 @@ msgid "Grayscale"
 msgstr "Szürkeárnyalatos"
 
 #: src/prefs/applicationFoldersDialog.js:427
-#: src/prefs/panelAppearancePage.js:275 src/prefs/panelPreferenceRows.js:71
+#: src/prefs/panelAppearancePage.js:276 src/prefs/panelPreferenceRows.js:71
 msgid "Transparency"
 msgstr "Átlátszóság"
 
@@ -832,8 +832,8 @@ msgstr "Rámutatási animáció időtartama"
 msgid "How long the hover animations take"
 msgstr "Mennyi ideig tartanak a rámutatási animációk"
 
-#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:28
-#: src/prefs/preferencesDialogs.js:81 src/prefs/preferencesDialogs.js:145
+#: src/prefs/applicationFoldersDialog.js:644 src/prefs/preferencesDialogs.js:33
+#: src/prefs/preferencesDialogs.js:86 src/prefs/preferencesDialogs.js:181
 msgid "Reset"
 msgstr "Visszaállítás"
 
@@ -848,7 +848,7 @@ msgstr ""
 "eltávolítása nélkül"
 
 #: src/prefs/applicationFoldersDialog.js:651
-#: src/prefs/preferencesDialogs.js:117 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:157 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "Visszaállítás az alapértékekre"
 
@@ -2219,7 +2219,7 @@ msgstr "Dock maximális hossza"
 msgid "Limit the Dock to this percentage of the monitor length"
 msgstr "A Dock hosszának korlátozása a monitorhossz megadott százalékára"
 
-#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:106
+#: src/prefs/dockAppearanceGroup.js:110 src/prefs/panelAppearancePage.js:107
 msgid "Highlight Edge Gap"
 msgstr "Kiemelés szegélytávolsága"
 
@@ -2235,7 +2235,7 @@ msgstr "Dock pozíciója"
 msgid "Place the Dock at a different screen edge from the taskbar"
 msgstr "A Dockot a tálcától eltérő képernyőszélen helyezze el"
 
-#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:80
+#: src/prefs/dockAppearanceGroup.js:136 src/prefs/panelAppearancePage.js:81
 #: src/prefs/progressBarDialog.js:63
 msgid "Thickness"
 msgstr "Vastagság"
@@ -2254,7 +2254,7 @@ msgid "Choose the Dock length, floating and corners"
 msgstr "A Dock hosszának, lebegésének és sarkainak beállítása"
 
 #: src/prefs/dockAppearanceGroup.js:147 src/prefs/dockAppearanceGroup.js:155
-#: src/prefs/panelAppearancePage.js:125 src/prefs/panelAppearancePage.js:133
+#: src/prefs/panelAppearancePage.js:126 src/prefs/panelAppearancePage.js:134
 msgid "Side Padding"
 msgstr "Oldalsó belső margó"
 
@@ -2280,7 +2280,7 @@ msgstr ""
 msgid "Dock Thickness"
 msgstr "Dock vastagsága"
 
-#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:256
+#: src/prefs/dockAppearanceGroup.js:192 src/prefs/panelAppearancePage.js:257
 msgid "Theme and Styling"
 msgstr "Téma és stílus"
 
@@ -2310,7 +2310,7 @@ msgstr "A lebegő Dockra érvényes, a dinamikus és a statikus elmosással egy�
 msgid "Apply Blur My Shell panel blur to the Dock"
 msgstr "A Blur My Shell panelelmosásának alkalmazása a Dockon"
 
-#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:262
+#: src/prefs/dockAppearanceGroup.js:237 src/prefs/panelAppearancePage.js:263
 #: src/prefs/startMenuAppearanceGroup.js:52
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr ""
@@ -2348,7 +2348,7 @@ msgstr "A Dock hátterének átlátszóvá tétele"
 msgid "Dock Dynamic Transparency Options"
 msgstr "A dokk dinamikus átlátszóságának beállításai"
 
-#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:292
+#: src/prefs/dockAppearanceGroup.js:277 src/prefs/panelAppearancePage.js:293
 #: src/prefs/popupAppearanceGroup.js:115 src/prefs/popupAppearanceGroup.js:176
 msgid "Blur"
 msgstr "Elmosás"
@@ -2836,84 +2836,84 @@ msgstr "A Kuka hozzáadása a Dockhoz"
 msgid "Add mounted or connected drives to the Dock"
 msgstr "Csatlakoztatott vagy csatolt meghajtók hozzáadása a Dockhoz"
 
-#: src/prefs/panelAppearancePage.js:55
+#: src/prefs/panelAppearancePage.js:56
 msgid "Taskbar Position"
 msgstr "Tálca pozíciója"
 
-#: src/prefs/panelAppearancePage.js:56
+#: src/prefs/panelAppearancePage.js:57
 msgid "Place the taskbar at a screen edge"
 msgstr "A tálca elhelyezése a képernyő szélén"
 
-#: src/prefs/panelAppearancePage.js:81
+#: src/prefs/panelAppearancePage.js:82
 msgid "Choose how thick the taskbar is"
 msgstr "A tálca vastagságának megadása"
 
-#: src/prefs/panelAppearancePage.js:84
+#: src/prefs/panelAppearancePage.js:85
 msgid "Panel Layout"
 msgstr "Panel elrendezése"
 
-#: src/prefs/panelAppearancePage.js:85
+#: src/prefs/panelAppearancePage.js:86
 msgid "Choose dynamic sizing and floating independently"
 msgstr "A dinamikus méretezés és a lebegés egymástól független beállítása"
 
-#: src/prefs/panelAppearancePage.js:88
+#: src/prefs/panelAppearancePage.js:89
 msgid "Dynamic Panel Mode"
 msgstr "Dinamikus panelmód"
 
-#: src/prefs/panelAppearancePage.js:89
+#: src/prefs/panelAppearancePage.js:90
 msgid "Size the taskbar to its contents and expand as items are added"
 msgstr "A tálca méretezése a tartalmához és bővítése új elemek hozzáadásakor"
 
-#: src/prefs/panelAppearancePage.js:97
+#: src/prefs/panelAppearancePage.js:98
 msgid "Maximum Taskbar Length"
 msgstr "Tálca maximális hossza"
 
-#: src/prefs/panelAppearancePage.js:98
+#: src/prefs/panelAppearancePage.js:99
 msgid "Limit the dynamic taskbar to this percentage of the monitor length"
 msgstr ""
 "A dinamikus tálca hosszának korlátozása a monitorhossz megadott százalékára"
 
-#: src/prefs/panelAppearancePage.js:107 src/prefs/panelAppearancePage.js:117
+#: src/prefs/panelAppearancePage.js:108 src/prefs/panelAppearancePage.js:118
 msgid "Space between the highlight and the edges of the dynamic taskbar"
 msgstr "Távolság a kiemelés és a dinamikus tálca szélei között"
 
-#: src/prefs/panelAppearancePage.js:116
+#: src/prefs/panelAppearancePage.js:117
 msgid ""
 "Not used in Default GNOME Panel mode, where Panel Height sets the thickness"
 msgstr ""
 "Alapértelmezett GNOME panel módban nincs használatban; ott a Panelmagasság "
 "határozza meg a vastagságot"
 
-#: src/prefs/panelAppearancePage.js:126
+#: src/prefs/panelAppearancePage.js:127
 msgid "Space inside both ends of the dynamic or floating taskbar"
 msgstr "Belső térköz a dinamikus vagy lebegő tálca mindkét végén"
 
-#: src/prefs/panelAppearancePage.js:134
+#: src/prefs/panelAppearancePage.js:135
 msgid "Space inside both ends of the full-width taskbar"
 msgstr "Belső térköz a teljes szélességű tálca mindkét végén"
 
-#: src/prefs/panelAppearancePage.js:140
+#: src/prefs/panelAppearancePage.js:141
 msgid "Corner Radius"
 msgstr "Sarokkerekítés sugara"
 
-#: src/prefs/panelAppearancePage.js:141
+#: src/prefs/panelAppearancePage.js:142
 msgid "Round the corners of the dynamic or floating taskbar"
 msgstr "A dinamikus vagy lebegő tálca sarkainak lekerekítése"
 
-#: src/prefs/panelAppearancePage.js:156
+#: src/prefs/panelAppearancePage.js:157
 msgid "Keep the taskbar only as thick as its icons need"
 msgstr "A tálca csak annyira legyen vastag, amennyit az ikonjai igényelnek"
 
-#: src/prefs/panelAppearancePage.js:170
+#: src/prefs/panelAppearancePage.js:171
 msgid "Oversized icons shrink automatically when the taskbar is reduced"
 msgstr ""
 "A túl nagy ikonok automatikusan kisebbé válnak, amikor a tálca mérete csökken"
 
-#: src/prefs/panelAppearancePage.js:176
+#: src/prefs/panelAppearancePage.js:177
 msgid "Taskbar Thickness"
 msgstr "Tálca vastagsága"
 
-#: src/prefs/panelAppearancePage.js:214
+#: src/prefs/panelAppearancePage.js:215
 msgid ""
 "Not available with the Default GNOME Panel: set the Taskbar Thickness below "
 "and the window icons resize to fit"
@@ -2921,7 +2921,7 @@ msgstr ""
 "Az alapértelmezett GNOME panellel nem érhető el: állítsa be alább a tálca "
 "vastagságát, és az ablakikonok ahhoz igazodnak"
 
-#: src/prefs/panelAppearancePage.js:216
+#: src/prefs/panelAppearancePage.js:217
 msgid ""
 "Unavailable in Dynamic Panel Mode, which always matches the thickness to the "
 "icon size"
@@ -2929,7 +2929,7 @@ msgstr ""
 "Dinamikus panelmódban nem érhető el, mert az mindig az ikonmérethez igazítja "
 "a vastagságot"
 
-#: src/prefs/panelAppearancePage.js:220
+#: src/prefs/panelAppearancePage.js:221
 msgid ""
 "Unavailable in Dynamic Panel Mode: change the Icon Size to make the taskbar "
 "bigger"
@@ -2937,66 +2937,66 @@ msgstr ""
 "Dinamikus panelmódban nem érhető el: a tálca nagyításához módosítsa az "
 "ikonméretet"
 
-#: src/prefs/panelAppearancePage.js:258
+#: src/prefs/panelAppearancePage.js:259
 msgid "Choose the taskbar theme, colours, gradient, and text appearance"
 msgstr ""
 "Válassza ki a tálca témáját, színeit, színátmenetét és a szöveg megjelenését"
 
-#: src/prefs/panelAppearancePage.js:269
+#: src/prefs/panelAppearancePage.js:270
 msgid ""
 "Match the active GNOME Shell theme, independently of application colours"
 msgstr ""
 "Igazodás az aktív GNOME Shell témához, az alkalmazások színeitől függetlenül"
 
-#: src/prefs/panelAppearancePage.js:270
+#: src/prefs/panelAppearancePage.js:271
 msgid "Taskbar Theme"
 msgstr "Tálca témája"
 
-#: src/prefs/panelAppearancePage.js:276
+#: src/prefs/panelAppearancePage.js:277
 msgid "Control the taskbar background transparency"
 msgstr "A tálca hátterének átlátszóságának beállítása"
 
-#: src/prefs/panelAppearancePage.js:280
+#: src/prefs/panelAppearancePage.js:281
 msgid "Make the taskbar background transparent"
 msgstr "Tálca hátterének átlátszóvá tétele"
 
-#: src/prefs/panelAppearancePage.js:281
+#: src/prefs/panelAppearancePage.js:282
 msgid "Dynamic Transparency Options"
 msgstr "A dinamikus átlátszóság beállításai"
 
-#: src/prefs/panelAppearancePage.js:293
+#: src/prefs/panelAppearancePage.js:294
 msgid "Blur the taskbar background without Blur My Shell"
 msgstr "A tálca hátterének elmosása a Blur My Shell nélkül"
 
-#: src/prefs/panelAppearancePage.js:308
+#: src/prefs/panelAppearancePage.js:309
 msgid "Custom Taskbar Color"
 msgstr "Egyéni tálcaszín"
 
-#: src/prefs/panelAppearancePage.js:309
+#: src/prefs/panelAppearancePage.js:310
 msgid "Taskbar Color"
 msgstr "Tálca színe"
 
-#: src/prefs/panelAppearancePage.js:310
+#: src/prefs/panelAppearancePage.js:311
 msgid "Use Taskbar Gradient"
 msgstr "Színátmenet használata a tálcán"
 
-#: src/prefs/panelAppearancePage.js:311
+#: src/prefs/panelAppearancePage.js:312
 msgid "Blend the taskbar color with a second color"
 msgstr "A tálca színének keverése egy második színnel"
 
-#: src/prefs/panelAppearancePage.js:312
+#: src/prefs/panelAppearancePage.js:313
 msgid "Taskbar Gradient Color"
 msgstr "A tálca színátmenetének színe"
 
-#: src/prefs/panelAppearancePage.js:313
+#: src/prefs/panelAppearancePage.js:314
 msgid "Taskbar Gradient Direction"
 msgstr "A tálca színátmenetének iránya"
 
-#: src/prefs/panelAppearancePage.js:314
+#: src/prefs/panelAppearancePage.js:315
 msgid "Taskbar Text Color"
 msgstr "Tálca szövegszíne"
 
-#: src/prefs/panelAppearancePage.js:315
+#: src/prefs/panelAppearancePage.js:316
 msgid ""
 "White text uses the dark taskbar theme; black text uses the light taskbar "
 "theme"
@@ -3004,7 +3004,7 @@ msgstr ""
 "A fehér szöveg a sötét tálcatémát, a fekete szöveg a világos tálcatémát "
 "használja"
 
-#: src/prefs/panelAppearancePage.js:336
+#: src/prefs/panelAppearancePage.js:337
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr "Vékony szegély megjelenítése a munkaterület felőli tálcaszélen"
 
@@ -3386,7 +3386,7 @@ msgstr "Középső doboz"
 msgid "Right Box"
 msgstr "Jobb doboz"
 
-#: src/prefs/panelItemsPage.js:304 src/prefs/startButtonDialog.js:41
+#: src/prefs/panelItemsPage.js:304 src/prefs/startButtonDialog.js:42
 #: src/prefs/startMenuPage.js:59 src/prefs/taskbarBehaviorGroup.js:203
 msgid "Start Button"
 msgstr "Start gomb"
@@ -3553,11 +3553,11 @@ msgstr ""
 msgid "Match Thickness to Icon Size"
 msgstr "Vastagság igazítása az ikonmérethez"
 
-#: src/prefs/preferencesDialogs.js:22
+#: src/prefs/preferencesDialogs.js:27
 msgid "Reset all settings?"
 msgstr "Visszaállít minden beállítást?"
 
-#: src/prefs/preferencesDialogs.js:24
+#: src/prefs/preferencesDialogs.js:29
 msgid ""
 "This will restore taskbar and Start Menu settings. Pinned taskbar apps, "
 "taskbar folders and Start Menu items, including folders and their order, "
@@ -3567,47 +3567,39 @@ msgstr ""
 "tálcaalkalmazások, a tálcamappák és a Start menü elemei, beleértve a "
 "mappákat és azok sorrendjét is, megmaradnak."
 
-#: src/prefs/preferencesDialogs.js:27 src/prefs/preferencesDialogs.js:144
+#: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:180
 #: src/prefs/startIconChooser.js:122
 msgid "Cancel"
 msgstr "Mégse"
 
-#: src/prefs/preferencesDialogs.js:82
+#: src/prefs/preferencesDialogs.js:87
 msgid "Restore the default settings"
 msgstr "Az alapértelmezett beállítások visszaállítása"
 
-#: src/prefs/preferencesDialogs.js:87
+#: src/prefs/preferencesDialogs.js:92
 msgid "Reset All Settings"
 msgstr "Minden beállítás visszaállítása"
 
-#: src/prefs/preferencesDialogs.js:88
+#: src/prefs/preferencesDialogs.js:93
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Alapértelmezések visszaállítása a rögzített tálcaalkalmazások vagy Start "
 "menü-elemek módosítása nélkül"
 
-#: src/prefs/preferencesDialogs.js:91 src/prefs/preferencesDialogs.js:120
+#: src/prefs/preferencesDialogs.js:96 src/prefs/preferencesDialogs.js:160
 msgid "Reset…"
 msgstr "Visszaállítás…"
 
-#: src/prefs/preferencesDialogs.js:130
+#: src/prefs/preferencesDialogs.js:131
 msgid "Reset the colors and styles of the light theme"
 msgstr "A világos téma színeinek és stílusainak visszaállítása"
 
-#: src/prefs/preferencesDialogs.js:131
-msgid "Reset the colors and styles of the dark theme"
-msgstr "A sötét téma színeinek és stílusainak visszaállítása"
-
-#: src/prefs/preferencesDialogs.js:139
+#: src/prefs/preferencesDialogs.js:132
 msgid "Reset the light theme?"
 msgstr "Visszaállítja a világos témát?"
 
-#: src/prefs/preferencesDialogs.js:139
-msgid "Reset the dark theme?"
-msgstr "Visszaállítja a sötét témát?"
-
-#: src/prefs/preferencesDialogs.js:141
+#: src/prefs/preferencesDialogs.js:133
 msgid ""
 "The colors and styles of the light theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The dark theme and all other "
@@ -3617,7 +3609,15 @@ msgstr ""
 "Dockon, valamint a menükben és a felugró ablakokban. A sötét téma és minden "
 "más beállítás megmarad."
 
-#: src/prefs/preferencesDialogs.js:142
+#: src/prefs/preferencesDialogs.js:135
+msgid "Reset the colors and styles of the dark theme"
+msgstr "A sötét téma színeinek és stílusainak visszaállítása"
+
+#: src/prefs/preferencesDialogs.js:136
+msgid "Reset the dark theme?"
+msgstr "Visszaállítja a sötét témát?"
+
+#: src/prefs/preferencesDialogs.js:137
 msgid ""
 "The colors and styles of the dark theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The light theme and all other "
@@ -3627,32 +3627,72 @@ msgstr ""
 "Dockon, valamint a menükben és a felugró ablakokban. A világos téma és "
 "minden más beállítás megmarad."
 
-#: src/prefs/preferencesDialogs.js:158
+#: src/prefs/preferencesDialogs.js:141
+msgid ""
+"Reset the colors and styles of the light theme of the taskbar and the dark "
+"theme of the Dock"
+msgstr ""
+"A tálca világos témája és a Dock sötét témája színeinek és stílusainak "
+"visszaállítása"
+
+#: src/prefs/preferencesDialogs.js:142 src/prefs/preferencesDialogs.js:146
+msgid "Reset the themes of the taskbar and the Dock?"
+msgstr "Visszaállítja a tálca és a Dock témáit?"
+
+#: src/prefs/preferencesDialogs.js:143
+msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"All other values and settings are kept."
+msgstr ""
+"A tálca világos témájának és a Dock sötét témájának színei és stílusai "
+"visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
+"ablakokkal együtt. Minden más érték és beállítás megmarad."
+
+#: src/prefs/preferencesDialogs.js:145
+msgid ""
+"Reset the colors and styles of the dark theme of the taskbar and the light "
+"theme of the Dock"
+msgstr ""
+"A tálca sötét témája és a Dock világos témája színeinek és stílusainak "
+"visszaállítása"
+
+#: src/prefs/preferencesDialogs.js:147
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"All other values and settings are kept."
+msgstr ""
+"A tálca sötét témájának és a Dock világos témájának színei és stílusai "
+"visszaállnak az alapértékekre, az általuk megjelenített menükkel és felugró "
+"ablakokkal együtt. Minden más érték és beállítás megmarad."
+
+#: src/prefs/preferencesDialogs.js:194
 msgid "Set Custom Shortcut"
 msgstr "Egyéni gyorsbillentyű beállítása"
 
-#: src/prefs/preferencesDialogs.js:171
+#: src/prefs/preferencesDialogs.js:207
 msgid "Press a keyboard shortcut"
 msgstr "Nyomjon meg egy gyorsbillentyűt"
 
-#: src/prefs/preferencesDialogs.js:172
+#: src/prefs/preferencesDialogs.js:208
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr ""
 "Nyomja meg a Backspace-t a törléshez, vagy az Escape-et a megszakításhoz."
 
-#: src/prefs/preferencesDialogs.js:212
+#: src/prefs/preferencesDialogs.js:248
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "A gyorsbillentyűhöz módosítóbillentyű szükséges. Próbáljon egy másik "
 "gyorsbillentyűt."
 
-#: src/prefs/preferencesDialogs.js:226
+#: src/prefs/preferencesDialogs.js:262
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr ""
 "Ez a gyorsbillentyű már használatban van. Nyomjon meg egy másik "
 "gyorsbillentyűt."
 
-#: src/prefs/preferencesDialogs.js:241
+#: src/prefs/preferencesDialogs.js:277
 msgid "Choose a Folder"
 msgstr "Mappa kiválasztása"
 
@@ -4007,52 +4047,52 @@ msgstr "Egyéni szín használata az Asztal megjelenítése elválasztójához"
 msgid "Separator Color"
 msgstr "Elválasztó színe"
 
-#: src/prefs/startButtonDialog.js:28 src/prefs/startMenuPage.js:63
+#: src/prefs/startButtonDialog.js:29 src/prefs/startMenuPage.js:63
 msgid "Start Button Options"
 msgstr "Start gomb beállításai"
 
-#: src/prefs/startButtonDialog.js:50
+#: src/prefs/startButtonDialog.js:52
 msgid "Alignment and Menu"
 msgstr "Igazítás és menü"
 
-#: src/prefs/startButtonDialog.js:55 src/prefs/startMenuPage.js:122
+#: src/prefs/startButtonDialog.js:57 src/prefs/startMenuPage.js:122
 msgid "Follow Application Alignment"
 msgstr "Alkalmazások igazításának követése"
 
-#: src/prefs/startButtonDialog.js:56 src/prefs/startMenuPage.js:123
+#: src/prefs/startButtonDialog.js:58 src/prefs/startMenuPage.js:123
 msgid "Move the Start button with the application icons"
 msgstr "A Start gomb mozgatása az alkalmazásikonokkal együtt"
 
-#: src/prefs/startButtonDialog.js:63 src/prefs/startMenuPage.js:355
+#: src/prefs/startButtonDialog.js:65 src/prefs/startMenuPage.js:355
 msgid "Replace the GNOME app grid with an Eleven-style menu"
 msgstr "A GNOME alkalmazásrács lecserélése Windows 11 stílusú menüre"
 
-#: src/prefs/startButtonDialog.js:85 src/prefs/startMenuPage.js:381
+#: src/prefs/startButtonDialog.js:87 src/prefs/startMenuPage.js:381
 #: src/prefs/startMenuAppearanceGroup.js:15
 msgid "Start Menu Appearance"
 msgstr "Start menü megjelenése"
 
-#: src/prefs/startButtonDialog.js:86
+#: src/prefs/startButtonDialog.js:88
 msgid "Background, border and blur of the Start menu and Spotlight"
 msgstr "A Start menü és a Spotlight háttere, szegélye és elmosása"
 
-#: src/prefs/startButtonDialog.js:90
+#: src/prefs/startButtonDialog.js:92
 msgid "Give the Start menu its own background, border and blur"
 msgstr "Saját háttér, szegély és elmosás beállítása a Start menühöz"
 
-#: src/prefs/startButtonDialog.js:91
+#: src/prefs/startButtonDialog.js:93
 msgid "How see-through the Start menu is"
 msgstr "Mennyire átlátszó a Start menü"
 
-#: src/prefs/startButtonDialog.js:92
+#: src/prefs/startButtonDialog.js:94
 msgid "How see-through the Start menu border is"
 msgstr "Mennyire átlátszó a Start menü szegélye"
 
-#: src/prefs/startButtonDialog.js:93
+#: src/prefs/startButtonDialog.js:95
 msgid "Blur the content behind the Start menu"
 msgstr "A Start menü mögötti tartalom elmosása"
 
-#: src/prefs/startButtonDialog.js:94
+#: src/prefs/startButtonDialog.js:96
 msgid "Choose what is blurred behind the Start menu"
 msgstr "Válassza ki, mi legyen elmosva a Start menü mögött"
 

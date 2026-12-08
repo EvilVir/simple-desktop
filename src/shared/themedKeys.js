@@ -81,6 +81,25 @@ function panelColorBlock(prefix) {
     };
 }
 
+const WINDOW_PREVIEW_HIGHLIGHT_BLOCK = {keys: [
+    'window-preview-highlight-custom-enabled',
+    'window-preview-highlight-color',
+    'window-preview-highlight-gradient-enabled',
+    'window-preview-highlight-gradient-color',
+    'window-preview-highlight-gradient-direction',
+    'window-preview-highlight-transparency',
+]};
+
+const FOLDER_ICON_BLOCK = {keys: [
+    'app-folder-icon-background-color',
+    'app-folder-icon-background-transparency',
+    'app-folder-icon-gradient-enabled',
+    'app-folder-icon-gradient-color',
+    'app-folder-icon-gradient-direction',
+    'app-folder-icon-border-color',
+    'app-folder-icon-border-transparency',
+]};
+
 // The keys whose light sibling is the key name followed by -light, grouped
 // by the part of a surface they draw together. Before the siblings existed
 // one value was drawn in both themes. The triggers are shared keys that
@@ -93,23 +112,8 @@ const SIBLING_BLOCKS = Object.freeze([
         'show-desktop-button-custom-line-color-enabled',
         'show-desktop-button-custom-line-color',
     ]},
-    {keys: [
-        'window-preview-highlight-custom-enabled',
-        'window-preview-highlight-color',
-        'window-preview-highlight-gradient-enabled',
-        'window-preview-highlight-gradient-color',
-        'window-preview-highlight-gradient-direction',
-        'window-preview-highlight-transparency',
-    ]},
-    {keys: [
-        'app-folder-icon-background-color',
-        'app-folder-icon-background-transparency',
-        'app-folder-icon-gradient-enabled',
-        'app-folder-icon-gradient-color',
-        'app-folder-icon-gradient-direction',
-        'app-folder-icon-border-color',
-        'app-folder-icon-border-transparency',
-    ]},
+    WINDOW_PREVIEW_HIGHLIGHT_BLOCK,
+    FOLDER_ICON_BLOCK,
     panelColorBlock(''),
     panelColorBlock('dock-'),
 ].map(({keys, triggers = []}) => Object.freeze({keys, triggers})));
@@ -142,6 +146,36 @@ export function isThemedKey(key) {
 // Every key that holds a value of the theme.
 export function themedSettingKeys(light) {
     return [...(light ? DARK_TO_LIGHT.values() : DARK_TO_LIGHT.keys())];
+}
+
+// The Dock sections of the preferences show the keys of the Dock and these
+// shared keys. The taskbar sections show every key but those of the Dock.
+const DOCK_SECTION_SHARED_KEYS = new Set([
+    ...POPUP_FIELDS.map(field => `popup-dark-${field}`),
+    ...[
+        ...[
+            POPUP_STYLE_SCOPES.folderPopup,
+            POPUP_STYLE_SCOPES.preview,
+            POPUP_STYLE_SCOPES.startMenu,
+        ].flatMap(scopeBlocks),
+        ...applicationBlocks(''),
+        WINDOW_PREVIEW_HIGHLIGHT_BLOCK,
+        FOLDER_ICON_BLOCK,
+    ].flatMap(block => block.keys),
+]);
+
+const PANEL_COLOR_KEYS = new Set(['', 'dock-'].flatMap(prefix => panelColorBlock(prefix).keys));
+
+const START_MENU_KEYS = new Set(scopeBlocks(POPUP_STYLE_SCOPES.startMenu).flatMap(block => block.keys));
+
+// The dark keys whose values the taskbar or the Dock sections of the
+// preferences show, each with how its theme is chosen there: a custom panel
+// color by the text color chosen with it, and the Start menu style by the
+// Start menu theme.
+export function themedSectionKeys(dock) {
+    return themedSettingKeys(false)
+        .filter(key => key.startsWith('dock-') ? dock : !dock || DOCK_SECTION_SHARED_KEYS.has(key))
+        .map(key => ({key, textColor: PANEL_COLOR_KEYS.has(key), startMenu: START_MENU_KEYS.has(key)}));
 }
 
 // The keys with the keys of both themes, for lists of change signals.

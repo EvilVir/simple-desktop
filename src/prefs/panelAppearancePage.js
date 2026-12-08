@@ -40,6 +40,7 @@ export function addPanelAppearancePage({
     appearancePage,
     settings,
     themedSettings,
+    dockThemedSettings,
     customColorSettings,
     connectSettings,
     createSettings,
@@ -315,7 +316,7 @@ export function addPanelAppearancePage({
         textColorSubtitle: _('White text uses the dark taskbar theme; black text uses the light taskbar theme'),
         onChanged: () => updateCustomPanelColorControls(),
     });
-    addThemeResetRow(themeGroup, themedSettings, connectSettings, createSettings);
+    addThemeResetRow(themeGroup, themedSettings, dockThemedSettings, connectSettings, createSettings);
     const updateCustomPanelColorControls = () =>
         customColor.sync(!windowsXpEnabled(), panelBlurBlocksAppearance(), blockedText);
     const syncPanelThemeControls = () => {
