@@ -83,7 +83,13 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             description: _('Background, border and blur of the Start menu and Spotlight'),
         });
         addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
-            POPUP_STYLE_SCOPES.startMenu, {subject: _('the Start menu')});
+            POPUP_STYLE_SCOPES.startMenu, {
+                override: _('Give the Start menu its own background, border and blur'),
+                transparency: _('How see-through the Start menu is'),
+                borderTransparency: _('How see-through the Start menu border is'),
+                blur: _('Blur the content behind the Start menu'),
+                blurMode: _('Choose what is blurred behind the Start menu'),
+            });
     }
 
     _resetKeys() {

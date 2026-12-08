@@ -133,12 +133,13 @@ export function addPopupAppearanceGroup(appearancePage, settings, connectSetting
     return syncBlur;
 }
 
-// The subject names the popup in the subtitles, such as 'the folder popup'.
-export function addPopupStyleOverrideRows(group, settings, connectSettings, scope, {subject}) {
-    const named = text => text.replace('%s', subject);
+// The subtitles are whole sentences naming the popup, so that translations
+// can inflect its name: override, transparency, borderTransparency, blur and
+// blurMode.
+export function addPopupStyleOverrideRows(group, settings, connectSettings, scope, subtitles) {
     const {expander: override, rows} = addExpander(group, settings, connectSettings, {
         title: _('Override Menus and Popups Style'),
-        subtitle: named(_('Give %s its own background, border and blur')),
+        subtitle: subtitles.override,
         key: `${scope}-style-override`,
     });
     const {rows: customColorRows} = addExpander(rows, settings, connectSettings, {
@@ -154,7 +155,7 @@ export function addPopupStyleOverrideRows(group, settings, connectSettings, scop
     addTransparencyRow(rows, settings, connectSettings, {
         key: `${scope}-transparency`,
         title: _('Background Transparency'),
-        subtitle: named(_('How see-through %s is')),
+        subtitle: subtitles.transparency,
     });
     const {rows: customBorderRows} = addExpander(rows, settings, connectSettings, {
         title: _('Custom Border Color'),
@@ -168,16 +169,16 @@ export function addPopupStyleOverrideRows(group, settings, connectSettings, scop
     addTransparencyRow(customBorderRows, settings, connectSettings, {
         key: `${scope}-border-transparency`,
         title: _('Border Transparency'),
-        subtitle: named(_('How see-through the border of %s is')),
+        subtitle: subtitles.borderTransparency,
     });
     const {rows: blurRows} = addExpander(rows, settings, connectSettings, {
         title: _('Blur'),
-        subtitle: named(_('Blur the content behind %s')),
+        subtitle: subtitles.blur,
         key: `${scope}-blur-enabled`,
     });
     addBlurRows(blurRows, settings, connectSettings, {
         prefix: scope,
-        modeSubtitle: named(_('Choose what is blurred behind %s')),
+        modeSubtitle: subtitles.blurMode,
     });
     return override;
 }

@@ -549,7 +549,13 @@ export function addApplicationFoldersPage({window, page, settings, connectSettin
         title: _('Popup Appearance'),
     });
     addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
-        POPUP_STYLE_SCOPES.folderPopup, {subject: _('the folder popup')});
+        POPUP_STYLE_SCOPES.folderPopup, {
+            override: _('Give the folder popup its own background, border and blur'),
+            transparency: _('How see-through the folder popup is'),
+            borderTransparency: _('How see-through the folder popup border is'),
+            blur: _('Blur the content behind the folder popup'),
+            blurMode: _('Choose what is blurred behind the folder popup'),
+        });
     appearanceGroup.add(createSwitchRow(settings, {
         key: 'app-folder-popup-highlight-enabled',
         title: _('Highlight Items'),
