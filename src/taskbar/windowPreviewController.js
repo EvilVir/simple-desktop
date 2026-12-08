@@ -96,7 +96,7 @@ export class WindowPreviewController {
         this._mediaStrips = [];
         this._volumeStrip = null;
         this._mediaWatcher = null;
-        this._closingPreviewMenus = new Set();
+        this._closingPreviewMenus = new Map();
         this._peekController = new WindowPeekController(settings, () => Boolean(this._previewItem));
         this._tooltipController = new TaskbarTooltipController({
             settings,
@@ -192,7 +192,7 @@ export class WindowPreviewController {
         this._tooltipController.destroy();
         this._tooltipController = null;
 
-        const closingMenus = [...this._closingPreviewMenus];
+        const closingMenus = [...this._closingPreviewMenus.keys()];
         this._closingPreviewMenus.clear();
         for (const menu of closingMenus)
             this._destroyPreviewMenu(menu);
@@ -226,6 +226,14 @@ export class WindowPreviewController {
             this.hideTooltip();
         if (this._previewItem === item)
             this.hide();
+        // A closing preview goes with its item, while the taskbar that made
+        // its copy of the icon draggable is still there to release the copy.
+        for (const [menu, owner] of [...this._closingPreviewMenus]) {
+            if (owner !== item)
+                continue;
+            this._closingPreviewMenus.delete(menu);
+            this._destroyPreviewMenu(menu);
+        }
     }
 
     destroyButton(button) {
@@ -563,7 +571,7 @@ export class WindowPreviewController {
             return;
         }
 
-        this._closingPreviewMenus.add(menu);
+        this._closingPreviewMenus.set(menu, item);
         menu.connect('menu-closed', () => {
             if (this._closingPreviewMenus.delete(menu))
                 this._destroyPreviewMenu(menu);
