@@ -7,8 +7,9 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {clockPatternHasSeconds, formatClockPattern} from '../shared/clockFormat.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
-import {windowsClockEnabled} from '../shared/panelModeSettings.js';
+import {customClockEnabled, windowsClockEnabled} from '../shared/panelModeSettings.js';
 
 const DIGITS = '0123456789';
 const CLOCK_LAYOUT_CLASS = 'simple-taskbar-clock-layout';
@@ -20,8 +21,14 @@ const WINDOWS_DATE_FORMATS = {
 const GNOME_DATE_FORMAT = '%b %-e';
 const WINDOWS_STACKED_FONT = 'size="9.75pt" weight="500" font_features="tnum"';
 const WINDOWS_SINGLE_LINE_FONT = 'size="10.5pt" weight="600" font_features="tnum"';
+const TABULAR_FONT = 'font_features="tnum"';
 const TIME_PART_SEPARATOR_ATTRIBUTES = 'size="small" line_height="0.5"';
 const TIME_PART_SEPARATOR_TEXT = '‥';
+const PANGO_FONT_STYLES = new Map([
+    [Pango.Style.NORMAL, 'normal'],
+    [Pango.Style.OBLIQUE, 'oblique'],
+    [Pango.Style.ITALIC, 'italic'],
+]);
 
 function isMarkupLine(line) {
     return line.includes('<');
@@ -30,6 +37,29 @@ function isMarkupLine(line) {
 function clockLayoutMarkup({lines, font}) {
     const text = lines.join('\n');
     return font ? `<span ${font}>${text}</span>` : text;
+}
+
+function fontDescriptionStyle(fontName) {
+    const font = Pango.FontDescription.from_string(fontName);
+    const fields = font.get_set_fields();
+    const declarations = [];
+    if (fields & Pango.FontMask.FAMILY) {
+        const families = font.get_family().split(',')
+            .map(family => family.trim())
+            .filter(family => family)
+            .map(family => `"${family.replace(/["\\]/g, '\\$&')}"`);
+        if (families.length > 0)
+            declarations.push(`font-family: ${families.join(', ')};`);
+    }
+    if (fields & Pango.FontMask.WEIGHT)
+        declarations.push(`font-weight: ${font.get_weight()};`);
+    if (fields & Pango.FontMask.STYLE)
+        declarations.push(`font-style: ${PANGO_FONT_STYLES.get(font.get_style())};`);
+    if (fields & Pango.FontMask.SIZE && font.get_size() > 0) {
+        const unit = font.get_size_is_absolute() ? 'px' : 'pt';
+        declarations.push(`font-size: ${font.get_size() / Pango.SCALE}${unit};`);
+    }
+    return declarations.join(' ');
 }
 
 function verticalFrame(widget) {
@@ -57,12 +87,18 @@ export class PanelClockController {
         this._originalUseMarkup = null;
         this._originalLabelXExpand = null;
         this._originalTextXAlign = null;
+        this._originalClipToAllocation = null;
+        this._originalStyle = null;
+        this._appliedFontStyle = '';
+        this._originalForceSeconds = null;
         this._formatted = false;
         this._vertical = null;
         this._clockAfterUpdateId = 0;
     }
 
     enable() {
+        this._originalStyle = this._dateMenu._clockDisplay.get_style();
+        this._originalForceSeconds = this._dateMenu._clock.force_seconds;
         this._dateMenu._clock.connectObject(
             'notify::clock', () => this.sync(),
             this
@@ -77,6 +113,9 @@ export class PanelClockController {
             'changed::default-gnome-panel', () => this.sync(),
             'changed::windows-xp-theme-enabled', () => this.sync(),
             'changed::clock-date-order', () => this.sync(),
+            'changed::clock-custom-format', () => this.sync(),
+            'changed::clock-custom-font-enabled', () => this.sync(),
+            'changed::clock-custom-font', () => this.sync(),
             this
         );
         this._syncPanelPosition();
@@ -90,6 +129,10 @@ export class PanelClockController {
         this._dateMenu._clock.disconnectObject(this);
         this._desktopSettings.disconnectObject(this);
         this._settings.disconnectObject(this);
+        if (this._dateMenu._clock.force_seconds !== this._originalForceSeconds)
+            this._dateMenu._clock.force_seconds = this._originalForceSeconds;
+        if (this._appliedFontStyle)
+            this._dateMenu._clockDisplay.set_style(this._originalStyle);
         if (this._formatted)
             this._restoreClockText();
         this._desktopSettings = null;
@@ -99,6 +142,8 @@ export class PanelClockController {
     }
 
     sync() {
+        this._syncForceSeconds();
+        this._syncFont();
         const clockLayout = this._chooseClockLayout();
         if (!clockLayout) {
             if (this._formatted)
@@ -107,22 +152,68 @@ export class PanelClockController {
         }
 
         const clockDisplay = this._dateMenu._clockDisplay;
+        const clockText = clockDisplay.clutter_text;
         if (!this._formatted) {
-            this._originalUseMarkup = clockDisplay.clutter_text.get_use_markup();
+            this._originalUseMarkup = clockText.get_use_markup();
             this._originalLabelXExpand = clockDisplay.x_expand;
-            this._originalTextXAlign = clockDisplay.clutter_text.x_align;
+            this._originalTextXAlign = clockText.x_align;
+            this._originalClipToAllocation = clockDisplay.clip_to_allocation;
         }
         this._formatted = true;
-        if (panelIsVertical(this._settings)) {
+        const vertical = panelIsVertical(this._settings);
+        if (vertical) {
             clockDisplay.x_expand = true;
-            clockDisplay.clutter_text.x_align = Clutter.ActorAlign.CENTER;
+            clockText.x_align = Clutter.ActorAlign.CENTER;
         }
+        // Custom text has no fitted layouts, so keep tall text inside a
+        // horizontal panel.
+        clockDisplay.clip_to_allocation =
+            clockLayout.custom === true && !vertical ||
+            this._originalClipToAllocation;
         clockDisplay.add_style_class_name(CLOCK_LAYOUT_CLASS);
         clockDisplay.clutter_text.set_text(clockLayoutMarkup(clockLayout));
         clockDisplay.clutter_text.set_use_markup(true);
     }
 
+    _syncForceSeconds() {
+        const clock = this._dateMenu._clock;
+        const forceSeconds = this._originalForceSeconds ||
+            customClockEnabled(this._settings) &&
+            clockPatternHasSeconds(this._settings.get_string('clock-custom-format'));
+        if (clock.force_seconds !== forceSeconds)
+            clock.force_seconds = forceSeconds;
+    }
+
+    _customFontStyle() {
+        if (this._settings.get_boolean('windows-xp-theme-enabled') ||
+            !this._settings.get_boolean('clock-custom-font-enabled'))
+            return '';
+
+        return fontDescriptionStyle(this._settings.get_string('clock-custom-font'));
+    }
+
+    _syncFont() {
+        const fontStyle = this._customFontStyle();
+        if (fontStyle === this._appliedFontStyle)
+            return;
+
+        // PanelButtonPaddingController keeps its padding on top of any
+        // style set here, so only set it when the font changes.
+        this._appliedFontStyle = fontStyle;
+        const clockDisplay = this._dateMenu._clockDisplay;
+        clockDisplay.set_style(fontStyle || this._originalStyle);
+        // The fit checks measure a copy of the label's layout, so the new
+        // font has to reach it before the next measurement.
+        if (clockDisplay.get_stage())
+            clockDisplay.ensure_style();
+    }
+
     _chooseClockLayout() {
+        const customLayout = customClockEnabled(this._settings)
+            ? this._customClockLayout() : null;
+        if (customLayout)
+            return customLayout;
+
         const vertical = panelIsVertical(this._settings);
         const windows = windowsClockEnabled(this._settings);
         if (!vertical && !windows)
@@ -131,6 +222,47 @@ export class PanelClockController {
         const clockLayouts = this._clockLayouts(windows, vertical);
         return clockLayouts.find(candidate => this._clockLayoutFits(candidate)) ??
             (vertical ? clockLayouts.at(-1) : null);
+    }
+
+    _customClockLayout() {
+        const now = GLib.DateTime.new_now(this._dateMenu._clock.timezone);
+        const text = formatClockPattern(now, this._settings.get_string('clock-custom-format'));
+        if (!text)
+            return null;
+
+        const lines = text.split('\n').map(line => GLib.markup_escape_text(line, -1));
+        return {
+            lines: panelIsVertical(this._settings) ? this._wrapLines(lines) : lines,
+            font: TABULAR_FONT,
+            custom: true,
+        };
+    }
+
+    // The panel button asks its child for an unconstrained height, so text
+    // wrapped by the label itself would not get the room it needs. Break
+    // the lines here instead, at the width of a vertical panel.
+    _wrapLines(lines) {
+        const width = this._getPanelThickness() - this._clockTextInset();
+        if (width <= 0)
+            return lines;
+
+        const layout = this._measureLayout();
+        layout.set_width(width * Pango.SCALE);
+        layout.set_wrap(Pango.WrapMode.WORD_CHAR);
+        const encoder = new TextEncoder();
+        const decoder = new TextDecoder();
+        return lines.flatMap(line => {
+            layout.set_attributes(null);
+            layout.set_markup(clockLayoutMarkup({lines: [line], font: TABULAR_FONT}), -1);
+            const bytes = encoder.encode(layout.get_text());
+            return layout.get_lines_readonly().map(layoutLine => GLib.markup_escape_text(
+                decoder.decode(bytes.subarray(
+                    layoutLine.start_index,
+                    layoutLine.start_index + layoutLine.length
+                )),
+                -1
+            ));
+        });
     }
 
     _clockLayouts(windows, vertical) {
@@ -154,8 +286,14 @@ export class PanelClockController {
         if (weekday)
             details.push(weekday);
 
-        const stackedFont = windows ? WINDOWS_STACKED_FONT : '';
-        const singleLineFont = windows ? WINDOWS_SINGLE_LINE_FONT : '';
+        // A custom font sets its own size and weight.
+        const customFont = this._customFontStyle() !== '';
+        const stackedFont = windows
+            ? customFont ? TABULAR_FONT : WINDOWS_STACKED_FONT
+            : '';
+        const singleLineFont = windows
+            ? customFont ? TABULAR_FONT : WINDOWS_SINGLE_LINE_FONT
+            : '';
         const clockLayouts = [
             ...details.flatMap(detail => [
                 {lines: [time, detail], font: stackedFont},
@@ -296,6 +434,7 @@ export class PanelClockController {
         clockDisplay.remove_style_class_name(CLOCK_LAYOUT_CLASS);
         clockDisplay.x_expand = this._originalLabelXExpand;
         clockDisplay.clutter_text.x_align = this._originalTextXAlign;
+        clockDisplay.clip_to_allocation = this._originalClipToAllocation;
         clockDisplay.clutter_text.set_use_markup(this._originalUseMarkup);
         clockDisplay.clutter_text.set_text(this._dateMenu._clock.clock);
         this._formatted = false;

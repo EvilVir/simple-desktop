@@ -17,6 +17,7 @@
       <choices>
         <choice value="gnome"/>
         <choice value="windows"/>
+        <choice value="custom"/>
       </choices>
       <default>'gnome'</default>
       <summary>Default panel: Show the time above the date when the panel has room</summary>

@@ -1322,6 +1322,7 @@
       <choices>
         <choice value="gnome"/>
         <choice value="windows"/>
+        <choice value="custom"/>
       </choices>
       <default>'windows'</default>
       <summary>Show the time above the date when the taskbar has room</summary>
@@ -1334,6 +1335,20 @@
       </choices>
       <default>'day-month-year'</default>
       <summary>Date order in the Windows-style clock</summary>
+    </key>
+    <key name="clock-custom-format" type="s">
+      <default>'%R\\n%x'</default>
+      <summary>Pattern of the custom clock style</summary>
+      <description>GLib date and time codes such as %H:%M or %x. Type \n for a new line and \t for a tab; spaces are kept.</description>
+    </key>
+    <key name="clock-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom font for the taskbar clock</summary>
+    </key>
+    <key name="clock-custom-font" type="s">
+      <default>''</default>
+      <summary>Font of the taskbar clock</summary>
+      <description>Pango font description with the family, style and size</description>
     </key>
     <key name="windows-start-menu-enabled" type="b">
       <default>true</default>
