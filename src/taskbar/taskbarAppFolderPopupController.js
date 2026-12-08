@@ -2,7 +2,6 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
 import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
@@ -20,8 +19,8 @@ import {
     restingStagePosition,
 } from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
+import {SURFACE_KEYS, resolveSurface, surfaceCss} from '../shared/surfaceStyle.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
-import {gradientBackgroundStyle} from '../panel/panelBackgroundStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
@@ -62,8 +61,6 @@ const ZOOM_SCALE = 0.86;
 const POP_SCALE = 0.6;
 const SLIDE_DISTANCE = 24;
 const HOVER_CLOSE_DELAY = 300;
-const DARK_GRADIENT = ['42, 42, 47', '30, 30, 34'];
-const LIGHT_GRADIENT = ['249, 250, 253', '230, 234, 242'];
 
 export class TaskbarAppFolderPopupController {
     constructor({settings, taskbarController, getPreviewController}) {
@@ -785,84 +782,15 @@ export class TaskbarAppFolderPopupController {
                 ? 'simple-taskbar-app-folder-popup-light'
                 : 'simple-taskbar-app-folder-popup-dark'
         );
-        surface.content.set_style(
-            this._backgroundStyle(light) + this._borderStyle()
-        );
-    }
-
-    _backgroundStyle(light) {
-        const opacity = 1 - Math.clamp(
-            this._settings.get_int('app-folder-popup-transparency'),
-            0,
-            100
-        ) / 100;
-        if (this._settings.get_boolean(
-            'app-folder-popup-custom-color-enabled'
-        )) {
-            const [parsed, color] = Cogl.Color.from_string(
-                this._settings.get_string('app-folder-popup-color')
-            );
-            if (parsed) {
-                const rgba = value => {
-                    const alpha = value.alpha / 255 * opacity;
-                    return `rgba(${value.red}, ${value.green}, ` +
-                        `${value.blue}, ${alpha.toFixed(3)})`;
-                };
-                const [gradientParsed, gradientColor] = Cogl.Color.from_string(
-                    this._settings.get_string('app-folder-popup-gradient-color')
-                );
-                if (gradientParsed && this._settings.get_boolean(
-                    'app-folder-popup-gradient-enabled'
-                )) {
-                    return gradientBackgroundStyle(
-                        this._settings.get_string(
-                            'app-folder-popup-gradient-direction'
-                        ),
-                        rgba(color),
-                        rgba(gradientColor)
-                    );
-                }
-
-                return `background-color: ${rgba(color)};`;
-            }
-        }
-
-        const [start, end] = light ? LIGHT_GRADIENT : DARK_GRADIENT;
-        return gradientBackgroundStyle(
-            'vertical',
-            `rgba(${start}, ${opacity.toFixed(3)})`,
-            `rgba(${end}, ${opacity.toFixed(3)})`
-        );
-    }
-
-    // Without a custom color the theme border from the stylesheet is kept.
-    _borderStyle() {
-        if (!this._settings.get_boolean(
-            'app-folder-popup-border-custom-color-enabled'
-        ))
-            return '';
-
-        const [parsed, color] = Cogl.Color.from_string(
-            this._settings.get_string('app-folder-popup-border-color')
-        );
-        if (!parsed)
-            return '';
-
-        const opacity = 1 - Math.clamp(
-            this._settings.get_int('app-folder-popup-border-transparency'),
-            0,
-            100
-        ) / 100;
-        const alpha = color.alpha / 255 * opacity;
-        return `border-color: rgba(${color.red}, ${color.green}, ` +
-            `${color.blue}, ${alpha.toFixed(3)});`;
+        // Without a custom border colour the stylesheet keeps the theme border.
+        surface.content.set_style(surfaceCss(
+            resolveSurface(this._settings, SURFACE_KEYS.folderPopup, {light})
+        ));
     }
 
     _syncBlur(surface) {
-        const radius = this._settings.get_int('app-folder-popup-blur-radius');
-        if (!this._settings.get_boolean('app-folder-popup-blur-enabled') ||
-            this._settings.get_int('app-folder-popup-transparency') <= 0 ||
-            radius <= 0) {
+        const {blur} = resolveSurface(this._settings, SURFACE_KEYS.folderPopup);
+        if (!blur.enabled) {
             this._destroyBlur(surface);
             return;
         }
@@ -875,8 +803,8 @@ export class TaskbarAppFolderPopupController {
             surface.blur.enable();
         }
         surface.blur.update({
-            mode: this._settings.get_string('app-folder-popup-blur-mode'),
-            radius,
+            mode: blur.mode,
+            radius: blur.radius,
         });
     }
 

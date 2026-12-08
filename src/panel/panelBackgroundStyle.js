@@ -1,33 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Cogl from 'gi://Cogl';
-
 import {preservePanelBlurRadiusStyle, syncPanelBlurCornerRadius} from '../integration/blurMyShellRuntime.js';
-import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
+import {FLAT_PANEL_SURFACE, SURFACE_KEYS, resolveSurface, surfaceCss} from '../shared/surfaceStyle.js';
 import {syncPanelBlurClasses} from './panelStyleClasses.js';
-import {dynamicTransparencyStyle, panelTransparencyOpacity} from './dynamicTransparency.js';
-
-export {gradientBackgroundStyle};
+import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 
 const DARK_BORDER_COLOR = '255, 255, 255';
 const LIGHT_BORDER_COLOR = '0, 0, 0';
 const BORDER_OPACITY = 0.20;
 const BORDER_WIDTHS = [1, 2];
 const PIXEL_EPSILON = 0.001;
-
-export function colorComponents(value) {
-    const [, color] = Cogl.Color.from_string(value);
-    return `${color.red}, ${color.green}, ${color.blue}`;
-}
-
-function panelBackgroundColor(settings, light) {
-    if (!settings.get_boolean('custom-panel-color-enabled'))
-        return light ? '224, 229, 238' : '24, 24, 27';
-
-    return colorComponents(settings.get_string('custom-panel-color'));
-}
 
 export function panelBorderWidth(scale) {
     return BORDER_WIDTHS.find(width =>
@@ -72,8 +56,6 @@ export function floatingBlurPanelStyle(settings, light, borderEnabled, radius) {
 export function panelBackgroundStyle(settings, light, borderEnabled,
     originalStyle = '', fullBorder = false, dynamicOpacity = null,
     transitionDuration = 0, borderWidth = 1) {
-    const opacity = dynamicOpacity ?? panelTransparencyOpacity(settings);
-    const background = panelBackgroundColor(settings, light);
     const borderStyle = panelBorderStyle(
         settings,
         light,
@@ -82,20 +64,11 @@ export function panelBackgroundStyle(settings, light, borderEnabled,
         false,
         borderWidth
     );
-    const gradientEnabled =
-        settings.get_boolean('custom-panel-color-enabled') &&
-        settings.get_boolean('custom-panel-gradient-enabled');
-    const backgroundStyle = gradientEnabled
-        ? gradientBackgroundStyle(
-            settings.get_string('custom-panel-gradient-direction'),
-            `rgba(${background}, ${opacity.toFixed(2)})`,
-            `rgba(${colorComponents(
-                settings.get_string('custom-panel-gradient-color')
-            )}, ${opacity.toFixed(2)})`,
-            ' !important'
-        )
-        : `background-color: rgba(${background}, ` +
-            `${opacity.toFixed(2)}) !important; `;
+    const backgroundStyle = surfaceCss(resolveSurface(settings, SURFACE_KEYS.taskbar, {
+        light,
+        opacity: dynamicOpacity,
+        fallback: FLAT_PANEL_SURFACE,
+    }), {priority: ' !important'});
     const transitionStyle = transitionDuration > 0
         ? `transition-duration: ${transitionDuration}ms; `
         : '';
