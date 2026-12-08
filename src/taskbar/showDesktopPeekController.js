@@ -203,8 +203,9 @@ export class ShowDesktopPeekController {
     }
 
     _track(window, actor, reduceMotion) {
-        const translationX = actor.translation_x;
-        const translationY = actor.translation_y;
+        // A Shell size-change effect can still be easing the translation back to 0.
+        const translationX = actor.get_transition('translation-x') ? 0 : actor.translation_x;
+        const translationY = actor.get_transition('translation-y') ? 0 : actor.translation_y;
         const record = {
             window,
             actor,
@@ -276,9 +277,14 @@ export class ShowDesktopPeekController {
                 mode: FADE_MODE,
             };
         if (!entering) {
+            // Shell window effects can remove the return transition before it finishes.
             properties.onStopped = finished => {
-                if (finished && !this._peeking)
+                if (this._peeking || this._records.get(actor) !== record)
+                    return;
+                if (finished)
                     this._drop(record);
+                else
+                    this._resetAndDrop(record);
             };
         }
         actor.ease(properties);
@@ -306,6 +312,8 @@ export class ShowDesktopPeekController {
     }
 
     _resetAndDrop(record) {
+        // Drop first so the return's onStopped, run by remove_transition(), finds no record.
+        this._drop(record);
         const {actor, slide, translationX, translationY, opacity} = record;
         if (slide) {
             actor.remove_transition('translation-x');
@@ -315,7 +323,6 @@ export class ShowDesktopPeekController {
             actor.remove_transition('opacity');
             actor.opacity = opacity;
         }
-        this._drop(record);
     }
 
     _drop(record) {
