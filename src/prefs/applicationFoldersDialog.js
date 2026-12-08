@@ -44,6 +44,9 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-icon-reorder',
     'app-folder-icon-background-color',
     'app-folder-icon-background-transparency',
+    'app-folder-icon-gradient-enabled',
+    'app-folder-icon-gradient-color',
+    'app-folder-icon-gradient-direction',
     'app-folder-icon-border-color',
     'app-folder-icon-border-transparency',
     'app-folder-popup-layout',
@@ -449,6 +452,15 @@ export function addApplicationFoldersPage({window, page, settings, connectSettin
         key: 'app-folder-icon-background-color',
         title: _('Background Color'),
     }, connectSettings);
+    addGradientExpanderRow(iconGroup, settings, connectSettings, {
+        enabledKey: 'app-folder-icon-gradient-enabled',
+        colorKey: 'app-folder-icon-gradient-color',
+        directionKey: 'app-folder-icon-gradient-direction',
+        title: _('Use Gradient'),
+        subtitle: _('Blend the background color with a second color'),
+        colorTitle: _('Gradient Color'),
+        directionTitle: _('Gradient Direction'),
+    });
     addSliderRow(iconGroup, settings, {
         key: 'app-folder-icon-background-transparency',
         title: _('Background Transparency'),

@@ -1600,6 +1600,25 @@
       <default>88</default>
       <summary>Percentage of transparency of the application folder icon background</summary>
     </key>
+    <key name="app-folder-icon-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a gradient for the application folder icon background</summary>
+      <description>Blend the application folder icon background color with a second color.</description>
+    </key>
+    <key name="app-folder-icon-gradient-color" type="s">
+      <default>'#333333'</default>
+      <summary>Secondary background color of the application folder icon</summary>
+      <description>End color used when the application folder icon background gradient is enabled.</description>
+    </key>
+    <key name="app-folder-icon-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Gradient direction of the application folder icon background</summary>
+      <description>Direction in which the application folder icon background gradient flows.</description>
+    </key>
     <key name="app-folder-icon-border-color" type="s">
       <default>'rgb(255,255,255)'</default>
       <summary>Border color of the application folder icon</summary>
