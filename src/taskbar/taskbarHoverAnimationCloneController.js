@@ -17,6 +17,8 @@ import {
 import {
     APP_ICON_HOVER_ANIMATION,
 } from '../shared/applicationAnimations.js';
+import {followIconClickTarget} from './taskbarClickAnimation.js';
+import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
     applySmoothedProperties,
     MAGNIFY_EPSILON,
@@ -322,13 +324,15 @@ export class TaskbarHoverAnimationCloneController {
                 ? this._connectForwardedInput(item, clone)
                 : this._connectInput(item, clone);
         }
-        const cloneContainer = new St.Bin({
-            child: clone,
+        // The container also holds the highlight drawn below the clone.
+        const cloneContainer = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
             width: geometry.width,
             height: geometry.height,
             clip_to_allocation: false,
             reactive: false,
         });
+        cloneContainer.add_child(clone);
         stretchActor.bind_property(
             stretchProperty,
             cloneContainer,
@@ -359,8 +363,11 @@ export class TaskbarHoverAnimationCloneController {
             stretchActor,
             stretchProperty,
             mirrors: [],
+            highlight: this._createHighlight(item, clone, cloneContainer, source),
         };
         this._clones.set(item, entry);
+        if (source === item._taskbarSlot)
+            followIconClickTarget(item, clone);
         this._attachMirrors(item, entry, host);
         registerHighlightClone(source, {clone, cloneContainer});
         holdShapeRedraws();
@@ -374,6 +381,20 @@ export class TaskbarHoverAnimationCloneController {
 
     _hostFor(item) {
         return item === this._popupItem ? this._lowHost : this._host;
+    }
+
+    // The magnified clone of a slot would scale the border of its highlight,
+    // so the highlight is drawn beside the clone at the magnified size.
+    _createHighlight(item, clone, container, source) {
+        if (this._getAnimationType() !== APP_ICON_HOVER_ANIMATION.MAGNIFY)
+            return null;
+
+        return new TaskbarCloneHighlight({
+            clone,
+            container,
+            source,
+            layers: item._taskbarHighlightLayers ?? [],
+        });
     }
 
     // An original that is replaced by a clone is hidden for as long as any
@@ -607,6 +628,7 @@ export class TaskbarHoverAnimationCloneController {
             entry.source.disconnect(entry.sourceDestroyId);
         for (const id of entry.inputSignalIds)
             entry.clone.disconnect(id);
+        item._taskbarIconClickTarget?.disconnectObject(entry.clone);
         if (this._hoveredCloneItem === item) {
             this._hoveredCloneItem = null;
             if (restoreSource)
@@ -614,6 +636,8 @@ export class TaskbarHoverAnimationCloneController {
         }
 
         entry.clone.remove_all_transitions();
+        entry.highlight?.destroy();
+        entry.highlight = null;
         this._detachMirrors(entry, restoreSource);
         this._showSource(entry.source, restoreSource);
         entry.cloneContainer.hide();

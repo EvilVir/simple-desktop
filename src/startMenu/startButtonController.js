@@ -185,6 +185,8 @@ export class StartButtonController {
                 ? this._windowsXpStartButton.actor
                 : this._contentContainer,
         });
+        // The hover animation redraws these when it magnifies the button.
+        this.actor._taskbarHighlightLayers = [this._hover, this._classicHover];
         const {separator, line} = createTaskbarSeparator();
         this._separator = separator;
         this._separator.visible = false;

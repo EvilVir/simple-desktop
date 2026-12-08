@@ -27,6 +27,8 @@ import {
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {followIconClickTarget} from './taskbarClickAnimation.js';
+import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
     connectPanelThemeChanged,
     disconnectPanelThemeChanged,
@@ -1257,7 +1259,16 @@ export class TaskbarAppFolderPopupController {
         };
         slot.opacity = 0;
         surface.raised.set(item, entry);
+        followIconClickTarget(item, clone);
         this._syncRaised(surface);
+        // The hover zoom would scale the border of the highlight with the
+        // member, so the highlight is drawn beside the clone.
+        entry.highlight = new TaskbarCloneHighlight({
+            clone,
+            container,
+            source: slot,
+            layers: item._taskbarHighlightLayers ?? [],
+        });
         this._queueRaisedSync();
         return entry;
     }
@@ -1288,6 +1299,7 @@ export class TaskbarAppFolderPopupController {
             return;
 
         surface.raised.delete(item);
+        entry.highlight.destroy();
         entry.slot.opacity = entry.opacity;
         entry.container.destroy();
     }
@@ -1689,6 +1701,8 @@ export class TaskbarAppFolderPopupController {
             this._abortMemberDrag(surface);
 
         surface.destroyed = true;
+        for (const entry of surface.raised.values())
+            entry.highlight.destroy();
         surface.raised.clear();
         if (surface.dragMonitor) {
             DND.removeDragMonitor(surface.dragMonitor);

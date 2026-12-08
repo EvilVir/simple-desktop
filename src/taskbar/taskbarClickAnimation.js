@@ -402,3 +402,24 @@ export function animateTaskbarIconClick(item, effect) {
         effect === APPLICATION_CLICK_ANIMATION.GLOW
     );
 }
+
+// Clutter learns that the paint volume of a clone changed only from its source
+// itself, not from an actor inside it. A clone of a whole slot is told whenever
+// the click or attention animation moves the icon, or its redraws would cut the
+// icon off where it leaves the slot and leave parts of it behind.
+export function followIconClickTarget(item, clone) {
+    const actor = item._taskbarIconClickTarget;
+    if (!actor)
+        return;
+
+    const invalidate = () => clone.invalidate_paint_volume();
+    actor.connectObject(
+        'notify::translation-x', invalidate,
+        'notify::translation-y', invalidate,
+        'notify::scale-x', invalidate,
+        'notify::scale-y', invalidate,
+        'notify::rotation-angle-y', invalidate,
+        'notify::rotation-angle-z', invalidate,
+        clone
+    );
+}
