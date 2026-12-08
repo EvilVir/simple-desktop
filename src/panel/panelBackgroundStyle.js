@@ -60,9 +60,13 @@ export function panelBorderStyle(settings, light, borderEnabled,
 
 // Blur My Shell draws the background, so only the border is inline. In the
 // Overview it stays as wide but transparent, like the stylesheet rule for it.
-function blurPanelBorderStyle(actor, settings, light, borderEnabled) {
-    return panelBorderStyle(settings, light, borderEnabled, false, true, 1,
+// The radius style of Blur My Shell can end in a semicolon, and St ignores
+// everything after an empty declaration.
+function blurPanelStyle(actor, settings, light, borderEnabled, baseStyle) {
+    const borderStyle = panelBorderStyle(settings, light, borderEnabled, false, true, 1,
         actor.has_style_pseudo_class('overview') ? 'transparent' : undefined);
+    const style = preservePanelBlurRadiusStyle(actor, baseStyle)?.replace(/[\s;]+$/, '');
+    return style ? `${style}; ${borderStyle}` : borderStyle;
 }
 
 export function floatingBlurPanelStyle(settings, light, borderEnabled, radius) {
@@ -132,7 +136,7 @@ export function panelSurfaceStyle(actor, settings, {
     if (blurActive) {
         return floating
             ? [baseStyle, floatingBlurPanelStyle(settings, light, borderEnabled, radius)].filter(Boolean).join('; ')
-            : [preservePanelBlurRadiusStyle(actor, baseStyle), blurPanelBorderStyle(actor, settings, light, borderEnabled)].filter(Boolean).join('; ');
+            : blurPanelStyle(actor, settings, light, borderEnabled, baseStyle);
     }
 
     return dynamicPanelBackgroundStyle(settings, {
