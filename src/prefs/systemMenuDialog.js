@@ -9,7 +9,6 @@ import * as Config from 'resource:///org/gnome/Shell/Extensions/js/misc/config.j
 
 import {
     normalizeQuickSettingsIndicatorOrder,
-    normalizeQuickSettingsItemOrder,
     swapItemOrderNeighbour,
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
@@ -25,8 +24,25 @@ import {
     quickSettingsItemAvailable,
 } from '../shared/quickSettingsItems.js';
 import {startMenuAvailable} from '../shared/startButtonLocation.js';
+import {
+    addedSystemMenuItems,
+    CONTROLS_KEY,
+    ITEM_ORDER_KEY,
+    newSeparatorItemId,
+    SYSTEM_MENU_ADDED_ITEM_KEYS,
+    systemMenuItemOrder,
+    systemMenuItemSection,
+} from '../shared/systemMenuEntries.js';
+import {CUSTOM_ITEMS_KEY} from '../shared/systemMenuCustomItems.js';
 import {connectItemMoveButtons} from './panelItemOrderRows.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
+import {
+    addControlCategoriesGroup,
+    addCustomControlsGroup,
+    createSeparatorRemoveButton,
+    customItemSubtitle,
+    customItemTitle,
+} from './systemMenuControlsGroups.js';
 import {
     createPanelOrderRow,
     createPreferencesDialogButton,
@@ -115,6 +131,107 @@ function addItemOrderRows(settings, {
             settings.set_strv(key, swapped);
     });
     connectSettings(settings, `changed::${key}`, syncRows);
+    syncRows();
+}
+
+function addedRowText(item) {
+    switch (item.kind) {
+    case 'category':
+        return {
+            title: _(item.category.prefsTitle),
+            subtitle: item.controls.map(control => _(control.prefsTitle)).join(', '),
+        };
+    case 'custom':
+        return {title: customItemTitle(item.item), subtitle: customItemSubtitle(item.item)};
+    default:
+        return {title: _('Separator'), subtitle: ''};
+    }
+}
+
+// The rows of the menu item order: GNOME's items and the categories,
+// separators and custom controls the user added. Each section ends with a
+// row that adds a separator. Like addItemOrderRows(), building the rows
+// writes nothing.
+function addSystemMenuItemRows(settings, {rows, groups}, connectSettings) {
+    const addedRows = new Map();
+    let added = new Map();
+    const shownRows = () => new Map([...rows, ...addedRows]);
+    const sectionOrder = (order, section, shown) =>
+        order.filter(id => shown.has(id) && systemMenuItemSection(id, added) === section);
+    const moveItem = (id, offset) => {
+        const order = systemMenuItemOrder(settings, added);
+        const section = systemMenuItemSection(id, added);
+        const swapped = swapItemOrderNeighbour(order,
+            sectionOrder(order, section, shownRows()), id, offset);
+        if (swapped)
+            settings.set_strv(ITEM_ORDER_KEY, swapped);
+    };
+    connectItemMoveButtons(rows, moveItem);
+
+    const separatorRows = new Map([...groups].map(([section, group]) => {
+        const row = new Adw.ButtonRow({
+            title: _('Add Separator'),
+            start_icon_name: 'list-add-symbolic',
+        });
+        row.connect('activated', () => {
+            settings.set_strv(ITEM_ORDER_KEY, [
+                ...systemMenuItemOrder(settings, added),
+                newSeparatorItemId(section),
+            ]);
+        });
+        group.add(row);
+        return [section, row];
+    }));
+    const createAddedRow = (id, item) => {
+        const controls = createPanelOrderRow(settings, {title: ''}, connectSettings);
+        controls.row.use_markup = false;
+        if (item.kind === 'separator') {
+            controls.row.add_suffix(createSeparatorRemoveButton(() => {
+                settings.set_strv(ITEM_ORDER_KEY,
+                    settings.get_strv(ITEM_ORDER_KEY).filter(other => other !== id));
+            }));
+        }
+        connectItemMoveButtons(new Map([[id, controls]]), moveItem);
+        return controls;
+    };
+
+    const syncRows = () => {
+        added = addedSystemMenuItems(settings, SHELL_VERSION);
+        for (const [id, controls] of addedRows) {
+            if (!added.has(id)) {
+                controls.group?.remove(controls.row);
+                addedRows.delete(id);
+            }
+        }
+        for (const [id, item] of added) {
+            let controls = addedRows.get(id);
+            if (!controls) {
+                controls = createAddedRow(id, item);
+                addedRows.set(id, controls);
+            }
+            Object.assign(controls.row, addedRowText(item));
+        }
+
+        const order = systemMenuItemOrder(settings, added);
+        const shown = shownRows();
+        for (const [section, group] of groups) {
+            const ids = sectionOrder(order, section, shown);
+            for (const [index, id] of ids.entries()) {
+                const controls = shown.get(id);
+                if (controls.group)
+                    controls.group.remove(controls.row);
+                group.add(controls.row);
+                controls.group = group;
+                controls.upButton.sensitive = index > 0;
+                controls.downButton.sensitive = index < ids.length - 1;
+            }
+            const separatorRow = separatorRows.get(section);
+            group.remove(separatorRow);
+            group.add(separatorRow);
+        }
+    };
+    for (const key of [ITEM_ORDER_KEY, CONTROLS_KEY, CUSTOM_ITEMS_KEY])
+        connectSettings(settings, `changed::${key}`, syncRows);
     syncRows();
 }
 
@@ -207,14 +324,12 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
                 ...visibility,
             }, connectSettings));
         }
-        const itemSections = new Map(QUICK_SETTINGS_ITEMS.map(item => [item.id, item.section]));
-        addItemOrderRows(settings, {
-            key: 'system-menu-item-order',
-            normalizeOrder: normalizeQuickSettingsItemOrder,
+        addSystemMenuItemRows(settings, {
             rows: itemRows,
             groups: new Map([['full', fullGroup], ['toggles', togglesGroup]]),
-            getGroup: id => itemSections.get(id),
         }, connectSettings);
+        addControlCategoriesGroup(this._dialogContent, settings, SHELL_VERSION);
+        addCustomControlsGroup(this._dialogContent, settings, this);
 
         const buttonsGroup = addGroup({
             title: _('System Buttons'),
@@ -295,6 +410,7 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             'system-menu-hidden-items',
             'system-menu-indicator-order',
             'system-menu-hidden-indicators',
+            ...SYSTEM_MENU_ADDED_ITEM_KEYS,
             'volume-mixer-enabled',
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.system),
         ];
