@@ -6,12 +6,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SafeInjectionManager} from '../injectionManager.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {MenuPopupStyler} from '../panel/menuPopupStyler.js';
 import {
     panelArrowSide,
     quickSettingsAlignment,
     removeXpPopupOffset,
     syncXpPopupOffset,
 } from '../panel/panelMenuPositioner.js';
+import {shellMenusUseLightTheme} from '../themeUtils.js';
 
 export const SECONDARY_PANEL_INDICATOR_ROLES = [
     'activities',
@@ -30,6 +33,11 @@ const INDICATOR_POOL = new Map(
     SECONDARY_PANEL_INDICATOR_ROLES.map(role => [role, []])
 );
 
+const MENU_STYLE_SCOPES = new Map([
+    ['quickSettings', POPUP_STYLE_SCOPES.system],
+    ['dateMenu', POPUP_STYLE_SCOPES.clock],
+]);
+
 export class SecondaryPanelIndicatorController {
     constructor(settings, menuManager, roles, monitor) {
         this._settings = settings;
@@ -39,6 +47,7 @@ export class SecondaryPanelIndicatorController {
         this._injectionManager = new SafeInjectionManager();
         this._originalChangeMenu = null;
         this._indicators = new Map();
+        this._menuStylers = new Map();
     }
 
     acquire() {
@@ -56,6 +65,8 @@ export class SecondaryPanelIndicatorController {
                 boxPointer._userArrowSide = side;
             if ('_arrowSide' in menu)
                 menu._arrowSide = side;
+            if (MENU_STYLE_SCOPES.has(role))
+                this._styleMenu(role, menu);
             if (role === 'quickSettings')
                 this._alignQuickSettingsMenu(boxPointer);
             if (role !== 'quickSettings' &&
@@ -73,6 +84,21 @@ export class SecondaryPanelIndicatorController {
             if (!settings.get_boolean('panel-menu-click-only'))
                 originalChangeMenu.call(this, menu);
         };
+    }
+
+    // The Shell owns the text colours of these menus, so their style follows
+    // the light or dark Shell theme.
+    _styleMenu(role, menu) {
+        const monitor = this._monitor;
+        const styler = new MenuPopupStyler({
+            settings: this._settings,
+            menu,
+            scope: MENU_STYLE_SCOPES.get(role),
+            isLight: shellMenusUseLightTheme,
+            getMonitorIndex: () => monitor.index,
+        });
+        styler.enable();
+        this._menuStylers.set(role, styler);
     }
 
     _alignQuickSettingsMenu(boxPointer) {
@@ -120,6 +146,9 @@ export class SecondaryPanelIndicatorController {
         for (const [role, indicator] of this._indicators) {
             const menu = indicator.menu;
             menu.close();
+            // A pooled indicator must not keep the style or the blur of
+            // this panel.
+            this._menuStylers.get(role)?.destroy();
             if (menu._boxPointer)
                 removeXpPopupOffset(menu);
             menu.actor.remove_style_class_name(
@@ -133,6 +162,8 @@ export class SecondaryPanelIndicatorController {
         }
         this._indicators.clear();
         this._indicators = null;
+        this._menuStylers.clear();
+        this._menuStylers = null;
         this._menuManager = null;
         this._roles = null;
         this._monitor = null;

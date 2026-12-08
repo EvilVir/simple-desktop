@@ -12,6 +12,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
+import {MenuPopupStyler} from '../panel/menuPopupStyler.js';
 import {panelArrowSide, syncMenuArrowSide} from '../panel/panelMenuPositioner.js';
 import {
     closePopupMenu,
@@ -20,6 +21,7 @@ import {
     togglePopupMenu,
 } from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 
@@ -40,6 +42,7 @@ export class TrayOverflowController {
         this._outsideClickGesture = null;
         this._menuManager = null;
         this._menu = null;
+        this._styler = null;
         this._grid = null;
         this._button = null;
         this._icon = null;
@@ -77,6 +80,16 @@ export class TrayOverflowController {
         this._menu.actor.hide();
         Main.uiGroup.add_child(this._menu.actor);
         this._menuManager.addMenu(this._menu);
+        // The stashed indicators keep the menus of their applications, so
+        // only the menu of the arrow itself is styled.
+        this._styler = new MenuPopupStyler({
+            settings: this._settings,
+            menu: this._menu,
+            scope: POPUP_STYLE_SCOPES.tray,
+            isLight: shellMenusUseLightTheme,
+            getMonitorIndex: () => Main.layoutManager.findIndexForActor(this._button),
+        });
+        this._styler.enable();
 
         this._menu.connectObject('open-state-changed', (_menu, open) => {
             if (open) {
@@ -163,6 +176,8 @@ export class TrayOverflowController {
 
         this._releaseAll();
 
+        this._styler.destroy({actorsDestroyed: this._actorsDestroyed});
+        this._styler = null;
         if (this._menu) {
             this._menuManager.removeMenu(this._menu);
             this._menu.destroy();

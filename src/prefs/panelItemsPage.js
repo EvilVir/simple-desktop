@@ -37,7 +37,9 @@ import {
 } from './showDesktopButtonDialog.js';
 import {createClockOptionsButton} from './clockDialog.js';
 import {createFocusedAppOptionsButton} from './focusedAppDialog.js';
+import {createFolderMenuOptionsButton} from './folderMenuDialog.js';
 import {createSystemMenuOptionsButton} from './systemMenuDialog.js';
+import {createTrayOverflowOptionsButton} from './trayOverflowDialog.js';
 import {
     createStartButtonOptionsButton,
 } from './startButtonDialog.js';
@@ -268,6 +270,8 @@ export function addPanelItemsPage({
     const clockOptionsButton = createClockOptionsButton(settings);
     const focusedAppOptionsButton = createFocusedAppOptionsButton(settings);
     const systemMenuOptionsButton = createSystemMenuOptionsButton(settings);
+    const folderMenuOptionsButton = createFolderMenuOptionsButton(settings);
+    const trayOverflowOptionsButton = createTrayOverflowOptionsButton(settings);
     const panelOrderDefinitions = new Map([
         ['left-box', {
             title: _('Left Box'),
@@ -333,12 +337,14 @@ export function addPanelItemsPage({
             visibleKey: 'folder-menu-enabled',
             ...moduleLabels['folder-menu'],
             choices: initialPositions,
+            optionsButton: folderMenuOptionsButton,
         }],
         ['tray-overflow', {
             key: 'tray-overflow-position',
             visibleKey: 'tray-overflow-enabled',
             ...moduleLabels['tray-overflow'],
             choices: initialPositions,
+            optionsButton: trayOverflowOptionsButton,
         }],
         ['system-menu', {
             key: 'system-menu-position',
@@ -606,6 +612,7 @@ export function addPanelItemsPage({
             settings.get_boolean('activities-button-visible');
         panelOrderRows.get('folder-menu').positionDropDown.sensitive =
             !windowsXpTheme && settings.get_boolean('folder-menu-enabled');
+        folderMenuOptionsButton.sensitive = settings.get_boolean('folder-menu-enabled');
         const focusedAppAvailable = !windowsXpTheme && !panelIsVertical(settings);
         const focusedAppVisible = focusedAppAvailable && settings.get_boolean('focused-app-visible');
         focusedAppModuleRow.sensitive = focusedAppAvailable;
@@ -614,6 +621,7 @@ export function addPanelItemsPage({
         focusedAppOptionsButton.sensitive = focusedAppVisible;
         panelOrderRows.get('tray-overflow').positionDropDown.sensitive =
             !windowsXpTheme && settings.get_boolean('tray-overflow-enabled');
+        trayOverflowOptionsButton.sensitive = settings.get_boolean('tray-overflow-enabled');
         panelOrderRows.get('show-desktop').positionDropDown.sensitive =
             !windowsXpTheme && settings.get_boolean(
                 'show-desktop-button-visible'
