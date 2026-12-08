@@ -354,8 +354,8 @@
     </key>
     <key name="window-attention-highlight-enabled" type="b">
       <default>true</default>
-      <summary>Highlight icons of windows that want attention</summary>
-      <description>Draw a highlight on the application icon until its window is focused</description>
+      <summary>Mark icons of windows that want attention</summary>
+      <description>Draw a mark on the application icon until its window is focused</description>
     </key>
     <key name="window-attention-highlight-effect" type="s">
       <choices>
@@ -364,23 +364,23 @@
         <choice value="line"/>
       </choices>
       <default>'none'</default>
-      <summary>Window attention highlight extra effect</summary>
-      <description>Effect drawn on top of the application highlight of the icon</description>
+      <summary>Window attention mark extra effect</summary>
+      <description>Effect drawn on top of the attention mark</description>
     </key>
     <key name="window-attention-highlight-custom-color" type="b">
       <default>false</default>
-      <summary>Use a custom window attention highlight color</summary>
-      <description>Use the chosen color instead of the highlight color</description>
+      <summary>Use a custom window attention mark color</summary>
+      <description>Use the chosen color for the attention mark or its extra effect</description>
     </key>
     <key name="window-attention-highlight-color" type="s">
       <default>'#ff9800'</default>
-      <summary>Window attention highlight color</summary>
+      <summary>Window attention mark color</summary>
     </key>
     <key name="window-attention-highlight-opacity" type="i">
       <range min="10" max="100"/>
       <default>100</default>
-      <summary>Window attention highlight opacity</summary>
-      <description>Opacity percentage of the window attention highlight</description>
+      <summary>Window attention mark opacity</summary>
+      <description>Opacity percentage of the window attention mark</description>
     </key>
     <key name="window-attention-animation" type="s">
       <choices>
@@ -392,6 +392,11 @@
       </choices>
       <default>'bounce'</default>
       <summary>Window attention animation</summary>
+    </key>
+    <key name="window-attention-animate-highlight" type="b">
+      <default>true</default>
+      <summary>Animate the icon highlight with the icon</summary>
+      <description>Move and zoom the highlight behind the icon, or the attention mark, together with the icon while the attention animation plays</description>
     </key>
     <key name="window-attention-repeat-count" type="i">
       <range min="0" max="10"/>
