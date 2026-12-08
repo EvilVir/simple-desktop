@@ -1,32 +1,31 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Cogl from 'gi://Cogl';
-
 import {preservePanelBlurRadiusStyle, syncPanelBlurCornerRadius} from '../integration/blurMyShellRuntime.js';
-import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
+import {
+    FLAT_PANEL_SURFACE,
+    SURFACE_KEYS,
+    cssRgba,
+    resolveSurface,
+    settingsColor,
+    settingsOpacity,
+    surfaceCss,
+    withAlpha,
+} from '../shared/surfaceStyle.js';
 import {syncPanelBlurClasses} from './panelStyleClasses.js';
-import {dynamicTransparencyStyle, panelTransparencyOpacity} from './dynamicTransparency.js';
+import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 
-export {gradientBackgroundStyle};
-
-const DARK_BORDER_COLOR = '255, 255, 255';
-const LIGHT_BORDER_COLOR = '0, 0, 0';
-const BORDER_OPACITY = 0.20;
 const BORDER_WIDTHS = [1, 2];
 const PIXEL_EPSILON = 0.001;
 
-export function colorComponents(value) {
-    const [, color] = Cogl.Color.from_string(value);
-    return `${color.red}, ${color.green}, ${color.blue}`;
-}
-
-function panelBackgroundColor(settings, light) {
-    if (!settings.get_boolean('custom-panel-color-enabled'))
-        return light ? '224, 229, 238' : '24, 24, 27';
-
-    return colorComponents(settings.get_string('custom-panel-color'));
+function panelBorderColor(settings, light) {
+    const [colorKey, transparencyKey] = light
+        ? ['panel-border-light-color', 'panel-border-light-transparency']
+        : ['panel-border-color', 'panel-border-transparency'];
+    const color = settingsColor(settings, colorKey) ??
+        (light ? [0, 0, 0, 1] : [255, 255, 255, 1]);
+    return cssRgba(withAlpha(color, settingsOpacity(settings, transparencyKey)));
 }
 
 export function panelBorderWidth(scale) {
@@ -36,11 +35,9 @@ export function panelBorderWidth(scale) {
 }
 
 export function panelBorderStyle(settings, light, borderEnabled,
-    fullBorder = false, important = false, borderWidth = 1) {
+    fullBorder = false, important = false, borderWidth = 1,
+    borderColor = panelBorderColor(settings, light)) {
     const position = panelPosition(settings);
-    const borderColor = light
-        ? LIGHT_BORDER_COLOR
-        : DARK_BORDER_COLOR;
     const priority = important ? ' !important' : '';
     let borderStyle =
         `border-top: 0${priority}; ` +
@@ -48,9 +45,7 @@ export function panelBorderStyle(settings, light, borderEnabled,
         `border-left: 0${priority}; ` +
         `border-right: 0${priority}; `;
     if (borderEnabled && fullBorder) {
-        borderStyle += `border: ${borderWidth}px solid ` +
-            `rgba(${borderColor}, ${BORDER_OPACITY.toFixed(3)})` +
-            `${priority}; `;
+        borderStyle += `border: ${borderWidth}px solid ${borderColor}${priority}; `;
     } else if (borderEnabled) {
         const borderEdge = {
             top: 'bottom',
@@ -58,11 +53,16 @@ export function panelBorderStyle(settings, light, borderEnabled,
             left: 'right',
             right: 'left',
         }[position];
-        borderStyle += `border-${borderEdge}: 1px solid ` +
-            `rgba(${borderColor}, ${BORDER_OPACITY.toFixed(3)})` +
-            `${priority}; `;
+        borderStyle += `border-${borderEdge}: 1px solid ${borderColor}${priority}; `;
     }
     return borderStyle;
+}
+
+// Blur My Shell draws the background, so only the border is inline. In the
+// Overview it stays as wide but transparent, like the stylesheet rule for it.
+function blurPanelBorderStyle(actor, settings, light, borderEnabled) {
+    return panelBorderStyle(settings, light, borderEnabled, false, true, 1,
+        actor.has_style_pseudo_class('overview') ? 'transparent' : undefined);
 }
 
 export function floatingBlurPanelStyle(settings, light, borderEnabled, radius) {
@@ -72,8 +72,6 @@ export function floatingBlurPanelStyle(settings, light, borderEnabled, radius) {
 export function panelBackgroundStyle(settings, light, borderEnabled,
     originalStyle = '', fullBorder = false, dynamicOpacity = null,
     transitionDuration = 0, borderWidth = 1) {
-    const opacity = dynamicOpacity ?? panelTransparencyOpacity(settings);
-    const background = panelBackgroundColor(settings, light);
     const borderStyle = panelBorderStyle(
         settings,
         light,
@@ -82,20 +80,11 @@ export function panelBackgroundStyle(settings, light, borderEnabled,
         false,
         borderWidth
     );
-    const gradientEnabled =
-        settings.get_boolean('custom-panel-color-enabled') &&
-        settings.get_boolean('custom-panel-gradient-enabled');
-    const backgroundStyle = gradientEnabled
-        ? gradientBackgroundStyle(
-            settings.get_string('custom-panel-gradient-direction'),
-            `rgba(${background}, ${opacity.toFixed(2)})`,
-            `rgba(${colorComponents(
-                settings.get_string('custom-panel-gradient-color')
-            )}, ${opacity.toFixed(2)})`,
-            ' !important'
-        )
-        : `background-color: rgba(${background}, ` +
-            `${opacity.toFixed(2)}) !important; `;
+    const backgroundStyle = surfaceCss(resolveSurface(settings, SURFACE_KEYS.taskbar, {
+        light,
+        opacity: dynamicOpacity,
+        fallback: FLAT_PANEL_SURFACE,
+    }), {priority: ' !important'});
     const transitionStyle = transitionDuration > 0
         ? `transition-duration: ${transitionDuration}ms; `
         : '';
@@ -143,7 +132,7 @@ export function panelSurfaceStyle(actor, settings, {
     if (blurActive) {
         return floating
             ? [baseStyle, floatingBlurPanelStyle(settings, light, borderEnabled, radius)].filter(Boolean).join('; ')
-            : preservePanelBlurRadiusStyle(actor, baseStyle);
+            : [preservePanelBlurRadiusStyle(actor, baseStyle), blurPanelBorderStyle(actor, settings, light, borderEnabled)].filter(Boolean).join('; ');
     }
 
     return dynamicPanelBackgroundStyle(settings, {

@@ -293,7 +293,7 @@ export function addDockAppearanceGroup({
         },
     });
 
-    const bordersGroup = addBordersGroup(appearancePage, settings, {
+    const bordersGroup = addBordersGroup(appearancePage, settings, connectSettings, {
         keyPrefix: 'dock-',
         subtitle: _('Display a thin border along the Dock’s workspace-facing edge'),
     });

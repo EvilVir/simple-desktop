@@ -71,6 +71,8 @@ export class PrimaryPanelThemeController {
     connectSignals(onWindowsXpThemeChanged) {
         Main.panel.connectObject(
             'notify::style-class', () => this.applyTransparency(),
+            // The Blur My Shell border turns transparent in the Overview.
+            'notify::pseudo-class', () => this.applyTransparency(),
             'notify::style', () => {
                 if (!this._applyingTransparency)
                     this._queueTransparencyRepair();

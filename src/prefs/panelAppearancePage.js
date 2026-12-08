@@ -326,7 +326,7 @@ export function addPanelAppearancePage({
     syncPanelThemeControls();
     updateCustomPanelColorControls();
 
-    const bordersGroup = addBordersGroup(appearancePage, settings, {
+    const bordersGroup = addBordersGroup(appearancePage, settings, connectSettings, {
         keyPrefix: '',
         subtitle: _('Display a thin border along the taskbar’s workspace-facing edge'),
     });

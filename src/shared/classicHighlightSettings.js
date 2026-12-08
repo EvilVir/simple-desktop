@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {gradientBackgroundStyle} from './gradientStyle.js';
+import {parseColor as parseCssColor} from './surfaceStyle.js';
 
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
     GLASS: 'glass',
@@ -89,27 +90,6 @@ const GLASS_LEVELS = Object.freeze({
     focus: [2.8, 1.2, 2.2],
     focusHover: [3.4, 1.8, 2.8],
 });
-
-function parseCssColor(text) {
-    const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+)(%?))?\s*\)$/i
-        .exec(text.trim());
-    if (rgb) {
-        const alpha = rgb[4] === undefined
-            ? 1
-            : Number(rgb[4]) / (rgb[5] ? 100 : 1);
-        return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alpha];
-    }
-
-    const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(text.trim());
-    if (!hex)
-        return null;
-
-    const digits = hex[1].length <= 4
-        ? [...hex[1]].map(digit => digit + digit).join('')
-        : hex[1];
-    const channel = index => parseInt(digits.slice(index * 2, index * 2 + 2), 16);
-    return [channel(0), channel(1), channel(2), digits.length === 8 ? channel(3) / 255 : 1];
-}
 
 // How strong a tint color is drawn, where the hover highlight of the stock
 // look has an alpha of 0.1.
