@@ -88,9 +88,17 @@ export class TrayOverflowController {
                 this._syncTheme();
                 this._queueMenuArrowAlignment();
             } else {
-                this._restoreMenuSource();
+                // While the BoxPointer fades out at a secondary arrow, moving
+                // it back to the primary arrow would make the menu jump there.
+                if (this._menu._boxPointer.visible)
+                    this._clearActiveMenuSource();
+                else
+                    this._restoreMenuSource();
                 this._closeStashedMenus();
             }
+        }, 'menu-closed', () => {
+            if (!this._menu.isOpen)
+                this._restoreMenuSource();
         }, this);
         this._button.menu.connectObject('open-state-changed', (menu, open) => {
             if (!open)
@@ -403,10 +411,14 @@ export class TrayOverflowController {
         this._menu._boxPointer.setPosition(source, 0.5);
     }
 
-    _restoreMenuSource() {
+    _clearActiveMenuSource() {
         if (this._activeMenuSource)
             this._activeMenuSource.remove_style_pseudo_class('active');
         this._activeMenuSource = null;
+    }
+
+    _restoreMenuSource() {
+        this._clearActiveMenuSource();
         if (this._button && this._menu)
             this._setMenuSource(this._button);
     }

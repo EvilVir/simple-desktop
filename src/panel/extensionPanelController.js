@@ -175,7 +175,9 @@ export class ExtensionPanelController {
             afterIconSizeApply: () => this._afterIconSizeApply(),
             syncVerticalItems: () => this._verticalItemsController.sync(),
             syncPanelHeight: solving => this._syncPanelHeight(!solving || !dynamicTaskbarEnabled(this._settings)),
-            isPanelMenuOpen: () => this._folderMenuController.menuIsOpen || this._menuManager.activeMenu?.isOpen,
+            isPanelMenuOpen: () => this._folderMenuController.menuIsOpen ||
+                this._trayOverflowController?.menuIsOpen ||
+                this._menuManager.activeMenu?.isOpen,
             isAutoHideHidden: () => this._autoHideController.hidden,
             onHoverAnimationReserveChanged: () => this._magnifyController.onReserveChanged(),
             onHoverAnimationExtentsChanged: (before, after) => this._magnifyController.onExtentsChanged(before, after),
