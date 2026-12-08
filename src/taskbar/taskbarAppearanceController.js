@@ -545,9 +545,7 @@ export class TaskbarAppearanceController {
             ? this._iconColors.getColor(this._colorSourceApp(item))
             : null;
         item._taskbarClassicFocus.set_style(radiusStyle + (focusShown
-            ? customClassicHighlightStyle(settings, 'focus', tint, {
-                strength: settings.get_int(keys.focusOpacity), light, renderScale,
-            })
+            ? customClassicHighlightStyle(settings, 'focus', tint, {light, renderScale})
             : ''));
         item._taskbarClassicFocus.opacity = focusShown
             ? highlightLayerOpacity(settings, keys.focusOpacity)

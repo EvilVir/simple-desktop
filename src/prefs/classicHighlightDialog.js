@@ -318,17 +318,20 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             title: _('Use Icon Dominant Color'),
         });
         focusRows.add(focusDominantSwitch);
-        const addFocusStrengthRow = key => addSliderRow(focusRows, settings, {
+        const addFocusStrengthRow = (key, step, scale) => addSliderRow(focusRows, settings, {
             key,
             unit: '%',
             title: _('Focus Highlight Strength'),
             subtitle: _('100% is the normal highlight'),
-            lower: 5,
+            lower: step,
             upper: 400,
-            step: 5,
+            step,
+            scale,
         }, connectSettings);
-        const focusOpacityRow = addFocusStrengthRow(CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity);
-        const glassFocusOpacityRow = addFocusStrengthRow(CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity);
+        // The Classic key keeps the layer opacity it always stored, where the
+        // default 25 is the normal highlight, so the row shows it times 4.
+        const focusOpacityRow = addFocusStrengthRow(CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity, 4, 4);
+        const glassFocusOpacityRow = addFocusStrengthRow(CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity, 5, 1);
         const syncFocusRows = () => {
             const classic = settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
             focusOpacityRow.visible = classic;

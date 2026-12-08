@@ -59,14 +59,8 @@ export const HIGHLIGHT_BLUR_SETTING_KEYS = Object.freeze(
     Object.values(HIGHLIGHT_BLUR_SETTINGS)
 );
 
-const CLASSIC_FOCUS_BASE_OPACITY = 0.25;
-
 export function highlightLayerOpacity(settings, key) {
-    const strength = settings.get_int(key);
-    const base = key === CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity
-        ? CLASSIC_FOCUS_BASE_OPACITY
-        : 1;
-    return Math.round(Math.min(strength * base, 100) * 2.55);
+    return Math.round(Math.min(settings.get_int(key), 100) * 2.55);
 }
 
 export function highlightThemeIsLight(actor) {

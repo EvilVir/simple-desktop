@@ -255,9 +255,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         classicHover.set_style(radiusStyle + customClassicHighlightStyle(settings, pressed ? 'pressed' : 'hover', null, {
             strength: settings.get_int(hoverKey), light,
         }));
-        classicFocus.set_style(radiusStyle + customClassicHighlightStyle(settings, 'focus', null, {
-            strength: settings.get_int(keys.focusOpacity), light,
-        }));
+        classicFocus.set_style(radiusStyle + customClassicHighlightStyle(settings, 'focus', null, {light}));
         classicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey) : 0;
         classicFocus.opacity = focusShown ? highlightLayerOpacity(settings, keys.focusOpacity) : 0;
     }

@@ -270,9 +270,9 @@
       <summary>Default panel windows: Pressed highlight strength</summary>
     </key>
     <key name="default-panel-window-classic-focus-highlight-opacity" type="i">
-      <range min="5" max="400" />
-      <default>100</default>
-      <summary>Default panel windows: Focused application highlight strength</summary>
+      <range min="1" max="100" />
+      <default>25</default>
+      <summary>Default panel windows: Focused application highlight opacity</summary>
     </key>
     <key name="default-panel-window-glass-focus-highlight-opacity" type="i">
       <range min="5" max="400"/>
