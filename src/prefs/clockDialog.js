@@ -180,11 +180,21 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             getKey: () => 'clock-custom-font-enabled',
         }, connectSettings);
         fontGroup.add(fontRow);
+        const fallbackFont = desktopSettings.get_string('font-name');
         addFontRow({add: row => fontRow.add_row(row)}, settings, {
             key: 'clock-custom-font',
             title: _('Font'),
-            fallback: desktopSettings.get_string('font-name'),
+            fallback: fallbackFont,
         }, connectSettings);
+        // Store the font the button shows, so the taskbar uses the same font
+        // when Custom Font is switched on without picking one.
+        connectSettings(settings, 'changed::clock-custom-font-enabled', () => {
+            if (settings.get_boolean('clock-custom-font-enabled') &&
+                !settings.get_string('clock-custom-font')) {
+                settings.set_string('clock-custom-font',
+                    Pango.FontDescription.from_string(fallbackFont).to_string());
+            }
+        });
 
         addClockMenuLayoutGroup({settings, addGroup, connectSettings});
     }
