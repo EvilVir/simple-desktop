@@ -1899,6 +1899,7 @@
         <choice value="center"/>
         <choice value="lead"/>
         <choice value="first"/>
+        <choice value="custom"/>
       </choices>
       <default>'grid'</default>
       <summary>Style of the application folder icon</summary>

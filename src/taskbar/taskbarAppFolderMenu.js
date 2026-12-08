@@ -29,6 +29,7 @@ function iconStyleChoices() {
         {value: 'center', label: _('Center Stack')},
         {value: 'lead', label: _('First Icon with Counter')},
         {value: 'first', label: _('First Icon')},
+        {value: 'custom', label: _('Custom Icon')},
     ];
 }
 
@@ -183,7 +184,9 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         const style = knownFolderStyle(
             this._model.getFolder(this._folderId)?.style
         );
+        const hasIcon = Boolean(this._model.getFolder(this._folderId)?.icon);
         for (const {value, item} of styleItems) {
+            item.visible = value !== 'custom' || hasIcon;
             item.setOrnament(value === style
                 ? PopupMenu.Ornament.CHECK
                 : PopupMenu.Ornament.HIDDEN);

@@ -392,7 +392,8 @@ export class TaskbarAppFolderModel extends EventEmitter {
     _folderIconAppearance(folder) {
         const appearance = this._getIconAppearance();
         const style = knownFolderStyle(folder.style);
-        return style ? {...appearance, style} : appearance;
+        const customIcon = typeof folder.icon === 'string' ? folder.icon : '';
+        return {...appearance, ...style ? {style} : {}, customIcon};
     }
 
     refreshActivity() {

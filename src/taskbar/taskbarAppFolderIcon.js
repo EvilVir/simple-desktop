@@ -151,7 +151,21 @@ const STYLE_LAYOUTS = {
         maxApps: 1,
         slots: () => [slot(0, 0, 0, 1)],
     },
+    custom: {
+        maxApps: 1,
+        slots: () => [slot(0, 0, 0, 1)],
+    },
 };
+
+// A folder's own icon is an icon name of the theme or the path of an image.
+function customIconGicon(icon) {
+    if (!icon)
+        return null;
+
+    return icon.startsWith('/')
+        ? new Gio.FileIcon({file: Gio.File.new_for_path(icon)})
+        : new Gio.ThemedIcon({name: icon});
+}
 
 function pixbufMask(pixbuf) {
     const width = pixbuf.get_width();
@@ -684,6 +698,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
 
     setAppearance(appearance) {
         const layoutChanged = appearance.style !== this._appearance.style ||
+            appearance.customIcon !== this._appearance.customIcon ||
             appearance.padding !== this._appearance.padding ||
             appearance.cutout !== this._appearance.cutout ||
             (appearance.cutout && appearance.cutoutWidth !== this._appearance.cutoutWidth);
@@ -840,7 +855,16 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._queueCutout();
     }
 
+    // The custom style without an icon of its own shows the grid.
+    _customGicon() {
+        return this._appearance.style === 'custom'
+            ? customIconGicon(this._appearance.customIcon)
+            : null;
+    }
+
     _layout() {
+        if (this._appearance.style === 'custom' && !this._customGicon())
+            return STYLE_LAYOUTS.grid;
         return STYLE_LAYOUTS[this._appearance.style] ?? STYLE_LAYOUTS.grid;
     }
 
@@ -855,15 +879,20 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._cutoutSources = [];
         St.TextureCache.get_default().disconnectObject(this);
         const layout = this._layout();
-        const count = Math.min(this._apps.length, layout.maxApps);
-        const masks = this._apps.slice(0, count).map(app => this._appMask(app));
+        const customGicon = this._customGicon();
+        const count = customGicon ? 1 : Math.min(this._apps.length, layout.maxApps);
+        const masks = customGicon
+            ? [FULL_MASK]
+            : this._apps.slice(0, count).map(app => this._appMask(app));
         this._slotMasks = masks;
         this._layoutSize = this._tileSize || this._iconSize;
         this._slots = this._computeSlots(layout, count, masks);
         for (const iconSlot of this._slots) {
-            const icon = this._apps[iconSlot.app].create_icon_texture(
-                this._slotIconSize(iconSlot)
-            );
+            const icon = customGicon
+                ? new St.Icon({gicon: customGicon, icon_size: this._slotIconSize(iconSlot)})
+                : this._apps[iconSlot.app].create_icon_texture(
+                    this._slotIconSize(iconSlot)
+                );
             if (iconSlot.rotationZ) {
                 icon.set_pivot_point(0.5, 0.5);
                 icon.rotation_angle_z = iconSlot.rotationZ;

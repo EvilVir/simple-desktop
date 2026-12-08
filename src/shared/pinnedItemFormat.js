@@ -14,6 +14,7 @@ export const APP_FOLDER_ICON_STYLES = Object.freeze([
     'center',
     'lead',
     'first',
+    'custom',
 ]);
 
 // An unknown style, such as one written by another version, is ignored by
@@ -56,7 +57,8 @@ export function pinnedFolderIsValid(value) {
         Array.isArray(folder.apps) &&
         folder.apps.every(appId => typeof appId === 'string') &&
         (folder.style === undefined || typeof folder.style === 'string') &&
-        (folder.fallback === undefined || typeof folder.fallback === 'string');
+        (folder.fallback === undefined || typeof folder.fallback === 'string') &&
+        (folder.icon === undefined || typeof folder.icon === 'string');
 }
 
 export function pinnedItemIsValid(value) {

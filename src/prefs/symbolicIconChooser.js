@@ -13,7 +13,7 @@ const ICON_PIXEL_SIZE = 32;
 // an icon chooses it and closes the dialog.
 export const SymbolicIconChooserDialog = GObject.registerClass(
 class SymbolicIconChooserDialog extends Adw.Window {
-    constructor({parent, onChosen}) {
+    constructor({parent, onChosen, symbolic = true}) {
         super({
             title: _('Choose an Icon'),
             transient_for: parent,
@@ -40,7 +40,7 @@ class SymbolicIconChooserDialog extends Adw.Window {
 
         const names = Gtk.IconTheme.get_for_display(parent?.get_display() ?? this.get_display())
             .get_icon_names()
-            .filter(name => name.endsWith('-symbolic'))
+            .filter(name => name.endsWith('-symbolic') === symbolic)
             .sort();
         this._filter = new Gtk.StringFilter({
             expression: Gtk.PropertyExpression.new(Gtk.StringObject.$gtype, null, 'string'),

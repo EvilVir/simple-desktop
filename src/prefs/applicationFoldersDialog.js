@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
 import GioUnix from 'gi://GioUnix';
 import Gtk from 'gi://Gtk';
 
@@ -25,6 +26,7 @@ import {
 } from './preferencesWidgets.js';
 import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
+import {SymbolicIconChooserDialog} from './symbolicIconChooser.js';
 import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
@@ -93,6 +95,11 @@ function folderStyle(settings, id) {
     );
 }
 
+function folderIcon(settings, id) {
+    const icon = readFolders(settings).find(folder => folder.id === id)?.icon;
+    return typeof icon === 'string' ? icon : '';
+}
+
 function folderFallback(settings, id) {
     return knownFolderFallback(
         readFolders(settings).find(folder => folder.id === id)?.fallback
@@ -126,6 +133,7 @@ function iconStyleChoices() {
         {value: 'center', label: _('Center Stack')},
         {value: 'lead', label: _('First Icon with Counter')},
         {value: 'first', label: _('First Icon')},
+        {value: 'custom', label: _('Custom Icon')},
     ];
 }
 
@@ -147,6 +155,7 @@ function memberNames(folder) {
 
 class FolderListGroup {
     constructor({window, group, settings, connectSettings}) {
+        this._window = window;
         this._group = group;
         this._settings = settings;
         this._folderRows = new Map();
@@ -246,6 +255,7 @@ class FolderListGroup {
             setValue: value => this._setFolderStyle(folder.id, value),
             addRow: styleRow => row.add_row(styleRow),
         }, connectRowSettings);
+        row.add_row(this._createCustomIconRow(folder, connectRowSettings));
         addComboRow(null, this._settings, {
             key: APP_FOLDERS_KEY,
             title: _('When no apps are running'),
@@ -271,6 +281,75 @@ class FolderListGroup {
         }
 
         updateFolder(this._settings, id, folder => ({...folder, name}));
+    }
+
+    // The folder's own icon, shown by the Custom Icon style.
+    _createCustomIconRow(folder, connectRowSettings) {
+        const iconRow = new Adw.ActionRow({
+            title: _('Custom Icon'),
+            subtitle: _('Theme icon or image file shown by the Custom Icon style'),
+        });
+        const preview = new Gtk.Image({pixel_size: 32, valign: Gtk.Align.CENTER});
+        iconRow.add_prefix(preview);
+        const themeButton = new Gtk.Button({label: _('Theme Icon…'), valign: Gtk.Align.CENTER});
+        themeButton.connect('clicked', () => {
+            new SymbolicIconChooserDialog({
+                parent: this._window,
+                symbolic: false,
+                onChosen: name => this._setFolderIcon(folder.id, name),
+            }).present();
+        });
+        const fileButton = new Gtk.Button({label: _('Image…'), valign: Gtk.Align.CENTER});
+        fileButton.connect('clicked', () => {
+            const filter = new Gtk.FileFilter({name: _('Images')});
+            filter.add_pixbuf_formats();
+            const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
+            filters.append(filter);
+            const dialog = new Gtk.FileDialog({title: _('Choose an Image'), filters, default_filter: filter});
+            dialog.open(this._window, null, (source, result) => {
+                try {
+                    const path = source.open_finish(result)?.get_path();
+                    if (path)
+                        this._setFolderIcon(folder.id, path);
+                } catch {
+                    // Cancelled.
+                }
+            });
+        });
+        const clearButton = new Gtk.Button({
+            icon_name: 'edit-clear-symbolic',
+            tooltip_text: _('Remove the custom icon'),
+            valign: Gtk.Align.CENTER,
+        });
+        clearButton.add_css_class('flat');
+        clearButton.connect('clicked', () => this._setFolderIcon(folder.id, ''));
+        iconRow.add_suffix(themeButton);
+        iconRow.add_suffix(fileButton);
+        iconRow.add_suffix(clearButton);
+
+        const sync = () => {
+            const icon = folderIcon(this._settings, folder.id);
+            if (!icon)
+                preview.gicon = null;
+            else if (icon.startsWith('/'))
+                preview.gicon = new Gio.FileIcon({file: Gio.File.new_for_path(icon)});
+            else
+                preview.icon_name = icon;
+            preview.visible = Boolean(icon);
+            clearButton.visible = Boolean(icon);
+            const style = folderStyle(this._settings, folder.id) ||
+                this._settings.get_string('app-folder-icon-style');
+            iconRow.visible = style === 'custom';
+        };
+        connectRowSettings(this._settings, `changed::${APP_FOLDERS_KEY}`, sync);
+        connectRowSettings(this._settings, 'changed::app-folder-icon-style', sync);
+        sync();
+        return iconRow;
+    }
+
+    _setFolderIcon(id, icon) {
+        updateFolder(this._settings, id, ({icon: _icon, ...folder}) =>
+            icon ? {...folder, icon} : folder);
     }
 
     _setFolderStyle(id, style) {
