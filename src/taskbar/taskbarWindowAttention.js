@@ -11,6 +11,8 @@ import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
     HIGHLIGHT_APPEARANCE_SETTINGS,
+    HIGHLIGHT_THEME,
+    highlightTheme,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/classicHighlightSettings.js';
 import {
@@ -444,7 +446,7 @@ export class TaskbarWindowAttentionController {
                 renderScale,
                 color: [red, green, blue],
                 still: !St.Settings.get().enable_animations,
-                light: isLightTheme(item),
+                light: highlightTheme(item) !== HIGHLIGHT_THEME.DARK,
             });
         } else {
             border.hide();
