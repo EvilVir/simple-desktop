@@ -67,7 +67,7 @@ export const QUICK_SETTINGS_INDICATORS = Object.freeze([
     {id: 'bluetooth', indicator: '_bluetooth'},
     {id: 'airplane-mode', indicator: '_rfkill'},
     {id: 'volume', indicator: '_volumeOutput'},
-    {id: 'power-profiles', indicator: '_powerProfiles'},
+    {id: 'power-profiles', indicator: '_powerProfiles', minShellVersion: 50},
     {id: 'system', indicator: '_system', canHide: false},
 ].map(item => Object.freeze(item)));
 

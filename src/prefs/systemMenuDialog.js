@@ -160,7 +160,7 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             ['screen-sharing', {title: _('Screen Sharing'), subtitle: privacySubtitle}],
             ['camera', {title: _('Camera'), subtitle: privacySubtitle}],
             ['microphone', {title: _('Microphone'), subtitle: privacySubtitle}],
-            ['location', {title: _('Location'), subtitle: privacySubtitle}],
+            ['location', {title: _('Location Services'), subtitle: privacySubtitle}],
             [OTHER_EXTENSIONS_ITEM, {
                 title: _('Other Extensions'),
                 subtitle: _('Icons added by other extensions'),
