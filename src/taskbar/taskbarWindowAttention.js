@@ -507,16 +507,21 @@ export class TaskbarWindowAttentionController {
         this._setGlassHidden(item, hideGlass);
         this._syncOverlay(item);
         let index = 0;
+        let ended = false;
+        const end = () => {
+            ended = true;
+            this._releaseBindings(state);
+            state.playing = false;
+            this._setGlassHidden(item, false);
+            this._syncOverlay(item);
+            this._finishPlay(item, state);
+        };
         const next = () => {
             if (!this._states?.has(item))
                 return;
 
             if (index === frames.length) {
-                this._releaseBindings(state);
-                state.playing = false;
-                this._setGlassHidden(item, false);
-                this._syncOverlay(item);
-                this._finishPlay(item, state);
+                end();
                 return;
             }
 
@@ -544,8 +549,32 @@ export class TaskbarWindowAttentionController {
 
             for (const transition of transitions) {
                 transition.connect('stopped', (_transition, finished) => {
-                    if (finished && --remaining === 0)
-                        next();
+                    if (finished) {
+                        if (--remaining === 0)
+                            next();
+                        return;
+                    }
+
+                    // Something else, like the click animation, took the
+                    // icon over in the middle of a beat. The play ends there,
+                    // so that the next one still comes after the interval.
+                    // It ends once the stop is over, as destroying the item
+                    // stops it too, and by then the item's state is gone.
+                    if (ended || !state.playing || state.timeoutId ||
+                        !this._states?.has(item))
+                        return;
+
+                    state.timeoutId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                        state.timeoutId = 0;
+                        end();
+                        // The mark and the indicators stop following the icon.
+                        for (const motion of [
+                            item._taskbarAttentionMotion,
+                            item._taskbarIndicatorMotion,
+                        ])
+                            restActor(motion);
+                        return GLib.SOURCE_REMOVE;
+                    });
                 });
             }
         };
