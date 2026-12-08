@@ -6,6 +6,7 @@ import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
+import Pango from 'gi://Pango';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
@@ -469,6 +470,36 @@ export function addColorRow(group, settings, {
     });
     connectSettings(settings, `changed::${key}`, syncColor);
     syncColor();
+    group.add(row);
+    return row;
+}
+
+export function addFontRow(group, settings, {
+    key,
+    title,
+}, connectSettings) {
+    const button = new Gtk.FontDialogButton({
+        dialog: new Gtk.FontDialog({title}),
+        level: Gtk.FontLevel.FACE,
+        use_font: true,
+        valign: Gtk.Align.CENTER,
+    });
+    const row = new Adw.ActionRow({title});
+    row.add_suffix(button);
+    row.activatable_widget = button;
+
+    let syncing = false;
+    const syncFont = () => {
+        syncing = true;
+        button.font_desc = Pango.FontDescription.from_string(settings.get_string(key));
+        syncing = false;
+    };
+    button.connect('notify::font-desc', () => {
+        if (!syncing && button.font_desc)
+            settings.set_string(key, button.font_desc.to_string());
+    });
+    connectSettings(settings, `changed::${key}`, syncFont);
+    syncFont();
     group.add(row);
     return row;
 }

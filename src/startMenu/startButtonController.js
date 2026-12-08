@@ -40,6 +40,7 @@ import {
     customClassicHighlightStyle,
     customGlassHighlightStyle,
     highlightLayerOpacity,
+    highlightThemeIsLight,
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
 import {
@@ -753,10 +754,17 @@ export class StartButtonController {
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * this._highlightRenderScale;
         const pressed = this.actor.pressed || this.actor.checked;
+        const opacityKey = pressed
+            ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
+            : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity;
+        const strength = this._settings.get_int(opacityKey);
+        const light = highlightThemeIsLight(this.actor);
         this._classicHover.set_style(
             `${customClassicHighlightStyle(
                 this._settings,
-                pressed ? 'pressed' : 'hover'
+                pressed ? 'pressed' : 'hover',
+                null,
+                {strength, light, renderScale: this._highlightRenderScale}
             )}border-radius: ${radius}px;`
         );
         setStylePseudoClass(this._classicHover, 'active', pressed);
@@ -772,14 +780,12 @@ export class StartButtonController {
                 hovered,
                 focused: false,
                 pressed,
+                strength,
+                light,
+                panelButton: true,
             }))
         );
-        const activeOpacity = highlightLayerOpacity(
-            this._settings,
-            pressed
-                ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
-                : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity
-        );
+        const activeOpacity = highlightLayerOpacity(this._settings, opacityKey);
         this._hover.opacity = hovered || pressed
             ? hoverEnabled ? activeOpacity : 0
             : 255;

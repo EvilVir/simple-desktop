@@ -101,8 +101,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
         });
 
         const {addGroup, connectSettings} = this._dialogContent;
-        const isClassic = settings.get_string('taskbar-highlight-style') ===
-            TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
         const windows10Theme = settings.get_boolean(
             'windows-10-theme-enabled'
         );
@@ -232,75 +230,25 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             unit: '%',
         }, connectSettings);
 
-        const hoverGroup = addGroup({
-            title: _('Hover Highlight'),
-            description: _('Customize the hover and pressed highlight'),
-        });
-
-        const hoverExpander = createSwitchExpanderRow(settings, {
-            title: _('Highlight Hovering Application Icons'),
-            getKey: () => CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
+        const borderExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Highlight Border'),
+            subtitle: _('Use a chosen border color for the highlight'),
+            getKey: () => HIGHLIGHT_APPEARANCE_SETTINGS.borderCustomEnabled,
         }, connectSettings);
-        hoverGroup.add(hoverExpander);
-        for (const [key, title] of [
-            [CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity, _('Hover Highlight Transparency')],
-            [CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity, _('Pressed Highlight Transparency')],
-        ]) {
-            addSliderRow(
-                {add: row => hoverExpander.add_row(row)},
-                settings,
-                {
-                    key,
-                    unit: '%',
-                    title,
-                    subtitle: _('0% is opaque and 100% is fully transparent'),
-                    lower: 5,
-                    upper: 100,
-                    invertFrom: 100,
-                    step: 5,
-                },
-                connectSettings
-            );
-        }
-        const focusGroup = addGroup({
-            title: _('Focused Application Highlight'),
-            description: _('Customize the highlight for the focused application'),
-        });
-
-        const focusExpander = createSwitchExpanderRow(settings, {
-            title: _('Highlight the Focused Application'),
-            getKey: () => CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
+        colorGroup.add(borderExpander);
+        const borderRows = {add: row => borderExpander.add_row(row)};
+        addColorRow(borderRows, settings, {
+            key: HIGHLIGHT_APPEARANCE_SETTINGS.borderColor,
+            title: _('Border Color'),
         }, connectSettings);
-        focusGroup.add(focusExpander);
-        const focusRows = {add: row => focusExpander.add_row(row)};
-        const focusDominantSwitch = createSwitchRow(settings, {
-            key: CLASSIC_HIGHLIGHT_SETTINGS.focusDominant,
-            title: _('Use Icon Dominant Color'),
-        });
-        focusRows.add(focusDominantSwitch);
-        const focusOpacityRow = addSliderRow(
-            focusRows,
-            settings,
-            {
-                key: CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
-                unit: '%',
-                title: _('Focus Highlight Transparency'),
-                subtitle: _('0% is opaque and 100% is fully transparent'),
-                lower: 5,
-                upper: 100,
-                invertFrom: 100,
-                step: 5,
-            },
-            connectSettings
-        );
-
-        if (!isClassic) {
-            for (const row of [
-                focusDominantSwitch,
-                focusOpacityRow,
-            ])
-                row.subtitle = _('Switch to the Classic highlight style to use this setting');
-        }
+        addSliderRow(borderRows, settings, {
+            key: HIGHLIGHT_APPEARANCE_SETTINGS.borderTransparency,
+            title: _('Border Transparency'),
+            subtitle: _('0% is opaque and 100% is fully transparent'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
 
         const blurGroup = addGroup({
             title: _('Highlight Blur'),
@@ -325,6 +273,70 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
+        const hoverGroup = addGroup({
+            title: _('Hover Highlight'),
+            description: _('Customize the hover and pressed highlight'),
+        });
+
+        const hoverExpander = createSwitchExpanderRow(settings, {
+            title: _('Highlight Hovering Application Icons'),
+            getKey: () => CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
+        }, connectSettings);
+        hoverGroup.add(hoverExpander);
+        for (const [key, title] of [
+            [CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity, _('Hover Highlight Strength')],
+            [CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity, _('Pressed Highlight Strength')],
+        ]) {
+            addSliderRow(
+                {add: row => hoverExpander.add_row(row)},
+                settings,
+                {
+                    key,
+                    unit: '%',
+                    title,
+                    subtitle: _('100% is the normal highlight'),
+                    lower: 5,
+                    upper: 400,
+                    step: 5,
+                },
+                connectSettings
+            );
+        }
+        const focusGroup = addGroup({
+            title: _('Focused Application Highlight'),
+            description: _('Customize the highlight for the focused application'),
+        });
+
+        const focusExpander = createSwitchExpanderRow(settings, {
+            title: _('Highlight the Focused Application'),
+            getKey: () => CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
+        }, connectSettings);
+        focusGroup.add(focusExpander);
+        const focusRows = {add: row => focusExpander.add_row(row)};
+        const focusDominantSwitch = createSwitchRow(settings, {
+            key: CLASSIC_HIGHLIGHT_SETTINGS.focusDominant,
+            title: _('Use Icon Dominant Color'),
+        });
+        focusRows.add(focusDominantSwitch);
+        const addFocusStrengthRow = key => addSliderRow(focusRows, settings, {
+            key,
+            unit: '%',
+            title: _('Focus Highlight Strength'),
+            subtitle: _('100% is the normal highlight'),
+            lower: 5,
+            upper: 400,
+            step: 5,
+        }, connectSettings);
+        const focusOpacityRow = addFocusStrengthRow(CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity);
+        const glassFocusOpacityRow = addFocusStrengthRow(CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity);
+        const syncFocusRows = () => {
+            const classic = settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
+            focusOpacityRow.visible = classic;
+            glassFocusOpacityRow.visible = !classic;
+        };
+        connectSettings(settings, 'changed::taskbar-highlight-style', syncFocusRows);
+        syncFocusRows();
+
         const syncHoverSensitivity = () => {
             const sensitive = settings.get_boolean(
                 CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
@@ -343,9 +355,6 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             syncHoverSensitivity
         );
         syncHoverSensitivity();
-
-        focusDominantSwitch.sensitive = isClassic;
-        focusOpacityRow.sensitive = isClassic;
     }
 
     _resetKeys() {

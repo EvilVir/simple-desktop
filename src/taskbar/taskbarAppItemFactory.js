@@ -6,6 +6,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {HighlightBlur} from '../panel/highlightBlur.js';
+import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {RunningIndicator} from './runningIndicator.js';
 import {TaskbarItemContainer} from './taskbarItemContainer.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
@@ -266,6 +267,15 @@ export class TaskbarAppItemFactory {
         });
         notificationBadgeHost.add_child(notificationBadgeBin);
         iconClickTarget.add_child(notificationBadgeHost);
+        new HighlightBlur({
+            settings: this._settings,
+            targets: [notificationBadge],
+            keys: {
+                enabled: NOTIFICATION_BADGE_SETTINGS.blurEnabled,
+                radius: NOTIFICATION_BADGE_SETTINGS.blurRadius,
+            },
+            transparencyKey: NOTIFICATION_BADGE_SETTINGS.transparency,
+        }).enable();
         const progressBarFill = new St.Widget({
             style_class: 'simple-taskbar-progress-bar-fill',
             x_align: Clutter.ActorAlign.START,
