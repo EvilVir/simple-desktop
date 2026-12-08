@@ -389,6 +389,10 @@ export class PrimaryPanelController {
         return this._autoHideController.hidden;
     }
 
+    get autoHideHiddenForOverview() {
+        return this._autoHideController?.hiddenForOverview ?? false;
+    }
+
     setShowDesktopButton(button) {
         this._showDesktopButton = button;
         this._stateController.setShowDesktopButton(button);

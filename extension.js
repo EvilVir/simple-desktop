@@ -110,7 +110,15 @@ export default class SimpleTaskbarExtension extends Extension {
         this._panelHeight = taskbarPanelHeight(this._settings, iconSize);
         this._overviewIntegration = new OverviewIntegration(
             this._panelHeight,
-            this._settings
+            this._settings,
+            {
+                panelHiddenForOverview: monitorIndex =>
+                    monitorIndex === Main.layoutManager.primaryIndex
+                        ? this._primaryPanelController?.autoHideHiddenForOverview ?? false
+                        : this._secondaryPanelManager?.autoHideHiddenForOverviewAt(monitorIndex) ?? false,
+                dockHiddenForOverview: monitorIndex =>
+                    this._dockPanelManager?.autoHideHiddenForOverviewAt(monitorIndex) ?? false,
+            }
         );
         this._appGridLayout = new AppGridLayout(this._settings);
         this._appGridPinnedApps = new AppGridPinnedApps(this._settings);

@@ -581,6 +581,14 @@ export class ExtensionPanelController {
         }
     }
 
+    get monitorIndex() {
+        return this._monitor?.index;
+    }
+
+    get autoHideHiddenForOverview() {
+        return this._autoHideController?.hiddenForOverview ?? false;
+    }
+
     containsPoint(x, y) {
         return x >= this._monitor.x &&
             x < this._monitor.x + this._monitor.width &&

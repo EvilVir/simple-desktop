@@ -181,6 +181,10 @@ export class PanelAutoHideController {
         return this._hidden;
     }
 
+    get hiddenForOverview() {
+        return this._overviewSuspended && this._hidden && !this._positionAnimating;
+    }
+
     destroy() {
         this._clearHideTimeout();
         this._cancelRevealDwell();

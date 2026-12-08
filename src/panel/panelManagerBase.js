@@ -89,6 +89,11 @@ export class PanelManagerBase {
         return this._panels.some(panel => panel.containsPoint(x, y));
     }
 
+    autoHideHiddenForOverviewAt(monitorIndex) {
+        return this._panels?.some(panel =>
+            panel.monitorIndex === monitorIndex && panel.autoHideHiddenForOverview) ?? false;
+    }
+
     closeStartMenus() {
         for (const panel of this._panels)
             panel.closeStartMenus();
