@@ -179,15 +179,15 @@ export function migrateThemedValues(settings) {
 // The values of a saved profile that holds only set values. A profile
 // without the marker was saved before the light siblings existed. A key
 // missing from the profile returns to its default, unless keptLive says
-// that its restore keeps the current value.
+// that its restore keeps the current value. A block the profile lacks makes
+// no copy, so a kept block keeps its values in both themes.
 export function withThemedProfileValues(settings, values, keptLive = () => false) {
     if (values[THEMED_VALUES_VERSION_KEY])
         return values;
 
-    const kept = key => !values[key] && keptLive(key);
     const copies = lightSiblingCopies(
-        key => Boolean(values[key]) || (kept(key) && settings.get_user_value(key) !== null),
-        key => values[key] ?? (kept(key) ? settings.get_value(key) : settings.get_default_value(key))
+        key => Boolean(values[key]),
+        key => values[key] ?? (keptLive(key) ? settings.get_value(key) : settings.get_default_value(key))
     );
     return {
         ...values,

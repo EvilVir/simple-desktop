@@ -21,11 +21,14 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 
+// The Start menu style rows edit the values of the Start menu theme.
 export function createStartButtonOptionsButton(settings) {
     return createPreferencesDialogButton(
         settings,
         _('Start Button Options'),
-        StartButtonOptionsDialog
+        StartButtonOptionsDialog,
+        {},
+        {startMenu: true}
     );
 }
 

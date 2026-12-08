@@ -30,8 +30,15 @@ function systemUsesLightTheme() {
 // The theme chosen under Theme and Styling: the system theme while that is
 // followed, else the chosen one. With textColor, only the chosen theme
 // counts, as it is the text color of a custom background color, which
-// stops following the system.
-export function prefsUsesLightTheme(settings, {keyPrefix = '', textColor = false} = {}) {
+// stops following the system. With startMenu, a dark or light Start menu
+// theme chosen without the panel theme counts.
+export function prefsUsesLightTheme(settings, {keyPrefix = '', textColor = false, startMenu = false} = {}) {
+    if (startMenu && !settings.get_boolean('start-menu-follow-panel-theme')) {
+        const theme = settings.get_string('start-menu-theme');
+        if (theme !== 'shell')
+            return theme === 'light';
+    }
+
     if (!textColor && settings.get_boolean(`${keyPrefix}panel-theme-follow-system`))
         return systemUsesLightTheme();
 
@@ -43,9 +50,9 @@ export function prefsUsesLightTheme(settings, {keyPrefix = '', textColor = false
 // passed through. When the theme changes, bindings move to the keys of the
 // new theme and each themed change handler runs, without writing anything.
 export class ThemedSettings {
-    constructor(settings, {keyPrefix = '', textColor = false} = {}) {
+    constructor(settings, {keyPrefix = '', textColor = false, startMenu = false} = {}) {
         this._settings = settings;
-        this._themeOptions = {keyPrefix, textColor};
+        this._themeOptions = {keyPrefix, textColor, startMenu};
         this._light = prefsUsesLightTheme(settings, this._themeOptions);
         this._syncingTheme = false;
         this._bindings = new Map();
@@ -57,6 +64,8 @@ export class ThemedSettings {
         const themeKeys = textColor
             ? [`${keyPrefix}panel-theme`]
             : [`${keyPrefix}panel-theme-follow-system`, `${keyPrefix}panel-theme`];
+        if (startMenu)
+            themeKeys.push('start-menu-follow-panel-theme', 'start-menu-theme');
         for (const key of themeKeys)
             this._themeConnections.push([settings, settings.connect(`changed::${key}`, sync)]);
         if (!textColor) {
@@ -110,10 +119,10 @@ export class ThemedSettings {
         return themedSettingKeys(this._light);
     }
 
-    // Settings with the same theme and bindings of their own, for a dialog
-    // that releases them when it closes.
-    fork() {
-        return new ThemedSettings(this._settings, this._themeOptions);
+    // Settings with the same theme, or one narrowed by options, and bindings
+    // of their own, for a dialog that releases them when it closes.
+    fork(options = {}) {
+        return new ThemedSettings(this._settings, {...this._themeOptions, ...options});
     }
 
     _key(key) {

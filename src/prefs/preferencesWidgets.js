@@ -109,7 +109,8 @@ export function createPreferencesDialogButton(
     settings,
     tooltip,
     DialogClass,
-    dialogOptions = {}
+    dialogOptions = {},
+    themeOptions = {}
 ) {
     const button = new Gtk.Button({
         tooltip_text: tooltip,
@@ -121,7 +122,7 @@ export function createPreferencesDialogButton(
     // A dialog opened with themed settings shows and edits the values of
     // their theme, with settings of its own.
     button._settingsSearchCreateDialog = parent => {
-        const themedSettings = settings instanceof ThemedSettings ? settings.fork() : null;
+        const themedSettings = settings instanceof ThemedSettings ? settings.fork(themeOptions) : null;
         const dialog = new DialogClass({
             settings: themedSettings ?? settings,
             parent,

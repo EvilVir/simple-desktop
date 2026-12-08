@@ -530,12 +530,14 @@ function addIndicatorControls({
         unfocusedIndicatorColorRow.sensitive = !blocked && enabled;
     };
     customIndicatorColorsSwitch.connect('notify::active', () => {
-        if (customIndicatorColorsSwitch.active && !themedSettings.syncingTheme)
+        if (customIndicatorColorsSwitch.active && customIndicatorColorsSwitch.get_mapped() &&
+            !themedSettings.syncingTheme)
             matchIconColorSwitch.active = false;
         syncIndicatorControls();
     });
-    // Only the shown section turns off the custom colors of its theme. The
-    // section of the other panel may show the other theme.
+    // Only a switch in the shown section turns off the other one. The section
+    // of the other panel may show the other theme, and a restored profile may
+    // hold both switches on for different themes.
     matchIconColorSwitch.connect('notify::active', () => {
         if (matchIconColorSwitch.active && matchIconColorSwitch.get_mapped())
             customIndicatorColorsSwitch.active = false;
