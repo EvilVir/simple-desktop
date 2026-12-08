@@ -445,7 +445,10 @@ export class TaskbarWindowController {
             break;
         case CLICK_ACTION.KILL_PROCESS:
             this._resetCycleState();
-            killWindowProcesses(windows, appOwnsWindow(app));
+            if (windows.length === 0)
+                this.activateApp(app);
+            else
+                killWindowProcesses(windows, appOwnsWindow(app));
             break;
         }
     }
