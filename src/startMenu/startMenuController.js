@@ -56,12 +56,16 @@ import {
     shellMenusUseLightTheme,
 } from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
+import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
+import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {
     blurMyShellHasKey,
     getBlurMyShellChildSettings,
     getBlurMyShellSettings,
 } from '../shared/blurMyShellUtils.js';
 import {
+    blurMyShellStylesPopups,
     getPanelBlur,
     getPopupBlur,
 } from '../integration/blurMyShellRuntime.js';
@@ -82,11 +86,6 @@ const SPOTLIGHT_TOP_RATIO = 0.22;
 const SPOTLIGHT_CLASS = 'simple-taskbar-spotlight';
 const BLURRED_CLASS =
     'simple-taskbar-windows-start-blurred';
-const BLUR_MY_SHELL_POPUP_CLASSES = [
-    'bms-popup-background-transparent',
-    'bms-popup-background-light',
-    'bms-popup-background-dark',
-];
 
 export class StartMenuController {
     constructor(sourceActor, settings, params = {}) {
@@ -225,6 +224,13 @@ export class StartMenuController {
         this._menuManager = params.menuManager ??
             new PopupMenu.PopupMenuManager(sourceActor);
         this._menuManager.addMenu(this._menu);
+        this._popupBlur = new MenuPopupBlur({
+            menu: this._menu,
+            getMonitorIndex: () =>
+                this._getMonitor()?.index ?? Main.layoutManager.primaryIndex,
+        });
+        this._popupBlur.enable();
+        this._popupBlurParams = null;
         // PopupMenuManager closes this menu before a source-button press is
         // dispatched to the button. Run the context-menu handoff after the
         // manager's captured-event handler so the same right click can open
@@ -379,6 +385,7 @@ export class StartMenuController {
             (_menu, open) => {
                 if (open) {
                     this._updateSize();
+                    this._popupBlur.sync(this._popupBlurParams);
                 } else {
                     this._tooltipController.hide(true);
                     this._contextMenuController.close();
@@ -564,6 +571,21 @@ export class StartMenuController {
             this._menu.actor.remove_style_class_name(BLURRED_CLASS);
         if (this._blurMyShellOwnsTransparency()) {
             this._menu.box.set_style(this._blurMyShellCornerStyle());
+            this._syncPopupBlur(null);
+            return;
+        }
+
+        const theme = this._effectiveTheme();
+        const light = theme === 'light' ||
+            (theme === 'shell' && shellMenusUseLightTheme());
+        const popupStyle = resolvePopupStyle(
+            this._settings,
+            POPUP_STYLE_SCOPES.startMenu,
+            light
+        );
+        this._syncPopupBlur(popupStyle.blur);
+        if (popupStyle.style) {
+            this._menu.box.set_style(popupStyle.style);
             return;
         }
 
@@ -575,9 +597,6 @@ export class StartMenuController {
         }
 
         const opacity = panelTransparencyOpacity(this._settings);
-        const theme = this._effectiveTheme();
-        const light = theme === 'light' ||
-            (theme === 'shell' && shellMenusUseLightTheme());
         const gradientStart = light ? '249, 250, 253' : '42, 42, 47';
         const gradientEnd = light ? '230, 234, 242' : '30, 30, 34';
         this._menu.box.set_style(
@@ -588,6 +607,11 @@ export class StartMenuController {
             `background-gradient-end: rgba(${gradientEnd}, ` +
                 `${opacity.toFixed(2)});`
         );
+    }
+
+    _syncPopupBlur(blur) {
+        this._popupBlurParams = blur;
+        this._popupBlur.sync(blur);
     }
 
     _blurMyShellCornerStyle() {
@@ -607,12 +631,7 @@ export class StartMenuController {
     }
 
     _blurMyShellBlursPopup() {
-        if (getPopupBlur())
-            return true;
-
-        return BLUR_MY_SHELL_POPUP_CLASSES.some(styleClass =>
-            Main.uiGroup.has_style_class_name(styleClass)
-        );
+        return blurMyShellStylesPopups();
     }
 
     _blurMyShellOwnsTransparency() {
@@ -760,6 +779,9 @@ export class StartMenuController {
         }
         this._menu.disconnect(this._menuOpenStateId);
         this._menuOpenStateId = 0;
+        this._popupBlur.destroy();
+        this._popupBlur = null;
+        this._popupBlurParams = null;
         this._searchView.destroy();
         this._searchView = null;
         this._pinnedViewController.destroy();

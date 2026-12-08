@@ -67,13 +67,18 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
         const panelBlur = blurMyShellPanelBlurEnabled();
         const popupBlur = blurMyShellPopupBlurEnabled();
         const blocked = panelBlur || popupBlur;
+        const overridden = settings.get_boolean('start-menu-style-override');
         const windowsXpThemeEnabled = settings.get_boolean(
             'windows-xp-theme-enabled'
         );
         followPanelTransparencySwitch.sensitive =
-            menuEnabled() && !blocked &&
+            menuEnabled() && !blocked && !overridden &&
             !windowsXpThemeEnabled;
-        if (!blocked) {
+        if (overridden && !blocked) {
+            followPanelTransparencySwitch.subtitle = _(
+                'Overridden by the Start menu style in the Start button options'
+            );
+        } else if (!blocked) {
             followPanelTransparencySwitch.subtitle =
                 followPanelTransparencySubtitle;
         } else if (panelBlur && popupBlur) {
@@ -88,11 +93,13 @@ export function addStartMenuAppearanceGroup({settings, connectSettings, menuAppe
         }
     };
     onMenuChanged(updateStartMenuTransparencyRow);
-    connectSettings(
-        settings,
-        'changed::windows-xp-theme-enabled',
-        updateStartMenuTransparencyRow
-    );
+    for (const key of ['windows-xp-theme-enabled', 'start-menu-style-override']) {
+        connectSettings(
+            settings,
+            `changed::${key}`,
+            updateStartMenuTransparencyRow
+        );
+    }
     updateStartMenuTransparencyRow();
 
     return updateStartMenuTransparencyRow;

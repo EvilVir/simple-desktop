@@ -9,7 +9,12 @@ import {
     START_BUTTON_LOCATION_KEY,
     startButtonAlignmentKey,
 } from '../shared/panelModeSettings.js';
+import {
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
 import {startButtonPlaced} from '../shared/startButtonLocation.js';
+import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
@@ -32,7 +37,7 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             parent,
             title: _('Start Button'),
             width: 560,
-            height: 360,
+            height: 640,
         });
 
         this._followAppAlignmentKey =
@@ -70,10 +75,23 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
         ])
             connectSettings(settings, `changed::${key}`, syncSensitivity);
         syncSensitivity();
+
+        // Spotlight uses the Start menu style too, so the rows stay available
+        // while the Start menu is off.
+        const appearanceGroup = addGroup({
+            title: _('Start Menu Appearance'),
+            description: _('Background, border and blur of the Start menu and Spotlight'),
+        });
+        addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
+            POPUP_STYLE_SCOPES.startMenu, {subject: _('the Start menu')});
     }
 
     _resetKeys() {
-        return [this._followAppAlignmentKey, 'windows-start-menu-enabled'];
+        return [
+            this._followAppAlignmentKey,
+            'windows-start-menu-enabled',
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
+        ];
     }
 }
 );
