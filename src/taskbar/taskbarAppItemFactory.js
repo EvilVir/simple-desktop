@@ -195,6 +195,12 @@ export class TaskbarAppItemFactory {
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
         attentionMotion.add_style_pseudo_class('hover');
+        const glassMirror = new Clutter.Clone({
+            source: glassHost,
+            reactive: false,
+            visible: false,
+        });
+        attentionMotion.add_child(glassMirror);
         attentionMotion.add_child(attentionMark);
         attentionMotion.add_child(attentionLine);
         attentionHost.add_child(attentionMotion);
@@ -366,6 +372,7 @@ export class TaskbarAppItemFactory {
             _taskbarBottomSpacer: bottomSpacer,
             _taskbarVisual: visual,
             _taskbarGlassHost: glassHost,
+            _taskbarGlassMirror: glassMirror,
             _taskbarClassicHover: classicHover,
             _taskbarClassicFocus: classicFocus,
             _taskbarClassicRenderScale: 1,

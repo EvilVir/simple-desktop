@@ -17,6 +17,7 @@ import {
     addComboRow,
     createPreferencesDialogButton,
     createSwitchExpanderRow,
+    createSwitchRow,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
@@ -65,11 +66,12 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
         );
 
         const highlightGroup = addGroup({
-            title: _('Highlight'),
+            title: _('Attention Mark'),
             description: _('Mark the icon until its window is focused'),
         });
         const highlightExpander = createSwitchExpanderRow(settings, {
-            title: _('Highlight the Icon'),
+            title: _('Mark the Icon'),
+            subtitle: _('Drawn like the highlight of your taskbar style'),
             getKey: () => WINDOW_ATTENTION_SETTINGS.highlightEnabled,
         }, connectSettings);
         highlightGroup.add(highlightExpander);
@@ -80,7 +82,7 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             {
                 key: WINDOW_ATTENTION_SETTINGS.highlightEffect,
                 title: _('Extra Effect'),
-                subtitle: _('Drawn on top of the highlight of the icon'),
+                subtitle: _('Drawn on top of the mark'),
                 choices: [
                     {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE, label: _('None')},
                     {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW, label: _('Glow')},
@@ -91,13 +93,13 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
         );
         const customColorExpander = createSwitchExpanderRow(settings, {
             title: _('Custom Color'),
-            subtitle: _('Off: use the color of the running indicator'),
+            subtitle: _('Off: the glow and the line use the running indicator color'),
             getKey: () => WINDOW_ATTENTION_SETTINGS.highlightCustomColor,
         }, connectSettings);
         highlightRows.add(customColorExpander);
         addColorRow({add: row => customColorExpander.add_row(row)}, settings, {
             key: WINDOW_ATTENTION_SETTINGS.highlightColor,
-            title: _('Highlight Color'),
+            title: _('Mark Color'),
         }, connectSettings);
         addSliderRow(
             highlightRows,
@@ -105,7 +107,7 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             {
                 key: WINDOW_ATTENTION_SETTINGS.highlightOpacity,
                 unit: '%',
-                title: _('Highlight Transparency'),
+                title: _('Mark Transparency'),
                 subtitle: _('0% is opaque and 100% is fully transparent'),
                 lower: 10,
                 upper: 100,
@@ -136,7 +138,14 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
+        const highlightMotionRow = createSwitchRow(settings, {
+            key: WINDOW_ATTENTION_SETTINGS.animateHighlight,
+            title: _('Animate with Icon Highlight'),
+            subtitle: _('The highlight behind the icon, and the mark, move and zoom with it'),
+        });
+        animationGroup.add(highlightMotionRow);
         const motionRows = [
+            highlightMotionRow,
             addSliderRow(
                 animationGroup,
                 settings,

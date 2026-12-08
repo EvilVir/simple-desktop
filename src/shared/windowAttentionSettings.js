@@ -9,6 +9,7 @@ export const WINDOW_ATTENTION_SETTINGS = Object.freeze({
     highlightColor: 'window-attention-highlight-color',
     highlightOpacity: 'window-attention-highlight-opacity',
     animation: 'window-attention-animation',
+    animateHighlight: 'window-attention-animate-highlight',
     repeatCount: 'window-attention-repeat-count',
     repeatInterval: 'window-attention-repeat-interval',
     animationSpeed: 'window-attention-animation-speed',

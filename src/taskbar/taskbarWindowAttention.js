@@ -7,6 +7,7 @@ import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
+import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
     HIGHLIGHT_APPEARANCE_SETTINGS,
@@ -487,19 +488,23 @@ export class TaskbarWindowAttentionController {
             this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationDistance),
             this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationZoom) / 100
         );
+        const animateHighlight = this._settings.get_boolean(
+            WINDOW_ATTENTION_SETTINGS.animateHighlight
+        );
         restActor(actor);
         restMotions(item);
-        // The mark and the indicators follow the icon through bindings, so that
-        // they are never a frame behind it.
-        state.bindings = [
-            item._taskbarAttentionMotion,
-            item._taskbarIndicatorMotion,
-        ].flatMap(motion => MOTION_PROPERTIES.map(property =>
+        const motions = animateHighlight
+            ? [item._taskbarAttentionMotion, item._taskbarIndicatorMotion]
+            : [item._taskbarIndicatorMotion];
+        state.bindings = motions.flatMap(motion => MOTION_PROPERTIES.map(property =>
             actor.bind_property(
                 property, motion, property, GObject.BindingFlags.SYNC_CREATE
             )));
         state.playing = true;
-        this._setGlassHidden(item, true);
+        const markShown = item._taskbarAttentionMark.visible;
+        const hideGlass = animateHighlight &&
+            (markShown || !highlightBlurEnabled(this._settings));
+        this._setGlassHidden(item, hideGlass);
         this._syncOverlay(item);
         let index = 0;
         const next = () => {
@@ -583,12 +588,10 @@ export class TaskbarWindowAttentionController {
         });
     }
 
-    // The mark is drawn as the highlight of the icon and moves with it, so the
-    // normal highlight, which stays in its slot, is not drawn a second time
-    // while it plays.
     _setGlassHidden(item, hidden) {
-        item._taskbarGlassHost.opacity =
-            hidden && item._taskbarAttentionMark.visible ? 0 : 255;
+        // The mark substitutes for the icon highlight while it moves.
+        item._taskbarGlassMirror.visible = hidden && !item._taskbarAttentionMark.visible;
+        item._taskbarGlassHost.opacity = hidden ? 0 : 255;
     }
 
     _releaseBindings(state) {
