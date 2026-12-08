@@ -67,8 +67,10 @@ export function normalizeDockItemOrder(order) {
     return normalizeItemOrder(order, DEFAULT_DOCK_ITEM_ORDER);
 }
 
-export function normalizeQuickSettingsItemOrder(order) {
-    return normalizeItemOrder(order, DEFAULT_QUICK_SETTINGS_ITEM_ORDER);
+// Items the user added to the System menu are valid while they exist; one
+// missing from the order goes to the end.
+export function normalizeQuickSettingsItemOrder(order, addedIds = []) {
+    return normalizeItemOrder(order, [...DEFAULT_QUICK_SETTINGS_ITEM_ORDER, ...addedIds]);
 }
 
 export function normalizeQuickSettingsIndicatorOrder(order) {

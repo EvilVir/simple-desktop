@@ -121,10 +121,11 @@ export class SettingsSearchController {
                 .sort((a, b) => Number(b.available) - Number(a.available));
             for (const entry of matches) {
                 const result = new Adw.ActionRow({
-                    title: entry.row.title,
-                    subtitle: entry.path.join(' › '),
+                    use_markup: false,
                     activatable: true,
                 });
+                result.title = entry.row.title;
+                result.subtitle = entry.path.join(' › ');
                 if (!entry.available)
                     result.add_css_class('dim-label');
                 result.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));

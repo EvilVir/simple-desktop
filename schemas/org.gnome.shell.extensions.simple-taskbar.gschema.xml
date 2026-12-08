@@ -3081,7 +3081,27 @@
     <key name="system-menu-item-order" type="as">
       <default>['system', 'volume-output', 'volume-input', 'brightness', 'network-wired', 'network-wireless', 'network-modem', 'network-bluetooth', 'network-vpn', 'bluetooth', 'power-profiles', 'night-light', 'dark-mode', 'do-not-disturb', 'keyboard-brightness', 'airplane-mode', 'auto-rotate', 'volume-mixer', 'other-extensions']</default>
       <summary>Order of the Quick Settings menu items</summary>
-      <description>Full-width rows and toggles are ordered separately; 'other-extensions' places the toggles of other extensions. The default keeps GNOME's own order</description>
+      <description>Full-width rows and toggles are ordered separately; 'other-extensions' places the toggles of other extensions. 'category:ID' places a control category, 'separator:full:TOKEN' and 'separator:toggles:TOKEN' are separators, and 'custom:TOKEN' places a custom control. The default keeps GNOME's own order</description>
+    </key>
+    <key name="system-menu-controls" type="as">
+      <default>[]</default>
+      <summary>Controls shown in the Quick Settings menu</summary>
+      <description>Control ids written as 'CATEGORY.CONTROL'. A control the system can't use stays hidden</description>
+    </key>
+    <key name="system-menu-separate-categories" type="as">
+      <default>[]</default>
+      <summary>Control categories shown as separate tiles</summary>
+      <description>Other categories are one tile with a menu</description>
+    </key>
+    <key name="system-menu-custom-items" type="as">
+      <default>[]</default>
+      <summary>Custom Quick Settings buttons and sliders</summary>
+      <description>One JSON object per item with id, type ('button' or 'slider'), name, icon, command, getCommand, setCommand, shell, min and max</description>
+    </key>
+    <key name="system-menu-control-state" type="a{ss}">
+      <default>{}</default>
+      <summary>Saved state of Quick Settings controls</summary>
+      <description>JSON per control id, such as the end of a timer, so that it survives the screen lock</description>
     </key>
     <key name="system-menu-hidden-items" type="as">
       <default>[]</default>
