@@ -9,6 +9,7 @@ import {HighlightBlur} from '../panel/highlightBlur.js';
 import {highlightTheme} from '../shared/classicHighlightSettings.js';
 import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {AttentionBorder} from './attentionBorder.js';
+import {NotificationBadge} from './notificationBadge.js';
 import {RunningIndicator} from './runningIndicator.js';
 import {TaskbarItemContainer} from './taskbarItemContainer.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
@@ -256,7 +257,7 @@ export class TaskbarAppItemFactory {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        const notificationBadge = new St.Bin({
+        const notificationBadge = new NotificationBadge({
             style_class: 'simple-taskbar-notification-badge',
             child: notificationBadgeLabel,
             visible: false,

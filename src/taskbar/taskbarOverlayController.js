@@ -469,5 +469,8 @@ export class TaskbarOverlayController {
         badgeBin.translation_x = offsetX +
             this._appearanceController.launcherIconOffset(item);
         badgeBin.translation_y = bottom ? cornerOffset : -cornerOffset;
+        // A count of the same width as the last one does not lay the badge
+        // out again, so the new digits are centred here.
+        item._taskbarNotificationBadge.centerText();
     }
 }
