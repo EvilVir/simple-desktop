@@ -180,6 +180,8 @@ msgid "Quit"
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:30
+#: src/prefs/applicationInteractionGroup.js:368
+#: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill process"
 msgstr ""
 
@@ -1532,11 +1534,6 @@ msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:364
 msgid "Show always on top, sticky and workspace actions"
-msgstr ""
-
-#: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
-msgid "Kill Process"
 msgstr ""
 
 #: src/prefs/applicationInteractionGroup.js:369

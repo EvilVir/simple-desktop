@@ -187,6 +187,8 @@ msgid "Quit"
 msgstr "Quitter"
 
 #: src/prefs/applicationClickActionDialog.js:30
+#: src/prefs/applicationInteractionGroup.js:368
+#: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill process"
 msgstr "Tuer le processus"
 
@@ -1622,11 +1624,6 @@ msgstr "Gestion des fenêtres"
 msgid "Show always on top, sticky and workspace actions"
 msgstr ""
 "Afficher les actions de premier plan, d’épinglage et d’espaces de travail"
-
-#: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
-msgid "Kill Process"
-msgstr "Tuer le processus"
 
 #: src/prefs/applicationInteractionGroup.js:369
 msgid "Show an action that force-stops the application"

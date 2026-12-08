@@ -183,6 +183,8 @@ msgid "Quit"
 msgstr "Завершить"
 
 #: src/prefs/applicationClickActionDialog.js:30
+#: src/prefs/applicationInteractionGroup.js:368
+#: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill process"
 msgstr "Убить процесс"
 
@@ -1573,11 +1575,6 @@ msgstr "Управление окнами"
 #: src/prefs/applicationInteractionGroup.js:364
 msgid "Show always on top, sticky and workspace actions"
 msgstr "Показывать действия «Всегда сверху», закрепления и рабочих столов"
-
-#: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
-msgid "Kill Process"
-msgstr "Убить процесс"
 
 #: src/prefs/applicationInteractionGroup.js:369
 msgid "Show an action that force-stops the application"

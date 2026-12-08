@@ -182,6 +182,8 @@ msgid "Quit"
 msgstr "退出"
 
 #: src/prefs/applicationClickActionDialog.js:30
+#: src/prefs/applicationInteractionGroup.js:368
+#: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill process"
 msgstr "强制结束进程"
 
@@ -1535,11 +1537,6 @@ msgstr "窗口管理"
 #: src/prefs/applicationInteractionGroup.js:364
 msgid "Show always on top, sticky and workspace actions"
 msgstr "显示置顶、固定和工作区操作"
-
-#: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
-msgid "Kill Process"
-msgstr "强制结束进程"
 
 #: src/prefs/applicationInteractionGroup.js:369
 msgid "Show an action that force-stops the application"
@@ -4575,8 +4572,7 @@ msgstr "已固定的应用和文件夹"
 msgid ""
 "Show pinned applications and folders on secondary monitors. Also applies to "
 "secondary Docks"
-msgstr ""
-"在次要显示器上显示已固定的应用和文件夹。也适用于次要显示器上的 Dock"
+msgstr "在次要显示器上显示已固定的应用和文件夹。也适用于次要显示器上的 Dock"
 
 #: src/prefs/taskbarBehaviorGroup.js:211
 msgid "Not Pinned Applications"

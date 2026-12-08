@@ -185,6 +185,8 @@ msgid "Quit"
 msgstr "Beenden"
 
 #: src/prefs/applicationClickActionDialog.js:30
+#: src/prefs/applicationInteractionGroup.js:368
+#: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill process"
 msgstr "Prozess zwangsweise beenden"
 
@@ -1599,11 +1601,6 @@ msgid "Show always on top, sticky and workspace actions"
 msgstr ""
 "Aktionen für Vordergrund, alle Arbeitsflächen und Arbeitsflächenwechsel "
 "anzeigen"
-
-#: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
-msgid "Kill Process"
-msgstr "Prozess zwangsweise beenden"
 
 #: src/prefs/applicationInteractionGroup.js:369
 msgid "Show an action that force-stops the application"

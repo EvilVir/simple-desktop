@@ -184,6 +184,8 @@ msgid "Quit"
 msgstr "Çık"
 
 #: src/prefs/applicationClickActionDialog.js:30
+#: src/prefs/applicationInteractionGroup.js:368
+#: src/taskbar/taskbarAppMenu.js:148
 msgid "Kill process"
 msgstr "Süreci öldür"
 
@@ -1577,11 +1579,6 @@ msgstr "Pencere Yönetimi"
 #: src/prefs/applicationInteractionGroup.js:364
 msgid "Show always on top, sticky and workspace actions"
 msgstr "Her zaman üstte, sabitleme ve çalışma alanı eylemlerini göster"
-
-#: src/prefs/applicationInteractionGroup.js:368
-#: src/taskbar/taskbarAppMenu.js:148
-msgid "Kill Process"
-msgstr "Süreci Öldür"
 
 #: src/prefs/applicationInteractionGroup.js:369
 msgid "Show an action that force-stops the application"

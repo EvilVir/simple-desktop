@@ -365,7 +365,7 @@ export function addApplicationInteractionGroup({
     });
     addSwitchRow(contextMenuGroup, settings, {
         key: 'app-menu-kill-process-enabled',
-        title: _('Kill Process'),
+        title: _('Kill process'),
         subtitle: _('Show an action that force-stops the application'),
     });
     addSwitchRow(contextMenuGroup, settings, {

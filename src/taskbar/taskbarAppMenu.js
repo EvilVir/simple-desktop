@@ -145,7 +145,7 @@ export class TaskbarAppMenu extends AppMenu {
 
     _addKillProcessItem() {
         this._killProcessItem = this.addAction(
-            _('Kill Process'),
+            _('Kill process'),
             () => this._killProcesses()
         );
         this.moveMenuItem(
