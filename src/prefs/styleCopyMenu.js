@@ -155,9 +155,10 @@ function addCopyButton(expander, settings, getSources, getTarget, overrideKey) {
                 box.append(new Gtk.Separator({margin_top: 4, margin_bottom: 4}));
                 continue;
             }
-            const item = new Gtk.Button({label: source.label, halign: Gtk.Align.FILL});
+            const label = new Gtk.Label({label: source.label, xalign: 0});
+            label.add_css_class('body');
+            const item = new Gtk.Button({child: label, halign: Gtk.Align.FILL});
             item.add_css_class('flat');
-            item.get_child().halign = Gtk.Align.START;
             item.connect('clicked', () => {
                 popover.popdown();
                 copyStyle(base, source.fields, getTarget(light));
