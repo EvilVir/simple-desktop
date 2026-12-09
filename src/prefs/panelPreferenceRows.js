@@ -42,11 +42,7 @@ export function addThemeRows(group, settings, connectSettings, {
             {value: 'dark', label: _('Dark')},
         ],
     }, connectSettings);
-    followSwitch.connect('notify::active', widget => {
-        if (widget.active)
-            settings.set_boolean(`${keyPrefix}custom-panel-color-enabled`, false);
-        onFollowChanged();
-    });
+    followSwitch.connect('notify::active', () => onFollowChanged());
     return {followSwitch, themeRow};
 }
 
@@ -57,24 +53,16 @@ export function addTransparencyRows(group, settings, connectSettings, {
     addAfterSwitch = () => {},
     onChanged,
 }) {
-    const levelSubtitle = _('0% is opaque and 100% is fully transparent');
     const dynamicSubtitle = _('Adjust transparency according to the selected window state');
     const enabledKey = `${keyPrefix}transparency-enabled`;
-    const expander = createSwitchExpanderRow(settings, {
+    // The amount of transparency belongs to the style of the panel.
+    const enabledRow = createSwitchRow(settings, {
+        key: enabledKey,
         title: _('Enable Transparency'),
         subtitle: switchSubtitle,
-        getKey: () => enabledKey,
-    }, connectSettings);
-    group.add(expander);
+    });
+    group.add(enabledRow);
     addAfterSwitch();
-    const levelRow = addSliderRow({add: row => expander.add_row(row)}, settings, {
-        key: `${keyPrefix}transparency-level`,
-        unit: '%',
-        title: _('Transparency'),
-        subtitle: levelSubtitle,
-        lower: 0,
-        upper: 100,
-    }, connectSettings);
     const optionsButton = createDynamicTransparencyOptionsButton(settings, {
         title: optionsTitle,
         behaviorKey: `${keyPrefix}transparency-dynamic-behavior`,
@@ -88,57 +76,16 @@ export function addTransparencyRows(group, settings, connectSettings, {
         subtitle: dynamicSubtitle,
         addSuffix: row => row.add_suffix(optionsButton),
     });
-    expander.connect('notify::enable-expansion', onChanged);
+    enabledRow.connect('notify::active', onChanged);
     dynamicToggle.connect('notify::active', onChanged);
     return {
         sync(available, blocked, blockedText) {
-            expander.sensitive = available && !blocked;
-            expander.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
-            levelRow.subtitle = blockedSubtitle(blocked, blockedText, levelSubtitle);
+            enabledRow.sensitive = available && !blocked;
+            enabledRow.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
             dynamicRow.sensitive = available && !blocked;
             dynamicRow.subtitle = blockedSubtitle(blocked, blockedText, dynamicSubtitle);
             optionsButton.sensitive = available && !blocked && dynamicToggle.active;
         },
-    };
-}
-
-export function addNativeBlurRows(group, settings, connectSettings, {keyPrefix}) {
-    const dock = keyPrefix === 'dock-';
-    const enabledKey = `${keyPrefix}native-blur-enabled`;
-    const expander = createSwitchExpanderRow(settings, {
-        title: _('Native Blur'),
-        subtitle: dock
-            ? _('Blur the background behind the Dock without Blur My Shell. Visible only when transparency is enabled.')
-            : _('Blur the background behind the taskbar without Blur My Shell. Visible only when transparency is enabled.'),
-        getKey: () => enabledKey,
-    }, connectSettings);
-    group.add(expander);
-    const rows = {add: row => expander.add_row(row)};
-    addComboRow(rows, settings, {
-        key: `${keyPrefix}native-blur-mode`,
-        title: _('Blur Mode'),
-        subtitle: _('Static blur is computed once and uses the least resources.'),
-        choices: [
-            {value: 'static', label: _('Static (wallpaper only)')},
-            {value: 'dynamic', label: _('Dynamic (windows behind too)')},
-        ],
-    }, connectSettings);
-    addSliderRow(rows, settings, {
-        key: `${keyPrefix}native-blur-radius`,
-        unit: 'px',
-        title: _('Blur Amount'),
-        subtitle: _('Higher values blur more'),
-        lower: 1,
-        upper: 100,
-    }, connectSettings);
-    return {
-        sync(available) {
-            expander.sensitive = available;
-        },
-        onChanged(callback) {
-            connectSettings(settings, `changed::${enabledKey}`, callback);
-        },
-        enabled: () => settings.get_boolean(enabledKey),
     };
 }
 
@@ -185,97 +132,6 @@ export function addGradientExpanderRow(group, settings, connectSettings, {
         ],
     }, connectSettings);
     return expander;
-}
-
-// The color rows edit the values of the chosen text color, through settings
-// that follow the panel theme alone.
-export function addCustomColorRows(group, settings, connectSettings, {
-    keyPrefix,
-    colorSettings,
-    switchTitle,
-    colorTitle,
-    gradientTitle,
-    gradientSubtitle,
-    gradientColorTitle,
-    gradientDirectionTitle,
-    textColorTitle,
-    textColorSubtitle,
-    onChanged,
-}) {
-    const enabledKey = `${keyPrefix}custom-panel-color-enabled`;
-    const followKey = `${keyPrefix}panel-theme-follow-system`;
-    const switchSubtitle = _('Use a chosen color instead of the light or dark theme color');
-    const expander = createSwitchExpanderRow(settings, {
-        title: switchTitle,
-        subtitle: switchSubtitle,
-        getKey: () => enabledKey,
-    }, connectSettings);
-    group.add(expander);
-    const rows = {add: row => expander.add_row(row)};
-    addColorRow(rows, colorSettings, {
-        key: `${keyPrefix}custom-panel-color`,
-        title: colorTitle,
-    }, connectSettings);
-    addGradientExpanderRow(rows, colorSettings, connectSettings, {
-        enabledKey: `${keyPrefix}custom-panel-gradient-enabled`,
-        startKey: `${keyPrefix}custom-panel-color`,
-        colorKey: `${keyPrefix}custom-panel-gradient-color`,
-        directionKey: `${keyPrefix}custom-panel-gradient-direction`,
-        title: gradientTitle,
-        subtitle: gradientSubtitle,
-        colorTitle: gradientColorTitle,
-        directionTitle: gradientDirectionTitle,
-    });
-    addToggleChoiceRow(rows, settings, {
-        key: `${keyPrefix}panel-theme`,
-        title: textColorTitle,
-        subtitle: textColorSubtitle,
-        choices: [
-            {value: 'dark', label: _('White')},
-            {value: 'light', label: _('Black')},
-        ],
-    }, connectSettings);
-    expander.connect('notify::enable-expansion', () => {
-        if (expander.enable_expansion && settings.get_boolean(followKey))
-            settings.set_boolean(followKey, false);
-        onChanged();
-    });
-    return {
-        sync(available, blocked, blockedText) {
-            if (blocked && settings.get_boolean(enabledKey))
-                settings.set_boolean(enabledKey, false);
-            expander.sensitive = available && !blocked;
-            expander.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
-        },
-    };
-}
-
-// The rows edit the border of the active theme.
-export function addBordersGroup(page, themedSettings, connectSettings, {keyPrefix, subtitle}) {
-    const group = page.addGroup({
-        title: _('Borders'),
-        description: _('Choose whether to show a border in the current theme, and its color and transparency'),
-    });
-    const expander = createSwitchExpanderRow(themedSettings, {
-        title: _('Show Border'),
-        subtitle,
-        getKey: () => `${keyPrefix}panel-border-enabled`,
-    }, connectSettings);
-    group.add(expander);
-    const rows = {add: row => expander.add_row(row)};
-    addColorRow(rows, themedSettings, {
-        key: `${keyPrefix}panel-border-color`,
-        title: _('Border Color'),
-    }, connectSettings);
-    addSliderRow(rows, themedSettings, {
-        key: `${keyPrefix}panel-border-transparency`,
-        unit: '%',
-        title: _('Border Transparency'),
-        subtitle: _('0% is opaque and 100% is fully transparent'),
-        lower: 0,
-        upper: 100,
-    }, connectSettings);
-    return group;
 }
 
 export function addPanelScrollGroup(page, settings, connectSettings, {

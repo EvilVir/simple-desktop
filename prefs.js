@@ -26,6 +26,7 @@ import {SettingsSearchController} from './src/prefs/settingsSearchController.js'
 import {addGeneralPage} from './src/prefs/generalPage.js';
 import {addDockHub, addTaskbarHub} from './src/prefs/panelSettingsHubs.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
+import {addStylesPage} from './src/prefs/stylesPage.js';
 import {ThemedSettings} from './src/prefs/themedSettings.js';
 import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
@@ -43,15 +44,11 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         const settings = window._settings;
         const settingsSignalTracker = new SettingsSignalTracker();
         // The taskbar pages edit the values of the taskbar theme, and the
-        // Dock pages those of the Dock theme. A custom panel color belongs to
-        // the text color chosen with it.
+        // Dock pages those of the Dock theme.
         const themedSettings = new ThemedSettings(settings);
         const defaultPanelThemedSettings =
             new ThemedSettings(new DefaultPanelWindowSettings(settings));
         const dockThemedSettings = new ThemedSettings(settings, {keyPrefix: 'dock-'});
-        const customColorSettings = new ThemedSettings(settings, {textColor: true});
-        const dockCustomColorSettings =
-            new ThemedSettings(settings, {keyPrefix: 'dock-', textColor: true});
         window.connect('close-request', () => {
             window._settingsSearch.destroy();
             window._settingsSearch = null;
@@ -60,10 +57,9 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
                 themedSettings,
                 defaultPanelThemedSettings,
                 dockThemedSettings,
-                customColorSettings,
-                dockCustomColorSettings,
             ])
                 pageSettings.destroy();
+            settings.destroy();
         });
         const connectSettings = (object, signal, callback) =>
             settingsSignalTracker.connect(object, signal, callback);
@@ -128,7 +124,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             settings,
             themedSettings,
             dockThemedSettings,
-            customColorSettings,
             connectSettings,
             createSettings,
             blurMyShellPanelBlurEnabled,
@@ -148,8 +143,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             sizePage: dock.size,
             appearancePage: dock.appearance,
             settings,
-            themedSettings: dockThemedSettings,
-            customColorSettings: dockCustomColorSettings,
             connectSettings,
             createSettings,
             blurMyShellPanelBlurEnabled,
@@ -159,16 +152,8 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             dockAppearance.syncTransparency,
             dockAppearance.syncCustomColor
         );
-        for (const [appearancePage, pageThemedSettings] of [
-            [taskbar.appearance, themedSettings],
-            [dock.appearance, dockThemedSettings],
-        ]) {
-            blurMyShell.addPopupSync(addPopupAppearanceGroup(
-                appearancePage, settings, connectSettings, {
-                    themedSettings: pageThemedSettings,
-                    blurMyShellPopupBlurEnabled: blurMyShell.blurMyShellPopupBlurEnabled,
-                }));
-        }
+        for (const appearancePage of [taskbar.appearance, dock.appearance])
+            addPopupAppearanceGroup(appearancePage, settings, connectSettings);
 
         addTaskbarBehaviorGroup({
             visibilityPage: taskbar.visibility,
@@ -223,12 +208,14 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             connectSettings,
         });
 
+        const stylesPage = addStylesPage({window, settings, themedSettings, connectSettings, extensionPath: this.path});
         addAboutPage(window, this.path);
         window._settingsSearch.setPages([
             generalPage,
             taskbarPage,
             dockPage,
             startMenuPage,
+            stylesPage,
         ]);
         window._settingsSearch.addWindowButton();
     }

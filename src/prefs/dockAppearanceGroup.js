@@ -8,12 +8,10 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {
-    addBordersGroup,
-    addCustomColorRows,
-    addNativeBlurRows,
     addThemeRows,
     addTransparencyRows,
 } from './panelPreferenceRows.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     MAX_PANEL_HEIGHT,
     MIN_PANEL_HEIGHT,
@@ -121,8 +119,6 @@ export function addDockAppearanceGroup({
     sizePage,
     appearancePage,
     settings,
-    themedSettings,
-    customColorSettings,
     connectSettings,
     createSettings,
     blurMyShellPanelBlurEnabled,
@@ -273,32 +269,9 @@ export function addDockAppearanceGroup({
         onChanged: () => syncTransparencyControls(),
     });
 
-    const blurGroup = appearancePage.addGroup({
-        title: _('Blur'),
-        description: _('Blur the Dock background without Blur My Shell'),
-    });
-    const nativeBlur = addNativeBlurRows(blurGroup, settings, connectSettings, {keyPrefix: 'dock-'});
-
-    const customColor = addCustomColorRows(themeGroup, settings, connectSettings, {
-        keyPrefix: 'dock-',
-        colorSettings: customColorSettings,
-        switchTitle: _('Custom Dock Color'),
-        colorTitle: _('Dock Color'),
-        gradientTitle: _('Use Dock Gradient'),
-        gradientSubtitle: _('Blend the Dock color with a second color'),
-        gradientColorTitle: _('Dock Gradient Color'),
-        gradientDirectionTitle: _('Dock Gradient Direction'),
-        textColorTitle: _('Dock Text Color'),
-        textColorSubtitle: _('White text uses the dark Dock theme; black text uses the light Dock theme'),
-        onChanged: () => {
-            syncThemeControls();
-            syncCustomColorControls();
-        },
-    });
-
-    const bordersGroup = addBordersGroup(appearancePage, themedSettings, connectSettings, {
-        keyPrefix: 'dock-',
-        subtitle: _('Display a thin border along the Dock’s workspace-facing edge'),
+    const styleRow = addStyleSelectorRow(themeGroup, settings, connectSettings, 'dock', {
+        title: _('Dock Style'),
+        subtitle: _('Background, transparency, blur and border of the Dock, made on the Styles page'),
     });
 
     const syncThemeControls = () => {
@@ -312,17 +285,14 @@ export function addDockAppearanceGroup({
         const available = dockAvailable();
         const {blur: blurSubtitle, blocked: blockedText} = dockBlurSubtitles[dockBlurMode()];
         dockPanelBlurSwitch.sensitive = available && dockBlurAvailable() &&
-            !nativeBlur.enabled();
-        nativeBlur.sync(available);
+            !settings.get_boolean('dock-native-blur-enabled');
         dockPanelBlurSwitch.subtitle = blurSubtitle;
         transparency.sync(available, blocked, blockedText);
     };
-    const syncCustomColorControls = () => customColor.sync(
-        dockAvailable(),
-        dockBlurBlocksAppearance(),
-        dockBlurSubtitles[dockBlurMode()].blocked
-    );
-    const groups = [positionGroup, thicknessGroup, group, themeGroup, transparencyGroup, bordersGroup];
+    const syncCustomColorControls = () => {
+        styleRow.sensitive = dockAvailable();
+    };
+    const groups = [positionGroup, thicknessGroup, group, themeGroup, transparencyGroup];
     const syncAvailability = () => {
         const available = dockAvailable();
         for (const availableGroup of groups)

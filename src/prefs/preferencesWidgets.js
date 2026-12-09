@@ -9,6 +9,7 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {setPlaceStyle} from '../shared/styleLibrary.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {ThemedSettings} from './themedSettings.js';
 
@@ -97,9 +98,17 @@ class PreferencesOptionsDialog extends Adw.Window {
         return [];
     }
 
+    // The style places whose named style a reset clears.
+    _resetPlaces() {
+        return [];
+    }
+
     _reset() {
         for (const key of this._resetKeys())
             this._settings.reset(key);
+        const base = this._settings.baseSettings ?? this._settings;
+        for (const place of this._resetPlaces())
+            setPlaceStyle(base, place, null);
     }
 }
 );

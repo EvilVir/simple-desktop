@@ -16,19 +16,16 @@ import {
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
-import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
-import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
-import {addGradientExpanderRow} from './panelPreferenceRows.js';
+import {setPlaceStyle} from '../shared/styleLibrary.js';
+import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {
-    addColorRow,
     addComboRow,
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
-import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
-import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {SymbolicIconChooserDialog} from './symbolicIconChooser.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
@@ -48,13 +45,6 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-icon-inactive-style',
     'app-folder-icon-inactive-opacity',
     'app-folder-icon-reorder',
-    'app-folder-icon-background-color',
-    'app-folder-icon-background-transparency',
-    'app-folder-icon-gradient-enabled',
-    'app-folder-icon-gradient-color',
-    'app-folder-icon-gradient-direction',
-    'app-folder-icon-border-color',
-    'app-folder-icon-border-transparency',
     'app-folder-popup-layout',
     'app-folder-popup-animation',
     'app-folder-popup-animation-duration',
@@ -69,21 +59,7 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-hover-lift',
     'app-folder-popup-show-app-names',
     'app-folder-popup-show-folder-name',
-    'app-folder-popup-style-override',
-    'app-folder-popup-custom-color-enabled',
-    'app-folder-popup-color',
-    'app-folder-popup-gradient-enabled',
-    'app-folder-popup-gradient-color',
-    'app-folder-popup-gradient-direction',
-    'app-folder-popup-transparency',
-    'app-folder-popup-border-custom-color-enabled',
-    'app-folder-popup-border-color',
-    'app-folder-popup-border-transparency',
     'app-folder-keep-icon-highlight',
-    'app-folder-popup-blur-enabled',
-    'app-folder-popup-blur-mode',
-    'app-folder-popup-blur-radius',
-    ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.folderPopup),
 ];
 
 function readFolders(settings) {
@@ -535,40 +511,10 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     };
     connectSettings(settings, 'changed::app-folder-icon-style', syncReorder);
     syncReorder();
-    addColorRow(iconGroup, themedSettings, {
-        key: 'app-folder-icon-background-color',
-        title: _('Background Color'),
-    }, connectSettings);
-    addGradientExpanderRow(iconGroup, themedSettings, connectSettings, {
-        enabledKey: 'app-folder-icon-gradient-enabled',
-        startKey: 'app-folder-icon-background-color',
-        colorKey: 'app-folder-icon-gradient-color',
-        directionKey: 'app-folder-icon-gradient-direction',
-        title: _('Use Gradient'),
-        subtitle: _('Blend the background color with a second color'),
-        colorTitle: _('Gradient Color'),
-        directionTitle: _('Gradient Direction'),
+    addStyleSelectorRow(iconGroup, settings, connectSettings, 'folderIcon', {
+        title: _('Background Style'),
+        subtitle: _('Background and border behind the folder icon'),
     });
-    addSliderRow(iconGroup, themedSettings, {
-        key: 'app-folder-icon-background-transparency',
-        title: _('Background Transparency'),
-        subtitle: _('How see-through the folder icon background is'),
-        lower: 0,
-        upper: 100,
-        unit: '%',
-    }, connectSettings);
-    addColorRow(iconGroup, themedSettings, {
-        key: 'app-folder-icon-border-color',
-        title: _('Border Color'),
-    }, connectSettings);
-    addSliderRow(iconGroup, themedSettings, {
-        key: 'app-folder-icon-border-transparency',
-        title: _('Border Transparency'),
-        subtitle: _('How see-through the folder icon border is'),
-        lower: 0,
-        upper: 100,
-        unit: '%',
-    }, connectSettings);
 
     iconGroup.add(createSwitchRow(settings, {
         key: 'app-folder-keep-icon-highlight',
@@ -632,23 +578,15 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     const appearanceGroup = addGroup({
         title: _('Popup Appearance'),
     });
-    addPopupStyleOverrideRows(appearanceGroup, themedSettings, connectSettings,
-        POPUP_STYLE_SCOPES.folderPopup, {
-            override: _('Give the folder popup its own background, border and blur'),
-            transparency: _('How see-through the folder popup is'),
-            borderTransparency: _('How see-through the folder popup border is'),
-            blur: _('Blur the content behind the folder popup'),
-            blurMode: _('Choose what is blurred behind the folder popup'),
-        });
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('folderPopup'));
     appearanceGroup.add(createSwitchRow(settings, {
         key: 'app-folder-popup-highlight-enabled',
         title: _('Highlight Items'),
         subtitle: _('Show the hover and focus highlight on apps in the popup'),
     }));
-    addHighlightStyleOverrideRows(appearanceGroup, themedSettings, connectSettings,
-        HIGHLIGHT_STYLE_SCOPES.folderPopup, {
-            override: _('Give apps in the folder popup their own hover and focus highlight'),
-        });
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, highlightPlaceId('folderPopup'), {
+        title: _('Highlight Style'),
+    });
 
     const animationGroup = addGroup({
         title: _('Popup Animation'),
@@ -742,6 +680,8 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     resetButton.connect('clicked', () => {
         for (const key of APPLICATION_FOLDER_SETTINGS)
             themedSettings.reset(key);
+        for (const place of ['folderIcon', popupPlaceId('folderPopup'), highlightPlaceId('folderPopup')])
+            setPlaceStyle(settings, place, null);
     });
     resetRow.add_suffix(resetButton);
     resetRow.activatable_widget = resetButton;

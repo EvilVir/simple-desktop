@@ -47,6 +47,9 @@ export function popupScopeSurfaceKeys(scope) {
         blurEnabled: `${scope}-blur-enabled`,
         blurMode: `${scope}-blur-mode`,
         blurRadius: `${scope}-blur-radius`,
+        textEnabled: `${scope}-text-color-enabled`,
+        text: `${scope}-text-color`,
+        font: `${scope}-font`,
     });
 }
 
@@ -67,6 +70,9 @@ function globalSurfaceKeys(scheme) {
         blurEnabled: 'popup-blur-enabled',
         blurMode: 'popup-blur-mode',
         blurRadius: 'popup-blur-radius',
+        textEnabled: `${prefix}-text-color-enabled`,
+        text: `${prefix}-text-color`,
+        font: 'popup-font',
     });
 }
 

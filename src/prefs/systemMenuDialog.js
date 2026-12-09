@@ -12,11 +12,7 @@ import {
     swapItemOrderNeighbour,
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
-import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
-import {
-    POPUP_STYLE_SCOPES,
-    popupStyleOverrideKeys,
-} from '../shared/popupStyleSettings.js';
+import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     OTHER_EXTENSIONS_ITEM,
     QUICK_SETTINGS_INDICATORS,
@@ -36,8 +32,7 @@ import {
 } from '../shared/systemMenuEntries.js';
 import {CUSTOM_ITEMS_KEY} from '../shared/systemMenuCustomItems.js';
 import {connectItemMoveButtons} from './panelItemOrderRows.js';
-import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
-import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     addControlCategoriesGroup,
     addCustomControlsGroup,
@@ -396,23 +391,17 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             title: _('Menu Appearance'),
             description: _('Background, border and blur of the system menu'),
         });
-        addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
-            POPUP_STYLE_SCOPES.system, {
-                override: _('Give the system menu its own background, border and blur'),
-                transparency: _('How see-through the system menu is'),
-                borderTransparency: _('How see-through the system menu border is'),
-                blur: _('Blur the content behind the system menu'),
-                blurMode: _('Choose what is blurred behind the system menu'),
-            });
+        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('system'));
 
         const highlightGroup = addGroup({
             title: _('Highlight'),
             description: _('Hover and focus highlight of the System menu button'),
         });
-        addHighlightStyleOverrideRows(highlightGroup, settings, connectSettings,
-            HIGHLIGHT_STYLE_SCOPES.system, {
-                override: _('Give the System menu button its own hover and focus highlight'),
-            });
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('system'));
+    }
+
+    _resetPlaces() {
+        return [popupPlaceId('system'), highlightPlaceId('system')];
     }
 
     _resetKeys() {
@@ -423,8 +412,6 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             'system-menu-hidden-indicators',
             ...SYSTEM_MENU_ADDED_ITEM_KEYS,
             'volume-mixer-enabled',
-            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.system),
-            ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.system),
         ];
     }
 }

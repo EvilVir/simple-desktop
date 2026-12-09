@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {fontDescriptionStyle} from './fontStyle.js';
 import {gradientBackgroundStyle} from './gradientStyle.js';
 import {themedKey} from './themedKeys.js';
 
@@ -199,6 +200,9 @@ export function resolveSurface(settings, surfaceKeys, {
         : null;
     const translucent = Math.min(start[3], end[3]) < 1;
     const radius = keys.blurRadius ? settings.get_int(keys.blurRadius) : 0;
+    const textColor = keys.textEnabled && settings.get_boolean(keys.textEnabled)
+        ? settingsColor(settings, keys.text)
+        : null;
     return {
         custom: Boolean(color),
         start,
@@ -214,6 +218,10 @@ export function resolveSurface(settings, surfaceKeys, {
                 translucent,
             mode: keys.blurMode ? settings.get_string(keys.blurMode) : 'dynamic',
             radius,
+        },
+        text: {
+            color: textColor,
+            font: keys.font ? settings.get_string(keys.font) : '',
         },
     };
 }
@@ -234,5 +242,16 @@ export function surfaceCss(surface, {priority = '', scale = 1} = {}) {
             `background-color: ${start}${priority}; `;
     if (surface.border)
         style += `border-color: ${cssRgba(withAlpha(surface.border, scale))}${priority}; `;
+    return style + surfaceTextCss(surface);
+}
+
+// The text color and font of a style, which the text of the surface
+// inherits.
+export function surfaceTextCss(surface) {
+    let style = '';
+    if (surface.text?.color)
+        style += `color: ${cssRgba(surface.text.color)}; `;
+    if (surface.text?.font)
+        style += `${fontDescriptionStyle(surface.text.font)} `;
     return style;
 }

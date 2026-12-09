@@ -197,28 +197,6 @@
       <default>true</default>
       <summary>Blur the Dock with Blur My Shell</summary>
     </key>
-    <key name="dock-native-blur-enabled" type="b">
-      <default>false</default>
-      <summary>Blur the Dock background natively</summary>
-    </key>
-    <key name="dock-native-blur-mode" type="s">
-      <choices>
-        <choice value="static"/>
-        <choice value="dynamic"/>
-      </choices>
-      <default>'static'</default>
-      <summary>Native Dock blur mode</summary>
-    </key>
-    <key name="dock-native-blur-radius" type="i">
-      <range min="1" max="100"/>
-      <default>30</default>
-      <summary>Native Dock blur radius in pixels</summary>
-    </key>
-    <key name="dock-transparency-level" type="i">
-      <range min="0" max="100"/>
-      <default>20</default>
-      <summary>Dock background transparency percentage</summary>
-    </key>
     <key name="dock-transparency-on-unmaximized" type="b">
       <default>false</default>
       <summary>Enable dynamic Dock transparency</summary>
@@ -248,50 +226,6 @@
       <default>300</default>
       <summary>Dock transparency animation duration</summary>
     </key>
-    <key name="dock-custom-panel-color-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom Dock color</summary>
-    </key>
-    <key name="dock-custom-panel-color" type="s">
-      <default>'#18181b'</default>
-      <summary>Custom Dock color</summary>
-    </key>
-    <key name="dock-custom-panel-color-light" type="s">
-      <default>'#e0e5ee'</default>
-      <summary>Custom Dock color in the light theme</summary>
-    </key>
-    <key name="dock-custom-panel-gradient-enabled" type="b">
-      <default>false</default>
-      <summary>Use a gradient for the custom Dock color</summary>
-    </key>
-    <key name="dock-custom-panel-gradient-enabled-light" type="b">
-      <default>false</default>
-      <summary>Use a gradient for the custom Dock color in the light theme</summary>
-    </key>
-    <key name="dock-custom-panel-gradient-color" type="s">
-      <default>'#333333'</default>
-      <summary>Secondary custom Dock color</summary>
-    </key>
-    <key name="dock-custom-panel-gradient-color-light" type="s">
-      <default>'#cccccc'</default>
-      <summary>Secondary custom Dock color in the light theme</summary>
-    </key>
-    <key name="dock-custom-panel-gradient-direction" type="s">
-      <choices>
-        <choice value="vertical"/>
-        <choice value="horizontal"/>
-      </choices>
-      <default>'vertical'</default>
-      <summary>Custom Dock gradient direction</summary>
-    </key>
-    <key name="dock-custom-panel-gradient-direction-light" type="s">
-      <choices>
-        <choice value="vertical"/>
-        <choice value="horizontal"/>
-      </choices>
-      <default>'vertical'</default>
-      <summary>Custom Dock gradient direction in the light theme</summary>
-    </key>
     <key name="dock-panel-theme-follow-system" type="b">
       <default>false</default>
       <summary>Match the Dock to the active GNOME Shell theme</summary>
@@ -303,32 +237,6 @@
       </choices>
       <default>'dark'</default>
       <summary>Dock colour scheme when not following the system</summary>
-    </key>
-    <key name="dock-panel-border-enabled" type="b">
-      <default>true</default>
-      <summary>Show the Dock border in dark mode</summary>
-    </key>
-    <key name="dock-panel-border-light-enabled" type="b">
-      <default>false</default>
-      <summary>Show the Dock border in light mode</summary>
-    </key>
-    <key name="dock-panel-border-color" type="s">
-      <default>'rgb(255,255,255)'</default>
-      <summary>Dock border color in dark mode</summary>
-    </key>
-    <key name="dock-panel-border-transparency" type="i">
-      <range min="0" max="100"/>
-      <default>80</default>
-      <summary>Percentage of transparency of the Dock border in dark mode</summary>
-    </key>
-    <key name="dock-panel-border-light-color" type="s">
-      <default>'rgb(0,0,0)'</default>
-      <summary>Dock border color in light mode</summary>
-    </key>
-    <key name="dock-panel-border-light-transparency" type="i">
-      <range min="0" max="100"/>
-      <default>80</default>
-      <summary>Percentage of transparency of the Dock border in light mode</summary>
     </key>
     <key name="dock-workspace-scroll-action" type="s">
       <choices>

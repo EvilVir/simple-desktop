@@ -18,6 +18,8 @@ const POPUP_FIELDS = [
     'transparency',
     'border-color',
     'border-transparency',
+    'text-color-enabled',
+    'text-color',
 ];
 
 // These pairs had a dark and a light key before the other settings got a
@@ -40,6 +42,7 @@ function scopeBlocks(scope) {
         ])},
         {keys: keys(['transparency'])},
         {keys: keys(['border-custom-color-enabled', 'border-color', 'border-transparency'])},
+        {keys: keys(['text-color-enabled', 'text-color'])},
     ];
 }
 
@@ -64,6 +67,10 @@ function applicationBlocks(prefix) {
             'highlight-border-custom-color-enabled',
             'highlight-border-color',
             'highlight-border-transparency',
+        ])},
+        {keys: keys([
+            'group-apps-label-text-color-enabled',
+            'group-apps-label-text-color',
         ])},
     ];
 }

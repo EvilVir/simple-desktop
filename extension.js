@@ -368,6 +368,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appSystem = null;
         this._applicationSettings.destroy();
         this._applicationSettings = null;
+        this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;
     }

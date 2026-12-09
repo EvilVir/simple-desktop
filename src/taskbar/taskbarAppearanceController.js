@@ -50,6 +50,8 @@ import {
 import {windows10IndicatorInset} from '../shared/windows10Theme.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {themedKey} from '../shared/themedKeys.js';
+import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {cssRgba, customPanelColorLight, settingsColor} from '../shared/surfaceStyle.js';
 
 const APP_LABEL_SPACING = 8;
 const WINDOWS_XP_BUTTON_Y = 3;
@@ -825,12 +827,7 @@ export class TaskbarAppearanceController {
             item._taskbarLabel.clutter_text.natural_width_set = false;
         } else {
             item._taskbarLabel.set_style(
-                `font-size: ${this._settings.get_int(
-                    'group-apps-label-font-size'
-                )}px;` +
-                `font-weight: ${this._settings.get_string(
-                    'group-apps-label-font-weight'
-                )};` +
+                this._labelTextStyle() +
                 (fixedWidth ? '' : `max-width: ${maxLabelWidth}px;`)
             );
             item._taskbarLabel.set_width(fixedWidth ? maxLabelWidth : -1);
@@ -842,6 +839,23 @@ export class TaskbarAppearanceController {
         item._taskbarLabel.visible = hasLabel;
         if (window)
             item._taskbarButton.accessible_name = `${text}, ${_('running')}`;
+    }
+
+    // The font and text color of the style the labels use, or the default
+    // size and weight.
+    _labelTextStyle() {
+        const font = this._settings.get_string('group-apps-label-font');
+        let style = font
+            ? fontDescriptionStyle(font)
+            : `font-size: ${this._settings.get_int('group-apps-label-font-size')}px;` +
+                `font-weight: ${this._settings.get_string('group-apps-label-font-weight')};`;
+        const light = customPanelColorLight(this._settings);
+        if (this._settings.get_boolean(themedKey('group-apps-label-text-color-enabled', light))) {
+            const color = settingsColor(this._settings, themedKey('group-apps-label-text-color', light));
+            if (color)
+                style += `color: ${cssRgba(color)};`;
+        }
+        return style;
     }
 
     destroy() {

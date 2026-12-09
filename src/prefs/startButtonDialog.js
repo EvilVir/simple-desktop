@@ -10,21 +10,15 @@ import {
     startButtonAlignmentKey,
     startButtonInPanel,
 } from '../shared/panelModeSettings.js';
-import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from '../shared/highlightStyleScopes.js';
-import {
-    POPUP_STYLE_SCOPES,
-    popupStyleOverrideKeys,
-} from '../shared/popupStyleSettings.js';
+import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {startButtonPlaced} from '../shared/startButtonLocation.js';
-import {addHighlightStyleOverrideRows} from './highlightOverrideRows.js';
-import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchRow,
 } from './preferencesWidgets.js';
 
-// The Start menu style rows edit the values of the Start menu theme.
 export function createStartButtonOptionsButton(settings, {dock = false} = {}) {
     return createPreferencesDialogButton(
         settings,
@@ -89,27 +83,13 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             title: _('Start Menu Appearance'),
             description: _('Background, border and blur of the Start menu and Spotlight'),
         });
-        addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
-            POPUP_STYLE_SCOPES.startMenu, {
-                override: _('Give the Start menu its own background, border and blur'),
-                transparency: _('How see-through the Start menu is'),
-                borderTransparency: _('How see-through the Start menu border is'),
-                blur: _('Blur the content behind the Start menu'),
-                blurMode: _('Choose what is blurred behind the Start menu'),
-            });
+        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('startMenu'));
 
         const highlightGroup = addGroup({
             title: _('Highlight'),
             description: _('Hover highlight of the Start button'),
         });
-        // The button is drawn in the panel theme, not the Start menu theme.
-        const panelThemeSettings = settings.fork?.({startMenu: false}) ?? settings;
-        if (panelThemeSettings !== settings)
-            this.connect('close-request', () => panelThemeSettings.destroy());
-        addHighlightStyleOverrideRows(highlightGroup, panelThemeSettings, connectSettings,
-            HIGHLIGHT_STYLE_SCOPES.startButton, {
-                override: _('Give the Start button its own hover highlight'),
-            });
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('startButton'));
     }
 
     // A Start button in the Dock takes these from the Dock options.
@@ -118,13 +98,15 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             !startButtonInPanel(this._settings);
     }
 
+    _resetPlaces() {
+        return [popupPlaceId('startMenu'), highlightPlaceId('startButton')];
+    }
+
     _resetKeys() {
         return [
             ...this._dockOwnsPlacement()
                 ? []
                 : [this._followAppAlignmentKey, 'windows-start-menu-enabled'],
-            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
-            ...highlightScopeKeys(HIGHLIGHT_STYLE_SCOPES.startButton),
         ];
     }
 }

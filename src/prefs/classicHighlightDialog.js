@@ -7,8 +7,6 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
-    HIGHLIGHT_APPEARANCE_SETTINGS,
-    HIGHLIGHT_BLUR_SETTINGS,
     HIGHLIGHT_DIALOG_SETTING_KEYS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_LENGTH_SETTINGS,
@@ -25,14 +23,13 @@ import {
     taskbarAppLabelsVisible,
 } from '../shared/panelSizing.js';
 import {
-    addColorRow,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
-import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 function addHighlightExtentRows(group, settings, connectSettings, {
     keys,
@@ -201,78 +198,7 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight Color'),
             description: _('Choose the color of the hover and focus highlights'),
         });
-        const customColorExpander = createSwitchExpanderRow(settings, {
-            title: _('Custom Highlight Color'),
-            subtitle: _('Use a chosen color instead of the light or dark theme color, drawn like the popup background'),
-            getKey: () => HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
-        }, connectSettings);
-        colorGroup.add(customColorExpander);
-        const colorRows = {add: row => customColorExpander.add_row(row)};
-        addColorRow(colorRows, settings, {
-            key: HIGHLIGHT_APPEARANCE_SETTINGS.color,
-            title: _('Highlight Color'),
-        }, connectSettings);
-        addGradientExpanderRow(colorRows, settings, connectSettings, {
-            enabledKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
-            startKey: HIGHLIGHT_APPEARANCE_SETTINGS.color,
-            colorKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor,
-            directionKey: HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection,
-            title: _('Use Gradient'),
-            subtitle: _('Blend the highlight color with a second color'),
-            colorTitle: _('Gradient Color'),
-            directionTitle: _('Gradient Direction'),
-        });
-        addSliderRow(colorRows, settings, {
-            key: HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
-            title: _('Highlight Transparency'),
-            subtitle: _('Lowers the opacity of the chosen color by this amount, as in popups'),
-            lower: 0,
-            upper: 100,
-            unit: '%',
-        }, connectSettings);
-
-        const borderExpander = createSwitchExpanderRow(settings, {
-            title: _('Custom Highlight Border'),
-            subtitle: _('Use a chosen border color for the highlight'),
-            getKey: () => HIGHLIGHT_APPEARANCE_SETTINGS.borderCustomEnabled,
-        }, connectSettings);
-        colorGroup.add(borderExpander);
-        const borderRows = {add: row => borderExpander.add_row(row)};
-        addColorRow(borderRows, settings, {
-            key: HIGHLIGHT_APPEARANCE_SETTINGS.borderColor,
-            title: _('Border Color'),
-        }, connectSettings);
-        addSliderRow(borderRows, settings, {
-            key: HIGHLIGHT_APPEARANCE_SETTINGS.borderTransparency,
-            title: _('Border Transparency'),
-            subtitle: _('0% is opaque and 100% is fully transparent'),
-            lower: 0,
-            upper: 100,
-            unit: '%',
-        }, connectSettings);
-
-        const blurGroup = addGroup({
-            title: _('Highlight Blur'),
-            description: _('Blur the background behind the hover and focus highlights'),
-        });
-        const blurExpander = createSwitchExpanderRow(settings, {
-            title: _('Blur Highlights'),
-            subtitle: _('Frost the area behind each highlight. Best with a translucent highlight color.'),
-            getKey: () => HIGHLIGHT_BLUR_SETTINGS.enabled,
-        }, connectSettings);
-        blurGroup.add(blurExpander);
-        addSliderRow(
-            {add: row => blurExpander.add_row(row)},
-            settings,
-            {
-                key: HIGHLIGHT_BLUR_SETTINGS.radius,
-                title: _('Highlight Blur Amount'),
-                subtitle: _('Higher values blur more'),
-                lower: 1,
-                upper: 100,
-            },
-            connectSettings
-        );
+        addStyleSelectorRow(colorGroup, settings, connectSettings, this._stylePlace());
 
         const hoverGroup = addGroup({
             title: _('Hover Highlight'),
@@ -359,6 +285,14 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             syncHoverSensitivity
         );
         syncHoverSensitivity();
+    }
+
+    _stylePlace() {
+        return this._settings.isDefaultPanelWindows ? 'defaultPanelHighlight' : 'highlight';
+    }
+
+    _resetPlaces() {
+        return [this._stylePlace()];
     }
 
     _resetKeys() {

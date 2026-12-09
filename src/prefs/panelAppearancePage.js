@@ -22,9 +22,6 @@ import {
 import {addThemeResetRow} from './preferencesDialogs.js';
 import {createSwitchExpanderRow} from './preferencesWidgets.js';
 import {
-    addBordersGroup,
-    addCustomColorRows,
-    addNativeBlurRows,
     addThemeRows,
     addTransparencyRows,
 } from './panelPreferenceRows.js';
@@ -32,6 +29,7 @@ import {createPanelThicknessSizing} from './panelThicknessSizing.js';
 import {addChoiceCards, drawTaskbarEdge, edgeChoices} from './choiceCards.js';
 import {addSliderRow} from './sliderRow.js';
 import {addFloatingPanelRow} from './floatingPanelRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 const PANEL_HEIGHT_FOLLOW_KEY = 'panel-height-follow-icon-size';
 
@@ -41,7 +39,6 @@ export function addPanelAppearancePage({
     settings,
     themedSettings,
     dockThemedSettings,
-    customColorSettings,
     connectSettings,
     createSettings,
     blurMyShellPanelBlurEnabled,
@@ -242,7 +239,6 @@ export function addPanelAppearancePage({
         'panel-position',
         'panel-button-padding',
         'custom-indicator-colors-enabled',
-        'custom-panel-color-enabled',
         'activities-button-position',
         'app-alignment',
         'start-button-position',
@@ -272,6 +268,12 @@ export function addPanelAppearancePage({
             onFollowChanged: () => syncPanelThemeControls(),
         });
 
+    const styleRow = addStyleSelectorRow(themeGroup, settings, connectSettings, 'taskbar', {
+        title: _('Taskbar Style'),
+        subtitle: _('Background, transparency, blur and border of the taskbar, made on the Styles page'),
+    });
+    addThemeResetRow(themeGroup, themedSettings, dockThemedSettings, connectSettings, createSettings);
+
     const transparencyGroup = appearancePage.addGroup({
         title: _('Transparency'),
         description: _('Control the taskbar background transparency'),
@@ -287,38 +289,12 @@ export function addPanelAppearancePage({
         transparency.sync(!windowsXpEnabled(), panelBlurBlocksAppearance(), blockedText);
     };
     connectSettings(settings, 'changed::windows-xp-theme-enabled', updatePanelTransparencyControls);
+    connectSettings(settings, 'changed::native-blur-enabled', updatePanelTransparencyControls);
     updatePanelTransparencyControls();
 
-    const blurGroup = appearancePage.addGroup({
-        title: _('Blur'),
-        description: _('Blur the taskbar background without Blur My Shell'),
-    });
-    const nativeBlur = addNativeBlurRows(blurGroup, settings, connectSettings, {keyPrefix: ''});
-    const updateNativeBlurControls = () => nativeBlur.sync(!windowsXpEnabled());
-    connectSettings(settings, 'changed::windows-xp-theme-enabled', updateNativeBlurControls);
-    nativeBlur.onChanged(() => {
-        updateNativeBlurControls();
-        updatePanelTransparencyControls();
-        updateCustomPanelColorControls();
-    });
-    updateNativeBlurControls();
-
-    const customColor = addCustomColorRows(themeGroup, settings, connectSettings, {
-        keyPrefix: '',
-        colorSettings: customColorSettings,
-        switchTitle: _('Custom Taskbar Color'),
-        colorTitle: _('Taskbar Color'),
-        gradientTitle: _('Use Taskbar Gradient'),
-        gradientSubtitle: _('Blend the taskbar color with a second color'),
-        gradientColorTitle: _('Taskbar Gradient Color'),
-        gradientDirectionTitle: _('Taskbar Gradient Direction'),
-        textColorTitle: _('Taskbar Text Color'),
-        textColorSubtitle: _('White text uses the dark taskbar theme; black text uses the light taskbar theme'),
-        onChanged: () => updateCustomPanelColorControls(),
-    });
-    addThemeResetRow(themeGroup, themedSettings, dockThemedSettings, connectSettings, createSettings);
-    const updateCustomPanelColorControls = () =>
-        customColor.sync(!windowsXpEnabled(), panelBlurBlocksAppearance(), blockedText);
+    const updateCustomPanelColorControls = () => {
+        styleRow.sensitive = !windowsXpEnabled();
+    };
     const syncPanelThemeControls = () => {
         themeGroup.sensitive = !windowsXpEnabled();
         followSystemThemeSwitch.sensitive = !windowsXpEnabled();
@@ -331,16 +307,6 @@ export function addPanelAppearancePage({
     connectSettings(settings, 'changed::panel-theme-follow-system', syncPanelThemeControls);
     syncPanelThemeControls();
     updateCustomPanelColorControls();
-
-    const bordersGroup = addBordersGroup(appearancePage, themedSettings, connectSettings, {
-        keyPrefix: '',
-        subtitle: _('Display a thin border along the taskbar’s workspace-facing edge'),
-    });
-    const syncPanelBorderControls = () => {
-        bordersGroup.sensitive = !windowsXpEnabled();
-    };
-    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncPanelBorderControls);
-    syncPanelBorderControls();
 
     return {
         syncCustomColor: updateCustomPanelColorControls,

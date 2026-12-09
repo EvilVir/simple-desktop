@@ -5,16 +5,8 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {PREVIEW_HIGHLIGHT_SETTING_KEYS} from '../shared/classicHighlightSettings.js';
+import {popupPlaceId} from '../shared/stylePlaces.js';
 import {
-    POPUP_STYLE_SCOPES,
-    popupStyleOverrideKeys,
-} from '../shared/popupStyleSettings.js';
-import {SURFACE_KEYS} from '../shared/surfaceStyle.js';
-import {addGradientExpanderRow} from './panelPreferenceRows.js';
-import {addPopupStyleOverrideRows} from './popupAppearanceGroup.js';
-import {
-    addColorRow,
     addComboRow,
     createPreferencesDialogButton,
     createSwitchExpanderRow,
@@ -22,14 +14,8 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addHighlightStyleCopyButton, PREVIEW_HIGHLIGHT} from './styleCopyMenu.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
-const PREVIEW_HIGHLIGHT_KEYS = SURFACE_KEYS.previewHighlight;
-
-const PREVIEW_HIGHLIGHT_BLUR_KEYS = Object.freeze({
-    enabled: 'window-preview-highlight-blur-enabled',
-    radius: 'window-preview-highlight-blur-radius',
-});
 const WINDOW_PREVIEW_SETTINGS = [
     'show-window-previews-timeout',
     'leave-timeout',
@@ -43,9 +29,6 @@ const WINDOW_PREVIEW_SETTINGS = [
     'window-preview-offset',
     'window-preview-animation',
     'window-preview-animation-duration',
-    ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
-    ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
-    ...Object.values(PREVIEW_HIGHLIGHT_BLUR_KEYS),
 ];
 
 export function createWindowPreviewOptionsButton(settings) {
@@ -176,81 +159,13 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
         const appearanceGroup = addGroup({
             title: _('Preview Appearance'),
         });
-        addPopupStyleOverrideRows(appearanceGroup, settings, connectSettings,
-            POPUP_STYLE_SCOPES.preview, {
-                override: _('Give the window preview its own background, border and blur'),
-                transparency: _('How see-through the window preview is'),
-                borderTransparency: _('How see-through the window preview border is'),
-                blur: _('Blur the content behind the window preview'),
-                blurMode: _('Choose what is blurred behind the window preview'),
-            });
+        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('preview'));
 
         const highlightGroup = addGroup({
             title: _('Preview Highlight'),
             description: _('By default the preview highlight uses the custom application icon highlight color'),
         });
-        const customHighlightExpander = createSwitchExpanderRow(settings, {
-            title: _('Custom Highlight'),
-            subtitle: _('Use a chosen color for hovered and focused window previews'),
-            getKey: () => PREVIEW_HIGHLIGHT_KEYS.customEnabled,
-        }, connectSettings);
-        highlightGroup.add(customHighlightExpander);
-        addHighlightStyleCopyButton(customHighlightExpander, settings, PREVIEW_HIGHLIGHT);
-        const highlightRows = {add: row => customHighlightExpander.add_row(row)};
-        addColorRow(highlightRows, settings, {
-            key: PREVIEW_HIGHLIGHT_KEYS.color,
-            title: _('Highlight Color'),
-        }, connectSettings);
-        addGradientExpanderRow(highlightRows, settings, connectSettings, {
-            enabledKey: PREVIEW_HIGHLIGHT_KEYS.gradientEnabled,
-            startKey: PREVIEW_HIGHLIGHT_KEYS.color,
-            colorKey: PREVIEW_HIGHLIGHT_KEYS.gradientColor,
-            directionKey: PREVIEW_HIGHLIGHT_KEYS.direction,
-            title: _('Use Gradient'),
-            subtitle: _('Blend the highlight color with a second color'),
-            colorTitle: _('Gradient Color'),
-            directionTitle: _('Gradient Direction'),
-        });
-        addSliderRow(highlightRows, settings, {
-            key: PREVIEW_HIGHLIGHT_KEYS.transparency,
-            title: _('Highlight Transparency'),
-            subtitle: _('Lowers the opacity of the chosen color by this amount, as in popups'),
-            lower: 0,
-            upper: 100,
-            unit: '%',
-        }, connectSettings);
-        const borderExpander = createSwitchExpanderRow(settings, {
-            title: _('Custom Highlight Border'),
-            subtitle: _('Use a chosen border color for the highlight'),
-            getKey: () => PREVIEW_HIGHLIGHT_KEYS.borderCustomEnabled,
-        }, connectSettings);
-        highlightRows.add(borderExpander);
-        const borderRows = {add: row => borderExpander.add_row(row)};
-        addColorRow(borderRows, settings, {
-            key: PREVIEW_HIGHLIGHT_KEYS.borderColor,
-            title: _('Border Color'),
-        }, connectSettings);
-        addSliderRow(borderRows, settings, {
-            key: PREVIEW_HIGHLIGHT_KEYS.borderTransparency,
-            title: _('Border Transparency'),
-            subtitle: _('0% is opaque and 100% is fully transparent'),
-            lower: 0,
-            upper: 100,
-            unit: '%',
-        }, connectSettings);
-        const blurExpander = createSwitchExpanderRow(settings, {
-            title: _('Blur Highlights'),
-            subtitle: _('Frost the area behind each highlight. Best with a translucent highlight color.'),
-            getKey: () => PREVIEW_HIGHLIGHT_BLUR_KEYS.enabled,
-        }, connectSettings);
-        highlightRows.add(blurExpander);
-        addSliderRow({add: row => blurExpander.add_row(row)}, settings, {
-            key: PREVIEW_HIGHLIGHT_BLUR_KEYS.radius,
-            title: _('Blur Amount'),
-            subtitle: _('Blur strength in pixels'),
-            lower: 1,
-            upper: 100,
-        }, connectSettings);
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, 'previewHighlight');
 
         const peekGroup = addGroup({
             title: _('Window Peeking'),
@@ -295,6 +210,10 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
 
     _resetKeys() {
         return WINDOW_PREVIEW_SETTINGS;
+    }
+
+    _resetPlaces() {
+        return [popupPlaceId('preview'), 'previewHighlight'];
     }
 }
 );

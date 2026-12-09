@@ -7,6 +7,7 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {
     clockPatternHasSeconds,
     formatClockPattern,
@@ -37,12 +38,6 @@ const WINDOWS_SINGLE_LINE_FONT = 'size="10.5pt" weight="600" font_features="tnum
 const TABULAR_FONT = 'font_features="tnum"';
 const TIME_PART_SEPARATOR_ATTRIBUTES = 'size="small" line_height="0.5"';
 const TIME_PART_SEPARATOR_TEXT = '‥';
-const PANGO_FONT_STYLES = new Map([
-    [Pango.Style.NORMAL, 'normal'],
-    [Pango.Style.OBLIQUE, 'oblique'],
-    [Pango.Style.ITALIC, 'italic'],
-]);
-
 function isMarkupLine(line) {
     return line.includes('<');
 }
@@ -50,29 +45,6 @@ function isMarkupLine(line) {
 function clockLayoutMarkup({lines, font}) {
     const text = lines.join('\n');
     return font ? `<span ${font}>${text}</span>` : text;
-}
-
-function fontDescriptionStyle(fontName) {
-    const font = Pango.FontDescription.from_string(fontName);
-    const fields = font.get_set_fields();
-    const declarations = [];
-    if (fields & Pango.FontMask.FAMILY) {
-        const families = font.get_family().split(',')
-            .map(family => family.trim())
-            .filter(family => family)
-            .map(family => `"${family.replace(/["\\]/g, '\\$&')}"`);
-        if (families.length > 0)
-            declarations.push(`font-family: ${families.join(', ')};`);
-    }
-    if (fields & Pango.FontMask.WEIGHT)
-        declarations.push(`font-weight: ${font.get_weight()};`);
-    if (fields & Pango.FontMask.STYLE)
-        declarations.push(`font-style: ${PANGO_FONT_STYLES.get(font.get_style())};`);
-    if (fields & Pango.FontMask.SIZE && font.get_size() > 0) {
-        const unit = font.get_size_is_absolute() ? 'px' : 'pt';
-        declarations.push(`font-size: ${font.get_size() / Pango.SCALE}${unit};`);
-    }
-    return declarations.join(' ');
 }
 
 function verticalFrame(widget) {

@@ -39,9 +39,6 @@ export function applyMacosDockDefaults(settings) {
     settings.set_boolean('dock-panel-theme-follow-system', false);
     settings.set_string('dock-panel-theme', 'light');
     settings.set_boolean('dock-transparency-enabled', true);
-    settings.set_int('dock-transparency-level', 30);
-    settings.set_boolean('dock-custom-panel-color-enabled', false);
-    settings.set_boolean('dock-custom-panel-gradient-enabled-light', false);
     settings.set_boolean('dock-panel-mode', false);
     settings.set_boolean('dock-floating', true);
     settings.set_string('dock-position', 'bottom');

@@ -45,24 +45,6 @@
       <default>7</default>
       <summary>Default panel windows: Space between application icons and the taskbar edges</summary>
     </key>
-    <key name="default-panel-window-group-apps-label-font-size" type="i">
-      <range min="6" max="24" />
-      <default>14</default>
-      <summary>Default panel windows: Application title font size</summary>
-      <description>Font size for window title labels on uncombined applications</description>
-    </key>
-    <key name="default-panel-window-group-apps-label-font-weight" type="s">
-      <choices>
-        <choice value="inherit" />
-        <choice value="normal" />
-        <choice value="lighter" />
-        <choice value="bold" />
-        <choice value="bolder" />
-      </choices>
-      <default>'inherit'</default>
-      <summary>Default panel windows: Application title font weight</summary>
-      <description>Font weight for window title labels on uncombined applications</description>
-    </key>
     <key name="default-panel-window-group-apps-label-max-width" type="i">
       <range min="30" max="1000"/>
       <default>160</default>
@@ -194,15 +176,6 @@
       <default>8</default>
       <summary>Default panel windows: Hover highlight border radius</summary>
     </key>
-    <key name="default-panel-window-highlight-blur-enabled" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Blur the background behind highlights</summary>
-    </key>
-    <key name="default-panel-window-highlight-blur-radius" type="i">
-      <range min="1" max="100" />
-      <default>12</default>
-      <summary>Default panel windows: Highlight blur radius in pixels</summary>
-    </key>
     <key name="default-panel-window-classic-focus-highlight" type="b">
       <default>true</default>
       <summary>Default panel windows: Highlight the focused application</summary>
@@ -226,93 +199,6 @@
     <key name="default-panel-window-glass-highlight-focus-color" type="s">
       <default>'rgba(255, 255, 255, 0.28)'</default>
       <summary>Default panel windows: Focused application highlight color for the glass style</summary>
-    </key>
-    <key name="default-panel-window-highlight-custom-color-enabled" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Use a custom highlight color</summary>
-    </key>
-    <key name="default-panel-window-highlight-custom-color-enabled-light" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Use a custom highlight color in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-color" type="s">
-      <default>'#eeeeec'</default>
-      <summary>Default panel windows: Highlight color</summary>
-    </key>
-    <key name="default-panel-window-highlight-color-light" type="s">
-      <default>'#000000'</default>
-      <summary>Default panel windows: Highlight color in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-gradient-enabled" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Use a gradient for the custom highlight color</summary>
-    </key>
-    <key name="default-panel-window-highlight-gradient-enabled-light" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Use a gradient for the custom highlight color in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-gradient-color" type="s">
-      <default>'#9a9996'</default>
-      <summary>Default panel windows: Secondary highlight color</summary>
-    </key>
-    <key name="default-panel-window-highlight-gradient-color-light" type="s">
-      <default>'#77767b'</default>
-      <summary>Default panel windows: Secondary highlight color in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-gradient-direction" type="s">
-      <choices>
-        <choice value="vertical" />
-        <choice value="horizontal" />
-      </choices>
-      <default>'vertical'</default>
-      <summary>Default panel windows: Highlight gradient direction</summary>
-    </key>
-    <key name="default-panel-window-highlight-gradient-direction-light" type="s">
-      <choices>
-        <choice value="vertical" />
-        <choice value="horizontal" />
-      </choices>
-      <default>'vertical'</default>
-      <summary>Default panel windows: Highlight gradient direction in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-transparency" type="i">
-      <range min="0" max="100" />
-      <default>90</default>
-      <summary>Default panel windows: Percentage of transparency of the highlight</summary>
-    </key>
-    <key name="default-panel-window-highlight-transparency-light" type="i">
-      <range min="0" max="100" />
-      <default>91</default>
-      <summary>Default panel windows: Percentage of transparency of the highlight in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-border-custom-color-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom highlight border</summary>
-      <description>Draw a chosen border color around hover and focus highlights</description>
-    </key>
-    <key name="default-panel-window-highlight-border-custom-color-enabled-light" type="b">
-      <default>false</default>
-      <summary>Use a custom highlight border in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-border-color" type="s">
-      <default>'rgb(255,255,255)'</default>
-      <summary>Highlight border color</summary>
-      <description>Color of the custom hover and focus highlight border</description>
-    </key>
-    <key name="default-panel-window-highlight-border-color-light" type="s">
-      <default>'rgb(0,0,0)'</default>
-      <summary>Highlight border color in the light theme</summary>
-    </key>
-    <key name="default-panel-window-highlight-border-transparency" type="i">
-      <range min="0" max="100"/>
-      <default>88</default>
-      <summary>Highlight border transparency</summary>
-      <description>Percentage of transparency of the custom highlight border</description>
-    </key>
-    <key name="default-panel-window-highlight-border-transparency-light" type="i">
-      <range min="0" max="100"/>
-      <default>91</default>
-      <summary>Highlight border transparency in the light theme</summary>
     </key>
     <key name="default-panel-window-classic-highlight-appicon-hover-opacity" type="i">
       <range min="5" max="400" />

@@ -11,7 +11,6 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {
     migrateAppFolderPopupHoverAnimation,
-    migrateAppFolderPopupStyleOverride,
 } from '../shared/appFolderPopupSettings.js';
 import {panelApplicationsEnabled} from '../shared/panelApplicationVisibility.js';
 import {taskbarAppLabelsVisible} from '../shared/panelSizing.js';
@@ -700,7 +699,6 @@ export class TaskbarController {
 
     enable() {
         migrateAppFolderPopupHoverAnimation(this._settings);
-        migrateAppFolderPopupStyleOverride(this._settings);
         this._appFolderModel.enable();
         this._appFolderModel.connectObject(
             'changed',
@@ -955,6 +953,12 @@ export class TaskbarController {
         for (const key of [
             'group-apps-label-font-size',
             'group-apps-label-font-weight',
+            'group-apps-label-font',
+            'group-apps-label-text-color-enabled',
+            'group-apps-label-text-color-enabled-light',
+            'group-apps-label-text-color',
+            'group-apps-label-text-color-light',
+            'panel-theme',
             'group-apps-label-max-width',
             'group-apps-use-fixed-width',
         ]) {

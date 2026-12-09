@@ -10,10 +10,6 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {PANEL_PROFILE_STATE_KEYS} from '../shared/panelModeProfiles.js';
 import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
-import {
-    POPUP_STYLE_FIELDS,
-    POPUP_STYLE_SCOPES,
-} from '../shared/popupStyleSettings.js';
 import {withThemedImportValues} from '../shared/themedKeys.js';
 import {SETTINGS_BATCH_SIZE} from './preferencesDialogs.js';
 
@@ -112,30 +108,7 @@ function parseProfile(contents, settings) {
 
         values.push([key, value]);
     }
-    return withThemedImportValues(settings, withFolderPopupStyleOverride(settings, values));
-}
-
-// Profiles saved before the Menus and Popups style have no folder popup
-// override, and their folder popup keys were its only look. Like the
-// migration on the first enable, turn the override on when they customise it.
-// A profile without folder popup keys leaves the migration to the Shell.
-function withFolderPopupStyleOverride(settings, values) {
-    const scope = POPUP_STYLE_SCOPES.folderPopup;
-    const overrideKey = `${scope}-style-override`;
-    if (values.some(([key]) => key === overrideKey))
-        return values;
-
-    const styleKeys = new Set(POPUP_STYLE_FIELDS.map(field => `${scope}-${field}`));
-    if (!values.some(([key]) => styleKeys.has(key)))
-        return values;
-
-    const customised = values.some(([key, value]) => value && styleKeys.has(key) &&
-        !value.equal(settings.get_default_value(key)));
-    return [
-        ...values,
-        ...(customised ? [[overrideKey, new GLib.Variant('b', true)]] : []),
-        ['popup-style-migrated', new GLib.Variant('b', true)],
-    ];
+    return withThemedImportValues(settings, values);
 }
 
 function applyProfile(settings, values) {
