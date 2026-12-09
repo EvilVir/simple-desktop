@@ -1557,6 +1557,12 @@ export class WindowPreviewController {
             preview.add_child(closeButtonBin);
         }
 
-        return preview;
+        // The blur of the highlight is added beside the preview, which in
+        // the box of previews would take a place of its own and push the
+        // preview aside, so the preview gets a parent of its own.
+        const slot = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        slot._taskbarPreviewWidth = previewWidth;
+        slot.add_child(preview);
+        return slot;
     }
 }
