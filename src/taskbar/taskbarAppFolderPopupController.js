@@ -655,7 +655,9 @@ export class TaskbarAppFolderPopupController {
                 if (entry?.jumping)
                     return null;
 
-                const source = entry?.container ?? item._taskbarSlot;
+                // Only the icon is drawn above the preview; its highlight
+                // stays below, as for a taskbar icon.
+                const source = item._taskbarIconContainer;
                 return surface === this._surface && source?.get_stage() ? source : null;
             };
             item._taskbarAppFolderTooltipRect = () =>

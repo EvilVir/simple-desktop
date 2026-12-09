@@ -810,7 +810,7 @@ export class WindowPreviewController {
             menu._taskbarPreviewTop = clone;
             this._stackPreview(menu, item);
         }
-        const {x1, y1, x2, y2} = member ? extentsRect(source) : rect;
+        const {x1, y1, x2, y2} = rect;
         if (clone.source !== source) {
             clone.source?.disconnectObject(clone);
             clone.set_source(source);
