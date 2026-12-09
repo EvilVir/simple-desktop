@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {fontDescriptionStyle} from './fontStyle.js';
 import {gradientBackgroundStyle} from './gradientStyle.js';
+import {surfaceTextCss} from './styleSurface.js';
 import {themedKey} from './themedKeys.js';
 
 // The default look of the popups. Each border is drawn by the stylesheet; it
@@ -229,29 +229,28 @@ export function resolveSurface(settings, surfaceKeys, {
 // A solid fill also sets the gradient direction to none, because
 // background-color alone keeps a gradient set by a stylesheet rule. The scale
 // multiplies the alpha of every colour, so a gradient keeps its proportions.
-export function surfaceCss(surface, {priority = '', scale = 1} = {}) {
-    const start = cssRgba(withAlpha(surface.start, scale));
-    let style = surface.direction
-        ? gradientBackgroundStyle(
-            surface.direction,
-            start,
-            cssRgba(withAlpha(surface.end, scale)),
-            priority
-        )
-        : `background-gradient-direction: none${priority}; ` +
-            `background-color: ${start}${priority}; `;
-    if (surface.border)
-        style += `border-color: ${cssRgba(withAlpha(surface.border, scale))}${priority}; `;
-    return style + surfaceTextCss(surface);
-}
-
-// The text color and font of a style, which the text of the surface
-// inherits.
-export function surfaceTextCss(surface) {
+// A surface without a background of its own (start null) keeps the one of
+// the stylesheet.
+export function surfaceCss(surface, {priority = '', scale = 1, borderWidth = true} = {}) {
     let style = '';
-    if (surface.text?.color)
-        style += `color: ${cssRgba(surface.text.color)}; `;
-    if (surface.text?.font)
-        style += `${fontDescriptionStyle(surface.text.font)} `;
-    return style;
+    if (surface.start) {
+        const start = cssRgba(withAlpha(surface.start, scale));
+        style += surface.direction
+            ? gradientBackgroundStyle(
+                surface.direction,
+                start,
+                cssRgba(withAlpha(surface.end, scale)),
+                priority
+            )
+            : `background-gradient-direction: none${priority}; ` +
+                `background-color: ${start}${priority}; `;
+    }
+    if (surface.border) {
+        style += `border-color: ${cssRgba(withAlpha(surface.border, scale))}${priority}; `;
+        if (borderWidth && surface.borderWidth !== null && surface.borderWidth !== undefined)
+            style += `border-width: ${surface.borderWidth}px${priority}; border-style: solid${priority}; `;
+    } else if (borderWidth && surface.borderWidth === 0) {
+        style += `border-width: 0${priority}; `;
+    }
+    return style + surfaceTextCss(surface);
 }

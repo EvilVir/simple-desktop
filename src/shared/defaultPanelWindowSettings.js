@@ -132,6 +132,18 @@ export function defaultPanelWindowSettingKey(key) {
     return WINDOW_SETTING_KEYS.has(key) ? `default-panel-window-${key}` : key;
 }
 
+// The elements the default panel styles apart from the taskbar.
+const DEFAULT_PANEL_STYLE_ELEMENTS = new Map([
+    ['iconHighlight', 'defaultPanelIconHighlight'],
+    ['iconHover', 'defaultPanelIconHover'],
+    ['iconFocused', 'defaultPanelIconFocused'],
+    ['appLabels', 'defaultPanelAppLabels'],
+]);
+
+function defaultPanelStyleElement(elementId) {
+    return DEFAULT_PANEL_STYLE_ELEMENTS.get(elementId) ?? elementId;
+}
+
 export class DefaultPanelWindowSettings extends RemappedSettings {
     constructor(settings) {
         super(settings);
@@ -140,6 +152,10 @@ export class DefaultPanelWindowSettings extends RemappedSettings {
 
     _settingKey(key) {
         return defaultPanelWindowSettingKey(key);
+    }
+
+    _styleElement(elementId) {
+        return defaultPanelStyleElement(elementId);
     }
 }
 
@@ -151,6 +167,10 @@ class CachedDefaultPanelWindowSettings extends CachedSettings {
 
     _settingKey(key) {
         return defaultPanelWindowSettingKey(key);
+    }
+
+    _styleElement(elementId) {
+        return defaultPanelStyleElement(elementId);
     }
 }
 

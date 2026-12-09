@@ -114,6 +114,12 @@ const DOCK_COMPUTED_SETTING_KEYS = new Map([
     ],
 ]);
 
+// The elements the Dock styles apart from the taskbar.
+const DOCK_STYLE_ELEMENTS = new Map([
+    ['taskbar', 'dock'],
+    ['taskbarTouched', 'dockTouched'],
+]);
+
 export class DockPanelSettings extends CachedSettings {
     constructor(settings) {
         super(settings);
@@ -123,6 +129,10 @@ export class DockPanelSettings extends CachedSettings {
 
     _settingKey(key) {
         return DOCK_SETTING_KEYS.get(key) ?? key;
+    }
+
+    _styleElement(elementId) {
+        return DOCK_STYLE_ELEMENTS.get(elementId) ?? elementId;
     }
 
     _settingSignals(signal) {
