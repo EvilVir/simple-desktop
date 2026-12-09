@@ -5,6 +5,8 @@ import Adw from 'gi://Adw';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {connectRowDragReorder} from './rowDragReorder.js';
+
 export function addItemOrderGroups(page, description) {
     const groups = new Map([
         ['left', new Adw.PreferencesGroup({
@@ -27,6 +29,7 @@ export function connectItemMoveButtons(rows, moveItem) {
     for (const [id, controls] of rows) {
         controls.upButton.connect('clicked', () => moveItem(id, -1));
         controls.downButton.connect('clicked', () => moveItem(id, 1));
+        connectRowDragReorder(id, controls, moveItem);
     }
 }
 
