@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:17+0100\n"
+"POT-Creation-Date: 2026-12-09 18:15+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -2484,130 +2484,140 @@ msgstr "运行指示器大小"
 msgid "Choose the indicator thickness in pixels"
 msgstr "选择指示器的像素厚度"
 
-#: src/prefs/applicationIconsGroup.js:466
+#: src/prefs/applicationIconsGroup.js:469
+msgid "Indicator Offset"
+msgstr "指示器偏移"
+
+#: src/prefs/applicationIconsGroup.js:471
+msgid ""
+"Move indicators across the icon and its highlight: negative values move them "
+"up or left, positive values down or right"
+msgstr "在图标及其高亮范围内移动指示器：负值向上或向左，正值向下或向右"
+
+#: src/prefs/applicationIconsGroup.js:481
 msgid "Stretch Indicators"
 msgstr "拉伸指示器"
 
-#: src/prefs/applicationIconsGroup.js:468
+#: src/prefs/applicationIconsGroup.js:483
 msgid "Run indicators the full length of the application icon"
 msgstr "使指示器覆盖整个应用图标"
 
-#: src/prefs/applicationIconsGroup.js:474
+#: src/prefs/applicationIconsGroup.js:489
 msgid "Custom Indicator Colors"
 msgstr "自定义指示器颜色"
 
-#: src/prefs/applicationIconsGroup.js:475
+#: src/prefs/applicationIconsGroup.js:490
 msgid "Choose colors for running application indicators"
 msgstr "为运行指示器选择颜色"
 
-#: src/prefs/applicationIconsGroup.js:480
+#: src/prefs/applicationIconsGroup.js:495
 msgid "Match Icon Color"
 msgstr "匹配图标颜色"
 
-#: src/prefs/applicationIconsGroup.js:482
+#: src/prefs/applicationIconsGroup.js:497
 msgid "Color the focused indicator from the application icon"
 msgstr "根据应用图标的颜色显示聚焦指示器"
 
-#: src/prefs/applicationIconsGroup.js:491
+#: src/prefs/applicationIconsGroup.js:506
 msgid "Focused Indicator Color"
 msgstr "聚焦的指示器颜色"
 
-#: src/prefs/applicationIconsGroup.js:500
+#: src/prefs/applicationIconsGroup.js:515
 msgid "Unfocused Indicator Color"
 msgstr "未聚焦的指示器颜色"
 
-#: src/prefs/applicationIconsGroup.js:572
+#: src/prefs/applicationIconsGroup.js:587
 msgid "Application Overflow"
 msgstr "应用溢出"
 
-#: src/prefs/applicationIconsGroup.js:573
+#: src/prefs/applicationIconsGroup.js:588
 msgid "Choose how overflowing applications are handled"
 msgstr "选择如何处理超出空间的应用"
 
-#: src/prefs/applicationIconsGroup.js:578
+#: src/prefs/applicationIconsGroup.js:593
 msgid "Enable Application Overflow"
 msgstr "启用应用溢出"
 
-#: src/prefs/applicationIconsGroup.js:588
+#: src/prefs/applicationIconsGroup.js:603
 msgid "Overflow Style"
 msgstr "溢出样式"
 
-#: src/prefs/applicationIconsGroup.js:590
+#: src/prefs/applicationIconsGroup.js:605
 msgid "Taskbar Flyout"
 msgstr "任务栏弹出"
 
-#: src/prefs/applicationIconsGroup.js:591
+#: src/prefs/applicationIconsGroup.js:606
 msgid "Application List"
 msgstr "应用程序列表"
 
-#: src/prefs/applicationIconsGroup.js:616 src/prefs/windowSwitchingGroup.js:40
+#: src/prefs/applicationIconsGroup.js:631 src/prefs/windowSwitchingGroup.js:40
 msgid "Isolate Workspaces"
 msgstr "按工作区隔离"
 
-#: src/prefs/applicationIconsGroup.js:617
+#: src/prefs/applicationIconsGroup.js:632
 msgid "Show running applications from the current workspace only"
 msgstr "仅展示当前工作区中正在运行的应用"
 
-#: src/prefs/applicationIconsGroup.js:621 src/prefs/windowSwitchingGroup.js:48
+#: src/prefs/applicationIconsGroup.js:636 src/prefs/windowSwitchingGroup.js:48
 msgid "Isolate Monitors"
 msgstr "按显示器隔离"
 
-#: src/prefs/applicationIconsGroup.js:625
+#: src/prefs/applicationIconsGroup.js:640
 msgid "Running Application Isolation"
 msgstr "正在运行的应用隔离"
 
-#: src/prefs/applicationIconsGroup.js:627
+#: src/prefs/applicationIconsGroup.js:642
 msgid "Limit this panel’s running windows to the current workspace or monitor"
 msgstr "将此面板显示的运行窗口限制为当前工作区或显示器上的窗口"
 
-#: src/prefs/applicationIconsGroup.js:628
+#: src/prefs/applicationIconsGroup.js:643
 msgid "Limit running applications to the current workspace or monitor"
 msgstr "将正在运行的应用限制为当前工作区或显示器"
 
-#: src/prefs/applicationIconsGroup.js:711
+#: src/prefs/applicationIconsGroup.js:726
 msgid ""
 "Space between icons and the Dock edges; lower it to fit larger icons in a "
 "thinner Dock"
 msgstr "图标与 Dock 边缘之间的间距；调小可在更薄的 Dock 中容纳更大的图标"
 
-#: src/prefs/applicationIconsGroup.js:714
+#: src/prefs/applicationIconsGroup.js:729
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the Dock"
 msgstr "将无法容纳的应用显示在溢出弹窗中，而不是滚动 Dock"
 
-#: src/prefs/applicationIconsGroup.js:717
+#: src/prefs/applicationIconsGroup.js:732
 msgid "Show running applications only in the Dock for their monitor"
 msgstr "仅在应用所在的显示器 Dock 中显示正在运行的应用"
 
-#: src/prefs/applicationIconsGroup.js:745
+#: src/prefs/applicationIconsGroup.js:760
 #: src/prefs/defaultPanelIconSizing.js:47
 msgid "Space between window icons and the panel edges"
 msgstr "窗口图标与面板边缘之间的间距"
 
-#: src/prefs/applicationIconsGroup.js:746
+#: src/prefs/applicationIconsGroup.js:761
 msgid ""
 "Show windows that do not fit in an overflow popup instead of scrolling the "
 "panel"
 msgstr "将无法容纳的窗口显示在溢出弹窗中，而不是滚动面板"
 
-#: src/prefs/applicationIconsGroup.js:747
+#: src/prefs/applicationIconsGroup.js:762
 msgid "Show running windows only on the panel for their monitor"
 msgstr "仅在窗口所在显示器的面板上显示运行窗口"
 
-#: src/prefs/applicationIconsGroup.js:787
+#: src/prefs/applicationIconsGroup.js:802
 msgid ""
 "Space between icons and the taskbar edges; lower it to fit larger icons in a "
 "thinner taskbar"
 msgstr "图标与任务栏边缘之间的间距；调小可在更薄的任务栏中容纳更大的图标"
 
-#: src/prefs/applicationIconsGroup.js:790
+#: src/prefs/applicationIconsGroup.js:805
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the taskbar"
 msgstr "将无法容纳的应用显示在溢出弹窗中，而不是滚动任务栏"
 
-#: src/prefs/applicationIconsGroup.js:793
+#: src/prefs/applicationIconsGroup.js:808
 msgid "Show running applications only on the taskbar for their monitor"
 msgstr "仅展示其所在显示器的任务栏上的正在运行的应用"
 
@@ -5898,14 +5908,18 @@ msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders here are those of the light theme, which the "
 "taskbar uses now."
-msgstr "每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用的浅色主题。"
+msgstr ""
+"每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用"
+"的浅色主题。"
 
 #: src/prefs/stylesPage.js:311
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders here are those of the dark theme, which the taskbar "
 "uses now."
-msgstr "每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用的深色主题。"
+msgstr ""
+"每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用"
+"的深色主题。"
 
 #: src/prefs/stylesPage.js:345
 msgid "The style this place uses in the set"
@@ -5928,7 +5942,9 @@ msgstr "更改也会应用到此样式集中的 %s。"
 msgid ""
 "A set gives a style to each part of the taskbar. Open a set to change its "
 "styles, apply it to use them, or share it as a file."
-msgstr "样式集为任务栏的每个部分指定样式。打开样式集可更改其样式，应用即可使用，也可以作为文件分享。"
+msgstr ""
+"样式集为任务栏的每个部分指定样式。打开样式集可更改其样式，应用即可使用，也可"
+"以作为文件分享。"
 
 #: src/prefs/stylesPage.js:465
 msgid "Import a Style Set…"
@@ -7096,8 +7112,8 @@ msgstr "下一个"
 msgid "Pause"
 msgstr "暂停"
 
-#: src/taskbar/taskbarAppearanceController.js:841
-#: src/taskbar/taskbarController.js:1728 src/taskbar/taskbarController.js:1730
+#: src/taskbar/taskbarAppearanceController.js:843
+#: src/taskbar/taskbarController.js:1729 src/taskbar/taskbarController.js:1731
 msgid "running"
 msgstr "正在运行"
 

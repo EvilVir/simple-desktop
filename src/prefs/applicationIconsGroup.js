@@ -461,6 +461,21 @@ function addIndicatorControls({
         },
         connectSettings
     );
+    addSliderRow(
+        indicatorGroup,
+        settings,
+        {
+            key: 'running-indicator-offset',
+            title: _('Indicator Offset'),
+            subtitle: _(
+                'Move indicators across the icon and its highlight: negative values move them up or left, positive values down or right'
+            ),
+            lower: -30,
+            upper: 30,
+            unit: 'px',
+        },
+        connectSettings
+    );
     const indicatorFullLengthSwitch = createSwitchRow(settings, {
         key: 'running-indicator-full-length',
         title: _('Stretch Indicators'),

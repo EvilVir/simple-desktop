@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:17+0100\n"
+"POT-Creation-Date: 2026-12-09 18:15+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -2502,88 +2502,98 @@ msgstr "Размер индикатора запуска"
 msgid "Choose the indicator thickness in pixels"
 msgstr "Выберите толщину индикатора в пикселях"
 
-#: src/prefs/applicationIconsGroup.js:466
+#: src/prefs/applicationIconsGroup.js:469
+msgid "Indicator Offset"
+msgstr "Смещение индикатора"
+
+#: src/prefs/applicationIconsGroup.js:471
+msgid ""
+"Move indicators across the icon and its highlight: negative values move them "
+"up or left, positive values down or right"
+msgstr "Сдвигает индикаторы по значку и его подсветке: отрицательные значения — вверх или влево, положительные — вниз или вправо"
+
+#: src/prefs/applicationIconsGroup.js:481
 msgid "Stretch Indicators"
 msgstr "Растягивать индикаторы"
 
-#: src/prefs/applicationIconsGroup.js:468
+#: src/prefs/applicationIconsGroup.js:483
 msgid "Run indicators the full length of the application icon"
 msgstr "Растягивать индикаторы на всю длину значка приложения"
 
-#: src/prefs/applicationIconsGroup.js:474
+#: src/prefs/applicationIconsGroup.js:489
 msgid "Custom Indicator Colors"
 msgstr "Свои цвета индикаторов"
 
-#: src/prefs/applicationIconsGroup.js:475
+#: src/prefs/applicationIconsGroup.js:490
 msgid "Choose colors for running application indicators"
 msgstr "Выберите цвета индикаторов запущенных приложений"
 
-#: src/prefs/applicationIconsGroup.js:480
+#: src/prefs/applicationIconsGroup.js:495
 msgid "Match Icon Color"
 msgstr "Подбирать цвет по значку"
 
-#: src/prefs/applicationIconsGroup.js:482
+#: src/prefs/applicationIconsGroup.js:497
 msgid "Color the focused indicator from the application icon"
 msgstr "Окрашивать индикатор активного приложения в цвет его значка"
 
-#: src/prefs/applicationIconsGroup.js:491
+#: src/prefs/applicationIconsGroup.js:506
 msgid "Focused Indicator Color"
 msgstr "Цвет индикатора активного приложения"
 
-#: src/prefs/applicationIconsGroup.js:500
+#: src/prefs/applicationIconsGroup.js:515
 msgid "Unfocused Indicator Color"
 msgstr "Цвет индикатора неактивного приложения"
 
-#: src/prefs/applicationIconsGroup.js:572
+#: src/prefs/applicationIconsGroup.js:587
 msgid "Application Overflow"
 msgstr "Переполнение приложений"
 
-#: src/prefs/applicationIconsGroup.js:573
+#: src/prefs/applicationIconsGroup.js:588
 msgid "Choose how overflowing applications are handled"
 msgstr "Выберите способ обработки приложений, не помещающихся в панели"
 
-#: src/prefs/applicationIconsGroup.js:578
+#: src/prefs/applicationIconsGroup.js:593
 msgid "Enable Application Overflow"
 msgstr "Включить переполнение приложений"
 
-#: src/prefs/applicationIconsGroup.js:588
+#: src/prefs/applicationIconsGroup.js:603
 msgid "Overflow Style"
 msgstr "Стиль переполнения"
 
-#: src/prefs/applicationIconsGroup.js:590
+#: src/prefs/applicationIconsGroup.js:605
 msgid "Taskbar Flyout"
 msgstr "Всплывающее меню панели задач"
 
-#: src/prefs/applicationIconsGroup.js:591
+#: src/prefs/applicationIconsGroup.js:606
 msgid "Application List"
 msgstr "Список приложений"
 
-#: src/prefs/applicationIconsGroup.js:616 src/prefs/windowSwitchingGroup.js:40
+#: src/prefs/applicationIconsGroup.js:631 src/prefs/windowSwitchingGroup.js:40
 msgid "Isolate Workspaces"
 msgstr "Изолировать рабочие столы"
 
-#: src/prefs/applicationIconsGroup.js:617
+#: src/prefs/applicationIconsGroup.js:632
 msgid "Show running applications from the current workspace only"
 msgstr "Показывать запущенные приложения только с текущего рабочего стола"
 
-#: src/prefs/applicationIconsGroup.js:621 src/prefs/windowSwitchingGroup.js:48
+#: src/prefs/applicationIconsGroup.js:636 src/prefs/windowSwitchingGroup.js:48
 msgid "Isolate Monitors"
 msgstr "Изолировать мониторы"
 
-#: src/prefs/applicationIconsGroup.js:625
+#: src/prefs/applicationIconsGroup.js:640
 msgid "Running Application Isolation"
 msgstr "Изоляция запущенных приложений"
 
-#: src/prefs/applicationIconsGroup.js:627
+#: src/prefs/applicationIconsGroup.js:642
 msgid "Limit this panel’s running windows to the current workspace or monitor"
 msgstr ""
 "Ограничить запущенные окна этой панели текущим рабочим столом или монитором"
 
-#: src/prefs/applicationIconsGroup.js:628
+#: src/prefs/applicationIconsGroup.js:643
 msgid "Limit running applications to the current workspace or monitor"
 msgstr "Ограничить запущенные приложения текущим рабочим столом или монитором"
 
-#: src/prefs/applicationIconsGroup.js:711
+#: src/prefs/applicationIconsGroup.js:726
 msgid ""
 "Space between icons and the Dock edges; lower it to fit larger icons in a "
 "thinner Dock"
@@ -2591,7 +2601,7 @@ msgstr ""
 "Расстояние между значками и краями Dock; уменьшите его, чтобы разместить "
 "более крупные значки в более тонком Dock"
 
-#: src/prefs/applicationIconsGroup.js:714
+#: src/prefs/applicationIconsGroup.js:729
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the Dock"
@@ -2599,17 +2609,17 @@ msgstr ""
 "Показывать приложения, которые не помещаются, во всплывающем окне вместо "
 "прокрутки Dock"
 
-#: src/prefs/applicationIconsGroup.js:717
+#: src/prefs/applicationIconsGroup.js:732
 msgid "Show running applications only in the Dock for their monitor"
 msgstr ""
 "Показывать запущенные приложения в Dock только на соответствующем мониторе"
 
-#: src/prefs/applicationIconsGroup.js:745
+#: src/prefs/applicationIconsGroup.js:760
 #: src/prefs/defaultPanelIconSizing.js:47
 msgid "Space between window icons and the panel edges"
 msgstr "Расстояние между значками окон и краями панели"
 
-#: src/prefs/applicationIconsGroup.js:746
+#: src/prefs/applicationIconsGroup.js:761
 msgid ""
 "Show windows that do not fit in an overflow popup instead of scrolling the "
 "panel"
@@ -2617,11 +2627,11 @@ msgstr ""
 "Показывать окна, которые не помещаются, во всплывающем окне вместо прокрутки "
 "панели"
 
-#: src/prefs/applicationIconsGroup.js:747
+#: src/prefs/applicationIconsGroup.js:762
 msgid "Show running windows only on the panel for their monitor"
 msgstr "Показывать запущенные окна только на панели соответствующего монитора"
 
-#: src/prefs/applicationIconsGroup.js:787
+#: src/prefs/applicationIconsGroup.js:802
 msgid ""
 "Space between icons and the taskbar edges; lower it to fit larger icons in a "
 "thinner taskbar"
@@ -2629,7 +2639,7 @@ msgstr ""
 "Расстояние между значками и краями панели задач; уменьшите его, чтобы "
 "разместить более крупные значки на более тонкой панели задач"
 
-#: src/prefs/applicationIconsGroup.js:790
+#: src/prefs/applicationIconsGroup.js:805
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the taskbar"
@@ -2637,7 +2647,7 @@ msgstr ""
 "Показывать приложения, для которых не хватает места, во всплывающем окне "
 "переполнения вместо прокрутки панели задач"
 
-#: src/prefs/applicationIconsGroup.js:793
+#: src/prefs/applicationIconsGroup.js:808
 msgid "Show running applications only on the taskbar for their monitor"
 msgstr ""
 "Показывать запущенные приложения только на панели задач соответствующего "
@@ -6076,14 +6086,20 @@ msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders here are those of the light theme, which the "
 "taskbar uses now."
-msgstr "Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность и рамки здесь относятся к светлой теме, которую сейчас использует панель задач."
+msgstr ""
+"Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность "
+"и рамки здесь относятся к светлой теме, которую сейчас использует панель "
+"задач."
 
 #: src/prefs/stylesPage.js:311
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders here are those of the dark theme, which the taskbar "
 "uses now."
-msgstr "Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность и рамки здесь относятся к тёмной теме, которую сейчас использует панель задач."
+msgstr ""
+"Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность "
+"и рамки здесь относятся к тёмной теме, которую сейчас использует панель "
+"задач."
 
 #: src/prefs/stylesPage.js:345
 msgid "The style this place uses in the set"
@@ -6106,7 +6122,10 @@ msgstr "Изменения также применяются к: %s в этом 
 msgid ""
 "A set gives a style to each part of the taskbar. Open a set to change its "
 "styles, apply it to use them, or share it as a file."
-msgstr "Набор задаёт стиль каждой части панели задач. Откройте набор, чтобы изменить его стили, примените его, чтобы их использовать, или поделитесь им как файлом."
+msgstr ""
+"Набор задаёт стиль каждой части панели задач. Откройте набор, чтобы изменить "
+"его стили, примените его, чтобы их использовать, или поделитесь им как "
+"файлом."
 
 #: src/prefs/stylesPage.js:465
 msgid "Import a Style Set…"
@@ -6181,7 +6200,9 @@ msgstr "Удалить набор стилей?"
 msgid ""
 "Its styles are deleted too. Places that use them return to their default "
 "look."
-msgstr "Его стили тоже будут удалены. Элементы, которые их используют, вернутся к виду по умолчанию."
+msgstr ""
+"Его стили тоже будут удалены. Элементы, которые их используют, вернутся к "
+"виду по умолчанию."
 
 #: src/prefs/stylesPage.js:561
 msgid "Set Name"
@@ -7307,8 +7328,8 @@ msgstr "Следующий"
 msgid "Pause"
 msgstr "Пауза"
 
-#: src/taskbar/taskbarAppearanceController.js:841
-#: src/taskbar/taskbarController.js:1728 src/taskbar/taskbarController.js:1730
+#: src/taskbar/taskbarAppearanceController.js:843
+#: src/taskbar/taskbarController.js:1729 src/taskbar/taskbarController.js:1731
 msgid "running"
 msgstr "запущено"
 

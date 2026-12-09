@@ -515,6 +515,12 @@
       <default>4</default>
       <summary>Running application indicator thickness</summary>
     </key>
+    <key name="running-indicator-offset" type="i">
+      <range min="-30" max="30"/>
+      <default>0</default>
+      <summary>Running indicator offset</summary>
+      <description>Moves running indicators across the application icon and highlight, in pixels: negative values move them up or left, positive values down or right</description>
+    </key>
     <key name="running-indicator-full-length" type="b">
       <default>true</default>
       <summary>Stretch running indicators across the application icon</summary>

@@ -392,13 +392,15 @@ export class TaskbarAppearanceController {
             );
         }
         const length = Math.max(1, glassLength - inset * 2);
+        // Negative values move the indicator up or left, positive down or right.
+        const offset = this._settings.get_int('running-indicator-offset');
         item._taskbarIndicator.update({
-            x: position === 'right'
+            x: (position === 'right'
                 ? glass.x + glass.width - thickness
-                : glass.x + (horizontal ? inset : 0),
-            y: position === 'bottom'
+                : glass.x + (horizontal ? inset : 0)) + (horizontal ? 0 : offset),
+            y: (position === 'bottom'
                 ? glass.y + glass.height - thickness
-                : glass.y + (horizontal ? 0 : inset),
+                : glass.y + (horizontal ? 0 : inset)) + (horizontal ? offset : 0),
             length,
             inset,
             cross: horizontal ? glass.height : glass.width,

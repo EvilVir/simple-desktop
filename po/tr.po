@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:17+0100\n"
+"POT-Creation-Date: 2026-12-09 18:15+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -2507,88 +2507,98 @@ msgstr "Çalışan Uygulama Göstergesi Boyutu"
 msgid "Choose the indicator thickness in pixels"
 msgstr "Gösterge kalınlığını piksel olarak seç"
 
-#: src/prefs/applicationIconsGroup.js:466
+#: src/prefs/applicationIconsGroup.js:469
+msgid "Indicator Offset"
+msgstr "Gösterge kaydırması"
+
+#: src/prefs/applicationIconsGroup.js:471
+msgid ""
+"Move indicators across the icon and its highlight: negative values move them "
+"up or left, positive values down or right"
+msgstr "Göstergeleri simge ve vurgusu boyunca taşır: negatif değerler yukarı veya sola, pozitif değerler aşağı veya sağa taşır"
+
+#: src/prefs/applicationIconsGroup.js:481
 msgid "Stretch Indicators"
 msgstr "Göstergeleri Uzat"
 
-#: src/prefs/applicationIconsGroup.js:468
+#: src/prefs/applicationIconsGroup.js:483
 msgid "Run indicators the full length of the application icon"
 msgstr "Göstergeleri uygulama simgesinin tüm uzunluğu boyunca uzat"
 
-#: src/prefs/applicationIconsGroup.js:474
+#: src/prefs/applicationIconsGroup.js:489
 msgid "Custom Indicator Colors"
 msgstr "Özel Gösterge Renkleri"
 
-#: src/prefs/applicationIconsGroup.js:475
+#: src/prefs/applicationIconsGroup.js:490
 msgid "Choose colors for running application indicators"
 msgstr "Çalışan uygulama göstergeleri için renk seç"
 
-#: src/prefs/applicationIconsGroup.js:480
+#: src/prefs/applicationIconsGroup.js:495
 msgid "Match Icon Color"
 msgstr "Simge Rengiyle Eşleştir"
 
-#: src/prefs/applicationIconsGroup.js:482
+#: src/prefs/applicationIconsGroup.js:497
 msgid "Color the focused indicator from the application icon"
 msgstr "Odaklanan göstergeyi uygulama simgesine göre renklendir"
 
-#: src/prefs/applicationIconsGroup.js:491
+#: src/prefs/applicationIconsGroup.js:506
 msgid "Focused Indicator Color"
 msgstr "Odaklanmış Gösterge Rengi"
 
-#: src/prefs/applicationIconsGroup.js:500
+#: src/prefs/applicationIconsGroup.js:515
 msgid "Unfocused Indicator Color"
 msgstr "Odaklanmamış Gösterge Rengi"
 
-#: src/prefs/applicationIconsGroup.js:572
+#: src/prefs/applicationIconsGroup.js:587
 msgid "Application Overflow"
 msgstr "Uygulama Taşması"
 
-#: src/prefs/applicationIconsGroup.js:573
+#: src/prefs/applicationIconsGroup.js:588
 msgid "Choose how overflowing applications are handled"
 msgstr "Taşan uygulamaların nasıl ele alınacağını seç"
 
-#: src/prefs/applicationIconsGroup.js:578
+#: src/prefs/applicationIconsGroup.js:593
 msgid "Enable Application Overflow"
 msgstr "Uygulama Taşmasını Etkinleştir"
 
-#: src/prefs/applicationIconsGroup.js:588
+#: src/prefs/applicationIconsGroup.js:603
 msgid "Overflow Style"
 msgstr "Taşma Stili"
 
-#: src/prefs/applicationIconsGroup.js:590
+#: src/prefs/applicationIconsGroup.js:605
 msgid "Taskbar Flyout"
 msgstr "Görev Çubuğu Açılır Penceresi"
 
-#: src/prefs/applicationIconsGroup.js:591
+#: src/prefs/applicationIconsGroup.js:606
 msgid "Application List"
 msgstr "Uygulama Listesi"
 
-#: src/prefs/applicationIconsGroup.js:616 src/prefs/windowSwitchingGroup.js:40
+#: src/prefs/applicationIconsGroup.js:631 src/prefs/windowSwitchingGroup.js:40
 msgid "Isolate Workspaces"
 msgstr "Çalışma Alanlarını Yalıt"
 
-#: src/prefs/applicationIconsGroup.js:617
+#: src/prefs/applicationIconsGroup.js:632
 msgid "Show running applications from the current workspace only"
 msgstr "Yalnızca geçerli çalışma alanındaki çalışan uygulamaları göster"
 
-#: src/prefs/applicationIconsGroup.js:621 src/prefs/windowSwitchingGroup.js:48
+#: src/prefs/applicationIconsGroup.js:636 src/prefs/windowSwitchingGroup.js:48
 msgid "Isolate Monitors"
 msgstr "Monitörleri Yalıt"
 
-#: src/prefs/applicationIconsGroup.js:625
+#: src/prefs/applicationIconsGroup.js:640
 msgid "Running Application Isolation"
 msgstr "Çalışan Uygulama Yalıtımı"
 
-#: src/prefs/applicationIconsGroup.js:627
+#: src/prefs/applicationIconsGroup.js:642
 msgid "Limit this panel’s running windows to the current workspace or monitor"
 msgstr ""
 "Bu panelin çalışan pencerelerini geçerli çalışma alanı veya monitörle sınırla"
 
-#: src/prefs/applicationIconsGroup.js:628
+#: src/prefs/applicationIconsGroup.js:643
 msgid "Limit running applications to the current workspace or monitor"
 msgstr "Çalışan uygulamaları geçerli çalışma alanı veya monitörle sınırla"
 
-#: src/prefs/applicationIconsGroup.js:711
+#: src/prefs/applicationIconsGroup.js:726
 msgid ""
 "Space between icons and the Dock edges; lower it to fit larger icons in a "
 "thinner Dock"
@@ -2596,7 +2606,7 @@ msgstr ""
 "Simgeler ile Dock kenarları arasındaki boşluk; daha büyük simgeleri daha "
 "ince bir Dock'a sığdırmak için azalt"
 
-#: src/prefs/applicationIconsGroup.js:714
+#: src/prefs/applicationIconsGroup.js:729
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the Dock"
@@ -2604,16 +2614,16 @@ msgstr ""
 "Dock'u kaydırmak yerine sığmayan uygulamaları bir taşma açılır penceresinde "
 "göster"
 
-#: src/prefs/applicationIconsGroup.js:717
+#: src/prefs/applicationIconsGroup.js:732
 msgid "Show running applications only in the Dock for their monitor"
 msgstr "Çalışan uygulamaları yalnızca monitörlerinin Dock'unda göster"
 
-#: src/prefs/applicationIconsGroup.js:745
+#: src/prefs/applicationIconsGroup.js:760
 #: src/prefs/defaultPanelIconSizing.js:47
 msgid "Space between window icons and the panel edges"
 msgstr "Pencere simgeleri ile panel kenarları arasındaki boşluk"
 
-#: src/prefs/applicationIconsGroup.js:746
+#: src/prefs/applicationIconsGroup.js:761
 msgid ""
 "Show windows that do not fit in an overflow popup instead of scrolling the "
 "panel"
@@ -2621,11 +2631,11 @@ msgstr ""
 "Paneli kaydırmak yerine sığmayan pencereleri bir taşma açılır penceresinde "
 "göster"
 
-#: src/prefs/applicationIconsGroup.js:747
+#: src/prefs/applicationIconsGroup.js:762
 msgid "Show running windows only on the panel for their monitor"
 msgstr "Çalışan pencereleri yalnızca monitörlerinin panelinde göster"
 
-#: src/prefs/applicationIconsGroup.js:787
+#: src/prefs/applicationIconsGroup.js:802
 msgid ""
 "Space between icons and the taskbar edges; lower it to fit larger icons in a "
 "thinner taskbar"
@@ -2633,7 +2643,7 @@ msgstr ""
 "Simgeler ile görev çubuğu kenarları arasındaki boşluk; daha büyük simgeleri "
 "daha ince bir görev çubuğuna sığdırmak için azalt"
 
-#: src/prefs/applicationIconsGroup.js:790
+#: src/prefs/applicationIconsGroup.js:805
 msgid ""
 "Show applications that do not fit in an overflow popup instead of scrolling "
 "the taskbar"
@@ -2641,7 +2651,7 @@ msgstr ""
 "Görev çubuğunu kaydırmak yerine sığmayan uygulamaları bir taşma açılır "
 "penceresinde göster"
 
-#: src/prefs/applicationIconsGroup.js:793
+#: src/prefs/applicationIconsGroup.js:808
 msgid "Show running applications only on the taskbar for their monitor"
 msgstr "Çalışan uygulamaları yalnızca monitörlerinin görev çubuğunda göster"
 
@@ -6065,14 +6075,18 @@ msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders here are those of the light theme, which the "
 "taskbar uses now."
-msgstr "Her stil açık ve koyu tema için ayrı değerler tutar. Buradaki renkler, saydamlık ve kenarlıklar görev çubuğunun şu an kullandığı açık temaya aittir."
+msgstr ""
+"Her stil açık ve koyu tema için ayrı değerler tutar. Buradaki renkler, "
+"saydamlık ve kenarlıklar görev çubuğunun şu an kullandığı açık temaya aittir."
 
 #: src/prefs/stylesPage.js:311
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders here are those of the dark theme, which the taskbar "
 "uses now."
-msgstr "Her stil açık ve koyu tema için ayrı değerler tutar. Buradaki renkler, saydamlık ve kenarlıklar görev çubuğunun şu an kullandığı koyu temaya aittir."
+msgstr ""
+"Her stil açık ve koyu tema için ayrı değerler tutar. Buradaki renkler, "
+"saydamlık ve kenarlıklar görev çubuğunun şu an kullandığı koyu temaya aittir."
 
 #: src/prefs/stylesPage.js:345
 msgid "The style this place uses in the set"
@@ -6095,7 +6109,9 @@ msgstr "Değişiklikler bu sette %s için de geçerlidir."
 msgid ""
 "A set gives a style to each part of the taskbar. Open a set to change its "
 "styles, apply it to use them, or share it as a file."
-msgstr "Bir set, görev çubuğunun her bölümüne bir stil verir. Stillerini değiştirmek için bir seti açın, kullanmak için uygulayın veya dosya olarak paylaşın."
+msgstr ""
+"Bir set, görev çubuğunun her bölümüne bir stil verir. Stillerini değiştirmek "
+"için bir seti açın, kullanmak için uygulayın veya dosya olarak paylaşın."
 
 #: src/prefs/stylesPage.js:465
 msgid "Import a Style Set…"
@@ -6170,7 +6186,8 @@ msgstr "Stil seti silinsin mi?"
 msgid ""
 "Its styles are deleted too. Places that use them return to their default "
 "look."
-msgstr "Stilleri de silinir. Bunları kullanan öğeler varsayılan görünümlerine döner."
+msgstr ""
+"Stilleri de silinir. Bunları kullanan öğeler varsayılan görünümlerine döner."
 
 #: src/prefs/stylesPage.js:561
 msgid "Set Name"
@@ -7300,8 +7317,8 @@ msgstr "Sonraki"
 msgid "Pause"
 msgstr "Duraklat"
 
-#: src/taskbar/taskbarAppearanceController.js:841
-#: src/taskbar/taskbarController.js:1728 src/taskbar/taskbarController.js:1730
+#: src/taskbar/taskbarAppearanceController.js:843
+#: src/taskbar/taskbarController.js:1729 src/taskbar/taskbarController.js:1731
 msgid "running"
 msgstr "çalışıyor"
 

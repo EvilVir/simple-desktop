@@ -23,6 +23,7 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'running-indicator-style',
     'running-indicator-size',
     'running-indicator-full-length',
+    'running-indicator-offset',
     'custom-indicator-colors-enabled',
     'custom-indicator-colors-enabled-light',
     'match-icon-color',

@@ -982,6 +982,7 @@ export class TaskbarController {
             'running-indicator-position',
             'running-indicator-size',
             'running-indicator-full-length',
+            'running-indicator-offset',
             ...RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
             ...HIGHLIGHT_SIZE_SETTING_KEYS,
             ...HIGHLIGHT_LENGTH_SETTING_KEYS,

@@ -93,6 +93,11 @@
       <default>4</default>
       <summary>Default panel windows: Running application indicator thickness</summary>
     </key>
+    <key name="default-panel-window-running-indicator-offset" type="i">
+      <range min="-30" max="30" />
+      <default>0</default>
+      <summary>Default panel windows: Running indicator offset</summary>
+    </key>
     <key name="default-panel-window-running-indicator-full-length" type="b">
       <default>true</default>
       <summary>Default panel windows: Stretch running indicators across the application icon</summary>
