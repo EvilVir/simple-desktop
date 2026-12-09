@@ -35,11 +35,17 @@ export function placeDefaultLabel(placeId) {
     }
 }
 
+// The name of a style with the name of its set.
+export function styleLabel(entry) {
+    const name = entry.name || _('Unnamed Style');
+    return entry.setName ? `${entry.setName} › ${name}` : name;
+}
+
 // A row that picks the named style of a place. Styles are made and changed
 // on the Styles page.
 export function createStyleSelectorRow(settings, connectSettings, placeId, {
     title = _('Style'),
-    subtitle = _('Choose a style made on the Styles page'),
+    subtitle = _('Choose a style of a style set from the Styles page'),
 } = {}) {
     const base = settings.baseSettings ?? settings;
     const model = new Gtk.StringList();
@@ -53,7 +59,7 @@ export function createStyleSelectorRow(settings, connectSettings, placeId, {
         syncing = true;
         model.splice(0, model.get_n_items(), [
             placeDefaultLabel(placeId),
-            ...styles.map(style => style.name || _('Unnamed Style')),
+            ...styles.map(style => styleLabel(style)),
         ]);
         const current = readAssignments(base, library)[placeId] ?? null;
         row.selected = Math.max(refs.indexOf(current), 0);

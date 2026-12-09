@@ -12,26 +12,33 @@ import {RemappedSettings} from '../shared/remappedSettings.js';
 import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
+    deleteSet,
+    duplicateSet,
     exportSet,
     importSet,
+    isSetInUse,
     libraryStyle,
     librarySet,
     listSets,
-    listStyles,
     newId,
     newStyle,
     normalizeStyle,
+    putSetPlace,
+    putStyle,
+    restoreSet,
     refId,
     serializeLibrary,
+    setOwnStyleRefs,
     setPlaceStyle,
+    setStyleRefs,
     structuredCloneLibrary,
 } from '../shared/styleLibrary.js';
-import {STYLE_PLACES, stylePlace} from '../shared/stylePlaces.js';
+import {STYLE_PLACES} from '../shared/stylePlaces.js';
 import {addFontRows} from './fontRows.js';
 import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addColorRow, addComboRow, createSwitchExpanderRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {createStyleSelectorRow, readAssignments, readLibrary} from './styleSelectorRow.js';
+import {placeDefaultLabel, readAssignments, readLibrary} from './styleSelectorRow.js';
 
 const EDITOR_SCHEMA = 'org.gnome.shell.extensions.simple-taskbar.style-editor';
 const EDITOR_PATH = '/org/gnome/shell/extensions/simple-taskbar/style-editor/';
@@ -94,6 +101,8 @@ function createEditorSettings(extensionPath) {
 }
 
 function loadEditor(editor, style) {
+    for (const key of editor.settings_schema.list_keys())
+        editor.reset(key);
     for (const [theme, suffix] of THEMES) {
         const values = style[theme];
         const put = (key, setter, value) => {
@@ -230,20 +239,6 @@ function addEditorRows(rows, editor, connectSettings) {
     }, connectSettings);
 }
 
-function placesUsing(settings, library, ref) {
-    const assignments = readAssignments(settings, library);
-    return STYLE_PLACES.filter(place => assignments[place.id] === ref)
-        .map(place => _(place.title));
-}
-
-function styleSubtitle(settings, library, entry) {
-    const places = placesUsing(settings, library, entry.ref);
-    const used = places.length
-        ? _('Used by %s').replace('%s', places.join(', '))
-        : _('Not used');
-    return entry.builtin ? `${_('Built-in. Duplicate it to change it.')} ${used}` : used;
-}
-
 function saveFile(window, title, initialName, contents) {
     const dialog = new Gtk.FileDialog({title, initial_name: initialName});
     dialog.save(window, null, (source, result) => {
@@ -310,10 +305,160 @@ function confirm(window, {heading, body, response}, onConfirmed) {
     dialog.present(window);
 }
 
-function addSetsGroup(page, window, settings, connectSettings) {
+function themeNote(themedSettings) {
+    return themedSettings.light
+        ? _('Each style keeps values for the light and the dark theme. Colors, transparency and borders here are those of the light theme, which the taskbar uses now.')
+        : _('Each style keeps values for the light and the dark theme. Colors, transparency and borders here are those of the dark theme, which the taskbar uses now.');
+}
+
+function placeTitles(set, styleRef, exceptPlaceId) {
+    return STYLE_PLACES
+        .filter(place => place.id !== exceptPlaceId && set.places[place.id] === styleRef)
+        .map(place => _(place.title));
+}
+
+// One page, reused, that edits the style of one place of one set.
+class PlaceStyleEditor {
+    constructor({window, settings, themedSettings, connectSettings, extensionPath}) {
+        this._window = window;
+        this._settings = settings;
+        this._themedSettings = themedSettings;
+        this._connectSettings = connectSettings;
+        this._extensionPath = extensionPath;
+        this._setRef = null;
+        this._placeId = null;
+        this._styleRef = null;
+        this._choices = [];
+        this._loading = false;
+        this._editorRows = null;
+
+        this._page = new Adw.PreferencesPage();
+        const toolbarView = new Adw.ToolbarView({content: this._page});
+        toolbarView.add_top_bar(new Adw.HeaderBar());
+        this._navigationPage = new Adw.NavigationPage({title: _('Style'), child: toolbarView});
+
+        this._choiceGroup = new Adw.PreferencesGroup();
+        this._page.add(this._choiceGroup);
+        this._choiceModel = new Gtk.StringList();
+        this._choiceRow = new Adw.ComboRow({
+            title: _('Style'),
+            subtitle: _('The style this place uses in the set'),
+            model: this._choiceModel,
+        });
+        this._choiceRow.connect('notify::selected', () => this._onChoice());
+        this._choiceGroup.add(this._choiceRow);
+        this._nameRow = new Adw.EntryRow({title: _('Style Name'), show_apply_button: true});
+        this._nameRow.connect('apply', () => this._save());
+        this._choiceGroup.add(this._nameRow);
+
+        this._editor = createEditorSettings(extensionPath);
+        this._editor.connect('changed', () => this._save());
+        this._buildEditorGroup();
+        connectSettings(themedSettings, 'theme-changed', () => this._buildEditorGroup());
+        connectSettings(settings, `changed::${STYLE_LIBRARY_KEY}`, () => this._sync());
+    }
+
+    open(setRef, placeId) {
+        this._setRef = setRef;
+        this._placeId = placeId;
+        this._styleRef = undefined;
+        this._sync();
+        this._window.push_subpage(this._navigationPage);
+    }
+
+    _buildEditorGroup() {
+        if (this._editorGroup)
+            this._page.remove(this._editorGroup);
+        this._editorGroup = new Adw.PreferencesGroup({description: themeNote(this._themedSettings)});
+        this._page.add(this._editorGroup);
+        addEditorRows(this._editorGroup, new ThemeFieldSettings(this._editor, this._themedSettings.light),
+            this._connectSettings);
+        this._editorGroup.visible = Boolean(this._styleRef);
+    }
+
+    _sync() {
+        if (!this._setRef)
+            return;
+
+        const library = readLibrary(this._settings);
+        const set = librarySet(library, this._setRef);
+        if (!set)
+            return;
+
+        const place = STYLE_PLACES.find(entry => entry.id === this._placeId);
+        this._navigationPage.title = `${set.name} › ${_(place.title)}`;
+        const styleRef = set.places[this._placeId] ?? null;
+        const refs = setStyleRefs(set);
+        this._choices = [null, ...refs, 'new'];
+        this._loading = true;
+        this._choiceModel.splice(0, this._choiceModel.get_n_items(), [
+            placeDefaultLabel(this._placeId),
+            ...refs.map(ref => libraryStyle(library, ref).name || _('Unnamed Style')),
+            _('New Style'),
+        ]);
+        this._choiceRow.selected = this._choices.indexOf(styleRef);
+        const style = libraryStyle(library, styleRef);
+        this._nameRow.visible = Boolean(style);
+        this._editorGroup.visible = Boolean(style);
+        if (style) {
+            if (this._nameRow.text !== style.name)
+                this._nameRow.text = style.name;
+            const shared = placeTitles(set, styleRef, this._placeId);
+            this._choiceGroup.description = shared.length
+                ? _('Changes also apply to %s in this set.').replace('%s', shared.join(', '))
+                : '';
+            if (styleRef !== this._styleRef)
+                loadEditor(this._editor, style);
+        } else {
+            this._choiceGroup.description = '';
+        }
+        this._styleRef = styleRef;
+        this._loading = false;
+    }
+
+    _setPlace(styleRef, library = readLibrary(this._settings)) {
+        const inUse = isSetInUse(library, this._setRef, readAssignments(this._settings, library));
+        writeLibrary(this._settings, putSetPlace(library, this._setRef, this._placeId, styleRef));
+        if (inUse)
+            setPlaceStyle(this._settings, this._placeId, styleRef);
+    }
+
+    _onChoice() {
+        if (this._loading)
+            return;
+
+        const choice = this._choices[this._choiceRow.selected];
+        if (choice !== 'new') {
+            this._setPlace(choice ?? null);
+            return;
+        }
+        const library = structuredCloneLibrary(readLibrary(this._settings));
+        const id = newId();
+        const place = STYLE_PLACES.find(entry => entry.id === this._placeId);
+        library.styles[id] = newStyle(_(place.title));
+        // The style is saved with the place, so it is not left unused.
+        this._setPlace(`user:${id}`, library);
+    }
+
+    _save() {
+        if (this._loading || !this._styleRef)
+            return;
+
+        const library = readLibrary(this._settings);
+        const current = libraryStyle(library, this._styleRef);
+        if (!current)
+            return;
+
+        const style = readEditor(this._editor, this._nameRow.text.trim() || current.name);
+        if (JSON.stringify(style) !== JSON.stringify(normalizeStyle(current)))
+            writeLibrary(this._settings, putStyle(library, this._styleRef, style));
+    }
+}
+
+function addSetsGroup(page, window, settings, connectSettings, placeEditor) {
     const group = new Adw.PreferencesGroup({
         title: _('Style Sets'),
-        description: _('A set gives a style to each place. Apply one to use all its styles at once, or share it as a file.'),
+        description: _('A set gives a style to each part of the taskbar. Open a set to change its styles, apply it to use them, or share it as a file.'),
     });
     page.add(group);
     const headerBox = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
@@ -334,19 +479,13 @@ function addSetsGroup(page, window, settings, connectSettings) {
             toast(window, _('Style set imported'));
         });
     }));
-    headerBox.append(iconButton('list-add-symbolic', _('Save the Styles in Use as a New Set'), () => {
-        const library = readLibrary(settings);
-        const next = structuredCloneLibrary(library);
-        next.sets[newId()] = {
-            name: _('My Style Set'),
-            places: readAssignments(settings, library),
-        };
+    headerBox.append(iconButton('list-add-symbolic', _('New Style Set'), () => {
+        const next = structuredCloneLibrary(readLibrary(settings));
+        next.sets[newId()] = {name: _('New Style Set'), places: {}};
         writeLibrary(settings, next);
     }));
     group.set_header_suffix(headerBox);
 
-    let rows = [];
-    let shownSets = null;
     const applySet = ref => {
         const library = readLibrary(settings);
         const set = librarySet(library, ref);
@@ -355,217 +494,128 @@ function addSetsGroup(page, window, settings, connectSettings) {
         settings.set_value(STYLE_ASSIGNMENTS_KEY, new GLib.Variant('a{ss}', places));
         toast(window, _('Style set applied'));
     };
-    const sync = () => {
-        const library = readLibrary(settings);
-        const sets = JSON.stringify(library.sets);
-        if (sets === shownSets)
-            return;
 
-        shownSets = sets;
-        for (const row of rows)
-            group.remove(row);
-        rows = listSets(library).map(entry => {
-            let row;
-            if (entry.builtin) {
-                row = new Adw.ActionRow({title: entry.name, subtitle: _('Built-in')});
-            } else {
-                row = new Adw.EntryRow({title: _('Set Name'), text: entry.name, show_apply_button: true});
-                row.connect('apply', () => {
-                    const next = structuredCloneLibrary(readLibrary(settings));
-                    if (next.sets[refId(entry.ref)]) {
-                        next.sets[refId(entry.ref)].name = row.text.trim() || entry.name;
-                        writeLibrary(settings, next);
-                    }
-                });
-            }
-            const apply = new Gtk.Button({label: _('Apply'), valign: Gtk.Align.CENTER});
-            apply.connect('clicked', () => applySet(entry.ref));
-            row.add_suffix(apply);
-            row.add_suffix(iconButton('document-save-symbolic', _('Export…'), () => {
-                const data = exportSet(readLibrary(settings), entry.ref);
-                if (data) {
-                    saveFile(window, _('Export Style Set'), `${entry.name || 'style-set'}.json`,
-                        JSON.stringify(data, null, 2));
-                }
-            }));
-            if (!entry.builtin) {
-                row.add_suffix(iconButton('user-trash-symbolic', _('Delete'), () => {
-                    confirm(window, {
-                        heading: _('Delete Style Set?'),
-                        body: _('The styles of the set are kept.'),
-                        response: _('Delete'),
-                    }, () => {
-                        const next = structuredCloneLibrary(readLibrary(settings));
-                        delete next.sets[refId(entry.ref)];
-                        writeLibrary(settings, next);
-                    });
-                }));
-            }
-            group.add(row);
-            return row;
-        });
-    };
-    connectSettings(settings, `changed::${STYLE_LIBRARY_KEY}`, sync);
-    sync();
-}
-
-function addStylesGroup(page, window, settings, themedSettings, connectSettings, extensionPath) {
-    const group = new Adw.PreferencesGroup({title: _('Styles')});
-    page.add(group);
-    const syncDescription = () => {
-        group.description = themedSettings.light
-            ? _('Each style keeps values for the light and the dark theme. Colors, transparency and borders below are those of the light theme, which the taskbar uses now.')
-            : _('Each style keeps values for the light and the dark theme. Colors, transparency and borders below are those of the dark theme, which the taskbar uses now.');
-    };
-    connectSettings(themedSettings, 'theme-changed', syncDescription);
-    syncDescription();
-
-    const addStyle = style => {
-        const next = structuredCloneLibrary(readLibrary(settings));
-        next.styles[newId()] = style;
-        writeLibrary(settings, next);
-    };
-    group.set_header_suffix(iconButton('list-add-symbolic', _('Add a Style'),
-        () => addStyle(newStyle(_('New Style')))));
-
-    // Rows by reference. A style editor keeps its rows while the style list
-    // stays the same, so saving an edit does not rebuild it.
+    // Set rows by reference, kept while the list of sets stays the same so
+    // an open set does not close on every change.
     let rows = new Map();
-    const editors = new Set();
+    let shownRefs = null;
     const createRow = entry => {
-        const duplicate = iconButton('edit-copy-symbolic', _('Duplicate'), () => {
-            const style = normalizeStyle(entry.style);
-            style.name = _('%s Copy').replace('%s', entry.name);
-            addStyle(style);
-        });
-        if (entry.builtin) {
-            const row = new Adw.ActionRow({title: entry.name});
-            row.add_suffix(duplicate);
-            return row;
-        }
-
-        const row = new Adw.ExpanderRow({title: entry.name || _('Unnamed Style')});
-        row.add_suffix(duplicate);
-        row.add_suffix(iconButton('user-trash-symbolic', _('Delete'), () => {
-            confirm(window, {
-                heading: _('Delete Style?'),
-                body: _('Places that use it return to their default look.'),
-                response: _('Delete'),
-            }, () => {
-                const library = readLibrary(settings);
-                const next = structuredCloneLibrary(library);
-                delete next.styles[refId(entry.ref)];
-                for (const set of Object.values(next.sets)) {
-                    for (const [placeId, styleRef] of Object.entries(set.places)) {
-                        if (styleRef === entry.ref)
-                            delete set.places[placeId];
-                    }
-                }
-                for (const [placeId, styleRef] of Object.entries(readAssignments(settings, library))) {
-                    if (styleRef === entry.ref)
-                        setPlaceStyle(settings, placeId, null);
-                }
-                writeLibrary(settings, next);
-            });
+        const row = new Adw.ExpanderRow({title: entry.name});
+        const apply = new Gtk.Button({label: _('Apply'), valign: Gtk.Align.CENTER});
+        apply.connect('clicked', () => applySet(entry.ref));
+        row.add_suffix(apply);
+        row.add_suffix(iconButton('edit-copy-symbolic', _('Duplicate'), () => {
+            const library = readLibrary(settings);
+            const set = librarySet(library, entry.ref);
+            const copy = duplicateSet(library, entry.ref, _('%s Copy').replace('%s', set?.name ?? ''));
+            if (copy)
+                writeLibrary(settings, copy.library);
+        }));
+        row.add_suffix(iconButton('document-save-symbolic', _('Export…'), () => {
+            const library = readLibrary(settings);
+            const data = exportSet(library, entry.ref);
+            if (data) {
+                saveFile(window, _('Export Style Set'), `${data.name || 'style-set'}.json`,
+                    JSON.stringify(data, null, 2));
+            }
         }));
 
-        let editor = null;
-        let editorRows = [];
-        let nameRow = null;
-        let loading = false;
-        const save = () => {
-            if (loading)
-                return;
+        let restoreRow = null;
+        if (entry.builtin) {
+            restoreRow = new Adw.ActionRow({
+                title: _('Restore Original'),
+                subtitle: _('Undo your changes to this built-in set'),
+            });
+            const restore = new Gtk.Button({label: _('Restore'), valign: Gtk.Align.CENTER});
+            restore.connect('clicked', () => {
+                confirm(window, {
+                    heading: _('Restore Style Set?'),
+                    body: _('Your changes to this set and its styles are lost.'),
+                    response: _('Restore'),
+                }, () => {
+                    const library = readLibrary(settings);
+                    const inUse = isSetInUse(library, entry.ref, readAssignments(settings, library));
+                    writeLibrary(settings, restoreSet(library, entry.ref));
+                    if (inUse)
+                        applySet(entry.ref);
+                });
+            });
+            restoreRow.add_suffix(restore);
+            row.add_row(restoreRow);
+        } else {
+            row.add_suffix(iconButton('user-trash-symbolic', _('Delete'), () => {
+                confirm(window, {
+                    heading: _('Delete Style Set?'),
+                    body: _('Its styles are deleted too. Places that use them return to their default look.'),
+                    response: _('Delete'),
+                }, () => {
+                    const library = readLibrary(settings);
+                    const own = new Set(setOwnStyleRefs(library, entry.ref));
+                    for (const [placeId, styleRef] of Object.entries(readAssignments(settings, library))) {
+                        if (own.has(styleRef))
+                            setPlaceStyle(settings, placeId, null);
+                    }
+                    writeLibrary(settings, deleteSet(library, entry.ref));
+                });
+            }));
+            const nameRow = new Adw.EntryRow({title: _('Set Name'), text: entry.name, show_apply_button: true});
+            nameRow.connect('apply', () => {
+                const next = structuredCloneLibrary(readLibrary(settings));
+                const set = next.sets[refId(entry.ref)];
+                if (set && nameRow.text.trim()) {
+                    set.name = nameRow.text.trim();
+                    writeLibrary(settings, next);
+                }
+            });
+            row.add_row(nameRow);
+        }
 
-            const library = readLibrary(settings);
-            const id = refId(entry.ref);
-            if (!library.styles[id])
-                return;
-
-            const next = structuredCloneLibrary(library);
-            next.styles[id] = readEditor(editor, nameRow.text.trim() || library.styles[id].name);
-            writeLibrary(settings, next);
-        };
-        const build = () => {
-            for (const child of editorRows)
-                row.remove(child);
-            editorRows = [];
-            const style = libraryStyle(readLibrary(settings), entry.ref);
-            if (!style)
-                return;
-
-            editor ??= createEditorSettings(extensionPath);
-            loading = true;
-            loadEditor(editor, style);
-            loading = false;
-            const rowsTarget = {
-                add: child => {
-                    row.add_row(child);
-                    editorRows.push(child);
-                },
-            };
-            nameRow = new Adw.EntryRow({title: _('Style Name'), text: style.name, show_apply_button: true});
-            nameRow.connect('apply', save);
-            rowsTarget.add(nameRow);
-            addEditorRows(rowsTarget, new ThemeFieldSettings(editor, themedSettings.light), connectSettings);
-        };
-        row.connect('notify::expanded', () => {
-            if (row.expanded && !editorRows.length) {
-                build();
-                editor.connect('changed', save);
-            }
+        const placeRows = STYLE_PLACES.map(place => {
+            const placeRow = new Adw.ActionRow({title: _(place.title), activatable: true});
+            placeRow.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
+            placeRow.connect('activated', () => placeEditor.open(entry.ref, place.id));
+            row.add_row(placeRow);
+            return [place.id, placeRow];
         });
-        editors.add(() => {
-            if (editorRows.length)
-                build();
-        });
-        return row;
+        return {row, restoreRow, placeRows};
     };
-    // The editors show the values of the new theme.
-    connectSettings(themedSettings, 'theme-changed', () => {
-        for (const rebuild of editors)
-            rebuild();
-    });
-
-    let shownRefs = null;
     const sync = () => {
         const library = readLibrary(settings);
-        const entries = listStyles(library);
+        const assignments = readAssignments(settings, library);
+        const entries = listSets(library);
         const refs = entries.map(entry => entry.ref).join('\n');
         if (refs !== shownRefs) {
             shownRefs = refs;
-            for (const row of rows.values())
+            for (const {row} of rows.values())
                 group.remove(row);
-            editors.clear();
             rows = new Map(entries.map(entry => {
-                const row = createRow(entry);
-                group.add(row);
-                return [entry.ref, row];
+                const created = createRow(entry);
+                group.add(created.row);
+                return [entry.ref, created];
             }));
         }
         for (const entry of entries) {
-            const row = rows.get(entry.ref);
-            row.title = entry.name || _('Unnamed Style');
-            row.subtitle = styleSubtitle(settings, library, entry);
+            const {row, restoreRow, placeRows} = rows.get(entry.ref);
+            row.title = entry.name || _('Unnamed Style Set');
+            const notes = [];
+            if (entry.builtin)
+                notes.push(entry.changed ? _('Built-in, changed') : _('Built-in'));
+            if (isSetInUse(library, entry.ref, assignments))
+                notes.push(_('In use'));
+            row.subtitle = notes.join(' · ');
+            if (restoreRow)
+                restoreRow.visible = entry.changed;
+            for (const [placeId, placeRow] of placeRows) {
+                const style = libraryStyle(library, entry.set.places[placeId]);
+                placeRow.subtitle = style
+                    ? style.name || _('Unnamed Style')
+                    : placeDefaultLabel(placeId);
+            }
         }
     };
     connectSettings(settings, `changed::${STYLE_LIBRARY_KEY}`, sync);
     connectSettings(settings, `changed::${STYLE_ASSIGNMENTS_KEY}`, sync);
     sync();
-}
-
-function addPlacesGroup(page, settings, connectSettings) {
-    const group = new Adw.PreferencesGroup({
-        title: _('Where Styles Are Used'),
-        description: _('The style of each place. The same choice is in the options of each place.'),
-    });
-    page.add(group);
-    for (const place of STYLE_PLACES) {
-        group.add(createStyleSelectorRow(settings, connectSettings, place.id, {
-            title: _(stylePlace(place.id).title),
-            subtitle: '',
-        }));
-    }
 }
 
 export function addStylesPage({window, settings, themedSettings, connectSettings, extensionPath}) {
@@ -574,9 +624,7 @@ export function addStylesPage({window, settings, themedSettings, connectSettings
         icon_name: 'applications-graphics-symbolic',
     });
     window.add(page);
-    addSetsGroup(page, window, settings, connectSettings);
-    addStylesGroup(page, window, settings, themedSettings, connectSettings, extensionPath);
-    addPlacesGroup(page, settings, connectSettings);
+    const placeEditor = new PlaceStyleEditor({window, settings, themedSettings, connectSettings, extensionPath});
+    addSetsGroup(page, window, settings, connectSettings, placeEditor);
     return page;
 }
-

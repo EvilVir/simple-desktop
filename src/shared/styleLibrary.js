@@ -7,9 +7,10 @@ import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 
 // Named styles, and sets that give a style to each place. The user's styles
-// and sets are kept as JSON in STYLE_LIBRARY_KEY. Built-in ones live here
-// and cannot be changed, only used, copied or exported. Each place names
-// the style it uses in STYLE_ASSIGNMENTS_KEY; a place left out uses none.
+// and sets are kept as JSON in STYLE_LIBRARY_KEY. Built-in ones live here;
+// the user's changes to them are kept apart in the library, so a built-in
+// set can always be restored. Each place names the style it uses in
+// STYLE_ASSIGNMENTS_KEY; a place left out uses none.
 
 export const STYLE_LIBRARY_KEY = 'style-library';
 export const STYLE_ASSIGNMENTS_KEY = 'style-assignments';
@@ -189,15 +190,25 @@ export function parseLibrary(text) {
         if (style)
             styles[id] = style;
     }
-    const library = {styles, sets: {}};
+    const library = {styles, sets: {}, builtinStyles: {}, builtinSets: {}};
+    for (const [id, value] of Object.entries(raw?.builtinStyles ?? {})) {
+        const style = id in BUILTIN_STYLES ? normalizeStyle(value) : null;
+        if (style)
+            library.builtinStyles[id] = style;
+    }
+    const isStyle = ref => libraryStyle(library, ref) !== null;
     for (const [id, value] of Object.entries(raw?.sets ?? {})) {
         if (!value || typeof value !== 'object')
             continue;
 
         library.sets[id] = {
             name: typeof value.name === 'string' ? value.name : '',
-            places: normalizePlaces(value.places, ref => libraryStyle(library, ref) !== null),
+            places: normalizePlaces(value.places, isStyle),
         };
+    }
+    for (const [id, value] of Object.entries(raw?.builtinSets ?? {})) {
+        if (id in BUILTIN_SETS && value && typeof value === 'object')
+            library.builtinSets[id] = {places: normalizePlaces(value.places, isStyle)};
     }
     return library;
 }
@@ -211,7 +222,7 @@ export function libraryStyle(library, ref) {
         return null;
 
     if (isBuiltinRef(ref))
-        return BUILTIN_STYLES[refId(ref)] ?? null;
+        return library.builtinStyles?.[refId(ref)] ?? BUILTIN_STYLES[refId(ref)] ?? null;
 
     if (ref.startsWith(USER))
         return library.styles[refId(ref)] ?? null;
@@ -219,33 +230,173 @@ export function libraryStyle(library, ref) {
     return null;
 }
 
+// A set with the user's changes, if it is a built-in one that was changed.
 export function librarySet(library, ref) {
-    if (isBuiltinRef(ref))
-        return BUILTIN_SETS[refId(ref)] ?? null;
+    if (typeof ref !== 'string')
+        return null;
 
+    if (isBuiltinRef(ref)) {
+        const set = BUILTIN_SETS[refId(ref)];
+        if (!set)
+            return null;
+
+        const places = library.builtinSets?.[refId(ref)]?.places ?? set.places;
+        return {name: set.name, places};
+    }
     return ref.startsWith(USER) ? library.sets[refId(ref)] ?? null : null;
 }
 
-// The styles in the order they are listed: built-in first, then the
-// user's by name.
+// The styles in the order they are listed: those of the sets first, by
+// set, then any style no set uses. Each knows the name of its first set.
 export function listStyles(library) {
-    const byName = (a, b) => a.name.localeCompare(b.name);
-    return [
-        ...Object.entries(BUILTIN_STYLES).map(([id, style]) =>
-            ({ref: `${BUILTIN}${id}`, name: style.name, builtin: true, style})),
-        ...Object.entries(library.styles).map(([id, style]) =>
-            ({ref: userRef(id), name: style.name, builtin: false, style})).sort(byName),
-    ];
+    const entries = new Map();
+    for (const set of listSets(library)) {
+        for (const ref of setStyleRefs(set.set)) {
+            if (!entries.has(ref)) {
+                const style = libraryStyle(library, ref);
+                entries.set(ref, {ref, name: style.name, setName: set.name,
+                    builtin: isBuiltinRef(ref), style});
+            }
+        }
+    }
+    for (const [id, style] of Object.entries(library.styles)) {
+        const ref = userRef(id);
+        if (!entries.has(ref))
+            entries.set(ref, {ref, name: style.name, setName: null, builtin: false, style});
+    }
+    return [...entries.values()];
 }
 
 export function listSets(library) {
     const byName = (a, b) => a.name.localeCompare(b.name);
     return [
-        ...Object.entries(BUILTIN_SETS).map(([id, set]) =>
-            ({ref: `${BUILTIN}${id}`, name: set.name, builtin: true, set})),
+        ...Object.keys(BUILTIN_SETS).map(id => {
+            const ref = `${BUILTIN}${id}`;
+            const set = librarySet(library, ref);
+            return {ref, name: set.name, builtin: true, set,
+                changed: isBuiltinSetChanged(library, ref)};
+        }),
         ...Object.entries(library.sets).map(([id, set]) =>
-            ({ref: userRef(id), name: set.name, builtin: false, set})).sort(byName),
+            ({ref: userRef(id), name: set.name, builtin: false, set, changed: false})).sort(byName),
     ];
+}
+
+// The styles a set uses, each once, in the order of the places.
+export function setStyleRefs(set) {
+    return [...new Set(STYLE_PLACE_IDS.map(id => set.places[id]).filter(Boolean))];
+}
+
+export function isBuiltinSetChanged(library, ref) {
+    const id = refId(ref);
+    const set = BUILTIN_SETS[id];
+    if (!set)
+        return false;
+
+    const places = library.builtinSets?.[id]?.places;
+    if (places && JSON.stringify(normalizePlaces(places, () => true)) !==
+        JSON.stringify(normalizePlaces(set.places, () => true)))
+        return true;
+
+    return setStyleRefs(set).some(styleRef => isBuiltinRef(styleRef) &&
+        library.builtinStyles?.[refId(styleRef)] !== undefined);
+}
+
+// Saves a style, or the user's change to a built-in one.
+export function putStyle(library, ref, style) {
+    const next = structuredCloneLibrary(library);
+    if (isBuiltinRef(ref))
+        next.builtinStyles[refId(ref)] = normalizeStyle(style);
+    else
+        next.styles[refId(ref)] = normalizeStyle(style);
+    return next;
+}
+
+// Gives a place of a set a style, or none with a null reference.
+export function putSetPlace(library, setRef, placeId, styleRef) {
+    const next = structuredCloneLibrary(library);
+    const places = {...librarySet(library, setRef)?.places ?? {}};
+    if (styleRef)
+        places[placeId] = styleRef;
+    else
+        delete places[placeId];
+    if (isBuiltinRef(setRef))
+        next.builtinSets[refId(setRef)] = {places};
+    else if (next.sets[refId(setRef)])
+        next.sets[refId(setRef)].places = places;
+    return pruneStyles(next);
+}
+
+// A copy of a set with copies of its styles, so it can be changed alone.
+export function duplicateSet(library, ref, name) {
+    const set = librarySet(library, ref);
+    if (!set)
+        return null;
+
+    const next = structuredCloneLibrary(library);
+    const copies = new Map();
+    for (const styleRef of setStyleRefs(set)) {
+        const id = newId() + copies.size;
+        next.styles[id] = normalizeStyle(libraryStyle(library, styleRef));
+        copies.set(styleRef, userRef(id));
+    }
+    const places = Object.fromEntries(Object.entries(set.places)
+        .filter(([, styleRef]) => copies.has(styleRef))
+        .map(([placeId, styleRef]) => [placeId, copies.get(styleRef)]));
+    const id = newId();
+    next.sets[id] = {name, places};
+    return {library: next, ref: userRef(id)};
+}
+
+// The styles of a set that no other set uses.
+export function setOwnStyleRefs(library, ref) {
+    const set = librarySet(library, ref);
+    if (!set)
+        return [];
+
+    const others = new Set(listSets(library)
+        .filter(entry => entry.ref !== ref)
+        .flatMap(entry => setStyleRefs(entry.set)));
+    return setStyleRefs(set).filter(styleRef => !others.has(styleRef));
+}
+
+export function deleteSet(library, ref) {
+    const next = structuredCloneLibrary(library);
+    delete next.sets[refId(ref)];
+    return pruneStyles(next);
+}
+
+// A built-in set as it was made, without the user's changes.
+export function restoreSet(library, ref) {
+    const set = BUILTIN_SETS[refId(ref)];
+    const next = structuredCloneLibrary(library);
+    if (!set)
+        return next;
+
+    delete next.builtinSets[refId(ref)];
+    for (const styleRef of setStyleRefs(set)) {
+        if (isBuiltinRef(styleRef))
+            delete next.builtinStyles[refId(styleRef)];
+    }
+    return pruneStyles(next);
+}
+
+// Leaves out the user's styles that no set uses.
+function pruneStyles(library) {
+    const used = new Set(listSets(library).flatMap(entry => setStyleRefs(entry.set)));
+    for (const id of Object.keys(library.styles)) {
+        if (!used.has(userRef(id)))
+            delete library.styles[id];
+    }
+    return library;
+}
+
+// Whether the places use exactly the styles of the set.
+export function isSetInUse(library, ref, assignments) {
+    const set = librarySet(library, ref);
+    if (!set)
+        return false;
+
+    return STYLE_PLACE_IDS.every(id => (set.places[id] ?? null) === (assignments[id] ?? null));
 }
 
 // The style each place uses, read from the stored assignments.
@@ -316,7 +467,12 @@ export function importSet(library, data) {
 }
 
 export function structuredCloneLibrary(library) {
-    return JSON.parse(JSON.stringify(library));
+    const next = JSON.parse(JSON.stringify(library));
+    next.styles ??= {};
+    next.sets ??= {};
+    next.builtinStyles ??= {};
+    next.builtinSets ??= {};
+    return next;
 }
 
 // Sets the style of a place, or clears it with a null reference so the

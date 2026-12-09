@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:12+0100\n"
+"POT-Creation-Date: 2026-12-09 15:17+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -1931,7 +1931,8 @@ msgid "Folder Icon"
 msgstr "Icono de la carpeta"
 
 #: src/prefs/applicationFoldersDialog.js:449 src/prefs/clockDialog.js:100
-#: src/prefs/styleSelectorRow.js:41
+#: src/prefs/styleSelectorRow.js:47 src/prefs/stylesPage.js:338
+#: src/prefs/stylesPage.js:344
 msgid "Style"
 msgstr "Estilo"
 
@@ -3244,7 +3245,7 @@ msgid "Invalid pattern"
 msgstr "Patrón no válido"
 
 #: src/prefs/clockDialog.js:232 src/prefs/fontRows.js:55
-#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:204
+#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:213
 msgid "Font"
 msgstr "Fuente"
 
@@ -3710,8 +3711,8 @@ msgid "Transparency Without a Matching Window"
 msgstr "Transparencia sin una ventana coincidente"
 
 #: src/prefs/dynamicTransparencyDialog.js:96
-#: src/prefs/notificationBadgeDialog.js:111 src/prefs/stylesPage.js:178
-#: src/prefs/stylesPage.js:192 src/prefs/windowAttentionDialog.js:112
+#: src/prefs/notificationBadgeDialog.js:111 src/prefs/stylesPage.js:187
+#: src/prefs/stylesPage.js:201 src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0% es opaco y 100% es totalmente transparente"
 
@@ -4257,28 +4258,28 @@ msgstr "Abajo en el centro"
 msgid "Background"
 msgstr "Fondo"
 
-#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:160
-#: src/prefs/stylesPage.js:164
+#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:169
+#: src/prefs/stylesPage.js:173
 msgid "Background Color"
 msgstr "Color de fondo"
 
-#: src/prefs/notificationBadgeDialog.js:103 src/prefs/stylesPage.js:170
+#: src/prefs/notificationBadgeDialog.js:103 src/prefs/stylesPage.js:179
 msgid "Use Gradient"
 msgstr "Usar degradado"
 
-#: src/prefs/notificationBadgeDialog.js:104 src/prefs/stylesPage.js:171
+#: src/prefs/notificationBadgeDialog.js:104 src/prefs/stylesPage.js:180
 msgid "Blend the background color with a second color"
 msgstr "Combinar el color de fondo con un segundo color"
 
-#: src/prefs/notificationBadgeDialog.js:105 src/prefs/stylesPage.js:172
+#: src/prefs/notificationBadgeDialog.js:105 src/prefs/stylesPage.js:181
 msgid "Gradient Color"
 msgstr "Color del degradado"
 
-#: src/prefs/notificationBadgeDialog.js:106 src/prefs/stylesPage.js:173
+#: src/prefs/notificationBadgeDialog.js:106 src/prefs/stylesPage.js:182
 msgid "Gradient Direction"
 msgstr "Dirección del degradado"
 
-#: src/prefs/notificationBadgeDialog.js:110 src/prefs/stylesPage.js:177
+#: src/prefs/notificationBadgeDialog.js:110 src/prefs/stylesPage.js:186
 msgid "Background Transparency"
 msgstr "Transparencia del fondo"
 
@@ -4294,11 +4295,11 @@ msgstr "Solo es visible mientras el fondo de la insignia es translúcido"
 msgid "Blur Radius"
 msgstr "Radio del difuminado"
 
-#: src/prefs/notificationBadgeDialog.js:125 src/prefs/stylesPage.js:227
+#: src/prefs/notificationBadgeDialog.js:125 src/prefs/stylesPage.js:236
 msgid "Higher values blur more"
 msgstr "Los valores más altos difuminan más"
 
-#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:184
+#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:193
 #: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "Borde"
@@ -4307,7 +4308,7 @@ msgstr "Borde"
 msgid "Show Border"
 msgstr "Mostrar borde"
 
-#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:188
+#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:197
 msgid "Border Color"
 msgstr "Color del borde"
 
@@ -4315,8 +4316,8 @@ msgstr "Color del borde"
 msgid "Text"
 msgstr "Texto"
 
-#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:198
-#: src/prefs/stylesPage.js:202
+#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:207
+#: src/prefs/stylesPage.js:211
 msgid "Text Color"
 msgstr "Color del texto"
 
@@ -5094,7 +5095,7 @@ msgstr ""
 "su orden."
 
 #: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:236
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:301
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:296
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "Cancelar"
@@ -5349,7 +5350,7 @@ msgstr ""
 "Guardar los ajustes de la barra de tareas, los ajustes del Dock y los "
 "anclajes del menú Inicio en un archivo"
 
-#: src/prefs/profileTransfer.js:181 src/prefs/stylesPage.js:384
+#: src/prefs/profileTransfer.js:181 src/prefs/stylesPage.js:514
 msgid "Export…"
 msgstr "Exportar…"
 
@@ -6104,218 +6105,213 @@ msgstr "Igual que Menús y ventanas emergentes"
 msgid "Same as Application Icon Highlight"
 msgstr "Igual que el resaltado de iconos de aplicaciones"
 
-#: src/prefs/styleSelectorRow.js:42
-msgid "Choose a style made on the Styles page"
-msgstr "Elige un estilo creado en la página Estilos"
-
-#: src/prefs/styleSelectorRow.js:56 src/prefs/stylesPage.js:447
-#: src/prefs/stylesPage.js:548
+#: src/prefs/styleSelectorRow.js:40 src/prefs/stylesPage.js:396
+#: src/prefs/stylesPage.js:611
 msgid "Unnamed Style"
 msgstr "Estilo sin nombre"
 
-#: src/prefs/stylesPage.js:161
+#: src/prefs/styleSelectorRow.js:48
+msgid "Choose a style of a style set from the Styles page"
+msgstr "Elija un estilo de un conjunto de la página Estilos"
+
+#: src/prefs/stylesPage.js:170
 msgid "Without it the place keeps its theme color"
 msgstr "Sin él, el lugar mantiene el color del tema"
 
-#: src/prefs/stylesPage.js:185
+#: src/prefs/stylesPage.js:194
 msgid "Without it the place keeps its theme border"
 msgstr "Sin él, el lugar mantiene el borde del tema"
 
-#: src/prefs/stylesPage.js:191
+#: src/prefs/stylesPage.js:200
 msgid "Border Transparency"
 msgstr "Transparencia del borde"
 
-#: src/prefs/stylesPage.js:199 src/prefs/stylesPage.js:205
+#: src/prefs/stylesPage.js:208 src/prefs/stylesPage.js:214
 msgid "Used by menus, popups, window previews and application labels"
 msgstr ""
 "Lo usan los menús, las ventanas emergentes, las vistas previas de ventanas y "
 "las etiquetas de aplicaciones"
 
-#: src/prefs/stylesPage.js:210
+#: src/prefs/stylesPage.js:219
 msgid "Blur"
 msgstr "Difuminado"
 
-#: src/prefs/stylesPage.js:211
+#: src/prefs/stylesPage.js:220
 msgid "Blur the content behind a translucent background"
 msgstr "Desenfoca el contenido detrás de un fondo translúcido"
 
-#: src/prefs/stylesPage.js:216
+#: src/prefs/stylesPage.js:225
 msgid "Blur Mode"
 msgstr "Modo de difuminado"
 
-#: src/prefs/stylesPage.js:217
+#: src/prefs/stylesPage.js:226
 msgid "Static blur is computed once and uses the least resources."
 msgstr ""
 "El difuminado estático se calcula una sola vez y consume menos recursos."
 
-#: src/prefs/stylesPage.js:219
+#: src/prefs/stylesPage.js:228
 msgid "Static (wallpaper only)"
 msgstr "Estático (solo fondo de pantalla)"
 
-#: src/prefs/stylesPage.js:220
+#: src/prefs/stylesPage.js:229
 msgid "Dynamic (windows behind too)"
 msgstr "Dinámico (también las ventanas de detrás)"
 
-#: src/prefs/stylesPage.js:226
+#: src/prefs/stylesPage.js:235
 msgid "Blur Amount"
 msgstr "Intensidad del difuminado"
 
-#: src/prefs/stylesPage.js:242
-#, javascript-format
-msgid "Used by %s"
-msgstr "Lo usa: %s"
-
-#: src/prefs/stylesPage.js:243
-msgid "Not used"
-msgstr "Sin usar"
-
-#: src/prefs/stylesPage.js:244
-msgid "Built-in. Duplicate it to change it."
-msgstr "Integrado. Duplícalo para cambiarlo."
-
-#: src/prefs/stylesPage.js:263
+#: src/prefs/stylesPage.js:258
 msgid "Style set exported"
 msgstr "Conjunto de estilos exportado"
 
-#: src/prefs/stylesPage.js:266
+#: src/prefs/stylesPage.js:261
 msgid "The style set could not be saved"
 msgstr "No se pudo guardar el conjunto de estilos"
 
-#: src/prefs/stylesPage.js:273 src/prefs/stylesPage.js:315
+#: src/prefs/stylesPage.js:268 src/prefs/stylesPage.js:460
 msgid "Style Sets"
 msgstr "Conjuntos de estilos"
 
-#: src/prefs/stylesPage.js:293
+#: src/prefs/stylesPage.js:288
 msgid "The style set could not be read"
 msgstr "No se pudo leer el conjunto de estilos"
 
-#: src/prefs/stylesPage.js:316
-msgid ""
-"A set gives a style to each place. Apply one to use all its styles at once, "
-"or share it as a file."
-msgstr ""
-"Un conjunto da un estilo a cada lugar. Aplica uno para usar todos sus "
-"estilos a la vez o compártelo como archivo."
-
-#: src/prefs/stylesPage.js:320
-msgid "Import a Style Set…"
-msgstr "Importar un conjunto de estilos…"
-
-#: src/prefs/stylesPage.js:321
-msgid "Import a Style Set"
-msgstr "Importar un conjunto de estilos"
-
-#: src/prefs/stylesPage.js:330
-msgid "The selected file is not a style set"
-msgstr "El archivo seleccionado no es un conjunto de estilos"
-
-#: src/prefs/stylesPage.js:334
-msgid "Style set imported"
-msgstr "Conjunto de estilos importado"
-
-#: src/prefs/stylesPage.js:337
-msgid "Save the Styles in Use as a New Set"
-msgstr "Guardar los estilos en uso como un conjunto nuevo"
-
-#: src/prefs/stylesPage.js:341
-msgid "My Style Set"
-msgstr "Mi conjunto de estilos"
-
-#: src/prefs/stylesPage.js:356
-msgid "Style set applied"
-msgstr "Conjunto de estilos aplicado"
-
-#: src/prefs/stylesPage.js:370
-msgid "Built-in"
-msgstr "Integrado"
-
-#: src/prefs/stylesPage.js:372
-msgid "Set Name"
-msgstr "Nombre del conjunto"
-
-#: src/prefs/stylesPage.js:381
-msgid "Apply"
-msgstr "Aplicar"
-
-#: src/prefs/stylesPage.js:387
-msgid "Export Style Set"
-msgstr "Exportar conjunto de estilos"
-
-#: src/prefs/stylesPage.js:392 src/prefs/stylesPage.js:396
-#: src/prefs/stylesPage.js:449 src/prefs/stylesPage.js:453
-msgid "Delete"
-msgstr "Eliminar"
-
-#: src/prefs/stylesPage.js:394
-msgid "Delete Style Set?"
-msgstr "¿Eliminar el conjunto de estilos?"
-
-#: src/prefs/stylesPage.js:395
-msgid "The styles of the set are kept."
-msgstr "Los estilos del conjunto se conservan."
-
-#: src/prefs/stylesPage.js:413 src/prefs/stylesPage.js:573
-msgid "Styles"
-msgstr "Estilos"
-
-#: src/prefs/stylesPage.js:417
+#: src/prefs/stylesPage.js:310
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders below are those of the light theme, which the "
+"transparency and borders here are those of the light theme, which the "
 "taskbar uses now."
-msgstr ""
-"Cada estilo guarda valores para el tema claro y el oscuro. Los colores, la "
-"transparencia y los bordes de abajo son los del tema claro, que la barra de "
-"tareas usa ahora."
+msgstr "Cada estilo guarda valores para el tema claro y el oscuro. Los colores, la transparencia y los bordes de aquí son los del tema claro, que la barra de tareas usa ahora."
 
-#: src/prefs/stylesPage.js:418
+#: src/prefs/stylesPage.js:311
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders below are those of the dark theme, which the "
-"taskbar uses now."
-msgstr ""
-"Cada estilo guarda valores para el tema claro y el oscuro. Los colores, la "
-"transparencia y los bordes de abajo son los del tema oscuro, que la barra de "
-"tareas usa ahora."
+"transparency and borders here are those of the dark theme, which the taskbar "
+"uses now."
+msgstr "Cada estilo guarda valores para el tema claro y el oscuro. Los colores, la transparencia y los bordes de aquí son los del tema oscuro, que la barra de tareas usa ahora."
 
-#: src/prefs/stylesPage.js:428
-msgid "Add a Style"
-msgstr "Añadir un estilo"
+#: src/prefs/stylesPage.js:345
+msgid "The style this place uses in the set"
+msgstr "El estilo que usa este lugar en el conjunto"
 
-#: src/prefs/stylesPage.js:429
+#: src/prefs/stylesPage.js:350
+msgid "Style Name"
+msgstr "Nombre del estilo"
+
+#: src/prefs/stylesPage.js:397
 msgid "New Style"
 msgstr "Estilo nuevo"
 
-#: src/prefs/stylesPage.js:436
+#: src/prefs/stylesPage.js:408
+#, javascript-format
+msgid "Changes also apply to %s in this set."
+msgstr "Los cambios también se aplican a %s en este conjunto."
+
+#: src/prefs/stylesPage.js:461
+msgid ""
+"A set gives a style to each part of the taskbar. Open a set to change its "
+"styles, apply it to use them, or share it as a file."
+msgstr "Un conjunto da un estilo a cada parte de la barra de tareas. Abra un conjunto para cambiar sus estilos, aplíquelo para usarlos o compártalo como archivo."
+
+#: src/prefs/stylesPage.js:465
+msgid "Import a Style Set…"
+msgstr "Importar un conjunto de estilos…"
+
+#: src/prefs/stylesPage.js:466
+msgid "Import a Style Set"
+msgstr "Importar un conjunto de estilos"
+
+#: src/prefs/stylesPage.js:475
+msgid "The selected file is not a style set"
+msgstr "El archivo seleccionado no es un conjunto de estilos"
+
+#: src/prefs/stylesPage.js:479
+msgid "Style set imported"
+msgstr "Conjunto de estilos importado"
+
+#: src/prefs/stylesPage.js:482 src/prefs/stylesPage.js:484
+msgid "New Style Set"
+msgstr "Nuevo conjunto de estilos"
+
+#: src/prefs/stylesPage.js:495
+msgid "Style set applied"
+msgstr "Conjunto de estilos aplicado"
+
+#: src/prefs/stylesPage.js:504
+msgid "Apply"
+msgstr "Aplicar"
+
+#: src/prefs/stylesPage.js:507
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/prefs/stylesPage.js:438
+#: src/prefs/stylesPage.js:510
 #, javascript-format
 msgid "%s Copy"
 msgstr "Copia de %s"
 
-#: src/prefs/stylesPage.js:451
-msgid "Delete Style?"
-msgstr "¿Eliminar el estilo?"
+#: src/prefs/stylesPage.js:518
+msgid "Export Style Set"
+msgstr "Exportar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:452
-msgid "Places that use it return to their default look."
-msgstr "Los lugares que lo usan vuelven a su aspecto predeterminado."
+#: src/prefs/stylesPage.js:526
+msgid "Restore Original"
+msgstr "Restaurar original"
 
-#: src/prefs/stylesPage.js:507
-msgid "Style Name"
-msgstr "Nombre del estilo"
+#: src/prefs/stylesPage.js:527
+msgid "Undo your changes to this built-in set"
+msgstr "Deshacer sus cambios en este conjunto integrado"
 
-#: src/prefs/stylesPage.js:559
-msgid "Where Styles Are Used"
-msgstr "Dónde se usan los estilos"
+#: src/prefs/stylesPage.js:529 src/prefs/stylesPage.js:534
+msgid "Restore"
+msgstr "Restaurar"
 
-#: src/prefs/stylesPage.js:560
+#: src/prefs/stylesPage.js:532
+msgid "Restore Style Set?"
+msgstr "¿Restaurar el conjunto de estilos?"
+
+#: src/prefs/stylesPage.js:533
+msgid "Your changes to this set and its styles are lost."
+msgstr "Se perderán sus cambios en este conjunto y sus estilos."
+
+#: src/prefs/stylesPage.js:546 src/prefs/stylesPage.js:550
+msgid "Delete"
+msgstr "Eliminar"
+
+#: src/prefs/stylesPage.js:548
+msgid "Delete Style Set?"
+msgstr "¿Eliminar el conjunto de estilos?"
+
+#: src/prefs/stylesPage.js:549
 msgid ""
-"The style of each place. The same choice is in the options of each place."
-msgstr ""
-"El estilo de cada lugar. La misma opción está en las opciones de cada lugar."
+"Its styles are deleted too. Places that use them return to their default "
+"look."
+msgstr "Sus estilos también se eliminan. Los lugares que los usan vuelven a su aspecto predeterminado."
+
+#: src/prefs/stylesPage.js:561
+msgid "Set Name"
+msgstr "Nombre del conjunto"
+
+#: src/prefs/stylesPage.js:599
+msgid "Unnamed Style Set"
+msgstr "Conjunto de estilos sin nombre"
+
+#: src/prefs/stylesPage.js:602
+msgid "Built-in, changed"
+msgstr "Integrado, modificado"
+
+#: src/prefs/stylesPage.js:602
+msgid "Built-in"
+msgstr "Integrado"
+
+#: src/prefs/stylesPage.js:604
+msgid "In use"
+msgstr "En uso"
+
+#: src/prefs/stylesPage.js:623
+msgid "Styles"
+msgstr "Estilos"
 
 #: src/prefs/symbolicIconChooser.js:18
 msgid "Choose an Icon"
@@ -7502,6 +7498,37 @@ msgstr "Mover al espacio de trabajo de la derecha"
 #: src/taskbar/windowPreviewController.js:1519
 msgid "Close Window"
 msgstr "Cerrar ventana"
+
+#, javascript-format
+#~ msgid "Used by %s"
+#~ msgstr "Lo usa: %s"
+
+#~ msgid "Not used"
+#~ msgstr "Sin usar"
+
+#~ msgid "Built-in. Duplicate it to change it."
+#~ msgstr "Integrado. Duplícalo para cambiarlo."
+
+#~ msgid "Save the Styles in Use as a New Set"
+#~ msgstr "Guardar los estilos en uso como un conjunto nuevo"
+
+#~ msgid "My Style Set"
+#~ msgstr "Mi conjunto de estilos"
+
+#~ msgid "Add a Style"
+#~ msgstr "Añadir un estilo"
+
+#~ msgid "Delete Style?"
+#~ msgstr "¿Eliminar el estilo?"
+
+#~ msgid "Where Styles Are Used"
+#~ msgstr "Dónde se usan los estilos"
+
+#~ msgid ""
+#~ "The style of each place. The same choice is in the options of each place."
+#~ msgstr ""
+#~ "El estilo de cada lugar. La misma opción está en las opciones de cada "
+#~ "lugar."
 
 #~ msgid "How see-through the folder icon background is"
 #~ msgstr "Qué tan transparente es el fondo del icono de la carpeta"

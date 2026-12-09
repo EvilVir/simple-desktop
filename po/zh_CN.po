@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:12+0100\n"
+"POT-Creation-Date: 2026-12-09 15:17+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -1917,7 +1917,8 @@ msgid "Folder Icon"
 msgstr "文件夹图标"
 
 #: src/prefs/applicationFoldersDialog.js:449 src/prefs/clockDialog.js:100
-#: src/prefs/styleSelectorRow.js:41
+#: src/prefs/styleSelectorRow.js:47 src/prefs/stylesPage.js:338
+#: src/prefs/stylesPage.js:344
 msgid "Style"
 msgstr "样式"
 
@@ -3163,7 +3164,7 @@ msgid "Invalid pattern"
 msgstr "格式无效"
 
 #: src/prefs/clockDialog.js:232 src/prefs/fontRows.js:55
-#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:204
+#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:213
 msgid "Font"
 msgstr "字体"
 
@@ -3600,8 +3601,8 @@ msgid "Transparency Without a Matching Window"
 msgstr "没有匹配窗口时的透明度"
 
 #: src/prefs/dynamicTransparencyDialog.js:96
-#: src/prefs/notificationBadgeDialog.js:111 src/prefs/stylesPage.js:178
-#: src/prefs/stylesPage.js:192 src/prefs/windowAttentionDialog.js:112
+#: src/prefs/notificationBadgeDialog.js:111 src/prefs/stylesPage.js:187
+#: src/prefs/stylesPage.js:201 src/prefs/windowAttentionDialog.js:112
 msgid "0% is opaque and 100% is fully transparent"
 msgstr "0% 为不透明，100% 为完全透明"
 
@@ -4116,28 +4117,28 @@ msgstr "底部居中"
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:160
-#: src/prefs/stylesPage.js:164
+#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:169
+#: src/prefs/stylesPage.js:173
 msgid "Background Color"
 msgstr "背景颜色"
 
-#: src/prefs/notificationBadgeDialog.js:103 src/prefs/stylesPage.js:170
+#: src/prefs/notificationBadgeDialog.js:103 src/prefs/stylesPage.js:179
 msgid "Use Gradient"
 msgstr "使用渐变"
 
-#: src/prefs/notificationBadgeDialog.js:104 src/prefs/stylesPage.js:171
+#: src/prefs/notificationBadgeDialog.js:104 src/prefs/stylesPage.js:180
 msgid "Blend the background color with a second color"
 msgstr "将背景颜色与第二种颜色混合"
 
-#: src/prefs/notificationBadgeDialog.js:105 src/prefs/stylesPage.js:172
+#: src/prefs/notificationBadgeDialog.js:105 src/prefs/stylesPage.js:181
 msgid "Gradient Color"
 msgstr "渐变颜色"
 
-#: src/prefs/notificationBadgeDialog.js:106 src/prefs/stylesPage.js:173
+#: src/prefs/notificationBadgeDialog.js:106 src/prefs/stylesPage.js:182
 msgid "Gradient Direction"
 msgstr "渐变方向"
 
-#: src/prefs/notificationBadgeDialog.js:110 src/prefs/stylesPage.js:177
+#: src/prefs/notificationBadgeDialog.js:110 src/prefs/stylesPage.js:186
 msgid "Background Transparency"
 msgstr "背景透明度"
 
@@ -4153,11 +4154,11 @@ msgstr "仅在徽章背景半透明时可见"
 msgid "Blur Radius"
 msgstr "模糊半径"
 
-#: src/prefs/notificationBadgeDialog.js:125 src/prefs/stylesPage.js:227
+#: src/prefs/notificationBadgeDialog.js:125 src/prefs/stylesPage.js:236
 msgid "Higher values blur more"
 msgstr "值越大越模糊"
 
-#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:184
+#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:193
 #: src/prefs/windowAttentionDialog.js:90
 msgid "Border"
 msgstr "边框"
@@ -4166,7 +4167,7 @@ msgstr "边框"
 msgid "Show Border"
 msgstr "显示边框"
 
-#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:188
+#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:197
 msgid "Border Color"
 msgstr "边框颜色"
 
@@ -4174,8 +4175,8 @@ msgstr "边框颜色"
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:198
-#: src/prefs/stylesPage.js:202
+#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:207
+#: src/prefs/stylesPage.js:211
 msgid "Text Color"
 msgstr "文本颜色"
 
@@ -4893,7 +4894,7 @@ msgstr ""
 "目（包括文件夹及其顺序）将被保留。"
 
 #: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:236
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:301
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:296
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "取消"
@@ -5122,7 +5123,7 @@ msgstr "导出和导入配置文件"
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr "将任务栏设置、Dock 设置和开始菜单固定项目保存到文件"
 
-#: src/prefs/profileTransfer.js:181 src/prefs/stylesPage.js:384
+#: src/prefs/profileTransfer.js:181 src/prefs/stylesPage.js:514
 msgid "Export…"
 msgstr "导出…"
 
@@ -5823,212 +5824,210 @@ msgstr "与菜单和弹出窗口相同"
 msgid "Same as Application Icon Highlight"
 msgstr "与应用图标高亮相同"
 
-#: src/prefs/styleSelectorRow.js:42
-msgid "Choose a style made on the Styles page"
-msgstr "选择在“样式”页面中创建的样式"
-
-#: src/prefs/styleSelectorRow.js:56 src/prefs/stylesPage.js:447
-#: src/prefs/stylesPage.js:548
+#: src/prefs/styleSelectorRow.js:40 src/prefs/stylesPage.js:396
+#: src/prefs/stylesPage.js:611
 msgid "Unnamed Style"
 msgstr "未命名样式"
 
-#: src/prefs/stylesPage.js:161
+#: src/prefs/styleSelectorRow.js:48
+msgid "Choose a style of a style set from the Styles page"
+msgstr "从“样式”页面的样式集中选择样式"
+
+#: src/prefs/stylesPage.js:170
 msgid "Without it the place keeps its theme color"
 msgstr "不使用时，该位置保留主题颜色"
 
-#: src/prefs/stylesPage.js:185
+#: src/prefs/stylesPage.js:194
 msgid "Without it the place keeps its theme border"
 msgstr "不使用时，该位置保留主题边框"
 
-#: src/prefs/stylesPage.js:191
+#: src/prefs/stylesPage.js:200
 msgid "Border Transparency"
 msgstr "边框透明度"
 
-#: src/prefs/stylesPage.js:199 src/prefs/stylesPage.js:205
+#: src/prefs/stylesPage.js:208 src/prefs/stylesPage.js:214
 msgid "Used by menus, popups, window previews and application labels"
 msgstr "用于菜单、弹出窗口、窗口预览和应用标签"
 
-#: src/prefs/stylesPage.js:210
+#: src/prefs/stylesPage.js:219
 msgid "Blur"
 msgstr "模糊"
 
-#: src/prefs/stylesPage.js:211
+#: src/prefs/stylesPage.js:220
 msgid "Blur the content behind a translucent background"
 msgstr "模糊半透明背景后面的内容"
 
-#: src/prefs/stylesPage.js:216
+#: src/prefs/stylesPage.js:225
 msgid "Blur Mode"
 msgstr "模糊模式"
 
-#: src/prefs/stylesPage.js:217
+#: src/prefs/stylesPage.js:226
 msgid "Static blur is computed once and uses the least resources."
 msgstr "静态模糊只计算一次，占用资源最少。"
 
-#: src/prefs/stylesPage.js:219
+#: src/prefs/stylesPage.js:228
 msgid "Static (wallpaper only)"
 msgstr "静态（仅壁纸）"
 
-#: src/prefs/stylesPage.js:220
+#: src/prefs/stylesPage.js:229
 msgid "Dynamic (windows behind too)"
 msgstr "动态（包含后方窗口）"
 
-#: src/prefs/stylesPage.js:226
+#: src/prefs/stylesPage.js:235
 msgid "Blur Amount"
 msgstr "模糊程度"
 
-#: src/prefs/stylesPage.js:242
-#, javascript-format
-msgid "Used by %s"
-msgstr "使用者：%s"
-
-#: src/prefs/stylesPage.js:243
-msgid "Not used"
-msgstr "未使用"
-
-#: src/prefs/stylesPage.js:244
-msgid "Built-in. Duplicate it to change it."
-msgstr "内置。复制后即可修改。"
-
-#: src/prefs/stylesPage.js:263
+#: src/prefs/stylesPage.js:258
 msgid "Style set exported"
 msgstr "样式集已导出"
 
-#: src/prefs/stylesPage.js:266
+#: src/prefs/stylesPage.js:261
 msgid "The style set could not be saved"
 msgstr "无法保存样式集"
 
-#: src/prefs/stylesPage.js:273 src/prefs/stylesPage.js:315
+#: src/prefs/stylesPage.js:268 src/prefs/stylesPage.js:460
 msgid "Style Sets"
 msgstr "样式集"
 
-#: src/prefs/stylesPage.js:293
+#: src/prefs/stylesPage.js:288
 msgid "The style set could not be read"
 msgstr "无法读取样式集"
 
-#: src/prefs/stylesPage.js:316
-msgid ""
-"A set gives a style to each place. Apply one to use all its styles at once, "
-"or share it as a file."
-msgstr ""
-"样式集为每个位置指定一个样式。应用样式集可一次使用其所有样式，也可以将其作为"
-"文件分享。"
-
-#: src/prefs/stylesPage.js:320
-msgid "Import a Style Set…"
-msgstr "导入样式集…"
-
-#: src/prefs/stylesPage.js:321
-msgid "Import a Style Set"
-msgstr "导入样式集"
-
-#: src/prefs/stylesPage.js:330
-msgid "The selected file is not a style set"
-msgstr "所选文件不是样式集"
-
-#: src/prefs/stylesPage.js:334
-msgid "Style set imported"
-msgstr "样式集已导入"
-
-#: src/prefs/stylesPage.js:337
-msgid "Save the Styles in Use as a New Set"
-msgstr "将正在使用的样式另存为新样式集"
-
-#: src/prefs/stylesPage.js:341
-msgid "My Style Set"
-msgstr "我的样式集"
-
-#: src/prefs/stylesPage.js:356
-msgid "Style set applied"
-msgstr "已应用样式集"
-
-#: src/prefs/stylesPage.js:370
-msgid "Built-in"
-msgstr "内置"
-
-#: src/prefs/stylesPage.js:372
-msgid "Set Name"
-msgstr "样式集名称"
-
-#: src/prefs/stylesPage.js:381
-msgid "Apply"
-msgstr "应用"
-
-#: src/prefs/stylesPage.js:387
-msgid "Export Style Set"
-msgstr "导出样式集"
-
-#: src/prefs/stylesPage.js:392 src/prefs/stylesPage.js:396
-#: src/prefs/stylesPage.js:449 src/prefs/stylesPage.js:453
-msgid "Delete"
-msgstr "删除"
-
-#: src/prefs/stylesPage.js:394
-msgid "Delete Style Set?"
-msgstr "删除样式集？"
-
-#: src/prefs/stylesPage.js:395
-msgid "The styles of the set are kept."
-msgstr "样式集中的样式会被保留。"
-
-#: src/prefs/stylesPage.js:413 src/prefs/stylesPage.js:573
-msgid "Styles"
-msgstr "样式"
-
-#: src/prefs/stylesPage.js:417
+#: src/prefs/stylesPage.js:310
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders below are those of the light theme, which the "
+"transparency and borders here are those of the light theme, which the "
 "taskbar uses now."
-msgstr ""
-"每个样式分别保存浅色和深色主题的值。下方的颜色、透明度和边框属于任务栏当前使"
-"用的浅色主题。"
+msgstr "每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用的浅色主题。"
 
-#: src/prefs/stylesPage.js:418
+#: src/prefs/stylesPage.js:311
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders below are those of the dark theme, which the "
-"taskbar uses now."
-msgstr ""
-"每个样式分别保存浅色和深色主题的值。下方的颜色、透明度和边框属于任务栏当前使"
-"用的深色主题。"
+"transparency and borders here are those of the dark theme, which the taskbar "
+"uses now."
+msgstr "每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用的深色主题。"
 
-#: src/prefs/stylesPage.js:428
-msgid "Add a Style"
-msgstr "添加样式"
+#: src/prefs/stylesPage.js:345
+msgid "The style this place uses in the set"
+msgstr "此位置在样式集中使用的样式"
 
-#: src/prefs/stylesPage.js:429
+#: src/prefs/stylesPage.js:350
+msgid "Style Name"
+msgstr "样式名称"
+
+#: src/prefs/stylesPage.js:397
 msgid "New Style"
 msgstr "新样式"
 
-#: src/prefs/stylesPage.js:436
+#: src/prefs/stylesPage.js:408
+#, javascript-format
+msgid "Changes also apply to %s in this set."
+msgstr "更改也会应用到此样式集中的 %s。"
+
+#: src/prefs/stylesPage.js:461
+msgid ""
+"A set gives a style to each part of the taskbar. Open a set to change its "
+"styles, apply it to use them, or share it as a file."
+msgstr "样式集为任务栏的每个部分指定样式。打开样式集可更改其样式，应用即可使用，也可以作为文件分享。"
+
+#: src/prefs/stylesPage.js:465
+msgid "Import a Style Set…"
+msgstr "导入样式集…"
+
+#: src/prefs/stylesPage.js:466
+msgid "Import a Style Set"
+msgstr "导入样式集"
+
+#: src/prefs/stylesPage.js:475
+msgid "The selected file is not a style set"
+msgstr "所选文件不是样式集"
+
+#: src/prefs/stylesPage.js:479
+msgid "Style set imported"
+msgstr "样式集已导入"
+
+#: src/prefs/stylesPage.js:482 src/prefs/stylesPage.js:484
+msgid "New Style Set"
+msgstr "新建样式集"
+
+#: src/prefs/stylesPage.js:495
+msgid "Style set applied"
+msgstr "已应用样式集"
+
+#: src/prefs/stylesPage.js:504
+msgid "Apply"
+msgstr "应用"
+
+#: src/prefs/stylesPage.js:507
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/prefs/stylesPage.js:438
+#: src/prefs/stylesPage.js:510
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s 副本"
 
-#: src/prefs/stylesPage.js:451
-msgid "Delete Style?"
-msgstr "删除样式？"
+#: src/prefs/stylesPage.js:518
+msgid "Export Style Set"
+msgstr "导出样式集"
 
-#: src/prefs/stylesPage.js:452
-msgid "Places that use it return to their default look."
-msgstr "使用它的位置将恢复默认外观。"
+#: src/prefs/stylesPage.js:526
+msgid "Restore Original"
+msgstr "恢复原始设置"
 
-#: src/prefs/stylesPage.js:507
-msgid "Style Name"
-msgstr "样式名称"
+#: src/prefs/stylesPage.js:527
+msgid "Undo your changes to this built-in set"
+msgstr "撤销对此内置样式集的更改"
 
-#: src/prefs/stylesPage.js:559
-msgid "Where Styles Are Used"
-msgstr "样式的使用位置"
+#: src/prefs/stylesPage.js:529 src/prefs/stylesPage.js:534
+msgid "Restore"
+msgstr "恢复"
 
-#: src/prefs/stylesPage.js:560
+#: src/prefs/stylesPage.js:532
+msgid "Restore Style Set?"
+msgstr "恢复样式集？"
+
+#: src/prefs/stylesPage.js:533
+msgid "Your changes to this set and its styles are lost."
+msgstr "您对此样式集及其样式的更改将丢失。"
+
+#: src/prefs/stylesPage.js:546 src/prefs/stylesPage.js:550
+msgid "Delete"
+msgstr "删除"
+
+#: src/prefs/stylesPage.js:548
+msgid "Delete Style Set?"
+msgstr "删除样式集？"
+
+#: src/prefs/stylesPage.js:549
 msgid ""
-"The style of each place. The same choice is in the options of each place."
-msgstr "每个位置的样式。各位置的选项中也有相同的选择。"
+"Its styles are deleted too. Places that use them return to their default "
+"look."
+msgstr "其样式也会被删除。使用这些样式的位置将恢复默认外观。"
+
+#: src/prefs/stylesPage.js:561
+msgid "Set Name"
+msgstr "样式集名称"
+
+#: src/prefs/stylesPage.js:599
+msgid "Unnamed Style Set"
+msgstr "未命名样式集"
+
+#: src/prefs/stylesPage.js:602
+msgid "Built-in, changed"
+msgstr "内置，已更改"
+
+#: src/prefs/stylesPage.js:602
+msgid "Built-in"
+msgstr "内置"
+
+#: src/prefs/stylesPage.js:604
+msgid "In use"
+msgstr "使用中"
+
+#: src/prefs/stylesPage.js:623
+msgid "Styles"
+msgstr "样式"
 
 #: src/prefs/symbolicIconChooser.js:18
 msgid "Choose an Icon"
@@ -7157,6 +7156,35 @@ msgstr "移至右侧工作区"
 #: src/taskbar/windowPreviewController.js:1519
 msgid "Close Window"
 msgstr "关闭窗口"
+
+#, javascript-format
+#~ msgid "Used by %s"
+#~ msgstr "使用者：%s"
+
+#~ msgid "Not used"
+#~ msgstr "未使用"
+
+#~ msgid "Built-in. Duplicate it to change it."
+#~ msgstr "内置。复制后即可修改。"
+
+#~ msgid "Save the Styles in Use as a New Set"
+#~ msgstr "将正在使用的样式另存为新样式集"
+
+#~ msgid "My Style Set"
+#~ msgstr "我的样式集"
+
+#~ msgid "Add a Style"
+#~ msgstr "添加样式"
+
+#~ msgid "Delete Style?"
+#~ msgstr "删除样式？"
+
+#~ msgid "Where Styles Are Used"
+#~ msgstr "样式的使用位置"
+
+#~ msgid ""
+#~ "The style of each place. The same choice is in the options of each place."
+#~ msgstr "每个位置的样式。各位置的选项中也有相同的选择。"
 
 #~ msgid "How see-through the folder icon background is"
 #~ msgstr "文件夹图标背景的透明程度"
