@@ -983,13 +983,10 @@ export class TaskbarAppFolderPopupController {
         );
     }
 
-    // With a negative distance the popup overlaps the folder icon, which is
-    // drawn again above the popup like above a window preview, while its
-    // highlight stays below.
+    // The popup can overlap the folder icon, with a negative distance or a
+    // hover animation that enlarges the icon. The icon is drawn again above
+    // the popup like above a window preview, while its highlight stays below.
     _syncIconTop(surface) {
-        if (this._settings.get_int('app-folder-popup-gap') >= 0)
-            return;
-
         const item = surface.sourceItem;
         const source = item._taskbarIconContainer ?? item._taskbarIcon;
         if (!source)
@@ -1020,12 +1017,18 @@ export class TaskbarAppFolderPopupController {
                 Main.uiGroup.set_child_above_sibling(top, surface.wrapper);
             top.show();
         };
-        // It moves with the icon whenever the popup follows the icon.
+        // It moves with the icon whenever the popup follows the icon, and on
+        // every drawn frame, since the icon animates and the popup can be
+        // restacked after the popup stops following.
         surface.syncIconTop = sync;
         sync();
+        surface.iconTopUpdateId = global.stage.connect('before-update', () => sync());
     }
 
     _destroyIconTop(surface) {
+        if (surface.iconTopUpdateId)
+            global.stage.disconnect(surface.iconTopUpdateId);
+        surface.iconTopUpdateId = 0;
         surface.syncIconTop = null;
         surface.iconTop?.destroy();
         surface.iconTop = null;
