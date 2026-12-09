@@ -27,8 +27,11 @@ function switchActionSet(customAction, systemActions) {
 }
 
 export class GridAltTabController {
-    constructor(settings, switcherKeybindings) {
+    // The style of the switcher comes from named styles, which only the
+    // routed settings answer, while key bindings need the plain settings.
+    constructor(settings, switcherKeybindings, styleSettings) {
         this._settings = settings;
+        this._styleSettings = styleSettings;
         this._switcherKeybindings = switcherKeybindings;
         this._settingChangedId = 0;
         this._forwardAction = Meta.KeyBindingAction.NONE;
@@ -66,6 +69,7 @@ export class GridAltTabController {
         this._systemHandler = null;
         this._switcherKeybindings = null;
         this._settings = null;
+        this._styleSettings = null;
     }
 
     _sync() {
@@ -142,7 +146,7 @@ export class GridAltTabController {
                 backward: switchActionSet(this._backwardAction, SYSTEM_BACKWARD_ACTIONS),
             },
             windows[0] === this._getFocusedWindow(),
-            this._settings
+            this._styleSettings
         );
         this._popup = popup;
         popup.connect('destroy', () => {

@@ -256,7 +256,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._gridAltTabController =
             new GridAltTabController(
                 this._settings.mainSettings,
-                this._switcherKeybindings
+                this._switcherKeybindings,
+                this._settings
             );
         this._gridAltTabController.enable();
         this._applyTaskbarAppearance();
