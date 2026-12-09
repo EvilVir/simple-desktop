@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 13:55+0100\n"
+"POT-Creation-Date: 2026-12-09 15:12+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -2171,8 +2171,8 @@ msgstr "Длительность анимации при наведении"
 msgid "How long the hover animations take"
 msgstr "Длительность анимаций при наведении"
 
-#: src/prefs/applicationFoldersDialog.js:669 src/prefs/preferencesDialogs.js:32
-#: src/prefs/preferencesDialogs.js:85 src/prefs/preferencesDialogs.js:233
+#: src/prefs/applicationFoldersDialog.js:669 src/prefs/preferencesDialogs.js:33
+#: src/prefs/preferencesDialogs.js:89 src/prefs/preferencesDialogs.js:237
 msgid "Reset"
 msgstr "Сбросить"
 
@@ -2186,7 +2186,7 @@ msgstr ""
 "Восстановить стандартный внешний вид и действия папок, не удаляя сами папки"
 
 #: src/prefs/applicationFoldersDialog.js:676
-#: src/prefs/preferencesDialogs.js:206 src/prefs/preferencesWidgets.js:28
+#: src/prefs/preferencesDialogs.js:210 src/prefs/preferencesWidgets.js:28
 msgid "Reset to Defaults"
 msgstr "Восстановить значения по умолчанию"
 
@@ -3459,7 +3459,8 @@ msgstr "Стиль дока"
 msgid ""
 "Background, transparency, blur and border of the Dock, made on the Styles "
 "page"
-msgstr "Фон, прозрачность, размытие и рамка дока, созданные на странице «Стили»"
+msgstr ""
+"Фон, прозрачность, размытие и рамка дока, созданные на странице «Стили»"
 
 #: src/prefs/dockAppearanceGroup.js:306
 msgid ""
@@ -4453,7 +4454,9 @@ msgstr "Стиль панели задач"
 msgid ""
 "Background, transparency, blur and border of the taskbar, made on the Styles "
 "page"
-msgstr "Фон, прозрачность, размытие и рамка панели задач, созданные на странице «Стили»"
+msgstr ""
+"Фон, прозрачность, размытие и рамка панели задач, созданные на странице "
+"«Стили»"
 
 #: src/prefs/panelAppearancePage.js:279
 msgid "Control the taskbar background transparency"
@@ -4992,11 +4995,11 @@ msgstr ""
 "окон. Контекстные меню сохраняют собственный вид. Каждое всплывающее окно "
 "может заменить эти настройки в своих параметрах."
 
-#: src/prefs/preferencesDialogs.js:26
+#: src/prefs/preferencesDialogs.js:27
 msgid "Reset all settings?"
 msgstr "Сбросить все настройки?"
 
-#: src/prefs/preferencesDialogs.js:28
+#: src/prefs/preferencesDialogs.js:29
 msgid ""
 "This will restore taskbar and Start Menu settings. Pinned taskbar apps, "
 "taskbar folders and Start Menu items, including folders and their order, "
@@ -5006,32 +5009,32 @@ msgstr ""
 "приложения панели задач, папки панели задач и элементы меню «Пуск», включая "
 "папки и их порядок, будут сохранены."
 
-#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:232
+#: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:236
 #: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:301
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "Отмена"
 
-#: src/prefs/preferencesDialogs.js:86
+#: src/prefs/preferencesDialogs.js:90
 msgid "Restore the default settings"
 msgstr "Восстановить настройки по умолчанию"
 
-#: src/prefs/preferencesDialogs.js:91
+#: src/prefs/preferencesDialogs.js:95
 msgid "Reset All Settings"
 msgstr "Сбросить все настройки"
 
-#: src/prefs/preferencesDialogs.js:92
+#: src/prefs/preferencesDialogs.js:96
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Восстановить настройки по умолчанию, не изменяя закреплённые приложения "
 "панели задач и элементы меню «Пуск»"
 
-#: src/prefs/preferencesDialogs.js:95 src/prefs/preferencesDialogs.js:209
+#: src/prefs/preferencesDialogs.js:99 src/prefs/preferencesDialogs.js:213
 msgid "Reset…"
 msgstr "Сбросить…"
 
-#: src/prefs/preferencesDialogs.js:155
+#: src/prefs/preferencesDialogs.js:159
 msgid ""
 "The colors and styles of the light theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The dark theme and all other "
@@ -5041,7 +5044,7 @@ msgstr ""
 "всплывающих окнах вернутся к значениям по умолчанию. Тёмная тема и все "
 "остальные настройки сохранятся."
 
-#: src/prefs/preferencesDialogs.js:156
+#: src/prefs/preferencesDialogs.js:160
 msgid ""
 "The colors and styles of the dark theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The light theme and all other "
@@ -5051,7 +5054,7 @@ msgstr ""
 "всплывающих окнах вернутся к значениям по умолчанию. Светлая тема и все "
 "остальные настройки сохранятся."
 
-#: src/prefs/preferencesDialogs.js:159
+#: src/prefs/preferencesDialogs.js:163
 msgid ""
 "The colors and styles of the light theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The Start menu uses the dark "
@@ -5063,7 +5066,7 @@ msgstr ""
 "тёмную тему, поэтому к значениям по умолчанию вернётся его тёмный стиль, а "
 "не светлый. Все остальные значения и настройки сохранятся."
 
-#: src/prefs/preferencesDialogs.js:160
+#: src/prefs/preferencesDialogs.js:164
 msgid ""
 "The colors and styles of the dark theme return to their defaults on the "
 "taskbar, the Dock, and in menus and popups. The Start menu uses the light "
@@ -5075,60 +5078,34 @@ msgstr ""
 "светлую тему, поэтому к значениям по умолчанию вернётся его светлый стиль, а "
 "не тёмный. Все остальные значения и настройки сохранятся."
 
-#: src/prefs/preferencesDialogs.js:164
+#: src/prefs/preferencesDialogs.js:168
 msgid ""
 "The colors and styles of the light theme of the taskbar and the dark theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
 "All other values and settings are kept."
 msgstr ""
 "Цвета и стили светлой темы панели задач и тёмной темы Dock вернутся к "
-"значениям по умолчанию вместе с меню и всплывающими окнами, которые "
-"показывает каждый из них. Все остальные значения и настройки сохранятся."
-
-#: src/prefs/preferencesDialogs.js:165
-msgid ""
-"The colors and styles of the dark theme of the taskbar and the light theme "
-"of the Dock return to their defaults, with the menus and popups each shows. "
-"All other values and settings are kept."
-msgstr ""
-"Цвета и стили тёмной темы панели задач и светлой темы Dock вернутся к "
 "значениям по умолчанию вместе с меню и всплывающими окнами, которые "
 "показывает каждый из них. Все остальные значения и настройки сохранятся."
 
 #: src/prefs/preferencesDialogs.js:169
 msgid ""
-"The colors and styles of the light theme of the taskbar and the dark theme "
+"The colors and styles of the dark theme of the taskbar and the light theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
-"The Start menu uses the light theme, so only its light style returns to its "
-"defaults. All other values and settings are kept."
+"All other values and settings are kept."
 msgstr ""
-"Цвета и стили светлой темы панели задач и тёмной темы Dock вернутся к "
+"Цвета и стили тёмной темы панели задач и светлой темы Dock вернутся к "
 "значениям по умолчанию вместе с меню и всплывающими окнами, которые "
-"показывает каждый из них. Меню «Пуск» использует светлую тему, поэтому к "
-"значениям по умолчанию вернётся только его светлый стиль. Все остальные "
-"значения и настройки сохранятся."
-
-#: src/prefs/preferencesDialogs.js:170
-msgid ""
-"The colors and styles of the light theme of the taskbar and the dark theme "
-"of the Dock return to their defaults, with the menus and popups each shows. "
-"The Start menu uses the dark theme, so only its dark style returns to its "
-"defaults. All other values and settings are kept."
-msgstr ""
-"Цвета и стили светлой темы панели задач и тёмной темы Dock вернутся к "
-"значениям по умолчанию вместе с меню и всплывающими окнами, которые "
-"показывает каждый из них. Меню «Пуск» использует тёмную тему, поэтому к "
-"значениям по умолчанию вернётся только его тёмный стиль. Все остальные "
-"значения и настройки сохранятся."
+"показывает каждый из них. Все остальные значения и настройки сохранятся."
 
 #: src/prefs/preferencesDialogs.js:173
 msgid ""
-"The colors and styles of the dark theme of the taskbar and the light theme "
+"The colors and styles of the light theme of the taskbar and the dark theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
 "The Start menu uses the light theme, so only its light style returns to its "
 "defaults. All other values and settings are kept."
 msgstr ""
-"Цвета и стили тёмной темы панели задач и светлой темы Dock вернутся к "
+"Цвета и стили светлой темы панели задач и тёмной темы Dock вернутся к "
 "значениям по умолчанию вместе с меню и всплывающими окнами, которые "
 "показывает каждый из них. Меню «Пуск» использует светлую тему, поэтому к "
 "значениям по умолчанию вернётся только его светлый стиль. Все остальные "
@@ -5136,6 +5113,32 @@ msgstr ""
 
 #: src/prefs/preferencesDialogs.js:174
 msgid ""
+"The colors and styles of the light theme of the taskbar and the dark theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the dark theme, so only its dark style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"Цвета и стили светлой темы панели задач и тёмной темы Dock вернутся к "
+"значениям по умолчанию вместе с меню и всплывающими окнами, которые "
+"показывает каждый из них. Меню «Пуск» использует тёмную тему, поэтому к "
+"значениям по умолчанию вернётся только его тёмный стиль. Все остальные "
+"значения и настройки сохранятся."
+
+#: src/prefs/preferencesDialogs.js:177
+msgid ""
+"The colors and styles of the dark theme of the taskbar and the light theme "
+"of the Dock return to their defaults, with the menus and popups each shows. "
+"The Start menu uses the light theme, so only its light style returns to its "
+"defaults. All other values and settings are kept."
+msgstr ""
+"Цвета и стили тёмной темы панели задач и светлой темы Dock вернутся к "
+"значениям по умолчанию вместе с меню и всплывающими окнами, которые "
+"показывает каждый из них. Меню «Пуск» использует светлую тему, поэтому к "
+"значениям по умолчанию вернётся только его светлый стиль. Все остальные "
+"значения и настройки сохранятся."
+
+#: src/prefs/preferencesDialogs.js:178
+msgid ""
 "The colors and styles of the dark theme of the taskbar and the light theme "
 "of the Dock return to their defaults, with the menus and popups each shows. "
 "The Start menu uses the dark theme, so only its dark style returns to its "
@@ -5147,61 +5150,61 @@ msgstr ""
 "значениям по умолчанию вернётся только его тёмный стиль. Все остальные "
 "значения и настройки сохранятся."
 
-#: src/prefs/preferencesDialogs.js:182
+#: src/prefs/preferencesDialogs.js:186
 msgid "Reset the colors and styles of the light theme"
 msgstr "Сбросить цвета и стили светлой темы"
 
-#: src/prefs/preferencesDialogs.js:183
+#: src/prefs/preferencesDialogs.js:187
 msgid "Reset the light theme?"
 msgstr "Сбросить светлую тему?"
 
-#: src/prefs/preferencesDialogs.js:186
+#: src/prefs/preferencesDialogs.js:190
 msgid "Reset the colors and styles of the dark theme"
 msgstr "Сбросить цвета и стили тёмной темы"
 
-#: src/prefs/preferencesDialogs.js:187
+#: src/prefs/preferencesDialogs.js:191
 msgid "Reset the dark theme?"
 msgstr "Сбросить тёмную тему?"
 
-#: src/prefs/preferencesDialogs.js:193
+#: src/prefs/preferencesDialogs.js:197
 msgid ""
 "Reset the colors and styles of the light theme of the taskbar and the dark "
 "theme of the Dock"
 msgstr "Сбросить цвета и стили светлой темы панели задач и тёмной темы Dock"
 
-#: src/prefs/preferencesDialogs.js:194
+#: src/prefs/preferencesDialogs.js:198
 msgid ""
 "Reset the colors and styles of the dark theme of the taskbar and the light "
 "theme of the Dock"
 msgstr "Сбросить цвета и стили тёмной темы панели задач и светлой темы Dock"
 
-#: src/prefs/preferencesDialogs.js:195
+#: src/prefs/preferencesDialogs.js:199
 msgid "Reset the themes of the taskbar and the Dock?"
 msgstr "Сбросить темы панели задач и Dock?"
 
-#: src/prefs/preferencesDialogs.js:258
+#: src/prefs/preferencesDialogs.js:262
 msgid "Set Custom Shortcut"
 msgstr "Задать пользовательское сочетание клавиш"
 
-#: src/prefs/preferencesDialogs.js:271
+#: src/prefs/preferencesDialogs.js:275
 msgid "Press a keyboard shortcut"
 msgstr "Нажмите сочетание клавиш"
 
-#: src/prefs/preferencesDialogs.js:272
+#: src/prefs/preferencesDialogs.js:276
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Нажмите Backspace для очистки или Escape для отмены."
 
-#: src/prefs/preferencesDialogs.js:312
+#: src/prefs/preferencesDialogs.js:316
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr ""
 "Это сочетание клавиш требует клавишу-модификатор. Попробуйте другое "
 "сочетание."
 
-#: src/prefs/preferencesDialogs.js:326
+#: src/prefs/preferencesDialogs.js:330
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Это сочетание клавиш уже используется. Нажмите другое сочетание."
 
-#: src/prefs/preferencesDialogs.js:341
+#: src/prefs/preferencesDialogs.js:345
 msgid "Choose a Folder"
 msgstr "Выберите папку"
 
@@ -6018,7 +6021,9 @@ msgstr "Прозрачность границы"
 
 #: src/prefs/stylesPage.js:199 src/prefs/stylesPage.js:205
 msgid "Used by menus, popups, window previews and application labels"
-msgstr "Используется меню, всплывающими окнами, миниатюрами окон и подписями приложений"
+msgstr ""
+"Используется меню, всплывающими окнами, миниатюрами окон и подписями "
+"приложений"
 
 #: src/prefs/stylesPage.js:210
 msgid "Blur"
@@ -6082,7 +6087,9 @@ msgstr "Не удалось прочитать набор стилей"
 msgid ""
 "A set gives a style to each place. Apply one to use all its styles at once, "
 "or share it as a file."
-msgstr "Набор задаёт стиль каждому месту. Примените набор, чтобы использовать все его стили сразу, или поделитесь им в виде файла."
+msgstr ""
+"Набор задаёт стиль каждому месту. Примените набор, чтобы использовать все "
+"его стили сразу, или поделитесь им в виде файла."
 
 #: src/prefs/stylesPage.js:320
 msgid "Import a Style Set…"
@@ -6150,14 +6157,19 @@ msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders below are those of the light theme, which the "
 "taskbar uses now."
-msgstr "Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность и рамки ниже относятся к светлой теме, которую сейчас использует панель задач."
+msgstr ""
+"Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность "
+"и рамки ниже относятся к светлой теме, которую сейчас использует панель "
+"задач."
 
 #: src/prefs/stylesPage.js:418
 msgid ""
 "Each style keeps values for the light and the dark theme. Colors, "
 "transparency and borders below are those of the dark theme, which the "
 "taskbar uses now."
-msgstr "Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность и рамки ниже относятся к тёмной теме, которую сейчас использует панель задач."
+msgstr ""
+"Каждый стиль хранит значения для светлой и тёмной темы. Цвета, прозрачность "
+"и рамки ниже относятся к тёмной теме, которую сейчас использует панель задач."
 
 #: src/prefs/stylesPage.js:428
 msgid "Add a Style"

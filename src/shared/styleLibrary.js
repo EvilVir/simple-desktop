@@ -88,8 +88,8 @@ function theme(values) {
     return {...emptyThemeValues(), ...values};
 }
 
-// The look of the author's desktop. Popups, window previews and the tray
-// icon menu share the folder popup style.
+// The look of the author's desktop. Menus and popups, window previews and
+// the tray icon menu share the folder popup style.
 const BUILTIN_STYLES = Object.freeze({
     'midnight-panel': {
         name: 'Midnight Panel',
@@ -137,6 +137,7 @@ const BUILTIN_SETS = Object.freeze({
         places: {
             taskbar: `${BUILTIN}midnight-panel`,
             highlight: `${BUILTIN}midnight-highlight`,
+            popups: `${BUILTIN}midnight-popup`,
             folderPopupPopup: `${BUILTIN}midnight-popup`,
             previewPopup: `${BUILTIN}midnight-popup`,
             trayPopup: `${BUILTIN}midnight-popup`,

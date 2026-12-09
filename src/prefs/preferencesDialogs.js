@@ -13,6 +13,7 @@ import {
     isDefaultPanelWithoutDock,
     PANEL_PROFILE_STATE_KEYS,
 } from '../shared/panelModeProfiles.js';
+import {STYLE_LIBRARY_KEY} from '../shared/styleLibrary.js';
 import {
     THEMED_VALUES_MIGRATED_KEY,
     themedKey,
@@ -49,6 +50,9 @@ export function confirmReset(window, createSettings) {
             'notification-badge-hidden-apps',
             'panel-profile-transition',
             THEMED_VALUES_MIGRATED_KEY,
+            // Saved styles and sets are kept like folders; the places
+            // return to their default look.
+            STYLE_LIBRARY_KEY,
         ]);
         const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);
         const storesUserValue = key =>

@@ -24,6 +24,9 @@ export const POPUP_STYLE_FIELDS = Object.freeze([
     'blur-enabled',
     'blur-mode',
     'blur-radius',
+    'text-color-enabled',
+    'text-color',
+    'font',
 ]);
 
 export function popupStyleOverrideKeys(scope) {
