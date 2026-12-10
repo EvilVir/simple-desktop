@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -9,10 +8,10 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {DODGE_WINDOW_MODE} from '../shared/autoHideSettings.js';
 import {addChoiceCards, drawThemeChoice} from './choiceCards.js';
 import {
+    addColorRow,
     addComboRow,
     addToggleChoiceRow,
-    createColorButton,
-    createStateChoiceRow,
+    createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {bindPanelLabels} from './panelLabels.js';
@@ -20,6 +19,7 @@ import {addCardGroup, addIcon} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
 import {windowDodgeModeChoices} from './windowDodgeGroup.js';
 import {setUnavailableReason} from './availabilityNotices.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 const THEME_SYSTEM = 'system';
 
@@ -40,7 +40,6 @@ export function addThemeCards(page, settings, connectSettings, {keyPrefix, toolt
             if (theme === currentTheme())
                 return;
             if (theme === THEME_SYSTEM) {
-                settings.set_boolean(`${keyPrefix}custom-panel-color-enabled`, false);
                 settings.set_boolean(followKey, true);
             } else {
                 settings.set_string(themeKey, theme);
@@ -56,50 +55,44 @@ export function addThemeCards(page, settings, connectSettings, {keyPrefix, toolt
     return group;
 }
 
+// The style of the panel: its background, transparency, blur and border.
+// Styles are made on the Styles page.
+export function addPanelStyleCard(page, settings, connectSettings, {elementId, title, tooltip}) {
+    const card = addCardGroup(page, {title: _('Background')});
+    const row = addStyleSelectorRow(card, settings, connectSettings, elementId, {title: ''});
+    bindPanelLabels(settings, connectSettings, [[row, 'title', title], [row, 'tooltip_text', tooltip]]);
+    addIcon(row, 'applications-graphics-symbolic');
+    return {card, row};
+}
+
+// Dynamic Transparency and the style the panel takes while a window touches
+// it. The transparency itself belongs to the styles of the panel.
 export function addTransparencyRows(group, settings, connectSettings, {
     keyPrefix,
+    touchedElementId,
     switchTooltip,
     addAfterSwitch = () => {},
 }) {
-    const enabledKey = `${keyPrefix}transparency-enabled`;
     const dynamicKey = `${keyPrefix}transparency-on-unmaximized`;
     const behaviorKey = `${keyPrefix}transparency-dynamic-behavior`;
-    const mode = () => {
-        if (settings.get_boolean(dynamicKey))
-            return 'dynamic';
-        return settings.get_boolean(enabledKey) ? 'fixed' : 'off';
-    };
-    const modeRow = createStateChoiceRow(settings, connectSettings, {
-        title: _('Mode'),
-        choices: [
-            {value: 'off', label: _('Off')},
-            {value: 'fixed', label: _('Fixed')},
-            {value: 'dynamic', label: _('Dynamic')},
-        ],
-        getValue: mode,
-        setValue: value => {
-            settings.set_boolean(enabledKey, value !== 'off');
-            settings.set_boolean(dynamicKey, value === 'dynamic');
-        },
-        changedKeys: [enabledKey, dynamicKey],
+    const dynamicRow = createSwitchRow(settings, {
+        key: dynamicKey,
+        title: _('Dynamic Transparency'),
     });
-    bindPanelLabels(settings, connectSettings, [[modeRow, 'tooltip_text', switchTooltip]]);
-    group.add(addIcon(modeRow, 'simple-taskbar-transparency-symbolic'));
+    bindPanelLabels(settings, connectSettings, [[dynamicRow, 'tooltip_text', switchTooltip]]);
+    group.add(addIcon(dynamicRow, 'simple-taskbar-transparency-symbolic'));
     addAfterSwitch();
-    const levelRow = addSliderRow(group, settings, {
-        key: `${keyPrefix}transparency-level`,
-        unit: '%',
-        title: _('Level'),
-        lower: 0,
-        upper: 100,
-    }, connectSettings);
-    addIcon(levelRow, 'simple-taskbar-transparency-symbolic');
+    const touchedRow = addStyleSelectorRow(group, settings, connectSettings, touchedElementId, {
+        title: _('Style While a Window Touches'),
+    });
+    touchedRow.tooltip_text = _('Its transparency is used while a window touches the panel');
+    addIcon(touchedRow, 'applications-graphics-symbolic');
     const behaviorRow = addComboRow(group, settings, {
         key: behaviorKey,
-        title: _('Windows That Restore It'),
+        title: _('Windows That Touch It'),
         choices: windowDodgeModeChoices(),
     }, connectSettings);
-    behaviorRow.tooltip_text = _('Windows that bring back the level above when they are near');
+    behaviorRow.tooltip_text = _('Windows that bring in the style above when they are near');
     addIcon(behaviorRow, 'focus-windows-symbolic');
     const distanceRow = addSliderRow(group, settings, {
         key: `${keyPrefix}transparency-dynamic-distance`,
@@ -108,17 +101,8 @@ export function addTransparencyRows(group, settings, connectSettings, {
         lower: 0,
         upper: 200,
     }, connectSettings);
-    distanceRow.tooltip_text = _('How close a window must be to bring back the level above');
+    distanceRow.tooltip_text = _('How close a window must be to bring in the style above');
     addIcon(distanceRow, 'simple-taskbar-side-padding-symbolic');
-    const idleLevelRow = addSliderRow(group, settings, {
-        key: `${keyPrefix}transparency-dynamic-level`,
-        unit: '%',
-        title: _('Level Without Windows'),
-        lower: 0,
-        upper: 100,
-    }, connectSettings);
-    idleLevelRow.tooltip_text = _('Transparency while no matching window is near; 0% is opaque');
-    addIcon(idleLevelRow, 'simple-taskbar-transparency-symbolic');
     const animationRow = addSliderRow(group, settings, {
         key: `${keyPrefix}transparency-dynamic-animation-time`,
         unit: 'ms',
@@ -128,27 +112,24 @@ export function addTransparencyRows(group, settings, connectSettings, {
         curve: 2,
         step: 10,
     }, connectSettings);
-    animationRow.tooltip_text = _('Time taken to change between the two levels');
+    animationRow.tooltip_text = _('Time taken to change between the two styles');
     addIcon(animationRow, 'preferences-system-time-symbolic');
-    const dynamicRows = [behaviorRow, idleLevelRow, animationRow];
+    const dynamicRows = [touchedRow, behaviorRow, animationRow];
     let state = {available: true, blocked: false, blockedText: ''};
     const sync = () => {
         const {available, blocked, blockedText} = state;
-        const current = blocked ? 'off' : mode();
-        setUnavailableReason(modeRow, blocked ? blockedText : '');
-        modeRow.sensitive &&= available;
-        levelRow.visible = current !== 'off';
-        levelRow.sensitive = available;
-        levelRow.title = current === 'dynamic' ? _('Level Near Windows') : _('Level');
+        const dynamic = !blocked && settings.get_boolean(dynamicKey);
+        setUnavailableReason(dynamicRow, blocked ? blockedText : '');
+        dynamicRow.sensitive &&= available;
         for (const row of dynamicRows) {
-            row.visible = current === 'dynamic';
+            row.visible = dynamic;
             row.sensitive = available;
         }
-        distanceRow.visible = current === 'dynamic' &&
+        distanceRow.visible = dynamic &&
             settings.get_string(behaviorKey) !== DODGE_WINDOW_MODE.MAXIMIZED_WINDOWS;
         distanceRow.sensitive = available;
     };
-    for (const key of [enabledKey, dynamicKey, behaviorKey])
+    for (const key of [dynamicKey, behaviorKey])
         connectSettings(settings, `changed::${key}`, sync);
     return {
         sync(available, blocked, blockedText) {
@@ -158,124 +139,47 @@ export function addTransparencyRows(group, settings, connectSettings, {
     };
 }
 
-export function addBackgroundRows(group, settings, connectSettings, {keyPrefix, textColorTooltip}) {
-    const enabledKey = `${keyPrefix}custom-panel-color-enabled`;
-    const gradientKey = `${keyPrefix}custom-panel-gradient-enabled`;
-    const followKey = `${keyPrefix}panel-theme-follow-system`;
-    const themeKey = `${keyPrefix}panel-theme`;
-    const colorKey = `${keyPrefix}custom-panel-color`;
-    const gradientColorKey = `${keyPrefix}custom-panel-gradient-color`;
-    const background = () => {
-        if (!settings.get_boolean(enabledKey))
-            return 'default';
-        return settings.get_boolean(gradientKey) ? 'gradient' : 'color';
-    };
-    const backgroundRow = createStateChoiceRow(settings, connectSettings, {
-        title: _('Fill'),
-        tooltip: _('Use the theme color, one chosen color, or a blend of two colors'),
-        choices: [
-            {value: 'default', label: _('Theme')},
-            {value: 'color', label: _('Color')},
-            {value: 'gradient', label: _('Gradient')},
-        ],
-        getValue: background,
-        setValue: value => {
-            if (value !== 'default' && settings.get_boolean(followKey)) {
-                settings.set_string(themeKey, 'dark');
-                settings.set_boolean(followKey, false);
-            }
-            settings.set_boolean(gradientKey, value === 'gradient');
-            settings.set_boolean(enabledKey, value !== 'default');
-        },
-        changedKeys: [enabledKey, gradientKey],
+export function addGradientExpanderRow(group, settings, connectSettings, {
+    enabledKey,
+    startKey,
+    colorKey,
+    directionKey,
+    title,
+    subtitle,
+    colorTitle,
+    directionTitle,
+}) {
+    const expander = createSwitchExpanderRow(settings, {
+        title,
+        subtitle,
+        getKey: () => enabledKey,
+    }, connectSettings);
+    group.add(expander);
+    const rows = {add: row => expander.add_row(row)};
+    const colorRow = addColorRow(rows, settings, {
+        key: colorKey,
+        title: colorTitle,
+    }, connectSettings);
+    const swapButton = new Gtk.Button({
+        icon_name: 'object-flip-horizontal-symbolic',
+        tooltip_text: _('Swap the background and gradient colors'),
+        valign: Gtk.Align.CENTER,
     });
-    group.add(addIcon(backgroundRow, 'applications-graphics-symbolic'));
-
-    const colorButton = createColorButton(settings, colorKey, _('Color'), connectSettings);
-    const singleColorRow = addIcon(new Adw.ActionRow({title: _('Color'), activatable_widget: colorButton}), 'color-select-symbolic');
-    singleColorRow.add_suffix(colorButton);
-    group.add(singleColorRow);
-
-    const fromButton = createColorButton(settings, colorKey, _('First Color'), connectSettings);
-    const toButton = createColorButton(settings, gradientColorKey, _('Second Color'), connectSettings);
-    const gradientColorsRow = addIcon(new Adw.ActionRow({title: _('Colors')}), 'color-select-symbolic');
-    gradientColorsRow.tooltip_text = _('The gradient blends from the first color to the second');
-    gradientColorsRow.add_suffix(fromButton);
-    gradientColorsRow.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
-    gradientColorsRow.add_suffix(toButton);
-    group.add(gradientColorsRow);
-
-    const directionRow = addToggleChoiceRow(group, settings, {
-        key: `${keyPrefix}custom-panel-gradient-direction`,
-        title: _('Direction'),
+    swapButton.add_css_class('flat');
+    swapButton.connect('clicked', () => {
+        const start = settings.get_string(startKey);
+        settings.set_string(startKey, settings.get_string(colorKey));
+        settings.set_string(colorKey, start);
+    });
+    colorRow.add_suffix(swapButton);
+    addToggleChoiceRow(rows, settings, {
+        key: directionKey,
+        title: directionTitle,
+        subtitle: _('Choose how the gradient flows'),
         choices: [
             {value: 'vertical', label: _('Vertical')},
             {value: 'horizontal', label: _('Horizontal')},
         ],
     }, connectSettings);
-    directionRow.tooltip_text = _('Choose how the gradient flows');
-    addIcon(directionRow, 'object-flip-horizontal-symbolic');
-    const textColorRow = addToggleChoiceRow(group, settings, {
-        key: themeKey,
-        title: _('Text Color'),
-        choices: [
-            {value: 'dark', label: _('White')},
-            {value: 'light', label: _('Black')},
-        ],
-    }, connectSettings);
-    bindPanelLabels(settings, connectSettings, [[textColorRow, 'tooltip_text', textColorTooltip]]);
-    addIcon(textColorRow, 'format-text-bold-symbolic');
-
-    let state = {available: true, blocked: false, blockedText: ''};
-    const sync = () => {
-        const {available, blocked, blockedText} = state;
-        const current = blocked ? 'default' : background();
-        const usable = available && !blocked;
-        setUnavailableReason(backgroundRow, blocked ? blockedText : '');
-        backgroundRow.sensitive &&= available;
-        singleColorRow.visible = current === 'color';
-        gradientColorsRow.visible = current === 'gradient';
-        directionRow.visible = current === 'gradient';
-        textColorRow.visible = current !== 'default';
-        for (const row of [singleColorRow, gradientColorsRow, directionRow, textColorRow])
-            row.sensitive = usable;
-    };
-    for (const key of [enabledKey, gradientKey])
-        connectSettings(settings, `changed::${key}`, sync);
-    return {
-        sync(available, blocked, blockedText) {
-            state = {available, blocked, blockedText};
-            sync();
-        },
-    };
-}
-
-export function addBordersGroup(page, settings, connectSettings, {keyPrefix, tooltip}) {
-    const {group, add} = addCardGroup(page, {title: _('Border')});
-    const followKey = `${keyPrefix}panel-theme-follow-system`;
-    const themeKey = `${keyPrefix}panel-theme`;
-    const labels = [];
-    const rows = {};
-    for (const [theme, key, iconName] of [
-        ['dark', 'panel-border-enabled', 'weather-clear-night-symbolic'],
-        ['light', 'panel-border-light-enabled', 'weather-clear-symbolic'],
-    ]) {
-        const row = createSwitchRow(settings, {key: keyPrefix + key, title: _('Show Border')});
-        labels.push([row, 'tooltip_text', tooltip]);
-        add(addIcon(row, iconName));
-        rows[theme] = row;
-    }
-    bindPanelLabels(settings, connectSettings, labels);
-    const sync = () => {
-        const system = settings.get_boolean(followKey);
-        const theme = settings.get_string(themeKey);
-        rows.dark.visible = system || theme === 'dark';
-        rows.light.visible = system || theme === 'light';
-        rows.dark.title = system ? _('Show Border in Dark Mode') : _('Show Border');
-        rows.light.title = system ? _('Show Border in Light Mode') : _('Show Border');
-    };
-    for (const key of [followKey, themeKey])
-        connectSettings(settings, `changed::${key}`, sync);
-    sync();
-    return group;
+    return expander;
 }

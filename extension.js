@@ -28,10 +28,18 @@ import {SecondaryPanelManager} from './src/secondaryPanel/secondaryPanelManager.
 import {DockPanelManager} from './src/dock/dockPanelManager.js';
 import {NotificationBannerController} from './src/integration/notificationBannerController.js';
 import {WindowEdgeController} from './src/integration/windowEdgeController.js';
+import {NotificationFocusController} from './src/integration/notificationFocusController.js';
+import {WindowAttentionController} from './src/integration/windowAttentionController.js';
 import {QuickSettingsIntegrations} from './src/integration/quickSettingsIntegrations.js';
+import {MenuPopupStyler} from './src/panel/menuPopupStyler.js';
+import {PanelTextStylesheet} from './src/panel/panelTextStylesheet.js';
+import {ShellMenuItemStylesheet} from './src/panel/shellMenuItemStylesheet.js';
+import {POPUP_STYLE_SCOPES} from './src/shared/popupStyleSettings.js';
+import {shellMenusUseLightTheme} from './src/themeUtils.js';
 import {
     ShowDesktopButtonController,
 } from './src/panel/showDesktopButtonController.js';
+import {ShowDesktopState} from './src/taskbar/showDesktopState.js';
 import {
     SwitcherKeybindingRouter,
 } from './src/windowSwitching/switcherKeybindingRouter.js';
@@ -41,6 +49,7 @@ import {
 import {panelIconSizeIsAdaptive, panelTaskbarIconSize} from './src/panel/panelIconSizer.js';
 import {PanelTaskbarCore} from './src/panel/panelTaskbarCore.js';
 import {dynamicTaskbarEnabled, startButtonInPanel} from './src/shared/panelModeSettings.js';
+import {ShowDesktopPeekController} from './src/taskbar/showDesktopPeekController.js';
 import {
     TaskbarOverlayModel,
 } from './src/taskbar/taskbarOverlayModel.js';
@@ -49,6 +58,7 @@ import {
 } from './src/taskbar/windowMinimizeEffectController.js';
 import {OverviewIntegration} from './src/integration/overviewIntegration.js';
 import {AppGridLayout} from './src/integration/appGridLayout.js';
+import {AppGridPinnedApps} from './src/integration/appGridPinnedApps.js';
 import {hidePanelBlur, resetPanelBlur} from './src/integration/blurMyShellRuntime.js';
 import {
     clearInterruptedProfileTransition,
@@ -76,6 +86,11 @@ export default class SimpleTaskbarExtension extends Extension {
             new ExtensionConflictController(this._settings);
         this._extensionConflictController.enable();
         this._overlayModel = new TaskbarOverlayModel();
+        this._windowAttentionController = new WindowAttentionController(
+            this._settings,
+            this.metadata.name
+        );
+        this._windowAttentionController.enable();
         this._favoritesIntegration = new FavoritesIntegration(this._settings);
         this._favoritesIntegration.enable();
         this._notificationBannerController =
@@ -83,6 +98,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._notificationBannerController.enable();
         this._windowEdgeController = new WindowEdgeController(this._settings);
         this._windowEdgeController.enable();
+        this._notificationFocusController = new NotificationFocusController(this._settings);
+        this._notificationFocusController.enable();
         this._windowsXpThemeController = new WindowsXpThemeController(this._settings);
         this._panelModeController = new PanelModeController(this._settings, this._windowsXpThemeController, {
             onDefaultPanelChanged: () => this._queueRebuild(),
@@ -101,9 +118,19 @@ export default class SimpleTaskbarExtension extends Extension {
         this._panelHeight = taskbarPanelHeight(this._settings, iconSize);
         this._overviewIntegration = new OverviewIntegration(
             this._panelHeight,
-            this._settings
+            this._settings,
+            {
+                panelHiddenForOverview: monitorIndex =>
+                    monitorIndex === Main.layoutManager.primaryIndex
+                        ? this._primaryPanelController?.autoHideHiddenForOverview ?? false
+                        : this._secondaryPanelManager?.autoHideHiddenForOverviewAt(monitorIndex) ?? false,
+                dockHiddenForOverview: monitorIndex =>
+                    this._dockPanelManager?.autoHideHiddenForOverviewAt(monitorIndex) ?? false,
+            }
         );
         this._appGridLayout = new AppGridLayout(this._settings);
+        this._appGridPinnedApps = new AppGridPinnedApps(this._settings);
+        this._showDesktopState = new ShowDesktopState();
         this._core = new PanelTaskbarCore({
             extensionDir: this.dir,
             settings: this._applicationSettings,
@@ -111,7 +138,9 @@ export default class SimpleTaskbarExtension extends Extension {
             tracker: this._tracker,
             favorites: this._favorites,
             overlayModel: this._overlayModel,
+            attentionModel: this._windowAttentionController,
             spreadAppWindows: app => this._overviewIntegration.showAppWindows(app),
+            showDesktopState: this._showDesktopState,
             openPreferences: () => this.openPreferences(),
             getMonitor: () => Main.layoutManager.primaryMonitor,
             getPositionActor: () => Main.layoutManager.panelBox,
@@ -127,7 +156,8 @@ export default class SimpleTaskbarExtension extends Extension {
             isPanelMenuOpen: () => this._folderMenuController.menuIsOpen ||
                 this._trayOverflowController.menuIsOpen ||
                 Main.panel.menuManager.activeMenu?.isOpen,
-            isAutoHideHidden: () => this._primaryPanelController.autoHideHidden,
+            isAutoHideHidden: () => this._primaryPanelController.autoHideHidden ||
+                this._primaryPanelController.overviewSlidOut,
             onHoverAnimationReserveChanged: () => this._primaryPanelController.onHoverAnimationReserveChanged(),
             onHoverAnimationExtentsChanged: (before, after) =>
                 this._primaryPanelController.onHoverAnimationExtentsChanged(before, after),
@@ -163,6 +193,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._createShowDesktopButton();
         this._folderMenuController = new FolderMenuController(this._settings);
         this._folderMenuController.enable();
+        this._panelTextStylesheet = new PanelTextStylesheet(this._settings, this.uuid);
+        this._shellMenuItemStylesheet = new ShellMenuItemStylesheet(this._settings, this.uuid);
         this._trayOverflowController = new TrayOverflowController(
             this._settings
         );
@@ -201,6 +233,14 @@ export default class SimpleTaskbarExtension extends Extension {
             Main.panel.statusArea.quickSettings
         );
         this._quickSettingsIntegrations.enable();
+        this._clockMenuStyler = this._createShellMenuStyler(
+            Main.panel.statusArea.dateMenu.menu,
+            POPUP_STYLE_SCOPES.clock
+        );
+        this._systemMenuStyler = this._createShellMenuStyler(
+            Main.panel.statusArea.quickSettings.menu,
+            POPUP_STYLE_SCOPES.system
+        );
         const panelManagerOptions = {
             extensionDir: this.dir,
             settings: this._settings,
@@ -208,8 +248,12 @@ export default class SimpleTaskbarExtension extends Extension {
             tracker: this._tracker,
             favorites: this._favorites,
             overlayModel: this._overlayModel,
+            attentionModel: this._windowAttentionController,
             spreadAppWindows: app =>
                 this._overviewIntegration.showAppWindows(app),
+            toggleDesktop: () => this._core.windowController.toggleDesktop(),
+            showDesktopState: this._showDesktopState,
+            trayOverflowController: this._trayOverflowController,
             openPreferences: () => this.openPreferences(),
         };
         this._secondaryPanelManager = new SecondaryPanelManager(panelManagerOptions);
@@ -223,7 +267,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._gridAltTabController =
             new GridAltTabController(
                 this._settings.mainSettings,
-                this._switcherKeybindings
+                this._switcherKeybindings,
+                this._settings
             );
         this._gridAltTabController.enable();
         this._applyTaskbarAppearance();
@@ -253,6 +298,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._core.taskbarController.enable();
         this._windowMinimizeEffectController.enable();
         this._appGridLayout.enable();
+        this._appGridPinnedApps.enable();
     }
 
     disable() {
@@ -266,6 +312,12 @@ export default class SimpleTaskbarExtension extends Extension {
         }
         this._settings.disconnectObject(this);
         this._applicationSettings.disconnectObject(this);
+        this._core.windowController.setShowDesktopPeek(null);
+        this._showDesktopState.setPeek(null);
+        this._showDesktopPeekController.destroy();
+        this._showDesktopPeekController = null;
+        this._appGridPinnedApps.destroy();
+        this._appGridPinnedApps = null;
         this._appGridLayout.destroy();
         this._appGridLayout = null;
         this._core.taskbarController.disableHoverAnimations();
@@ -286,10 +338,16 @@ export default class SimpleTaskbarExtension extends Extension {
         this._notificationBannerController = null;
         this._windowEdgeController.destroy();
         this._windowEdgeController = null;
+        this._notificationFocusController.destroy();
+        this._notificationFocusController = null;
         this._secondaryPanelManager.destroy();
         this._secondaryPanelManager = null;
         this._dockPanelManager.destroy();
         this._dockPanelManager = null;
+        this._clockMenuStyler.destroy();
+        this._clockMenuStyler = null;
+        this._systemMenuStyler.destroy();
+        this._systemMenuStyler = null;
         this._quickSettingsIntegrations.destroy();
         this._quickSettingsIntegrations = null;
         this._core.destroyInteractionController();
@@ -298,6 +356,10 @@ export default class SimpleTaskbarExtension extends Extension {
         this._trayOverflowController.destroy();
         this._trayOverflowController = null;
         this._folderMenuController.destroy();
+        this._panelTextStylesheet.destroy();
+        this._panelTextStylesheet = null;
+        this._shellMenuItemStylesheet.destroy();
+        this._shellMenuItemStylesheet = null;
         this._folderMenuController = null;
         this._favoritesIntegration.destroy();
         this._favoritesIntegration = null;
@@ -311,8 +373,12 @@ export default class SimpleTaskbarExtension extends Extension {
         this._switcherKeybindings = null;
         this._overlayModel.destroy();
         this._overlayModel = null;
+        this._windowAttentionController.destroy();
+        this._windowAttentionController = null;
         this._showDesktopButtonController.destroy();
         this._showDesktopButtonController = null;
+        this._showDesktopState.destroy();
+        this._showDesktopState = null;
         this._overviewIntegration.destroy();
         this._overviewIntegration = null;
 
@@ -322,6 +388,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appSystem = null;
         this._applicationSettings.destroy();
         this._applicationSettings = null;
+        this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;
     }
@@ -362,7 +429,30 @@ export default class SimpleTaskbarExtension extends Extension {
         prefsWindow.delete(global.get_current_time());
     }
 
+    // The Shell owns the text colours of its menus, so their style follows the
+    // light or dark Shell theme.
+    _createShellMenuStyler(menu, scope) {
+        const styler = new MenuPopupStyler({
+            settings: this._settings,
+            menu,
+            scope,
+            isLight: shellMenusUseLightTheme,
+            getMonitorIndex: () => Main.layoutManager.findIndexForActor(menu.sourceActor),
+        });
+        styler.enable();
+        return styler;
+    }
+
     _createShowDesktopButton() {
+        this._showDesktopPeekController = new ShowDesktopPeekController(this._settings, {
+            getWindows: () => this._core.windowController.getShowDesktopWindows(),
+            isDesktopShown: () => this._core.windowController.isDesktopShown(),
+            isBlocked: () => this._core.isInteractionBlocked(false),
+            hidePreviews: () => this._core.windowPreviews.hide(),
+        });
+        this._showDesktopPeekController.enable();
+        this._core.windowController.setShowDesktopPeek(this._showDesktopPeekController);
+        this._showDesktopState.setPeek(this._showDesktopPeekController);
         this._showDesktopButtonController =
             new ShowDesktopButtonController(
                 this._settings,
@@ -372,7 +462,8 @@ export default class SimpleTaskbarExtension extends Extension {
                     this._showDesktopButton = button;
                     this._core.windowController.setShowDesktopButton(button);
                     this._primaryPanelController.setShowDesktopButton(button);
-                }
+                },
+                hovered => this._showDesktopState.setHovered(this, hovered)
             );
         this._showDesktopButtonController.enable();
         this._showDesktopButton = this._showDesktopButtonController.actor;
@@ -472,7 +563,9 @@ export default class SimpleTaskbarExtension extends Extension {
             this._dockPanelManager.toggleStartMenuAt(x, y);
             return;
         }
-        if (this._secondaryPanelManager.hasPanelAt(x, y)) {
+        // A secondary panel without a visible Start button uses the primary
+        // Start menu, so it must take the primary path unchanged.
+        if (this._secondaryPanelManager.startButtonVisibleAt(x, y)) {
             this._core.startButtonController.closeMenus();
             this._dockPanelManager.closeStartMenus();
             this._secondaryPanelManager.toggleStartMenuAt(x, y);

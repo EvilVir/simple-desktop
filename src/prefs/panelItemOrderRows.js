@@ -4,6 +4,7 @@
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {addCardGroup} from './panelShapeRows.js';
+import {connectRowDragReorder} from './rowDragReorder.js';
 
 export function addItemOrderGroups(page) {
     return new Map([
@@ -17,6 +18,7 @@ export function connectItemMoveButtons(rows, moveItem) {
     for (const [id, controls] of rows) {
         controls.upButton.connect('clicked', () => moveItem(id, -1));
         controls.downButton.connect('clicked', () => moveItem(id, 1));
+        connectRowDragReorder(id, controls, moveItem);
     }
 }
 
@@ -53,7 +55,11 @@ export function syncItemOrderRows(settings, {
         controls.group = group;
         positionOrders.get(position).push(id);
     }
-    for (const [position, group] of groups)
-        group.group.visible = positionOrders.get(position).length > 0;
+    // Groups made of a plain row list, like an expander row's rows, have no
+    // widget of their own to hide.
+    for (const [position, group] of groups) {
+        if (group.group)
+            group.group.visible = positionOrders.get(position).length > 0;
+    }
     return positionOrders;
 }

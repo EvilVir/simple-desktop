@@ -9,6 +9,9 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+    migrateAppFolderPopupHoverAnimation,
+} from '../shared/appFolderPopupSettings.js';
 import {panelApplicationsEnabled} from '../shared/panelApplicationVisibility.js';
 import {taskbarAppLabelsVisible} from '../shared/panelSizing.js';
 import {
@@ -16,6 +19,10 @@ import {
     WINDOW_MINIMIZE_EFFECT,
 } from '../shared/applicationAnimations.js';
 
+import {TaskbarAppFolderModel} from './taskbarAppFolderModel.js';
+import {
+    TaskbarAppFolderPopupController,
+} from './taskbarAppFolderPopupController.js';
 import {TaskbarDragController} from './taskbarDragController.js';
 import {TaskbarAppItemFactory} from './taskbarAppItemFactory.js';
 import {TaskbarAppearanceController} from './taskbarAppearanceController.js';
@@ -27,6 +34,7 @@ import {
     taskbarEntriesLength,
 } from './taskbarLengthModel.js';
 import {TaskbarOverlayController} from './taskbarOverlayController.js';
+import {TaskbarWindowAttentionController} from './taskbarWindowAttention.js';
 import {
     TaskbarItemInteractionController,
 } from './taskbarItemInteractionController.js';
@@ -63,7 +71,9 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
+    highlightTheme,
 } from '../shared/classicHighlightSettings.js';
 import {
     TaskbarPinnedSeparator,
@@ -72,6 +82,9 @@ import {
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
+import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
 
 const STARTUP_SETTLE_DELAY = 750;
@@ -85,6 +98,7 @@ export class TaskbarController {
         tracker,
         favorites,
         overlayModel,
+        attentionModel,
         iconSize,
         panelHeight,
         getInterestingWindows,
@@ -198,6 +212,14 @@ export class TaskbarController {
             this.actor,
             () => this.redisplay()
         );
+        this._appFolderMemberItems = new Set();
+        this._appFolderModel = new TaskbarAppFolderModel({
+            settings: this._settings,
+            favorites: this._favorites,
+            defaultFolderName: _('Folder'),
+            getInterestingWindows: app => this._getInterestingWindows(app),
+            isLightTheme: () => highlightTheme(this.actor) !== HIGHLIGHT_THEME.DARK,
+        });
         this._entryModel = new TaskbarEntryModel({
             settings: this._settings,
             tracker: this._tracker,
@@ -205,15 +227,18 @@ export class TaskbarController {
             getInterestingWindows: app => this._getInterestingWindows(app),
             getLocationEntries: () => this._locationController.getEntries(),
             isSecondary: this._isSecondary,
+            appFolderModel: this._appFolderModel,
         });
         this._appearanceController = new TaskbarAppearanceController({
             settings: this._settings,
             taskbarActor: this.actor,
-            getAppItems: () => this._appButtons.values(),
+            getAppItems: () => this._appItems(),
             getAppLabelWidth: () => this._appLabelWidth,
+            getInterestingWindows: app => this._getInterestingWindows(app),
             getIconSize: () => this._iconSize,
             getPanelHeight: () => this._panelHeight,
             showAppLabels: () => this._showAppLabels(),
+            onGlassGeometry: item => this._attentionController?.syncGeometry(item),
         });
         this._pinnedSeparatorController = new TaskbarPinnedSeparator({
             settings: this._settings,
@@ -226,9 +251,26 @@ export class TaskbarController {
             settings: this._settings,
             overlayModel,
             appButtons: this._appButtons,
+            getAppFolderMemberItems: () => this._appFolderMemberItems,
             getOrderedApplicationItems: () => this.getOrderedApplicationItems(),
             getIconSize: () => this._iconSize,
             appearanceController: this._appearanceController,
+        });
+        this._attentionController = new TaskbarWindowAttentionController({
+            settings: this._settings,
+            attentionModel,
+            getItems: () => this._appItems(),
+            windowsForItem: item => this._windowsForItem(item),
+            getIconSize: () => this._iconSize,
+            appearanceController: this._appearanceController,
+            getOpenFolder: () => this._appFolderPopupController?.openFolderItem ?? null,
+            // A member of a folder popup is drawn above the popup box.
+            onPlaying: (item, playing, jumping = false) => {
+                if (this._appFolderMemberItems?.has(item))
+                    this._appFolderPopupController?.setMemberAttention(item, playing, jumping);
+                else
+                    this._iconHoverAnimationController?.setAttentionPlaying(item, playing);
+            },
         });
         this._dragHoverActivator = new TaskbarDragHoverActivator({
             taskbarActor: this.actor,
@@ -252,10 +294,12 @@ export class TaskbarController {
             ignoreTaskbarLock: this._ignoreTaskbarLock,
             usePinnedAppLaunchers: () => this._usePinnedAppLaunchers(),
             hidePinned: () => this._entryModel.hidePinned(),
+            appFolderModel: this._appFolderModel,
         });
         this._showDesktopController = new TaskbarShowDesktopController({
             settings: this._settings,
             taskbarActor: this.actor,
+            isSecondary: this._isSecondary,
             cancelDrag: () => this._dragController.cancel(),
             dragIsEnabled: item => this._dragIsEnabled(item),
             finishDrag: item => this._dragController.finish(item),
@@ -273,9 +317,12 @@ export class TaskbarController {
             new TaskbarItemInteractionController({
                 settings: this._settings,
                 favorites: this._favorites,
+                appFolderModel: this._appFolderModel,
+                appFoldersEnabled: () => !this._entryModel.hidePinned(),
                 animateClick: item => this._animateClick(item),
                 animatePinnedLaunch: item => this._animatePinnedLaunch(item),
                 closeApp: (app, timestamp) => this.closeApp(app, timestamp),
+                closeAppFolderPopup: () => this.closeAppFolderPopup(),
                 getInterestingWindows: app => this._getInterestingWindows(app),
                 getPreviewController: () => this._getPreviews(),
                 isDragging: () => this.isDragging,
@@ -287,8 +334,20 @@ export class TaskbarController {
                         this._iconHoverAnimationController.dropAnimations();
                 },
                 openNewWindow: app => this._openNewWindow(app),
+                openAppFolderPopupOnHover: (item, interactionItem) =>
+                    this._appFolderPopupController.openOnHover(
+                        item,
+                        interactionItem
+                    ),
+                toggleAppFolderPopup: (item, interactionItem) =>
+                    this.toggleAppFolderPopup(item, interactionItem),
                 windowsForItem: item => this._windowsForItem(item),
             });
+        this._appFolderPopupController = new TaskbarAppFolderPopupController({
+            settings: this._settings,
+            taskbarController: this,
+            getPreviewController: () => this._getPreviews(),
+        });
         this._appItemFactory = new TaskbarAppItemFactory({
             activateItem: item => this.activateItem(item),
             getButtonContentHeight: () => this._buttonContentHeight(),
@@ -319,15 +378,25 @@ export class TaskbarController {
                 this.handleItemMiddleClick(item, shifted),
             handleModifierClick: (item, actionKey) =>
                 this.handleItemModifierClick(item, actionKey),
+            handlePrimaryPress: (item, event) =>
+                this._itemInteractionController.beginPrimaryPress(item, event),
+            handleSecondaryClick: (item, button) =>
+                this.handleItemSecondaryClick(item, button),
             makeDraggable: (item, button, icon, app) =>
                 this._dragController.makeDraggable(item, button, icon, app),
             popupMenu: (item, button) => this.popupItemMenu(item, button),
             queueIconGeometryUpdate: () => this.queueIconGeometryUpdate(),
+            settings: this._settings,
             showAppLabels: () => this._showAppLabels(),
             syncClassicHighlight: item => this._syncClassicHighlight(item),
             syncItemLabel: item => this._syncItemLabel(item),
             syncLauncherIconPosition: item =>
                 this._syncLauncherIconPosition(item),
+            syncThemeColors: item => {
+                this._syncIndicatorColor(item);
+                this._overlayController?.syncProgressBarGeometry(item);
+                this._attentionController?.syncGeometry(item);
+            },
             updateItemGeometry: item => {
                 this._updateGlassGeometry(item);
                 if (this._showAppLabels())
@@ -353,29 +422,70 @@ export class TaskbarController {
                 getEdgeActor: () => this._getHoverAnimationEdgeActor(),
                 raiseOverlays: () => this._getPreviews().raiseOverlays(),
                 getOpenPreview: () => this._getPreviews().getOpenPreview(),
-                onMagnifyFrame: () => this._getPreviews().syncTooltipPosition(),
+                onMagnifyFrame: () => {
+                    this._getPreviews().syncTooltipPosition();
+                    this._getPreviews().syncPreviewPosition();
+                },
+                onCloneAnimated: () => this._getPreviews().followPreviewPosition(),
                 onReserveChanged: () => {
                     this._getPreviews().syncTooltipPosition();
                     this._getPreviews().syncPreviewPosition();
+                    this._getPreviews().syncPreviewReserve();
                     this._onHoverAnimationReserveChanged();
                 },
                 onExtentsChanged: (before, after) =>
                     this._onHoverAnimationExtentsChanged(before, after),
                 onCloneButtonPress: (item, event) =>
-                    dispatchItemButtonPress(event, {
-                        modifierClick: actionKey => this.handleItemModifierClick(item, actionKey),
-                        middleClick: shifted => this.handleItemMiddleClick(item, shifted),
-                        secondaryClick: () => this.popupItemMenu(item),
-                    }),
+                    this._handleCloneButtonPress(item, event),
                 onCloneActivate: item => this.activateItem(item),
-                onCloneScroll: (item, event) => {
-                    const interaction = this._getPanelInteractionController();
-                    if (!interaction)
-                        return Clutter.EVENT_PROPAGATE;
-
-                    return interaction.handleTargetedEvent(item, event);
-                },
+                onCloneScroll: (item, event) => this._handleCloneScroll(item, event),
             });
+    }
+
+    _handleCloneButtonPress(item, event) {
+        return dispatchItemButtonPress(event, {
+            modifierClick: actionKey => this.handleItemModifierClick(item, actionKey),
+            middleClick: shifted => this.handleItemMiddleClick(item, shifted),
+            secondaryClick: () => this.handleItemSecondaryClick(item),
+            primaryPress: pressEvent =>
+                this._itemInteractionController.beginPrimaryPress(item, pressEvent),
+        });
+    }
+
+    _handleCloneScroll(item, event) {
+        const interaction = this._getPanelInteractionController();
+        if (!interaction)
+            return Clutter.EVENT_PROPAGATE;
+
+        return interaction.handleTargetedEvent(item, event);
+    }
+
+    // Input of a copy of the item's icon that a window preview draws above
+    // itself, handled as the item's own.
+    handleItemCopyEvent(item, clone, event) {
+        switch (event.type()) {
+        case Clutter.EventType.BUTTON_PRESS: {
+            const result = this._handleCloneButtonPress(item, event);
+            if (event.get_button() === Clutter.BUTTON_PRIMARY)
+                clone._taskbarPressConsumed = result === Clutter.EVENT_STOP;
+            return result;
+        }
+        case Clutter.EventType.BUTTON_RELEASE:
+            if (event.get_button() !== Clutter.BUTTON_PRIMARY || this.isDragging)
+                return Clutter.EVENT_PROPAGATE;
+
+            if (!clone._taskbarPressConsumed)
+                this.activateItem(item);
+            clone._taskbarPressConsumed = false;
+            return Clutter.EVENT_STOP;
+        case Clutter.EventType.SCROLL:
+            return this._handleCloneScroll(item, event);
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    getHoverAnimationCloneHost() {
+        return this._iconHoverAnimationController?.getCloneHost() ?? null;
     }
 
     get _showDesktopItem() {
@@ -455,6 +565,14 @@ export class TaskbarController {
         this._dragController.removeListener(listener);
     }
 
+    addDragBeginListener(listener) {
+        this._dragController.addBeginListener(listener);
+    }
+
+    removeDragBeginListener(listener) {
+        this._dragController.removeBeginListener(listener);
+    }
+
     isTaskbarItemDraggable(item) {
         return this._dragIsEnabled(item);
     }
@@ -475,10 +593,11 @@ export class TaskbarController {
         this._dragController.finish(item);
     }
 
-    hasOpenMenu() {
-        return this.getItems().some(item =>
-            item._taskbarButton._taskbarMenu?.isOpen
-        );
+    hasOpenMenu(includeFolderPopup = true) {
+        return includeFolderPopup && this._appFolderPopupController.isOpen ||
+            this.getItems().some(item =>
+                item._taskbarButton._taskbarMenu?.isOpen
+            );
     }
 
     get isDragging() {
@@ -496,6 +615,82 @@ export class TaskbarController {
         return false;
     }
 
+    getAppFolderModel() {
+        return this._appFolderModel;
+    }
+
+    toggleAppFolderPopup(item, interactionItem) {
+        this._appFolderPopupController.toggle(item, interactionItem);
+    }
+
+    // The attention of a folder and of the members in its popup changes
+    // as the popup opens and closes.
+    syncAttention() {
+        this._attentionController?.sync();
+    }
+
+    closeAppFolderPopup() {
+        this._appFolderPopupController?.close();
+    }
+
+    makeItemCloneDraggable(item, clone) {
+        return this._dragController.makeCloneDraggable(item, clone);
+    }
+
+    isItemCloneDragging(clone) {
+        return this._dragController.isCloneDragging(clone);
+    }
+
+    releaseItemCloneDraggable(clone, releaseActive = false) {
+        return this._dragController.releaseCloneDraggable(clone, releaseActive);
+    }
+
+    createAppFolderMemberItem(app, folderApp) {
+        this._folderMemberHighlightSettings ??= new HighlightScopeSettings(
+            this._settings, HIGHLIGHT_STYLE_SCOPES.folderPopup);
+        const item = this._createAppButton(
+            app, null, false, false, true, this._folderMemberHighlightSettings);
+        item._taskbarHighlightSettings = this._folderMemberHighlightSettings;
+        item._taskbarAppFolderId = folderApp.folderId;
+        this._appFolderMemberItems.add(item);
+        this.registerAuxiliaryItem(item);
+        this._initializeItemAppearance(item);
+        this._iconHoverAnimationController.syncIconResolution(item);
+        this.syncAppFolderMemberItem(item);
+        app.connectObject('windows-changed', () => {
+            this._getPreviews().windowsChanged(app);
+            this.syncAppFolderMemberItem(item);
+        }, item);
+        return item;
+    }
+
+    syncAppFolderMemberOverlays() {
+        this._overlayController.sync();
+    }
+
+    syncAppFolderMemberHighlight(item) {
+        this._syncClassicHighlight(item);
+    }
+
+    syncAppFolderMemberItem(item, animate = false) {
+        this._syncButtonState(
+            item,
+            this._tracker.focus_app,
+            taskbarFocusWindow(),
+            animate
+        );
+    }
+
+    destroyAppFolderMemberItem(item) {
+        if (!this._appFolderMemberItems.delete(item))
+            return;
+
+        this._dragController.releaseDraggable(item);
+        this.removeAuxiliaryItem(item);
+        item._taskbarApp.disconnectObject(item);
+        item.destroy();
+    }
+
     getItemAtTarget(target) {
         for (const item of [
             ...this._appButtons.values(),
@@ -510,6 +705,13 @@ export class TaskbarController {
     }
 
     enable() {
+        migrateAppFolderPopupHoverAnimation(this._settings);
+        this._appFolderModel.enable();
+        this._appFolderModel.connectObject(
+            'changed',
+            () => this._queueRedisplay(),
+            this
+        );
         this._iconHoverAnimationController.enable();
         this._dragController.enable();
         this._dragHoverActivator.enable();
@@ -540,6 +742,15 @@ export class TaskbarController {
         this._appSignals.clear();
         this._appWindows.clear();
 
+        this._appFolderPopupController.destroy();
+        this._appFolderPopupController = null;
+        for (const item of [...this._appFolderMemberItems])
+            this.destroyAppFolderMemberItem(item);
+        this._appFolderMemberItems = null;
+        this._appFolderModel.disconnectObject(this);
+
+        this._attentionController.destroy();
+        this._attentionController = null;
         this._overlayController.destroy();
         this._overlayController = null;
         this._iconGeometryController.destroy();
@@ -565,6 +776,7 @@ export class TaskbarController {
         this._locationController = null;
         this._iconHoverAnimationController.destroy();
         this._iconHoverAnimationController = null;
+        this._getPreviews().destroyDraggableCopies();
         this._dragController.destroy();
         this._dragController = null;
         this._dragHoverActivator.destroy();
@@ -579,6 +791,8 @@ export class TaskbarController {
         this._appearanceController = null;
         this._entryModel.destroy();
         this._entryModel = null;
+        this._appFolderModel.destroy();
+        this._appFolderModel = null;
         this._locationActor.destroy();
         this._locationActor = null;
         this.actor.destroy();
@@ -589,6 +803,7 @@ export class TaskbarController {
         this._alignmentActor = null;
         this._ignoreTaskbarLock = false;
         this._settings = null;
+        this._folderMemberHighlightSettings = null;
         this._appSystem = null;
         this._tracker = null;
         this._favorites = null;
@@ -643,7 +858,9 @@ export class TaskbarController {
             this._queueRedisplay();
         }, this);
         this._overlayController.enable();
+        this._attentionController.enable();
         global.display.connectObject('notify::focus-window', () => {
+            this._appFolderModel.refreshActivity();
             this.syncButtonStates();
         }, this);
         global.window_manager.connectObject('switch-workspace', () => {
@@ -666,6 +883,7 @@ export class TaskbarController {
                 'hide-pinned-taskbar-apps',
                 'hide-pinned-secondary-monitors',
                 'hide-unpinned-taskbar-apps',
+                'hide-unpinned-secondary-monitors',
             ]) {
                 this._settings.connectObject(
                     `changed::${pinnedKey}`,
@@ -732,7 +950,7 @@ export class TaskbarController {
                     this._resetForGroupingChange();
                     this._queueRedisplay();
                 }
-                for (const item of this._appButtons.values()) {
+                for (const item of this._appItems()) {
                     this._syncItemLabel(item);
                     this._updateGlassGeometry(item);
                 }
@@ -742,6 +960,12 @@ export class TaskbarController {
         for (const key of [
             'group-apps-label-font-size',
             'group-apps-label-font-weight',
+            'group-apps-label-font',
+            'group-apps-label-text-color-enabled',
+            'group-apps-label-text-color-enabled-light',
+            'group-apps-label-text-color',
+            'group-apps-label-text-color-light',
+            'panel-theme',
             'group-apps-label-max-width',
             'group-apps-use-fixed-width',
         ]) {
@@ -765,6 +989,7 @@ export class TaskbarController {
             'running-indicator-position',
             'running-indicator-size',
             'running-indicator-full-length',
+            'running-indicator-offset',
             ...RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
             ...HIGHLIGHT_SIZE_SETTING_KEYS,
             ...HIGHLIGHT_LENGTH_SETTING_KEYS,
@@ -778,7 +1003,7 @@ export class TaskbarController {
         this._settings.connectObject(
             'changed::animate-appicon-hover-animation-type',
             () => {
-                for (const item of this._appButtons.values()) {
+                for (const item of this._appItems()) {
                     this._overlayController.syncProgressBarGeometry(item);
                     this._updateGlassGeometry(item);
                 }
@@ -787,7 +1012,7 @@ export class TaskbarController {
         );
         for (const key of TASKBAR_HIGHLIGHT_SETTING_KEYS) {
             this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appButtons.values())
+                for (const item of this._appItems())
                     this._syncClassicHighlight(item);
             }, this);
         }
@@ -796,7 +1021,7 @@ export class TaskbarController {
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
         ]) {
             this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appButtons.values())
+                for (const item of this._appItems())
                     this._updateIndicatorGeometry(item);
             }, this);
         }
@@ -815,14 +1040,14 @@ export class TaskbarController {
             () => this.applyAppearance(),
             this
         );
-        for (const key of [
+        for (const key of withThemedSiblings([
             'custom-indicator-colors-enabled',
             'match-icon-color',
             'focused-indicator-color',
             'unfocused-indicator-color',
-        ]) {
+        ])) {
             this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appButtons.values()) {
+                for (const item of this._appItems()) {
                     this._syncIndicatorColor(item);
                     this._overlayController.syncProgressBarGeometry(item);
                 }
@@ -833,9 +1058,13 @@ export class TaskbarController {
                 this._syncDragEnabled();
             }, this);
         }
-        this.actor.connectObject('notify::allocation', () => {
-            this.queueIconGeometryUpdate();
-        }, this);
+        this.actor.connectObject(
+            'notify::allocation', () => this.queueIconGeometryUpdate(),
+            'style-changed', () => this._appFolderModel.syncTheme(),
+            this
+        );
+        // The taskbar may have taken the style of its panel before.
+        this._appFolderModel.syncTheme();
     }
 
     setAvailableWidth(width) {
@@ -852,7 +1081,7 @@ export class TaskbarController {
                 item.preparePositionAnimation();
         }
         this._iconSize = iconSize;
-        for (const item of this._appButtons.values()) {
+        for (const item of this._appItems()) {
             this._iconHoverAnimationController.syncIconResolution(item);
             this._overlayController.syncNotificationBadgeGeometry(item);
             this._overlayController.syncProgressBarGeometry(item);
@@ -883,8 +1112,39 @@ export class TaskbarController {
         this._iconHoverAnimationController.dropAnimations();
     }
 
+    setHoverAnimationPopupLock(item, contains, popup) {
+        this._iconHoverAnimationController.setPopupLock(item, contains, popup);
+    }
+
+    setHoverAnimationPreviewLock(item, contains) {
+        const controller = this._iconHoverAnimationController;
+        if (!controller)
+            return;
+
+        if (contains)
+            controller.setPreviewLock(item, contains);
+        else
+            controller.clearPreviewLock();
+    }
+
+    clearHoverAnimationPopupLock() {
+        this._iconHoverAnimationController.clearPopupLock();
+    }
+
+    syncHoverAnimationPopupLock() {
+        this._iconHoverAnimationController.syncPopupLock();
+    }
+
+    getHoverAnimationIconRect(item) {
+        return this._iconHoverAnimationController.getIconRect(item);
+    }
+
     getHoverAnimationOutwardReserve() {
         return this._iconHoverAnimationController.getOutwardReserve();
+    }
+
+    getHoverAnimationEnlargedIconRect(item) {
+        return this._iconHoverAnimationController.getEnlargedIconRect(item);
     }
 
     getHoverAnimationTooltipRect(item, includeHighlight) {
@@ -988,7 +1248,7 @@ export class TaskbarController {
 
     setPanelHeight(panelHeight) {
         this._panelHeight = panelHeight;
-        for (const item of this._appButtons.values()) {
+        for (const item of this._appItems()) {
             item._taskbarButtonContent.set_height(
                 this._buttonContentHeight()
             );
@@ -1020,7 +1280,7 @@ export class TaskbarController {
         this._locationActor.y_expand = this.actor.y_expand;
         this._locationActor.set_style('spacing: 0;');
         this._pinnedSeparatorController.syncGeometry();
-        for (const item of this._appButtons.values()) {
+        for (const item of this._appItems()) {
             this._syncIndicatorVisibility(item);
             this._syncItemLabel(item);
             this._overlayController.syncNotificationBadgeGeometry(item);
@@ -1078,18 +1338,38 @@ export class TaskbarController {
     }
 
     activateItem(item, interactionItem = item) {
-        return this._itemInteractionController.activate(
+        return this._closeAppFolderPopupAfter(
             item,
-            interactionItem
+            this._itemInteractionController.activate(item, interactionItem)
         );
     }
 
     handleItemModifierClick(item, actionKey) {
-        return this._itemInteractionController.modifierClick(item, actionKey);
+        return this._closeAppFolderPopupAfter(
+            item,
+            this._itemInteractionController.modifierClick(item, actionKey)
+        );
     }
 
     handleItemMiddleClick(item, shifted = false) {
-        return this._itemInteractionController.middleClick(item, shifted);
+        return this._closeAppFolderPopupAfter(
+            item,
+            this._itemInteractionController.middleClick(item, shifted)
+        );
+    }
+
+    _closeAppFolderPopupAfter(item, keepOpen) {
+        if (item._taskbarAppFolderId && !keepOpen)
+            this._appFolderPopupController.close();
+        return keepOpen;
+    }
+
+    _appItems() {
+        return [...this._appButtons.values(), ...this._appFolderMemberItems];
+    }
+
+    handleItemSecondaryClick(item, button = item._taskbarButton) {
+        this._itemInteractionController.secondaryClick(item, button);
     }
 
     popupItemMenu(item, button = item._taskbarButton) {
@@ -1097,6 +1377,14 @@ export class TaskbarController {
     }
 
     handleItemHover(item, hovering, styleItem = item, retainForPreview = true) {
+        if (hovering && this._appFolderPopupController.isOpen &&
+            !this._appFolderPopupController.isHoverOpened &&
+            !item._taskbarAppFolderId) {
+            if (item._taskbarApp._simpleTaskbarAppFolder)
+                styleItem.add_style_pseudo_class('hover');
+            return;
+        }
+
         this._itemInteractionController.hover(
             item,
             hovering,
@@ -1386,6 +1674,8 @@ export class TaskbarController {
         const focusedWindow = taskbarFocusWindow();
         for (const item of this._appButtons.values())
             this._syncButtonState(item, focusedApp, focusedWindow, animate, force);
+        for (const item of this._appFolderMemberItems)
+            this._syncButtonState(item, focusedApp, focusedWindow, animate, force);
     }
 
     _syncButtonState(item, focusedApp, focusedWindow, animate, force = false) {
@@ -1394,15 +1684,17 @@ export class TaskbarController {
         const button = item._taskbarButton;
         const isLauncher = item._taskbarIsLauncher;
         const isLocation = app._simpleTaskbarLocation;
-        const windowCount = isLauncher || isLocation
-            ? 0
-            : this._windowsForItem(item).length;
-        const running = !isLauncher && !isLocation && (window
+        const isAppFolder = Boolean(app._simpleTaskbarAppFolder);
+        const countsWindows = (!isLauncher || isAppFolder) && !isLocation;
+        const windowCount = countsWindows
+            ? this._windowsForItem(item).length
+            : 0;
+        const running = countsWindows && (window
             ? windowCount > 0
             : app.state === Shell.AppState.RUNNING && windowCount > 0);
-        const hasFocus = !isLauncher && !isLocation && (window
+        const hasFocus = countsWindows && (window
             ? window === focusedWindow
-            : app === focusedApp &&
+            : (app === focusedApp || isAppFolder) &&
                 this._getInterestingWindows(app).includes(focusedWindow));
         const focused = hasFocus && !this._startMenuOpen;
         const focusHighlight = focused &&
@@ -1414,19 +1706,24 @@ export class TaskbarController {
             `dash-item-container simple-taskbar-app-item` +
             `${isLauncher ? ' simple-taskbar-app-launcher' : ''}` +
             `${running ? ' running' : ''}` +
-            `${!isLauncher && !window && windowCount > 1
+            `${countsWindows && !window && windowCount > 1
                 ? ' multiple-windows'
                 : ''}` +
             `${focusHighlight ? ' focused' : ''}`
         );
         item._taskbarFocused = focused;
         item._taskbarRunning = running;
+        this._attentionController.syncItem(item);
         item._taskbarWindowCount = Math.min(
             windowCount,
             MAX_RUNNING_INDICATORS
         );
         setStylePseudoClass(button, 'selected', focused);
-        const stateKey = `${focused}|${running}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}`;
+        const appFolderKey = isAppFolder
+            ? `${app.get_name()}|${app.getMemberIds().join(',')}|` +
+                `${this._appearanceController.indicatorColors(item)?.join(',') ?? ''}`
+            : '';
+        const stateKey = `${focused}|${running}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}|${appFolderKey}`;
         if (!force && item._taskbarStateKey === stateKey)
             return;
 
@@ -1500,8 +1797,11 @@ export class TaskbarController {
         );
     }
 
-    acceptDrop(source, _actor, _x, _y, _time) {
-        return this._dragController.acceptDrop(source);
+    acceptDrop(source, _actor, x, y, _time) {
+        return this._dragController.acceptDrop(
+            source,
+            panelIsVertical(this._settings) ? y : x
+        );
     }
 
     acceptTaskbarItemDrop(item, source = null) {
@@ -1574,8 +1874,10 @@ export class TaskbarController {
         this._getPreviews().hide();
         if (suppressAnimations)
             this._shownInitially = false;
+        this._appFolderModel.refreshActivity();
         for (const item of this.getItems()) {
-            if (item._taskbarApp && item._taskbarApp._simpleTaskbarLocation)
+            if (item._taskbarApp && (item._taskbarApp._simpleTaskbarLocation ||
+                item._taskbarApp._simpleTaskbarAppFolder))
                 continue;
             item._taskbarButton._taskbarMenu?.syncWindowScope();
         }
@@ -1703,7 +2005,9 @@ export class TaskbarController {
         const combinedAppIds = combinedAppsForLength({
             appIds: apps.map(app => app.get_id()),
             availableLength: this._availableWidth,
-            getWindowCount: index => this._getInterestingWindows(apps[index]).length,
+            getWindowCount: index => apps[index]._simpleTaskbarAppFolder
+                ? 0
+                : this._getInterestingWindows(apps[index]).length,
             measureCombinedApps: appIds => this._entriesWidth([
                 ...this._entryModel.uncombinedEntries(apps, launcherCount, appIds),
                 ...locationEntries,
@@ -1751,14 +2055,16 @@ export class TaskbarController {
         window = null,
         isLauncher = false,
         isCombined = false,
-        isPinnedPrimary = false
+        isPinnedPrimary = false,
+        highlightSettings = undefined
     ) {
         return this._appItemFactory.create(
             app,
             window,
             isLauncher,
             isCombined,
-            isPinnedPrimary
+            isPinnedPrimary,
+            highlightSettings
         );
     }
 
@@ -1983,7 +2289,7 @@ export class TaskbarController {
     }
 
     _syncLabelSettings() {
-        for (const item of this._appButtons.values())
+        for (const item of this._appItems())
             this._syncItemLabel(item);
 
         const {combinationChanged, labelWidthChanged} =

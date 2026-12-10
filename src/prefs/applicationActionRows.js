@@ -6,9 +6,11 @@ import Adw from 'gi://Adw';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {CLICK_ACTION, HOVER_ACTION, normalizeLegacyMiddleClickAction} from '../shared/interactionActions.js';
-import {addCardGroup, addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
+import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addComboRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {popupPlaceId} from '../shared/stylePlaces.js';
 import {setUnavailableReason} from './availabilityNotices.js';
 
 function clickActionLabels() {
@@ -23,6 +25,7 @@ function clickActionLabels() {
         [CLICK_ACTION.LAUNCH]: _('Launch New Instance'),
         [CLICK_ACTION.MINIMIZE]: _('Minimize Window'),
         [CLICK_ACTION.QUIT]: _('Quit'),
+        [CLICK_ACTION.KILL_PROCESS]: _('Kill process'),
     };
 }
 
@@ -41,6 +44,7 @@ function getApplicationClickActionChoices() {
         CLICK_ACTION.TOGGLE_WINDOWS,
         CLICK_ACTION.RAISE_WINDOWS,
         CLICK_ACTION.LAUNCH,
+        CLICK_ACTION.KILL_PROCESS,
     ]);
 }
 
@@ -55,6 +59,7 @@ function getClickActionOptionChoices() {
         CLICK_ACTION.TOGGLE_CYCLE,
         CLICK_ACTION.TOGGLE_SPREAD,
         CLICK_ACTION.QUIT,
+        CLICK_ACTION.KILL_PROCESS,
     ]);
 }
 
@@ -63,12 +68,12 @@ function clickActionRows() {
         {
             key: 'shift-click-action',
             title: _('Shift+Click Action'),
-            tooltip: _('Choose what happens when Shift+Clicking an application'),
+            tooltip: _('Choose what happens when Shift+Clicking an application. On a folder it applies to each of its running applications.'),
         },
         {
             key: 'ctrl-click-action',
             title: _('Ctrl+Click Action'),
-            tooltip: _('Choose what happens when Ctrl+Clicking an application'),
+            tooltip: _('Choose what happens when Ctrl+Clicking an application. On a folder it applies to each of its running applications.'),
         },
         {
             key: 'middle-click-action',
@@ -78,7 +83,7 @@ function clickActionRows() {
         {
             key: 'shift-middle-click-action',
             title: _('Shift+Middle-Click Action'),
-            tooltip: _('Choose what happens when Shift+Middle-Clicking an application'),
+            tooltip: _('Choose what happens when Shift+Middle-Clicking an application. On a folder it applies to each of its running applications.'),
         },
     ];
 }
@@ -131,10 +136,91 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         addIcon(row, 'preferences-system-time-symbolic');
     }
     addCardSwitch(rows, settings, {
+        key: 'window-preview-enhanced-style',
+        title: _('Enhanced'),
+        tooltip: _('Use a more spacious style for the preview box'),
+        iconName: 'view-dual-symbolic',
+    });
+    const offsetExpander = addCardSwitchExpander(rows, settings, {
+        key: 'window-preview-offset-enabled',
+        title: _('Custom Preview Distance'),
+        tooltip: _('Measure the distance of the preview from the icon'),
+        iconName: 'object-flip-vertical-symbolic',
+    }, connectSettings);
+    addSliderRow(
+        {add: row => offsetExpander.add_row(addIcon(row, 'object-flip-vertical-symbolic'))},
+        settings,
+        {
+            key: 'window-preview-offset',
+            unit: 'px',
+            title: _('Distance From Icon'),
+            subtitle: _('Negative values tuck the preview under the icons'),
+            lower: -64,
+            upper: 64,
+        },
+        connectSettings
+    );
+    const paddingRow = addSliderRow(rows, settings, {
+        key: 'window-preview-padding',
+        title: _('Padding'),
+        subtitle: _('Space between the edge of the box and the previews'),
+        lower: -1,
+        upper: 40,
+        unit: 'px',
+        format: value => value < 0 ? _('Default') : `${value} px`,
+    }, connectSettings);
+    addIcon(paddingRow, 'simple-taskbar-side-padding-symbolic');
+    const spacingRow = addSliderRow(rows, settings, {
+        key: 'window-preview-spacing',
+        title: _('Spacing'),
+        subtitle: _('Space between the previews'),
+        lower: -1,
+        upper: 40,
+        unit: 'px',
+        format: value => value < 0 ? _('Default') : `${value} px`,
+    }, connectSettings);
+    addIcon(spacingRow, 'simple-taskbar-item-spacing-symbolic');
+    addCardSwitch(rows, settings, {
         key: 'preview-middle-click-close',
         title: _('Middle-Click Closes the Window'),
         tooltip: _('Close a window by middle-clicking its preview'),
         iconName: 'window-close-symbolic',
+    });
+    addCardSwitch(rows, settings, {
+        key: 'window-preview-media-controls-enabled',
+        title: _('Media Controls'),
+        tooltip: _('Show playback controls and volume under previews of apps that play media'),
+        iconName: 'media-playback-start-symbolic',
+    });
+    const animationRow = addComboRow(rows, settings, {
+        key: 'window-preview-animation',
+        title: _('Open and Close Animation'),
+        choices: [
+            {value: 'default', label: _('Default')},
+            {value: 'none', label: _('None')},
+            {value: 'fade', label: _('Fade')},
+            {value: 'zoom', label: _('Zoom')},
+            {value: 'slide', label: _('Slide')},
+            {value: 'pop', label: _('Pop')},
+        ],
+    }, connectSettings);
+    animationRow.tooltip_text = _('Animation used when the window preview opens and closes');
+    addIcon(animationRow, 'media-playback-start-symbolic');
+    const animationDurationRow = addSliderRow(rows, settings, {
+        key: 'window-preview-animation-duration',
+        title: _('Animation Duration'),
+        subtitle: _('How long the window preview takes to open and close'),
+        lower: 0,
+        upper: 1000,
+        step: 10,
+        unit: 'ms',
+    }, connectSettings);
+    addIcon(animationDurationRow, 'preferences-system-time-symbolic');
+    addStyleSelectorRow(rows, settings, connectSettings, popupPlaceId('preview'), {
+        title: _('Preview Style'),
+    });
+    addStyleSelectorRow(rows, settings, connectSettings, 'previewHighlight', {
+        title: _('Preview Highlight Style'),
     });
     addCardSwitch(rows, settings, {
         key: 'peek-mode',
@@ -168,11 +254,13 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         options.visible = settings.get_string('application-hover-action') === HOVER_ACTION.SHOW_PREVIEWS;
         if (!options.visible)
             options.expanded = false;
+        const animation = settings.get_string('window-preview-animation');
+        animationDurationRow.visible = !['default', 'none'].includes(animation);
         const peeking = settings.get_boolean('peek-mode');
         peekDelay.visible = peeking;
         opacity.visible = peeking;
     };
-    for (const key of ['application-hover-action', 'peek-mode'])
+    for (const key of ['application-hover-action', 'peek-mode', 'window-preview-animation'])
         connectSettings(settings, `changed::${key}`, sync);
     sync();
 }

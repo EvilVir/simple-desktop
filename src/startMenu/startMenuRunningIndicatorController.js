@@ -6,6 +6,7 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {RunningIndicator} from '../taskbar/runningIndicator.js';
 
 const INDICATOR_GAP = 2;
@@ -87,12 +88,14 @@ class StartMenuIconStack extends St.Widget {
 });
 
 export class StartMenuRunningIndicatorController {
-    constructor(settings, getInterestingWindows) {
+    constructor(settings, getInterestingWindows, usesLightTheme) {
         this._settings = settings;
         this._getInterestingWindows = getInterestingWindows;
+        this._usesLightTheme = usesLightTheme;
+        this._light = false;
         this._indicators = new Map();
 
-        for (const key of [
+        for (const key of withThemedSiblings([
             'start-menu-running-indicators',
             'running-indicator-style',
             'running-indicator-position',
@@ -102,7 +105,7 @@ export class StartMenuRunningIndicatorController {
             'windows-xp-theme-enabled',
             'isolate-workspaces',
             'isolate-monitors',
-        ]) {
+        ])) {
             this._settings.connectObject(
                 `changed::${key}`,
                 () => this.sync(),
@@ -147,6 +150,16 @@ export class StartMenuRunningIndicatorController {
             this._syncIndicator(indicator, app);
     }
 
+    // The indicators take the custom colors of the theme of the menu.
+    syncTheme() {
+        const light = this._usesLightTheme();
+        if (light === this._light)
+            return;
+
+        this._light = light;
+        this.sync();
+    }
+
     destroy() {
         this._settings.disconnectObject(this);
         global.window_manager.disconnectObject(this);
@@ -156,6 +169,7 @@ export class StartMenuRunningIndicatorController {
         this._indicators.clear();
         this._indicators = null;
         this._getInterestingWindows = null;
+        this._usesLightTheme = null;
         this._settings = null;
     }
 
@@ -186,9 +200,9 @@ export class StartMenuRunningIndicatorController {
             count: windows.length,
             focused: false,
             color: this._settings.get_boolean(
-                'custom-indicator-colors-enabled'
+                themedKey('custom-indicator-colors-enabled', this._light)
             )
-                ? this._settings.get_string('unfocused-indicator-color')
+                ? this._settings.get_string(themedKey('unfocused-indicator-color', this._light))
                 : null,
         });
     }

@@ -5,7 +5,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {DOCK_AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
 import {createSwitchRow} from './preferencesWidgets.js';
-import {addCardGroup, addIcon} from './panelShapeRows.js';
+import {addCardGroup, addCardSwitch, addIcon} from './panelShapeRows.js';
 import {addWindowDodgeGroup} from './windowDodgeGroup.js';
 import {DOCK_FLOATING_KEYS, dockFloatingEnabled} from '../shared/panelModeSettings.js';
 
@@ -62,6 +62,20 @@ export function addDockBehaviorGroup({visibilityPage, behaviorPage, settings, co
         }
     );
 
+    const overview = addCardGroup(behaviorPage, {title: _('Overview')});
+    addCardSwitch(overview, settings, {
+        key: 'dock-show-in-overview',
+        title: _('Show in Overview'),
+        tooltip: _('When off, the Dock slides to its screen edge while the Overview is open'),
+        iconName: 'view-grid-symbolic',
+    });
+    addCardSwitch(overview, settings, {
+        key: 'dock-show-in-app-grid',
+        title: _('Show in Apps Grid'),
+        tooltip: _('When off, the Dock slides to its screen edge while the Apps Grid is open'),
+        iconName: 'view-app-grid-symbolic',
+    });
+
     const monitors = addCardGroup(behaviorPage, {title: _('Monitors')});
     const multiMonitorSwitch = createSwitchRow(settings, {
         key: 'dock-multi-monitor-panels',
@@ -71,7 +85,9 @@ export function addDockBehaviorGroup({visibilityPage, behaviorPage, settings, co
     monitors.add(addIcon(multiMonitorSwitch, 'video-joined-displays-symbolic'));
 
     const syncAvailability = () => {
-        monitors.group.sensitive = dockAvailable();
+        const available = dockAvailable();
+        for (const card of [overview, monitors])
+            card.group.sensitive = available;
     };
     for (const key of [
         'dock-mode',

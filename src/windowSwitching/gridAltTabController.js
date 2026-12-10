@@ -27,8 +27,11 @@ function switchActionSet(customAction, systemActions) {
 }
 
 export class GridAltTabController {
-    constructor(settings, switcherKeybindings) {
+    // The style of the switcher comes from named styles, which only the
+    // routed settings answer, while key bindings need the plain settings.
+    constructor(settings, switcherKeybindings, styleSettings) {
         this._settings = settings;
+        this._styleSettings = styleSettings;
         this._switcherKeybindings = switcherKeybindings;
         this._settingChangedId = 0;
         this._forwardAction = Meta.KeyBindingAction.NONE;
@@ -42,6 +45,15 @@ export class GridAltTabController {
             'changed::grid-alt-tab-enabled',
             () => this._sync()
         );
+        this._settings.connectObject(
+            `changed::${FORWARD_BINDING}`, () => this._sync(),
+            `changed::${BACKWARD_BINDING}`, () => this._sync(),
+            this
+        );
+        this._switcherKeybindings.connectSwitcherBindingsChanged(
+            () => this._sync(),
+            this
+        );
         this._sync();
     }
 
@@ -50,11 +62,14 @@ export class GridAltTabController {
             this._settings.disconnect(this._settingChangedId);
             this._settingChangedId = 0;
         }
+        this._settings.disconnectObject(this);
+        this._switcherKeybindings.disconnectSwitcherBindingsChanged(this);
         this._closePopup();
         this._disableBindings();
         this._systemHandler = null;
         this._switcherKeybindings = null;
         this._settings = null;
+        this._styleSettings = null;
     }
 
     _sync() {
@@ -67,28 +82,32 @@ export class GridAltTabController {
 
     _enableBindings() {
         this._switcherKeybindings.setGridHandler(this._systemHandler);
-        if (this._forwardAction !== Meta.KeyBindingAction.NONE)
-            return;
+        this._removeRegisteredBindings();
+        const forward = this._switcherKeybindings.uncoveredAccelerators(
+            this._settings.get_strv(FORWARD_BINDING), false);
+        const backward = this._switcherKeybindings.uncoveredAccelerators(
+            this._settings.get_strv(BACKWARD_BINDING), true);
 
-        this._forwardAction = Main.wm.addKeybinding(
+        this._forwardAction = this._switcherKeybindings.addKeybinding(
             FORWARD_BINDING,
             this._settings,
+            forward,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL,
             this._startSwitcher.bind(this, false)
         );
-        this._backwardAction = Main.wm.addKeybinding(
+        this._backwardAction = this._switcherKeybindings.addKeybinding(
             BACKWARD_BINDING,
             this._settings,
+            backward,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL,
             this._startSwitcher.bind(this, true)
         );
 
-        if (this._forwardAction === Meta.KeyBindingAction.NONE ||
-            this._backwardAction === Meta.KeyBindingAction.NONE) {
+        if ((forward.length > 0 && this._forwardAction === Meta.KeyBindingAction.NONE) ||
+            (backward.length > 0 && this._backwardAction === Meta.KeyBindingAction.NONE))
             this._removeRegisteredBindings();
-        }
     }
 
     _disableBindings() {
@@ -126,7 +145,8 @@ export class GridAltTabController {
                 forward: switchActionSet(this._forwardAction, SYSTEM_FORWARD_ACTIONS),
                 backward: switchActionSet(this._backwardAction, SYSTEM_BACKWARD_ACTIONS),
             },
-            windows[0] === this._getFocusedWindow()
+            windows[0] === this._getFocusedWindow(),
+            this._styleSettings
         );
         this._popup = popup;
         popup.connect('destroy', () => {

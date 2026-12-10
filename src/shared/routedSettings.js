@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {StyleKeyBackend} from './styleKeyBackend.js';
+import {migrateThemedValues} from './themedKeys.js';
+
 const SETTINGS_ROUTES = Object.freeze([
     {schema: 'dock', prefix: 'dock-', keys: ['active-dock-axis', 'blur-my-shell-dock-mode']},
     {schema: 'default-panel', prefix: 'default-panel-', keys: []},
@@ -23,16 +26,20 @@ export function createRoutedSettings(mainSettings, legacySettings) {
         ...route,
         settings: mainSettings.get_child(route.schema),
     }));
-    const routedSettings = new RoutedSettings(mainSettings, routes);
+    const styleKeys = new StyleKeyBackend();
+    const routedSettings = new RoutedSettings(mainSettings, routes, styleKeys);
+    styleKeys.attach(routedSettings);
     moveLegacyValues(legacySettings, routedSettings);
+    migrateThemedValues(routedSettings);
     return routedSettings;
 }
 
 class RoutedSettings {
-    constructor(mainSettings, routes) {
+    constructor(mainSettings, routes, styleKeys) {
         this.mainSettings = mainSettings;
         this._routes = routes;
-        this._allSettings = [mainSettings, ...routes.map(route => route.settings)];
+        this._styleKeys = styleKeys;
+        this._allSettings = [mainSettings, ...routes.map(route => route.settings), styleKeys];
         this._connections = new Map();
         this._nextConnectionId = 1;
         this.settings_schema = {
@@ -43,11 +50,19 @@ class RoutedSettings {
         };
     }
 
+    destroy() {
+        this._styleKeys.destroy();
+    }
+
     get schema_id() {
         return this.mainSettings.schema_id;
     }
 
+    // The keys of the style places come from the named styles.
     _target(key) {
+        if (this._styleKeys.has(key))
+            return this._styleKeys;
+
         const route = this._routes.find(candidate =>
             key.startsWith(candidate.prefix) || candidate.keys.includes(key));
         return route ? route.settings : this.mainSettings;
@@ -71,6 +86,10 @@ class RoutedSettings {
         return this._target(key).get_int(key);
     }
 
+    get_double(key) {
+        return this._target(key).get_double(key);
+    }
+
     get_strv(key) {
         return this._target(key).get_strv(key);
     }
@@ -89,6 +108,10 @@ class RoutedSettings {
 
     set_boolean(key, value) {
         return this._target(key).set_boolean(key, value);
+    }
+
+    set_double(key, value) {
+        return this._target(key).set_double(key, value);
     }
 
     set_string(key, value) {

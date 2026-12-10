@@ -35,6 +35,7 @@ import {panelButtonHoverInset} from '../shared/panelSizing.js';
 import {PanelButtonCornerRadiusController} from '../panel/panelButtonCornerRadiusController.js';
 import {PanelButtonHighlightLayer} from '../panel/panelButtonHighlightLayer.js';
 import {constrainTaskbarSize, fitTaskbarToAvailableLength} from '../panel/panelLayout.js';
+import {panelNativeBlurEnabled} from '../panel/panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from '../panel/panelSettingsSignals.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
@@ -260,8 +261,9 @@ export class DockController {
 
     syncTheme() {
         const dockFloating = this._isShorterThanEdge();
-        const dockBlurActive = dockBlurIsActive(this._actor);
-        const panelBlurActive = panelBlurIsActive(this._actor);
+        const nativeBlurActive = panelNativeBlurEnabled(this._settings);
+        const dockBlurActive = !nativeBlurActive && dockBlurIsActive(this._actor);
+        const panelBlurActive = !nativeBlurActive && panelBlurIsActive(this._actor);
         const cornerRadius = this._cornerRadius();
         const cornerRadiusStyle = dockFloating
             ? `border-radius: ${cornerRadius}px;`

@@ -117,6 +117,9 @@ export class QuickSettingsXpIconController {
     }
 
     _startTracking() {
+        // Destroying the box destroys the indicators, and their icons, before
+        // emitting child-removed. Stop first, while the icons are still alive.
+        this._indicatorBox.connectObject('destroy', () => this._stopTracking(), this);
         this._childAddedId = this._indicatorBox.connect(
             'child-added',
             () => this._syncIndicators()
@@ -129,6 +132,7 @@ export class QuickSettingsXpIconController {
     }
 
     _stopTracking() {
+        this._indicatorBox.disconnectObject(this);
         if (this._childAddedId)
             this._indicatorBox.disconnect(this._childAddedId);
         if (this._childRemovedId)
@@ -145,10 +149,15 @@ export class QuickSettingsXpIconController {
     }
 
     _syncMode() {
-        if (this._settings.get_boolean('windows-xp-theme-enabled'))
-            this._startTracking();
-        else
+        // The theme change also rebuilds the extension, so this can run again
+        // after enable() already started tracking; starting twice would leak
+        // the first pair of indicator handlers.
+        if (this._settings.get_boolean('windows-xp-theme-enabled')) {
+            if (!this._childAddedId)
+                this._startTracking();
+        } else {
             this._stopTracking();
+        }
     }
 
     _syncIndicators() {

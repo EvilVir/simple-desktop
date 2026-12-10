@@ -7,15 +7,32 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
-    customClassicHighlightColorStyle,
+    HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    HIGHLIGHT_SCOPE_SETTING_KEYS,
+    HIGHLIGHT_STATE_SETTING_KEYS,
+    classicFocusStrength,
+    customClassicHighlight,
+    customGlassHighlight,
+    customHighlightShown,
+    highlightFades,
+    highlightLayerOpacity,
+    highlightTheme,
+    setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
+import {HighlightBlur} from './highlightBlur.js';
+import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLayerFade.js';
+import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
+import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
-import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 
 const HOVER_PSEUDO_CLASSES = ['hover', 'focus'];
 const OPEN_PSEUDO_CLASSES = ['active', 'checked'];
@@ -25,10 +42,17 @@ const WATCHED_KEYS = [
     'taskbar-highlight-style',
     CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.hoverColor,
+    CLASSIC_HIGHLIGHT_SETTINGS.pressedColor,
     CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
     CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
     CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
+    CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity,
+    CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity,
+    CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity,
+    ...withThemedSiblings(HIGHLIGHT_APPEARANCE_SETTING_KEYS),
+    ...HIGHLIGHT_STATE_SETTING_KEYS,
+    ...HIGHLIGHT_SCOPE_SETTING_KEYS,
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
 ];
 
@@ -40,6 +64,23 @@ function findStyledDescendant(actor, styleClass) {
         if (descendant)
             return descendant;
     }
+    return null;
+}
+
+// The scope whose highlight override a panel button uses, or null for the
+// application icon highlight.
+function buttonHighlightScope(button) {
+    const actors = [button, ...button.get_children()];
+    const hasClass = styleClass => actors.some(actor => actor.has_style_class_name?.(styleClass));
+    const quickSettings = Main.panel.statusArea.quickSettings;
+    if (hasClass('clock-display'))
+        return HIGHLIGHT_STYLE_SCOPES.clock;
+    if (quickSettings && actors.some(actor => actor === quickSettings || actor === quickSettings.container))
+        return HIGHLIGHT_STYLE_SCOPES.system;
+    if (hasClass('simple-taskbar-tray-overflow'))
+        return HIGHLIGHT_STYLE_SCOPES.tray;
+    if (hasClass('simple-taskbar-folder-menu-button'))
+        return HIGHLIGHT_STYLE_SCOPES.folderMenu;
     return null;
 }
 
@@ -61,11 +102,19 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._getIconSize = getIconSize;
         this._entries = new Map();
         this._relayoutLaterId = 0;
+        this._theme = null;
         for (const key of WATCHED_KEYS)
             this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
+        this.connect('style-changed', () => {
+            if (this._settings && this._theme !== highlightTheme(this))
+                this.sync();
+        });
+        // A destroy() override is skipped when the shell destroys the panel
+        // from C at shutdown, so clean up from the destroy signal instead.
+        this.connect('destroy', () => this._onDestroy());
     }
 
-    destroy() {
+    _onDestroy() {
         if (this._relayoutLaterId) {
             global.compositor.get_laters().remove(this._relayoutLaterId);
             this._relayoutLaterId = 0;
@@ -77,7 +126,6 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._boxes = null;
         this._getPanelHeight = null;
         this._getIconSize = null;
-        super.destroy();
     }
 
     track(button) {
@@ -108,7 +156,18 @@ class PanelButtonHighlightLayer extends St.Widget {
         item.add_child(classicFocus);
         item.add_child(glass);
         this.add_child(item);
-        const entry = {button, target, chain, item, glass, classicHover, classicFocus};
+        const scope = buttonHighlightScope(button);
+        const settings = scope ? new HighlightScopeSettings(this._settings, scope) : this._settings;
+        const highlightBlur = new HighlightBlur({
+            settings,
+            targets: [glass, classicHover, classicFocus],
+        });
+        highlightBlur.enable();
+        const entry = {
+            button, target, chain, item, glass, classicHover, classicFocus, highlightBlur, settings,
+            hideId: 0,
+        };
+        item.connect('destroy', () => this._clearHide(entry));
         this._entries.set(button, entry);
         for (const source of chain) {
             source.connectObject(
@@ -123,6 +182,8 @@ class PanelButtonHighlightLayer extends St.Widget {
             'notify::mapped', () => this._syncState(entry),
             item
         );
+        if (button instanceof St.Button)
+            button.connectObject('notify::pressed', () => this._syncState(entry), item);
         this._syncState(entry);
         this.queue_relayout();
     }
@@ -150,12 +211,15 @@ class PanelButtonHighlightLayer extends St.Widget {
             return;
 
         this._entries.delete(button);
+        this._clearHide(entry);
         for (const source of entry.chain)
             source.disconnectObject(entry.item);
+        entry.highlightBlur.destroy();
         entry.item.destroy();
     }
 
     sync() {
+        this._theme = highlightTheme(this);
         for (const entry of this._entries.values())
             this._syncState(entry);
         this.queue_relayout();
@@ -201,35 +265,80 @@ class PanelButtonHighlightLayer extends St.Widget {
     }
 
     _syncState(entry) {
-        const {button, item, glass, classicHover, classicFocus} = entry;
+        const {button, item, glass, classicHover, classicFocus, settings} = entry;
+        const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const hovered = HOVER_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
-        const focused = OPEN_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
-        const classic = this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
-        const hoverEnabled = this._settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled);
-        const radiusStyle = `border-radius: ${this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius)}px;`;
+        const pressed = button instanceof St.Button && button.pressed;
+        const open = OPEN_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
+        const classic = settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
+        const hoverEnabled = settings.get_boolean(keys.hoverEnabled);
+        const hoverShown = hoverEnabled && (hovered || pressed);
+        const focusShown = open && settings.get_boolean(keys.focusEnabled);
+        const radiusStyle = `border-radius: ${settings.get_int(keys.borderRadius)}px;`;
+        const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
+        const theme = highlightTheme(item);
+        const custom = customHighlightShown(settings, null, theme);
+        const fade = highlightFades(settings, theme);
         glass.visible = !classic;
         classicHover.visible = classic;
         classicFocus.visible = classic;
+        this._setItemShown(entry, button.mapped && (hoverShown || focusShown), fade);
         if (!classic) {
-            setStylePseudoClass(item, 'hover', hovered);
-            if (focused)
-                item.add_style_class_name('simple-taskbar-panel-button-open');
-            else
-                item.remove_style_class_name('simple-taskbar-panel-button-open');
-            glass.set_style(radiusStyle);
-            item.visible = button.mapped && (focused || (hoverEnabled && hovered));
+            setStylePseudoClass(item, 'hover', hovered && (hoverEnabled || focusShown));
+            setStyleClass(item, 'simple-taskbar-panel-button-open', focusShown || (pressed && hoverEnabled));
+            const key = pressed && hoverEnabled ? hoverKey : focusShown ? keys.glassFocusOpacity : hoverKey;
+            const highlight = customGlassHighlight(settings, {
+                hovered: hovered && (hoverEnabled || focusShown),
+                focused: focusShown,
+                pressed: pressed && hoverEnabled,
+                strength: settings.get_int(key),
+                theme,
+                panelButton: true,
+                // A menu opens on press, so its button shows the pressed
+                // style while the menu is open.
+                openState: 'pressed',
+            });
+            setHighlightLayerStyle(glass, radiusStyle + highlight.style, highlight.opaque);
+            setHighlightLayerOpacity(glass,
+                highlightLayerOpacity(settings, key, custom || highlight.exact), fade);
             return;
         }
 
-        const focusEnabled = this._settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
-        classicHover.set_style(`${customClassicHighlightColorStyle(this._settings, CLASSIC_HIGHLIGHT_SETTINGS.hoverColor)}${radiusStyle}`);
-        classicFocus.set_style(`${customClassicHighlightColorStyle(this._settings, CLASSIC_HIGHLIGHT_SETTINGS.focusColor)}${radiusStyle}`);
-        const hoverShown = hoverEnabled && hovered;
-        const focusShown = focused && focusEnabled;
-        classicHover.opacity = hoverShown ? 255 : 0;
-        classicFocus.opacity = focusShown
-            ? Math.round(this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity) * 2.55)
-            : 0;
-        item.visible = button.mapped && (hoverShown || focusShown);
+        setStylePseudoClass(classicHover, 'active', pressed);
+        const hover = customClassicHighlight(settings, pressed ? 'pressed' : 'hover', null, {
+            strength: settings.get_int(hoverKey), theme,
+        });
+        const focus = customClassicHighlight(settings, 'focus', null, {
+            strength: classicFocusStrength(settings), theme, open: true, openState: 'pressed',
+        });
+        setHighlightLayerStyle(classicHover, radiusStyle + hover.style, hover.opaque);
+        setHighlightLayerStyle(classicFocus, radiusStyle + focus.style, focus.opaque);
+        setHighlightLayerOpacity(classicHover, hoverShown
+            ? highlightLayerOpacity(settings, hoverKey, custom || hover.exact)
+            : 0, fade);
+        setHighlightLayerOpacity(classicFocus, focusShown
+            ? highlightLayerOpacity(settings, keys.focusOpacity, custom || focus.exact)
+            : 0, fade);
+    }
+
+    // A highlight that fades stays shown until it has faded out.
+    _setItemShown(entry, shown, fade) {
+        this._clearHide(entry);
+        if (shown || !fade || !entry.item.visible) {
+            entry.item.visible = shown;
+            return;
+        }
+
+        entry.hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, HIGHLIGHT_FADE_DURATION, () => {
+            entry.hideId = 0;
+            entry.item.visible = false;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _clearHide(entry) {
+        if (entry.hideId)
+            GLib.Source.remove(entry.hideId);
+        entry.hideId = 0;
     }
 });

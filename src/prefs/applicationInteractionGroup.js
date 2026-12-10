@@ -26,8 +26,10 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {bindBarLabels, bindPanelLabels} from './panelLabels.js';
-import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
+import {addCardGroup, addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {popupPlaceId} from '../shared/stylePlaces.js';
 
 function getApplicationClickAnimationChoices() {
     return [
@@ -246,15 +248,17 @@ export function addApplicationInteractionGroup({
     animationsPage,
     groups,
     settings,
+    themedSettings,
     connectSettings,
     previewTheme,
 }) {
     const clickGroup = addClickActionsCard(page, settings, connectSettings);
     const hover = addCardGroup(page, {title: _('Hovering')});
     const scrollGroup = addAppIconScrollCard(page, settings, connectSettings);
+    const contextMenuGroup = addCardGroup(page, {title: _('Context Menu')});
     const animationPreview = addHoverAnimationPreview(animationsPage, settings, connectSettings, previewTheme);
     const animationGroup = addCardGroup(animationsPage, {title: _('Application Animations')});
-    groups.push(clickGroup, hover.group, scrollGroup, animationPreview, animationGroup.group);
+    groups.push(clickGroup, hover.group, scrollGroup, contextMenuGroup.group, animationPreview, animationGroup.group);
     const clickAnimationRow = addComboRow(
         animationGroup,
         settings,
@@ -292,6 +296,10 @@ export function addApplicationInteractionGroup({
     );
     hoverActionRow.tooltip_text = _('Choose what happens when hovering over an application icon');
     addIcon(hoverActionRow, 'view-dual-symbolic');
+    addStyleSelectorRow(hover, settings, connectSettings, popupPlaceId('tooltip'), {
+        title: _('Tooltip Style'),
+        subtitle: _('The look of the tooltips of the icons and of the Start Menu'),
+    });
     addPreviewOptionsRow(hover, settings, connectSettings);
     const hoverAnimationChoices = [
         {
@@ -355,6 +363,13 @@ export function addApplicationInteractionGroup({
         );
         minimizeEffectRow.tooltip_text = _('Choose the effect shown when a window is minimized or restored');
         addIcon(minimizeEffectRow, 'window-minimize-symbolic');
+    }
+    for (const [key, title, tooltip] of [
+        ['app-menu-window-management-enabled', _('Window Management'), _('Show always on top, sticky and workspace actions')],
+        ['app-menu-kill-process-enabled', _('Kill process'), _('Show an action that force-stops the application')],
+        ['app-menu-app-details-enabled', _('App Details'), _('Show the link to the application in Software')],
+    ]) {
+        addCardSwitch(contextMenuGroup, settings, {key, title, tooltip, iconName: 'application-x-executable-symbolic'});
     }
     const syncAnimationOptionsSensitivity = () => {
         const enabled = !settings.get_boolean('windows-xp-theme-enabled');

@@ -5,7 +5,6 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
-import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SafeInjectionManager} from '../injectionManager.js';
@@ -21,12 +20,14 @@ import {
 } from './panelButtonPaddingController.js';
 import {allocatePanelButtonHighlightLayers} from './panelButtonHighlightLayer.js';
 import {PanelClockController} from './panelClockController.js';
+import {DateMenuLayoutController} from './dateMenuLayoutController.js';
 import {placePanelItems} from '../shared/panelItemOrder.js';
 import {createPanelItems, refreshPanelBoxSizes} from './panelItems.js';
 import {PanelMenuPositioner} from './panelMenuPositioner.js';
 import {connectPanelSettingsSignals} from './panelSettingsSignals.js';
 import {panelGeometry} from './panelGeometry.js';
 import {PanelMagnifyController} from './panelMagnifyController.js';
+import {PanelNativeBlurController} from './panelNativeBlurController.js';
 import {DynamicPanelBoxLayout} from './dynamicPanelBoxLayout.js';
 import {PanelGeometryController, syncPanelGeometryController} from './panelGeometryController.js';
 import {
@@ -56,8 +57,10 @@ import {
     fitPanelTaskbar,
 } from './panelLayout.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
+import {PanelOverviewVisibilityController} from './panelOverviewVisibilityController.js';
 import {FocusedAppController} from './focusedAppController.js';
 import {PanelHoverRepair} from './panelHoverRepair.js';
+import {showDesktopPanelCorner} from './showDesktopButtonController.js';
 const JUST_PERFECTION_UUID = 'just-perfection-desktop@just-perfection';
 const DASH_TO_PANEL_UUID = 'dash-to-panel@jderose9.github.com';
 const GNOME_PANEL_SIZE = 32;
@@ -94,6 +97,7 @@ export class PrimaryPanelController {
         this._applyingLayout = false;
         this._stateController = null;
         this._themeController = null;
+        this._nativeBlurController = null;
         this._injectionManager = new SafeInjectionManager();
         this._menuPositioner = new PanelMenuPositioner(
             this._injectionManager,
@@ -106,6 +110,7 @@ export class PrimaryPanelController {
         this._activitiesDotWidthOverride = null;
         this._activitiesController = null;
         this._clockController = null;
+        this._dateMenuLayoutController = null;
         this._verticalPanelCompatibilityController =
             new VerticalPanelCompatibilityController(settings);
         this._verticalItemsController = new PanelVerticalItemsController(
@@ -146,6 +151,13 @@ export class PrimaryPanelController {
             getOutwardReserve: () => core.taskbarController.getHoverAnimationOutwardReserve(),
             onHidden: () => core.onPanelHidden(),
         });
+        this._overviewVisibilityController =
+            new PanelOverviewVisibilityController({
+                settings,
+                actor: Main.panel,
+                positionActor: Main.layoutManager.panelBox,
+                onHidden: () => core.onPanelHidden(),
+            });
         this._windowDodgeController = new PanelWindowDodgeController({
             settings,
             getMonitor: () => Main.layoutManager.primaryMonitor,
@@ -218,6 +230,17 @@ export class PrimaryPanelController {
             () => this._panelHeight
         );
         this._clockController.enable();
+        this._dateMenuLayoutController = new DateMenuLayoutController({
+            settings: this._settings,
+            dateMenu: Main.panel.statusArea.dateMenu,
+        });
+        this._dateMenuLayoutController.enable();
+        this._nativeBlurController = new PanelNativeBlurController({
+            settings: this._settings,
+            target: Main.panel,
+            getMonitorIndex: () => Main.layoutManager.primaryIndex,
+        });
+        this._nativeBlurController.enable();
         this._themeController = new PrimaryPanelThemeController(
             this._settings,
             this._stateController.oldPanelStyle,
@@ -238,6 +261,7 @@ export class PrimaryPanelController {
         this._themeController.queueBlurMyShellSync();
         this._autoHideController.enable();
         this._windowDodgeController.enable();
+        this._overviewVisibilityController.enable();
     }
 
     destroy() {
@@ -263,6 +287,8 @@ export class PrimaryPanelController {
 
         this._windowDodgeController.destroy();
         this._windowDodgeController = null;
+        this._overviewVisibilityController.destroy();
+        this._overviewVisibilityController = null;
         this._autoHideController.destroy();
         this._autoHideController = null;
         this._magnifyController.destroy();
@@ -286,6 +312,8 @@ export class PrimaryPanelController {
         this._activitiesDotWidthOverride = null;
         this._clockController.destroy();
         this._clockController = null;
+        this._dateMenuLayoutController.destroy();
+        this._dateMenuLayoutController = null;
         this._focusedAppController.destroy();
         this._focusedAppController = null;
         this._hoverRepair.destroy();
@@ -300,6 +328,8 @@ export class PrimaryPanelController {
 
         this._themeController.destroy();
         this._themeController = null;
+        this._nativeBlurController.destroy();
+        this._nativeBlurController = null;
         this._stateController.destroy(restoringUnlockPanel);
         this._stateController = null;
         this._verticalPanelCompatibilityController.destroy();
@@ -358,6 +388,14 @@ export class PrimaryPanelController {
 
     get autoHideHidden() {
         return this._autoHideController.hidden;
+    }
+
+    get overviewSlidOut() {
+        return this._overviewVisibilityController.slidOut;
+    }
+
+    get autoHideHiddenForOverview() {
+        return this._autoHideController?.hiddenForOverview ?? false;
     }
 
     setShowDesktopButton(button) {
@@ -545,30 +583,15 @@ export class PrimaryPanelController {
     }
 
     _showDesktopPanelCorner() {
-        if (!this._geometryController ||
-            this._settings.get_boolean('windows-xp-theme-enabled'))
-            return null;
-
-        const box = this._showDesktopButton.get_parent();
-        if (!box)
-            return null;
-
-        const visibleChildren = box.get_children().filter(child => child.visible);
-        let edge = null;
-        if (box === Main.panel._leftBox && visibleChildren[0] === this._showDesktopButton)
-            edge = 'start';
-        else if (box === Main.panel._rightBox && visibleChildren.at(-1) === this._showDesktopButton)
-            edge = 'end';
-        if (!edge)
-            return null;
-
-        const themeNode = Main.panel.get_theme_node();
-        return {
-            edge,
-            radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
-            border: themeNode.get_border_width(St.Side.TOP),
+        return showDesktopPanelCorner({
+            settings: this._settings,
+            hasGeometry: Boolean(this._geometryController),
+            button: this._showDesktopButton,
+            panel: Main.panel,
+            leftBox: Main.panel._leftBox,
+            rightBox: Main.panel._rightBox,
             thickness: this._panelHeight,
-        };
+        });
     }
 
     updateTaskbarWidth() {

@@ -55,6 +55,7 @@ export class TaskbarIconHoverAnimationController {
         raiseOverlays,
         getOpenPreview,
         onMagnifyFrame,
+        onCloneAnimated,
         onReserveChanged,
         onExtentsChanged,
         onCloneButtonPress,
@@ -71,10 +72,16 @@ export class TaskbarIconHoverAnimationController {
         this._cursorTracker = global.backend.get_cursor_tracker();
         this._trackedItems = new Set();
         this._viewport = null;
+        this._hadjustmentValueId = 0;
+        this._vadjustmentValueId = 0;
         this._positionActor = null;
         this._lastMotionTimestamp = 0;
         this._lastPointerX = null;
         this._lastPointerY = null;
+        this._popupLock = null;
+        this._previewLock = null;
+        this._lockPoint = null;
+        this._lastTrackedPoint = null;
         this._magnifyUpdatePending = false;
         this._cloneGeometryDirty = false;
         this._magnifyTimeline = null;
@@ -123,6 +130,7 @@ export class TaskbarIconHoverAnimationController {
             getEdgeActor,
             onReserveChanged,
             onExtentsChanged,
+            onCloneAnimated,
             queueMagnifyFrames: () => this._startMagnifyFrames(),
             queueMagnifyUpdate: () => this._requestMagnifyUpdate(),
             smoothing: this._smoothing,
@@ -142,13 +150,14 @@ export class TaskbarIconHoverAnimationController {
             'position-invalidated', () => this._onPointerPositionInvalidated(),
             this
         );
-        this._viewport.hadjustment.connectObject(
-            'notify::value', () => this._updateCloneGeometry(),
-            this
+        // Plain handler ids: adjustments have no destroy signal, so tracked
+        // handlers would be disconnected from a disposed adjustment when the
+        // shell exits without disabling the extension.
+        this._hadjustmentValueId = this._viewport.hadjustment.connect(
+            'notify::value', () => this._updateCloneGeometry()
         );
-        this._viewport.vadjustment.connectObject(
-            'notify::value', () => this._updateCloneGeometry(),
-            this
+        this._vadjustmentValueId = this._viewport.vadjustment.connect(
+            'notify::value', () => this._updateCloneGeometry()
         );
         this._positionActor = this._getPositionActor();
         this._geometry.setPositionActor(this._positionActor);
@@ -214,6 +223,7 @@ export class TaskbarIconHoverAnimationController {
     }
 
     disable() {
+        this._cloneController.clearAttention();
         this._removeLaterSources();
         this._disconnectSignals();
         this._animator.resetAnimations();
@@ -225,8 +235,10 @@ export class TaskbarIconHoverAnimationController {
 
         this._viewport.disconnectObject(this);
         this._cursorTracker.disconnectObject(this);
-        this._viewport.hadjustment.disconnectObject(this);
-        this._viewport.vadjustment.disconnectObject(this);
+        this._viewport.hadjustment.disconnect(this._hadjustmentValueId);
+        this._hadjustmentValueId = 0;
+        this._viewport.vadjustment.disconnect(this._vadjustmentValueId);
+        this._vadjustmentValueId = 0;
         this._positionActor.disconnectObject(this);
         this._taskbarActor.disconnectObject(this);
         this._getLocationActor().disconnectObject(this);
@@ -253,6 +265,10 @@ export class TaskbarIconHoverAnimationController {
         this._trackedItems = null;
         this._cursorTracker = null;
         this._viewport = null;
+        global.stage.disconnectObject(this);
+        this._popupLock = null;
+        this._previewLock = null;
+        this._lastTrackedPoint = null;
         this._positionActor = null;
         this._getPositionActor = null;
         this._getOpenPreview = null;
@@ -271,6 +287,7 @@ export class TaskbarIconHoverAnimationController {
         }
         this._magnifyUpdatePending = false;
         this._cloneGeometryDirty = false;
+        this._lockPoint = null;
     }
 
     getReserve() {
@@ -294,6 +311,18 @@ export class TaskbarIconHoverAnimationController {
         );
     }
 
+    setAttentionPlaying(item, playing) {
+        this._cloneController.setAttention(item, playing);
+    }
+
+    getCloneHost() {
+        return this._cloneController.host;
+    }
+
+    getEnlargedIconRect(item) {
+        return this._cloneController.getIconRect(item, false);
+    }
+
     getTooltipRect(item, includeHighlight) {
         if (this._settingsController.getAnimationType() !== APP_ICON_HOVER_ANIMATION.MAGNIFY)
             return null;
@@ -310,7 +339,171 @@ export class TaskbarIconHoverAnimationController {
         if (!this._viewport)
             return;
 
+        this._lockPoint = null;
         this._animator.dropAnimations();
+    }
+
+    // While the pointer is in the region of an open popup (but not on the bar
+    // itself) the animation is held as if the pointer were still on the
+    // item, at the spot it was last tracked on.
+    setPopupLock(item, contains, popup) {
+        this._popupLock = {item, contains};
+        this._cloneController.setPopup(popup, item);
+    }
+
+    clearPopupLock() {
+        if (!this._popupLock)
+            return;
+
+        this._popupLock = null;
+        this._cloneController.clearPopup();
+        this.syncPopupLock();
+    }
+
+    // The same hold for the open window preview of an item, so the enlarged
+    // icon, and the preview placed against it, stay put while the pointer is
+    // inside the preview.
+    setPreviewLock(item, contains) {
+        this._previewLock = {item, contains};
+        // The preview's icon copy covers the bar item, so once the pointer is
+        // on the copy the bar sees neither motion nor a leave when it goes on.
+        global.stage.connectObject(
+            'captured-event', (_stage, event) => this._onPreviewPointerEvent(event), this);
+    }
+
+    clearPreviewLock() {
+        global.stage.disconnectObject(this);
+        if (!this._previewLock)
+            return;
+
+        this._previewLock = null;
+        this.syncPopupLock();
+    }
+
+    _onPreviewPointerEvent(event) {
+        if (event.type() !== Clutter.EventType.MOTION || !this._viewport)
+            return Clutter.EVENT_PROPAGATE;
+
+        const type = this._settingsController.getAnimationType();
+        if (!type || type === APP_ICON_HOVER_ANIMATION.MAGNIFY ||
+            type === APP_ICON_HOVER_ANIMATION.SIMPLE || this._animator.isDragging())
+            return Clutter.EVENT_PROPAGATE;
+
+        const [pointerX, pointerY] = event.get_coords();
+        if (this._lockedPointer(pointerX, pointerY))
+            return Clutter.EVENT_PROPAGATE;
+
+        if (this._isPointerInPreviewRegion(pointerX, pointerY, true))
+            return Clutter.EVENT_PROPAGATE;
+
+        if (this._isPointerInMagnifyZone(pointerX, pointerY))
+            this._trackPointer(pointerX, pointerY);
+        else
+            this._animator.dropAnimations();
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    // Called for pointer motion outside the bar, which the bar never sees.
+    syncPopupLock() {
+        if (!this._viewport)
+            return;
+
+        const [pointerX, pointerY] = global.get_pointer();
+        if (this._lockedPointer(pointerX, pointerY) ||
+            !this._pointerOnBar(pointerX, pointerY))
+            return;
+
+        const type = this._settingsController.getAnimationType();
+        if (type && type !== APP_ICON_HOVER_ANIMATION.MAGNIFY &&
+            type !== APP_ICON_HOVER_ANIMATION.SIMPLE)
+            this._trackPointer(pointerX, pointerY);
+    }
+
+    _pointerOnBar(pointerX, pointerY) {
+        const extents = this._viewport.get_transformed_extents();
+        return pointerX >= extents.get_x() &&
+            pointerX < extents.get_x() + extents.get_width() &&
+            pointerY >= extents.get_y() &&
+            pointerY < extents.get_y() + extents.get_height();
+    }
+
+    _lockedPointer(pointerX, pointerY) {
+        const lock = [this._popupLock, this._previewLock].find(
+            candidate => candidate?.contains(pointerX, pointerY));
+        if (lock && this._viewport && !this._pointerOnBar(pointerX, pointerY)) {
+            if (!this._lockPoint) {
+                if (!this._animator.isMagnifyActive() &&
+                    !this._cloneController.hasClones())
+                    return null;
+
+                const extents = lock.item.get_transformed_extents();
+                const [lastX, lastY] = this._lastTrackedPoint ??
+                    [pointerX, pointerY];
+                this._lockPoint = [
+                    Math.clamp(
+                        lastX,
+                        extents.get_x(),
+                        extents.get_x() + extents.get_width() - 1
+                    ),
+                    Math.clamp(
+                        lastY,
+                        extents.get_y(),
+                        extents.get_y() + extents.get_height() - 1
+                    ),
+                ];
+            }
+            return this._lockPoint;
+        }
+
+        if (this._lockPoint) {
+            this._lockPoint = null;
+            this._releasePopupLock(pointerX, pointerY);
+        }
+        return null;
+    }
+
+    _releasePopupLock(pointerX, pointerY) {
+        const type = this._settingsController.getAnimationType();
+        if (!type)
+            return;
+
+        if (!this._isPointerInMagnifyZone(pointerX, pointerY))
+            this._animator.dropAnimations();
+        else if (type === APP_ICON_HOVER_ANIMATION.MAGNIFY)
+            this._requestMagnifyUpdate();
+        else if (type === APP_ICON_HOVER_ANIMATION.SIMPLE) {
+            for (const item of this._trackedItems) {
+                if (item.hover)
+                    this._animator.onItemHoverChanged(item);
+            }
+        } else
+            this._animator.update(pointerX, pointerY);
+    }
+
+    _trackPointer(pointerX, pointerY) {
+        if (this._animator.isDragging() || this._animator.isAnimationBlocked())
+            return;
+
+        const type = this._settingsController.getAnimationType();
+        const profile = this._settingsController.getAnimationProfile(type);
+        const timestamp = Date.now();
+        if (this._lastMotionTimestamp &&
+            timestamp - this._lastMotionTimestamp < profile.duration / 2)
+            return;
+
+        this._lastMotionTimestamp = timestamp;
+        this._lastTrackedPoint = [pointerX, pointerY];
+        this._animator.update(pointerX, pointerY);
+    }
+
+    getIconRect(item) {
+        const rect = this._cloneController.getVisualRect(item, false);
+        return rect && {
+            x: rect.x1,
+            y: rect.y1,
+            width: rect.x2 - rect.x1,
+            height: rect.y2 - rect.y1,
+        };
     }
 
     _trackItem(item) {
@@ -424,10 +617,15 @@ export class TaskbarIconHoverAnimationController {
             return;
         }
 
-        const [pointerX, pointerY] = global.get_pointer();
-        if (!this._isPointerInMagnifyZone(pointerX, pointerY)) {
-            this._animator.dropAnimations();
-            return;
+        const [realX, realY] = global.get_pointer();
+        const locked = this._lockedPointer(realX, realY);
+        const [pointerX, pointerY] = locked ?? [realX, realY];
+        if (!locked) {
+            if (!this._isPointerInMagnifyZone(pointerX, pointerY)) {
+                this._animator.dropAnimations();
+                return;
+            }
+            this._lastTrackedPoint = [pointerX, pointerY];
         }
         this._animator.update(pointerX, pointerY);
         if (this._animator.isMagnifySettled() && !this._magnifyUpdatePending && !this._cloneGeometryDirty)
@@ -444,14 +642,26 @@ export class TaskbarIconHoverAnimationController {
         if (this._cloneController.containsPoint(pointerX, pointerY, padding, highlightShown))
             return true;
 
+        return this._isPointerInPreviewRegion(pointerX, pointerY);
+    }
+
+    // The icon, the preview body and the gap between them.
+    _isPointerInPreviewRegion(pointerX, pointerY, includeEnds = false) {
+        const padding = MAGNIFIED_ICON_HIT_PADDING;
         const preview = this._getOpenPreview();
         if (!preview)
             return false;
 
+        const highlightShown = taskbarItemHighlightTest(this._settings);
         const bodyRect = extentsRect(preview.body.get_transformed_extents());
         const iconRect = this._cloneController.getIconRect(preview.item,
             highlightShown(preview.item)) ??
             extentsRect(preview.item.get_transformed_extents());
+        const within = rect => pointerX >= rect.x1 && pointerX < rect.x2 &&
+            pointerY >= rect.y1 && pointerY < rect.y2;
+        if (includeEnds && (within(bodyRect) || within(iconRect)))
+            return true;
+
         const corridor = {
             x1: Math.min(bodyRect.x1, iconRect.x1) - padding,
             y1: Math.min(bodyRect.y1, iconRect.y1) - padding,
@@ -482,6 +692,7 @@ export class TaskbarIconHoverAnimationController {
 
     _onAnimationSettingsChanged() {
         this._magnifyUpdatePending = false;
+        this._lockPoint = null;
         this._geometry.invalidate();
         this._settingsController.invalidate();
         this._lastMotionTimestamp = 0;
@@ -504,10 +715,18 @@ export class TaskbarIconHoverAnimationController {
     }
 
     _onItemHoverChanged(item) {
+        const [pointerX, pointerY] = global.get_pointer();
+        if (this._lockedPointer(pointerX, pointerY))
+            return;
+
         this._animator.onItemHoverChanged(item);
     }
 
     _onMotionEvent(event) {
+        const [eventX, eventY] = event.get_coords();
+        if (this._lockedPointer(eventX, eventY))
+            return Clutter.EVENT_PROPAGATE;
+
         const type = this._settingsController.getAnimationType();
         if (!type || this._animator.isDragging()) {
             this._animator.resetAnimations();
@@ -525,16 +744,7 @@ export class TaskbarIconHoverAnimationController {
             return Clutter.EVENT_PROPAGATE;
         }
 
-        const profile = this._settingsController.getAnimationProfile(type);
-        const throttle = profile.duration / 2;
-        const timestamp = Date.now();
-        if (this._lastMotionTimestamp &&
-            timestamp - this._lastMotionTimestamp < throttle)
-            return Clutter.EVENT_PROPAGATE;
-
-        this._lastMotionTimestamp = timestamp;
-        const [pointerX, pointerY] = event.get_coords();
-        this._animator.update(pointerX, pointerY);
+        this._trackPointer(eventX, eventY);
         return Clutter.EVENT_PROPAGATE;
     }
 
@@ -543,6 +753,9 @@ export class TaskbarIconHoverAnimationController {
             return;
 
         const [pointerX, pointerY] = global.get_pointer();
+        if (this._lockedPointer(pointerX, pointerY))
+            return;
+
         if (pointerX === this._lastPointerX && pointerY === this._lastPointerY)
             return;
 
@@ -556,6 +769,9 @@ export class TaskbarIconHoverAnimationController {
 
     _onLeaveEvent(actor) {
         const [stageX, stageY] = global.get_pointer();
+        if (this._lockedPointer(stageX, stageY))
+            return Clutter.EVENT_PROPAGATE;
+
         const [success, x, y] = actor.transform_stage_point(stageX, stageY);
         const bounds = actor.get_allocation_box();
         bounds.set_origin(0, 0);

@@ -333,23 +333,47 @@ export function addSliderRow(group, settings, {
     lower,
     upper,
     step = 1,
+    digits = 0,
     unit = 'px',
     format = null,
     curve = 1,
+    invertFrom = null,
+    scale = 1,
     addRow = row => group.add(row),
     getBounds = null,
     boundsChangedKeys = [],
 }, connectSettings) {
-    const row = createSliderRow({title, subtitle, lower, upper, step, unit, format, curve}, connectSettings);
+    // invertFrom: the key stores an opacity out of this maximum while the slider shows 100% - it (transparency).
+    // scale: the slider shows the stored value times this factor; lower, upper and step are slider values.
+    const flip = value => invertFrom === null ? value : invertFrom - value;
+    const row = createSliderRow({
+        title,
+        subtitle,
+        lower: flip(invertFrom === null ? lower : upper),
+        upper: flip(invertFrom === null ? upper : lower),
+        step,
+        digits,
+        unit,
+        format,
+        curve,
+    }, connectSettings);
+    const stored = () => digits > 0 ? settings.get_double(key) : settings.get_int(key);
+    const read = () => flip(stored()) * scale;
     let syncing = false;
-    row.set_value(settings.get_int(key));
+    row.set_value(read());
     row.get_adjustment().connect('value-changed', () => {
-        const value = Math.round(row.get_value());
-        if (!syncing && settings.get_int(key) !== value)
+        const shown = row.get_value() / scale;
+        const value = flip(digits > 0 ? shown : Math.round(shown));
+        if (syncing || stored() === value)
+            return;
+
+        if (digits > 0)
+            settings.set_double(key, value);
+        else
             settings.set_int(key, value);
     });
     connectSettings(settings, `changed::${key}`, () => {
-        const value = settings.get_int(key);
+        const value = read();
         if (row.get_value() === value)
             return;
 

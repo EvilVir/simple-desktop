@@ -170,6 +170,12 @@ export function addAppsSection(options) {
             iconName: 'view-restore-symbolic',
         },
         {
+            id: 'folders',
+            title: _('Folders'),
+            tooltip: _('Group applications into folders'),
+            iconName: 'folder-open-symbolic',
+        },
+        {
             id: 'indicators',
             title: _('Running Indicators'),
             tooltip: _('Position, style, size, and colours'),

@@ -7,13 +7,25 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {IconDominantColorCache} from './iconDominantColor.js';
+import {setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
+    HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
-    customClassicHighlightColorStyle,
+    classicFocusStrength,
+    customClassicHighlight,
+    customClassicHighlightStyle,
+    customGlassHighlight,
+    customGlassHighlightStyle,
+    customHighlightShown,
+    highlightFades,
+    highlightLayerOpacity,
+    highlightTheme,
+    setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
 import {
+    MAX_RUNNING_INDICATORS,
     RUNNING_INDICATOR_LENGTH_RATIO,
     runningIndicatorBottomReserve,
     runningIndicatorFillsLength,
@@ -24,6 +36,7 @@ import {
     runningIndicatorTopReserve,
 } from '../shared/runningIndicatorSettings.js';
 import {
+    appFolderMemberExtent,
     iconEdgePadding,
     taskbarCrossAxisParityOffset,
     taskbarGlassCrossOffset,
@@ -38,6 +51,10 @@ import {
 } from '../shared/applicationAnimations.js';
 import {windows10IndicatorInset} from '../shared/windows10Theme.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {themedKey} from '../shared/themedKeys.js';
+import {folderPopupCellStyle} from '../shared/folderPopupCellStyle.js';
+import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {cssRgba, customPanelColorLight, settingsColor} from '../shared/surfaceStyle.js';
 
 const APP_LABEL_SPACING = 8;
 const WINDOWS_XP_BUTTON_Y = 3;
@@ -58,17 +75,21 @@ export class TaskbarAppearanceController {
         taskbarActor,
         getAppItems,
         getAppLabelWidth,
+        getInterestingWindows,
         getIconSize,
         getPanelHeight,
         showAppLabels,
+        onGlassGeometry = () => {},
     }) {
         this._settings = settings;
         this._taskbarActor = taskbarActor;
         this._getAppItems = getAppItems;
         this._getAppLabelWidth = getAppLabelWidth;
+        this._getInterestingWindows = getInterestingWindows;
         this._getIconSize = getIconSize;
         this._getPanelHeight = getPanelHeight;
         this._showAppLabels = showAppLabels;
+        this._onGlassGeometry = onGlassGeometry;
         this._iconColors = new IconDominantColorCache();
     }
 
@@ -98,54 +119,76 @@ export class TaskbarAppearanceController {
     }
 
     updateGlassGeometry(item) {
-        const glassWidth = this.itemButtonWidth(item);
-        const slotWidth = this.itemSlotWidthFor(item);
+        const folderMember = Boolean(item._taskbarAppFolderId);
+        const folderExtent = folderMember
+            ? appFolderMemberExtent(this._getIconSize())
+            : 0;
+        const glassWidth = folderMember
+            ? folderExtent
+            : this.itemButtonWidth(item);
+        const slotWidth = folderMember
+            ? folderExtent
+            : this.itemSlotWidthFor(item);
         const panelHeight = this._getPanelHeight();
         const visualPanelHeight = this.visualPanelHeight();
-        const glassHeight = this.glassHeight(visualPanelHeight);
-        const vertical = panelIsVertical(this._settings);
-        const slotHeight = vertical ? slotWidth : visualPanelHeight;
+        const glassHeight = folderMember
+            ? folderExtent
+            : this.glassHeight(visualPanelHeight);
+        const vertical = !folderMember && panelIsVertical(this._settings);
+        const slotHeight = folderMember
+            ? folderExtent
+            : vertical ? slotWidth : visualPanelHeight;
         const itemWidth = vertical ? visualPanelHeight : glassWidth;
-        const itemHeight = vertical
-            ? this.verticalItemExtent()
-            : visualPanelHeight;
+        const itemHeight = folderMember
+            ? folderExtent
+            : vertical
+                ? this.verticalItemExtent()
+                : visualPanelHeight;
         const indicatorPosition = this.indicatorPosition();
 
         this.syncLauncherIconPosition(item);
         item.setVertical(vertical);
         const iconEdgeSpace = this.iconEdgeSpace();
         item._taskbarTopSpacer.set_height(
-            vertical
-                ? runningIndicatorTopReserve(
-                    this._settings,
-                    indicatorPosition
-                )
-                : iconEdgeSpace
+            folderMember
+                ? 0
+                : vertical
+                    ? runningIndicatorTopReserve(
+                        this._settings,
+                        indicatorPosition
+                    )
+                    : iconEdgeSpace
         );
         item._taskbarBottomSpacer.set_height(
-            vertical
-                ? runningIndicatorBottomReserve(
-                    this._settings,
-                    indicatorPosition
-                )
-                : iconEdgeSpace
+            folderMember
+                ? 0
+                : vertical
+                    ? runningIndicatorBottomReserve(
+                        this._settings,
+                        indicatorPosition
+                    )
+                    : iconEdgeSpace
         );
         item._taskbarButtonContent.set_height(
-            vertical ? -1 : this.buttonContentHeight(visualPanelHeight)
+            folderMember || vertical
+                ? -1
+                : this.buttonContentHeight(visualPanelHeight)
         );
         const parityOffset = this.crossAxisParityOffset();
-        item._taskbarButtonContent.translation_x = vertical
-            ? parityOffset
-            : runningIndicatorHorizontalOffset(
-                this._settings,
-                indicatorPosition
-            );
+        item._taskbarButtonContent.translation_x = folderMember
+            ? 0
+            : vertical
+                ? parityOffset
+                : runningIndicatorHorizontalOffset(
+                    this._settings,
+                    indicatorPosition
+                );
         item._taskbarVisual.y_align = vertical
             ? Clutter.ActorAlign.CENTER
             : Clutter.ActorAlign.FILL;
         item._taskbarVisual.y_expand = !vertical;
         item.set_size(
-            vertical ? panelHeight : -1,
+            folderMember ? folderExtent : vertical ? panelHeight : -1,
             vertical ? -1 : slotHeight
         );
         item._taskbarButton.set_size(itemWidth, itemHeight);
@@ -155,11 +198,14 @@ export class TaskbarAppearanceController {
         );
         item._taskbarVisual.set_size(itemWidth, itemHeight);
         item._taskbarGlassHost.set_size(itemWidth, itemHeight);
+        item._taskbarAttentionHost.set_size(itemWidth, itemHeight);
         item._taskbarIndicatorHost.set_size(itemWidth, itemHeight);
         const glassInset = this.glassInset();
         const glassOuterWidth = vertical ? glassHeight : glassWidth;
         const glassOuterHeight = vertical ? itemHeight : glassHeight;
-        const glassCrossOffset = this.glassY(visualPanelHeight);
+        const glassCrossOffset = folderMember
+            ? 0
+            : this.glassY(visualPanelHeight);
         const glassX = vertical ? glassCrossOffset : 0;
         const glassY = vertical ? 0 : glassCrossOffset;
         const glassContentWidth = glassOuterWidth - glassInset * 2;
@@ -242,6 +288,7 @@ export class TaskbarAppearanceController {
             width: glassOuterWidth,
             height: glassOuterHeight,
         });
+        this._onGlassGeometry(item);
     }
 
     indicatorThickness() {
@@ -300,6 +347,16 @@ export class TaskbarAppearanceController {
     }
 
     glassRect(item) {
+        if (item._taskbarAppFolderId) {
+            const extent = appFolderMemberExtent(this._getIconSize());
+            return {
+                x: 0,
+                y: 0,
+                width: extent,
+                height: extent,
+            };
+        }
+
         const glassWidth = this.itemButtonWidth(item);
         const vertical = panelIsVertical(this._settings);
         const visualPanelHeight = this.visualPanelHeight();
@@ -338,13 +395,15 @@ export class TaskbarAppearanceController {
             );
         }
         const length = Math.max(1, glassLength - inset * 2);
+        // Negative values move the indicator up or left, positive down or right.
+        const offset = this._settings.get_int('running-indicator-offset');
         item._taskbarIndicator.update({
-            x: position === 'right'
+            x: (position === 'right'
                 ? glass.x + glass.width - thickness
-                : glass.x + (horizontal ? inset : 0),
-            y: position === 'bottom'
+                : glass.x + (horizontal ? inset : 0)) + (horizontal ? 0 : offset),
+            y: (position === 'bottom'
                 ? glass.y + glass.height - thickness
-                : glass.y + (horizontal ? 0 : inset),
+                : glass.y + (horizontal ? 0 : inset)) + (horizontal ? offset : 0),
             length,
             inset,
             cross: horizontal ? glass.height : glass.width,
@@ -354,6 +413,7 @@ export class TaskbarAppearanceController {
             count: item._taskbarWindowCount,
             focused: item._taskbarFocused,
             color: item._taskbarRunning ? this.indicatorColor(item) : null,
+            colors: item._taskbarRunning ? this.indicatorColors(item) : null,
             radius: this.highlightCornerRadius(),
         }, animate);
     }
@@ -371,21 +431,81 @@ export class TaskbarAppearanceController {
         );
     }
 
-    _syncGlassHighlightState(item) {
-        const hovered = item.hover || item.has_style_pseudo_class('hover');
-        const hoverEnabled = this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
-        );
-        const focusShown = item._taskbarFocused &&
-            this._settings.get_boolean(
-                CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled
-            );
-        item._taskbarGlass.opacity = hovered && !hoverEnabled && !focusShown
+    // The highlight of the chosen highlight style, for a mark that is drawn
+    // like it: the style class and inline style of the highlight layer. It is
+    // the hover highlight, or the focus highlight of a focused item, which
+    // the stylesheet applies to the mark as well. A tint color replaces the
+    // highlight color. Null while the Windows XP theme draws its own buttons.
+    highlightLook(tint = null, focused = false, theme = HIGHLIGHT_THEME.DARK) {
+        if (this._settings.get_boolean('windows-xp-theme-enabled'))
+            return null;
+
+        const renderScale = hoverRenderScale(this._settings);
+        const radius = `border-radius: ${
+            this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius) *
+            renderScale
+        }px;`;
+        if (this._settings.get_string('taskbar-highlight-style') ===
+            TASKBAR_HIGHLIGHT_STYLE.CLASSIC) {
+            return {
+                styleClass: 'simple-taskbar-classic-hover',
+                style: radius +
+                    customClassicHighlightStyle(this._settings, 'hover', tint, {renderScale, theme}),
+            };
+        }
+
+        return {
+            styleClass: 'simple-taskbar-app-glass',
+            style: `${radius}border-width: ${renderScale}px;` +
+                customGlassHighlightStyle(
+                    this._settings,
+                    {hovered: !focused, focused, theme, renderScale},
+                    tint
+                ),
+        };
+    }
+
+    _syncGlassHighlightState(item, geometryStyle, theme) {
+        const settings = item._taskbarHighlightSettings ?? this._settings;
+        const keys = CLASSIC_HIGHLIGHT_SETTINGS;
+        const hovered = !item._taskbarHoverHighlightHidden &&
+            (item.hover || item.has_style_pseudo_class('hover'));
+        const hoverEnabled = settings.get_boolean(keys.hoverEnabled);
+        const focusShown = item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
+            settings.get_boolean(keys.focusEnabled);
+        const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
+        const strengthKey = pressed ? keys.pressedOpacity
+            : focusShown ? keys.glassFocusOpacity : hovered ? keys.hoverOpacity : null;
+        const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
+        const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
+        const highlight = customGlassHighlight(settings, {
+            hovered: hovered && (hoverEnabled || focusShown),
+            focused: focusShown,
+            pressed: pressed && (hoverEnabled || focusShown),
+            strength: strengthKey ? settings.get_int(strengthKey) : 100,
+            theme,
+            tintOpacity: 0.1,
+            useCustom: !useDominant,
+            renderScale: item._taskbarClassicRenderScale ?? 1,
+        }, tint);
+        setHighlightLayerStyle(item._taskbarGlass, geometryStyle + highlight.style, highlight.opaque);
+        const custom = !useDominant && customHighlightShown(settings, null, theme) || highlight.exact;
+        setHighlightLayerOpacity(item._taskbarGlass, (hovered || pressed) && !hoverEnabled && !focusShown
             ? 0
-            : 255;
+            : strengthKey ? highlightLayerOpacity(settings, strengthKey, custom) : 255,
+        highlightFades(settings, theme));
     }
 
     syncClassicHighlight(item) {
+        this._syncHighlightLayers(item);
+        if (!item._taskbarHighlightSuppressed)
+            return;
+
+        for (const layer of [item._taskbarGlass, item._taskbarClassicHover, item._taskbarClassicFocus])
+            setHighlightLayerOpacity(layer, 0, false);
+    }
+
+    _syncHighlightLayers(item) {
         const classic = this._settings.get_string(
             'taskbar-highlight-style'
         ) === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
@@ -393,6 +513,14 @@ export class TaskbarAppearanceController {
             'windows-xp-theme-enabled'
         );
         const enabled = classic && !windowsXpTheme;
+        const theme = highlightTheme(item);
+        item._taskbarHighlightTheme = theme;
+        // The look behind each application of a folder popup, below its
+        // highlight.
+        if (item._taskbarAppFolderId) {
+            item._taskbarGlassHost.set_style(folderPopupCellStyle(this._settings,
+                this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius)));
+        }
         for (const actor of [
             item._taskbarGlass,
             item._taskbarGlassTexture,
@@ -403,92 +531,129 @@ export class TaskbarAppearanceController {
         item._taskbarClassicHover.visible = enabled;
         item._taskbarClassicFocus.visible = enabled;
         if (windowsXpTheme) {
-            item._taskbarGlass.set_style(null);
-            item._taskbarGlass.opacity = 255;
-            item._taskbarClassicHover.opacity = 0;
-            item._taskbarClassicFocus.opacity = 0;
+            setHighlightLayerStyle(item._taskbarGlass, null);
+            setHighlightLayerOpacity(item._taskbarGlass, 255, false);
+            setHighlightLayerOpacity(item._taskbarClassicHover, 0, false);
+            setHighlightLayerOpacity(item._taskbarClassicFocus, 0, false);
             return;
         }
         const renderScale = item._taskbarClassicRenderScale;
         const radius = this._settings.get_int(
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * renderScale;
-        item._taskbarGlass.set_style(
-            `border-radius: ${radius}px;border-width: ${renderScale}px;`
-        );
+        const radiusStyle = `border-radius: ${radius}px;`;
+        const glassStyle = radiusStyle + `border-width: ${renderScale}px;`;
         if (!enabled) {
-            this._syncGlassHighlightState(item);
+            this._syncGlassHighlightState(item, glassStyle, theme);
             return;
         }
 
-        const radiusStyle = `border-radius: ${radius}px;`;
-        const pressed = item._taskbarButton.pressed;
-        const hoverColorKey = pressed
-            ? CLASSIC_HIGHLIGHT_SETTINGS.pressedColor
-            : CLASSIC_HIGHLIGHT_SETTINGS.hoverColor;
-        item._taskbarClassicHover.set_style(
-            `${customClassicHighlightColorStyle(
-                this._settings,
-                hoverColorKey
-            )}${radiusStyle}`
-        );
+        setHighlightLayerStyle(item._taskbarGlass, glassStyle);
+        const settings = item._taskbarHighlightSettings ?? this._settings;
+        const keys = CLASSIC_HIGHLIGHT_SETTINGS;
+        const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
+        const hovered = !item._taskbarHoverHighlightHidden &&
+            (item.hover || item.has_style_pseudo_class('hover'));
+        const hoverShown = settings.get_boolean(keys.hoverEnabled) && (hovered || pressed);
+        const focusShown = item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
+            settings.get_boolean(keys.focusEnabled);
+        const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
         setStylePseudoClass(item._taskbarClassicHover, 'active', pressed);
-        const focusEnabled = this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled
-        );
-        if (focusEnabled) {
-            item._taskbarClassicFocus.set_style(
-                `${this._classicFocusColorStyle(item)}${radiusStyle}`
-            );
-        }
+        const hover = hoverShown
+            ? customClassicHighlight(settings, pressed ? 'pressed' : 'hover', null, {
+                strength: settings.get_int(hoverKey), theme, renderScale,
+            })
+            : null;
+        const fade = highlightFades(settings, theme);
+        // A hidden layer keeps its last look while it fades out.
+        if (hover || !fade)
+            setHighlightLayerStyle(item._taskbarClassicHover, radiusStyle + (hover?.style ?? ''), hover?.opaque);
+        setHighlightLayerOpacity(item._taskbarClassicHover, hoverShown
+            ? highlightLayerOpacity(settings, hoverKey,
+                customHighlightShown(settings, null, theme) || hover.exact)
+            : 0, fade);
+        const tint = focusShown && settings.get_boolean(keys.focusDominant)
+            ? this._iconColors.getColor(this._colorSourceApp(item))
+            : null;
+        const focus = focusShown
+            ? customClassicHighlight(settings, 'focus', tint, {
+                strength: classicFocusStrength(settings), theme, renderScale,
+            })
+            : null;
+        if (focus || !fade)
+            setHighlightLayerStyle(item._taskbarClassicFocus, radiusStyle + (focus?.style ?? ''), focus?.opaque);
+        setHighlightLayerOpacity(item._taskbarClassicFocus, focusShown
+            ? highlightLayerOpacity(settings, keys.focusOpacity, customHighlightShown(settings, tint, theme))
+            : 0, fade);
+    }
 
-        const hovered = item.hover || item.has_style_pseudo_class('hover');
-        const hoverEnabled = this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
-        );
-        item._taskbarClassicHover.opacity = hoverEnabled &&
-            (hovered || pressed) ? 255 : 0;
-        const focused = item._taskbarFocused && focusEnabled;
-        item._taskbarClassicFocus.opacity = focused
-            ? Math.round(
-                this._settings.get_int(
-                    CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity
-                ) * 2.55
-            )
-            : 0;
+    // An item in a light panel or folder popup uses the light values of the
+    // custom indicator colors.
+    _indicatorLight(item) {
+        return highlightTheme(item) !== HIGHLIGHT_THEME.DARK;
     }
 
     indicatorColor(item) {
-        if (!this._settings.get_boolean('custom-indicator-colors-enabled') &&
-            this._settings.get_boolean('match-icon-color')) {
-            const iconColor = this._iconColors.getColor(item._taskbarApp);
+        const light = this._indicatorLight(item);
+        const custom = this._settings.get_boolean(
+            themedKey('custom-indicator-colors-enabled', light)
+        );
+        if (!custom && this._settings.get_boolean('match-icon-color')) {
+            const iconColor = this._iconColors.getColor(
+                this._colorSourceApp(item)
+            );
             if (iconColor)
                 return iconColor;
         }
 
-        if (!this._settings.get_boolean('custom-indicator-colors-enabled'))
+        if (!custom)
             return null;
 
-        return this._settings.get_string(
+        return this._settings.get_string(themedKey(
             item._taskbarFocused
                 ? 'focused-indicator-color'
-                : 'unfocused-indicator-color'
-        );
+                : 'unfocused-indicator-color',
+            light
+        ));
     }
 
-    _classicFocusColorStyle(item) {
-        if (this._settings.get_boolean(
-            CLASSIC_HIGHLIGHT_SETTINGS.focusDominant
-        )) {
-            const color = this._iconColors.getColor(item._taskbarApp);
-            if (color)
-                return `background-color: ${color};`;
-        }
+    // The color the running indicator of the item is drawn in, as
+    // [red, green, blue]: the configured, the icon or the theme color.
+    resolvedIndicatorColor(item) {
+        return item._taskbarIndicator.resolveColor(this.indicatorColor(item));
+    }
 
-        return customClassicHighlightColorStyle(
-            this._settings,
-            CLASSIC_HIGHLIGHT_SETTINGS.focusColor
-        );
+    indicatorColors(item) {
+        const app = item._taskbarApp;
+        if (!app._simpleTaskbarAppFolder ||
+            this._settings.get_boolean(themedKey(
+                'custom-indicator-colors-enabled',
+                this._indicatorLight(item)
+            )) ||
+            !this._settings.get_boolean('match-icon-color'))
+            return null;
+
+        const windows = new Set(this._getInterestingWindows(app));
+        const colors = [];
+        for (const member of app.getMemberApps()) {
+            const color = this._iconColors.getColor(member);
+            for (const window of member.get_windows()) {
+                if (windows.delete(window))
+                    colors.push(color);
+            }
+        }
+        const fallback = this.indicatorColor(item);
+        for (let i = 0; i < windows.size; i++)
+            colors.push(fallback);
+
+        return colors.slice(0, MAX_RUNNING_INDICATORS);
+    }
+
+    _colorSourceApp(item) {
+        const app = item._taskbarApp;
+        return app._simpleTaskbarAppFolder
+            ? app.getMemberApps()[0] ?? app
+            : app;
     }
 
     syncIndicatorVisibility(item) {
@@ -679,12 +844,7 @@ export class TaskbarAppearanceController {
             item._taskbarLabel.clutter_text.natural_width_set = false;
         } else {
             item._taskbarLabel.set_style(
-                `font-size: ${this._settings.get_int(
-                    'group-apps-label-font-size'
-                )}px;` +
-                `font-weight: ${this._settings.get_string(
-                    'group-apps-label-font-weight'
-                )};` +
+                this._labelTextStyle() +
                 (fixedWidth ? '' : `max-width: ${maxLabelWidth}px;`)
             );
             item._taskbarLabel.set_width(fixedWidth ? maxLabelWidth : -1);
@@ -696,6 +856,23 @@ export class TaskbarAppearanceController {
         item._taskbarLabel.visible = hasLabel;
         if (window)
             item._taskbarButton.accessible_name = `${text}, ${_('running')}`;
+    }
+
+    // The font and text color of the style the labels use, or the default
+    // size and weight.
+    _labelTextStyle() {
+        const font = this._settings.get_string('group-apps-label-font');
+        let style = font
+            ? fontDescriptionStyle(font)
+            : `font-size: ${this._settings.get_int('group-apps-label-font-size')}px;` +
+                `font-weight: ${this._settings.get_string('group-apps-label-font-weight')};`;
+        const light = customPanelColorLight(this._settings);
+        if (this._settings.get_boolean(themedKey('group-apps-label-text-color-enabled', light))) {
+            const color = settingsColor(this._settings, themedKey('group-apps-label-text-color', light));
+            if (color)
+                style += `color: ${cssRgba(color)};`;
+        }
+        return style;
     }
 
     destroy() {

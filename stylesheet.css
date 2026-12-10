@@ -52,6 +52,42 @@
     text-align: center;
 }
 
+.simple-taskbar-clock-layout.simple-taskbar-clock-align-left {
+    text-align: left;
+}
+
+.simple-taskbar-clock-layout.simple-taskbar-clock-align-right {
+    text-align: right;
+}
+
+#calendarArea.simple-taskbar-datemenu-notifications-end .message-list:ltr {
+    margin-left: 4px;
+    margin-right: 0;
+    padding-left: 6px;
+    padding-right: 0;
+    border-left-width: 1px;
+    border-right-width: 0;
+}
+
+#calendarArea.simple-taskbar-datemenu-notifications-end .message-list:rtl {
+    margin-left: 0;
+    margin-right: 4px;
+    padding-left: 0;
+    padding-right: 6px;
+    border-left-width: 0;
+    border-right-width: 1px;
+}
+
+#calendarArea.simple-taskbar-datemenu-notifications-end .datemenu-calendar-column:ltr {
+    margin-left: 0;
+    margin-right: 6px;
+}
+
+#calendarArea.simple-taskbar-datemenu-notifications-end .datemenu-calendar-column:rtl {
+    margin-left: 6px;
+    margin-right: 0;
+}
+
 #panel.simple-taskbar-panel.simple-taskbar-panel-vertical
     .panel-button .system-status-icon,
 #panel.simple-taskbar-panel.simple-taskbar-panel-vertical
@@ -880,15 +916,227 @@
     background-color: rgba(53, 132, 228, 0.35);
 }
 
-.simple-taskbar-preview-menu {
+.simple-taskbar-app-folder-icon-badge {
+    min-width: 0.8em;
+    padding: 0.1em 0.35em;
+    border-radius: 99px;
+    color: white;
+    background-color: rgba(53, 132, 228, 0.95);
+    font-weight: bold;
+}
+
+.simple-taskbar-app-item.simple-taskbar-app-folder-drop-target
+    .simple-taskbar-app-button {
+    border-radius: 8px;
+    background-color: rgba(53, 132, 228, 0.24);
+    box-shadow: inset 0 0 0 2px rgba(96, 174, 247, 0.88);
+}
+
+.simple-taskbar-app-folder-name-entry {
+    width: 180px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    margin-right: 6px;
+}
+
+.simple-taskbar-app-folder-name-save {
+    padding: 6px;
+    border-radius: 6px;
+    transition-duration: 150ms;
+}
+
+.simple-taskbar-app-folder-name-save:hover,
+.simple-taskbar-app-folder-name-save:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.simple-taskbar-app-folder-popup {
+    border-radius: 14px;
+}
+
+.simple-taskbar-app-folder-popup-content {
+    padding: 10px;
+    border-radius: 14px;
+    spacing: 4px;
+}
+
+.simple-taskbar-app-folder-popup-dark
+    .simple-taskbar-app-folder-popup-content {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f4f4f4;
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-content {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    color: #242427;
+}
+
+.simple-taskbar-app-folder-popup-header {
+    padding: 5px 8px 4px;
+    font-weight: bold;
+}
+
+.simple-taskbar-app-folder-popup-list {
+    spacing: 2px;
+}
+
+.simple-taskbar-app-folder-popup-grid-row {
+    spacing: 2px;
+}
+
+.simple-taskbar-app-folder-popup-cell {
+    padding: 4px 4px 6px;
+    border-radius: 10px;
+    spacing: 3px;
+    transition-duration: 120ms;
+}
+
+.simple-taskbar-app-folder-popup-row {
+    padding: 4px 12px 4px 4px;
+    border-radius: 10px;
+    spacing: 6px;
+    transition-duration: 120ms;
+}
+
+.simple-taskbar-app-folder-popup-label {
+    font-size: 0.9em;
+}
+
+.simple-taskbar-app-folder-popup-grid
+    .simple-taskbar-app-folder-popup-label {
+    text-align: center;
+}
+
+.simple-taskbar-app-folder-popup-names-hidden
+    .simple-taskbar-app-folder-popup-cell {
+    padding: 4px;
+}
+
+.simple-taskbar-app-folder-popup-names-hidden
+    .simple-taskbar-app-folder-popup-row {
+    padding: 4px;
+}
+
+.simple-taskbar-app-folder-popup-dark
+    .simple-taskbar-app-folder-popup-row:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-row:hover {
+    background-color: rgba(0, 0, 0, 0.07);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-item:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.09);
+    background-gradient-end: rgba(0, 0, 0, 0.09);
+    border-color: rgba(0, 0, 0, 0.09);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-item.focused .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.14);
+    background-gradient-end: rgba(0, 0, 0, 0.14);
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
+/* A list row is highlighted as a whole, so its icon keeps its resting look. */
+.simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item:hover .simple-taskbar-app-glass {
+    background-gradient-direction: none;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(255, 255, 255, 0.28);
+    background-gradient-end: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-row
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.14);
+    background-gradient-end: rgba(0, 0, 0, 0.14);
+    border-color: rgba(0, 0, 0, 0.12);
+}
+
+.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-folder-popup-row:hover {
+    background-color: transparent;
+}
+
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item:hover .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item.focused .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
+    background-gradient-direction: none;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* The attention mark keeps the hover highlight in a list row, which is the
+ * highlight as a whole, and in a popup that hides its highlights. */
+.simple-taskbar-app-folder-popup-row
+    .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(255, 255, 255, 0.16);
+    background-gradient-end: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-row
+    .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass,
+.simple-taskbar-app-folder-popup-light
+    .simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
+    .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.09);
+    background-gradient-end: rgba(0, 0, 0, 0.09);
+    border-color: rgba(0, 0, 0, 0.09);
+}
+
+.simple-taskbar-preview-menu,
+.simple-taskbar-preview-media-volume-popover {
     min-width: 0;
+}
+
+.simple-taskbar-preview-media-volume-popover {
+    -arrow-background-color: transparent;
+    -arrow-border-width: 0;
+    -arrow-border-radius: 0;
+    -arrow-base: 0;
+    -arrow-rise: 8px;
+    -boxpointer-gap: 0;
+}
+
+.simple-taskbar-preview-menu
+    .popup-menu-content.simple-taskbar-preview-popup-content,
+.simple-taskbar-preview-media-volume-track {
+    border-width: 0;
+    border-radius: 12px;
 }
 
 .simple-taskbar-preview-menu
     .popup-menu-content.simple-taskbar-preview-popup-content {
     padding: 0;
-    border-width: 0;
-    border-radius: 12px;
     border-radius-bottomleft: 18px;
     border-radius-bottomright: 18px;
     background-color: transparent;
@@ -896,7 +1144,8 @@
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
-    .popup-menu-content.simple-taskbar-preview-popup-content {
+    .popup-menu-content.simple-taskbar-preview-popup-content,
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-volume-track {
     background: transparent;
     background-gradient-direction: vertical;
     background-gradient-start: rgba(42, 42, 47, 0.98);
@@ -904,7 +1153,8 @@
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .popup-menu-content.simple-taskbar-preview-popup-content {
+    .popup-menu-content.simple-taskbar-preview-popup-content,
+.simple-taskbar-preview-light .simple-taskbar-preview-media-volume-track {
     background: transparent;
     background-gradient-direction: vertical;
     background-gradient-start: rgba(249, 250, 253, 0.98);
@@ -915,8 +1165,14 @@
     max-height: 220px;
 }
 
+.simple-taskbar-preview-media-controls .simple-taskbar-preview-scroll {
+    max-height: 300px;
+}
+
+/* The scroll view keeps room for its hidden scroll bars around the previews.
+   Both are as thick, so the previews are as far from every side. */
 .simple-taskbar-preview-scroll StScrollBar {
-    min-height: 9px;
+    min-height: 8px;
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
@@ -1033,6 +1289,85 @@
     color: #202124;
 }
 
+.simple-taskbar-preview-media-row {
+    padding: 0 6px 8px;
+}
+
+.simple-taskbar-preview-media {
+    padding: 2px 6px 8px;
+    spacing: 5px;
+}
+
+.simple-taskbar-preview-media-buttons {
+    spacing: 4px;
+}
+
+.simple-taskbar-preview-media-button {
+    padding: 8px;
+    border-radius: 999px;
+}
+
+.simple-taskbar-preview-media-volume-track {
+    width: 30px;
+    height: 108px;
+    padding: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-volume-slider {
+    color: #f4f4f4;
+    -barlevel-background-color: rgba(255, 255, 255, 0.26);
+}
+
+.simple-taskbar-preview-light .simple-taskbar-preview-media-volume-slider {
+    color: #202124;
+    -barlevel-background-color: rgba(26, 36, 52, 0.26);
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button {
+    color: #f4f4f4;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button {
+    color: #202124;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:active,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:focus,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:checked {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:active,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:focus,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:checked {
+    background-color: rgba(26, 36, 52, 0.12);
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:insensitive {
+    color: rgba(244, 244, 244, 0.32);
+    background-color: transparent;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:insensitive {
+    color: rgba(32, 33, 36, 0.32);
+    background-color: transparent;
+}
+
 .simple-taskbar-preview-close {
     width: 14px;
     height: 14px;
@@ -1061,6 +1396,57 @@
 
 .simple-taskbar-preview-close-icon {
     icon-size: 12px;
+}
+
+.simple-taskbar-preview-menu.simple-taskbar-preview-enhanced
+    .popup-menu-content.simple-taskbar-preview-popup-content {
+    padding: 7px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-list {
+    spacing: 11px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-button {
+    padding: 6px 7px 7px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-content {
+    spacing: 6px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-title {
+    min-width: 104px;
+    padding: 3px 31px;
+    text-align: center;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media-row {
+    padding: 0;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media {
+    margin-top: 12px;
+    padding: 0 4px;
+    spacing: 3px;
+}
+
+.simple-taskbar-preview-enhanced .simple-taskbar-preview-media-row
+    .simple-taskbar-preview-media {
+    margin-top: 0;
+    padding-bottom: 0;
+    padding-top: 2px;
+}
+
+.simple-taskbar-preview-menu .simple-taskbar-preview-close-enhanced {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+}
+
+.simple-taskbar-preview-close-enhanced .simple-taskbar-preview-close-icon {
+    icon-size: 14px;
 }
 
 .bms-popup-background-transparent

@@ -27,6 +27,7 @@ import {addColorRow, createStateChoiceRow, createSwitchRow} from './preferencesW
 import {addSliderRow} from './sliderRow.js';
 import {RUNNING_INDICATOR_RESERVE_SETTING_KEYS} from '../shared/runningIndicatorSettings.js';
 import {previewSizingSettings} from './barAppearancePreview.js';
+import {addHighlightStyleRows} from './styleSelectorRow.js';
 
 const PANEL_SHAPE_KEYS = [
     'default-gnome-panel',
@@ -148,6 +149,27 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         [CLASSIC_HIGHLIGHT_SETTINGS.pressedColor, _('Pressed Color')],
     ])
         addIcon(addColorRow(hoverRows, settings, {key, title}, connectSettings), 'color-select-symbolic');
+    const hoverStrengthRow = addSliderRow(hoverRows, settings, {
+        key: CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity,
+        unit: '%',
+        title: _('Hover Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 5,
+        upper: 400,
+        step: 5,
+        scale: 4,
+    }, connectSettings);
+    addIcon(hoverStrengthRow, 'simple-taskbar-transparency-symbolic');
+    const pressedStrengthRow = addSliderRow(hoverRows, settings, {
+        key: CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity,
+        unit: '%',
+        title: _('Pressed Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 5,
+        upper: 400,
+        step: 5,
+    }, connectSettings);
+    addIcon(pressedStrengthRow, 'simple-taskbar-transparency-symbolic');
 
     const focusSwitch = addCardSwitch(optionRows, settings, {
         key: CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
@@ -175,12 +197,29 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
     const opacityRow = addSliderRow(focusRows, settings, {
         key: CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
         unit: '%',
-        title: _('Opacity'),
-        lower: 5,
-        upper: 100,
-        step: 5,
+        title: _('Focus Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 4,
+        upper: 400,
+        step: 4,
+        scale: 4,
     }, connectSettings);
     addIcon(opacityRow, 'simple-taskbar-transparency-symbolic');
+    const glassFocusOpacityRow = addSliderRow(focusRows, settings, {
+        key: CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity,
+        unit: '%',
+        title: _('Focus Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 5,
+        upper: 400,
+        step: 5,
+    }, connectSettings);
+    addIcon(glassFocusOpacityRow, 'simple-taskbar-transparency-symbolic');
+
+    const highlightStylePlace = settings.isDefaultPanelWindows ? 'defaultPanelHighlight' : 'highlight';
+    const colorGroup = addCardGroup(page, {title: _('Highlight Color')});
+    groups.push(colorGroup.group);
+    addHighlightStyleRows(colorGroup, settings, connectSettings, highlightStylePlace);
 
     const sync = () => {
         const style = settings.get_string('taskbar-highlight-style');
@@ -195,6 +234,8 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         focusSwitch.visible = !classic;
         focusExpander.visible = classic;
         focusColorRow.visible = !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusDominant);
+        opacityRow.visible = classic;
+        glassFocusOpacityRow.visible = !classic;
         radiusRow.visible = !windowsXp && !windows10 && (settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled) ||
             settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
         thicknessRow.visible = !windows10;

@@ -2,12 +2,16 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import Pango from 'gi://Pango';
 
+import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {
     hoverRenderScale,
     iconRenderScale,
 } from '../shared/applicationAnimations.js';
 import {
+    NOTIFICATION_BADGE_HIDDEN_APPS_KEY,
     NOTIFICATION_BADGE_POSITION,
     NOTIFICATION_BADGE_SETTINGS,
     NOTIFICATION_BADGE_SETTING_KEYS,
@@ -32,6 +36,7 @@ const BADGE_OUTWARD_OFFSET_DIVISOR = 4;
 const BADGE_INWARD_OFFSET_ICON_SIZE = 63;
 const BADGE_INWARD_OFFSET_DIVISOR = 8;
 const BADGE_MAXIMUM_INWARD_OFFSET = 8;
+const BADGE_SLOT_WIDTH_FACTOR = 2;
 const PROGRESS_BAR_FILL_HEIGHT_RATIO = 0.05;
 const PROGRESS_BAR_MINIMUM_FILL_HEIGHT = 2;
 const PROGRESS_BAR_MAXIMUM_FILL_HEIGHT = 3;
@@ -40,11 +45,69 @@ const PROGRESS_BAR_BOTTOM_GAP_RATIO = 0.08;
 const PROGRESS_BAR_MINIMUM_BOTTOM_GAP = 1;
 const PROGRESS_BAR_SIDE_GAP_RATIO = 0.2;
 
+function badgeFontStyle(description) {
+    const font = Pango.FontDescription.from_string(description);
+    const fields = font.get_set_fields();
+    let style = '';
+    if (fields & Pango.FontMask.FAMILY) {
+        const family = font.get_family().replace(/[\r\n\f]/g, ' ').replace(/["\\]/g, '\\$&');
+        style += `font-family: "${family}";`;
+    }
+    if (fields & Pango.FontMask.WEIGHT) {
+        const weight = Math.clamp(Math.round(font.get_weight() / 100) * 100, 100, 900);
+        style += `font-weight: ${weight};`;
+    }
+    if (fields & Pango.FontMask.STYLE) {
+        const face = font.get_style();
+        const value = face === Pango.Style.ITALIC ? 'italic' : face === Pango.Style.OBLIQUE ? 'oblique' : 'normal';
+        style += `font-style: ${value};`;
+    }
+    return style;
+}
+
+function badgeColor(text, opacity = 1) {
+    const [parsed, color] = Cogl.Color.from_string(text);
+    return parsed
+        ? `rgba(${color.red}, ${color.green}, ${color.blue}, ${(color.alpha / 255 * opacity).toFixed(3)})`
+        : '';
+}
+
+function badgeAppearanceStyle(settings, renderScale) {
+    const keys = NOTIFICATION_BADGE_SETTINGS;
+    const opacity = 1 - settings.get_int(keys.transparency) / 100;
+    const colorText = settings.get_string(keys.color);
+    const textColor = settings.get_string(keys.textColor);
+    const shadow = `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * opacity).toFixed(3)});`;
+    if (
+        !settings.get_boolean(keys.gradientEnabled) &&
+        !settings.get_boolean(keys.borderEnabled) &&
+        opacity === 1 &&
+        colorText.toLowerCase() === '#e01b24' &&
+        textColor.toLowerCase() === '#ffffff'
+    )
+        return shadow;
+    const color = badgeColor(colorText, opacity) || badgeColor('#e01b24', opacity);
+    const gradient = settings.get_boolean(keys.gradientEnabled)
+        ? badgeColor(settings.get_string(keys.gradientColor), opacity)
+        : '';
+    const border = settings.get_boolean(keys.borderEnabled) ? badgeColor(settings.get_string(keys.borderColor)) : '';
+    const text = badgeColor(textColor);
+    let style = gradient
+        ? gradientBackgroundStyle(settings.get_string(keys.gradientDirection), color, gradient)
+        : `background-color: ${color};`;
+    if (border)
+        style += `border: ${renderScale}px solid ${border};`;
+    if (text)
+        style += `color: ${text};`;
+    return style + shadow;
+}
+
 export class TaskbarOverlayController {
     constructor({
         settings,
         overlayModel,
         appButtons,
+        getAppFolderMemberItems,
         getOrderedApplicationItems,
         getIconSize,
         appearanceController,
@@ -52,6 +115,7 @@ export class TaskbarOverlayController {
         this._settings = settings;
         this._overlayModel = overlayModel;
         this._appButtons = appButtons;
+        this._getAppFolderMemberItems = getAppFolderMemberItems;
         this._getOrderedApplicationItems = getOrderedApplicationItems;
         this._getIconSize = getIconSize;
         this._appearanceController = appearanceController;
@@ -64,6 +128,8 @@ export class TaskbarOverlayController {
         this._settings.connectObject(
             'changed::show-notification-badges',
             () => this._syncNotificationBadges(),
+            'changed::notification-badge-hidden-apps',
+            () => this._syncNotificationBadges(),
             'changed::show-progress-bars',
             () => this._syncProgressBars(),
             'changed::animate-appicon-hover-animation-type',
@@ -74,13 +140,13 @@ export class TaskbarOverlayController {
         );
         for (const key of PROGRESS_BAR_SETTING_KEYS) {
             this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appButtons.values())
+                for (const item of this._items())
                     this.syncProgressBarGeometry(item);
             }, this);
         }
         for (const key of NOTIFICATION_BADGE_SETTING_KEYS) {
             this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appButtons.values())
+                for (const item of this._items())
                     this.syncNotificationBadgeGeometry(item);
             }, this);
         }
@@ -92,6 +158,7 @@ export class TaskbarOverlayController {
         this._overlayModel = null;
         this._settings = null;
         this._appButtons = null;
+        this._getAppFolderMemberItems = null;
         this._getOrderedApplicationItems = null;
         this._getIconSize = null;
         this._appearanceController = null;
@@ -100,6 +167,20 @@ export class TaskbarOverlayController {
     sync() {
         this._syncNotificationBadges();
         this._syncProgressBars();
+    }
+
+    _items() {
+        return [
+            ...this._appButtons.values(),
+            ...this._getAppFolderMemberItems(),
+        ];
+    }
+
+    _overlayTargets() {
+        const targets = [...this._launcherOverlayTargets()];
+        for (const item of this._getAppFolderMemberItems())
+            targets.push([item._taskbarApp.get_id(), item]);
+        return targets;
     }
 
     _launcherOverlayTargets() {
@@ -132,22 +213,31 @@ export class TaskbarOverlayController {
     }
 
     _syncOverlayGeometry() {
-        for (const item of this._appButtons.values()) {
+        for (const item of this._items()) {
             this.syncNotificationBadgeGeometry(item);
             this.syncProgressBarGeometry(item);
         }
     }
 
     _syncNotificationBadges() {
-        for (const item of this._appButtons.values())
+        for (const item of this._items())
             item._taskbarNotificationBadge.hide();
 
         if (!this._settings.get_boolean('show-notification-badges'))
             return;
 
-        for (const [appId, target] of this._launcherOverlayTargets()) {
-            const count = this._overlayModel.getCount(appId);
-            if (count <= 0)
+        const hiddenApps = new Set(
+            this._settings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY)
+        );
+        for (const [appId, target] of this._overlayTargets()) {
+            const app = target._taskbarApp;
+            const count = app._simpleTaskbarAppFolder
+                ? app.getMemberIds().reduce((total, memberId) =>
+                    hiddenApps.has(memberId)
+                        ? total
+                        : total + this._overlayModel.getCount(memberId), 0)
+                : this._overlayModel.getCount(appId);
+            if (count <= 0 || hiddenApps.has(appId))
                 continue;
 
             target._taskbarNotificationBadgeLabel.text =
@@ -158,13 +248,13 @@ export class TaskbarOverlayController {
     }
 
     _syncProgressBars() {
-        for (const item of this._appButtons.values())
+        for (const item of this._items())
             item._taskbarProgressBar.hide();
 
         if (!this._settings.get_boolean('show-progress-bars'))
             return;
 
-        for (const [appId, target] of this._launcherOverlayTargets()) {
+        for (const [appId, target] of this._overlayTargets()) {
             const progress = this._overlayModel.getProgress(appId);
             if (progress < 0)
                 continue;
@@ -248,16 +338,15 @@ export class TaskbarOverlayController {
 
     syncNotificationBadgeGeometry(item) {
         const iconSize = this._getIconSize();
-        const badgeScale = this._settings.get_int(NOTIFICATION_BADGE_SETTINGS.size) / 100;
-        const fontSize = Math.max(
-            BADGE_MINIMUM_FONT_SIZE,
-            Math.round(badgeScale * Math.min(
-                iconSize < BADGE_LARGE_FONT_ICON_SIZE
-                    ? BADGE_FONT_SIZE
-                    : BADGE_LARGE_FONT_SIZE,
-                Math.floor(iconSize * BADGE_FONT_SIZE_RATIO)
-            ))
+        const keys = NOTIFICATION_BADGE_SETTINGS;
+        const badgeScale = this._settings.get_int(keys.size) / 100;
+        const customSize = this._settings.get_boolean(keys.customFontSizeEnabled);
+        const customFont = this._settings.get_boolean(keys.customFontEnabled);
+        const baseFontSize = customSize ? this._settings.get_int(keys.fontSize) : Math.min(
+            iconSize < BADGE_LARGE_FONT_ICON_SIZE ? BADGE_FONT_SIZE : BADGE_LARGE_FONT_SIZE,
+            Math.floor(iconSize * BADGE_FONT_SIZE_RATIO)
         );
+        const fontSize = Math.max(BADGE_MINIMUM_FONT_SIZE, Math.round(badgeScale * baseFontSize));
         const horizontalPadding = Math.max(
             BADGE_MINIMUM_PADDING,
             Math.round(badgeScale * Math.min(
@@ -296,25 +385,92 @@ export class TaskbarOverlayController {
             iconSize
         );
         const renderScale = iconRenderScale(this._settings);
+        const badgeLabel = item._taskbarNotificationBadgeLabel;
+        // Measuring needs a theme node, which an actor outside the stage
+        // (a folder popup member still being built) does not have yet.
+        if (!badgeLabel.get_stage()) {
+            badgeLabel.disconnectObject(this);
+            badgeLabel.connectObject('notify::mapped', () => {
+                if (!badgeLabel.mapped)
+                    return;
+                badgeLabel.disconnectObject(this);
+                this.syncNotificationBadgeGeometry(item);
+            }, this);
+            return;
+        }
+        let fontStyle = `font-size: ${fontSize * renderScale}px;`;
+        if (customFont)
+            fontStyle += badgeFontStyle(this._settings.get_string(keys.font));
+        item._taskbarNotificationBadge.set_style(fontStyle);
+        badgeLabel.ensure_style();
+        const [, labelWidth] = badgeLabel.get_preferred_width(-1);
+        const [, labelHeight] = badgeLabel.get_preferred_height(-1);
+        // The label is centred in the circle on whole pixels, so an odd
+        // leftover width would push the digit half a pixel to the left.
+        const circleWidth = Math.ceil(labelWidth);
+        const circleSize = Math.max(
+            Math.round(singleDigitSize * renderScale),
+            circleWidth,
+            Math.ceil(labelHeight)
+        );
+        const circleExtent = circleSize + (circleSize - circleWidth) % 2;
+        const padding = singleDigit ? 0 : horizontalPadding * renderScale;
+        const pillWidth = customFont || customSize
+            ? Math.ceil(labelHeight)
+            : 0;
         item._taskbarNotificationBadge.set_style(
-            `font-size: ${fontSize * renderScale}px;` +
-            `min-width: ${singleDigit ? singleDigitSize * renderScale : 0}px;` +
-            `min-height: ${singleDigit ? singleDigitSize * renderScale : 0}px;` +
-            `padding: 0 ${singleDigit ? 0 : horizontalPadding * renderScale}px;` +
-            `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, 0.45);`
+            fontStyle +
+            `min-width: ${singleDigit ? circleExtent : pillWidth}px;` +
+            `min-height: ${singleDigit ? circleExtent : 0}px;` +
+            `padding: 0 ${padding}px;` +
+            badgeAppearanceStyle(this._settings, renderScale)
         );
         const position = this._settings.get_string(NOTIFICATION_BADGE_SETTINGS.position);
         const left = position === NOTIFICATION_BADGE_POSITION.TOP_LEFT ||
             position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT;
+        const center = position === NOTIFICATION_BADGE_POSITION.TOP_CENTER ||
+            position === NOTIFICATION_BADGE_POSITION.BOTTOM_CENTER;
         const bottom = position === NOTIFICATION_BADGE_POSITION.BOTTOM_RIGHT ||
-            position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT;
+            position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT ||
+            position === NOTIFICATION_BADGE_POSITION.BOTTOM_CENTER;
         const badgeBin = item._taskbarNotificationBadgeBin;
-        badgeBin.x_align = left ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
-        badgeBin.y_align = bottom ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
-        badgeBin.set_pivot_point(left ? 0 : 1, bottom ? 1 : 0);
+        let badgeAlignX = Clutter.ActorAlign.END;
+        if (left)
+            badgeAlignX = Clutter.ActorAlign.START;
+        else if (center)
+            badgeAlignX = Clutter.ActorAlign.CENTER;
+        const badgeAlignY = bottom ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
+        item._taskbarNotificationBadge.x_expand = true;
+        item._taskbarNotificationBadge.y_expand = true;
+        item._taskbarNotificationBadge.x_align = badgeAlignX;
+        item._taskbarNotificationBadge.y_align = badgeAlignY;
+        // The slot is laid out in unscaled pixels while the badge is styled at
+        // render scale, so it must grow with it or the label gets ellipsized.
+        const slotWidth = iconSize * renderScale * BADGE_SLOT_WIDTH_FACTOR;
+        const slotHeight = iconSize * renderScale;
+        badgeBin.set_size(slotWidth, slotHeight);
+        let slotX = iconSize - slotWidth;
+        let pivotX = 1;
+        let offsetX = cornerOffset;
+        if (left) {
+            slotX = 0;
+            pivotX = 0;
+            offsetX = -cornerOffset;
+        } else if (center) {
+            // A centred badge stays over the middle of the icon, so only the
+            // edge it sits on moves it outwards or inwards.
+            slotX = Math.round((iconSize - slotWidth) / 2);
+            pivotX = 0.5;
+            offsetX = 0;
+        }
+        badgeBin.set_position(slotX, bottom ? iconSize - slotHeight : 0);
+        badgeBin.set_pivot_point(pivotX, bottom ? 1 : 0);
         badgeBin.set_scale(1 / renderScale, 1 / renderScale);
-        badgeBin.translation_x = (left ? -cornerOffset : cornerOffset) +
+        badgeBin.translation_x = offsetX +
             this._appearanceController.launcherIconOffset(item);
         badgeBin.translation_y = bottom ? cornerOffset : -cornerOffset;
+        // A count of the same width as the last one does not lay the badge
+        // out again, so the new digits are centred here.
+        item._taskbarNotificationBadge.centerText();
     }
 }

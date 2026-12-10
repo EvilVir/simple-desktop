@@ -15,6 +15,7 @@ export class TaskbarShowDesktopController {
     constructor({
         settings,
         taskbarActor,
+        isSecondary,
         cancelDrag,
         dragIsEnabled,
         finishDrag,
@@ -27,6 +28,7 @@ export class TaskbarShowDesktopController {
     }) {
         this._settings = settings;
         this._taskbarActor = taskbarActor;
+        this._isSecondary = isSecondary;
         this._cancelDrag = cancelDrag;
         this._dragIsEnabled = dragIsEnabled;
         this._finishDrag = finishDrag;
@@ -60,6 +62,8 @@ export class TaskbarShowDesktopController {
             () => this.sync(),
             'changed::show-desktop-button-visible',
             () => this.sync(),
+            'changed::hide-show-desktop-secondary-monitors',
+            () => this.sync(),
             'changed::default-gnome-panel',
             () => this.sync(),
             'changed::windows-xp-show-desktop-position',
@@ -82,6 +86,7 @@ export class TaskbarShowDesktopController {
         this._finishDrag = null;
         this._dragIsEnabled = null;
         this._taskbarActor = null;
+        this._isSecondary = false;
         this._settings = null;
     }
 
@@ -91,6 +96,10 @@ export class TaskbarShowDesktopController {
             this._button !== null &&
             this._settings.get_boolean('windows-xp-theme-enabled') &&
             this._settings.get_boolean('show-desktop-button-visible') &&
+            !(this._isSecondary &&
+                this._settings.get_boolean(
+                    'hide-show-desktop-secondary-monitors'
+                )) &&
             !this._settings.get_boolean('default-gnome-panel');
         if (shouldShow && !this._item)
             this._createItem();

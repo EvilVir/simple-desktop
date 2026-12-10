@@ -123,7 +123,9 @@ export class WindowPeekController {
             return;
 
         const visible = opacity > 0;
-        const visual = windowActor.get_first_child() || windowActor;
+        // A preview clone ignores the opacity of its source actor but paints
+        // the children as they are, so dimming a child dimmed the thumbnail.
+        const visual = windowActor;
         const initialOpacity = visual.opacity;
         let targetOpacity = opacity;
 

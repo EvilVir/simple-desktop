@@ -174,7 +174,7 @@ cogwheels reveal additional options.
 ### Save your settings
 
 Go to **General → Profiles and Reset** to export a backup or import one later.
-Resetting settings keeps your pinned apps and Start Menu pins.
+Resetting settings keeps your pinned apps, taskbar folders and Start Menu pins.
 
 <details>
 <summary>More about profiles</summary>
@@ -226,16 +226,19 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Modifier clicks** — Shift+click, Ctrl+click, middle-click and Shift+middle-click each take their own action, including *Quit* and *Minimize Window*
 - **Hover action** — show window previews, show a tooltip, or do nothing
 - **Window previews** with separate show and hide delays up to 2000ms, and optional middle-click to close the window
-- **Window peeking** brings the hovered window to the front temporarily, with its own delay and an adjustable opacity for the other windows
+- **Window peeking** brings the hovered window to the front temporarily, with its own delay and an adjustable transparency for the other windows
 - **Spread windows** — one click spreads just that application's windows in Overview, including windows on other workspaces
 - **Scroll over an icon** to switch workspace or cycle that application's windows, with an adjustable delay
 - **Drag to reorder** pinned applications and move running groups
+- **Application folders** — drop a pinned application onto another to group them into a folder icon that opens a popup with its own layout, animations and background
 - **Drag a file over an icon** to bring that application's window forward, ready to drop the file into it
 - **Grouping** — *Always* (one icon per application), *Only When Full* (split until space runs out) or *Never* (one per window)
 - **Window titles** beside split icons, with adjustable font size, weight, a 30–1000px maximum width and an optional fixed width, or hidden entirely
-- **Notification badges** showing unread counts on application icons, with adjustable size and a choice of corner
+- **Notification badges** showing unread counts on application icons, with adjustable size, a choice of corner, and a custom background (colour, gradient, transparency, blur), border, text colour, font and font size
 - **Progress bars** for file transfers and installations reported by supported applications,
   with running-indicator or custom colours and automatic or manual thickness; disabled by default
+- **Window attention** — when a window asks for attention, keep GNOME's notification (the default), focus the window,
+  or mark its icon with the highlight of your taskbar style, an optional glow, line or border, and a bounce, squeeze, shake or wiggle that repeats a chosen number of times; changes are previewed live on the preferences window's icon
 - **Overflow** — a *Taskbar Flyout* or *Application List* popup for what does not fit. Dragging works across visible and overflow entries, and the popup stays open while dragging
 - **Scrolling taskbar** when overflow is off, moving through applications instead of switching workspaces
 - **Pinned launchers** — keep favourites as launchers and show their windows separately
@@ -258,7 +261,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   Horizontal Flip, Roll, Zoom Out & Fade, Squeeze, Glow, Dim, Tada, Swing, Shake, Nudge
   Up/Down/Left/Right, Pulse Larger, Pulse Smaller and GNOME Launch Zoom
 - **Hover and focus effect** — *Glass*, or *Classic* with its own hover and pressed
-  colours, highlight border radius, focused-application highlight, opacity, and an
+  colours, highlight border radius and custom border, focused-application highlight, adjustable hover, pressed and focus strength, transparency, blur, and an
   option to take the colour from the icon itself
 - **Highlight dimensions** — adjustable size and length, plus configurable space beside running indicators
 - **Window minimize effect** — GNOME's default or **Magic Lamp**
@@ -282,6 +285,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   the focused application's windows, the focused window or maximized windows, with adjustable
   trigger distance, transparency when no window matches, and animation duration
 - **Blur My Shell** translucency and blur on primary and secondary panels, with Simple Taskbar's own background as the fallback on secondary panels
+- **Native blur** behind the taskbar and Dock without Blur My Shell, either static (wallpaper only) or dynamic (windows behind too), with an adjustable blur amount
 
 ### Behaviour
 
@@ -310,7 +314,9 @@ Three item groups — **Left**, **Center** and **Right** on horizontal panels, o
 Activities buttons, Applications, Folder Menu, the tray icon arrow, the System
 Menu (Quick Settings, volume, network and power), Clock and Show Desktop.
 
-- **Modules** — turn the tray icon arrow, application volume mixer, focused application and Folder Menu on or off in one place
+- **Modules** — turn the tray icon arrow, focused application and Folder Menu on or off in one place
+- **System Menu** cogwheel — hide or reorder the Quick Settings rows, toggles and status icons, hide the Screenshot,
+  Settings, Lock and Power Off buttons, and turn the application volume mixer on or off
 - **Focused application** shows the active application's icon with its name, its window title or both
 - **Item ordering** with Move Up and Move Down inside each group, around a fixed box row for other GNOME Shell and extension items
 - **Button padding** — Automatic follows Just Perfection when present and 3px otherwise,

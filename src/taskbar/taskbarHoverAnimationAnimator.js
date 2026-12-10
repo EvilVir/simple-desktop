@@ -29,6 +29,7 @@ export class TaskbarHoverAnimationAnimator {
         getEdgeActor,
         onReserveChanged,
         onExtentsChanged,
+        onCloneAnimated,
         queueMagnifyFrames,
         queueMagnifyUpdate,
         smoothing,
@@ -45,6 +46,7 @@ export class TaskbarHoverAnimationAnimator {
         this._getEdgeActor = getEdgeActor;
         this._onReserveChanged = onReserveChanged;
         this._onExtentsChanged = onExtentsChanged;
+        this._onCloneAnimated = onCloneAnimated;
         this._queueMagnifyFrames = queueMagnifyFrames;
         this._queueMagnifyUpdate = queueMagnifyUpdate;
         this._smoothing = smoothing;
@@ -247,6 +249,7 @@ export class TaskbarHoverAnimationAnimator {
         this._smoothing = null;
         this._onReserveChanged = null;
         this._onExtentsChanged = null;
+        this._onCloneAnimated = null;
         this._getNeighbourActors = null;
         this._getEdgeActor = null;
         this._isBlocked = null;
@@ -794,6 +797,7 @@ export class TaskbarHoverAnimationAnimator {
                 }
             },
         });
+        this._onCloneAnimated();
     }
 
     _rotationDirection(item, items) {

@@ -62,7 +62,11 @@ function clipToGlass(cr, horizontal, position, glass, size, radius, cross) {
     cr.clip();
 }
 
-function drawRunningIndicator(area, state, color) {
+function colorAt(colors, index) {
+    return colors[Math.min(index, colors.length - 1)];
+}
+
+function drawRunningIndicator(area, state, colors) {
     const {count, style, position, focused, radius, cross, glass} = state;
     const number = Math.min(count, MAX_RUNNING_INDICATORS);
     if (number < 1)
@@ -79,8 +83,9 @@ function drawRunningIndicator(area, state, color) {
 
     clipToGlass(cr, horizontal, position, glass, size, radius, cross);
 
-    drawRunningIndicatorMarks(cr, {style, horizontal, length: areaSize, size, number, focused},
-        scale => setColor(cr, color, scale));
+    drawRunningIndicatorMarks(cr, {
+        style, horizontal, length: areaSize, size, number, focused, colorCount: colors.length,
+    }, (scale, index) => setColor(cr, colorAt(colors, index), scale));
 
     cr.$dispose();
 }
@@ -139,13 +144,16 @@ class RunningIndicator extends St.Widget {
         this._count = 0;
         this._focused = false;
         this._color = null;
+        this._colors = null;
+        this._colorsKey = null;
         this._segmentStyle = null;
+        this._secondaryStyle = null;
         this._pillKey = null;
         this._drawKey = null;
         this._drawState = null;
         this._fadeState = null;
-        this._fadeColor = null;
-        this._paintedColor = null;
+        this._fadeColors = null;
+        this._paintedColors = null;
         this._area.connect('repaint', () => this._paint(this._area,
             this._drawState));
         this._fadeArea.connect('repaint', () => this._paint(this._fadeArea,
@@ -184,7 +192,7 @@ class RunningIndicator extends St.Widget {
     }
 
     update({x, y, length, thickness, cross, inset, position, style, count,
-        focused, color, radius = null}, animate = false) {
+        focused, color, colors = null, radius = null}, animate = false) {
         const horizontal = runningIndicatorPositionIsHorizontal(position);
         const width = horizontal ? length : thickness;
         const height = horizontal ? thickness : length;
@@ -211,7 +219,7 @@ class RunningIndicator extends St.Widget {
         }
         if (moved)
             this._pillKey = null;
-        this._syncColor(color);
+        this._syncColor(color, colors);
 
         const pill = runningIndicatorIsPill(style);
         this._pill.visible = pill;
@@ -240,7 +248,7 @@ class RunningIndicator extends St.Widget {
 
     _startFade(previousState) {
         this._fadeState = previousState;
-        this._fadeColor = this._paintedColor;
+        this._fadeColors = this._paintedColors;
         this._area.remove_transition('opacity');
         this._fadeArea.remove_transition('opacity');
         this._fadeArea.visible = true;
@@ -259,7 +267,7 @@ class RunningIndicator extends St.Widget {
             onComplete: () => {
                 this._fadeArea.visible = false;
                 this._fadeState = null;
-                this._fadeColor = null;
+                this._fadeColors = null;
             },
         });
     }
@@ -270,25 +278,62 @@ class RunningIndicator extends St.Widget {
         this._area.opacity = 255;
         this._fadeArea.visible = false;
         this._fadeState = null;
-        this._fadeColor = null;
+        this._fadeColors = null;
     }
 
-    _syncColor(color) {
+    _syncColor(color, colors) {
         const fill = color ? `background-color: ${color};` : null;
         const segmentStyle = `border-radius: ${PILL_RADIUS}px; ${fill ?? ''}`;
-        if (this._color !== color) {
+        const key = colors ? colors.join(',') : null;
+        if (this._color !== color || this._colorsKey !== key) {
             this._color = color;
+            this._colors = colors;
+            this._colorsKey = key;
             this._colorSource.set_style(fill);
             this._area.queue_repaint();
             this._fadeArea.queue_repaint();
         }
 
-        if (this._segmentStyle === segmentStyle)
+        const secondaryColor = colors?.[1] ?? color;
+        const secondaryFill = secondaryColor
+            ? `background-color: ${secondaryColor};`
+            : '';
+        const secondaryStyle =
+            `border-radius: ${PILL_RADIUS}px; ${secondaryFill}`;
+        if (this._segmentStyle === segmentStyle &&
+            this._secondaryStyle === secondaryStyle)
             return;
 
         this._segmentStyle = segmentStyle;
+        this._secondaryStyle = secondaryStyle;
         this._primary.set_style(segmentStyle);
-        this._secondary.set_style(segmentStyle);
+        this._secondary.set_style(secondaryStyle);
+    }
+
+    // The color the indicator is drawn in for a color setting (null for the
+    // color of the theme), as [red, green, blue].
+    resolveColor(value) {
+        const color = this._resolveColors(value ? [value] : null)[0];
+        return [color.red, color.green, color.blue];
+    }
+
+    _resolveColors(colors) {
+        let theme = null;
+        const resolve = value => {
+            if (value) {
+                const [ok, parsed] = Cogl.Color.from_string(value);
+                if (ok)
+                    return parsed;
+            }
+            if (!theme) {
+                theme = this._colorSource.get_theme_node()
+                    .get_background_color();
+                if (!theme.alpha)
+                    theme = FALLBACK_COLOR;
+            }
+            return theme;
+        };
+        return colors ? colors.map(resolve) : [resolve(null)];
     }
 
     _syncPill(animate) {
@@ -438,14 +483,11 @@ class RunningIndicator extends St.Widget {
             return;
 
         const fading = area === this._fadeArea;
-        let color = fading ? this._fadeColor : null;
-        if (!color) {
-            color = this._colorSource.get_theme_node().get_background_color();
-            if (!color.alpha)
-                color = FALLBACK_COLOR;
-        }
+        let colors = fading ? this._fadeColors : null;
+        if (!colors)
+            colors = this._resolveColors(this._colors);
         if (!fading)
-            this._paintedColor = color;
+            this._paintedColors = colors;
         const [areaWidth, areaHeight] = area.get_surface_size();
         const horizontal = runningIndicatorPositionIsHorizontal(this._position);
         const scale = (horizontal ? areaWidth : areaHeight) / this._length;
@@ -460,6 +502,6 @@ class RunningIndicator extends St.Widget {
                 start: -this._inset * scale,
                 length: (this._length + this._inset * 2) * scale,
             },
-        }, color);
+        }, colors);
     }
 });

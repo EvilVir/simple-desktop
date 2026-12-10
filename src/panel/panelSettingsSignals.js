@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {PANEL_BUTTON_PADDING_KEYS, START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 
 const PANEL_LAYOUT_KEYS = [
     'start-button-position',
@@ -25,7 +26,7 @@ const PANEL_LAYOUT_KEYS = [
     'panel-item-order',
 ];
 
-const PANEL_BACKGROUND_KEYS = [
+const PANEL_BACKGROUND_KEYS = withThemedSiblings([
     'transparency-enabled',
     'transparency-level',
     'transparency-on-unmaximized',
@@ -33,16 +34,24 @@ const PANEL_BACKGROUND_KEYS = [
     'transparency-dynamic-distance',
     'transparency-dynamic-level',
     'transparency-dynamic-animation-time',
+    'native-blur-enabled',
+    'native-blur-mode',
+    'native-blur-radius',
     'custom-panel-color-enabled',
     'custom-panel-color',
     'custom-panel-gradient-enabled',
     'custom-panel-gradient-color',
     'custom-panel-gradient-direction',
-];
+]);
 
 const PANEL_BORDER_KEYS = [
     'panel-border-enabled',
     'panel-border-light-enabled',
+    'panel-border-color',
+    'panel-border-transparency',
+    'panel-border-light-color',
+    'panel-border-light-transparency',
+    'panel-border-width',
 ];
 
 const PANEL_THEME_KEYS = [

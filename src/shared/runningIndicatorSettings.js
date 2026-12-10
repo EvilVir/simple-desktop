@@ -27,10 +27,14 @@ export const RUNNING_INDICATOR_APPEARANCE_KEYS = Object.freeze([
     'running-indicator-style',
     'running-indicator-size',
     'running-indicator-full-length',
+    'running-indicator-offset',
     'custom-indicator-colors-enabled',
+    'custom-indicator-colors-enabled-light',
     'match-icon-color',
     'focused-indicator-color',
+    'focused-indicator-color-light',
     'unfocused-indicator-color',
+    'unfocused-indicator-color-light',
 ]);
 
 export const RUNNING_INDICATOR_RESERVE_SETTINGS = Object.freeze({
@@ -173,17 +177,34 @@ function drawMetroMarks(cr, horizontal, length, size, focused, setSource) {
     cr.fill();
 }
 
-function drawCilioraMarks(cr, horizontal, length, size, number) {
+// Draws the whole indicator once per window, each time clipped to that
+// window's share of the length and in that window's color.
+function drawSplitMarks(cr, horizontal, length, size, number, draw) {
+    for (let index = 0; index < number; index++) {
+        const start = Math.round(index * length / number);
+        const end = Math.round((index + 1) * length / number);
+        cr.save();
+        markRectangle(cr, horizontal, start, end - start, size);
+        cr.clip();
+        draw(index);
+        cr.restore();
+    }
+}
+
+function drawCilioraMarks(cr, horizontal, length, size, number, fillMark) {
     const mark = number > 1
         ? Math.max(1, Math.min(size, Math.floor(length / (4 * (number - 1)))))
         : size;
     const main = length - mark * 2 * (number - 1);
     markRectangle(cr, horizontal, 0, main, size);
-    for (let index = 1; index < number; index++)
+    fillMark(0);
+    for (let index = 1; index < number; index++) {
         markRectangle(cr, horizontal, main + index * 2 * mark - mark, mark, size);
+        fillMark(index);
+    }
 }
 
-function drawDotMarks(cr, horizontal, length, size, number, spacing) {
+function drawDotMarks(cr, horizontal, length, size, number, spacing, fillMark) {
     const radius = size / 2;
     const offset = Math.floor((length - number * size - (number - 1) * spacing) / 2);
     cr.translate(horizontal ? offset : 0, horizontal ? 0 : offset);
@@ -191,10 +212,11 @@ function drawDotMarks(cr, horizontal, length, size, number, spacing) {
         cr.newSubPath();
         const distance = (2 * index + 1) * radius + index * spacing;
         cr.arc(horizontal ? distance : radius, horizontal ? radius : distance, radius, 0, 2 * Math.PI);
+        fillMark(index);
     }
 }
 
-function drawSpacedMarks(cr, style, horizontal, length, size, number, spacing) {
+function drawSpacedMarks(cr, style, horizontal, length, size, number, spacing, fillMark) {
     let markSize;
     let offset = 0;
     if (style === 'segmented') {
@@ -206,28 +228,56 @@ function drawSpacedMarks(cr, style, horizontal, length, size, number, spacing) {
         markSize = markLength(length, size, number, spacing, preferred);
         offset = Math.floor((length - number * markSize - (number - 1) * spacing) / 2);
     }
-    for (let index = 0; index < number; index++)
+    for (let index = 0; index < number; index++) {
         markRectangle(cr, horizontal, offset + index * (markSize + spacing), markSize, size);
+        fillMark(index);
+    }
 }
 
-export function drawRunningIndicatorMarks(cr, {style, horizontal, length, size, number, focused}, setSource) {
+// setSource(scale, index) sets the source for the mark of the window at
+// index. With colorCount above 1 each window's mark is filled on its own, so
+// it can take its own color; otherwise all marks are filled at once.
+export function drawRunningIndicatorMarks(cr, {style, horizontal, length, size, number, focused, colorCount = 1},
+    setSource) {
     cr.save();
+    const split = colorCount > 1 && number > 1;
     if (style === 'metro' && number > 1) {
-        drawMetroMarks(cr, horizontal, length, size, focused, setSource);
+        if (split) {
+            drawSplitMarks(cr, horizontal, length, size, number, index =>
+                drawMetroMarks(cr, horizontal, length, size, focused, scale => setSource(scale, index)));
+        } else {
+            drawMetroMarks(cr, horizontal, length, size, focused, scale => setSource(scale, 0));
+        }
         cr.restore();
         return;
     }
 
+    const fillMark = index => {
+        if (!split)
+            return;
+        setSource(1, index);
+        cr.fill();
+    };
     const spacing = markSpacing(length, size, number);
-    if (style === 'solid' || style === 'metro')
-        markRectangle(cr, horizontal, 0, length, size);
-    else if (style === 'ciliora')
-        drawCilioraMarks(cr, horizontal, length, size, number);
-    else if (style === 'dots')
-        drawDotMarks(cr, horizontal, length, size, number, spacing);
-    else
-        drawSpacedMarks(cr, style, horizontal, length, size, number, spacing);
-    setSource(1);
-    cr.fill();
+    if (style === 'solid' || style === 'metro') {
+        if (split) {
+            drawSplitMarks(cr, horizontal, length, size, number, index => {
+                markRectangle(cr, horizontal, 0, length, size);
+                fillMark(index);
+            });
+        } else {
+            markRectangle(cr, horizontal, 0, length, size);
+        }
+    } else if (style === 'ciliora') {
+        drawCilioraMarks(cr, horizontal, length, size, number, fillMark);
+    } else if (style === 'dots') {
+        drawDotMarks(cr, horizontal, length, size, number, spacing, fillMark);
+    } else {
+        drawSpacedMarks(cr, style, horizontal, length, size, number, spacing, fillMark);
+    }
+    if (!split) {
+        setSource(1, 0);
+        cr.fill();
+    }
     cr.restore();
 }

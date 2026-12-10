@@ -13,7 +13,7 @@ export function sortWindowsByRecentUse(windows) {
 }
 
 export function windowsForTaskbarItem(item, interestingWindows) {
-    if (item._taskbarIsLauncher)
+    if (item._taskbarIsLauncher && !item._taskbarApp._simpleTaskbarAppFolder)
         return [];
 
     const window = item._taskbarWindow;

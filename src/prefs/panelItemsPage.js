@@ -43,6 +43,9 @@ import {
     addStartButtonOptionRows,
 } from './panelItemOptionRows.js';
 import {addPanelItemsPreview} from './panelItemsPreview.js';
+import {createFolderMenuOptionsButton} from './folderMenuDialog.js';
+import {createSystemMenuOptionsButton} from './systemMenuDialog.js';
+import {createTrayOverflowOptionsButton} from './trayOverflowDialog.js';
 import {
     addAutoSpinRow,
     createPanelOrderRow,
@@ -52,6 +55,7 @@ import {
 export function addPanelItemsPage({
     window,
     settings,
+    themedSettings,
     connectSettings,
     page,
     panelPositions,
@@ -255,6 +259,9 @@ export function addPanelItemsPage({
     };
     const initialPositions = axisPanelPositions(settings.get_string('panel-position'), panelPositions);
     const panelOrderGroups = addItemOrderGroups(page);
+    const folderMenuOptionsButton = createFolderMenuOptionsButton(themedSettings ?? settings);
+    const systemMenuOptionsButton = createSystemMenuOptionsButton(themedSettings ?? settings);
+    const trayOverflowOptionsButton = createTrayOverflowOptionsButton(themedSettings ?? settings);
     const panelOrderDefinitions = new Map([
         ['left-box', {
             title: _('Left Box'),
@@ -304,7 +311,7 @@ export function addPanelItemsPage({
                     'default-gnome-panel', 'default-panel-show-running-windows', 'panel-position'],
             },
             visibleState: applicationsVisibility,
-            title: _('Applications'),
+            title: _('Applications and Folders'),
             tooltip: _('Taskbar applications'),
             choices: initialPositions.slice(0, 2),
         }],
@@ -320,12 +327,14 @@ export function addPanelItemsPage({
             visibleKey: 'folder-menu-enabled',
             ...moduleLabels['folder-menu'],
             choices: initialPositions,
+            optionsButton: folderMenuOptionsButton,
         }],
         ['tray-overflow', {
             key: 'tray-overflow-position',
             visibleKey: 'tray-overflow-enabled',
             ...moduleLabels['tray-overflow'],
             choices: initialPositions,
+            optionsButton: trayOverflowOptionsButton,
         }],
         ['system-menu', {
             key: 'system-menu-position',
@@ -333,6 +342,7 @@ export function addPanelItemsPage({
             title: _('System Menu'),
             tooltip: _('Quick Settings, volume, network, and power'),
             choices: initialPositions,
+            optionsButton: systemMenuOptionsButton,
         }],
         ['clock', {
             key: 'clock-position',
@@ -349,7 +359,7 @@ export function addPanelItemsPage({
             choices: initialPositions.filter(
                 position => position.value !== 'center'
             ),
-            addOptions: rows => addShowDesktopOptionRows(rows, settings, connectSettings),
+            addOptions: rows => addShowDesktopOptionRows(rows, themedSettings ?? settings, connectSettings),
         }],
     ]);
     const panelOrderRows = new Map();
@@ -605,13 +615,20 @@ export function addPanelItemsPage({
         rows('system-menu').setPositionLocked(windowsXpTheme);
         rows('start-button').setOptionsAvailable(!windowsXpTheme);
         rows('clock').setPositionLocked(windowsXpTheme);
-        rows('clock').setOptionsAvailable(!windowsXpTheme && settings.get_boolean('clock-visible'));
+        // The Windows XP theme keeps the clock: its GNOME clock settings and
+        // calendar menu styles still apply, the rest turns insensitive.
+        rows('clock').setOptionsAvailable(settings.get_boolean('clock-visible'));
         rows('start-button').setHideable((startInPanel || (!dockMode && !defaultPanel)) &&
             !settings.get_boolean('windows-start-menu-enabled'));
         rows('applications').setHideable((runningWindows || (!dockMode && !defaultPanel)) && !windowsXpTheme);
         rows('system-menu').setHideable(!windowsXpTheme);
         rows('clock').setHideable(!windowsXpTheme);
         rows('folder-menu').setPositionLocked(windowsXpTheme);
+        rows('folder-menu').setOptionsAvailable(settings.get_boolean('folder-menu-enabled'));
+        rows('tray-overflow').setOptionsAvailable(settings.get_boolean('tray-overflow-enabled'));
+        // The Windows XP theme keeps Quick Settings in the notification area.
+        rows('system-menu').setOptionsAvailable(
+            windowsXpTheme || settings.get_boolean('system-menu-visible'));
         const focusedAppAvailable = !windowsXpTheme && !panelIsVertical(settings);
         focusedAppModuleRow.visible = !windowsXpTheme;
         setUnavailableReason(focusedAppModuleRow, focusedAppAvailable || windowsXpTheme ? '' : _('Needs the top or bottom position'));

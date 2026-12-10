@@ -13,6 +13,7 @@ echo "Extracting translatable strings..."
 xgettext \
     --language=JavaScript \
     --from-code=UTF-8 \
+    --keyword=N_ \
     --package-name=simple-taskbar \
     --package-version=1.0 \
     --copyright-holder="sultech" \

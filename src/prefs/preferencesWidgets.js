@@ -9,6 +9,143 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {setElementStyle} from '../shared/styles.js';
+import {SettingsSignalTracker} from './settingsSignalTracker.js';
+import {ThemedSettings} from './themedSettings.js';
+
+function createPreferencesDialogContent(dialog, cleanup) {
+    const signalTracker = new SettingsSignalTracker();
+    const toolbarView = new Adw.ToolbarView();
+    dialog.content = toolbarView;
+
+    const headerBar = new Adw.HeaderBar({
+        show_end_title_buttons: false,
+        show_start_title_buttons: false,
+    });
+    toolbarView.add_top_bar(headerBar);
+
+    const resetButton = new Gtk.Button({
+        label: _('Reset to Defaults'),
+        valign: Gtk.Align.CENTER,
+    });
+    resetButton.connect('clicked', () => dialog._reset());
+    headerBar.pack_start(resetButton);
+
+    const closeButton = new Gtk.Button({
+        label: _('Close'),
+        valign: Gtk.Align.CENTER,
+    });
+    closeButton.connect('clicked', () => dialog.close());
+    headerBar.pack_end(closeButton);
+
+    const content = new Gtk.Box({
+        orientation: Gtk.Orientation.VERTICAL,
+        spacing: 24,
+        margin_top: 24,
+        margin_bottom: 24,
+        margin_start: 24,
+        margin_end: 24,
+    });
+    toolbarView.content = new Gtk.ScrolledWindow({
+        child: content,
+        hscrollbar_policy: Gtk.PolicyType.NEVER,
+        vscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
+        vexpand: true,
+    });
+
+    const releaseSettings = () => {
+        signalTracker.destroy();
+        if (cleanup)
+            cleanup();
+        dialog._themedSettings?.destroy();
+        dialog._themedSettings = null;
+        dialog._settings = null;
+    };
+    const closeRequestId = dialog.connect('close-request', releaseSettings);
+    dialog._settingsSearchDispose = () => {
+        dialog.disconnect(closeRequestId);
+        releaseSettings();
+        dialog.destroy();
+    };
+
+    return {
+        addGroup: params => {
+            const group = new Adw.PreferencesGroup(params);
+            content.append(group);
+            return group;
+        },
+        connectSettings: (object, signal, callback) =>
+            signalTracker.connect(object, signal, callback),
+    };
+}
+
+export const PreferencesOptionsDialog = GObject.registerClass(
+class PreferencesOptionsDialog extends Adw.Window {
+    constructor({settings, parent, title, width, height, cleanup = null}) {
+        super({
+            title,
+            transient_for: parent,
+            modal: true,
+            default_width: width,
+            default_height: height,
+        });
+
+        this._settings = settings;
+        this._dialogContent = createPreferencesDialogContent(this, cleanup);
+    }
+
+    _resetKeys() {
+        return [];
+    }
+
+    // The style places whose named style a reset clears.
+    _resetPlaces() {
+        return [];
+    }
+
+    _reset() {
+        for (const key of this._resetKeys())
+            this._settings.reset(key);
+        const base = this._settings.baseSettings ?? this._settings;
+        for (const place of this._resetPlaces())
+            setElementStyle(base, place, null);
+    }
+}
+);
+
+export function createPreferencesDialogButton(
+    settings,
+    tooltip,
+    DialogClass,
+    dialogOptions = {},
+    themeOptions = {}
+) {
+    const button = new Gtk.Button({
+        tooltip_text: tooltip,
+        valign: Gtk.Align.CENTER,
+    });
+    setButtonIcon(button, 'emblem-system-symbolic');
+    button.add_css_class('flat');
+    button.add_css_class('circular');
+    // A dialog opened with themed settings shows and edits the values of
+    // their theme, with settings of its own.
+    button._settingsSearchCreateDialog = parent => {
+        const themedSettings = settings instanceof ThemedSettings ? settings.fork(themeOptions) : null;
+        const dialog = new DialogClass({
+            settings: themedSettings ?? settings,
+            parent,
+            ...dialogOptions,
+        });
+        dialog._themedSettings = themedSettings;
+        return dialog;
+    };
+    button.connect('clicked', () => {
+        const dialog = button._settingsSearchCreateDialog(button.get_root());
+        dialog.present();
+    });
+    return button;
+}
+
 export function setButtonIcon(button, iconName) {
     button.set_child(new Gtk.Image({
         icon_name: iconName,
@@ -22,11 +159,15 @@ export function createSwitchRow(settings, {
     getKey = () => key,
     keyChangedKey = null,
     keyChangedKeys = keyChangedKey ? [keyChangedKey] : [],
+    inverted = false,
 }, connectSettings = null) {
     const row = new Adw.SwitchRow({title, subtitle});
+    const flags = inverted
+        ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
+        : Gio.SettingsBindFlags.DEFAULT;
     const bindKey = () => {
         Gio.Settings.unbind(row, 'active');
-        settings.bind(getKey(), row, 'active', Gio.SettingsBindFlags.DEFAULT);
+        settings.bind(getKey(), row, 'active', flags);
     };
     for (const changedKey of keyChangedKeys)
         connectSettings(settings, `changed::${changedKey}`, bindKey);
@@ -65,18 +206,46 @@ export function createSwitchExpanderRow(settings, {
     getKey,
     keyChangedKey = null,
     inverted = false,
+    state = null,
 }, connectSettings) {
     const row = new Adw.ExpanderRow({title, subtitle, show_enable_switch: true});
-    const flags = inverted
-        ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
-        : Gio.SettingsBindFlags.DEFAULT;
-    const bindKey = () => {
-        Gio.Settings.unbind(row, 'enable-expansion');
-        settings.bind(getKey(), row, 'enable-expansion', flags);
-    };
-    if (keyChangedKey)
-        connectSettings(settings, `changed::${keyChangedKey}`, bindKey);
-    bindKey();
+    if (state) {
+        let syncing = false;
+        const syncState = () => {
+            syncing = true;
+            row.enable_expansion = state.get();
+            syncing = false;
+        };
+        row.connect('notify::enable-expansion', () => {
+            if (syncing || row.enable_expansion === state.get())
+                return;
+
+            state.set(row.enable_expansion);
+            // The state may refuse the change; show what it kept.
+            if (row.enable_expansion !== state.get())
+                syncState();
+        });
+        for (const changedKey of state.changedKeys)
+            connectSettings(settings, `changed::${changedKey}`, syncState);
+        syncState();
+    } else {
+        const flags = inverted
+            ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
+            : Gio.SettingsBindFlags.DEFAULT;
+        const bindKey = () => {
+            Gio.Settings.unbind(row, 'enable-expansion');
+            settings.bind(getKey(), row, 'enable-expansion', flags);
+        };
+        if (keyChangedKey)
+            connectSettings(settings, `changed::${keyChangedKey}`, bindKey);
+        bindKey();
+    }
+    // The section follows its switch: open while it is on, folded while it
+    // is off. The chevron still folds and unfolds it by hand in between.
+    row.expanded = row.enable_expansion;
+    row.connect('notify::enable-expansion', () => {
+        row.expanded = row.enable_expansion;
+    });
     return row;
 }
 
@@ -164,7 +333,7 @@ export function addAutoSpinRow(group, settings, {
     return row;
 }
 
-function createChoiceModel(choices) {
+export function createChoiceModel(choices) {
     const model = new Gtk.StringList();
     for (const choice of choices)
         model.append(choice.label);
@@ -207,14 +376,19 @@ export function createPanelOrderRow(settings, {
     key,
     positionState = null,
     title,
+    subtitle = '',
     tooltip = '',
-    choices,
+    choices = null,
     fixedPosition = null,
     visibleKey = null,
     visibleState = null,
     addOptions = null,
+    optionsButton = null,
 }, connectSettings) {
-    const position = fixedPosition ? null : positionState ?? {
+    // Without choices the row has no position drop-down, only its move
+    // buttons and the Visible toggle.
+    const hasPosition = Boolean(choices);
+    const position = fixedPosition || !hasPosition ? null : positionState ?? {
         get: () => settings.get_string(key),
         set: value => settings.set_string(key, value),
         changedKeys: [key],
@@ -227,13 +401,13 @@ export function createPanelOrderRow(settings, {
         }
         : null);
     const dropDown = new Gtk.DropDown({tooltip_text: _('Item Position'), valign: Gtk.Align.CENTER, width_request: 104});
-    let positionChoices = choices;
+    let positionChoices = choices ?? [];
     let hideable = Boolean(visibility);
     let locked = Boolean(fixedPosition);
     let displayPosition = null;
     let model = [];
     let syncing = false;
-    const currentPosition = () => displayPosition ?? fixedPosition ?? position.get();
+    const currentPosition = () => displayPosition ?? fixedPosition ?? position?.get() ?? null;
     const visibleButton = visibility ? new Gtk.ToggleButton({label: _('Visible'), valign: Gtk.Align.CENTER}) : null;
     const selectCurrent = () => {
         const index = model.findIndex(choice => choice.value === currentPosition());
@@ -284,14 +458,18 @@ export function createPanelOrderRow(settings, {
     moveBox.append(upButton);
     moveBox.append(downButton);
 
-    const row = addOptions ? new Adw.ExpanderRow({title}) : new Adw.ActionRow({title, activatable_widget: dropDown});
+    const row = addOptions
+        ? new Adw.ExpanderRow({title, subtitle})
+        : new Adw.ActionRow({title, subtitle, activatable_widget: hasPosition ? dropDown : visibleButton});
     row.tooltip_text = tooltip;
     row.add_prefix(moveBox);
-    const suffixes = [visibleButton, dropDown].filter(widget => widget);
+    const suffixes = [visibleButton, hasPosition ? dropDown : null].filter(widget => widget);
     for (const widget of addOptions ? suffixes.reverse() : suffixes)
         row.add_suffix(widget);
-    if (!addOptions)
+    if (!addOptions && !optionsButton)
         row.add_suffix(new Gtk.Box({width_request: EXPANDER_ARROW_SPACE}));
+    if (optionsButton)
+        row.add_suffix(optionsButton);
     if (addOptions)
         addOptions(alignSwitchColumn(optionRow => row.add_row(optionRow), optionRow => row.remove(optionRow)));
     rebuild();
@@ -317,7 +495,10 @@ export function createPanelOrderRow(settings, {
             rebuild();
         },
         setOptionsAvailable: available => {
-            row.enable_expansion = available;
+            if (addOptions)
+                row.enable_expansion = available;
+            else if (optionsButton)
+                optionsButton.sensitive = available;
         },
         group: null,
     };
@@ -337,6 +518,7 @@ export function addComboRow(group, settings, {
     setValue = value => settings.set_string(key, value),
     configureDropDown = () => {},
     addSuffix = () => {},
+    addRow = row => group.add(row),
 }, connectSettings) {
     let currentChoices = choicesProvider();
     let syncingChoices = false;
@@ -389,7 +571,7 @@ export function addComboRow(group, settings, {
             syncingChoices = false;
         });
     }
-    group.add(row);
+    addRow(row);
     return row;
 }
 
@@ -445,9 +627,17 @@ export function addToggleButtons(row, choices, onSelected, {homogeneous = false}
         box.append(button);
     }
     row.add_suffix(box);
+    // A stored value without a button, such as one from a newer version,
+    // leaves every button off.
     return value => {
         syncing = true;
-        buttons.get(value).active = true;
+        const button = buttons.get(value);
+        if (button) {
+            button.active = true;
+        } else {
+            for (const other of buttons.values())
+                other.active = false;
+        }
         syncing = false;
     };
 }
@@ -478,4 +668,85 @@ export function addToggleChoiceRow(group, settings, {
     sync();
     group.add(row);
     return row;
+}
+
+export function addSwitchRow(group, settings, {
+    key,
+    title,
+    subtitle = '',
+    addSuffix = () => {},
+}) {
+    const toggle = new Gtk.Switch({
+        valign: Gtk.Align.CENTER,
+        active: settings.get_boolean(key),
+    });
+    const row = new Adw.ActionRow({title, subtitle});
+    addSuffix(row);
+    row.add_suffix(toggle);
+    row.activatable_widget = toggle;
+    group.add(row);
+    settings.bind(key, toggle, 'active', Gio.SettingsBindFlags.DEFAULT);
+    return {row, toggle};
+}
+
+export function createItemMoveButtons() {
+    const upButton = new Gtk.Button({
+        tooltip_text: _('Move Up'),
+        valign: Gtk.Align.CENTER,
+    });
+    const downButton = new Gtk.Button({
+        tooltip_text: _('Move Down'),
+        valign: Gtk.Align.CENTER,
+    });
+    setButtonIcon(upButton, 'go-up-symbolic');
+    setButtonIcon(downButton, 'go-down-symbolic');
+    upButton.add_css_class('flat');
+    downButton.add_css_class('flat');
+    const moveBox = new Gtk.Box({
+        orientation: Gtk.Orientation.HORIZONTAL,
+        spacing: 2,
+        valign: Gtk.Align.CENTER,
+    });
+    moveBox.append(upButton);
+    moveBox.append(downButton);
+    return {moveBox, upButton, downButton};
+}
+
+export function createOrderedSwitchRow(settings, {
+    title,
+    subtitle = '',
+    visibleState,
+}, connectSettings) {
+    const {moveBox, upButton, downButton} = createItemMoveButtons();
+    const visibleSwitch = createVisibilitySwitch(settings, visibleState, connectSettings);
+    const row = new Adw.ActionRow({title, subtitle});
+    row.add_prefix(moveBox);
+    row.add_suffix(visibleSwitch);
+    row.activatable_widget = visibleSwitch;
+    return {row, upButton, downButton, visibleSwitch, group: null};
+}
+
+function createVisibilitySwitch(settings, visibility, connectSettings) {
+    const visibleSwitch = new Gtk.Switch({
+        tooltip_text: _('Visible'),
+        active: visibility.get(),
+        valign: Gtk.Align.CENTER,
+    });
+    let syncingVisibility = false;
+    const syncVisibility = () => {
+        const active = visibility.get();
+        if (visibleSwitch.active === active)
+            return;
+
+        syncingVisibility = true;
+        visibleSwitch.active = active;
+        syncingVisibility = false;
+    };
+    visibleSwitch.connect('notify::active', widget => {
+        if (!syncingVisibility)
+            visibility.set(widget.active);
+    });
+    for (const key of visibility.changedKeys)
+        connectSettings(settings, `changed::${key}`, syncVisibility);
+    return visibleSwitch;
 }

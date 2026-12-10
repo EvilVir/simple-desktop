@@ -17,6 +17,9 @@ import {
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 
 const EXTERNAL_PLACEHOLDER_ANIMATION_TIME = 120;
+const APP_FOLDER_TARGET_INSET = 0.22;
+const APP_FOLDER_TARGET_SCALE = 0.82;
+const APP_FOLDER_TARGET_ANIMATION_TIME = 90;
 
 export class TaskbarDragController {
     constructor({
@@ -34,9 +37,11 @@ export class TaskbarDragController {
         ignoreTaskbarLock = false,
         usePinnedAppLaunchers,
         hidePinned,
+        appFolderModel,
     }) {
         this._settings = settings;
         this._hidePinned = hidePinned;
+        this._appFolderModel = appFolderModel;
         this._favorites = favorites;
         this._taskbarActor = taskbarActor;
         this._dropTarget = dropTarget;
@@ -58,12 +63,15 @@ export class TaskbarDragController {
         this._cloneDraggables = new Map();
         this._draggingClone = null;
         this._listeners = new Set();
+        this._beginListeners = new Set();
         this._externalPlaceholder = null;
         this._externalPlaceholderSize = 0;
         this._externalPlaceholderTargetIndex = -1;
         this._externalFavoriteIndex = -1;
         this._externalFavoriteCenters = null;
+        this._externalFavoriteIds = null;
         this._externalDropAppId = null;
+        this._appFolderDropTarget = null;
         this._panelDropActor = null;
         this._previousPanelDropDelegate = null;
         this._dragMonitor = {
@@ -118,17 +126,20 @@ export class TaskbarDragController {
         }
         this._clearExternalPlaceholder(false);
         this._listeners.clear();
+        this._beginListeners.clear();
         this.cancel();
         this._externalPlaceholderSize = 0;
         this._externalPlaceholderTargetIndex = -1;
         this._externalFavoriteIndex = -1;
         this._externalFavoriteCenters = null;
+        this._externalFavoriteIds = null;
         this._externalDropAppId = null;
         this._ignoreTaskbarLock = false;
         this._alignmentActor = null;
         this._showDesktopController = null;
         this._usePinnedAppLaunchers = null;
         this._hidePinned = null;
+        this._appFolderModel = null;
         this._setSessionOrder = null;
         this._queueRedisplay = null;
         this._isPersistentPinned = null;
@@ -150,6 +161,14 @@ export class TaskbarDragController {
         this._listeners.delete(listener);
     }
 
+    addBeginListener(listener) {
+        this._beginListeners.add(listener);
+    }
+
+    removeBeginListener(listener) {
+        this._beginListeners.delete(listener);
+    }
+
     begin(item) {
         this._dragging = true;
         this._draggingItem = item;
@@ -157,10 +176,18 @@ export class TaskbarDragController {
         Shell.util_set_hidden_from_pick(Main.messageTray, true);
         item.opacity = 96;
         this._hidePreviews();
+        for (const listener of [...this._beginListeners])
+            listener(item);
     }
 
     finish(item) {
         item.opacity = 255;
+        const source = item._taskbarButton?._delegate;
+        if (item._taskbarAppFolderId && source) {
+            source._clearTaskbarDropTarget();
+            source._taskbarDropTarget = null;
+            source._clearTaskbarDropTarget = () => {};
+        }
         this.cancel();
         this._queueRedisplay();
         for (const listener of [...this._listeners])
@@ -168,6 +195,7 @@ export class TaskbarDragController {
     }
 
     cancel() {
+        this._clearAppFolderDropTarget();
         this._dragging = false;
         this._draggingItem = null;
         this._pinnedDropActive = false;
@@ -178,7 +206,9 @@ export class TaskbarDragController {
         const dragSource = {
             app,
             _taskbarItem: item,
-            getDragActor: () => app.create_icon_texture(this._getIconSize()),
+            _taskbarDropTarget: null,
+            _clearTaskbarDropTarget: () => {},
+            getDragActor: () => this._createDragActor(item, app),
             getDragActorSource: () => icon,
         };
         button._delegate = dragSource;
@@ -188,6 +218,7 @@ export class TaskbarDragController {
 
         const entry = {
             draggable: null,
+            dragActor: null,
             button,
             beginId: 0,
             endId: 0,
@@ -213,7 +244,7 @@ export class TaskbarDragController {
 
     makeCloneDraggable(item, clone) {
         if (!this._dragIsEnabled(item))
-            return;
+            return null;
 
         const button = item._taskbarButton;
         const dragSource = button._delegate;
@@ -223,6 +254,7 @@ export class TaskbarDragController {
             dragActorMaxSize: this._getIconSize(),
         });
         this._cloneDraggables.set(clone, {
+            item,
             draggable,
             beginId: draggable.connect('drag-begin', () => {
                 dragSource._taskbarDropAccepted = false;
@@ -235,6 +267,11 @@ export class TaskbarDragController {
                 this.finish(item);
             }),
         });
+        return draggable;
+    }
+
+    isCloneDragging(clone) {
+        return this._draggingClone === clone;
     }
 
     releaseCloneDraggable(clone, releaseActive = false) {
@@ -248,6 +285,9 @@ export class TaskbarDragController {
         entry.draggable.disconnect(entry.beginId);
         entry.draggable.disconnect(entry.endId);
         if (this._draggingClone === clone) {
+            const itemEntry = this._draggables.get(entry.item);
+            if (itemEntry)
+                this._destroyDragActorOnEnd(entry.draggable, itemEntry);
             this._draggingClone = null;
             this.cancel();
         }
@@ -264,11 +304,36 @@ export class TaskbarDragController {
         entry.draggable.disconnect(entry.beginId);
         entry.draggable.disconnect(entry.endId);
         entry.button.disconnect(entry.destroyId);
+        if (this._draggingItem === item)
+            this._destroyDragActorOnEnd(entry.draggable, entry);
         entry.button._delegate = null;
         item._taskbarDraggable = null;
         this._draggables.delete(item);
         if (this._draggingItem === item)
             this.cancel();
+    }
+
+    _createDragActor(item, app) {
+        const actor = app.create_icon_texture(this._getIconSize());
+        const entry = this._draggables?.get(item);
+        if (entry) {
+            entry.dragActor = actor;
+            actor.connect('destroy', () => {
+                if (entry.dragActor === actor)
+                    entry.dragActor = null;
+            });
+        }
+        return actor;
+    }
+
+    // GNOME 48 drops its reference to the drag actor before it would destroy
+    // it when the drag source is destroyed mid-drag, leaving the icon on the
+    // stage.
+    _destroyDragActorOnEnd(draggable, entry) {
+        const id = draggable.connect('drag-end', () => {
+            draggable.disconnect(id);
+            entry.dragActor?.destroy();
+        });
     }
 
     isPinnedItem(item) {
@@ -305,7 +370,10 @@ export class TaskbarDragController {
     }
 
     handleDragOver(source, position) {
-        if (source && source._startMenuTaskbarApp)
+        if (source?._taskbarDragCancelled)
+            return DND.DragMotionResult.NO_DROP;
+
+        if (this._isExternalSource(source))
             return this.handleStartMenuDragOver(source, position);
 
         if (!this._dragIsEnabled(source?._taskbarItem))
@@ -321,6 +389,15 @@ export class TaskbarDragController {
         if (!this.isPinnedItem(item) && !this._isRunningItem(item))
             return DND.DragMotionResult.NO_DROP;
 
+        const appFolderTarget = this._appFolderTargetAt(
+            source,
+            item,
+            position
+        );
+        this._setAppFolderDropTarget(appFolderTarget);
+        if (appFolderTarget)
+            return DND.DragMotionResult.MOVE_DROP;
+
         const pinnedDropActive = this._canDropIntoPinned(
             source,
             item,
@@ -331,8 +408,12 @@ export class TaskbarDragController {
         return DND.DragMotionResult.MOVE_DROP;
     }
 
-    acceptDrop(source) {
-        if (source && source._startMenuTaskbarApp)
+    acceptDrop(source, position = null) {
+        if (source?._taskbarDragCancelled)
+            return false;
+
+        source?._taskbarPopupExit?.();
+        if (this._isExternalSource(source))
             return this.acceptStartMenuDrop(source);
 
         if (!this._dragIsEnabled(source?._taskbarItem))
@@ -349,6 +430,10 @@ export class TaskbarDragController {
             return true;
         }
 
+        // DND updates the hover target from an idle and drops a pending
+        // update on release, so the last hover can predate the release.
+        if (position !== null)
+            this.handleDragOver(source, position);
         const accepted = this.acceptItemDrop(item, source);
         if (accepted)
             source._taskbarDropTarget = this._dropTarget;
@@ -360,6 +445,25 @@ export class TaskbarDragController {
             return false;
 
         const appId = item._taskbarApp.get_id();
+        if (this._appFolderDropTarget && this._draggingItem === item &&
+            source === item._taskbarButton._delegate) {
+            const targetApp = this._appFolderDropTarget.items[0]._taskbarApp;
+            this._clearAppFolderDropTarget();
+            if (targetApp._simpleTaskbarAppFolder) {
+                // A running application that is not pinned is pinned by the drop.
+                const pinned = this._favorites.isFavorite(appId);
+                if (!pinned)
+                    this._favorites.addFavorite(appId);
+                if (!this._appFolderModel.addApp(targetApp.folderId, appId) &&
+                    !pinned)
+                    this._favorites.removeFavorite(appId);
+            } else {
+                this._appFolderModel.createFolder(targetApp.get_id(), appId);
+            }
+            source._taskbarDropAccepted = true;
+            return true;
+        }
+
         const pinRunningApp = this._pinnedDropActive &&
             this._draggingItem === item &&
             source === item._taskbarButton._delegate;
@@ -367,7 +471,9 @@ export class TaskbarDragController {
             const favoriteIndex = this._pinnedInsertionIndex(item);
             this._favorites.addFavoriteAtPos(appId, favoriteIndex);
         } else if (this.isPinnedItem(item)) {
-            if (global.settings.is_writable('favorite-apps')) {
+            if (this._appFolderModel.hasFolders()) {
+                this._appFolderModel.reorderFavorites(this._pinnedOrder());
+            } else if (global.settings.is_writable('favorite-apps')) {
                 const favoriteIndex = this._pinnedOrder().indexOf(appId);
                 if (favoriteIndex >= 0)
                     this._favorites.moveFavoriteToPos(appId, favoriteIndex);
@@ -402,6 +508,7 @@ export class TaskbarDragController {
         this._activatePanelDropTarget();
 
         const appId = source.app.get_id();
+        const ownFolderId = source._taskbarItem?._taskbarAppFolderId ?? null;
         const favoriteItems = [];
         const seen = new Set();
         for (const child of this._taskbarActor.get_children()) {
@@ -411,7 +518,8 @@ export class TaskbarDragController {
                 ? child._taskbarApp.get_id()
                 : null;
             if (!childId || childId === appId || seen.has(childId) ||
-                !this._favorites.isFavorite(childId) ||
+                !this._favorites.isFavorite(childId) &&
+                    !child._taskbarApp._simpleTaskbarAppFolder ||
                 this._usePinnedAppLaunchers() &&
                     !child._taskbarIsLauncher) {
                 continue;
@@ -429,14 +537,29 @@ export class TaskbarDragController {
                     ? itemY + itemHeight / 2
                     : itemX + itemWidth / 2;
             });
+            this._externalFavoriteIds = favoriteItems.map(item =>
+                item._taskbarApp._simpleTaskbarAppFolder
+                    ? item._taskbarApp.getMemberIds()
+                    : [item._taskbarApp.get_id()]
+            );
         }
         const [actorX, actorY] =
             this._taskbarActor.get_transformed_position();
         const stagePosition = panelIsVertical(this._settings)
             ? actorY + position
             : actorX + position;
+        const ownFolder = favoriteItems.find(item =>
+            this._isOwnAppFolder(item, ownFolderId)
+        );
+        if (ownFolder && this._stagePositionIsInItem(ownFolder, stagePosition)) {
+            source._clearTaskbarDropTarget();
+            return DND.DragMotionResult.NO_DROP;
+        }
+        const rtl = !panelIsVertical(this._settings) &&
+            this._taskbarActor.get_text_direction() ===
+                Clutter.TextDirection.RTL;
         let favoriteIndex = this._externalFavoriteCenters.findIndex(
-            center => stagePosition < center
+            center => rtl ? stagePosition > center : stagePosition < center
         );
         if (favoriteIndex < 0)
             favoriteIndex = favoriteItems.length;
@@ -446,19 +569,59 @@ export class TaskbarDragController {
     }
 
     acceptStartMenuDrop(source) {
-        if (!this._canAcceptStartMenuDrop(source) ||
-            source._taskbarDropTarget !== this._dropTarget ||
+        if (!this._canAcceptStartMenuDrop(source))
+            return false;
+
+        const [pointerX, pointerY] = global.get_pointer();
+        if (this._stagePointIsInPanel(pointerX, pointerY)) {
+            const [, x, y] = this._taskbarActor.transform_stage_point(
+                pointerX,
+                pointerY
+            );
+            this.handleStartMenuDragOver(
+                source,
+                panelIsVertical(this._settings) ? y : x
+            );
+        }
+        if (source._taskbarDropTarget !== this._dropTarget ||
             !this._externalPlaceholder) {
             return false;
         }
 
         const appId = source.app.get_id();
-        const favoriteIndex = this._externalPlaceholderTargetIndex;
+        const memberSource = this._isAppFolderMemberSource(source);
+        const favoriteIndex = this._favoriteIndexAt(
+            memberSource
+                ? global.settings.get_strv('favorite-apps')
+                : Object.keys(this._favorites.getFavoriteMap()),
+            appId,
+            this._externalPlaceholderTargetIndex
+        );
         this._externalDropAppId = appId;
         source._taskbarDropAccepted = true;
         source._clearTaskbarDropTarget();
-        this._favorites.addFavoriteAtPos(appId, favoriteIndex);
+        if (memberSource)
+            this._appFolderModel.removeApp(appId, favoriteIndex);
+        else
+            this._favorites.addFavoriteAtPos(appId, favoriteIndex);
         return true;
+    }
+
+    // Favorites can hold applications that are not shown, so the drop slot is
+    // resolved against the neighbouring shown entries in the list the
+    // insertion is written to.
+    _favoriteIndexAt(favoriteIds, appId, targetIndex) {
+        const ids = favoriteIds.filter(id => id !== appId);
+        const indexes = entryIds => entryIds
+            .map(id => ids.indexOf(id))
+            .filter(index => index >= 0);
+        const before = indexes(this._externalFavoriteIds[targetIndex - 1] ?? []);
+        if (before.length > 0)
+            return Math.max(...before) + 1;
+        const after = indexes(this._externalFavoriteIds[targetIndex] ?? []);
+        if (after.length > 0)
+            return Math.min(...after);
+        return targetIndex === 0 ? 0 : ids.length;
     }
 
     _isRunningItem(item) {
@@ -649,16 +812,140 @@ export class TaskbarDragController {
                 return favoriteIndex;
 
             if (this.isPinnedItem(group.items[0]))
-                favoriteIndex++;
+                favoriteIndex += this._favoriteWeight(group.items[0]);
         }
         return favoriteIndex;
+    }
+
+    _favoriteWeight(item) {
+        return item._taskbarApp._simpleTaskbarAppFolder
+            ? item._taskbarApp.getMemberIds().length
+            : 1;
+    }
+
+    _appFolderTargetAt(source, item, position) {
+        const app = item._taskbarApp;
+        const pinned = this.isPinnedItem(item);
+        if (this._draggingItem !== item ||
+            source !== item._taskbarButton._delegate ||
+            app._simpleTaskbarAppFolder ||
+            !global.settings.is_writable('favorite-apps'))
+            return null;
+
+        // A running application that is not pinned can only join a folder.
+        if (pinned && !this._favorites.isFavorite(app.get_id()))
+            return null;
+        if (!pinned && (!this._isRunningItem(item) ||
+            app.is_window_backed() || this._hidePinned()))
+            return null;
+
+        const vertical = panelIsVertical(this._settings);
+        for (const group of this._groups()) {
+            const first = group.items[0];
+            const firstIsFolder = first._taskbarApp._simpleTaskbarAppFolder;
+            if (group.items.includes(item) || !this.isPinnedItem(first) ||
+                !pinned && !firstIsFolder ||
+                !firstIsFolder &&
+                    !this._favorites.isFavorite(first._taskbarApp.get_id()))
+                continue;
+
+            for (const target of group.items) {
+                const start = vertical ? target.y : target.x;
+                const end = start + (vertical ? target.height : target.width);
+                const inset = (end - start) * APP_FOLDER_TARGET_INSET;
+                if (position >= start + inset && position <= end - inset)
+                    return {items: [target]};
+            }
+        }
+        return null;
+    }
+
+    _setAppFolderDropTarget(group) {
+        if (this._appFolderDropTarget?.items[0] === group?.items[0])
+            return;
+
+        this._clearAppFolderDropTarget();
+        if (!group)
+            return;
+
+        this._appFolderDropTarget = group;
+        for (const target of group.items) {
+            target.add_style_class_name(
+                'simple-taskbar-app-folder-drop-target'
+            );
+            target.connectObject(
+                'destroy',
+                () => this._clearAppFolderDropTarget(),
+                this
+            );
+            this._easeAppFolderDropTarget(target, APP_FOLDER_TARGET_SCALE);
+        }
+    }
+
+    _clearAppFolderDropTarget() {
+        const group = this._appFolderDropTarget;
+        if (!group)
+            return;
+
+        this._appFolderDropTarget = null;
+        for (const target of group.items) {
+            target.disconnectObject(this);
+            target.remove_style_class_name(
+                'simple-taskbar-app-folder-drop-target'
+            );
+            this._easeAppFolderDropTarget(target, 1);
+        }
+    }
+
+    _easeAppFolderDropTarget(target, scale) {
+        const icon = target._taskbarIconContainer;
+        if (!icon)
+            return;
+
+        icon.remove_transition('scale-x');
+        icon.remove_transition('scale-y');
+        icon.set_pivot_point(0.5, 0.5);
+        if (!St.Settings.get().enable_animations || !icon.get_stage()) {
+            icon.set_scale(scale, scale);
+            return;
+        }
+
+        icon.ease({
+            scale_x: scale,
+            scale_y: scale,
+            duration: APP_FOLDER_TARGET_ANIMATION_TIME,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    _isAppFolderMemberSource(source) {
+        return Boolean(source?._taskbarItem?._taskbarAppFolderId);
+    }
+
+    _isExternalSource(source) {
+        return Boolean(source?._startMenuTaskbarApp) ||
+            this._isAppFolderMemberSource(source);
+    }
+
+    _isOwnAppFolder(item, folderId) {
+        return folderId !== null &&
+            item._taskbarApp.folderId === folderId;
+    }
+
+    _stagePositionIsInItem(item, stagePosition) {
+        const [itemX, itemY] = item.get_transformed_position();
+        const [itemWidth, itemHeight] = item.get_transformed_size();
+        return panelIsVertical(this._settings)
+            ? stagePosition >= itemY && stagePosition < itemY + itemHeight
+            : stagePosition >= itemX && stagePosition < itemX + itemWidth;
     }
 
     _canAcceptStartMenuDrop(source) {
         return Boolean(
             source.app &&
             !source.app.is_window_backed() &&
-            !this._favorites.isFavorite(source.app.get_id()) &&
+            (this._isAppFolderMemberSource(source) ||
+                !this._favorites.isFavorite(source.app.get_id())) &&
             (this._ignoreTaskbarLock ||
                 !this._settings.get_boolean('taskbar-locked')) &&
             !this._settings.get_boolean('default-gnome-panel') &&
@@ -762,6 +1049,8 @@ export class TaskbarDragController {
 
     _clearExternalPlaceholder(animate = true) {
         this._restorePanelDropTarget();
+        this._externalFavoriteCenters = null;
+        this._externalFavoriteIds = null;
         const placeholder = this._externalPlaceholder;
         if (!placeholder)
             return;
@@ -771,7 +1060,6 @@ export class TaskbarDragController {
         placeholder.remove_all_transitions();
         this._externalFavoriteIndex = -1;
         this._externalPlaceholderTargetIndex = -1;
-        this._externalFavoriteCenters = null;
         if (!animate || !St.Settings.get().enable_animations) {
             placeholder.destroy();
             this._externalPlaceholder = null;
@@ -795,7 +1083,15 @@ export class TaskbarDragController {
 
     _onDragMotion(event) {
         const source = event.source;
-        if (!source || !source._startMenuTaskbarApp)
+        if (source?._taskbarDragCancelled)
+            return DND.DragMotionResult.CONTINUE;
+
+        const popupResult = source?._taskbarPopupMotion?.(event);
+        if (popupResult !== undefined &&
+            popupResult !== DND.DragMotionResult.CONTINUE)
+            return popupResult;
+
+        if (!this._isExternalSource(source))
             return DND.DragMotionResult.CONTINUE;
 
         if (!this._stagePointIsInPanel(event.x, event.y) ||

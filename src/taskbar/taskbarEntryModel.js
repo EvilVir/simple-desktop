@@ -4,6 +4,7 @@
 import {
     defaultPanelWindowsEnabled,
     shouldHidePinnedApplications,
+    shouldHideUnpinnedApplications,
 } from '../shared/panelApplicationVisibility.js';
 
 function windowEntry(app, window, isPinnedPrimary) {
@@ -24,6 +25,7 @@ export class TaskbarEntryModel {
         getInterestingWindows,
         getLocationEntries,
         isSecondary,
+        appFolderModel,
     }) {
         this._settings = settings;
         this._tracker = tracker;
@@ -31,6 +33,7 @@ export class TaskbarEntryModel {
         this._getInterestingWindows = getInterestingWindows;
         this._getLocationEntries = getLocationEntries;
         this._isSecondary = isSecondary;
+        this._appFolderModel = appFolderModel;
         this._sessionOrder = [];
     }
 
@@ -55,6 +58,9 @@ export class TaskbarEntryModel {
     }
 
     isPersistentPinned(app) {
+        if (app?._simpleTaskbarAppFolder)
+            return !this.hidePinned();
+
         const appId = app ? app.get_id() : null;
         return Boolean(appId) && this._favorites.isFavorite(appId) &&
             !this.hidePinned();
@@ -70,8 +76,12 @@ export class TaskbarEntryModel {
     }
 
     pinnedApps() {
+        return this._pinnedEntryApps().apps;
+    }
+
+    _pinnedEntryApps() {
         if (this.hidePinned())
-            return [];
+            return {apps: [], memberIds: new Set()};
 
         const apps = [];
         const seen = new Set();
@@ -83,7 +93,7 @@ export class TaskbarEntryModel {
             seen.add(id);
             apps.push(app);
         }
-        return apps;
+        return this._appFolderModel.collapse(apps);
     }
 
     orderedEntries(pinnedOnly, combineMode, combinedAppIds) {
@@ -127,8 +137,12 @@ export class TaskbarEntryModel {
     orderedApps(pinnedOnly, combineMode) {
         pinnedOnly = pinnedOnly && !defaultPanelWindowsEnabled(this._settings);
         const seen = new Set();
-        const runningApps = pinnedOnly ? [] : this._getRunningApps();
-        const pinnedApps = this.pinnedApps();
+        const {apps: pinnedApps, memberIds} = this._pinnedEntryApps();
+        const runningApps = pinnedOnly
+            ? []
+            : this._getRunningApps().filter(app =>
+                !memberIds.has(app.get_id())
+            );
         const pinnedAppIds = new Set();
 
         for (const app of pinnedApps) {
@@ -148,7 +162,10 @@ export class TaskbarEntryModel {
         });
         const usePinnedAppLaunchers = this.usePinnedAppLaunchers();
         const hideUnpinnedApps = !defaultPanelWindowsEnabled(this._settings) &&
-            this._settings.get_boolean('hide-unpinned-taskbar-apps');
+            shouldHideUnpinnedApplications(
+                this._settings,
+                this._isSecondary
+            );
         const orderPinnedRunningApps = usePinnedAppLaunchers ||
             combineMode !== 'always';
         const appsToOrder = hideUnpinnedApps
@@ -248,6 +265,7 @@ export class TaskbarEntryModel {
         this._sessionOrder = null;
         this._getInterestingWindows = null;
         this._getLocationEntries = null;
+        this._appFolderModel = null;
         this._favorites = null;
         this._tracker = null;
         this._settings = null;
@@ -258,6 +276,17 @@ export class TaskbarEntryModel {
         const pinnedEntries = [];
         const runningGroups = new Map();
         for (const app of apps) {
+            if (app._simpleTaskbarAppFolder) {
+                pinnedEntries.push({
+                    key: app.get_id(),
+                    app,
+                    window: null,
+                    isLauncher: false,
+                    isPinnedPrimary: true,
+                });
+                continue;
+            }
+
             const windows = this._sortedWindows(app);
             const isPinned = this.isPersistentPinned(app);
 

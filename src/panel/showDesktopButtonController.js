@@ -7,18 +7,61 @@ import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {HIGHLIGHT_THEME, highlightTheme} from '../shared/classicHighlightSettings.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 
+// Whether the button sits in a panel with the light theme.
+function lightThemed(button) {
+    return highlightTheme(button) !== HIGHLIGHT_THEME.DARK;
+}
+
+export function showDesktopPanelCorner({
+    settings,
+    hasGeometry,
+    button,
+    panel,
+    leftBox,
+    rightBox,
+    thickness,
+}) {
+    if (!hasGeometry || settings.get_boolean('windows-xp-theme-enabled'))
+        return null;
+
+    const box = button?.get_parent();
+    if (!box)
+        return null;
+
+    const visibleChildren = box.get_children().filter(child => child.visible);
+    let edge = null;
+    if (box === leftBox && visibleChildren[0] === button)
+        edge = 'start';
+    else if (box === rightBox && visibleChildren.at(-1) === button)
+        edge = 'end';
+    if (!edge)
+        return null;
+
+    const themeNode = panel.get_theme_node();
+    return {
+        edge,
+        radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
+        border: themeNode.get_border_width(St.Side.TOP),
+        thickness,
+    };
+}
+
 export class ShowDesktopButtonController {
-    constructor(settings, extensionDir, onClicked, onReplaced) {
+    constructor(settings, extensionDir, onClicked, onReplaced, onHoverChanged) {
         this._settings = settings;
         this._extensionDir = extensionDir;
         this._onClicked = onClicked;
         this._onReplaced = onReplaced;
+        this._onHoverChanged = onHoverChanged;
         this._button = null;
         this._visual = null;
         this._panelCorner = null;
+        this._lineLight = false;
         this._createButton();
     }
 
@@ -37,12 +80,13 @@ export class ShowDesktopButtonController {
             () => this._syncStyle(),
             'changed::show-desktop-button-invisible',
             () => this._syncStyle(),
-            'changed::show-desktop-button-custom-line-color-enabled',
-            () => this._syncStyle(),
-            'changed::show-desktop-button-custom-line-color',
-            () => this._syncStyle(),
             this
         );
+        for (const key of withThemedSiblings([
+            'show-desktop-button-custom-line-color-enabled',
+            'show-desktop-button-custom-line-color',
+        ]))
+            this._settings.connectObject(`changed::${key}`, () => this._syncStyle(), this);
     }
 
     destroy() {
@@ -50,6 +94,7 @@ export class ShowDesktopButtonController {
         this._destroyButton();
         this._onReplaced = null;
         this._onClicked = null;
+        this._onHoverChanged = null;
         this._extensionDir = null;
         this._settings = null;
     }
@@ -62,10 +107,12 @@ export class ShowDesktopButtonController {
 
     replace(button) {
         const checked = button.checked;
+        const oldButton = button;
         this._destroyButton();
         this._createButton();
         this._button.checked = checked;
-        this._onReplaced(this._button);
+        this._onReplaced(this._button, oldButton);
+        this._onHoverChanged(this._button.hover);
         return this._button;
     }
 
@@ -153,6 +200,14 @@ export class ShowDesktopButtonController {
         this._button.connectObject(
             'clicked',
             () => this._onClicked(),
+            'notify::hover',
+            () => this._onHoverChanged(this._button.hover),
+            // A switch of the panel theme switches the custom line color.
+            'style-changed',
+            () => {
+                if (this._lineLight !== lightThemed(this._button))
+                    this._syncStyle();
+            },
             this
         );
         this._syncIcon();
@@ -168,6 +223,8 @@ export class ShowDesktopButtonController {
 
     _syncStyle() {
         const vertical = panelIsVertical(this._settings);
+        const light = lightThemed(this._button);
+        this._lineLight = light;
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
             this._button.set_style(null);
             this._button.x_expand = false;
@@ -180,14 +237,14 @@ export class ShowDesktopButtonController {
             ? `height: ${width}px; min-height: ${width}px;`
             : `width: ${width}px; min-width: ${width}px;`;
         const customLineColor = this._settings.get_boolean(
-            'show-desktop-button-custom-line-color-enabled'
+            themedKey('show-desktop-button-custom-line-color-enabled', light)
         );
         const lineColor = this._settings.get_boolean(
             'show-desktop-button-invisible'
         )
             ? 'transparent'
             : customLineColor
-                ? this._settings.get_string('show-desktop-button-custom-line-color')
+                ? this._settings.get_string(themedKey('show-desktop-button-custom-line-color', light))
                 : null;
         this._button.x_expand = vertical;
         this._button.y_expand = !vertical;
@@ -230,6 +287,8 @@ export class ShowDesktopButtonController {
     }
 
     _destroyButton() {
+        if (this._button.hover)
+            this._onHoverChanged(false);
         this._button.disconnectObject(this);
         this._button.child = null;
         this._visual.destroy();

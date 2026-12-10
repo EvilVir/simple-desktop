@@ -5,8 +5,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {createSwitchRow} from './preferencesWidgets.js';
 import {
-    addBackgroundRows,
-    addBordersGroup,
+    addPanelStyleCard,
     addThemeCards,
     addTransparencyRows,
 } from './panelPreferenceRows.js';
@@ -135,10 +134,10 @@ export function addDockAppearanceGroup({
         keyPrefix: 'dock-',
         tooltip: _('System matches the active GNOME Shell theme'),
     });
-    const colors = addCardGroup(appearancePage, {title: _('Background')});
-    const customColor = addBackgroundRows(colors, settings, connectSettings, {
-        keyPrefix: 'dock-',
-        textColorTooltip: _('White text uses the dark Dock theme; black text uses the light Dock theme'),
+    const {card: colors, row: styleRow} = addPanelStyleCard(appearancePage, settings, connectSettings, {
+        elementId: 'dock',
+        title: _('Dock Style'),
+        tooltip: _('Background, transparency, blur and border of the Dock, made on the Styles page'),
     });
 
     const transparencyCard = addCardGroup(appearancePage, {title: _('Transparency and Blur')});
@@ -149,31 +148,27 @@ export function addDockAppearanceGroup({
     });
     const transparency = addTransparencyRows(transparencyCard, settings, connectSettings, {
         keyPrefix: 'dock-',
-        switchTooltip: _('Make the Dock background transparent'),
+        touchedElementId: 'dockTouched',
+        switchTooltip: _('Use the second style while a window touches the Dock'),
         addAfterSwitch: () => transparencyCard.add(addIcon(dockPanelBlurSwitch, 'weather-fog-symbolic')),
     });
 
-    const bordersGroup = addBordersGroup(appearancePage, settings, connectSettings, {
-        keyPrefix: 'dock-',
-        tooltip: _('Display a thin border along the Dock’s workspace-facing edge'),
-    });
-
+    // The blur of a Dock style replaces the Blur My Shell blur.
+    const nativeBlur = () => settings.get_boolean('dock-native-blur-enabled');
     const syncTransparencyControls = () => {
-        const blocked = dockBlurActive();
+        const blocked = dockBlurActive() && !nativeBlur();
         const available = dockAvailable();
         const {blur: blurSubtitle, blocked: blockedText} = dockBlurSubtitles[dockBlurMode()];
         const blurAvailable = dockBlurAvailable();
         setUnavailableReason(dockPanelBlurSwitch, blurAvailable ? '' : blurSubtitle);
-        dockPanelBlurSwitch.sensitive &&= available;
+        dockPanelBlurSwitch.sensitive &&= available && !nativeBlur();
         dockPanelBlurSwitch.tooltip_text = blurAvailable ? blurSubtitle : null;
         transparency.sync(available, blocked, blockedText);
     };
-    const syncCustomColorControls = () => customColor.sync(
-        dockAvailable(),
-        dockBlurActive(),
-        dockBlurSubtitles[dockBlurMode()].blocked
-    );
-    const groups = [...barLayout.groups, maximizedGroup, themeGroup, colors.group, transparencyCard.group, bordersGroup];
+    const syncCustomColorControls = () => {
+        styleRow.sensitive = dockAvailable();
+    };
+    const groups = [...barLayout.groups, maximizedGroup, themeGroup, colors.group, transparencyCard.group];
     const syncAvailability = () => {
         const available = dockAvailable();
         for (const availableGroup of groups)
@@ -194,17 +189,11 @@ export function addDockAppearanceGroup({
     ]) {
         connectSettings(settings, `changed::${key}`, syncAvailability);
     }
-    connectSettings(
-        settings,
-        'changed::dock-custom-panel-color-enabled',
-        syncCustomColorControls
-    );
-    connectSettings(
-        settings,
-        'changed::dock-transparency-enabled',
-        syncTransparencyControls
-    );
-    for (const key of ['dock-panel-blur-enabled', 'blur-my-shell-dock-mode']) {
+    for (const key of [
+        'dock-panel-blur-enabled',
+        'dock-native-blur-enabled',
+        'blur-my-shell-dock-mode',
+    ]) {
         connectSettings(settings, `changed::${key}`, () => {
             syncTransparencyControls();
             syncCustomColorControls();

@@ -22,6 +22,7 @@ import {setUnavailableReason} from './availabilityNotices.js';
 export function addDockItemsPage({
     page,
     settings,
+    dockThemedSettings,
     connectSettings,
     panelPositions,
     previewTheme,
@@ -60,11 +61,11 @@ export function addDockItemsPage({
             title: _('Start Menu'),
             tooltip: _('Opens the Start menu or the GNOME app grid'),
             visibleState: startButtonVisibility,
-            addOptions: rows => addStartButtonOptionRows(rows, settings, connectSettings),
+            addOptions: rows => addStartButtonOptionRows(rows, dockThemedSettings ?? settings, connectSettings),
         }],
         ['applications', {
             key: 'app-alignment',
-            title: _('Applications'),
+            title: _('Applications and Folders'),
             tooltip: _('Dock applications'),
             visibleState: applicationsVisibility,
         }],

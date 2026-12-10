@@ -11,7 +11,8 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {bindPanelLabels} from './panelLabels.js';
 
 import {PANEL_PROFILE_STATE_KEYS} from '../shared/panelModeProfiles.js';
-import {pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
+import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
+import {withThemedImportValues} from '../shared/themedKeys.js';
 import {SETTINGS_BATCH_SIZE} from './preferencesDialogs.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -23,11 +24,13 @@ Gio._promisify(
 
 const PROFILE_FORMAT_VERSION = 1;
 const PINNED_APPS_KEY = 'start-menu-pinned-apps';
+const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const EXCLUDED_KEYS = new Set([
     'blur-my-shell-dock-mode',
     'panel-profile-transition',
     'start-menu-displaced-overlay-key',
     'spotlight-displaced-input-source-keys',
+    'system-menu-control-state',
     'target-prefs-page',
 ]);
 
@@ -101,9 +104,14 @@ function parseProfile(contents, settings) {
             throw new Error(_('The selected profile is invalid.'));
         }
 
+        if (key === APP_FOLDERS_KEY &&
+            !value.deepUnpack().every(pinnedFolderIsValid)) {
+            throw new Error(_('The selected profile is invalid.'));
+        }
+
         values.push([key, value]);
     }
-    return values;
+    return withThemedImportValues(settings, values);
 }
 
 function applyProfile(settings, values) {

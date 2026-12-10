@@ -15,7 +15,11 @@ export class PanelManagerBase {
         tracker,
         favorites,
         overlayModel,
+        attentionModel,
         spreadAppWindows,
+        toggleDesktop = null,
+        showDesktopState = null,
+        trayOverflowController = null,
         openPreferences,
     }) {
         this._extensionDir = extensionDir;
@@ -24,22 +28,28 @@ export class PanelManagerBase {
         this._tracker = tracker;
         this._favorites = favorites;
         this._overlayModel = overlayModel;
+        this._attentionModel = attentionModel;
         this._spreadAppWindows = spreadAppWindows;
+        this._toggleDesktop = toggleDesktop;
+        this._showDesktopState = showDesktopState;
+        this._trayOverflowController = trayOverflowController;
         this._openPreferences = openPreferences;
         this._panels = [];
         this._rebuildId = 0;
         this._blurMyShellSyncId = 0;
+        this._uiDestroyed = false;
+        // The shell destroys uiGroup, and the panels with it, at exit without
+        // disabling the extension. Signals emitted during that teardown must
+        // not queue work that would run on the disposed panels.
+        Main.uiGroup.connectObject('destroy', () => {
+            this._uiDestroyed = true;
+            this._removeQueuedWork();
+        }, this);
     }
 
     destroy() {
-        if (this._rebuildId) {
-            GLib.Source.remove(this._rebuildId);
-            this._rebuildId = 0;
-        }
-        if (this._blurMyShellSyncId) {
-            GLib.Source.remove(this._blurMyShellSyncId);
-            this._blurMyShellSyncId = 0;
-        }
+        this._removeQueuedWork();
+        Main.uiGroup.disconnectObject(this);
         Main.extensionManager.disconnectObject(this);
         this._destroyPanels();
         this._extensionDir = null;
@@ -48,7 +58,11 @@ export class PanelManagerBase {
         this._tracker = null;
         this._favorites = null;
         this._overlayModel = null;
+        this._attentionModel = null;
         this._spreadAppWindows = null;
+        this._toggleDesktop = null;
+        this._showDesktopState = null;
+        this._trayOverflowController = null;
         this._openPreferences = null;
         this._panels = null;
     }
@@ -61,7 +75,11 @@ export class PanelManagerBase {
             tracker: this._tracker,
             favorites: this._favorites,
             overlayModel: this._overlayModel,
+            attentionModel: this._attentionModel,
             spreadAppWindows: this._spreadAppWindows,
+            toggleDesktop: this._toggleDesktop,
+            showDesktopState: this._showDesktopState,
+            trayOverflowController: this._trayOverflowController,
             monitor,
             openPreferences: this._openPreferences,
         };
@@ -69,6 +87,11 @@ export class PanelManagerBase {
 
     hasPanelAt(x, y) {
         return this._panels.some(panel => panel.containsPoint(x, y));
+    }
+
+    autoHideHiddenForOverviewAt(monitorIndex) {
+        return this._panels?.some(panel =>
+            panel.monitorIndex === monitorIndex && panel.autoHideHiddenForOverview) ?? false;
     }
 
     closeStartMenus() {
@@ -81,8 +104,19 @@ export class PanelManagerBase {
             panel.closePanelMenu();
     }
 
+    _removeQueuedWork() {
+        if (this._rebuildId) {
+            GLib.Source.remove(this._rebuildId);
+            this._rebuildId = 0;
+        }
+        if (this._blurMyShellSyncId) {
+            GLib.Source.remove(this._blurMyShellSyncId);
+            this._blurMyShellSyncId = 0;
+        }
+    }
+
     _queueRebuild() {
-        if (this._rebuildId)
+        if (this._rebuildId || this._uiDestroyed)
             return;
 
         this._rebuildId = GLib.idle_add(
@@ -107,7 +141,7 @@ export class PanelManagerBase {
     }
 
     _queueBlurMyShellSync() {
-        if (this._blurMyShellSyncId)
+        if (this._blurMyShellSyncId || this._uiDestroyed)
             return;
 
         this._blurMyShellSyncId = GLib.idle_add(
