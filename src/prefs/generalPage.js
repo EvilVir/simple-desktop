@@ -11,6 +11,7 @@ import {addFileManagerGroup} from './fileManagerGroup.js';
 import {addPanelModeGroup} from './panelModeGroup.js';
 import {addProfileTransferGroup} from './profileTransfer.js';
 import {addResetGroup} from './preferencesDialogs.js';
+import {addSwitchRow} from './preferencesWidgets.js';
 import {addSettingsHub} from './settingsSubpage.js';
 import {addWindowSwitchingGroup} from './windowSwitchingGroup.js';
 
@@ -67,5 +68,13 @@ export function addGeneralPage({window, settings, createSettings, connectSetting
     addWindowSwitchingGroup(subpages.windowSwitching, settings, connectSettings);
     addProfileTransferGroup(subpages.backup, window, settings, createSettings);
     addResetGroup(subpages.backup, window, createSettings);
+
+    const notifications = new Adw.PreferencesGroup({title: _('Notifications')});
+    addSwitchRow(notifications, settings, {
+        key: 'clear-notifications-on-focus',
+        title: _('Clear Notifications on Focus'),
+        subtitle: _('Remove the notifications of an application when one of its windows comes to the front'),
+    });
+    page.add(notifications);
     return page;
 }

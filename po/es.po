@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 15:10+0100\n"
+"POT-Creation-Date: 2026-12-10 15:30+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -1023,7 +1023,7 @@ msgid "Power"
 msgstr "Energía"
 
 #: src/integration/systemMenuControls/shortcuts.js:21
-#: src/prefs/clockMenuLayoutGroup.js:56
+#: src/prefs/clockMenuLayoutGroup.js:56 src/prefs/generalPage.js:72
 msgid "Notifications"
 msgstr "Notificaciones"
 
@@ -1143,7 +1143,7 @@ msgid "App grid"
 msgstr "Cuadrícula de aplicaciones"
 
 #: src/integration/systemMenuControls/shortcuts.js:310
-#: src/prefs/appGridGroup.js:14 src/prefs/generalPage.js:30
+#: src/prefs/appGridGroup.js:14 src/prefs/generalPage.js:31
 msgid "App Grid"
 msgstr "Cuadrícula de aplicaciones"
 
@@ -1534,7 +1534,7 @@ msgstr "Sultech"
 msgid "Author"
 msgstr "Autor"
 
-#: src/prefs/aboutPage.js:142 src/prefs/generalPage.js:26
+#: src/prefs/aboutPage.js:142 src/prefs/generalPage.js:27
 msgid "Features"
 msgstr "Funciones"
 
@@ -1582,7 +1582,7 @@ msgstr "Dirección de %s copiada"
 msgid "App Grid Layout"
 msgstr "Diseño de la cuadrícula de aplicaciones"
 
-#: src/prefs/appGridGroup.js:21 src/prefs/generalPage.js:31
+#: src/prefs/appGridGroup.js:21 src/prefs/generalPage.js:32
 msgid "Columns and rows of the GNOME app grid"
 msgstr "Columnas y filas de la cuadrícula de aplicaciones de GNOME"
 
@@ -3010,7 +3010,7 @@ msgstr "Predeterminado de GNOME"
 msgid "Magic Lamp"
 msgstr "Lámpara mágica"
 
-#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:36
+#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:37
 msgid "Bottom Hot Edge"
 msgstr "Borde activo inferior"
 
@@ -3756,7 +3756,7 @@ msgstr "Duración de la animación de transparencia"
 msgid "Transition time in milliseconds"
 msgstr "Tiempo de transición en milisegundos"
 
-#: src/prefs/fileManagerGroup.js:11 src/prefs/generalPage.js:42
+#: src/prefs/fileManagerGroup.js:11 src/prefs/generalPage.js:43
 msgid "File Manager"
 msgstr "Gestor de archivos"
 
@@ -3957,39 +3957,51 @@ msgstr "Grosor de fuente"
 msgid "Italic"
 msgstr "Cursiva"
 
-#: src/prefs/generalPage.js:19
+#: src/prefs/generalPage.js:20
 msgid "General"
 msgstr "General"
 
-#: src/prefs/generalPage.js:37
+#: src/prefs/generalPage.js:38
 msgid "Push the pointer against the bottom screen edge to toggle Overview"
 msgstr ""
 "Empuja el puntero contra el borde inferior de la pantalla para alternar la "
 "vista general"
 
-#: src/prefs/generalPage.js:43
+#: src/prefs/generalPage.js:44
 msgid "Folder shortcuts and the Super+E shortcut"
 msgstr "Atajos de carpetas y el atajo Super+E"
 
-#: src/prefs/generalPage.js:48
+#: src/prefs/generalPage.js:49
 msgid "Window Switching"
 msgstr "Cambio de ventanas"
 
-#: src/prefs/generalPage.js:49
+#: src/prefs/generalPage.js:50
 msgid "Switch directly between open windows using live previews"
 msgstr "Cambia directamente entre ventanas abiertas con vistas previas en vivo"
 
-#: src/prefs/generalPage.js:54
+#: src/prefs/generalPage.js:55
 msgid "Backup"
 msgstr "Copia de seguridad"
 
-#: src/prefs/generalPage.js:58
+#: src/prefs/generalPage.js:59
 msgid "Profiles and Reset"
 msgstr "Perfiles y restablecer"
 
-#: src/prefs/generalPage.js:59
+#: src/prefs/generalPage.js:60
 msgid "Export, import, or reset all settings"
 msgstr "Exporta, importa o restablece todos los ajustes"
+
+#: src/prefs/generalPage.js:75
+msgid "Clear Notifications on Focus"
+msgstr "Borrar notificaciones al enfocar"
+
+#: src/prefs/generalPage.js:76
+msgid ""
+"Remove the notifications of an application when one of its windows comes to "
+"the front"
+msgstr ""
+"Elimina las notificaciones de una aplicación cuando una de sus ventanas pasa "
+"al frente"
 
 #: src/prefs/intellihideDialog.js:28 src/prefs/intellihideDialog.js:40
 #: src/prefs/windowDodgeGroup.js:92

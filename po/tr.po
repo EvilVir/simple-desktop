@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 15:10+0100\n"
+"POT-Creation-Date: 2026-12-10 15:30+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -1022,7 +1022,7 @@ msgid "Power"
 msgstr "Güç"
 
 #: src/integration/systemMenuControls/shortcuts.js:21
-#: src/prefs/clockMenuLayoutGroup.js:56
+#: src/prefs/clockMenuLayoutGroup.js:56 src/prefs/generalPage.js:72
 msgid "Notifications"
 msgstr "Bildirimler"
 
@@ -1142,7 +1142,7 @@ msgid "App grid"
 msgstr "Uygulama Izgarası"
 
 #: src/integration/systemMenuControls/shortcuts.js:310
-#: src/prefs/appGridGroup.js:14 src/prefs/generalPage.js:30
+#: src/prefs/appGridGroup.js:14 src/prefs/generalPage.js:31
 msgid "App Grid"
 msgstr "Uygulama Izgarası"
 
@@ -1532,7 +1532,7 @@ msgstr "Sultech"
 msgid "Author"
 msgstr "Yazar"
 
-#: src/prefs/aboutPage.js:142 src/prefs/generalPage.js:26
+#: src/prefs/aboutPage.js:142 src/prefs/generalPage.js:27
 msgid "Features"
 msgstr "Özellikler"
 
@@ -1581,7 +1581,7 @@ msgstr "%s adresi kopyalandı"
 msgid "App Grid Layout"
 msgstr "Uygulama Izgarası Düzeni"
 
-#: src/prefs/appGridGroup.js:21 src/prefs/generalPage.js:31
+#: src/prefs/appGridGroup.js:21 src/prefs/generalPage.js:32
 msgid "Columns and rows of the GNOME app grid"
 msgstr "GNOME uygulama ızgarasının sütunları ve satırları"
 
@@ -2979,7 +2979,7 @@ msgstr "GNOME Varsayılanı"
 msgid "Magic Lamp"
 msgstr "Sihirli Lamba"
 
-#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:36
+#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:37
 msgid "Bottom Hot Edge"
 msgstr "Alt Sıcak Kenar"
 
@@ -3703,7 +3703,7 @@ msgstr "Saydamlık Animasyonu Süresi"
 msgid "Transition time in milliseconds"
 msgstr "Geçiş süresi (milisaniye)"
 
-#: src/prefs/fileManagerGroup.js:11 src/prefs/generalPage.js:42
+#: src/prefs/fileManagerGroup.js:11 src/prefs/generalPage.js:43
 msgid "File Manager"
 msgstr "Dosya Yöneticisi"
 
@@ -3898,38 +3898,49 @@ msgstr "Yazı Tipi Kalınlığı"
 msgid "Italic"
 msgstr "İtalik"
 
-#: src/prefs/generalPage.js:19
+#: src/prefs/generalPage.js:20
 msgid "General"
 msgstr "Genel"
 
-#: src/prefs/generalPage.js:37
+#: src/prefs/generalPage.js:38
 msgid "Push the pointer against the bottom screen edge to toggle Overview"
 msgstr "Genel Bakış'ı açıp kapatmak için işaretçiyi alt ekran kenarına bastır"
 
-#: src/prefs/generalPage.js:43
+#: src/prefs/generalPage.js:44
 msgid "Folder shortcuts and the Super+E shortcut"
 msgstr "Klasör kısayolları ve Super+E kısayolu"
 
-#: src/prefs/generalPage.js:48
+#: src/prefs/generalPage.js:49
 msgid "Window Switching"
 msgstr "Pencere Değiştirme"
 
-#: src/prefs/generalPage.js:49
+#: src/prefs/generalPage.js:50
 msgid "Switch directly between open windows using live previews"
 msgstr ""
 "Canlı önizlemeler kullanarak açık pencereler arasında doğrudan geçiş yap"
 
-#: src/prefs/generalPage.js:54
+#: src/prefs/generalPage.js:55
 msgid "Backup"
 msgstr "Yedekleme"
 
-#: src/prefs/generalPage.js:58
+#: src/prefs/generalPage.js:59
 msgid "Profiles and Reset"
 msgstr "Profiller ve Sıfırlama"
 
-#: src/prefs/generalPage.js:59
+#: src/prefs/generalPage.js:60
 msgid "Export, import, or reset all settings"
 msgstr "Tüm ayarları dışa aktar, içe aktar veya sıfırla"
+
+#: src/prefs/generalPage.js:75
+msgid "Clear Notifications on Focus"
+msgstr "Odaklanınca Bildirimleri Temizle"
+
+#: src/prefs/generalPage.js:76
+msgid ""
+"Remove the notifications of an application when one of its windows comes to "
+"the front"
+msgstr ""
+"Bir uygulamanın pencerelerinden biri öne geldiğinde bildirimlerini kaldırır"
 
 #: src/prefs/intellihideDialog.js:28 src/prefs/intellihideDialog.js:40
 #: src/prefs/windowDodgeGroup.js:92

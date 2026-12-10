@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 15:10+0100\n"
+"POT-Creation-Date: 2026-12-10 15:30+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -1022,7 +1022,7 @@ msgid "Power"
 msgstr "电源"
 
 #: src/integration/systemMenuControls/shortcuts.js:21
-#: src/prefs/clockMenuLayoutGroup.js:56
+#: src/prefs/clockMenuLayoutGroup.js:56 src/prefs/generalPage.js:72
 msgid "Notifications"
 msgstr "通知"
 
@@ -1142,7 +1142,7 @@ msgid "App grid"
 msgstr "应用程序网格"
 
 #: src/integration/systemMenuControls/shortcuts.js:310
-#: src/prefs/appGridGroup.js:14 src/prefs/generalPage.js:30
+#: src/prefs/appGridGroup.js:14 src/prefs/generalPage.js:31
 msgid "App Grid"
 msgstr "应用程序网格"
 
@@ -1530,7 +1530,7 @@ msgstr "Sultech"
 msgid "Author"
 msgstr "作者"
 
-#: src/prefs/aboutPage.js:142 src/prefs/generalPage.js:26
+#: src/prefs/aboutPage.js:142 src/prefs/generalPage.js:27
 msgid "Features"
 msgstr "功能"
 
@@ -1577,7 +1577,7 @@ msgstr "已复制 %s 地址"
 msgid "App Grid Layout"
 msgstr "应用程序网格布局"
 
-#: src/prefs/appGridGroup.js:21 src/prefs/generalPage.js:31
+#: src/prefs/appGridGroup.js:21 src/prefs/generalPage.js:32
 msgid "Columns and rows of the GNOME app grid"
 msgstr "GNOME 应用程序网格的列数和行数"
 
@@ -2939,7 +2939,7 @@ msgstr "GNOME 默认"
 msgid "Magic Lamp"
 msgstr "神灯"
 
-#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:36
+#: src/prefs/bottomHotEdgeGroup.js:14 src/prefs/generalPage.js:37
 msgid "Bottom Hot Edge"
 msgstr "底部热区"
 
@@ -3642,7 +3642,7 @@ msgstr "透明度动画时长"
 msgid "Transition time in milliseconds"
 msgstr "过渡时间（毫秒）"
 
-#: src/prefs/fileManagerGroup.js:11 src/prefs/generalPage.js:42
+#: src/prefs/fileManagerGroup.js:11 src/prefs/generalPage.js:43
 msgid "File Manager"
 msgstr "文件管理器"
 
@@ -3831,37 +3831,47 @@ msgstr "字重"
 msgid "Italic"
 msgstr "斜体"
 
-#: src/prefs/generalPage.js:19
+#: src/prefs/generalPage.js:20
 msgid "General"
 msgstr "常规"
 
-#: src/prefs/generalPage.js:37
+#: src/prefs/generalPage.js:38
 msgid "Push the pointer against the bottom screen edge to toggle Overview"
 msgstr "将指针推向屏幕底部边缘以切换概览"
 
-#: src/prefs/generalPage.js:43
+#: src/prefs/generalPage.js:44
 msgid "Folder shortcuts and the Super+E shortcut"
 msgstr "文件夹快捷方式和 Super+E 快捷键"
 
-#: src/prefs/generalPage.js:48
+#: src/prefs/generalPage.js:49
 msgid "Window Switching"
 msgstr "窗口切换"
 
-#: src/prefs/generalPage.js:49
+#: src/prefs/generalPage.js:50
 msgid "Switch directly between open windows using live previews"
 msgstr "使用实时预览直接在打开的窗口之间切换"
 
-#: src/prefs/generalPage.js:54
+#: src/prefs/generalPage.js:55
 msgid "Backup"
 msgstr "备份"
 
-#: src/prefs/generalPage.js:58
+#: src/prefs/generalPage.js:59
 msgid "Profiles and Reset"
 msgstr "配置文件和重置"
 
-#: src/prefs/generalPage.js:59
+#: src/prefs/generalPage.js:60
 msgid "Export, import, or reset all settings"
 msgstr "导出、导入或重置所有设置"
+
+#: src/prefs/generalPage.js:75
+msgid "Clear Notifications on Focus"
+msgstr "聚焦时清除通知"
+
+#: src/prefs/generalPage.js:76
+msgid ""
+"Remove the notifications of an application when one of its windows comes to "
+"the front"
+msgstr "当应用程序的某个窗口置于前台时移除其通知"
 
 #: src/prefs/intellihideDialog.js:28 src/prefs/intellihideDialog.js:40
 #: src/prefs/windowDodgeGroup.js:92

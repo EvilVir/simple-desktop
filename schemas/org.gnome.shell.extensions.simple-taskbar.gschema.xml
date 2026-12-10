@@ -636,6 +636,10 @@
       <default>true</default>
       <summary>Align notification banners with the taskbar edge and clock</summary>
     </key>
+    <key name="clear-notifications-on-focus" type="b">
+      <default>false</default>
+      <summary>Clear the notifications of an application when one of its windows is focused</summary>
+    </key>
     <key name="task-manager-app" type="s">
       <default>'net.nokyan.Resources.desktop'</default>
       <summary>Application opened by the taskbar Task Manager action</summary>
