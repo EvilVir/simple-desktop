@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
@@ -444,6 +445,29 @@ export class TaskbarAppItemFactory {
         this._makeDraggable(item, button, icon, app);
         button.connect('clicked', () => {
             this._activateItem(item);
+        });
+        // The magnified clone of the icon can come up under the pointer
+        // between the press on the button and the release. The release still
+        // goes to the button, which takes it for one outside itself, so the
+        // click is finished here, once the button let go of it.
+        let primaryPressed = false;
+        button.connect('button-press-event', (_actor, event) => {
+            primaryPressed = event.get_button() === Clutter.BUTTON_PRIMARY;
+            return Clutter.EVENT_PROPAGATE;
+        });
+        button.connect('button-release-event', (_actor, event) => {
+            const pressed = primaryPressed;
+            primaryPressed = false;
+            const target = global.stage.get_event_actor(event);
+            if (pressed && event.get_button() === Clutter.BUTTON_PRIMARY &&
+                target?._taskbarHoverCloneItem === item && !button.contains(target)) {
+                GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                    if (this._activateItem && item.get_stage())
+                        this._activateItem(item);
+                    return GLib.SOURCE_REMOVE;
+                });
+            }
+            return Clutter.EVENT_PROPAGATE;
         });
         button.connect('notify::pressed', () => {
             this._syncClassicHighlight(item);

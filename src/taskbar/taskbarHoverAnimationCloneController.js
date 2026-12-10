@@ -838,6 +838,7 @@ export class TaskbarHoverAnimationCloneController {
     }
 
     _connectInput(item, clone) {
+        clone._taskbarHoverCloneItem = item;
         const signalIds = [];
         signalIds.push(clone.connect('button-press-event', (_actor, event) => {
             const result = this._onCloneButtonPress(item, event);
