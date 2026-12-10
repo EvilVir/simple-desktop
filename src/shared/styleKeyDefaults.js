@@ -6,6 +6,7 @@ import {
     HIGHLIGHT_STATE_PREFIXES,
     highlightStateKey,
 } from './highlightStyleScopes.js';
+import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read
 // only while a style is assigned to the state.
@@ -567,4 +568,5 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ['dock-panel-text-color', ['s', 'rgb(255,255,255)']],
     ['dock-panel-font', ['s', '']],
     ...highlightStateDefaults(),
+    ...MENU_ITEM_STYLE_DEFAULTS,
 ]);

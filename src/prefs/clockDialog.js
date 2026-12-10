@@ -22,6 +22,7 @@ import {
 } from './preferencesWidgets.js';
 import {formatClockPattern, WINDOWS_DATE_FORMATS} from '../shared/clockFormat.js';
 import {clockStyleKey} from '../shared/panelModeSettings.js';
+import {CLOCK_MENU_ITEM_PLACES} from '../shared/menuItemStyleScopes.js';
 import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 
 const CUSTOM_FORMAT_KEY = 'clock-custom-format';
@@ -270,6 +271,27 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
         });
         addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('clock'));
 
+        const itemsGroup = addGroup({
+            title: _('Menu Items'),
+            description: _('Widgets and notifications inside the calendar menu'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'clockWidgets', {
+            title: _('Widgets'),
+            subtitle: _('The date, calendar, events, world clocks and weather'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'clockWidgetsHighlight', {
+            title: _('Widget Highlight'),
+            subtitle: _('Hovered and pressed widgets, and the selected day'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'clockNotifications', {
+            title: _('Notifications'),
+            subtitle: _('The notifications and the button that clears them'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'clockNotificationsHighlight', {
+            title: _('Notification Highlight'),
+            subtitle: _('Hovered and pressed notifications'),
+        });
+
         const highlightGroup = addGroup({
             title: _('Highlight'),
             description: _('Hover and focus highlight of the clock'),
@@ -278,7 +300,11 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetPlaces() {
-        return [popupPlaceId('clock'), ...highlightPlaceIds(highlightPlaceId('clock'))];
+        return [
+            popupPlaceId('clock'),
+            ...CLOCK_MENU_ITEM_PLACES,
+            ...highlightPlaceIds(highlightPlaceId('clock')),
+        ];
     }
 
     _resetKeys() {

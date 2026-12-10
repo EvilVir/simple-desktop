@@ -12,6 +12,7 @@ import {
     swapItemOrderNeighbour,
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
+import {SYSTEM_MENU_ITEM_PLACES} from '../shared/menuItemStyleScopes.js';
 import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     OTHER_EXTENSIONS_ITEM,
@@ -393,6 +394,27 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
         });
         addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('system'));
 
+        const itemsGroup = addGroup({
+            title: _('Menu Items'),
+            description: _('Buttons and sliders inside the system menu'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemButtons', {
+            title: _('Buttons'),
+            subtitle: _('The toggle and icon buttons'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemButtonsHighlight', {
+            title: _('Button Highlight'),
+            subtitle: _('Hovered, pressed and switched-on buttons'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemSliders', {
+            title: _('Sliders'),
+            subtitle: _('The track of the sliders'),
+        });
+        addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemSlidersHighlight', {
+            title: _('Slider Fill'),
+            subtitle: _('The filled part and the handle of the sliders'),
+        });
+
         const highlightGroup = addGroup({
             title: _('Highlight'),
             description: _('Hover and focus highlight of the System menu button'),
@@ -401,7 +423,11 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetPlaces() {
-        return [popupPlaceId('system'), ...highlightPlaceIds(highlightPlaceId('system'))];
+        return [
+            popupPlaceId('system'),
+            ...SYSTEM_MENU_ITEM_PLACES,
+            ...highlightPlaceIds(highlightPlaceId('system')),
+        ];
     }
 
     _resetKeys() {

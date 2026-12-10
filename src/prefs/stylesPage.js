@@ -11,6 +11,7 @@ import Pango from 'gi://Pango';
 import {gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {styleElement} from '../shared/styleElements.js';
+import {CLOCK_MENU_ITEM_PLACES, SYSTEM_MENU_ITEM_PLACES} from '../shared/menuItemStyleScopes.js';
 import {highlightPlaceIds} from '../shared/stylePlaces.js';
 import {
     COLOR_SOURCE,
@@ -54,8 +55,8 @@ const ELEMENT_GROUPS = Object.freeze([
     [N_('Default Panel'), [...highlightPlaceIds('defaultPanelHighlight'), 'defaultPanelAppLabels']],
     [N_('Start Menu'), ['startMenuPopup', ...highlightPlaceIds('startButtonHighlight')]],
     [N_('Tray Icon Arrow'), ['trayPopup', ...highlightPlaceIds('trayHighlight')]],
-    [N_('System Menu'), ['systemPopup', ...highlightPlaceIds('systemHighlight')]],
-    [N_('Clock Menu'), ['clockPopup', ...highlightPlaceIds('clockHighlight')]],
+    [N_('System Menu'), ['systemPopup', ...SYSTEM_MENU_ITEM_PLACES, ...highlightPlaceIds('systemHighlight')]],
+    [N_('Clock Menu'), ['clockPopup', ...CLOCK_MENU_ITEM_PLACES, ...highlightPlaceIds('clockHighlight')]],
     [N_('Folders'), ['folderIcon', 'folderPopupPopup', ...highlightPlaceIds('folderPopupHighlight'),
         'folderMenuPopup', ...highlightPlaceIds('folderMenuHighlight')]],
     [N_('Other'), ['previewPopup', 'previewHighlight', 'tooltipPopup', 'showDesktop', 'popups']],
