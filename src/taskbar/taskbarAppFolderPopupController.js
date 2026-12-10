@@ -1000,7 +1000,9 @@ export class TaskbarAppFolderPopupController {
                 top.hide();
                 return;
             }
-            let rect = this._taskbarController.getHoverAnimationIconRect(item);
+            // The enlarged icon alone, as above a window preview: the hover
+            // animation's visual rect also spans the item's slot.
+            let rect = this._taskbarController.getHoverAnimationEnlargedIconRect(item);
             if (!rect) {
                 const bounds = source.get_transformed_extents();
                 rect = {
