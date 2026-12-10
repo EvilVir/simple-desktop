@@ -23,7 +23,7 @@ import {addThemeResetRow} from './preferencesDialogs.js';
 import {createSwitchExpanderRow} from './preferencesWidgets.js';
 import {
     addThemeRows,
-    addTransparencyRows,
+    addDynamicTransparencyRows,
 } from './panelPreferenceRows.js';
 import {createPanelThicknessSizing} from './panelThicknessSizing.js';
 import {addChoiceCards, drawTaskbarEdge, edgeChoices} from './choiceCards.js';
@@ -272,25 +272,19 @@ export function addPanelAppearancePage({
         title: _('Taskbar Style'),
         subtitle: _('Background, transparency, blur and border of the taskbar, made on the Styles page'),
     });
-    addThemeResetRow(themeGroup, themedSettings, dockThemedSettings, connectSettings, createSettings);
-
-    const transparencyGroup = appearancePage.addGroup({
-        title: _('Transparency'),
-        description: _('Control the taskbar background transparency'),
-    });
-    const transparency = addTransparencyRows(transparencyGroup, settings, connectSettings, {
+    const transparency = addDynamicTransparencyRows(themeGroup, settings, connectSettings, {
         keyPrefix: '',
-        switchSubtitle: _('Make the taskbar background transparent'),
+        touchedElementId: 'taskbarTouched',
         optionsTitle: _('Dynamic Transparency Options'),
         onChanged: () => updatePanelTransparencyControls(),
     });
     const updatePanelTransparencyControls = () => {
-        transparencyGroup.sensitive = !windowsXpEnabled();
         transparency.sync(!windowsXpEnabled(), panelBlurBlocksAppearance(), blockedText);
     };
     connectSettings(settings, 'changed::windows-xp-theme-enabled', updatePanelTransparencyControls);
     connectSettings(settings, 'changed::native-blur-enabled', updatePanelTransparencyControls);
     updatePanelTransparencyControls();
+    addThemeResetRow(themeGroup, themedSettings, dockThemedSettings, connectSettings, createSettings);
 
     const updateCustomPanelColorControls = () => {
         styleRow.sensitive = !windowsXpEnabled();

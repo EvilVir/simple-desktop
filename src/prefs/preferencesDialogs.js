@@ -13,7 +13,7 @@ import {
     isDefaultPanelWithoutDock,
     PANEL_PROFILE_STATE_KEYS,
 } from '../shared/panelModeProfiles.js';
-import {STYLE_LIBRARY_KEY} from '../shared/styleLibrary.js';
+import {STYLE_LIBRARY_KEY} from '../shared/styles.js';
 import {
     THEMED_VALUES_MIGRATED_KEY,
     themedKey,

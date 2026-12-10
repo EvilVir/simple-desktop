@@ -425,21 +425,6 @@
       <summary>Window attention mark extra effect</summary>
       <description>Effect drawn on top of the attention mark</description>
     </key>
-    <key name="window-attention-highlight-custom-color" type="b">
-      <default>false</default>
-      <summary>Use a custom window attention mark color</summary>
-      <description>Use the chosen color for the attention mark or its extra effect</description>
-    </key>
-    <key name="window-attention-highlight-color" type="s">
-      <default>'#ff9800'</default>
-      <summary>Window attention mark color</summary>
-    </key>
-    <key name="window-attention-highlight-opacity" type="i">
-      <range min="10" max="100"/>
-      <default>100</default>
-      <summary>Window attention mark opacity</summary>
-      <description>Opacity percentage of the window attention mark</description>
-    </key>
     <key name="window-attention-animation" type="s">
       <choices>
         <choice value="none"/>
@@ -566,10 +551,6 @@
       <default>'#555a60'</default>
       <summary>Unfocused application indicator color in the light theme</summary>
     </key>
-    <key name="transparency-enabled" type="b">
-      <default>true</default>
-      <summary>Enable taskbar transparency</summary>
-    </key>
     <key name="transparency-on-unmaximized" type="b">
       <default>false</default>
       <summary>Enable dynamic taskbar transparency</summary>
@@ -588,11 +569,6 @@
       <range min="0" max="200"/>
       <default>20</default>
       <summary>Dynamic taskbar transparency trigger distance</summary>
-    </key>
-    <key name="transparency-dynamic-level" type="i">
-      <range min="0" max="100"/>
-      <default>100</default>
-      <summary>Taskbar transparency without a matching window</summary>
     </key>
     <key name="transparency-dynamic-animation-time" type="i">
       <range min="0" max="2000"/>
@@ -714,22 +690,6 @@
       <default>false</default>
       <summary>Hide the Show Desktop button separator</summary>
       <description>Leave the Show Desktop button undrawn while it stays clickable and still highlights on hover</description>
-    </key>
-    <key name="show-desktop-button-custom-line-color-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom Show Desktop separator color</summary>
-    </key>
-    <key name="show-desktop-button-custom-line-color-enabled-light" type="b">
-      <default>false</default>
-      <summary>Use a custom Show Desktop separator color in the light theme</summary>
-    </key>
-    <key name="show-desktop-button-custom-line-color" type="s">
-      <default>'rgba(255,255,255,0.28)'</default>
-      <summary>Show Desktop separator color</summary>
-    </key>
-    <key name="show-desktop-button-custom-line-color-light" type="s">
-      <default>'rgba(0,0,0,0.26)'</default>
-      <summary>Show Desktop separator color in the light theme</summary>
     </key>
     <key name="windows-xp-show-desktop-position" type="i">
       <default>0</default>

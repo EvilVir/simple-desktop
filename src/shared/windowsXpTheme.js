@@ -13,7 +13,7 @@ import {
     setString,
     setStringArray,
 } from './settingsUtils.js';
-import {setPlaceStyle} from './styleLibrary.js';
+import {setElementStyle} from './styles.js';
 
 export const WINDOWS_XP_PANEL_HEIGHT = 30;
 export const WINDOWS_XP_ICON_SIZE = 16;
@@ -78,14 +78,13 @@ export function applyWindowsXpThemeSettings(settings) {
     setBoolean(settings, 'start-menu-running-indicators', false);
     setBoolean(settings, 'windows-start-menu-enabled', true);
     setBoolean(settings, 'clock-visible', true);
-    setBoolean(settings, 'transparency-enabled', false);
     setBoolean(settings, 'start-menu-follow-panel-transparency', false);
     setBoolean(settings, 'start-menu-super-key', true);
     setBoolean(settings, 'custom-indicator-colors-enabled', false);
     setBoolean(settings, 'custom-indicator-colors-enabled-light', false);
     setBoolean(settings, 'match-icon-color', false);
     // The theme draws its own taskbar, without a named style.
-    setPlaceStyle(settings, 'taskbar', null);
+    setElementStyle(settings, 'taskbar', null);
     setBoolean(settings, 'application-overflow-enabled', true);
     setBoolean(settings, 'hide-app-labels', false);
     setString(

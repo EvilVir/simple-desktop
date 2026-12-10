@@ -9,7 +9,7 @@ import {
 } from './preferencesWidgets.js';
 import {
     addThemeRows,
-    addTransparencyRows,
+    addDynamicTransparencyRows,
 } from './panelPreferenceRows.js';
 import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {
@@ -261,11 +261,11 @@ export function addDockAppearanceGroup({
         title: _('Blur Dock with Blur My Shell'),
         subtitle: dockBlurSubtitles.panel.blur,
     });
-    const transparency = addTransparencyRows(transparencyGroup, settings, connectSettings, {
+    transparencyGroup.add(dockPanelBlurSwitch);
+    const transparency = addDynamicTransparencyRows(transparencyGroup, settings, connectSettings, {
         keyPrefix: 'dock-',
-        switchSubtitle: _('Make the Dock background transparent'),
+        touchedElementId: 'dockTouched',
         optionsTitle: _('Dock Dynamic Transparency Options'),
-        addAfterSwitch: () => transparencyGroup.add(dockPanelBlurSwitch),
         onChanged: () => syncTransparencyControls(),
     });
 
@@ -329,11 +329,6 @@ export function addDockAppearanceGroup({
         settings,
         'changed::dock-custom-panel-color-enabled',
         syncCustomColorControls
-    );
-    connectSettings(
-        settings,
-        'changed::dock-transparency-enabled',
-        syncTransparencyControls
     );
     for (const key of [
         'dock-panel-blur-enabled',

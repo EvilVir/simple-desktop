@@ -3,27 +3,29 @@
 
 import {HIGHLIGHT_STYLE_SCOPES} from './highlightStyleScopes.js';
 import {POPUP_STYLE_SCOPES} from './popupStyleSettings.js';
+import {parseColor} from './surfaceStyle.js';
 
-// The places that take a named style, and the setting keys each one draws
-// with. The keys are no longer stored: their values come from the style the
-// place uses (see styleKeyBackend.js), and from their defaults while it uses
-// none. Each key entry is [key, field, theme]: the theme is 'dark' or
-// 'light' for a value of that theme, null for a value of both themes and
-// 'panel' for the theme of the panel the place belongs to.
+// The places that take a style, and the setting keys each one draws with.
+// The keys are not stored: their values come from the style the place uses
+// (see styleKeyBackend.js), and from their defaults while it uses none. A
+// style has one look, so a key of the dark theme and its light sibling get
+// the same value. Each key entry is [key, field]. A field a place has no key
+// for is not used there.
 
 const N_ = text => text;
 
-function themed(dark, light, field) {
-    return [[dark, field, 'dark'], [light, field, 'light']];
+// The same field for the key of each theme.
+function both(dark, light, field) {
+    return [[dark, field], [light, field]];
 }
 
 function sibling(key, field) {
-    return themed(key, `${key}-light`, field);
+    return both(key, `${key}-light`, field);
 }
 
 // The fields of a background with an optional gradient and border.
-function surfaceEntries(prefix, {lightOf = key => `${key}-light`} = {}) {
-    const pair = (suffix, field) => themed(`${prefix}${suffix}`, lightOf(`${prefix}${suffix}`), field);
+function surfaceEntries(prefix) {
+    const pair = (suffix, field) => sibling(`${prefix}${suffix}`, field);
     return [
         ...pair('custom-color-enabled', 'hasBg'),
         ...pair('color', 'bg'),
@@ -41,79 +43,80 @@ function textEntries(prefix) {
     return [
         ...sibling(`${prefix}text-color-enabled`, 'hasText'),
         ...sibling(`${prefix}text-color`, 'text'),
-        [`${prefix}font`, 'font', null],
+        [`${prefix}font`, 'font'],
     ];
 }
 
 function popupScopeEntries(scope) {
     return [
-        [`${scope}-style-override`, 'assigned', null],
+        [`${scope}-style-override`, 'assigned'],
         ...surfaceEntries(`${scope}-`),
         ...textEntries(`${scope}-`),
-        [`${scope}-blur-enabled`, 'blurEnabled', null],
-        [`${scope}-blur-mode`, 'blurMode', null],
-        [`${scope}-blur-radius`, 'blurRadius', null],
+        [`${scope}-blur-enabled`, 'blurEnabled'],
+        [`${scope}-blur-mode`, 'blurMode'],
+        [`${scope}-blur-radius`, 'blurRadius'],
     ];
 }
 
 function highlightScopeEntries(scope) {
     return [
-        [`${scope}-style-override`, 'assigned', null],
+        [`${scope}-style-override`, 'assigned'],
         ...surfaceEntries(`${scope}-`),
-        [`${scope}-blur-enabled`, 'blurEnabled', null],
-        [`${scope}-blur-radius`, 'blurRadius', null],
+        [`${scope}-blur-enabled`, 'blurEnabled'],
+        [`${scope}-blur-radius`, 'blurRadius'],
     ];
 }
 
 function iconHighlightEntries(prefix) {
     return [
         ...surfaceEntries(`${prefix}highlight-`),
-        [`${prefix}highlight-blur-enabled`, 'blurEnabled', null],
-        [`${prefix}highlight-blur-radius`, 'blurRadius', null],
+        [`${prefix}highlight-blur-enabled`, 'blurEnabled'],
+        [`${prefix}highlight-blur-radius`, 'blurRadius'],
     ];
 }
 
 function globalPopupEntries() {
-    const scheme = (name, theme) => {
+    const scheme = name => {
         const key = suffix => `popup-${name}-${suffix}`;
         return [
-            [key('style-enabled'), 'assigned', theme],
-            [key('color'), 'bg', theme],
-            [key('gradient-enabled'), 'hasGradient', theme],
-            [key('gradient-color'), 'gradient', theme],
-            [key('gradient-direction'), 'direction', theme],
-            [key('transparency'), 'transparency', theme],
-            [key('border-color'), 'border', theme],
-            [key('border-transparency'), 'borderTransparency', theme],
-            [key('text-color-enabled'), 'hasText', theme],
-            [key('text-color'), 'text', theme],
+            [key('style-enabled'), 'assigned'],
+            [key('color'), 'bg'],
+            [key('gradient-enabled'), 'hasGradient'],
+            [key('gradient-color'), 'gradient'],
+            [key('gradient-direction'), 'direction'],
+            [key('transparency'), 'transparency'],
+            [key('border-color'), 'border'],
+            [key('border-transparency'), 'borderTransparency'],
+            [key('text-color-enabled'), 'hasText'],
+            [key('text-color'), 'text'],
         ];
     };
     return [
-        ...scheme('dark', 'dark'),
-        ...scheme('light', 'light'),
-        ['popup-font', 'font', null],
-        ['popup-blur-enabled', 'blurEnabled', null],
-        ['popup-blur-mode', 'blurMode', null],
-        ['popup-blur-radius', 'blurRadius', null],
+        ...scheme('dark'),
+        ...scheme('light'),
+        ['popup-font', 'font'],
+        ['popup-blur-enabled', 'blurEnabled'],
+        ['popup-blur-mode', 'blurMode'],
+        ['popup-blur-radius', 'blurRadius'],
     ];
 }
 
+// The transparency of a panel is resolved with its Dynamic Transparency, see
+// panelTransparencyValues().
 function panelEntries(prefix) {
     return [
-        [`${prefix}custom-panel-color-enabled`, 'anyBg', null],
+        [`${prefix}custom-panel-color-enabled`, 'hasBg'],
         ...sibling(`${prefix}custom-panel-color`, 'bg'),
         ...sibling(`${prefix}custom-panel-gradient-enabled`, 'hasGradient'),
         ...sibling(`${prefix}custom-panel-gradient-color`, 'gradient'),
         ...sibling(`${prefix}custom-panel-gradient-direction`, 'direction'),
-        [`${prefix}transparency-level`, 'transparency', 'panel'],
-        ...themed(`${prefix}panel-border-enabled`, `${prefix}panel-border-light-enabled`, 'hasBorder'),
-        ...themed(`${prefix}panel-border-color`, `${prefix}panel-border-light-color`, 'border'),
-        ...themed(`${prefix}panel-border-transparency`, `${prefix}panel-border-light-transparency`,
+        ...both(`${prefix}panel-border-enabled`, `${prefix}panel-border-light-enabled`, 'hasBorder'),
+        ...both(`${prefix}panel-border-color`, `${prefix}panel-border-light-color`, 'border'),
+        ...both(`${prefix}panel-border-transparency`, `${prefix}panel-border-light-transparency`,
             'borderTransparency'),
-        [`${prefix}native-blur-enabled`, 'blurEnabled', null],
-        [`${prefix}native-blur-mode`, 'blurMode', null],
-        [`${prefix}native-blur-radius`, 'blurRadius', null],
+        [`${prefix}native-blur-enabled`, 'blurEnabled'],
+        [`${prefix}native-blur-mode`, 'blurMode'],
+        [`${prefix}native-blur-radius`, 'blurRadius'],
     ];
 }
 
@@ -142,16 +145,33 @@ function previewHighlightEntries() {
         ...sibling(key('border-custom-color-enabled'), 'hasBorder'),
         ...sibling(key('border-color'), 'border'),
         ...sibling(key('border-transparency'), 'borderTransparency'),
-        [key('blur-enabled'), 'blurEnabled', null],
-        [key('blur-radius'), 'blurRadius', null],
+        [key('blur-enabled'), 'blurEnabled'],
+        [key('blur-radius'), 'blurRadius'],
     ];
 }
 
 function appLabelEntries(prefix) {
     return [
-        [`${prefix}group-apps-label-font-size`, 'none', null],
-        [`${prefix}group-apps-label-font-weight`, 'none', null],
+        [`${prefix}group-apps-label-font-size`, 'none'],
+        [`${prefix}group-apps-label-font-weight`, 'none'],
         ...textEntries(`${prefix}group-apps-label-`),
+    ];
+}
+
+// The mark of a window that asks for attention: its color and opacity.
+function attentionEntries() {
+    return [
+        ['window-attention-highlight-custom-color', 'hasBg'],
+        ['window-attention-highlight-color', 'bg'],
+        ['window-attention-highlight-opacity', 'opacity'],
+    ];
+}
+
+// The line of the Show Desktop button, drawn in the background color.
+function showDesktopEntries() {
+    return [
+        ...sibling('show-desktop-button-custom-line-color-enabled', 'hasBg'),
+        ...sibling('show-desktop-button-custom-line-color', 'bgAlpha'),
     ];
 }
 
@@ -160,14 +180,15 @@ export const PLACE_DEFAULT = Object.freeze({
     THEME: 'theme',
     POPUPS: 'popups',
     HIGHLIGHT: 'highlight',
+    PANEL: 'panel',
 });
 
-function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME, themeKey = 'panel-theme', text = false} = {}) {
-    return Object.freeze({id, title, entries, inherits, themeKey, text});
+function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME} = {}) {
+    return Object.freeze({id, title, entries, inherits});
 }
 
 const HIGHLIGHT_TITLES = {
-    folderPopup: N_('Folder Popup Highlight'),
+    folderPopup: N_('Folder Popup Icon Highlight'),
     startButton: N_('Start Button Highlight'),
     clock: N_('Clock Highlight'),
     system: N_('System Menu Highlight'),
@@ -182,7 +203,7 @@ const POPUP_TITLES = {
     tray: N_('Tray Icon Menu'),
     folderMenu: N_('Folder Menu'),
     startMenu: N_('Start Menu'),
-    preview: N_('Window Previews'),
+    preview: N_('Window Preview Box'),
 };
 
 export function highlightPlaceId(scope) {
@@ -195,22 +216,28 @@ export function popupPlaceId(scope) {
 
 export const STYLE_PLACES = Object.freeze([
     place('taskbar', N_('Taskbar'), panelEntries('')),
-    place('dock', N_('Dock'), panelEntries('dock-'), {themeKey: 'dock-panel-theme'}),
-    place('popups', N_('Menus and Popups'), globalPopupEntries(), {text: true}),
+    place('taskbarTouched', N_('Taskbar While a Window Touches It'), [],
+        {inherits: PLACE_DEFAULT.PANEL}),
+    place('dock', N_('Dock'), panelEntries('dock-')),
+    place('dockTouched', N_('Dock While a Window Touches It'), [],
+        {inherits: PLACE_DEFAULT.PANEL}),
+    place('highlight', N_('Application Icon Highlight'), iconHighlightEntries('')),
+    place('defaultPanelHighlight', N_('Default Panel Application Icon Highlight'),
+        iconHighlightEntries('default-panel-window-')),
+    place('appLabels', N_('Application Labels'), appLabelEntries('')),
+    place('defaultPanelAppLabels', N_('Default Panel Application Labels'),
+        appLabelEntries('default-panel-window-')),
+    place('attention', N_('Window Attention'), attentionEntries()),
+    place('showDesktop', N_('Show Desktop Button'), showDesktopEntries()),
+    place('folderIcon', N_('Folder Icon'), folderIconEntries()),
+    place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries()),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
         place(popupPlaceId(scope), POPUP_TITLES[scope], popupScopeEntries(prefix),
-            {inherits: PLACE_DEFAULT.POPUPS, text: true})),
-    place('highlight', N_('Application Icon Highlight'), iconHighlightEntries('')),
-    place('defaultPanelHighlight', N_('Default Panel Application Highlight'),
-        iconHighlightEntries('default-panel-window-')),
+            {inherits: PLACE_DEFAULT.POPUPS})),
     ...Object.entries(HIGHLIGHT_STYLE_SCOPES).map(([scope, prefix]) =>
         place(highlightPlaceId(scope), HIGHLIGHT_TITLES[scope], highlightScopeEntries(prefix),
             {inherits: PLACE_DEFAULT.HIGHLIGHT})),
-    place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries()),
-    place('folderIcon', N_('Folder Icon Background'), folderIconEntries()),
-    place('appLabels', N_('Application Labels'), appLabelEntries(''), {text: true}),
-    place('defaultPanelAppLabels', N_('Default Panel Application Labels'),
-        appLabelEntries('default-panel-window-'), {text: true}),
+    place('popups', N_('Other Menus and Popups'), globalPopupEntries()),
 ]);
 
 export const STYLE_PLACE_IDS = Object.freeze(STYLE_PLACES.map(entry => entry.id));
@@ -219,61 +246,159 @@ export function stylePlace(id) {
     return STYLE_PLACES.find(entry => entry.id === id) ?? null;
 }
 
-// Every key a place draws with, mapped to its place and entry.
-export const STYLE_PLACE_KEYS = new Map(STYLE_PLACES.flatMap(entry =>
-    entry.entries.map(([key, field, theme]) => [key, {place: entry, field, theme}])));
+// The keys of the transparency of the taskbar and the Dock. They follow the
+// style of the panel and, with Dynamic Transparency, the style for a window
+// touching it.
+export const PANEL_TRANSPARENCY_KEYS = Object.freeze({
+    '': {
+        place: 'taskbar',
+        touched: 'taskbarTouched',
+        enabled: 'transparency-enabled',
+        level: 'transparency-level',
+        dynamicLevel: 'transparency-dynamic-level',
+        dynamic: 'transparency-on-unmaximized',
+        opaqueThemes: ['windows-xp-theme-enabled', 'windows-10-theme-enabled'],
+    },
+    'dock-': {
+        place: 'dock',
+        touched: 'dockTouched',
+        enabled: 'dock-transparency-enabled',
+        level: 'dock-transparency-level',
+        dynamicLevel: 'dock-transparency-dynamic-level',
+        dynamic: 'dock-transparency-on-unmaximized',
+        opaqueThemes: [],
+    },
+});
+
+// The colors GNOME names as accent colors.
+const ACCENT_COLORS = Object.freeze({
+    blue: 'rgb(53,132,228)',
+    teal: 'rgb(33,144,164)',
+    green: 'rgb(58,148,74)',
+    yellow: 'rgb(200,136,0)',
+    orange: 'rgb(237,91,0)',
+    red: 'rgb(230,45,66)',
+    pink: 'rgb(213,97,153)',
+    purple: 'rgb(145,65,172)',
+    slate: 'rgb(111,131,153)',
+});
+
+export function accentColor(name) {
+    return ACCENT_COLORS[name] ?? ACCENT_COLORS.blue;
+}
+
+// The color of a source. The color of an icon is not known to a setting,
+// so a style that takes it uses its own color there.
+function sourceColor(source, value, accent) {
+    return source === 'accent' ? accent : value;
+}
+
+function withTransparency(text, transparency) {
+    const color = parseColor(text);
+    if (!color)
+        return text;
+
+    const alpha = Math.round(color[3] * (1 - transparency / 100) * 1000) / 1000;
+    return `rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+}
+
+const FONT_WEIGHT_NAMES = Object.freeze({
+    100: 'Thin',
+    200: 'Ultra-Light',
+    300: 'Light',
+    400: 'Regular',
+    500: 'Medium',
+    600: 'Semi-Bold',
+    700: 'Bold',
+    800: 'Ultra-Bold',
+    900: 'Heavy',
+});
+
+// A Pango font description, as the font keys hold it.
+function fontDescription(font) {
+    const parts = [];
+    if (font.family)
+        parts.push(font.family);
+    if (font.italic)
+        parts.push('Italic');
+    if (font.weight)
+        parts.push(FONT_WEIGHT_NAMES[font.weight]);
+    if (font.size)
+        parts.push(`${font.size}`);
+    return parts.join(' ');
+}
 
 // The value of a field of a style, or the default when the style leaves it
 // to the place. A missing style draws every key at its default.
-export function styleFieldValue(style, field, theme, fallback) {
+export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.blue} = {}) {
     if (!style || field === 'none')
         return fallback;
 
-    const values = style[theme] ?? {};
-    const hasBackground = typeof values.background === 'string';
+    const {background, border, text} = style;
+    const hasBackground = background.source !== 'theme';
+    const hasBorder = border.source !== 'theme' && border.width > 0;
+    const hasText = text.source !== 'theme';
     switch (field) {
     case 'assigned':
         return true;
     case 'hasBg':
         return hasBackground;
-    case 'anyBg':
-        return typeof style.dark?.background === 'string' ||
-            typeof style.light?.background === 'string';
     case 'bg':
-        return hasBackground ? values.background : fallback;
+        return hasBackground ? sourceColor(background.source, background.color, accent) : fallback;
+    case 'bgAlpha':
+        return hasBackground
+            ? withTransparency(sourceColor(background.source, background.color, accent),
+                background.transparency)
+            : fallback;
     case 'hasGradient':
-        return hasBackground ? typeof values.gradient === 'string' : fallback;
+        return hasBackground && background.gradient.enabled;
     case 'gradient':
-        return hasBackground && typeof values.gradient === 'string' ? values.gradient : fallback;
+        return hasBackground && background.gradient.enabled
+            ? sourceColor(background.gradient.source, background.gradient.color, accent)
+            : fallback;
     case 'direction':
-        return hasBackground && typeof values.gradient === 'string'
-            ? values.direction ?? fallback
+        return hasBackground && background.gradient.enabled
+            ? background.gradient.direction
             : fallback;
     case 'transparency':
-        return Number.isInteger(values.transparency) ? values.transparency : fallback;
+        return background.transparency;
+    case 'opacity':
+        return 100 - background.transparency;
     case 'hasBorder':
-        return typeof values.border === 'string';
+        return hasBorder;
     case 'border':
-        return typeof values.border === 'string' ? values.border : fallback;
+        return hasBorder ? sourceColor(border.source, border.color, accent) : fallback;
     case 'borderTransparency':
-        return typeof values.border === 'string' && Number.isInteger(values.borderTransparency)
-            ? values.borderTransparency
-            : fallback;
+        return hasBorder ? border.transparency : fallback;
     case 'hasText':
-        return typeof values.text === 'string';
+        return hasText;
     case 'text':
-        return typeof values.text === 'string' ? values.text : fallback;
-    case 'font':
-        return typeof style.font === 'string' ? style.font : fallback;
-    case 'blurEnabled':
-        return Boolean(style.blur?.enabled);
-    case 'blurRadius':
-        return Number.isInteger(style.blur?.radius) ? style.blur.radius : fallback;
-    case 'blurMode':
-        return style.blur?.mode === 'dynamic' || style.blur?.mode === 'static'
-            ? style.blur.mode
+        return hasText
+            ? withTransparency(sourceColor(text.source, text.color, accent), text.transparency)
             : fallback;
+    case 'font':
+        return fontDescription(style.font) || fallback;
+    case 'blurEnabled':
+        return style.blur.enabled;
+    case 'blurRadius':
+        return style.blur.radius;
+    case 'blurMode':
+        return style.blur.mode;
     default:
         return fallback;
     }
+}
+
+// The transparency keys of a panel: with Dynamic Transparency the style of
+// the panel is the look without a touching window, and the style for a
+// touching window, or the panel style while it has none, the look with one.
+// The Windows XP and Windows 10 themes keep a taskbar without a style opaque.
+export function panelTransparencyValues(keys, panelStyle, touchedStyle, dynamic, defaults, opaque) {
+    const level = panelStyle?.background.transparency ?? defaults.level;
+    const touchedLevel = touchedStyle?.background.transparency ?? level;
+    return {
+        [keys.enabled]: panelStyle || touchedStyle ? true : !opaque && defaults.enabled,
+        [keys.level]: dynamic ? touchedLevel : level,
+        [keys.dynamicLevel]: dynamic && panelStyle ? level : defaults.dynamicLevel,
+    };
 }

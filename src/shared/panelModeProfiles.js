@@ -7,7 +7,7 @@ import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHi
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
-import {STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styleLibrary.js';
+import {STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styles.js';
 import {
     setBoolean,
     setInteger,

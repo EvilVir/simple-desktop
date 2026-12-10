@@ -13,7 +13,6 @@ import {
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
 import {
-    addColorRow,
     addComboRow,
     createPreferencesDialogButton,
     createSwitchExpanderRow,
@@ -21,6 +20,7 @@ import {
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function createWindowAttentionOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -74,6 +74,10 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             subtitle: _('Drawn like the highlight of your taskbar style'),
             getKey: () => WINDOW_ATTENTION_SETTINGS.highlightEnabled,
         }, connectSettings);
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, 'attention', {
+            title: _('Mark Style'),
+            subtitle: _('Color and transparency of the mark; Default uses the running indicator color'),
+        });
         highlightGroup.add(highlightExpander);
         const highlightRows = {add: row => highlightExpander.add_row(row)};
         addComboRow(
@@ -89,31 +93,6 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
                     {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE, label: _('Line')},
                     {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER, label: _('Border')},
                 ],
-            },
-            connectSettings
-        );
-        const customColorExpander = createSwitchExpanderRow(settings, {
-            title: _('Custom Color'),
-            subtitle: _('Off: the glow, the line and the border use the running indicator color'),
-            getKey: () => WINDOW_ATTENTION_SETTINGS.highlightCustomColor,
-        }, connectSettings);
-        highlightRows.add(customColorExpander);
-        addColorRow({add: row => customColorExpander.add_row(row)}, settings, {
-            key: WINDOW_ATTENTION_SETTINGS.highlightColor,
-            title: _('Mark Color'),
-        }, connectSettings);
-        addSliderRow(
-            highlightRows,
-            settings,
-            {
-                key: WINDOW_ATTENTION_SETTINGS.highlightOpacity,
-                unit: '%',
-                title: _('Mark Transparency'),
-                subtitle: _('0% is opaque and 100% is fully transparent'),
-                lower: 10,
-                upper: 100,
-                invertFrom: 100,
-                step: 5,
             },
             connectSettings
         );

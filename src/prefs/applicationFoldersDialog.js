@@ -16,7 +16,7 @@ import {
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
-import {setPlaceStyle} from '../shared/styleLibrary.js';
+import {setElementStyle} from '../shared/styles.js';
 import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     addComboRow,
@@ -681,7 +681,7 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         for (const key of APPLICATION_FOLDER_SETTINGS)
             themedSettings.reset(key);
         for (const place of ['folderIcon', popupPlaceId('folderPopup'), highlightPlaceId('folderPopup')])
-            setPlaceStyle(settings, place, null);
+            setElementStyle(settings, place, null);
     });
     resetRow.add_suffix(resetButton);
     resetRow.activatable_widget = resetButton;

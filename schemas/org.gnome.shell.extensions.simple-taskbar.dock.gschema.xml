@@ -189,10 +189,6 @@
       <default>22</default>
       <summary>Floating Dock corner radius</summary>
     </key>
-    <key name="dock-transparency-enabled" type="b">
-      <default>true</default>
-      <summary>Enable Dock transparency</summary>
-    </key>
     <key name="dock-panel-blur-enabled" type="b">
       <default>true</default>
       <summary>Blur the Dock with Blur My Shell</summary>
@@ -215,11 +211,6 @@
       <range min="0" max="200"/>
       <default>20</default>
       <summary>Dynamic Dock transparency trigger distance</summary>
-    </key>
-    <key name="dock-transparency-dynamic-level" type="i">
-      <range min="0" max="100"/>
-      <default>100</default>
-      <summary>Dock transparency without a matching window</summary>
     </key>
     <key name="dock-transparency-dynamic-animation-time" type="i">
       <range min="0" max="2000"/>

@@ -31,7 +31,6 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
         title,
         behaviorKey,
         distanceKey,
-        levelKey,
         animationTimeKey,
     }) {
         super({
@@ -45,7 +44,6 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
         this._keys = {
             behavior: behaviorKey,
             distance: distanceKey,
-            level: levelKey,
             animationTime: animationTimeKey,
         };
         const {addGroup, connectSettings} = this._dialogContent;
@@ -82,21 +80,6 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
                 ),
                 lower: 0,
                 upper: 200,
-            },
-            connectSettings
-        );
-        addSliderRow(
-            optionsGroup,
-            settings,
-            {
-                key: this._keys.level,
-                unit: '%',
-                title: _('Transparency Without a Matching Window'),
-                subtitle: _(
-                    '0% is opaque and 100% is fully transparent'
-                ),
-                lower: 0,
-                upper: 100,
             },
             connectSettings
         );

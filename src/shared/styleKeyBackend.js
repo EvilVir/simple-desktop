@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
@@ -10,8 +11,22 @@ import {
     libraryStyle,
     parseAssignments,
     parseLibrary,
-} from './styleLibrary.js';
-import {STYLE_PLACES, styleFieldValue} from './stylePlaces.js';
+} from './styles.js';
+import {
+    PANEL_TRANSPARENCY_KEYS,
+    STYLE_PLACES,
+    accentColor,
+    panelTransparencyValues,
+    styleFieldValue,
+} from './stylePlaces.js';
+
+const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
+
+// The accent color of GNOME, where the system has one.
+function interfaceSettings() {
+    const schema = Gio.SettingsSchemaSource.get_default()?.lookup(INTERFACE_SCHEMA, true);
+    return schema?.has_key('accent-color') ? new Gio.Settings({settings_schema: schema}) : null;
+}
 
 // Answers the keys the style places draw with, like a Gio.Settings that
 // cannot be written. Each value is resolved from the style its place uses,
@@ -24,6 +39,8 @@ export class StyleKeyBackend {
         this._handlers = new Map();
         this._nextHandlerId = 1;
         this._sourceIds = [];
+        this._interface = null;
+        this._interfaceId = 0;
         this.settings_schema = {
             // The keys are not stored, so a profile neither holds nor sets
             // them.
@@ -40,20 +57,26 @@ export class StyleKeyBackend {
     // read from.
     attach(settings) {
         this._settings = settings;
+        this._interface = interfaceSettings();
         this._values = this._resolve();
         const watched = [
             STYLE_LIBRARY_KEY,
             STYLE_ASSIGNMENTS_KEY,
-            ...new Set(STYLE_PLACES.map(place => place.themeKey)),
+            ...Object.values(PANEL_TRANSPARENCY_KEYS).flatMap(keys => [keys.dynamic, ...keys.opaqueThemes]),
         ];
         for (const key of watched)
             this._sourceIds.push(settings.connect(`changed::${key}`, () => this._update()));
+        this._interfaceId = this._interface?.connect('changed::accent-color', () => this._update()) ?? 0;
     }
 
     destroy() {
         for (const id of this._sourceIds)
             this._settings.disconnect(id);
         this._sourceIds = [];
+        if (this._interfaceId)
+            this._interface.disconnect(this._interfaceId);
+        this._interfaceId = 0;
+        this._interface = null;
         this._handlers.clear();
     }
 
@@ -67,15 +90,22 @@ export class StyleKeyBackend {
         const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
         const assignments = parseAssignments(library,
             settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack());
+        const styleOf = id => libraryStyle(library, assignments[id]);
+        const context = {accent: accentColor(this._interface?.get_string('accent-color'))};
         for (const place of STYLE_PLACES) {
-            const style = libraryStyle(library, assignments[place.id]);
-            const panelTheme = settings.get_string(place.themeKey) === 'light' ? 'light' : 'dark';
-            for (const [key, field, theme] of place.entries) {
-                const fallback = STYLE_KEY_DEFAULTS.get(key)[1];
-                const value = styleFieldValue(style, field,
-                    theme === 'panel' ? panelTheme : theme ?? 'dark', fallback);
+            const style = styleOf(place.id);
+            for (const [key, field] of place.entries)
+                values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], context));
+        }
+        for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
+            const transparency = panelTransparencyValues(keys, styleOf(keys.place), styleOf(keys.touched),
+                settings.get_boolean(keys.dynamic), {
+                    enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
+                    level: STYLE_KEY_DEFAULTS.get(keys.level)[1],
+                    dynamicLevel: STYLE_KEY_DEFAULTS.get(keys.dynamicLevel)[1],
+                }, keys.opaqueThemes.some(key => settings.get_boolean(key)));
+            for (const [key, value] of Object.entries(transparency))
                 values.set(key, value);
-            }
         }
         return values;
     }

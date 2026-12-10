@@ -16,7 +16,6 @@ import {addDockBehaviorGroup} from './src/prefs/dockBehaviorGroup.js';
 import {addTaskbarBehaviorGroup} from './src/prefs/taskbarBehaviorGroup.js';
 import {createBlurMyShellState} from './src/prefs/blurMyShellState.js';
 import {addPanelAppearancePage} from './src/prefs/panelAppearancePage.js';
-import {addPopupAppearanceGroup} from './src/prefs/popupAppearanceGroup.js';
 import {addPanelItemsPage} from './src/prefs/panelItemsPage.js';
 import {addDockItemsPage} from './src/prefs/dockItemsPage.js';
 import {addLocationsGroup} from './src/prefs/locationsGroup.js';
@@ -152,8 +151,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             dockAppearance.syncTransparency,
             dockAppearance.syncCustomColor
         );
-        for (const appearancePage of [taskbar.appearance, dock.appearance])
-            addPopupAppearanceGroup(appearancePage, settings, connectSettings);
 
         addTaskbarBehaviorGroup({
             visibilityPage: taskbar.visibility,

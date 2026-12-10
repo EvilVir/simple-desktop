@@ -14,6 +14,7 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {createDynamicTransparencyOptionsButton} from './dynamicTransparencyDialog.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {addSliderRow} from './sliderRow.js';
 import {PANEL_SCROLL_ACTION} from '../shared/interactionActions.js';
 
@@ -46,28 +47,19 @@ export function addThemeRows(group, settings, connectSettings, {
     return {followSwitch, themeRow};
 }
 
-export function addTransparencyRows(group, settings, connectSettings, {
+// Dynamic Transparency and the style the panel takes while a window touches
+// it. The transparency itself belongs to the styles of the panel.
+export function addDynamicTransparencyRows(group, settings, connectSettings, {
     keyPrefix,
-    switchSubtitle,
+    touchedElementId,
     optionsTitle,
-    addAfterSwitch = () => {},
     onChanged,
 }) {
-    const dynamicSubtitle = _('Adjust transparency according to the selected window state');
-    const enabledKey = `${keyPrefix}transparency-enabled`;
-    // The amount of transparency belongs to the style of the panel.
-    const enabledRow = createSwitchRow(settings, {
-        key: enabledKey,
-        title: _('Enable Transparency'),
-        subtitle: switchSubtitle,
-    });
-    group.add(enabledRow);
-    addAfterSwitch();
+    const dynamicSubtitle = _('Use the second style while a window touches the panel');
     const optionsButton = createDynamicTransparencyOptionsButton(settings, {
         title: optionsTitle,
         behaviorKey: `${keyPrefix}transparency-dynamic-behavior`,
         distanceKey: `${keyPrefix}transparency-dynamic-distance`,
-        levelKey: `${keyPrefix}transparency-dynamic-level`,
         animationTimeKey: `${keyPrefix}transparency-dynamic-animation-time`,
     });
     const {row: dynamicRow, toggle: dynamicToggle} = addSwitchRow(group, settings, {
@@ -76,15 +68,17 @@ export function addTransparencyRows(group, settings, connectSettings, {
         subtitle: dynamicSubtitle,
         addSuffix: row => row.add_suffix(optionsButton),
     });
-    enabledRow.connect('notify::active', onChanged);
+    const touchedRow = addStyleSelectorRow(group, settings, connectSettings, touchedElementId, {
+        title: _('Style While a Window Touches'),
+        subtitle: _('Its transparency is used while a window touches the panel'),
+    });
     dynamicToggle.connect('notify::active', onChanged);
     return {
         sync(available, blocked, blockedText) {
-            enabledRow.sensitive = available && !blocked;
-            enabledRow.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
             dynamicRow.sensitive = available && !blocked;
             dynamicRow.subtitle = blockedSubtitle(blocked, blockedText, dynamicSubtitle);
             optionsButton.sensitive = available && !blocked && dynamicToggle.active;
+            touchedRow.sensitive = available && !blocked && dynamicToggle.active;
         },
     };
 }
