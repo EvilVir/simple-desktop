@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:03+0100\n"
+"POT-Creation-Date: 2026-12-10 21:06+0100\n"
 "PO-Revision-Date: 2026-12-08 22:00+0000\n"
 "Last-Translator: sultech\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -7118,6 +7118,7 @@ msgstr "電池、螢幕截圖、設定、鎖定與關機"
 
 #: src/prefs/systemMenuOptionRows.js:229 src/prefs/systemMenuOptionRows.js:270
 #: src/taskbar/previewMediaControls.js:142
+#: src/taskbar/previewVolumePopover.js:81
 msgid "Volume"
 msgstr "音量"
 

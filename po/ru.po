@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:03+0100\n"
+"POT-Creation-Date: 2026-12-10 21:06+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -7325,6 +7325,7 @@ msgstr "Батарея, снимок экрана, настройки, блок�
 
 #: src/prefs/systemMenuOptionRows.js:229 src/prefs/systemMenuOptionRows.js:270
 #: src/taskbar/previewMediaControls.js:142
+#: src/taskbar/previewVolumePopover.js:81
 msgid "Volume"
 msgstr "Громкость"
 

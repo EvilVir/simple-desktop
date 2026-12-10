@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:03+0100\n"
+"POT-Creation-Date: 2026-12-10 21:06+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -7486,6 +7486,7 @@ msgstr "Batterie, Capture d’écran, Paramètres, Verrouiller et Éteindre"
 
 #: src/prefs/systemMenuOptionRows.js:229 src/prefs/systemMenuOptionRows.js:270
 #: src/taskbar/previewMediaControls.js:142
+#: src/taskbar/previewVolumePopover.js:81
 msgid "Volume"
 msgstr "Volume"
 

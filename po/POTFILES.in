@@ -115,3 +115,6 @@ src/taskbar/taskbarAppMenu.js
 src/taskbar/taskbarWindowManagement.js
 src/taskbar/windowPreviewController.js
 src/windowSwitching/gridAltTabPopup.js
+src/integration/systemMenuControlsModel.js
+src/integration/systemMenuControlsView.js
+src/taskbar/previewVolumePopover.js

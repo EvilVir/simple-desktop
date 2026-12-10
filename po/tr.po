@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:03+0100\n"
+"POT-Creation-Date: 2026-12-10 21:06+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -7320,6 +7320,7 @@ msgstr "Pil, Ekran Görüntüsü, Ayarlar, Kilitle ve Kapat"
 
 #: src/prefs/systemMenuOptionRows.js:229 src/prefs/systemMenuOptionRows.js:270
 #: src/taskbar/previewMediaControls.js:142
+#: src/taskbar/previewVolumePopover.js:81
 msgid "Volume"
 msgstr "Ses"
 
