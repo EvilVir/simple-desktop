@@ -104,6 +104,11 @@ export class TaskbarAppFolderPopupController {
         return Boolean(this._surface);
     }
 
+    // The folder whose popup is open.
+    get openFolderItem() {
+        return this._surface?.sourceItem ?? null;
+    }
+
     get isHoverOpened() {
         return Boolean(this._surface?.hoverOpened);
     }
@@ -209,6 +214,7 @@ export class TaskbarAppFolderPopupController {
                 this._getPreviewController().isPointerInMemberPreview(),
             surface.wrapper
         );
+        this._taskbarController.syncAttention();
     }
 
     close(animate = true) {
@@ -221,6 +227,7 @@ export class TaskbarAppFolderPopupController {
         this._disconnectOpenSignals(surface);
         this._setIconHighlightSuppressed(surface, false);
         this._releaseIconHighlightPin(surface);
+        this._taskbarController.syncAttention();
         if (!this._reopening && pointerIsOnItem(surface.sourceItem))
             this._holdHoverOpen(surface.sourceItem);
         if (this._grab) {

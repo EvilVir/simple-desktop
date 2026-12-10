@@ -263,6 +263,7 @@ export class TaskbarController {
             windowsForItem: item => this._windowsForItem(item),
             getIconSize: () => this._iconSize,
             appearanceController: this._appearanceController,
+            getOpenFolder: () => this._appFolderPopupController?.openFolderItem ?? null,
             // A member of a folder popup is drawn above the popup box.
             onPlaying: (item, playing, jumping = false) => {
                 if (this._appFolderMemberItems?.has(item))
@@ -620,6 +621,12 @@ export class TaskbarController {
 
     toggleAppFolderPopup(item, interactionItem) {
         this._appFolderPopupController.toggle(item, interactionItem);
+    }
+
+    // The attention of a folder and of the members in its popup changes
+    // as the popup opens and closes.
+    syncAttention() {
+        this._attentionController?.sync();
     }
 
     closeAppFolderPopup() {

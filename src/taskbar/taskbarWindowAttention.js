@@ -197,6 +197,7 @@ export class TaskbarWindowAttentionController {
         windowsForItem,
         getIconSize,
         appearanceController,
+        getOpenFolder,
         onPlaying,
     }) {
         this._settings = settings;
@@ -205,6 +206,7 @@ export class TaskbarWindowAttentionController {
         this._windowsForItem = windowsForItem;
         this._getIconSize = getIconSize;
         this._appearanceController = appearanceController;
+        this._getOpenFolder = getOpenFolder;
         this._onPlaying = onPlaying;
         this._states = new Map();
         this._laidOut = new Set();
@@ -256,6 +258,7 @@ export class TaskbarWindowAttentionController {
         this._windowsForItem = null;
         this._getIconSize = null;
         this._appearanceController = null;
+        this._getOpenFolder = null;
         this._onPlaying = null;
     }
 
@@ -288,6 +291,11 @@ export class TaskbarWindowAttentionController {
             // Nothing plays while the application of a real mark is in
             // front, the preview among the marks included.
             this._reportPreview(state, false);
+        } else if (item === this._getOpenFolder()) {
+            // While the popup of a folder is open, only the members in it
+            // play. The folder keeps its count and plays again once the
+            // popup closes.
+            this._stopMotion(item, state);
         } else {
             this._startMotion(item, state);
         }
@@ -549,45 +557,17 @@ export class TaskbarWindowAttentionController {
         if (state.timeoutId || state.playing || state.lapping || state.done)
             return;
 
-        // A member in the popup of a folder plays only along with the
-        // folder, so that both share one count of plays and stop together.
-        if (this._folderOf(item))
+        // A member of a folder plays, with a count of its own, only while
+        // the popup of its folder is open, not while it closes.
+        if (this._isClosedMember(item))
             return;
 
         this._play(item, state);
-        if (state.playing || state.lapping)
-            this._playMembers(item);
     }
 
-    // The members shown in the popup of a folder start each play of the
-    // folder with it, on the same beats.
-    _playMembers(folder) {
-        if (!folder._taskbarApp._simpleTaskbarAppFolder)
-            return;
-
-        for (const item of this._getItems()) {
-            if (item._taskbarAppFolderId !== folder._taskbarApp.folderId ||
-                !item.mapped)
-                continue;
-
-            this.syncItem(item);
-            const state = this._states.get(item);
-            if (state && !state.timeoutId && !state.playing && !state.lapping)
-                this._play(item, state);
-        }
-    }
-
-    // The state of the folder whose popup shows the item.
-    _folderOf(item) {
-        if (!item._taskbarAppFolderId)
-            return null;
-
-        for (const [folder, state] of this._states) {
-            if (folder._taskbarApp._simpleTaskbarAppFolder &&
-                folder._taskbarApp.folderId === item._taskbarAppFolderId)
-                return state;
-        }
-        return null;
+    _isClosedMember(item) {
+        return Boolean(item._taskbarAppFolderId) &&
+            this._getOpenFolder()?._taskbarApp.folderId !== item._taskbarAppFolderId;
     }
 
     _play(item, state) {
@@ -733,8 +713,7 @@ export class TaskbarWindowAttentionController {
     }
 
     _finishPlay(item, state) {
-        // The folder counts the plays of the members in its popup.
-        if (this._folderOf(item))
+        if (this._isClosedMember(item))
             return;
 
         state.plays++;
@@ -766,8 +745,7 @@ export class TaskbarWindowAttentionController {
     // A preview among the marks of an item is reported once, after the item
     // played as often as a preview does or once its plays are over, even if
     // real marks keep it playing, and at once as a static one when the item
-    // does not play it. The members of a folder popup leave this to the
-    // folder, as it counts their plays.
+    // does not play it.
     _reportPreview(state, played = true) {
         if (!state.hasPreview || state.previewReported)
             return;
