@@ -112,6 +112,9 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
     const options = new Adw.ExpanderRow({title: _('Highlight Options')});
     highlight.add(addIcon(options, 'view-more-symbolic'));
     const optionRows = expanderRows(options);
+    const highlightStylePlace = settings.isDefaultPanelWindows ? 'defaultPanelHighlight' : 'highlight';
+    for (const row of addHighlightStyleRows(optionRows, settings, connectSettings, highlightStylePlace))
+        addIcon(row, 'color-select-symbolic');
     const thicknessRow = addExtentRow(optionRows, settings, connectSettings, {
         keys: HIGHLIGHT_SIZE_SETTINGS,
         title: _('Custom Highlight Thickness'),
@@ -216,11 +219,6 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
     }, connectSettings);
     addIcon(glassFocusOpacityRow, 'simple-taskbar-transparency-symbolic');
 
-    const highlightStylePlace = settings.isDefaultPanelWindows ? 'defaultPanelHighlight' : 'highlight';
-    const colorGroup = addCardGroup(page, {title: _('Highlight Color')});
-    groups.push(colorGroup.group);
-    addHighlightStyleRows(colorGroup, settings, connectSettings, highlightStylePlace);
-
     const sync = () => {
         const style = settings.get_string('taskbar-highlight-style');
         const classic = style === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
@@ -228,21 +226,22 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         const windowsXp = settings.get_boolean('windows-xp-theme-enabled');
         highlight.group.title = windowsXp ? '' : _('Highlight');
         styleRow.visible = !windowsXp && !windows10;
-        options.visible = !windowsXp;
-        hoverSwitch.visible = !classic;
-        hoverExpander.visible = classic;
-        focusSwitch.visible = !classic;
-        focusExpander.visible = classic;
+        // The styles are used by every theme, so the options stay; only
+        // the rows the Windows XP look has no use for go.
+        hoverSwitch.visible = !windowsXp && !classic;
+        hoverExpander.visible = !windowsXp && classic;
+        focusSwitch.visible = !windowsXp && !classic;
+        focusExpander.visible = !windowsXp && classic;
         focusColorRow.visible = !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusDominant);
         opacityRow.visible = classic;
         glassFocusOpacityRow.visible = !classic;
         radiusRow.visible = !windowsXp && !windows10 && (settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled) ||
             settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
-        thicknessRow.visible = !windows10;
+        thicknessRow.visible = !windowsXp && !windows10;
         fitToIconSwitch.visible = !windowsXp && !windows10;
         setUnavailableReason(fitToIconSwitch, fitToIconReason(settings));
         if (lengthRow) {
-            lengthRow.visible = !windows10;
+            lengthRow.visible = !windowsXp && !windows10;
             setUnavailableReason(lengthRow, taskbarAppLabelsVisible(settings) ? _('Not used while app labels are shown') : '');
         }
     };
