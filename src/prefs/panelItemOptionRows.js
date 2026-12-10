@@ -14,6 +14,7 @@ import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.j
 import {startButtonPlaced, startButtonPositionChoosable} from '../shared/startButtonLocation.js';
 import {formatClockPattern} from '../shared/clockFormat.js';
 import {popupPlaceId, highlightPlaceId} from '../shared/stylePlaces.js';
+import {setElementStyle} from '../shared/styles.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addColorRow, addComboRow, addToggleChoiceRow, createStateChoiceRow, createSwitchExpanderRow, createSwitchRow} from './preferencesWidgets.js';
@@ -236,8 +237,29 @@ function addClockFontRow(rows, settings, desktopSettings, connectSettings) {
 function addOptionsExpander(rows, {title, tooltip, iconName}) {
     const expander = new Adw.ExpanderRow({title});
     expander.tooltip_text = tooltip;
-    rows.add(addIcon(expander, iconName));
+    if (iconName)
+        addIcon(expander, iconName);
+    rows.add(expander);
     return expander;
+}
+
+export function addItemOptionsSection(rows, {title, description}) {
+    return expanderRows(addOptionsExpander(rows, {title, tooltip: description}));
+}
+
+export function addItemOptionsResetRow(rows, settings, keys, stylePlaces) {
+    const row = new Adw.ButtonRow({
+        title: _('Reset to Defaults'),
+        start_icon_name: 'edit-undo-symbolic',
+    });
+    row.connect('activated', () => {
+        for (const key of keys)
+            settings.reset(key);
+        const base = settings.baseSettings ?? settings;
+        for (const place of stylePlaces)
+            setElementStyle(base, place, null);
+    });
+    rows.add(row);
 }
 
 // The calendar menu styles, the clock highlight styles and the calendar menu
