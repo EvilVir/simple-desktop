@@ -17,7 +17,6 @@ import {
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
 import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
-import {createBarPreviewTheme} from './barAppearancePreview.js';
 import {addApplicationFoldersPreview} from './applicationFoldersPreview.js';
 import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
@@ -328,8 +327,7 @@ class FolderListGroup {
 
 // The Dock tab previews the folders on the Dock, the Panel tab on the panel.
 export function addApplicationFoldersPage({
-    window, page, settings, connectSettings, dock = Boolean(page.dock),
-    previewTheme = createBarPreviewTheme(settings, connectSettings, {dock, blurActive: () => false}),
+    window, page, settings, connectSettings, dock, previewTheme,
 }) {
     addApplicationFoldersPreview(page, settings, connectSettings, {dock, previewTheme});
 

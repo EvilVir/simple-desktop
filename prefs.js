@@ -225,15 +225,17 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             window,
             page: appPages.panel.folders,
             settings,
-            themedSettings,
             connectSettings,
+            dock: false,
+            previewTheme: previewThemes.panel,
         });
         addApplicationFoldersPage({
             window,
             page: appPages.dock.folders,
             settings,
-            themedSettings: dockThemedSettings,
             connectSettings,
+            dock: true,
+            previewTheme: previewThemes.dock,
         });
 
         addLocationsGroup({

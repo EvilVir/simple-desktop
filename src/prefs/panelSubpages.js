@@ -200,7 +200,6 @@ export function addAppsSection(options) {
         pages.panel[id] = panel;
         pages.dock[id] = dock;
     }
-    pages.dock.folders.dock = true;
     return pages;
 }
 
