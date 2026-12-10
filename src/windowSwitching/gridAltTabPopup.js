@@ -19,6 +19,7 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
@@ -385,8 +386,10 @@ const GridAltTabList = GObject.registerClass({
             width,
             height,
         });
-        // The switcher has no style of its own to override the global one.
-        const popupStyle = resolvePopupStyle(settings, null, light, {
+        // The style of the switcher, or else the global style of the popups.
+        // The switcher is built anew each time it opens, so it reads the
+        // style then.
+        const popupStyle = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
             important: blurMyShellStylesPopups(),
         });
         if (popupStyle.style)
