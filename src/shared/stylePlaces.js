@@ -247,6 +247,7 @@ const POPUP_TITLES = {
     startMenu: N_('Start Menu'),
     preview: N_('Window Preview Box'),
     tooltip: N_('Tooltips'),
+    gridAltTab: N_('Alt-Tab Switcher'),
 };
 
 export function highlightPlaceId(scope) {

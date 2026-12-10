@@ -10,6 +10,7 @@ export const POPUP_STYLE_SCOPES = Object.freeze({
     startMenu: 'start-menu',
     preview: 'window-preview',
     tooltip: 'tooltip',
+    gridAltTab: 'grid-alt-tab-popup',
 });
 
 // Popups of GNOME Shell itself, which keep the system look unless they have a
