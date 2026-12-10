@@ -201,7 +201,7 @@ export class PanelWindowDodgeController {
             : false;
         if (hasTransparencyWindow !== this._hasTransparencyWindow) {
             this._hasTransparencyWindow = hasTransparencyWindow;
-            this._onTransparencyStateChanged();
+            this._onTransparencyStateChanged(hasTransparencyWindow);
         }
 
         const enabled = this._settings.get_boolean(DODGE_ENABLED_KEY);

@@ -168,8 +168,10 @@ export class PrimaryPanelController {
                     active,
                     pointerReveal
                 ),
-            onTransparencyStateChanged: () =>
-                this._themeController.applyTransparency(),
+            onTransparencyStateChanged: touched => {
+                this._nativeBlurController?.setTouched(touched);
+                this._themeController.applyTransparency();
+            },
         });
         this._buttonPaddingController = new PanelButtonPaddingController(
             settings,

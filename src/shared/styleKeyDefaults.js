@@ -8,6 +8,7 @@ import {
 } from './highlightStyleScopes.js';
 import {FOLDER_POPUP_CELL_DEFAULTS} from './folderPopupCellStyle.js';
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
+import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read
 // only while a style is assigned to the state.
@@ -621,3 +622,10 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ...MENU_ITEM_STYLE_DEFAULTS,
     ...FOLDER_POPUP_CELL_DEFAULTS,
 ]);
+
+// The style for a window touching the taskbar or the Dock has the defaults
+// of the panel.
+for (const key of PANEL_LOOK_KEYS) {
+    for (const prefix of ['', 'dock-'])
+        STYLE_KEY_DEFAULTS.set(`${prefix}${touchedKey(key)}`, STYLE_KEY_DEFAULTS.get(`${prefix}${key}`));
+}

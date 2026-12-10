@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import {RemappedSettings} from './remappedSettings.js';
+
+// The keys of the look of the taskbar; the Dock has the same keys with
+// "dock-" in front. With Dynamic Transparency, a panel a window touches is
+// drawn from the same keys with TOUCHED_PREFIX in front, which hold the
+// style for a touching window (see stylePlaces.js).
+export const PANEL_LOOK_KEYS = Object.freeze([
+    'custom-panel-color-enabled',
+    'custom-panel-color',
+    'custom-panel-color-light',
+    'custom-panel-gradient-enabled',
+    'custom-panel-gradient-enabled-light',
+    'custom-panel-gradient-color',
+    'custom-panel-gradient-color-light',
+    'custom-panel-gradient-direction',
+    'custom-panel-gradient-direction-light',
+    'panel-border-enabled',
+    'panel-border-light-enabled',
+    'panel-border-color',
+    'panel-border-light-color',
+    'panel-border-transparency',
+    'panel-border-light-transparency',
+    'panel-border-width',
+    'panel-text-color-enabled',
+    'panel-text-color',
+    'panel-font',
+    'native-blur-enabled',
+    'native-blur-mode',
+    'native-blur-radius',
+]);
+
+export const TOUCHED_PREFIX = 'touched-';
+
+const LOOK_KEYS = new Set(PANEL_LOOK_KEYS);
+
+export function touchedKey(key) {
+    return `${TOUCHED_PREFIX}${key}`;
+}
+
+export const TOUCHED_PANEL_LOOK_KEYS = Object.freeze(PANEL_LOOK_KEYS.map(touchedKey));
+
+// The style class of a panel a window touches.
+export const PANEL_TOUCHED_CLASS = 'simple-taskbar-window-touched';
+
+// The settings of a panel, with the look of a touching window.
+export class TouchedPanelSettings extends RemappedSettings {
+    _settingKey(key) {
+        return LOOK_KEYS.has(key) ? touchedKey(key) : key;
+    }
+}
+
+export function panelLookSettings(settings, touched) {
+    return touched ? new TouchedPanelSettings(settings) : settings;
+}
+
+export function syncPanelTouchedClass(actor, touched) {
+    if (touched)
+        actor.add_style_class_name(PANEL_TOUCHED_CLASS);
+    else
+        actor.remove_style_class_name(PANEL_TOUCHED_CLASS);
+}

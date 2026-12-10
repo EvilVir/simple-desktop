@@ -7,6 +7,7 @@ import St from 'gi://St';
 
 import {DOCK_BOX_NAME} from '../integration/blurMyShellRuntime.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {PANEL_TOUCHED_CLASS, TOUCHED_PREFIX} from '../shared/panelTouchedKeys.js';
 
 // The text color and font of the style of the taskbar and of the Dock. The
 // stylesheet rules of the panel buttons set their own color and font, so the
@@ -21,21 +22,30 @@ const PANELS = Object.freeze([
 
 const FIELDS = ['panel-text-color-enabled', 'panel-text-color', 'panel-font'];
 
+// A panel a window touches takes the text of the style for a touching
+// window, with a rule that wins over the one of the panel.
+const LOOKS = Object.freeze([
+    {keyPrefix: '', selector: ''},
+    {keyPrefix: TOUCHED_PREFIX, selector: `.${PANEL_TOUCHED_CLASS}`},
+]);
+
 export const PANEL_TEXT_KEYS = Object.freeze(
-    PANELS.flatMap(({prefix}) => FIELDS.map(field => `${prefix}${field}`))
+    PANELS.flatMap(({prefix}) => LOOKS.flatMap(({keyPrefix}) =>
+        FIELDS.map(field => `${prefix}${keyPrefix}${field}`)))
 );
 
-function panelTextRule(settings, {prefix, box}) {
+function panelTextRule(settings, {prefix, box}, {keyPrefix, selector}) {
+    const key = field => `${prefix}${keyPrefix}${field}`;
     let declarations = '';
-    if (settings.get_boolean(`${prefix}panel-text-color-enabled`))
-        declarations += `color: ${settings.get_string(`${prefix}panel-text-color`)}; `;
-    const font = settings.get_string(`${prefix}panel-font`);
+    if (settings.get_boolean(key('panel-text-color-enabled')))
+        declarations += `color: ${settings.get_string(key('panel-text-color'))}; `;
+    const font = settings.get_string(key('panel-font'));
     if (font)
         declarations += fontDescriptionStyle(font);
     if (!declarations)
         return '';
 
-    const panel = `#${box} #panel`;
+    const panel = `#${box} #panel${selector}`;
     return `${panel} .panel-button StLabel,\n` +
         `${panel} .simple-taskbar-app-label {\n    ${declarations}\n}\n`;
 }
@@ -64,7 +74,8 @@ export class PanelTextStylesheet {
     }
 
     _sync() {
-        const css = PANELS.map(panel => panelTextRule(this._settings, panel)).join('');
+        const css = PANELS.flatMap(panel =>
+            LOOKS.map(look => panelTextRule(this._settings, panel, look))).join('');
         if (css === this._css)
             return;
 

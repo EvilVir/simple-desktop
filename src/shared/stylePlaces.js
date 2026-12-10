@@ -3,6 +3,7 @@
 
 import {HIGHLIGHT_STATES, HIGHLIGHT_STYLE_SCOPES, highlightStateKey} from './highlightStyleScopes.js';
 import {MENU_ITEM_STYLE_SCOPES} from './menuItemStyleScopes.js';
+import {TOUCHED_PREFIX} from './panelTouchedKeys.js';
 import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
 import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
@@ -214,8 +215,9 @@ export const PLACE_DEFAULT = Object.freeze({
     STATE: 'state',
 });
 
-function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME} = {}) {
-    return Object.freeze({id, title, entries, inherits});
+// A place with a fallback takes the style of that place while it uses none.
+function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME, fallback = null} = {}) {
+    return Object.freeze({id, title, entries, inherits, fallback});
 }
 
 const HIGHLIGHT_TITLES = {
@@ -292,11 +294,11 @@ export function popupPlaceId(scope) {
 
 export const STYLE_PLACES = Object.freeze([
     place('taskbar', N_('Taskbar'), panelEntries('')),
-    place('taskbarTouched', N_('Taskbar While a Window Touches It'), [],
-        {inherits: PLACE_DEFAULT.PANEL}),
+    place('taskbarTouched', N_('Taskbar While a Window Touches It'), panelEntries(TOUCHED_PREFIX),
+        {inherits: PLACE_DEFAULT.PANEL, fallback: 'taskbar'}),
     place('dock', N_('Dock'), panelEntries('dock-')),
-    place('dockTouched', N_('Dock While a Window Touches It'), [],
-        {inherits: PLACE_DEFAULT.PANEL}),
+    place('dockTouched', N_('Dock While a Window Touches It'), panelEntries(`dock-${TOUCHED_PREFIX}`),
+        {inherits: PLACE_DEFAULT.PANEL, fallback: 'dock'}),
     place('highlight', N_('Application Icon Highlight'), iconHighlightEntries('')),
     ...highlightStatePlaces('highlight', 'highlight-'),
     place('defaultPanelHighlight', N_('Default Panel Application Icon Highlight'),

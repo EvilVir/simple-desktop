@@ -38,6 +38,8 @@ import {constrainTaskbarSize, fitTaskbarToAvailableLength} from '../panel/panelL
 import {panelNativeBlurEnabled} from '../panel/panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from '../panel/panelSettingsSignals.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
+import {dynamicTransparencyStyle} from '../panel/dynamicTransparency.js';
+import {syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
 
 const EXTERNAL_DOCK_STYLES = new Set(BLUR_MY_SHELL_DOCK_STYLES);
 const DOCK_BACKGROUND_CLASS = 'dash-background';
@@ -308,6 +310,9 @@ export class DockController {
         );
         syncPanelBlurCornerRadius(this._actor, cornerRadius);
         if (blurActive) {
+            syncPanelTouchedClass(this._actor, dynamicTransparencyStyle(this._settings,
+                this._settings.get_boolean('transparency-on-unmaximized'), this._monitor,
+                () => this.getGeometry()).touched);
             const borderStyle = panelBorderStyle(
                 this._settings,
                 light,
@@ -324,6 +329,7 @@ export class DockController {
             return;
         }
         this._actor.set_style(dynamicPanelBackgroundStyle(this._settings, {
+            actor: this._actor,
             monitor: this._monitor,
             getGeometry: () => this.getGeometry(),
             dynamic: this._settings.get_boolean('transparency-on-unmaximized'),

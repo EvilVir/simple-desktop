@@ -16,6 +16,7 @@ import {
 } from '../shared/surfaceStyle.js';
 import {syncPanelBlurClasses} from './panelStyleClasses.js';
 import {dynamicTransparencyStyle} from './dynamicTransparency.js';
+import {panelLookSettings, syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
 
 const BORDER_WIDTHS = [1, 2];
 const PIXEL_EPSILON = 0.001;
@@ -107,7 +108,10 @@ export function panelBackgroundStyle(settings, light, borderEnabled,
         : transparencyStyle;
 }
 
+// While a window touches the panel, it is drawn with the style for a
+// touching window, and the actor gets a style class for the text of it.
 export function dynamicPanelBackgroundStyle(settings, {
+    actor = null,
     monitor,
     getGeometry,
     dynamic,
@@ -117,7 +121,14 @@ export function dynamicPanelBackgroundStyle(settings, {
     fullBorder,
     borderWidth = 1,
 }) {
-    const {dynamicOpacity, transitionDuration} = dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry);
+    const {dynamicOpacity, transitionDuration, touched} =
+        dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry);
+    if (actor)
+        syncPanelTouchedClass(actor, touched);
+    if (touched) {
+        settings = panelLookSettings(settings, true);
+        borderEnabled = settings.get_boolean(light ? 'panel-border-light-enabled' : 'panel-border-enabled');
+    }
     return panelBackgroundStyle(settings, light, borderEnabled, baseStyle, fullBorder,
         dynamicOpacity, transitionDuration, borderWidth);
 }
@@ -139,12 +150,14 @@ export function panelSurfaceStyle(actor, settings, {
     if (floating)
         syncPanelBlurCornerRadius(actor, radius);
     if (blurActive) {
+        syncPanelTouchedClass(actor, dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry).touched);
         return floating
             ? [baseStyle, floatingBlurPanelStyle(settings, light, borderEnabled, radius)].filter(Boolean).join('; ')
             : blurPanelStyle(actor, settings, light, borderEnabled, baseStyle);
     }
 
     return dynamicPanelBackgroundStyle(settings, {
+        actor,
         monitor,
         getGeometry,
         dynamic,

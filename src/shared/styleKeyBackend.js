@@ -116,7 +116,7 @@ export class StyleKeyBackend {
         const styleOf = id => libraryStyle(library, assignments[id]);
         const context = {accent: accentColor(this._interface?.get_string('accent-color'))};
         for (const place of STYLE_PLACES) {
-            const style = styleOf(place.id);
+            const style = styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null);
             for (const [key, field] of place.entries)
                 values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], context));
         }

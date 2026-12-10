@@ -3,6 +3,7 @@
 
 import {PANEL_BUTTON_PADDING_KEYS, START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
+import {TOUCHED_PANEL_LOOK_KEYS} from '../shared/panelTouchedKeys.js';
 
 const PANEL_LAYOUT_KEYS = [
     'start-button-position',
@@ -71,6 +72,7 @@ export function connectPanelAppearanceSignals({
         [[...PANEL_BACKGROUND_KEYS, cornerRadiusKey], onBackgroundChanged],
         [PANEL_BORDER_KEYS, onBorderChanged],
         [PANEL_THEME_KEYS, onThemeChanged],
+        [TOUCHED_PANEL_LOOK_KEYS, onBackgroundChanged],
     ]) {
         for (const key of keys)
             settings.connectObject(`changed::${key}`, () => reaction(), owner);

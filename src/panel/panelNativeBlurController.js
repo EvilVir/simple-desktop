@@ -10,6 +10,7 @@ import {
     resolveSurface,
 } from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
+import {TOUCHED_PANEL_LOOK_KEYS, panelLookSettings} from '../shared/panelTouchedKeys.js';
 import {panelDynamicTransparencyOpacity} from './dynamicTransparency.js';
 import {NativeBlurSurface} from './nativeBlurSurface.js';
 
@@ -27,6 +28,7 @@ const NATIVE_BLUR_KEYS = withThemedSiblings([
     'custom-panel-gradient-color',
     'windows-xp-theme-enabled',
     'panel-theme',
+    ...TOUCHED_PANEL_LOOK_KEYS,
 ]);
 
 export function panelNativeBlurEnabled(settings) {
@@ -50,6 +52,17 @@ export class PanelNativeBlurController {
         this._getMonitorIndex = getMonitorIndex;
         this._surface = null;
         this._syncLaterId = 0;
+        this._touched = false;
+    }
+
+    // While a window touches the panel, the blur of the style for a
+    // touching window is used.
+    setTouched(touched) {
+        if (touched === this._touched)
+            return;
+
+        this._touched = touched;
+        this.queueSync();
     }
 
     enable() {
@@ -85,9 +98,10 @@ export class PanelNativeBlurController {
     }
 
     _sync() {
-        const radius = this._settings.get_int('native-blur-radius');
-        if (!panelNativeBlurEnabled(this._settings) ||
-            !panelBackgroundIsTranslucent(this._settings) ||
+        const settings = panelLookSettings(this._settings, this._touched);
+        const radius = settings.get_int('native-blur-radius');
+        if (!panelNativeBlurEnabled(settings) ||
+            !panelBackgroundIsTranslucent(settings) ||
             radius <= 0) {
             this._destroySurface();
             return;
@@ -101,7 +115,7 @@ export class PanelNativeBlurController {
             this._surface.enable();
         }
         this._surface.update({
-            mode: this._settings.get_string('native-blur-mode'),
+            mode: settings.get_string('native-blur-mode'),
             radius,
         });
     }

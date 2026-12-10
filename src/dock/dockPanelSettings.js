@@ -7,6 +7,7 @@ import {
 } from '../shared/panelSizing.js';
 import {AUTO_HIDE_SETTINGS, DOCK_AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
 import {CachedSettings} from '../shared/remappedSettings.js';
+import {PANEL_LOOK_KEYS, touchedKey} from '../shared/panelTouchedKeys.js';
 
 const DOCK_SETTING_KEYS = new Map([
     ['panel-position', 'dock-position'],
@@ -102,6 +103,7 @@ const DOCK_SETTING_KEYS = new Map([
     ],
     ...Object.keys(AUTO_HIDE_SETTINGS).map(name =>
         [AUTO_HIDE_SETTINGS[name], DOCK_AUTO_HIDE_SETTINGS[name]]),
+    ...PANEL_LOOK_KEYS.map(key => [touchedKey(key), `dock-${touchedKey(key)}`]),
 ]);
 
 const DOCK_COMPUTED_SETTING_KEYS = new Map([

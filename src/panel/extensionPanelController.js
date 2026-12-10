@@ -90,6 +90,7 @@ import {
     secondaryPanelItemHidden,
 } from '../shared/secondaryPanelItems.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
+import {syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
 
 export class ExtensionPanelController {
     constructor({
@@ -441,7 +442,10 @@ export class ExtensionPanelController {
                     active,
                     pointerReveal
                 ),
-            onTransparencyStateChanged: () => this.syncTheme(),
+            onTransparencyStateChanged: touched => {
+                this._nativeBlurController?.setTouched(touched);
+                this.syncTheme();
+            },
         });
         this._windowDodgeController.enable();
         if (this._windowDragController)
@@ -1085,6 +1089,7 @@ export class ExtensionPanelController {
             keptClasses: actorStyleClasses(this.actor, BLUR_MY_SHELL_PANEL_CLASSES),
         });
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
+            syncPanelTouchedClass(this.actor, false);
             this.actor.set_style(Main.panel.get_style());
             return;
         }
