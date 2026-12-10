@@ -94,6 +94,34 @@ function extentsRect(actor) {
     };
 }
 
+function findStyledDescendant(actor, styleClass) {
+    for (const child of actor.get_children()) {
+        if (child instanceof St.Widget && child.has_style_class_name(styleClass))
+            return child;
+        const descendant = findStyledDescendant(child, styleClass);
+        if (descendant)
+            return descendant;
+    }
+    return null;
+}
+
+// The close button of the enhanced style sits with its centre on the top
+// edge of the box of previews, and as far right of its preview as the last
+// preview is from the right edge, so that one sits on the corner.
+function placeCloseButtonOnBorder(bin, preview, menuActor) {
+    const box = findStyledDescendant(menuActor, 'simple-taskbar-preview-popup-content');
+    const list = findStyledDescendant(menuActor, 'simple-taskbar-preview-list');
+    if (!box || !list)
+        return;
+
+    const boxRect = extentsRect(box);
+    const listRect = extentsRect(list);
+    const previewRect = extentsRect(preview);
+    const [width, height] = bin.get_transformed_size();
+    bin.translation_x = boxRect.x2 - listRect.x2 + width / 2;
+    bin.translation_y = boxRect.y1 - previewRect.y1 - height / 2;
+}
+
 export class WindowPreviewController {
     constructor(
         getTaskbarItems,
@@ -488,6 +516,15 @@ export class WindowPreviewController {
             layout_manager: new Clutter.BinLayout(),
         });
         viewport.add_child(previewBox);
+        // The close buttons reach past the previews onto the border of the
+        // box, so the previews are only clipped while they scroll.
+        const syncViewportClip = () => {
+            viewport.clip_to_view = [viewport.hadjustment, viewport.vadjustment]
+                .some(adjustment => adjustment && adjustment.upper - adjustment.page_size > 0.5);
+        };
+        for (const adjustment of [viewport.hadjustment, viewport.vadjustment])
+            adjustment?.connect('changed', syncViewportClip);
+        syncViewportClip();
         const scrollView = new St.ScrollView({
             style_class: 'simple-taskbar-preview-scroll',
             style: `max-width: ${Math.max(320, monitor.width - 32)}px;`,
@@ -526,6 +563,15 @@ export class WindowPreviewController {
         body.add_child(mediaRow);
         section.actor.add_child(body);
         menu.addMenuItem(section);
+        // The close buttons reach past the box. The boxes around the previews
+        // would cut them off, and so would the box pointer while it always
+        // draws offscreen. It still does while it fades, so the fade stays
+        // one image.
+        for (let actor = previewBox; actor && actor !== menu.actor; actor = actor.get_parent()) {
+            if (actor !== viewport && 'clip_to_view' in actor)
+                actor.clip_to_view = false;
+        }
+        menu.actor.offscreen_redirect = Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY;
         // Window previews are visual flyouts rather than modal menus, so they
         // must not consume the first click intended for the source icon.
         menu.actor.track_hover = true;
@@ -1531,6 +1577,8 @@ export class WindowPreviewController {
                 y_expand: true,
             });
             const setCloseButtonVisible = visible => {
+                if (visible && enhanced)
+                    placeCloseButtonOnBorder(closeButtonBin, preview, menuActor);
                 closeButtonBin.remove_all_transitions();
                 closeButtonBin.ease({
                     opacity: visible ? 255 : 0,
