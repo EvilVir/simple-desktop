@@ -124,14 +124,17 @@ function extentsRect(actor) {
 }
 
 // The close button of the enhanced style is in the close layer of the box, at
-// its origin, with its centre on the top right corner of the highlight of its
-// preview.
-function placeCloseButtonOnCorner(bin, preview) {
+// its origin. It sits inside the highlight of its preview, in line with the
+// title, as far from the right edge of the highlight as from its top edge.
+function placeCloseButtonInHighlight(bin, preview, title) {
     const previewRect = extentsRect(preview);
+    const titleRect = extentsRect(title);
     const layerRect = extentsRect(bin.get_parent());
     const [width, height] = bin.get_transformed_size();
-    bin.translation_x = previewRect.x2 - width / 2 - layerRect.x1;
-    bin.translation_y = previewRect.y1 - height / 2 - layerRect.y1;
+    const top = (titleRect.y1 + titleRect.y2 - height) / 2;
+    const inset = Math.max(0, top - previewRect.y1);
+    bin.translation_x = previewRect.x2 - inset - width - layerRect.x1;
+    bin.translation_y = top - layerRect.y1;
 }
 
 export class WindowPreviewController {
@@ -1630,8 +1633,8 @@ export class WindowPreviewController {
             });
             if (closeLayer) {
                 // The close button of the enhanced style shows while the box
-                // does, on the corner of the highlight of its preview. A
-                // preview scrolled out of the box hides it.
+                // does, inside the highlight of its preview. A preview
+                // scrolled out of the box hides it.
                 const closeButtonSyncs = menuActor._taskbarPreviewCloseSyncs;
                 const syncCloseButton = view => {
                     // A button that was never laid out has no size yet. Its
@@ -1644,14 +1647,7 @@ export class WindowPreviewController {
                     if (!closeButtonBin.visible)
                         return;
 
-                    placeCloseButtonOnCorner(closeButtonBin, preview);
-                    // The button of a preview stops short of the next one.
-                    const next = preview.get_parent().get_next_sibling();
-                    if (next) {
-                        const overlap = extentsRect(closeButtonBin).x2 - extentsRect(next).x1;
-                        if (overlap > 0)
-                            closeButtonBin.translation_x -= overlap;
-                    }
+                    placeCloseButtonInHighlight(closeButtonBin, preview, label);
                 };
                 closeButtonSyncs.add(syncCloseButton);
                 closeButtonBin.connect('notify::allocation', menuActor._taskbarPreviewQueueCloseSync);
