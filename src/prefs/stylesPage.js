@@ -576,7 +576,9 @@ class SetPage {
 
         const set = this._set();
         const library = readLibrary(this._settings);
-        this._applyRow.subtitle = set && isSetInUse(this._setRef, set, readAssignments(this._settings, library))
+        const inUse = set && isSetInUse(this._setRef, set, readAssignments(this._settings, library));
+        this._inUseIcon.visible = !!inUse;
+        this._applyRow.subtitle = inUse
             ? _('The elements use the styles of this set')
             : _('Gives every element its style of this set and every setting the value of this set');
     }
@@ -597,6 +599,8 @@ class SetPage {
         }
 
         this._applyRow = new Adw.ActionRow({title: _('Apply Set')});
+        this._inUseIcon = inUseIcon();
+        this._applyRow.add_prefix(this._inUseIcon);
         this._applyRow.add_suffix(textButton(_('Apply'), () => this._apply(), ['suggested-action']));
         group.add(this._applyRow);
         this._syncInUse();
@@ -820,6 +824,16 @@ function openSetPage(window, settings, connectSettings, setRef) {
     window.push_subpage(page.navigation);
 }
 
+// The mark of the set the elements use.
+function inUseIcon() {
+    return new Gtk.Image({
+        icon_name: 'object-select-symbolic',
+        tooltip_text: _('In use'),
+        valign: Gtk.Align.CENTER,
+        css_classes: ['accent'],
+    });
+}
+
 function addSetsGroup(page, window, settings, connectSettings) {
     const group = new Adw.PreferencesGroup({
         title: _('Style Sets'),
@@ -861,14 +875,24 @@ function addSetsGroup(page, window, settings, connectSettings) {
             const notes = [];
             if (entry.builtin)
                 notes.push(entry.changed ? _('Built-in, changed') : _('Built-in'));
-            if (entry.set.order.length && isSetInUse(entry.ref, entry.set, assignments))
-                notes.push(_('In use'));
+            const inUse = entry.set.order.length > 0 && isSetInUse(entry.ref, entry.set, assignments);
             const row = new Adw.ActionRow({
                 title: setName(entry.set, entry.builtin),
                 subtitle: notes.join(' · '),
                 activatable: true,
             });
             row.title_lines = 1;
+            // The mark keeps its room on every row so the names line up.
+            const mark = inUseIcon();
+            mark.opacity = inUse ? 1 : 0;
+            row.add_prefix(mark);
+            if (inUse) {
+                row.add_suffix(new Gtk.Label({
+                    label: _('In use'),
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['accent', 'heading'],
+                }));
+            }
             row.add_suffix(new Gtk.Label({
                 label: entry.set.order.length
                     ? ngettext('%d style', '%d styles', entry.set.order.length)
