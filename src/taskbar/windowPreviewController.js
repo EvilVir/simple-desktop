@@ -1059,9 +1059,8 @@ export class WindowPreviewController {
 
     // The box takes the override of the window preview or the Menus and
     // Popups style, with the theme of the preview, and the bubble
-    // of its volume slider the same background. The stylesheet gives the box
-    // no border width, so a border color comes with one. Returns the blur the
-    // style asks for.
+    // of its volume slider the same background. Returns the blur the style
+    // asks for.
     _applyPreviewStyle(menu) {
         const important = blurMyShellStylesPopups();
         const {style, blur, surface} = resolvePopupStyle(
@@ -1071,11 +1070,8 @@ export class WindowPreviewController {
             {important}
         );
         if (style || menu._taskbarPreviewStyled) {
-            const boxStyle = style && surface.border
-                ? `${style}border-width: 1px${important ? ' !important' : ''}; `
-                : style;
-            menu.box.set_style(boxStyle
-                ? appendStyle(menu._taskbarPreviewBoxStyle, boxStyle)
+            menu.box.set_style(style
+                ? appendStyle(menu._taskbarPreviewBoxStyle, style)
                 : menu._taskbarPreviewBoxStyle);
             menu._taskbarPreviewStyled = Boolean(style);
             menu.actor._taskbarPreviewTrackStyle = style

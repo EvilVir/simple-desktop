@@ -10,10 +10,14 @@ import {resolveSurface, surfaceCss} from '../shared/surfaceStyle.js';
 
 const NO_POPUP_STYLE = Object.freeze({style: null, blur: null, translucent: false, surface: null});
 
-// The shadow of a theme popup shows through a translucent fill.
-function popupStyle(surface, important) {
+// The shadow of a theme popup shows through a translucent fill. Most popup
+// stylesheets give the box no border width, so the border of a style comes
+// with its width; a width of 0 keeps the width of the stylesheet.
+function popupStyle(surface, important, {borderWidth = false} = {}) {
     const priority = important ? ' !important' : '';
     let style = surfaceCss(surface, {priority});
+    if (borderWidth && surface.border && surface.borderWidth > 0)
+        style += `border-width: ${surface.borderWidth}px${priority}; `;
     if (surface.translucent)
         style += `box-shadow: none${priority}; `;
     return {
@@ -34,7 +38,7 @@ export function resolvePopupStyle(settings, scope, light, {important = false} = 
     if (!keys)
         return NO_POPUP_STYLE;
 
-    return popupStyle(resolveSurface(settings, keys, {light}), important);
+    return popupStyle(resolveSurface(settings, keys, {light}), important, {borderWidth: true});
 }
 
 // The built-in look of a popup that drew its style from its scope keys before
