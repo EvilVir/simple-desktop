@@ -12,6 +12,7 @@ import {
     ICON_HIGHLIGHT_ELEMENT_IDS,
     highlightTheme,
 } from '../shared/classicHighlightSettings.js';
+import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {AttentionBorder} from './attentionBorder.js';
 import {NotificationBadge} from './notificationBadge.js';
 import {RunningIndicator} from './runningIndicator.js';
@@ -294,7 +295,11 @@ export class TaskbarAppItemFactory {
         new HighlightBlur({
             settings: this._settings,
             targets: [notificationBadge],
-            styleIds: ['badge'],
+            keys: {
+                enabled: NOTIFICATION_BADGE_SETTINGS.blurEnabled,
+                radius: NOTIFICATION_BADGE_SETTINGS.blurRadius,
+                transparency: NOTIFICATION_BADGE_SETTINGS.transparency,
+            },
             paintTransparent: true,
         }).enable();
         const progressBarFill = new St.Widget({

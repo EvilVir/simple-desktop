@@ -499,5 +499,120 @@
       <default>false</default>
       <summary>Move the Start button with the application icon alignment when it is in the panel in Default Panel mode</summary>
     </key>
-  </schema>
+      <key name="default-panel-window-custom-indicator-colors-enabled" type="b">
+      <default>false</default>
+      <summary>Default panel windows: Use custom running indicator colors</summary>
+    </key>
+    <key name="default-panel-window-custom-indicator-colors-enabled-light" type="b">
+      <default>false</default>
+      <summary>Default panel windows: Use custom running indicator colors in the light theme</summary>
+    </key>
+    <key name="default-panel-window-match-icon-color" type="b">
+      <default>false</default>
+      <summary>Default panel windows: Match the running indicator to the application icon color</summary>
+    </key>
+    <key name="default-panel-window-focused-indicator-color" type="s">
+      <default>'#60aef7'</default>
+      <summary>Default panel windows: Focused application indicator color</summary>
+    </key>
+    <key name="default-panel-window-focused-indicator-color-light" type="s">
+      <default>'#2b82d0'</default>
+      <summary>Default panel windows: Focused application indicator color in the light theme</summary>
+    </key>
+    <key name="default-panel-window-unfocused-indicator-color" type="s">
+      <default>'#8d8d8d'</default>
+      <summary>Default panel windows: Unfocused application indicator color</summary>
+    </key>
+    <key name="default-panel-window-unfocused-indicator-color-light" type="s">
+      <default>'#555a60'</default>
+      <summary>Default panel windows: Unfocused application indicator color in the light theme</summary>
+    </key>
+    <key name="default-panel-window-progress-bar-follow-indicator-colors" type="b">
+      <default>true</default>
+      <summary>Default panel windows: Progress bars follow running indicator colors</summary>
+      <description>Use the running indicator color settings for the progress bar fill</description>
+    </key>
+    <key name="default-panel-window-progress-bar-color" type="s">
+      <default>'#3584e4'</default>
+      <summary>Default panel windows: Progress bar color</summary>
+      <description>Custom fill color used when progress bars do not follow the running indicator colors</description>
+    </key>
+    <key name="default-panel-window-notification-badge-color" type="s">
+      <default>'#e01b24'</default>
+      <summary>Notification badge background color</summary>
+      <description>Color of the notification badge background</description>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a notification badge gradient</summary>
+      <description>Blend the badge background color with a second color</description>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-color" type="s">
+      <default>'#a51d2d'</default>
+      <summary>Notification badge gradient color</summary>
+      <description>Second color of the notification badge background gradient</description>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Notification badge gradient direction</summary>
+      <description>Direction of the notification badge background gradient</description>
+    </key>
+    <key name="default-panel-window-notification-badge-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Notification badge transparency</summary>
+      <description>Percentage of transparency of the notification badge background</description>
+    </key>
+    <key name="default-panel-window-notification-badge-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur behind notification badges</summary>
+      <description>Blur the area behind a translucent notification badge</description>
+    </key>
+    <key name="default-panel-window-notification-badge-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Notification badge blur radius</summary>
+      <description>Radius of the notification badge background blur in pixels</description>
+    </key>
+    <key name="default-panel-window-notification-badge-border-enabled" type="b">
+      <default>false</default>
+      <summary>Show notification badge borders</summary>
+      <description>Draw a border around notification badges</description>
+    </key>
+    <key name="default-panel-window-notification-badge-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Notification badge border color</summary>
+      <description>Color of the border around notification badges</description>
+    </key>
+    <key name="default-panel-window-notification-badge-text-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>Notification badge text color</summary>
+      <description>Color of the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font</summary>
+      <description>Choose the font family and face of the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-font" type="s">
+      <default>'Sans Bold'</default>
+      <summary>Notification badge font</summary>
+      <description>Pango font description for the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-custom-font-size-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font size</summary>
+      <description>Choose the base font size of the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-font-size" type="i">
+      <range min="5" max="32"/>
+      <default>11</default>
+      <summary>Notification badge font size</summary>
+      <description>Notification count font size in pixels at 100% badge size</description>
+    </key>
+</schema>
 </schemalist>

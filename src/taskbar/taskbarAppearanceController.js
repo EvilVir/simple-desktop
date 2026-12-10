@@ -7,7 +7,6 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {IconDominantColorCache} from './iconDominantColor.js';
-import {indicatorPaint} from './runningIndicator.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
@@ -33,6 +32,7 @@ import {
     runningIndicatorPositionIsHorizontal,
     runningIndicatorRightReserve,
     runningIndicatorTopReserve,
+    indicatorColorKey,
 } from '../shared/runningIndicatorSettings.js';
 import {
     appFolderMemberExtent,
@@ -72,10 +72,6 @@ function usesDominant(style) {
         style.border.source,
         style.text.source,
     ].includes(COLOR_SOURCE.DOMINANT);
-}
-
-function indicatorElement(item) {
-    return item._taskbarFocused ? 'indicatorFocused' : 'indicatorUnfocused';
 }
 
 function settingsScale(value) {
@@ -426,8 +422,8 @@ export class TaskbarAppearanceController {
             style,
             count: item._taskbarWindowCount,
             focused: item._taskbarFocused,
-            paint: item._taskbarRunning ? this.indicatorPaint(item) : null,
-            paints: item._taskbarRunning ? this.indicatorPaints(item) : null,
+            color: item._taskbarRunning ? this.indicatorColor(item) : null,
+            colors: item._taskbarRunning ? this.indicatorColors(item) : null,
             radius: this.highlightCornerRadius(),
         }, animate);
     }
@@ -449,8 +445,10 @@ export class TaskbarAppearanceController {
     // like it: the style class and inline style of the highlight layer. It is
     // the hover highlight, or the focus highlight of a focused item, which
     // the stylesheet applies to the mark as well. A tint color replaces the
-    // highlight color. Null while the Windows XP theme draws its own buttons.
-    highlightLook(tint = null, focused = false, theme = HIGHLIGHT_THEME.DARK) {
+    // highlight color. With item, a highlight style that takes the icon color
+    // takes the one of that item. Null while the Windows XP theme draws its
+    // own buttons.
+    highlightLook(tint = null, focused = false, theme = HIGHLIGHT_THEME.DARK, item = null) {
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             return null;
 
@@ -459,12 +457,14 @@ export class TaskbarAppearanceController {
             this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius) *
             renderScale
         }px;`;
+        const dominant = item ? this._highlightDominant(item) : null;
         if (this._settings.get_string('taskbar-highlight-style') ===
             TASKBAR_HIGHLIGHT_STYLE.CLASSIC) {
             return {
                 styleClass: 'simple-taskbar-classic-hover',
-                style: radius +
-                    customClassicHighlightStyle(this._settings, 'hover', tint, {renderScale, theme}),
+                style: radius + customClassicHighlightStyle(
+                    this._settings, 'hover', tint, {renderScale, theme, dominant}
+                ),
             };
         }
 
@@ -473,7 +473,7 @@ export class TaskbarAppearanceController {
             style: `${radius}border-width: ${renderScale}px;` +
                 customGlassHighlightStyle(
                     this._settings,
-                    {hovered: !focused, focused, theme, renderScale},
+                    {hovered: !focused, focused, theme, renderScale, dominant},
                     tint
                 ),
         };
@@ -619,70 +619,66 @@ export class TaskbarAppearanceController {
         setHighlightLayerStyle(cell, style, {blur: surface.blur});
     }
 
-    // An item in a light panel or folder popup takes the light fallbacks of
-    // the indicator styles.
+    // An item in a light panel or folder popup uses the light values of the
+    // custom indicator colors.
     _indicatorLight(item) {
         return highlightTheme(item) !== HIGHLIGHT_THEME.DARK;
     }
 
-    _indicatorPaint(item, style, app) {
-        return indicatorPaint(this._settings.styles, style, {
-            light: this._indicatorLight(item),
-            dominant: usesDominant(style) ? this._iconColors.getRgba(app) : null,
-        });
-    }
+    indicatorColor(item) {
+        const light = this._indicatorLight(item);
+        const custom = this._settings.get_boolean(
+            indicatorColorKey('custom-indicator-colors-enabled', light)
+        );
+        if (!custom && this._settings.get_boolean('match-icon-color')) {
+            const iconColor = this._iconColors.getColor(
+                this._colorSourceApp(item)
+            );
+            if (iconColor)
+                return iconColor;
+        }
 
-    // What the running indicator of the item is drawn with: the style of
-    // the focused or the unfocused indicator, or the theme color.
-    indicatorPaint(item) {
-        const style = this._settings.styles.style(indicatorElement(item));
-        return style ? this._indicatorPaint(item, style, this._colorSourceApp(item)) : null;
+        if (!custom)
+            return null;
+
+        return this._settings.get_string(indicatorColorKey(
+            item._taskbarFocused
+                ? 'focused-indicator-color'
+                : 'unfocused-indicator-color',
+            light
+        ));
     }
 
     // The color the running indicator of the item is drawn in, as
-    // [red, green, blue]: the one of its style or the theme color.
+    // [red, green, blue]: the configured, the icon or the theme color.
     resolvedIndicatorColor(item) {
-        return item._taskbarIndicator.resolvePaint(this.indicatorPaint(item)).start.slice(0, 3);
+        return item._taskbarIndicator.resolveColor(this.indicatorColor(item));
     }
 
-    // A folder whose indicator style takes the icon color draws each window
-    // in the color of the icon of its member.
-    indicatorPaints(item) {
+    indicatorColors(item) {
         const app = item._taskbarApp;
-        const style = this._settings.styles.style(indicatorElement(item));
-        if (!app._simpleTaskbarAppFolder || !usesDominant(style))
+        if (!app._simpleTaskbarAppFolder ||
+            this._settings.get_boolean(indicatorColorKey(
+                'custom-indicator-colors-enabled',
+                this._indicatorLight(item)
+            )) ||
+            !this._settings.get_boolean('match-icon-color'))
             return null;
 
         const windows = new Set(this._getInterestingWindows(app));
-        const paints = [];
+        const colors = [];
         for (const member of app.getMemberApps()) {
-            const paint = this._indicatorPaint(item, style, member);
+            const color = this._iconColors.getColor(member);
             for (const window of member.get_windows()) {
                 if (windows.delete(window))
-                    paints.push(paint);
+                    colors.push(color);
             }
         }
-        const fallback = this.indicatorPaint(item);
+        const fallback = this.indicatorColor(item);
         for (let i = 0; i < windows.size; i++)
-            paints.push(fallback);
+            colors.push(fallback);
 
-        return paints.slice(0, MAX_RUNNING_INDICATORS);
-    }
-
-    // The inline style of the progress fill of the item: its style, or the
-    // style of the running indicator it followed before. Empty while the
-    // stylesheet draws it.
-    progressBarFillStyle(item) {
-        const styles = this._settings.styles;
-        const style = styles.firstStyle('progressBar', indicatorElement(item));
-        if (!style)
-            return '';
-
-        const surface = styles.surfaceOf(style, {
-            light: this._indicatorLight(item),
-            dominant: usesDominant(style) ? this._iconColors.getRgba(this._colorSourceApp(item)) : null,
-        });
-        return surfaceCss({...surface, border: null, text: null}, {borderWidth: false});
+        return colors.slice(0, MAX_RUNNING_INDICATORS);
     }
 
     _colorSourceApp(item) {

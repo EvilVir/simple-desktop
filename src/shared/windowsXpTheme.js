@@ -79,6 +79,9 @@ export function applyWindowsXpThemeSettings(settings) {
     setBoolean(settings, 'windows-start-menu-enabled', true);
     setBoolean(settings, 'clock-visible', true);
     setBoolean(settings, 'start-menu-super-key', true);
+    setBoolean(settings, 'custom-indicator-colors-enabled', false);
+    setBoolean(settings, 'custom-indicator-colors-enabled-light', false);
+    setBoolean(settings, 'match-icon-color', false);
     // The theme draws its own taskbar, without a named style.
     setElementStyle(settings, 'taskbar', null);
     setBoolean(settings, 'application-overflow-enabled', true);

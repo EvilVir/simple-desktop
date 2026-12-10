@@ -33,7 +33,8 @@ import {
 } from './runningIndicatorReserveDialog.js';
 import {addApplicationInteractionGroup} from './applicationInteractionGroup.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow, createStyleSelectorRow} from './styleSelectorRow.js';
+import {createStyleSelectorRow} from './styleSelectorRow.js';
+import {ThemedSettings} from './themedSettings.js';
 import {
     MAX_ICON_EDGE_PADDING,
     MAX_ICON_SIZE,
@@ -48,6 +49,7 @@ import {
     runningIndicatorReserveIsPossible,
 } from '../shared/runningIndicatorSettings.js';
 import {
+    addColorRow,
     addComboRow,
     addToggleChoiceRow,
     addSwitchRow,
@@ -481,13 +483,43 @@ function addIndicatorControls({
         ),
     });
     indicatorGroup.add(indicatorFullLengthSwitch);
-    const indicatorStyleRows = [
-        ['indicatorFocused', _('Focused Indicator Style')],
-        ['indicatorUnfocused', _('Indicator Style')],
-    ].map(([elementId, title]) => addStyleSelectorRow(indicatorGroup, settings, connectSettings, elementId, {
-        title,
-        subtitle: _('The background color draws the indicator'),
-    }));
+    // Only the color rows edit the values of the theme of the section.
+    const themedSettings = new ThemedSettings(settings, {
+        keyPrefix: settings.isDock ? 'dock-' : '',
+    });
+    indicatorGroup.connect('destroy', () => themedSettings.destroy());
+    const customIndicatorColorsSwitch = createSwitchRow(themedSettings, {
+        key: 'custom-indicator-colors-enabled',
+        title: _('Custom Indicator Colors'),
+        subtitle: _('Choose colors for running application indicators'),
+    });
+    indicatorGroup.add(customIndicatorColorsSwitch);
+    const matchIconColorSwitch = createSwitchRow(settings, {
+        key: 'match-icon-color',
+        title: _('Match Icon Color'),
+        subtitle: _(
+            'Color the focused indicator from the application icon'
+        ),
+    });
+    indicatorGroup.add(matchIconColorSwitch);
+    const focusedIndicatorColorRow = addColorRow(
+        indicatorGroup,
+        themedSettings,
+        {
+            key: 'focused-indicator-color',
+            title: _('Focused Indicator Color'),
+        },
+        connectSettings
+    );
+    const unfocusedIndicatorColorRow = addColorRow(
+        indicatorGroup,
+        themedSettings,
+        {
+            key: 'unfocused-indicator-color',
+            title: _('Unfocused Indicator Color'),
+        },
+        connectSettings
+    );
     const syncIndicatorControls = () => {
         const blocked =
             settings.get_boolean('windows-xp-theme-enabled') ||
@@ -495,6 +527,7 @@ function addIndicatorControls({
         const windows10Theme = settings.get_boolean(
             'windows-10-theme-enabled'
         );
+        const enabled = customIndicatorColorsSwitch.active;
         indicatorGroup.sensitive = !blocked;
         indicatorPositionRow.sensitive = !blocked;
         reserveOptionsButton.sensitive = !blocked &&
@@ -508,9 +541,26 @@ function addIndicatorControls({
             runningIndicatorFillsLength(
                 settings.get_string('running-indicator-style')
             );
-        for (const row of indicatorStyleRows)
-            row.sensitive = !blocked;
+        customIndicatorColorsSwitch.sensitive = !blocked;
+        matchIconColorSwitch.sensitive = !blocked;
+        focusedIndicatorColorRow.visible = enabled;
+        unfocusedIndicatorColorRow.visible = enabled;
+        focusedIndicatorColorRow.sensitive = !blocked && enabled;
+        unfocusedIndicatorColorRow.sensitive = !blocked && enabled;
     };
+    customIndicatorColorsSwitch.connect('notify::active', () => {
+        if (customIndicatorColorsSwitch.active && customIndicatorColorsSwitch.get_mapped() &&
+            !themedSettings.syncingTheme)
+            matchIconColorSwitch.active = false;
+        syncIndicatorControls();
+    });
+    // Only a switch in the shown section turns off the other one. The section
+    // of the other panel may show the other theme, and a restored profile may
+    // hold both switches on for different themes.
+    matchIconColorSwitch.connect('notify::active', () => {
+        if (matchIconColorSwitch.active && matchIconColorSwitch.get_mapped())
+            customIndicatorColorsSwitch.active = false;
+    });
     for (const key of [
         'windows-xp-theme-enabled',
         'windows-10-theme-enabled',

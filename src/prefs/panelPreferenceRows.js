@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gtk from 'gi://Gtk';
+
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
+    addColorRow,
     addComboRow,
     addToggleChoiceRow,
     createSwitchExpanderRow,
@@ -70,6 +73,51 @@ export function addDynamicTransparencyRows(group, settings, connectSettings, {
     row.connect('notify::enable-expansion', sync);
     sync();
     return {row, touchedRow};
+}
+
+export function addGradientExpanderRow(group, settings, connectSettings, {
+    enabledKey,
+    startKey,
+    colorKey,
+    directionKey,
+    title,
+    subtitle,
+    colorTitle,
+    directionTitle,
+}) {
+    const expander = createSwitchExpanderRow(settings, {
+        title,
+        subtitle,
+        getKey: () => enabledKey,
+    }, connectSettings);
+    group.add(expander);
+    const rows = {add: row => expander.add_row(row)};
+    const colorRow = addColorRow(rows, settings, {
+        key: colorKey,
+        title: colorTitle,
+    }, connectSettings);
+    const swapButton = new Gtk.Button({
+        icon_name: 'object-flip-horizontal-symbolic',
+        tooltip_text: _('Swap the background and gradient colors'),
+        valign: Gtk.Align.CENTER,
+    });
+    swapButton.add_css_class('flat');
+    swapButton.connect('clicked', () => {
+        const start = settings.get_string(startKey);
+        settings.set_string(startKey, settings.get_string(colorKey));
+        settings.set_string(colorKey, start);
+    });
+    colorRow.add_suffix(swapButton);
+    addToggleChoiceRow(rows, settings, {
+        key: directionKey,
+        title: directionTitle,
+        subtitle: _('Choose how the gradient flows'),
+        choices: [
+            {value: 'vertical', label: _('Vertical')},
+            {value: 'horizontal', label: _('Horizontal')},
+        ],
+    }, connectSettings);
+    return expander;
 }
 
 export function addPanelScrollGroup(page, settings, connectSettings, {

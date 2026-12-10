@@ -10,12 +10,12 @@ import {
     PROGRESS_BAR_SETTING_KEYS,
 } from '../shared/iconOverlaySettings.js';
 import {
+    addColorRow,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function createProgressBarOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -38,14 +38,26 @@ class ProgressBarOptionsDialog extends PreferencesOptionsDialog {
 
         const {addGroup, connectSettings} = this._dialogContent;
 
-        const styleGroup = addGroup({
-            title: _('Appearance'),
-            description: _('Styles are made on the Styles page'),
+        const colorGroup = addGroup({
+            title: _('Color'),
+            description: _('Choose the color of the progress bar fill'),
         });
-        addStyleSelectorRow(styleGroup, settings, connectSettings, 'progressBar', {
-            title: _('Style'),
-            subtitle: _('The background color draws the fill'),
+
+        const followSwitch = createSwitchRow(settings, {
+            key: PROGRESS_BAR_SETTINGS.followIndicatorColors,
+            title: _('Follow Running Indicator Colors'),
+            subtitle: _('Use the running indicator color settings'),
         });
+        colorGroup.add(followSwitch);
+        const colorRow = addColorRow(
+            colorGroup,
+            settings,
+            {
+                key: PROGRESS_BAR_SETTINGS.color,
+                title: _('Custom Progress Bar Color'),
+            },
+            connectSettings
+        );
 
         const thicknessGroup = addGroup({
             title: _('Thickness'),
@@ -72,10 +84,18 @@ class ProgressBarOptionsDialog extends PreferencesOptionsDialog {
         );
 
         const syncSensitivity = () => {
+            colorRow.sensitive = !settings.get_boolean(
+                PROGRESS_BAR_SETTINGS.followIndicatorColors
+            );
             thicknessRow.sensitive = !settings.get_boolean(
                 PROGRESS_BAR_SETTINGS.automaticThickness
             );
         };
+        connectSettings(
+            settings,
+            `changed::${PROGRESS_BAR_SETTINGS.followIndicatorColors}`,
+            syncSensitivity
+        );
         connectSettings(
             settings,
             `changed::${PROGRESS_BAR_SETTINGS.automaticThickness}`,
@@ -86,10 +106,6 @@ class ProgressBarOptionsDialog extends PreferencesOptionsDialog {
 
     _resetKeys() {
         return PROGRESS_BAR_SETTING_KEYS;
-    }
-
-    _resetElements() {
-        return ['progressBar'];
     }
 }
 );

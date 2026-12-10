@@ -49,7 +49,7 @@ const N_ = text => text;
 const ELEMENT_GROUPS = Object.freeze([
     [N_('Panels'), ['taskbar', 'taskbarTouched', 'dock', 'dockTouched']],
     [N_('Application Icons'), ['iconHighlight', 'iconHover', 'iconFocused', 'appLabels', 'tooltips',
-        'indicatorFocused', 'indicatorUnfocused', 'progressBar', 'badge', 'attention']],
+        'attention']],
     [N_('Default Panel'), ['defaultPanelIconHighlight', 'defaultPanelIconHover',
         'defaultPanelIconFocused', 'defaultPanelAppLabels']],
     [N_('Start Menu'), ['startMenu', 'startButtonHighlight']],

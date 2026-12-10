@@ -56,18 +56,13 @@ const CLEAR = style(N_('Clear'), {
     border: border('custom', 'rgba(255,255,255,0)', 100, 0),
 });
 
-const BADGE = style(N_('Badge'), {
-    background: background('custom', '#e01b24', 0, {color: 'rgb(122,0,16)'}),
-    text: text('custom', '#ffffff'),
-    font: {family: 'Sans', weight: 700},
-});
-
-const INDICATOR = style(N_('Indicator'), {
+// The active part of the system menu sliders.
+const SLIDER_FILL = style(N_('Slider Fill'), {
     background: background('dominant', 'rgb(255,255,255)', 0),
 });
 
 // Every element a set styles, by the style it uses.
-function elements({panel, touched, menu, highlight, hover = highlight, clear, badge, indicator}) {
+function elements({panel, touched, menu, highlight, hover = highlight, clear, sliderFill}) {
     return {
         taskbar: panel,
         taskbarTouched: touched,
@@ -79,10 +74,6 @@ function elements({panel, touched, menu, highlight, hover = highlight, clear, ba
         defaultPanelIconHighlight: highlight,
         defaultPanelIconHover: hover,
         defaultPanelIconFocused: highlight,
-        indicatorFocused: indicator,
-        indicatorUnfocused: indicator,
-        progressBar: indicator,
-        badge,
         startMenu: menu,
         startButtonHighlight: highlight,
         trayMenu: menu,
@@ -92,7 +83,7 @@ function elements({panel, touched, menu, highlight, hover = highlight, clear, ba
         systemButtons: highlight,
         systemButtonsHighlight: hover,
         systemSliders: highlight,
-        systemSlidersHighlight: indicator,
+        systemSlidersHighlight: sliderFill,
         clockMenu: menu,
         clockHighlight: highlight,
         clockWidgets: highlight,
@@ -128,12 +119,12 @@ function glassSet(name, settings, {panel, menu, highlight, hover}) {
         name,
         styles: {
             panel, touched: touchedStyle(panel), menu, highlight, hover,
-            clear: CLEAR, badge: BADGE, indicator: INDICATOR,
+            clear: CLEAR, sliderFill: SLIDER_FILL,
         },
-        order: ['panel', 'touched', 'menu', 'highlight', 'hover', 'clear', 'badge', 'indicator'],
+        order: ['panel', 'touched', 'menu', 'highlight', 'hover', 'clear', 'sliderFill'],
         elements: elements({
             panel: 'panel', touched: 'touched', menu: 'menu', highlight: 'highlight',
-            hover: 'hover', clear: 'clear', badge: 'badge', indicator: 'indicator',
+            hover: 'hover', clear: 'clear', sliderFill: 'sliderFill',
         }),
         settings,
     };

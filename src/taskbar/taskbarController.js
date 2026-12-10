@@ -1019,10 +1019,16 @@ export class TaskbarController {
             () => this.applyAppearance(),
             this
         );
-        // The progress bars follow the indicator styles without one of
-        // their own.
-        for (const id of ['indicatorFocused', 'indicatorUnfocused', 'progressBar']) {
-            this._settings.connectObject(styleSignal(id), () => {
+        for (const key of [
+            'custom-indicator-colors-enabled',
+            'custom-indicator-colors-enabled-light',
+            'match-icon-color',
+            'focused-indicator-color',
+            'focused-indicator-color-light',
+            'unfocused-indicator-color',
+            'unfocused-indicator-color-light',
+        ]) {
+            this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._appItems()) {
                     this._syncIndicatorColor(item);
                     this._overlayController.syncProgressBarGeometry(item);
@@ -1697,7 +1703,7 @@ export class TaskbarController {
         setStylePseudoClass(button, 'selected', focused);
         const appFolderKey = isAppFolder
             ? `${app.get_name()}|${app.getMemberIds().join(',')}|` +
-                `${JSON.stringify(this._appearanceController.indicatorPaints(item))}`
+                `${this._appearanceController.indicatorColors(item)?.join(',') ?? ''}`
             : '';
         const stateKey = `${focused}|${running}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}|${appFolderKey}`;
         if (!force && item._taskbarStateKey === stateKey)

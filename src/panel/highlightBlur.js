@@ -88,18 +88,22 @@ function layerBlur(target) {
 // With styleIds every target takes the blur of the first of those elements
 // that has a style; otherwise each takes the blur its layer was styled with,
 // re-checked when a style of the elements changes. A paintTransparent
-// target, such as a badge, counts as shown while it is mapped.
+// target, such as a badge, counts as shown while it is mapped. With keys
+// ({enabled, radius, transparency}) the blur comes from those settings
+// instead, and only while the target is translucent.
 export class HighlightBlur {
     constructor({
         settings,
         targets,
+        keys = null,
         styleIds = null,
         elements = ICON_HIGHLIGHT_ELEMENT_IDS,
         paintTransparent = false,
     }) {
         this._settings = settings;
+        this._keys = keys;
         this._styleIds = styleIds;
-        this._elements = styleIds ?? elements;
+        this._elements = keys ? [] : styleIds ?? elements;
         this._paintTransparent = paintTransparent;
         this._surfaces = new Map(targets.map(target => [target, null]));
         this._applied = new Map();
@@ -114,6 +118,8 @@ export class HighlightBlur {
         this._settings.connectObject('changed::windows-xp-theme-enabled', () => this._queueSync(), this);
         for (const id of this._elements)
             this._settings.connectObject(styleSignal(id), () => this._queueSync(), this);
+        for (const key of Object.values(this._keys ?? {}))
+            this._settings.connectObject(`changed::${key}`, () => this._queueSync(), this);
         for (const target of this._surfaces.keys()) {
             target.connectObject(
                 'notify::mapped', () => this._queueSync(),
@@ -177,14 +183,24 @@ export class HighlightBlur {
         );
     }
 
+    _keysBlur() {
+        const keys = this._keys;
+        return {
+            enabled: this._settings.get_boolean(keys.enabled) &&
+                (!keys.transparency || this._settings.get_int(keys.transparency) > 0),
+            mode: 'dynamic',
+            radius: this._settings.get_int(keys.radius),
+        };
+    }
+
     // The blur below a target, or null while it gets none.
     _targetBlur(target) {
         if (this._settings.get_boolean('windows-xp-theme-enabled') ||
             !highlightWantsBlur(target, this._paintTransparent))
             return null;
 
-        const blur = this._styleIds
-            ? this._settings.styles.firstStyle(...this._styleIds)?.blur
+        const blur = this._keys ? this._keysBlur()
+            : this._styleIds ? this._settings.styles.firstStyle(...this._styleIds)?.blur
             : layerBlur(target);
         return blurShown(blur) ? blur : null;
     }

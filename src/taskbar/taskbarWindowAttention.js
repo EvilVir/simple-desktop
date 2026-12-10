@@ -62,8 +62,6 @@ const STYLE_IDS = [
     'iconHighlight',
     'iconHover',
     'iconFocused',
-    'indicatorFocused',
-    'indicatorUnfocused',
 ];
 
 // A folder takes the color of its first member, like its indicator.
@@ -229,6 +227,13 @@ export class TaskbarWindowAttentionController {
                 ...TASKBAR_HIGHLIGHT_SETTING_KEYS,
                 'running-indicator-position',
                 'windows-xp-theme-enabled',
+                'custom-indicator-colors-enabled',
+                'custom-indicator-colors-enabled-light',
+                'match-icon-color',
+                'focused-indicator-color',
+                'focused-indicator-color-light',
+                'unfocused-indicator-color',
+                'unfocused-indicator-color-light',
             ].map(key => `changed::${key}`),
             ...STYLE_IDS.map(id => styleSignal(id)),
         ]) {
@@ -473,7 +478,8 @@ export class TaskbarWindowAttentionController {
         const look = this._appearanceController.highlightLook(
             null,
             item.has_style_class_name('focused'),
-            theme
+            theme,
+            item
         );
         mark.set_style_class_name(
             `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`

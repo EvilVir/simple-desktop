@@ -234,6 +234,7 @@ export function addPanelAppearancePage({
         PANEL_HEIGHT_FOLLOW_KEY,
         'panel-position',
         'panel-button-padding',
+        'custom-indicator-colors-enabled',
         'activities-button-position',
         'app-alignment',
         'start-button-position',

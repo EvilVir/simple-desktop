@@ -2,7 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import Pango from 'gi://Pango';
 
+import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {
     hoverRenderScale,
     iconRenderScale,
@@ -15,11 +18,6 @@ import {
     PROGRESS_BAR_SETTINGS,
     PROGRESS_BAR_SETTING_KEYS,
 } from '../shared/iconOverlaySettings.js';
-import {styleSignal} from '../shared/styleService.js';
-import {COLOR_SOURCE} from '../shared/styles.js';
-import {fontCss} from '../shared/styleSurface.js';
-import {cssRgba, parseColor, surfaceCss} from '../shared/surfaceStyle.js';
-import {IconDominantColorCache} from './iconDominantColor.js';
 
 const BADGE_SINGLE_DIGIT_ICON_SIZE = 31;
 const BADGE_TWO_DIGIT_ICON_SIZE = 35;
@@ -47,45 +45,61 @@ const PROGRESS_BAR_BOTTOM_GAP_RATIO = 0.08;
 const PROGRESS_BAR_MINIMUM_BOTTOM_GAP = 1;
 const PROGRESS_BAR_SIDE_GAP_RATIO = 0.2;
 
-// The badge as the stylesheet draws it, kept by a style whose background
-// follows the theme.
-const BADGE_BACKGROUND = Object.freeze({
-    start: [224, 27, 36, 1],
-    end: [224, 27, 36, 1],
-    direction: null,
-});
-const BADGE_SURFACE = Object.freeze({dark: BADGE_BACKGROUND, light: BADGE_BACKGROUND});
-// A font size of a style is in points; the badge is sized in pixels.
-const PIXELS_PER_POINT = 96 / 72;
-
-function usesDominant(style) {
-    return [
-        style.background.source,
-        style.background.gradient.enabled ? style.background.gradient.source : null,
-        style.border.source,
-        style.text.source,
-    ].includes(COLOR_SOURCE.DOMINANT);
+function badgeFontStyle(description) {
+    const font = Pango.FontDescription.from_string(description);
+    const fields = font.get_set_fields();
+    let style = '';
+    if (fields & Pango.FontMask.FAMILY) {
+        const family = font.get_family().replace(/[\r\n\f]/g, ' ').replace(/["\\]/g, '\\$&');
+        style += `font-family: "${family}";`;
+    }
+    if (fields & Pango.FontMask.WEIGHT) {
+        const weight = Math.clamp(Math.round(font.get_weight() / 100) * 100, 100, 900);
+        style += `font-weight: ${weight};`;
+    }
+    if (fields & Pango.FontMask.STYLE) {
+        const face = font.get_style();
+        const value = face === Pango.Style.ITALIC ? 'italic' : face === Pango.Style.OBLIQUE ? 'oblique' : 'normal';
+        style += `font-style: ${value};`;
+    }
+    return style;
 }
 
-// A folder takes the color of its first member, like its indicator.
-function colorSourceApp(app) {
-    return app._simpleTaskbarAppFolder ? app.getMemberApps()[0] ?? app : app;
+function badgeColor(text, opacity = 1) {
+    const [parsed, color] = Cogl.Color.from_string(text);
+    return parsed
+        ? `rgba(${color.red}, ${color.green}, ${color.blue}, ${(color.alpha / 255 * opacity).toFixed(3)})`
+        : '';
 }
 
-// Without a style the stylesheet draws the badge. The border is scaled with
-// the badge and the shadow fades with its background.
-function badgeAppearanceStyle(style, surface, renderScale) {
-    const opacity = 1 - (style?.background.transparency ?? 0) / 100;
+function badgeAppearanceStyle(settings, renderScale) {
+    const keys = NOTIFICATION_BADGE_SETTINGS;
+    const opacity = 1 - settings.get_int(keys.transparency) / 100;
+    const colorText = settings.get_string(keys.color);
+    const textColor = settings.get_string(keys.textColor);
     const shadow = `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * opacity).toFixed(3)});`;
-    if (!surface)
+    if (
+        !settings.get_boolean(keys.gradientEnabled) &&
+        !settings.get_boolean(keys.borderEnabled) &&
+        opacity === 1 &&
+        colorText.toLowerCase() === '#e01b24' &&
+        textColor.toLowerCase() === '#ffffff'
+    )
         return shadow;
-
-    let css = surfaceCss({start: surface.start, end: surface.end, direction: surface.direction});
-    if (surface.border)
-        css += `border: ${surface.borderWidth * renderScale}px solid ${cssRgba(surface.border)};`;
-    if (surface.text.color)
-        css += `color: ${cssRgba(surface.text.color)};`;
-    return css + shadow;
+    const color = badgeColor(colorText, opacity) || badgeColor('#e01b24', opacity);
+    const gradient = settings.get_boolean(keys.gradientEnabled)
+        ? badgeColor(settings.get_string(keys.gradientColor), opacity)
+        : '';
+    const border = settings.get_boolean(keys.borderEnabled) ? badgeColor(settings.get_string(keys.borderColor)) : '';
+    const text = badgeColor(textColor);
+    let style = gradient
+        ? gradientBackgroundStyle(settings.get_string(keys.gradientDirection), color, gradient)
+        : `background-color: ${color};`;
+    if (border)
+        style += `border: ${renderScale}px solid ${border};`;
+    if (text)
+        style += `color: ${text};`;
+    return style + shadow;
 }
 
 export class TaskbarOverlayController {
@@ -105,7 +119,6 @@ export class TaskbarOverlayController {
         this._getOrderedApplicationItems = getOrderedApplicationItems;
         this._getIconSize = getIconSize;
         this._appearanceController = appearanceController;
-        this._iconColors = null;
     }
 
     enable() {
@@ -131,11 +144,8 @@ export class TaskbarOverlayController {
                     this.syncProgressBarGeometry(item);
             }, this);
         }
-        for (const signal of [
-            ...NOTIFICATION_BADGE_SETTING_KEYS.map(key => `changed::${key}`),
-            styleSignal('badge'),
-        ]) {
-            this._settings.connectObject(signal, () => {
+        for (const key of NOTIFICATION_BADGE_SETTING_KEYS) {
+            this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._items())
                     this.syncNotificationBadgeGeometry(item);
             }, this);
@@ -145,8 +155,6 @@ export class TaskbarOverlayController {
     destroy() {
         this._overlayModel.disconnectObject(this);
         this._settings.disconnectObject(this);
-        this._iconColors?.destroy();
-        this._iconColors = null;
         this._overlayModel = null;
         this._settings = null;
         this._appButtons = null;
@@ -282,6 +290,11 @@ export class TaskbarOverlayController {
         const radius = Math.floor(height / 2);
         const fillRadius = Math.max(0, radius - PROGRESS_BAR_BORDER_WIDTH);
         const renderScale = hoverRenderScale(this._settings);
+        const color = this._settings.get_boolean(
+            PROGRESS_BAR_SETTINGS.followIndicatorColors
+        )
+            ? this._appearanceController.indicatorColor(item)
+            : this._settings.get_string(PROGRESS_BAR_SETTINGS.color);
         item._taskbarProgressBarTrack.set_position(
             sideGap,
             iconSize - height - bottomGap
@@ -308,7 +321,7 @@ export class TaskbarOverlayController {
         );
         item._taskbarProgressBarFill.set_style(
             `border-radius: ${fillRadius * renderScale}px;` +
-            this._appearanceController.progressBarFillStyle(item)
+            (color ? `background-color: ${color};` : '')
         );
     }
 
@@ -325,13 +338,11 @@ export class TaskbarOverlayController {
 
     syncNotificationBadgeGeometry(item) {
         const iconSize = this._getIconSize();
-        const badgeScale = this._settings.get_int(NOTIFICATION_BADGE_SETTINGS.size) / 100;
-        const style = this._settings.styles.style('badge');
-        const font = style?.font;
-        const customSize = Boolean(font?.size);
-        const customFont = Boolean(font?.family || font?.weight || font?.italic);
-        // The size of the count follows the icon unless the style sets one.
-        const baseFontSize = customSize ? font.size * PIXELS_PER_POINT : Math.min(
+        const keys = NOTIFICATION_BADGE_SETTINGS;
+        const badgeScale = this._settings.get_int(keys.size) / 100;
+        const customSize = this._settings.get_boolean(keys.customFontSizeEnabled);
+        const customFont = this._settings.get_boolean(keys.customFontEnabled);
+        const baseFontSize = customSize ? this._settings.get_int(keys.fontSize) : Math.min(
             iconSize < BADGE_LARGE_FONT_ICON_SIZE ? BADGE_FONT_SIZE : BADGE_LARGE_FONT_SIZE,
             Math.floor(iconSize * BADGE_FONT_SIZE_RATIO)
         );
@@ -389,7 +400,7 @@ export class TaskbarOverlayController {
         }
         let fontStyle = `font-size: ${fontSize * renderScale}px;`;
         if (customFont)
-            fontStyle += fontCss({...font, size: null});
+            fontStyle += badgeFontStyle(this._settings.get_string(keys.font));
         item._taskbarNotificationBadge.set_style(fontStyle);
         badgeLabel.ensure_style();
         const [, labelWidth] = badgeLabel.get_preferred_width(-1);
@@ -412,7 +423,7 @@ export class TaskbarOverlayController {
             `min-width: ${singleDigit ? circleExtent : pillWidth}px;` +
             `min-height: ${singleDigit ? circleExtent : 0}px;` +
             `padding: 0 ${padding}px;` +
-            badgeAppearanceStyle(style, this._badgeSurface(item, style), renderScale)
+            badgeAppearanceStyle(this._settings, renderScale)
         );
         const position = this._settings.get_string(NOTIFICATION_BADGE_SETTINGS.position);
         const left = position === NOTIFICATION_BADGE_POSITION.TOP_LEFT ||
@@ -461,18 +472,5 @@ export class TaskbarOverlayController {
         // A count of the same width as the last one does not lay the badge
         // out again, so the new digits are centred here.
         item._taskbarNotificationBadge.centerText();
-    }
-
-    _badgeSurface(item, style) {
-        if (!style)
-            return null;
-
-        let dominant = null;
-        if (usesDominant(style)) {
-            this._iconColors ??= new IconDominantColorCache();
-            const color = this._iconColors.getColor(colorSourceApp(item._taskbarApp));
-            dominant = color && parseColor(color);
-        }
-        return this._settings.styles.surfaceOf(style, {fallback: BADGE_SURFACE, dominant});
     }
 }

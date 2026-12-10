@@ -16,12 +16,15 @@ import {
     NOTIFICATION_BADGE_SETTING_KEYS,
 } from '../shared/iconOverlaySettings.js';
 import {
+    addColorRow,
     addComboRow,
     createPreferencesDialogButton,
+    createSwitchExpanderRow,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
+import {addFontRows} from './fontRows.js';
+import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function createNotificationBadgeOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -43,6 +46,7 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
         });
 
         const {addGroup, connectSettings} = this._dialogContent;
+        const keys = NOTIFICATION_BADGE_SETTINGS;
 
         const sizeGroup = addGroup({
             title: _('Size'),
@@ -86,13 +90,82 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
             connectSettings
         );
 
-        const styleGroup = addGroup({
-            title: _('Appearance'),
-            description: _('Styles are made on the Styles page'),
+        const backgroundGroup = addGroup({title: _('Background')});
+        addColorRow(backgroundGroup, settings, {
+            key: keys.color,
+            title: _('Background Color'),
+        }, connectSettings);
+        addGradientExpanderRow(backgroundGroup, settings, connectSettings, {
+            enabledKey: keys.gradientEnabled,
+            startKey: keys.color,
+            colorKey: keys.gradientColor,
+            directionKey: keys.gradientDirection,
+            title: _('Use Gradient'),
+            subtitle: _('Blend the background color with a second color'),
+            colorTitle: _('Gradient Color'),
+            directionTitle: _('Gradient Direction'),
         });
-        addStyleSelectorRow(styleGroup, settings, connectSettings, 'badge', {
-            title: _('Style'),
-        });
+        addSliderRow(backgroundGroup, settings, {
+            key: keys.transparency,
+            title: _('Background Transparency'),
+            subtitle: _('0% is opaque and 100% is fully transparent'),
+            lower: 0,
+            upper: 100,
+            unit: '%',
+        }, connectSettings);
+        const blurExpander = createSwitchExpanderRow(settings, {
+            title: _('Blur Background'),
+            subtitle: _('Visible only while the badge background is translucent'),
+            getKey: () => keys.blurEnabled,
+        }, connectSettings);
+        backgroundGroup.add(blurExpander);
+        addSliderRow({add: row => blurExpander.add_row(row)}, settings, {
+            key: keys.blurRadius,
+            title: _('Blur Radius'),
+            subtitle: _('Higher values blur more'),
+            lower: 1,
+            upper: 100,
+        }, connectSettings);
+
+        const borderGroup = addGroup({title: _('Border')});
+        const borderExpander = createSwitchExpanderRow(settings, {
+            title: _('Show Border'),
+            getKey: () => keys.borderEnabled,
+        }, connectSettings);
+        borderGroup.add(borderExpander);
+        addColorRow({add: row => borderExpander.add_row(row)}, settings, {
+            key: keys.borderColor,
+            title: _('Border Color'),
+        }, connectSettings);
+
+        const textGroup = addGroup({title: _('Text')});
+        addColorRow(textGroup, settings, {
+            key: keys.textColor,
+            title: _('Text Color'),
+        }, connectSettings);
+        const fontExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Font'),
+            getKey: () => keys.customFontEnabled,
+        }, connectSettings);
+        textGroup.add(fontExpander);
+        // The count's size follows the badge size and the icon size unless it
+        // is set here, so it has its own switch next to the font.
+        addFontRows({add: row => fontExpander.add_row(row)}, settings, {
+            key: keys.font,
+            showSize: false,
+        }, connectSettings);
+        const fontSizeExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Font Size'),
+            getKey: () => keys.customFontSizeEnabled,
+        }, connectSettings);
+        textGroup.add(fontSizeExpander);
+        addSliderRow({add: row => fontSizeExpander.add_row(row)}, settings, {
+            key: keys.fontSize,
+            title: _('Font Size'),
+            subtitle: _('Font size in pixels at 100% badge size'),
+            lower: 5,
+            upper: 32,
+        }, connectSettings);
 
         const hiddenGroup = addGroup({
             title: _('Hidden Applications'),
@@ -154,10 +227,6 @@ class NotificationBadgeOptionsDialog extends PreferencesOptionsDialog {
 
     _resetKeys() {
         return NOTIFICATION_BADGE_SETTING_KEYS;
-    }
-
-    _resetElements() {
-        return ['badge'];
     }
 }
 );

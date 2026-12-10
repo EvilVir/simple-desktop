@@ -29,6 +29,10 @@ export function applyMacosDockDefaults(settings) {
     settings.set_string('running-indicator-style', 'dots');
     settings.set_string('running-indicator-position', 'bottom');
     settings.set_int('running-indicator-size', 5);
+    settings.set_boolean('custom-indicator-colors-enabled-light', true);
+    settings.set_boolean('match-icon-color', false);
+    settings.set_string('focused-indicator-color-light', '#000000');
+    settings.set_string('unfocused-indicator-color-light', '#000000');
     settings.set_string('taskbar-highlight-style', TASKBAR_HIGHLIGHT_STYLE.GLASS);
     settings.set_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled, false);
     settings.set_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled, false);

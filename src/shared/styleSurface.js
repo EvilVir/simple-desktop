@@ -115,7 +115,7 @@ export function styleSurface(style, {
 }
 
 // The CSS of a font of a style. Only the fields it sets are declared.
-export function fontCss(font) {
+function fontCss(font) {
     if (!font)
         return '';
 
