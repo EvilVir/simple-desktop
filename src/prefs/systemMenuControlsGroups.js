@@ -63,11 +63,7 @@ function addListSwitchRow(expander, settings, key, id, title, connectSettings) {
 // One expander per category with controls for this Shell. The preferences
 // can't see the hardware, so every control is listed; the menu hides the
 // ones the system can't use.
-export function addControlCategoriesGroup({addGroup, connectSettings}, settings, shellVersion) {
-    const group = addGroup({
-        title: _('Controls'),
-        description: _('Settings and actions to add to the menu, by category. The menu leaves out what this computer can\'t use.'),
-    });
+export function addControlCategoryRows(group, settings, shellVersion, connectSettings) {
     for (const category of CONTROL_CATEGORIES) {
         const controls = category.controls.filter(control =>
             controlAvailableForShell(control, shellVersion));
@@ -95,7 +91,6 @@ export function addControlCategoriesGroup({addGroup, connectSettings}, settings,
                 _(control.prefsTitle), connectSettings);
         }
     }
-    return group;
 }
 
 // Why a custom item isn't in the menu, or null when it is.
@@ -252,11 +247,7 @@ class CustomItemRow {
 }
 
 // The custom buttons and sliders, and the rows that add them.
-export function addCustomControlsGroup({addGroup, connectSettings}, settings, parentWindow) {
-    const group = addGroup({
-        title: _('Custom Controls'),
-        description: _('Buttons and sliders that run your own commands'),
-    });
+export function addCustomControlRows(group, settings, parentWindow, connectSettings) {
     const addRows = [
         [CUSTOM_BUTTON, _('Add Button')],
         [CUSTOM_SLIDER, _('Add Slider')],
@@ -301,5 +292,4 @@ export function addCustomControlsGroup({addGroup, connectSettings}, settings, pa
     group.add(addRows[0]);
     group.add(addRows[1]);
     sync();
-    return group;
 }

@@ -43,9 +43,9 @@ import {
     addStartButtonOptionRows,
 } from './panelItemOptionRows.js';
 import {addPanelItemsPreview} from './panelItemsPreview.js';
-import {createFolderMenuOptionsButton} from './folderMenuDialog.js';
-import {createSystemMenuOptionsButton} from './systemMenuDialog.js';
-import {createTrayOverflowOptionsButton} from './trayOverflowDialog.js';
+import {addFolderMenuOptionRows} from './folderMenuOptionRows.js';
+import {addSystemMenuOptionRows} from './systemMenuOptionRows.js';
+import {addTrayOverflowOptionRows} from './trayOverflowOptionRows.js';
 import {
     addAutoSpinRow,
     createPanelOrderRow,
@@ -259,9 +259,7 @@ export function addPanelItemsPage({
     };
     const initialPositions = axisPanelPositions(settings.get_string('panel-position'), panelPositions);
     const panelOrderGroups = addItemOrderGroups(page);
-    const folderMenuOptionsButton = createFolderMenuOptionsButton(themedSettings ?? settings);
-    const systemMenuOptionsButton = createSystemMenuOptionsButton(themedSettings ?? settings);
-    const trayOverflowOptionsButton = createTrayOverflowOptionsButton(themedSettings ?? settings);
+    const optionSettings = themedSettings ?? settings;
     const panelOrderDefinitions = new Map([
         ['left-box', {
             title: _('Left Box'),
@@ -327,14 +325,14 @@ export function addPanelItemsPage({
             visibleKey: 'folder-menu-enabled',
             ...moduleLabels['folder-menu'],
             choices: initialPositions,
-            optionsButton: folderMenuOptionsButton,
+            addOptions: rows => addFolderMenuOptionRows(rows, optionSettings, connectSettings),
         }],
         ['tray-overflow', {
             key: 'tray-overflow-position',
             visibleKey: 'tray-overflow-enabled',
             ...moduleLabels['tray-overflow'],
             choices: initialPositions,
-            optionsButton: trayOverflowOptionsButton,
+            addOptions: rows => addTrayOverflowOptionRows(rows, optionSettings, connectSettings),
         }],
         ['system-menu', {
             key: 'system-menu-position',
@@ -342,7 +340,7 @@ export function addPanelItemsPage({
             title: _('System Menu'),
             tooltip: _('Quick Settings, volume, network, and power'),
             choices: initialPositions,
-            optionsButton: systemMenuOptionsButton,
+            addOptions: rows => addSystemMenuOptionRows(rows, optionSettings, connectSettings, window),
         }],
         ['clock', {
             key: 'clock-position',
@@ -359,7 +357,7 @@ export function addPanelItemsPage({
             choices: initialPositions.filter(
                 position => position.value !== 'center'
             ),
-            addOptions: rows => addShowDesktopOptionRows(rows, themedSettings ?? settings, connectSettings),
+            addOptions: rows => addShowDesktopOptionRows(rows, optionSettings, connectSettings),
         }],
     ]);
     const panelOrderRows = new Map();
