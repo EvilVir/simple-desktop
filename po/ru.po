@@ -1,12 +1,11 @@
 # Russian translation for simple-taskbar
 # Copyright (C) 2026 sultech
 # This file is distributed under the same license as the simple-taskbar package.
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:52+0100\n"
+"POT-Creation-Date: 2026-12-10 15:05+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -1417,7 +1416,7 @@ msgstr "Корзина"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1485
+#: src/taskbar/windowPreviewController.js:1466
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -1670,16 +1669,24 @@ msgid "Shift+Click Action"
 msgstr "Действие Shift+щелчок"
 
 #: src/prefs/applicationClickActionDialog.js:73
-msgid "Choose what happens when Shift+Clicking an application"
-msgstr "Выберите действие при Shift+щелчке по приложению"
+msgid ""
+"Choose what happens when Shift+Clicking an application. On a folder it "
+"applies to each of its running applications."
+msgstr ""
+"Выберите действие при Shift+щелчке по приложению. Для папки действие "
+"применяется к каждому её запущенному приложению."
 
 #: src/prefs/applicationClickActionDialog.js:77
 msgid "Ctrl+Click Action"
 msgstr "Действие Ctrl+щелчок"
 
 #: src/prefs/applicationClickActionDialog.js:78
-msgid "Choose what happens when Ctrl+Clicking an application"
-msgstr "Выберите действие при Ctrl+щелчке по приложению"
+msgid ""
+"Choose what happens when Ctrl+Clicking an application. On a folder it "
+"applies to each of its running applications."
+msgstr ""
+"Выберите действие при Ctrl+щелчке по приложению. Для папки действие "
+"применяется к каждому её запущенному приложению."
 
 #: src/prefs/applicationClickActionDialog.js:82
 msgid "Middle-Click Action"
@@ -1694,8 +1701,12 @@ msgid "Shift+Middle-Click Action"
 msgstr "Действие Shift+средняя кнопка"
 
 #: src/prefs/applicationClickActionDialog.js:88
-msgid "Choose what happens when Shift+Middle-Clicking an application"
-msgstr "Выберите действие при Shift+щелчке средней кнопкой по приложению"
+msgid ""
+"Choose what happens when Shift+Middle-Clicking an application. On a folder "
+"it applies to each of its running applications."
+msgstr ""
+"Выберите действие при Shift+щелчке средней кнопкой по приложению. Для папки "
+"действие применяется к каждому её запущенному приложению."
 
 #: src/prefs/applicationClickActionDialog.js:97
 #: src/prefs/applicationClickActionDialog.js:108
@@ -7656,7 +7667,7 @@ msgstr "Переместить на рабочий стол слева"
 msgid "Move to Workspace on the Right"
 msgstr "Переместить на рабочий стол справа"
 
-#: src/taskbar/windowPreviewController.js:1590
+#: src/taskbar/windowPreviewController.js:1571
 msgid "Close Window"
 msgstr "Закрыть окно"
 

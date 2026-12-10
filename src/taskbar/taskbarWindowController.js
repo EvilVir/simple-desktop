@@ -451,10 +451,15 @@ export class TaskbarWindowController {
             }
             break;
         case CLICK_ACTION.MINIMIZE:
-            if (windows.length === 0)
+            if (windows.length === 0) {
                 this.activateApp(app);
-            else
+            } else if (app._simpleTaskbarAppFolder) {
+                // Each application of a folder minimizes a window of its own.
+                for (const member of app.getMemberApps())
+                    this._minimizeWindows(this.getInterestingWindows(member), false);
+            } else {
                 this._minimizeWindows(this._clickWindows(app), false);
+            }
             break;
         case CLICK_ACTION.RAISE_WINDOWS:
             this._raiseAppWindows(app);

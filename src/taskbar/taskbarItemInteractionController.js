@@ -127,11 +127,8 @@ export class TaskbarItemInteractionController {
         this._animateClick(item);
         const action = this._settings.get_string(actionKey);
         previews.hideTooltip();
-        if (app._simpleTaskbarAppFolder) {
-            previews.hide();
-            this._toggleAppFolderPopup(item);
-            return false;
-        }
+        if (app._simpleTaskbarAppFolder)
+            return this._runFolderClickAction(item, action);
         if (item._taskbarIsLauncher) {
             previews.hide();
             this._animatePinnedLaunch(item);
@@ -156,10 +153,9 @@ export class TaskbarItemInteractionController {
         this._animateClick(item);
         previews.hideTooltip();
         if (app._simpleTaskbarAppFolder) {
-            return this._runFolderAction(
-                item,
-                this._settings.get_string('app-folder-middle-click-action')
-            );
+            return shifted
+                ? this._runFolderClickAction(item, this._settings.get_string('shift-middle-click-action'))
+                : this._runFolderAction(item, this._settings.get_string('app-folder-middle-click-action'));
         }
         previews.hide();
         if (app._simpleTaskbarLocation) {
@@ -387,6 +383,41 @@ export class TaskbarItemInteractionController {
             }
         );
         return false;
+    }
+
+    // A click action of an application, run on every running application
+    // of a folder. A folder with none running opens its popup.
+    _runFolderClickAction(item, action) {
+        const previews = this._getPreviewController();
+        const folder = item._taskbarApp;
+        this._clearFolderHover();
+        const running = folder.getMemberApps()
+            .filter(app => this._getInterestingWindows(app).length > 0);
+        if (running.length === 0) {
+            previews.hide();
+            this._toggleAppFolderPopup(item);
+            return false;
+        }
+
+        switch (action) {
+        case CLICK_ACTION.LAUNCH:
+            previews.hide();
+            this._closeAppFolderPopup();
+            for (const app of running)
+                this._openNewWindow(app);
+            return false;
+        case CLICK_ACTION.QUIT:
+            previews.hide();
+            for (const app of running)
+                this._closeApp(app, global.get_current_time());
+            return false;
+        default: {
+            // The windows of the folder are those of its applications.
+            const keepOpen = this._shouldKeepPreviewOpen(item, action);
+            this._onAppClicked(item, folder, action);
+            return keepOpen;
+        }
+        }
     }
 
     _runFolderAction(

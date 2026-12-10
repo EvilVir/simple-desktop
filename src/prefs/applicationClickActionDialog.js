@@ -70,12 +70,12 @@ function clickActionRows() {
         {
             key: 'shift-click-action',
             title: _('Shift+Click Action'),
-            subtitle: _('Choose what happens when Shift+Clicking an application'),
+            subtitle: _('Choose what happens when Shift+Clicking an application. On a folder it applies to each of its running applications.'),
         },
         {
             key: 'ctrl-click-action',
             title: _('Ctrl+Click Action'),
-            subtitle: _('Choose what happens when Ctrl+Clicking an application'),
+            subtitle: _('Choose what happens when Ctrl+Clicking an application. On a folder it applies to each of its running applications.'),
         },
         {
             key: 'middle-click-action',
@@ -85,7 +85,7 @@ function clickActionRows() {
         {
             key: 'shift-middle-click-action',
             title: _('Shift+Middle-Click Action'),
-            subtitle: _('Choose what happens when Shift+Middle-Clicking an application'),
+            subtitle: _('Choose what happens when Shift+Middle-Clicking an application. On a folder it applies to each of its running applications.'),
         },
     ];
 }

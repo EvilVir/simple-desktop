@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:52+0100\n"
+"POT-Creation-Date: 2026-12-10 15:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1418,7 +1418,7 @@ msgstr ""
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1485
+#: src/taskbar/windowPreviewController.js:1466
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -1666,7 +1666,9 @@ msgid "Shift+Click Action"
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:73
-msgid "Choose what happens when Shift+Clicking an application"
+msgid ""
+"Choose what happens when Shift+Clicking an application. On a folder it "
+"applies to each of its running applications."
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:77
@@ -1674,7 +1676,9 @@ msgid "Ctrl+Click Action"
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:78
-msgid "Choose what happens when Ctrl+Clicking an application"
+msgid ""
+"Choose what happens when Ctrl+Clicking an application. On a folder it "
+"applies to each of its running applications."
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:82
@@ -1690,7 +1694,9 @@ msgid "Shift+Middle-Click Action"
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:88
-msgid "Choose what happens when Shift+Middle-Clicking an application"
+msgid ""
+"Choose what happens when Shift+Middle-Clicking an application. On a folder "
+"it applies to each of its running applications."
 msgstr ""
 
 #: src/prefs/applicationClickActionDialog.js:97
@@ -7390,6 +7396,6 @@ msgstr ""
 msgid "Move to Workspace on the Right"
 msgstr ""
 
-#: src/taskbar/windowPreviewController.js:1590
+#: src/taskbar/windowPreviewController.js:1571
 msgid "Close Window"
 msgstr ""

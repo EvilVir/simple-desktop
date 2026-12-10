@@ -2,12 +2,11 @@
 # Copyright (C) 2026 sultech
 # This file is distributed under the same license as the simple-taskbar package.
 # Eduardo Soares <edurbs@gmail.com>, 2026.
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:52+0100\n"
+"POT-Creation-Date: 2026-12-10 15:05+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -1417,7 +1416,7 @@ msgstr "Lixeira"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1485
+#: src/taskbar/windowPreviewController.js:1466
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -1674,16 +1673,24 @@ msgid "Shift+Click Action"
 msgstr "Ação de Shift+Clique"
 
 #: src/prefs/applicationClickActionDialog.js:73
-msgid "Choose what happens when Shift+Clicking an application"
-msgstr "Escolha o que acontece ao usar Shift+Clique em um aplicativo"
+msgid ""
+"Choose what happens when Shift+Clicking an application. On a folder it "
+"applies to each of its running applications."
+msgstr ""
+"Escolha o que acontece ao usar Shift+Clique em um aplicativo. Em uma pasta, "
+"aplica-se a cada um de seus aplicativos em execução."
 
 #: src/prefs/applicationClickActionDialog.js:77
 msgid "Ctrl+Click Action"
 msgstr "Ação de Ctrl+Clique"
 
 #: src/prefs/applicationClickActionDialog.js:78
-msgid "Choose what happens when Ctrl+Clicking an application"
-msgstr "Escolha o que acontece ao usar Ctrl+Clique em um aplicativo"
+msgid ""
+"Choose what happens when Ctrl+Clicking an application. On a folder it "
+"applies to each of its running applications."
+msgstr ""
+"Escolha o que acontece ao usar Ctrl+Clique em um aplicativo. Em uma pasta, "
+"aplica-se a cada um de seus aplicativos em execução."
 
 #: src/prefs/applicationClickActionDialog.js:82
 msgid "Middle-Click Action"
@@ -1698,8 +1705,12 @@ msgid "Shift+Middle-Click Action"
 msgstr "Ação de Shift+Clique do meio"
 
 #: src/prefs/applicationClickActionDialog.js:88
-msgid "Choose what happens when Shift+Middle-Clicking an application"
-msgstr "Escolha o que acontece ao usar Shift+Clique do meio em um aplicativo"
+msgid ""
+"Choose what happens when Shift+Middle-Clicking an application. On a folder "
+"it applies to each of its running applications."
+msgstr ""
+"Escolha o que acontece ao usar Shift+Clique do meio em um aplicativo. Em uma "
+"pasta, aplica-se a cada um de seus aplicativos em execução."
 
 #: src/prefs/applicationClickActionDialog.js:97
 #: src/prefs/applicationClickActionDialog.js:108
@@ -7713,7 +7724,7 @@ msgstr "Mover para o espaço de trabalho à esquerda"
 msgid "Move to Workspace on the Right"
 msgstr "Mover para o espaço de trabalho à direita"
 
-#: src/taskbar/windowPreviewController.js:1590
+#: src/taskbar/windowPreviewController.js:1571
 msgid "Close Window"
 msgstr "Fechar janela"
 

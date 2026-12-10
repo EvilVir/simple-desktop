@@ -2,12 +2,11 @@
 # Copyright (C) 2026 sultech
 # This file is distributed under the same license as the simple-taskbar package.
 #  <adogecheems@outlook.com>, 2026.
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:52+0100\n"
+"POT-Creation-Date: 2026-12-10 15:05+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -1417,7 +1416,7 @@ msgstr "回收站"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1485
+#: src/taskbar/windowPreviewController.js:1466
 #: src/windowSwitching/gridAltTabPopup.js:228
 #: src/windowSwitching/gridAltTabPopup.js:313
 msgid "Untitled Window"
@@ -1667,16 +1666,24 @@ msgid "Shift+Click Action"
 msgstr "Shift+点击操作"
 
 #: src/prefs/applicationClickActionDialog.js:73
-msgid "Choose what happens when Shift+Clicking an application"
-msgstr "选择按住 Shift 点击应用时执行的操作"
+msgid ""
+"Choose what happens when Shift+Clicking an application. On a folder it "
+"applies to each of its running applications."
+msgstr ""
+"选择按住 Shift 点击应用时执行的操作。对文件夹则应用于其中每个正在运行的应用程"
+"序。"
 
 #: src/prefs/applicationClickActionDialog.js:77
 msgid "Ctrl+Click Action"
 msgstr "Ctrl+点击操作"
 
 #: src/prefs/applicationClickActionDialog.js:78
-msgid "Choose what happens when Ctrl+Clicking an application"
-msgstr "选择按住 Ctrl 点击应用时执行的操作"
+msgid ""
+"Choose what happens when Ctrl+Clicking an application. On a folder it "
+"applies to each of its running applications."
+msgstr ""
+"选择按住 Ctrl 点击应用时执行的操作。对文件夹则应用于其中每个正在运行的应用程"
+"序。"
 
 #: src/prefs/applicationClickActionDialog.js:82
 msgid "Middle-Click Action"
@@ -1691,8 +1698,12 @@ msgid "Shift+Middle-Click Action"
 msgstr "Shift+中键点击操作"
 
 #: src/prefs/applicationClickActionDialog.js:88
-msgid "Choose what happens when Shift+Middle-Clicking an application"
-msgstr "选择按住 Shift 中键点击应用时执行的操作"
+msgid ""
+"Choose what happens when Shift+Middle-Clicking an application. On a folder "
+"it applies to each of its running applications."
+msgstr ""
+"选择按住 Shift 中键点击应用时执行的操作。对文件夹则应用于其中每个正在运行的应"
+"用程序。"
 
 #: src/prefs/applicationClickActionDialog.js:97
 #: src/prefs/applicationClickActionDialog.js:108
@@ -7434,7 +7445,7 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:1590
+#: src/taskbar/windowPreviewController.js:1571
 msgid "Close Window"
 msgstr "关闭窗口"
 
