@@ -42,10 +42,12 @@ import {
     customClassicHighlight,
     customGlassHighlight,
     customHighlightShown,
+    highlightFades,
     highlightLayerOpacity,
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
+import {setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
 import {
     GLOBAL_POPUP_STYLE_KEYS,
@@ -773,11 +775,13 @@ export class StartButtonController {
         const enabled = classic && !windowsXpTheme;
         this._hover.visible = !classic && !windowsXpTheme;
         this._classicHover.visible = enabled;
-        this._classicHover.opacity = 0;
+        if (windowsXpTheme)
+            setHighlightLayerOpacity(this._classicHover, 0, false);
         const radius = this._settings.get_int(
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * this._highlightRenderScale;
         const pressed = this.actor.pressed || this.actor.checked;
+        const open = this.actor.checked && !this.actor.pressed;
         const opacityKey = pressed
             ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
             : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity;
@@ -786,7 +790,7 @@ export class StartButtonController {
         this._highlightTheme = theme;
         const classicHighlight = customClassicHighlight(
             highlightSettings,
-            pressed ? 'pressed' : 'hover',
+            pressed && !open ? 'pressed' : 'hover',
             null,
             {strength, theme, renderScale: this._highlightRenderScale}
         );
@@ -809,6 +813,7 @@ export class StartButtonController {
             strength,
             theme,
             panelButton: true,
+            open,
             renderScale: this._highlightRenderScale,
         });
         setHighlightLayerStyle(
@@ -817,19 +822,18 @@ export class StartButtonController {
             (glassHighlight?.style ?? ''),
             glassHighlight?.opaque
         );
-        const activeOpacity = highlightLayerOpacity(
-            highlightSettings,
-            opacityKey,
-            customHighlightShown(highlightSettings, null, theme)
-        );
-        this._hover.opacity = hovered || pressed
+        const custom = customHighlightShown(highlightSettings, null, theme);
+        const activeOpacity = highlightLayerOpacity(highlightSettings, opacityKey,
+            custom || (classic ? classicHighlight : glassHighlight).exact);
+        const fade = highlightFades(highlightSettings, theme);
+        setHighlightLayerOpacity(this._hover, hovered || pressed
             ? hoverEnabled ? activeOpacity : 0
-            : 255;
+            : 255, fade);
         if (windowsXpTheme)
             return;
 
         const active = hoverEnabled && (hovered || pressed);
-        this._classicHover.opacity = active && classic ? activeOpacity : 0;
+        setHighlightLayerOpacity(this._classicHover, active && classic ? activeOpacity : 0, fade);
     }
 
     _currentGIcon() {

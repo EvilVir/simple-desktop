@@ -193,6 +193,10 @@ export class TaskbarCloneHighlight {
         if (border > 0)
             style += `border: ${border}px solid ${cssColor(node.get_border_color(St.Side.TOP))}; `;
         const radius = node.get_border_radius(St.Corner.TOPLEFT) / themeScale;
+        // A layer that fades between its looks has the copy fade with it.
+        const fade = node.get_transition_duration();
+        if (fade > 0)
+            style += `transition-duration: ${fade}ms; `;
         return `${style}border-radius: ${Math.round(radius * zoom)}px;`;
     }
 }

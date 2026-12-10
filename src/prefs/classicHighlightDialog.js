@@ -29,7 +29,8 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {highlightPlaceIds} from '../shared/stylePlaces.js';
+import {addHighlightStyleRows} from './styleSelectorRow.js';
 
 function addHighlightExtentRows(group, settings, connectSettings, {
     keys,
@@ -198,7 +199,7 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight Color'),
             description: _('Choose the color of the hover and focus highlights'),
         });
-        addStyleSelectorRow(colorGroup, settings, connectSettings, this._stylePlace());
+        addHighlightStyleRows(colorGroup, settings, connectSettings, this._stylePlace());
 
         const hoverGroup = addGroup({
             title: _('Hover Highlight'),
@@ -292,7 +293,7 @@ class ClassicHighlightOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetPlaces() {
-        return [this._stylePlace()];
+        return highlightPlaceIds(this._stylePlace());
     }
 
     _resetKeys() {

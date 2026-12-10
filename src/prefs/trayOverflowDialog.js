@@ -5,13 +5,13 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
+import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function createTrayOverflowOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -52,7 +52,7 @@ class TrayOverflowOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight'),
             description: _('Hover and focus highlight of the tray icon arrow'),
         });
-        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('tray'));
+        addHighlightStyleRows(highlightGroup, settings, connectSettings, highlightPlaceId('tray'));
     }
 
     _resetKeys() {
@@ -60,7 +60,7 @@ class TrayOverflowOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetPlaces() {
-        return [popupPlaceId('tray'), highlightPlaceId('tray')];
+        return [popupPlaceId('tray'), ...highlightPlaceIds(highlightPlaceId('tray'))];
     }
 }
 );

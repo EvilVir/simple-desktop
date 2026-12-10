@@ -9,7 +9,13 @@ import {
     surfaceCss,
     withAlpha,
 } from './surfaceStyle.js';
-import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from './highlightStyleScopes.js';
+import {
+    HIGHLIGHT_STATES,
+    HIGHLIGHT_STYLE_SCOPES,
+    highlightScopeKeys,
+    highlightStateKey,
+    highlightStateKeys,
+} from './highlightStyleScopes.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
 
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
@@ -169,6 +175,58 @@ function customHighlightSurface(settings, light) {
     return resolveSurface(settings, SURFACE_KEYS.highlight, {fallback: null, light});
 }
 
+// The keys of the hover and pressed styles of the application icon highlight,
+// which the settings of a scope or the default panel read as their own.
+const STATE_SURFACE_KEYS = Object.freeze(Object.fromEntries(HIGHLIGHT_STATES.map(state => {
+    const key = field => highlightStateKey('highlight-', state, field);
+    return [state, Object.freeze({
+        customEnabled: key('custom-color-enabled'),
+        color: key('color'),
+        gradientEnabled: key('gradient-enabled'),
+        gradientColor: key('gradient-color'),
+        direction: key('gradient-direction'),
+        transparency: key('transparency'),
+        borderCustomEnabled: key('border-custom-color-enabled'),
+        borderColor: key('border-color'),
+        borderTransparency: key('border-transparency'),
+        borderWidth: key('border-width'),
+    })];
+})));
+
+function stateStyleAssigned(settings, state) {
+    return settings.get_boolean(highlightStateKey('highlight-', state, 'style-override'));
+}
+
+// The style of a hovered or pressed highlight, or null while the state is
+// drawn from the highlight style. A pressed highlight without a style of
+// its own takes the hover style. The surface is null for a style that
+// keeps the theme background.
+function stateHighlight(settings, state, light) {
+    const states = state === 'pressed' ? ['pressed', 'hover'] : [state];
+    const assigned = states.find(candidate => stateStyleAssigned(settings, candidate));
+    return assigned
+        ? {surface: resolveSurface(settings, STATE_SURFACE_KEYS[assigned], {fallback: null, light})}
+        : null;
+}
+
+// How long a highlight with a style takes to change into the look of
+// another state. Each look carries it, the one at rest too, so the change
+// to any of them fades. The look of the theme keeps its instant changes.
+const HIGHLIGHT_FADE_STYLE = 'transition-duration: 150ms; ';
+
+export function highlightFades(settings, theme = HIGHLIGHT_THEME.DARK) {
+    return Boolean(customHighlightSurface(settings, customColorsLight(theme))) ||
+        HIGHLIGHT_STATES.some(state => stateStyleAssigned(settings, state));
+}
+
+export function highlightFadeStyle(settings, theme = HIGHLIGHT_THEME.DARK) {
+    return highlightFades(settings, theme) ? HIGHLIGHT_FADE_STYLE : '';
+}
+
+function withFade(settings, theme, look) {
+    return {...look, style: highlightFadeStyle(settings, theme) + look.style};
+}
+
 // Whether a highlight in this palette uses the light values of the custom
 // colors. A light folder popup does, although it keeps the dark Classic
 // palette.
@@ -274,15 +332,26 @@ function customClassicStyle(surface, state, strength, renderScale) {
     };
 }
 
-// The inline style of a Classic highlight layer, and whether the custom color
-// fills the layer opaquely.
-export function customClassicHighlight(settings, state, tint = null, {
+// The inline style of a Classic highlight layer, whether the custom color
+// fills the layer opaquely, and whether a hover or pressed style draws it as
+// it is, at full layer opacity. An open panel button takes the hover style.
+export function customClassicHighlight(settings, state, tint = null, options = {}) {
+    return withFade(settings, options.theme, classicLook(settings, state, tint, options));
+}
+
+function classicLook(settings, state, tint, {
     strength = 100,
     theme = HIGHLIGHT_THEME.DARK,
     renderScale = 1,
+    open = false,
 } = {}) {
     const light = customColorsLight(theme);
-    const surface = tint ? null : customHighlightSurface(settings, light);
+    const visualState = state === 'focus' ? open ? 'hover' : null : state;
+    const own = tint || !visualState ? null : stateHighlight(settings, visualState, light);
+    if (own?.surface)
+        return {...customClassicStyle(own.surface, 'hover', 100, renderScale), exact: true};
+
+    const surface = tint || own ? null : customHighlightSurface(settings, light);
     if (surface)
         return customClassicStyle(surface, state, strength, renderScale);
 
@@ -359,20 +428,32 @@ function customGlassStyle(surface, state, strength, panelButton, renderScale) {
     };
 }
 
-// The inline style of a Glass highlight layer, and whether the custom color
-// fills the layer opaquely.
-export function customGlassHighlight(
+// The inline style of a Glass highlight layer, whether the custom color
+// fills the layer opaquely, and whether a hover or pressed style draws it as
+// it is, at full layer opacity. Pressing takes the pressed style, and
+// hovering or an open panel button the hover style.
+export function customGlassHighlight(settings, options, tint = null) {
+    return withFade(settings, options.theme, glassLook(settings, options, tint));
+}
+
+function glassLook(
     settings,
     {hovered, focused, pressed = false, strength = 100, theme = HIGHLIGHT_THEME.DARK,
-        panelButton = false, tintOpacity, useCustom = true, renderScale = 1},
-    tint = null
+        panelButton = false, open = panelButton && focused, tintOpacity, useCustom = true,
+        renderScale = 1},
+    tint
 ) {
     if (!hovered && !focused && !pressed)
         return stockLook('');
 
     const state = pressed ? 'pressed' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover';
     const light = customColorsLight(theme);
-    const surface = useCustom && !tint ? customHighlightSurface(settings, light) : null;
+    const visualState = pressed && !open ? 'pressed' : hovered || open ? 'hover' : null;
+    const own = useCustom && !tint && visualState ? stateHighlight(settings, visualState, light) : null;
+    if (own?.surface)
+        return {...customGlassStyle(own.surface, 'hover', 100, false, renderScale), exact: true};
+
+    const surface = useCustom && !tint && !own ? customHighlightSurface(settings, light) : null;
     if (surface)
         return customGlassStyle(surface, state, strength, panelButton, renderScale);
 
@@ -437,6 +518,9 @@ export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze(withThemedSiblings([
     HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
 ]));
 
+// The keys of the hover and pressed styles of the application icon highlight.
+export const HIGHLIGHT_STATE_SETTING_KEYS = Object.freeze(highlightStateKeys('highlight-'));
+
 // The keys of every highlight that can override the application icon one.
 export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
     Object.values(HIGHLIGHT_STYLE_SCOPES).flatMap(highlightScopeKeys)
@@ -446,6 +530,7 @@ export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
+    ...HIGHLIGHT_STATE_SETTING_KEYS,
     ...HIGHLIGHT_SCOPE_SETTING_KEYS,
 ]));
 

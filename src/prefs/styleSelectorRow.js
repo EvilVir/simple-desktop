@@ -21,7 +21,7 @@ import {
     splitStyleRef,
     librarySet,
 } from '../shared/styles.js';
-import {PLACE_DEFAULT, stylePlace} from '../shared/stylePlaces.js';
+import {PLACE_DEFAULT, highlightStatePlaceId, stylePlace} from '../shared/stylePlaces.js';
 
 export function readLibrary(settings) {
     return parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
@@ -48,6 +48,8 @@ export function defaultStyleLabel(elementId) {
         return _('System Theme Style');
     case PLACE_DEFAULT.HIGHLIGHT:
         return _('Same as Application Icon Highlight');
+    case PLACE_DEFAULT.STATE:
+        return _('Same as Highlight');
     case PLACE_DEFAULT.PANEL:
         return elementId === 'dockTouched' ? _('Same as Dock') : _('Same as Taskbar');
     default:
@@ -139,4 +141,24 @@ export function addStyleSelectorRow(group, settings, connectSettings, elementId,
     const row = createStyleSelectorRow(settings, connectSettings, elementId, options);
     group.add(row);
     return row;
+}
+
+// The style rows of a highlight: its style, and the styles it has while its
+// element is hovered and while it is pressed.
+export function addHighlightStyleRows(group, settings, connectSettings, placeId, {
+    title = _('Style'),
+    hoverTitle = _('Hover Style'),
+    pressedTitle = _('Pressed Style'),
+} = {}) {
+    return [
+        addStyleSelectorRow(group, settings, connectSettings, placeId, {title}),
+        addStyleSelectorRow(group, settings, connectSettings, highlightStatePlaceId(placeId, 'hover'), {
+            title: hoverTitle,
+            subtitle: _('While the pointer is over it'),
+        }),
+        addStyleSelectorRow(group, settings, connectSettings, highlightStatePlaceId(placeId, 'pressed'), {
+            title: pressedTitle,
+            subtitle: _('While it is clicked and held'),
+        }),
+    ];
 }

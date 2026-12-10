@@ -15,15 +15,18 @@ import {
     TASKBAR_HIGHLIGHT_STYLE,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     HIGHLIGHT_SCOPE_SETTING_KEYS,
+    HIGHLIGHT_STATE_SETTING_KEYS,
     classicFocusStrength,
     customClassicHighlight,
     customGlassHighlight,
     customHighlightShown,
+    highlightFades,
     highlightLayerOpacity,
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
 import {HighlightBlur} from './highlightBlur.js';
+import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
@@ -48,6 +51,7 @@ const WATCHED_KEYS = [
     CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity,
     CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity,
     ...withThemedSiblings(HIGHLIGHT_APPEARANCE_SETTING_KEYS),
+    ...HIGHLIGHT_STATE_SETTING_KEYS,
     ...HIGHLIGHT_SCOPE_SETTING_KEYS,
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
 ];
@@ -159,7 +163,11 @@ class PanelButtonHighlightLayer extends St.Widget {
             targets: [glass, classicHover, classicFocus],
         });
         highlightBlur.enable();
-        const entry = {button, target, chain, item, glass, classicHover, classicFocus, highlightBlur, settings};
+        const entry = {
+            button, target, chain, item, glass, classicHover, classicFocus, highlightBlur, settings,
+            hideId: 0,
+        };
+        item.connect('destroy', () => this._clearHide(entry));
         this._entries.set(button, entry);
         for (const source of chain) {
             source.connectObject(
@@ -203,6 +211,7 @@ class PanelButtonHighlightLayer extends St.Widget {
             return;
 
         this._entries.delete(button);
+        this._clearHide(entry);
         for (const source of entry.chain)
             source.disconnectObject(entry.item);
         entry.highlightBlur.destroy();
@@ -269,10 +278,11 @@ class PanelButtonHighlightLayer extends St.Widget {
         const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
         const theme = highlightTheme(item);
         const custom = customHighlightShown(settings, null, theme);
+        const fade = highlightFades(settings, theme);
         glass.visible = !classic;
         classicHover.visible = classic;
         classicFocus.visible = classic;
-        item.visible = button.mapped && (hoverShown || focusShown);
+        this._setItemShown(entry, button.mapped && (hoverShown || focusShown), fade);
         if (!classic) {
             setStylePseudoClass(item, 'hover', hovered && (hoverEnabled || focusShown));
             setStyleClass(item, 'simple-taskbar-panel-button-open', focusShown || (pressed && hoverEnabled));
@@ -286,7 +296,8 @@ class PanelButtonHighlightLayer extends St.Widget {
                 panelButton: true,
             });
             setHighlightLayerStyle(glass, radiusStyle + highlight.style, highlight.opaque);
-            glass.opacity = highlightLayerOpacity(settings, key, custom);
+            setHighlightLayerOpacity(glass,
+                highlightLayerOpacity(settings, key, custom || highlight.exact), fade);
             return;
         }
 
@@ -295,11 +306,36 @@ class PanelButtonHighlightLayer extends St.Widget {
             strength: settings.get_int(hoverKey), theme,
         });
         const focus = customClassicHighlight(settings, 'focus', null, {
-            strength: classicFocusStrength(settings), theme,
+            strength: classicFocusStrength(settings), theme, open: true,
         });
         setHighlightLayerStyle(classicHover, radiusStyle + hover.style, hover.opaque);
         setHighlightLayerStyle(classicFocus, radiusStyle + focus.style, focus.opaque);
-        classicHover.opacity = hoverShown ? highlightLayerOpacity(settings, hoverKey, custom) : 0;
-        classicFocus.opacity = focusShown ? highlightLayerOpacity(settings, keys.focusOpacity, custom) : 0;
+        setHighlightLayerOpacity(classicHover, hoverShown
+            ? highlightLayerOpacity(settings, hoverKey, custom || hover.exact)
+            : 0, fade);
+        setHighlightLayerOpacity(classicFocus, focusShown
+            ? highlightLayerOpacity(settings, keys.focusOpacity, custom || focus.exact)
+            : 0, fade);
+    }
+
+    // A highlight that fades stays shown until it has faded out.
+    _setItemShown(entry, shown, fade) {
+        this._clearHide(entry);
+        if (shown || !fade || !entry.item.visible) {
+            entry.item.visible = shown;
+            return;
+        }
+
+        entry.hideId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, HIGHLIGHT_FADE_DURATION, () => {
+            entry.hideId = 0;
+            entry.item.visible = false;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _clearHide(entry) {
+        if (entry.hideId)
+            GLib.Source.remove(entry.hideId);
+        entry.hideId = 0;
     }
 });

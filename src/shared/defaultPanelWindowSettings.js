@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {defaultPanelWindowsEnabled} from './panelApplicationVisibility.js';
+import {highlightStateKeys} from './highlightStyleScopes.js';
 import {CachedSettings, RemappedSettings} from './remappedSettings.js';
 
 export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
@@ -70,6 +71,7 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'highlight-border-width',
     'classic-focus-highlight-opacity',
     'glass-focus-highlight-opacity',
+    ...highlightStateKeys('highlight-'),
     'animate-appicon-hover-animation-type',
     'animate-appicon-hover-animation-duration',
     'animate-appicon-hover-animation-rotation',

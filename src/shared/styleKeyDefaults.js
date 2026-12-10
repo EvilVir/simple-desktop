@@ -1,6 +1,34 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {
+    HIGHLIGHT_STATES,
+    HIGHLIGHT_STATE_PREFIXES,
+    highlightStateKey,
+} from './highlightStyleScopes.js';
+
+// The keys of the hover and pressed styles of a highlight. They are read
+// only while a style is assigned to the state.
+const HIGHLIGHT_STATE_DEFAULTS = Object.freeze({
+    'style-override': ['b', false],
+    'custom-color-enabled': ['b', false],
+    'color': ['s', 'rgb(255,255,255)'],
+    'gradient-enabled': ['b', false],
+    'gradient-color': ['s', 'rgb(255,255,255)'],
+    'gradient-direction': ['s', 'vertical'],
+    'transparency': ['i', 90],
+    'border-custom-color-enabled': ['b', false],
+    'border-color': ['s', 'rgb(255,255,255)'],
+    'border-transparency': ['i', 85],
+    'border-width': ['i', 1],
+});
+
+function highlightStateDefaults() {
+    return HIGHLIGHT_STATE_PREFIXES.flatMap(prefix => HIGHLIGHT_STATES.flatMap(state =>
+        Object.entries(HIGHLIGHT_STATE_DEFAULTS).map(([field, value]) =>
+            [highlightStateKey(prefix, state, field), value])));
+}
+
 // The type and default value of each key a style place draws with. These
 // keys left the schema when the places started using named styles, so their
 // defaults are kept here, as the schema had them.
@@ -510,4 +538,5 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ['dock-panel-text-color-enabled', ['b', false]],
     ['dock-panel-text-color', ['s', 'rgb(255,255,255)']],
     ['dock-panel-font', ['s', '']],
+    ...highlightStateDefaults(),
 ]);

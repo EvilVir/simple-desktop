@@ -11,6 +11,7 @@ import Pango from 'gi://Pango';
 import {gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {styleElement} from '../shared/styleElements.js';
+import {highlightPlaceIds} from '../shared/stylePlaces.js';
 import {
     COLOR_SOURCE,
     FONT_WEIGHTS,
@@ -48,14 +49,14 @@ const N_ = text => text;
 // The elements of a set, grouped as the pages that show them.
 const ELEMENT_GROUPS = Object.freeze([
     [N_('Panels'), ['taskbar', 'taskbarTouched', 'dock', 'dockTouched']],
-    [N_('Application Icons'), ['highlight', 'appLabels', 'attention']],
-    [N_('Default Panel'), ['defaultPanelHighlight', 'defaultPanelAppLabels']],
-    [N_('Start Menu'), ['startMenuPopup', 'startButtonHighlight']],
-    [N_('Tray Icon Arrow'), ['trayPopup', 'trayHighlight']],
-    [N_('System Menu'), ['systemPopup', 'systemHighlight']],
-    [N_('Clock Menu'), ['clockPopup', 'clockHighlight']],
-    [N_('Folders'), ['folderIcon', 'folderPopupPopup', 'folderPopupHighlight', 'folderMenuPopup',
-        'folderMenuHighlight']],
+    [N_('Application Icons'), [...highlightPlaceIds('highlight'), 'appLabels', 'attention']],
+    [N_('Default Panel'), [...highlightPlaceIds('defaultPanelHighlight'), 'defaultPanelAppLabels']],
+    [N_('Start Menu'), ['startMenuPopup', ...highlightPlaceIds('startButtonHighlight')]],
+    [N_('Tray Icon Arrow'), ['trayPopup', ...highlightPlaceIds('trayHighlight')]],
+    [N_('System Menu'), ['systemPopup', ...highlightPlaceIds('systemHighlight')]],
+    [N_('Clock Menu'), ['clockPopup', ...highlightPlaceIds('clockHighlight')]],
+    [N_('Folders'), ['folderIcon', 'folderPopupPopup', ...highlightPlaceIds('folderPopupHighlight'),
+        'folderMenuPopup', ...highlightPlaceIds('folderMenuHighlight')]],
     [N_('Other'), ['previewPopup', 'previewHighlight', 'showDesktop', 'popups']],
 ]);
 

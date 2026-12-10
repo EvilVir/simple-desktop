@@ -12,7 +12,7 @@ import {
     swapItemOrderNeighbour,
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
+import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     OTHER_EXTENSIONS_ITEM,
     QUICK_SETTINGS_INDICATORS,
@@ -32,7 +32,7 @@ import {
 } from '../shared/systemMenuEntries.js';
 import {CUSTOM_ITEMS_KEY} from '../shared/systemMenuCustomItems.js';
 import {connectItemMoveButtons} from './panelItemOrderRows.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     addControlCategoriesGroup,
     addCustomControlsGroup,
@@ -397,11 +397,11 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight'),
             description: _('Hover and focus highlight of the System menu button'),
         });
-        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('system'));
+        addHighlightStyleRows(highlightGroup, settings, connectSettings, highlightPlaceId('system'));
     }
 
     _resetPlaces() {
-        return [popupPlaceId('system'), highlightPlaceId('system')];
+        return [popupPlaceId('system'), ...highlightPlaceIds(highlightPlaceId('system'))];
     }
 
     _resetKeys() {

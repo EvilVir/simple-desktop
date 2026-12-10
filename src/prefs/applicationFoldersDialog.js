@@ -17,7 +17,7 @@ import {
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
 import {setElementStyle} from '../shared/styles.js';
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
+import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     addComboRow,
     createSwitchExpanderRow,
@@ -25,7 +25,7 @@ import {
 } from './preferencesWidgets.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {SymbolicIconChooserDialog} from './symbolicIconChooser.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
@@ -584,8 +584,10 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         title: _('Highlight Items'),
         subtitle: _('Show the hover and focus highlight on apps in the popup'),
     }));
-    addStyleSelectorRow(appearanceGroup, settings, connectSettings, highlightPlaceId('folderPopup'), {
+    addHighlightStyleRows(appearanceGroup, settings, connectSettings, highlightPlaceId('folderPopup'), {
         title: _('Highlight Style'),
+        hoverTitle: _('Hover Highlight Style'),
+        pressedTitle: _('Pressed Highlight Style'),
     });
 
     const animationGroup = addGroup({
@@ -680,7 +682,8 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     resetButton.connect('clicked', () => {
         for (const key of APPLICATION_FOLDER_SETTINGS)
             themedSettings.reset(key);
-        for (const place of ['folderIcon', popupPlaceId('folderPopup'), highlightPlaceId('folderPopup')])
+        for (const place of ['folderIcon', popupPlaceId('folderPopup'),
+            ...highlightPlaceIds(highlightPlaceId('folderPopup'))])
             setElementStyle(settings, place, null);
     });
     resetRow.add_suffix(resetButton);

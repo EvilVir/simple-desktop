@@ -12,7 +12,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {addClockMenuLayoutGroup, CLOCK_MENU_LAYOUT_KEYS} from './clockMenuLayoutGroup.js';
 import {addFontRows} from './fontRows.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     addToggleChoiceRow,
     createPreferencesDialogButton,
@@ -22,7 +22,7 @@ import {
 } from './preferencesWidgets.js';
 import {formatClockPattern, WINDOWS_DATE_FORMATS} from '../shared/clockFormat.js';
 import {clockStyleKey} from '../shared/panelModeSettings.js';
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
+import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 
 const CUSTOM_FORMAT_KEY = 'clock-custom-format';
 const CUSTOM_ALIGNMENT_KEY = 'clock-custom-alignment';
@@ -274,11 +274,11 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight'),
             description: _('Hover and focus highlight of the clock'),
         });
-        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('clock'));
+        addHighlightStyleRows(highlightGroup, settings, connectSettings, highlightPlaceId('clock'));
     }
 
     _resetPlaces() {
-        return [popupPlaceId('clock'), highlightPlaceId('clock')];
+        return [popupPlaceId('clock'), ...highlightPlaceIds(highlightPlaceId('clock'))];
     }
 
     _resetKeys() {

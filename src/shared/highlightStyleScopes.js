@@ -28,6 +28,44 @@ export const HIGHLIGHT_STYLE_FIELDS = Object.freeze({
     'highlight-blur-radius': 'blur-radius',
 });
 
+// A highlight can have a style of its own while its element is hovered and
+// while it is pressed. Each state has these keys, without a light sibling,
+// after the prefix of its highlight: highlight- for the application icons,
+// default-panel-window-highlight- for the default panel and the scope
+// followed by - for a scope.
+export const HIGHLIGHT_STATES = Object.freeze(['hover', 'pressed']);
+
+export const HIGHLIGHT_STATE_FIELDS = Object.freeze([
+    'style-override',
+    'custom-color-enabled',
+    'color',
+    'gradient-enabled',
+    'gradient-color',
+    'gradient-direction',
+    'transparency',
+    'border-custom-color-enabled',
+    'border-color',
+    'border-transparency',
+    'border-width',
+]);
+
+export function highlightStateKey(prefix, state, field) {
+    return `${prefix}${state}-${field}`;
+}
+
+// The state keys of a highlight.
+export function highlightStateKeys(prefix) {
+    return HIGHLIGHT_STATES.flatMap(state =>
+        HIGHLIGHT_STATE_FIELDS.map(field => highlightStateKey(prefix, state, field)));
+}
+
+// The prefixes of every highlight that can have state styles.
+export const HIGHLIGHT_STATE_PREFIXES = Object.freeze([
+    'highlight-',
+    'default-panel-window-highlight-',
+    ...Object.values(HIGHLIGHT_STYLE_SCOPES).map(scope => `${scope}-`),
+]);
+
 export function highlightOverrideKey(scope) {
     return `${scope}-style-override`;
 }
@@ -54,5 +92,6 @@ export function highlightScopeKeys(scope) {
     return [
         highlightOverrideKey(scope),
         ...Object.values(HIGHLIGHT_STYLE_FIELDS).map(field => `${scope}-${field}`),
+        ...highlightStateKeys(`${scope}-`),
     ];
 }

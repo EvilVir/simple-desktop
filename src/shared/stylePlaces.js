@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {HIGHLIGHT_STYLE_SCOPES} from './highlightStyleScopes.js';
+import {HIGHLIGHT_STATES, HIGHLIGHT_STYLE_SCOPES, highlightStateKey} from './highlightStyleScopes.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
 
@@ -73,6 +73,24 @@ function iconHighlightEntries(prefix) {
         ...surfaceEntries(`${prefix}highlight-`),
         [`${prefix}highlight-blur-enabled`, 'blurEnabled'],
         [`${prefix}highlight-blur-radius`, 'blurRadius'],
+    ];
+}
+
+// The look of a highlight while its element is hovered or pressed.
+function highlightStateEntries(prefix, state) {
+    const key = field => highlightStateKey(prefix, state, field);
+    return [
+        [key('style-override'), 'assigned'],
+        [key('custom-color-enabled'), 'hasBg'],
+        [key('color'), 'bg'],
+        [key('gradient-enabled'), 'hasGradient'],
+        [key('gradient-color'), 'gradient'],
+        [key('gradient-direction'), 'direction'],
+        [key('transparency'), 'transparency'],
+        [key('border-custom-color-enabled'), 'hasBorder'],
+        [key('border-color'), 'border'],
+        [key('border-transparency'), 'borderTransparency'],
+        [key('border-width'), 'borderWidth'],
     ];
 }
 
@@ -190,6 +208,7 @@ export const PLACE_DEFAULT = Object.freeze({
     HIGHLIGHT: 'highlight',
     PANEL: 'panel',
     SYSTEM: 'system',
+    STATE: 'state',
 });
 
 function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME} = {}) {
@@ -219,6 +238,38 @@ export function highlightPlaceId(scope) {
     return `${scope}Highlight`;
 }
 
+// The place of the hover or pressed style of a highlight place.
+export function highlightStatePlaceId(placeId, state) {
+    return `${placeId}${state === 'hover' ? 'Hover' : 'Pressed'}`;
+}
+
+// A highlight place with its hover and pressed places.
+export function highlightPlaceIds(placeId) {
+    return [placeId, ...HIGHLIGHT_STATES.map(state => highlightStatePlaceId(placeId, state))];
+}
+
+const HIGHLIGHT_STATE_TITLES = {
+    highlight: [N_('Application Icon Hover Highlight'), N_('Application Icon Pressed Highlight')],
+    defaultPanelHighlight: [N_('Default Panel Application Icon Hover Highlight'),
+        N_('Default Panel Application Icon Pressed Highlight')],
+    folderPopupHighlight: [N_('Folder Popup Icon Hover Highlight'),
+        N_('Folder Popup Icon Pressed Highlight')],
+    startButtonHighlight: [N_('Start Button Hover Highlight'), N_('Start Button Pressed Highlight')],
+    clockHighlight: [N_('Clock Hover Highlight'), N_('Clock Pressed Highlight')],
+    systemHighlight: [N_('System Menu Hover Highlight'), N_('System Menu Pressed Highlight')],
+    trayHighlight: [N_('Tray Icon Arrow Hover Highlight'), N_('Tray Icon Arrow Pressed Highlight')],
+    folderMenuHighlight: [N_('Folder Menu Hover Highlight'), N_('Folder Menu Pressed Highlight')],
+};
+
+// The hover and pressed places of a highlight place whose keys start with
+// the prefix. While they have no style the state is drawn from the style of
+// the highlight.
+function highlightStatePlaces(placeId, prefix) {
+    return HIGHLIGHT_STATES.map((state, index) => place(highlightStatePlaceId(placeId, state),
+        HIGHLIGHT_STATE_TITLES[placeId][index], highlightStateEntries(prefix, state),
+        {inherits: PLACE_DEFAULT.STATE}));
+}
+
 export function popupPlaceId(scope) {
     return `${scope}Popup`;
 }
@@ -231,8 +282,10 @@ export const STYLE_PLACES = Object.freeze([
     place('dockTouched', N_('Dock While a Window Touches It'), [],
         {inherits: PLACE_DEFAULT.PANEL}),
     place('highlight', N_('Application Icon Highlight'), iconHighlightEntries('')),
+    ...highlightStatePlaces('highlight', 'highlight-'),
     place('defaultPanelHighlight', N_('Default Panel Application Icon Highlight'),
         iconHighlightEntries('default-panel-window-')),
+    ...highlightStatePlaces('defaultPanelHighlight', 'default-panel-window-highlight-'),
     place('appLabels', N_('Application Labels'), appLabelEntries('')),
     place('defaultPanelAppLabels', N_('Default Panel Application Labels'),
         appLabelEntries('default-panel-window-')),
@@ -244,9 +297,11 @@ export const STYLE_PLACES = Object.freeze([
         place(popupPlaceId(scope), POPUP_TITLES[scope], popupScopeEntries(prefix), {
             inherits: SYSTEM_POPUP_SCOPES.includes(scope) ? PLACE_DEFAULT.SYSTEM : PLACE_DEFAULT.POPUPS,
         })),
-    ...Object.entries(HIGHLIGHT_STYLE_SCOPES).map(([scope, prefix]) =>
+    ...Object.entries(HIGHLIGHT_STYLE_SCOPES).flatMap(([scope, prefix]) => [
         place(highlightPlaceId(scope), HIGHLIGHT_TITLES[scope], highlightScopeEntries(prefix),
-            {inherits: PLACE_DEFAULT.HIGHLIGHT})),
+            {inherits: PLACE_DEFAULT.HIGHLIGHT}),
+        ...highlightStatePlaces(highlightPlaceId(scope), `${prefix}-`),
+    ]),
     place('popups', N_('Other Menus and Popups'), globalPopupEntries()),
 ]);
 

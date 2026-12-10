@@ -10,9 +10,9 @@ import {
     startButtonAlignmentKey,
     startButtonInPanel,
 } from '../shared/panelModeSettings.js';
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
+import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 import {startButtonPlaced} from '../shared/startButtonLocation.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
@@ -89,7 +89,7 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             title: _('Highlight'),
             description: _('Hover highlight of the Start button'),
         });
-        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('startButton'));
+        addHighlightStyleRows(highlightGroup, settings, connectSettings, highlightPlaceId('startButton'));
     }
 
     // A Start button in the Dock takes these from the Dock options.
@@ -99,7 +99,7 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetPlaces() {
-        return [popupPlaceId('startMenu'), highlightPlaceId('startButton')];
+        return [popupPlaceId('startMenu'), ...highlightPlaceIds(highlightPlaceId('startButton'))];
     }
 
     _resetKeys() {
