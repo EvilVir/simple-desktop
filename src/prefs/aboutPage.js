@@ -140,8 +140,8 @@ function addCredits(page) {
     page.add(group);
 
     group.add(new Adw.ActionRow({
-        title: _('Sultech'),
-        subtitle: _('Author'),
+        title: 'Sultech, EvilVir',
+        subtitle: _('Authors'),
         icon_name: 'avatar-default-symbolic',
     }));
     group.add(new Adw.ActionRow({
