@@ -7,7 +7,7 @@ import St from 'gi://St';
 
 import {DOCK_BOX_NAME} from '../integration/blurMyShellRuntime.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
-import {PANEL_TOUCHED_CLASS, TOUCHED_PREFIX} from '../shared/panelTouchedKeys.js';
+import {PANEL_TOUCHED_CLASS, PANEL_UNTOUCHED_CLASS, TOUCHED_PREFIX} from '../shared/panelTouchedKeys.js';
 
 // The text color and font of the style of the taskbar and of the Dock. The
 // stylesheet rules of the panel buttons set their own color and font, so the
@@ -23,9 +23,11 @@ const PANELS = Object.freeze([
 const FIELDS = ['panel-text-color-enabled', 'panel-text-color', 'panel-font'];
 
 // A panel a window touches takes the text of the style for a touching
-// window, with a rule that wins over the one of the panel.
+// window. Each rule reaches the panels in one state only, so a text color or
+// font the style for a touching window leaves to the theme is not the one of
+// the panel style.
 const LOOKS = Object.freeze([
-    {keyPrefix: '', selector: ''},
+    {keyPrefix: '', selector: `.${PANEL_UNTOUCHED_CLASS}`},
     {keyPrefix: TOUCHED_PREFIX, selector: `.${PANEL_TOUCHED_CLASS}`},
 ]);
 

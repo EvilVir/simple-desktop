@@ -37,7 +37,7 @@ import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
 import {taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {floatingPanelCornerRadius} from './panelGeometry.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
-import {PANEL_TOUCHED_CLASS} from '../shared/panelTouchedKeys.js';
+import {removePanelTouchedClasses} from '../shared/panelTouchedKeys.js';
 
 const BLUR_MY_SHELL_PANEL_KEYS = [
     'blur',
@@ -231,7 +231,7 @@ export class PrimaryPanelThemeController {
         Main.panel.remove_style_class_name('simple-taskbar-panel-right');
         Main.panel.remove_style_class_name(LIGHT_BLUR_OVERLAY_CLASS);
         Main.panel.remove_style_class_name(BORDER_DISABLED_CLASS);
-        Main.panel.remove_style_class_name(PANEL_TOUCHED_CLASS);
+        removePanelTouchedClasses(Main.panel);
         Main.panel.remove_style_class_name(BLUR_MY_SHELL_ACTIVE_CLASS);
         Main.panel.remove_style_class_name(BLUR_TRANSPARENT_CLASS);
         Main.panel.remove_style_class_name(BLUR_TINTED_CLASS);

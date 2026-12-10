@@ -42,8 +42,10 @@ export function touchedKey(key) {
 
 export const TOUCHED_PANEL_LOOK_KEYS = Object.freeze(PANEL_LOOK_KEYS.map(touchedKey));
 
-// The style class of a panel a window touches.
+// The style classes of a panel a window touches and of one it does not. A
+// panel has one of them, so a stylesheet rule can take either state alone.
 export const PANEL_TOUCHED_CLASS = 'simple-taskbar-window-touched';
+export const PANEL_UNTOUCHED_CLASS = 'simple-taskbar-window-untouched';
 
 // The settings of a panel, with the look of a touching window.
 export class TouchedPanelSettings extends RemappedSettings {
@@ -57,8 +59,14 @@ export function panelLookSettings(settings, touched) {
 }
 
 export function syncPanelTouchedClass(actor, touched) {
-    if (touched)
-        actor.add_style_class_name(PANEL_TOUCHED_CLASS);
-    else
-        actor.remove_style_class_name(PANEL_TOUCHED_CLASS);
+    const [added, removed] = touched
+        ? [PANEL_TOUCHED_CLASS, PANEL_UNTOUCHED_CLASS]
+        : [PANEL_UNTOUCHED_CLASS, PANEL_TOUCHED_CLASS];
+    actor.remove_style_class_name(removed);
+    actor.add_style_class_name(added);
+}
+
+export function removePanelTouchedClasses(actor) {
+    actor.remove_style_class_name(PANEL_TOUCHED_CLASS);
+    actor.remove_style_class_name(PANEL_UNTOUCHED_CLASS);
 }
