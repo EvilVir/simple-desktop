@@ -16,8 +16,10 @@ import {
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
-import {setElementStyle} from '../shared/styles.js';
-import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
+import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
+import {createBarPreviewTheme} from './barAppearancePreview.js';
+import {addApplicationFoldersPreview} from './applicationFoldersPreview.js';
+import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
     addComboRow,
     createSwitchExpanderRow,
@@ -29,40 +31,6 @@ import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js'
 import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
-const APPLICATION_FOLDER_SETTINGS = [
-    'app-folder-left-click-action',
-    'app-folder-long-press-action',
-    'app-folder-long-press-duration',
-    'app-folder-middle-click-action',
-    'app-folder-right-click-action',
-    'app-folder-hover-action',
-    'app-folder-hover-duration',
-    'app-folder-window-action-fallback',
-    'app-folder-icon-style',
-    'app-folder-icon-padding',
-    'app-folder-icon-cutout',
-    'app-folder-icon-cutout-width',
-    'app-folder-icon-inactive-style',
-    'app-folder-icon-inactive-opacity',
-    'app-folder-icon-reorder',
-    'app-folder-popup-layout',
-    'app-folder-popup-animation',
-    'app-folder-popup-animation-duration',
-    'app-folder-popup-gap',
-    'app-folder-popup-padding',
-    'app-folder-popup-spacing',
-    'app-folder-popup-columns',
-    'app-folder-popup-icon-size',
-    'app-folder-popup-highlight-enabled',
-    'app-folder-popup-hover-zoom-enabled',
-    'app-folder-popup-hover-lift-enabled',
-    'app-folder-popup-hover-animation-duration',
-    'app-folder-popup-hover-zoom',
-    'app-folder-popup-hover-lift',
-    'app-folder-popup-show-app-names',
-    'app-folder-popup-show-folder-name',
-    'app-folder-keep-icon-highlight',
-];
 
 function readFolders(settings) {
     return settings.get_strv(APP_FOLDERS_KEY)
@@ -134,10 +102,18 @@ function memberNames(folder) {
         .filter(name => name);
 }
 
+// One section of the page: a card with a collapsible row holding its rows.
+function addSection(page, {title, tooltip = null, iconName}) {
+    const card = addCardGroup(page);
+    const expander = new Adw.ExpanderRow({title, tooltip_text: tooltip});
+    card.add(addIcon(expander, iconName));
+    return {expander, ...expanderRows(expander)};
+}
+
 class FolderListGroup {
-    constructor({window, group, settings, connectSettings}) {
+    constructor({window, section, settings, connectSettings}) {
         this._window = window;
-        this._group = group;
+        this._section = section;
         this._settings = settings;
         this._folderRows = new Map();
         this._folderSignature = null;
@@ -183,10 +159,10 @@ class FolderListGroup {
         this._rowTracker.destroy();
         this._rowTracker = new SettingsSignalTracker();
         for (const row of this._folderRows.values())
-            this._group.remove(row);
+            this._section.remove(row);
         this._folderRows.clear();
 
-        this._group.description = folders.length > 0
+        this._section.expander.subtitle = folders.length > 0
             ? ''
             : _('Drag a pinned app onto another one to create a folder.');
         const connectRowSettings = (object, signal, callback) =>
@@ -194,7 +170,7 @@ class FolderListGroup {
         for (const folder of folders) {
             const row = this._createFolderRow(folder, connectRowSettings);
             this._folderRows.set(folder.id, row);
-            this._group.add(row);
+            this._section.add(row);
         }
     }
 
@@ -350,22 +326,27 @@ class FolderListGroup {
     }
 }
 
-// The appearance rows edit the values of the active theme.
-export function addApplicationFoldersPage({window, page, settings, themedSettings, connectSettings}) {
-    const addGroup = params => page.addGroup(params);
+// The Dock tab previews the folders on the Dock, the Panel tab on the panel.
+export function addApplicationFoldersPage({
+    window, page, settings, connectSettings, dock = Boolean(page.dock),
+    previewTheme = createBarPreviewTheme(settings, connectSettings, {dock, blurActive: () => false}),
+}) {
+    addApplicationFoldersPreview(page, settings, connectSettings, {dock, previewTheme});
 
     new FolderListGroup({
         window,
-        group: addGroup({
+        section: addSection(page, {
             title: _('Folders'),
+            iconName: 'folder-open-symbolic',
         }),
         settings,
         connectSettings,
     });
 
-    const actionsGroup = addGroup({
+    const actionsGroup = addSection(page, {
         title: _('Actions'),
-        description: _('Window Action runs the application click action on the windows of all applications in the folder.'),
+        tooltip: _('Window Action runs the application click action on the windows of all applications in the folder.'),
+        iconName: 'input-mouse-symbolic',
     });
     const actionRow = (key, title, subtitle) => addComboRow(actionsGroup, settings, {
         key,
@@ -443,8 +424,9 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         connectSettings(settings, `changed::${key}`, syncActionSensitivity);
     syncActionSensitivity();
 
-    const iconGroup = addGroup({
+    const iconGroup = addSection(page, {
         title: _('Folder Icon'),
+        iconName: 'folder-symbolic',
     });
     addComboRow(iconGroup, settings, {
         key: 'app-folder-icon-style',
@@ -524,8 +506,9 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         subtitle: _('Keep the folder icon highlighted while its popup is open'),
     }));
 
-    const layoutGroup = addGroup({
+    const layoutGroup = addSection(page, {
         title: _('Popup Layout'),
+        iconName: 'view-grid-symbolic',
     });
     addComboRow(layoutGroup, settings, {
         key: 'app-folder-popup-layout',
@@ -595,8 +578,9 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         subtitle: _('Show the folder name at the top of the popup'),
     }));
 
-    const appearanceGroup = addGroup({
+    const appearanceGroup = addSection(page, {
         title: _('Popup Appearance'),
+        iconName: 'preferences-color-symbolic',
     });
     addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('folderPopup'));
     addStyleSelectorRow(appearanceGroup, settings, connectSettings, 'folderPopupIcon', {
@@ -614,8 +598,9 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         pressedTitle: _('Pressed Highlight Style'),
     });
 
-    const animationGroup = addGroup({
+    const animationGroup = addSection(page, {
         title: _('Popup Animation'),
+        iconName: 'starred-symbolic',
     });
     addComboRow(animationGroup, settings, {
         key: 'app-folder-popup-animation',
@@ -691,26 +676,4 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         connectSettings(settings, `changed::${key}`, syncSensitivity);
     syncSensitivity();
 
-    const resetGroup = addGroup({
-        title: _('Reset'),
-    });
-    const resetRow = new Adw.ActionRow({
-        title: _('Reset Folder Settings'),
-        subtitle: _('Restore folder appearance and action defaults without removing folders'),
-    });
-    const resetButton = new Gtk.Button({
-        label: _('Reset to Defaults'),
-        valign: Gtk.Align.CENTER,
-    });
-    resetButton.add_css_class('destructive-action');
-    resetButton.connect('clicked', () => {
-        for (const key of APPLICATION_FOLDER_SETTINGS)
-            themedSettings.reset(key);
-        for (const place of ['folderIcon', popupPlaceId('folderPopup'), 'folderPopupIcon',
-            ...highlightPlaceIds(highlightPlaceId('folderPopup'))])
-            setElementStyle(settings, place, null);
-    });
-    resetRow.add_suffix(resetButton);
-    resetRow.activatable_widget = resetButton;
-    resetGroup.add(resetRow);
 }
