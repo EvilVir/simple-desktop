@@ -364,8 +364,14 @@ export class NativeBlurSurface {
         // The background blur reaches past the shape so its edges are blurred
         // as evenly as its middle; the clip keeps the painting on the shape.
         const margin = this._wallpaper ? 0 : Math.ceil(this._radius * St.ThemeContext.get_for_stage(global.stage).scale_factor * 1.5);
-        this._content.set_position(x - margin, y - margin);
-        this._content.set_size(width + 2 * margin, height + 2 * margin);
+        const content = this._onMonitor({
+            x: x - margin,
+            y: y - margin,
+            width: width + 2 * margin,
+            height: height + 2 * margin,
+        });
+        this._content.set_position(content.x, content.y);
+        this._content.set_size(content.width, content.height);
         if (!this._wallpaper || !Number.isFinite(stageX) || !Number.isFinite(stageY))
             return;
 
@@ -373,6 +379,29 @@ export class NativeBlurSurface {
             this._monitor.x - stageX + this._offMonitorOffset(stageX, width, 'x', 'width'),
             this._monitor.y - stageY + this._offMonitorOffset(stageY, height, 'y', 'height')
         );
+    }
+
+    // A background blur copies the screen below its content, and a copy that
+    // reaches past the monitor, like the margin of a panel at a screen edge,
+    // is undefined and leaves part of the surface unblurred. The content stays
+    // on the monitor.
+    _onMonitor(rect) {
+        if (this._wallpaper || !this._monitor)
+            return rect;
+
+        const [originX, originY] = this.actor.get_transformed_position();
+        if (!Number.isFinite(originX) || !Number.isFinite(originY))
+            return rect;
+
+        const monitor = this._monitor;
+        const left = Math.max(rect.x, monitor.x - originX);
+        const top = Math.max(rect.y, monitor.y - originY);
+        const right = Math.min(rect.x + rect.width, monitor.x + monitor.width - originX);
+        const bottom = Math.min(rect.y + rect.height, monitor.y + monitor.height - originY);
+        if (right <= left || bottom <= top)
+            return rect;
+
+        return {x: left, y: top, width: right - left, height: bottom - top};
     }
 
     // A surface sliding off its monitor keeps the wallpaper it shows on the
