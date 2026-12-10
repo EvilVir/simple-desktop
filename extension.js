@@ -30,6 +30,7 @@ import {NotificationBannerController} from './src/integration/notificationBanner
 import {WindowAttentionController} from './src/integration/windowAttentionController.js';
 import {QuickSettingsIntegrations} from './src/integration/quickSettingsIntegrations.js';
 import {MenuPopupStyler} from './src/panel/menuPopupStyler.js';
+import {PanelTextStylesheet} from './src/panel/panelTextStylesheet.js';
 import {POPUP_STYLE_SCOPES} from './src/shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from './src/themeUtils.js';
 import {
@@ -184,6 +185,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._createShowDesktopButton();
         this._folderMenuController = new FolderMenuController(this._settings);
         this._folderMenuController.enable();
+        this._panelTextStylesheet = new PanelTextStylesheet(this._settings, this.uuid);
         this._trayOverflowController = new TrayOverflowController(
             this._settings
         );
@@ -341,6 +343,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._trayOverflowController.destroy();
         this._trayOverflowController = null;
         this._folderMenuController.destroy();
+        this._panelTextStylesheet.destroy();
+        this._panelTextStylesheet = null;
         this._folderMenuController = null;
         this._favoritesIntegration.destroy();
         this._favoritesIntegration = null;

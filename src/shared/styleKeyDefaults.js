@@ -503,4 +503,11 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ['folder-menu-border-width', ['i', 0]],
     ['start-menu-border-width', ['i', 0]],
     ['window-preview-border-width', ['i', 0]],
+    // The text color and font of the text on the taskbar and the Dock.
+    ['panel-text-color-enabled', ['b', false]],
+    ['panel-text-color', ['s', 'rgb(255,255,255)']],
+    ['panel-font', ['s', '']],
+    ['dock-panel-text-color-enabled', ['b', false]],
+    ['dock-panel-text-color', ['s', 'rgb(255,255,255)']],
+    ['dock-panel-font', ['s', '']],
 ]);
