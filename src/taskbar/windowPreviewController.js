@@ -524,6 +524,10 @@ export class WindowPreviewController {
         // they are in a layer above the previews.
         const closeLayer = new St.Widget({x_expand: true, y_expand: true});
         menu.actor._taskbarPreviewCloseLayer = closeLayer;
+        // The close buttons follow their previews when the box lays them out
+        // again or scrolls them.
+        const closeButtonSyncs = new Set();
+        menu.actor._taskbarPreviewCloseSyncs = closeButtonSyncs;
         const scrollView = new St.ScrollView({
             style_class: 'simple-taskbar-preview-scroll',
             style: `max-width: ${Math.max(320, monitor.width - 32)}px;`,
@@ -533,6 +537,20 @@ export class WindowPreviewController {
             overlay_scrollbars: false,
             child: viewport,
         });
+        let closeButtonSyncId = 0;
+        const queueCloseButtonSync = () => {
+            if (closeButtonSyncId || !closeButtonSyncs.size)
+                return;
+
+            closeButtonSyncId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+                closeButtonSyncId = 0;
+                const view = extentsRect(scrollView);
+                for (const sync of closeButtonSyncs)
+                    sync(view);
+                return GLib.SOURCE_REMOVE;
+            });
+        };
+        menu.actor._taskbarPreviewQueueCloseSync = queueCloseButtonSync;
         const scrollPreviews = event => {
             const adjustment = scrollView.hadjustment;
             const increment = Math.max(
@@ -574,6 +592,16 @@ export class WindowPreviewController {
                 actor.clip_to_view = false;
         }
         menu.actor.offscreen_redirect = Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY;
+        closeLayer.connect('notify::allocation', queueCloseButtonSync);
+        previewBox.connect('notify::allocation', queueCloseButtonSync);
+        scrollView.hadjustment.connect('notify::value', queueCloseButtonSync);
+        menu.actor.connect('notify::mapped', queueCloseButtonSync);
+        menu.actor.connect('destroy', () => {
+            if (closeButtonSyncId)
+                global.compositor.get_laters().remove(closeButtonSyncId);
+            closeButtonSyncId = 0;
+            closeButtonSyncs.clear();
+        });
         // Window previews are visual flyouts rather than modal menus, so they
         // must not consume the first click intended for the source icon.
         menu.actor.track_hover = true;
@@ -1568,48 +1596,44 @@ export class WindowPreviewController {
             const closeLayer = enhanced ? menuActor._taskbarPreviewCloseLayer : null;
             const closeButtonBin = new St.Widget({
                 layout_manager: new Clutter.BinLayout(),
-                opacity: 0,
+                opacity: closeLayer ? 255 : 0,
                 x_align: Clutter.ActorAlign.END,
                 y_align: Clutter.ActorAlign.START,
                 x_expand: !closeLayer,
                 y_expand: !closeLayer,
             });
-            // A hidden button in the close layer lies over other previews, so
-            // it takes the pointer only while it is shown.
-            closeButton.reactive = !closeLayer;
-            const setCloseButtonVisible = visible => {
-                if (visible && enhanced)
-                    placeCloseButtonOnBorder(closeButtonBin, preview, menuActor);
-                if (visible && closeLayer)
-                    closeButton.reactive = true;
-                closeButtonBin.remove_all_transitions();
-                closeButtonBin.ease({
-                    opacity: visible ? 255 : 0,
-                    duration: 100,
-                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-                    onComplete: () => {
-                        if (!visible && closeLayer)
-                            closeButton.reactive = false;
-                    },
-                });
-            };
-
             closeButtonBin.add_child(closeButton);
             closeButton.connect('clicked', () => {
-                setCloseButtonVisible(false);
                 window.delete(global.get_current_time());
             });
-            closeButton.connect('key-focus-in', () => {
-                setCloseButtonVisible(true);
-            });
-            closeButton.connect('key-focus-out', () => {
-                if (!preview.hover)
-                    setCloseButtonVisible(false);
-            });
-            preview.connect('notify::hover', actor => {
-                setCloseButtonVisible(actor.hover);
-            });
             if (closeLayer) {
+                // The close button of the enhanced style shows while the box
+                // does, on the border above the corner of its preview. A
+                // preview scrolled out of the box hides it.
+                const closeButtonSyncs = menuActor._taskbarPreviewCloseSyncs;
+                const syncCloseButton = view => {
+                    // A button that was never laid out has no size yet. Its
+                    // first layout syncs it again.
+                    if (!Number.isFinite(closeButtonBin.get_transformed_size()[0]))
+                        return;
+
+                    const right = extentsRect(preview).x2;
+                    closeButtonBin.visible = right > view.x1 + 1 && right < view.x2 + 1;
+                    if (!closeButtonBin.visible)
+                        return;
+
+                    placeCloseButtonOnBorder(closeButtonBin, preview, menuActor);
+                    // The button of a preview stops short of the next one.
+                    const next = preview.get_parent().get_next_sibling();
+                    if (next) {
+                        const overlap = extentsRect(closeButtonBin).x2 - extentsRect(next).x1;
+                        if (overlap > 0)
+                            closeButtonBin.translation_x -= overlap;
+                    }
+                };
+                closeButtonSyncs.add(syncCloseButton);
+                closeButtonBin.connect('notify::allocation', menuActor._taskbarPreviewQueueCloseSync);
+                closeButtonBin.connect('destroy', () => closeButtonSyncs.delete(syncCloseButton));
                 // The preview stays hovered while its close button is: moving
                 // onto the button does not leave the preview, and leaving the
                 // button checks the preview again.
@@ -1626,6 +1650,21 @@ export class WindowPreviewController {
                 preview.connectObject('destroy', () => closeButtonBin.destroy(), closeButtonBin);
                 closeLayer.add_child(closeButtonBin);
             } else {
+                const setCloseButtonVisible = visible => {
+                    closeButtonBin.remove_all_transitions();
+                    closeButtonBin.ease({
+                        opacity: visible ? 255 : 0,
+                        duration: 100,
+                        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    });
+                };
+                closeButton.connect('clicked', () => setCloseButtonVisible(false));
+                closeButton.connect('key-focus-in', () => setCloseButtonVisible(true));
+                closeButton.connect('key-focus-out', () => {
+                    if (!preview.hover)
+                        setCloseButtonVisible(false);
+                });
+                preview.connect('notify::hover', actor => setCloseButtonVisible(actor.hover));
                 preview.add_child(closeButtonBin);
             }
         }
