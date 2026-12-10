@@ -20,6 +20,13 @@ import {
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {
+    cssRgba,
+    resolveSurface,
+    SURFACE_KEYS,
+    surfaceCss,
+    surfaceTextCss,
+} from '../shared/surfaceStyle.js';
 
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
@@ -32,6 +39,22 @@ const POPUP_WIDTH_RATIO = 0.86;
 const POPUP_HEIGHT_RATIO = 0.74;
 const SCROLLBAR_RESERVE = 14;
 const CARD_REMOVE_DURATION = 150;
+// The border width the stylesheet gives the switcher.
+const LIST_BORDER_WIDTH = 1;
+
+// The highlight of the selected window from its own style. Null keeps the
+// stylesheet look. A border of the style is drawn inside the card, so the
+// card keeps its size.
+function selectedCardStyle(settings, light) {
+    const surface = resolveSurface(settings, SURFACE_KEYS.gridAltTabHighlight, {fallback: null, light});
+    if (!surface)
+        return null;
+
+    const border = surface.border && surface.borderWidth > 0
+        ? `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `
+        : '';
+    return surfaceCss({...surface, border: null}) + border;
+}
 
 function getWindowAspect(window) {
     const source = window.get_compositor_private();
@@ -362,15 +385,28 @@ const GridAltTabList = GObject.registerClass({
                 )
             )
         );
-        const width = contentWidth +
-            CARD_PADDING +
-            (rows.length > visibleRows ? SCROLLBAR_RESERVE : 0);
-        const height = visibleRows * cardHeight +
-            Math.max(0, visibleRows - 1) * CARD_SPACING +
-            CARD_PADDING;
         const light = Main.panel.has_style_class_name(
             'simple-taskbar-theme-light'
         );
+        // The style of the switcher, or else the global style of the popups.
+        // The switcher is built anew each time it opens, so it reads the
+        // style then. A border wider than the stylesheet one gets its room,
+        // so the previews are not cut off.
+        const popupStyle = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
+            important: blurMyShellStylesPopups(),
+        });
+        const surface = popupStyle.surface;
+        const borderRoom = surface?.border && surface.borderWidth > LIST_BORDER_WIDTH
+            ? 2 * (surface.borderWidth - LIST_BORDER_WIDTH)
+            : 0;
+        const width = contentWidth +
+            CARD_PADDING +
+            borderRoom +
+            (rows.length > visibleRows ? SCROLLBAR_RESERVE : 0);
+        const height = visibleRows * cardHeight +
+            Math.max(0, visibleRows - 1) * CARD_SPACING +
+            CARD_PADDING +
+            borderRoom;
         const themeClass = light
             ? 'simple-taskbar-grid-alt-tab-light'
             : 'simple-taskbar-grid-alt-tab-dark';
@@ -386,15 +422,13 @@ const GridAltTabList = GObject.registerClass({
             width,
             height,
         });
-        // The style of the switcher, or else the global style of the popups.
-        // The switcher is built anew each time it opens, so it reads the
-        // style then.
-        const popupStyle = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
-            important: blurMyShellStylesPopups(),
-        });
         if (popupStyle.style)
             this.set_style(popupStyle.style);
         this.popupBlur = getPopupBlur() ? null : popupStyle.blur;
+        // The cards carry the text color and font of the style themselves,
+        // since the stylesheet gives them a color of their own.
+        this._cardTextStyle = surface ? surfaceTextCss(surface) : '';
+        this._selectedCardStyle = selectedCardStyle(settings, light) ?? '';
 
         const visualOrder = rows.flat();
         this.windows = visualOrder.map(index => windows[index]);
@@ -458,18 +492,23 @@ const GridAltTabList = GObject.registerClass({
                 () => this._removeWindow(window),
                 this
             );
+            card.set_style(this._cardTextStyle || null);
             this.cards.push(card);
         }
         this._layoutCards();
     }
 
     highlight(index) {
-        if (this.cards[this._highlighted])
-            this.cards[this._highlighted].remove_style_pseudo_class(
-                'selected'
-            );
-        if (this.cards[index])
-            this.cards[index].add_style_pseudo_class('selected');
+        const previous = this.cards[this._highlighted];
+        if (previous) {
+            previous.remove_style_pseudo_class('selected');
+            previous.set_style(this._cardTextStyle || null);
+        }
+        const card = this.cards[index];
+        if (card) {
+            card.add_style_pseudo_class('selected');
+            card.set_style(this._cardTextStyle + this._selectedCardStyle || null);
+        }
 
         this._highlighted = index;
         this._scrollToCard(index);
