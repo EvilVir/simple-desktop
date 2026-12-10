@@ -37,12 +37,6 @@ function addPinnedApps(page, settings, connectSettings, dock) {
         tooltip: hidePinnedTooltip,
         iconName: 'view-conceal-symbolic',
     });
-    addCardSwitch(rows, settings, {
-        key: 'hide-pinned-secondary-monitors',
-        title: _('Hide Pinned Applications on Secondary Monitors'),
-        tooltip: _('Show pinned applications only on the primary monitor'),
-        iconName: 'preferences-desktop-display-symbolic',
-    });
     const hideUnpinned = addCardSwitch(rows, settings, {
         key: 'hide-unpinned-taskbar-apps',
         title: _('Hide Unpinned Applications'),
