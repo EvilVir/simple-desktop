@@ -155,7 +155,10 @@ export class StartMenuController {
             );
         const defaultFolderName = _('Folder');
         this._searchController = new StartMenuSearchController();
-        this._tooltipController = new StartMenuTooltipController();
+        this._tooltipController = new StartMenuTooltipController({
+            settings,
+            usesLightTheme: () => this._usesLightTheme(),
+        });
         this._contextMenuController = new StartMenuContextMenuController(
             settings,
             {

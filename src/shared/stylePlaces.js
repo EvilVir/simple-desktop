@@ -232,6 +232,7 @@ const POPUP_TITLES = {
     folderMenu: N_('Folder Menu'),
     startMenu: N_('Start Menu'),
     preview: N_('Window Preview Box'),
+    tooltip: N_('Tooltips'),
 };
 
 export function highlightPlaceId(scope) {

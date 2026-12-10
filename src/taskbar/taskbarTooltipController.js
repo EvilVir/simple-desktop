@@ -7,6 +7,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {taskbarItemHighlightTest} from '../shared/classicHighlightSettings.js';
 import {panelIsTop, panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
+import {tooltipStyle} from '../panel/tooltipStyle.js';
+import {panelUsesLightTheme} from '../themeUtils.js';
 
 const APP_TOOLTIP_DELAY = 300;
 const APP_TOOLTIP_SHOW_TIME = 150;
@@ -162,6 +164,7 @@ export class TaskbarTooltipController {
         this._raiseOverlays();
         label.remove_all_transitions();
         label.set_text(item._taskbarApp.get_name());
+        label.set_style(tooltipStyle(this._settings, panelUsesLightTheme(this._settings)));
         label.opacity = 0;
         label.show();
         this._positionTooltip(item);

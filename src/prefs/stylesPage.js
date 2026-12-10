@@ -58,7 +58,7 @@ const ELEMENT_GROUPS = Object.freeze([
     [N_('Clock Menu'), ['clockPopup', ...highlightPlaceIds('clockHighlight')]],
     [N_('Folders'), ['folderIcon', 'folderPopupPopup', ...highlightPlaceIds('folderPopupHighlight'),
         'folderMenuPopup', ...highlightPlaceIds('folderMenuHighlight')]],
-    [N_('Other'), ['previewPopup', 'previewHighlight', 'showDesktop', 'popups']],
+    [N_('Other'), ['previewPopup', 'previewHighlight', 'tooltipPopup', 'showDesktop', 'popups']],
 ]);
 
 const COLOR_SOURCES = [

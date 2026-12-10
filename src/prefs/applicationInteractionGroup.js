@@ -37,6 +37,8 @@ import {
     setButtonIcon,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {popupPlaceId} from '../shared/stylePlaces.js';
 
 function getApplicationClickAnimationChoices() {
     return [
@@ -359,6 +361,10 @@ export function addApplicationInteractionGroup({
         },
         connectSettings
     );
+    addStyleSelectorRow(hoverGroup, settings, connectSettings, popupPlaceId('tooltip'), {
+        title: _('Tooltip Style'),
+        subtitle: _('The look of the tooltips of the icons and of the Start Menu'),
+    });
     addSwitchRow(contextMenuGroup, settings, {
         key: 'app-menu-window-management-enabled',
         title: _('Window Management'),

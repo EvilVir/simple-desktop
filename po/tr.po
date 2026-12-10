@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 15:05+0100\n"
+"POT-Creation-Date: 2026-12-10 15:10+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -34,14 +34,14 @@ msgstr "Sağ"
 
 #: prefs.js:77 src/integration/systemMenuControls/simpleTaskbar.js:22
 #: src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:104
-#: src/shared/stylePlaces.js:278
+#: src/shared/stylePlaces.js:279
 msgid "Taskbar"
 msgstr "Görev çubuğu"
 
 #: prefs.js:84 src/integration/systemMenuControls/simpleTaskbar.js:23
 #: src/prefs/panelModeGroup.js:103 src/prefs/panelSettingsHubs.js:121
 #: src/prefs/startMenuPage.js:183 src/shared/builtinStyleSets.js:52
-#: src/shared/stylePlaces.js:281
+#: src/shared/stylePlaces.js:282
 msgid "Dock"
 msgstr "Dock"
 
@@ -302,8 +302,8 @@ msgstr "Yazı tipi yumuşatma"
 #: src/integration/systemMenuControls/appearance.js:202
 #: src/prefs/applicationFoldersDialog.js:482
 #: src/prefs/applicationFoldersDialog.js:601
-#: src/prefs/applicationInteractionGroup.js:45
-#: src/prefs/applicationInteractionGroup.js:393
+#: src/prefs/applicationInteractionGroup.js:47
+#: src/prefs/applicationInteractionGroup.js:399
 #: src/prefs/windowAttentionDialog.js:91 src/prefs/windowAttentionDialog.js:112
 #: src/prefs/windowPreviewDialog.js:135
 msgid "None"
@@ -1461,7 +1461,7 @@ msgid "Loading…"
 msgstr "Yükleniyor…"
 
 #: src/panel/folderMenuController.js:279
-#: src/startMenu/startMenuController.js:1074
+#: src/startMenu/startMenuController.js:1077
 msgid "This folder is empty"
 msgstr "Bu klasör boş"
 
@@ -1660,7 +1660,7 @@ msgid "Quit"
 msgstr "Çık"
 
 #: src/prefs/applicationClickActionDialog.js:30
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:375
 #: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "Süreci öldür"
@@ -1938,7 +1938,7 @@ msgstr ""
 "Klasördeki hiçbir uygulamanın penceresi yokken Pencere Eylemi tarafından "
 "kullanılır."
 
-#: src/prefs/applicationFoldersDialog.js:445 src/shared/stylePlaces.js:294
+#: src/prefs/applicationFoldersDialog.js:445 src/shared/stylePlaces.js:295
 msgid "Folder Icon"
 msgstr "Klasör Simgesi"
 
@@ -2219,7 +2219,7 @@ msgstr "Varsayılanlara Sıfırla"
 msgid "Application Label Options"
 msgstr "Uygulama Etiketi Seçenekleri"
 
-#: src/prefs/applicationGroupingDialog.js:46 src/shared/stylePlaces.js:289
+#: src/prefs/applicationGroupingDialog.js:46 src/shared/stylePlaces.js:290
 msgid "Application Labels"
 msgstr "Uygulama Etiketleri"
 
@@ -2680,294 +2680,302 @@ msgstr ""
 msgid "Show running applications only on the taskbar for their monitor"
 msgstr "Çalışan uygulamaları yalnızca monitörlerinin görev çubuğunda göster"
 
-#: src/prefs/applicationInteractionGroup.js:49
+#: src/prefs/applicationInteractionGroup.js:51
 msgid "GNOME Launch Zoom"
 msgstr "GNOME Başlatma Yakınlaştırması"
 
-#: src/prefs/applicationInteractionGroup.js:53
+#: src/prefs/applicationInteractionGroup.js:55
 #: src/prefs/windowAttentionDialog.js:113
 msgid "Bounce"
 msgstr "Zıplama"
 
-#: src/prefs/applicationInteractionGroup.js:57
+#: src/prefs/applicationInteractionGroup.js:59
 msgid "Jump"
 msgstr "Sıçrama"
 
-#: src/prefs/applicationInteractionGroup.js:61
+#: src/prefs/applicationInteractionGroup.js:63
 msgid "Heartbeat"
 msgstr "Kalp Atışı"
 
-#: src/prefs/applicationInteractionGroup.js:65
+#: src/prefs/applicationInteractionGroup.js:67
 msgid "Squish"
 msgstr "Sıkışma"
 
-#: src/prefs/applicationInteractionGroup.js:69
+#: src/prefs/applicationInteractionGroup.js:71
 msgid "Jelly"
 msgstr "Jöle"
 
-#: src/prefs/applicationInteractionGroup.js:73
+#: src/prefs/applicationInteractionGroup.js:75
 msgid "Spin"
 msgstr "Dönme"
 
-#: src/prefs/applicationInteractionGroup.js:77
+#: src/prefs/applicationInteractionGroup.js:79
 msgid "3D Spin"
 msgstr "3B Dönme"
 
-#: src/prefs/applicationInteractionGroup.js:81
+#: src/prefs/applicationInteractionGroup.js:83
 msgid "Horizontal Flip"
 msgstr "Yatay Çevirme"
 
-#: src/prefs/applicationInteractionGroup.js:85
+#: src/prefs/applicationInteractionGroup.js:87
 msgid "Roll"
 msgstr "Yuvarlanma"
 
-#: src/prefs/applicationInteractionGroup.js:89
+#: src/prefs/applicationInteractionGroup.js:91
 msgid "Zoom Out & Fade"
 msgstr "Uzaklaş ve Soluklaş"
 
-#: src/prefs/applicationInteractionGroup.js:93
+#: src/prefs/applicationInteractionGroup.js:95
 #: src/prefs/windowAttentionDialog.js:114
 msgid "Squeeze"
 msgstr "Sıkma"
 
-#: src/prefs/applicationInteractionGroup.js:97
+#: src/prefs/applicationInteractionGroup.js:99
 #: src/prefs/windowAttentionDialog.js:92
 msgid "Glow"
 msgstr "Parlama"
 
-#: src/prefs/applicationInteractionGroup.js:101
+#: src/prefs/applicationInteractionGroup.js:103
 msgid "Dim"
 msgstr "Karartma"
 
-#: src/prefs/applicationInteractionGroup.js:105
+#: src/prefs/applicationInteractionGroup.js:107
 msgid "Tada"
 msgstr "Tada"
 
-#: src/prefs/applicationInteractionGroup.js:109
+#: src/prefs/applicationInteractionGroup.js:111
 msgid "Swing"
 msgstr "Sallanma"
 
-#: src/prefs/applicationInteractionGroup.js:113
+#: src/prefs/applicationInteractionGroup.js:115
 #: src/prefs/windowAttentionDialog.js:115
 msgid "Shake"
 msgstr "Titreme"
 
-#: src/prefs/applicationInteractionGroup.js:117
+#: src/prefs/applicationInteractionGroup.js:119
 msgid "Nudge Up"
 msgstr "Yukarı İt"
 
-#: src/prefs/applicationInteractionGroup.js:121
+#: src/prefs/applicationInteractionGroup.js:123
 msgid "Nudge Down"
 msgstr "Aşağı İt"
 
-#: src/prefs/applicationInteractionGroup.js:125
+#: src/prefs/applicationInteractionGroup.js:127
 msgid "Nudge Left"
 msgstr "Sola İt"
 
-#: src/prefs/applicationInteractionGroup.js:129
+#: src/prefs/applicationInteractionGroup.js:131
 msgid "Nudge Right"
 msgstr "Sağa İt"
 
-#: src/prefs/applicationInteractionGroup.js:133
+#: src/prefs/applicationInteractionGroup.js:135
 msgid "Pulse Larger"
 msgstr "Daha Büyük Nabız"
 
-#: src/prefs/applicationInteractionGroup.js:137
+#: src/prefs/applicationInteractionGroup.js:139
 msgid "Pulse Smaller"
 msgstr "Daha Küçük Nabız"
 
-#: src/prefs/applicationInteractionGroup.js:151
+#: src/prefs/applicationInteractionGroup.js:153
 msgid "Clicking"
 msgstr "Tıklama"
 
-#: src/prefs/applicationInteractionGroup.js:152
+#: src/prefs/applicationInteractionGroup.js:154
 msgid "Choose what happens when an application icon is clicked"
 msgstr "Bir uygulama simgesine tıklandığında ne olacağını seç"
 
-#: src/prefs/applicationInteractionGroup.js:155
+#: src/prefs/applicationInteractionGroup.js:157
 msgid "Scrolling"
 msgstr "Kaydırma"
 
-#: src/prefs/applicationInteractionGroup.js:156
-#: src/prefs/applicationInteractionGroup.js:244
+#: src/prefs/applicationInteractionGroup.js:158
+#: src/prefs/applicationInteractionGroup.js:246
 msgid "Choose what happens when scrolling over an application icon"
 msgstr "Bir uygulama simgesi üzerinde kaydırıldığında ne olacağını seç"
 
-#: src/prefs/applicationInteractionGroup.js:159
+#: src/prefs/applicationInteractionGroup.js:161
 msgid "Hovering"
 msgstr "Üzerine Gelme"
 
-#: src/prefs/applicationInteractionGroup.js:160
+#: src/prefs/applicationInteractionGroup.js:162
 msgid "Choose what happens when the pointer rests on an application icon"
 msgstr "İşaretçi bir uygulama simgesinin üzerinde durduğunda ne olacağını seç"
 
-#: src/prefs/applicationInteractionGroup.js:163
+#: src/prefs/applicationInteractionGroup.js:165
 msgid "Context Menu"
 msgstr "Bağlam Menüsü"
 
-#: src/prefs/applicationInteractionGroup.js:164
+#: src/prefs/applicationInteractionGroup.js:166
 msgid "Choose what appears when an application icon is right-clicked"
 msgstr "Bir uygulama simgesine sağ tıklandığında ne görüneceğini seç"
 
-#: src/prefs/applicationInteractionGroup.js:167
+#: src/prefs/applicationInteractionGroup.js:169
 msgid "Application Animations"
 msgstr "Uygulama Animasyonları"
 
-#: src/prefs/applicationInteractionGroup.js:168
+#: src/prefs/applicationInteractionGroup.js:170
 msgid "Choose how application icons animate when clicked or hovered"
 msgstr ""
 "Uygulama simgelerinin tıklanınca veya üzerine gelinince nasıl "
 "canlandırılacağını seç"
 
-#: src/prefs/applicationInteractionGroup.js:185
+#: src/prefs/applicationInteractionGroup.js:187
 msgid "Click Action"
 msgstr "Tıklama Eylemi"
 
-#: src/prefs/applicationInteractionGroup.js:186
+#: src/prefs/applicationInteractionGroup.js:188
 msgid "Choose what happens when a running application is clicked"
 msgstr "Çalışan bir uygulamaya tıklandığında ne olacağını seç"
 
-#: src/prefs/applicationInteractionGroup.js:200
+#: src/prefs/applicationInteractionGroup.js:202
 msgid "Grouped Application Click Action"
 msgstr "Gruplanmış Uygulama Tıklama Eylemi"
 
-#: src/prefs/applicationInteractionGroup.js:206
+#: src/prefs/applicationInteractionGroup.js:208
 msgid "Window Click Actions"
 msgstr "Pencere Tıklama Eylemleri"
 
-#: src/prefs/applicationInteractionGroup.js:207
+#: src/prefs/applicationInteractionGroup.js:209
 msgid "Configure modifier-click and middle-click actions"
 msgstr "Değiştirici tuş ve orta tıklama eylemlerini yapılandır"
 
-#: src/prefs/applicationInteractionGroup.js:218
+#: src/prefs/applicationInteractionGroup.js:220
 msgid "Click Animation"
 msgstr "Tıklama Animasyonu"
 
-#: src/prefs/applicationInteractionGroup.js:219
+#: src/prefs/applicationInteractionGroup.js:221
 msgid "Choose the animation shown when an application is clicked"
 msgstr "Bir uygulamaya tıklandığında gösterilen animasyonu seç"
 
-#: src/prefs/applicationInteractionGroup.js:227
+#: src/prefs/applicationInteractionGroup.js:229
 #: src/prefs/panelPreferenceRows.js:175
 msgid "Switch Workspace"
 msgstr "Çalışma Alanını Değiştir"
 
-#: src/prefs/applicationInteractionGroup.js:231
+#: src/prefs/applicationInteractionGroup.js:233
 #: src/prefs/panelPreferenceRows.js:179
 msgid "Cycle Windows"
 msgstr "Pencereler Arasında Geçiş Yap"
 
-#: src/prefs/applicationInteractionGroup.js:235
-#: src/prefs/applicationInteractionGroup.js:355
+#: src/prefs/applicationInteractionGroup.js:237
+#: src/prefs/applicationInteractionGroup.js:357
 #: src/prefs/panelPreferenceRows.js:187
 msgid "Do Nothing"
 msgstr "Hiçbir Şey Yapma"
 
-#: src/prefs/applicationInteractionGroup.js:243
+#: src/prefs/applicationInteractionGroup.js:245
 msgid "Scroll App/Icon Action"
 msgstr "Uygulama/Simge Kaydırma Eylemi"
 
-#: src/prefs/applicationInteractionGroup.js:262
+#: src/prefs/applicationInteractionGroup.js:264
 #: src/prefs/panelPreferenceRows.js:150
 msgid "Scroll Delay"
 msgstr "Kaydırma Gecikmesi"
 
-#: src/prefs/applicationInteractionGroup.js:263
+#: src/prefs/applicationInteractionGroup.js:265
 msgid "Minimum delay between app icon scrolls in milliseconds"
 msgstr "Uygulama simgesi kaydırmaları arasındaki minimum gecikme (milisaniye)"
 
-#: src/prefs/applicationInteractionGroup.js:280
-#: src/prefs/applicationInteractionGroup.js:326
+#: src/prefs/applicationInteractionGroup.js:282
+#: src/prefs/applicationInteractionGroup.js:328
 msgid "Follow Taskbar Scroll Delay"
 msgstr "Görev Çubuğu Kaydırma Gecikmesini İzle"
 
-#: src/prefs/applicationInteractionGroup.js:297
+#: src/prefs/applicationInteractionGroup.js:299
 msgid "Configure Scroll Delay"
 msgstr "Kaydırma Gecikmesini Yapılandır"
 
-#: src/prefs/applicationInteractionGroup.js:325
+#: src/prefs/applicationInteractionGroup.js:327
 msgid "Follow Dock Scroll Delay"
 msgstr "Dock Kaydırma Gecikmesini İzle"
 
-#: src/prefs/applicationInteractionGroup.js:340
+#: src/prefs/applicationInteractionGroup.js:342
 msgid "Application Hover Action"
 msgstr "Uygulama Üzerine Gelme Eylemi"
 
-#: src/prefs/applicationInteractionGroup.js:342
+#: src/prefs/applicationInteractionGroup.js:344
 msgid "Choose what happens when hovering over an application icon"
 msgstr "Bir uygulama simgesinin üzerine gelindiğinde ne olacağını seç"
 
-#: src/prefs/applicationInteractionGroup.js:347
+#: src/prefs/applicationInteractionGroup.js:349
 msgid "Show Previews"
 msgstr "Önizlemeleri Göster"
 
-#: src/prefs/applicationInteractionGroup.js:351
+#: src/prefs/applicationInteractionGroup.js:353
 msgid "Show Tooltip"
 msgstr "İpucunu Göster"
 
-#: src/prefs/applicationInteractionGroup.js:364
+#: src/prefs/applicationInteractionGroup.js:365
+msgid "Tooltip Style"
+msgstr "İpucu Stili"
+
+#: src/prefs/applicationInteractionGroup.js:366
+msgid "The look of the tooltips of the icons and of the Start Menu"
+msgstr "Simgelerin ve Başlat Menüsünün ipuçlarının görünümü"
+
+#: src/prefs/applicationInteractionGroup.js:370
 msgid "Window Management"
 msgstr "Pencere Yönetimi"
 
-#: src/prefs/applicationInteractionGroup.js:365
+#: src/prefs/applicationInteractionGroup.js:371
 msgid "Show always on top, sticky and workspace actions"
 msgstr "Her zaman üstte, sabitleme ve çalışma alanı eylemlerini göster"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:376
 msgid "Show an action that force-stops the application"
 msgstr "Uygulamayı zorla durduran bir eylem göster"
 
-#: src/prefs/applicationInteractionGroup.js:374
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "App Details"
 msgstr "Uygulama Ayrıntıları"
 
-#: src/prefs/applicationInteractionGroup.js:375
+#: src/prefs/applicationInteractionGroup.js:381
 msgid "Show the link to the application in Software"
 msgstr "Yazılımlar içindeki uygulama bağlantısını göster"
 
-#: src/prefs/applicationInteractionGroup.js:397
+#: src/prefs/applicationInteractionGroup.js:403
 msgid "Simple"
 msgstr "Basit"
 
-#: src/prefs/applicationInteractionGroup.js:401
+#: src/prefs/applicationInteractionGroup.js:407
 msgid "Ripple"
 msgstr "Dalgalanma"
 
-#: src/prefs/applicationInteractionGroup.js:405
+#: src/prefs/applicationInteractionGroup.js:411
 msgid "Magnify"
 msgstr "Büyütme"
 
-#: src/prefs/applicationInteractionGroup.js:413
+#: src/prefs/applicationInteractionGroup.js:419
 msgid "Hover Animation Type"
 msgstr "Üzerine Gelme Animasyonu Türü"
 
-#: src/prefs/applicationInteractionGroup.js:415
+#: src/prefs/applicationInteractionGroup.js:421
 msgid "Choose the animation style for application icon hover"
 msgstr "Uygulama simgesi üzerine gelme animasyon stilini seç"
 
-#: src/prefs/applicationInteractionGroup.js:431
+#: src/prefs/applicationInteractionGroup.js:437
 msgid "Window Effects"
 msgstr "Pencere Efektleri"
 
-#: src/prefs/applicationInteractionGroup.js:432
+#: src/prefs/applicationInteractionGroup.js:438
 msgid "Choose the animation used when windows are minimized or restored"
 msgstr ""
 "Pencereler küçültüldüğünde veya geri yüklendiğinde kullanılan animasyonu seç"
 
-#: src/prefs/applicationInteractionGroup.js:440
+#: src/prefs/applicationInteractionGroup.js:446
 msgid "Window Minimize Effect"
 msgstr "Pencere Küçültme Efekti"
 
-#: src/prefs/applicationInteractionGroup.js:442
+#: src/prefs/applicationInteractionGroup.js:448
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr ""
 "Bir pencere küçültüldüğünde veya geri yüklendiğinde gösterilen efekti seç"
 
-#: src/prefs/applicationInteractionGroup.js:447
+#: src/prefs/applicationInteractionGroup.js:453
 msgid "GNOME Default"
 msgstr "GNOME Varsayılanı"
 
-#: src/prefs/applicationInteractionGroup.js:451
+#: src/prefs/applicationInteractionGroup.js:457
 msgid "Magic Lamp"
 msgstr "Sihirli Lamba"
 
@@ -4636,7 +4644,7 @@ msgid "Quick Settings, volume, network, and power"
 msgstr "Hızlı Ayarlar, ses, ağ ve güç"
 
 #: src/prefs/panelItemsPage.js:368 src/prefs/showDesktopButtonDialog.js:39
-#: src/prefs/taskbarBehaviorGroup.js:235 src/shared/stylePlaces.js:293
+#: src/prefs/taskbarBehaviorGroup.js:235 src/shared/stylePlaces.js:294
 msgid "Show Desktop Button"
 msgstr "Masaüstünü Göster Düğmesi"
 
@@ -4889,7 +4897,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Kaydırma eylemleri, menüler, bildirimler ve birden fazla monitör"
 
 #: src/prefs/panelSettingsHubs.js:92 src/prefs/windowAttentionDialog.js:28
-#: src/prefs/windowAttentionDialog.js:39 src/shared/stylePlaces.js:292
+#: src/prefs/windowAttentionDialog.js:39 src/shared/stylePlaces.js:293
 msgid "Window Attention"
 msgstr "Pencere Dikkat İstekleri"
 
@@ -7296,19 +7304,19 @@ msgstr "Üzerine Gelince Vurgu"
 msgid "Clear"
 msgstr "Temizle"
 
-#: src/shared/builtinStyleSets.js:144
+#: src/shared/builtinStyleSets.js:145
 msgid "Default Light"
 msgstr "Varsayılan Açık"
 
-#: src/shared/builtinStyleSets.js:145
+#: src/shared/builtinStyleSets.js:146
 msgid "Default Dark"
 msgstr "Varsayılan Koyu"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Midnight Glass"
 msgstr "Gece Yarısı Camı"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Noon Glass"
 msgstr "Öğle Camı"
 
@@ -7348,95 +7356,99 @@ msgstr "Tepsi simgesi menüsü"
 msgid "Window Preview Box"
 msgstr "Pencere Önizleme Kutusu"
 
-#: src/shared/stylePlaces.js:252
+#: src/shared/stylePlaces.js:235
+msgid "Tooltips"
+msgstr "İpuçları"
+
+#: src/shared/stylePlaces.js:253
 msgid "Application Icon Hover Highlight"
 msgstr "Uygulama simgesi vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:252
+#: src/shared/stylePlaces.js:253
 msgid "Application Icon Pressed Highlight"
 msgstr "Uygulama simgesi vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:253
+#: src/shared/stylePlaces.js:254
 msgid "Default Panel Application Icon Hover Highlight"
 msgstr "Varsayılan Panel Uygulama Simgesi Vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:254
+#: src/shared/stylePlaces.js:255
 msgid "Default Panel Application Icon Pressed Highlight"
 msgstr "Varsayılan Panel Uygulama Simgesi Vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:255
+#: src/shared/stylePlaces.js:256
 msgid "Folder Popup Icon Hover Highlight"
 msgstr "Klasör Açılır Penceresinde Simge Vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:256
+#: src/shared/stylePlaces.js:257
 msgid "Folder Popup Icon Pressed Highlight"
 msgstr "Klasör Açılır Penceresinde Simge Vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:257
+#: src/shared/stylePlaces.js:258
 msgid "Start Button Hover Highlight"
 msgstr "Başlat düğmesi vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:257
+#: src/shared/stylePlaces.js:258
 msgid "Start Button Pressed Highlight"
 msgstr "Başlat düğmesi vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:258
+#: src/shared/stylePlaces.js:259
 msgid "Clock Hover Highlight"
 msgstr "Saat vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:258
+#: src/shared/stylePlaces.js:259
 msgid "Clock Pressed Highlight"
 msgstr "Saat vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:259
+#: src/shared/stylePlaces.js:260
 msgid "System Menu Hover Highlight"
 msgstr "Sistem menüsü vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:259
+#: src/shared/stylePlaces.js:260
 msgid "System Menu Pressed Highlight"
 msgstr "Sistem menüsü vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:260
+#: src/shared/stylePlaces.js:261
 msgid "Tray Icon Arrow Hover Highlight"
 msgstr "Tepsi simgesi oku vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:260
+#: src/shared/stylePlaces.js:261
 msgid "Tray Icon Arrow Pressed Highlight"
 msgstr "Tepsi simgesi oku vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:261
+#: src/shared/stylePlaces.js:262
 msgid "Folder Menu Hover Highlight"
 msgstr "Klasör menüsü vurgusu (üzerine gelindiğinde)"
 
-#: src/shared/stylePlaces.js:261
+#: src/shared/stylePlaces.js:262
 msgid "Folder Menu Pressed Highlight"
 msgstr "Klasör menüsü vurgusu (basıldığında)"
 
-#: src/shared/stylePlaces.js:279
+#: src/shared/stylePlaces.js:280
 msgid "Taskbar While a Window Touches It"
 msgstr "Bir Pencere Değerken Görev Çubuğu"
 
-#: src/shared/stylePlaces.js:282
+#: src/shared/stylePlaces.js:283
 msgid "Dock While a Window Touches It"
 msgstr "Bir Pencere Değerken Dock"
 
-#: src/shared/stylePlaces.js:284
+#: src/shared/stylePlaces.js:285
 msgid "Application Icon Highlight"
 msgstr "Uygulama simgesi vurgusu"
 
-#: src/shared/stylePlaces.js:286
+#: src/shared/stylePlaces.js:287
 msgid "Default Panel Application Icon Highlight"
 msgstr "Varsayılan Panel Uygulama Simgesi Vurgusu"
 
-#: src/shared/stylePlaces.js:290
+#: src/shared/stylePlaces.js:291
 msgid "Default Panel Application Labels"
 msgstr "Varsayılan panel uygulama etiketleri"
 
-#: src/shared/stylePlaces.js:295
+#: src/shared/stylePlaces.js:296
 msgid "Window Preview Highlight"
 msgstr "Pencere önizleme vurgusu"
 
-#: src/shared/stylePlaces.js:305
+#: src/shared/stylePlaces.js:306
 msgid "Other Menus and Popups"
 msgstr "Diğer Menüler ve Açılır Pencereler"
 
@@ -7513,37 +7525,37 @@ msgstr "Tümü"
 msgid "Folder"
 msgstr "Klasör"
 
-#: src/startMenu/startMenuController.js:170
+#: src/startMenu/startMenuController.js:173
 msgid "Remove folder"
 msgstr "Klasörü kaldır"
 
-#: src/startMenu/startMenuController.js:171
+#: src/startMenu/startMenuController.js:174
 msgid "Open All"
 msgstr "Tümünü Aç"
 
-#: src/startMenu/startMenuController.js:523
+#: src/startMenu/startMenuController.js:526
 msgid "Search"
 msgstr "Ara"
 
-#: src/startMenu/startMenuController.js:893
-#: src/startMenu/startMenuController.js:1001
+#: src/startMenu/startMenuController.js:896
+#: src/startMenu/startMenuController.js:1004
 msgid "Pinned"
 msgstr "Sabitlenmiş"
 
-#: src/startMenu/startMenuController.js:898
-#: src/startMenu/startMenuController.js:1096
+#: src/startMenu/startMenuController.js:901
+#: src/startMenu/startMenuController.js:1099
 msgid "All apps"
 msgstr "Tüm uygulamalar"
 
-#: src/startMenu/startMenuController.js:912
+#: src/startMenu/startMenuController.js:915
 msgid "Back"
 msgstr "Geri"
 
-#: src/startMenu/startMenuController.js:1139
+#: src/startMenu/startMenuController.js:1142
 msgid "Search results"
 msgstr "Arama sonuçları"
 
-#: src/startMenu/startMenuController.js:1165
+#: src/startMenu/startMenuController.js:1168
 msgid "No results found"
 msgstr "Sonuç bulunamadı"
 

@@ -9,6 +9,7 @@ export const POPUP_STYLE_SCOPES = Object.freeze({
     folderMenu: 'folder-menu',
     startMenu: 'start-menu',
     preview: 'window-preview',
+    tooltip: 'tooltip',
 });
 
 // Popups of GNOME Shell itself, which keep the system look unless they have a

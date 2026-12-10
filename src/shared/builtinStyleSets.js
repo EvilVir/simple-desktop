@@ -127,6 +127,7 @@ function glassSet(name, {surface, text, theme}) {
         folderPopupPopup: 'popup',
         trayPopup: 'popup',
         previewPopup: 'popup',
+        tooltipPopup: 'popup',
         folderIcon: 'clear',
     };
     if (text) {

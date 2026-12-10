@@ -8,12 +8,16 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {tooltipStyle} from '../panel/tooltipStyle.js';
+
 const TOOLTIP_DELAY = 500;
 const TOOLTIP_SHOW_TIME = 120;
 const TOOLTIP_HIDE_TIME = 100;
 
 export class StartMenuTooltipController {
-    constructor() {
+    constructor({settings, usesLightTheme}) {
+        this._settings = settings;
+        this._usesLightTheme = usesLightTheme;
         this._timeoutId = 0;
         this._source = null;
         this.actor = new St.Label({
@@ -102,6 +106,8 @@ export class StartMenuTooltipController {
         this.hide(true);
         this.actor.destroy();
         this.actor = null;
+        this._settings = null;
+        this._usesLightTheme = null;
     }
 
     _queue(
@@ -164,6 +170,7 @@ export class StartMenuTooltipController {
         } else {
             this.actor.text = description;
         }
+        this.actor.set_style(tooltipStyle(this._settings, this._usesLightTheme()));
         this.actor.opacity = 0;
         this.actor.show();
 
