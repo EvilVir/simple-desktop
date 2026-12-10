@@ -20,7 +20,6 @@ import {
 export function addDockItemsPage({
     page,
     settings,
-    themedSettings,
     connectSettings,
     panelPositions,
 }) {
@@ -56,7 +55,7 @@ export function addDockItemsPage({
     };
 
     const startButtonOptionsButton =
-        createStartButtonOptionsButton(themedSettings, {dock: true});
+        createStartButtonOptionsButton(settings, {dock: true});
     const definitions = new Map([
         ['start-button', {
             key: 'start-button-position',

@@ -20,7 +20,6 @@ import {
     openPopupMenu,
 } from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
-import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 
@@ -34,6 +33,19 @@ const XP_POPUP_OFFSET_CLASS = 'simple-taskbar-xp-popup-offset';
 const TRAY_INDICATOR_STYLE =
     '-natural-hpadding: 0px; -minimum-hpadding: 0px;';
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
+
+// The icons an indicator shows in the panel.
+function trayIcons(actor) {
+    const icons = [];
+    const walk = child => {
+        if (child instanceof St.Icon)
+            icons.push(child);
+        else
+            child.get_children().forEach(walk);
+    };
+    walk(actor);
+    return icons;
+}
 
 export class TrayOverflowController {
     constructor(settings) {
@@ -87,7 +99,7 @@ export class TrayOverflowController {
         this._styler = new MenuPopupStyler({
             settings: this._settings,
             menu: this._menu,
-            scope: POPUP_STYLE_SCOPES.tray,
+            elementId: 'trayMenu',
             isLight: shellMenusUseLightTheme,
             getMonitorIndex: () => Main.layoutManager.findIndexForActor(this._button),
         });
@@ -130,6 +142,8 @@ export class TrayOverflowController {
         this._button.connectObject('destroy', () => this._onActorDestroyed(), this);
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
+            'changed::tray-overflow-icon-size', () => this._syncIconLayout(),
+            'changed::tray-overflow-icon-padding', () => this._syncIconLayout(),
             'changed::windows-xp-theme-enabled',
             () => this._syncPanelPosition(),
             this
@@ -759,6 +773,7 @@ export class TrayOverflowController {
             origin,
             cell,
             originalStyle: indicator.get_style() ?? '',
+            iconSizes: new Map(),
             clickCount: 0,
             lastClickTime: -1,
             lastClickX: -1,
@@ -807,6 +822,37 @@ export class TrayOverflowController {
             this
         );
         this._applyTrayIndicatorStyle(entry);
+        this._applyIconLayout(entry);
+    }
+
+    _syncIconLayout() {
+        for (const entry of this._stashed.values())
+            this._applyIconLayout(entry);
+        this._queueRelayout();
+    }
+
+    // The icon size and the padding around each icon in the popup. A size of
+    // 0 keeps the size the indicator gives its icons; the size each icon had
+    // is restored when the indicator goes back to the panel.
+    _applyIconLayout(entry) {
+        const padding = this._settings.get_int('tray-overflow-icon-padding');
+        entry.cell.set_style(`padding: ${padding}px;`);
+        const size = this._settings.get_int('tray-overflow-icon-size');
+        for (const icon of trayIcons(entry.indicator)) {
+            if (!entry.iconSizes.has(icon)) {
+                entry.iconSizes.set(icon, icon.icon_size);
+                icon.connectObject('destroy', () => entry.iconSizes.delete(icon), entry);
+            }
+            icon.icon_size = size > 0 ? size : entry.iconSizes.get(icon);
+        }
+    }
+
+    _restoreIconSizes(entry) {
+        for (const [icon, size] of entry.iconSizes) {
+            icon.disconnectObject(entry);
+            icon.icon_size = size;
+        }
+        entry.iconSizes.clear();
     }
 
     _forget(role) {
@@ -832,6 +878,7 @@ export class TrayOverflowController {
         indicator.menu.disconnectObject(this);
         closePopupMenu(indicator.menu, false);
         indicator.set_style(entry.originalStyle || null);
+        this._restoreIconSizes(entry);
         indicator.queue_relayout();
 
         const container = indicator.container;

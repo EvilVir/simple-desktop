@@ -175,14 +175,6 @@
       <default>true</default>
       <summary>Highlight hovering application icons</summary>
     </key>
-    <key name="classic-highlight-appicon-hover-background-color" type="s">
-      <default>'rgba(238, 238, 236, 0.1)'</default>
-      <summary>Hover highlight color</summary>
-    </key>
-    <key name="classic-highlight-appicon-pressed-background-color" type="s">
-      <default>'rgba(238, 238, 236, 0.18)'</default>
-      <summary>Pressed highlight color</summary>
-    </key>
     <key name="classic-highlight-appicon-hover-border-radius" type="i">
       <range min="0" max="10"/>
       <default>8</default>
@@ -191,47 +183,6 @@
     <key name="classic-focus-highlight" type="b">
       <default>true</default>
       <summary>Highlight the focused application</summary>
-    </key>
-    <key name="classic-focus-highlight-dominant" type="b">
-      <default>false</default>
-      <summary>Use the focused application's dominant icon color</summary>
-    </key>
-    <key name="classic-focus-highlight-color" type="s">
-      <default>'#EEEEEE'</default>
-      <summary>Focused application highlight color</summary>
-    </key>
-    <key name="glass-highlight-hover-color" type="s">
-      <default>'rgba(255, 255, 255, 0.16)'</default>
-      <summary>Hover highlight color for the glass style</summary>
-    </key>
-    <key name="glass-highlight-pressed-color" type="s">
-      <default>'rgba(255, 255, 255, 0.16)'</default>
-      <summary>Pressed highlight color for the glass style</summary>
-    </key>
-    <key name="glass-highlight-focus-color" type="s">
-      <default>'rgba(255, 255, 255, 0.28)'</default>
-      <summary>Focused application highlight color for the glass style</summary>
-    </key>
-    <key name="classic-highlight-appicon-hover-opacity" type="i">
-      <range min="5" max="400"/>
-      <default>100</default>
-      <summary>Hover highlight strength</summary>
-    </key>
-    <key name="classic-highlight-appicon-pressed-opacity" type="i">
-      <range min="5" max="400"/>
-      <default>100</default>
-      <summary>Pressed highlight strength</summary>
-    </key>
-    <key name="classic-focus-highlight-opacity" type="i">
-      <range min="1" max="100"/>
-      <default>25</default>
-      <summary>Focused application highlight opacity</summary>
-    </key>
-    <key name="glass-focus-highlight-opacity" type="i">
-      <range min="5" max="400"/>
-      <default>100</default>
-      <summary>Glass focus highlight strength</summary>
-      <description>Percentage of the normal Glass focus highlight strength</description>
     </key>
     <key name="animate-appicon-hover-animation-type" type="s">
       <choices>
@@ -296,97 +247,10 @@
       <summary>Notification badge position</summary>
       <description>Corner or edge centre of the application icon where the notification badge is shown</description>
     </key>
-    <key name="notification-badge-color" type="s">
-      <default>'#e01b24'</default>
-      <summary>Notification badge background color</summary>
-      <description>Color of the notification badge background</description>
-    </key>
-    <key name="notification-badge-gradient-enabled" type="b">
-      <default>false</default>
-      <summary>Use a notification badge gradient</summary>
-      <description>Blend the badge background color with a second color</description>
-    </key>
-    <key name="notification-badge-gradient-color" type="s">
-      <default>'#a51d2d'</default>
-      <summary>Notification badge gradient color</summary>
-      <description>Second color of the notification badge background gradient</description>
-    </key>
-    <key name="notification-badge-gradient-direction" type="s">
-      <choices>
-        <choice value="vertical"/>
-        <choice value="horizontal"/>
-      </choices>
-      <default>'vertical'</default>
-      <summary>Notification badge gradient direction</summary>
-      <description>Direction of the notification badge background gradient</description>
-    </key>
-    <key name="notification-badge-transparency" type="i">
-      <range min="0" max="100"/>
-      <default>0</default>
-      <summary>Notification badge transparency</summary>
-      <description>Percentage of transparency of the notification badge background</description>
-    </key>
-    <key name="notification-badge-blur-enabled" type="b">
-      <default>false</default>
-      <summary>Blur behind notification badges</summary>
-      <description>Blur the area behind a translucent notification badge</description>
-    </key>
-    <key name="notification-badge-blur-radius" type="i">
-      <range min="1" max="100"/>
-      <default>12</default>
-      <summary>Notification badge blur radius</summary>
-      <description>Radius of the notification badge background blur in pixels</description>
-    </key>
-    <key name="notification-badge-border-enabled" type="b">
-      <default>false</default>
-      <summary>Show notification badge borders</summary>
-      <description>Draw a border around notification badges</description>
-    </key>
-    <key name="notification-badge-border-color" type="s">
-      <default>'rgb(255,255,255)'</default>
-      <summary>Notification badge border color</summary>
-      <description>Color of the border around notification badges</description>
-    </key>
-    <key name="notification-badge-text-color" type="s">
-      <default>'#ffffff'</default>
-      <summary>Notification badge text color</summary>
-      <description>Color of the notification count</description>
-    </key>
-    <key name="notification-badge-custom-font-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom notification badge font</summary>
-      <description>Choose the font family and face of the notification count</description>
-    </key>
-    <key name="notification-badge-font" type="s">
-      <default>'Sans Bold'</default>
-      <summary>Notification badge font</summary>
-      <description>Pango font description for the notification count</description>
-    </key>
-    <key name="notification-badge-custom-font-size-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom notification badge font size</summary>
-      <description>Choose the base font size of the notification count</description>
-    </key>
-    <key name="notification-badge-font-size" type="i">
-      <range min="5" max="32"/>
-      <default>11</default>
-      <summary>Notification badge font size</summary>
-      <description>Notification count font size in pixels at 100% badge size</description>
-    </key>
     <key name="show-progress-bars" type="b">
       <default>false</default>
       <summary>Show progress bars</summary>
       <description>Show operation progress on application icons for applications that report it</description>
-    </key>
-    <key name="progress-bar-follow-indicator-colors" type="b">
-      <default>true</default>
-      <summary>Progress bars follow running indicator colors</summary>
-      <description>Use the running indicator color settings for the progress bar fill</description>
-    </key>
-    <key name="progress-bar-color" type="s">
-      <default>'#3584e4'</default>
-      <summary>Progress bar color</summary>
-      <description>Custom fill color used when progress bars do not follow the running indicator colors</description>
     </key>
     <key name="progress-bar-automatic-thickness" type="b">
       <default>true</default>
@@ -409,11 +273,6 @@
       <summary>When a window wants attention</summary>
       <description>Show the GNOME notification, focus the window, or mark its taskbar icon</description>
     </key>
-    <key name="window-attention-highlight-enabled" type="b">
-      <default>true</default>
-      <summary>Mark icons of windows that want attention</summary>
-      <description>Draw a mark on the application icon until its window is focused</description>
-    </key>
     <key name="window-attention-highlight-effect" type="s">
       <choices>
         <choice value="none"/>
@@ -424,11 +283,6 @@
       <default>'none'</default>
       <summary>Window attention mark extra effect</summary>
       <description>Effect drawn on top of the attention mark</description>
-    </key>
-    <key name="window-attention-highlight-custom-color" type="b">
-      <default>false</default>
-      <summary>Use a custom window attention mark color</summary>
-      <description>Use the chosen color for the attention mark or its extra effect</description>
     </key>
     <key name="window-attention-highlight-color" type="s">
       <default>'#ff9800'</default>
@@ -538,38 +392,6 @@
       <default>3</default>
       <summary>Running indicator reserve size</summary>
     </key>
-    <key name="custom-indicator-colors-enabled" type="b">
-      <default>false</default>
-      <summary>Use custom running indicator colors</summary>
-    </key>
-    <key name="custom-indicator-colors-enabled-light" type="b">
-      <default>false</default>
-      <summary>Use custom running indicator colors in the light theme</summary>
-    </key>
-    <key name="match-icon-color" type="b">
-      <default>false</default>
-      <summary>Match the running indicator to the application icon color</summary>
-    </key>
-    <key name="focused-indicator-color" type="s">
-      <default>'#60aef7'</default>
-      <summary>Focused application indicator color</summary>
-    </key>
-    <key name="focused-indicator-color-light" type="s">
-      <default>'#2b82d0'</default>
-      <summary>Focused application indicator color in the light theme</summary>
-    </key>
-    <key name="unfocused-indicator-color" type="s">
-      <default>'#8d8d8d'</default>
-      <summary>Unfocused application indicator color</summary>
-    </key>
-    <key name="unfocused-indicator-color-light" type="s">
-      <default>'#555a60'</default>
-      <summary>Unfocused application indicator color in the light theme</summary>
-    </key>
-    <key name="transparency-enabled" type="b">
-      <default>true</default>
-      <summary>Enable taskbar transparency</summary>
-    </key>
     <key name="transparency-on-unmaximized" type="b">
       <default>false</default>
       <summary>Enable dynamic taskbar transparency</summary>
@@ -588,11 +410,6 @@
       <range min="0" max="200"/>
       <default>20</default>
       <summary>Dynamic taskbar transparency trigger distance</summary>
-    </key>
-    <key name="transparency-dynamic-level" type="i">
-      <range min="0" max="100"/>
-      <default>100</default>
-      <summary>Taskbar transparency without a matching window</summary>
     </key>
     <key name="transparency-dynamic-animation-time" type="i">
       <range min="0" max="2000"/>
@@ -714,22 +531,6 @@
       <default>false</default>
       <summary>Hide the Show Desktop button separator</summary>
       <description>Leave the Show Desktop button undrawn while it stays clickable and still highlights on hover</description>
-    </key>
-    <key name="show-desktop-button-custom-line-color-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom Show Desktop separator color</summary>
-    </key>
-    <key name="show-desktop-button-custom-line-color-enabled-light" type="b">
-      <default>false</default>
-      <summary>Use a custom Show Desktop separator color in the light theme</summary>
-    </key>
-    <key name="show-desktop-button-custom-line-color" type="s">
-      <default>'rgba(255,255,255,0.28)'</default>
-      <summary>Show Desktop separator color</summary>
-    </key>
-    <key name="show-desktop-button-custom-line-color-light" type="s">
-      <default>'rgba(0,0,0,0.26)'</default>
-      <summary>Show Desktop separator color in the light theme</summary>
     </key>
     <key name="windows-xp-show-desktop-position" type="i">
       <default>0</default>
@@ -1641,10 +1442,6 @@
       <default>true</default>
       <summary>Use the panel's effective light or dark theme for the Eleven-style Start Menu</summary>
     </key>
-    <key name="start-menu-follow-panel-transparency" type="b">
-      <default>false</default>
-      <summary>Use the panel's configured transparency for the Eleven-style Start Menu</summary>
-    </key>
     <key name="start-menu-monitor-centered" type="b">
       <default>true</default>
       <summary>Center the Eleven-style Start Menu on the monitor</summary>
@@ -1894,11 +1691,6 @@
       <default>true</default>
       <summary>Keep the folder icon highlighted while its popup is open</summary>
     </key>
-    <key name="themed-values-migrated" type="b">
-      <default>false</default>
-      <summary>Whether the light theme values were set up from earlier settings</summary>
-      <description>Internal flag set by the one-time migration that copies customised settings into their light theme keys</description>
-    </key>
     <key name="target-prefs-page" type="s">
       <default>''</default>
       <summary>Preferences page to display when opening settings</summary>
@@ -1965,6 +1757,26 @@
       <summary>Hidden Quick Settings status icons</summary>
       <description>Privacy icons and the battery are never hidden</description>
     </key>
+    <key name="tray-overflow-icon-size" type="i">
+      <range min="0" max="64"/>
+      <default>0</default>
+      <summary>Size of the icons in the tray icon arrow menu, 0 for the panel size</summary>
+    </key>
+    <key name="tray-overflow-icon-padding" type="i">
+      <range min="0" max="24"/>
+      <default>2</default>
+      <summary>Padding around each icon in the tray icon arrow menu</summary>
+    </key>
+    <key name="window-attention-effect-color-source" type="s">
+      <choices>
+        <choice value="indicator"/>
+        <choice value="custom"/>
+        <choice value="dominant"/>
+        <choice value="accent"/>
+      </choices>
+      <default>'indicator'</default>
+      <summary>Colour of the extra effect of the window attention mark</summary>
+    </key>
     <key name="tray-overflow-position" type="s">
       <choices>
         <choice value="left"/>
@@ -1990,106 +1802,120 @@
     </key>
     <child name="dock" schema="org.gnome.shell.extensions.simple-taskbar.dock"/>
     <child name="default-panel" schema="org.gnome.shell.extensions.simple-taskbar.default-panel"/>
-  </schema>
-  <!-- Holds the style being edited in the preferences, in memory only. -->
-  <schema id="org.gnome.shell.extensions.simple-taskbar.style-editor">
-    <key name="background-enabled" type="b">
+      <key name="custom-indicator-colors-enabled" type="b">
       <default>false</default>
+      <summary>Use custom running indicator colors</summary>
     </key>
-    <key name="background" type="s">
-      <default>'rgb(36,36,40)'</default>
-    </key>
-    <key name="gradient-enabled" type="b">
+    <key name="custom-indicator-colors-enabled-light" type="b">
       <default>false</default>
+      <summary>Use custom running indicator colors in the light theme</summary>
     </key>
-    <key name="gradient" type="s">
-      <default>'rgb(51,51,51)'</default>
+    <key name="match-icon-color" type="b">
+      <default>false</default>
+      <summary>Match the running indicator to the application icon color</summary>
     </key>
-    <key name="direction" type="s">
+    <key name="focused-indicator-color" type="s">
+      <default>'#60aef7'</default>
+      <summary>Focused application indicator color</summary>
+    </key>
+    <key name="focused-indicator-color-light" type="s">
+      <default>'#2b82d0'</default>
+      <summary>Focused application indicator color in the light theme</summary>
+    </key>
+    <key name="unfocused-indicator-color" type="s">
+      <default>'#8d8d8d'</default>
+      <summary>Unfocused application indicator color</summary>
+    </key>
+    <key name="unfocused-indicator-color-light" type="s">
+      <default>'#555a60'</default>
+      <summary>Unfocused application indicator color in the light theme</summary>
+    </key>
+    <key name="progress-bar-follow-indicator-colors" type="b">
+      <default>true</default>
+      <summary>Progress bars follow running indicator colors</summary>
+      <description>Use the running indicator color settings for the progress bar fill</description>
+    </key>
+    <key name="progress-bar-color" type="s">
+      <default>'#3584e4'</default>
+      <summary>Progress bar color</summary>
+      <description>Custom fill color used when progress bars do not follow the running indicator colors</description>
+    </key>
+    <key name="notification-badge-color" type="s">
+      <default>'#e01b24'</default>
+      <summary>Notification badge background color</summary>
+      <description>Color of the notification badge background</description>
+    </key>
+    <key name="notification-badge-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a notification badge gradient</summary>
+      <description>Blend the badge background color with a second color</description>
+    </key>
+    <key name="notification-badge-gradient-color" type="s">
+      <default>'#a51d2d'</default>
+      <summary>Notification badge gradient color</summary>
+      <description>Second color of the notification badge background gradient</description>
+    </key>
+    <key name="notification-badge-gradient-direction" type="s">
       <choices>
         <choice value="vertical"/>
         <choice value="horizontal"/>
       </choices>
       <default>'vertical'</default>
+      <summary>Notification badge gradient direction</summary>
+      <description>Direction of the notification badge background gradient</description>
     </key>
-    <key name="transparency" type="i">
+    <key name="notification-badge-transparency" type="i">
       <range min="0" max="100"/>
       <default>0</default>
+      <summary>Notification badge transparency</summary>
+      <description>Percentage of transparency of the notification badge background</description>
     </key>
-    <key name="border-enabled" type="b">
+    <key name="notification-badge-blur-enabled" type="b">
       <default>false</default>
+      <summary>Blur behind notification badges</summary>
+      <description>Blur the area behind a translucent notification badge</description>
     </key>
-    <key name="border" type="s">
-      <default>'rgb(255,255,255)'</default>
-    </key>
-    <key name="border-transparency" type="i">
-      <range min="0" max="100"/>
-      <default>80</default>
-    </key>
-    <key name="text-enabled" type="b">
-      <default>false</default>
-    </key>
-    <key name="text" type="s">
-      <default>'rgb(255,255,255)'</default>
-    </key>
-    <key name="background-enabled-light" type="b">
-      <default>false</default>
-    </key>
-    <key name="background-light" type="s">
-      <default>'rgb(36,36,40)'</default>
-    </key>
-    <key name="gradient-enabled-light" type="b">
-      <default>false</default>
-    </key>
-    <key name="gradient-light" type="s">
-      <default>'rgb(51,51,51)'</default>
-    </key>
-    <key name="direction-light" type="s">
-      <choices>
-        <choice value="vertical"/>
-        <choice value="horizontal"/>
-      </choices>
-      <default>'vertical'</default>
-    </key>
-    <key name="transparency-light" type="i">
-      <range min="0" max="100"/>
-      <default>0</default>
-    </key>
-    <key name="border-enabled-light" type="b">
-      <default>false</default>
-    </key>
-    <key name="border-light" type="s">
-      <default>'rgb(255,255,255)'</default>
-    </key>
-    <key name="border-transparency-light" type="i">
-      <range min="0" max="100"/>
-      <default>80</default>
-    </key>
-    <key name="text-enabled-light" type="b">
-      <default>false</default>
-    </key>
-    <key name="text-light" type="s">
-      <default>'rgb(255,255,255)'</default>
-    </key>
-    <key name="blur-enabled" type="b">
-      <default>false</default>
-    </key>
-    <key name="blur-mode" type="s">
-      <choices>
-        <choice value="static"/>
-        <choice value="dynamic"/>
-      </choices>
-      <default>'static'</default>
-    </key>
-    <key name="blur-radius" type="i">
+    <key name="notification-badge-blur-radius" type="i">
       <range min="1" max="100"/>
-      <default>30</default>
+      <default>12</default>
+      <summary>Notification badge blur radius</summary>
+      <description>Radius of the notification badge background blur in pixels</description>
     </key>
-    <key name="font-enabled" type="b">
+    <key name="notification-badge-border-enabled" type="b">
       <default>false</default>
+      <summary>Show notification badge borders</summary>
+      <description>Draw a border around notification badges</description>
     </key>
-    <key name="font" type="s">
-      <default>'Cantarell 11'</default>
+    <key name="notification-badge-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Notification badge border color</summary>
+      <description>Color of the border around notification badges</description>
     </key>
-  </schema>
+    <key name="notification-badge-text-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>Notification badge text color</summary>
+      <description>Color of the notification count</description>
+    </key>
+    <key name="notification-badge-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font</summary>
+      <description>Choose the font family and face of the notification count</description>
+    </key>
+    <key name="notification-badge-font" type="s">
+      <default>'Sans Bold'</default>
+      <summary>Notification badge font</summary>
+      <description>Pango font description for the notification count</description>
+    </key>
+    <key name="notification-badge-custom-font-size-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font size</summary>
+      <description>Choose the base font size of the notification count</description>
+    </key>
+    <key name="notification-badge-font-size" type="i">
+      <range min="5" max="32"/>
+      <default>11</default>
+      <summary>Notification badge font size</summary>
+      <description>Notification count font size in pixels at 100% badge size</description>
+    </key>
+</schema>
 </schemalist>

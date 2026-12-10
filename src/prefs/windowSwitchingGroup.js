@@ -7,6 +7,7 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function addWindowSwitchingGroup(page, settings, connectSettings) {
     const group = page.addGroup({
@@ -59,12 +60,16 @@ export function addWindowSwitchingGroup(page, settings, connectSettings) {
         ),
     });
     group.add(primaryMonitorSwitch);
+    const styleRow = addStyleSelectorRow(group, settings, connectSettings, 'switcher', {
+        title: _('Style'),
+    });
     const syncSensitivity = () => {
         const enabled = enabledSwitch.active;
         cardSizeRow.sensitive = enabled;
         workspaceSwitch.sensitive = enabled;
         primaryMonitorSwitch.sensitive = enabled;
         monitorSwitch.sensitive = enabled;
+        styleRow.sensitive = enabled;
     };
     enabledSwitch.connect('notify::active', syncSensitivity);
     syncSensitivity();

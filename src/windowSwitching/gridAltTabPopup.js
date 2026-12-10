@@ -19,6 +19,7 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {styleSignal} from '../shared/styleService.js';
 
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
@@ -385,13 +386,8 @@ const GridAltTabList = GObject.registerClass({
             width,
             height,
         });
-        // The switcher has no style of its own to override the global one.
-        const popupStyle = resolvePopupStyle(settings, null, light, {
-            important: blurMyShellStylesPopups(),
-        });
-        if (popupStyle.style)
-            this.set_style(popupStyle.style);
-        this.popupBlur = getPopupBlur() ? null : popupStyle.blur;
+        this._light = light;
+        this.syncStyle(settings);
 
         const visualOrder = rows.flat();
         this.windows = visualOrder.map(index => windows[index]);
@@ -619,6 +615,16 @@ const GridAltTabList = GObject.registerClass({
             ...this._rowIndices.map(row => this._rowWidth(row))
         );
     }
+
+    // Without a style of the switcher the stylesheet draws it. Sets the
+    // blur the style asks for.
+    syncStyle(settings) {
+        const popupStyle = resolvePopupStyle(settings, 'switcher', this._light, {
+            important: blurMyShellStylesPopups(),
+        });
+        this.set_style(popupStyle.style);
+        this.popupBlur = getPopupBlur() ? null : popupStyle.blur;
+    }
 });
 
 export const GridAltTabPopup = GObject.registerClass(
@@ -644,6 +650,13 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
             settings
         );
         this._items = this._switcherList.cards;
+        this._settings = settings;
+        this._shown = false;
+        settings.connectObject(styleSignal('switcher'), () => {
+            this._switcherList.syncStyle(settings);
+            if (this._shown)
+                this._syncBlur();
+        }, this);
     }
 
     show(backward, binding, mask) {
@@ -655,15 +668,27 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
         if (!this._monitor)
             return true;
 
-        if (this._switcherList.popupBlur) {
+        this._shown = true;
+        this._syncBlur();
+        return true;
+    }
+
+    _syncBlur() {
+        const blur = this._switcherList.popupBlur;
+        if (!blur) {
+            this._blur?.destroy();
+            this._blur = null;
+            return;
+        }
+
+        if (!this._blur) {
             this._blur = new PopupBlurSurface({
                 target: this._switcherList,
                 getMonitorIndex: () => this._monitor.index,
             });
             this._blur.enable();
-            this._blur.update(this._switcherList.popupBlur);
         }
-        return true;
+        this._blur.update(blur);
     }
 
     vfunc_allocate(box) {
@@ -692,6 +717,8 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
     }
 
     destroy() {
+        this._settings?.disconnectObject(this);
+        this._settings = null;
         this._blur?.destroy();
         this._blur = null;
         this._monitor = null;

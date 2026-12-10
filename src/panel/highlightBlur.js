@@ -8,7 +8,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
+import {ICON_HIGHLIGHT_ELEMENT_IDS} from '../shared/classicHighlightSettings.js';
+import {styleSignal} from '../shared/styleService.js';
 import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
 import {
     connectHighlightCloneChanged,
@@ -32,8 +33,8 @@ function highlightIsPainted(target, paintTransparent) {
         node.get_border_color(St.Side.TOP).alpha > 0;
 }
 
-// A layer that a custom highlight color fills opaquely hides what is below
-// it, so it gets no blur, as an opaque popup gets none. Its controller sets
+// A layer that its style fills opaquely hides what is below it, so it gets
+// no blur, as an opaque popup gets none. Its controller sets
 // the flag with every style, and a new style re-syncs the blur.
 function highlightWantsBlur(target, paintTransparent) {
     return !(target._highlightOpaqueCustom && target.opacity === 255) &&
@@ -72,22 +73,41 @@ function releaseRedirects(held) {
     }
 }
 
-export function highlightBlurEnabled(settings, keys = HIGHLIGHT_BLUR_SETTINGS) {
-    return settings.get_boolean(keys.enabled) &&
-        settings.get_int(keys.radius) > 0 &&
-        !settings.get_boolean('windows-xp-theme-enabled');
+function blurShown(blur) {
+    return Boolean(blur?.enabled) && blur.radius > 0;
+}
+
+// The blur a highlight layer was given with its style, see
+// setHighlightLayerStyle().
+function layerBlur(target) {
+    return target._highlightBlurStyle ?? null;
 }
 
 // Owns a blur surface below each given highlight and keeps one only while
 // that highlight is shown, so an idle taskbar carries no blur effect at all.
+// With styleIds every target takes the blur of the first of those elements
+// that has a style; otherwise each takes the blur its layer was styled with,
+// re-checked when a style of the elements changes. A paintTransparent
+// target, such as a badge, counts as shown while it is mapped. With keys
+// ({enabled, radius, transparency}) the blur comes from those settings
+// instead, and only while the target is translucent.
 export class HighlightBlur {
-    constructor({settings, targets, keys = HIGHLIGHT_BLUR_SETTINGS, transparencyKey = null}) {
+    constructor({
+        settings,
+        targets,
+        keys = null,
+        styleIds = null,
+        elements = ICON_HIGHLIGHT_ELEMENT_IDS,
+        paintTransparent = false,
+    }) {
         this._settings = settings;
         this._keys = keys;
-        this._transparencyKey = transparencyKey;
+        this._styleIds = styleIds;
+        this._elements = keys ? [] : styleIds ?? elements;
+        this._paintTransparent = paintTransparent;
         this._surfaces = new Map(targets.map(target => [target, null]));
+        this._applied = new Map();
         this._held = new Map();
-        this._radius = 0;
         this._syncLaterId = 0;
         this._createLaterId = 0;
         this._waiting = new Set();
@@ -95,10 +115,10 @@ export class HighlightBlur {
     }
 
     enable() {
-        const watchedKeys = [this._keys.enabled, this._keys.radius, 'windows-xp-theme-enabled'];
-        if (this._transparencyKey)
-            watchedKeys.push(this._transparencyKey);
-        for (const key of watchedKeys)
+        this._settings.connectObject('changed::windows-xp-theme-enabled', () => this._queueSync(), this);
+        for (const id of this._elements)
+            this._settings.connectObject(styleSignal(id), () => this._queueSync(), this);
+        for (const key of Object.values(this._keys ?? {}))
             this._settings.connectObject(`changed::${key}`, () => this._queueSync(), this);
         for (const target of this._surfaces.keys()) {
             target.connectObject(
@@ -143,6 +163,7 @@ export class HighlightBlur {
             this._destroySurface(target, surface, targetsDestroyed);
         }
         this._surfaces = null;
+        this._applied = null;
         this._waiting = null;
         this._held = null;
         this._settings = null;
@@ -162,38 +183,52 @@ export class HighlightBlur {
         );
     }
 
+    _keysBlur() {
+        const keys = this._keys;
+        return {
+            enabled: this._settings.get_boolean(keys.enabled) &&
+                (!keys.transparency || this._settings.get_int(keys.transparency) > 0),
+            mode: 'dynamic',
+            radius: this._settings.get_int(keys.radius),
+        };
+    }
+
+    // The blur below a target, or null while it gets none.
+    _targetBlur(target) {
+        if (this._settings.get_boolean('windows-xp-theme-enabled') ||
+            !highlightWantsBlur(target, this._paintTransparent))
+            return null;
+
+        const blur = this._keys ? this._keysBlur()
+            : this._styleIds ? this._settings.styles.firstStyle(...this._styleIds)?.blur
+            : layerBlur(target);
+        return blurShown(blur) ? blur : null;
+    }
+
     // A surface goes away in the frame its highlight does. One is created a
     // frame later, once the layout of a new target has settled, because
     // Clutter warns about actors added to a target that is still waiting for
     // its allocation.
-    _enabled() {
-        return highlightBlurEnabled(this._settings, this._keys) &&
-            (!this._transparencyKey || this._settings.get_int(this._transparencyKey) > 0);
-    }
-
     _sync() {
-        const enabled = this._enabled();
-        const radius = this._settings.get_int(this._keys.radius);
-        const radiusChanged = radius !== this._radius;
-        this._radius = radius;
         let pending = false;
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
+            if (!this._targetBlur(target))
                 this._destroySurface(target, surface);
             else if (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target))
                 this._destroySurface(target, surface);
         }
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
+            const blur = this._targetBlur(target);
+            if (!blur)
                 continue;
 
             if (!surface)
                 pending = true;
-            else if (radiusChanged)
-                surface.update({mode: 'dynamic', radius});
+            else
+                this._updateSurface(target, surface, blur);
         }
         if (pending)
-            this._createClonedSurfaces(radius);
+            this._createClonedSurfaces();
         if (pending && !this._createLaterId) {
             this._createLaterId = global.compositor.get_laters().add(
                 Meta.LaterType.IDLE,
@@ -206,23 +241,29 @@ export class HighlightBlur {
         }
     }
 
+    _updateSurface(target, surface, {mode, radius}) {
+        const key = `${mode}:${radius}`;
+        if (this._applied.get(target) === key)
+            return;
+
+        this._applied.set(target, key);
+        surface.update({mode, radius});
+    }
+
     // The blur of an item shown through a clone follows the clone from the
     // frame the clone appears in, so it is not left for a later.
-    _createClonedSurfaces(radius) {
+    _createClonedSurfaces() {
         for (const [target, surface] of this._surfaces) {
-            if (!surface && highlightWantsBlur(target, Boolean(this._transparencyKey)) && findHighlightClone(target) &&
-                target.has_allocation() && target.get_width())
-                this._createSurface(target, radius);
+            const blur = surface ? null : this._targetBlur(target);
+            if (blur && findHighlightClone(target) && target.has_allocation() && target.get_width())
+                this._createSurface(target, blur);
         }
     }
 
     _createSurfaces() {
-        if (!this._enabled())
-            return;
-
-        const radius = this._settings.get_int(this._keys.radius);
         for (const [target, surface] of this._surfaces) {
-            if (surface || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
+            const blur = surface ? null : this._targetBlur(target);
+            if (!blur)
                 continue;
 
             if (!target.has_allocation() || !target.get_width()) {
@@ -230,11 +271,11 @@ export class HighlightBlur {
                 continue;
             }
 
-            this._createSurface(target, radius);
+            this._createSurface(target, blur);
         }
     }
 
-    _createSurface(target, radius) {
+    _createSurface(target, blur) {
         const cloneEntry = findHighlightClone(target);
         const options = {
             target,
@@ -244,8 +285,8 @@ export class HighlightBlur {
             ? new ClonedHighlightBlurSurface({...options, cloneEntry})
             : new HighlightBlurSurface(options);
         created.enable();
-        created.update({mode: 'dynamic', radius});
         this._surfaces.set(target, created);
+        this._updateSurface(target, created, blur);
         this._held.set(target, holdRedirects(created.actor));
     }
 
@@ -280,6 +321,7 @@ export class HighlightBlur {
 
         releaseRedirects(this._held.get(target));
         this._held.delete(target);
+        this._applied.delete(target);
         surface.destroy({actorsDestroyed: targetsDestroyed});
         this._surfaces.set(target, null);
     }

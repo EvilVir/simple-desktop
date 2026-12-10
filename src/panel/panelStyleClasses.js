@@ -18,6 +18,9 @@ export const BLUR_TINTED_CLASS =
     'simple-taskbar-blur-tinted';
 export const LIGHT_BLUR_OVERLAY_CLASS =
     'simple-taskbar-light-blur-overlay';
+// The stylesheet removes every border of a panel with this class.
+export const BORDER_DISABLED_CLASS =
+    'simple-taskbar-border-disabled';
 
 export const PANEL_BLUR_CLASSES = [
     BLUR_MY_SHELL_ACTIVE_CLASS,

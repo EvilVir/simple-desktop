@@ -82,9 +82,7 @@ import {
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
-import {withThemedSiblings} from '../shared/themedKeys.js';
-import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
-import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
+import {styleSignal} from '../shared/styleService.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
 
 const STARTUP_SETTLE_DELAY = 750;
@@ -639,11 +637,7 @@ export class TaskbarController {
     }
 
     createAppFolderMemberItem(app, folderApp) {
-        this._folderMemberHighlightSettings ??= new HighlightScopeSettings(
-            this._settings, HIGHLIGHT_STYLE_SCOPES.folderPopup);
-        const item = this._createAppButton(
-            app, null, false, false, true, this._folderMemberHighlightSettings);
-        item._taskbarHighlightSettings = this._folderMemberHighlightSettings;
+        const item = this._createAppButton(app, null, false, false, true, true);
         item._taskbarAppFolderId = folderApp.folderId;
         this._appFolderMemberItems.add(item);
         this.registerAuxiliaryItem(item);
@@ -796,7 +790,6 @@ export class TaskbarController {
         this._alignmentActor = null;
         this._ignoreTaskbarLock = false;
         this._settings = null;
-        this._folderMemberHighlightSettings = null;
         this._appSystem = null;
         this._tracker = null;
         this._favorites = null;
@@ -950,20 +943,13 @@ export class TaskbarController {
                 this.queueIconGeometryUpdate();
             }, this);
         }
-        for (const key of [
-            'group-apps-label-font-size',
-            'group-apps-label-font-weight',
-            'group-apps-label-font',
-            'group-apps-label-text-color-enabled',
-            'group-apps-label-text-color-enabled-light',
-            'group-apps-label-text-color',
-            'group-apps-label-text-color-light',
-            'panel-theme',
-            'group-apps-label-max-width',
-            'group-apps-use-fixed-width',
+        for (const signal of [
+            'changed::group-apps-label-max-width',
+            'changed::group-apps-use-fixed-width',
+            styleSignal('appLabels'),
         ]) {
             this._settings.connectObject(
-                `changed::${key}`,
+                signal,
                 () => this._syncLabelSettings(),
                 this
             );
@@ -1033,12 +1019,15 @@ export class TaskbarController {
             () => this.applyAppearance(),
             this
         );
-        for (const key of withThemedSiblings([
+        for (const key of [
             'custom-indicator-colors-enabled',
+            'custom-indicator-colors-enabled-light',
             'match-icon-color',
             'focused-indicator-color',
+            'focused-indicator-color-light',
             'unfocused-indicator-color',
-        ])) {
+            'unfocused-indicator-color-light',
+        ]) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._appItems()) {
                     this._syncIndicatorColor(item);
@@ -2049,7 +2038,7 @@ export class TaskbarController {
         isLauncher = false,
         isCombined = false,
         isPinnedPrimary = false,
-        highlightSettings = undefined
+        popupMember = false
     ) {
         return this._appItemFactory.create(
             app,
@@ -2057,7 +2046,7 @@ export class TaskbarController {
             isLauncher,
             isCombined,
             isPinnedPrimary,
-            highlightSettings
+            popupMember
         );
     }
 

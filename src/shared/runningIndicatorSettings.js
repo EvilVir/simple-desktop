@@ -121,3 +121,19 @@ export function runningIndicatorVerticalOffset(settings, position) {
         runningIndicatorBottomReserve(settings, position)
     );
 }
+
+// The custom indicator colors keep one value per theme: the key holds the
+// dark value and its -light sibling the light value.
+const THEMED_INDICATOR_KEYS = new Set([
+    'custom-indicator-colors-enabled',
+    'focused-indicator-color',
+    'unfocused-indicator-color',
+]);
+
+export function indicatorColorKey(key, light) {
+    return light && THEMED_INDICATOR_KEYS.has(key) ? `${key}-light` : key;
+}
+
+export function isIndicatorColorKey(key) {
+    return THEMED_INDICATOR_KEYS.has(key);
+}

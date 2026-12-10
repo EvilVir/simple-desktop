@@ -3,7 +3,7 @@
 
 import Gio from 'gi://Gio';
 
-import {isThemedKey, themedKey, themedSettingKeys} from '../shared/themedKeys.js';
+import {indicatorColorKey, isIndicatorColorKey} from '../shared/runningIndicatorSettings.js';
 
 let systemSettings = null;
 
@@ -45,8 +45,8 @@ export function prefsUsesLightTheme(settings, {keyPrefix = '', textColor = false
     return settings.get_string(`${keyPrefix}panel-theme`) === 'light';
 }
 
-// The settings seen by rows that edit the values of the active theme. Each
-// themed key reads and writes the key of that theme, and every other key is
+// The settings seen by the indicator color rows, which edit the values of
+// the active theme. Each themed key (see indicatorColorKey()) reads and writes the key of that theme, and every other key is
 // passed through. When the theme changes, bindings move to the keys of the
 // new theme and each themed change handler runs, without writing anything.
 export class ThemedSettings {
@@ -119,19 +119,8 @@ export class ThemedSettings {
         return this._settings.isDock;
     }
 
-    // Every key that holds a value of the active theme.
-    themedKeys() {
-        return themedSettingKeys(this._light);
-    }
-
-    // Settings with the same theme, or one narrowed by options, and bindings
-    // of their own, for a dialog that releases them when it closes.
-    fork(options = {}) {
-        return new ThemedSettings(this._settings, {...this._themeOptions, ...options});
-    }
-
     _key(key) {
-        return themedKey(key, this._light);
+        return indicatorColorKey(key, this._light);
     }
 
     _syncTheme() {
@@ -230,7 +219,7 @@ export class ThemedSettings {
     }
 
     bind(key, object, property, flags) {
-        if (isThemedKey(key)) {
+        if (isIndicatorColorKey(key)) {
             if (!this._bindings.has(object))
                 this._bindings.set(object, new Map());
             this._bindings.get(object).set(property, {key, flags});
@@ -251,13 +240,13 @@ export class ThemedSettings {
         }
 
         const key = signal.startsWith('changed::') ? signal.slice('changed::'.length) : null;
-        if (key === null || !isThemedKey(key)) {
+        if (key === null || !isIndicatorColorKey(key)) {
             this._handlers.set(id, {key: null, handler, ids: [this._settings.connect(signal, handler)]});
             return id;
         }
 
         const ids = [false, true].map(light => {
-            const themeKey = themedKey(key, light);
+            const themeKey = indicatorColorKey(key, light);
             return this._settings.connect(`changed::${themeKey}`, () => {
                 if (this._light === light)
                     handler(this, key);

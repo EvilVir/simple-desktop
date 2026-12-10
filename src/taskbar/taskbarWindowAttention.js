@@ -8,24 +8,25 @@ import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
-    HIGHLIGHT_APPEARANCE_SETTINGS,
     HIGHLIGHT_THEME,
     highlightTheme,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/classicHighlightSettings.js';
-import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
+import {styleSignal} from '../shared/styleService.js';
+import {cssRgba, parseColor, surfaceCss} from '../shared/surfaceStyle.js';
 import {
     WINDOW_ATTENTION_ANIMATION,
+    WINDOW_ATTENTION_EFFECT_COLOR_SOURCE,
     WINDOW_ATTENTION_HIGHLIGHT_EFFECT,
     WINDOW_ATTENTION_SETTING_KEYS,
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
+import {IconDominantColorCache} from './iconDominantColor.js';
 import {taskbarFocusWindow} from './taskbarItemWindows.js';
 
-const DEFAULT_COLOR = [255, 152, 0];
+const DEFAULT_COLOR = [255, 152, 0, 1];
 // The base durations are played this much faster at the speed shown as 100%.
 const SPEED_REFERENCE = 1.125;
 const GLOW_BLUR = 12;
@@ -39,9 +40,6 @@ const BORDER_LAP_DURATION = 1125;
 // seconds apart.
 const PREVIEW_PLAYS = 2;
 const PREVIEW_MAX_INTERVAL = 2;
-// The stock highlight color of the dark and the light theme.
-const STOCK_COLOR = '#eeeeec';
-const STOCK_LIGHT_COLOR = '#000000';
 const MIN_FRAME_DURATION = 20;
 const MOTION_PROPERTIES = [
     'scale_x',
@@ -58,16 +56,30 @@ const OPPOSITE_EDGE = {
     right: 'left',
 };
 
-function parseColor(value) {
-    const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(value);
-    if (hex)
-        return hex.slice(1, 4).map(part => parseInt(part, 16));
+// The elements whose looks the mark and its effect take.
+const STYLE_IDS = [
+    'attention',
+    'iconHighlight',
+    'iconHover',
+    'iconFocused',
+];
 
-    const rgb = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(value);
-    if (rgb)
-        return rgb.slice(1, 4).map(Number);
+// A folder takes the color of its first member, like its indicator.
+function colorSourceApp(app) {
+    return app._simpleTaskbarAppFolder ? app.getMemberApps()[0] ?? app : app;
+}
 
-    return DEFAULT_COLOR;
+// The background and the border of the attention style over the highlight
+// look. The mark is drawn at the render scale, and so is its border.
+function markSurfaceStyle(surface, renderScale) {
+    let style = surfaceCss({start: surface.start, end: surface.end, direction: surface.direction});
+    if (surface.border) {
+        style += `border-color: ${cssRgba(surface.border)}; ` +
+            `border-width: ${surface.borderWidth * renderScale}px; border-style: solid;`;
+    } else if (surface.borderWidth === 0) {
+        style += 'border-width: 0;';
+    }
+    return style;
 }
 
 // Every effect ends back at rest. Distance is how far the icon travels at the
@@ -177,15 +189,6 @@ function restMotions(item) {
     }
 }
 
-function isLightTheme(actor) {
-    for (let parent = actor; parent; parent = parent.get_parent()) {
-        if (parent.has_style_class_name?.('simple-taskbar-theme-light'))
-            return true;
-    }
-
-    return false;
-}
-
 // Marks the application icons whose windows asked for attention: a highlight
 // that stays until the window is focused and an animation that repeats the
 // configured number of times while the application is not in front.
@@ -209,6 +212,7 @@ export class TaskbarWindowAttentionController {
         this._states = new Map();
         this._laidOut = new Set();
         this._laidOutLaterId = 0;
+        this._iconColors = null;
     }
 
     enable() {
@@ -218,17 +222,23 @@ export class TaskbarWindowAttentionController {
                 `changed::${key}`, () => this._restart(), this
             );
         }
-        for (const key of withThemedSiblings([
-            ...TASKBAR_HIGHLIGHT_SETTING_KEYS,
-            'running-indicator-position',
-            'windows-xp-theme-enabled',
-            'custom-indicator-colors-enabled',
-            'match-icon-color',
-            'focused-indicator-color',
-            'unfocused-indicator-color',
-        ])) {
+        for (const signal of [
+            ...[
+                ...TASKBAR_HIGHLIGHT_SETTING_KEYS,
+                'running-indicator-position',
+                'windows-xp-theme-enabled',
+                'custom-indicator-colors-enabled',
+                'custom-indicator-colors-enabled-light',
+                'match-icon-color',
+                'focused-indicator-color',
+                'focused-indicator-color-light',
+                'unfocused-indicator-color',
+                'unfocused-indicator-color-light',
+            ].map(key => `changed::${key}`),
+            ...STYLE_IDS.map(id => styleSignal(id)),
+        ]) {
             this._settings.connectObject(
-                `changed::${key}`, () => this._syncHighlights(), this
+                signal, () => this._syncHighlights(), this
             );
         }
         St.Settings.get().connectObject(
@@ -250,6 +260,8 @@ export class TaskbarWindowAttentionController {
         }
         this._states.clear();
         this._states = null;
+        this._iconColors?.destroy();
+        this._iconColors = null;
         this._attentionModel = null;
         this._settings = null;
         this._getItems = null;
@@ -420,8 +432,32 @@ export class TaskbarWindowAttentionController {
             this._attentionModel.applicationOf(window) === focusedApp);
     }
 
+    // The dominant color of the icon as [red, green, blue, alpha], or null.
+    _dominantColor(item) {
+        this._iconColors ??= new IconDominantColorCache();
+        const color = this._iconColors.getColor(colorSourceApp(item._taskbarApp));
+        return color && parseColor(color);
+    }
+
+    // The color of the extra effect, as [red, green, blue, ...].
+    _effectColor(item) {
+        const sources = WINDOW_ATTENTION_EFFECT_COLOR_SOURCE;
+        switch (this._settings.get_string(WINDOW_ATTENTION_SETTINGS.effectColorSource)) {
+        case sources.CUSTOM:
+            return parseColor(this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightColor)) ??
+                DEFAULT_COLOR;
+        case sources.DOMINANT:
+            return this._dominantColor(item) ?? this._settings.styles.accent;
+        case sources.ACCENT:
+            return this._settings.styles.accent;
+        default:
+            return this._appearanceController.resolvedIndicatorColor(item);
+        }
+    }
+
     // The mark is the highlight of the chosen highlight style drawn on the
-    // icon, tinted with the attention color, with an optional effect on top.
+    // icon, in the attention style when there is one, with an optional
+    // effect on top that carries its own color.
     _syncHighlight(item) {
         // Off the stage, the item has no theme to take the colors from.
         if (!item.get_stage())
@@ -430,62 +466,48 @@ export class TaskbarWindowAttentionController {
         const mark = item._taskbarAttentionMark;
         const line = item._taskbarAttentionLine;
         const border = item._taskbarAttentionBorder;
-        if (!this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled)) {
-            this._hideHighlight(item);
-            return;
-        }
-
-        const custom = this._settings.get_boolean(
-            WINDOW_ATTENTION_SETTINGS.highlightCustomColor
-        );
-        const customColor = this._settings.get_string(
-            WINDOW_ATTENTION_SETTINGS.highlightColor
-        );
         const theme = highlightTheme(item);
-        const light = theme !== HIGHLIGHT_THEME.DARK;
-        const highlightColor = this._settings.get_boolean(
-            themedKey(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled, light)
-        )
-            ? this._settings.get_string(themedKey(HIGHLIGHT_APPEARANCE_SETTINGS.color, light))
-            : isLightTheme(item) ? STOCK_LIGHT_COLOR : STOCK_COLOR;
         const effect = this._settings.get_string(
             WINDOW_ATTENTION_SETTINGS.highlightEffect
         );
-        // Glow, line and border carry the color: the custom one or, when that
-        // is off, the one of the running indicator of the icon.
-        const [red, green, blue] = custom
-            ? parseColor(customColor)
-            : effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
-                ? parseColor(highlightColor)
-                : this._appearanceController.resolvedIndicatorColor(item);
-        const rgba = alpha => `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+        const [red, green, blue] = effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
+            ? DEFAULT_COLOR
+            : this._effectColor(item);
         const renderScale = hoverRenderScale(this._settings);
         const glass = this._appearanceController.glassRect(item);
-        // An effect carries the color, so that the base stays the normal
-        // highlight and the effect does not drown in a colored fill.
         const look = this._appearanceController.highlightLook(
-            custom && effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE
-                ? customColor
-                : null,
+            null,
             item.has_style_class_name('focused'),
-            theme
+            theme,
+            item
         );
         mark.set_style_class_name(
             `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`
         );
+        const attentionStyle = this._settings.styles.style('attention');
+        const surface = this._settings.styles.surfaceOf(attentionStyle, {
+            light: theme !== HIGHLIGHT_THEME.DARK,
+            dominant: attentionStyle ? this._dominantColor(item) : null,
+        });
+        const opacity = Math.round(
+            this._settings.get_int(WINDOW_ATTENTION_SETTINGS.highlightOpacity) * 2.55
+        );
+        // Without a style the opacity of the effect is the one of the whole
+        // mark, as the mark had no transparency of its own.
+        const glowAlpha = surface ? (0.6 * opacity / 255).toFixed(3) : 0.6;
+        const rgba = alpha => `rgba(${red}, ${green}, ${blue}, ${alpha})`;
         let style = look?.style ?? 'background-color: rgba(255, 255, 255, 0.35);';
+        if (surface)
+            style += markSurfaceStyle(surface, renderScale);
         if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW) {
             style += `box-shadow: 0 0 ${GLOW_BLUR * renderScale}px ` +
-                `${GLOW_SPREAD * renderScale}px ${rgba(0.6)};`;
+                `${GLOW_SPREAD * renderScale}px ${rgba(glowAlpha)};`;
         }
         mark.set_position(glass.x, glass.y);
         mark.set_size(glass.width * renderScale, glass.height * renderScale);
         mark.set_scale(1 / renderScale, 1 / renderScale);
         mark.set_style(style);
-        const opacity = Math.round(
-            this._settings.get_int(WINDOW_ATTENTION_SETTINGS.highlightOpacity) * 2.55
-        );
-        mark.opacity = opacity;
+        mark.opacity = surface ? 255 : opacity;
         mark.show();
         this._syncOverlay(item);
 
@@ -596,7 +618,6 @@ export class TaskbarWindowAttentionController {
         // The spark of the border runs a lap each time, with or without an
         // animation of the icon.
         const lap =
-            this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled) &&
             this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
                 WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
         if ((effect === WINDOW_ATTENTION_ANIMATION.NONE && !lap) ||
@@ -652,10 +673,9 @@ export class TaskbarWindowAttentionController {
                 property, motion, property, GObject.BindingFlags.SYNC_CREATE
             )));
         state.playing = true;
-        const markShown = item._taskbarAttentionMark.visible;
-        const hideGlass = animateHighlight &&
-            (markShown || !highlightBlurEnabled(this._settings));
-        this._setGlassHidden(item, hideGlass);
+        // The mark is shown while the item plays, so it stands in for the
+        // highlight that moves with the icon.
+        this._setGlassHidden(item, animateHighlight);
         this._syncOverlay(item);
         let index = 0;
         let ended = false;

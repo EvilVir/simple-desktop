@@ -31,7 +31,6 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
         title,
         behaviorKey,
         distanceKey,
-        levelKey,
         animationTimeKey,
     }) {
         super({
@@ -45,7 +44,6 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
         this._keys = {
             behavior: behaviorKey,
             distance: distanceKey,
-            level: levelKey,
             animationTime: animationTimeKey,
         };
         const {addGroup, connectSettings} = this._dialogContent;
@@ -53,7 +51,7 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
         const optionsGroup = addGroup({
             title: _('Dynamic Transparency'),
             description: _(
-                'Choose which windows restore the configured panel transparency'
+                'Choose which windows switch the panel to its style for a touching window'
             ),
         });
 
@@ -62,9 +60,9 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
             settings,
             {
                 key: this._keys.behavior,
-                title: _('Windows That Restore Transparency'),
+                title: _('Windows That Switch the Style'),
                 subtitle: _(
-                    'Select the window state that returns the configured panel transparency'
+                    'Select the window state that switches the panel style'
                 ),
                 choices: windowDodgeModeChoices(),
             },
@@ -78,7 +76,7 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
                 unit: 'px',
                 title: _('Window Trigger Distance'),
                 subtitle: _(
-                    'Distance from the panel that restores its configured transparency'
+                    'Distance from the panel at which a window switches its style'
                 ),
                 lower: 0,
                 upper: 200,
@@ -89,24 +87,9 @@ class DynamicTransparencyOptionsDialog extends PreferencesOptionsDialog {
             optionsGroup,
             settings,
             {
-                key: this._keys.level,
-                unit: '%',
-                title: _('Transparency Without a Matching Window'),
-                subtitle: _(
-                    '0% is opaque and 100% is fully transparent'
-                ),
-                lower: 0,
-                upper: 100,
-            },
-            connectSettings
-        );
-        addSliderRow(
-            optionsGroup,
-            settings,
-            {
                 key: this._keys.animationTime,
                 unit: 'ms',
-                title: _('Transparency Animation Duration'),
+                title: _('Style Animation Duration'),
                 subtitle: _('Transition time in milliseconds'),
                 lower: 0,
                 upper: 2000,

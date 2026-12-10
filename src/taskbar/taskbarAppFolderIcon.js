@@ -3,7 +3,6 @@
 
 import Cairo from 'gi://cairo';
 import Clutter from 'gi://Clutter';
-import Cogl from 'gi://Cogl';
 import Gdk from 'gi://Gdk';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
@@ -12,10 +11,11 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
-import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
+import {cssRgba, surfaceCss} from '../shared/surfaceStyle.js';
 
-export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
+// The look of the folder icon is its style, read through the settings as the
+// key style:folderIcon, so a change of it is a change of these keys too.
+export const APP_FOLDER_ICON_SETTING_KEYS = Object.freeze([
     'app-folder-icon-style',
     'app-folder-icon-padding',
     'app-folder-icon-cutout',
@@ -23,14 +23,22 @@ export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-inactive-style',
     'app-folder-icon-inactive-opacity',
     'app-folder-icon-reorder',
-    'app-folder-icon-background-color',
-    'app-folder-icon-background-transparency',
-    'app-folder-icon-gradient-enabled',
-    'app-folder-icon-gradient-color',
-    'app-folder-icon-gradient-direction',
-    'app-folder-icon-border-color',
-    'app-folder-icon-border-transparency',
+    'style:folderIcon',
 ]);
+
+// Without a style the folder icon is a faint white tile with a fainter white
+// outline, in both themes. A style keeps the white of a background or border
+// that follows the theme.
+const DEFAULT_COLOR = Object.freeze([255, 255, 255, 1]);
+const DEFAULT_BACKGROUND = Object.freeze({
+    start: DEFAULT_COLOR,
+    end: DEFAULT_COLOR,
+    direction: null,
+});
+const DEFAULT_SURFACE = Object.freeze({dark: DEFAULT_BACKGROUND, light: DEFAULT_BACKGROUND});
+const DEFAULT_TRANSPARENCY = 88;
+const DEFAULT_BORDER_TRANSPARENCY = 82;
+const DEFAULT_BORDER_WIDTH = 1;
 
 const RADIUS_RATIO = 0.22;
 const BADGE_HEIGHT_RATIO = 0.4;
@@ -574,25 +582,29 @@ function grayPixbuf(pixbuf) {
     );
 }
 
-function rgba(value, transparency) {
-    const [parsed, color] = Cogl.Color.from_string(value);
-    if (!parsed)
-        return 'transparent';
-
-    const alpha = color.alpha / 255 * (100 - transparency) / 100;
-    return `rgba(${color.red}, ${color.green}, ${color.blue}, ${alpha.toFixed(3)})`;
+function defaultColor(transparency) {
+    return cssRgba([255, 255, 255, (100 - transparency) / 100]);
 }
 
-// The colors are the values of the theme of the panel.
+// The background and the border of a folder icon. A border that follows the
+// theme is the default white one, at the width and transparency of the style.
+function folderIconStyle(style, surface) {
+    if (!surface) {
+        return `background-color: ${defaultColor(DEFAULT_TRANSPARENCY)};` +
+            ` border: ${DEFAULT_BORDER_WIDTH}px solid ${defaultColor(DEFAULT_BORDER_TRANSPARENCY)};`;
+    }
+
+    const background = surfaceCss({start: surface.start, end: surface.end, direction: surface.direction});
+    if (surface.border)
+        return `${background}border: ${surface.borderWidth}px solid ${cssRgba(surface.border)};`;
+    if (style.border.width === 0)
+        return `${background}border-width: 0;`;
+    return `${background}border: ${style.border.width}px solid ${defaultColor(style.border.transparency)};`;
+}
+
+// The theme colors of the folder icon are white in both themes.
 export function appFolderIconAppearance(settings, light) {
-    const key = name => themedKey(name, light);
-    const transparency = settings.get_int(key('app-folder-icon-background-transparency'));
-    const start = rgba(
-        settings.get_string(key('app-folder-icon-background-color')),
-        transparency
-    );
-    const gradientColor = settings.get_string(key('app-folder-icon-gradient-color'));
-    const [gradientParsed] = Cogl.Color.from_string(gradientColor);
+    const style = settings.styles.style('folderIcon');
     return {
         style: settings.get_string('app-folder-icon-style'),
         padding: settings.get_int('app-folder-icon-padding') / 100,
@@ -601,16 +613,9 @@ export function appFolderIconAppearance(settings, light) {
         inactiveStyle: settings.get_string('app-folder-icon-inactive-style'),
         inactiveOpacity: settings.get_int('app-folder-icon-inactive-opacity') / 100,
         reorder: settings.get_boolean('app-folder-icon-reorder'),
-        backgroundStyle: settings.get_boolean(key('app-folder-icon-gradient-enabled')) && gradientParsed
-            ? gradientBackgroundStyle(
-                settings.get_string(key('app-folder-icon-gradient-direction')),
-                start,
-                rgba(gradientColor, transparency)
-            ).trimEnd()
-            : `background-color: ${start};`,
-        border: rgba(
-            settings.get_string(key('app-folder-icon-border-color')),
-            settings.get_int(key('app-folder-icon-border-transparency'))
+        surfaceStyle: folderIconStyle(
+            style,
+            settings.styles.surfaceOf(style, {light, fallback: DEFAULT_SURFACE})
         ),
     };
 }
@@ -1113,12 +1118,10 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     }
 
     _syncStyle() {
-        const {backgroundStyle, border} = this._appearance;
         const size = this._styleSize || this._iconSize;
         this.set_style(
             `border-radius: ${Math.round(size * RADIUS_RATIO)}px;` +
-            ` ${backgroundStyle}` +
-            ` border: 1px solid ${border};`
+            ` ${this._appearance.surfaceStyle}`
         );
     }
 });

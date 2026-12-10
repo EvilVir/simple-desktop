@@ -19,12 +19,8 @@ import {
     restingStagePosition,
 } from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
-import {
-    GLOBAL_POPUP_STYLE_KEYS,
-    POPUP_STYLE_SCOPES,
-    popupStyleOverrideKeys,
-} from '../shared/popupStyleSettings.js';
-import {withThemedSiblings} from '../shared/themedKeys.js';
+import {styleSignal} from '../shared/styleService.js';
+import {THEME_SURFACE, withAlpha} from '../shared/surfaceStyle.js';
 import {
     registerHighlightClone,
     unregisterHighlightClone,
@@ -32,7 +28,7 @@ import {
 import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
-import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupSurfaceStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
@@ -57,10 +53,22 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-show-app-names',
     'app-folder-popup-show-folder-name',
 ]);
-const STYLE_SETTING_KEYS = Object.freeze(withThemedSiblings([
-    ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
-    ...GLOBAL_POPUP_STYLE_KEYS,
-]));
+// Without a style the popup is the theme popup surface at 15 % transparency.
+const DEFAULT_OPACITY = 0.85;
+
+function defaultPopupStyle(light) {
+    const theme = THEME_SURFACE[light ? 'light' : 'dark'];
+    return popupSurfaceStyle({
+        start: withAlpha(theme.start, DEFAULT_OPACITY),
+        end: withAlpha(theme.end, DEFAULT_OPACITY),
+        direction: theme.direction,
+        border: null,
+        borderWidth: null,
+        translucent: true,
+        blur: {enabled: false},
+        text: {color: null, font: null},
+    });
+}
 const POPUP_MARGIN = 8;
 const GRID_MAX_COLUMNS = 4;
 const GRID_CELL_MIN_WIDTH = 84;
@@ -322,13 +330,11 @@ export class TaskbarAppFolderPopupController {
             () => this._syncIconHighlight(surface),
             this
         );
-        for (const key of STYLE_SETTING_KEYS) {
-            this._settings.connectObject(
-                `changed::${key}`,
-                () => this._syncStyle(surface),
-                this
-            );
-        }
+        this._settings.connectObject(
+            styleSignal('folderPopup'),
+            () => this._syncStyle(surface),
+            this
+        );
     }
 
     _disconnectOpenSignals(surface) {
@@ -818,10 +824,9 @@ export class TaskbarAppFolderPopupController {
 
     _syncStyle(surface) {
         const light = panelUsesLightTheme(this._settings);
-        const scope = POPUP_STYLE_SCOPES.folderPopup;
-        let resolved = resolvePopupStyle(this._settings, scope, light);
+        let resolved = resolvePopupStyle(this._settings, 'folderPopup', light);
         if (!resolved.style)
-            resolved = defaultPopupStyle(this._settings, scope, light);
+            resolved = defaultPopupStyle(light);
         this._syncTheme(surface, light, resolved.style);
         this._syncBlur(surface, resolved.blur);
     }

@@ -21,8 +21,6 @@ import {
     getBlurMyShellSettings,
 } from '../shared/blurMyShellUtils.js';
 import {HighlightBlur} from '../panel/highlightBlur.js';
-import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
-import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     taskbarGlassHeight,
@@ -37,21 +35,16 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
+    ICON_HIGHLIGHT_ELEMENT_IDS,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
     customClassicHighlight,
     customGlassHighlight,
-    customHighlightShown,
     highlightLayerOpacity,
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
 import {normalizePanelItemOrder} from '../shared/panelItemOrder.js';
-import {
-    GLOBAL_POPUP_STYLE_KEYS,
-    POPUP_STYLE_SCOPES,
-    popupStyleOverrideKeys,
-} from '../shared/popupStyleSettings.js';
 import {
     RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
     runningIndicatorLeftReserve,
@@ -68,8 +61,8 @@ import {
 import {REFLOW_ANIMATION_TIME} from '../taskbar/reflowAnimation.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
 import {bundledStartIconFile, isBundledStartIcon} from '../shared/startIcons.js';
+import {styleSignal} from '../shared/styleService.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
-import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     applyIconRenderScale,
     hoverRenderScale,
@@ -80,6 +73,8 @@ import {
     panelApplicationAlignment,
     panelStartButtonPosition,
 } from '../shared/panelModeSettings.js';
+
+const START_BUTTON_HIGHLIGHT_ELEMENT = 'startButtonHighlight';
 
 export class StartButtonController {
     constructor({
@@ -253,10 +248,10 @@ export class StartButtonController {
     }
 
     enable() {
-        this._highlightSettings ??= new HighlightScopeSettings(this._settings, HIGHLIGHT_STYLE_SCOPES.startButton);
         this._highlightBlur = new HighlightBlur({
-            settings: this._highlightSettings,
+            settings: this._settings,
             targets: [this._hover, this._classicHover],
+            elements: [...ICON_HIGHLIGHT_ELEMENT_IDS, START_BUTTON_HIGHLIGHT_ELEMENT],
         });
         this._highlightBlur.enable();
         this._menuController.enable();
@@ -314,7 +309,6 @@ export class StartButtonController {
         this._extensionDir = null;
         this._previews = null;
         this._settings = null;
-        this._highlightSettings = null;
         this._positionAnimationStart = null;
     }
 
@@ -606,9 +600,12 @@ export class StartButtonController {
                 this
             );
         }
-        for (const key of TASKBAR_HIGHLIGHT_SETTING_KEYS) {
+        for (const signal of [
+            ...TASKBAR_HIGHLIGHT_SETTING_KEYS.map(key => `changed::${key}`),
+            styleSignal(START_BUTTON_HIGHLIGHT_ELEMENT),
+        ]) {
             this._settings.connectObject(
-                `changed::${key}`,
+                signal,
                 () => this._syncClassicHighlight(),
                 this
             );
@@ -694,19 +691,6 @@ export class StartButtonController {
             () => this._forEachMenu(menu => menu.syncTheme(true)),
             this
         );
-        for (const key of withThemedSiblings([
-            'start-menu-follow-panel-transparency',
-            'transparency-enabled',
-            'transparency-level',
-            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
-            ...GLOBAL_POPUP_STYLE_KEYS,
-        ])) {
-            this._settings.connectObject(
-                `changed::${key}`,
-                () => this._forEachMenu(menu => menu.syncTransparency()),
-                this
-            );
-        }
         Main.panel.connectObject('notify::style-class', () => {
             if (this._settings.get_boolean(
                 'start-menu-follow-panel-theme'
@@ -761,9 +745,9 @@ export class StartButtonController {
         this._syncClassicHighlight();
     }
 
+    // A style of the start button highlight draws it, otherwise it follows
+    // the application icon highlight.
     _syncClassicHighlight() {
-        this._highlightSettings ??= new HighlightScopeSettings(this._settings, HIGHLIGHT_STYLE_SCOPES.startButton);
-        const highlightSettings = this._highlightSettings;
         const classic = this._settings.get_string(
             'taskbar-highlight-style'
         ) === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
@@ -778,22 +762,20 @@ export class StartButtonController {
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * this._highlightRenderScale;
         const pressed = this.actor.pressed || this.actor.checked;
-        const opacityKey = pressed
-            ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
-            : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity;
-        const strength = this._settings.get_int(opacityKey);
         const theme = highlightTheme(this.actor);
         this._highlightTheme = theme;
+        const own = START_BUTTON_HIGHLIGHT_ELEMENT;
+        const renderScale = this._highlightRenderScale;
         const classicHighlight = customClassicHighlight(
-            highlightSettings,
+            this._settings,
             pressed ? 'pressed' : 'hover',
             null,
-            {strength, theme, renderScale: this._highlightRenderScale}
+            {theme, renderScale, own}
         );
         setHighlightLayerStyle(
             this._classicHover,
             `${classicHighlight.style}border-radius: ${radius}px;`,
-            classicHighlight.opaque
+            classicHighlight
         );
         setStylePseudoClass(this._classicHover, 'active', pressed);
         const hovered = this.actor.hover ||
@@ -802,25 +784,22 @@ export class StartButtonController {
         const hoverEnabled = this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );
-        const glassHighlight = classic ? null : customGlassHighlight(highlightSettings, {
+        const glassHighlight = classic ? null : customGlassHighlight(this._settings, {
             hovered,
             focused: false,
             pressed,
-            strength,
             theme,
             panelButton: true,
+            own,
+            renderScale,
         });
         setHighlightLayerStyle(
             this._hover,
-            `border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;` +
+            `border-radius: ${radius}px; border-width: ${renderScale}px;` +
             (glassHighlight?.style ?? ''),
-            glassHighlight?.opaque
+            glassHighlight
         );
-        const activeOpacity = highlightLayerOpacity(
-            highlightSettings,
-            opacityKey,
-            customHighlightShown(highlightSettings, null, theme)
-        );
+        const activeOpacity = highlightLayerOpacity(classic ? classicHighlight : glassHighlight);
         this._hover.opacity = hovered || pressed
             ? hoverEnabled ? activeOpacity : 0
             : 255;

@@ -16,7 +16,6 @@ import {addDockBehaviorGroup} from './src/prefs/dockBehaviorGroup.js';
 import {addTaskbarBehaviorGroup} from './src/prefs/taskbarBehaviorGroup.js';
 import {createBlurMyShellState} from './src/prefs/blurMyShellState.js';
 import {addPanelAppearancePage} from './src/prefs/panelAppearancePage.js';
-import {addPopupAppearanceGroup} from './src/prefs/popupAppearanceGroup.js';
 import {addPanelItemsPage} from './src/prefs/panelItemsPage.js';
 import {addDockItemsPage} from './src/prefs/dockItemsPage.js';
 import {addLocationsGroup} from './src/prefs/locationsGroup.js';
@@ -27,8 +26,6 @@ import {addGeneralPage} from './src/prefs/generalPage.js';
 import {addDockHub, addTaskbarHub} from './src/prefs/panelSettingsHubs.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
 import {addStylesPage} from './src/prefs/stylesPage.js';
-import {ThemedSettings} from './src/prefs/themedSettings.js';
-import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -43,22 +40,10 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         window._settings = createSettings();
         const settings = window._settings;
         const settingsSignalTracker = new SettingsSignalTracker();
-        // The taskbar pages edit the values of the taskbar theme, and the
-        // Dock pages those of the Dock theme.
-        const themedSettings = new ThemedSettings(settings);
-        const defaultPanelThemedSettings =
-            new ThemedSettings(new DefaultPanelWindowSettings(settings));
-        const dockThemedSettings = new ThemedSettings(settings, {keyPrefix: 'dock-'});
         window.connect('close-request', () => {
             window._settingsSearch.destroy();
             window._settingsSearch = null;
             settingsSignalTracker.destroy();
-            for (const pageSettings of [
-                themedSettings,
-                defaultPanelThemedSettings,
-                dockThemedSettings,
-            ])
-                pageSettings.destroy();
             settings.destroy();
         });
         const connectSettings = (object, signal, callback) =>
@@ -101,32 +86,23 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             settings,
             extensionPath: this.path,
             panelPositions,
-            blurMyShellPanelBlurEnabled,
-            blurMyShellPopupBlurEnabled: blurMyShell.blurMyShellPopupBlurEnabled,
             connectSettings,
         });
-        blurMyShell.setStartMenuSync(startMenu.syncTransparency);
 
         const icons = addApplicationIconsGroup({
             pages: taskbar,
             dockPages: dock,
             settings,
-            themedSettings,
-            defaultPanelThemedSettings,
-            dockThemedSettings,
             connectSettings,
             panelPositions,
         });
 
-        const panelAppearance = addPanelAppearancePage({
+        addPanelAppearancePage({
             sizePage: taskbar.size,
             appearancePage: taskbar.appearance,
             settings,
-            themedSettings,
-            dockThemedSettings,
             connectSettings,
             createSettings,
-            blurMyShellPanelBlurEnabled,
             iconSizeRow: icons.iconSizeRow,
             iconSpacingRow: icons.iconSpacingRow,
             iconEdgePaddingRow: icons.iconEdgePaddingRow,
@@ -134,10 +110,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             combineAppButtonsRow: icons.combineAppButtonsRow,
             syncLabelSensitivity: icons.syncLabelSensitivity,
         });
-        blurMyShell.setPanelSyncs(
-            panelAppearance.syncTransparency,
-            panelAppearance.syncCustomColor
-        );
 
         const dockAppearance = addDockAppearanceGroup({
             sizePage: dock.size,
@@ -148,12 +120,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             blurMyShellPanelBlurEnabled,
             blurMyShellDockBlurEnabled: blurMyShell.blurMyShellDockBlurEnabled,
         });
-        blurMyShell.setDockPanelSyncs(
-            dockAppearance.syncTransparency,
-            dockAppearance.syncCustomColor
-        );
-        for (const appearancePage of [taskbar.appearance, dock.appearance])
-            addPopupAppearanceGroup(appearancePage, settings, connectSettings);
+        blurMyShell.setDockSync(dockAppearance.syncBlur);
 
         addTaskbarBehaviorGroup({
             visibilityPage: taskbar.visibility,
@@ -172,7 +139,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         addPanelItemsPage({
             window,
             settings,
-            themedSettings,
             connectSettings,
             page: taskbar.items,
             panelPositions,
@@ -181,7 +147,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         addDockItemsPage({
             page: dock.items,
             settings,
-            themedSettings: dockThemedSettings,
             connectSettings,
             panelPositions,
         });
@@ -190,14 +155,12 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             window,
             page: taskbar.folders,
             settings,
-            themedSettings,
             connectSettings,
         });
         addApplicationFoldersPage({
             window,
             page: dock.folders,
             settings,
-            themedSettings: dockThemedSettings,
             connectSettings,
         });
 
@@ -208,7 +171,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             connectSettings,
         });
 
-        const stylesPage = addStylesPage({window, settings, themedSettings, connectSettings, extensionPath: this.path});
+        const stylesPage = addStylesPage({window, settings, connectSettings});
         addAboutPage(window, this.path);
         window._settingsSearch.setPages([
             generalPage,
