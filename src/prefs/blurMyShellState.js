@@ -20,16 +20,11 @@ export function createBlurMyShellState(connectSettings) {
     });
     const blurMyShellSettings = getBlurMyShellSettings();
     let blurMyShellPanelSettings = null;
-    let blurMyShellPopupSettings = null;
     let blurMyShellDockSettings = null;
     if (blurMyShellSettings) {
         blurMyShellPanelSettings = getBlurMyShellChildSettings(
             blurMyShellSettings,
             'panel'
-        );
-        blurMyShellPopupSettings = getBlurMyShellChildSettings(
-            blurMyShellSettings,
-            'popup'
         );
         blurMyShellDockSettings = getBlurMyShellChildSettings(
             blurMyShellSettings,
@@ -47,60 +42,22 @@ export function createBlurMyShellState(connectSettings) {
     };
     const blurMyShellPanelBlurEnabled = () =>
         blurMyShellBlurEnabled(blurMyShellPanelSettings);
-    const blurMyShellPopupBlurEnabled = () =>
-        blurMyShellBlurEnabled(blurMyShellPopupSettings);
     const blurMyShellDockBlurEnabled = () =>
         blurMyShellBlurEnabled(blurMyShellDockSettings);
-    let syncPanelTransparencyControls = () => {};
-    let syncCustomPanelColorControls = () => {};
-    let syncDockTransparencyControls = () => {};
-    let syncDockCustomPanelColorControls = () => {};
-    let syncStartMenuTransparencyControl = () => {};
-    const syncBlurMyShellTransparencyState = () => {
-        syncPanelTransparencyControls();
-        syncCustomPanelColorControls();
-        syncDockTransparencyControls();
-        syncDockCustomPanelColorControls();
-        syncStartMenuTransparencyControl();
-    };
-    for (const childSettings of [
-        blurMyShellPanelSettings,
-        blurMyShellPopupSettings,
-        blurMyShellDockSettings,
-    ]) {
-        if (blurMyShellHasKey(childSettings, 'blur')) {
-            connectSettings(
-                childSettings,
-                'changed::blur',
-                syncBlurMyShellTransparencyState
-            );
-        }
+    let syncDockControls = () => {};
+    const sync = () => syncDockControls();
+    for (const childSettings of [blurMyShellPanelSettings, blurMyShellDockSettings]) {
+        if (blurMyShellHasKey(childSettings, 'blur'))
+            connectSettings(childSettings, 'changed::blur', sync);
     }
-    for (const key of [
-        'enabled-extensions',
-        'disabled-extensions',
-    ]) {
-        connectSettings(
-            shellSettings,
-            `changed::${key}`,
-            syncBlurMyShellTransparencyState
-        );
-    }
+    for (const key of ['enabled-extensions', 'disabled-extensions'])
+        connectSettings(shellSettings, `changed::${key}`, sync);
 
     return {
         blurMyShellPanelBlurEnabled,
-        blurMyShellPopupBlurEnabled,
         blurMyShellDockBlurEnabled,
-        setStartMenuSync(syncTransparency) {
-            syncStartMenuTransparencyControl = syncTransparency;
-        },
-        setPanelSyncs(syncTransparency, syncCustomColor) {
-            syncPanelTransparencyControls = syncTransparency;
-            syncCustomPanelColorControls = syncCustomColor;
-        },
-        setDockPanelSyncs(syncTransparency, syncCustomColor) {
-            syncDockTransparencyControls = syncTransparency;
-            syncDockCustomPanelColorControls = syncCustomColor;
+        setDockSync(callback) {
+            syncDockControls = callback;
         },
     };
 }

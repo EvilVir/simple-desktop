@@ -4,43 +4,21 @@
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 
-import {
-    SURFACE_KEYS,
-    customPanelColorLight,
-    resolveSurface,
-} from '../shared/surfaceStyle.js';
-import {withThemedSiblings} from '../shared/themedKeys.js';
-import {panelDynamicTransparencyOpacity} from './dynamicTransparency.js';
+import {styleSignal} from '../shared/styleService.js';
+import {panelNativeBlur} from './panelBackgroundStyle.js';
 import {NativeBlurSurface} from './nativeBlurSurface.js';
 
-const NATIVE_BLUR_KEYS = withThemedSiblings([
-    'native-blur-enabled',
-    'native-blur-mode',
-    'native-blur-radius',
-    'transparency-enabled',
-    'transparency-level',
-    'transparency-on-unmaximized',
-    'transparency-dynamic-level',
-    'custom-panel-color-enabled',
-    'custom-panel-color',
-    'custom-panel-gradient-enabled',
-    'custom-panel-gradient-color',
-    'windows-xp-theme-enabled',
-    'panel-theme',
-]);
+const NATIVE_BLUR_SIGNALS = [
+    styleSignal('taskbar'),
+    styleSignal('taskbarTouched'),
+    'changed::transparency-on-unmaximized',
+    'changed::windows-xp-theme-enabled',
+];
 
+// The native blur is drawn when the style of the panel blurs, in either of
+// its looks, and Blur My Shell then leaves the panel alone.
 export function panelNativeBlurEnabled(settings) {
-    return settings.get_boolean('native-blur-enabled') &&
-        !settings.get_boolean('windows-xp-theme-enabled');
-}
-
-// A picked colour with alpha is translucent at any transparency level.
-function panelBackgroundIsTranslucent(settings) {
-    return resolveSurface(settings, SURFACE_KEYS.taskbar, {
-        keysLight: customPanelColorLight(settings),
-    }).translucent ||
-        settings.get_boolean('transparency-on-unmaximized') &&
-        panelDynamicTransparencyOpacity(settings) < 1;
+    return panelNativeBlur(settings) !== null;
 }
 
 export class PanelNativeBlurController {
@@ -53,8 +31,8 @@ export class PanelNativeBlurController {
     }
 
     enable() {
-        for (const key of NATIVE_BLUR_KEYS)
-            this._settings.connectObject(`changed::${key}`, () => this.queueSync(), this);
+        for (const signal of NATIVE_BLUR_SIGNALS)
+            this._settings.connectObject(signal, () => this.queueSync(), this);
         this.queueSync();
     }
 
@@ -85,10 +63,8 @@ export class PanelNativeBlurController {
     }
 
     _sync() {
-        const radius = this._settings.get_int('native-blur-radius');
-        if (!panelNativeBlurEnabled(this._settings) ||
-            !panelBackgroundIsTranslucent(this._settings) ||
-            radius <= 0) {
+        const blur = panelNativeBlur(this._settings);
+        if (!blur) {
             this._destroySurface();
             return;
         }
@@ -100,10 +76,7 @@ export class PanelNativeBlurController {
             });
             this._surface.enable();
         }
-        this._surface.update({
-            mode: this._settings.get_string('native-blur-mode'),
-            radius,
-        });
+        this._surface.update({mode: blur.mode, radius: blur.radius});
     }
 
     _destroySurface() {

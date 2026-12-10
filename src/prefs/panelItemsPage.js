@@ -53,7 +53,6 @@ import {
 export function addPanelItemsPage({
     window,
     settings,
-    themedSettings,
     connectSettings,
     page,
     panelPositions,
@@ -265,14 +264,14 @@ export function addPanelItemsPage({
     );
 
     const showDesktopOptionsButton =
-        createShowDesktopButtonOptionsButton(themedSettings);
+        createShowDesktopButtonOptionsButton(settings);
     const startButtonOptionsButton =
-        createStartButtonOptionsButton(themedSettings);
-    const clockOptionsButton = createClockOptionsButton(themedSettings);
+        createStartButtonOptionsButton(settings);
+    const clockOptionsButton = createClockOptionsButton(settings);
     const focusedAppOptionsButton = createFocusedAppOptionsButton(settings);
-    const systemMenuOptionsButton = createSystemMenuOptionsButton(themedSettings);
-    const folderMenuOptionsButton = createFolderMenuOptionsButton(themedSettings);
-    const trayOverflowOptionsButton = createTrayOverflowOptionsButton(themedSettings);
+    const systemMenuOptionsButton = createSystemMenuOptionsButton(settings);
+    const folderMenuOptionsButton = createFolderMenuOptionsButton(settings);
+    const trayOverflowOptionsButton = createTrayOverflowOptionsButton(settings);
     const panelOrderDefinitions = new Map([
         ['left-box', {
             title: _('Left Box'),

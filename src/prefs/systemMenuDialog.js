@@ -12,7 +12,6 @@ import {
     swapItemOrderNeighbour,
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     OTHER_EXTENSIONS_ITEM,
     QUICK_SETTINGS_INDICATORS,
@@ -32,7 +31,7 @@ import {
 } from '../shared/systemMenuEntries.js';
 import {CUSTOM_ITEMS_KEY} from '../shared/systemMenuCustomItems.js';
 import {connectItemMoveButtons} from './panelItemOrderRows.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
+import {addStyleGroup} from './styleSelectorRow.js';
 import {
     addControlCategoriesGroup,
     addCustomControlsGroup,
@@ -232,6 +231,17 @@ function addSystemMenuItemRows(settings, {rows, groups}, connectSettings) {
     syncRows();
 }
 
+const N_ = text => text;
+
+const SYSTEM_MENU_STYLES = [
+    ['systemMenu', N_('Menu Style')],
+    ['systemHighlight', N_('Highlight Style')],
+    ['systemButtons', N_('Buttons Style')],
+    ['systemButtonsHighlight', N_('Buttons Highlight Style')],
+    ['systemSliders', N_('Sliders Style')],
+    ['systemSlidersHighlight', N_('Sliders Highlight Style')],
+];
+
 export const SystemMenuOptionsDialog = GObject.registerClass(
 class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
     constructor({settings, parent}) {
@@ -244,6 +254,9 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
         });
 
         const {addGroup, connectSettings} = this._dialogContent;
+        addStyleGroup(addGroup, settings, connectSettings, {
+            rows: SYSTEM_MENU_STYLES.map(([elementId, title]) => [elementId, _(title)]),
+        });
         const itemLabels = new Map([
             ['system', {
                 title: _('System Buttons'),
@@ -387,21 +400,10 @@ class SystemMenuOptionsDialog extends PreferencesOptionsDialog {
             getGroup: () => 'icons',
         }, connectSettings);
 
-        const appearanceGroup = addGroup({
-            title: _('Menu Appearance'),
-            description: _('Background, border and blur of the system menu'),
-        });
-        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('system'));
-
-        const highlightGroup = addGroup({
-            title: _('Highlight'),
-            description: _('Hover and focus highlight of the System menu button'),
-        });
-        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('system'));
     }
 
-    _resetPlaces() {
-        return [popupPlaceId('system'), highlightPlaceId('system')];
+    _resetElements() {
+        return SYSTEM_MENU_STYLES.map(([elementId]) => elementId);
     }
 
     _resetKeys() {

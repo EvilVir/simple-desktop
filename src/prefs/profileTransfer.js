@@ -10,7 +10,6 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {PANEL_PROFILE_STATE_KEYS} from '../shared/panelModeProfiles.js';
 import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
-import {withThemedImportValues} from '../shared/themedKeys.js';
 import {SETTINGS_BATCH_SIZE} from './preferencesDialogs.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -108,7 +107,7 @@ function parseProfile(contents, settings) {
 
         values.push([key, value]);
     }
-    return withThemedImportValues(settings, values);
+    return values;
 }
 
 function applyProfile(settings, values) {

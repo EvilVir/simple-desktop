@@ -9,12 +9,8 @@ import {
     blurMyShellStylesPopups,
     getPopupBlur,
 } from '../integration/blurMyShellRuntime.js';
-import {
-    GLOBAL_POPUP_STYLE_KEYS,
-    popupStyleOverrideKeys,
-} from '../shared/popupStyleSettings.js';
+import {styleSignal} from '../shared/styleService.js';
 import {appendStyle} from '../shared/styleUtils.js';
-import {withThemedSiblings} from '../shared/themedKeys.js';
 import {MenuBlurSurface} from './menuBlurSurface.js';
 import {resolvePopupStyle} from './popupSurfaceStyle.js';
 
@@ -75,15 +71,15 @@ export class MenuPopupBlur {
     }
 }
 
-// Applies the Menus and Popups style, or the override of the scope, to a
-// menu the extension does not style otherwise. Nothing is written while
-// neither is on, and the style the box had is restored on destroy, because
-// the menu can outlive the extension.
+// Applies the style of an element to a menu the extension does not style
+// otherwise. Nothing is written while the element has no style, and the
+// style the box had is restored on destroy, because the menu can outlive the
+// extension.
 export class MenuPopupStyler {
-    constructor({settings, menu, scope, isLight, getMonitorIndex}) {
+    constructor({settings, menu, elementId, isLight, getMonitorIndex}) {
         this._settings = settings;
         this._menu = menu;
-        this._scope = scope;
+        this._elementId = elementId;
         this._isLight = isLight;
         this._blur = new MenuPopupBlur({menu, getMonitorIndex});
         this._originalStyle = null;
@@ -101,11 +97,7 @@ export class MenuPopupStyler {
             if (open)
                 this._apply();
         }, this);
-        for (const key of withThemedSiblings([
-            ...popupStyleOverrideKeys(this._scope),
-            ...GLOBAL_POPUP_STYLE_KEYS,
-        ]))
-            this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
+        this._settings.connectObject(styleSignal(this._elementId), () => this._sync(), this);
         St.Settings.get().connectObject('notify::color-scheme', () => this._sync(), this);
         St.ThemeContext.get_for_stage(global.stage).connectObject(
             'changed', () => this._sync(), this);
@@ -138,7 +130,7 @@ export class MenuPopupStyler {
     _apply() {
         const {style, blur} = resolvePopupStyle(
             this._settings,
-            this._scope,
+            this._elementId,
             this._isLight(),
             {important: blurMyShellStylesPopups()}
         );

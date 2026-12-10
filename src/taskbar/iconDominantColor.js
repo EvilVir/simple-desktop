@@ -5,6 +5,8 @@ import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
+import {parseColor} from '../shared/surfaceStyle.js';
+
 const ICON_SIZE = 48;
 const SAMPLE_STEP = 2;
 const MINIMUM_ALPHA = 30;
@@ -163,6 +165,12 @@ export class IconDominantColorCache {
         const color = this._extractColor(app);
         this._colors.set(appId, color);
         return color;
+    }
+
+    // The color as [r, g, b, a], the shape a style takes it in, or null.
+    getRgba(app) {
+        const color = this.getColor(app);
+        return color && parseColor(color);
     }
 
     _extractColor(app) {

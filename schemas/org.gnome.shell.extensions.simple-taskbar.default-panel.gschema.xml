@@ -102,34 +102,6 @@
       <default>true</default>
       <summary>Default panel windows: Stretch running indicators across the application icon</summary>
     </key>
-    <key name="default-panel-window-custom-indicator-colors-enabled" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Use custom running indicator colors</summary>
-    </key>
-    <key name="default-panel-window-custom-indicator-colors-enabled-light" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Use custom running indicator colors in the light theme</summary>
-    </key>
-    <key name="default-panel-window-match-icon-color" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Match the running indicator to the application icon color</summary>
-    </key>
-    <key name="default-panel-window-focused-indicator-color" type="s">
-      <default>'#60aef7'</default>
-      <summary>Default panel windows: Focused application indicator color</summary>
-    </key>
-    <key name="default-panel-window-focused-indicator-color-light" type="s">
-      <default>'#2b82d0'</default>
-      <summary>Default panel windows: Focused application indicator color in the light theme</summary>
-    </key>
-    <key name="default-panel-window-unfocused-indicator-color" type="s">
-      <default>'#8d8d8d'</default>
-      <summary>Default panel windows: Unfocused application indicator color</summary>
-    </key>
-    <key name="default-panel-window-unfocused-indicator-color-light" type="s">
-      <default>'#555a60'</default>
-      <summary>Default panel windows: Unfocused application indicator color in the light theme</summary>
-    </key>
     <key name="default-panel-window-running-indicator-reserve-enabled" type="b">
       <default>true</default>
       <summary>Default panel windows: Add space beside running indicators</summary>
@@ -168,14 +140,6 @@
       <default>true</default>
       <summary>Default panel windows: Highlight hovering application icons</summary>
     </key>
-    <key name="default-panel-window-classic-highlight-appicon-hover-background-color" type="s">
-      <default>'rgba(238, 238, 236, 0.1)'</default>
-      <summary>Default panel windows: Hover highlight color</summary>
-    </key>
-    <key name="default-panel-window-classic-highlight-appicon-pressed-background-color" type="s">
-      <default>'rgba(238, 238, 236, 0.18)'</default>
-      <summary>Default panel windows: Pressed highlight color</summary>
-    </key>
     <key name="default-panel-window-classic-highlight-appicon-hover-border-radius" type="i">
       <range min="0" max="10" />
       <default>8</default>
@@ -184,47 +148,6 @@
     <key name="default-panel-window-classic-focus-highlight" type="b">
       <default>true</default>
       <summary>Default panel windows: Highlight the focused application</summary>
-    </key>
-    <key name="default-panel-window-classic-focus-highlight-dominant" type="b">
-      <default>false</default>
-      <summary>Default panel windows: Use the focused application's dominant icon color</summary>
-    </key>
-    <key name="default-panel-window-classic-focus-highlight-color" type="s">
-      <default>'#EEEEEE'</default>
-      <summary>Default panel windows: Focused application highlight color</summary>
-    </key>
-    <key name="default-panel-window-glass-highlight-hover-color" type="s">
-      <default>'rgba(255, 255, 255, 0.16)'</default>
-      <summary>Default panel windows: Hover highlight color for the glass style</summary>
-    </key>
-    <key name="default-panel-window-glass-highlight-pressed-color" type="s">
-      <default>'rgba(255, 255, 255, 0.16)'</default>
-      <summary>Default panel windows: Pressed highlight color for the glass style</summary>
-    </key>
-    <key name="default-panel-window-glass-highlight-focus-color" type="s">
-      <default>'rgba(255, 255, 255, 0.28)'</default>
-      <summary>Default panel windows: Focused application highlight color for the glass style</summary>
-    </key>
-    <key name="default-panel-window-classic-highlight-appicon-hover-opacity" type="i">
-      <range min="5" max="400" />
-      <default>100</default>
-      <summary>Default panel windows: Hover highlight strength</summary>
-    </key>
-    <key name="default-panel-window-classic-highlight-appicon-pressed-opacity" type="i">
-      <range min="5" max="400" />
-      <default>100</default>
-      <summary>Default panel windows: Pressed highlight strength</summary>
-    </key>
-    <key name="default-panel-window-classic-focus-highlight-opacity" type="i">
-      <range min="1" max="100" />
-      <default>25</default>
-      <summary>Default panel windows: Focused application highlight opacity</summary>
-    </key>
-    <key name="default-panel-window-glass-focus-highlight-opacity" type="i">
-      <range min="5" max="400"/>
-      <default>100</default>
-      <summary>Glass focus highlight strength</summary>
-      <description>Percentage of the normal Glass focus highlight strength</description>
     </key>
     <key name="default-panel-window-animate-appicon-hover-animation-type" type="s">
       <choices>
@@ -329,97 +252,10 @@
       <summary>Default panel windows: Notification badge position</summary>
       <description>Corner or edge centre of the application icon where the notification badge is shown</description>
     </key>
-    <key name="default-panel-window-notification-badge-color" type="s">
-      <default>'#e01b24'</default>
-      <summary>Notification badge background color</summary>
-      <description>Color of the notification badge background</description>
-    </key>
-    <key name="default-panel-window-notification-badge-gradient-enabled" type="b">
-      <default>false</default>
-      <summary>Use a notification badge gradient</summary>
-      <description>Blend the badge background color with a second color</description>
-    </key>
-    <key name="default-panel-window-notification-badge-gradient-color" type="s">
-      <default>'#a51d2d'</default>
-      <summary>Notification badge gradient color</summary>
-      <description>Second color of the notification badge background gradient</description>
-    </key>
-    <key name="default-panel-window-notification-badge-gradient-direction" type="s">
-      <choices>
-        <choice value="vertical"/>
-        <choice value="horizontal"/>
-      </choices>
-      <default>'vertical'</default>
-      <summary>Notification badge gradient direction</summary>
-      <description>Direction of the notification badge background gradient</description>
-    </key>
-    <key name="default-panel-window-notification-badge-transparency" type="i">
-      <range min="0" max="100"/>
-      <default>0</default>
-      <summary>Notification badge transparency</summary>
-      <description>Percentage of transparency of the notification badge background</description>
-    </key>
-    <key name="default-panel-window-notification-badge-blur-enabled" type="b">
-      <default>false</default>
-      <summary>Blur behind notification badges</summary>
-      <description>Blur the area behind a translucent notification badge</description>
-    </key>
-    <key name="default-panel-window-notification-badge-blur-radius" type="i">
-      <range min="1" max="100"/>
-      <default>12</default>
-      <summary>Notification badge blur radius</summary>
-      <description>Radius of the notification badge background blur in pixels</description>
-    </key>
-    <key name="default-panel-window-notification-badge-border-enabled" type="b">
-      <default>false</default>
-      <summary>Show notification badge borders</summary>
-      <description>Draw a border around notification badges</description>
-    </key>
-    <key name="default-panel-window-notification-badge-border-color" type="s">
-      <default>'rgb(255,255,255)'</default>
-      <summary>Notification badge border color</summary>
-      <description>Color of the border around notification badges</description>
-    </key>
-    <key name="default-panel-window-notification-badge-text-color" type="s">
-      <default>'#ffffff'</default>
-      <summary>Notification badge text color</summary>
-      <description>Color of the notification count</description>
-    </key>
-    <key name="default-panel-window-notification-badge-custom-font-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom notification badge font</summary>
-      <description>Choose the font family and face of the notification count</description>
-    </key>
-    <key name="default-panel-window-notification-badge-font" type="s">
-      <default>'Sans Bold'</default>
-      <summary>Notification badge font</summary>
-      <description>Pango font description for the notification count</description>
-    </key>
-    <key name="default-panel-window-notification-badge-custom-font-size-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom notification badge font size</summary>
-      <description>Choose the base font size of the notification count</description>
-    </key>
-    <key name="default-panel-window-notification-badge-font-size" type="i">
-      <range min="5" max="32"/>
-      <default>11</default>
-      <summary>Notification badge font size</summary>
-      <description>Notification count font size in pixels at 100% badge size</description>
-    </key>
     <key name="default-panel-window-show-progress-bars" type="b">
       <default>false</default>
       <summary>Default panel windows: Show progress bars</summary>
       <description>Show operation progress on application icons for applications that report it</description>
-    </key>
-    <key name="default-panel-window-progress-bar-follow-indicator-colors" type="b">
-      <default>true</default>
-      <summary>Default panel windows: Progress bars follow running indicator colors</summary>
-      <description>Use the running indicator color settings for the progress bar fill</description>
-    </key>
-    <key name="default-panel-window-progress-bar-color" type="s">
-      <default>'#3584e4'</default>
-      <summary>Default panel windows: Progress bar color</summary>
-      <description>Custom fill color used when progress bars do not follow the running indicator colors</description>
     </key>
     <key name="default-panel-window-progress-bar-automatic-thickness" type="b">
       <default>true</default>

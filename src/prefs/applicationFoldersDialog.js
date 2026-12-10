@@ -16,8 +16,7 @@ import {
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
-import {setPlaceStyle} from '../shared/styleLibrary.js';
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
+import {setElementStyle} from '../shared/styles.js';
 import {
     addComboRow,
     createSwitchExpanderRow,
@@ -349,7 +348,7 @@ class FolderListGroup {
 }
 
 // The appearance rows edit the values of the active theme.
-export function addApplicationFoldersPage({window, page, settings, themedSettings, connectSettings}) {
+export function addApplicationFoldersPage({window, page, settings, connectSettings}) {
     const addGroup = params => page.addGroup(params);
 
     new FolderListGroup({
@@ -512,8 +511,7 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     connectSettings(settings, 'changed::app-folder-icon-style', syncReorder);
     syncReorder();
     addStyleSelectorRow(iconGroup, settings, connectSettings, 'folderIcon', {
-        title: _('Background Style'),
-        subtitle: _('Background and border behind the folder icon'),
+        title: _('Style'),
     });
 
     iconGroup.add(createSwitchRow(settings, {
@@ -578,14 +576,20 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     const appearanceGroup = addGroup({
         title: _('Popup Appearance'),
     });
-    addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('folderPopup'));
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, 'folderPopup', {
+        title: _('Style'),
+    });
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, 'folderPopupIcon', {
+        title: _('Icon Style'),
+        subtitle: _('Drawn behind each application in the popup'),
+    });
     appearanceGroup.add(createSwitchRow(settings, {
         key: 'app-folder-popup-highlight-enabled',
         title: _('Highlight Items'),
         subtitle: _('Show the hover and focus highlight on apps in the popup'),
     }));
-    addStyleSelectorRow(appearanceGroup, settings, connectSettings, highlightPlaceId('folderPopup'), {
-        title: _('Highlight Style'),
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, 'folderPopupIconHighlight', {
+        title: _('Icon Highlight Style'),
     });
 
     const animationGroup = addGroup({
@@ -679,9 +683,9 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     resetButton.add_css_class('destructive-action');
     resetButton.connect('clicked', () => {
         for (const key of APPLICATION_FOLDER_SETTINGS)
-            themedSettings.reset(key);
-        for (const place of ['folderIcon', popupPlaceId('folderPopup'), highlightPlaceId('folderPopup')])
-            setPlaceStyle(settings, place, null);
+            settings.reset(key);
+        for (const elementId of ['folderIcon', 'folderPopup', 'folderPopupIcon', 'folderPopupIconHighlight'])
+            setElementStyle(settings, elementId, null);
     });
     resetRow.add_suffix(resetButton);
     resetRow.activatable_widget = resetButton;

@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {
-    SURFACE_KEYS,
-    cssRgba,
-    parseColor as parseCssColor,
-    resolveSurface,
-    surfaceCss,
-    withAlpha,
-} from './surfaceStyle.js';
-import {HIGHLIGHT_STYLE_SCOPES, highlightScopeKeys} from './highlightStyleScopes.js';
-import {themedKey, withThemedSiblings} from './themedKeys.js';
+import {styleSignal} from './styleService.js';
+import {cssRgba, parseColor as parseCssColor, surfaceCss, withAlpha} from './surfaceStyle.js';
 
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
     GLASS: 'glass',
@@ -38,53 +30,41 @@ export const HIGHLIGHT_LENGTH_SETTING_KEYS = Object.freeze(
 
 export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     hoverEnabled: 'classic-highlight-appicon-hover',
-    hoverColor: 'classic-highlight-appicon-hover-background-color',
-    pressedColor: 'classic-highlight-appicon-pressed-background-color',
     borderRadius: 'classic-highlight-appicon-hover-border-radius',
-    hoverOpacity: 'classic-highlight-appicon-hover-opacity',
-    pressedOpacity: 'classic-highlight-appicon-pressed-opacity',
     focusEnabled: 'classic-focus-highlight',
-    focusDominant: 'classic-focus-highlight-dominant',
-    focusColor: 'classic-focus-highlight-color',
-    focusOpacity: 'classic-focus-highlight-opacity',
-    glassFocusOpacity: 'glass-focus-highlight-opacity',
 });
 
-export const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({
-    customEnabled: 'highlight-custom-color-enabled',
-    color: 'highlight-color',
-    gradientEnabled: 'highlight-gradient-enabled',
-    gradientColor: 'highlight-gradient-color',
-    gradientDirection: 'highlight-gradient-direction',
-    transparency: 'highlight-transparency',
-    borderCustomEnabled: 'highlight-border-custom-color-enabled',
-    borderColor: 'highlight-border-color',
-    borderTransparency: 'highlight-border-transparency',
-});
-
-export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
-    enabled: 'highlight-blur-enabled',
-    radius: 'highlight-blur-radius',
-});
-
-export const HIGHLIGHT_BLUR_SETTING_KEYS = Object.freeze(
-    Object.values(HIGHLIGHT_BLUR_SETTINGS)
+export const CLASSIC_HIGHLIGHT_SETTING_KEYS = Object.freeze(
+    Object.values(CLASSIC_HIGHLIGHT_SETTINGS)
 );
 
-// A custom color carries the strength in its alpha, so its layer stays opaque
-// and a blur below it keeps its full strength, as below a popup.
-export function highlightLayerOpacity(settings, key, custom = false) {
-    if (custom)
-        return 255;
+// The elements whose styles draw the highlight of an application icon: the
+// pressed and open look, which also stands in for the hovered and focused
+// looks without a style of their own.
+const ICON_HIGHLIGHT_ELEMENTS = Object.freeze({
+    base: 'iconHighlight',
+    hover: 'iconHover',
+    focus: 'iconFocused',
+});
 
-    return Math.round(Math.min(settings.get_int(key), 100) * 2.55);
+export const ICON_HIGHLIGHT_ELEMENT_IDS = Object.freeze(
+    Object.values(ICON_HIGHLIGHT_ELEMENTS)
+);
+
+// The element that draws the highlight of an application icon in a folder
+// popup, and the one drawn on each icon of the popup at rest.
+export const FOLDER_POPUP_HIGHLIGHT_ELEMENT = 'folderPopupIconHighlight';
+export const FOLDER_POPUP_ICON_ELEMENT = 'folderPopupIcon';
+
+// A style change is reported as a change of a key "style:<id>", so lists of
+// keys connected as changed::<key> can carry it.
+function styleKey(elementId) {
+    return styleSignal(elementId).slice('changed::'.length);
 }
 
-// The Classic focus key keeps the layer opacity it always stored, where the
-// default 25 is the normal highlight, so its strength is that value times 4.
-export function classicFocusStrength(settings) {
-    return settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity) * 4;
-}
+// The Classic focus layer of the stock look is drawn at 25% (the default of
+// the old focus opacity setting); a style draws its own alpha.
+const CLASSIC_FOCUS_LAYER_OPACITY = 64;
 
 export const HIGHLIGHT_THEME = Object.freeze({
     DARK: 'dark',
@@ -112,14 +92,6 @@ export function taskbarItemHighlightTest(settings) {
     return item => hover || focus && Boolean(item._taskbarFocused);
 }
 
-export const CLASSIC_HIGHLIGHT_SETTING_KEYS = Object.freeze(
-    Object.values(CLASSIC_HIGHLIGHT_SETTINGS)
-);
-
-export const HIGHLIGHT_APPEARANCE_SETTING_KEYS = Object.freeze(
-    Object.values(HIGHLIGHT_APPEARANCE_SETTINGS)
-);
-
 // Alpha of the pressed classic highlight as a multiple of the hover alpha,
 // taken from the stock classic highlight (0.18 against 0.1).
 const CLASSIC_PRESSED_LEVEL = 1.8;
@@ -134,69 +106,108 @@ const GLASS_LEVELS = Object.freeze({
     focusHover: [3.4, 1.8, 2.8],
 });
 
-// A custom color is drawn like a popup background, with one alpha factor per
-// state for both gradient stops and the border, so a single color stays flat
-// and a gradient keeps the two stops it was given. The factors are the
-// gradient starts of the stock looks against their hover: Glass 0.28 and 0.34
-// against 0.16, Classic pressed 0.18 against 0.1. The stock Classic focus is
-// an opaque color faded as a whole, so it takes the Glass focus factor.
+// The application icon highlight style stands in for a state without a
+// style of its own at the factor the old custom color had there: the Glass
+// gradient starts of the stock looks against their hover, 0.28 and 0.34
+// against 0.16. The style is the pressed look itself.
 const GLASS_STATE_SCALE = Object.freeze({
     hover: 1,
-    pressed: 1.75,
+    pressed: 1,
     focus: 1.75,
     focusHover: 2.125,
 });
 
 const CLASSIC_STATE_SCALE = Object.freeze({
     hover: 1,
-    pressed: 1.8,
+    pressed: 1,
     focus: 1.75,
 });
 
-// A custom Glass highlight without a border color of its own is edged in its
-// start color, at the border to fill ratio of the stock look (0.12 to 0.16).
+// A Glass highlight whose style leaves the border to the theme is edged in
+// its start color, at the border to fill ratio of the stock look (0.12 to
+// 0.16).
 const GLASS_BORDER_LEVEL = 0.75;
 
 // How strong a tint color is drawn, where the hover highlight of the stock
 // look has an alpha of 0.1.
 const TINT_OPACITY = 0.4;
 
-// The custom highlight color, resolved like a popup background: the picked
-// color times 1 - transparency. Null while the highlight keeps the stock look
-// of the stylesheet.
-function customHighlightSurface(settings, light) {
-    return resolveSurface(settings, SURFACE_KEYS.highlight, {fallback: null, light});
-}
-
-// Whether a highlight in this palette uses the light values of the custom
-// colors. A light folder popup does, although it keeps the dark Classic
-// palette.
-function customColorsLight(theme) {
+// Whether a highlight in this palette takes the light fallbacks of a style.
+// A light folder popup does, although it keeps the dark Classic palette.
+function highlightLight(theme) {
     return theme !== HIGHLIGHT_THEME.DARK;
 }
 
-// Whether the custom color fills its layer opaquely at this state factor.
-// The layer of a custom color is drawn at opacity 255, so nothing below shows.
-function customHighlightOpaque(surface, scale) {
-    return Math.min(surface.start[3], surface.end[3]) * scale >= 1;
+// The style that draws a highlight state and the factor of its alpha, or
+// null for the stock look. A style of the own element of the item (a panel
+// button, the start button, an icon in a folder popup) draws every state
+// exactly. Otherwise the hovered and focused styles draw their states
+// exactly, and the application icon highlight stands in for them.
+function highlightStyle(settings, own, state, scales) {
+    const styles = settings.styles;
+    const ownStyle = own ? styles.style(own) : null;
+    if (ownStyle)
+        return {style: ownStyle, scale: 1};
+
+    const stateElement = state === 'hover'
+        ? ICON_HIGHLIGHT_ELEMENTS.hover
+        : state === 'pressed' ? null : ICON_HIGHLIGHT_ELEMENTS.focus;
+    const stateStyle = stateElement ? styles.style(stateElement) : null;
+    if (stateStyle)
+        return {style: stateStyle, scale: 1};
+
+    const base = styles.style(ICON_HIGHLIGHT_ELEMENTS.base);
+    return base ? {style: base, scale: scales[state]} : null;
 }
 
-// Applies the inline style of a highlight layer. A layer that the custom
-// color fills opaquely is flagged, and HighlightBlur leaves it without a blur,
-// as an opaque popup gets none. Every style apply refreshes the flag, and a
-// new style re-syncs the blur through style-changed.
-export function setHighlightLayerStyle(layer, style, opaque = false) {
-    layer._highlightOpaqueCustom = opaque;
+function highlightSurface(settings, own, state, scales, theme, dominant) {
+    const look = highlightStyle(settings, own, state, scales);
+    if (!look)
+        return null;
+
+    const surface = settings.styles.surfaceOf(look.style, {
+        light: highlightLight(theme),
+        dominant,
+    });
+    return {surface, scale: look.scale};
+}
+
+// Whether a style fills its layer opaquely at this state factor. A styled
+// layer is drawn at opacity 255, so nothing below shows.
+function styleOpaque(surface, scale) {
+    return Boolean(surface.start) && Math.min(surface.start[3], surface.end[3]) * scale >= 1;
+}
+
+// The look of a styled layer: its inline style, whether it hides what is
+// below, and the blur of its style.
+function styledLook(style, surface, scale) {
+    return {style, opaque: styleOpaque(surface, scale), blur: surface.blur, styled: true};
+}
+
+// The stock look and a tint keep the stylesheet, without a blur.
+function stockLook(style) {
+    return {style, opaque: false, blur: null, styled: false};
+}
+
+// Applies the inline style of a highlight layer. A layer that its style
+// fills opaquely is flagged, and HighlightBlur leaves it without a blur, as
+// an opaque popup gets none. The blur of the style is kept on the layer for
+// HighlightBlur. Every style apply refreshes both, and a new style re-syncs
+// the blur through style-changed.
+export function setHighlightLayerStyle(layer, style, look = null) {
+    layer._highlightOpaqueCustom = Boolean(look?.opaque);
+    layer._highlightBlurStyle = look?.blur ?? null;
     layer.set_style(style);
 }
 
-// Whether the custom highlight color draws a layer, which a tint replaces.
-export function customHighlightShown(settings, tint = null, theme = HIGHLIGHT_THEME.DARK) {
-    return !tint && Boolean(customHighlightSurface(settings, customColorsLight(theme)));
+// The opacity of a highlight layer: a style carries its strength in its
+// alpha, so its layer stays opaque, and a blur below it keeps its full
+// strength, as below a popup.
+export function highlightLayerOpacity(look, classicFocus = false) {
+    return classicFocus && !look?.styled ? CLASSIC_FOCUS_LAYER_OPACITY : 255;
 }
 
-// A tint color replaces the highlight color and gradient, for example the
-// attention color or the dominant color of an icon.
+// A tint color replaces the highlight look, for example the attention color.
 function tintHighlight(tint, tintOpacity = TINT_OPACITY) {
     const color = parseCssColor(tint);
     return color ? {color, opacity: tintOpacity} : null;
@@ -206,241 +217,96 @@ function rgba([red, green, blue, alpha], level) {
     return `rgba(${red}, ${green}, ${blue}, ${Math.min(1, alpha * level).toFixed(3)})`;
 }
 
-function customBorder(settings, gain, light) {
-    const keys = HIGHLIGHT_APPEARANCE_SETTINGS;
-    if (!settings.get_boolean(themedKey(keys.borderCustomEnabled, light)))
-        return '';
-
-    const color = parseCssColor(settings.get_string(themedKey(keys.borderColor, light)));
-    const opacity = 1 - settings.get_int(themedKey(keys.borderTransparency, light)) / 100;
-    return color ? rgba(color, opacity * gain) : '';
+// The Classic layers have no border of their own, so a border of the style
+// is drawn with its width.
+function styledClassic(surface, scale, renderScale) {
+    const style = surfaceCss({...surface, border: null}, {scale, borderWidth: false});
+    return styledLook(surface.border
+        ? `${style}border: ${(surface.borderWidth ?? 1) * renderScale}px solid ` +
+            `${cssRgba(withAlpha(surface.border, scale))};`
+        : style, surface, scale);
 }
 
-function stockClassicColor(state, light, gain) {
-    if (state === 'focus')
-        return rgba(light ? [74, 80, 92, 1] : [238, 238, 238, 1], gain);
-
-    const level = state === 'pressed' ? (light ? 0.17 : 0.18) : (light ? 0.09 : 0.1);
-    return rgba(light ? [0, 0, 0, 1] : [238, 238, 236, 1], level * gain);
-}
-
-const CLASSIC_STATE_COLOR_KEYS = Object.freeze({
-    hover: CLASSIC_HIGHLIGHT_SETTINGS.hoverColor,
-    pressed: CLASSIC_HIGHLIGHT_SETTINGS.pressedColor,
-    focus: CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
-});
-
-// The Classic color the user set for a state. A key counts only once it is
-// set, so that the stylesheet keeps its light and dark colors, and only while
-// the custom highlight color is off, which replaces it.
-function userClassicColor(settings, state, light) {
-    if (settings.get_boolean(themedKey(HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled, light)))
-        return null;
-
-    const key = CLASSIC_STATE_COLOR_KEYS[state];
-    return settings.get_user_value(key) !== null ? settings.get_string(key) : null;
-}
-
-// A strength above 100 raises the alpha of the user color, as it does for the
-// stock one, and the color is used as written otherwise.
-function scaledUserClassicColor(text, gain) {
-    const color = gain === 1 ? null : parseCssColor(text);
-    return color ? rgba(color, gain) : text;
-}
-
-// The stock look and a tint keep their blur, so only a custom color reports
-// an opaque fill.
-function stockLook(style) {
-    return {style, opaque: false};
-}
-
-// The Classic layers have no border of their own, so a custom border is
-// drawn with its width.
-function customClassicStyle(surface, state, strength, renderScale) {
-    const scale = CLASSIC_STATE_SCALE[state] * strength / 100;
-    const style = surfaceCss({...surface, border: null}, {scale});
-    return {
-        style: surface.border
-            ? `${style}border: ${renderScale}px solid ${cssRgba(withAlpha(surface.border, scale))};`
-            : style,
-        opaque: customHighlightOpaque(surface, scale),
-    };
-}
-
-// The inline style of a Classic highlight layer, and whether the custom color
-// fills the layer opaquely.
+// The inline style of a Classic highlight layer, and whether its style fills
+// the layer opaquely. own is the element whose style draws every state of
+// the item, and dominant the color of its icon.
 export function customClassicHighlight(settings, state, tint = null, {
-    strength = 100,
     theme = HIGHLIGHT_THEME.DARK,
     renderScale = 1,
+    own = null,
+    dominant = null,
 } = {}) {
-    const light = customColorsLight(theme);
-    const surface = tint ? null : customHighlightSurface(settings, light);
-    if (surface)
-        return customClassicStyle(surface, state, strength, renderScale);
-
-    const scalesColor = strength > 100 && state !== 'focus';
-    const gain = scalesColor ? strength / 100 : 1;
-    const border = customBorder(settings, gain, light);
-    const borderStyle = border ? `border: ${renderScale}px solid ${border};` : '';
     const highlight = tint ? tintHighlight(tint) : null;
-    if (!highlight) {
-        const userColor = userClassicColor(settings, state, light);
-        const color = userColor !== null
-            ? scaledUserClassicColor(userColor, gain)
-            : scalesColor ? stockClassicColor(state, theme === HIGHLIGHT_THEME.LIGHT, gain) : '';
-        return stockLook((color ? `background-color: ${color};` : '') + borderStyle);
+    if (highlight) {
+        const level = {
+            hover: highlight.opacity,
+            pressed: highlight.opacity * CLASSIC_PRESSED_LEVEL,
+            focus: 1,
+        }[state];
+        return stockLook(`background-color: ${rgba(highlight.color, level)};`);
     }
 
-    const level = gain * {
-        hover: highlight.opacity,
-        pressed: highlight.opacity * CLASSIC_PRESSED_LEVEL,
-        focus: 1,
-    }[state];
-    return stockLook(`background-color: ${rgba(highlight.color, level)};` + borderStyle);
+    const look = highlightSurface(settings, own, state, CLASSIC_STATE_SCALE, theme, dominant);
+    return look ? styledClassic(look.surface, look.scale, renderScale) : stockLook('');
 }
 
 export function customClassicHighlightStyle(settings, state, tint = null, options = {}) {
     return customClassicHighlight(settings, state, tint, options).style;
 }
 
-function glassStyle(highlight, [start, end, border], gain, borderOverride) {
+function glassStyle(highlight, [start, end, border]) {
     const {color, opacity} = highlight;
-    return `background-gradient-start: ${rgba(color, opacity * start * gain)}; ` +
-        `background-gradient-end: ${rgba(color, opacity * end * gain)}; ` +
-        `border-color: ${borderOverride || rgba(color, opacity * border * gain)};`;
+    return `background-gradient-start: ${rgba(color, opacity * start)}; ` +
+        `background-gradient-end: ${rgba(color, opacity * end)}; ` +
+        `border-color: ${rgba(color, opacity * border)};`;
 }
 
-function stockGlassHighlight(state, theme, panelButton, hovered) {
-    const focused = state !== 'hover';
-    if (theme === HIGHLIGHT_THEME.POPUP_LIGHT) {
-        return {
-            color: [0, 0, 0, 1],
-            levels: focused ? [0.14, 0.14, 0.12] : [0.09, 0.09, 0.09],
-            opacity: 1,
-        };
-    }
-    if (theme !== HIGHLIGHT_THEME.LIGHT) {
-        return {
-            color: [255, 255, 255, 1],
-            levels: GLASS_LEVELS[panelButton && state === 'focusHover' ? 'focus' : state],
-            opacity: 0.1,
-        };
-    }
-
-    const focusHover = state === 'focusHover' || panelButton && hovered && focused;
-    const value = focusHover ? 249 : focused ? 255 : 0;
-    const level = focusHover ? 0.5 : focused ? 0.7 : 0.09;
-    return {color: [value, value, value, 1], levels: [level, level, level], opacity: 1};
+function styledGlass(surface, scale, renderScale) {
+    const border = surface.border ??
+        (surface.start && surface.borderWidth === null
+            ? withAlpha(surface.start, GLASS_BORDER_LEVEL)
+            : null);
+    let style = surfaceCss({...surface, border}, {scale, borderWidth: false});
+    if (surface.borderWidth !== null)
+        style += `border-width: ${surface.borderWidth * renderScale}px;`;
+    return styledLook(style, surface, scale);
 }
 
-// An open panel button looks the same with and without hover, as in the
-// stock look.
-function customGlassStyle(surface, state, strength, panelButton) {
-    const scale = GLASS_STATE_SCALE[panelButton && state === 'focusHover' ? 'focus' : state] *
-        strength / 100;
-    return {
-        style: surfaceCss({
-            ...surface,
-            border: surface.border ?? withAlpha(surface.start, GLASS_BORDER_LEVEL),
-        }, {scale}),
-        opaque: customHighlightOpaque(surface, scale),
-    };
-}
-
-// The inline style of a Glass highlight layer, and whether the custom color
-// fills the layer opaquely.
+// The inline style of a Glass highlight layer, and whether its style fills
+// the layer opaquely. An open panel button looks the same with and without
+// hover, as in the stock look.
 export function customGlassHighlight(
     settings,
-    {hovered, focused, pressed = false, strength = 100, theme = HIGHLIGHT_THEME.DARK,
-        panelButton = false, tintOpacity, useCustom = true},
+    {hovered, focused, pressed = false, theme = HIGHLIGHT_THEME.DARK,
+        panelButton = false, tintOpacity, own = null, dominant = null, renderScale = 1},
     tint = null
 ) {
     if (!hovered && !focused && !pressed)
         return stockLook('');
 
     const state = pressed ? 'pressed' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover';
-    const light = customColorsLight(theme);
-    const surface = useCustom && !tint ? customHighlightSurface(settings, light) : null;
-    if (surface)
-        return customGlassStyle(surface, state, strength, panelButton);
-
-    const gain = Math.max(100, strength) / 100;
-    const border = customBorder(settings, gain, light);
     const highlight = tint ? tintHighlight(tint, tintOpacity) : null;
     if (highlight)
-        return stockLook(glassStyle(highlight, GLASS_LEVELS[state], gain, border));
-    if (strength > 100) {
-        const stockState = pressed
-            ? panelButton ? 'focus' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover'
-            : state;
-        const stock = stockGlassHighlight(stockState, theme, panelButton, hovered);
-        return stockLook(glassStyle(stock, stock.levels, gain, border));
-    }
+        return stockLook(glassStyle(highlight, GLASS_LEVELS[state]));
 
-    return stockLook(border ? `border-color: ${border};` : '');
+    const styleState = panelButton && state === 'focusHover' ? 'focus' : state;
+    const look = highlightSurface(settings, own, styleState, GLASS_STATE_SCALE, theme, dominant);
+    return look ? styledGlass(look.surface, look.scale, renderScale) : stockLook('');
 }
 
 export function customGlassHighlightStyle(settings, options, tint = null) {
     return customGlassHighlight(settings, options, tint).style;
 }
 
-export const PREVIEW_HIGHLIGHT_SETTING_KEYS = Object.freeze(
-    Object.values(SURFACE_KEYS.previewHighlight)
-);
-
-// Alpha of the highlight of a keyboard-focused window preview as a multiple
-// of the hovered one, taken from the stock look (0.16 against 0.12).
-const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
-    hover: 1,
-    focus: 0.16 / 0.12,
-});
-
-// The highlight of a hovered or keyboard-focused window preview, drawn like a
-// popup background: the preview color, or else the fill of the custom
-// application icon highlight color. Null keeps the stylesheet look.
-export function previewHighlightStyle(settings, state, light = false) {
-    const own = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light});
-    const surface = own ?? customHighlightSurface(settings, light);
-    if (!surface)
-        return null;
-
-    const scale = PREVIEW_HIGHLIGHT_SCALE[state];
-    // The preview item has no border width of its own, so its custom border
-    // is drawn inside it and the window thumbnail does not move.
-    const border = own?.border
-        ? `box-shadow: inset 0 0 0 1px ${cssRgba(withAlpha(own.border, scale))}; `
-        : '';
-    return surfaceCss({...surface, border: null}, {scale}) + border;
-}
-
-// The keys the highlight of a window preview is drawn from.
-export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze(withThemedSiblings([
-    ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
-    HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
-    HIGHLIGHT_APPEARANCE_SETTINGS.color,
-    HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,
-    HIGHLIGHT_APPEARANCE_SETTINGS.gradientColor,
-    HIGHLIGHT_APPEARANCE_SETTINGS.gradientDirection,
-    HIGHLIGHT_APPEARANCE_SETTINGS.transparency,
-]));
-
-// The keys of every highlight that can override the application icon one.
-export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
-    Object.values(HIGHLIGHT_STYLE_SCOPES).flatMap(highlightScopeKeys)
-));
-
-export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
+export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
-    ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
-    ...HIGHLIGHT_SCOPE_SETTING_KEYS,
-]));
+    ...[...ICON_HIGHLIGHT_ELEMENT_IDS, FOLDER_POPUP_HIGHLIGHT_ELEMENT, FOLDER_POPUP_ICON_ELEMENT]
+        .map(styleKey),
+]);
 
 export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
     ...HIGHLIGHT_LENGTH_SETTING_KEYS,
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
-    ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
-    ...HIGHLIGHT_BLUR_SETTING_KEYS,
 ]);

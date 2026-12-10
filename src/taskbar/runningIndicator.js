@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
-import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -11,6 +11,7 @@ import {
     runningIndicatorIsPill,
     runningIndicatorPositionIsHorizontal,
 } from '../shared/runningIndicatorSettings.js';
+import {cssRgba, surfaceCss, withAlpha} from '../shared/surfaceStyle.js';
 
 const ANIMATION_DURATION = 150;
 const SEGMENT_GAP = 2;
@@ -20,15 +21,61 @@ const PILL_MULTIPLE_LENGTH = 18;
 const PILL_RADIUS = 999;
 const ANIMATED_PROPERTIES = ['width', 'height', 'x', 'y', 'opacity'];
 
-const [, FALLBACK_COLOR] = Cogl.Color.from_string('#8d8d8d');
+const FALLBACK_COLOR = [141, 141, 141, 1];
 
-function setColor(cr, color, scale = 1) {
-    cr.setSourceRGBA(
-        color.red * scale / 255,
-        color.green * scale / 255,
-        color.blue * scale / 255,
-        color.alpha / 255
-    );
+// A paint is what a style draws on the indicator: start and end colors as
+// [r, g, b, a] with the direction of their gradient (null for a flat fill),
+// and the border with its width. A null start takes the color of the theme
+// at the given opacity, and a null paint is the color of the theme.
+
+// The paint of a style of an indicator, or null for the color of the theme.
+// A background left to the theme keeps the theme color at the transparency
+// of the style.
+export function indicatorPaint(styles, style, options = {}) {
+    const surface = styles.surfaceOf(style, options);
+    if (!surface)
+        return null;
+
+    return {
+        start: surface.start,
+        end: surface.end,
+        direction: surface.direction,
+        border: surface.border,
+        borderWidth: surface.borderWidth,
+        opacity: 1 - style.background.transparency / 100,
+    };
+}
+
+function sourceStop(pattern, offset, [red, green, blue, alpha], scale) {
+    pattern.addColorStopRGBA(offset, red * scale / 255, green * scale / 255,
+        blue * scale / 255, alpha);
+}
+
+// Fills the current path with a paint, darkened by the scale, and edges it
+// with the border of the paint. A gradient spans the whole area.
+function fillPaint(cr, paint, bounds, scale = 1) {
+    const {start, end, direction} = paint;
+    if (direction) {
+        const pattern = new Cairo.LinearGradient(0, 0,
+            direction === 'horizontal' ? bounds.width : 0,
+            direction === 'horizontal' ? 0 : bounds.height);
+        sourceStop(pattern, 0, start, scale);
+        sourceStop(pattern, 1, end, scale);
+        cr.setSource(pattern);
+    } else {
+        const [red, green, blue, alpha] = start;
+        cr.setSourceRGBA(red * scale / 255, green * scale / 255, blue * scale / 255, alpha);
+    }
+    if (!paint.border) {
+        cr.fill();
+        return;
+    }
+
+    cr.fillPreserve();
+    const [red, green, blue, alpha] = paint.border;
+    cr.setSourceRGBA(red / 255, green / 255, blue / 255, alpha);
+    cr.setLineWidth(paint.borderWidth * bounds.scale);
+    cr.stroke();
 }
 
 function drawRectangle(cr, horizontal, distance, length, size) {
@@ -90,26 +137,23 @@ function drawSplit(cr, horizontal, areaSize, size, colors, number, draw) {
     }
 }
 
-function drawMetro(cr, horizontal, areaSize, size, color, focused) {
+function drawMetro(cr, horizontal, areaSize, size, color, focused, bounds) {
     const blackenedLength = areaSize / 48;
     const darkenedLength = (focused ? 2 : 10) * areaSize / 48;
     const solidDarkLength = areaSize - darkenedLength;
     const solidLength = solidDarkLength - blackenedLength;
 
     drawRectangle(cr, horizontal, 0, solidLength, size);
-    setColor(cr, color);
-    cr.fill();
+    fillPaint(cr, color, bounds);
 
     drawRectangle(cr, horizontal, solidLength, blackenedLength, size);
-    setColor(cr, color, 0.3);
-    cr.fill();
+    fillPaint(cr, color, bounds, 0.3);
 
     drawRectangle(cr, horizontal, solidDarkLength, darkenedLength, size);
-    setColor(cr, color, 0.7);
-    cr.fill();
+    fillPaint(cr, color, bounds, 0.7);
 }
 
-function drawCiliora(cr, horizontal, areaSize, size, colors, number) {
+function drawCiliora(cr, horizontal, areaSize, size, colors, number, bounds) {
     const mark = number > 1
         ? Math.max(1, Math.min(
             size,
@@ -117,13 +161,11 @@ function drawCiliora(cr, horizontal, areaSize, size, colors, number) {
         ))
         : size;
     const length = areaSize - mark * 2 * (number - 1);
-    setColor(cr, colors[0]);
     drawRectangle(cr, horizontal, 0, length, size);
-    cr.fill();
+    fillPaint(cr, colors[0], bounds);
     for (let i = 1; i < number; i++) {
         drawRectangle(cr, horizontal, length + i * 2 * mark - mark, mark, size);
-        setColor(cr, colorAt(colors, i));
-        cr.fill();
+        fillPaint(cr, colorAt(colors, i), bounds);
     }
 }
 
@@ -154,7 +196,7 @@ function markLength(areaSize, size, number, spacing, preferred) {
     ));
 }
 
-function drawDots(cr, horizontal, areaSize, size, colors, number, spacing) {
+function drawDots(cr, horizontal, areaSize, size, colors, number, spacing, bounds) {
     const radius = size / 2;
     const offset = Math.floor(
         (areaSize - number * size - (number - 1) * spacing) / 2
@@ -170,13 +212,12 @@ function drawDots(cr, horizontal, areaSize, size, colors, number, spacing) {
             0,
             2 * Math.PI
         );
-        setColor(cr, colorAt(colors, i));
-        cr.fill();
+        fillPaint(cr, colorAt(colors, i), bounds);
     }
 }
 
 function drawRunningIndicator(area, state, colors) {
-    const {count, style, position, focused, radius, cross, glass} = state;
+    const {count, style, position, focused, radius, cross, glass, scale} = state;
     const number = Math.min(count, MAX_RUNNING_INDICATORS);
     if (number < 1)
         return;
@@ -190,22 +231,22 @@ function drawRunningIndicator(area, state, colors) {
     const size = horizontal ? areaHeight : areaWidth;
     const spacing = markSpacing(areaSize, size, number);
     const cr = area.get_context();
+    const bounds = {width: areaWidth, height: areaHeight, scale};
 
     clipToGlass(cr, horizontal, position, glass, size, radius, cross);
 
     if (style === 'solid' || (style === 'metro' && number <= 1)) {
         drawSplit(cr, horizontal, areaSize, size, colors, number, color => {
             drawRectangle(cr, horizontal, 0, areaSize, size);
-            setColor(cr, color);
-            cr.fill();
+            fillPaint(cr, color, bounds);
         });
     } else if (style === 'metro') {
         drawSplit(cr, horizontal, areaSize, size, colors, number, color =>
-            drawMetro(cr, horizontal, areaSize, size, color, focused));
+            drawMetro(cr, horizontal, areaSize, size, color, focused, bounds));
     } else if (style === 'ciliora') {
-        drawCiliora(cr, horizontal, areaSize, size, colors, number);
+        drawCiliora(cr, horizontal, areaSize, size, colors, number, bounds);
     } else if (style === 'dots') {
-        drawDots(cr, horizontal, areaSize, size, colors, number, spacing);
+        drawDots(cr, horizontal, areaSize, size, colors, number, spacing, bounds);
     } else {
         let length;
         let offset = 0;
@@ -228,8 +269,7 @@ function drawRunningIndicator(area, state, colors) {
                 length,
                 size
             );
-            setColor(cr, colorAt(colors, i));
-            cr.fill();
+            fillPaint(cr, colorAt(colors, i), bounds);
         }
     }
 
@@ -289,9 +329,9 @@ class RunningIndicator extends St.Widget {
         this._inset = 0;
         this._count = 0;
         this._focused = false;
-        this._color = null;
-        this._colors = null;
-        this._colorsKey = null;
+        this._indicatorPaint = null;
+        this._paints = null;
+        this._paintKey = null;
         this._segmentStyle = null;
         this._secondaryStyle = null;
         this._pillKey = null;
@@ -338,7 +378,7 @@ class RunningIndicator extends St.Widget {
     }
 
     update({x, y, length, thickness, cross, inset, position, style, count,
-        focused, color, colors = null, radius = null}, animate = false) {
+        focused, paint = null, paints = null, radius = null}, animate = false) {
         const horizontal = runningIndicatorPositionIsHorizontal(position);
         const width = horizontal ? length : thickness;
         const height = horizontal ? thickness : length;
@@ -365,7 +405,7 @@ class RunningIndicator extends St.Widget {
         }
         if (moved)
             this._pillKey = null;
-        this._syncColor(color, colors);
+        this._syncPaint(paint, paints);
 
         const pill = runningIndicatorIsPill(style);
         this._pill.visible = pill;
@@ -427,25 +467,18 @@ class RunningIndicator extends St.Widget {
         this._fadeColors = null;
     }
 
-    _syncColor(color, colors) {
-        const fill = color ? `background-color: ${color};` : null;
-        const segmentStyle = `border-radius: ${PILL_RADIUS}px; ${fill ?? ''}`;
-        const key = colors ? colors.join(',') : null;
-        if (this._color !== color || this._colorsKey !== key) {
-            this._color = color;
-            this._colors = colors;
-            this._colorsKey = key;
-            this._colorSource.set_style(fill);
+    _syncPaint(paint, paints) {
+        const key = JSON.stringify([paint, paints]);
+        if (this._paintKey !== key) {
+            this._indicatorPaint = paint;
+            this._paints = paints;
+            this._paintKey = key;
             this._area.queue_repaint();
             this._fadeArea.queue_repaint();
         }
 
-        const secondaryColor = colors?.[1] ?? color;
-        const secondaryFill = secondaryColor
-            ? `background-color: ${secondaryColor};`
-            : '';
-        const secondaryStyle =
-            `border-radius: ${PILL_RADIUS}px; ${secondaryFill}`;
+        const segmentStyle = this._segmentCss(paint);
+        const secondaryStyle = this._segmentCss(paints?.[1] ?? paint);
         if (this._segmentStyle === segmentStyle &&
             this._secondaryStyle === secondaryStyle)
             return;
@@ -456,30 +489,46 @@ class RunningIndicator extends St.Widget {
         this._secondary.set_style(secondaryStyle);
     }
 
-    // The color the indicator is drawn in for a color setting (null for the
-    // color of the theme), as [red, green, blue].
-    resolveColor(value) {
-        const color = this._resolveColors(value ? [value] : null)[0];
-        return [color.red, color.green, color.blue];
+    // A pill segment draws a paint through CSS. One whose color is the
+    // theme's keeps the stylesheet background.
+    _segmentCss(paint) {
+        let style = `border-radius: ${PILL_RADIUS}px; `;
+        if (!paint)
+            return style;
+
+        if (paint.start)
+            style += surfaceCss({...paint, border: null}, {borderWidth: false});
+        if (paint.border) {
+            style += `border: ${paint.borderWidth * this._renderScale}px solid ` +
+                `${cssRgba(paint.border)};`;
+        }
+        return style;
     }
 
-    _resolveColors(colors) {
-        let theme = null;
-        const resolve = value => {
-            if (value) {
-                const [ok, parsed] = Cogl.Color.from_string(value);
-                if (ok)
-                    return parsed;
-            }
-            if (!theme) {
-                theme = this._colorSource.get_theme_node()
-                    .get_background_color();
-                if (!theme.alpha)
-                    theme = FALLBACK_COLOR;
-            }
-            return theme;
+    _themeColor() {
+        const color = this._colorSource.get_theme_node().get_background_color();
+        return color.alpha
+            ? [color.red, color.green, color.blue, color.alpha / 255]
+            : FALLBACK_COLOR;
+    }
+
+    // The paint as drawn, with the color of the theme filled in.
+    resolvePaint(paint) {
+        if (paint?.start)
+            return paint;
+
+        const color = withAlpha(this._themeColor(), paint?.opacity ?? 1);
+        return {
+            start: color,
+            end: color,
+            direction: null,
+            border: paint?.border ?? null,
+            borderWidth: paint?.borderWidth ?? null,
         };
-        return colors ? colors.map(resolve) : [resolve(null)];
+    }
+
+    _resolvePaints() {
+        return (this._paints ?? [this._indicatorPaint]).map(paint => this.resolvePaint(paint));
     }
 
     _syncPill(animate) {
@@ -631,7 +680,7 @@ class RunningIndicator extends St.Widget {
         const fading = area === this._fadeArea;
         let colors = fading ? this._fadeColors : null;
         if (!colors)
-            colors = this._resolveColors(this._colors);
+            colors = this._resolvePaints();
         if (!fading)
             this._paintedColors = colors;
         const [areaWidth, areaHeight] = area.get_surface_size();
@@ -643,6 +692,7 @@ class RunningIndicator extends St.Widget {
             focused: state.focused,
             position: this._position,
             radius: this._cornerRadius() * scale,
+            scale,
             cross: this._cross * scale,
             glass: {
                 start: -this._inset * scale,

@@ -2,7 +2,6 @@
 // Copyright (C) 2026 sultech
 
 import {StyleService} from './styleService.js';
-import {migrateThemedValues} from './themedKeys.js';
 
 const SETTINGS_ROUTES = Object.freeze([
     {schema: 'dock', prefix: 'dock-', keys: ['active-dock-axis', 'blur-my-shell-dock-mode']},
@@ -15,7 +14,9 @@ function moveLegacyValues(legacySettings, routedSettings) {
         if (!value)
             continue;
 
-        if (routedSettings.get_user_value(key) === null)
+        // A key the current schemas dropped has nowhere to go.
+        if (routedSettings.settings_schema.has_key(key) &&
+            routedSettings.get_user_value(key) === null)
             routedSettings.set_value(key, value);
         legacySettings.reset(key);
     }
@@ -30,7 +31,6 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     const routedSettings = new RoutedSettings(mainSettings, routes, styles);
     styles.attach(routedSettings);
     moveLegacyValues(legacySettings, routedSettings);
-    migrateThemedValues(routedSettings);
     return routedSettings;
 }
 

@@ -26,12 +26,13 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {
     BLUR_MY_SHELL_ACTIVE_CLASS,
+    BORDER_DISABLED_CLASS,
     BLUR_TINTED_CLASS,
     BLUR_TRANSPARENT_CLASS,
     LIGHT_BLUR_OVERLAY_CLASS,
 } from './panelStyleClasses.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
-import {panelSurfaceStyle} from './panelBackgroundStyle.js';
+import {panelHasBorder, panelLook, panelSurfaceStyle} from './panelBackgroundStyle.js';
 import {panelNativeBlurEnabled} from './panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
 import {taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
@@ -48,8 +49,6 @@ const BLUR_MY_SHELL_PANEL_KEYS = [
     'corner-radius',
     'rounded-corners',
 ];
-const BORDER_DISABLED_CLASS =
-    'simple-taskbar-border-disabled';
 const XP_PANEL_CLASS =
     'simple-taskbar-windows-xp-theme';
 const WINDOWS_10_PANEL_CLASS =
@@ -106,10 +105,6 @@ export class PrimaryPanelThemeController {
             owner: this,
             cornerRadiusKey: 'taskbar-corner-radius',
             onBackgroundChanged: () => this.applyTransparency(),
-            onBorderChanged: () => {
-                this.syncBorder();
-                this.applyTransparency();
-            },
             onThemeChanged: () => this.applyTheme(),
         });
         this._settings.connectObject(
@@ -144,10 +139,27 @@ export class PrimaryPanelThemeController {
     }
 
     syncBorder() {
-        if (this._panelBorderEnabled())
+        this._syncBorderClass(this._look(this._usesLightTheme()));
+    }
+
+    // The class follows the look drawn now, which can change when a window
+    // touches the panel.
+    _syncBorderClass(look) {
+        if (panelHasBorder(look))
             Main.panel.remove_style_class_name(BORDER_DISABLED_CLASS);
         else
             Main.panel.add_style_class_name(BORDER_DISABLED_CLASS);
+    }
+
+    _look(light) {
+        const monitor = Main.layoutManager.primaryMonitor;
+        return panelLook(this._settings, {
+            light,
+            dynamic: !this._settings.get_boolean('windows-xp-theme-enabled') &&
+                this._settings.get_boolean('transparency-on-unmaximized'),
+            monitor,
+            getGeometry: () => this._getPanelGeometry(monitor),
+        });
     }
 
     applyTheme() {
@@ -166,7 +178,6 @@ export class PrimaryPanelThemeController {
             Main.panel.add_style_class_name(WINDOWS_10_PANEL_CLASS);
         else
             Main.panel.remove_style_class_name(WINDOWS_10_PANEL_CLASS);
-        this.syncBorder();
         this.applyTransparency();
     }
 
@@ -188,12 +199,12 @@ export class PrimaryPanelThemeController {
         const windowsXpThemeEnabled = this._settings.get_boolean('windows-xp-theme-enabled');
         const nativeBlurActive = panelNativeBlurEnabled(this._settings);
         syncPanelBlurSuppression(Main.panel, nativeBlurActive);
+        const light = this._usesLightTheme();
+        const look = this._look(light);
+        this._syncBorderClass(look);
         this._setPanelStyle(panelSurfaceStyle(Main.panel, this._settings, {
-            monitor,
-            getGeometry: () => this._getPanelGeometry(monitor),
-            dynamic: !windowsXpThemeEnabled && this._settings.get_boolean('transparency-on-unmaximized'),
-            light: this._usesLightTheme(),
-            borderEnabled: this._panelBorderEnabled(),
+            look,
+            light,
             blurActive: !windowsXpThemeEnabled && panelBlurIsActive(Main.panel),
             nativeBlurActive,
             floating,
@@ -314,13 +325,6 @@ export class PrimaryPanelThemeController {
             return this._settings.get_string('panel-theme') === 'light';
 
         return shellMenusUseLightTheme();
-    }
-
-    _panelBorderEnabled() {
-        const key = this._usesLightTheme()
-            ? 'panel-border-light-enabled'
-            : 'panel-border-enabled';
-        return this._settings.get_boolean(key);
     }
 
     _setPanelStyle(style) {

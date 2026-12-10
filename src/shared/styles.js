@@ -39,7 +39,8 @@ export const MAX_BORDER_WIDTH = 10;
 export const FONT_WEIGHTS = Object.freeze([100, 200, 300, 400, 500, 600, 700, 800, 900]);
 
 // Settings a set does not carry: the user's own items and folders, what the
-// extension keeps for itself, and the styles themselves.
+// extension keeps for itself, the styles themselves, and the panel mode and
+// its axis, which change only through their profile transitions.
 const UNCARRIED_KEYS = new Set([
     STYLE_LIBRARY_KEY,
     STYLE_ASSIGNMENTS_KEY,
@@ -51,7 +52,19 @@ const UNCARRIED_KEYS = new Set([
     'start-button-custom-icon',
     'notification-badge-hidden-apps',
     'panel-profile-transition',
-    'themed-values-migrated',
+    'active-panel-mode',
+    'active-panel-axis',
+    'active-dock-axis',
+    'default-gnome-panel',
+    'dock-mode',
+    'windows-xp-theme-enabled',
+    'windows-10-theme-enabled',
+    'macos-dock-theme-enabled',
+    'panel-position',
+    'dock-position',
+    'target-prefs-page',
+    'start-menu-displaced-overlay-key',
+    'spotlight-displaced-input-source-keys',
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 

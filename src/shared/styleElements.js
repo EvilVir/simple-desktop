@@ -10,7 +10,7 @@ function element(id, title) {
     return Object.freeze({id, title});
 }
 
-export const STYLE_ELEMENTS = Object.freeze([
+const STYLE_ELEMENTS = Object.freeze([
     element('taskbar', N_('Taskbar')),
     element('taskbarTouched', N_('Taskbar While a Window Touches It')),
     element('dock', N_('Dock')),

@@ -1,25 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gtk from 'gi://Gtk';
-
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
-    addColorRow,
     addComboRow,
-    addSwitchRow,
     addToggleChoiceRow,
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {createDynamicTransparencyOptionsButton} from './dynamicTransparencyDialog.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {PANEL_SCROLL_ACTION} from '../shared/interactionActions.js';
-
-function blockedSubtitle(blocked, blockedText, text) {
-    return blocked ? blockedText : text;
-}
 
 export function addThemeRows(group, settings, connectSettings, {
     keyPrefix,
@@ -46,92 +39,37 @@ export function addThemeRows(group, settings, connectSettings, {
     return {followSwitch, themeRow};
 }
 
-export function addTransparencyRows(group, settings, connectSettings, {
+// Dynamic Transparency, with the style the panel switches to while a window
+// touches it.
+export function addDynamicTransparencyRows(group, settings, connectSettings, {
     keyPrefix,
-    switchSubtitle,
     optionsTitle,
-    addAfterSwitch = () => {},
-    onChanged,
+    touchedElement,
 }) {
-    const dynamicSubtitle = _('Adjust transparency according to the selected window state');
-    const enabledKey = `${keyPrefix}transparency-enabled`;
-    // The amount of transparency belongs to the style of the panel.
-    const enabledRow = createSwitchRow(settings, {
-        key: enabledKey,
-        title: _('Enable Transparency'),
-        subtitle: switchSubtitle,
-    });
-    group.add(enabledRow);
-    addAfterSwitch();
     const optionsButton = createDynamicTransparencyOptionsButton(settings, {
         title: optionsTitle,
         behaviorKey: `${keyPrefix}transparency-dynamic-behavior`,
         distanceKey: `${keyPrefix}transparency-dynamic-distance`,
-        levelKey: `${keyPrefix}transparency-dynamic-level`,
         animationTimeKey: `${keyPrefix}transparency-dynamic-animation-time`,
     });
-    const {row: dynamicRow, toggle: dynamicToggle} = addSwitchRow(group, settings, {
-        key: `${keyPrefix}transparency-on-unmaximized`,
+    const row = createSwitchExpanderRow(settings, {
         title: _('Dynamic Transparency'),
-        subtitle: dynamicSubtitle,
-        addSuffix: row => row.add_suffix(optionsButton),
-    });
-    enabledRow.connect('notify::active', onChanged);
-    dynamicToggle.connect('notify::active', onChanged);
-    return {
-        sync(available, blocked, blockedText) {
-            enabledRow.sensitive = available && !blocked;
-            enabledRow.subtitle = blockedSubtitle(blocked, blockedText, switchSubtitle);
-            dynamicRow.sensitive = available && !blocked;
-            dynamicRow.subtitle = blockedSubtitle(blocked, blockedText, dynamicSubtitle);
-            optionsButton.sensitive = available && !blocked && dynamicToggle.active;
-        },
+        subtitle: _('Switch to another style while a window touches the panel'),
+        getKey: () => `${keyPrefix}transparency-on-unmaximized`,
+    }, connectSettings);
+    row.add_suffix(optionsButton);
+    group.add(row);
+    const touchedRow = addStyleSelectorRow({add: child => row.add_row(child)}, settings,
+        connectSettings, touchedElement, {
+            title: _('Style While a Window Touches It'),
+            subtitle: _('Default draws the panel style without transparency'),
+        });
+    const sync = () => {
+        optionsButton.sensitive = row.enable_expansion;
     };
-}
-
-export function addGradientExpanderRow(group, settings, connectSettings, {
-    enabledKey,
-    startKey,
-    colorKey,
-    directionKey,
-    title,
-    subtitle,
-    colorTitle,
-    directionTitle,
-}) {
-    const expander = createSwitchExpanderRow(settings, {
-        title,
-        subtitle,
-        getKey: () => enabledKey,
-    }, connectSettings);
-    group.add(expander);
-    const rows = {add: row => expander.add_row(row)};
-    const colorRow = addColorRow(rows, settings, {
-        key: colorKey,
-        title: colorTitle,
-    }, connectSettings);
-    const swapButton = new Gtk.Button({
-        icon_name: 'object-flip-horizontal-symbolic',
-        tooltip_text: _('Swap the background and gradient colors'),
-        valign: Gtk.Align.CENTER,
-    });
-    swapButton.add_css_class('flat');
-    swapButton.connect('clicked', () => {
-        const start = settings.get_string(startKey);
-        settings.set_string(startKey, settings.get_string(colorKey));
-        settings.set_string(colorKey, start);
-    });
-    colorRow.add_suffix(swapButton);
-    addToggleChoiceRow(rows, settings, {
-        key: directionKey,
-        title: directionTitle,
-        subtitle: _('Choose how the gradient flows'),
-        choices: [
-            {value: 'vertical', label: _('Vertical')},
-            {value: 'horizontal', label: _('Horizontal')},
-        ],
-    }, connectSettings);
-    return expander;
+    row.connect('notify::enable-expansion', sync);
+    sync();
+    return {row, touchedRow};
 }
 
 export function addPanelScrollGroup(page, settings, connectSettings, {

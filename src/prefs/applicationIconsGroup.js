@@ -33,6 +33,7 @@ import {
 } from './runningIndicatorReserveDialog.js';
 import {addApplicationInteractionGroup} from './applicationInteractionGroup.js';
 import {addSliderRow} from './sliderRow.js';
+import {addStyleSelectorRow, createStyleSelectorRow} from './styleSelectorRow.js';
 import {
     MAX_ICON_EDGE_PADDING,
     MAX_ICON_SIZE,
@@ -47,7 +48,6 @@ import {
     runningIndicatorReserveIsPossible,
 } from '../shared/runningIndicatorSettings.js';
 import {
-    addColorRow,
     addComboRow,
     addToggleChoiceRow,
     addSwitchRow,
@@ -61,7 +61,6 @@ function addApplicationIconControls({
     animationsPage,
     groups,
     settings,
-    themedSettings,
     connectSettings,
     panelPositions,
     positionKey = 'panel-position',
@@ -130,7 +129,7 @@ function addApplicationIconControls({
     );
     if (defaultPanelSizing)
         group.add(iconEdgePaddingRow);
-    const classicOptionsButton = createClassicHighlightOptionsButton(themedSettings);
+    const classicOptionsButton = createClassicHighlightOptionsButton(settings);
     const highlightStyleRow = addToggleChoiceRow(
         group,
         settings,
@@ -193,7 +192,6 @@ function addApplicationIconControls({
         animationsPage,
         groups,
         settings,
-        themedSettings,
         connectSettings,
     });
     dockMinIconSizeRow.visible = !settings.isDefaultPanelWindows;
@@ -389,7 +387,6 @@ function addIndicatorControls({
     page,
     groups,
     settings,
-    themedSettings,
     connectSettings,
 }) {
     const indicatorGroup = page.addGroup({
@@ -484,38 +481,13 @@ function addIndicatorControls({
         ),
     });
     indicatorGroup.add(indicatorFullLengthSwitch);
-    const customIndicatorColorsSwitch = createSwitchRow(themedSettings, {
-        key: 'custom-indicator-colors-enabled',
-        title: _('Custom Indicator Colors'),
-        subtitle: _('Choose colors for running application indicators'),
-    });
-    indicatorGroup.add(customIndicatorColorsSwitch);
-    const matchIconColorSwitch = createSwitchRow(settings, {
-        key: 'match-icon-color',
-        title: _('Match Icon Color'),
-        subtitle: _(
-            'Color the focused indicator from the application icon'
-        ),
-    });
-    indicatorGroup.add(matchIconColorSwitch);
-    const focusedIndicatorColorRow = addColorRow(
-        indicatorGroup,
-        themedSettings,
-        {
-            key: 'focused-indicator-color',
-            title: _('Focused Indicator Color'),
-        },
-        connectSettings
-    );
-    const unfocusedIndicatorColorRow = addColorRow(
-        indicatorGroup,
-        themedSettings,
-        {
-            key: 'unfocused-indicator-color',
-            title: _('Unfocused Indicator Color'),
-        },
-        connectSettings
-    );
+    const indicatorStyleRows = [
+        ['indicatorFocused', _('Focused Indicator Style')],
+        ['indicatorUnfocused', _('Indicator Style')],
+    ].map(([elementId, title]) => addStyleSelectorRow(indicatorGroup, settings, connectSettings, elementId, {
+        title,
+        subtitle: _('The background color draws the indicator'),
+    }));
     const syncIndicatorControls = () => {
         const blocked =
             settings.get_boolean('windows-xp-theme-enabled') ||
@@ -523,7 +495,6 @@ function addIndicatorControls({
         const windows10Theme = settings.get_boolean(
             'windows-10-theme-enabled'
         );
-        const enabled = customIndicatorColorsSwitch.active;
         indicatorGroup.sensitive = !blocked;
         indicatorPositionRow.sensitive = !blocked;
         reserveOptionsButton.sensitive = !blocked &&
@@ -537,26 +508,9 @@ function addIndicatorControls({
             runningIndicatorFillsLength(
                 settings.get_string('running-indicator-style')
             );
-        customIndicatorColorsSwitch.sensitive = !blocked;
-        matchIconColorSwitch.sensitive = !blocked;
-        focusedIndicatorColorRow.visible = enabled;
-        unfocusedIndicatorColorRow.visible = enabled;
-        focusedIndicatorColorRow.sensitive = !blocked && enabled;
-        unfocusedIndicatorColorRow.sensitive = !blocked && enabled;
+        for (const row of indicatorStyleRows)
+            row.sensitive = !blocked;
     };
-    customIndicatorColorsSwitch.connect('notify::active', () => {
-        if (customIndicatorColorsSwitch.active && customIndicatorColorsSwitch.get_mapped() &&
-            !themedSettings.syncingTheme)
-            matchIconColorSwitch.active = false;
-        syncIndicatorControls();
-    });
-    // Only a switch in the shown section turns off the other one. The section
-    // of the other panel may show the other theme, and a restored profile may
-    // hold both switches on for different themes.
-    matchIconColorSwitch.connect('notify::active', () => {
-        if (matchIconColorSwitch.active && matchIconColorSwitch.get_mapped())
-            customIndicatorColorsSwitch.active = false;
-    });
     for (const key of [
         'windows-xp-theme-enabled',
         'windows-10-theme-enabled',
@@ -608,6 +562,9 @@ function addApplicationOverflowControls({
         },
         connectSettings
     );
+    applicationOverflowSwitch.add_row(createStyleSelectorRow(settings, connectSettings, 'overflowPopup', {
+        title: _('Popup Style'),
+    }));
     const syncApplicationOverflowSensitivity = () => {
         applicationOverflowSwitch.sensitive =
             !settings.get_boolean('windows-xp-theme-enabled');
@@ -652,7 +609,6 @@ function addApplicationIsolationControls({
 function addApplicationSections({
     pages,
     settings,
-    themedSettings,
     connectSettings,
     panelPositions,
     positionKey,
@@ -668,7 +624,6 @@ function addApplicationSections({
         animationsPage: pages.animations,
         groups,
         settings,
-        themedSettings,
         connectSettings,
         panelPositions,
         positionKey,
@@ -698,7 +653,6 @@ function addApplicationSections({
         page: pages.indicators,
         groups,
         settings,
-        themedSettings,
         connectSettings,
     });
     const setVisible = visible => {
@@ -711,14 +665,12 @@ function addApplicationSections({
 function addDockApplicationSections({
     pages,
     settings,
-    themedSettings,
     connectSettings,
     panelPositions,
 }) {
     const {controls} = addApplicationSections({
         pages,
         settings,
-        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'dock-position',
@@ -745,7 +697,6 @@ function addDockApplicationSections({
 function addDefaultPanelApplicationSections({
     pages,
     settings,
-    themedSettings,
     connectSettings,
     panelPositions,
 }) {
@@ -753,7 +704,6 @@ function addDefaultPanelApplicationSections({
     const {isolationControls, setVisible} = addApplicationSections({
         pages,
         settings: windowSettings,
-        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -774,15 +724,10 @@ function addDefaultPanelApplicationSections({
     syncVisibility();
 }
 
-// Each section edits the values of the theme of its surface. The default
-// panel shows its running windows in the taskbar theme.
 export function addApplicationIconsGroup({
     pages,
     dockPages,
     settings,
-    themedSettings,
-    defaultPanelThemedSettings,
-    dockThemedSettings,
     connectSettings,
     panelPositions,
 }) {
@@ -794,7 +739,6 @@ export function addApplicationIconsGroup({
     } = addApplicationSections({
         pages,
         settings,
-        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -817,14 +761,12 @@ export function addApplicationIconsGroup({
     addDefaultPanelApplicationSections({
         pages,
         settings,
-        themedSettings: defaultPanelThemedSettings,
         connectSettings,
         panelPositions,
     });
     addDockApplicationSections({
         pages: dockPages,
         settings,
-        themedSettings: dockThemedSettings,
         connectSettings,
         panelPositions,
     });

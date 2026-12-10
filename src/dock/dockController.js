@@ -16,12 +16,15 @@ import {
     syncPanelBlurCornerRadius,
 } from '../integration/blurMyShellRuntime.js';
 import {
-    dynamicPanelBackgroundStyle,
+    panelBackgroundStyle,
     panelBorderStyle,
     panelBorderWidth,
+    panelHasBorder,
+    panelLook,
 } from '../panel/panelBackgroundStyle.js';
 import {
     BLUR_MY_SHELL_PANEL_CLASSES,
+    BORDER_DISABLED_CLASS,
     actorStyleClasses,
     syncPanelBlurClasses,
     syncSecondaryPanelClasses,
@@ -47,7 +50,7 @@ const HOVER_INSET_CLASS_PREFIX =
 const PANEL_APPEARANCE_CLASSES = new Set([
     'simple-taskbar-theme-light',
     'simple-taskbar-theme-dark',
-    'simple-taskbar-border-disabled',
+    BORDER_DISABLED_CLASS,
 ]);
 
 export class DockController {
@@ -268,11 +271,13 @@ export class DockController {
             ? `border-radius: ${cornerRadius}px;`
             : '';
         const light = panelUsesLightTheme(this._settings);
-        const borderEnabled = this._settings.get_boolean(
-            light
-                ? 'panel-border-light-enabled'
-                : 'panel-border-enabled'
-        );
+        const look = panelLook(this._settings, {
+            light,
+            dynamic: this._settings.get_boolean('transparency-on-unmaximized'),
+            monitor: this._monitor,
+            getGeometry: () => this.getGeometry(),
+        });
+        const fullWidth = panelBorderWidth(this._monitor.geometry_scale);
         let keptClasses = [];
         if (dockBlurActive)
             keptClasses = [DOCK_BACKGROUND_CLASS, ...actorStyleClasses(this._actor, EXTERNAL_DOCK_STYLES)];
@@ -289,7 +294,7 @@ export class DockController {
             extraClasses: [
                 ...dockFloating ? ['simple-taskbar-dock-floating'] : [],
                 light ? 'simple-taskbar-theme-light' : 'simple-taskbar-theme-dark',
-                ...borderEnabled ? [] : ['simple-taskbar-border-disabled'],
+                ...panelHasBorder(look) ? [] : [BORDER_DISABLED_CLASS],
             ],
         });
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
@@ -307,14 +312,11 @@ export class DockController {
         );
         syncPanelBlurCornerRadius(this._actor, cornerRadius);
         if (blurActive) {
-            const borderStyle = panelBorderStyle(
-                this._settings,
-                light,
-                borderEnabled,
-                dockFloating,
-                true,
-                panelBorderWidth(this._monitor.geometry_scale)
-            );
+            const borderStyle = panelBorderStyle(this._settings, look, {
+                fullBorder: dockFloating,
+                important: true,
+                fullWidth,
+            });
             this._actor.set_style(
                 cornerRadiusStyle
                     ? `${cornerRadiusStyle} ${borderStyle}`
@@ -322,15 +324,10 @@ export class DockController {
             );
             return;
         }
-        this._actor.set_style(dynamicPanelBackgroundStyle(this._settings, {
-            monitor: this._monitor,
-            getGeometry: () => this.getGeometry(),
-            dynamic: this._settings.get_boolean('transparency-on-unmaximized'),
-            light,
-            borderEnabled,
-            baseStyle: cornerRadiusStyle,
+        this._actor.set_style(panelBackgroundStyle(this._settings, look, {
+            originalStyle: cornerRadiusStyle,
             fullBorder: dockFloating,
-            borderWidth: panelBorderWidth(this._monitor.geometry_scale),
+            fullWidth,
         }));
     }
 

@@ -55,10 +55,9 @@ import {
     panelUsesLightTheme,
     shellMenusUseLightTheme,
 } from '../themeUtils.js';
-import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {styleSignal} from '../shared/styleService.js';
 import {
     blurMyShellHasKey,
     getBlurMyShellChildSettings,
@@ -143,6 +142,8 @@ export class StartMenuController {
         this._prepareHiddenMenu();
 
         this._connectMenuSignals();
+        this._settings.connectObject(
+            styleSignal('startMenu'), () => this.syncTransparency(), this);
     }
 
     _createServices(settings, params) {
@@ -577,36 +578,14 @@ export class StartMenuController {
             return;
         }
 
-        const light = this._usesLightTheme();
+        // Without a style the stylesheet of the chosen theme draws the menu.
         const popupStyle = resolvePopupStyle(
             this._settings,
-            POPUP_STYLE_SCOPES.startMenu,
-            light
+            'startMenu',
+            this._usesLightTheme()
         );
         this._syncPopupBlur(popupStyle.blur);
-        if (popupStyle.style) {
-            this._menu.box.set_style(popupStyle.style);
-            return;
-        }
-
-        if (!this._settings.get_boolean(
-            'start-menu-follow-panel-transparency'
-        )) {
-            this._menu.box.set_style(null);
-            return;
-        }
-
-        const opacity = panelTransparencyOpacity(this._settings);
-        const gradientStart = light ? '249, 250, 253' : '42, 42, 47';
-        const gradientEnd = light ? '230, 234, 242' : '30, 30, 34';
-        this._menu.box.set_style(
-            'background: transparent; ' +
-            'background-gradient-direction: vertical; ' +
-            `background-gradient-start: rgba(${gradientStart}, ` +
-                `${opacity.toFixed(2)}); ` +
-            `background-gradient-end: rgba(${gradientEnd}, ` +
-                `${opacity.toFixed(2)});`
-        );
+        this._menu.box.set_style(popupStyle.style);
     }
 
     _syncPopupBlur(blur) {
@@ -771,6 +750,7 @@ export class StartMenuController {
     }
 
     destroy() {
+        this._settings.disconnectObject(this);
         this._content.remove_all_transitions();
         this._sourcePress.destroy();
         this._sourcePress = null;

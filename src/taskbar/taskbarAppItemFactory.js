@@ -6,8 +6,12 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {HighlightBlur} from '../panel/highlightBlur.js';
-import {highlightTheme} from '../shared/classicHighlightSettings.js';
-import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
+import {
+    FOLDER_POPUP_HIGHLIGHT_ELEMENT,
+    FOLDER_POPUP_ICON_ELEMENT,
+    ICON_HIGHLIGHT_ELEMENT_IDS,
+    highlightTheme,
+} from '../shared/classicHighlightSettings.js';
 import {AttentionBorder} from './attentionBorder.js';
 import {NotificationBadge} from './notificationBadge.js';
 import {RunningIndicator} from './runningIndicator.js';
@@ -89,7 +93,7 @@ export class TaskbarAppItemFactory {
         isLauncher = false,
         isCombined = false,
         isPinnedPrimary = false,
-        highlightSettings = this._settings
+        popupMember = false
     ) {
         const glassWidth = this._getButtonWidth(window, isCombined);
         const slotWidth = this._getSlotWidth(window, isLauncher, isCombined);
@@ -167,6 +171,15 @@ export class TaskbarAppItemFactory {
         glassTexture.set_style(
             `background-size: ${glassContentWidth}px ${glassContentHeight}px;`
         );
+        // An icon of a folder popup draws the style of the popup icons at
+        // rest, below its highlight.
+        const popupIconCell = popupMember
+            ? new St.Widget({visible: false})
+            : null;
+        if (popupIconCell) {
+            popupIconCell.set_pivot_point(0, 0);
+            glassHost.add_child(popupIconCell);
+        }
         glassHost.add_child(classicHover);
         glassHost.add_child(classicFocus);
         glassHost.add_child(glass);
@@ -212,9 +225,13 @@ export class TaskbarAppItemFactory {
         attentionMotion.add_child(attentionLine);
         attentionMotion.add_child(attentionBorder);
         attentionHost.add_child(attentionMotion);
+        const highlightElement = popupMember ? FOLDER_POPUP_HIGHLIGHT_ELEMENT : null;
         new HighlightBlur({
-            settings: highlightSettings,
-            targets: [glass, classicHover, classicFocus],
+            settings: this._settings,
+            targets: [glass, classicHover, classicFocus, popupIconCell].filter(Boolean),
+            elements: popupMember
+                ? [...ICON_HIGHLIGHT_ELEMENT_IDS, FOLDER_POPUP_HIGHLIGHT_ELEMENT, FOLDER_POPUP_ICON_ELEMENT]
+                : ICON_HIGHLIGHT_ELEMENT_IDS,
         }).enable();
         const layout = new St.Widget({
             layout_manager: new Clutter.BoxLayout({
@@ -277,11 +294,8 @@ export class TaskbarAppItemFactory {
         new HighlightBlur({
             settings: this._settings,
             targets: [notificationBadge],
-            keys: {
-                enabled: NOTIFICATION_BADGE_SETTINGS.blurEnabled,
-                radius: NOTIFICATION_BADGE_SETTINGS.blurRadius,
-            },
-            transparencyKey: NOTIFICATION_BADGE_SETTINGS.transparency,
+            styleIds: ['badge'],
+            paintTransparent: true,
         }).enable();
         const progressBarFill = new St.Widget({
             style_class: 'simple-taskbar-progress-bar-fill',
@@ -403,10 +417,12 @@ export class TaskbarAppItemFactory {
             _taskbarGlassMirror: glassMirror,
             _taskbarClassicHover: classicHover,
             _taskbarClassicFocus: classicFocus,
+            _taskbarPopupIconCell: popupIconCell,
+            _taskbarHighlightElement: highlightElement,
             _taskbarClassicRenderScale: 1,
             _taskbarHighlightTheme: null,
             _taskbarGlass: glass,
-            _taskbarHighlightLayers: [glass, classicHover, classicFocus],
+            _taskbarHighlightLayers: [popupIconCell, glass, classicHover, classicFocus].filter(Boolean),
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
             _taskbarAttentionMark: attentionMark,

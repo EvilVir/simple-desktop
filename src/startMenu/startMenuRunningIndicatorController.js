@@ -6,8 +6,8 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
-import {RunningIndicator} from '../taskbar/runningIndicator.js';
+import {styleSignal} from '../shared/styleService.js';
+import {RunningIndicator, indicatorPaint} from '../taskbar/runningIndicator.js';
 
 const INDICATOR_GAP = 2;
 const INDICATOR_LENGTH = 24;
@@ -95,19 +95,20 @@ export class StartMenuRunningIndicatorController {
         this._light = false;
         this._indicators = new Map();
 
-        for (const key of withThemedSiblings([
-            'start-menu-running-indicators',
-            'running-indicator-style',
-            'running-indicator-position',
-            'running-indicator-size',
-            'custom-indicator-colors-enabled',
-            'unfocused-indicator-color',
-            'windows-xp-theme-enabled',
-            'isolate-workspaces',
-            'isolate-monitors',
-        ])) {
+        for (const signal of [
+            ...[
+                'start-menu-running-indicators',
+                'running-indicator-style',
+                'running-indicator-position',
+                'running-indicator-size',
+                'windows-xp-theme-enabled',
+                'isolate-workspaces',
+                'isolate-monitors',
+            ].map(key => `changed::${key}`),
+            styleSignal('indicatorUnfocused'),
+        ]) {
             this._settings.connectObject(
-                `changed::${key}`,
+                signal,
                 () => this.sync(),
                 this
             );
@@ -150,7 +151,7 @@ export class StartMenuRunningIndicatorController {
             this._syncIndicator(indicator, app);
     }
 
-    // The indicators take the custom colors of the theme of the menu.
+    // The indicators take the light fallbacks of a style in a light menu.
     syncTheme() {
         const light = this._usesLightTheme();
         if (light === this._light)
@@ -199,11 +200,11 @@ export class StartMenuRunningIndicatorController {
             style: this._settings.get_string('running-indicator-style'),
             count: windows.length,
             focused: false,
-            color: this._settings.get_boolean(
-                themedKey('custom-indicator-colors-enabled', this._light)
-            )
-                ? this._settings.get_string(themedKey('unfocused-indicator-color', this._light))
-                : null,
+            paint: indicatorPaint(
+                this._settings.styles,
+                this._settings.styles.style('indicatorUnfocused'),
+                {light: this._light}
+            ),
         });
     }
 }
