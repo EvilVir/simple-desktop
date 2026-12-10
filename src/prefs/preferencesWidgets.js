@@ -178,7 +178,8 @@ export function createSwitchRow(settings, {
 export function createCheckRow(settings, {key, title, tooltip, iconName, inverted = false, indented = false}) {
     const check = new Gtk.CheckButton({valign: Gtk.Align.CENTER, margin_start: indented ? 24 : 0});
     const row = new Adw.ActionRow({title, tooltip_text: tooltip, activatable_widget: check});
-    row.add_prefix(new Gtk.Image({icon_name: iconName}));
+    if (iconName)
+        row.add_prefix(new Gtk.Image({icon_name: iconName}));
     row.add_prefix(check);
     const flags = inverted
         ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN

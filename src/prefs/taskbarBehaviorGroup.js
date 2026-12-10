@@ -12,6 +12,7 @@ import {SECONDARY_PANEL_ITEMS} from '../shared/secondaryPanelItems.js';
 import {TASKBAR_GEOMETRY_KEYS, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {
     addComboRow,
+    createCheckRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addWindowDodgeGroup} from './windowDodgeGroup.js';
@@ -217,9 +218,7 @@ export function addTaskbarBehaviorGroup({
     const secondaryRows = expanderRows(multiMonitorPanelsSwitch);
     for (const item of SECONDARY_PANEL_ITEMS) {
         const {title, subtitle} = secondaryLabels[item.id];
-        const row = createSwitchRow(settings, {key: item.key, title, inverted: true});
-        row.tooltip_text = subtitle;
-        secondaryRows.add(row);
+        secondaryRows.add(createCheckRow(settings, {key: item.key, title, tooltip: subtitle, inverted: true}));
     }
     bindPanelLabels(settings, connectSettings, [
         [notificationBannerSwitch, 'title', [_('Align Notifications with the Taskbar'), _('Align Notifications with the Panel')]],
