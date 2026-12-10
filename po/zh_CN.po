@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 18:15+0100\n"
+"POT-Creation-Date: 2026-12-10 02:59+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -17,38 +17,39 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: prefs.js:70 src/prefs/applicationIconsGroup.js:405
+#: prefs.js:69 src/prefs/applicationIconsGroup.js:405
 #: src/prefs/choiceCards.js:133 src/prefs/clockDialog.js:145
 #: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 msgid "Left"
 msgstr "左侧"
 
-#: prefs.js:71 src/prefs/clockDialog.js:146
+#: prefs.js:70 src/prefs/clockDialog.js:146
 msgid "Center"
 msgstr "居中"
 
-#: prefs.js:72 src/prefs/applicationIconsGroup.js:406
+#: prefs.js:71 src/prefs/applicationIconsGroup.js:406
 #: src/prefs/choiceCards.js:134 src/prefs/clockDialog.js:147
 #: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 msgid "Right"
 msgstr "右侧"
 
-#: prefs.js:78 src/integration/systemMenuControls/simpleTaskbar.js:22
+#: prefs.js:77 src/integration/systemMenuControls/simpleTaskbar.js:22
 #: src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:104
-#: src/shared/stylePlaces.js:197
+#: src/shared/stylePlaces.js:218
 msgid "Taskbar"
 msgstr "任务栏"
 
-#: prefs.js:85 src/integration/systemMenuControls/simpleTaskbar.js:23
+#: prefs.js:84 src/integration/systemMenuControls/simpleTaskbar.js:23
 #: src/prefs/panelModeGroup.js:103 src/prefs/panelSettingsHubs.js:121
-#: src/prefs/startMenuPage.js:183 src/shared/stylePlaces.js:198
+#: src/prefs/startMenuPage.js:183 src/shared/builtinStyleSets.js:52
+#: src/shared/stylePlaces.js:221
 msgid "Dock"
 msgstr "Dock"
 
-#: prefs.js:92 src/integration/systemMenuControls/shortcuts.js:325
+#: prefs.js:91 src/integration/systemMenuControls/shortcuts.js:325
 #: src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:60
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
-#: src/shared/stylePlaces.js:184
+#: src/prefs/stylesPage.js:53 src/shared/stylePlaces.js:205
 msgid "Start Menu"
 msgstr "开始菜单"
 
@@ -213,7 +214,7 @@ msgstr "壁纸所在文件夹中没有其他图片。"
 
 #: src/integration/systemMenuControls/appearance.js:114
 #: src/integration/systemMenuControls/shortcuts.js:20
-#: src/prefs/panelSettingsHubs.js:22 src/prefs/showDesktopButtonDialog.js:75
+#: src/prefs/panelSettingsHubs.js:22 src/prefs/showDesktopButtonDialog.js:73
 msgid "Appearance"
 msgstr "外观"
 
@@ -304,7 +305,7 @@ msgstr "字体抗锯齿"
 #: src/prefs/applicationFoldersDialog.js:599
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
-#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowAttentionDialog.js:91 src/prefs/windowAttentionDialog.js:112
 #: src/prefs/windowPreviewDialog.js:135
 msgid "None"
 msgstr "无"
@@ -331,6 +332,7 @@ msgid "Slight"
 msgstr "轻微"
 
 #: src/integration/systemMenuControls/appearance.js:204
+#: src/prefs/stylesPage.js:74
 msgid "Medium"
 msgstr "中等"
 
@@ -460,7 +462,7 @@ msgstr "大写锁定键行为"
 #: src/integration/systemMenuControls/keyboard.js:134
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
 #: src/prefs/applicationFoldersDialog.js:230
-#: src/prefs/applicationFoldersDialog.js:243 src/prefs/styleSelectorRow.js:34
+#: src/prefs/applicationFoldersDialog.js:243 src/prefs/styleSelectorRow.js:52
 #: src/prefs/windowPreviewDialog.js:134 src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Default"
@@ -1584,6 +1586,7 @@ msgid "Automatic"
 msgstr "自动"
 
 #: src/prefs/appGridGroup.js:24 src/prefs/clockDialog.js:105
+#: src/prefs/stylesPage.js:64
 msgid "Custom"
 msgstr "自定义"
 
@@ -1763,7 +1766,7 @@ msgstr "窗口操作"
 
 #: src/prefs/applicationFoldersDialog.js:123 src/prefs/folderMenuDialog.js:29
 #: src/prefs/panelItemsPage.js:159 src/prefs/taskbarBehaviorGroup.js:215
-#: src/shared/stylePlaces.js:183
+#: src/shared/stylePlaces.js:204
 msgid "Folder Menu"
 msgstr "文件夹菜单"
 
@@ -1839,6 +1842,7 @@ msgid "Remove the custom icon"
 msgstr "移除自定义图标"
 
 #: src/prefs/applicationFoldersDialog.js:358 src/prefs/panelSettingsHubs.js:45
+#: src/prefs/stylesPage.js:57
 msgid "Folders"
 msgstr "文件夹"
 
@@ -1912,13 +1916,12 @@ msgstr "指针在文件夹上停留多久后执行操作"
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr "当文件夹中没有应用程序拥有窗口时，窗口操作使用此项。"
 
-#: src/prefs/applicationFoldersDialog.js:445
+#: src/prefs/applicationFoldersDialog.js:445 src/shared/stylePlaces.js:232
 msgid "Folder Icon"
 msgstr "文件夹图标"
 
 #: src/prefs/applicationFoldersDialog.js:449 src/prefs/clockDialog.js:100
-#: src/prefs/styleSelectorRow.js:47 src/prefs/stylesPage.js:338
-#: src/prefs/stylesPage.js:344
+#: src/prefs/styleSelectorRow.js:94
 msgid "Style"
 msgstr "样式"
 
@@ -1964,8 +1967,7 @@ msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示
 msgid "Hide"
 msgstr "隐藏"
 
-#: src/prefs/applicationFoldersDialog.js:485
-#: src/prefs/panelAppearancePage.js:278
+#: src/prefs/applicationFoldersDialog.js:485 src/prefs/stylesPage.js:290
 msgid "Transparency"
 msgstr "透明度"
 
@@ -2095,7 +2097,7 @@ msgstr "淡入淡出"
 
 #: src/prefs/applicationFoldersDialog.js:601
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:212 src/prefs/windowPreviewDialog.js:137
+#: src/prefs/windowAttentionDialog.js:191 src/prefs/windowPreviewDialog.js:137
 msgid "Zoom"
 msgstr "缩放"
 
@@ -2181,7 +2183,7 @@ msgstr "恢复默认设置"
 msgid "Application Label Options"
 msgstr "应用标签"
 
-#: src/prefs/applicationGroupingDialog.js:46 src/shared/stylePlaces.js:211
+#: src/prefs/applicationGroupingDialog.js:46 src/shared/stylePlaces.js:227
 msgid "Application Labels"
 msgstr "应用标签"
 
@@ -2626,7 +2628,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME 启动缩放"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:134
+#: src/prefs/windowAttentionDialog.js:113
 msgid "Bounce"
 msgstr "弹跳"
 
@@ -2667,12 +2669,12 @@ msgid "Zoom Out & Fade"
 msgstr "缩小并淡出"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:135
+#: src/prefs/windowAttentionDialog.js:114
 msgid "Squeeze"
 msgstr "挤压"
 
 #: src/prefs/applicationInteractionGroup.js:97
-#: src/prefs/windowAttentionDialog.js:88
+#: src/prefs/windowAttentionDialog.js:92
 msgid "Glow"
 msgstr "发光"
 
@@ -2689,7 +2691,7 @@ msgid "Swing"
 msgstr "摆动"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:136
+#: src/prefs/windowAttentionDialog.js:115
 msgid "Shake"
 msgstr "抖动"
 
@@ -2787,18 +2789,18 @@ msgid "Choose the animation shown when an application is clicked"
 msgstr "选择点击应用时显示的动画"
 
 #: src/prefs/applicationInteractionGroup.js:227
-#: src/prefs/panelPreferenceRows.js:181
+#: src/prefs/panelPreferenceRows.js:175
 msgid "Switch Workspace"
 msgstr "切换工作区"
 
 #: src/prefs/applicationInteractionGroup.js:231
-#: src/prefs/panelPreferenceRows.js:185
+#: src/prefs/panelPreferenceRows.js:179
 msgid "Cycle Windows"
 msgstr "循环切换窗口"
 
 #: src/prefs/applicationInteractionGroup.js:235
 #: src/prefs/applicationInteractionGroup.js:355
-#: src/prefs/panelPreferenceRows.js:193
+#: src/prefs/panelPreferenceRows.js:187
 msgid "Do Nothing"
 msgstr "不执行操作"
 
@@ -2807,7 +2809,7 @@ msgid "Scroll App/Icon Action"
 msgstr "应用/图标滚动操作"
 
 #: src/prefs/applicationInteractionGroup.js:262
-#: src/prefs/panelPreferenceRows.js:156
+#: src/prefs/panelPreferenceRows.js:150
 msgid "Scroll Delay"
 msgstr "滚动延迟"
 
@@ -3174,7 +3176,7 @@ msgid "Invalid pattern"
 msgstr "格式无效"
 
 #: src/prefs/clockDialog.js:232 src/prefs/fontRows.js:55
-#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:213
+#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:353
 msgid "Font"
 msgstr "字体"
 
@@ -3197,7 +3199,8 @@ msgstr "日历菜单的背景、边框和模糊"
 
 #: src/prefs/clockDialog.js:274 src/prefs/folderMenuDialog.js:42
 #: src/prefs/startButtonDialog.js:89 src/prefs/systemMenuDialog.js:397
-#: src/prefs/trayOverflowDialog.js:42
+#: src/prefs/trayOverflowDialog.js:42 src/shared/builtinStyleSets.js:53
+#: src/shared/builtinStyleSets.js:93
 msgid "Highlight"
 msgstr "高亮"
 
@@ -3403,11 +3406,7 @@ msgstr "配置 Dock 透明度和 Blur My Shell 集成"
 msgid "Blur Dock with Blur My Shell"
 msgstr "使用 Blur My Shell 模糊 Dock"
 
-#: src/prefs/dockAppearanceGroup.js:266
-msgid "Make the Dock background transparent"
-msgstr "使 Dock 背景透明"
-
-#: src/prefs/dockAppearanceGroup.js:267
+#: src/prefs/dockAppearanceGroup.js:268
 msgid "Dock Dynamic Transparency Options"
 msgstr "Dock 动态透明度选项"
 
@@ -3581,46 +3580,36 @@ msgstr "居中项目"
 msgid "Right Items"
 msgstr "右侧项目"
 
-#: src/prefs/dynamicTransparencyDialog.js:54
-#: src/prefs/panelPreferenceRows.js:75
+#: src/prefs/dynamicTransparencyDialog.js:52
+#: src/prefs/panelPreferenceRows.js:67
 msgid "Dynamic Transparency"
 msgstr "动态透明度"
 
-#: src/prefs/dynamicTransparencyDialog.js:56
+#: src/prefs/dynamicTransparencyDialog.js:54
 msgid "Choose which windows restore the configured panel transparency"
 msgstr "选择哪些窗口会恢复已配置的面板透明度"
 
-#: src/prefs/dynamicTransparencyDialog.js:65
+#: src/prefs/dynamicTransparencyDialog.js:63
 msgid "Windows That Restore Transparency"
 msgstr "会恢复透明度的窗口"
 
-#: src/prefs/dynamicTransparencyDialog.js:67
+#: src/prefs/dynamicTransparencyDialog.js:65
 msgid "Select the window state that returns the configured panel transparency"
 msgstr "选择会恢复已配置面板透明度的窗口状态"
 
-#: src/prefs/dynamicTransparencyDialog.js:79
+#: src/prefs/dynamicTransparencyDialog.js:77
 msgid "Window Trigger Distance"
 msgstr "窗口触发距离"
 
-#: src/prefs/dynamicTransparencyDialog.js:81
+#: src/prefs/dynamicTransparencyDialog.js:79
 msgid "Distance from the panel that restores its configured transparency"
 msgstr "距面板达到此距离时恢复已配置的透明度"
 
-#: src/prefs/dynamicTransparencyDialog.js:94
-msgid "Transparency Without a Matching Window"
-msgstr "没有匹配窗口时的透明度"
-
-#: src/prefs/dynamicTransparencyDialog.js:96
-#: src/prefs/notificationBadgeDialog.js:111 src/prefs/stylesPage.js:187
-#: src/prefs/stylesPage.js:201 src/prefs/windowAttentionDialog.js:112
-msgid "0% is opaque and 100% is fully transparent"
-msgstr "0% 为不透明，100% 为完全透明"
-
-#: src/prefs/dynamicTransparencyDialog.js:109
+#: src/prefs/dynamicTransparencyDialog.js:92
 msgid "Transparency Animation Duration"
 msgstr "透明度动画时长"
 
-#: src/prefs/dynamicTransparencyDialog.js:110
+#: src/prefs/dynamicTransparencyDialog.js:93
 msgid "Transition time in milliseconds"
 msgstr "过渡时间（毫秒）"
 
@@ -3801,14 +3790,15 @@ msgid "Black"
 msgstr "极粗"
 
 #: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:164
+#: src/prefs/stylesPage.js:383
 msgid "Font Size"
 msgstr "字体大小"
 
-#: src/prefs/fontRows.js:110
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:395
 msgid "Font Weight"
 msgstr "字重"
 
-#: src/prefs/fontRows.js:122
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:402
 msgid "Italic"
 msgstr "斜体"
 
@@ -4123,34 +4113,38 @@ msgstr "左下"
 msgid "Bottom Center"
 msgstr "底部居中"
 
-#: src/prefs/notificationBadgeDialog.js:93
+#: src/prefs/notificationBadgeDialog.js:93 src/prefs/stylesPage.js:268
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:169
-#: src/prefs/stylesPage.js:173
+#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:269
+#: src/prefs/stylesPage.js:270
 msgid "Background Color"
 msgstr "背景颜色"
 
-#: src/prefs/notificationBadgeDialog.js:103 src/prefs/stylesPage.js:179
+#: src/prefs/notificationBadgeDialog.js:103
 msgid "Use Gradient"
 msgstr "使用渐变"
 
-#: src/prefs/notificationBadgeDialog.js:104 src/prefs/stylesPage.js:180
+#: src/prefs/notificationBadgeDialog.js:104
 msgid "Blend the background color with a second color"
 msgstr "将背景颜色与第二种颜色混合"
 
-#: src/prefs/notificationBadgeDialog.js:105 src/prefs/stylesPage.js:181
+#: src/prefs/notificationBadgeDialog.js:105
 msgid "Gradient Color"
 msgstr "渐变颜色"
 
-#: src/prefs/notificationBadgeDialog.js:106 src/prefs/stylesPage.js:182
+#: src/prefs/notificationBadgeDialog.js:106
 msgid "Gradient Direction"
 msgstr "渐变方向"
 
-#: src/prefs/notificationBadgeDialog.js:110 src/prefs/stylesPage.js:186
+#: src/prefs/notificationBadgeDialog.js:110
 msgid "Background Transparency"
 msgstr "背景透明度"
+
+#: src/prefs/notificationBadgeDialog.js:111
+msgid "0% is opaque and 100% is fully transparent"
+msgstr "0% 为不透明，100% 为完全透明"
 
 #: src/prefs/notificationBadgeDialog.js:117
 msgid "Blur Background"
@@ -4160,16 +4154,16 @@ msgstr "模糊背景"
 msgid "Visible only while the badge background is translucent"
 msgstr "仅在徽章背景半透明时可见"
 
-#: src/prefs/notificationBadgeDialog.js:124
+#: src/prefs/notificationBadgeDialog.js:124 src/prefs/stylesPage.js:304
 msgid "Blur Radius"
 msgstr "模糊半径"
 
-#: src/prefs/notificationBadgeDialog.js:125 src/prefs/stylesPage.js:236
+#: src/prefs/notificationBadgeDialog.js:125
 msgid "Higher values blur more"
 msgstr "值越大越模糊"
 
-#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:193
-#: src/prefs/windowAttentionDialog.js:90
+#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:316
+#: src/prefs/windowAttentionDialog.js:94
 msgid "Border"
 msgstr "边框"
 
@@ -4177,16 +4171,16 @@ msgstr "边框"
 msgid "Show Border"
 msgstr "显示边框"
 
-#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:197
+#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:317
 msgid "Border Color"
 msgstr "边框颜色"
 
-#: src/prefs/notificationBadgeDialog.js:141
+#: src/prefs/notificationBadgeDialog.js:141 src/prefs/stylesPage.js:329
+#: src/shared/builtinStyleSets.js:112
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:207
-#: src/prefs/stylesPage.js:211
+#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:330
 msgid "Text Color"
 msgstr "文本颜色"
 
@@ -4372,15 +4366,7 @@ msgid ""
 "page"
 msgstr "任务栏的背景、透明度、模糊和边框，在“样式”页面中创建"
 
-#: src/prefs/panelAppearancePage.js:279
-msgid "Control the taskbar background transparency"
-msgstr "控制任务栏背景透明度"
-
-#: src/prefs/panelAppearancePage.js:283
-msgid "Make the taskbar background transparent"
-msgstr "使任务栏背景透明"
-
-#: src/prefs/panelAppearancePage.js:284
+#: src/prefs/panelAppearancePage.js:278
 msgid "Dynamic Transparency Options"
 msgstr "动态透明度选项"
 
@@ -4436,8 +4422,8 @@ msgstr ""
 "为时钟、快捷设置和扩展指示器应用与应用程序图标相同的悬停高亮样式、大小和圆角"
 "半径"
 
-#: src/prefs/panelItemsPage.js:151 src/prefs/taskbarBehaviorGroup.js:219
-#: src/prefs/trayOverflowDialog.js:29
+#: src/prefs/panelItemsPage.js:151 src/prefs/stylesPage.js:54
+#: src/prefs/taskbarBehaviorGroup.js:219 src/prefs/trayOverflowDialog.js:29
 msgid "Tray Icon Arrow"
 msgstr "托盘图标箭头"
 
@@ -4519,8 +4505,9 @@ msgstr "GNOME 工作区概览按钮"
 msgid "Taskbar applications"
 msgstr "任务栏应用"
 
-#: src/prefs/panelItemsPage.js:353 src/prefs/systemMenuDialog.js:241
-#: src/prefs/taskbarBehaviorGroup.js:227 src/shared/stylePlaces.js:181
+#: src/prefs/panelItemsPage.js:353 src/prefs/stylesPage.js:55
+#: src/prefs/systemMenuDialog.js:241 src/prefs/taskbarBehaviorGroup.js:227
+#: src/shared/stylePlaces.js:202
 msgid "System Menu"
 msgstr "系统菜单"
 
@@ -4528,8 +4515,8 @@ msgstr "系统菜单"
 msgid "Quick Settings, volume, network, and power"
 msgstr "快速设置、音量、网络与电源"
 
-#: src/prefs/panelItemsPage.js:368 src/prefs/showDesktopButtonDialog.js:41
-#: src/prefs/taskbarBehaviorGroup.js:235
+#: src/prefs/panelItemsPage.js:368 src/prefs/showDesktopButtonDialog.js:39
+#: src/prefs/taskbarBehaviorGroup.js:235 src/shared/stylePlaces.js:231
 msgid "Show Desktop Button"
 msgstr "显示桌面按钮"
 
@@ -4636,61 +4623,66 @@ msgstr "与 Dock 一起使用的 GNOME 面板的概览和运行窗口选项"
 msgid "Middle"
 msgstr "中间"
 
-#: src/prefs/panelPreferenceRows.js:32
+#: src/prefs/panelPreferenceRows.js:33
 msgid "Follow System Theme"
 msgstr "跟随系统主题"
 
-#: src/prefs/panelPreferenceRows.js:39
+#: src/prefs/panelPreferenceRows.js:40
 msgid "Choose the colour scheme when system matching is off"
 msgstr "当系统捕获关闭时选择配色方案"
 
-#: src/prefs/panelPreferenceRows.js:41 src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/stylesPage.js:72
 msgid "Light"
 msgstr "浅色"
 
-#: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:29
+#: src/prefs/panelPreferenceRows.js:43 src/prefs/startMenuAppearanceGroup.js:29
 msgid "Dark"
 msgstr "深色"
 
-#: src/prefs/panelPreferenceRows.js:56
-msgid "Adjust transparency according to the selected window state"
-msgstr "根据所选窗口状态调整透明度"
+#: src/prefs/panelPreferenceRows.js:58
+msgid "Use the second style while a window touches the panel"
+msgstr "窗口接触面板时使用第二个样式"
 
-#: src/prefs/panelPreferenceRows.js:61
-msgid "Enable Transparency"
-msgstr "启用透明度"
+#: src/prefs/panelPreferenceRows.js:72
+msgid "Style While a Window Touches"
+msgstr "窗口接触时的样式"
 
-#: src/prefs/panelPreferenceRows.js:115
+#: src/prefs/panelPreferenceRows.js:73
+msgid "Its transparency is used while a window touches the panel"
+msgstr "窗口接触面板时使用其透明度"
+
+#: src/prefs/panelPreferenceRows.js:109
 msgid "Swap the background and gradient colors"
 msgstr "交换背景色和渐变色"
 
-#: src/prefs/panelPreferenceRows.js:128
+#: src/prefs/panelPreferenceRows.js:122
 msgid "Choose how the gradient flows"
 msgstr "选择渐变方向"
 
-#: src/prefs/panelPreferenceRows.js:130
+#: src/prefs/panelPreferenceRows.js:124 src/prefs/stylesPage.js:284
 msgid "Vertical"
 msgstr "垂直"
 
-#: src/prefs/panelPreferenceRows.js:131
+#: src/prefs/panelPreferenceRows.js:125 src/prefs/stylesPage.js:284
 msgid "Horizontal"
 msgstr "水平"
 
-#: src/prefs/panelPreferenceRows.js:149
+#: src/prefs/panelPreferenceRows.js:143
 msgid "Scroll Action"
 msgstr "滚动操作"
 
-#: src/prefs/panelPreferenceRows.js:164
+#: src/prefs/panelPreferenceRows.js:158
 msgid "Ignore Natural Scrolling"
 msgstr "忽略自然滚动"
 
-#: src/prefs/panelPreferenceRows.js:165
+#: src/prefs/panelPreferenceRows.js:159
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
 msgstr "在任务栏、Dock、窗口预览、音量图标和快速设置滑块上使用传统滚动"
 
-#: src/prefs/panelPreferenceRows.js:189
+#: src/prefs/panelPreferenceRows.js:183
 msgid "Change Volume"
 msgstr "更改音量"
 
@@ -4714,7 +4706,7 @@ msgstr "项目的顺序、可见性和间距"
 msgid "Applications"
 msgstr "应用程序"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:39 src/prefs/stylesPage.js:51
 msgid "Application Icons"
 msgstr "应用程序图标"
 
@@ -4751,7 +4743,7 @@ msgstr "位置"
 msgid "Folders, drives, and Trash"
 msgstr "文件夹、驱动器和回收站"
 
-#: src/prefs/panelSettingsHubs.js:76 src/prefs/showDesktopButtonDialog.js:48
+#: src/prefs/panelSettingsHubs.js:76 src/prefs/showDesktopButtonDialog.js:46
 #: src/prefs/windowAttentionDialog.js:47
 msgid "Behavior"
 msgstr "行为"
@@ -4769,7 +4761,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "滚动操作、菜单、通知和多显示器"
 
 #: src/prefs/panelSettingsHubs.js:92 src/prefs/windowAttentionDialog.js:28
-#: src/prefs/windowAttentionDialog.js:39
+#: src/prefs/windowAttentionDialog.js:39 src/shared/stylePlaces.js:230
 msgid "Window Attention"
 msgstr "窗口提醒"
 
@@ -4876,20 +4868,6 @@ msgstr "保留所有固定应用"
 msgid "Only Apps in Folders"
 msgstr "仅文件夹中的应用"
 
-#: src/prefs/popupAppearanceGroup.js:11 src/shared/stylePlaces.js:199
-msgid "Menus and Popups"
-msgstr "菜单和弹出窗口"
-
-#: src/prefs/popupAppearanceGroup.js:12
-msgid ""
-"Background, border and blur of the folder popup, clock, system menu, tray "
-"icon arrow, folder menu, Start menu and window previews. Right-click menus "
-"keep their own look. Each popup can override this in its own options."
-msgstr ""
-"文件夹弹出窗口、时钟、系统菜单、托盘图标箭头、文件夹菜单、开始菜单和窗口预览"
-"的背景、边框和模糊。右键菜单保留各自的外观。每个弹出窗口都可以在各自的选项中"
-"覆盖此设置。"
-
 #: src/prefs/preferencesDialogs.js:27
 msgid "Reset all settings?"
 msgstr "重置所有设置？"
@@ -4904,7 +4882,7 @@ msgstr ""
 "目（包括文件夹及其顺序）将被保留。"
 
 #: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:236
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:296
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:160
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "取消"
@@ -5133,7 +5111,7 @@ msgstr "导出和导入配置文件"
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr "将任务栏设置、Dock 设置和开始菜单固定项目保存到文件"
 
-#: src/prefs/profileTransfer.js:181 src/prefs/stylesPage.js:514
+#: src/prefs/profileTransfer.js:181
 msgid "Export…"
 msgstr "导出…"
 
@@ -5263,71 +5241,67 @@ msgstr "未找到结果"
 msgid "Try a different search"
 msgstr "尝试其他搜索"
 
-#: src/prefs/showDesktopButtonDialog.js:30
+#: src/prefs/showDesktopButtonDialog.js:28
 msgid "Show Desktop Button Options"
 msgstr "显示桌面按钮选项"
 
-#: src/prefs/showDesktopButtonDialog.js:49
+#: src/prefs/showDesktopButtonDialog.js:47
 msgid "Choose how the button shows and restores the desktop"
 msgstr "选择按钮显示和恢复桌面的方式"
 
-#: src/prefs/showDesktopButtonDialog.js:53
+#: src/prefs/showDesktopButtonDialog.js:51
 msgid "Cancel Show Desktop When a Window Is Restored"
 msgstr "恢复窗口时取消显示桌面"
 
-#: src/prefs/showDesktopButtonDialog.js:55
+#: src/prefs/showDesktopButtonDialog.js:53
 msgid "The next click hides visible windows instead of restoring the others."
 msgstr "下次点击将隐藏可见窗口，而不是恢复其他窗口。"
 
-#: src/prefs/showDesktopButtonDialog.js:59
+#: src/prefs/showDesktopButtonDialog.js:57
 msgid "Peek"
 msgstr "窥视"
 
-#: src/prefs/showDesktopButtonDialog.js:60
+#: src/prefs/showDesktopButtonDialog.js:58
 msgid "Show the desktop while the pointer rests on the button"
 msgstr "指针停留在按钮上时显示桌面"
 
-#: src/prefs/showDesktopButtonDialog.js:66
+#: src/prefs/showDesktopButtonDialog.js:64
 msgid "Peek Delay"
 msgstr "窥视延迟"
 
-#: src/prefs/showDesktopButtonDialog.js:67
+#: src/prefs/showDesktopButtonDialog.js:65
 msgid "Delay in milliseconds before windows move aside"
 msgstr "窗口移开前的延迟（毫秒）"
 
-#: src/prefs/showDesktopButtonDialog.js:76
+#: src/prefs/showDesktopButtonDialog.js:74
 msgid "Customize the Show Desktop button"
 msgstr "自定义显示桌面按钮"
 
-#: src/prefs/showDesktopButtonDialog.js:84
+#: src/prefs/showDesktopButtonDialog.js:82
 msgid "Button Width"
 msgstr "按钮宽度"
 
-#: src/prefs/showDesktopButtonDialog.js:86
+#: src/prefs/showDesktopButtonDialog.js:84
 msgid "Width in pixels; height is used when the taskbar or Dock is vertical"
 msgstr "宽度（像素）；任务栏或 Dock 垂直时使用高度"
 
-#: src/prefs/showDesktopButtonDialog.js:96
+#: src/prefs/showDesktopButtonDialog.js:94
 msgid "Invisible Button"
 msgstr "隐形按钮"
 
-#: src/prefs/showDesktopButtonDialog.js:98
+#: src/prefs/showDesktopButtonDialog.js:96
 msgid ""
 "Leave the button undrawn while it stays clickable and still highlights on "
 "hover"
 msgstr "不绘制按钮，但仍可点击，并且在悬停时依然高亮"
 
-#: src/prefs/showDesktopButtonDialog.js:105
-msgid "Custom Separator Color"
-msgstr "自定义分隔线颜色"
+#: src/prefs/showDesktopButtonDialog.js:102
+msgid "Separator Style"
+msgstr "分隔线样式"
 
-#: src/prefs/showDesktopButtonDialog.js:106
-msgid "Use a chosen color for the Show Desktop separator"
-msgstr "为显示桌面分隔线使用所选颜色"
-
-#: src/prefs/showDesktopButtonDialog.js:115
-msgid "Separator Color"
-msgstr "分隔线颜色"
+#: src/prefs/showDesktopButtonDialog.js:103
+msgid "Its background color draws the Show Desktop separator"
+msgstr "其背景色用于绘制“显示桌面”分隔线"
 
 #: src/prefs/startButtonDialog.js:25 src/prefs/startMenuPage.js:63
 msgid "Start Button Options"
@@ -5586,7 +5560,8 @@ msgstr "位置"
 msgid "Hidden"
 msgstr "隐藏"
 
-#: src/prefs/startMenuPage.js:185
+#: src/prefs/startMenuPage.js:185 src/shared/builtinStyleSets.js:48
+#: src/shared/builtinStyleSets.js:82
 msgid "Panel"
 msgstr "面板"
 
@@ -5826,224 +5801,386 @@ msgid ""
 "GNOME Panel mode."
 msgstr "将开始按钮位置设为“面板”，即可在默认 GNOME 面板模式下使用开始菜单。"
 
-#: src/prefs/styleSelectorRow.js:30
-msgid "Same as Menus and Popups"
-msgstr "与菜单和弹出窗口相同"
-
 #: src/prefs/styleSelectorRow.js:32
-msgid "Same as Application Icon Highlight"
-msgstr "与应用图标高亮相同"
+msgid "Unnamed Set"
+msgstr "未命名样式集"
 
-#: src/prefs/styleSelectorRow.js:40 src/prefs/stylesPage.js:396
-#: src/prefs/stylesPage.js:611
+#: src/prefs/styleSelectorRow.js:38
 msgid "Unnamed Style"
 msgstr "未命名样式"
 
+#: src/prefs/styleSelectorRow.js:46
+msgid "Same as Other Menus and Popups"
+msgstr "与其他菜单和弹出窗口相同"
+
 #: src/prefs/styleSelectorRow.js:48
+msgid "Same as Application Icon Highlight"
+msgstr "与应用图标高亮相同"
+
+#: src/prefs/styleSelectorRow.js:50
+msgid "Same as Dock"
+msgstr "与程序坞相同"
+
+#: src/prefs/styleSelectorRow.js:50
+msgid "Same as Taskbar"
+msgstr "与任务栏相同"
+
+#: src/prefs/styleSelectorRow.js:106
 msgid "Choose a style of a style set from the Styles page"
 msgstr "从“样式”页面的样式集中选择样式"
 
-#: src/prefs/stylesPage.js:170
-msgid "Without it the place keeps its theme color"
-msgstr "不使用时，该位置保留主题颜色"
+#: src/prefs/stylesPage.js:50
+msgid "Panels"
+msgstr "面板"
 
-#: src/prefs/stylesPage.js:194
-msgid "Without it the place keeps its theme border"
-msgstr "不使用时，该位置保留主题边框"
+#: src/prefs/stylesPage.js:52
+msgid "Default Panel"
+msgstr "默认面板"
 
-#: src/prefs/stylesPage.js:200
-msgid "Border Transparency"
-msgstr "边框透明度"
+#: src/prefs/stylesPage.js:56 src/shared/stylePlaces.js:201
+msgid "Clock Menu"
+msgstr "时钟菜单"
 
-#: src/prefs/stylesPage.js:208 src/prefs/stylesPage.js:214
-msgid "Used by menus, popups, window previews and application labels"
-msgstr "用于菜单、弹出窗口、窗口预览和应用标签"
+#: src/prefs/stylesPage.js:59 src/startMenu/startMenuCategorySidebar.js:58
+msgid "Other"
+msgstr "其他"
 
-#: src/prefs/stylesPage.js:219
-msgid "Blur"
-msgstr "模糊"
+#: src/prefs/stylesPage.js:63 src/prefs/stylesPage.js:357
+#: src/prefs/stylesPage.js:396
+msgid "Theme"
+msgstr "主题"
 
-#: src/prefs/stylesPage.js:220
-msgid "Blur the content behind a translucent background"
-msgstr "模糊半透明背景后面的内容"
+#: src/prefs/stylesPage.js:65
+msgid "Icon Dominant"
+msgstr "图标主色"
 
-#: src/prefs/stylesPage.js:225
-msgid "Blur Mode"
-msgstr "模糊模式"
+#: src/prefs/stylesPage.js:66
+msgid "Accent"
+msgstr "强调色"
 
-#: src/prefs/stylesPage.js:226
-msgid "Static blur is computed once and uses the least resources."
-msgstr "静态模糊只计算一次，占用资源最少。"
+#: src/prefs/stylesPage.js:70
+msgid "Thin"
+msgstr "极细"
 
-#: src/prefs/stylesPage.js:228
-msgid "Static (wallpaper only)"
-msgstr "静态（仅壁纸）"
+#: src/prefs/stylesPage.js:71
+msgid "Extra Light"
+msgstr "特细"
 
-#: src/prefs/stylesPage.js:229
-msgid "Dynamic (windows behind too)"
-msgstr "动态（包含后方窗口）"
+#: src/prefs/stylesPage.js:73
+msgid "Regular"
+msgstr "常规"
 
-#: src/prefs/stylesPage.js:235
-msgid "Blur Amount"
-msgstr "模糊程度"
+#: src/prefs/stylesPage.js:75
+msgid "Semi Bold"
+msgstr "半粗"
 
-#: src/prefs/stylesPage.js:258
+#: src/prefs/stylesPage.js:76
+msgid "Bold"
+msgstr "粗体"
+
+#: src/prefs/stylesPage.js:77
+msgid "Extra Bold"
+msgstr "特粗"
+
+#: src/prefs/stylesPage.js:78
+msgid "Black"
+msgstr "黑色"
+
+#: src/prefs/stylesPage.js:122
 msgid "Style set exported"
 msgstr "样式集已导出"
 
-#: src/prefs/stylesPage.js:261
+#: src/prefs/stylesPage.js:125
 msgid "The style set could not be saved"
 msgstr "无法保存样式集"
 
-#: src/prefs/stylesPage.js:268 src/prefs/stylesPage.js:460
+#: src/prefs/stylesPage.js:132 src/prefs/stylesPage.js:721
 msgid "Style Sets"
 msgstr "样式集"
 
-#: src/prefs/stylesPage.js:288
+#: src/prefs/stylesPage.js:152
 msgid "The style set could not be read"
 msgstr "无法读取样式集"
 
-#: src/prefs/stylesPage.js:310
-msgid ""
-"Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders here are those of the light theme, which the "
-"taskbar uses now."
-msgstr ""
-"每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用"
-"的浅色主题。"
-
-#: src/prefs/stylesPage.js:311
-msgid ""
-"Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders here are those of the dark theme, which the taskbar "
-"uses now."
-msgstr ""
-"每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使用"
-"的深色主题。"
-
-#: src/prefs/stylesPage.js:345
-msgid "The style this place uses in the set"
-msgstr "此位置在样式集中使用的样式"
-
-#: src/prefs/stylesPage.js:350
+#: src/prefs/stylesPage.js:260
 msgid "Style Name"
 msgstr "样式名称"
 
-#: src/prefs/stylesPage.js:397
-msgid "New Style"
-msgstr "新样式"
+#: src/prefs/stylesPage.js:272
+msgid "Gradient"
+msgstr "渐变"
 
-#: src/prefs/stylesPage.js:408
-#, javascript-format
-msgid "Changes also apply to %s in this set."
-msgstr "更改也会应用到此样式集中的 %s。"
+#: src/prefs/stylesPage.js:281 src/prefs/stylesPage.js:282
+msgid "Second Color"
+msgstr "第二种颜色"
 
-#: src/prefs/stylesPage.js:461
+#: src/prefs/stylesPage.js:283
+msgid "Direction"
+msgstr "方向"
+
+#: src/prefs/stylesPage.js:295
+msgid "Blur"
+msgstr "模糊"
+
+#: src/prefs/stylesPage.js:296
+msgid "Blurs what is behind a transparent background"
+msgstr "模糊透明背景后面的内容"
+
+#: src/prefs/stylesPage.js:308
+msgid "Blur Mode"
+msgstr "模糊模式"
+
+#: src/prefs/stylesPage.js:309
+msgid "Static"
+msgstr "静态"
+
+#: src/prefs/stylesPage.js:309
+msgid "Dynamic"
+msgstr "动态"
+
+#: src/prefs/stylesPage.js:312
 msgid ""
-"A set gives a style to each part of the taskbar. Open a set to change its "
-"styles, apply it to use them, or share it as a file."
-msgstr ""
-"样式集为任务栏的每个部分指定样式。打开样式集可更改其样式，应用即可使用，也可"
-"以作为文件分享。"
+"Static blurs the wallpaper; dynamic blurs everything behind, for every "
+"transparent surface of this style"
+msgstr "静态模糊壁纸；动态模糊后面的所有内容，适用于此样式的每个透明表面"
 
-#: src/prefs/stylesPage.js:465
-msgid "Import a Style Set…"
-msgstr "导入样式集…"
+#: src/prefs/stylesPage.js:319
+msgid "Border Width"
+msgstr "边框宽度"
 
-#: src/prefs/stylesPage.js:466
-msgid "Import a Style Set"
-msgstr "导入样式集"
+#: src/prefs/stylesPage.js:323
+msgid "Border Transparency"
+msgstr "边框透明度"
 
-#: src/prefs/stylesPage.js:475
-msgid "The selected file is not a style set"
-msgstr "所选文件不是样式集"
+#: src/prefs/stylesPage.js:332
+msgid "Text Transparency"
+msgstr "文字透明度"
+
+#: src/prefs/stylesPage.js:354
+msgid "Parts left at Theme keep the font of the theme"
+msgstr "保持为“主题”的部分使用主题字体"
+
+#: src/prefs/stylesPage.js:356 src/prefs/stylesPage.js:360
+msgid "Font Family"
+msgstr "字体系列"
+
+#: src/prefs/stylesPage.js:373
+msgid "Use the Theme Font"
+msgstr "使用主题字体"
+
+#: src/prefs/stylesPage.js:384
+msgid "0 keeps the size of the theme"
+msgstr "0 表示保持主题的大小"
 
 #: src/prefs/stylesPage.js:479
-msgid "Style set imported"
-msgstr "样式集已导入"
+msgid "The elements use the styles of this set"
+msgstr "元素使用此样式集的样式"
 
-#: src/prefs/stylesPage.js:482 src/prefs/stylesPage.js:484
-msgid "New Style Set"
-msgstr "新建样式集"
+#: src/prefs/stylesPage.js:480
+msgid ""
+"Gives every element its style of this set and every setting the value of "
+"this set"
+msgstr "为每个元素应用此样式集中的样式，并将每项设置改为此样式集中的值"
 
-#: src/prefs/stylesPage.js:495
-msgid "Style set applied"
-msgstr "已应用样式集"
+#: src/prefs/stylesPage.js:486
+msgid "Set Name"
+msgstr "样式集名称"
 
-#: src/prefs/stylesPage.js:504
+#: src/prefs/stylesPage.js:498
+msgid "Apply Set"
+msgstr "应用样式集"
+
+#: src/prefs/stylesPage.js:499 src/prefs/stylesPage.js:538
 msgid "Apply"
 msgstr "应用"
 
-#: src/prefs/stylesPage.js:507
+#: src/prefs/stylesPage.js:504
+msgid "Save Current Look"
+msgstr "保存当前外观"
+
+#: src/prefs/stylesPage.js:505
+msgid "Stores every setting and the style of every element in this set"
+msgstr "将每项设置和每个元素的样式存入此样式集"
+
+#: src/prefs/stylesPage.js:507 src/prefs/stylesPage.js:552
+msgid "Save"
+msgstr "保存"
+
+#: src/prefs/stylesPage.js:510
+msgid "Set"
+msgstr "样式集"
+
+#: src/prefs/stylesPage.js:511
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/prefs/stylesPage.js:510
+#: src/prefs/stylesPage.js:512
+msgid "Export"
+msgstr "导出"
+
+#: src/prefs/stylesPage.js:513
+msgid "Export Style Set"
+msgstr "导出样式集"
+
+#: src/prefs/stylesPage.js:518
+msgid "Restore Original"
+msgstr "恢复原始设置"
+
+#: src/prefs/stylesPage.js:520
+msgid "Restore the Original Set?"
+msgstr "恢复原始样式集？"
+
+#: src/prefs/stylesPage.js:521
+msgid "Your changes to the styles and settings of this set are lost."
+msgstr "您对此样式集的样式和设置所做的更改将会丢失。"
+
+#: src/prefs/stylesPage.js:522
+msgid "Restore"
+msgstr "恢复"
+
+#: src/prefs/stylesPage.js:527 src/prefs/stylesPage.js:601
+#: src/prefs/stylesPage.js:644
+msgid "Delete"
+msgstr "删除"
+
+#: src/prefs/stylesPage.js:536
+msgid "Apply This Set?"
+msgstr "应用此样式集？"
+
+#: src/prefs/stylesPage.js:537
+msgid ""
+"Every setting is changed to the value of this set, and every element gets "
+"its style of this set. Pinned applications, folders and custom menu items "
+"are kept."
+msgstr ""
+"每项设置都会改为此样式集中的值，每个元素都会获得此样式集中的样式。固定的应用"
+"程序、文件夹和自定义菜单项将保留。"
+
+#: src/prefs/stylesPage.js:542
+msgid "Style set applied"
+msgstr "已应用样式集"
+
+#: src/prefs/stylesPage.js:550
+msgid "Save the Current Look?"
+msgstr "保存当前外观？"
+
+#: src/prefs/stylesPage.js:551
+msgid ""
+"The settings and element styles stored in this set are replaced by the "
+"current ones."
+msgstr "此样式集中存储的设置和元素样式将被当前的替换。"
+
+#: src/prefs/stylesPage.js:583
+msgid "Current look saved"
+msgstr "当前外观已保存"
+
+#: src/prefs/stylesPage.js:591 src/prefs/stylesPage.js:636
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s 副本"
 
-#: src/prefs/stylesPage.js:518
-msgid "Export Style Set"
-msgstr "导出样式集"
+#: src/prefs/stylesPage.js:599 src/prefs/stylesPage.js:642
+#, javascript-format
+msgid "Delete “%s”?"
+msgstr "删除“%s”？"
 
-#: src/prefs/stylesPage.js:526
-msgid "Restore Original"
-msgstr "恢复原始设置"
+#: src/prefs/stylesPage.js:600
+msgid "Elements that use its styles get their default look."
+msgstr "使用其样式的元素将恢复默认外观。"
 
-#: src/prefs/stylesPage.js:527
-msgid "Undo your changes to this built-in set"
-msgstr "撤销对此内置样式集的更改"
+#: src/prefs/stylesPage.js:615 src/prefs/stylesPage.js:789
+msgid "Styles"
+msgstr "样式"
 
-#: src/prefs/stylesPage.js:529 src/prefs/stylesPage.js:534
-msgid "Restore"
-msgstr "恢复"
-
-#: src/prefs/stylesPage.js:532
-msgid "Restore Style Set?"
-msgstr "恢复样式集？"
-
-#: src/prefs/stylesPage.js:533
-msgid "Your changes to this set and its styles are lost."
-msgstr "您对此样式集及其样式的更改将丢失。"
-
-#: src/prefs/stylesPage.js:546 src/prefs/stylesPage.js:550
-msgid "Delete"
-msgstr "删除"
-
-#: src/prefs/stylesPage.js:548
-msgid "Delete Style Set?"
-msgstr "删除样式集？"
-
-#: src/prefs/stylesPage.js:549
+#: src/prefs/stylesPage.js:616
 msgid ""
-"Its styles are deleted too. Places that use them return to their default "
-"look."
-msgstr "其样式也会被删除。使用这些样式的位置将恢复默认外观。"
+"Choose the style of each element on its own settings page, or below for this "
+"set"
+msgstr "在各元素自己的设置页面选择其样式，或在下方为此样式集选择"
 
-#: src/prefs/stylesPage.js:561
-msgid "Set Name"
-msgstr "样式集名称"
+#: src/prefs/stylesPage.js:618
+msgid "Add Style"
+msgstr "添加样式"
 
-#: src/prefs/stylesPage.js:599
-msgid "Unnamed Style Set"
-msgstr "未命名样式集"
+#: src/prefs/stylesPage.js:621
+msgid "New Style"
+msgstr "新样式"
 
-#: src/prefs/stylesPage.js:602
+#: src/prefs/stylesPage.js:632
+msgid "Duplicate Style"
+msgstr "复制样式"
+
+#: src/prefs/stylesPage.js:640
+msgid "Delete Style"
+msgstr "删除样式"
+
+#: src/prefs/stylesPage.js:643
+msgid "Elements that use it get their default look."
+msgstr "使用它的元素将恢复默认外观。"
+
+#: src/prefs/stylesPage.js:680
+msgid "Elements"
+msgstr "元素"
+
+#: src/prefs/stylesPage.js:681
+msgid "The style each element gets when this set is applied"
+msgstr "应用此样式集时每个元素获得的样式"
+
+#: src/prefs/stylesPage.js:688
+#, javascript-format
+msgid "%d styled"
+msgid_plural "%d styled"
+msgstr[0] "%d 个已设样式"
+
+#: src/prefs/stylesPage.js:722
+msgid ""
+"A set is a complete look: its styles, the style of each element and every "
+"setting. Choose single styles for each element on its own settings page."
+msgstr ""
+"样式集是一套完整的外观：包括其样式、每个元素的样式和所有设置。请在各元素自己"
+"的设置页面为其选择单独的样式。"
+
+#: src/prefs/stylesPage.js:725
+msgid "Import"
+msgstr "导入"
+
+#: src/prefs/stylesPage.js:726
+msgid "Import Style Set"
+msgstr "导入样式集"
+
+#: src/prefs/stylesPage.js:735
+msgid "This file is not a style set"
+msgstr "此文件不是样式集"
+
+#: src/prefs/stylesPage.js:739
+msgid "Style set imported"
+msgstr "样式集已导入"
+
+#: src/prefs/stylesPage.js:742
+msgid "New Set"
+msgstr "新建样式集"
+
+#: src/prefs/stylesPage.js:743
+msgid "New Style Set"
+msgstr "新建样式集"
+
+#: src/prefs/stylesPage.js:759
 msgid "Built-in, changed"
 msgstr "内置，已更改"
 
-#: src/prefs/stylesPage.js:602
+#: src/prefs/stylesPage.js:759
 msgid "Built-in"
 msgstr "内置"
 
-#: src/prefs/stylesPage.js:604
+#: src/prefs/stylesPage.js:761
 msgid "In use"
 msgstr "使用中"
 
-#: src/prefs/stylesPage.js:623
-msgid "Styles"
-msgstr "样式"
+#: src/prefs/stylesPage.js:770
+#, javascript-format
+msgid "%d style"
+msgid_plural "%d styles"
+msgstr[0] "%d 个样式"
 
 #: src/prefs/symbolicIconChooser.js:18
 msgid "Choose an Icon"
@@ -6607,96 +6744,89 @@ msgstr "标记图标"
 msgid "Drawn like the highlight of your taskbar style"
 msgstr "绘制方式与当前任务栏样式的高亮相同"
 
-#: src/prefs/windowAttentionDialog.js:84
+#: src/prefs/windowAttentionDialog.js:78
+msgid "Mark Style"
+msgstr "标记样式"
+
+#: src/prefs/windowAttentionDialog.js:79
+msgid ""
+"Color and transparency of the mark; Default uses the running indicator color"
+msgstr "标记的颜色和透明度；“默认”使用运行指示器的颜色"
+
+#: src/prefs/windowAttentionDialog.js:88
 msgid "Extra Effect"
 msgstr "额外效果"
 
-#: src/prefs/windowAttentionDialog.js:85
+#: src/prefs/windowAttentionDialog.js:89
 msgid "Drawn on top of the mark"
 msgstr "绘制在标记之上"
 
-#: src/prefs/windowAttentionDialog.js:89
+#: src/prefs/windowAttentionDialog.js:93
 msgid "Line"
 msgstr "线条"
 
-#: src/prefs/windowAttentionDialog.js:96
-msgid "Custom Color"
-msgstr "自定义颜色"
-
-#: src/prefs/windowAttentionDialog.js:97
-msgid "Off: the glow, the line and the border use the running indicator color"
-msgstr "关闭：发光、线条和边框使用运行指示器的颜色"
-
-#: src/prefs/windowAttentionDialog.js:103
-msgid "Mark Color"
-msgstr "标记颜色"
-
-#: src/prefs/windowAttentionDialog.js:111
-msgid "Mark Transparency"
-msgstr "标记透明度"
-
-#: src/prefs/windowAttentionDialog.js:122
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:101
+#: src/prefs/windowAttentionDialog.js:109
 msgid "Animation"
 msgstr "动画"
 
-#: src/prefs/windowAttentionDialog.js:123
+#: src/prefs/windowAttentionDialog.js:102
 msgid "Move the icon to catch your eye"
 msgstr "移动图标以引起注意"
 
-#: src/prefs/windowAttentionDialog.js:131
+#: src/prefs/windowAttentionDialog.js:110
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "若 GNOME 中关闭了动画，则会跳过动画"
 
-#: src/prefs/windowAttentionDialog.js:137
+#: src/prefs/windowAttentionDialog.js:116
 msgid "Wiggle"
 msgstr "摇摆"
 
-#: src/prefs/windowAttentionDialog.js:144
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Animate with Icon Highlight"
 msgstr "连同图标高亮一起动画"
 
-#: src/prefs/windowAttentionDialog.js:145
+#: src/prefs/windowAttentionDialog.js:124
 msgid "The highlight behind the icon, and the mark, move and zoom with it"
 msgstr "图标后方的高亮和标记会随图标一起移动和缩放"
 
-#: src/prefs/windowAttentionDialog.js:155
+#: src/prefs/windowAttentionDialog.js:134
 msgid "Repeat"
 msgstr "重复次数"
 
-#: src/prefs/windowAttentionDialog.js:156
+#: src/prefs/windowAttentionDialog.js:135
 msgid "How many times the animation plays"
 msgstr "动画播放的次数"
 
-#: src/prefs/windowAttentionDialog.js:159
+#: src/prefs/windowAttentionDialog.js:138
 msgid "Until Focused"
 msgstr "直到获得焦点"
 
-#: src/prefs/windowAttentionDialog.js:169
+#: src/prefs/windowAttentionDialog.js:148
 msgid "Interval Between Repeats"
 msgstr "重复间隔"
 
-#: src/prefs/windowAttentionDialog.js:170
+#: src/prefs/windowAttentionDialog.js:149
 msgid "Seconds between two plays of the animation"
 msgstr "两次播放动画之间的秒数"
 
-#: src/prefs/windowAttentionDialog.js:182
+#: src/prefs/windowAttentionDialog.js:161
 msgid "Animation Speed"
 msgstr "动画速度"
 
-#: src/prefs/windowAttentionDialog.js:183
+#: src/prefs/windowAttentionDialog.js:162
 msgid "Percentage of the normal speed"
 msgstr "正常速度的百分比"
 
-#: src/prefs/windowAttentionDialog.js:199
+#: src/prefs/windowAttentionDialog.js:178
 msgid "Distance"
 msgstr "距离"
 
-#: src/prefs/windowAttentionDialog.js:200
+#: src/prefs/windowAttentionDialog.js:179
 msgid "How far the icon moves at the peak of the animation"
 msgstr "动画峰值时图标移动的距离"
 
-#: src/prefs/windowAttentionDialog.js:213
+#: src/prefs/windowAttentionDialog.js:192
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "动画峰值时图标放大的程度，100% 表示保持大小"
 
@@ -6892,65 +7022,105 @@ msgstr "在主显示器上展示"
 msgid "Always display the switcher on the primary monitor"
 msgstr "始终在主显示器上展示切换器"
 
-#: src/shared/stylePlaces.js:170
-msgid "Folder Popup Highlight"
-msgstr "文件夹弹窗高亮"
+#: src/shared/builtinStyleSets.js:57
+msgid "Plain"
+msgstr "简洁"
 
-#: src/shared/stylePlaces.js:171
+#: src/shared/builtinStyleSets.js:87
+msgid "Popup"
+msgstr "弹出窗口"
+
+#: src/shared/builtinStyleSets.js:99
+msgid "Hovered Highlight"
+msgstr "悬停高亮"
+
+#: src/shared/builtinStyleSets.js:105
+msgid "Clear"
+msgstr "清除"
+
+#: src/shared/builtinStyleSets.js:109
+msgid "Attention"
+msgstr "注意"
+
+#: src/shared/builtinStyleSets.js:142
+msgid "Default Light"
+msgstr "默认浅色"
+
+#: src/shared/builtinStyleSets.js:143
+msgid "Default Dark"
+msgstr "默认深色"
+
+#: src/shared/builtinStyleSets.js:144
+msgid "Midnight Glass"
+msgstr "午夜玻璃"
+
+#: src/shared/builtinStyleSets.js:145
+msgid "Noon Glass"
+msgstr "正午玻璃"
+
+#: src/shared/stylePlaces.js:191
+msgid "Folder Popup Icon Highlight"
+msgstr "文件夹弹出窗口图标高亮"
+
+#: src/shared/stylePlaces.js:192
 msgid "Start Button Highlight"
 msgstr "开始按钮高亮"
 
-#: src/shared/stylePlaces.js:172
+#: src/shared/stylePlaces.js:193
 msgid "Clock Highlight"
 msgstr "时钟高亮"
 
-#: src/shared/stylePlaces.js:173
+#: src/shared/stylePlaces.js:194
 msgid "System Menu Highlight"
 msgstr "系统菜单高亮"
 
-#: src/shared/stylePlaces.js:174
+#: src/shared/stylePlaces.js:195
 msgid "Tray Icon Arrow Highlight"
 msgstr "托盘图标箭头高亮"
 
-#: src/shared/stylePlaces.js:175
+#: src/shared/stylePlaces.js:196
 msgid "Folder Menu Highlight"
 msgstr "文件夹菜单高亮"
 
-#: src/shared/stylePlaces.js:179
+#: src/shared/stylePlaces.js:200
 msgid "Folder Popup"
 msgstr "文件夹弹窗"
 
-#: src/shared/stylePlaces.js:180
-msgid "Clock Menu"
-msgstr "时钟菜单"
-
-#: src/shared/stylePlaces.js:182
+#: src/shared/stylePlaces.js:203
 msgid "Tray Icon Menu"
 msgstr "托盘图标菜单"
 
-#: src/shared/stylePlaces.js:185
-msgid "Window Previews"
-msgstr "窗口预览"
+#: src/shared/stylePlaces.js:206
+msgid "Window Preview Box"
+msgstr "窗口预览框"
 
-#: src/shared/stylePlaces.js:203
+#: src/shared/stylePlaces.js:219
+msgid "Taskbar While a Window Touches It"
+msgstr "窗口接触时的任务栏"
+
+#: src/shared/stylePlaces.js:222
+msgid "Dock While a Window Touches It"
+msgstr "窗口接触时的程序坞"
+
+#: src/shared/stylePlaces.js:224
 msgid "Application Icon Highlight"
 msgstr "应用图标高亮"
 
-#: src/shared/stylePlaces.js:204
-msgid "Default Panel Application Highlight"
-msgstr "默认面板应用高亮"
+#: src/shared/stylePlaces.js:225
+msgid "Default Panel Application Icon Highlight"
+msgstr "默认面板应用图标高亮"
 
-#: src/shared/stylePlaces.js:209
+#: src/shared/stylePlaces.js:228
+msgid "Default Panel Application Labels"
+msgstr "默认面板应用标签"
+
+#: src/shared/stylePlaces.js:233
 msgid "Window Preview Highlight"
 msgstr "窗口预览高亮"
 
-#: src/shared/stylePlaces.js:210
-msgid "Folder Icon Background"
-msgstr "文件夹图标背景"
-
-#: src/shared/stylePlaces.js:212
-msgid "Default Panel Application Labels"
-msgstr "默认面板应用标签"
+#: src/shared/stylePlaces.js:240
+msgid "Other Menus and Popups"
+msgstr "其他菜单和弹出窗口"
 
 #: src/startMenu/startButtonController.js:922
 msgid "Start"
@@ -7019,10 +7189,6 @@ msgstr "实用工具"
 #: src/startMenu/startMenuCategorySidebar.js:45
 msgid "All"
 msgstr "全部"
-
-#: src/startMenu/startMenuCategorySidebar.js:58
-msgid "Other"
-msgstr "其他"
 
 #: src/startMenu/startMenuController.js:156
 #: src/taskbar/taskbarController.js:219
@@ -7112,11 +7278,6 @@ msgstr "下一个"
 msgid "Pause"
 msgstr "暂停"
 
-#: src/taskbar/taskbarAppearanceController.js:843
-#: src/taskbar/taskbarController.js:1729 src/taskbar/taskbarController.js:1731
-msgid "running"
-msgstr "正在运行"
-
 #: src/taskbar/taskbarAppFolderMenu.js:78
 msgid "Quit all processes"
 msgstr "退出所有进程"
@@ -7149,6 +7310,11 @@ msgstr "从文件夹中移除"
 msgid "Close all windows"
 msgstr "关闭所有窗口"
 
+#: src/taskbar/taskbarAppearanceController.js:843
+#: src/taskbar/taskbarController.js:1729 src/taskbar/taskbarController.js:1731
+msgid "running"
+msgstr "正在运行"
+
 #: src/taskbar/taskbarWindowManagement.js:97
 msgid "Window management"
 msgstr "窗口管理"
@@ -7173,6 +7339,118 @@ msgstr "移至右侧工作区"
 msgid "Close Window"
 msgstr "关闭窗口"
 
+#~ msgid "Make the Dock background transparent"
+#~ msgstr "使 Dock 背景透明"
+
+#~ msgid "Transparency Without a Matching Window"
+#~ msgstr "没有匹配窗口时的透明度"
+
+#~ msgid "Control the taskbar background transparency"
+#~ msgstr "控制任务栏背景透明度"
+
+#~ msgid "Make the taskbar background transparent"
+#~ msgstr "使任务栏背景透明"
+
+#~ msgid "Adjust transparency according to the selected window state"
+#~ msgstr "根据所选窗口状态调整透明度"
+
+#~ msgid "Enable Transparency"
+#~ msgstr "启用透明度"
+
+#~ msgid ""
+#~ "Background, border and blur of the folder popup, clock, system menu, tray "
+#~ "icon arrow, folder menu, Start menu and window previews. Right-click "
+#~ "menus keep their own look. Each popup can override this in its own "
+#~ "options."
+#~ msgstr ""
+#~ "文件夹弹出窗口、时钟、系统菜单、托盘图标箭头、文件夹菜单、开始菜单和窗口预"
+#~ "览的背景、边框和模糊。右键菜单保留各自的外观。每个弹出窗口都可以在各自的选"
+#~ "项中覆盖此设置。"
+
+#~ msgid "Custom Separator Color"
+#~ msgstr "自定义分隔线颜色"
+
+#~ msgid "Separator Color"
+#~ msgstr "分隔线颜色"
+
+#~ msgid "Without it the place keeps its theme color"
+#~ msgstr "不使用时，该位置保留主题颜色"
+
+#~ msgid "Without it the place keeps its theme border"
+#~ msgstr "不使用时，该位置保留主题边框"
+
+#~ msgid "Used by menus, popups, window previews and application labels"
+#~ msgstr "用于菜单、弹出窗口、窗口预览和应用标签"
+
+#~ msgid "Static blur is computed once and uses the least resources."
+#~ msgstr "静态模糊只计算一次，占用资源最少。"
+
+#~ msgid "Static (wallpaper only)"
+#~ msgstr "静态（仅壁纸）"
+
+#~ msgid "Dynamic (windows behind too)"
+#~ msgstr "动态（包含后方窗口）"
+
+#~ msgid "Blur Amount"
+#~ msgstr "模糊程度"
+
+#~ msgid ""
+#~ "Each style keeps values for the light and the dark theme. Colors, "
+#~ "transparency and borders here are those of the light theme, which the "
+#~ "taskbar uses now."
+#~ msgstr ""
+#~ "每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使"
+#~ "用的浅色主题。"
+
+#~ msgid ""
+#~ "Each style keeps values for the light and the dark theme. Colors, "
+#~ "transparency and borders here are those of the dark theme, which the "
+#~ "taskbar uses now."
+#~ msgstr ""
+#~ "每个样式都保存浅色和深色主题的值。此处的颜色、透明度和边框属于任务栏当前使"
+#~ "用的深色主题。"
+
+#~ msgid "The style this place uses in the set"
+#~ msgstr "此位置在样式集中使用的样式"
+
+#, javascript-format
+#~ msgid "Changes also apply to %s in this set."
+#~ msgstr "更改也会应用到此样式集中的 %s。"
+
+#~ msgid ""
+#~ "A set gives a style to each part of the taskbar. Open a set to change its "
+#~ "styles, apply it to use them, or share it as a file."
+#~ msgstr ""
+#~ "样式集为任务栏的每个部分指定样式。打开样式集可更改其样式，应用即可使用，也"
+#~ "可以作为文件分享。"
+
+#~ msgid "Import a Style Set…"
+#~ msgstr "导入样式集…"
+
+#~ msgid "Undo your changes to this built-in set"
+#~ msgstr "撤销对此内置样式集的更改"
+
+#~ msgid "Restore Style Set?"
+#~ msgstr "恢复样式集？"
+
+#~ msgid "Delete Style Set?"
+#~ msgstr "删除样式集？"
+
+#~ msgid "Unnamed Style Set"
+#~ msgstr "未命名样式集"
+
+#~ msgid "Custom Color"
+#~ msgstr "自定义颜色"
+
+#~ msgid "Mark Color"
+#~ msgstr "标记颜色"
+
+#~ msgid "Mark Transparency"
+#~ msgstr "标记透明度"
+
+#~ msgid "Folder Icon Background"
+#~ msgstr "文件夹图标背景"
+
 #, javascript-format
 #~ msgid "Used by %s"
 #~ msgstr "使用者：%s"
@@ -7188,12 +7466,6 @@ msgstr "关闭窗口"
 
 #~ msgid "My Style Set"
 #~ msgstr "我的样式集"
-
-#~ msgid "Add a Style"
-#~ msgstr "添加样式"
-
-#~ msgid "Delete Style?"
-#~ msgstr "删除样式？"
 
 #~ msgid "Where Styles Are Used"
 #~ msgstr "样式的使用位置"
@@ -7246,9 +7518,6 @@ msgstr "关闭窗口"
 
 #~ msgid "Lighter"
 #~ msgstr "较细"
-
-#~ msgid "Bold"
-#~ msgstr "粗体"
 
 #~ msgid "Bolder"
 #~ msgstr "更粗"
@@ -7417,9 +7686,6 @@ msgstr "关闭窗口"
 
 #~ msgid "White"
 #~ msgstr "白色"
-
-#~ msgid "Black"
-#~ msgstr "黑色"
 
 #~ msgid "Borders"
 #~ msgstr "边框"

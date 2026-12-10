@@ -65,6 +65,7 @@ const UNCARRIED_KEYS = new Set([
     'target-prefs-page',
     'start-menu-displaced-overlay-key',
     'spotlight-displaced-input-source-keys',
+    'themed-values-migrated',
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 

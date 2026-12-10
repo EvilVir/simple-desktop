@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 18:15+0100\n"
+"POT-Creation-Date: 2026-12-10 02:59+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -17,38 +17,39 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: prefs.js:70 src/prefs/applicationIconsGroup.js:405
+#: prefs.js:69 src/prefs/applicationIconsGroup.js:405
 #: src/prefs/choiceCards.js:133 src/prefs/clockDialog.js:145
 #: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 msgid "Left"
 msgstr "Links"
 
-#: prefs.js:71 src/prefs/clockDialog.js:146
+#: prefs.js:70 src/prefs/clockDialog.js:146
 msgid "Center"
 msgstr "Mitte"
 
-#: prefs.js:72 src/prefs/applicationIconsGroup.js:406
+#: prefs.js:71 src/prefs/applicationIconsGroup.js:406
 #: src/prefs/choiceCards.js:134 src/prefs/clockDialog.js:147
 #: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 msgid "Right"
 msgstr "Rechts"
 
-#: prefs.js:78 src/integration/systemMenuControls/simpleTaskbar.js:22
+#: prefs.js:77 src/integration/systemMenuControls/simpleTaskbar.js:22
 #: src/prefs/panelModeGroup.js:92 src/prefs/panelSettingsHubs.js:104
-#: src/shared/stylePlaces.js:197
+#: src/shared/stylePlaces.js:218
 msgid "Taskbar"
 msgstr "Taskleiste"
 
-#: prefs.js:85 src/integration/systemMenuControls/simpleTaskbar.js:23
+#: prefs.js:84 src/integration/systemMenuControls/simpleTaskbar.js:23
 #: src/prefs/panelModeGroup.js:103 src/prefs/panelSettingsHubs.js:121
-#: src/prefs/startMenuPage.js:183 src/shared/stylePlaces.js:198
+#: src/prefs/startMenuPage.js:183 src/shared/builtinStyleSets.js:52
+#: src/shared/stylePlaces.js:221
 msgid "Dock"
 msgstr "Dock"
 
-#: prefs.js:92 src/integration/systemMenuControls/shortcuts.js:325
+#: prefs.js:91 src/integration/systemMenuControls/shortcuts.js:325
 #: src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:60
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
-#: src/shared/stylePlaces.js:184
+#: src/prefs/stylesPage.js:53 src/shared/stylePlaces.js:205
 msgid "Start Menu"
 msgstr "Startmenü"
 
@@ -213,7 +214,7 @@ msgstr "Der Ordner des Hintergrundbilds enthält keine weiteren Bilder."
 
 #: src/integration/systemMenuControls/appearance.js:114
 #: src/integration/systemMenuControls/shortcuts.js:20
-#: src/prefs/panelSettingsHubs.js:22 src/prefs/showDesktopButtonDialog.js:75
+#: src/prefs/panelSettingsHubs.js:22 src/prefs/showDesktopButtonDialog.js:73
 msgid "Appearance"
 msgstr "Erscheinungsbild"
 
@@ -304,7 +305,7 @@ msgstr "Schriftglättung"
 #: src/prefs/applicationFoldersDialog.js:599
 #: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/applicationInteractionGroup.js:393
-#: src/prefs/windowAttentionDialog.js:87 src/prefs/windowAttentionDialog.js:133
+#: src/prefs/windowAttentionDialog.js:91 src/prefs/windowAttentionDialog.js:112
 #: src/prefs/windowPreviewDialog.js:135
 msgid "None"
 msgstr "Keine"
@@ -331,6 +332,7 @@ msgid "Slight"
 msgstr "Leicht"
 
 #: src/integration/systemMenuControls/appearance.js:204
+#: src/prefs/stylesPage.js:74
 msgid "Medium"
 msgstr "Mittel"
 
@@ -460,7 +462,7 @@ msgstr "Verhalten der Feststelltaste"
 #: src/integration/systemMenuControls/keyboard.js:134
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
 #: src/prefs/applicationFoldersDialog.js:230
-#: src/prefs/applicationFoldersDialog.js:243 src/prefs/styleSelectorRow.js:34
+#: src/prefs/applicationFoldersDialog.js:243 src/prefs/styleSelectorRow.js:52
 #: src/prefs/windowPreviewDialog.js:134 src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Default"
@@ -1589,6 +1591,7 @@ msgid "Automatic"
 msgstr "Automatisch"
 
 #: src/prefs/appGridGroup.js:24 src/prefs/clockDialog.js:105
+#: src/prefs/stylesPage.js:64
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
@@ -1774,7 +1777,7 @@ msgstr "Fensteraktion"
 
 #: src/prefs/applicationFoldersDialog.js:123 src/prefs/folderMenuDialog.js:29
 #: src/prefs/panelItemsPage.js:159 src/prefs/taskbarBehaviorGroup.js:215
-#: src/shared/stylePlaces.js:183
+#: src/shared/stylePlaces.js:204
 msgid "Folder Menu"
 msgstr "Ordnermenü"
 
@@ -1852,6 +1855,7 @@ msgid "Remove the custom icon"
 msgstr "Eigenes Symbol entfernen"
 
 #: src/prefs/applicationFoldersDialog.js:358 src/prefs/panelSettingsHubs.js:45
+#: src/prefs/stylesPage.js:57
 msgid "Folders"
 msgstr "Ordner"
 
@@ -1934,13 +1938,12 @@ msgstr ""
 "Wird von der Fensteraktion verwendet, wenn keine App im Ordner ein Fenster "
 "hat."
 
-#: src/prefs/applicationFoldersDialog.js:445
+#: src/prefs/applicationFoldersDialog.js:445 src/shared/stylePlaces.js:232
 msgid "Folder Icon"
 msgstr "Ordnersymbol"
 
 #: src/prefs/applicationFoldersDialog.js:449 src/prefs/clockDialog.js:100
-#: src/prefs/styleSelectorRow.js:47 src/prefs/stylesPage.js:338
-#: src/prefs/stylesPage.js:344
+#: src/prefs/styleSelectorRow.js:94
 msgid "Style"
 msgstr "Stil"
 
@@ -1989,8 +1992,7 @@ msgstr ""
 msgid "Hide"
 msgstr "Ausblenden"
 
-#: src/prefs/applicationFoldersDialog.js:485
-#: src/prefs/panelAppearancePage.js:278
+#: src/prefs/applicationFoldersDialog.js:485 src/prefs/stylesPage.js:290
 msgid "Transparency"
 msgstr "Transparenz"
 
@@ -2121,7 +2123,7 @@ msgstr "Einblenden"
 
 #: src/prefs/applicationFoldersDialog.js:601
 #: src/prefs/applicationHoverAnimationDialog.js:75
-#: src/prefs/windowAttentionDialog.js:212 src/prefs/windowPreviewDialog.js:137
+#: src/prefs/windowAttentionDialog.js:191 src/prefs/windowPreviewDialog.js:137
 msgid "Zoom"
 msgstr "Vergrößerung"
 
@@ -2209,7 +2211,7 @@ msgstr "Auf Standardeinstellungen zurücksetzen"
 msgid "Application Label Options"
 msgstr "Anwendungsbeschriftungen"
 
-#: src/prefs/applicationGroupingDialog.js:46 src/shared/stylePlaces.js:211
+#: src/prefs/applicationGroupingDialog.js:46 src/shared/stylePlaces.js:227
 msgid "Application Labels"
 msgstr "Anwendungsbeschriftungen"
 
@@ -2531,7 +2533,9 @@ msgstr "Indikatorversatz"
 msgid ""
 "Move indicators across the icon and its highlight: negative values move them "
 "up or left, positive values down or right"
-msgstr "Indikatoren über Symbol und Hervorhebung verschieben: negative Werte nach oben oder links, positive nach unten oder rechts"
+msgstr ""
+"Indikatoren über Symbol und Hervorhebung verschieben: negative Werte nach "
+"oben oder links, positive nach unten oder rechts"
 
 #: src/prefs/applicationIconsGroup.js:481
 msgid "Stretch Indicators"
@@ -2679,7 +2683,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME-Startvergrößerung"
 
 #: src/prefs/applicationInteractionGroup.js:53
-#: src/prefs/windowAttentionDialog.js:134
+#: src/prefs/windowAttentionDialog.js:113
 msgid "Bounce"
 msgstr "Springen"
 
@@ -2720,12 +2724,12 @@ msgid "Zoom Out & Fade"
 msgstr "Herauszoomen und ausblenden"
 
 #: src/prefs/applicationInteractionGroup.js:93
-#: src/prefs/windowAttentionDialog.js:135
+#: src/prefs/windowAttentionDialog.js:114
 msgid "Squeeze"
 msgstr "Zusammendrücken"
 
 #: src/prefs/applicationInteractionGroup.js:97
-#: src/prefs/windowAttentionDialog.js:88
+#: src/prefs/windowAttentionDialog.js:92
 msgid "Glow"
 msgstr "Leuchten"
 
@@ -2742,7 +2746,7 @@ msgid "Swing"
 msgstr "Schwingen"
 
 #: src/prefs/applicationInteractionGroup.js:113
-#: src/prefs/windowAttentionDialog.js:136
+#: src/prefs/windowAttentionDialog.js:115
 msgid "Shake"
 msgstr "Schütteln"
 
@@ -2843,18 +2847,18 @@ msgstr ""
 "Animation auswählen, die beim Klicken auf eine Anwendung angezeigt wird"
 
 #: src/prefs/applicationInteractionGroup.js:227
-#: src/prefs/panelPreferenceRows.js:181
+#: src/prefs/panelPreferenceRows.js:175
 msgid "Switch Workspace"
 msgstr "Arbeitsfläche wechseln"
 
 #: src/prefs/applicationInteractionGroup.js:231
-#: src/prefs/panelPreferenceRows.js:185
+#: src/prefs/panelPreferenceRows.js:179
 msgid "Cycle Windows"
 msgstr "Fenster durchlaufen"
 
 #: src/prefs/applicationInteractionGroup.js:235
 #: src/prefs/applicationInteractionGroup.js:355
-#: src/prefs/panelPreferenceRows.js:193
+#: src/prefs/panelPreferenceRows.js:187
 msgid "Do Nothing"
 msgstr "Nichts tun"
 
@@ -2863,7 +2867,7 @@ msgid "Scroll App/Icon Action"
 msgstr "Scrollaktion für Anwendung/Symbol"
 
 #: src/prefs/applicationInteractionGroup.js:262
-#: src/prefs/panelPreferenceRows.js:156
+#: src/prefs/panelPreferenceRows.js:150
 msgid "Scroll Delay"
 msgstr "Scrollverzögerung"
 
@@ -3250,7 +3254,7 @@ msgid "Invalid pattern"
 msgstr "Ungültiges Muster"
 
 #: src/prefs/clockDialog.js:232 src/prefs/fontRows.js:55
-#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:213
+#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:353
 msgid "Font"
 msgstr "Schriftart"
 
@@ -3275,7 +3279,8 @@ msgstr "Hintergrund, Rahmen und Unschärfe des Kalendermenüs"
 
 #: src/prefs/clockDialog.js:274 src/prefs/folderMenuDialog.js:42
 #: src/prefs/startButtonDialog.js:89 src/prefs/systemMenuDialog.js:397
-#: src/prefs/trayOverflowDialog.js:42
+#: src/prefs/trayOverflowDialog.js:42 src/shared/builtinStyleSets.js:53
+#: src/shared/builtinStyleSets.js:93
 msgid "Highlight"
 msgstr "Hervorhebung"
 
@@ -3495,11 +3500,7 @@ msgstr "Dock-Transparenz und die Integration mit Blur My Shell konfigurieren"
 msgid "Blur Dock with Blur My Shell"
 msgstr "Dock mit Blur My Shell weichzeichnen"
 
-#: src/prefs/dockAppearanceGroup.js:266
-msgid "Make the Dock background transparent"
-msgstr "Den Dock-Hintergrund transparent machen"
-
-#: src/prefs/dockAppearanceGroup.js:267
+#: src/prefs/dockAppearanceGroup.js:268
 msgid "Dock Dynamic Transparency Options"
 msgstr "Optionen für dynamische Dock-Transparenz"
 
@@ -3686,52 +3687,42 @@ msgstr "Mittlere Elemente"
 msgid "Right Items"
 msgstr "Rechte Elemente"
 
-#: src/prefs/dynamicTransparencyDialog.js:54
-#: src/prefs/panelPreferenceRows.js:75
+#: src/prefs/dynamicTransparencyDialog.js:52
+#: src/prefs/panelPreferenceRows.js:67
 msgid "Dynamic Transparency"
 msgstr "Dynamische Transparenz"
 
-#: src/prefs/dynamicTransparencyDialog.js:56
+#: src/prefs/dynamicTransparencyDialog.js:54
 msgid "Choose which windows restore the configured panel transparency"
 msgstr ""
 "Wählen Sie, welche Fenster die konfigurierte Transparenz des Panels "
 "wiederherstellen"
 
-#: src/prefs/dynamicTransparencyDialog.js:65
+#: src/prefs/dynamicTransparencyDialog.js:63
 msgid "Windows That Restore Transparency"
 msgstr "Fenster, die die Transparenz wiederherstellen"
 
-#: src/prefs/dynamicTransparencyDialog.js:67
+#: src/prefs/dynamicTransparencyDialog.js:65
 msgid "Select the window state that returns the configured panel transparency"
 msgstr ""
 "Wählen Sie den Fensterstatus aus, der die konfigurierte Transparenz des "
 "Panels wiederherstellt"
 
-#: src/prefs/dynamicTransparencyDialog.js:79
+#: src/prefs/dynamicTransparencyDialog.js:77
 msgid "Window Trigger Distance"
 msgstr "Fenster-Auslöseabstand"
 
-#: src/prefs/dynamicTransparencyDialog.js:81
+#: src/prefs/dynamicTransparencyDialog.js:79
 msgid "Distance from the panel that restores its configured transparency"
 msgstr ""
 "Abstand vom Panel, bei dem die konfigurierte Transparenz wiederhergestellt "
 "wird"
 
-#: src/prefs/dynamicTransparencyDialog.js:94
-msgid "Transparency Without a Matching Window"
-msgstr "Transparenz ohne passendes Fenster"
-
-#: src/prefs/dynamicTransparencyDialog.js:96
-#: src/prefs/notificationBadgeDialog.js:111 src/prefs/stylesPage.js:187
-#: src/prefs/stylesPage.js:201 src/prefs/windowAttentionDialog.js:112
-msgid "0% is opaque and 100% is fully transparent"
-msgstr "0 % ist undurchsichtig und 100 % ist vollständig transparent"
-
-#: src/prefs/dynamicTransparencyDialog.js:109
+#: src/prefs/dynamicTransparencyDialog.js:92
 msgid "Transparency Animation Duration"
 msgstr "Dauer der Transparenzanimation"
 
-#: src/prefs/dynamicTransparencyDialog.js:110
+#: src/prefs/dynamicTransparencyDialog.js:93
 msgid "Transition time in milliseconds"
 msgstr "Übergangszeit in Millisekunden"
 
@@ -3921,14 +3912,15 @@ msgid "Black"
 msgstr "Schwarz"
 
 #: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:164
+#: src/prefs/stylesPage.js:383
 msgid "Font Size"
 msgstr "Schriftgröße"
 
-#: src/prefs/fontRows.js:110
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:395
 msgid "Font Weight"
 msgstr "Schriftstärke"
 
-#: src/prefs/fontRows.js:122
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:402
 msgid "Italic"
 msgstr "Kursiv"
 
@@ -4259,34 +4251,38 @@ msgstr "Unten links"
 msgid "Bottom Center"
 msgstr "Unten Mitte"
 
-#: src/prefs/notificationBadgeDialog.js:93
+#: src/prefs/notificationBadgeDialog.js:93 src/prefs/stylesPage.js:268
 msgid "Background"
 msgstr "Hintergrund"
 
-#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:169
-#: src/prefs/stylesPage.js:173
+#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:269
+#: src/prefs/stylesPage.js:270
 msgid "Background Color"
 msgstr "Hintergrundfarbe"
 
-#: src/prefs/notificationBadgeDialog.js:103 src/prefs/stylesPage.js:179
+#: src/prefs/notificationBadgeDialog.js:103
 msgid "Use Gradient"
 msgstr "Verlauf verwenden"
 
-#: src/prefs/notificationBadgeDialog.js:104 src/prefs/stylesPage.js:180
+#: src/prefs/notificationBadgeDialog.js:104
 msgid "Blend the background color with a second color"
 msgstr "Hintergrundfarbe mit einer zweiten Farbe verblenden"
 
-#: src/prefs/notificationBadgeDialog.js:105 src/prefs/stylesPage.js:181
+#: src/prefs/notificationBadgeDialog.js:105
 msgid "Gradient Color"
 msgstr "Verlaufsfarbe"
 
-#: src/prefs/notificationBadgeDialog.js:106 src/prefs/stylesPage.js:182
+#: src/prefs/notificationBadgeDialog.js:106
 msgid "Gradient Direction"
 msgstr "Richtung des Verlaufs"
 
-#: src/prefs/notificationBadgeDialog.js:110 src/prefs/stylesPage.js:186
+#: src/prefs/notificationBadgeDialog.js:110
 msgid "Background Transparency"
 msgstr "Hintergrundtransparenz"
+
+#: src/prefs/notificationBadgeDialog.js:111
+msgid "0% is opaque and 100% is fully transparent"
+msgstr "0 % ist undurchsichtig und 100 % ist vollständig transparent"
 
 #: src/prefs/notificationBadgeDialog.js:117
 msgid "Blur Background"
@@ -4296,16 +4292,16 @@ msgstr "Hintergrund weichzeichnen"
 msgid "Visible only while the badge background is translucent"
 msgstr "Nur sichtbar, solange der Abzeichenhintergrund durchscheinend ist"
 
-#: src/prefs/notificationBadgeDialog.js:124
+#: src/prefs/notificationBadgeDialog.js:124 src/prefs/stylesPage.js:304
 msgid "Blur Radius"
 msgstr "Unschärferadius"
 
-#: src/prefs/notificationBadgeDialog.js:125 src/prefs/stylesPage.js:236
+#: src/prefs/notificationBadgeDialog.js:125
 msgid "Higher values blur more"
 msgstr "Höhere Werte erhöhen die Unschärfe"
 
-#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:193
-#: src/prefs/windowAttentionDialog.js:90
+#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:316
+#: src/prefs/windowAttentionDialog.js:94
 msgid "Border"
 msgstr "Rahmen"
 
@@ -4313,16 +4309,16 @@ msgstr "Rahmen"
 msgid "Show Border"
 msgstr "Rahmen anzeigen"
 
-#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:197
+#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:317
 msgid "Border Color"
 msgstr "Rahmenfarbe"
 
-#: src/prefs/notificationBadgeDialog.js:141
+#: src/prefs/notificationBadgeDialog.js:141 src/prefs/stylesPage.js:329
+#: src/shared/builtinStyleSets.js:112
 msgid "Text"
 msgstr "Text"
 
-#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:207
-#: src/prefs/stylesPage.js:211
+#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:330
 msgid "Text Color"
 msgstr "Textfarbe"
 
@@ -4538,15 +4534,7 @@ msgstr ""
 "Hintergrund, Transparenz, Unschärfe und Rahmen der Taskleiste, erstellt auf "
 "der Seite „Stile“"
 
-#: src/prefs/panelAppearancePage.js:279
-msgid "Control the taskbar background transparency"
-msgstr "Transparenz des Taskleisten-Hintergrunds steuern"
-
-#: src/prefs/panelAppearancePage.js:283
-msgid "Make the taskbar background transparent"
-msgstr "Macht den Hintergrund der Taskleiste transparent"
-
-#: src/prefs/panelAppearancePage.js:284
+#: src/prefs/panelAppearancePage.js:278
 msgid "Dynamic Transparency Options"
 msgstr "Optionen für dynamische Transparenz"
 
@@ -4606,8 +4594,8 @@ msgstr ""
 "Hervorhebungsstil beim Darüberfahren, die Größe und den Eckenradius der "
 "Anwendungssymbole verwenden"
 
-#: src/prefs/panelItemsPage.js:151 src/prefs/taskbarBehaviorGroup.js:219
-#: src/prefs/trayOverflowDialog.js:29
+#: src/prefs/panelItemsPage.js:151 src/prefs/stylesPage.js:54
+#: src/prefs/taskbarBehaviorGroup.js:219 src/prefs/trayOverflowDialog.js:29
 msgid "Tray Icon Arrow"
 msgstr "Pfeil für Benachrichtigungssymbole"
 
@@ -4692,8 +4680,9 @@ msgstr "GNOME-Schaltfläche für die Arbeitsflächenübersicht"
 msgid "Taskbar applications"
 msgstr "Anwendungen der Taskleiste"
 
-#: src/prefs/panelItemsPage.js:353 src/prefs/systemMenuDialog.js:241
-#: src/prefs/taskbarBehaviorGroup.js:227 src/shared/stylePlaces.js:181
+#: src/prefs/panelItemsPage.js:353 src/prefs/stylesPage.js:55
+#: src/prefs/systemMenuDialog.js:241 src/prefs/taskbarBehaviorGroup.js:227
+#: src/shared/stylePlaces.js:202
 msgid "System Menu"
 msgstr "Systemmenü"
 
@@ -4701,8 +4690,8 @@ msgstr "Systemmenü"
 msgid "Quick Settings, volume, network, and power"
 msgstr "Schnelleinstellungen, Lautstärke, Netzwerk und Energie"
 
-#: src/prefs/panelItemsPage.js:368 src/prefs/showDesktopButtonDialog.js:41
-#: src/prefs/taskbarBehaviorGroup.js:235
+#: src/prefs/panelItemsPage.js:368 src/prefs/showDesktopButtonDialog.js:39
+#: src/prefs/taskbarBehaviorGroup.js:235 src/shared/stylePlaces.js:231
 msgid "Show Desktop Button"
 msgstr "Schaltfläche »Desktop anzeigen«"
 
@@ -4816,55 +4805,60 @@ msgstr ""
 msgid "Middle"
 msgstr "Mitte"
 
-#: src/prefs/panelPreferenceRows.js:32
+#: src/prefs/panelPreferenceRows.js:33
 msgid "Follow System Theme"
 msgstr "Systemthema folgen"
 
-#: src/prefs/panelPreferenceRows.js:39
+#: src/prefs/panelPreferenceRows.js:40
 msgid "Choose the colour scheme when system matching is off"
 msgstr "Wählen Sie das Farbschema, wenn die Systemanpassung deaktiviert ist"
 
-#: src/prefs/panelPreferenceRows.js:41 src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/stylesPage.js:72
 msgid "Light"
 msgstr "Hell"
 
-#: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:29
+#: src/prefs/panelPreferenceRows.js:43 src/prefs/startMenuAppearanceGroup.js:29
 msgid "Dark"
 msgstr "Dunkel"
 
-#: src/prefs/panelPreferenceRows.js:56
-msgid "Adjust transparency according to the selected window state"
-msgstr "Transparenz entsprechend dem ausgewählten Fensterstatus anpassen"
+#: src/prefs/panelPreferenceRows.js:58
+msgid "Use the second style while a window touches the panel"
+msgstr "Den zweiten Stil verwenden, während ein Fenster das Panel berührt"
 
-#: src/prefs/panelPreferenceRows.js:61
-msgid "Enable Transparency"
-msgstr "Transparenz aktivieren"
+#: src/prefs/panelPreferenceRows.js:72
+msgid "Style While a Window Touches"
+msgstr "Stil bei berührendem Fenster"
 
-#: src/prefs/panelPreferenceRows.js:115
+#: src/prefs/panelPreferenceRows.js:73
+msgid "Its transparency is used while a window touches the panel"
+msgstr "Seine Transparenz gilt, während ein Fenster das Panel berührt"
+
+#: src/prefs/panelPreferenceRows.js:109
 msgid "Swap the background and gradient colors"
 msgstr "Hintergrund- und Verlaufsfarbe tauschen"
 
-#: src/prefs/panelPreferenceRows.js:128
+#: src/prefs/panelPreferenceRows.js:122
 msgid "Choose how the gradient flows"
 msgstr "Wählen Sie den Verlauf des Farbverlaufs"
 
-#: src/prefs/panelPreferenceRows.js:130
+#: src/prefs/panelPreferenceRows.js:124 src/prefs/stylesPage.js:284
 msgid "Vertical"
 msgstr "Vertikal"
 
-#: src/prefs/panelPreferenceRows.js:131
+#: src/prefs/panelPreferenceRows.js:125 src/prefs/stylesPage.js:284
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/prefs/panelPreferenceRows.js:149
+#: src/prefs/panelPreferenceRows.js:143
 msgid "Scroll Action"
 msgstr "Scrollaktion"
 
-#: src/prefs/panelPreferenceRows.js:164
+#: src/prefs/panelPreferenceRows.js:158
 msgid "Ignore Natural Scrolling"
 msgstr "Natürliches Scrollen ignorieren"
 
-#: src/prefs/panelPreferenceRows.js:165
+#: src/prefs/panelPreferenceRows.js:159
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -4872,7 +4866,7 @@ msgstr ""
 "Herkömmliches Scrollen für die Taskleiste, das Dock, Fenstervorschauen, das "
 "Lautstärkesymbol und die Schnelleinstellungsregler verwenden"
 
-#: src/prefs/panelPreferenceRows.js:189
+#: src/prefs/panelPreferenceRows.js:183
 msgid "Change Volume"
 msgstr "Lautstärke ändern"
 
@@ -4896,7 +4890,7 @@ msgstr "Reihenfolge, Sichtbarkeit und Abstand der Elemente"
 msgid "Applications"
 msgstr "Anwendungen"
 
-#: src/prefs/panelSettingsHubs.js:39
+#: src/prefs/panelSettingsHubs.js:39 src/prefs/stylesPage.js:51
 msgid "Application Icons"
 msgstr "Anwendungssymbole"
 
@@ -4935,7 +4929,7 @@ msgstr "Orte"
 msgid "Folders, drives, and Trash"
 msgstr "Ordner, Laufwerke und Papierkorb"
 
-#: src/prefs/panelSettingsHubs.js:76 src/prefs/showDesktopButtonDialog.js:48
+#: src/prefs/panelSettingsHubs.js:76 src/prefs/showDesktopButtonDialog.js:46
 #: src/prefs/windowAttentionDialog.js:47
 msgid "Behavior"
 msgstr "Verhalten"
@@ -4953,7 +4947,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Scrollaktionen, Menüs, Benachrichtigungen und mehrere Monitore"
 
 #: src/prefs/panelSettingsHubs.js:92 src/prefs/windowAttentionDialog.js:28
-#: src/prefs/windowAttentionDialog.js:39
+#: src/prefs/windowAttentionDialog.js:39 src/shared/stylePlaces.js:230
 msgid "Window Attention"
 msgstr "Fenster-Aufmerksamkeit"
 
@@ -5068,21 +5062,6 @@ msgstr "Alle angehefteten"
 msgid "Only Apps in Folders"
 msgstr "Nur Apps in Ordnern"
 
-#: src/prefs/popupAppearanceGroup.js:11 src/shared/stylePlaces.js:199
-msgid "Menus and Popups"
-msgstr "Menüs und Popups"
-
-#: src/prefs/popupAppearanceGroup.js:12
-msgid ""
-"Background, border and blur of the folder popup, clock, system menu, tray "
-"icon arrow, folder menu, Start menu and window previews. Right-click menus "
-"keep their own look. Each popup can override this in its own options."
-msgstr ""
-"Hintergrund, Rahmen und Unschärfe von Ordner-Popup, Uhr, Systemmenü, Pfeil "
-"für Benachrichtigungssymbole, Ordnermenü, Startmenü und Fenstervorschauen. "
-"Rechtsklickmenüs behalten ihr eigenes Aussehen. Jedes Popup kann dies in "
-"seinen eigenen Optionen ersetzen."
-
 #: src/prefs/preferencesDialogs.js:27
 msgid "Reset all settings?"
 msgstr "Alle Einstellungen zurücksetzen?"
@@ -5099,7 +5078,7 @@ msgstr ""
 "erhalten."
 
 #: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:236
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:296
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:160
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -5358,7 +5337,7 @@ msgstr ""
 "Taskleisten-Einstellungen, Dock-Einstellungen und Startmenü-Anheftungen in "
 "einer Datei speichern"
 
-#: src/prefs/profileTransfer.js:181 src/prefs/stylesPage.js:514
+#: src/prefs/profileTransfer.js:181
 msgid "Export…"
 msgstr "Exportieren…"
 
@@ -5488,61 +5467,61 @@ msgstr "Keine Ergebnisse gefunden"
 msgid "Try a different search"
 msgstr "Versuchen Sie eine andere Suche"
 
-#: src/prefs/showDesktopButtonDialog.js:30
+#: src/prefs/showDesktopButtonDialog.js:28
 msgid "Show Desktop Button Options"
 msgstr "Optionen für die Schaltfläche »Desktop anzeigen«"
 
-#: src/prefs/showDesktopButtonDialog.js:49
+#: src/prefs/showDesktopButtonDialog.js:47
 msgid "Choose how the button shows and restores the desktop"
 msgstr ""
 "Festlegen, wie die Schaltfläche den Desktop anzeigt und die Fenster "
 "wiederherstellt"
 
-#: src/prefs/showDesktopButtonDialog.js:53
+#: src/prefs/showDesktopButtonDialog.js:51
 msgid "Cancel Show Desktop When a Window Is Restored"
 msgstr "»Desktop anzeigen« beim Wiederherstellen eines Fensters beenden"
 
-#: src/prefs/showDesktopButtonDialog.js:55
+#: src/prefs/showDesktopButtonDialog.js:53
 msgid "The next click hides visible windows instead of restoring the others."
 msgstr ""
 "Der nächste Klick blendet sichtbare Fenster aus, statt die anderen "
 "wiederherzustellen."
 
-#: src/prefs/showDesktopButtonDialog.js:59
+#: src/prefs/showDesktopButtonDialog.js:57
 msgid "Peek"
 msgstr "Desktop-Vorschau"
 
-#: src/prefs/showDesktopButtonDialog.js:60
+#: src/prefs/showDesktopButtonDialog.js:58
 msgid "Show the desktop while the pointer rests on the button"
 msgstr "Den Desktop anzeigen, solange der Zeiger auf der Schaltfläche verweilt"
 
-#: src/prefs/showDesktopButtonDialog.js:66
+#: src/prefs/showDesktopButtonDialog.js:64
 msgid "Peek Delay"
 msgstr "Verzögerung der Desktop-Vorschau"
 
-#: src/prefs/showDesktopButtonDialog.js:67
+#: src/prefs/showDesktopButtonDialog.js:65
 msgid "Delay in milliseconds before windows move aside"
 msgstr "Verzögerung in Millisekunden, bevor die Fenster zur Seite rücken"
 
-#: src/prefs/showDesktopButtonDialog.js:76
+#: src/prefs/showDesktopButtonDialog.js:74
 msgid "Customize the Show Desktop button"
 msgstr "Schaltfläche »Desktop anzeigen« anpassen"
 
-#: src/prefs/showDesktopButtonDialog.js:84
+#: src/prefs/showDesktopButtonDialog.js:82
 msgid "Button Width"
 msgstr "Schaltflächenbreite"
 
-#: src/prefs/showDesktopButtonDialog.js:86
+#: src/prefs/showDesktopButtonDialog.js:84
 msgid "Width in pixels; height is used when the taskbar or Dock is vertical"
 msgstr ""
 "Breite in Pixeln; bei vertikaler Taskleiste oder vertikalem Dock wird die "
 "Höhe verwendet"
 
-#: src/prefs/showDesktopButtonDialog.js:96
+#: src/prefs/showDesktopButtonDialog.js:94
 msgid "Invisible Button"
 msgstr "Unsichtbare Schaltfläche"
 
-#: src/prefs/showDesktopButtonDialog.js:98
+#: src/prefs/showDesktopButtonDialog.js:96
 msgid ""
 "Leave the button undrawn while it stays clickable and still highlights on "
 "hover"
@@ -5550,18 +5529,14 @@ msgstr ""
 "Die Schaltfläche nicht zeichnen, während sie anklickbar bleibt und beim "
 "Zeigen weiterhin hervorgehoben wird"
 
-#: src/prefs/showDesktopButtonDialog.js:105
-msgid "Custom Separator Color"
-msgstr "Benutzerdefinierte Trennlinienfarbe"
+#: src/prefs/showDesktopButtonDialog.js:102
+msgid "Separator Style"
+msgstr "Trennlinienstil"
 
-#: src/prefs/showDesktopButtonDialog.js:106
-msgid "Use a chosen color for the Show Desktop separator"
+#: src/prefs/showDesktopButtonDialog.js:103
+msgid "Its background color draws the Show Desktop separator"
 msgstr ""
-"Eine ausgewählte Farbe für die Trennlinie von »Desktop anzeigen« verwenden"
-
-#: src/prefs/showDesktopButtonDialog.js:115
-msgid "Separator Color"
-msgstr "Trennlinienfarbe"
+"Seine Hintergrundfarbe zeichnet die Trennlinie von „Schreibtisch anzeigen“"
 
 #: src/prefs/startButtonDialog.js:25 src/prefs/startMenuPage.js:63
 msgid "Start Button Options"
@@ -5854,7 +5829,8 @@ msgstr "Platzierung"
 msgid "Hidden"
 msgstr "Ausgeblendet"
 
-#: src/prefs/startMenuPage.js:185
+#: src/prefs/startMenuPage.js:185 src/shared/builtinStyleSets.js:48
+#: src/shared/builtinStyleSets.js:82
 msgid "Panel"
 msgstr "Panel"
 
@@ -6118,233 +6094,399 @@ msgstr ""
 "Setzen Sie die Platzierung der Start-Schaltfläche auf „Panel“, um das "
 "Startmenü im Modus „Standard-GNOME-Panel“ zu verwenden."
 
-#: src/prefs/styleSelectorRow.js:30
-msgid "Same as Menus and Popups"
-msgstr "Wie Menüs und Pop-ups"
-
 #: src/prefs/styleSelectorRow.js:32
-msgid "Same as Application Icon Highlight"
-msgstr "Wie die Hervorhebung der Anwendungssymbole"
+msgid "Unnamed Set"
+msgstr "Unbenannter Satz"
 
-#: src/prefs/styleSelectorRow.js:40 src/prefs/stylesPage.js:396
-#: src/prefs/stylesPage.js:611
+#: src/prefs/styleSelectorRow.js:38
 msgid "Unnamed Style"
 msgstr "Unbenannter Stil"
 
+#: src/prefs/styleSelectorRow.js:46
+msgid "Same as Other Menus and Popups"
+msgstr "Wie andere Menüs und Popups"
+
 #: src/prefs/styleSelectorRow.js:48
+msgid "Same as Application Icon Highlight"
+msgstr "Wie die Hervorhebung der Anwendungssymbole"
+
+#: src/prefs/styleSelectorRow.js:50
+msgid "Same as Dock"
+msgstr "Wie Dock"
+
+#: src/prefs/styleSelectorRow.js:50
+msgid "Same as Taskbar"
+msgstr "Wie Taskleiste"
+
+#: src/prefs/styleSelectorRow.js:106
 msgid "Choose a style of a style set from the Styles page"
 msgstr "Einen Stil aus einem Stilsatz der Seite „Stile“ wählen"
 
-#: src/prefs/stylesPage.js:170
-msgid "Without it the place keeps its theme color"
-msgstr "Ohne sie behält die Stelle die Farbe des Themas"
+#: src/prefs/stylesPage.js:50
+msgid "Panels"
+msgstr "Panels"
 
-#: src/prefs/stylesPage.js:194
-msgid "Without it the place keeps its theme border"
-msgstr "Ohne ihn behält die Stelle den Rahmen des Themas"
+#: src/prefs/stylesPage.js:52
+msgid "Default Panel"
+msgstr "Standard-Panel"
 
-#: src/prefs/stylesPage.js:200
-msgid "Border Transparency"
-msgstr "Randtransparenz"
+#: src/prefs/stylesPage.js:56 src/shared/stylePlaces.js:201
+msgid "Clock Menu"
+msgstr "Uhrmenü"
 
-#: src/prefs/stylesPage.js:208 src/prefs/stylesPage.js:214
-msgid "Used by menus, popups, window previews and application labels"
-msgstr ""
-"Wird von Menüs, Pop-ups, Fenstervorschauen und Anwendungsbeschriftungen "
-"verwendet"
+#: src/prefs/stylesPage.js:59 src/startMenu/startMenuCategorySidebar.js:58
+msgid "Other"
+msgstr "Andere"
 
-#: src/prefs/stylesPage.js:219
-msgid "Blur"
-msgstr "Unschärfe"
+#: src/prefs/stylesPage.js:63 src/prefs/stylesPage.js:357
+#: src/prefs/stylesPage.js:396
+msgid "Theme"
+msgstr "Thema"
 
-#: src/prefs/stylesPage.js:220
-msgid "Blur the content behind a translucent background"
-msgstr "Den Inhalt hinter einem durchscheinenden Hintergrund weichzeichnen"
+#: src/prefs/stylesPage.js:65
+msgid "Icon Dominant"
+msgstr "Vorherrschende Symbolfarbe"
 
-#: src/prefs/stylesPage.js:225
-msgid "Blur Mode"
-msgstr "Unschärfemodus"
+#: src/prefs/stylesPage.js:66
+msgid "Accent"
+msgstr "Akzentfarbe"
 
-#: src/prefs/stylesPage.js:226
-msgid "Static blur is computed once and uses the least resources."
-msgstr ""
-"Die statische Unschärfe wird einmalig berechnet und benötigt die wenigsten "
-"Ressourcen."
+#: src/prefs/stylesPage.js:70
+msgid "Thin"
+msgstr "Dünn"
 
-#: src/prefs/stylesPage.js:228
-msgid "Static (wallpaper only)"
-msgstr "Statisch (nur Hintergrundbild)"
+#: src/prefs/stylesPage.js:71
+msgid "Extra Light"
+msgstr "Extraleicht"
 
-#: src/prefs/stylesPage.js:229
-msgid "Dynamic (windows behind too)"
-msgstr "Dynamisch (auch Fenster dahinter)"
+#: src/prefs/stylesPage.js:73
+msgid "Regular"
+msgstr "Normal"
 
-#: src/prefs/stylesPage.js:235
-msgid "Blur Amount"
-msgstr "Unschärfestärke"
+#: src/prefs/stylesPage.js:75
+msgid "Semi Bold"
+msgstr "Halbfett"
 
-#: src/prefs/stylesPage.js:258
+#: src/prefs/stylesPage.js:76
+msgid "Bold"
+msgstr "Fett"
+
+#: src/prefs/stylesPage.js:77
+msgid "Extra Bold"
+msgstr "Extrafett"
+
+#: src/prefs/stylesPage.js:78
+msgid "Black"
+msgstr "Schwarz"
+
+#: src/prefs/stylesPage.js:122
 msgid "Style set exported"
 msgstr "Stilsatz exportiert"
 
-#: src/prefs/stylesPage.js:261
+#: src/prefs/stylesPage.js:125
 msgid "The style set could not be saved"
 msgstr "Der Stilsatz konnte nicht gespeichert werden"
 
-#: src/prefs/stylesPage.js:268 src/prefs/stylesPage.js:460
+#: src/prefs/stylesPage.js:132 src/prefs/stylesPage.js:721
 msgid "Style Sets"
 msgstr "Stilsätze"
 
-#: src/prefs/stylesPage.js:288
+#: src/prefs/stylesPage.js:152
 msgid "The style set could not be read"
 msgstr "Der Stilsatz konnte nicht gelesen werden"
 
-#: src/prefs/stylesPage.js:310
-msgid ""
-"Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders here are those of the light theme, which the "
-"taskbar uses now."
-msgstr ""
-"Jeder Stil hat Werte für das helle und das dunkle Thema. Farben, Transparenz "
-"und Ränder hier gehören zum hellen Thema, das die Taskleiste gerade "
-"verwendet."
-
-#: src/prefs/stylesPage.js:311
-msgid ""
-"Each style keeps values for the light and the dark theme. Colors, "
-"transparency and borders here are those of the dark theme, which the taskbar "
-"uses now."
-msgstr ""
-"Jeder Stil hat Werte für das helle und das dunkle Thema. Farben, Transparenz "
-"und Ränder hier gehören zum dunklen Thema, das die Taskleiste gerade "
-"verwendet."
-
-#: src/prefs/stylesPage.js:345
-msgid "The style this place uses in the set"
-msgstr "Der Stil dieses Bereichs in diesem Satz"
-
-#: src/prefs/stylesPage.js:350
+#: src/prefs/stylesPage.js:260
 msgid "Style Name"
 msgstr "Name des Stils"
 
-#: src/prefs/stylesPage.js:397
-msgid "New Style"
-msgstr "Neuer Stil"
+#: src/prefs/stylesPage.js:272
+msgid "Gradient"
+msgstr "Farbverlauf"
 
-#: src/prefs/stylesPage.js:408
-#, javascript-format
-msgid "Changes also apply to %s in this set."
-msgstr "Änderungen gelten in diesem Satz auch für %s."
+#: src/prefs/stylesPage.js:281 src/prefs/stylesPage.js:282
+msgid "Second Color"
+msgstr "Zweite Farbe"
 
-#: src/prefs/stylesPage.js:461
+#: src/prefs/stylesPage.js:283
+msgid "Direction"
+msgstr "Richtung"
+
+#: src/prefs/stylesPage.js:295
+msgid "Blur"
+msgstr "Unschärfe"
+
+#: src/prefs/stylesPage.js:296
+msgid "Blurs what is behind a transparent background"
+msgstr "Macht verschwommen, was hinter einem transparenten Hintergrund liegt"
+
+#: src/prefs/stylesPage.js:308
+msgid "Blur Mode"
+msgstr "Unschärfemodus"
+
+#: src/prefs/stylesPage.js:309
+msgid "Static"
+msgstr "Statisch"
+
+#: src/prefs/stylesPage.js:309
+msgid "Dynamic"
+msgstr "Dynamisch"
+
+#: src/prefs/stylesPage.js:312
 msgid ""
-"A set gives a style to each part of the taskbar. Open a set to change its "
-"styles, apply it to use them, or share it as a file."
+"Static blurs the wallpaper; dynamic blurs everything behind, for every "
+"transparent surface of this style"
 msgstr ""
-"Ein Satz gibt jedem Teil der Taskleiste einen Stil. Öffnen Sie einen Satz, "
-"um seine Stile zu ändern, wenden Sie ihn an, um sie zu verwenden, oder "
-"teilen Sie ihn als Datei."
+"Statisch zeichnet das Hintergrundbild weich, dynamisch alles dahinter, für "
+"jede transparente Fläche dieses Stils"
 
-#: src/prefs/stylesPage.js:465
-msgid "Import a Style Set…"
-msgstr "Stilsatz importieren …"
+#: src/prefs/stylesPage.js:319
+msgid "Border Width"
+msgstr "Rahmenbreite"
 
-#: src/prefs/stylesPage.js:466
-msgid "Import a Style Set"
-msgstr "Stilsatz importieren"
+#: src/prefs/stylesPage.js:323
+msgid "Border Transparency"
+msgstr "Randtransparenz"
 
-#: src/prefs/stylesPage.js:475
-msgid "The selected file is not a style set"
-msgstr "Die gewählte Datei ist kein Stilsatz"
+#: src/prefs/stylesPage.js:332
+msgid "Text Transparency"
+msgstr "Texttransparenz"
+
+#: src/prefs/stylesPage.js:354
+msgid "Parts left at Theme keep the font of the theme"
+msgstr "Teile auf „Thema“ behalten die Schrift des Themas"
+
+#: src/prefs/stylesPage.js:356 src/prefs/stylesPage.js:360
+msgid "Font Family"
+msgstr "Schriftfamilie"
+
+#: src/prefs/stylesPage.js:373
+msgid "Use the Theme Font"
+msgstr "Schrift des Themas verwenden"
+
+#: src/prefs/stylesPage.js:384
+msgid "0 keeps the size of the theme"
+msgstr "0 behält die Größe des Themas"
 
 #: src/prefs/stylesPage.js:479
-msgid "Style set imported"
-msgstr "Stilsatz importiert"
+msgid "The elements use the styles of this set"
+msgstr "Die Elemente verwenden die Stile dieses Sets"
 
-#: src/prefs/stylesPage.js:482 src/prefs/stylesPage.js:484
-msgid "New Style Set"
-msgstr "Neuer Stilsatz"
+#: src/prefs/stylesPage.js:480
+msgid ""
+"Gives every element its style of this set and every setting the value of "
+"this set"
+msgstr ""
+"Gibt jedem Element seinen Stil aus diesem Set und jeder Einstellung den Wert "
+"aus diesem Set"
 
-#: src/prefs/stylesPage.js:495
-msgid "Style set applied"
-msgstr "Stilsatz angewendet"
+#: src/prefs/stylesPage.js:486
+msgid "Set Name"
+msgstr "Name des Satzes"
 
-#: src/prefs/stylesPage.js:504
+#: src/prefs/stylesPage.js:498
+msgid "Apply Set"
+msgstr "Satz anwenden"
+
+#: src/prefs/stylesPage.js:499 src/prefs/stylesPage.js:538
 msgid "Apply"
 msgstr "Anwenden"
 
-#: src/prefs/stylesPage.js:507
+#: src/prefs/stylesPage.js:504
+msgid "Save Current Look"
+msgstr "Aktuelles Aussehen speichern"
+
+#: src/prefs/stylesPage.js:505
+msgid "Stores every setting and the style of every element in this set"
+msgstr "Speichert jede Einstellung und den Stil jedes Elements in diesem Set"
+
+#: src/prefs/stylesPage.js:507 src/prefs/stylesPage.js:552
+msgid "Save"
+msgstr "Speichern"
+
+#: src/prefs/stylesPage.js:510
+msgid "Set"
+msgstr "Satz"
+
+#: src/prefs/stylesPage.js:511
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: src/prefs/stylesPage.js:510
+#: src/prefs/stylesPage.js:512
+msgid "Export"
+msgstr "Exportieren"
+
+#: src/prefs/stylesPage.js:513
+msgid "Export Style Set"
+msgstr "Stilsatz exportieren"
+
+#: src/prefs/stylesPage.js:518
+msgid "Restore Original"
+msgstr "Original wiederherstellen"
+
+#: src/prefs/stylesPage.js:520
+msgid "Restore the Original Set?"
+msgstr "Ursprünglichen Satz wiederherstellen?"
+
+#: src/prefs/stylesPage.js:521
+msgid "Your changes to the styles and settings of this set are lost."
+msgstr ""
+"Ihre Änderungen an den Stilen und Einstellungen dieses Satzes gehen verloren."
+
+#: src/prefs/stylesPage.js:522
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: src/prefs/stylesPage.js:527 src/prefs/stylesPage.js:601
+#: src/prefs/stylesPage.js:644
+msgid "Delete"
+msgstr "Löschen"
+
+#: src/prefs/stylesPage.js:536
+msgid "Apply This Set?"
+msgstr "Dieses Set anwenden?"
+
+#: src/prefs/stylesPage.js:537
+msgid ""
+"Every setting is changed to the value of this set, and every element gets "
+"its style of this set. Pinned applications, folders and custom menu items "
+"are kept."
+msgstr ""
+"Jede Einstellung wird auf den Wert dieses Sets gesetzt, und jedes Element "
+"erhält seinen Stil aus diesem Set. Angeheftete Anwendungen, Ordner und "
+"eigene Menüeinträge bleiben erhalten."
+
+#: src/prefs/stylesPage.js:542
+msgid "Style set applied"
+msgstr "Stilsatz angewendet"
+
+#: src/prefs/stylesPage.js:550
+msgid "Save the Current Look?"
+msgstr "Aktuelles Aussehen speichern?"
+
+#: src/prefs/stylesPage.js:551
+msgid ""
+"The settings and element styles stored in this set are replaced by the "
+"current ones."
+msgstr ""
+"Die in diesem Set gespeicherten Einstellungen und Elementstile werden durch "
+"die aktuellen ersetzt."
+
+#: src/prefs/stylesPage.js:583
+msgid "Current look saved"
+msgstr "Aktuelles Aussehen gespeichert"
+
+#: src/prefs/stylesPage.js:591 src/prefs/stylesPage.js:636
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s (Kopie)"
 
-#: src/prefs/stylesPage.js:518
-msgid "Export Style Set"
-msgstr "Stilsatz exportieren"
+#: src/prefs/stylesPage.js:599 src/prefs/stylesPage.js:642
+#, javascript-format
+msgid "Delete “%s”?"
+msgstr "„%s“ löschen?"
 
-#: src/prefs/stylesPage.js:526
-msgid "Restore Original"
-msgstr "Original wiederherstellen"
+#: src/prefs/stylesPage.js:600
+msgid "Elements that use its styles get their default look."
+msgstr "Elemente, die seine Stile verwenden, erhalten ihr Standardaussehen."
 
-#: src/prefs/stylesPage.js:527
-msgid "Undo your changes to this built-in set"
-msgstr "Ihre Änderungen an diesem integrierten Satz rückgängig machen"
+#: src/prefs/stylesPage.js:615 src/prefs/stylesPage.js:789
+msgid "Styles"
+msgstr "Stile"
 
-#: src/prefs/stylesPage.js:529 src/prefs/stylesPage.js:534
-msgid "Restore"
-msgstr "Wiederherstellen"
-
-#: src/prefs/stylesPage.js:532
-msgid "Restore Style Set?"
-msgstr "Stilsatz wiederherstellen?"
-
-#: src/prefs/stylesPage.js:533
-msgid "Your changes to this set and its styles are lost."
-msgstr "Ihre Änderungen an diesem Satz und seinen Stilen gehen verloren."
-
-#: src/prefs/stylesPage.js:546 src/prefs/stylesPage.js:550
-msgid "Delete"
-msgstr "Löschen"
-
-#: src/prefs/stylesPage.js:548
-msgid "Delete Style Set?"
-msgstr "Stilsatz löschen?"
-
-#: src/prefs/stylesPage.js:549
+#: src/prefs/stylesPage.js:616
 msgid ""
-"Its styles are deleted too. Places that use them return to their default "
-"look."
+"Choose the style of each element on its own settings page, or below for this "
+"set"
 msgstr ""
-"Seine Stile werden ebenfalls gelöscht. Bereiche, die sie verwenden, erhalten "
-"wieder ihr Standardaussehen."
+"Den Stil jedes Elements auf dessen Einstellungsseite wählen, oder unten für "
+"dieses Set"
 
-#: src/prefs/stylesPage.js:561
-msgid "Set Name"
-msgstr "Name des Satzes"
+#: src/prefs/stylesPage.js:618
+msgid "Add Style"
+msgstr "Stil hinzufügen"
 
-#: src/prefs/stylesPage.js:599
-msgid "Unnamed Style Set"
-msgstr "Unbenannter Stilsatz"
+#: src/prefs/stylesPage.js:621
+msgid "New Style"
+msgstr "Neuer Stil"
 
-#: src/prefs/stylesPage.js:602
+#: src/prefs/stylesPage.js:632
+msgid "Duplicate Style"
+msgstr "Stil duplizieren"
+
+#: src/prefs/stylesPage.js:640
+msgid "Delete Style"
+msgstr "Stil löschen"
+
+#: src/prefs/stylesPage.js:643
+msgid "Elements that use it get their default look."
+msgstr "Elemente, die ihn verwenden, erhalten ihr Standardaussehen."
+
+#: src/prefs/stylesPage.js:680
+msgid "Elements"
+msgstr "Elemente"
+
+#: src/prefs/stylesPage.js:681
+msgid "The style each element gets when this set is applied"
+msgstr "Der Stil, den jedes Element beim Anwenden dieses Sets erhält"
+
+#: src/prefs/stylesPage.js:688
+#, javascript-format
+msgid "%d styled"
+msgid_plural "%d styled"
+msgstr[0] "%d gestaltet"
+msgstr[1] "%d gestaltet"
+
+#: src/prefs/stylesPage.js:722
+msgid ""
+"A set is a complete look: its styles, the style of each element and every "
+"setting. Choose single styles for each element on its own settings page."
+msgstr ""
+"Ein Set ist ein vollständiges Aussehen: seine Stile, der Stil jedes Elements "
+"und jede Einstellung. Einzelne Stile wählen Sie für jedes Element auf dessen "
+"Einstellungsseite."
+
+#: src/prefs/stylesPage.js:725
+msgid "Import"
+msgstr "Importieren"
+
+#: src/prefs/stylesPage.js:726
+msgid "Import Style Set"
+msgstr "Stilsatz importieren"
+
+#: src/prefs/stylesPage.js:735
+msgid "This file is not a style set"
+msgstr "Diese Datei ist kein Stilsatz"
+
+#: src/prefs/stylesPage.js:739
+msgid "Style set imported"
+msgstr "Stilsatz importiert"
+
+#: src/prefs/stylesPage.js:742
+msgid "New Set"
+msgstr "Neuer Satz"
+
+#: src/prefs/stylesPage.js:743
+msgid "New Style Set"
+msgstr "Neuer Stilsatz"
+
+#: src/prefs/stylesPage.js:759
 msgid "Built-in, changed"
 msgstr "Integriert, geändert"
 
-#: src/prefs/stylesPage.js:602
+#: src/prefs/stylesPage.js:759
 msgid "Built-in"
 msgstr "Integriert"
 
-#: src/prefs/stylesPage.js:604
+#: src/prefs/stylesPage.js:761
 msgid "In use"
 msgstr "In Verwendung"
 
-#: src/prefs/stylesPage.js:623
-msgid "Styles"
-msgstr "Stile"
+#: src/prefs/stylesPage.js:770
+#, javascript-format
+msgid "%d style"
+msgid_plural "%d styles"
+msgstr[0] "%d Stil"
+msgstr[1] "%d Stile"
 
 #: src/prefs/symbolicIconChooser.js:18
 msgid "Choose an Icon"
@@ -6939,100 +7081,93 @@ msgstr "Symbol markieren"
 msgid "Drawn like the highlight of your taskbar style"
 msgstr "Wird wie die Hervorhebung Ihres Taskleistenstils gezeichnet"
 
-#: src/prefs/windowAttentionDialog.js:84
+#: src/prefs/windowAttentionDialog.js:78
+msgid "Mark Style"
+msgstr "Markierungsstil"
+
+#: src/prefs/windowAttentionDialog.js:79
+msgid ""
+"Color and transparency of the mark; Default uses the running indicator color"
+msgstr ""
+"Farbe und Transparenz der Markierung; Standard verwendet die Farbe der "
+"Laufanzeige"
+
+#: src/prefs/windowAttentionDialog.js:88
 msgid "Extra Effect"
 msgstr "Zusätzlicher Effekt"
 
-#: src/prefs/windowAttentionDialog.js:85
+#: src/prefs/windowAttentionDialog.js:89
 msgid "Drawn on top of the mark"
 msgstr "Wird über der Markierung gezeichnet"
 
-#: src/prefs/windowAttentionDialog.js:89
+#: src/prefs/windowAttentionDialog.js:93
 msgid "Line"
 msgstr "Linie"
 
-#: src/prefs/windowAttentionDialog.js:96
-msgid "Custom Color"
-msgstr "Eigene Farbe"
-
-#: src/prefs/windowAttentionDialog.js:97
-msgid "Off: the glow, the line and the border use the running indicator color"
-msgstr ""
-"Aus: Leuchten, Linie und Rahmen verwenden die Farbe der Anzeige laufender "
-"Anwendungen"
-
-#: src/prefs/windowAttentionDialog.js:103
-msgid "Mark Color"
-msgstr "Markierungsfarbe"
-
-#: src/prefs/windowAttentionDialog.js:111
-msgid "Mark Transparency"
-msgstr "Transparenz der Markierung"
-
-#: src/prefs/windowAttentionDialog.js:122
-#: src/prefs/windowAttentionDialog.js:130
+#: src/prefs/windowAttentionDialog.js:101
+#: src/prefs/windowAttentionDialog.js:109
 msgid "Animation"
 msgstr "Animation"
 
-#: src/prefs/windowAttentionDialog.js:123
+#: src/prefs/windowAttentionDialog.js:102
 msgid "Move the icon to catch your eye"
 msgstr "Das Symbol bewegen, um Aufmerksamkeit zu erregen"
 
-#: src/prefs/windowAttentionDialog.js:131
+#: src/prefs/windowAttentionDialog.js:110
 msgid "Animations are skipped when animations are turned off in GNOME"
 msgstr "Animationen entfallen, wenn Animationen in GNOME ausgeschaltet sind"
 
-#: src/prefs/windowAttentionDialog.js:137
+#: src/prefs/windowAttentionDialog.js:116
 msgid "Wiggle"
 msgstr "Wackeln"
 
-#: src/prefs/windowAttentionDialog.js:144
+#: src/prefs/windowAttentionDialog.js:123
 msgid "Animate with Icon Highlight"
 msgstr "Symbolhervorhebung mitanimieren"
 
-#: src/prefs/windowAttentionDialog.js:145
+#: src/prefs/windowAttentionDialog.js:124
 msgid "The highlight behind the icon, and the mark, move and zoom with it"
 msgstr ""
 "Die Hervorhebung hinter dem Symbol und die Markierung werden mit ihm bewegt "
 "und gezoomt"
 
-#: src/prefs/windowAttentionDialog.js:155
+#: src/prefs/windowAttentionDialog.js:134
 msgid "Repeat"
 msgstr "Wiederholungen"
 
-#: src/prefs/windowAttentionDialog.js:156
+#: src/prefs/windowAttentionDialog.js:135
 msgid "How many times the animation plays"
 msgstr "Wie oft die Animation abgespielt wird"
 
-#: src/prefs/windowAttentionDialog.js:159
+#: src/prefs/windowAttentionDialog.js:138
 msgid "Until Focused"
 msgstr "Bis zum Fokussieren"
 
-#: src/prefs/windowAttentionDialog.js:169
+#: src/prefs/windowAttentionDialog.js:148
 msgid "Interval Between Repeats"
 msgstr "Abstand zwischen Wiederholungen"
 
-#: src/prefs/windowAttentionDialog.js:170
+#: src/prefs/windowAttentionDialog.js:149
 msgid "Seconds between two plays of the animation"
 msgstr "Sekunden zwischen zwei Wiedergaben der Animation"
 
-#: src/prefs/windowAttentionDialog.js:182
+#: src/prefs/windowAttentionDialog.js:161
 msgid "Animation Speed"
 msgstr "Animationsgeschwindigkeit"
 
-#: src/prefs/windowAttentionDialog.js:183
+#: src/prefs/windowAttentionDialog.js:162
 msgid "Percentage of the normal speed"
 msgstr "Prozentsatz der normalen Geschwindigkeit"
 
-#: src/prefs/windowAttentionDialog.js:199
+#: src/prefs/windowAttentionDialog.js:178
 msgid "Distance"
 msgstr "Abstand"
 
-#: src/prefs/windowAttentionDialog.js:200
+#: src/prefs/windowAttentionDialog.js:179
 msgid "How far the icon moves at the peak of the animation"
 msgstr "Wie weit sich das Symbol auf dem Höhepunkt der Animation bewegt"
 
-#: src/prefs/windowAttentionDialog.js:213
+#: src/prefs/windowAttentionDialog.js:192
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "Wie groß das Symbol auf dem Höhepunkt wird, 100 % behält die Größe"
 
@@ -7241,65 +7376,105 @@ msgstr "Auf Hauptmonitor anzeigen"
 msgid "Always display the switcher on the primary monitor"
 msgstr "Zeigt den Wechsler immer auf dem Hauptmonitor an"
 
-#: src/shared/stylePlaces.js:170
-msgid "Folder Popup Highlight"
-msgstr "Hervorhebung im Ordner-Popup"
+#: src/shared/builtinStyleSets.js:57
+msgid "Plain"
+msgstr "Schlicht"
 
-#: src/shared/stylePlaces.js:171
+#: src/shared/builtinStyleSets.js:87
+msgid "Popup"
+msgstr "Popup"
+
+#: src/shared/builtinStyleSets.js:99
+msgid "Hovered Highlight"
+msgstr "Hervorhebung beim Überfahren"
+
+#: src/shared/builtinStyleSets.js:105
+msgid "Clear"
+msgstr "Leeren"
+
+#: src/shared/builtinStyleSets.js:109
+msgid "Attention"
+msgstr "Aufmerksamkeit"
+
+#: src/shared/builtinStyleSets.js:142
+msgid "Default Light"
+msgstr "Standard hell"
+
+#: src/shared/builtinStyleSets.js:143
+msgid "Default Dark"
+msgstr "Standard dunkel"
+
+#: src/shared/builtinStyleSets.js:144
+msgid "Midnight Glass"
+msgstr "Mitternachtsglas"
+
+#: src/shared/builtinStyleSets.js:145
+msgid "Noon Glass"
+msgstr "Mittagsglas"
+
+#: src/shared/stylePlaces.js:191
+msgid "Folder Popup Icon Highlight"
+msgstr "Symbolhervorhebung im Ordner-Popup"
+
+#: src/shared/stylePlaces.js:192
 msgid "Start Button Highlight"
 msgstr "Hervorhebung der Start-Schaltfläche"
 
-#: src/shared/stylePlaces.js:172
+#: src/shared/stylePlaces.js:193
 msgid "Clock Highlight"
 msgstr "Hervorhebung der Uhr"
 
-#: src/shared/stylePlaces.js:173
+#: src/shared/stylePlaces.js:194
 msgid "System Menu Highlight"
 msgstr "Hervorhebung des Systemmenüs"
 
-#: src/shared/stylePlaces.js:174
+#: src/shared/stylePlaces.js:195
 msgid "Tray Icon Arrow Highlight"
 msgstr "Hervorhebung des Infobereich-Pfeils"
 
-#: src/shared/stylePlaces.js:175
+#: src/shared/stylePlaces.js:196
 msgid "Folder Menu Highlight"
 msgstr "Hervorhebung des Ordnermenüs"
 
-#: src/shared/stylePlaces.js:179
+#: src/shared/stylePlaces.js:200
 msgid "Folder Popup"
 msgstr "Ordner-Popup"
 
-#: src/shared/stylePlaces.js:180
-msgid "Clock Menu"
-msgstr "Uhrmenü"
-
-#: src/shared/stylePlaces.js:182
+#: src/shared/stylePlaces.js:203
 msgid "Tray Icon Menu"
 msgstr "Menü der Tray-Symbole"
 
-#: src/shared/stylePlaces.js:185
-msgid "Window Previews"
-msgstr "Fenstervorschauen"
+#: src/shared/stylePlaces.js:206
+msgid "Window Preview Box"
+msgstr "Fenstervorschau-Box"
 
-#: src/shared/stylePlaces.js:203
+#: src/shared/stylePlaces.js:219
+msgid "Taskbar While a Window Touches It"
+msgstr "Taskleiste bei berührendem Fenster"
+
+#: src/shared/stylePlaces.js:222
+msgid "Dock While a Window Touches It"
+msgstr "Dock bei berührendem Fenster"
+
+#: src/shared/stylePlaces.js:224
 msgid "Application Icon Highlight"
 msgstr "Hervorhebung der Anwendungssymbole"
 
-#: src/shared/stylePlaces.js:204
-msgid "Default Panel Application Highlight"
-msgstr "Anwendungshervorhebung im Standardpanel"
+#: src/shared/stylePlaces.js:225
+msgid "Default Panel Application Icon Highlight"
+msgstr "Symbolhervorhebung im Standard-Panel"
 
-#: src/shared/stylePlaces.js:209
+#: src/shared/stylePlaces.js:228
+msgid "Default Panel Application Labels"
+msgstr "Anwendungsbeschriftungen im Standardpanel"
+
+#: src/shared/stylePlaces.js:233
 msgid "Window Preview Highlight"
 msgstr "Hervorhebung der Fenstervorschau"
 
-#: src/shared/stylePlaces.js:210
-msgid "Folder Icon Background"
-msgstr "Hintergrund des Ordnersymbols"
-
-#: src/shared/stylePlaces.js:212
-msgid "Default Panel Application Labels"
-msgstr "Anwendungsbeschriftungen im Standardpanel"
+#: src/shared/stylePlaces.js:240
+msgid "Other Menus and Popups"
+msgstr "Andere Menüs und Popups"
 
 #: src/startMenu/startButtonController.js:922
 msgid "Start"
@@ -7368,10 +7543,6 @@ msgstr "Zubehör"
 #: src/startMenu/startMenuCategorySidebar.js:45
 msgid "All"
 msgstr "Alle"
-
-#: src/startMenu/startMenuCategorySidebar.js:58
-msgid "Other"
-msgstr "Andere"
 
 #: src/startMenu/startMenuController.js:156
 #: src/taskbar/taskbarController.js:219
@@ -7463,11 +7634,6 @@ msgstr "Nächster Titel"
 msgid "Pause"
 msgstr "Pause"
 
-#: src/taskbar/taskbarAppearanceController.js:843
-#: src/taskbar/taskbarController.js:1729 src/taskbar/taskbarController.js:1731
-msgid "running"
-msgstr "läuft"
-
 #: src/taskbar/taskbarAppFolderMenu.js:78
 msgid "Quit all processes"
 msgstr "Alle Prozesse beenden"
@@ -7500,6 +7666,11 @@ msgstr "Aus Ordner entfernen"
 msgid "Close all windows"
 msgstr "Alle Fenster schließen"
 
+#: src/taskbar/taskbarAppearanceController.js:843
+#: src/taskbar/taskbarController.js:1729 src/taskbar/taskbarController.js:1731
+msgid "running"
+msgstr "läuft"
+
 #: src/taskbar/taskbarWindowManagement.js:97
 msgid "Window management"
 msgstr "Fensterverwaltung"
@@ -7524,6 +7695,126 @@ msgstr "Auf die Arbeitsfläche rechts verschieben"
 msgid "Close Window"
 msgstr "Fenster schließen"
 
+#~ msgid "Make the Dock background transparent"
+#~ msgstr "Den Dock-Hintergrund transparent machen"
+
+#~ msgid "Transparency Without a Matching Window"
+#~ msgstr "Transparenz ohne passendes Fenster"
+
+#~ msgid "Control the taskbar background transparency"
+#~ msgstr "Transparenz des Taskleisten-Hintergrunds steuern"
+
+#~ msgid "Make the taskbar background transparent"
+#~ msgstr "Macht den Hintergrund der Taskleiste transparent"
+
+#~ msgid "Adjust transparency according to the selected window state"
+#~ msgstr "Transparenz entsprechend dem ausgewählten Fensterstatus anpassen"
+
+#~ msgid "Enable Transparency"
+#~ msgstr "Transparenz aktivieren"
+
+#~ msgid ""
+#~ "Background, border and blur of the folder popup, clock, system menu, tray "
+#~ "icon arrow, folder menu, Start menu and window previews. Right-click "
+#~ "menus keep their own look. Each popup can override this in its own "
+#~ "options."
+#~ msgstr ""
+#~ "Hintergrund, Rahmen und Unschärfe von Ordner-Popup, Uhr, Systemmenü, "
+#~ "Pfeil für Benachrichtigungssymbole, Ordnermenü, Startmenü und "
+#~ "Fenstervorschauen. Rechtsklickmenüs behalten ihr eigenes Aussehen. Jedes "
+#~ "Popup kann dies in seinen eigenen Optionen ersetzen."
+
+#~ msgid "Custom Separator Color"
+#~ msgstr "Benutzerdefinierte Trennlinienfarbe"
+
+#~ msgid "Separator Color"
+#~ msgstr "Trennlinienfarbe"
+
+#~ msgid "Without it the place keeps its theme color"
+#~ msgstr "Ohne sie behält die Stelle die Farbe des Themas"
+
+#~ msgid "Without it the place keeps its theme border"
+#~ msgstr "Ohne ihn behält die Stelle den Rahmen des Themas"
+
+#~ msgid "Used by menus, popups, window previews and application labels"
+#~ msgstr ""
+#~ "Wird von Menüs, Pop-ups, Fenstervorschauen und Anwendungsbeschriftungen "
+#~ "verwendet"
+
+#~ msgid "Static blur is computed once and uses the least resources."
+#~ msgstr ""
+#~ "Die statische Unschärfe wird einmalig berechnet und benötigt die "
+#~ "wenigsten Ressourcen."
+
+#~ msgid "Static (wallpaper only)"
+#~ msgstr "Statisch (nur Hintergrundbild)"
+
+#~ msgid "Dynamic (windows behind too)"
+#~ msgstr "Dynamisch (auch Fenster dahinter)"
+
+#~ msgid "Blur Amount"
+#~ msgstr "Unschärfestärke"
+
+#~ msgid ""
+#~ "Each style keeps values for the light and the dark theme. Colors, "
+#~ "transparency and borders here are those of the light theme, which the "
+#~ "taskbar uses now."
+#~ msgstr ""
+#~ "Jeder Stil hat Werte für das helle und das dunkle Thema. Farben, "
+#~ "Transparenz und Ränder hier gehören zum hellen Thema, das die Taskleiste "
+#~ "gerade verwendet."
+
+#~ msgid ""
+#~ "Each style keeps values for the light and the dark theme. Colors, "
+#~ "transparency and borders here are those of the dark theme, which the "
+#~ "taskbar uses now."
+#~ msgstr ""
+#~ "Jeder Stil hat Werte für das helle und das dunkle Thema. Farben, "
+#~ "Transparenz und Ränder hier gehören zum dunklen Thema, das die Taskleiste "
+#~ "gerade verwendet."
+
+#~ msgid "The style this place uses in the set"
+#~ msgstr "Der Stil dieses Bereichs in diesem Satz"
+
+#, javascript-format
+#~ msgid "Changes also apply to %s in this set."
+#~ msgstr "Änderungen gelten in diesem Satz auch für %s."
+
+#~ msgid ""
+#~ "A set gives a style to each part of the taskbar. Open a set to change its "
+#~ "styles, apply it to use them, or share it as a file."
+#~ msgstr ""
+#~ "Ein Satz gibt jedem Teil der Taskleiste einen Stil. Öffnen Sie einen "
+#~ "Satz, um seine Stile zu ändern, wenden Sie ihn an, um sie zu verwenden, "
+#~ "oder teilen Sie ihn als Datei."
+
+#~ msgid "Import a Style Set…"
+#~ msgstr "Stilsatz importieren …"
+
+#~ msgid "Undo your changes to this built-in set"
+#~ msgstr "Ihre Änderungen an diesem integrierten Satz rückgängig machen"
+
+#~ msgid "Restore Style Set?"
+#~ msgstr "Stilsatz wiederherstellen?"
+
+#~ msgid "Delete Style Set?"
+#~ msgstr "Stilsatz löschen?"
+
+#~ msgid "Unnamed Style Set"
+#~ msgstr "Unbenannter Stilsatz"
+
+#~ msgid "Custom Color"
+#~ msgstr "Eigene Farbe"
+
+#~ msgid "Mark Color"
+#~ msgstr "Markierungsfarbe"
+
+#~ msgid "Mark Transparency"
+#~ msgstr "Transparenz der Markierung"
+
+#~ msgid "Folder Icon Background"
+#~ msgstr "Hintergrund des Ordnersymbols"
+
 #, javascript-format
 #~ msgid "Used by %s"
 #~ msgstr "Verwendet von: %s"
@@ -7539,12 +7830,6 @@ msgstr "Fenster schließen"
 
 #~ msgid "My Style Set"
 #~ msgstr "Mein Stilsatz"
-
-#~ msgid "Add a Style"
-#~ msgstr "Stil hinzufügen"
-
-#~ msgid "Delete Style?"
-#~ msgstr "Stil löschen?"
 
 #~ msgid "Where Styles Are Used"
 #~ msgstr "Wo Stile verwendet werden"
@@ -7601,9 +7886,6 @@ msgstr "Fenster schließen"
 
 #~ msgid "Lighter"
 #~ msgstr "Leichter"
-
-#~ msgid "Bold"
-#~ msgstr "Fett"
 
 #~ msgid "Bolder"
 #~ msgstr "Fetter"
@@ -7795,9 +8077,6 @@ msgstr "Fenster schließen"
 
 #~ msgid "White"
 #~ msgstr "Weiß"
-
-#~ msgid "Black"
-#~ msgstr "Schwarz"
 
 #~ msgid "Borders"
 #~ msgstr "Rahmen"
