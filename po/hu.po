@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:06+0100\n"
+"POT-Creation-Date: 2026-12-10 21:30+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -4272,6 +4272,15 @@ msgstr "Váltó stílusa"
 msgid "The look of the box around the window previews"
 msgstr "Az ablakelőnézetek körüli doboz megjelenése"
 
+#: src/prefs/windowSwitchingGroup.js:169
+#: src/prefs/applicationFoldersDialog.js:594
+msgid "Highlight Style"
+msgstr "Kiemelési stílus"
+
+#: src/prefs/windowSwitchingGroup.js:170
+msgid "The look of the box around the selected window"
+msgstr "A kijelölt ablak körüli doboz megjelenése"
+
 #: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr "Ablakváltás"
@@ -5941,9 +5950,9 @@ msgstr "Megnyitás"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:229
-#: src/windowSwitching/gridAltTabPopup.js:314
+#: src/taskbar/windowPreviewController.js:1510
+#: src/windowSwitching/gridAltTabPopup.js:252
+#: src/windowSwitching/gridAltTabPopup.js:337
 msgid "Untitled Window"
 msgstr "Névtelen ablak"
 
@@ -6388,10 +6397,6 @@ msgstr "Elemek kiemelése"
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr ""
 "A rámutatási és fókuszkiemelés megjelenítése a felugró ablak alkalmazásain"
-
-#: src/prefs/applicationFoldersDialog.js:594
-msgid "Highlight Style"
-msgstr "Kiemelési stílus"
 
 #: src/prefs/applicationFoldersDialog.js:595
 msgid "Hover Highlight Style"
@@ -7736,19 +7741,19 @@ msgstr "Kiemelés rámutatáskor"
 msgid "Clear"
 msgstr "Törlés"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Light"
 msgstr "Alapértelmezett világos"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Default Dark"
 msgstr "Alapértelmezett sötét"
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Midnight Glass"
 msgstr "Éjféli üveg"
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:150
 msgid "Noon Glass"
 msgstr "Déli üveg"
 
@@ -7912,7 +7917,11 @@ msgstr "Ikonok a mappa felugró ablakában"
 msgid "Window Preview Highlight"
 msgstr "Ablakelőnézet kiemelése"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:313
+msgid "Alt-Tab Switcher Highlight"
+msgstr "Alt-Tab váltó kiemelése"
+
+#: src/shared/stylePlaces.js:326
 msgid "Other Menus and Popups"
 msgstr "Egyéb menük és felugró ablakok"
 
@@ -7999,6 +8008,6 @@ msgstr "Áthelyezés a bal oldali munkaterületre"
 msgid "Move to Workspace on the Right"
 msgstr "Áthelyezés a jobb oldali munkaterületre"
 
-#: src/taskbar/windowPreviewController.js:1612
+#: src/taskbar/windowPreviewController.js:1615
 msgid "Close Window"
 msgstr "Ablak bezárása"

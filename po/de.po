@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:06+0100\n"
+"POT-Creation-Date: 2026-12-10 21:30+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -4338,6 +4338,15 @@ msgstr "Stil des Umschalters"
 msgid "The look of the box around the window previews"
 msgstr "Das Aussehen des Rahmens um die Fenstervorschauen"
 
+#: src/prefs/windowSwitchingGroup.js:169
+#: src/prefs/applicationFoldersDialog.js:594
+msgid "Highlight Style"
+msgstr "Hervorhebungsstil"
+
+#: src/prefs/windowSwitchingGroup.js:170
+msgid "The look of the box around the selected window"
+msgstr "Das Aussehen des Rahmens um das ausgewählte Fenster"
+
 #: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr "Fensterwechsel"
@@ -6009,9 +6018,9 @@ msgstr "Öffnen"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:229
-#: src/windowSwitching/gridAltTabPopup.js:314
+#: src/taskbar/windowPreviewController.js:1510
+#: src/windowSwitching/gridAltTabPopup.js:252
+#: src/windowSwitching/gridAltTabPopup.js:337
 msgid "Untitled Window"
 msgstr "Unbenanntes Fenster"
 
@@ -6462,10 +6471,6 @@ msgstr "Elemente hervorheben"
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr ""
 "Hervorhebung beim Überfahren und Fokussieren von Apps im Popup anzeigen"
-
-#: src/prefs/applicationFoldersDialog.js:594
-msgid "Highlight Style"
-msgstr "Hervorhebungsstil"
 
 #: src/prefs/applicationFoldersDialog.js:595
 msgid "Hover Highlight Style"
@@ -7813,19 +7818,19 @@ msgstr "Hervorhebung beim Überfahren"
 msgid "Clear"
 msgstr "Leeren"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Light"
 msgstr "Standard hell"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Default Dark"
 msgstr "Standard dunkel"
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Midnight Glass"
 msgstr "Mitternachtsglas"
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:150
 msgid "Noon Glass"
 msgstr "Mittagsglas"
 
@@ -7989,7 +7994,11 @@ msgstr "Symbole im Ordner-Popup"
 msgid "Window Preview Highlight"
 msgstr "Hervorhebung der Fenstervorschau"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:313
+msgid "Alt-Tab Switcher Highlight"
+msgstr "Hervorhebung des Alt-Tab-Umschalters"
+
+#: src/shared/stylePlaces.js:326
 msgid "Other Menus and Popups"
 msgstr "Andere Menüs und Popups"
 
@@ -8076,6 +8085,6 @@ msgstr "Auf die Arbeitsfläche links verschieben"
 msgid "Move to Workspace on the Right"
 msgstr "Auf die Arbeitsfläche rechts verschieben"
 
-#: src/taskbar/windowPreviewController.js:1612
+#: src/taskbar/windowPreviewController.js:1615
 msgid "Close Window"
 msgstr "Fenster schließen"

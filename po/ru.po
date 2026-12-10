@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:06+0100\n"
+"POT-Creation-Date: 2026-12-10 21:30+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -4239,6 +4239,15 @@ msgstr "Стиль переключателя"
 msgid "The look of the box around the window previews"
 msgstr "Вид рамки вокруг миниатюр окон"
 
+#: src/prefs/windowSwitchingGroup.js:169
+#: src/prefs/applicationFoldersDialog.js:594
+msgid "Highlight Style"
+msgstr "Стиль подсветки"
+
+#: src/prefs/windowSwitchingGroup.js:170
+msgid "The look of the box around the selected window"
+msgstr "Вид рамки вокруг выбранного окна"
+
 #: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr "Переключение окон"
@@ -5908,9 +5917,9 @@ msgstr "Открыть"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:229
-#: src/windowSwitching/gridAltTabPopup.js:314
+#: src/taskbar/windowPreviewController.js:1510
+#: src/windowSwitching/gridAltTabPopup.js:252
+#: src/windowSwitching/gridAltTabPopup.js:337
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
@@ -6356,10 +6365,6 @@ msgid "Show the hover and focus highlight on apps in the popup"
 msgstr ""
 "Показывать подсветку при наведении и фокусе для приложений во всплывающем "
 "окне"
-
-#: src/prefs/applicationFoldersDialog.js:594
-msgid "Highlight Style"
-msgstr "Стиль подсветки"
 
 #: src/prefs/applicationFoldersDialog.js:595
 msgid "Hover Highlight Style"
@@ -7697,19 +7702,19 @@ msgstr "Подсветка при наведении"
 msgid "Clear"
 msgstr "Очистить"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Light"
 msgstr "Светлый по умолчанию"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Default Dark"
 msgstr "Тёмный по умолчанию"
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Midnight Glass"
 msgstr "Полуночное стекло"
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:150
 msgid "Noon Glass"
 msgstr "Полуденное стекло"
 
@@ -7873,7 +7878,11 @@ msgstr "Значки во всплывающем окне папки"
 msgid "Window Preview Highlight"
 msgstr "Подсветка миниатюр окон"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:313
+msgid "Alt-Tab Switcher Highlight"
+msgstr "Подсветка переключателя Alt-Tab"
+
+#: src/shared/stylePlaces.js:326
 msgid "Other Menus and Popups"
 msgstr "Другие меню и всплывающие окна"
 
@@ -7960,6 +7969,6 @@ msgstr "Переместить на рабочий стол слева"
 msgid "Move to Workspace on the Right"
 msgstr "Переместить на рабочий стол справа"
 
-#: src/taskbar/windowPreviewController.js:1612
+#: src/taskbar/windowPreviewController.js:1615
 msgid "Close Window"
 msgstr "Закрыть окно"

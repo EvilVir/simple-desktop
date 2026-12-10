@@ -93,6 +93,18 @@ export const SURFACE_KEYS = Object.freeze({
         borderTransparency: 'window-preview-highlight-border-transparency',
         borderWidth: 'window-preview-highlight-border-width',
     }),
+    gridAltTabHighlight: Object.freeze({
+        customEnabled: 'grid-alt-tab-highlight-custom-enabled',
+        color: 'grid-alt-tab-highlight-color',
+        gradientEnabled: 'grid-alt-tab-highlight-gradient-enabled',
+        gradientColor: 'grid-alt-tab-highlight-gradient-color',
+        direction: 'grid-alt-tab-highlight-gradient-direction',
+        transparency: 'grid-alt-tab-highlight-transparency',
+        borderCustomEnabled: 'grid-alt-tab-highlight-border-custom-color-enabled',
+        borderColor: 'grid-alt-tab-highlight-border-color',
+        borderTransparency: 'grid-alt-tab-highlight-border-transparency',
+        borderWidth: 'grid-alt-tab-highlight-border-width',
+    }),
 });
 
 function clamp(value, lower, upper) {

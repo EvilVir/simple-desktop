@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:06+0100\n"
+"POT-Creation-Date: 2026-12-10 21:30+0100\n"
 "PO-Revision-Date: 2026-12-08 22:00+0000\n"
 "Last-Translator: sultech\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -4080,6 +4080,15 @@ msgstr "切換器樣式"
 msgid "The look of the box around the window previews"
 msgstr "視窗預覽周圍方框的外觀"
 
+#: src/prefs/windowSwitchingGroup.js:169
+#: src/prefs/applicationFoldersDialog.js:594
+msgid "Highlight Style"
+msgstr "醒目提示樣式"
+
+#: src/prefs/windowSwitchingGroup.js:170
+msgid "The look of the box around the selected window"
+msgstr "所選視窗周圍方框的外觀"
+
 #: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr "視窗切換"
@@ -5743,9 +5752,9 @@ msgstr "開啟"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:229
-#: src/windowSwitching/gridAltTabPopup.js:314
+#: src/taskbar/windowPreviewController.js:1510
+#: src/windowSwitching/gridAltTabPopup.js:252
+#: src/windowSwitching/gridAltTabPopup.js:337
 msgid "Untitled Window"
 msgstr "無標題視窗"
 
@@ -6178,10 +6187,6 @@ msgstr "醒目提示項目"
 #: src/prefs/applicationFoldersDialog.js:591
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr "在彈出視窗中的應用上顯示懸停與焦點醒目提示"
-
-#: src/prefs/applicationFoldersDialog.js:594
-msgid "Highlight Style"
-msgstr "醒目提示樣式"
 
 #: src/prefs/applicationFoldersDialog.js:595
 msgid "Hover Highlight Style"
@@ -7477,19 +7482,19 @@ msgstr "懸停醒目提示"
 msgid "Clear"
 msgstr "清除"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Light"
 msgstr "預設淺色"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Default Dark"
 msgstr "預設深色"
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Midnight Glass"
 msgstr "午夜玻璃"
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:150
 msgid "Noon Glass"
 msgstr "正午玻璃"
 
@@ -7653,7 +7658,11 @@ msgstr "資料夾彈出視窗圖示"
 msgid "Window Preview Highlight"
 msgstr "視窗預覽醒目提示"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:313
+msgid "Alt-Tab Switcher Highlight"
+msgstr "Alt-Tab 切換器醒目提示"
+
+#: src/shared/stylePlaces.js:326
 msgid "Other Menus and Popups"
 msgstr "其他選單與彈出視窗"
 
@@ -7738,6 +7747,6 @@ msgstr "移至左側工作區"
 msgid "Move to Workspace on the Right"
 msgstr "移至右側工作區"
 
-#: src/taskbar/windowPreviewController.js:1612
+#: src/taskbar/windowPreviewController.js:1615
 msgid "Close Window"
 msgstr "關閉視窗"

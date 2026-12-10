@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:06+0100\n"
+"POT-Creation-Date: 2026-12-10 21:30+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -4304,6 +4304,15 @@ msgstr "Estilo do alternador"
 msgid "The look of the box around the window previews"
 msgstr "A aparência da caixa ao redor das pré-visualizações das janelas"
 
+#: src/prefs/windowSwitchingGroup.js:169
+#: src/prefs/applicationFoldersDialog.js:594
+msgid "Highlight Style"
+msgstr "Estilo do destaque"
+
+#: src/prefs/windowSwitchingGroup.js:170
+msgid "The look of the box around the selected window"
+msgstr "A aparência da caixa ao redor da janela selecionada"
+
 #: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr "Alternância de janelas"
@@ -5972,9 +5981,9 @@ msgstr "Abrir"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:229
-#: src/windowSwitching/gridAltTabPopup.js:314
+#: src/taskbar/windowPreviewController.js:1510
+#: src/windowSwitching/gridAltTabPopup.js:252
+#: src/windowSwitching/gridAltTabPopup.js:337
 msgid "Untitled Window"
 msgstr "Janela sem título"
 
@@ -6421,10 +6430,6 @@ msgstr "Destacar itens"
 #: src/prefs/applicationFoldersDialog.js:591
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr "Mostrar o destaque ao passar o ponteiro e ao focar nos apps do popup"
-
-#: src/prefs/applicationFoldersDialog.js:594
-msgid "Highlight Style"
-msgstr "Estilo do destaque"
 
 #: src/prefs/applicationFoldersDialog.js:595
 msgid "Hover Highlight Style"
@@ -7757,19 +7762,19 @@ msgstr "Realce ao passar"
 msgid "Clear"
 msgstr "Limpar"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Light"
 msgstr "Padrão claro"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Default Dark"
 msgstr "Padrão escuro"
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Midnight Glass"
 msgstr "Vidro meia-noite"
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:150
 msgid "Noon Glass"
 msgstr "Vidro do meio-dia"
 
@@ -7933,7 +7938,11 @@ msgstr "Ícones do pop-up da pasta"
 msgid "Window Preview Highlight"
 msgstr "Destaque da prévia de janelas"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:313
+msgid "Alt-Tab Switcher Highlight"
+msgstr "Destaque do alternador Alt-Tab"
+
+#: src/shared/stylePlaces.js:326
 msgid "Other Menus and Popups"
 msgstr "Outros menus e pop-ups"
 
@@ -8019,6 +8028,6 @@ msgstr "Mover para o espaço de trabalho à esquerda"
 msgid "Move to Workspace on the Right"
 msgstr "Mover para o espaço de trabalho à direita"
 
-#: src/taskbar/windowPreviewController.js:1612
+#: src/taskbar/windowPreviewController.js:1615
 msgid "Close Window"
 msgstr "Fechar janela"

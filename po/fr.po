@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:06+0100\n"
+"POT-Creation-Date: 2026-12-10 21:30+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -4379,6 +4379,15 @@ msgstr "Style du sélecteur"
 msgid "The look of the box around the window previews"
 msgstr "L’apparence du cadre autour des aperçus des fenêtres"
 
+#: src/prefs/windowSwitchingGroup.js:169
+#: src/prefs/applicationFoldersDialog.js:594
+msgid "Highlight Style"
+msgstr "Style de surbrillance"
+
+#: src/prefs/windowSwitchingGroup.js:170
+msgid "The look of the box around the selected window"
+msgstr "L’apparence du cadre autour de la fenêtre sélectionnée"
+
 #: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr "Sélection des fenêtres"
@@ -6055,9 +6064,9 @@ msgstr "Ouvrir"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:229
-#: src/windowSwitching/gridAltTabPopup.js:314
+#: src/taskbar/windowPreviewController.js:1510
+#: src/windowSwitching/gridAltTabPopup.js:252
+#: src/windowSwitching/gridAltTabPopup.js:337
 msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
@@ -6510,10 +6519,6 @@ msgstr "Mettre les éléments en surbrillance"
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr ""
 "Afficher la surbrillance au survol et au focus sur les applications du popup"
-
-#: src/prefs/applicationFoldersDialog.js:594
-msgid "Highlight Style"
-msgstr "Style de surbrillance"
 
 #: src/prefs/applicationFoldersDialog.js:595
 msgid "Hover Highlight Style"
@@ -7865,19 +7870,19 @@ msgstr "Surbrillance au survol"
 msgid "Clear"
 msgstr "Effacer"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Light"
 msgstr "Clair par défaut"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Default Dark"
 msgstr "Sombre par défaut"
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Midnight Glass"
 msgstr "Verre minuit"
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:150
 msgid "Noon Glass"
 msgstr "Verre de midi"
 
@@ -8043,7 +8048,11 @@ msgstr "Icônes de la fenêtre du dossier"
 msgid "Window Preview Highlight"
 msgstr "Surbrillance de l'aperçu des fenêtres"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:313
+msgid "Alt-Tab Switcher Highlight"
+msgstr "Surbrillance du sélecteur Alt-Tab"
+
+#: src/shared/stylePlaces.js:326
 msgid "Other Menus and Popups"
 msgstr "Autres menus et fenêtres contextuelles"
 
@@ -8130,6 +8139,6 @@ msgstr "Déplacer vers l’espace de travail de gauche"
 msgid "Move to Workspace on the Right"
 msgstr "Déplacer vers l’espace de travail de droite"
 
-#: src/taskbar/windowPreviewController.js:1612
+#: src/taskbar/windowPreviewController.js:1615
 msgid "Close Window"
 msgstr "Fermer la fenêtre"

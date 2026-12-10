@@ -116,6 +116,7 @@ function glassSet(name, {surface, text, theme}) {
         defaultPanelHighlight: 'highlight',
         defaultPanelHighlightHover: 'hover',
         previewHighlight: 'highlight',
+        gridAltTabHighlight: 'highlight',
         startButtonHighlight: 'highlight',
         startButtonHighlightHover: 'hover',
         trayHighlight: 'highlight',

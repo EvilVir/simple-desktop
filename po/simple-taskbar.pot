@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:22+0100\n"
+"POT-Creation-Date: 2026-12-10 21:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4035,6 +4035,15 @@ msgstr ""
 msgid "The look of the box around the window previews"
 msgstr ""
 
+#: src/prefs/windowSwitchingGroup.js:169
+#: src/prefs/applicationFoldersDialog.js:594
+msgid "Highlight Style"
+msgstr ""
+
+#: src/prefs/windowSwitchingGroup.js:170
+msgid "The look of the box around the selected window"
+msgstr ""
+
 #: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr ""
@@ -5698,9 +5707,9 @@ msgstr ""
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:229
-#: src/windowSwitching/gridAltTabPopup.js:314
+#: src/taskbar/windowPreviewController.js:1510
+#: src/windowSwitching/gridAltTabPopup.js:252
+#: src/windowSwitching/gridAltTabPopup.js:337
 msgid "Untitled Window"
 msgstr ""
 
@@ -6132,10 +6141,6 @@ msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:591
 msgid "Show the hover and focus highlight on apps in the popup"
-msgstr ""
-
-#: src/prefs/applicationFoldersDialog.js:594
-msgid "Highlight Style"
 msgstr ""
 
 #: src/prefs/applicationFoldersDialog.js:595
@@ -7430,19 +7435,19 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Light"
 msgstr ""
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Default Dark"
 msgstr ""
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Midnight Glass"
 msgstr ""
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:150
 msgid "Noon Glass"
 msgstr ""
 
@@ -7606,7 +7611,11 @@ msgstr ""
 msgid "Window Preview Highlight"
 msgstr ""
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:313
+msgid "Alt-Tab Switcher Highlight"
+msgstr ""
+
+#: src/shared/stylePlaces.js:326
 msgid "Other Menus and Popups"
 msgstr ""
 
@@ -7691,6 +7700,6 @@ msgstr ""
 msgid "Move to Workspace on the Right"
 msgstr ""
 
-#: src/taskbar/windowPreviewController.js:1612
+#: src/taskbar/windowPreviewController.js:1615
 msgid "Close Window"
 msgstr ""

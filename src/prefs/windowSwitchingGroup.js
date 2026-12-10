@@ -165,4 +165,9 @@ export function addWindowSwitchingGroup(page, settings, connectSettings) {
         subtitle: _('The look of the box around the window previews'),
     });
     addIcon(styleRow, 'preferences-desktop-appearance-symbolic');
+    const highlightRow = addStyleSelectorRow(options, settings, connectSettings, 'gridAltTabHighlight', {
+        title: _('Highlight Style'),
+        subtitle: _('The look of the box around the selected window'),
+    });
+    addIcon(highlightRow, 'color-select-symbolic');
 }

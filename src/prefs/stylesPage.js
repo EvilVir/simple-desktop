@@ -60,7 +60,7 @@ const ELEMENT_GROUPS = Object.freeze([
     [N_('Folders'), ['folderIcon', 'folderPopupPopup', 'folderPopupIcon',
         ...highlightPlaceIds('folderPopupHighlight'),
         'folderMenuPopup', ...highlightPlaceIds('folderMenuHighlight')]],
-    [N_('Other'), ['previewPopup', 'previewHighlight', 'tooltipPopup', 'gridAltTabPopup', 'showDesktop', 'popups']],
+    [N_('Other'), ['previewPopup', 'previewHighlight', 'tooltipPopup', 'gridAltTabPopup', 'gridAltTabHighlight', 'showDesktop', 'popups']],
 ]);
 
 const COLOR_SOURCES = [

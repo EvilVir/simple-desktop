@@ -161,8 +161,8 @@ function folderIconEntries() {
     ];
 }
 
-function previewHighlightEntries() {
-    const key = suffix => `window-preview-highlight-${suffix}`;
+function previewHighlightEntries(prefix) {
+    const key = suffix => `${prefix}${suffix}`;
     return [
         ...sibling(key('custom-enabled'), 'assigned'),
         ...sibling(key('color'), 'bg'),
@@ -309,7 +309,8 @@ export const STYLE_PLACES = Object.freeze([
     place('showDesktop', N_('Show Desktop Button'), showDesktopEntries()),
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
     place('folderPopupIcon', N_('Folder Popup Icons'), plainStyleEntries(FOLDER_POPUP_CELL_PREFIX)),
-    place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries()),
+    place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries('window-preview-highlight-')),
+    place('gridAltTabHighlight', N_('Alt-Tab Switcher Highlight'), previewHighlightEntries('grid-alt-tab-highlight-')),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
         place(popupPlaceId(scope), POPUP_TITLES[scope], popupScopeEntries(prefix), {
             inherits: SYSTEM_POPUP_SCOPES.includes(scope) ? PLACE_DEFAULT.SYSTEM : PLACE_DEFAULT.POPUPS,
