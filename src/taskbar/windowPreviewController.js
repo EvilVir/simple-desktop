@@ -94,34 +94,15 @@ function extentsRect(actor) {
     };
 }
 
-function findStyledDescendant(actor, styleClass) {
-    for (const child of actor.get_children()) {
-        if (child instanceof St.Widget && child.has_style_class_name(styleClass))
-            return child;
-        const descendant = findStyledDescendant(child, styleClass);
-        if (descendant)
-            return descendant;
-    }
-    return null;
-}
-
-// The close button of the enhanced style sits with its centre on the top
-// edge of the box of previews, and as far right of its preview as the last
-// preview is from the right edge, so that one sits on the corner. The button
-// is in the close layer of the box, at its origin.
-function placeCloseButtonOnBorder(bin, preview, menuActor) {
-    const box = findStyledDescendant(menuActor, 'simple-taskbar-preview-popup-content');
-    const list = findStyledDescendant(menuActor, 'simple-taskbar-preview-list');
-    if (!box || !list)
-        return;
-
-    const boxRect = extentsRect(box);
-    const listRect = extentsRect(list);
+// The close button of the enhanced style is in the close layer of the box, at
+// its origin, with its centre on the top right corner of the highlight of its
+// preview.
+function placeCloseButtonOnCorner(bin, preview) {
     const previewRect = extentsRect(preview);
     const layerRect = extentsRect(bin.get_parent());
     const [width, height] = bin.get_transformed_size();
-    bin.translation_x = previewRect.x2 + boxRect.x2 - listRect.x2 - width / 2 - layerRect.x1;
-    bin.translation_y = boxRect.y1 - height / 2 - layerRect.y1;
+    bin.translation_x = previewRect.x2 - width / 2 - layerRect.x1;
+    bin.translation_y = previewRect.y1 - height / 2 - layerRect.y1;
 }
 
 export class WindowPreviewController {
@@ -1608,7 +1589,7 @@ export class WindowPreviewController {
             });
             if (closeLayer) {
                 // The close button of the enhanced style shows while the box
-                // does, on the border above the corner of its preview. A
+                // does, on the corner of the highlight of its preview. A
                 // preview scrolled out of the box hides it.
                 const closeButtonSyncs = menuActor._taskbarPreviewCloseSyncs;
                 const syncCloseButton = view => {
@@ -1622,7 +1603,7 @@ export class WindowPreviewController {
                     if (!closeButtonBin.visible)
                         return;
 
-                    placeCloseButtonOnBorder(closeButtonBin, preview, menuActor);
+                    placeCloseButtonOnCorner(closeButtonBin, preview);
                     // The button of a preview stops short of the next one.
                     const next = preview.get_parent().get_next_sibling();
                     if (next) {
