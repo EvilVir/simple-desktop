@@ -1,9 +1,20 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import GLib from 'gi://GLib';
+
+// GNOME keeps an uninstalled extension in the enabled list, so the list alone
+// is not enough.
+function extensionInstalled(uuid) {
+    return [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()].some(dir =>
+        GLib.file_test(GLib.build_filenamev([dir, 'gnome-shell', 'extensions', uuid, 'metadata.json']),
+            GLib.FileTest.EXISTS));
+}
+
 export function extensionEnabled(shellSettings, uuid) {
     return shellSettings.get_strv('enabled-extensions').includes(uuid) &&
-        !shellSettings.get_strv('disabled-extensions').includes(uuid);
+        !shellSettings.get_strv('disabled-extensions').includes(uuid) &&
+        extensionInstalled(uuid);
 }
 
 export function setInteger(settings, key, value) {
