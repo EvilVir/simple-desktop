@@ -57,7 +57,8 @@ const ELEMENT_GROUPS = Object.freeze([
     [N_('Tray Icon Arrow'), ['trayPopup', ...highlightPlaceIds('trayHighlight')]],
     [N_('System Menu'), ['systemPopup', ...SYSTEM_MENU_ITEM_PLACES, ...highlightPlaceIds('systemHighlight')]],
     [N_('Clock Menu'), ['clockPopup', ...CLOCK_MENU_ITEM_PLACES, ...highlightPlaceIds('clockHighlight')]],
-    [N_('Folders'), ['folderIcon', 'folderPopupPopup', ...highlightPlaceIds('folderPopupHighlight'),
+    [N_('Folders'), ['folderIcon', 'folderPopupPopup', 'folderPopupIcon',
+        ...highlightPlaceIds('folderPopupHighlight'),
         'folderMenuPopup', ...highlightPlaceIds('folderMenuHighlight')]],
     [N_('Other'), ['previewPopup', 'previewHighlight', 'tooltipPopup', 'showDesktop', 'popups']],
 ]);

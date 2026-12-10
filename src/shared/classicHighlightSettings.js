@@ -16,6 +16,7 @@ import {
     highlightStateKey,
     highlightStateKeys,
 } from './highlightStyleScopes.js';
+import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
 
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
@@ -534,6 +535,7 @@ export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     ...HIGHLIGHT_STATE_SETTING_KEYS,
     ...HIGHLIGHT_SCOPE_SETTING_KEYS,
+    ...FOLDER_POPUP_CELL_KEYS,
 ]));
 
 export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([

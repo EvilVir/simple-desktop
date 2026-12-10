@@ -3,6 +3,8 @@
 
 import {HIGHLIGHT_STATES, HIGHLIGHT_STYLE_SCOPES, highlightStateKey} from './highlightStyleScopes.js';
 import {MENU_ITEM_STYLE_SCOPES} from './menuItemStyleScopes.js';
+import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
+import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
 
@@ -58,27 +60,6 @@ function popupScopeEntries(scope) {
         [`${scope}-blur-mode`, 'blurMode'],
         [`${scope}-blur-radius`, 'blurRadius'],
     ];
-}
-
-// An item inside the system menu or the clock menu, drawn by a stylesheet,
-// which has no blur.
-function menuItemEntries(prefix) {
-    return [
-        ['style-override', 'assigned'],
-        ['custom-color-enabled', 'hasBg'],
-        ['color', 'bg'],
-        ['gradient-enabled', 'hasGradient'],
-        ['gradient-color', 'gradient'],
-        ['gradient-direction', 'direction'],
-        ['transparency', 'transparency'],
-        ['border-custom-color-enabled', 'hasBorder'],
-        ['border-color', 'border'],
-        ['border-transparency', 'borderTransparency'],
-        ['border-width', 'borderWidth'],
-        ['text-color-enabled', 'hasText'],
-        ['text-color', 'text'],
-        ['font', 'font'],
-    ].map(([field, styleField]) => [`${prefix}-${field}`, styleField]);
 }
 
 function highlightScopeEntries(scope) {
@@ -326,6 +307,7 @@ export const STYLE_PLACES = Object.freeze([
     place('attention', N_('Window Attention'), attentionEntries()),
     place('showDesktop', N_('Show Desktop Button'), showDesktopEntries()),
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
+    place('folderPopupIcon', N_('Folder Popup Icons'), plainStyleEntries(FOLDER_POPUP_CELL_PREFIX)),
     place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries()),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
         place(popupPlaceId(scope), POPUP_TITLES[scope], popupScopeEntries(prefix), {
@@ -337,7 +319,7 @@ export const STYLE_PLACES = Object.freeze([
         ...highlightStatePlaces(highlightPlaceId(scope), `${prefix}-`),
     ]),
     ...Object.entries(MENU_ITEM_STYLE_SCOPES).map(([placeId, prefix]) =>
-        place(placeId, MENU_ITEM_TITLES[placeId], menuItemEntries(prefix),
+        place(placeId, MENU_ITEM_TITLES[placeId], plainStyleEntries(prefix),
             {inherits: PLACE_DEFAULT.SYSTEM})),
     place('popups', N_('Other Menus and Popups'), globalPopupEntries()),
 ]);

@@ -52,6 +52,7 @@ import {
 import {windows10IndicatorInset} from '../shared/windows10Theme.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {themedKey} from '../shared/themedKeys.js';
+import {folderPopupCellStyle} from '../shared/folderPopupCellStyle.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {cssRgba, customPanelColorLight, settingsColor} from '../shared/surfaceStyle.js';
 
@@ -514,6 +515,12 @@ export class TaskbarAppearanceController {
         const enabled = classic && !windowsXpTheme;
         const theme = highlightTheme(item);
         item._taskbarHighlightTheme = theme;
+        // The look behind each application of a folder popup, below its
+        // highlight.
+        if (item._taskbarAppFolderId) {
+            item._taskbarGlassHost.set_style(folderPopupCellStyle(this._settings,
+                this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius)));
+        }
         for (const actor of [
             item._taskbarGlass,
             item._taskbarGlassTexture,

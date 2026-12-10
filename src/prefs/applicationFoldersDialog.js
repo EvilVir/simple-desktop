@@ -579,6 +579,10 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         title: _('Popup Appearance'),
     });
     addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('folderPopup'));
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, 'folderPopupIcon', {
+        title: _('Icon Style'),
+        subtitle: _('Drawn behind each application in the popup, below its highlight'),
+    });
     appearanceGroup.add(createSwitchRow(settings, {
         key: 'app-folder-popup-highlight-enabled',
         title: _('Highlight Items'),
@@ -682,7 +686,7 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
     resetButton.connect('clicked', () => {
         for (const key of APPLICATION_FOLDER_SETTINGS)
             themedSettings.reset(key);
-        for (const place of ['folderIcon', popupPlaceId('folderPopup'),
+        for (const place of ['folderIcon', popupPlaceId('folderPopup'), 'folderPopupIcon',
             ...highlightPlaceIds(highlightPlaceId('folderPopup'))])
             setElementStyle(settings, place, null);
     });

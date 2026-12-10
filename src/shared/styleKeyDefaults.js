@@ -6,6 +6,7 @@ import {
     HIGHLIGHT_STATE_PREFIXES,
     highlightStateKey,
 } from './highlightStyleScopes.js';
+import {FOLDER_POPUP_CELL_DEFAULTS} from './folderPopupCellStyle.js';
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read
@@ -569,4 +570,5 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ['dock-panel-font', ['s', '']],
     ...highlightStateDefaults(),
     ...MENU_ITEM_STYLE_DEFAULTS,
+    ...FOLDER_POPUP_CELL_DEFAULTS,
 ]);

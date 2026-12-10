@@ -5,13 +5,9 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import {fontDescriptionStyle} from '../shared/fontStyle.js';
-import {
-    MENU_ITEM_STYLE_KEYS,
-    MENU_ITEM_STYLE_SCOPES,
-    menuItemSurfaceKeys,
-} from '../shared/menuItemStyleScopes.js';
-import {cssRgba, resolveSurface, surfaceCss} from '../shared/surfaceStyle.js';
+import {MENU_ITEM_STYLE_KEYS, MENU_ITEM_STYLE_SCOPES} from '../shared/menuItemStyleScopes.js';
+import {plainStyleCss, plainStyleSurface, plainTextCss} from '../shared/plainStyle.js';
+import {cssRgba} from '../shared/surfaceStyle.js';
 
 const HIGHLIGHT_STATES = [':hover', ':focus', ':active', ':checked'];
 
@@ -98,13 +94,6 @@ const RULES = [
     },
 ];
 
-// A style with the background of the theme keeps the background of the
-// theme and still draws its border and text.
-const KEEP_BACKGROUND = Object.freeze({
-    dark: {start: [0, 0, 0, 0], end: [0, 0, 0, 0], direction: null},
-    light: {start: [0, 0, 0, 0], end: [0, 0, 0, 0], direction: null},
-});
-
 // The theme rules of the states are more specific than these selectors, so
 // every declaration overrides it.
 function important(css) {
@@ -113,33 +102,6 @@ function important(css) {
         .filter(Boolean)
         .map(declaration => `${declaration.replace(/\s*!important$/, '')} !important;`)
         .join(' ');
-}
-
-function itemSurface(settings, prefix) {
-    if (!settings.get_boolean(`${prefix}-style-override`))
-        return null;
-
-    return resolveSurface(settings, menuItemSurfaceKeys(prefix), {fallback: KEEP_BACKGROUND});
-}
-
-function textCss(surface) {
-    let css = '';
-    if (surface.text.color)
-        css += `color: ${cssRgba(surface.text.color)}; `;
-    if (surface.text.font)
-        css += fontDescriptionStyle(surface.text.font);
-    return css;
-}
-
-function itemCss(surface) {
-    let css = surface.custom
-        ? surfaceCss({...surface, border: null, text: null})
-        : '';
-    if (surface.border) {
-        css += `border-color: ${cssRgba(surface.border)}; ` +
-            `border-width: ${surface.borderWidth}px; border-style: solid; `;
-    }
-    return css + textCss(surface);
 }
 
 // A slider has no surface of its own: the track takes the background and
@@ -175,7 +137,7 @@ function ruleCss(selectors, css) {
 export function shellMenuItemCss(settings) {
     let css = '';
     for (const rule of RULES) {
-        const surface = itemSurface(settings, MENU_ITEM_STYLE_SCOPES[rule.placeId]);
+        const surface = plainStyleSurface(settings, MENU_ITEM_STYLE_SCOPES[rule.placeId]);
         if (!surface)
             continue;
 
@@ -183,8 +145,8 @@ export function shellMenuItemCss(settings) {
             css += ruleCss([SLIDER], sliderCss(surface, rule.slider));
             continue;
         }
-        css += ruleCss(rule.selectors, itemCss(surface));
-        css += ruleCss(rule.text, textCss(surface));
+        css += ruleCss(rule.selectors, plainStyleCss(surface));
+        css += ruleCss(rule.text, plainTextCss(surface));
         if (rule.clear && surface.custom)
             css += ruleCss(rule.clear, 'background-gradient-direction: none; background-color: transparent;');
     }
