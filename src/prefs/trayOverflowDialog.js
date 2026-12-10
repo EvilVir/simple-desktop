@@ -10,6 +10,7 @@ import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
+import {addSliderRow} from './sliderRow.js';
 import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function createTrayOverflowOptionsButton(settings) {
@@ -37,12 +38,25 @@ class TrayOverflowOptionsDialog extends PreferencesOptionsDialog {
             description: _('Background, border and blur of the tray icon arrow menu'),
         });
         addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('tray'));
+        addSliderRow(appearanceGroup, settings, {
+            key: 'tray-overflow-menu-icon-size',
+            title: _('Icon Size'),
+            subtitle: _('Size of the icons in the menu'),
+            lower: 0,
+            upper: 64,
+            unit: 'px',
+            format: value => value === 0 ? _('Default') : `${value} px`,
+        }, connectSettings);
 
         const highlightGroup = addGroup({
             title: _('Highlight'),
             description: _('Hover and focus highlight of the tray icon arrow'),
         });
         addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('tray'));
+    }
+
+    _resetKeys() {
+        return ['tray-overflow-menu-icon-size'];
     }
 
     _resetPlaces() {

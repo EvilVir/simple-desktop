@@ -23,6 +23,7 @@ import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {TrayIconSizer} from './trayIconSizer.js';
 
 export const TRAY_OVERFLOW_ROLE = 'simple-taskbar-tray-overflow';
 const TRAY_ROLE_PREFIXES = ['appindicator-', 'ubuntu-appindicator-'];
@@ -34,6 +35,7 @@ const XP_POPUP_OFFSET_CLASS = 'simple-taskbar-xp-popup-offset';
 const TRAY_INDICATOR_STYLE =
     '-natural-hpadding: 0px; -minimum-hpadding: 0px;';
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
+const ICON_SIZE_KEY = 'tray-overflow-menu-icon-size';
 
 export class TrayOverflowController {
     constructor(settings) {
@@ -130,6 +132,7 @@ export class TrayOverflowController {
         this._button.connectObject('destroy', () => this._onActorDestroyed(), this);
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
+            `changed::${ICON_SIZE_KEY}`, () => this._syncIconSizes(),
             'changed::windows-xp-theme-enabled',
             () => this._syncPanelPosition(),
             this
@@ -759,6 +762,7 @@ export class TrayOverflowController {
             origin,
             cell,
             originalStyle: indicator.get_style() ?? '',
+            iconSizer: new TrayIconSizer(indicator),
             clickCount: 0,
             lastClickTime: -1,
             lastClickX: -1,
@@ -807,6 +811,14 @@ export class TrayOverflowController {
             this
         );
         this._applyTrayIndicatorStyle(entry);
+        entry.iconSizer.setSize(this._settings.get_int(ICON_SIZE_KEY));
+    }
+
+    _syncIconSizes() {
+        const size = this._settings.get_int(ICON_SIZE_KEY);
+        for (const {iconSizer} of this._stashed.values())
+            iconSizer.setSize(size);
+        this._queueRelayout();
     }
 
     _forget(role) {
@@ -831,6 +843,7 @@ export class TrayOverflowController {
         indicator.menu.actor.disconnectObject(this);
         indicator.menu.disconnectObject(this);
         closePopupMenu(indicator.menu, false);
+        entry.iconSizer.destroy();
         indicator.set_style(entry.originalStyle || null);
         indicator.queue_relayout();
 

@@ -1938,6 +1938,12 @@
       <default>true</default>
       <summary>Collect application tray icons behind a panel arrow</summary>
     </key>
+    <key name="tray-overflow-menu-icon-size" type="i">
+      <range min="0" max="64"/>
+      <default>0</default>
+      <summary>Size of the icons in the tray icon arrow menu</summary>
+      <description>0 keeps the size each application gives its icon</description>
+    </key>
     <key name="style-library" type="s">
       <default>'{}'</default>
       <summary>Named styles and style sets</summary>
