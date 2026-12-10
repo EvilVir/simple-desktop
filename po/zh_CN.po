@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:43+0100\n"
+"POT-Creation-Date: 2026-12-10 21:03+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -18,17 +18,17 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: prefs.js:93 src/prefs/applicationIconsGroup.js:221
-#: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:123
+#: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:124
 #: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 msgid "Left"
 msgstr "左侧"
 
-#: prefs.js:94 src/prefs/panelItemOptionRows.js:124
+#: prefs.js:94 src/prefs/panelItemOptionRows.js:125
 msgid "Center"
 msgstr "居中"
 
 #: prefs.js:95 src/prefs/applicationIconsGroup.js:222
-#: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:125
+#: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:126
 #: src/prefs/clockMenuLayoutGroup.js:67 src/prefs/clockMenuLayoutGroup.js:68
 msgid "Right"
 msgstr "右侧"
@@ -80,15 +80,11 @@ msgstr "报告问题"
 msgid "Credits"
 msgstr "致谢"
 
-#: src/prefs/aboutPage.js:143
-msgid "Sultech"
-msgstr "Sultech"
-
 #: src/prefs/aboutPage.js:144
-msgid "Author"
+msgid "Authors"
 msgstr "作者"
 
-#: src/prefs/aboutPage.js:148 src/prefs/featuresSection.js:21
+#: src/prefs/aboutPage.js:148 src/prefs/featuresSection.js:20
 msgid "Features"
 msgstr "功能"
 
@@ -290,7 +286,7 @@ msgid "Measure the distance of the preview from the icon"
 msgstr "从图标开始测量预览的距离"
 
 #: src/prefs/applicationActionRows.js:156
-#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/applicationFoldersDialog.js:544
 msgid "Distance From Icon"
 msgstr "与图标的距离"
 
@@ -299,9 +295,9 @@ msgid "Negative values tuck the preview under the icons"
 msgstr "负值会将预览移到图标下方"
 
 #: src/prefs/applicationActionRows.js:165
-#: src/prefs/applicationFoldersDialog.js:457
-#: src/prefs/applicationFoldersDialog.js:571 src/prefs/folderMenuDialog.js:43
-#: src/prefs/trayOverflowDialog.js:52
+#: src/prefs/applicationFoldersDialog.js:437
+#: src/prefs/applicationFoldersDialog.js:552
+#: src/prefs/folderMenuOptionRows.js:19 src/prefs/trayOverflowOptionRows.js:28
 msgid "Padding"
 msgstr "内边距"
 
@@ -315,20 +311,22 @@ msgstr "预览框边缘与预览之间的距离"
 #: src/prefs/panelItemsPage.js:116
 #: src/integration/systemMenuControls/keyboard.js:134
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
-#: src/prefs/applicationFoldersDialog.js:232
-#: src/prefs/applicationFoldersDialog.js:245
-#: src/prefs/applicationFoldersDialog.js:576
-#: src/prefs/applicationFoldersDialog.js:585 src/prefs/folderMenuDialog.js:48
-#: src/prefs/folderMenuDialog.js:57 src/prefs/styleSelectorRow.js:56
-#: src/prefs/trayOverflowDialog.js:48 src/prefs/trayOverflowDialog.js:57
-#: src/prefs/trayOverflowDialog.js:66 src/taskbar/taskbarAppFolderMenu.js:23
+#: src/prefs/applicationFoldersDialog.js:207
+#: src/prefs/applicationFoldersDialog.js:220
+#: src/prefs/applicationFoldersDialog.js:557
+#: src/prefs/applicationFoldersDialog.js:566
+#: src/prefs/folderMenuOptionRows.js:24 src/prefs/folderMenuOptionRows.js:33
+#: src/prefs/styleSelectorRow.js:56 src/prefs/trayOverflowOptionRows.js:24
+#: src/prefs/trayOverflowOptionRows.js:33
+#: src/prefs/trayOverflowOptionRows.js:42
+#: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 msgid "Default"
 msgstr "默认"
 
 #: src/prefs/applicationActionRows.js:175
-#: src/prefs/applicationFoldersDialog.js:580 src/prefs/folderMenuDialog.js:52
-#: src/prefs/trayOverflowDialog.js:61
+#: src/prefs/applicationFoldersDialog.js:561
+#: src/prefs/folderMenuOptionRows.js:28 src/prefs/trayOverflowOptionRows.js:37
 msgid "Spacing"
 msgstr "间距"
 
@@ -354,7 +352,7 @@ msgid ""
 msgstr "在播放媒体的应用的预览下方显示播放控制和音量"
 
 #: src/prefs/applicationActionRows.js:197
-#: src/prefs/applicationFoldersDialog.js:622
+#: src/prefs/applicationFoldersDialog.js:605
 msgid "Open and Close Animation"
 msgstr "打开和关闭动画"
 
@@ -363,30 +361,30 @@ msgstr "打开和关闭动画"
 #: src/prefs/applicationInteractionGroup.js:307
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
-#: src/prefs/applicationFoldersDialog.js:484
-#: src/prefs/applicationFoldersDialog.js:625
-#: src/prefs/windowAttentionDialog.js:91 src/prefs/windowAttentionDialog.js:112
+#: src/prefs/applicationFoldersDialog.js:464
+#: src/prefs/applicationFoldersDialog.js:608
+#: src/prefs/windowAttentionRows.js:50 src/prefs/windowAttentionRows.js:78
 msgid "None"
 msgstr "无"
 
 #: src/prefs/applicationActionRows.js:201
-#: src/prefs/applicationFoldersDialog.js:626
+#: src/prefs/applicationFoldersDialog.js:609
 msgid "Fade"
 msgstr "淡入淡出"
 
 #: src/prefs/applicationActionRows.js:202 src/prefs/hoverAnimationRows.js:142
-#: src/prefs/applicationFoldersDialog.js:627
-#: src/prefs/windowAttentionDialog.js:191
+#: src/prefs/applicationFoldersDialog.js:610
+#: src/prefs/windowAttentionRows.js:137
 msgid "Zoom"
 msgstr "缩放"
 
 #: src/prefs/applicationActionRows.js:203
-#: src/prefs/applicationFoldersDialog.js:628
+#: src/prefs/applicationFoldersDialog.js:611
 msgid "Slide"
 msgstr "滑动"
 
 #: src/prefs/applicationActionRows.js:204
-#: src/prefs/applicationFoldersDialog.js:629
+#: src/prefs/applicationFoldersDialog.js:612
 msgid "Pop"
 msgstr "弹出"
 
@@ -396,7 +394,7 @@ msgstr "窗口预览打开和关闭时使用的动画"
 
 #: src/prefs/applicationActionRows.js:211 src/prefs/hoverAnimationRows.js:135
 #: src/prefs/panelPreferenceRows.js:109
-#: src/prefs/applicationFoldersDialog.js:634
+#: src/prefs/applicationFoldersDialog.js:617
 msgid "Animation Duration"
 msgstr "动画时长"
 
@@ -565,102 +563,94 @@ msgid "Hide Pinned Applications"
 msgstr "隐藏已固定的应用"
 
 #: src/prefs/applicationGroupingRows.js:42
-msgid "Hide Pinned Applications on Secondary Monitors"
-msgstr "在次要显示器上隐藏已固定的应用"
-
-#: src/prefs/applicationGroupingRows.js:43
-msgid "Show pinned applications only on the primary monitor"
-msgstr "仅在主显示器上显示已固定的应用"
-
-#: src/prefs/applicationGroupingRows.js:48
 msgid "Hide Unpinned Applications"
 msgstr "隐藏未固定的应用"
 
-#: src/prefs/applicationGroupingRows.js:49
+#: src/prefs/applicationGroupingRows.js:43
 msgid "Show only pinned applications and their running windows"
 msgstr "仅显示已固定的应用及其运行中的窗口"
 
-#: src/prefs/applicationGroupingRows.js:55
+#: src/prefs/applicationGroupingRows.js:49
 msgid "Use Pinned Apps as Application Launchers"
 msgstr "将已固定的应用用作应用程序启动器"
 
-#: src/prefs/applicationGroupingRows.js:56
+#: src/prefs/applicationGroupingRows.js:50
 msgid ""
 "Keep pinned applications as launchers and show running applications "
 "separately"
 msgstr "将已固定的应用保留为启动器，并单独展示正在运行的应用"
 
-#: src/prefs/applicationGroupingRows.js:61
+#: src/prefs/applicationGroupingRows.js:55
 msgid "Keep Pinned Application Windows Together"
 msgstr "将已固定应用的窗口保持在一起"
 
-#: src/prefs/applicationGroupingRows.js:62
+#: src/prefs/applicationGroupingRows.js:56
 msgid ""
 "Show every window of a pinned application beside it when windows are separate"
 msgstr "窗口分开时，在已固定应用程序旁显示其每个窗口"
 
-#: src/prefs/applicationGroupingRows.js:67
+#: src/prefs/applicationGroupingRows.js:61
 msgid "Super+Number Shortcuts"
 msgstr "Super+数字快捷键"
 
-#: src/prefs/applicationGroupingRows.js:68
+#: src/prefs/applicationGroupingRows.js:62
 msgid "Open pinned applications with Super+1 through Super+9"
 msgstr "使用 Super+1 到 Super+9 打开已固定的应用"
 
-#: src/prefs/applicationGroupingRows.js:73
+#: src/prefs/applicationGroupingRows.js:67
 msgid "Pinned Apps in Apps Grid"
 msgstr "应用网格中的固定应用"
 
-#: src/prefs/applicationGroupingRows.js:74
+#: src/prefs/applicationGroupingRows.js:68
 msgid "Which pinned apps also stay in the Apps grid"
 msgstr "哪些固定的应用也保留在应用网格中"
 
-#: src/prefs/applicationGroupingRows.js:76
+#: src/prefs/applicationGroupingRows.js:70
 msgid "None of the Pinned"
 msgstr "不保留任何固定应用"
 
-#: src/prefs/applicationGroupingRows.js:77
+#: src/prefs/applicationGroupingRows.js:71
 msgid "All Pinned"
 msgstr "保留所有固定应用"
 
-#: src/prefs/applicationGroupingRows.js:78
+#: src/prefs/applicationGroupingRows.js:72
 msgid "Only Apps in Folders"
 msgstr "仅文件夹中的应用"
 
-#: src/prefs/applicationGroupingRows.js:107
+#: src/prefs/applicationGroupingRows.js:101
 msgid "Window Grouping"
 msgstr "窗口分组"
 
-#: src/prefs/applicationGroupingRows.js:109
+#: src/prefs/applicationGroupingRows.js:103
 msgid "Only When Full"
 msgstr "仅当占满时"
 
-#: src/prefs/applicationGroupingRows.js:110
+#: src/prefs/applicationGroupingRows.js:104
 #: src/integration/systemMenuControls/powerScreen.js:293
 msgid "Never"
 msgstr "从不"
 
-#: src/prefs/applicationGroupingRows.js:112
+#: src/prefs/applicationGroupingRows.js:106
 msgid "Always"
 msgstr "始终"
 
-#: src/prefs/applicationGroupingRows.js:115
+#: src/prefs/applicationGroupingRows.js:109
 msgid "Combine Windows"
 msgstr "合并窗口"
 
-#: src/prefs/applicationGroupingRows.js:120
+#: src/prefs/applicationGroupingRows.js:114
 msgid "Choose when windows share one application icon"
 msgstr "选择窗口在何时共用一个应用图标"
 
-#: src/prefs/applicationGroupingRows.js:124
+#: src/prefs/applicationGroupingRows.js:118
 msgid "Window Labels"
 msgstr "窗口标签"
 
-#: src/prefs/applicationGroupingRows.js:126
+#: src/prefs/applicationGroupingRows.js:120
 msgid "Label Options"
 msgstr "标签选项"
 
-#: src/prefs/applicationGroupingRows.js:127
+#: src/prefs/applicationGroupingRows.js:121
 msgid "Customize the titles shown beside individual windows"
 msgstr "自定义单个窗口旁显示的标题"
 
@@ -745,7 +735,8 @@ msgid "Advanced Sizing"
 msgstr "高级尺寸"
 
 #: src/prefs/applicationIconsGroup.js:66 src/prefs/defaultPanelIconSizing.js:40
-#: src/prefs/applicationFoldersDialog.js:555 src/prefs/trayOverflowDialog.js:43
+#: src/prefs/applicationFoldersDialog.js:536
+#: src/prefs/trayOverflowOptionRows.js:19
 msgid "Icon Size"
 msgstr "图标尺寸"
 
@@ -823,7 +814,7 @@ msgid "Colors"
 msgstr "颜色"
 
 #: src/prefs/applicationIconsGroup.js:210
-#: src/prefs/applicationFoldersDialog.js:451 src/prefs/styleSelectorRow.js:100
+#: src/prefs/applicationFoldersDialog.js:431 src/prefs/styleSelectorRow.js:100
 #: src/prefs/styleSelectorRow.js:154
 msgid "Style"
 msgstr "样式"
@@ -916,8 +907,8 @@ msgid "Match Icon"
 msgstr "匹配图标"
 
 #: src/prefs/applicationIconsGroup.js:279 src/prefs/iconStatusRows.js:47
-#: src/prefs/iconStatusRows.js:56 src/prefs/panelItemOptionRows.js:51
-#: src/prefs/preferencesWidgets.js:297 src/prefs/appGridGroup.js:66
+#: src/prefs/iconStatusRows.js:56 src/prefs/panelItemOptionRows.js:52
+#: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:66
 #: src/prefs/stylesPage.js:68
 msgid "Custom"
 msgstr "自定义"
@@ -950,7 +941,7 @@ msgstr "溢出样式"
 msgid "Application List"
 msgstr "应用程序列表"
 
-#: src/prefs/applicationIconsGroup.js:365 src/prefs/windowSwitchingGroup.js:145
+#: src/prefs/applicationIconsGroup.js:365 src/prefs/windowSwitchingGroup.js:147
 msgid "Isolate Workspaces"
 msgstr "按工作区隔离"
 
@@ -958,7 +949,7 @@ msgstr "按工作区隔离"
 msgid "Show running applications from the current workspace only"
 msgstr "仅展示当前工作区中正在运行的应用"
 
-#: src/prefs/applicationIconsGroup.js:371 src/prefs/windowSwitchingGroup.js:151
+#: src/prefs/applicationIconsGroup.js:371 src/prefs/windowSwitchingGroup.js:153
 msgid "Isolate Monitors"
 msgstr "按显示器隔离"
 
@@ -995,7 +986,7 @@ msgid "Show running applications only in the Dock for their monitor"
 msgstr "仅在应用所在的显示器 Dock 中显示正在运行的应用"
 
 #: src/prefs/applicationIconsGroup.js:477
-#: src/prefs/highlightSettingsGroup.js:53 src/prefs/panelItemOptionRows.js:385
+#: src/prefs/highlightSettingsGroup.js:53 src/prefs/panelItemOptionRows.js:407
 msgid "Needs the Full Width shape"
 msgstr "需要“全宽”形状"
 
@@ -1038,8 +1029,8 @@ msgid "Not used while Match Thickness to Icon Size is on"
 msgstr "“厚度匹配图标尺寸”开启时不使用"
 
 #: src/prefs/highlightSettingsGroup.js:84
-#: src/prefs/highlightSettingsGroup.js:229 src/prefs/folderMenuDialog.js:61
-#: src/prefs/systemMenuDialog.js:419 src/prefs/trayOverflowDialog.js:70
+#: src/prefs/highlightSettingsGroup.js:227 src/prefs/folderMenuOptionRows.js:37
+#: src/prefs/systemMenuOptionRows.js:403 src/prefs/trayOverflowOptionRows.js:46
 #: src/shared/builtinStyleSets.js:53 src/shared/builtinStyleSets.js:93
 msgid "Highlight"
 msgstr "高亮"
@@ -1083,93 +1074,89 @@ msgstr "将高亮范围限制在图标和运行指示器周围，而不是跟随
 msgid "Highlight Options"
 msgstr "高亮选项"
 
-#: src/prefs/highlightSettingsGroup.js:117
+#: src/prefs/highlightSettingsGroup.js:120
 msgid "Custom Highlight Thickness"
 msgstr "自定义高亮厚度"
 
-#: src/prefs/highlightSettingsGroup.js:118
+#: src/prefs/highlightSettingsGroup.js:121
 msgid ""
 "Keep the highlight a fixed size instead of following the panel thickness"
 msgstr "保持高亮为固定大小，而不跟随面板厚度"
 
-#: src/prefs/highlightSettingsGroup.js:119 src/prefs/iconStatusRows.js:53
+#: src/prefs/highlightSettingsGroup.js:122 src/prefs/iconStatusRows.js:53
 #: src/prefs/dockAppearanceGroup.js:102 src/prefs/panelAppearancePage.js:73
 msgid "Thickness"
 msgstr "粗细"
 
-#: src/prefs/highlightSettingsGroup.js:125
+#: src/prefs/highlightSettingsGroup.js:128
 msgid "Custom Highlight Length"
 msgstr "自定义高亮长度"
 
-#: src/prefs/highlightSettingsGroup.js:126
+#: src/prefs/highlightSettingsGroup.js:129
 msgid "Grow the highlight along the panel beyond the application icon"
 msgstr "沿面板将高亮延伸到应用图标之外"
 
-#: src/prefs/highlightSettingsGroup.js:127
+#: src/prefs/highlightSettingsGroup.js:130
 msgid "Length"
 msgstr "长度"
 
-#: src/prefs/highlightSettingsGroup.js:136
-#: src/prefs/highlightSettingsGroup.js:142
+#: src/prefs/highlightSettingsGroup.js:139
+#: src/prefs/highlightSettingsGroup.js:145
 msgid "Highlight Hovered Apps"
 msgstr "高亮悬停的应用"
 
-#: src/prefs/highlightSettingsGroup.js:137
-#: src/prefs/highlightSettingsGroup.js:143
+#: src/prefs/highlightSettingsGroup.js:140
+#: src/prefs/highlightSettingsGroup.js:146
 msgid "Highlight application icons under the pointer"
 msgstr "高亮指针下的应用程序图标"
 
-#: src/prefs/highlightSettingsGroup.js:148
+#: src/prefs/highlightSettingsGroup.js:151
 msgid "Hover Color"
 msgstr "悬停颜色"
 
-#: src/prefs/highlightSettingsGroup.js:149
+#: src/prefs/highlightSettingsGroup.js:152
 msgid "Pressed Color"
 msgstr "按下颜色"
 
-#: src/prefs/highlightSettingsGroup.js:155
+#: src/prefs/highlightSettingsGroup.js:158
 msgid "Hover Highlight Strength"
 msgstr "悬停高亮强度"
 
-#: src/prefs/highlightSettingsGroup.js:156
-#: src/prefs/highlightSettingsGroup.js:167
-#: src/prefs/highlightSettingsGroup.js:201
-#: src/prefs/highlightSettingsGroup.js:212
+#: src/prefs/highlightSettingsGroup.js:159
+#: src/prefs/highlightSettingsGroup.js:170
+#: src/prefs/highlightSettingsGroup.js:204
+#: src/prefs/highlightSettingsGroup.js:215
 msgid "100% is the normal highlight"
 msgstr "100% 为正常高亮"
 
-#: src/prefs/highlightSettingsGroup.js:166
+#: src/prefs/highlightSettingsGroup.js:169
 msgid "Pressed Highlight Strength"
 msgstr "按下高亮强度"
 
-#: src/prefs/highlightSettingsGroup.js:176
-#: src/prefs/highlightSettingsGroup.js:182
+#: src/prefs/highlightSettingsGroup.js:179
+#: src/prefs/highlightSettingsGroup.js:185
 msgid "Highlight the Focused App"
 msgstr "高亮焦点应用"
 
-#: src/prefs/highlightSettingsGroup.js:177
-#: src/prefs/highlightSettingsGroup.js:183
+#: src/prefs/highlightSettingsGroup.js:180
+#: src/prefs/highlightSettingsGroup.js:186
 msgid "Keep a highlight behind the application that owns the active window"
 msgstr "在拥有活动窗口的应用程序后面保持高亮"
 
-#: src/prefs/highlightSettingsGroup.js:189
+#: src/prefs/highlightSettingsGroup.js:192
 msgid "Use Icon Dominant Color"
 msgstr "使用图标主色"
 
-#: src/prefs/highlightSettingsGroup.js:194
+#: src/prefs/highlightSettingsGroup.js:197
 msgid "Focus Color"
 msgstr "焦点颜色"
 
-#: src/prefs/highlightSettingsGroup.js:200
-#: src/prefs/highlightSettingsGroup.js:211
+#: src/prefs/highlightSettingsGroup.js:203
+#: src/prefs/highlightSettingsGroup.js:214
 msgid "Focus Highlight Strength"
 msgstr "焦点高亮强度"
 
-#: src/prefs/highlightSettingsGroup.js:220
-msgid "Highlight Color"
-msgstr "高亮颜色"
-
-#: src/prefs/highlightSettingsGroup.js:246
+#: src/prefs/highlightSettingsGroup.js:245
 msgid "Not used while app labels are shown"
 msgstr "显示应用标签时不使用"
 
@@ -1198,7 +1185,7 @@ msgid "Scale the thickness with the icon size or choose it yourself"
 msgstr "按图标大小缩放厚度或自行选择"
 
 #: src/prefs/iconStatusRows.js:56 src/prefs/appGridGroup.js:65
-#: src/prefs/applicationFoldersDialog.js:545
+#: src/prefs/applicationFoldersDialog.js:526
 msgid "Automatic"
 msgstr "自动"
 
@@ -1304,7 +1291,7 @@ msgstr "边框颜色"
 msgid "Text Color"
 msgstr "文本颜色"
 
-#: src/prefs/iconStatusRows.js:160 src/prefs/panelItemOptionRows.js:214
+#: src/prefs/iconStatusRows.js:160 src/prefs/panelItemOptionRows.js:215
 msgid "Custom Font"
 msgstr "自定义字体"
 
@@ -1334,7 +1321,7 @@ msgid "GNOME Launch Zoom"
 msgstr "GNOME 启动缩放"
 
 #: src/prefs/applicationInteractionGroup.js:46
-#: src/prefs/windowAttentionDialog.js:113
+#: src/prefs/windowAttentionRows.js:79
 msgid "Bounce"
 msgstr "弹跳"
 
@@ -1375,12 +1362,12 @@ msgid "Zoom Out & Fade"
 msgstr "缩小并淡出"
 
 #: src/prefs/applicationInteractionGroup.js:86
-#: src/prefs/windowAttentionDialog.js:114
+#: src/prefs/windowAttentionRows.js:80
 msgid "Squeeze"
 msgstr "挤压"
 
 #: src/prefs/applicationInteractionGroup.js:90
-#: src/prefs/windowAttentionDialog.js:92
+#: src/prefs/windowAttentionRows.js:51
 msgid "Glow"
 msgstr "发光"
 
@@ -1397,7 +1384,7 @@ msgid "Swing"
 msgstr "摆动"
 
 #: src/prefs/applicationInteractionGroup.js:106
-#: src/prefs/windowAttentionDialog.js:115
+#: src/prefs/windowAttentionRows.js:81
 msgid "Shake"
 msgstr "抖动"
 
@@ -1575,11 +1562,11 @@ msgstr "显示工具提示"
 msgid "Choose what happens when hovering over an application icon"
 msgstr "选择悬停在应用图标上时执行的操作"
 
-#: src/prefs/applicationInteractionGroup.js:300
+#: src/prefs/applicationInteractionGroup.js:301
 msgid "Tooltip Style"
 msgstr "工具提示样式"
 
-#: src/prefs/applicationInteractionGroup.js:301
+#: src/prefs/applicationInteractionGroup.js:302
 msgid "The look of the tooltips of the icons and of the Start Menu"
 msgstr "图标和开始菜单的工具提示外观"
 
@@ -1935,12 +1922,12 @@ msgid "Only reveal a floating Dock when the pointer reaches its edge"
 msgstr "仅当指针到达浮动 Dock 边缘时展示"
 
 #: src/prefs/dockBehaviorGroup.js:65 src/prefs/panelModeGroup.js:165
-#: src/prefs/taskbarBehaviorGroup.js:140
+#: src/prefs/taskbarBehaviorGroup.js:141
 #: src/integration/systemMenuControls/shortcuts.js:302
 msgid "Overview"
 msgstr "概览"
 
-#: src/prefs/dockBehaviorGroup.js:68 src/prefs/taskbarBehaviorGroup.js:143
+#: src/prefs/dockBehaviorGroup.js:68 src/prefs/taskbarBehaviorGroup.js:144
 msgid "Show in Overview"
 msgstr "在概览中显示"
 
@@ -1948,7 +1935,7 @@ msgstr "在概览中显示"
 msgid "When off, the Dock slides to its screen edge while the Overview is open"
 msgstr "关闭时，概览打开期间 Dock 会滑入其所在的屏幕边缘"
 
-#: src/prefs/dockBehaviorGroup.js:74 src/prefs/taskbarBehaviorGroup.js:149
+#: src/prefs/dockBehaviorGroup.js:74 src/prefs/taskbarBehaviorGroup.js:150
 msgid "Show in Apps Grid"
 msgstr "在应用网格中显示"
 
@@ -1957,7 +1944,7 @@ msgid ""
 "When off, the Dock slides to its screen edge while the Apps Grid is open"
 msgstr "关闭时，应用网格打开期间 Dock 会滑入其所在的屏幕边缘"
 
-#: src/prefs/dockBehaviorGroup.js:79 src/prefs/taskbarBehaviorGroup.js:154
+#: src/prefs/dockBehaviorGroup.js:79 src/prefs/taskbarBehaviorGroup.js:155
 msgid "Monitors"
 msgstr "显示器"
 
@@ -1969,7 +1956,7 @@ msgstr "在所有显示器上展示 Dock"
 msgid "Show the Dock on every connected monitor"
 msgstr "在每个已连接的显示器上显示 Dock"
 
-#: src/prefs/barItems.js:145
+#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:391
 msgid "Text Editor"
 msgstr "文本编辑器"
 
@@ -2230,7 +2217,7 @@ msgid ""
 msgstr "面板的背景、透明度、模糊和边框，在“样式”页面中创建"
 
 #: src/prefs/panelAppearancePage.js:173
-#: src/prefs/applicationFoldersDialog.js:487 src/prefs/stylesPage.js:379
+#: src/prefs/applicationFoldersDialog.js:467 src/prefs/stylesPage.js:379
 msgid "Transparency"
 msgstr "透明度"
 
@@ -2315,22 +2302,22 @@ msgstr "水平"
 msgid "Middle"
 msgstr "中间"
 
-#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:395
+#: src/prefs/panelItemOrderRows.js:11 src/prefs/panelItemsPage.js:393
 #: src/prefs/dockItemsPage.js:124
 msgid "Left Items"
 msgstr "左侧项目"
 
-#: src/prefs/panelItemOrderRows.js:12 src/prefs/panelItemsPage.js:395
+#: src/prefs/panelItemOrderRows.js:12 src/prefs/panelItemsPage.js:393
 #: src/prefs/dockItemsPage.js:124
 msgid "Center Items"
 msgstr "居中项目"
 
-#: src/prefs/panelItemOrderRows.js:13 src/prefs/panelItemsPage.js:395
+#: src/prefs/panelItemOrderRows.js:13 src/prefs/panelItemsPage.js:393
 #: src/prefs/dockItemsPage.js:124
 msgid "Right Items"
 msgstr "右侧项目"
 
-#: src/prefs/panelItemsPage.js:70 src/prefs/systemMenuDialog.js:402
+#: src/prefs/panelItemsPage.js:70 src/prefs/systemMenuOptionRows.js:386
 msgid "Buttons"
 msgstr "按钮"
 
@@ -2362,17 +2349,17 @@ msgstr ""
 "为时钟、快捷设置和扩展指示器应用与应用程序图标相同的悬停高亮样式、大小和圆角"
 "半径"
 
-#: src/prefs/panelItemsPage.js:154 src/prefs/taskbarBehaviorGroup.js:195
-#: src/prefs/stylesPage.js:57 src/prefs/trayOverflowDialog.js:30
+#: src/prefs/panelItemsPage.js:154 src/prefs/taskbarBehaviorGroup.js:196
+#: src/prefs/stylesPage.js:57
 msgid "Tray Icon Arrow"
 msgstr "托盘图标箭头"
 
-#: src/prefs/panelItemsPage.js:155 src/prefs/panelItemsPage.js:383
-#: src/prefs/panelItemsPage.js:385
+#: src/prefs/panelItemsPage.js:155 src/prefs/panelItemsPage.js:381
+#: src/prefs/panelItemsPage.js:383
 msgid "Gather application tray icons behind a taskbar arrow"
 msgstr "将应用托盘图标收纳到任务栏箭头后"
 
-#: src/prefs/panelItemsPage.js:158 src/prefs/taskbarBehaviorGroup.js:171
+#: src/prefs/panelItemsPage.js:158 src/prefs/taskbarBehaviorGroup.js:172
 msgid "Focused Application"
 msgstr "焦点应用程序"
 
@@ -2380,9 +2367,8 @@ msgstr "焦点应用程序"
 msgid "Icon and name of the application in focus"
 msgstr "焦点应用程序的图标和名称"
 
-#: src/prefs/panelItemsPage.js:162 src/prefs/taskbarBehaviorGroup.js:191
-#: src/prefs/applicationFoldersDialog.js:125 src/prefs/folderMenuDialog.js:30
-#: src/shared/stylePlaces.js:246
+#: src/prefs/panelItemsPage.js:162 src/prefs/taskbarBehaviorGroup.js:192
+#: src/prefs/applicationFoldersDialog.js:92 src/shared/stylePlaces.js:246
 msgid "Folder Menu"
 msgstr "文件夹菜单"
 
@@ -2394,11 +2380,11 @@ msgstr "所选文件夹快捷方式"
 msgid "Modules"
 msgstr "模块"
 
-#: src/prefs/panelItemsPage.js:174 src/prefs/systemMenuDialog.js:270
+#: src/prefs/panelItemsPage.js:174 src/prefs/systemMenuOptionRows.js:246
 msgid "Application Volume Mixer"
 msgstr "应用音量混成器"
 
-#: src/prefs/panelItemsPage.js:175 src/prefs/systemMenuDialog.js:271
+#: src/prefs/panelItemsPage.js:175 src/prefs/systemMenuOptionRows.js:247
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "在快速设置中添加一个按应用区分的音量控制器"
 
@@ -2407,7 +2393,7 @@ msgid "Folder Menu Location"
 msgstr "文件夹菜单位置"
 
 #: src/prefs/panelItemsPage.js:194 src/prefs/startMenuPage.js:138
-#: src/prefs/systemMenuControlsGroups.js:189
+#: src/prefs/systemMenuControlsGroups.js:184
 msgid "Choose…"
 msgstr "选择…"
 
@@ -2415,223 +2401,222 @@ msgstr "选择…"
 msgid "No folder selected"
 msgstr "未选择文件夹"
 
-#: src/prefs/panelItemsPage.js:267 src/prefs/panelItemsPage.js:398
-#: src/prefs/taskbarBehaviorGroup.js:163
+#: src/prefs/panelItemsPage.js:265 src/prefs/panelItemsPage.js:396
+#: src/prefs/taskbarBehaviorGroup.js:164
 msgid "Left Box"
 msgstr "左侧框"
 
-#: src/prefs/panelItemsPage.js:268 src/prefs/panelItemsPage.js:274
-#: src/prefs/panelItemsPage.js:280
+#: src/prefs/panelItemsPage.js:266 src/prefs/panelItemsPage.js:272
+#: src/prefs/panelItemsPage.js:278
 msgid "Other GNOME Shell and extension items"
 msgstr "其他 GNOME Shell 与扩展项目"
 
-#: src/prefs/panelItemsPage.js:273 src/prefs/panelItemsPage.js:398
-#: src/prefs/taskbarBehaviorGroup.js:175
+#: src/prefs/panelItemsPage.js:271 src/prefs/panelItemsPage.js:396
+#: src/prefs/taskbarBehaviorGroup.js:176
 msgid "Center Box"
 msgstr "中间框"
 
-#: src/prefs/panelItemsPage.js:279 src/prefs/panelItemsPage.js:398
-#: src/prefs/taskbarBehaviorGroup.js:199
+#: src/prefs/panelItemsPage.js:277 src/prefs/panelItemsPage.js:396
+#: src/prefs/taskbarBehaviorGroup.js:200
 msgid "Right Box"
 msgstr "右侧框"
 
-#: src/prefs/panelItemsPage.js:293 src/prefs/startMenuPage.js:448
-#: src/prefs/taskbarBehaviorGroup.js:179
+#: src/prefs/panelItemsPage.js:291 src/prefs/startMenuPage.js:448
+#: src/prefs/taskbarBehaviorGroup.js:180
 msgid "Start Button"
 msgstr "开始按钮"
 
-#: src/prefs/panelItemsPage.js:294 src/prefs/dockItemsPage.js:62
+#: src/prefs/panelItemsPage.js:292 src/prefs/dockItemsPage.js:62
 msgid "Opens the Start menu or the GNOME app grid"
 msgstr "打开开始菜单或 GNOME 应用程序网格"
 
-#: src/prefs/panelItemsPage.js:301 src/prefs/taskbarBehaviorGroup.js:167
+#: src/prefs/panelItemsPage.js:299 src/prefs/taskbarBehaviorGroup.js:168
 msgid "Activities"
 msgstr "活动"
 
-#: src/prefs/panelItemsPage.js:302
+#: src/prefs/panelItemsPage.js:300
 msgid "GNOME workspace overview button"
 msgstr "GNOME 工作区概览按钮"
 
-#: src/prefs/panelItemsPage.js:314 src/prefs/dockItemsPage.js:68
+#: src/prefs/panelItemsPage.js:312 src/prefs/dockItemsPage.js:68
 msgid "Applications and Folders"
 msgstr "应用和文件夹"
 
-#: src/prefs/panelItemsPage.js:315 src/prefs/panelItemsPage.js:388
+#: src/prefs/panelItemsPage.js:313 src/prefs/panelItemsPage.js:386
 msgid "Taskbar applications"
 msgstr "任务栏应用"
 
-#: src/prefs/panelItemsPage.js:342 src/prefs/taskbarBehaviorGroup.js:203
-#: src/prefs/stylesPage.js:58 src/prefs/systemMenuDialog.js:242
-#: src/shared/stylePlaces.js:244
+#: src/prefs/panelItemsPage.js:340 src/prefs/taskbarBehaviorGroup.js:204
+#: src/prefs/stylesPage.js:58 src/shared/stylePlaces.js:244
 msgid "System Menu"
 msgstr "系统菜单"
 
-#: src/prefs/panelItemsPage.js:343
+#: src/prefs/panelItemsPage.js:341
 msgid "Quick Settings, volume, network, and power"
 msgstr "快速设置、音量、网络与电源"
 
-#: src/prefs/panelItemsPage.js:350 src/prefs/taskbarBehaviorGroup.js:207
+#: src/prefs/panelItemsPage.js:348 src/prefs/taskbarBehaviorGroup.js:208
 msgid "Clock"
 msgstr "时钟"
 
-#: src/prefs/panelItemsPage.js:357 src/prefs/taskbarBehaviorGroup.js:211
-#: src/shared/stylePlaces.js:308
+#: src/prefs/panelItemsPage.js:355 src/prefs/taskbarBehaviorGroup.js:212
+#: src/shared/stylePlaces.js:309
 msgid "Show Desktop Button"
 msgstr "显示桌面按钮"
 
-#: src/prefs/panelItemsPage.js:358
+#: src/prefs/panelItemsPage.js:356
 msgid "Minimize or restore all windows"
 msgstr "最小化或恢复所有窗口"
 
-#: src/prefs/panelItemsPage.js:376
+#: src/prefs/panelItemsPage.js:374
 msgid ""
 "Space between taskbar buttons. Auto uses Just Perfection’s value when it is "
 "configured, otherwise 3 px"
 msgstr ""
 "任务栏按钮之间的间距。自动在配置了 Just Perfection 时使用其值，否则为 3 px"
 
-#: src/prefs/panelItemsPage.js:377
+#: src/prefs/panelItemsPage.js:375
 msgid ""
 "Space between panel buttons. Auto uses Just Perfection’s value when it is "
 "configured, otherwise 3 px"
 msgstr ""
 "面板按钮之间的间距。自动在配置了 Just Perfection 时使用其值，否则为 3 px"
 
-#: src/prefs/panelItemsPage.js:380
+#: src/prefs/panelItemsPage.js:378
 msgid "Rounding of the clock, Quick Settings and other taskbar item highlights"
 msgstr "时钟、快捷设置和其他任务栏项目高亮的圆角"
 
-#: src/prefs/panelItemsPage.js:381
+#: src/prefs/panelItemsPage.js:379
 msgid "Rounding of the clock, Quick Settings and other panel item highlights"
 msgstr "时钟、快捷设置和其他面板项目高亮的圆角"
 
-#: src/prefs/panelItemsPage.js:383 src/prefs/panelItemsPage.js:386
+#: src/prefs/panelItemsPage.js:381 src/prefs/panelItemsPage.js:384
 msgid "Gather application tray icons behind a panel arrow"
 msgstr "将应用程序托盘图标收纳到面板箭头后面"
 
-#: src/prefs/panelItemsPage.js:388
+#: src/prefs/panelItemsPage.js:386
 msgid "Panel applications"
 msgstr "面板应用程序"
 
-#: src/prefs/panelItemsPage.js:394 src/prefs/dockItemsPage.js:123
+#: src/prefs/panelItemsPage.js:392 src/prefs/dockItemsPage.js:123
 msgid "Top Items"
 msgstr "顶部项目"
 
-#: src/prefs/panelItemsPage.js:394 src/prefs/dockItemsPage.js:123
+#: src/prefs/panelItemsPage.js:392 src/prefs/dockItemsPage.js:123
 msgid "Middle Items"
 msgstr "中间项目"
 
-#: src/prefs/panelItemsPage.js:394 src/prefs/dockItemsPage.js:123
+#: src/prefs/panelItemsPage.js:392 src/prefs/dockItemsPage.js:123
 msgid "Bottom Items"
 msgstr "底部项目"
 
-#: src/prefs/panelItemsPage.js:397
+#: src/prefs/panelItemsPage.js:395
 msgid "Top Box"
 msgstr "顶部框"
 
-#: src/prefs/panelItemsPage.js:397
+#: src/prefs/panelItemsPage.js:395
 msgid "Middle Box"
 msgstr "中间框"
 
-#: src/prefs/panelItemsPage.js:397
+#: src/prefs/panelItemsPage.js:395
 msgid "Bottom Box"
 msgstr "底部框"
 
-#: src/prefs/panelItemsPage.js:634 src/prefs/panelItemOptionRows.js:393
+#: src/prefs/panelItemsPage.js:632 src/prefs/panelItemOptionRows.js:415
 msgid "Needs the top or bottom position"
 msgstr "需要顶部或底部位置"
 
-#: src/prefs/panelItemOptionRows.js:29
+#: src/prefs/panelItemOptionRows.js:30
 msgid "This GNOME setting also changes the clock on the lock screen"
 msgstr "此 GNOME 设置也会更改锁屏上的时钟"
 
-#: src/prefs/panelItemOptionRows.js:31
+#: src/prefs/panelItemOptionRows.js:32
 msgid "Show Date"
 msgstr "显示日期"
 
-#: src/prefs/panelItemOptionRows.js:32
+#: src/prefs/panelItemOptionRows.js:33
 msgid "Show Weekday"
 msgstr "显示星期"
 
-#: src/prefs/panelItemOptionRows.js:33
+#: src/prefs/panelItemOptionRows.js:34
 msgid "Show Seconds"
 msgstr "显示秒数"
 
-#: src/prefs/panelItemOptionRows.js:38
+#: src/prefs/panelItemOptionRows.js:39
 msgid "Time Format"
 msgstr "时间格式"
 
-#: src/prefs/panelItemOptionRows.js:40
+#: src/prefs/panelItemOptionRows.js:41
 msgid "24-hour"
 msgstr "24 小时制"
 
-#: src/prefs/panelItemOptionRows.js:41
+#: src/prefs/panelItemOptionRows.js:42
 msgid "12-hour"
 msgstr "12 小时制"
 
-#: src/prefs/panelItemOptionRows.js:47
+#: src/prefs/panelItemOptionRows.js:48
 msgid "Clock Style"
 msgstr "时钟样式"
 
-#: src/prefs/panelItemOptionRows.js:49 src/prefs/startIconChooser.js:80
+#: src/prefs/panelItemOptionRows.js:50 src/prefs/startIconChooser.js:80
 #: src/prefs/startIconChooser.js:203
 msgid "GNOME"
 msgstr "GNOME"
 
-#: src/prefs/panelItemOptionRows.js:50
+#: src/prefs/panelItemOptionRows.js:51
 msgid "Windows"
 msgstr "Windows"
 
-#: src/prefs/panelItemOptionRows.js:60
+#: src/prefs/panelItemOptionRows.js:61
 msgid ""
 "Windows uses a lighter font and stacks the time above the date or weekday "
 "when the taskbar has room"
 msgstr ""
 "Windows 样式使用较细的字体，并在任务栏空间足够时将时间显示在日期或星期上方"
 
-#: src/prefs/panelItemOptionRows.js:61
+#: src/prefs/panelItemOptionRows.js:62
 msgid ""
 "Windows uses a lighter font and stacks the time above the date or weekday "
 "when the panel has room"
 msgstr "当面板有空间时，Windows 使用较细的字体，并将时间放在日期或星期上方"
 
-#: src/prefs/panelItemOptionRows.js:65
+#: src/prefs/panelItemOptionRows.js:66
 msgid "Date Order"
 msgstr "日期顺序"
 
-#: src/prefs/panelItemOptionRows.js:67
+#: src/prefs/panelItemOptionRows.js:68
 msgid "DD/MM/YYYY"
 msgstr "日/月/年"
 
-#: src/prefs/panelItemOptionRows.js:68
+#: src/prefs/panelItemOptionRows.js:69
 msgid "MM/DD/YYYY"
 msgstr "月/日/年"
 
-#: src/prefs/panelItemOptionRows.js:69
+#: src/prefs/panelItemOptionRows.js:70
 msgid "YYYY/MM/DD"
 msgstr "年/月/日"
 
-#: src/prefs/panelItemOptionRows.js:72
+#: src/prefs/panelItemOptionRows.js:73
 msgid "Order of the day, month and year in the Windows-style clock"
 msgstr "Windows 样式时钟中日、月、年的排列顺序"
 
-#: src/prefs/panelItemOptionRows.js:113
+#: src/prefs/panelItemOptionRows.js:114
 msgid "Custom Pattern"
 msgstr "自定义格式"
 
-#: src/prefs/panelItemOptionRows.js:117
+#: src/prefs/panelItemOptionRows.js:118
 msgid "Press Enter or the apply button to use the pattern"
 msgstr "按 Enter 键或“应用”按钮以使用此格式"
 
-#: src/prefs/panelItemOptionRows.js:121
+#: src/prefs/panelItemOptionRows.js:122
 msgid "Text Alignment"
 msgstr "文本对齐方式"
 
-#: src/prefs/panelItemOptionRows.js:128
+#: src/prefs/panelItemOptionRows.js:129
 msgid "How the lines of the custom clock line up"
 msgstr "自定义时钟各行的对齐方式"
 
-#: src/prefs/panelItemOptionRows.js:141
+#: src/prefs/panelItemOptionRows.js:142
 msgid ""
 "GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and "
 "\\t for a tab; spaces are kept."
@@ -2639,211 +2624,216 @@ msgstr ""
 "GLib 日期代码，例如 %H:%M\\n%d.%m.%Y。输入 \\n 换行，输入 \\t 插入制表符；空"
 "格会保留。"
 
-#: src/prefs/panelItemOptionRows.js:150 src/prefs/panelItemOptionRows.js:159
+#: src/prefs/panelItemOptionRows.js:151 src/prefs/panelItemOptionRows.js:160
 msgid "Preview"
 msgstr "预览"
 
-#: src/prefs/panelItemOptionRows.js:180
+#: src/prefs/panelItemOptionRows.js:181
 msgid "Invalid pattern"
 msgstr "格式无效"
 
-#: src/prefs/panelItemOptionRows.js:217
+#: src/prefs/panelItemOptionRows.js:218
 msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr "任务栏时钟的字体、样式和大小。关闭时使用主题字体。"
 
-#: src/prefs/panelItemOptionRows.js:247
+#: src/prefs/panelItemOptionRows.js:252 src/prefs/preferencesDialogs.js:216
+msgid "Reset to Defaults"
+msgstr "恢复默认设置"
+
+#: src/prefs/panelItemOptionRows.js:269
 msgid "Calendar Menu Style"
 msgstr "日历菜单样式"
 
-#: src/prefs/panelItemOptionRows.js:248
+#: src/prefs/panelItemOptionRows.js:270
 msgid ""
 "Background, border and blur of the calendar menu, and the widgets and "
 "notifications inside it"
 msgstr "日历菜单及其中小部件和通知的背景、边框和模糊"
 
-#: src/prefs/panelItemOptionRows.js:253
+#: src/prefs/panelItemOptionRows.js:275
 #: src/integration/systemMenuControls/keyboard.js:154
 msgid "Menu"
 msgstr "菜单键"
 
-#: src/prefs/panelItemOptionRows.js:254
+#: src/prefs/panelItemOptionRows.js:276
 msgid "Background, border and blur of the calendar menu"
 msgstr "日历菜单的背景、边框和模糊"
 
-#: src/prefs/panelItemOptionRows.js:257
+#: src/prefs/panelItemOptionRows.js:279
 msgid "Widgets"
 msgstr "小部件"
 
-#: src/prefs/panelItemOptionRows.js:257
+#: src/prefs/panelItemOptionRows.js:279
 msgid "The date, calendar, events, world clocks and weather"
 msgstr "日期、日历、事件、世界时钟和天气"
 
-#: src/prefs/panelItemOptionRows.js:258
+#: src/prefs/panelItemOptionRows.js:280
 msgid "Widget Highlight"
 msgstr "小部件高亮"
 
-#: src/prefs/panelItemOptionRows.js:258
+#: src/prefs/panelItemOptionRows.js:280
 msgid "Hovered and pressed widgets, and the selected day"
 msgstr "悬停和按下的小部件，以及选中的日期"
 
-#: src/prefs/panelItemOptionRows.js:259 src/prefs/featuresSection.js:52
+#: src/prefs/panelItemOptionRows.js:281 src/prefs/featuresSection.js:51
+#: src/prefs/featuresSection.js:64
 #: src/integration/systemMenuControls/shortcuts.js:21
 #: src/prefs/clockMenuLayoutGroup.js:56
 msgid "Notifications"
 msgstr "通知"
 
-#: src/prefs/panelItemOptionRows.js:259
+#: src/prefs/panelItemOptionRows.js:281
 msgid "The notifications and the button that clears them"
 msgstr "通知以及清除通知的按钮"
 
-#: src/prefs/panelItemOptionRows.js:260
+#: src/prefs/panelItemOptionRows.js:282
 msgid "Notification Highlight"
 msgstr "通知高亮"
 
-#: src/prefs/panelItemOptionRows.js:260
+#: src/prefs/panelItemOptionRows.js:282
 msgid "Hovered and pressed notifications"
 msgstr "悬停和按下的通知"
 
-#: src/prefs/panelItemOptionRows.js:265 src/shared/stylePlaces.js:224
+#: src/prefs/panelItemOptionRows.js:287 src/shared/stylePlaces.js:224
 msgid "Clock Highlight"
 msgstr "时钟高亮"
 
-#: src/prefs/panelItemOptionRows.js:266
+#: src/prefs/panelItemOptionRows.js:288
 msgid "Hover and focus highlight of the clock"
 msgstr "时钟的悬停和焦点高亮"
 
-#: src/prefs/panelItemOptionRows.js:273
+#: src/prefs/panelItemOptionRows.js:295
 msgid "Calendar Menu Layout"
 msgstr "日历菜单布局"
 
-#: src/prefs/panelItemOptionRows.js:274 src/prefs/clockMenuLayoutGroup.js:52
+#: src/prefs/panelItemOptionRows.js:296 src/prefs/clockMenuLayoutGroup.js:52
 msgid ""
 "Hide or reorder the parts of the clock menu. Parts that are not set up in "
 "GNOME stay hidden."
 msgstr ""
 "隐藏时钟菜单的各个部分或调整其顺序。未在 GNOME 中设置的部分会保持隐藏。"
 
-#: src/prefs/panelItemOptionRows.js:292
+#: src/prefs/panelItemOptionRows.js:314
 msgid "Label Text"
 msgstr "标签文本"
 
-#: src/prefs/panelItemOptionRows.js:294
+#: src/prefs/panelItemOptionRows.js:316
 msgid "Application Name"
 msgstr "应用程序名称"
 
-#: src/prefs/panelItemOptionRows.js:295
+#: src/prefs/panelItemOptionRows.js:317
 msgid "Window Title"
 msgstr "窗口标题"
 
-#: src/prefs/panelItemOptionRows.js:296
+#: src/prefs/panelItemOptionRows.js:318
 msgid "Application Name and Window Title"
 msgstr "应用程序名称和窗口标题"
 
-#: src/prefs/panelItemOptionRows.js:299
+#: src/prefs/panelItemOptionRows.js:321
 msgid "Choose what the focused application shows"
 msgstr "选择焦点应用显示的内容"
 
-#: src/prefs/panelItemOptionRows.js:303
+#: src/prefs/panelItemOptionRows.js:325
 msgid "Maximum Width"
 msgstr "最大宽度"
 
-#: src/prefs/panelItemOptionRows.js:309
+#: src/prefs/panelItemOptionRows.js:331
 msgid "Longer labels are shortened with an ellipsis"
 msgstr "较长的标签将以省略号缩短"
 
-#: src/prefs/panelItemOptionRows.js:316
+#: src/prefs/panelItemOptionRows.js:338
 msgid "Cancel When a Window Is Restored"
 msgstr "恢复窗口时取消"
 
-#: src/prefs/panelItemOptionRows.js:317
+#: src/prefs/panelItemOptionRows.js:339
 msgid "The next click hides visible windows instead of restoring the others"
 msgstr "下一次单击将隐藏可见窗口，而不是恢复其他窗口"
 
-#: src/prefs/panelItemOptionRows.js:322
+#: src/prefs/panelItemOptionRows.js:344
 msgid "Button Width"
 msgstr "按钮宽度"
 
-#: src/prefs/panelItemOptionRows.js:327
+#: src/prefs/panelItemOptionRows.js:349
 msgid "Width in pixels; height is used when the taskbar or Dock is vertical"
 msgstr "宽度（像素）；任务栏或 Dock 垂直时使用高度"
 
-#: src/prefs/panelItemOptionRows.js:328
+#: src/prefs/panelItemOptionRows.js:350
 msgid "Width in pixels; height is used when the panel or Dock is vertical"
 msgstr "宽度（像素）；当面板或 Dock 垂直时使用高度"
 
-#: src/prefs/panelItemOptionRows.js:333
+#: src/prefs/panelItemOptionRows.js:355
 msgid "Invisible Button"
 msgstr "隐形按钮"
 
-#: src/prefs/panelItemOptionRows.js:334
+#: src/prefs/panelItemOptionRows.js:356
 msgid ""
 "Leave the button undrawn while it stays clickable and still highlights on "
 "hover"
 msgstr "不绘制按钮，但仍可点击，并且在悬停时依然高亮"
 
-#: src/prefs/panelItemOptionRows.js:339
+#: src/prefs/panelItemOptionRows.js:361
 msgid "Custom Separator Color"
 msgstr "自定义分隔线颜色"
 
-#: src/prefs/panelItemOptionRows.js:340
+#: src/prefs/panelItemOptionRows.js:362
 msgid "Use a chosen color for the Show Desktop separator"
 msgstr "为显示桌面分隔线使用所选颜色"
 
-#: src/prefs/panelItemOptionRows.js:345
+#: src/prefs/panelItemOptionRows.js:367
 msgid "Separator Color"
 msgstr "分隔线颜色"
 
-#: src/prefs/panelItemOptionRows.js:350
+#: src/prefs/panelItemOptionRows.js:372
 msgid "Peek"
 msgstr "窥视"
 
-#: src/prefs/panelItemOptionRows.js:351
+#: src/prefs/panelItemOptionRows.js:373
 msgid "Show the desktop while the pointer rests on the button"
 msgstr "指针停留在按钮上时显示桌面"
 
-#: src/prefs/panelItemOptionRows.js:356
+#: src/prefs/panelItemOptionRows.js:378
 msgid "Peek Delay"
 msgstr "窥视延迟"
 
-#: src/prefs/panelItemOptionRows.js:362
+#: src/prefs/panelItemOptionRows.js:384
 msgid "Delay in milliseconds before windows move aside"
 msgstr "窗口移开前的延迟（毫秒）"
 
-#: src/prefs/panelItemOptionRows.js:365
+#: src/prefs/panelItemOptionRows.js:387
 msgid "Separator Style"
 msgstr "分隔线样式"
 
-#: src/prefs/panelItemOptionRows.js:367
+#: src/prefs/panelItemOptionRows.js:389
 msgid "Its background color draws the Show Desktop separator"
 msgstr "其背景色用于绘制“显示桌面”分隔线"
 
-#: src/prefs/panelItemOptionRows.js:382
+#: src/prefs/panelItemOptionRows.js:404
 msgid "Not used with the Fit to Contents shape"
 msgstr "“适应内容”形状下不使用"
 
-#: src/prefs/panelItemOptionRows.js:384 src/prefs/panelItemOptionRows.js:398
+#: src/prefs/panelItemOptionRows.js:406 src/prefs/panelItemOptionRows.js:420
 msgid "Needs Location set to Panel"
 msgstr "需要将位置设为“面板”"
 
-#: src/prefs/panelItemOptionRows.js:394
+#: src/prefs/panelItemOptionRows.js:416
 msgid "Needs Show Running Windows"
 msgstr "需要“显示运行窗口”"
 
-#: src/prefs/panelItemOptionRows.js:403 src/prefs/startMenuPage.js:95
+#: src/prefs/panelItemOptionRows.js:425 src/prefs/startMenuPage.js:95
 msgid "Follow Application Alignment"
 msgstr "跟随应用对齐方式"
 
-#: src/prefs/panelItemOptionRows.js:404
+#: src/prefs/panelItemOptionRows.js:426
 msgid ""
 "Move the Start button with the application icons; turn off to choose its "
 "position"
 msgstr "随应用程序图标移动开始按钮；关闭后可选择其位置"
 
-#: src/prefs/panelItemOptionRows.js:409 src/prefs/startMenuPreview.js:294
+#: src/prefs/panelItemOptionRows.js:431 src/prefs/startMenuPreview.js:294
 msgid "Eleven Start Menu"
 msgstr "Eleven 开始菜单"
 
-#: src/prefs/panelItemOptionRows.js:410
+#: src/prefs/panelItemOptionRows.js:432
 msgid "Replace the GNOME app grid with an Eleven-style menu"
 msgstr "用 11 风格菜单替换 GNOME 应用网格"
 
@@ -2865,7 +2855,7 @@ msgstr "模式"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:293
+#: src/shared/stylePlaces.js:294
 msgid "Taskbar"
 msgstr "任务栏"
 
@@ -2876,7 +2866,7 @@ msgstr "在任务栏中显示应用"
 #: src/prefs/panelModeGroup.js:105 src/prefs/startMenuPage.js:86
 #: src/prefs/panelSubpages.js:18
 #: src/integration/systemMenuControls/simpleTaskbar.js:23
-#: src/shared/builtinStyleSets.js:52 src/shared/stylePlaces.js:296
+#: src/shared/builtinStyleSets.js:52 src/shared/stylePlaces.js:297
 msgid "Dock"
 msgstr "Dock"
 
@@ -3024,7 +3014,6 @@ msgstr "取消"
 
 #: src/prefs/preferencesDialogs.js:35 src/prefs/preferencesDialogs.js:91
 #: src/prefs/preferencesDialogs.js:243
-#: src/prefs/applicationFoldersDialog.js:695
 msgid "Reset"
 msgstr "重置"
 
@@ -3183,11 +3172,6 @@ msgstr "重置任务栏深色主题和 Dock 浅色主题的颜色和样式"
 msgid "Reset the themes of the taskbar and the Dock?"
 msgstr "重置任务栏和 Dock 的主题？"
 
-#: src/prefs/preferencesDialogs.js:216 src/prefs/preferencesWidgets.js:28
-#: src/prefs/applicationFoldersDialog.js:702
-msgid "Reset to Defaults"
-msgstr "恢复默认设置"
-
 #: src/prefs/preferencesDialogs.js:268
 msgid "Set Custom Shortcut"
 msgstr "设置自定义快捷键"
@@ -3278,23 +3262,19 @@ msgstr "导入配置文件"
 msgid "Profile imported."
 msgstr "配置文件已导入。"
 
-#: src/prefs/preferencesWidgets.js:35
-msgid "Close"
-msgstr "关闭"
-
-#: src/prefs/preferencesWidgets.js:403
+#: src/prefs/preferencesWidgets.js:266
 msgid "Item Position"
 msgstr "项目位置"
 
-#: src/prefs/preferencesWidgets.js:411 src/prefs/preferencesWidgets.js:731
+#: src/prefs/preferencesWidgets.js:274 src/prefs/preferencesWidgets.js:590
 msgid "Visible"
 msgstr "可见"
 
-#: src/prefs/preferencesWidgets.js:451 src/prefs/preferencesWidgets.js:694
+#: src/prefs/preferencesWidgets.js:314 src/prefs/preferencesWidgets.js:553
 msgid "Move Up"
 msgstr "上移"
 
-#: src/prefs/preferencesWidgets.js:452 src/prefs/preferencesWidgets.js:698
+#: src/prefs/preferencesWidgets.js:315 src/prefs/preferencesWidgets.js:557
 msgid "Move Down"
 msgstr "下移"
 
@@ -3346,7 +3326,7 @@ msgid ""
 "Space between the Start button and the panel edge when it sits at either end"
 msgstr "开始按钮位于两端时与面板边缘之间的间距"
 
-#: src/prefs/startMenuPage.js:131 src/prefs/systemMenuControlsGroups.js:197
+#: src/prefs/startMenuPage.js:131 src/prefs/systemMenuControlsGroups.js:192
 msgid "Icon"
 msgstr "图标"
 
@@ -3698,242 +3678,242 @@ msgstr "使用快捷键随处搜索"
 msgid "Picture of Spotlight Search"
 msgstr "Spotlight 搜索的图片"
 
-#: src/prefs/taskbarBehaviorGroup.js:38
+#: src/prefs/taskbarBehaviorGroup.js:39
 msgid "Stop Windows at Taskbar"
 msgstr "在任务栏处阻挡窗口"
 
-#: src/prefs/taskbarBehaviorGroup.js:38
+#: src/prefs/taskbarBehaviorGroup.js:39
 msgid "Stop Windows at Panel"
 msgstr "在面板处阻挡窗口"
 
-#: src/prefs/taskbarBehaviorGroup.js:40
+#: src/prefs/taskbarBehaviorGroup.js:41
 msgid "Dragged windows stop at the taskbar’s edge instead of sliding behind it"
 msgstr "拖动的窗口停在任务栏边缘，而不是滑到其后面"
 
-#: src/prefs/taskbarBehaviorGroup.js:41
+#: src/prefs/taskbarBehaviorGroup.js:42
 msgid "Dragged windows stop at the panel’s edge instead of sliding behind it"
 msgstr "拖动的窗口停在面板边缘，而不是滑到其后面"
 
-#: src/prefs/taskbarBehaviorGroup.js:45
+#: src/prefs/taskbarBehaviorGroup.js:46
 msgid "Choose when the taskbar hides and how it is revealed"
 msgstr "选择任务栏何时隐藏以及如何显示"
 
-#: src/prefs/taskbarBehaviorGroup.js:45
+#: src/prefs/taskbarBehaviorGroup.js:46
 msgid "Choose when the panel hides and how it is revealed"
 msgstr "选择面板何时隐藏以及如何显示"
 
-#: src/prefs/taskbarBehaviorGroup.js:47
+#: src/prefs/taskbarBehaviorGroup.js:48
 msgid ""
 "Keep the taskbar visible, hide it until the pointer reaches its edge, or "
 "hide it while a window overlaps it"
 msgstr "保持任务栏可见、在指针到达其边缘前隐藏，或在窗口与其重叠时隐藏"
 
-#: src/prefs/taskbarBehaviorGroup.js:48
+#: src/prefs/taskbarBehaviorGroup.js:49
 msgid ""
 "Keep the panel visible, hide it until the pointer reaches its edge, or hide "
 "it while a window overlaps it"
 msgstr "保持面板可见、在指针到达其边缘前隐藏，或在窗口与其重叠时隐藏"
 
-#: src/prefs/taskbarBehaviorGroup.js:50
+#: src/prefs/taskbarBehaviorGroup.js:51
 msgid "Choose which windows make the taskbar hide"
 msgstr "选择哪些窗口会使任务栏隐藏"
 
-#: src/prefs/taskbarBehaviorGroup.js:50
+#: src/prefs/taskbarBehaviorGroup.js:51
 msgid "Choose which windows make the panel hide"
 msgstr "选择哪些窗口会使面板隐藏"
 
-#: src/prefs/taskbarBehaviorGroup.js:51
+#: src/prefs/taskbarBehaviorGroup.js:52
 msgid "Let the pointer reveal the hidden taskbar at its screen edge"
 msgstr "当指针到达屏幕边缘时显示隐藏的任务栏"
 
-#: src/prefs/taskbarBehaviorGroup.js:51
+#: src/prefs/taskbarBehaviorGroup.js:52
 msgid "Let the pointer reveal the hidden panel at its screen edge"
 msgstr "让指针在屏幕边缘显示隐藏的面板"
 
-#: src/prefs/taskbarBehaviorGroup.js:53
+#: src/prefs/taskbarBehaviorGroup.js:54
 msgid "Choose how quickly the pointer brings the taskbar back"
 msgstr "选择指针让任务栏重新出现的速度"
 
-#: src/prefs/taskbarBehaviorGroup.js:53
+#: src/prefs/taskbarBehaviorGroup.js:54
 msgid "Choose how quickly the pointer brings the panel back"
 msgstr "选择指针多快将面板唤回"
 
-#: src/prefs/taskbarBehaviorGroup.js:54
+#: src/prefs/taskbarBehaviorGroup.js:55
 msgid "Choose when the taskbar appears at the screen edge"
 msgstr "选择任务栏何时在屏幕边缘出现"
 
-#: src/prefs/taskbarBehaviorGroup.js:54
+#: src/prefs/taskbarBehaviorGroup.js:55
 msgid "Choose when the panel appears at the screen edge"
 msgstr "选择面板何时出现在屏幕边缘"
 
-#: src/prefs/taskbarBehaviorGroup.js:55
+#: src/prefs/taskbarBehaviorGroup.js:56
 msgid "Choose how soon the taskbar hides again"
 msgstr "选择任务栏多快重新隐藏"
 
-#: src/prefs/taskbarBehaviorGroup.js:55
+#: src/prefs/taskbarBehaviorGroup.js:56
 msgid "Choose how soon the panel hides again"
 msgstr "选择面板多久后再次隐藏"
 
-#: src/prefs/taskbarBehaviorGroup.js:56
+#: src/prefs/taskbarBehaviorGroup.js:57
 msgid "How long the taskbar waits after the pointer leaves, in milliseconds"
 msgstr "指针离开后任务栏等待的时长（毫秒）"
 
-#: src/prefs/taskbarBehaviorGroup.js:56
+#: src/prefs/taskbarBehaviorGroup.js:57
 msgid "How long the panel waits after the pointer leaves, in milliseconds"
 msgstr "指针离开后面板等待的时间（毫秒）"
 
-#: src/prefs/taskbarBehaviorGroup.js:60
+#: src/prefs/taskbarBehaviorGroup.js:61
 msgid "Limit Reveal to Taskbar Edge"
 msgstr "限制在任务栏边缘触发显示"
 
-#: src/prefs/taskbarBehaviorGroup.js:60
+#: src/prefs/taskbarBehaviorGroup.js:61
 msgid "Limit Reveal to Panel Edge"
 msgstr "仅在面板边缘显示"
 
-#: src/prefs/taskbarBehaviorGroup.js:62
+#: src/prefs/taskbarBehaviorGroup.js:63
 msgid ""
 "Only reveal a dynamic or floating taskbar when the pointer reaches its edge"
 msgstr "仅当指针到达动态或浮动任务栏的边缘时才显示任务栏"
 
-#: src/prefs/taskbarBehaviorGroup.js:63
+#: src/prefs/taskbarBehaviorGroup.js:64
 msgid ""
 "Only reveal a dynamic or floating panel when the pointer reaches its edge"
 msgstr "仅当指针到达边缘时显示动态或悬浮面板"
 
-#: src/prefs/taskbarBehaviorGroup.js:74
+#: src/prefs/taskbarBehaviorGroup.js:75
 msgid "Menus and Notifications"
 msgstr "菜单和通知"
 
-#: src/prefs/taskbarBehaviorGroup.js:77
+#: src/prefs/taskbarBehaviorGroup.js:78
 msgid "Menus Require Click"
 msgstr "菜单需要点击"
 
-#: src/prefs/taskbarBehaviorGroup.js:79
+#: src/prefs/taskbarBehaviorGroup.js:80
 msgid "Switch between clock, system, and tray menus only when clicked"
 msgstr "仅在点击时切换时钟、系统与托盘菜单"
 
-#: src/prefs/taskbarBehaviorGroup.js:84 src/prefs/taskbarBehaviorGroup.js:225
+#: src/prefs/taskbarBehaviorGroup.js:85 src/prefs/taskbarBehaviorGroup.js:224
 msgid "Align Notifications with the Taskbar"
 msgstr "通知与任务栏对齐"
 
-#: src/prefs/taskbarBehaviorGroup.js:86 src/prefs/taskbarBehaviorGroup.js:227
+#: src/prefs/taskbarBehaviorGroup.js:87 src/prefs/taskbarBehaviorGroup.js:226
 msgid "Follow the taskbar edge and the clock position"
 msgstr "跟随任务栏边缘和时钟位置"
 
-#: src/prefs/taskbarBehaviorGroup.js:113
+#: src/prefs/taskbarBehaviorGroup.js:114
 msgid "Automatic Fallback"
 msgstr "自动回退"
 
-#: src/prefs/taskbarBehaviorGroup.js:121
+#: src/prefs/taskbarBehaviorGroup.js:122
 msgid "Task Manager Application"
 msgstr "任务管理器程序"
 
-#: src/prefs/taskbarBehaviorGroup.js:137 src/prefs/taskbarBehaviorGroup.js:231
+#: src/prefs/taskbarBehaviorGroup.js:138 src/prefs/taskbarBehaviorGroup.js:230
 msgid "Application opened from the taskbar context menu"
 msgstr "从任务栏右键菜单打开的应用程序"
 
-#: src/prefs/taskbarBehaviorGroup.js:144 src/prefs/taskbarBehaviorGroup.js:236
+#: src/prefs/taskbarBehaviorGroup.js:145 src/prefs/taskbarBehaviorGroup.js:235
 msgid ""
 "When off, the taskbar slides to its screen edge while the Overview is open"
 msgstr "关闭时，概览打开期间任务栏会滑入其所在的屏幕边缘"
 
-#: src/prefs/taskbarBehaviorGroup.js:150 src/prefs/taskbarBehaviorGroup.js:240
+#: src/prefs/taskbarBehaviorGroup.js:151 src/prefs/taskbarBehaviorGroup.js:239
 msgid ""
 "When off, the taskbar slides to its screen edge while the Apps Grid is open"
 msgstr "关闭时，应用网格打开期间任务栏会滑入其所在的屏幕边缘"
 
-#: src/prefs/taskbarBehaviorGroup.js:157 src/prefs/taskbarBehaviorGroup.js:234
+#: src/prefs/taskbarBehaviorGroup.js:158 src/prefs/taskbarBehaviorGroup.js:233
 msgid "Show Taskbar on All Monitors"
 msgstr "在所有显示器上展示任务栏"
 
-#: src/prefs/taskbarBehaviorGroup.js:158
+#: src/prefs/taskbarBehaviorGroup.js:159
 msgid "Show Activities, applications, clock, and system menu on every monitor"
 msgstr "在每台显示器上展示活动、应用、时钟与系统菜单"
 
-#: src/prefs/taskbarBehaviorGroup.js:164
+#: src/prefs/taskbarBehaviorGroup.js:165
 msgid "Show items assigned to the left section"
 msgstr "显示分配到左侧区域的项目"
 
-#: src/prefs/taskbarBehaviorGroup.js:168
+#: src/prefs/taskbarBehaviorGroup.js:169
 msgid "Show Activities on secondary monitors"
 msgstr "在次要显示器上显示“活动”按钮"
 
-#: src/prefs/taskbarBehaviorGroup.js:172
+#: src/prefs/taskbarBehaviorGroup.js:173
 msgid "Show the focused application on secondary monitors"
 msgstr "在次要显示器上显示焦点应用程序"
 
-#: src/prefs/taskbarBehaviorGroup.js:176
+#: src/prefs/taskbarBehaviorGroup.js:177
 msgid "Show items assigned to the center section"
 msgstr "显示分配到中间区域的项目"
 
-#: src/prefs/taskbarBehaviorGroup.js:180
+#: src/prefs/taskbarBehaviorGroup.js:181
 msgid "Show the Start button on secondary monitors"
 msgstr "在次要显示器上显示开始按钮"
 
-#: src/prefs/taskbarBehaviorGroup.js:183
+#: src/prefs/taskbarBehaviorGroup.js:184
 msgid "Pinned Applications and Folders"
 msgstr "已固定的应用和文件夹"
 
-#: src/prefs/taskbarBehaviorGroup.js:184
+#: src/prefs/taskbarBehaviorGroup.js:185
 msgid ""
 "Show pinned applications and folders on secondary monitors. Also applies to "
 "secondary Docks"
 msgstr "在次要显示器上显示已固定的应用和文件夹。也适用于次要显示器上的 Dock"
 
-#: src/prefs/taskbarBehaviorGroup.js:187
+#: src/prefs/taskbarBehaviorGroup.js:188
 msgid "Not Pinned Applications"
 msgstr "未固定的应用"
 
-#: src/prefs/taskbarBehaviorGroup.js:188
+#: src/prefs/taskbarBehaviorGroup.js:189
 msgid "Show running applications that are not pinned on secondary monitors"
 msgstr "在次要显示器上显示正在运行但未固定的应用"
 
-#: src/prefs/taskbarBehaviorGroup.js:192
+#: src/prefs/taskbarBehaviorGroup.js:193
 msgid "Show the folder menu on secondary monitors"
 msgstr "在次要显示器上显示文件夹菜单"
 
-#: src/prefs/taskbarBehaviorGroup.js:196
+#: src/prefs/taskbarBehaviorGroup.js:197
 msgid "Show the tray overflow arrow on secondary monitors"
 msgstr "在次要显示器上显示托盘图标箭头"
 
-#: src/prefs/taskbarBehaviorGroup.js:200
+#: src/prefs/taskbarBehaviorGroup.js:201
 msgid "Show items assigned to the right section"
 msgstr "显示分配到右侧区域的项目"
 
-#: src/prefs/taskbarBehaviorGroup.js:204
+#: src/prefs/taskbarBehaviorGroup.js:205
 msgid "Show the system menu on secondary monitors"
 msgstr "在次要显示器上显示系统菜单"
 
-#: src/prefs/taskbarBehaviorGroup.js:208
+#: src/prefs/taskbarBehaviorGroup.js:209
 msgid "Show the clock on secondary monitors"
 msgstr "在次要显示器上显示时钟"
 
-#: src/prefs/taskbarBehaviorGroup.js:212
+#: src/prefs/taskbarBehaviorGroup.js:213
 msgid "Show the desktop button on secondary monitors"
 msgstr "在次要显示器上显示“显示桌面”按钮"
 
-#: src/prefs/taskbarBehaviorGroup.js:225
+#: src/prefs/taskbarBehaviorGroup.js:224
 msgid "Align Notifications with the Panel"
 msgstr "通知与面板对齐"
 
-#: src/prefs/taskbarBehaviorGroup.js:228
+#: src/prefs/taskbarBehaviorGroup.js:227
 msgid "Follow the panel edge and the clock position"
 msgstr "跟随面板边缘和时钟位置"
 
-#: src/prefs/taskbarBehaviorGroup.js:232
+#: src/prefs/taskbarBehaviorGroup.js:231
 msgid "Application opened from the panel context menu"
 msgstr "从面板右键菜单打开的应用程序"
 
-#: src/prefs/taskbarBehaviorGroup.js:234
+#: src/prefs/taskbarBehaviorGroup.js:233
 msgid "Show Panel on All Monitors"
 msgstr "在所有显示器上显示面板"
 
-#: src/prefs/taskbarBehaviorGroup.js:237
+#: src/prefs/taskbarBehaviorGroup.js:236
 msgid ""
 "When off, the panel slides to its screen edge while the Overview is open"
 msgstr "关闭时，概览打开期间面板会滑入其所在的屏幕边缘"
 
-#: src/prefs/taskbarBehaviorGroup.js:241
+#: src/prefs/taskbarBehaviorGroup.js:240
 msgid ""
 "When off, the panel slides to its screen edge while the Apps Grid is open"
 msgstr "关闭时，应用网格打开期间面板会滑入其所在的屏幕边缘"
@@ -4051,108 +4031,107 @@ msgstr "允许指针在全屏应用上方显示面板或 Dock"
 msgid "Needs the Fit to Contents shape or Floating"
 msgstr "需要“适应内容”形状或“悬浮”"
 
-#: src/prefs/windowSwitchingGroup.js:111
+#: src/prefs/windowSwitchingGroup.js:113
 msgid "Preview of the window switcher"
 msgstr "窗口切换器预览"
 
-#: src/prefs/windowSwitchingGroup.js:126
+#: src/prefs/windowSwitchingGroup.js:128 src/shared/stylePlaces.js:250
 msgid "Alt-Tab Switcher"
 msgstr "Alt-Tab 切换器"
 
-#: src/prefs/windowSwitchingGroup.js:129
+#: src/prefs/windowSwitchingGroup.js:131
 msgid "Grid Alt-Tab"
 msgstr "网格式 Alt-Tab"
 
-#: src/prefs/windowSwitchingGroup.js:130
+#: src/prefs/windowSwitchingGroup.js:132
 msgid ""
 "Replace GNOME’s application switcher with a grid of live window previews"
 msgstr "用实时窗口预览网格替换 GNOME 的应用程序切换器"
 
-#: src/prefs/windowSwitchingGroup.js:136
+#: src/prefs/windowSwitchingGroup.js:138
 msgid "Maximum Preview Size"
 msgstr "最大预览尺寸"
 
-#: src/prefs/windowSwitchingGroup.js:141
+#: src/prefs/windowSwitchingGroup.js:143
 msgid "Largest preview height in pixels; widths follow each window’s shape"
 msgstr "最大预览高度（像素），宽度跟随每个窗口的形状"
 
-#: src/prefs/windowSwitchingGroup.js:146
+#: src/prefs/windowSwitchingGroup.js:148
 msgid "Show windows from the current workspace instead of all workspaces"
 msgstr "仅展示当前工作区的窗口，而非所有工作区"
 
-#: src/prefs/windowSwitchingGroup.js:152
+#: src/prefs/windowSwitchingGroup.js:154
 msgid "Show only windows from the monitor displaying the switcher"
 msgstr "仅展示切换器所在显示器上的窗口"
 
-#: src/prefs/windowSwitchingGroup.js:157
+#: src/prefs/windowSwitchingGroup.js:159
 msgid "Show on Primary Monitor"
 msgstr "在主显示器上展示"
 
-#: src/prefs/windowSwitchingGroup.js:158
+#: src/prefs/windowSwitchingGroup.js:160
 msgid "Always display the switcher on the primary monitor"
 msgstr "始终在主显示器上展示切换器"
 
-#: src/prefs/featuresSection.js:28
+#: src/prefs/windowSwitchingGroup.js:164
+msgid "Switcher Style"
+msgstr "切换器样式"
+
+#: src/prefs/windowSwitchingGroup.js:165
+msgid "The look of the box around the window previews"
+msgstr "窗口预览周围方框的外观"
+
+#: src/prefs/featuresSection.js:27
 msgid "Window Switching"
 msgstr "窗口切换"
 
-#: src/prefs/featuresSection.js:29
+#: src/prefs/featuresSection.js:28
 msgid "Switch directly between open windows using live previews"
 msgstr "使用实时预览直接在打开的窗口之间切换"
 
-#: src/prefs/featuresSection.js:34
+#: src/prefs/featuresSection.js:33
 msgid "Bottom Hot Edge"
 msgstr "底部热区"
 
-#: src/prefs/featuresSection.js:35
+#: src/prefs/featuresSection.js:34
 msgid "Push the pointer against the bottom screen edge to toggle Overview"
 msgstr "将指针推向屏幕底部边缘以切换概览"
 
-#: src/prefs/featuresSection.js:40
+#: src/prefs/featuresSection.js:39
 #: src/integration/systemMenuControls/shortcuts.js:310
 msgid "App Grid"
 msgstr "应用程序网格"
 
-#: src/prefs/featuresSection.js:41
+#: src/prefs/featuresSection.js:40
 msgid "Columns and rows of the GNOME app grid"
 msgstr "GNOME 应用程序网格的列数和行数"
 
-#: src/prefs/featuresSection.js:46
+#: src/prefs/featuresSection.js:45
 msgid "File Manager"
 msgstr "文件管理器"
 
-#: src/prefs/featuresSection.js:47
+#: src/prefs/featuresSection.js:46
 msgid "Folder shortcuts and the Super+E shortcut"
 msgstr "文件夹快捷方式和 Super+E 快捷键"
 
-#: src/prefs/featuresSection.js:53
+#: src/prefs/featuresSection.js:52
 msgid "Window attention and clearing notifications"
 msgstr "窗口请求关注与清除通知"
 
-#: src/prefs/featuresSection.js:68 src/prefs/windowAttentionDialog.js:28
-#: src/prefs/windowAttentionDialog.js:39 src/shared/stylePlaces.js:307
-msgid "Window Attention"
-msgstr "窗口提醒"
-
-#: src/prefs/featuresSection.js:69
-msgid "What happens when a window wants attention"
-msgstr "窗口请求关注时的行为"
-
-#: src/prefs/featuresSection.js:76
+#: src/prefs/featuresSection.js:68
 msgid "Clear Notifications on Focus"
 msgstr "聚焦时清除通知"
 
-#: src/prefs/featuresSection.js:77
+#: src/prefs/featuresSection.js:69
 msgid ""
 "Remove the notifications of an application when one of its windows comes to "
 "the front"
 msgstr "当应用程序的某个窗口置于前台时移除其通知"
 
-#: src/prefs/featuresSection.js:82
+#: src/prefs/featuresSection.js:75
 msgid "Profiles and Reset"
 msgstr "配置文件和重置"
 
-#: src/prefs/featuresSection.js:88
+#: src/prefs/featuresSection.js:81
 msgid "Export, import, or reset all settings"
 msgstr "导出、导入或重置所有设置"
 
@@ -4160,13 +4139,13 @@ msgstr "导出、导入或重置所有设置"
 msgid "Preview of the app grid"
 msgstr "应用程序网格预览"
 
-#: src/prefs/appGridGroup.js:60 src/prefs/applicationFoldersDialog.js:109
-#: src/prefs/applicationFoldersDialog.js:535
+#: src/prefs/appGridGroup.js:60 src/prefs/applicationFoldersDialog.js:76
+#: src/prefs/applicationFoldersDialog.js:516
 #: src/taskbar/taskbarAppFolderMenu.js:24
 msgid "Grid"
 msgstr "网格"
 
-#: src/prefs/appGridGroup.js:63 src/prefs/applicationFoldersDialog.js:532
+#: src/prefs/appGridGroup.js:63 src/prefs/applicationFoldersDialog.js:513
 msgid "Layout"
 msgstr "布局"
 
@@ -4204,6 +4183,7 @@ msgstr "文件管理器快捷方式预览"
 
 #: src/prefs/fileManagerGroup.js:82
 #: src/integration/systemMenuControls/shortcuts.js:173
+#: src/prefs/applicationFoldersPreview.js:391
 msgid "Files"
 msgstr "文件"
 
@@ -4293,7 +4273,7 @@ msgstr "分组和溢出"
 msgid "Pinned apps, window grouping, overflow, and isolation"
 msgstr "已固定应用、窗口分组、溢出和隔离"
 
-#: src/prefs/panelSubpages.js:174 src/prefs/applicationFoldersDialog.js:360
+#: src/prefs/panelSubpages.js:174 src/prefs/applicationFoldersDialog.js:337
 #: src/prefs/stylesPage.js:60
 msgid "Folders"
 msgstr "文件夹"
@@ -4438,12 +4418,14 @@ msgid "Science"
 msgstr "科学"
 
 #: src/startMenu/startMenuAppModel.js:56
+#: src/prefs/applicationFoldersPreview.js:393
 msgid "Utilities"
 msgstr "实用工具"
 
 #: src/startMenu/startMenuFooterController.js:99
 #: src/integration/systemMenuControls/shortcuts.js:135
-#: src/prefs/systemMenuDialog.js:338
+#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/systemMenuOptionRows.js:322
 msgid "Settings"
 msgstr "设置"
 
@@ -4457,7 +4439,7 @@ msgid "Restart"
 msgstr "重新启动"
 
 #: src/startMenu/startMenuPowerController.js:116
-#: src/prefs/systemMenuDialog.js:351
+#: src/prefs/systemMenuOptionRows.js:335
 msgid "Power Off"
 msgstr "关机"
 
@@ -4742,7 +4724,7 @@ msgid "Font Antialiasing"
 msgstr "字体抗锯齿"
 
 #: src/integration/systemMenuControls/appearance.js:190
-#: src/prefs/applicationFoldersDialog.js:485
+#: src/prefs/applicationFoldersDialog.js:465
 msgid "Grayscale"
 msgstr "灰度"
 
@@ -5107,7 +5089,7 @@ msgid "Pause Until Tomorrow"
 msgstr "暂停到明天"
 
 #: src/integration/systemMenuControls/nightLight.js:46
-#: src/prefs/systemMenuDialog.js:263 src/prefs/systemMenuDialog.js:289
+#: src/prefs/systemMenuOptionRows.js:239 src/prefs/systemMenuOptionRows.js:265
 msgid "Night Light"
 msgstr "夜灯"
 
@@ -5128,7 +5110,7 @@ msgid "Sunset to Sunrise"
 msgstr "从日落到日出"
 
 #: src/integration/systemMenuControls/notificationsPrivacy.js:25
-#: src/prefs/systemMenuDialog.js:265 src/prefs/systemMenuDialog.js:291
+#: src/prefs/systemMenuOptionRows.js:241 src/prefs/systemMenuOptionRows.js:267
 msgid "Do Not Disturb"
 msgstr "请勿打扰"
 
@@ -5176,7 +5158,7 @@ msgid "Location services"
 msgstr "定位服务"
 
 #: src/integration/systemMenuControls/notificationsPrivacy.js:146
-#: src/prefs/systemMenuDialog.js:283
+#: src/prefs/systemMenuOptionRows.js:259
 msgid "Location Services"
 msgstr "定位服务"
 
@@ -5335,9 +5317,9 @@ msgid "Hibernate"
 msgstr "休眠"
 
 #: src/integration/systemMenuControls/powerScreen.js:482
-#: src/prefs/applicationFoldersDialog.js:127
-#: src/prefs/applicationFoldersDialog.js:247
-#: src/prefs/applicationFoldersDialog.js:423
+#: src/prefs/applicationFoldersDialog.js:94
+#: src/prefs/applicationFoldersDialog.js:222
+#: src/prefs/applicationFoldersDialog.js:402
 #: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Nothing"
 msgstr "无"
@@ -5404,17 +5386,17 @@ msgid "Media Sharing"
 msgstr "媒体共享"
 
 #: src/integration/systemMenuControls/shortcuts.js:14
-#: src/prefs/systemMenuDialog.js:257
+#: src/prefs/systemMenuOptionRows.js:233
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
 #: src/integration/systemMenuControls/shortcuts.js:15
-#: src/prefs/systemMenuDialog.js:290
+#: src/prefs/systemMenuOptionRows.js:266
 msgid "Network"
 msgstr "网络"
 
 #: src/integration/systemMenuControls/shortcuts.js:16
-#: src/prefs/systemMenuDialog.js:261 src/prefs/systemMenuDialog.js:292
+#: src/prefs/systemMenuOptionRows.js:237 src/prefs/systemMenuOptionRows.js:268
 msgid "Bluetooth"
 msgstr "蓝牙"
 
@@ -5762,8 +5744,8 @@ msgstr "打开"
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
 #: src/taskbar/windowPreviewController.js:1507
-#: src/windowSwitching/gridAltTabPopup.js:228
-#: src/windowSwitching/gridAltTabPopup.js:313
+#: src/windowSwitching/gridAltTabPopup.js:229
+#: src/windowSwitching/gridAltTabPopup.js:314
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
@@ -5861,413 +5843,417 @@ msgstr "应用溢出"
 msgid "Tray icons"
 msgstr "托盘图标"
 
-#: src/prefs/applicationFoldersDialog.js:110
+#: src/prefs/applicationFoldersDialog.js:77
 #: src/taskbar/taskbarAppFolderMenu.js:25
 msgid "Stack"
 msgstr "堆叠"
 
-#: src/prefs/applicationFoldersDialog.js:111
+#: src/prefs/applicationFoldersDialog.js:78
 #: src/taskbar/taskbarAppFolderMenu.js:26
 msgid "Fan"
 msgstr "扇形"
 
-#: src/prefs/applicationFoldersDialog.js:112
+#: src/prefs/applicationFoldersDialog.js:79
 #: src/taskbar/taskbarAppFolderMenu.js:27
 msgid "Fan (Two Icons)"
 msgstr "扇形（双图标）"
 
-#: src/prefs/applicationFoldersDialog.js:113
+#: src/prefs/applicationFoldersDialog.js:80
 #: src/taskbar/taskbarAppFolderMenu.js:28
 msgid "Duo"
 msgstr "双图标"
 
-#: src/prefs/applicationFoldersDialog.js:114
+#: src/prefs/applicationFoldersDialog.js:81
 #: src/taskbar/taskbarAppFolderMenu.js:29
 msgid "Center Stack"
 msgstr "居中堆叠"
 
-#: src/prefs/applicationFoldersDialog.js:115
+#: src/prefs/applicationFoldersDialog.js:82
 #: src/taskbar/taskbarAppFolderMenu.js:30
 msgid "First Icon with Counter"
 msgstr "带计数的首个图标"
 
-#: src/prefs/applicationFoldersDialog.js:116
+#: src/prefs/applicationFoldersDialog.js:83
 #: src/taskbar/taskbarAppFolderMenu.js:31
 msgid "First Icon"
 msgstr "首个图标"
 
-#: src/prefs/applicationFoldersDialog.js:117
-#: src/prefs/applicationFoldersDialog.js:270
+#: src/prefs/applicationFoldersDialog.js:84
+#: src/prefs/applicationFoldersDialog.js:245
 #: src/taskbar/taskbarAppFolderMenu.js:32
 msgid "Custom Icon"
 msgstr "自定义图标"
 
-#: src/prefs/applicationFoldersDialog.js:123
-#: src/prefs/applicationFoldersDialog.js:246
-#: src/prefs/applicationFoldersDialog.js:422
+#: src/prefs/applicationFoldersDialog.js:90
+#: src/prefs/applicationFoldersDialog.js:221
+#: src/prefs/applicationFoldersDialog.js:401
 #: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Open Folder"
 msgstr "打开文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:124
+#: src/prefs/applicationFoldersDialog.js:91
 msgid "Window Action"
 msgstr "窗口操作"
 
-#: src/prefs/applicationFoldersDialog.js:126
+#: src/prefs/applicationFoldersDialog.js:93
 #: src/taskbar/taskbarAppFolderMenu.js:74
 msgid "Kill all processes"
 msgstr "强制结束所有进程"
 
-#: src/prefs/applicationFoldersDialog.js:191
+#: src/prefs/applicationFoldersDialog.js:166
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "将已固定的应用拖到另一个应用上即可创建文件夹。"
 
-#: src/prefs/applicationFoldersDialog.js:208
+#: src/prefs/applicationFoldersDialog.js:183
 #: src/taskbar/taskbarAppFolderMenu.js:171
 msgid "Remove Folder"
 msgstr "移除文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:209
+#: src/prefs/applicationFoldersDialog.js:184
 msgid "Ungroup the applications. They stay pinned."
 msgstr "取消应用分组。它们仍保持固定。"
 
-#: src/prefs/applicationFoldersDialog.js:217
-#: src/prefs/systemMenuControlsGroups.js:186
+#: src/prefs/applicationFoldersDialog.js:192
+#: src/prefs/systemMenuControlsGroups.js:181
 msgid "Name"
 msgstr "名称"
 
-#: src/prefs/applicationFoldersDialog.js:229
-#: src/prefs/applicationFoldersDialog.js:603
+#: src/prefs/applicationFoldersDialog.js:204
+#: src/prefs/applicationFoldersDialog.js:585
 #: src/taskbar/taskbarAppFolderMenu.js:150
 msgid "Icon Style"
 msgstr "图标样式"
 
-#: src/prefs/applicationFoldersDialog.js:230
+#: src/prefs/applicationFoldersDialog.js:205
 msgid "Overrides the style set under Folder Icon"
 msgstr "覆盖“文件夹图标”中设置的样式"
 
-#: src/prefs/applicationFoldersDialog.js:242
-#: src/prefs/applicationFoldersDialog.js:419
+#: src/prefs/applicationFoldersDialog.js:217
+#: src/prefs/applicationFoldersDialog.js:398
 msgid "When no apps are running"
 msgstr "没有应用运行时"
 
-#: src/prefs/applicationFoldersDialog.js:243
+#: src/prefs/applicationFoldersDialog.js:218
 msgid "Overrides the setting under Actions"
 msgstr "覆盖“操作”中的设置"
 
-#: src/prefs/applicationFoldersDialog.js:248
-#: src/prefs/applicationFoldersDialog.js:424
+#: src/prefs/applicationFoldersDialog.js:223
+#: src/prefs/applicationFoldersDialog.js:403
 #: src/taskbar/taskbarAppFolderMenu.js:41
 msgid "Open First App"
 msgstr "打开第一个应用"
 
-#: src/prefs/applicationFoldersDialog.js:271
+#: src/prefs/applicationFoldersDialog.js:246
 msgid "Theme icon or image file shown by the Custom Icon style"
 msgstr "“自定义图标”样式显示的主题图标或图像文件"
 
-#: src/prefs/applicationFoldersDialog.js:275
+#: src/prefs/applicationFoldersDialog.js:250
 msgid "Theme Icon…"
 msgstr "主题图标…"
 
-#: src/prefs/applicationFoldersDialog.js:283
+#: src/prefs/applicationFoldersDialog.js:258
 msgid "Image…"
 msgstr "图像…"
 
-#: src/prefs/applicationFoldersDialog.js:285
+#: src/prefs/applicationFoldersDialog.js:260
 msgid "Images"
 msgstr "图像"
 
-#: src/prefs/applicationFoldersDialog.js:289
+#: src/prefs/applicationFoldersDialog.js:264
 msgid "Choose an Image"
 msgstr "选择图像"
 
-#: src/prefs/applicationFoldersDialog.js:302
+#: src/prefs/applicationFoldersDialog.js:277
 msgid "Remove the custom icon"
 msgstr "移除自定义图标"
 
-#: src/prefs/applicationFoldersDialog.js:367
+#: src/prefs/applicationFoldersDialog.js:345
 msgid "Actions"
 msgstr "操作"
 
-#: src/prefs/applicationFoldersDialog.js:368
+#: src/prefs/applicationFoldersDialog.js:346
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
 msgstr "窗口操作会对文件夹中所有应用程序的窗口执行应用程序点击操作。"
 
-#: src/prefs/applicationFoldersDialog.js:378
+#: src/prefs/applicationFoldersDialog.js:357
 msgid "Left Click"
 msgstr "左键单击"
 
-#: src/prefs/applicationFoldersDialog.js:379
+#: src/prefs/applicationFoldersDialog.js:358
 msgid "Runs when the folder is clicked with the left button"
 msgstr "使用左键单击文件夹时运行"
 
-#: src/prefs/applicationFoldersDialog.js:383
+#: src/prefs/applicationFoldersDialog.js:362
 msgid "Long Left Click"
 msgstr "左键长按"
 
-#: src/prefs/applicationFoldersDialog.js:384
+#: src/prefs/applicationFoldersDialog.js:363
 msgid "Hold the left button on the folder"
 msgstr "在文件夹上按住鼠标左键"
 
-#: src/prefs/applicationFoldersDialog.js:388
+#: src/prefs/applicationFoldersDialog.js:367
 msgid "Long Press Duration"
 msgstr "长按时长"
 
-#: src/prefs/applicationFoldersDialog.js:389
+#: src/prefs/applicationFoldersDialog.js:368
 msgid "How long to hold before the long left click runs"
 msgstr "按住多久后执行左键长按"
 
-#: src/prefs/applicationFoldersDialog.js:396
+#: src/prefs/applicationFoldersDialog.js:375
 msgid "Middle Click"
 msgstr "中键单击"
 
-#: src/prefs/applicationFoldersDialog.js:397
+#: src/prefs/applicationFoldersDialog.js:376
 msgid "Runs when the folder is clicked with the middle button"
 msgstr "使用中键单击文件夹时运行"
 
-#: src/prefs/applicationFoldersDialog.js:401
+#: src/prefs/applicationFoldersDialog.js:380
 msgid "Right Click"
 msgstr "右键单击"
 
-#: src/prefs/applicationFoldersDialog.js:402
+#: src/prefs/applicationFoldersDialog.js:381
 msgid "Runs when the folder is clicked with the right button"
 msgstr "使用右键单击文件夹时运行"
 
-#: src/prefs/applicationFoldersDialog.js:406
+#: src/prefs/applicationFoldersDialog.js:385
 msgid "Hover"
 msgstr "悬停"
 
-#: src/prefs/applicationFoldersDialog.js:407
+#: src/prefs/applicationFoldersDialog.js:386
 msgid "Runs when the pointer rests on the folder"
 msgstr "指针停留在文件夹上时执行"
 
-#: src/prefs/applicationFoldersDialog.js:411
+#: src/prefs/applicationFoldersDialog.js:390
 msgid "Hover Delay"
 msgstr "悬停延迟"
 
-#: src/prefs/applicationFoldersDialog.js:412
+#: src/prefs/applicationFoldersDialog.js:391
 msgid "How long the pointer rests on the folder before the action runs"
 msgstr "指针在文件夹上停留多久后执行操作"
 
-#: src/prefs/applicationFoldersDialog.js:420
+#: src/prefs/applicationFoldersDialog.js:399
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr "当文件夹中没有应用程序拥有窗口时，窗口操作使用此项。"
 
-#: src/prefs/applicationFoldersDialog.js:447 src/shared/stylePlaces.js:309
+#: src/prefs/applicationFoldersDialog.js:426 src/shared/stylePlaces.js:310
 msgid "Folder Icon"
 msgstr "文件夹图标"
 
-#: src/prefs/applicationFoldersDialog.js:452
+#: src/prefs/applicationFoldersDialog.js:432
 msgid "How the folder shows its applications on the panel"
 msgstr "文件夹在面板上显示其应用的方式"
 
-#: src/prefs/applicationFoldersDialog.js:458
+#: src/prefs/applicationFoldersDialog.js:438
 msgid "Space between the folder icon edge and the applications"
 msgstr "文件夹图标边缘与应用之间的间距"
 
-#: src/prefs/applicationFoldersDialog.js:464
+#: src/prefs/applicationFoldersDialog.js:444
 msgid "Outline Overlapping Icons"
 msgstr "为重叠图标描边"
 
-#: src/prefs/applicationFoldersDialog.js:465
+#: src/prefs/applicationFoldersDialog.js:445
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr "在前方图标周围裁出透明轮廓，使面板透出"
 
-#: src/prefs/applicationFoldersDialog.js:471
+#: src/prefs/applicationFoldersDialog.js:451
 msgid "Outline Width"
 msgstr "轮廓宽度"
 
-#: src/prefs/applicationFoldersDialog.js:472
+#: src/prefs/applicationFoldersDialog.js:452
 msgid "Thickness of the transparent outline in pixels"
 msgstr "透明轮廓的粗细（像素）"
 
-#: src/prefs/applicationFoldersDialog.js:481
+#: src/prefs/applicationFoldersDialog.js:461
 msgid "Mark Inactive Apps"
 msgstr "标记未运行的应用"
 
-#: src/prefs/applicationFoldersDialog.js:482
+#: src/prefs/applicationFoldersDialog.js:462
 msgid ""
 "How applications that are not running look while another one in the folder "
 "is running"
 msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示方式"
 
-#: src/prefs/applicationFoldersDialog.js:486
+#: src/prefs/applicationFoldersDialog.js:466
 msgid "Hide"
 msgstr "隐藏"
 
-#: src/prefs/applicationFoldersDialog.js:492
+#: src/prefs/applicationFoldersDialog.js:472
 msgid "Inactive App Transparency"
 msgstr "非活动应用透明度"
 
-#: src/prefs/applicationFoldersDialog.js:493
+#: src/prefs/applicationFoldersDialog.js:473
 msgid "How see-through applications that are not running are"
 msgstr "未运行的应用的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:507
+#: src/prefs/applicationFoldersDialog.js:487
 msgid "Reorder by Activity"
 msgstr "按活动排序"
 
-#: src/prefs/applicationFoldersDialog.js:508
+#: src/prefs/applicationFoldersDialog.js:488
 msgid "Put the most recently used running app in front"
 msgstr "将最近使用的运行中应用置于最前"
 
-#: src/prefs/applicationFoldersDialog.js:517
+#: src/prefs/applicationFoldersDialog.js:497
 msgid "Background Style"
 msgstr "背景样式"
 
-#: src/prefs/applicationFoldersDialog.js:518
+#: src/prefs/applicationFoldersDialog.js:498
 msgid "Background and border behind the folder icon"
 msgstr "文件夹图标后面的背景和边框"
 
-#: src/prefs/applicationFoldersDialog.js:523
+#: src/prefs/applicationFoldersDialog.js:503
 msgid "Keep Folder Highlighted"
 msgstr "保持文件夹高亮"
 
-#: src/prefs/applicationFoldersDialog.js:524
+#: src/prefs/applicationFoldersDialog.js:504
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "在文件夹的弹出窗口打开时保持其图标高亮"
 
-#: src/prefs/applicationFoldersDialog.js:528
+#: src/prefs/applicationFoldersDialog.js:508
 msgid "Popup Layout"
 msgstr "弹出窗口布局"
 
-#: src/prefs/applicationFoldersDialog.js:533
+#: src/prefs/applicationFoldersDialog.js:514
 msgid "How applications are arranged in the folder popup"
 msgstr "应用在文件夹弹出窗口中的排列方式"
 
-#: src/prefs/applicationFoldersDialog.js:536
+#: src/prefs/applicationFoldersDialog.js:517
 msgid "List"
 msgstr "列表"
 
-#: src/prefs/applicationFoldersDialog.js:541
+#: src/prefs/applicationFoldersDialog.js:522
 msgid "Grid Columns"
 msgstr "网格列数"
 
-#: src/prefs/applicationFoldersDialog.js:542
+#: src/prefs/applicationFoldersDialog.js:523
 msgid "Number of columns in the grid layout, 0 for automatic"
 msgstr "网格布局中的列数，0 表示自动"
 
-#: src/prefs/applicationFoldersDialog.js:556
+#: src/prefs/applicationFoldersDialog.js:537
 msgid "Size of the applications compared to the panel icons"
 msgstr "应用程序相对于面板图标的大小"
 
-#: src/prefs/applicationFoldersDialog.js:564
+#: src/prefs/applicationFoldersDialog.js:545
 msgid "Space between the folder icon and its popup"
 msgstr "文件夹图标与其弹出窗口之间的间距"
 
-#: src/prefs/applicationFoldersDialog.js:572
+#: src/prefs/applicationFoldersDialog.js:553
 msgid "Space between the edge of the popup and the applications"
 msgstr "弹窗边缘与应用之间的距离"
 
-#: src/prefs/applicationFoldersDialog.js:581
+#: src/prefs/applicationFoldersDialog.js:562
 msgid "Space between the applications"
 msgstr "应用之间的距离"
 
-#: src/prefs/applicationFoldersDialog.js:589
+#: src/prefs/applicationFoldersDialog.js:570
 msgid "Show App Names"
 msgstr "显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:590
+#: src/prefs/applicationFoldersDialog.js:571
 msgid "Show the application names next to their icons"
 msgstr "在图标旁显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:594
+#: src/prefs/applicationFoldersDialog.js:575
 msgid "Show Folder Name"
 msgstr "显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:595
+#: src/prefs/applicationFoldersDialog.js:576
 msgid "Show the folder name at the top of the popup"
 msgstr "在弹出窗口顶部显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:599
+#: src/prefs/applicationFoldersDialog.js:580
 msgid "Popup Appearance"
 msgstr "弹出窗口外观"
 
-#: src/prefs/applicationFoldersDialog.js:604
+#: src/prefs/applicationFoldersDialog.js:586
 msgid "Drawn behind each application in the popup, below its highlight"
 msgstr "绘制在弹窗中每个应用的后面，位于其高亮之下"
 
-#: src/prefs/applicationFoldersDialog.js:608
+#: src/prefs/applicationFoldersDialog.js:590
 msgid "Highlight Items"
 msgstr "高亮项目"
 
-#: src/prefs/applicationFoldersDialog.js:609
+#: src/prefs/applicationFoldersDialog.js:591
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr "在弹出窗口中的应用上显示悬停和焦点高亮"
 
-#: src/prefs/applicationFoldersDialog.js:612
+#: src/prefs/applicationFoldersDialog.js:594
 msgid "Highlight Style"
 msgstr "高亮样式"
 
-#: src/prefs/applicationFoldersDialog.js:613
+#: src/prefs/applicationFoldersDialog.js:595
 msgid "Hover Highlight Style"
 msgstr "悬停高亮样式"
 
-#: src/prefs/applicationFoldersDialog.js:614
+#: src/prefs/applicationFoldersDialog.js:596
 msgid "Pressed Highlight Style"
 msgstr "按下高亮样式"
 
-#: src/prefs/applicationFoldersDialog.js:618
+#: src/prefs/applicationFoldersDialog.js:600
 msgid "Popup Animation"
 msgstr "弹出窗口动画"
 
-#: src/prefs/applicationFoldersDialog.js:623
+#: src/prefs/applicationFoldersDialog.js:606
 msgid "Animation used when the folder popup opens and closes"
 msgstr "文件夹弹出窗口打开和关闭时使用的动画"
 
-#: src/prefs/applicationFoldersDialog.js:635
+#: src/prefs/applicationFoldersDialog.js:618
 msgid "How long the folder popup takes to open and close"
 msgstr "文件夹弹出窗口打开和关闭所需的时间"
 
-#: src/prefs/applicationFoldersDialog.js:642
+#: src/prefs/applicationFoldersDialog.js:625
 msgid "Hover Zoom"
 msgstr "悬停缩放"
 
-#: src/prefs/applicationFoldersDialog.js:643
+#: src/prefs/applicationFoldersDialog.js:626
 msgid "Enlarge the application under the pointer"
 msgstr "放大指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:649
+#: src/prefs/applicationFoldersDialog.js:632
 msgid "Hover Zoom Size"
 msgstr "悬停缩放大小"
 
-#: src/prefs/applicationFoldersDialog.js:650
+#: src/prefs/applicationFoldersDialog.js:633
 msgid "How much the application under the pointer is enlarged"
 msgstr "指针下方的应用放大的程度"
 
-#: src/prefs/applicationFoldersDialog.js:656
+#: src/prefs/applicationFoldersDialog.js:639
 msgid "Hover Lift"
 msgstr "悬停抬升"
 
-#: src/prefs/applicationFoldersDialog.js:657
+#: src/prefs/applicationFoldersDialog.js:640
 msgid "Raise the application under the pointer"
 msgstr "抬起指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:663
+#: src/prefs/applicationFoldersDialog.js:646
 msgid "Hover Lift Height"
 msgstr "悬停抬升高度"
 
-#: src/prefs/applicationFoldersDialog.js:664
+#: src/prefs/applicationFoldersDialog.js:647
 msgid "How far the application under the pointer is raised"
 msgstr "指针下方的应用上浮的距离"
 
-#: src/prefs/applicationFoldersDialog.js:671
+#: src/prefs/applicationFoldersDialog.js:654
 msgid "Hover Animation Duration"
 msgstr "悬停动画时长"
 
-#: src/prefs/applicationFoldersDialog.js:672
+#: src/prefs/applicationFoldersDialog.js:655
 msgid "How long the hover animations take"
 msgstr "悬停动画的持续时间"
 
-#: src/prefs/applicationFoldersDialog.js:698
-msgid "Reset Folder Settings"
-msgstr "重置文件夹设置"
+#: src/prefs/applicationFoldersPreview.js:391
+msgid "Mail"
+msgstr "邮件"
 
-#: src/prefs/applicationFoldersDialog.js:699
-msgid "Restore folder appearance and action defaults without removing folders"
-msgstr "恢复文件夹外观和操作的默认设置，且不移除文件夹"
+#: src/prefs/applicationFoldersPreview.js:391
+msgid "Calculator"
+msgstr "计算器"
+
+#: src/prefs/applicationFoldersPreview.js:407
+msgid "Preview of a folder and its open popup"
+msgstr "文件夹及其已打开弹出窗口的预览"
 
 #: src/prefs/clockMenuLayoutGroup.js:51
 msgid "Menu Layout"
@@ -6321,28 +6307,24 @@ msgstr "世界时钟"
 msgid "Weather"
 msgstr "天气"
 
-#: src/prefs/folderMenuDialog.js:19
-msgid "Folder Menu Options"
-msgstr "文件夹菜单选项"
-
-#: src/prefs/folderMenuDialog.js:37 src/prefs/systemMenuDialog.js:392
-#: src/prefs/trayOverflowDialog.js:37
+#: src/prefs/folderMenuOptionRows.js:13 src/prefs/systemMenuOptionRows.js:376
+#: src/prefs/trayOverflowOptionRows.js:13
 msgid "Menu Appearance"
 msgstr "菜单外观"
 
-#: src/prefs/folderMenuDialog.js:38
+#: src/prefs/folderMenuOptionRows.js:14
 msgid "Background, border and blur of the folder menu"
 msgstr "文件夹菜单的背景、边框和模糊"
 
-#: src/prefs/folderMenuDialog.js:44
+#: src/prefs/folderMenuOptionRows.js:20
 msgid "Space between the edge of the menu and its items"
 msgstr "菜单边缘与菜单项之间的距离"
 
-#: src/prefs/folderMenuDialog.js:53
+#: src/prefs/folderMenuOptionRows.js:29
 msgid "Space between the items"
 msgstr "菜单项之间的距离"
 
-#: src/prefs/folderMenuDialog.js:62
+#: src/prefs/folderMenuOptionRows.js:38
 msgid "Hover and focus highlight of the Folder Menu button"
 msgstr "文件夹菜单按钮的悬停和焦点高亮"
 
@@ -6404,44 +6386,44 @@ msgstr "字重"
 msgid "Italic"
 msgstr "斜体"
 
-#: src/prefs/settingsSearchController.js:43
-#: src/prefs/settingsSearchController.js:70
-#: src/prefs/settingsSearchController.js:83
-#: src/prefs/settingsSearchController.js:108
+#: src/prefs/settingsSearchController.js:41
+#: src/prefs/settingsSearchController.js:68
+#: src/prefs/settingsSearchController.js:81
+#: src/prefs/settingsSearchController.js:101
 msgid "Search Settings"
 msgstr "搜索设置"
 
-#: src/prefs/settingsSearchController.js:55
+#: src/prefs/settingsSearchController.js:53
 msgid "Search all settings"
 msgstr "搜索所有设置"
 
-#: src/prefs/settingsSearchController.js:71
-#: src/prefs/settingsSearchController.js:109
+#: src/prefs/settingsSearchController.js:69
+#: src/prefs/settingsSearchController.js:102
 msgid "Find settings on any page"
 msgstr "在任意页面中查找设置"
 
-#: src/prefs/settingsSearchController.js:134
+#: src/prefs/settingsSearchController.js:127
 msgid "No Results Found"
 msgstr "未找到结果"
 
-#: src/prefs/settingsSearchController.js:135
+#: src/prefs/settingsSearchController.js:128
 msgid "Try a different search"
 msgstr "尝试其他搜索"
 
-#: src/prefs/settingsSearchController.js:302
+#: src/prefs/settingsSearchController.js:261
 msgid "Not available in the current mode"
 msgstr "在当前模式下不可用"
 
-#: src/prefs/settingsSearchController.js:309
+#: src/prefs/settingsSearchController.js:268
 #, javascript-format
 msgid "Turn on %s first"
 msgstr "请先开启 %s"
 
-#: src/prefs/settingsSearchController.js:310
+#: src/prefs/settingsSearchController.js:269
 msgid "Turned off by another setting"
 msgstr "已被其他设置关闭"
 
-#: src/prefs/settingsSearchController.js:310
+#: src/prefs/settingsSearchController.js:269
 msgid "Hidden by another setting on this page"
 msgstr "已被此页面上的其他设置隐藏"
 
@@ -6756,7 +6738,7 @@ msgid ""
 "transparent surface of this style"
 msgstr "静态模糊壁纸；动态模糊后面的所有内容，适用于此样式的每个透明表面"
 
-#: src/prefs/stylesPage.js:411 src/prefs/windowAttentionDialog.js:94
+#: src/prefs/stylesPage.js:411 src/prefs/windowAttentionRows.js:53
 msgid "Border"
 msgstr "边框"
 
@@ -7006,487 +6988,478 @@ msgstr "选择图标"
 msgid "Search icons"
 msgstr "搜索图标"
 
-#: src/prefs/systemMenuControlsGroups.js:68
+#: src/prefs/systemMenuControlsGroups.js:80
+msgid "Show As"
+msgstr "显示为"
+
+#: src/prefs/systemMenuControlsGroups.js:82
+msgid "One tile with a menu"
+msgstr "一个带菜单的磁贴"
+
+#: src/prefs/systemMenuControlsGroups.js:83
+msgid "Separate tiles"
+msgstr "单独的磁贴"
+
+#: src/prefs/systemMenuControlsGroups.js:100
+msgid "Not shown in the menu: enter a name"
+msgstr "未在菜单中显示：请输入名称"
+
+#: src/prefs/systemMenuControlsGroups.js:102
+msgid "Not shown in the menu: choose an icon"
+msgstr "未在菜单中显示：请选择图标"
+
+#: src/prefs/systemMenuControlsGroups.js:104
+msgid "Not shown in the menu: enter a command"
+msgstr "未在菜单中显示：请输入命令"
+
+#: src/prefs/systemMenuControlsGroups.js:106
+msgid "Not shown in the menu: enter a Get command"
+msgstr "未在菜单中显示：请输入读取命令"
+
+#: src/prefs/systemMenuControlsGroups.js:108
+msgid "Not shown in the menu: enter a Set command"
+msgstr "未在菜单中显示：请输入设置命令"
+
+#: src/prefs/systemMenuControlsGroups.js:110
+msgid "Not shown in the menu: the Set command needs {value}"
+msgstr "未在菜单中显示：设置命令需要包含 {value}"
+
+#: src/prefs/systemMenuControlsGroups.js:112
+msgid "Not shown in the menu: the maximum must be above the minimum"
+msgstr "未在菜单中显示：最大值必须大于最小值"
+
+#: src/prefs/systemMenuControlsGroups.js:121
+msgid "Unnamed Slider"
+msgstr "未命名滑块"
+
+#: src/prefs/systemMenuControlsGroups.js:121
+msgid "Unnamed Button"
+msgstr "未命名按钮"
+
+#: src/prefs/systemMenuControlsGroups.js:126
+msgid "Custom slider"
+msgstr "自定义滑块"
+
+#: src/prefs/systemMenuControlsGroups.js:126
+msgid "Custom button"
+msgstr "自定义按钮"
+
+#: src/prefs/systemMenuControlsGroups.js:157
+msgid "Remove Separator"
+msgstr "移除分隔线"
+
+#: src/prefs/systemMenuControlsGroups.js:166
+msgid "Remove"
+msgstr "移除"
+
+#: src/prefs/systemMenuControlsGroups.js:199
+msgid "Get Command"
+msgstr "读取命令"
+
+#: src/prefs/systemMenuControlsGroups.js:200
+msgid "Prints the current value; the first number in its output is used"
+msgstr "输出当前值；使用其输出中的第一个数字"
+
+#: src/prefs/systemMenuControlsGroups.js:201
+msgid "Set Command"
+msgstr "设置命令"
+
+#: src/prefs/systemMenuControlsGroups.js:202
+msgid "{value} is replaced by the value of the slider"
+msgstr "{value} 会被替换为滑块的值"
+
+#: src/prefs/systemMenuControlsGroups.js:204
+msgid "Minimum"
+msgstr "最小值"
+
+#: src/prefs/systemMenuControlsGroups.js:204
+msgid "Maximum"
+msgstr "最大值"
+
+#: src/prefs/systemMenuControlsGroups.js:215
+msgid "Command"
+msgstr "命令"
+
+#: src/prefs/systemMenuControlsGroups.js:219
+msgid "Run in Shell"
+msgstr "在 Shell 中运行"
+
+#: src/prefs/systemMenuControlsGroups.js:220
+msgid "Run the command with /bin/sh -c, for pipes, variables and quoting"
+msgstr "使用 /bin/sh -c 运行命令，以支持管道、变量和引号"
+
+#: src/prefs/systemMenuControlsGroups.js:239
+msgid "No icon chosen"
+msgstr "未选择图标"
+
+#: src/prefs/systemMenuControlsGroups.js:252
+msgid "Add Button"
+msgstr "添加按钮"
+
+#: src/prefs/systemMenuControlsGroups.js:253
+msgid "Add Slider"
+msgstr "添加滑块"
+
+#: src/prefs/systemMenuOptionRows.js:132
+msgid "Separator"
+msgstr "分隔线"
+
+#: src/prefs/systemMenuOptionRows.js:158
+msgid "Add Separator"
+msgstr "添加分隔线"
+
+#: src/prefs/systemMenuOptionRows.js:226 src/prefs/systemMenuOptionRows.js:317
+msgid "System Buttons"
+msgstr "系统按钮"
+
+#: src/prefs/systemMenuOptionRows.js:227
+msgid "Battery, Screenshot, Settings, Lock and Power Off"
+msgstr "电池、截图、设置、锁定和关机"
+
+#: src/prefs/systemMenuOptionRows.js:229 src/prefs/systemMenuOptionRows.js:270
+#: src/taskbar/previewMediaControls.js:142
+msgid "Volume"
+msgstr "音量"
+
+#: src/prefs/systemMenuOptionRows.js:230 src/prefs/systemMenuOptionRows.js:258
+msgid "Microphone"
+msgstr "麦克风"
+
+#: src/prefs/systemMenuOptionRows.js:231
+msgid "Brightness"
+msgstr "亮度"
+
+#: src/prefs/systemMenuOptionRows.js:232
+msgid "Wired"
+msgstr "有线"
+
+#: src/prefs/systemMenuOptionRows.js:234
+msgid "Mobile Broadband"
+msgstr "移动宽带"
+
+#: src/prefs/systemMenuOptionRows.js:235
+msgid "Bluetooth Tethering"
+msgstr "蓝牙网络共享"
+
+#: src/prefs/systemMenuOptionRows.js:236
+msgid "VPN"
+msgstr "VPN"
+
+#: src/prefs/systemMenuOptionRows.js:238 src/prefs/systemMenuOptionRows.js:271
+msgid "Power Mode"
+msgstr "电源模式"
+
+#: src/prefs/systemMenuOptionRows.js:240
+msgid "Dark Style"
+msgstr "暗色样式"
+
+#: src/prefs/systemMenuOptionRows.js:242
+msgid "Keyboard Brightness"
+msgstr "键盘亮度"
+
+#: src/prefs/systemMenuOptionRows.js:243 src/prefs/systemMenuOptionRows.js:269
+msgid "Airplane Mode"
+msgstr "飞行模式"
+
+#: src/prefs/systemMenuOptionRows.js:244
+msgid "Auto Rotate"
+msgstr "自动旋转"
+
+#: src/prefs/systemMenuOptionRows.js:250 src/prefs/systemMenuOptionRows.js:261
+msgid "Other Extensions"
+msgstr "其他扩展"
+
+#: src/prefs/systemMenuOptionRows.js:251
+msgid "Toggles added by other extensions"
+msgstr "其他扩展添加的开关"
+
+#: src/prefs/systemMenuOptionRows.js:254
+msgid "Privacy indicator, always shown while in use"
+msgstr "隐私指示器，使用期间始终显示"
+
+#: src/prefs/systemMenuOptionRows.js:256
+msgid "Screen Sharing"
+msgstr "屏幕共享"
+
+#: src/prefs/systemMenuOptionRows.js:257
+msgid "Camera"
+msgstr "摄像头"
+
+#: src/prefs/systemMenuOptionRows.js:262
+msgid "Icons added by other extensions"
+msgstr "其他扩展添加的图标"
+
+#: src/prefs/systemMenuOptionRows.js:264
+msgid "Thunderbolt"
+msgstr "雷电接口"
+
+#: src/prefs/systemMenuOptionRows.js:273
+msgid "Battery"
+msgstr "电池"
+
+#: src/prefs/systemMenuOptionRows.js:274
+msgid "Battery level, or the power icon without a battery"
+msgstr "电池电量；没有电池时显示电源图标"
+
+#: src/prefs/systemMenuOptionRows.js:279
+msgid "Full-Width Rows"
+msgstr "全宽行"
+
+#: src/prefs/systemMenuOptionRows.js:280
+msgid "Sliders and buttons that span the whole menu"
+msgstr "横跨整个菜单的滑块和按钮"
+
+#: src/prefs/systemMenuOptionRows.js:283
+msgid "Toggles"
+msgstr "开关"
+
+#: src/prefs/systemMenuOptionRows.js:284
+msgid "A toggle only appears while its device or service is available"
+msgstr "开关仅在其设备或服务可用时显示"
+
+#: src/prefs/systemMenuOptionRows.js:306
 msgid "Controls"
 msgstr "控件"
 
-#: src/prefs/systemMenuControlsGroups.js:69
+#: src/prefs/systemMenuOptionRows.js:307
 msgid ""
 "Settings and actions to add to the menu, by category. The menu leaves out "
 "what this computer can't use."
 msgstr ""
 "要添加到菜单的设置和操作，按类别分组。菜单会略去此计算机无法使用的项目。"
 
-#: src/prefs/systemMenuControlsGroups.js:84
-msgid "Show As"
-msgstr "显示为"
-
-#: src/prefs/systemMenuControlsGroups.js:86
-msgid "One tile with a menu"
-msgstr "一个带菜单的磁贴"
-
-#: src/prefs/systemMenuControlsGroups.js:87
-msgid "Separate tiles"
-msgstr "单独的磁贴"
-
-#: src/prefs/systemMenuControlsGroups.js:105
-msgid "Not shown in the menu: enter a name"
-msgstr "未在菜单中显示：请输入名称"
-
-#: src/prefs/systemMenuControlsGroups.js:107
-msgid "Not shown in the menu: choose an icon"
-msgstr "未在菜单中显示：请选择图标"
-
-#: src/prefs/systemMenuControlsGroups.js:109
-msgid "Not shown in the menu: enter a command"
-msgstr "未在菜单中显示：请输入命令"
-
-#: src/prefs/systemMenuControlsGroups.js:111
-msgid "Not shown in the menu: enter a Get command"
-msgstr "未在菜单中显示：请输入读取命令"
-
-#: src/prefs/systemMenuControlsGroups.js:113
-msgid "Not shown in the menu: enter a Set command"
-msgstr "未在菜单中显示：请输入设置命令"
-
-#: src/prefs/systemMenuControlsGroups.js:115
-msgid "Not shown in the menu: the Set command needs {value}"
-msgstr "未在菜单中显示：设置命令需要包含 {value}"
-
-#: src/prefs/systemMenuControlsGroups.js:117
-msgid "Not shown in the menu: the maximum must be above the minimum"
-msgstr "未在菜单中显示：最大值必须大于最小值"
-
-#: src/prefs/systemMenuControlsGroups.js:126
-msgid "Unnamed Slider"
-msgstr "未命名滑块"
-
-#: src/prefs/systemMenuControlsGroups.js:126
-msgid "Unnamed Button"
-msgstr "未命名按钮"
-
-#: src/prefs/systemMenuControlsGroups.js:131
-msgid "Custom slider"
-msgstr "自定义滑块"
-
-#: src/prefs/systemMenuControlsGroups.js:131
-msgid "Custom button"
-msgstr "自定义按钮"
-
-#: src/prefs/systemMenuControlsGroups.js:162
-msgid "Remove Separator"
-msgstr "移除分隔线"
-
-#: src/prefs/systemMenuControlsGroups.js:171
-msgid "Remove"
-msgstr "移除"
-
-#: src/prefs/systemMenuControlsGroups.js:204
-msgid "Get Command"
-msgstr "读取命令"
-
-#: src/prefs/systemMenuControlsGroups.js:205
-msgid "Prints the current value; the first number in its output is used"
-msgstr "输出当前值；使用其输出中的第一个数字"
-
-#: src/prefs/systemMenuControlsGroups.js:206
-msgid "Set Command"
-msgstr "设置命令"
-
-#: src/prefs/systemMenuControlsGroups.js:207
-msgid "{value} is replaced by the value of the slider"
-msgstr "{value} 会被替换为滑块的值"
-
-#: src/prefs/systemMenuControlsGroups.js:209
-msgid "Minimum"
-msgstr "最小值"
-
-#: src/prefs/systemMenuControlsGroups.js:209
-msgid "Maximum"
-msgstr "最大值"
-
-#: src/prefs/systemMenuControlsGroups.js:220
-msgid "Command"
-msgstr "命令"
-
-#: src/prefs/systemMenuControlsGroups.js:224
-msgid "Run in Shell"
-msgstr "在 Shell 中运行"
-
-#: src/prefs/systemMenuControlsGroups.js:225
-msgid "Run the command with /bin/sh -c, for pipes, variables and quoting"
-msgstr "使用 /bin/sh -c 运行命令，以支持管道、变量和引号"
-
-#: src/prefs/systemMenuControlsGroups.js:244
-msgid "No icon chosen"
-msgstr "未选择图标"
-
-#: src/prefs/systemMenuControlsGroups.js:257
+#: src/prefs/systemMenuOptionRows.js:311
 msgid "Custom Controls"
 msgstr "自定义控件"
 
-#: src/prefs/systemMenuControlsGroups.js:258
+#: src/prefs/systemMenuOptionRows.js:312
 msgid "Buttons and sliders that run your own commands"
 msgstr "运行您自己的命令的按钮和滑块"
 
-#: src/prefs/systemMenuControlsGroups.js:261
-msgid "Add Button"
-msgstr "添加按钮"
-
-#: src/prefs/systemMenuControlsGroups.js:262
-msgid "Add Slider"
-msgstr "添加滑块"
-
-#: src/prefs/systemMenuDialog.js:63
-msgid "System Menu Options"
-msgstr "系统菜单选项"
-
-#: src/prefs/systemMenuDialog.js:145
-msgid "Separator"
-msgstr "分隔线"
-
-#: src/prefs/systemMenuDialog.js:171
-msgid "Add Separator"
-msgstr "添加分隔线"
-
-#: src/prefs/systemMenuDialog.js:250 src/prefs/systemMenuDialog.js:333
-msgid "System Buttons"
-msgstr "系统按钮"
-
-#: src/prefs/systemMenuDialog.js:251
-msgid "Battery, Screenshot, Settings, Lock and Power Off"
-msgstr "电池、截图、设置、锁定和关机"
-
-#: src/prefs/systemMenuDialog.js:253 src/prefs/systemMenuDialog.js:294
-#: src/taskbar/previewMediaControls.js:142
-msgid "Volume"
-msgstr "音量"
-
-#: src/prefs/systemMenuDialog.js:254 src/prefs/systemMenuDialog.js:282
-msgid "Microphone"
-msgstr "麦克风"
-
-#: src/prefs/systemMenuDialog.js:255
-msgid "Brightness"
-msgstr "亮度"
-
-#: src/prefs/systemMenuDialog.js:256
-msgid "Wired"
-msgstr "有线"
-
-#: src/prefs/systemMenuDialog.js:258
-msgid "Mobile Broadband"
-msgstr "移动宽带"
-
-#: src/prefs/systemMenuDialog.js:259
-msgid "Bluetooth Tethering"
-msgstr "蓝牙网络共享"
-
-#: src/prefs/systemMenuDialog.js:260
-msgid "VPN"
-msgstr "VPN"
-
-#: src/prefs/systemMenuDialog.js:262 src/prefs/systemMenuDialog.js:295
-msgid "Power Mode"
-msgstr "电源模式"
-
-#: src/prefs/systemMenuDialog.js:264
-msgid "Dark Style"
-msgstr "暗色样式"
-
-#: src/prefs/systemMenuDialog.js:266
-msgid "Keyboard Brightness"
-msgstr "键盘亮度"
-
-#: src/prefs/systemMenuDialog.js:267 src/prefs/systemMenuDialog.js:293
-msgid "Airplane Mode"
-msgstr "飞行模式"
-
-#: src/prefs/systemMenuDialog.js:268
-msgid "Auto Rotate"
-msgstr "自动旋转"
-
-#: src/prefs/systemMenuDialog.js:274 src/prefs/systemMenuDialog.js:285
-msgid "Other Extensions"
-msgstr "其他扩展"
-
-#: src/prefs/systemMenuDialog.js:275
-msgid "Toggles added by other extensions"
-msgstr "其他扩展添加的开关"
-
-#: src/prefs/systemMenuDialog.js:278
-msgid "Privacy indicator, always shown while in use"
-msgstr "隐私指示器，使用期间始终显示"
-
-#: src/prefs/systemMenuDialog.js:280
-msgid "Screen Sharing"
-msgstr "屏幕共享"
-
-#: src/prefs/systemMenuDialog.js:281
-msgid "Camera"
-msgstr "摄像头"
-
-#: src/prefs/systemMenuDialog.js:286
-msgid "Icons added by other extensions"
-msgstr "其他扩展添加的图标"
-
-#: src/prefs/systemMenuDialog.js:288
-msgid "Thunderbolt"
-msgstr "雷电接口"
-
-#: src/prefs/systemMenuDialog.js:297
-msgid "Battery"
-msgstr "电池"
-
-#: src/prefs/systemMenuDialog.js:298
-msgid "Battery level, or the power icon without a battery"
-msgstr "电池电量；没有电池时显示电源图标"
-
-#: src/prefs/systemMenuDialog.js:303
-msgid "Full-Width Rows"
-msgstr "全宽行"
-
-#: src/prefs/systemMenuDialog.js:304
-msgid "Sliders and buttons that span the whole menu"
-msgstr "横跨整个菜单的滑块和按钮"
-
-#: src/prefs/systemMenuDialog.js:307
-msgid "Toggles"
-msgstr "开关"
-
-#: src/prefs/systemMenuDialog.js:308
-msgid "A toggle only appears while its device or service is available"
-msgstr "开关仅在其设备或服务可用时显示"
-
-#: src/prefs/systemMenuDialog.js:334
+#: src/prefs/systemMenuOptionRows.js:318
 msgid "Buttons in the top row of the menu"
 msgstr "菜单顶行的按钮"
 
-#: src/prefs/systemMenuDialog.js:337
+#: src/prefs/systemMenuOptionRows.js:321
 msgid "Screenshot"
 msgstr "截图"
 
-#: src/prefs/systemMenuDialog.js:339
+#: src/prefs/systemMenuOptionRows.js:323
 msgid "Lock"
 msgstr "锁定"
 
-#: src/prefs/systemMenuDialog.js:360
+#: src/prefs/systemMenuOptionRows.js:344
 msgid "The Start Menu shows the power options"
 msgstr "电源选项显示在开始菜单中"
 
-#: src/prefs/systemMenuDialog.js:368
+#: src/prefs/systemMenuOptionRows.js:352
 msgid "Status Icons"
 msgstr "状态图标"
 
-#: src/prefs/systemMenuDialog.js:369
+#: src/prefs/systemMenuOptionRows.js:353
 msgid "Icons on the System Menu button"
 msgstr "系统菜单按钮上的图标"
 
-#: src/prefs/systemMenuDialog.js:393
+#: src/prefs/systemMenuOptionRows.js:377
 msgid "Background, border and blur of the system menu"
 msgstr "系统菜单的背景、边框和模糊"
 
-#: src/prefs/systemMenuDialog.js:398
+#: src/prefs/systemMenuOptionRows.js:382
 msgid "Menu Items"
 msgstr "菜单项"
 
-#: src/prefs/systemMenuDialog.js:399
+#: src/prefs/systemMenuOptionRows.js:383
 msgid "Buttons and sliders inside the system menu"
 msgstr "系统菜单中的按钮和滑块"
 
-#: src/prefs/systemMenuDialog.js:403
+#: src/prefs/systemMenuOptionRows.js:387
 msgid "The toggle and icon buttons"
 msgstr "开关按钮和图标按钮"
 
-#: src/prefs/systemMenuDialog.js:406
+#: src/prefs/systemMenuOptionRows.js:390
 msgid "Button Highlight"
 msgstr "按钮高亮"
 
-#: src/prefs/systemMenuDialog.js:407
+#: src/prefs/systemMenuOptionRows.js:391
 msgid "Hovered, pressed and switched-on buttons"
 msgstr "悬停、按下和已开启的按钮"
 
-#: src/prefs/systemMenuDialog.js:410
+#: src/prefs/systemMenuOptionRows.js:394
 msgid "Sliders"
 msgstr "滑块"
 
-#: src/prefs/systemMenuDialog.js:411
+#: src/prefs/systemMenuOptionRows.js:395
 msgid "The track of the sliders"
 msgstr "滑块的轨道"
 
-#: src/prefs/systemMenuDialog.js:414
+#: src/prefs/systemMenuOptionRows.js:398
 msgid "Slider Fill"
 msgstr "滑块填充"
 
-#: src/prefs/systemMenuDialog.js:415
+#: src/prefs/systemMenuOptionRows.js:399
 msgid "The filled part and the handle of the sliders"
 msgstr "滑块的已填充部分和手柄"
 
-#: src/prefs/systemMenuDialog.js:420
+#: src/prefs/systemMenuOptionRows.js:404
 msgid "Hover and focus highlight of the System menu button"
 msgstr "系统菜单按钮的悬停和焦点高亮"
 
-#: src/prefs/trayOverflowDialog.js:19
-msgid "Tray Icon Arrow Options"
-msgstr "托盘图标箭头选项"
-
-#: src/prefs/trayOverflowDialog.js:38
+#: src/prefs/trayOverflowOptionRows.js:14
 msgid "Background, border and blur of the tray icon arrow menu"
 msgstr "托盘图标箭头菜单的背景、边框和模糊"
 
-#: src/prefs/trayOverflowDialog.js:44
+#: src/prefs/trayOverflowOptionRows.js:20
 msgid "Size of the icons in the menu"
 msgstr "菜单中图标的大小"
 
-#: src/prefs/trayOverflowDialog.js:53
+#: src/prefs/trayOverflowOptionRows.js:29
 msgid "Space between the edge of the menu and the icons"
 msgstr "菜单边缘与图标之间的距离"
 
-#: src/prefs/trayOverflowDialog.js:62
+#: src/prefs/trayOverflowOptionRows.js:38
 msgid "Space between the icons"
 msgstr "图标之间的距离"
 
-#: src/prefs/trayOverflowDialog.js:71
+#: src/prefs/trayOverflowOptionRows.js:47
 msgid "Hover and focus highlight of the tray icon arrow"
 msgstr "托盘图标箭头的悬停和焦点高亮"
 
-#: src/prefs/windowAttentionDialog.js:47
-msgid "Behavior"
-msgstr "行为"
+#: src/prefs/windowAttentionRows.js:22
+msgid "When a Window Wants Attention"
+msgstr "窗口请求关注时"
 
-#: src/prefs/windowAttentionDialog.js:49
+#: src/prefs/windowAttentionRows.js:24
+msgid "Show a Notification"
+msgstr "显示通知"
+
+#: src/prefs/windowAttentionRows.js:25
+msgid "Focus the Window"
+msgstr "聚焦窗口"
+
+#: src/prefs/windowAttentionRows.js:26
+msgid "Mark the Taskbar Icon"
+msgstr "标记任务栏图标"
+
+#: src/prefs/windowAttentionRows.js:30
 msgid ""
 "Applications can ask for attention, for example when a message arrives or a "
 "task finishes"
 msgstr "应用程序可以请求关注，例如收到消息或任务完成时"
 
-#: src/prefs/windowAttentionDialog.js:50
-msgid "Changes are previewed on this window's taskbar icon"
-msgstr "更改会在此窗口的任务栏图标上预览"
-
-#: src/prefs/windowAttentionDialog.js:57
-msgid "When a Window Wants Attention"
-msgstr "窗口请求关注时"
-
-#: src/prefs/windowAttentionDialog.js:58
+#: src/prefs/windowAttentionRows.js:31
 msgid ""
 "A window that was just opened is always focused, and the application in use "
 "is left alone"
 msgstr "刚打开的窗口总是获得焦点，正在使用的应用不受影响"
 
-#: src/prefs/windowAttentionDialog.js:60
-msgid "Show a Notification"
-msgstr "显示通知"
-
-#: src/prefs/windowAttentionDialog.js:61
-msgid "Focus the Window"
-msgstr "聚焦窗口"
-
-#: src/prefs/windowAttentionDialog.js:62
-msgid "Mark the Taskbar Icon"
-msgstr "标记任务栏图标"
-
-#: src/prefs/windowAttentionDialog.js:69
-msgid "Attention Mark"
-msgstr "提醒标记"
-
-#: src/prefs/windowAttentionDialog.js:70
-msgid "Mark the icon until its window is focused"
-msgstr "在窗口获得焦点前一直标记图标"
-
-#: src/prefs/windowAttentionDialog.js:73
+#: src/prefs/windowAttentionRows.js:38
 msgid "Mark the Icon"
 msgstr "标记图标"
 
-#: src/prefs/windowAttentionDialog.js:74
+#: src/prefs/windowAttentionRows.js:39
+msgid "Mark the icon until its window is focused"
+msgstr "在窗口获得焦点前一直标记图标"
+
+#: src/prefs/windowAttentionRows.js:39
 msgid "Drawn like the highlight of your taskbar style"
 msgstr "绘制方式与当前任务栏样式的高亮相同"
 
-#: src/prefs/windowAttentionDialog.js:78
+#: src/prefs/windowAttentionRows.js:43
 msgid "Mark Style"
 msgstr "标记样式"
 
-#: src/prefs/windowAttentionDialog.js:79
+#: src/prefs/windowAttentionRows.js:44
 msgid ""
 "Color and transparency of the mark; Default uses the running indicator color"
 msgstr "标记的颜色和透明度；“默认”使用运行指示器的颜色"
 
-#: src/prefs/windowAttentionDialog.js:88
+#: src/prefs/windowAttentionRows.js:48
 msgid "Extra Effect"
 msgstr "额外效果"
 
-#: src/prefs/windowAttentionDialog.js:89
-msgid "Drawn on top of the mark"
-msgstr "绘制在标记之上"
-
-#: src/prefs/windowAttentionDialog.js:93
+#: src/prefs/windowAttentionRows.js:52
 msgid "Line"
 msgstr "线条"
 
-#: src/prefs/windowAttentionDialog.js:101
-#: src/prefs/windowAttentionDialog.js:109
+#: src/prefs/windowAttentionRows.js:56
+msgid "Drawn on top of the mark"
+msgstr "绘制在标记之上"
+
+#: src/prefs/windowAttentionRows.js:69 src/prefs/windowAttentionRows.js:76
 msgid "Animation"
 msgstr "动画"
 
-#: src/prefs/windowAttentionDialog.js:102
+#: src/prefs/windowAttentionRows.js:70
 msgid "Move the icon to catch your eye"
 msgstr "移动图标以引起注意"
 
-#: src/prefs/windowAttentionDialog.js:110
-msgid "Animations are skipped when animations are turned off in GNOME"
-msgstr "若 GNOME 中关闭了动画，则会跳过动画"
-
-#: src/prefs/windowAttentionDialog.js:116
+#: src/prefs/windowAttentionRows.js:82
 msgid "Wiggle"
 msgstr "摇摆"
 
-#: src/prefs/windowAttentionDialog.js:123
-msgid "Animate with Icon Highlight"
-msgstr "连同图标高亮一起动画"
+#: src/prefs/windowAttentionRows.js:85
+msgid "Animations are skipped when animations are turned off in GNOME"
+msgstr "若 GNOME 中关闭了动画，则会跳过动画"
 
-#: src/prefs/windowAttentionDialog.js:124
-msgid "The highlight behind the icon, and the mark, move and zoom with it"
-msgstr "图标后方的高亮和标记会随图标一起移动和缩放"
-
-#: src/prefs/windowAttentionDialog.js:134
+#: src/prefs/windowAttentionRows.js:91
 msgid "Repeat"
 msgstr "重复次数"
 
-#: src/prefs/windowAttentionDialog.js:135
+#: src/prefs/windowAttentionRows.js:92
 msgid "How many times the animation plays"
 msgstr "动画播放的次数"
 
-#: src/prefs/windowAttentionDialog.js:138
+#: src/prefs/windowAttentionRows.js:96
 msgid "Until Focused"
 msgstr "直到获得焦点"
 
-#: src/prefs/windowAttentionDialog.js:148
+#: src/prefs/windowAttentionRows.js:101
 msgid "Interval Between Repeats"
 msgstr "重复间隔"
 
-#: src/prefs/windowAttentionDialog.js:149
+#: src/prefs/windowAttentionRows.js:102
 msgid "Seconds between two plays of the animation"
 msgstr "两次播放动画之间的秒数"
 
-#: src/prefs/windowAttentionDialog.js:161
+#: src/prefs/windowAttentionRows.js:110
 msgid "Animation Speed"
 msgstr "动画速度"
 
-#: src/prefs/windowAttentionDialog.js:162
+#: src/prefs/windowAttentionRows.js:111
 msgid "Percentage of the normal speed"
 msgstr "正常速度的百分比"
 
-#: src/prefs/windowAttentionDialog.js:178
+#: src/prefs/windowAttentionRows.js:121
+msgid "Animate with Icon Highlight"
+msgstr "连同图标高亮一起动画"
+
+#: src/prefs/windowAttentionRows.js:122
+msgid "The highlight behind the icon, and the mark, move and zoom with it"
+msgstr "图标后方的高亮和标记会随图标一起移动和缩放"
+
+#: src/prefs/windowAttentionRows.js:128
 msgid "Distance"
 msgstr "距离"
 
-#: src/prefs/windowAttentionDialog.js:179
+#: src/prefs/windowAttentionRows.js:129
 msgid "How far the icon moves at the peak of the animation"
 msgstr "动画峰值时图标移动的距离"
 
-#: src/prefs/windowAttentionDialog.js:192
+#: src/prefs/windowAttentionRows.js:138
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "动画峰值时图标放大的程度，100% 表示保持大小"
+
+#: src/prefs/windowAttentionRows.js:152 src/shared/stylePlaces.js:308
+msgid "Window Attention"
+msgstr "窗口提醒"
+
+#: src/prefs/windowAttentionRows.js:153
+msgid "What happens when a window wants attention"
+msgstr "窗口请求关注时的行为"
+
+#: src/prefs/windowAttentionRows.js:154
+msgid "Changes are previewed on this window's taskbar icon"
+msgstr "更改会在此窗口的任务栏图标上预览"
 
 #: src/shared/builtinStyleSets.js:57
 msgid "Plain"
@@ -7504,19 +7477,19 @@ msgstr "悬停高亮"
 msgid "Clear"
 msgstr "清除"
 
-#: src/shared/builtinStyleSets.js:145
+#: src/shared/builtinStyleSets.js:146
 msgid "Default Light"
 msgstr "默认浅色"
 
-#: src/shared/builtinStyleSets.js:146
+#: src/shared/builtinStyleSets.js:147
 msgid "Default Dark"
 msgstr "默认深色"
 
-#: src/shared/builtinStyleSets.js:147
+#: src/shared/builtinStyleSets.js:148
 msgid "Midnight Glass"
 msgstr "午夜玻璃"
 
-#: src/shared/builtinStyleSets.js:148
+#: src/shared/builtinStyleSets.js:149
 msgid "Noon Glass"
 msgstr "正午玻璃"
 
@@ -7584,103 +7557,103 @@ msgstr "窗口预览框"
 msgid "Tooltips"
 msgstr "工具提示"
 
-#: src/shared/stylePlaces.js:267
+#: src/shared/stylePlaces.js:268
 msgid "Application Icon Hover Highlight"
 msgstr "应用图标悬停高亮"
 
-#: src/shared/stylePlaces.js:267
+#: src/shared/stylePlaces.js:268
 msgid "Application Icon Pressed Highlight"
 msgstr "应用图标按下高亮"
 
-#: src/shared/stylePlaces.js:268
+#: src/shared/stylePlaces.js:269
 msgid "Default Panel Application Icon Hover Highlight"
 msgstr "默认面板应用图标悬停高亮"
 
-#: src/shared/stylePlaces.js:269
+#: src/shared/stylePlaces.js:270
 msgid "Default Panel Application Icon Pressed Highlight"
 msgstr "默认面板应用图标按下高亮"
 
-#: src/shared/stylePlaces.js:270
+#: src/shared/stylePlaces.js:271
 msgid "Folder Popup Icon Hover Highlight"
 msgstr "文件夹弹出窗口图标悬停高亮"
 
-#: src/shared/stylePlaces.js:271
+#: src/shared/stylePlaces.js:272
 msgid "Folder Popup Icon Pressed Highlight"
 msgstr "文件夹弹出窗口图标按下高亮"
 
-#: src/shared/stylePlaces.js:272
+#: src/shared/stylePlaces.js:273
 msgid "Start Button Hover Highlight"
 msgstr "开始按钮悬停高亮"
 
-#: src/shared/stylePlaces.js:272
+#: src/shared/stylePlaces.js:273
 msgid "Start Button Pressed Highlight"
 msgstr "开始按钮按下高亮"
 
-#: src/shared/stylePlaces.js:273
+#: src/shared/stylePlaces.js:274
 msgid "Clock Hover Highlight"
 msgstr "时钟悬停高亮"
 
-#: src/shared/stylePlaces.js:273
+#: src/shared/stylePlaces.js:274
 msgid "Clock Pressed Highlight"
 msgstr "时钟按下高亮"
 
-#: src/shared/stylePlaces.js:274
+#: src/shared/stylePlaces.js:275
 msgid "System Menu Hover Highlight"
 msgstr "系统菜单悬停高亮"
 
-#: src/shared/stylePlaces.js:274
+#: src/shared/stylePlaces.js:275
 msgid "System Menu Pressed Highlight"
 msgstr "系统菜单按下高亮"
 
-#: src/shared/stylePlaces.js:275
+#: src/shared/stylePlaces.js:276
 msgid "Tray Icon Arrow Hover Highlight"
 msgstr "托盘图标箭头悬停高亮"
 
-#: src/shared/stylePlaces.js:275
+#: src/shared/stylePlaces.js:276
 msgid "Tray Icon Arrow Pressed Highlight"
 msgstr "托盘图标箭头按下高亮"
 
-#: src/shared/stylePlaces.js:276
+#: src/shared/stylePlaces.js:277
 msgid "Folder Menu Hover Highlight"
 msgstr "文件夹菜单悬停高亮"
 
-#: src/shared/stylePlaces.js:276
+#: src/shared/stylePlaces.js:277
 msgid "Folder Menu Pressed Highlight"
 msgstr "文件夹菜单按下高亮"
 
-#: src/shared/stylePlaces.js:294
+#: src/shared/stylePlaces.js:295
 msgid "Taskbar While a Window Touches It"
 msgstr "窗口接触时的任务栏"
 
-#: src/shared/stylePlaces.js:297
+#: src/shared/stylePlaces.js:298
 msgid "Dock While a Window Touches It"
 msgstr "窗口接触时的程序坞"
 
-#: src/shared/stylePlaces.js:299
+#: src/shared/stylePlaces.js:300
 msgid "Application Icon Highlight"
 msgstr "应用图标高亮"
 
-#: src/shared/stylePlaces.js:301
+#: src/shared/stylePlaces.js:302
 msgid "Default Panel Application Icon Highlight"
 msgstr "默认面板应用图标高亮"
 
-#: src/shared/stylePlaces.js:304
+#: src/shared/stylePlaces.js:305
 msgid "Application Labels"
 msgstr "应用标签"
 
-#: src/shared/stylePlaces.js:305
+#: src/shared/stylePlaces.js:306
 msgid "Default Panel Application Labels"
 msgstr "默认面板应用标签"
 
-#: src/shared/stylePlaces.js:310
+#: src/shared/stylePlaces.js:311
 msgid "Folder Popup Icons"
 msgstr "文件夹弹窗图标"
 
-#: src/shared/stylePlaces.js:311
+#: src/shared/stylePlaces.js:312
 msgid "Window Preview Highlight"
 msgstr "窗口预览高亮"
 
-#: src/shared/stylePlaces.js:324
+#: src/shared/stylePlaces.js:325
 msgid "Other Menus and Popups"
 msgstr "其他菜单和弹出窗口"
 

@@ -87,9 +87,10 @@ src/overflow/applicationOverflowItemController.js
 src/overflow/trayOverflowController.js
 src/panel/showDesktopButtonController.js
 src/prefs/applicationFoldersDialog.js
+src/prefs/applicationFoldersPreview.js
 src/prefs/choiceCards.js
 src/prefs/clockMenuLayoutGroup.js
-src/prefs/folderMenuDialog.js
+src/prefs/folderMenuOptionRows.js
 src/prefs/fontRows.js
 src/prefs/settingsSearchController.js
 src/prefs/startMenuAppearanceGroup.js
@@ -99,9 +100,9 @@ src/prefs/styleSelectorRow.js
 src/prefs/stylesPage.js
 src/prefs/symbolicIconChooser.js
 src/prefs/systemMenuControlsGroups.js
-src/prefs/systemMenuDialog.js
-src/prefs/trayOverflowDialog.js
-src/prefs/windowAttentionDialog.js
+src/prefs/systemMenuOptionRows.js
+src/prefs/trayOverflowOptionRows.js
+src/prefs/windowAttentionRows.js
 src/shared/builtinStyleSets.js
 src/shared/stylePlaces.js
 src/startMenu/startButtonMenuController.js
