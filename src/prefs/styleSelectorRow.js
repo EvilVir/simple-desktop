@@ -92,6 +92,8 @@ function styleMenu(library, action, elementId) {
     return menu;
 }
 
+
+const LABEL_MAX_CHARS = 32;
 // A row that picks the style of an element, from a menu of the sets and
 // their styles. Styles are made and changed on the Styles page.
 export function createStyleSelectorRow(settings, connectSettings, elementId, {
@@ -102,7 +104,7 @@ export function createStyleSelectorRow(settings, connectSettings, elementId, {
     const row = new Adw.ActionRow({title, subtitle});
     const label = new Gtk.Label({
         ellipsize: Pango.EllipsizeMode.END,
-        max_width_chars: 28,
+        max_width_chars: LABEL_MAX_CHARS,
     });
     const button = new Gtk.MenuButton({
         valign: Gtk.Align.CENTER,
@@ -129,6 +131,9 @@ export function createStyleSelectorRow(settings, connectSettings, elementId, {
         const ref = readAssignments(base, library)[elementId] ?? '';
         select.set_state(new GLib.Variant('s', ref));
         label.label = styleRefLabel(library, ref, elementId);
+        // A long subtitle would otherwise squeeze the name down to a few
+        // letters.
+        label.width_chars = Math.min(label.label.length, LABEL_MAX_CHARS);
         button.menu_model = styleMenu(library, 'style.select', elementId);
     };
     connectSettings(base, `changed::${STYLE_LIBRARY_KEY}`, sync);
