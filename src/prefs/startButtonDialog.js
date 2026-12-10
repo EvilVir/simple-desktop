@@ -10,8 +10,9 @@ import {
     startButtonAlignmentKey,
     startButtonInPanel,
 } from '../shared/panelModeSettings.js';
+import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {startButtonPlaced} from '../shared/startButtonLocation.js';
-import {addStyleGroup} from './styleSelectorRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
@@ -23,7 +24,8 @@ export function createStartButtonOptionsButton(settings, {dock = false} = {}) {
         settings,
         _('Start Button Options'),
         StartButtonOptionsDialog,
-        {dock}
+        {dock},
+        {startMenu: true}
     );
 }
 
@@ -77,13 +79,17 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
 
         // Spotlight uses the Start menu style too, so the rows stay available
         // while the Start menu is off.
-        addStyleGroup(addGroup, settings, connectSettings, {
-            description: _('The Start menu style also applies to Spotlight; styles are made on the Styles page'),
-            rows: [
-                ['startMenu', _('Start Menu Style')],
-                ['startButtonHighlight', _('Highlight Style')],
-            ],
+        const appearanceGroup = addGroup({
+            title: _('Start Menu Appearance'),
+            description: _('Background, border and blur of the Start menu and Spotlight'),
         });
+        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('startMenu'));
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover highlight of the Start button'),
+        });
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('startButton'));
     }
 
     // A Start button in the Dock takes these from the Dock options.
@@ -92,8 +98,8 @@ class StartButtonOptionsDialog extends PreferencesOptionsDialog {
             !startButtonInPanel(this._settings);
     }
 
-    _resetElements() {
-        return ['startMenu', 'startButtonHighlight'];
+    _resetPlaces() {
+        return [popupPlaceId('startMenu'), highlightPlaceId('startButton')];
     }
 
     _resetKeys() {

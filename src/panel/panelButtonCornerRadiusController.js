@@ -4,8 +4,6 @@
 import St from 'gi://St';
 
 import {panelButtonCornerRadiusKey, panelButtonsFollowAppHighlightKey} from '../shared/panelModeSettings.js';
-import {styleSignal} from '../shared/styleService.js';
-import {PANEL_BUTTON_HIGHLIGHT_ELEMENTS, panelButtonHighlightElement} from './panelButtonHighlightLayer.js';
 
 const CORNER_RADIUS_CLASS = 'simple-taskbar-panel-button-radius';
 const THEME_CORNER_RADIUS = -1;
@@ -35,7 +33,6 @@ export class PanelButtonCornerRadiusController {
         this._actors = new Map();
         this._radiusClass = null;
         this._followAppHighlight = false;
-        this._styledElements = '';
     }
 
     enable() {
@@ -48,8 +45,6 @@ export class PanelButtonCornerRadiusController {
             'changed::default-panel-buttons-follow-app-highlight', () => this.sync(),
             this
         );
-        for (const id of PANEL_BUTTON_HIGHLIGHT_ELEMENTS)
-            this._settings.connectObject(styleSignal(id), () => this.sync(), this);
         for (const box of this._boxes) {
             box.connectObject(
                 'child-added', (_box, actor) => this._addSubtree(actor),
@@ -81,14 +76,9 @@ export class PanelButtonCornerRadiusController {
         const radiusClass = radius === THEME_CORNER_RADIUS || this._settings.get_boolean('windows-xp-theme-enabled')
             ? null : `${CORNER_RADIUS_CLASS}-${radius + this._getHoverInset()}`;
         const followAppHighlight = this._followAppHighlightEnabled(this._settings);
-        const styledElements = this._settings.get_boolean('windows-xp-theme-enabled')
-            ? ''
-            : PANEL_BUTTON_HIGHLIGHT_ELEMENTS.filter(id => this._settings.styles.style(id)).join(',');
-        if (radiusClass !== this._radiusClass || followAppHighlight !== this._followAppHighlight ||
-            styledElements !== this._styledElements) {
+        if (radiusClass !== this._radiusClass || followAppHighlight !== this._followAppHighlight) {
             this._radiusClass = radiusClass;
             this._followAppHighlight = followAppHighlight;
-            this._styledElements = styledElements;
             for (const actor of this._actors.keys())
                 this._syncClasses(actor, true);
         }
@@ -122,14 +112,9 @@ export class PanelButtonCornerRadiusController {
             this._removeSubtree(child);
     }
 
-    // A button whose highlight element has a style is drawn with it, also
-    // while the buttons do not follow the application icon highlight.
     _highlightClass(actor) {
-        if (HIGHLIGHT_EXCLUDED_CLASSES.some(styleClass => actor.has_style_class_name(styleClass)))
-            return null;
-
-        const element = panelButtonHighlightElement(actor);
-        if (!this._followAppHighlight && !(element && this._styledElements.split(',').includes(element)))
+        if (!this._followAppHighlight ||
+            HIGHLIGHT_EXCLUDED_CLASSES.some(styleClass => actor.has_style_class_name(styleClass)))
             return null;
 
         return actor.has_style_class_name('clock-display')

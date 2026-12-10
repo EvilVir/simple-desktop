@@ -6,6 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SafeInjectionManager} from '../injectionManager.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {MenuPopupStyler} from '../panel/menuPopupStyler.js';
 import {
     panelArrowSide,
@@ -32,9 +33,9 @@ const INDICATOR_POOL = new Map(
     SECONDARY_PANEL_INDICATOR_ROLES.map(role => [role, []])
 );
 
-const MENU_STYLE_ELEMENTS = new Map([
-    ['quickSettings', 'systemMenu'],
-    ['dateMenu', 'clockMenu'],
+const MENU_STYLE_SCOPES = new Map([
+    ['quickSettings', POPUP_STYLE_SCOPES.system],
+    ['dateMenu', POPUP_STYLE_SCOPES.clock],
 ]);
 
 export class SecondaryPanelIndicatorController {
@@ -64,7 +65,7 @@ export class SecondaryPanelIndicatorController {
                 boxPointer._userArrowSide = side;
             if ('_arrowSide' in menu)
                 menu._arrowSide = side;
-            if (MENU_STYLE_ELEMENTS.has(role))
+            if (MENU_STYLE_SCOPES.has(role))
                 this._styleMenu(role, menu);
             if (role === 'quickSettings')
                 this._alignQuickSettingsMenu(boxPointer);
@@ -92,7 +93,7 @@ export class SecondaryPanelIndicatorController {
         const styler = new MenuPopupStyler({
             settings: this._settings,
             menu,
-            elementId: MENU_STYLE_ELEMENTS.get(role),
+            scope: MENU_STYLE_SCOPES.get(role),
             isLight: shellMenusUseLightTheme,
             getMonitorIndex: () => monitor.index,
         });

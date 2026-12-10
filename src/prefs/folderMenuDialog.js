@@ -5,11 +5,12 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
-import {addStyleGroup} from './styleSelectorRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function createFolderMenuOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -31,16 +32,21 @@ class FolderMenuOptionsDialog extends PreferencesOptionsDialog {
         });
 
         const {addGroup, connectSettings} = this._dialogContent;
-        addStyleGroup(addGroup, settings, connectSettings, {
-            rows: [
-                ['folderMenu', _('Menu Style')],
-                ['folderMenuHighlight', _('Highlight Style')],
-            ],
+        const appearanceGroup = addGroup({
+            title: _('Menu Appearance'),
+            description: _('Background, border and blur of the folder menu'),
         });
+        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('folderMenu'));
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover and focus highlight of the Folder Menu button'),
+        });
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('folderMenu'));
     }
 
-    _resetElements() {
-        return ['folderMenu', 'folderMenuHighlight'];
+    _resetPlaces() {
+        return [popupPlaceId('folderMenu'), highlightPlaceId('folderMenu')];
     }
 }
 );

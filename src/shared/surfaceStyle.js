@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {fontDescriptionStyle} from './fontStyle.js';
 import {gradientBackgroundStyle} from './gradientStyle.js';
-import {surfaceTextCss} from './styleSurface.js';
+import {themedKey} from './themedKeys.js';
 
 // The default look of the popups. Each border is drawn by the stylesheet; it
 // is listed here so every surface can share the same values.
@@ -33,6 +34,61 @@ export const FLAT_PANEL_SURFACE = Object.freeze({
         end: [224, 229, 238, 1],
         direction: null,
         border: null,
+    }),
+});
+
+// Keys a scope leaves out are not read: no transparency switch means the
+// transparency always applies, and no custom border keeps the theme border.
+export const SURFACE_KEYS = Object.freeze({
+    taskbar: Object.freeze({
+        customEnabled: 'custom-panel-color-enabled',
+        color: 'custom-panel-color',
+        gradientEnabled: 'custom-panel-gradient-enabled',
+        gradientColor: 'custom-panel-gradient-color',
+        direction: 'custom-panel-gradient-direction',
+        transparencyEnabled: 'transparency-enabled',
+        transparency: 'transparency-level',
+        blurEnabled: 'native-blur-enabled',
+        blurMode: 'native-blur-mode',
+        blurRadius: 'native-blur-radius',
+    }),
+    folderPopup: Object.freeze({
+        customEnabled: 'app-folder-popup-custom-color-enabled',
+        color: 'app-folder-popup-color',
+        gradientEnabled: 'app-folder-popup-gradient-enabled',
+        gradientColor: 'app-folder-popup-gradient-color',
+        direction: 'app-folder-popup-gradient-direction',
+        transparency: 'app-folder-popup-transparency',
+        borderCustomEnabled: 'app-folder-popup-border-custom-color-enabled',
+        borderColor: 'app-folder-popup-border-color',
+        borderTransparency: 'app-folder-popup-border-transparency',
+        blurEnabled: 'app-folder-popup-blur-enabled',
+        blurMode: 'app-folder-popup-blur-mode',
+        blurRadius: 'app-folder-popup-blur-radius',
+    }),
+    highlight: Object.freeze({
+        customEnabled: 'highlight-custom-color-enabled',
+        color: 'highlight-color',
+        gradientEnabled: 'highlight-gradient-enabled',
+        gradientColor: 'highlight-gradient-color',
+        direction: 'highlight-gradient-direction',
+        transparency: 'highlight-transparency',
+        borderCustomEnabled: 'highlight-border-custom-color-enabled',
+        borderColor: 'highlight-border-color',
+        borderTransparency: 'highlight-border-transparency',
+        blurEnabled: 'highlight-blur-enabled',
+        blurRadius: 'highlight-blur-radius',
+    }),
+    previewHighlight: Object.freeze({
+        customEnabled: 'window-preview-highlight-custom-enabled',
+        color: 'window-preview-highlight-color',
+        gradientEnabled: 'window-preview-highlight-gradient-enabled',
+        gradientColor: 'window-preview-highlight-gradient-color',
+        direction: 'window-preview-highlight-gradient-direction',
+        transparency: 'window-preview-highlight-transparency',
+        borderCustomEnabled: 'window-preview-highlight-border-custom-color-enabled',
+        borderColor: 'window-preview-highlight-border-color',
+        borderTransparency: 'window-preview-highlight-border-transparency',
     }),
 });
 
@@ -84,37 +140,118 @@ export function settingsOpacity(settings, transparencyKey) {
     return 1 - clamp(settings.get_int(transparencyKey), 0, 100) / 100;
 }
 
+function surfaceOpacity(settings, keys) {
+    if (!keys.transparency ||
+        keys.transparencyEnabled && !settings.get_boolean(keys.transparencyEnabled))
+        return 1;
+
+    return settingsOpacity(settings, keys.transparency);
+}
+
+// The keys that hold the values of the theme.
+function themedSurfaceKeys(keys, light) {
+    return Object.fromEntries(Object.entries(keys).map(([name, key]) =>
+        [name, themedKey(key, light)]));
+}
+
 // The custom colour of a panel belongs to the text colour picked with it,
 // which is the chosen panel theme even while the theme follows the system.
 export function customPanelColorLight(settings) {
     return settings.get_string('panel-theme') === 'light';
 }
 
+// The opacity argument replaces the transparency keys, for example while
+// dynamic transparency is active. Without a custom colour the fallback theme
+// is used, and a null fallback returns null so the stylesheet look stays.
+// The values are read from the keys of the theme the surface is drawn in,
+// or of keysLight for a surface whose values belong to another theme.
+export function resolveSurface(settings, surfaceKeys, {
+    light = false,
+    keysLight = light,
+    opacity = null,
+    fallback = THEME_SURFACE,
+} = {}) {
+    const keys = themedSurfaceKeys(surfaceKeys, keysLight);
+    const factor = opacity ?? surfaceOpacity(settings, keys);
+    const color = keys.customEnabled && settings.get_boolean(keys.customEnabled)
+        ? settingsColor(settings, keys.color)
+        : null;
+    let start, end, direction;
+    if (color) {
+        const gradientColor = keys.gradientEnabled &&
+            settings.get_boolean(keys.gradientEnabled)
+            ? settingsColor(settings, keys.gradientColor)
+            : null;
+        start = withAlpha(color, factor);
+        end = gradientColor ? withAlpha(gradientColor, factor) : start;
+        direction = gradientColor ? settings.get_string(keys.direction) : null;
+    } else if (fallback) {
+        const theme = fallback[light ? 'light' : 'dark'];
+        start = withAlpha(theme.start, factor);
+        end = withAlpha(theme.end, factor);
+        direction = theme.direction;
+    } else {
+        return null;
+    }
+
+    const borderColor = keys.borderCustomEnabled &&
+        settings.get_boolean(keys.borderCustomEnabled)
+        ? settingsColor(settings, keys.borderColor)
+        : null;
+    const translucent = Math.min(start[3], end[3]) < 1;
+    const radius = keys.blurRadius ? settings.get_int(keys.blurRadius) : 0;
+    const textColor = keys.textEnabled && settings.get_boolean(keys.textEnabled)
+        ? settingsColor(settings, keys.text)
+        : null;
+    return {
+        custom: Boolean(color),
+        start,
+        end,
+        direction,
+        border: borderColor &&
+            withAlpha(borderColor, settingsOpacity(settings, keys.borderTransparency)),
+        translucent,
+        blur: {
+            enabled: Boolean(keys.blurEnabled) &&
+                settings.get_boolean(keys.blurEnabled) &&
+                radius > 0 &&
+                translucent,
+            mode: keys.blurMode ? settings.get_string(keys.blurMode) : 'dynamic',
+            radius,
+        },
+        text: {
+            color: textColor,
+            font: keys.font ? settings.get_string(keys.font) : '',
+        },
+    };
+}
+
 // A solid fill also sets the gradient direction to none, because
 // background-color alone keeps a gradient set by a stylesheet rule. The scale
 // multiplies the alpha of every colour, so a gradient keeps its proportions.
-// A surface without a background of its own (start null) keeps the one of
-// the stylesheet.
-export function surfaceCss(surface, {priority = '', scale = 1, borderWidth = true} = {}) {
-    let style = '';
-    if (surface.start) {
-        const start = cssRgba(withAlpha(surface.start, scale));
-        style += surface.direction
-            ? gradientBackgroundStyle(
-                surface.direction,
-                start,
-                cssRgba(withAlpha(surface.end, scale)),
-                priority
-            )
-            : `background-gradient-direction: none${priority}; ` +
-                `background-color: ${start}${priority}; `;
-    }
-    if (surface.border) {
+export function surfaceCss(surface, {priority = '', scale = 1} = {}) {
+    const start = cssRgba(withAlpha(surface.start, scale));
+    let style = surface.direction
+        ? gradientBackgroundStyle(
+            surface.direction,
+            start,
+            cssRgba(withAlpha(surface.end, scale)),
+            priority
+        )
+        : `background-gradient-direction: none${priority}; ` +
+            `background-color: ${start}${priority}; `;
+    if (surface.border)
         style += `border-color: ${cssRgba(withAlpha(surface.border, scale))}${priority}; `;
-        if (borderWidth && surface.borderWidth !== null && surface.borderWidth !== undefined)
-            style += `border-width: ${surface.borderWidth}px${priority}; border-style: solid${priority}; `;
-    } else if (borderWidth && surface.borderWidth === 0) {
-        style += `border-width: 0${priority}; `;
-    }
     return style + surfaceTextCss(surface);
+}
+
+// The text color and font of a style, which the text of the surface
+// inherits.
+export function surfaceTextCss(surface) {
+    let style = '';
+    if (surface.text?.color)
+        style += `color: ${cssRgba(surface.text.color)}; `;
+    if (surface.text?.font)
+        style += `${fontDescriptionStyle(surface.text.font)} `;
+    return style;
 }

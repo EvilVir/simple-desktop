@@ -3,8 +3,9 @@
 
 export const WINDOW_ATTENTION_SETTINGS = Object.freeze({
     action: 'window-attention-action',
+    highlightEnabled: 'window-attention-highlight-enabled',
     highlightEffect: 'window-attention-highlight-effect',
-    effectColorSource: 'window-attention-effect-color-source',
+    highlightCustomColor: 'window-attention-highlight-custom-color',
     highlightColor: 'window-attention-highlight-color',
     highlightOpacity: 'window-attention-highlight-opacity',
     animation: 'window-attention-animation',
@@ -31,16 +32,6 @@ export const WINDOW_ATTENTION_HIGHLIGHT_EFFECT = Object.freeze({
     GLOW: 'glow',
     LINE: 'line',
     BORDER: 'border',
-});
-
-// Where the color of the extra effect comes from: the running indicator of
-// the icon, the custom color, the dominant color of the icon or the accent
-// color of GNOME.
-export const WINDOW_ATTENTION_EFFECT_COLOR_SOURCE = Object.freeze({
-    INDICATOR: 'indicator',
-    CUSTOM: 'custom',
-    DOMINANT: 'dominant',
-    ACCENT: 'accent',
 });
 
 export const WINDOW_ATTENTION_ANIMATION = Object.freeze({

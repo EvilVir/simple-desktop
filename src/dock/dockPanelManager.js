@@ -53,6 +53,8 @@ export class DockPanelManager extends PanelManagerBase {
             () => this._queueRebuild(),
             'changed::dock-panel-blur-enabled',
             () => this._queueBlurMyShellSync(),
+            'changed::dock-native-blur-enabled',
+            () => this._queueBlurMyShellSync(),
             'changed::windows-xp-theme-enabled',
             () => this._queueBlurMyShellSync(),
             this

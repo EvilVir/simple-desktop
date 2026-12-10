@@ -12,7 +12,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {addClockMenuLayoutGroup, CLOCK_MENU_LAYOUT_KEYS} from './clockMenuLayoutGroup.js';
 import {addFontRows} from './fontRows.js';
-import {addStyleGroup} from './styleSelectorRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     addToggleChoiceRow,
     createPreferencesDialogButton,
@@ -22,6 +22,7 @@ import {
 } from './preferencesWidgets.js';
 import {formatClockPattern, WINDOWS_DATE_FORMATS} from '../shared/clockFormat.js';
 import {clockStyleKey} from '../shared/panelModeSettings.js';
+import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 
 const CUSTOM_FORMAT_KEY = 'clock-custom-format';
 const CUSTOM_ALIGNMENT_KEY = 'clock-custom-alignment';
@@ -39,17 +40,6 @@ export function createClockOptionsButton(settings) {
         ClockOptionsDialog
     );
 }
-
-const N_ = text => text;
-
-const CLOCK_STYLES = [
-    ['clockMenu', N_('Menu Style')],
-    ['clockHighlight', N_('Highlight Style')],
-    ['clockWidgets', N_('Widgets Style')],
-    ['clockWidgetsHighlight', N_('Widgets Highlight Style')],
-    ['clockNotifications', N_('Notifications Style')],
-    ['clockNotificationsHighlight', N_('Notifications Highlight Style')],
-];
 
 export const ClockOptionsDialog = GObject.registerClass(
 class ClockOptionsDialog extends PreferencesOptionsDialog {
@@ -274,13 +264,21 @@ class ClockOptionsDialog extends PreferencesOptionsDialog {
         connectSettings(settings, 'changed::windows-xp-theme-enabled', syncWindowsXpTheme);
         syncWindowsXpTheme();
 
-        addStyleGroup(addGroup, settings, connectSettings, {
-            rows: CLOCK_STYLES.map(([elementId, title]) => [elementId, _(title)]),
+        const appearanceGroup = addGroup({
+            title: _('Menu Appearance'),
+            description: _('Background, border and blur of the calendar menu'),
         });
+        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('clock'));
+
+        const highlightGroup = addGroup({
+            title: _('Highlight'),
+            description: _('Hover and focus highlight of the clock'),
+        });
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, highlightPlaceId('clock'));
     }
 
-    _resetElements() {
-        return CLOCK_STYLES.map(([elementId]) => elementId);
+    _resetPlaces() {
+        return [popupPlaceId('clock'), highlightPlaceId('clock')];
     }
 
     _resetKeys() {

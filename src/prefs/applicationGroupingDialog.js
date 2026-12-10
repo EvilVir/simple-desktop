@@ -109,7 +109,7 @@ class ApplicationGroupingOptionsDialog extends PreferencesOptionsDialog {
         return this._settings.isDefaultPanelWindows ? 'defaultPanelAppLabels' : 'appLabels';
     }
 
-    _resetElements() {
+    _resetPlaces() {
         return [this._stylePlace()];
     }
 

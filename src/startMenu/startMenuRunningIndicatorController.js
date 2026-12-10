@@ -6,7 +6,7 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import {indicatorColorKey} from '../shared/runningIndicatorSettings.js';
+import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {RunningIndicator} from '../taskbar/runningIndicator.js';
 
 const INDICATOR_GAP = 2;
@@ -95,15 +95,13 @@ export class StartMenuRunningIndicatorController {
         this._light = false;
         this._indicators = new Map();
 
-        for (const key of ([
+        for (const key of withThemedSiblings([
             'start-menu-running-indicators',
             'running-indicator-style',
             'running-indicator-position',
             'running-indicator-size',
             'custom-indicator-colors-enabled',
-            'custom-indicator-colors-enabled-light',
             'unfocused-indicator-color',
-            'unfocused-indicator-color-light',
             'windows-xp-theme-enabled',
             'isolate-workspaces',
             'isolate-monitors',
@@ -202,9 +200,9 @@ export class StartMenuRunningIndicatorController {
             count: windows.length,
             focused: false,
             color: this._settings.get_boolean(
-                indicatorColorKey('custom-indicator-colors-enabled', this._light)
+                themedKey('custom-indicator-colors-enabled', this._light)
             )
-                ? this._settings.get_string(indicatorColorKey('unfocused-indicator-color', this._light))
+                ? this._settings.get_string(themedKey('unfocused-indicator-color', this._light))
                 : null,
         });
     }

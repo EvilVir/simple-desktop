@@ -52,6 +52,8 @@ export function addStartMenuPage({
     connectSettings,
     extensionPath,
     panelPositions,
+    blurMyShellPanelBlurEnabled,
+    blurMyShellPopupBlurEnabled,
 }) {
     const startButtonHubGroup = new Adw.PreferencesGroup({
         title: _('Start Button'),
@@ -519,12 +521,14 @@ export function addStartMenuPage({
     );
     updateGnomeStartButtonVisibleSwitch();
 
-    addStartMenuAppearanceGroup({
+    const syncStartMenuTransparency = addStartMenuAppearanceGroup({
         settings,
         connectSettings,
         menuAppearanceSubpage,
         menuEnabled: anyMenuEnabled,
         onMenuChanged,
+        blurMyShellPanelBlurEnabled,
+        blurMyShellPopupBlurEnabled,
     });
 
     addStartMenuFoldersGroup({settings, foldersSubpage, elevenEnabled, onElevenChanged});
@@ -678,5 +682,6 @@ export function addStartMenuPage({
 
     return {
         followAppAlignmentSwitch,
+        syncTransparency: syncStartMenuTransparency,
     };
 }

@@ -10,35 +10,11 @@ export class RemappedSettings {
         return key;
     }
 
-    // The element whose style stands for an element of these settings.
-    _styleElement(elementId) {
-        return elementId;
-    }
-
-    // The styles of the elements, as these settings name them.
-    get styles() {
-        const styles = this._settings.styles;
-        const map = id => this._styleElement(id);
-        return {
-            style: id => styles.style(map(id)),
-            firstStyle: (...ids) => styles.firstStyle(...ids.map(map)),
-            surface: (id, options) => styles.surface(map(id), options),
-            surfaceOf: (style, options) => styles.surfaceOf(style, options),
-            get accent() {
-                return styles.accent;
-            },
-        };
-    }
-
     _settingSignal(signal) {
         if (!signal.startsWith('changed::'))
             return signal;
 
-        const key = signal.slice('changed::'.length);
-        if (key.startsWith('style:'))
-            return `changed::style:${this._styleElement(key.slice('style:'.length))}`;
-
-        return `changed::${this._settingKey(key)}`;
+        return `changed::${this._settingKey(signal.slice('changed::'.length))}`;
     }
 
     _settingSignals(signal) {

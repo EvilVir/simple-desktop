@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {StyleService} from './styleService.js';
+import {StyleKeyBackend} from './styleKeyBackend.js';
+import {migrateThemedValues} from './themedKeys.js';
 
 const SETTINGS_ROUTES = Object.freeze([
     {schema: 'dock', prefix: 'dock-', keys: ['active-dock-axis', 'blur-my-shell-dock-mode']},
@@ -14,9 +15,7 @@ function moveLegacyValues(legacySettings, routedSettings) {
         if (!value)
             continue;
 
-        // A key the current schemas dropped has nowhere to go.
-        if (routedSettings.settings_schema.has_key(key) &&
-            routedSettings.get_user_value(key) === null)
+        if (routedSettings.get_user_value(key) === null)
             routedSettings.set_value(key, value);
         legacySettings.reset(key);
     }
@@ -27,20 +26,20 @@ export function createRoutedSettings(mainSettings, legacySettings) {
         ...route,
         settings: mainSettings.get_child(route.schema),
     }));
-    const styles = new StyleService();
-    const routedSettings = new RoutedSettings(mainSettings, routes, styles);
-    styles.attach(routedSettings);
+    const styleKeys = new StyleKeyBackend();
+    const routedSettings = new RoutedSettings(mainSettings, routes, styleKeys);
+    styleKeys.attach(routedSettings);
     moveLegacyValues(legacySettings, routedSettings);
+    migrateThemedValues(routedSettings);
     return routedSettings;
 }
 
 class RoutedSettings {
-    constructor(mainSettings, routes, styles) {
+    constructor(mainSettings, routes, styleKeys) {
         this.mainSettings = mainSettings;
         this._routes = routes;
-        // The style of each element, whose changes are signals "changed::style:<id>".
-        this.styles = styles;
-        this._allSettings = [mainSettings, ...routes.map(route => route.settings), styles];
+        this._styleKeys = styleKeys;
+        this._allSettings = [mainSettings, ...routes.map(route => route.settings), styleKeys];
         this._connections = new Map();
         this._nextConnectionId = 1;
         this.settings_schema = {
@@ -52,16 +51,17 @@ class RoutedSettings {
     }
 
     destroy() {
-        this.styles.destroy();
+        this._styleKeys.destroy();
     }
 
     get schema_id() {
         return this.mainSettings.schema_id;
     }
 
+    // The keys of the style places come from the named styles.
     _target(key) {
-        if (this.styles.has(key))
-            return this.styles;
+        if (this._styleKeys.has(key))
+            return this._styleKeys;
 
         const route = this._routes.find(candidate =>
             key.startsWith(candidate.prefix) || candidate.keys.includes(key));

@@ -9,8 +9,9 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {setElementStyle} from '../shared/styles.js';
+import {setPlaceStyle} from '../shared/styleLibrary.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
+import {ThemedSettings} from './themedSettings.js';
 
 function createPreferencesDialogContent(dialog, cleanup) {
     const signalTracker = new SettingsSignalTracker();
@@ -56,6 +57,8 @@ function createPreferencesDialogContent(dialog, cleanup) {
         signalTracker.destroy();
         if (cleanup)
             cleanup();
+        dialog._themedSettings?.destroy();
+        dialog._themedSettings = null;
         dialog._settings = null;
     };
     const closeRequestId = dialog.connect('close-request', releaseSettings);
@@ -95,8 +98,8 @@ class PreferencesOptionsDialog extends Adw.Window {
         return [];
     }
 
-    // The elements whose style a reset clears.
-    _resetElements() {
+    // The style places whose named style a reset clears.
+    _resetPlaces() {
         return [];
     }
 
@@ -104,8 +107,8 @@ class PreferencesOptionsDialog extends Adw.Window {
         for (const key of this._resetKeys())
             this._settings.reset(key);
         const base = this._settings.baseSettings ?? this._settings;
-        for (const elementId of this._resetElements())
-            setElementStyle(base, elementId, null);
+        for (const place of this._resetPlaces())
+            setPlaceStyle(base, place, null);
     }
 }
 );
@@ -114,7 +117,8 @@ export function createPreferencesDialogButton(
     settings,
     tooltip,
     DialogClass,
-    dialogOptions = {}
+    dialogOptions = {},
+    themeOptions = {}
 ) {
     const button = new Gtk.Button({
         tooltip_text: tooltip,
@@ -123,11 +127,18 @@ export function createPreferencesDialogButton(
     setButtonIcon(button, 'emblem-system-symbolic');
     button.add_css_class('flat');
     button.add_css_class('circular');
-    button._settingsSearchCreateDialog = parent => new DialogClass({
-        settings,
-        parent,
-        ...dialogOptions,
-    });
+    // A dialog opened with themed settings shows and edits the values of
+    // their theme, with settings of its own.
+    button._settingsSearchCreateDialog = parent => {
+        const themedSettings = settings instanceof ThemedSettings ? settings.fork(themeOptions) : null;
+        const dialog = new DialogClass({
+            settings: themedSettings ?? settings,
+            parent,
+            ...dialogOptions,
+        });
+        dialog._themedSettings = themedSettings;
+        return dialog;
+    };
     button.connect('clicked', () => {
         const dialog = button._settingsSearchCreateDialog(button.get_root());
         dialog.present();

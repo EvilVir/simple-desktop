@@ -5,15 +5,13 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {getPopupBlur} from '../integration/blurMyShellRuntime.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
+import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 
 const LIGHT_MENU_CLASS = 'simple-taskbar-application-overflow-light';
 const DARK_MENU_CLASS = 'simple-taskbar-application-overflow-dark';
 const XP_MENU_CLASS = 'simple-taskbar-application-overflow-xp';
-// Without a style the popup is the theme gradient at the opacity of the
-// default taskbar transparency, kept lighter in the light theme.
-const DEFAULT_OPACITY = 0.8;
 const LIGHT_GRADIENT_START_MAX_OPACITY = 0.62;
 const LIGHT_GRADIENT_END_MAX_OPACITY = 0.54;
 
@@ -53,8 +51,9 @@ export class ApplicationOverflowThemeController {
             return;
         }
 
+        // The overflow has no style of its own to override the global one.
         const popupBlurEnabled = Boolean(getPopupBlur());
-        const popupStyle = resolvePopupStyle(this._settings, 'overflowPopup', light, {important: true});
+        const popupStyle = resolvePopupStyle(this._settings, null, light, {important: true});
         this._blur.sync(popupBlurEnabled ? null : popupStyle.blur);
         if (popupStyle.style) {
             this._menu.box.set_style(popupStyle.style + radiusDeclaration);
@@ -68,7 +67,9 @@ export class ApplicationOverflowThemeController {
             return;
         }
 
-        const panelOpacity = popupBlurEnabled ? 1 : DEFAULT_OPACITY;
+        const panelOpacity = popupBlurEnabled
+            ? 1
+            : panelTransparencyOpacity(this._settings);
         const gradientStart = light ? '249, 250, 253' : '42, 42, 47';
         const gradientEnd = light ? '230, 234, 242' : '30, 30, 34';
         const startOpacity = light

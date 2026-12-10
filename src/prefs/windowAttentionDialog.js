@@ -16,12 +16,11 @@ import {
     addColorRow,
     addComboRow,
     createPreferencesDialogButton,
+    createSwitchExpanderRow,
     createSwitchRow,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
-
 
 export function createWindowAttentionOptionsButton(settings) {
     return createPreferencesDialogButton(
@@ -70,12 +69,15 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             title: _('Attention Mark'),
             description: _('Mark the icon until its window is focused'),
         });
-        addStyleSelectorRow(highlightGroup, settings, connectSettings, 'attention', {
-            title: _('Style'),
-            subtitle: _('Default draws the mark like the application icon highlight'),
-        });
+        const highlightExpander = createSwitchExpanderRow(settings, {
+            title: _('Mark the Icon'),
+            subtitle: _('Drawn like the highlight of your taskbar style'),
+            getKey: () => WINDOW_ATTENTION_SETTINGS.highlightEnabled,
+        }, connectSettings);
+        highlightGroup.add(highlightExpander);
+        const highlightRows = {add: row => highlightExpander.add_row(row)};
         addComboRow(
-            highlightGroup,
+            highlightRows,
             settings,
             {
                 key: WINDOW_ATTENTION_SETTINGS.highlightEffect,
@@ -90,32 +92,23 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
-        const colorRow = addComboRow(
-            highlightGroup,
-            settings,
-            {
-                key: WINDOW_ATTENTION_SETTINGS.effectColorSource,
-                title: _('Effect Color'),
-                choices: [
-                    {value: 'indicator', label: _('Running Indicator')},
-                    {value: 'custom', label: _('Custom')},
-                    {value: 'dominant', label: _('Icon Dominant')},
-                    {value: 'accent', label: _('Accent')},
-                ],
-            },
-            connectSettings
-        );
-        const customColorRow = addColorRow(highlightGroup, settings, {
-            key: WINDOW_ATTENTION_SETTINGS.highlightColor,
-            title: _('Custom Effect Color'),
+        const customColorExpander = createSwitchExpanderRow(settings, {
+            title: _('Custom Color'),
+            subtitle: _('Off: the glow, the line and the border use the running indicator color'),
+            getKey: () => WINDOW_ATTENTION_SETTINGS.highlightCustomColor,
         }, connectSettings);
-        const transparencyRow = addSliderRow(
-            highlightGroup,
+        highlightRows.add(customColorExpander);
+        addColorRow({add: row => customColorExpander.add_row(row)}, settings, {
+            key: WINDOW_ATTENTION_SETTINGS.highlightColor,
+            title: _('Mark Color'),
+        }, connectSettings);
+        addSliderRow(
+            highlightRows,
             settings,
             {
                 key: WINDOW_ATTENTION_SETTINGS.highlightOpacity,
                 unit: '%',
-                title: _('Effect Transparency'),
+                title: _('Mark Transparency'),
                 subtitle: _('0% is opaque and 100% is fully transparent'),
                 lower: 10,
                 upper: 100,
@@ -124,16 +117,6 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
-        const syncEffectRows = () => {
-            const effect = settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) !==
-                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE;
-            colorRow.visible = effect;
-            transparencyRow.visible = effect;
-            customColorRow.visible = effect && settings.get_string(WINDOW_ATTENTION_SETTINGS.effectColorSource) === 'custom';
-        };
-        connectSettings(settings, `changed::${WINDOW_ATTENTION_SETTINGS.highlightEffect}`, syncEffectRows);
-        connectSettings(settings, `changed::${WINDOW_ATTENTION_SETTINGS.effectColorSource}`, syncEffectRows);
-        syncEffectRows();
 
         const animationGroup = addGroup({
             title: _('Animation'),
@@ -244,7 +227,8 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
             const animated = settings.get_string(WINDOW_ATTENTION_SETTINGS.animation) !==
                 WINDOW_ATTENTION_ANIMATION.NONE;
             // The spark of the border runs on the schedule of the animation.
-            const lapping = settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
+            const lapping = settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled) &&
+                settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
                     WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
             for (const row of timingRows)
                 row.sensitive = animated || lapping;
@@ -254,6 +238,7 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
         for (const key of [
             WINDOW_ATTENTION_SETTINGS.action,
             WINDOW_ATTENTION_SETTINGS.animation,
+            WINDOW_ATTENTION_SETTINGS.highlightEnabled,
             WINDOW_ATTENTION_SETTINGS.highlightEffect,
         ])
             connectSettings(settings, `changed::${key}`, syncSensitivity);
@@ -262,10 +247,6 @@ class WindowAttentionDialog extends PreferencesOptionsDialog {
 
     _resetKeys() {
         return WINDOW_ATTENTION_SETTING_KEYS;
-    }
-
-    _resetElements() {
-        return ['attention'];
     }
 }
 );

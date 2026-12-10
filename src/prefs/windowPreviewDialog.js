@@ -5,6 +5,7 @@ import GObject from 'gi://GObject';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {popupPlaceId} from '../shared/stylePlaces.js';
 import {
     addComboRow,
     createPreferencesDialogButton,
@@ -13,7 +14,7 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleGroup} from './styleSelectorRow.js';
+import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 const WINDOW_PREVIEW_SETTINGS = [
     'show-window-previews-timeout',
@@ -155,12 +156,16 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
         connectSettings(settings, 'changed::window-preview-animation', syncAnimationDuration);
         syncAnimationDuration();
 
-        addStyleGroup(addGroup, settings, connectSettings, {
-            rows: [
-                ['previewBox', _('Preview Box Style')],
-                ['previewHighlight', _('Preview Box Highlight Style')],
-            ],
+        const appearanceGroup = addGroup({
+            title: _('Preview Appearance'),
         });
+        addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('preview'));
+
+        const highlightGroup = addGroup({
+            title: _('Preview Highlight'),
+            description: _('By default the preview highlight uses the custom application icon highlight color'),
+        });
+        addStyleSelectorRow(highlightGroup, settings, connectSettings, 'previewHighlight');
 
         const peekGroup = addGroup({
             title: _('Window Peeking'),
@@ -200,14 +205,15 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
+
     }
 
     _resetKeys() {
         return WINDOW_PREVIEW_SETTINGS;
     }
 
-    _resetElements() {
-        return ['previewBox', 'previewHighlight'];
+    _resetPlaces() {
+        return [popupPlaceId('preview'), 'previewHighlight'];
     }
 }
 );

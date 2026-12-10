@@ -17,10 +17,9 @@ import {
     panelBlurIsActive,
     syncPanelBlurSuppression,
 } from '../integration/blurMyShellRuntime.js';
-import {panelHasBorder, panelLook, panelSurfaceStyle} from './panelBackgroundStyle.js';
+import {panelSurfaceStyle} from './panelBackgroundStyle.js';
 import {
     BLUR_MY_SHELL_PANEL_CLASSES,
-    BORDER_DISABLED_CLASS,
     actorStyleClasses,
     syncSecondaryPanelClasses,
 } from './panelStyleClasses.js';
@@ -1077,17 +1076,11 @@ export class ExtensionPanelController {
         const light = Main.panel.has_style_class_name(
             'simple-taskbar-theme-light'
         );
-        // A window touching this panel, not the top one, sets its look.
-        const look = panelLook(this._settings, {
-            light,
-            dynamic: this._settings.get_boolean('transparency-on-unmaximized'),
-            monitor: this._monitor,
-            getGeometry: () => this._panelGeometry(),
-        });
+        const borderEnabled = !Main.panel.has_style_class_name(
+            'simple-taskbar-border-disabled'
+        );
         syncSecondaryPanelClasses(this.actor, this._settings, {
-            isExcluded: style => style === BORDER_DISABLED_CLASS,
             keptClasses: actorStyleClasses(this.actor, BLUR_MY_SHELL_PANEL_CLASSES),
-            extraClasses: panelHasBorder(look) ? [] : [BORDER_DISABLED_CLASS],
         });
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
             this.actor.set_style(Main.panel.get_style());
@@ -1096,8 +1089,11 @@ export class ExtensionPanelController {
 
         const floating = Boolean(this._geometryController);
         this.actor.set_style(panelSurfaceStyle(this.actor, this._settings, {
-            look,
+            monitor: this._monitor,
+            getGeometry: () => this._panelGeometry(),
+            dynamic: this._settings.get_boolean('transparency-on-unmaximized'),
             light,
+            borderEnabled,
             blurActive,
             nativeBlurActive,
             floating,

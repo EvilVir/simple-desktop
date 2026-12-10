@@ -37,7 +37,6 @@ import {
     setButtonIcon,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 function getApplicationClickAnimationChoices() {
     return [
@@ -145,6 +144,7 @@ export function addApplicationInteractionGroup({
     animationsPage,
     groups,
     settings,
+    themedSettings,
     connectSettings,
 }) {
     const clickGroup = page.addGroup({
@@ -176,7 +176,7 @@ export function addApplicationInteractionGroup({
     );
     const clickActionOptionsButton =
         createApplicationClickActionOptionsButton(settings);
-    const previewOptionsButton = createWindowPreviewOptionsButton(settings);
+    const previewOptionsButton = createWindowPreviewOptionsButton(themedSettings);
     const clickActionRow = addComboRow(
         clickGroup,
         settings,
@@ -374,13 +374,10 @@ export function addApplicationInteractionGroup({
         title: _('App Details'),
         subtitle: _('Show the link to the application in Software'),
     });
-    const tooltipStyleRow = addStyleSelectorRow(hoverGroup, settings, connectSettings, 'tooltips', {
-        title: _('Tooltip Style'),
-    });
     const syncPreviewOptionsButtonSensitivity = () => {
-        const action = settings.get_string('application-hover-action');
-        previewOptionsButton.sensitive = action === HOVER_ACTION.SHOW_PREVIEWS;
-        tooltipStyleRow.visible = action === HOVER_ACTION.SHOW_TOOLTIP;
+        previewOptionsButton.sensitive = settings.get_string(
+            'application-hover-action'
+        ) === HOVER_ACTION.SHOW_PREVIEWS;
     };
     connectSettings(
         settings,

@@ -38,6 +38,7 @@ export function applyMacosDockDefaults(settings) {
     settings.set_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled, false);
     settings.set_boolean('dock-panel-theme-follow-system', false);
     settings.set_string('dock-panel-theme', 'light');
+    settings.set_boolean('dock-transparency-enabled', true);
     settings.set_boolean('dock-panel-mode', false);
     settings.set_boolean('dock-floating', true);
     settings.set_string('dock-position', 'bottom');

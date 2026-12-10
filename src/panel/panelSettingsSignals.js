@@ -2,7 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {PANEL_BUTTON_PADDING_KEYS, START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
-import {styleSignal} from '../shared/styleService.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 
 const PANEL_LAYOUT_KEYS = [
     'start-button-position',
@@ -26,15 +26,31 @@ const PANEL_LAYOUT_KEYS = [
     'panel-item-order',
 ];
 
-// A change of a style or of the touch tracking can change the background
-// and the border.
-const PANEL_BACKGROUND_SIGNALS = [
-    styleSignal('taskbar'),
-    styleSignal('taskbarTouched'),
-    'changed::transparency-on-unmaximized',
-    'changed::transparency-dynamic-behavior',
-    'changed::transparency-dynamic-distance',
-    'changed::transparency-dynamic-animation-time',
+const PANEL_BACKGROUND_KEYS = withThemedSiblings([
+    'transparency-enabled',
+    'transparency-level',
+    'transparency-on-unmaximized',
+    'transparency-dynamic-behavior',
+    'transparency-dynamic-distance',
+    'transparency-dynamic-level',
+    'transparency-dynamic-animation-time',
+    'native-blur-enabled',
+    'native-blur-mode',
+    'native-blur-radius',
+    'custom-panel-color-enabled',
+    'custom-panel-color',
+    'custom-panel-gradient-enabled',
+    'custom-panel-gradient-color',
+    'custom-panel-gradient-direction',
+]);
+
+const PANEL_BORDER_KEYS = [
+    'panel-border-enabled',
+    'panel-border-light-enabled',
+    'panel-border-color',
+    'panel-border-transparency',
+    'panel-border-light-color',
+    'panel-border-light-transparency',
 ];
 
 const PANEL_THEME_KEYS = [
@@ -47,12 +63,17 @@ export function connectPanelAppearanceSignals({
     owner,
     cornerRadiusKey,
     onBackgroundChanged,
+    onBorderChanged = onBackgroundChanged,
     onThemeChanged = onBackgroundChanged,
 }) {
-    for (const signal of [...PANEL_BACKGROUND_SIGNALS, `changed::${cornerRadiusKey}`])
-        settings.connectObject(signal, () => onBackgroundChanged(), owner);
-    for (const key of PANEL_THEME_KEYS)
-        settings.connectObject(`changed::${key}`, () => onThemeChanged(), owner);
+    for (const [keys, reaction] of [
+        [[...PANEL_BACKGROUND_KEYS, cornerRadiusKey], onBackgroundChanged],
+        [PANEL_BORDER_KEYS, onBorderChanged],
+        [PANEL_THEME_KEYS, onThemeChanged],
+    ]) {
+        for (const key of keys)
+            settings.connectObject(`changed::${key}`, () => reaction(), owner);
+    }
 }
 
 export function connectPanelSizingSignals({

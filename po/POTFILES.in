@@ -68,6 +68,7 @@ src/prefs/panelPreferenceRows.js
 src/prefs/panelSettingsHubs.js
 src/prefs/panelThicknessSizing.js
 src/prefs/pinnedApplicationBehaviorDialog.js
+src/prefs/popupAppearanceGroup.js
 src/prefs/preferencesDialogs.js
 src/prefs/preferencesWidgets.js
 src/prefs/profileTransfer.js
@@ -92,6 +93,7 @@ src/prefs/windowAttentionDialog.js
 src/prefs/windowDodgeGroup.js
 src/prefs/windowPreviewDialog.js
 src/prefs/windowSwitchingGroup.js
+src/shared/stylePlaces.js
 src/startMenu/startButtonContextMenuController.js
 src/startMenu/startButtonController.js
 src/startMenu/startButtonMenuController.js
@@ -112,5 +114,3 @@ src/taskbar/taskbarController.js
 src/taskbar/taskbarWindowManagement.js
 src/taskbar/windowPreviewController.js
 src/windowSwitching/gridAltTabPopup.js
-src/shared/builtinStyleSets.js
-src/shared/styleElements.js

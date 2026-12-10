@@ -13,7 +13,12 @@ import {
     isDefaultPanelWithoutDock,
     PANEL_PROFILE_STATE_KEYS,
 } from '../shared/panelModeProfiles.js';
-import {STYLE_LIBRARY_KEY} from '../shared/styles.js';
+import {STYLE_LIBRARY_KEY} from '../shared/styleLibrary.js';
+import {
+    THEMED_VALUES_MIGRATED_KEY,
+    themedKey,
+    themedSectionKeys,
+} from '../shared/themedKeys.js';
 
 export const SETTINGS_BATCH_SIZE = 255;
 
@@ -44,6 +49,7 @@ export function confirmReset(window, createSettings) {
             'taskbar-app-folders',
             'notification-badge-hidden-apps',
             'panel-profile-transition',
+            THEMED_VALUES_MIGRATED_KEY,
             // Saved styles and sets are kept like folders; the places
             // return to their default look.
             STYLE_LIBRARY_KEY,
@@ -100,6 +106,155 @@ export function addResetGroup(page, window, createSettings) {
     resetRow.add_suffix(resetButton);
     resetRow.activatable_widget = resetButton;
     resetGroup.add(resetRow);
+}
+
+// The keys of the values that the taskbar sections show in the taskbar theme
+// and the Dock sections in the Dock theme. The Start menu style is shown in
+// the theme of the Start menu.
+function themeResetKeys(themes) {
+    return new Set([
+        ...themedSectionKeys(false).map(({key, startMenu}) =>
+            themedKey(key, startMenu ? themes.taskbarStartMenu : themes.taskbar)),
+        ...themedSectionKeys(true).map(({key, startMenu}) =>
+            themedKey(key, startMenu ? themes.dockStartMenu : themes.dock)),
+    ]);
+}
+
+function resetThemeValues(settings, keys) {
+    settings.delay();
+    for (const key of keys) {
+        if (settings.get_user_value(key) !== null)
+            settings.reset(key);
+    }
+    settings.apply();
+}
+
+// The Dock theme counts only in Dock mode, as the Dock sections can't be
+// opened otherwise.
+function resetThemes(themedSettings, dockThemedSettings,
+    taskbarStartMenu = themedSettings, dockStartMenu = dockThemedSettings) {
+    const taskbar = themedSettings.light;
+    if (!themedSettings.get_boolean('dock-mode')) {
+        const startMenu = taskbarStartMenu.light;
+        return {taskbar, dock: taskbar, taskbarStartMenu: startMenu, dockStartMenu: startMenu};
+    }
+    return {
+        taskbar,
+        dock: dockThemedSettings.light,
+        taskbarStartMenu: taskbarStartMenu.light,
+        dockStartMenu: dockStartMenu.light,
+    };
+}
+
+// A Start menu theme chosen without the panel theme is the same for the
+// taskbar and the Dock. The body names it when it isn't the theme that
+// would reset anyway.
+function themeResetBody(themes) {
+    const {taskbar, dock} = themes;
+    const startMenu = themes.taskbarStartMenu;
+    const startMenuOwnTheme = startMenu !== taskbar || themes.dockStartMenu !== dock;
+    if (taskbar === dock) {
+        if (!startMenuOwnTheme) {
+            return taskbar
+                ? _('The colors and styles of the light theme return to their defaults on the taskbar, the Dock, and in menus and popups. The dark theme and all other settings are kept.')
+                : _('The colors and styles of the dark theme return to their defaults on the taskbar, the Dock, and in menus and popups. The light theme and all other settings are kept.');
+        }
+        return taskbar
+            ? _('The colors and styles of the light theme return to their defaults on the taskbar, the Dock, and in menus and popups. The Start menu uses the dark theme, so its dark style returns to its defaults instead of its light one. All other values and settings are kept.')
+            : _('The colors and styles of the dark theme return to their defaults on the taskbar, the Dock, and in menus and popups. The Start menu uses the light theme, so its light style returns to its defaults instead of its dark one. All other values and settings are kept.');
+    }
+    if (!startMenuOwnTheme) {
+        return taskbar
+            ? _('The colors and styles of the light theme of the taskbar and the dark theme of the Dock return to their defaults, with the menus and popups each shows. All other values and settings are kept.')
+            : _('The colors and styles of the dark theme of the taskbar and the light theme of the Dock return to their defaults, with the menus and popups each shows. All other values and settings are kept.');
+    }
+    if (taskbar) {
+        return startMenu
+            ? _('The colors and styles of the light theme of the taskbar and the dark theme of the Dock return to their defaults, with the menus and popups each shows. The Start menu uses the light theme, so only its light style returns to its defaults. All other values and settings are kept.')
+            : _('The colors and styles of the light theme of the taskbar and the dark theme of the Dock return to their defaults, with the menus and popups each shows. The Start menu uses the dark theme, so only its dark style returns to its defaults. All other values and settings are kept.');
+    }
+    return startMenu
+        ? _('The colors and styles of the dark theme of the taskbar and the light theme of the Dock return to their defaults, with the menus and popups each shows. The Start menu uses the light theme, so only its light style returns to its defaults. All other values and settings are kept.')
+        : _('The colors and styles of the dark theme of the taskbar and the light theme of the Dock return to their defaults, with the menus and popups each shows. The Start menu uses the dark theme, so only its dark style returns to its defaults. All other values and settings are kept.');
+}
+
+function themeResetText(themes) {
+    const {taskbar, dock} = themes;
+    const body = themeResetBody(themes);
+    if (taskbar === dock) {
+        return taskbar ? {
+            subtitle: _('Reset the colors and styles of the light theme'),
+            heading: _('Reset the light theme?'),
+            body,
+        } : {
+            subtitle: _('Reset the colors and styles of the dark theme'),
+            heading: _('Reset the dark theme?'),
+            body,
+        };
+    }
+    return {
+        subtitle: taskbar
+            ? _('Reset the colors and styles of the light theme of the taskbar and the dark theme of the Dock')
+            : _('Reset the colors and styles of the dark theme of the taskbar and the light theme of the Dock'),
+        heading: _('Reset the themes of the taskbar and the Dock?'),
+        body,
+    };
+}
+
+// Restores the values that the taskbar and the Dock sections show: the
+// taskbar sections in the theme chosen under Theme and Styling, the Dock
+// sections in the Dock theme, and the Start menu style in the theme of the
+// Start menu. The values of the other themes and the theme choices are kept.
+export function addThemeResetRow(group, themedSettings, dockThemedSettings, connectSettings, createSettings) {
+    const row = new Adw.ActionRow({
+        title: _('Reset to Defaults'),
+    });
+    const button = new Gtk.Button({
+        label: _('Reset…'),
+        valign: Gtk.Align.CENTER,
+    });
+    button.add_css_class('destructive-action');
+    row.add_suffix(button);
+    row.activatable_widget = button;
+    group.add(row);
+
+    const syncSubtitle = () => {
+        row.subtitle = themeResetText(resetThemes(themedSettings, dockThemedSettings)).subtitle;
+    };
+    connectSettings(themedSettings, 'theme-changed', syncSubtitle);
+    connectSettings(dockThemedSettings, 'theme-changed', syncSubtitle);
+    connectSettings(themedSettings, 'changed::dock-mode', syncSubtitle);
+    syncSubtitle();
+
+    // The dialog closes when a theme it names changes.
+    button.connect('clicked', () => {
+        const taskbarStartMenu = themedSettings.fork({startMenu: true});
+        const dockStartMenu = dockThemedSettings.fork({startMenu: true});
+        const themes = resetThemes(themedSettings, dockThemedSettings, taskbarStartMenu, dockStartMenu);
+        const {heading, body} = themeResetText(themes);
+        const dialog = new Adw.AlertDialog({heading, body});
+        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('reset', _('Reset'));
+        dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.set_default_response('cancel');
+        dialog.set_close_response('cancel');
+
+        const close = () => dialog.force_close();
+        const connections = [themedSettings, dockThemedSettings, taskbarStartMenu, dockStartMenu]
+            .map(settings => [settings, settings.connect('theme-changed', close)]);
+        connections.push([themedSettings, themedSettings.connect('changed::dock-mode', close)]);
+        dialog.connect('closed', () => {
+            for (const [settings, id] of connections)
+                settings.disconnect(id);
+            taskbarStartMenu.destroy();
+            dockStartMenu.destroy();
+        });
+
+        dialog.choose(button, null, (source, result) => {
+            if (source.choose_finish(result) === 'reset')
+                resetThemeValues(createSettings(), themeResetKeys(themes));
+        });
+    });
 }
 
 export function openCustomShortcutDialog(window, key) {

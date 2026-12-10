@@ -3,6 +3,18 @@
 
 import {hasWindowAffectingPanel} from './panelWindowQueries.js';
 
+export function panelTransparencyOpacity(settings) {
+    const transparency = settings.get_boolean('transparency-enabled')
+        ? settings.get_int('transparency-level')
+        : 0;
+    return 1 - transparency / 100;
+}
+
+export function panelDynamicTransparencyOpacity(settings) {
+    const transparency = settings.get_int('transparency-dynamic-level');
+    return 1 - transparency / 100;
+}
+
 export function hasDynamicTransparencyWindow(settings, monitor, geometry) {
     return hasWindowAffectingPanel(
         monitor,
@@ -12,8 +24,6 @@ export function hasDynamicTransparencyWindow(settings, monitor, geometry) {
     );
 }
 
-// Whether a window touches the panel, which then draws its touched style,
-// and how long the change between the two looks takes.
 export function dynamicTransparencyStyle(
     settings,
     enabled,
@@ -21,11 +31,14 @@ export function dynamicTransparencyStyle(
     getGeometry
 ) {
     if (!enabled)
-        return {touched: false, transitionDuration: 0};
+        return {dynamicOpacity: null, transitionDuration: 0};
 
+    const hasTransparencyWindow = Boolean(monitor) &&
+        hasDynamicTransparencyWindow(settings, monitor, getGeometry());
     return {
-        touched: Boolean(monitor) &&
-            hasDynamicTransparencyWindow(settings, monitor, getGeometry()),
+        dynamicOpacity: hasTransparencyWindow
+            ? null
+            : panelDynamicTransparencyOpacity(settings),
         transitionDuration: settings.get_int(
             'transparency-dynamic-animation-time'
         ),

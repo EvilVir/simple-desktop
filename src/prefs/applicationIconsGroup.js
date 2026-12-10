@@ -33,8 +33,6 @@ import {
 } from './runningIndicatorReserveDialog.js';
 import {addApplicationInteractionGroup} from './applicationInteractionGroup.js';
 import {addSliderRow} from './sliderRow.js';
-import {createStyleSelectorRow} from './styleSelectorRow.js';
-import {ThemedSettings} from './themedSettings.js';
 import {
     MAX_ICON_EDGE_PADDING,
     MAX_ICON_SIZE,
@@ -63,6 +61,7 @@ function addApplicationIconControls({
     animationsPage,
     groups,
     settings,
+    themedSettings,
     connectSettings,
     panelPositions,
     positionKey = 'panel-position',
@@ -131,7 +130,7 @@ function addApplicationIconControls({
     );
     if (defaultPanelSizing)
         group.add(iconEdgePaddingRow);
-    const classicOptionsButton = createClassicHighlightOptionsButton(settings);
+    const classicOptionsButton = createClassicHighlightOptionsButton(themedSettings);
     const highlightStyleRow = addToggleChoiceRow(
         group,
         settings,
@@ -194,6 +193,7 @@ function addApplicationIconControls({
         animationsPage,
         groups,
         settings,
+        themedSettings,
         connectSettings,
     });
     dockMinIconSizeRow.visible = !settings.isDefaultPanelWindows;
@@ -389,6 +389,7 @@ function addIndicatorControls({
     page,
     groups,
     settings,
+    themedSettings,
     connectSettings,
 }) {
     const indicatorGroup = page.addGroup({
@@ -483,11 +484,6 @@ function addIndicatorControls({
         ),
     });
     indicatorGroup.add(indicatorFullLengthSwitch);
-    // Only the color rows edit the values of the theme of the section.
-    const themedSettings = new ThemedSettings(settings, {
-        keyPrefix: settings.isDock ? 'dock-' : '',
-    });
-    indicatorGroup.connect('destroy', () => themedSettings.destroy());
     const customIndicatorColorsSwitch = createSwitchRow(themedSettings, {
         key: 'custom-indicator-colors-enabled',
         title: _('Custom Indicator Colors'),
@@ -612,9 +608,6 @@ function addApplicationOverflowControls({
         },
         connectSettings
     );
-    applicationOverflowSwitch.add_row(createStyleSelectorRow(settings, connectSettings, 'overflowPopup', {
-        title: _('Popup Style'),
-    }));
     const syncApplicationOverflowSensitivity = () => {
         applicationOverflowSwitch.sensitive =
             !settings.get_boolean('windows-xp-theme-enabled');
@@ -659,6 +652,7 @@ function addApplicationIsolationControls({
 function addApplicationSections({
     pages,
     settings,
+    themedSettings,
     connectSettings,
     panelPositions,
     positionKey,
@@ -674,6 +668,7 @@ function addApplicationSections({
         animationsPage: pages.animations,
         groups,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey,
@@ -703,6 +698,7 @@ function addApplicationSections({
         page: pages.indicators,
         groups,
         settings,
+        themedSettings,
         connectSettings,
     });
     const setVisible = visible => {
@@ -715,12 +711,14 @@ function addApplicationSections({
 function addDockApplicationSections({
     pages,
     settings,
+    themedSettings,
     connectSettings,
     panelPositions,
 }) {
     const {controls} = addApplicationSections({
         pages,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'dock-position',
@@ -747,6 +745,7 @@ function addDockApplicationSections({
 function addDefaultPanelApplicationSections({
     pages,
     settings,
+    themedSettings,
     connectSettings,
     panelPositions,
 }) {
@@ -754,6 +753,7 @@ function addDefaultPanelApplicationSections({
     const {isolationControls, setVisible} = addApplicationSections({
         pages,
         settings: windowSettings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -774,10 +774,15 @@ function addDefaultPanelApplicationSections({
     syncVisibility();
 }
 
+// Each section edits the values of the theme of its surface. The default
+// panel shows its running windows in the taskbar theme.
 export function addApplicationIconsGroup({
     pages,
     dockPages,
     settings,
+    themedSettings,
+    defaultPanelThemedSettings,
+    dockThemedSettings,
     connectSettings,
     panelPositions,
 }) {
@@ -789,6 +794,7 @@ export function addApplicationIconsGroup({
     } = addApplicationSections({
         pages,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -811,12 +817,14 @@ export function addApplicationIconsGroup({
     addDefaultPanelApplicationSections({
         pages,
         settings,
+        themedSettings: defaultPanelThemedSettings,
         connectSettings,
         panelPositions,
     });
     addDockApplicationSections({
         pages: dockPages,
         settings,
+        themedSettings: dockThemedSettings,
         connectSettings,
         panelPositions,
     });

@@ -15,6 +15,8 @@ const DOCK_SETTING_KEYS = new Map([
         'panel-height-follow-icon-size',
         'dock-panel-height-follow-icon-size',
     ],
+    ['transparency-enabled', 'dock-transparency-enabled'],
+    ['transparency-level', 'dock-transparency-level'],
     [
         'transparency-on-unmaximized',
         'dock-transparency-on-unmaximized',
@@ -28,11 +30,30 @@ const DOCK_SETTING_KEYS = new Map([
         'dock-transparency-dynamic-distance',
     ],
     [
+        'transparency-dynamic-level',
+        'dock-transparency-dynamic-level',
+    ],
+    [
         'transparency-dynamic-animation-time',
         'dock-transparency-dynamic-animation-time',
     ],
+    ['native-blur-enabled', 'dock-native-blur-enabled'],
+    ['native-blur-mode', 'dock-native-blur-mode'],
+    ['native-blur-radius', 'dock-native-blur-radius'],
+    ['custom-panel-color-enabled', 'dock-custom-panel-color-enabled'],
+    ['custom-panel-color', 'dock-custom-panel-color'],
+    ['custom-panel-color-light', 'dock-custom-panel-color-light'],
     ['panel-theme-follow-system', 'dock-panel-theme-follow-system'],
     ['panel-theme', 'dock-panel-theme'],
+    ['panel-border-enabled', 'dock-panel-border-enabled'],
+    ['panel-border-light-enabled', 'dock-panel-border-light-enabled'],
+    ['panel-border-color', 'dock-panel-border-color'],
+    ['panel-border-transparency', 'dock-panel-border-transparency'],
+    ['panel-border-light-color', 'dock-panel-border-light-color'],
+    [
+        'panel-border-light-transparency',
+        'dock-panel-border-light-transparency',
+    ],
     ['panel-autohide-enabled', 'dock-autohide-enabled'],
     ['panel-show-in-overview', 'dock-show-in-overview'],
     ['panel-show-in-app-grid', 'dock-show-in-app-grid'],
@@ -49,6 +70,30 @@ const DOCK_SETTING_KEYS = new Map([
     ['panel-item-order', 'dock-item-order'],
     ['panel-dodge-windows-enabled', 'dock-dodge-windows-enabled'],
     ['panel-dodge-windows-mode', 'dock-dodge-windows-mode'],
+    [
+        'custom-panel-gradient-enabled',
+        'dock-custom-panel-gradient-enabled',
+    ],
+    [
+        'custom-panel-gradient-enabled-light',
+        'dock-custom-panel-gradient-enabled-light',
+    ],
+    [
+        'custom-panel-gradient-color',
+        'dock-custom-panel-gradient-color',
+    ],
+    [
+        'custom-panel-gradient-color-light',
+        'dock-custom-panel-gradient-color-light',
+    ],
+    [
+        'custom-panel-gradient-direction',
+        'dock-custom-panel-gradient-direction',
+    ],
+    [
+        'custom-panel-gradient-direction-light',
+        'dock-custom-panel-gradient-direction-light',
+    ],
     [
         'panel-dodge-pointer-reveal-enabled',
         'dock-dodge-pointer-reveal-enabled',
@@ -69,12 +114,6 @@ const DOCK_COMPUTED_SETTING_KEYS = new Map([
     ],
 ]);
 
-// The elements the Dock styles apart from the taskbar.
-const DOCK_STYLE_ELEMENTS = new Map([
-    ['taskbar', 'dock'],
-    ['taskbarTouched', 'dockTouched'],
-]);
-
 export class DockPanelSettings extends CachedSettings {
     constructor(settings) {
         super(settings);
@@ -84,10 +123,6 @@ export class DockPanelSettings extends CachedSettings {
 
     _settingKey(key) {
         return DOCK_SETTING_KEYS.get(key) ?? key;
-    }
-
-    _styleElement(elementId) {
-        return DOCK_STYLE_ELEMENTS.get(elementId) ?? elementId;
     }
 
     _settingSignals(signal) {

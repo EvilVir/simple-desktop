@@ -6,13 +6,13 @@ import GObject from 'gi://GObject';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
+    addColorRow,
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
     createSwitchExpanderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 const SHOW_DESKTOP_BUTTON_SETTINGS = [
     'show-desktop-cancel-on-restore',
@@ -20,6 +20,8 @@ const SHOW_DESKTOP_BUTTON_SETTINGS = [
     'show-desktop-peek-delay',
     'show-desktop-button-width',
     'show-desktop-button-invisible',
+    'show-desktop-button-custom-line-color-enabled',
+    'show-desktop-button-custom-line-color',
 ];
 
 export function createShowDesktopButtonOptionsButton(settings) {
@@ -98,23 +100,46 @@ class ShowDesktopButtonOptionsDialog extends PreferencesOptionsDialog {
         });
         appearanceGroup.add(invisibleSwitch);
 
-        const styleRow = addStyleSelectorRow(appearanceGroup, settings, connectSettings, 'showDesktop', {
-            title: _('Style'),
-            subtitle: _('The border color draws the separator line'),
+        const customLineColorSwitch = createSwitchRow(settings, {
+            key: 'show-desktop-button-custom-line-color-enabled',
+            title: _('Custom Separator Color'),
+            subtitle: _('Use a chosen color for the Show Desktop separator'),
         });
-        const syncStyleRow = () => {
-            styleRow.sensitive = !settings.get_boolean('show-desktop-button-invisible');
+        appearanceGroup.add(customLineColorSwitch);
+
+        const customLineColorRow = addColorRow(
+            appearanceGroup,
+            settings,
+            {
+                key: 'show-desktop-button-custom-line-color',
+                title: _('Separator Color'),
+            },
+            connectSettings
+        );
+        const syncCustomLineColor = () => {
+            const drawn = !settings.get_boolean(
+                'show-desktop-button-invisible'
+            );
+            customLineColorSwitch.sensitive = drawn;
+            customLineColorRow.sensitive = drawn && settings.get_boolean(
+                'show-desktop-button-custom-line-color-enabled'
+            );
         };
-        connectSettings(settings, 'changed::show-desktop-button-invisible', syncStyleRow);
-        syncStyleRow();
+        customLineColorSwitch.connect(
+            'notify::active',
+            syncCustomLineColor
+        );
+        for (const key of [
+            'show-desktop-button-invisible',
+            'show-desktop-button-custom-line-color-enabled',
+        ])
+            connectSettings(settings, `changed::${key}`, syncCustomLineColor);
+        syncCustomLineColor();
+
     }
 
     _resetKeys() {
         return SHOW_DESKTOP_BUTTON_SETTINGS;
-    }
-
-    _resetElements() {
-        return ['showDesktop'];
     }
 }
 );

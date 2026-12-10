@@ -21,16 +21,26 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
     openPopupMenu,
 } from '../popupMenuUtils.js';
+import {
+    PREVIEW_HIGHLIGHT_STYLE_KEYS,
+    previewHighlightStyle,
+} from '../shared/classicHighlightSettings.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
-import {styleSignal} from '../shared/styleService.js';
+import {
+    GLOBAL_POPUP_STYLE_KEYS,
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
 import {appendStyle} from '../shared/styleUtils.js';
-import {cssRgba, surfaceCss, withAlpha} from '../shared/surfaceStyle.js';
+import {surfaceCss} from '../shared/surfaceStyle.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     connectPanelThemeChanged,
     disconnectPanelThemeChanged,
@@ -73,35 +83,6 @@ const PREVIEW_PIVOTS = Object.freeze({
     left: [0, 0.5],
     right: [1, 0.5],
 });
-// Without a style of its own the preview highlight takes the one of the
-// application icon highlight.
-const PREVIEW_HIGHLIGHT_ELEMENTS = Object.freeze(['previewHighlight', 'iconHighlight']);
-// Alpha of the highlight of a keyboard-focused window preview as a multiple
-// of the hovered one, taken from the stock look (0.16 against 0.12).
-const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
-    hover: 1,
-    focus: 0.16 / 0.12,
-});
-
-// The highlight of a hovered or keyboard-focused window preview, drawn from
-// its style without the text. Null keeps the stylesheet look.
-function previewHighlightStyle(settings, state, light) {
-    const surface = settings.styles.surfaceOf(
-        settings.styles.firstStyle(...PREVIEW_HIGHLIGHT_ELEMENTS), {light});
-    if (!surface)
-        return null;
-
-    const scale = PREVIEW_HIGHLIGHT_SCALE[state];
-    // The preview item has no border width of its own, so the border is
-    // drawn inside it and the window thumbnail does not move.
-    const border = surface.border && surface.borderWidth > 0
-        ? `box-shadow: inset 0 0 0 ${surface.borderWidth}px ` +
-            `${cssRgba(withAlpha(surface.border, scale))}; `
-        : '';
-    const style = surfaceCss({...surface, border: null, text: null}, {scale, borderWidth: false}) +
-        border;
-    return style || null;
-}
 
 function extentsRect(actor) {
     const bounds = actor.get_transformed_extents();
@@ -208,10 +189,14 @@ export class WindowPreviewController {
             if (menu?._taskbarPreviewOffset)
                 this._applyPreviewOffset(menu);
         }, this);
-        settings.connectObject(styleSignal('previewBox'), () => this._syncPreviewStyle(), this);
+        for (const key of withThemedSiblings([
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
+            ...GLOBAL_POPUP_STYLE_KEYS,
+        ]))
+            settings.connectObject(`changed::${key}`, () => this._syncPreviewStyle(), this);
         connectPanelThemeChanged(settings, () => this._syncPreviewTheme(), this);
-        for (const id of PREVIEW_HIGHLIGHT_ELEMENTS) {
-            settings.connectObject(styleSignal(id), () => {
+        for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS) {
+            settings.connectObject(`changed::${key}`, () => {
                 for (const syncHighlight of this._previewHighlights)
                     syncHighlight();
             }, this);
@@ -1026,24 +1011,29 @@ export class WindowPreviewController {
         menu.actor.queue_relayout();
     }
 
-    // The box takes the style of the preview box, with the theme of the
-    // preview, and the bubble of its volume slider the same background.
-    // Without a style the stylesheet draws both. Returns the blur the style
-    // asks for.
+    // The box takes the override of the window preview or the Menus and
+    // Popups style, with the theme of the preview, and the bubble
+    // of its volume slider the same background. The stylesheet gives the box
+    // no border width, so a border color comes with one. Returns the blur the
+    // style asks for.
     _applyPreviewStyle(menu) {
+        const important = blurMyShellStylesPopups();
         const {style, blur, surface} = resolvePopupStyle(
             this._settings,
-            'previewBox',
+            POPUP_STYLE_SCOPES.preview,
             menu._taskbarPreviewLight,
-            {important: blurMyShellStylesPopups()}
+            {important}
         );
         if (style || menu._taskbarPreviewStyled) {
-            menu.box.set_style(style
-                ? appendStyle(menu._taskbarPreviewBoxStyle, style)
+            const boxStyle = style && surface.border
+                ? `${style}border-width: 1px${important ? ' !important' : ''}; `
+                : style;
+            menu.box.set_style(boxStyle
+                ? appendStyle(menu._taskbarPreviewBoxStyle, boxStyle)
                 : menu._taskbarPreviewBoxStyle);
             menu._taskbarPreviewStyled = Boolean(style);
             menu.actor._taskbarPreviewTrackStyle = style
-                ? surfaceCss({...surface, border: null, text: null}, {borderWidth: false})
+                ? surfaceCss({...surface, border: null})
                 : null;
             this._volumeStrip?.volumePopover.syncTheme();
         }
@@ -1503,8 +1493,8 @@ export class WindowPreviewController {
         });
         preview.connect('notify::hover', syncHighlight);
         new HighlightBlur({
-            settings: this._settings,
-            styleIds: PREVIEW_HIGHLIGHT_ELEMENTS,
+            settings: new PreviewHighlightBlurSettings(this._settings,
+                () => menuActor.has_style_class_name('simple-taskbar-preview-light')),
             targets: [preview, previewButton],
         }).enable();
         this._previewHighlights.add(syncHighlight);

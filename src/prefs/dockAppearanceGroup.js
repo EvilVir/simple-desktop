@@ -8,8 +8,8 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {
-    addDynamicTransparencyRows,
     addThemeRows,
+    addTransparencyRows,
 } from './panelPreferenceRows.js';
 import {addStyleSelectorRow} from './styleSelectorRow.js';
 import {
@@ -228,9 +228,18 @@ export function addDockAppearanceGroup({
     syncLayoutControls();
 
     const dockBlurSubtitles = {
-        panel: _('Apply Blur My Shell panel blur to the Dock'),
-        dock: _('Apply Blur My Shell dock blur to the Dock'),
-        none: _('This Blur My Shell version cannot blur the Dock'),
+        panel: {
+            blur: _('Apply Blur My Shell panel blur to the Dock'),
+            blocked: _('Disable Blur My Shell panel blur to use this option'),
+        },
+        dock: {
+            blur: _('Apply Blur My Shell dock blur to the Dock'),
+            blocked: _('Disable Blur My Shell dock blur to use this option'),
+        },
+        none: {
+            blur: _('This Blur My Shell version cannot blur the Dock'),
+            blocked: '',
+        },
     };
     const dockBlurMode = () => settings.get_string('blur-my-shell-dock-mode');
     const dockBlurAvailable = () => {
@@ -239,25 +248,30 @@ export function addDockAppearanceGroup({
             return blurMyShellDockBlurEnabled();
         return mode === 'panel' && blurMyShellPanelBlurEnabled();
     };
+    const dockBlurBlocksAppearance = () =>
+        settings.get_boolean('dock-panel-blur-enabled') && dockBlurAvailable() &&
+        !settings.get_boolean('dock-native-blur-enabled');
     const transparencyGroup = appearancePage.addGroup({
         title: _('Transparency and Blur'),
-        description: _('Configure Dynamic Transparency and Blur My Shell integration'),
+        description: _('Configure Dock transparency and Blur My Shell integration'),
     });
 
     const dockPanelBlurSwitch = createSwitchRow(settings, {
         key: 'dock-panel-blur-enabled',
         title: _('Blur Dock with Blur My Shell'),
-        subtitle: dockBlurSubtitles.panel,
+        subtitle: dockBlurSubtitles.panel.blur,
     });
-    transparencyGroup.add(dockPanelBlurSwitch);
-    addDynamicTransparencyRows(transparencyGroup, settings, connectSettings, {
+    const transparency = addTransparencyRows(transparencyGroup, settings, connectSettings, {
         keyPrefix: 'dock-',
+        switchSubtitle: _('Make the Dock background transparent'),
         optionsTitle: _('Dock Dynamic Transparency Options'),
-        touchedElement: 'dockTouched',
+        addAfterSwitch: () => transparencyGroup.add(dockPanelBlurSwitch),
+        onChanged: () => syncTransparencyControls(),
     });
 
     const styleRow = addStyleSelectorRow(themeGroup, settings, connectSettings, 'dock', {
         title: _('Dock Style'),
+        subtitle: _('Background, transparency, blur and border of the Dock, made on the Styles page'),
     });
 
     const syncThemeControls = () => {
@@ -267,9 +281,13 @@ export function addDockAppearanceGroup({
             !followSystemThemeSwitch.active;
     };
     const syncTransparencyControls = () => {
+        const blocked = dockBlurBlocksAppearance();
         const available = dockAvailable();
-        dockPanelBlurSwitch.sensitive = available && dockBlurAvailable();
-        dockPanelBlurSwitch.subtitle = dockBlurSubtitles[dockBlurMode()];
+        const {blur: blurSubtitle, blocked: blockedText} = dockBlurSubtitles[dockBlurMode()];
+        dockPanelBlurSwitch.sensitive = available && dockBlurAvailable() &&
+            !settings.get_boolean('dock-native-blur-enabled');
+        dockPanelBlurSwitch.subtitle = blurSubtitle;
+        transparency.sync(available, blocked, blockedText);
     };
     const syncCustomColorControls = () => {
         styleRow.sensitive = dockAvailable();
@@ -307,8 +325,19 @@ export function addDockAppearanceGroup({
         'changed::dock-panel-theme-follow-system',
         syncThemeControls
     );
+    connectSettings(
+        settings,
+        'changed::dock-custom-panel-color-enabled',
+        syncCustomColorControls
+    );
+    connectSettings(
+        settings,
+        'changed::dock-transparency-enabled',
+        syncTransparencyControls
+    );
     for (const key of [
         'dock-panel-blur-enabled',
+        'dock-native-blur-enabled',
         'blur-my-shell-dock-mode',
     ]) {
         connectSettings(settings, `changed::${key}`, () => {
@@ -318,5 +347,8 @@ export function addDockAppearanceGroup({
     }
     syncAvailability();
 
-    return {syncBlur: syncTransparencyControls};
+    return {
+        syncTransparency: syncTransparencyControls,
+        syncCustomColor: syncCustomColorControls,
+    };
 }

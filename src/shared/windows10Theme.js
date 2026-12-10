@@ -66,6 +66,7 @@ export function applyWindows10ThemeDefaults(settings) {
     setString(settings, 'start-button-position', WINDOWS_10_ALIGNMENT);
     setString(settings, 'start-button-custom-icon', 'builtin:ten');
     setInteger(settings, 'start-button-padding', 0);
+    setBoolean(settings, 'transparency-enabled', false);
     setBoolean(settings, 'activities-button-visible', false);
     applyWindows10ThemeSettings(settings);
 }

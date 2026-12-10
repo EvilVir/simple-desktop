@@ -7,8 +7,6 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {taskbarItemHighlightTest} from '../shared/classicHighlightSettings.js';
 import {panelIsTop, panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
-import {styleSignal} from '../shared/styleService.js';
-import {surfaceCss} from '../shared/surfaceStyle.js';
 
 const APP_TOOLTIP_DELAY = 300;
 const APP_TOOLTIP_SHOW_TIME = 150;
@@ -30,7 +28,6 @@ export class TaskbarTooltipController {
         this._tooltipItemDestroyId = 0;
         this._tooltipTimeoutId = 0;
         this._tooltipCloseId = 0;
-        this._settings.connectObject(styleSignal('tooltips'), () => this._syncStyle(), this);
     }
 
     get item() {
@@ -41,7 +38,6 @@ export class TaskbarTooltipController {
         this.hide(false);
         this._appTooltip?.destroy();
         this._appTooltip = null;
-        this._settings.disconnectObject(this);
         this._settings = null;
         this._getItemAtPointer = null;
         this._getHoverAnimationOutwardReserve = null;
@@ -160,7 +156,6 @@ export class TaskbarTooltipController {
             this._appTooltip = new St.Label({style_class: 'dash-label'});
             this._appTooltip.hide();
             Main.layoutManager.addChrome(this._appTooltip);
-            this._syncStyle();
         }
 
         const label = this._appTooltip;
@@ -175,15 +170,6 @@ export class TaskbarTooltipController {
             duration: APP_TOOLTIP_SHOW_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
-    }
-
-    // Without a style the tooltip keeps the look of the dash labels of the
-    // shell theme, which also draws a background a style leaves to the theme.
-    _syncStyle() {
-        const surface = this._settings.styles.surface('tooltips');
-        this._appTooltip?.set_style(surface ? surfaceCss(surface) : null);
-        if (this._appTooltip?.visible && this._tooltipItem)
-            this._positionTooltip(this._tooltipItem);
     }
 
     syncPosition() {
