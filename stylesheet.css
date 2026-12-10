@@ -1169,8 +1169,10 @@
     max-height: 300px;
 }
 
+/* The scroll view keeps room for its hidden scroll bars around the previews.
+   Both are as thick, so the previews are as far from every side. */
 .simple-taskbar-preview-scroll StScrollBar {
-    min-height: 9px;
+    min-height: 8px;
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
