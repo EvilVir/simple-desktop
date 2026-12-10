@@ -9,143 +9,6 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {setElementStyle} from '../shared/styles.js';
-import {SettingsSignalTracker} from './settingsSignalTracker.js';
-import {ThemedSettings} from './themedSettings.js';
-
-function createPreferencesDialogContent(dialog, cleanup) {
-    const signalTracker = new SettingsSignalTracker();
-    const toolbarView = new Adw.ToolbarView();
-    dialog.content = toolbarView;
-
-    const headerBar = new Adw.HeaderBar({
-        show_end_title_buttons: false,
-        show_start_title_buttons: false,
-    });
-    toolbarView.add_top_bar(headerBar);
-
-    const resetButton = new Gtk.Button({
-        label: _('Reset to Defaults'),
-        valign: Gtk.Align.CENTER,
-    });
-    resetButton.connect('clicked', () => dialog._reset());
-    headerBar.pack_start(resetButton);
-
-    const closeButton = new Gtk.Button({
-        label: _('Close'),
-        valign: Gtk.Align.CENTER,
-    });
-    closeButton.connect('clicked', () => dialog.close());
-    headerBar.pack_end(closeButton);
-
-    const content = new Gtk.Box({
-        orientation: Gtk.Orientation.VERTICAL,
-        spacing: 24,
-        margin_top: 24,
-        margin_bottom: 24,
-        margin_start: 24,
-        margin_end: 24,
-    });
-    toolbarView.content = new Gtk.ScrolledWindow({
-        child: content,
-        hscrollbar_policy: Gtk.PolicyType.NEVER,
-        vscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
-        vexpand: true,
-    });
-
-    const releaseSettings = () => {
-        signalTracker.destroy();
-        if (cleanup)
-            cleanup();
-        dialog._themedSettings?.destroy();
-        dialog._themedSettings = null;
-        dialog._settings = null;
-    };
-    const closeRequestId = dialog.connect('close-request', releaseSettings);
-    dialog._settingsSearchDispose = () => {
-        dialog.disconnect(closeRequestId);
-        releaseSettings();
-        dialog.destroy();
-    };
-
-    return {
-        addGroup: params => {
-            const group = new Adw.PreferencesGroup(params);
-            content.append(group);
-            return group;
-        },
-        connectSettings: (object, signal, callback) =>
-            signalTracker.connect(object, signal, callback),
-    };
-}
-
-export const PreferencesOptionsDialog = GObject.registerClass(
-class PreferencesOptionsDialog extends Adw.Window {
-    constructor({settings, parent, title, width, height, cleanup = null}) {
-        super({
-            title,
-            transient_for: parent,
-            modal: true,
-            default_width: width,
-            default_height: height,
-        });
-
-        this._settings = settings;
-        this._dialogContent = createPreferencesDialogContent(this, cleanup);
-    }
-
-    _resetKeys() {
-        return [];
-    }
-
-    // The style places whose named style a reset clears.
-    _resetPlaces() {
-        return [];
-    }
-
-    _reset() {
-        for (const key of this._resetKeys())
-            this._settings.reset(key);
-        const base = this._settings.baseSettings ?? this._settings;
-        for (const place of this._resetPlaces())
-            setElementStyle(base, place, null);
-    }
-}
-);
-
-export function createPreferencesDialogButton(
-    settings,
-    tooltip,
-    DialogClass,
-    dialogOptions = {},
-    themeOptions = {}
-) {
-    const button = new Gtk.Button({
-        tooltip_text: tooltip,
-        valign: Gtk.Align.CENTER,
-    });
-    setButtonIcon(button, 'emblem-system-symbolic');
-    button.add_css_class('flat');
-    button.add_css_class('circular');
-    // A dialog opened with themed settings shows and edits the values of
-    // their theme, with settings of its own.
-    button._settingsSearchCreateDialog = parent => {
-        const themedSettings = settings instanceof ThemedSettings ? settings.fork(themeOptions) : null;
-        const dialog = new DialogClass({
-            settings: themedSettings ?? settings,
-            parent,
-            ...dialogOptions,
-        });
-        dialog._themedSettings = themedSettings;
-        return dialog;
-    };
-    button.connect('clicked', () => {
-        const dialog = button._settingsSearchCreateDialog(button.get_root());
-        dialog.present();
-    });
-    return button;
-}
-
 export function setButtonIcon(button, iconName) {
     button.set_child(new Gtk.Image({
         icon_name: iconName,
@@ -384,7 +247,6 @@ export function createPanelOrderRow(settings, {
     visibleKey = null,
     visibleState = null,
     addOptions = null,
-    optionsButton = null,
 }, connectSettings) {
     // Without choices the row has no position drop-down, only its move
     // buttons and the Visible toggle.
@@ -467,10 +329,8 @@ export function createPanelOrderRow(settings, {
     const suffixes = [visibleButton, hasPosition ? dropDown : null].filter(widget => widget);
     for (const widget of addOptions ? suffixes.reverse() : suffixes)
         row.add_suffix(widget);
-    if (!addOptions && !optionsButton)
+    if (!addOptions)
         row.add_suffix(new Gtk.Box({width_request: EXPANDER_ARROW_SPACE}));
-    if (optionsButton)
-        row.add_suffix(optionsButton);
     if (addOptions)
         addOptions(alignSwitchColumn(optionRow => row.add_row(optionRow), optionRow => row.remove(optionRow)));
     rebuild();
@@ -498,8 +358,6 @@ export function createPanelOrderRow(settings, {
         setOptionsAvailable: available => {
             if (addOptions)
                 row.enable_expansion = available;
-            else if (optionsButton)
-                optionsButton.sensitive = available;
         },
         group: null,
     };

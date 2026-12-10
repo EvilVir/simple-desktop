@@ -22,8 +22,6 @@ export class SettingsSearchController {
         this._window = window;
         this._pages = [];
         this._subpages = [];
-        // The option dialogs made to index the rows of their gear buttons.
-        this._optionDialogs = new Set();
         this._dialog = null;
         this._dialogClosedId = 0;
         this._pendingResult = null;
@@ -91,11 +89,6 @@ export class SettingsSearchController {
             this._dialog.disconnect(this._dialogClosedId);
             this._dialog = null;
             this._dialogClosedId = 0;
-            for (const dialog of this._optionDialogs) {
-                if (dialog !== selected?.dialog)
-                    dialog._settingsSearchDispose();
-            }
-            this._optionDialogs.clear();
             if (selected)
                 this._activate(selected);
         });
@@ -124,7 +117,7 @@ export class SettingsSearchController {
                 result.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
                 result.connect('activated', () => {
                     this._pendingResult = entry;
-                    this._dialog?.close();
+                    this._dialog.close();
                 });
                 results.append(result);
             }
@@ -152,9 +145,6 @@ export class SettingsSearchController {
                 keywords: [],
                 isIncluded: () => true,
                 select: () => {},
-                dialog: null,
-                focusRow: null,
-                unavailableReason: null,
             }, entries);
         }
         const layout = this._window._preferencesLayout;
@@ -178,9 +168,6 @@ export class SettingsSearchController {
                 keywords,
                 isIncluded,
                 select,
-                dialog: null,
-                focusRow: null,
-                unavailableReason: null,
             }, entries);
         }
         return entries;
@@ -242,7 +229,7 @@ export class SettingsSearchController {
                     row: widget,
                     title,
                     focusRow: context.page
-                        ? context.focusRow ?? this._switchedOffExpander(widget) ?? widget
+                        ? this._switchedOffExpander(widget) ?? widget
                         : null,
                     path,
                     text,
@@ -257,35 +244,7 @@ export class SettingsSearchController {
                     entries[index] = entry;
                 }
             }
-            if (widget instanceof Gtk.Button && widget._settingsSearchCreateDialog)
-                this._indexOptionDialog(widget, root, context, entries);
         }
-    }
-
-    // The rows of the dialog a gear button opens are found like the rows of
-    // the page, and lead to the page with the dialog open.
-    _indexOptionDialog(button, root, context, entries) {
-        const dialog = button._settingsSearchCreateDialog(this._window);
-        this._optionDialogs.add(dialog);
-        const shown = this._isShown(button, root);
-        const available = context.available && shown && this._isAvailable(button, root);
-        const row = button.get_ancestor(Adw.PreferencesRow);
-        const path = [...context.path];
-        for (let parent = button.get_parent(); parent && parent !== root; parent = parent.get_parent()) {
-            if ((parent instanceof Adw.PreferencesGroup || parent instanceof Adw.ExpanderRow) && parent.title)
-                path.splice(context.path.length, 0, parent.title);
-        }
-        path.push(row?.title || button.tooltip_text);
-        this._indexWidgets(dialog.get_content(), {
-            ...context,
-            dialog: available ? dialog : context.dialog,
-            available,
-            focusRow: available ? context.focusRow : context.focusRow ?? row ?? button,
-            path,
-            unavailableReason: available
-                ? context.unavailableReason
-                : () => this._unavailableReason(button, context, shown),
-        }, entries);
     }
 
     _isShown(widget, root) {
@@ -299,7 +258,7 @@ export class SettingsSearchController {
 
     _unavailableReason(widget, context, shown) {
         if (!context.available)
-            return context.unavailableReason?.() ?? _('Not available in the current mode');
+            return _('Not available in the current mode');
         for (let current = widget; current; current = current.get_parent()) {
             if (current._unavailableReason)
                 return current._unavailableReason;
@@ -330,7 +289,6 @@ export class SettingsSearchController {
         }
         layout.showPage(entry.page);
         entry.select();
-        entry.dialog?.present();
         if (!entry.available)
             layout.addToast(new Adw.Toast({title: entry.reason, timeout: 4}));
         if (!entry.focusRow)
@@ -350,10 +308,6 @@ export class SettingsSearchController {
             this._dialog.force_close();
             this._dialog = null;
         }
-        for (const dialog of this._optionDialogs)
-            dialog._settingsSearchDispose();
-        this._optionDialogs.clear();
-        this._optionDialogs = null;
         this._pages = null;
         this._subpages = null;
         this._window = null;
