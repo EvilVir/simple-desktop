@@ -118,10 +118,10 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             key: 'window-preview-padding',
             title: _('Padding'),
             subtitle: _('Space between the edge of the box and the previews'),
-            lower: 3,
+            lower: -1,
             upper: 40,
             unit: 'px',
-            format: value => value < 4 ? _('Default') : `${value} px`,
+            format: value => value < 0 ? _('Default') : `${value} px`,
         }, connectSettings);
         addSliderRow(previewBoxGroup, settings, {
             key: 'window-preview-spacing',

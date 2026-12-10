@@ -1287,10 +1287,10 @@
       <summary>Distance from the application icon to the window preview box</summary>
     </key>
     <key name="window-preview-padding" type="i">
-      <range min="3" max="40"/>
-      <default>3</default>
+      <range min="-1" max="40"/>
+      <default>-1</default>
       <summary>Space between the window preview box and its previews</summary>
-      <description>3 keeps the space of the preview style</description>
+      <description>-1 keeps the space of the preview style</description>
     </key>
     <key name="window-preview-spacing" type="i">
       <range min="-1" max="40"/>

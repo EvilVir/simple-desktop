@@ -10,18 +10,10 @@ export const POPUP_SPACING_KEYS = Object.freeze({
     folderMenu: Object.freeze({padding: 'folder-menu-padding', spacing: 'folder-menu-spacing'}),
 });
 
-// The scroll view of the window previews keeps 4 px around them for its
-// hidden scroll bars, so their padding starts there.
-export const PREVIEW_SCROLL_RESERVE = 4;
-
-const UNSET = Object.freeze({
-    'window-preview-padding': PREVIEW_SCROLL_RESERVE - 1,
-});
-
 // The length the user set, in pixels, or null.
 export function popupLength(settings, key) {
     const value = settings.get_int(key);
-    return value > (UNSET[key] ?? -1) ? value : null;
+    return value >= 0 ? value : null;
 }
 
 // A declaration of the length the user set, or nothing.

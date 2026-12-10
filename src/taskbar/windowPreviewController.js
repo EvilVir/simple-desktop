@@ -38,7 +38,7 @@ import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
-import {POPUP_SPACING_KEYS, PREVIEW_SCROLL_RESERVE, popupLengthStyle} from '../shared/popupSpacing.js';
+import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -84,6 +84,34 @@ const PREVIEW_PIVOTS = Object.freeze({
     left: [0, 0.5],
     right: [1, 0.5],
 });
+
+// Draws the scroll bars over the previews while they fit, so the box keeps
+// no room for them, and gives them their own room while the previews scroll.
+function keepScrollBarRoomWhileScrolling(scrollView) {
+    const overflows = adjustment => adjustment.upper - adjustment.page_size > 0.5;
+    let laterId = 0;
+    const sync = () => {
+        laterId = 0;
+        const overlay = !overflows(scrollView.hadjustment) && !overflows(scrollView.vadjustment);
+        if (scrollView.overlay_scrollbars !== overlay)
+            scrollView.overlay_scrollbars = overlay;
+        return GLib.SOURCE_REMOVE;
+    };
+    // The bounds change while the box lays the previews out, so the room
+    // follows before the next frame.
+    const queueSync = () => {
+        if (!laterId)
+            laterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, sync);
+    };
+    for (const adjustment of [scrollView.hadjustment, scrollView.vadjustment]) {
+        adjustment.connectObject('notify::upper', queueSync, 'notify::page-size', queueSync, scrollView);
+    }
+    scrollView.connect('destroy', () => {
+        if (laterId)
+            global.compositor.get_laters().remove(laterId);
+        laterId = 0;
+    });
+}
 
 function extentsRect(actor) {
     const bounds = actor.get_transformed_extents();
@@ -491,8 +519,7 @@ export class WindowPreviewController {
         );
         menu._taskbarPreviewLight = light;
         menu._taskbarPreviewBoxStyle = menu.box.get_style();
-        const padding = popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.padding,
-            'padding', PREVIEW_SCROLL_RESERVE);
+        const padding = popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.padding, 'padding');
         if (padding) {
             menu._taskbarPreviewBoxStyle = appendStyle(menu._taskbarPreviewBoxStyle, padding);
             menu.box.set_style(menu._taskbarPreviewBoxStyle);
@@ -523,9 +550,15 @@ export class WindowPreviewController {
             hscrollbar_policy: St.PolicyType.AUTOMATIC,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             enable_mouse_scrolling: true,
-            overlay_scrollbars: false,
+            // The scroll view keeps room for its scroll bars around the
+            // previews even while they fit. A padding of the user's own
+            // replaces that room, and the scroll bars get theirs back only
+            // while the previews scroll.
+            overlay_scrollbars: Boolean(padding),
             child: viewport,
         });
+        if (padding)
+            keepScrollBarRoomWhileScrolling(scrollView);
         let closeButtonSyncId = 0;
         const queueCloseButtonSync = () => {
             if (closeButtonSyncId || !closeButtonSyncs.size)
