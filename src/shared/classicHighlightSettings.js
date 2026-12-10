@@ -60,6 +60,7 @@ export const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({
     borderCustomEnabled: 'highlight-border-custom-color-enabled',
     borderColor: 'highlight-border-color',
     borderTransparency: 'highlight-border-transparency',
+    borderWidth: 'highlight-border-width',
 });
 
 export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
@@ -216,6 +217,11 @@ function customBorder(settings, gain, light) {
     return color ? rgba(color, opacity * gain) : '';
 }
 
+// The width of a custom border, in the pixels of the layer.
+function customBorderWidth(settings, renderScale) {
+    return settings.get_int(HIGHLIGHT_APPEARANCE_SETTINGS.borderWidth) * renderScale;
+}
+
 function stockClassicColor(state, light, gain) {
     if (state === 'focus')
         return rgba(light ? [74, 80, 92, 1] : [238, 238, 238, 1], gain);
@@ -259,9 +265,10 @@ function stockLook(style) {
 function customClassicStyle(surface, state, strength, renderScale) {
     const scale = CLASSIC_STATE_SCALE[state] * strength / 100;
     const style = surfaceCss({...surface, border: null}, {scale});
+    const width = surface.borderWidth * renderScale;
     return {
         style: surface.border
-            ? `${style}border: ${renderScale}px solid ${cssRgba(withAlpha(surface.border, scale))};`
+            ? `${style}border: ${width}px solid ${cssRgba(withAlpha(surface.border, scale))};`
             : style,
         opaque: customHighlightOpaque(surface, scale),
     };
@@ -282,7 +289,9 @@ export function customClassicHighlight(settings, state, tint = null, {
     const scalesColor = strength > 100 && state !== 'focus';
     const gain = scalesColor ? strength / 100 : 1;
     const border = customBorder(settings, gain, light);
-    const borderStyle = border ? `border: ${renderScale}px solid ${border};` : '';
+    const borderStyle = border
+        ? `border: ${customBorderWidth(settings, renderScale)}px solid ${border};`
+        : '';
     const highlight = tint ? tintHighlight(tint) : null;
     if (!highlight) {
         const userColor = userClassicColor(settings, state, light);
@@ -335,15 +344,17 @@ function stockGlassHighlight(state, theme, panelButton, hovered) {
 }
 
 // An open panel button looks the same with and without hover, as in the
-// stock look.
-function customGlassStyle(surface, state, strength, panelButton) {
+// stock look. A border color of the style comes with its width, and the
+// border of the stock look keeps the width of the layer.
+function customGlassStyle(surface, state, strength, panelButton, renderScale) {
     const scale = GLASS_STATE_SCALE[panelButton && state === 'focusHover' ? 'focus' : state] *
         strength / 100;
+    const width = surface.border ? `border-width: ${surface.borderWidth * renderScale}px; ` : '';
     return {
         style: surfaceCss({
             ...surface,
             border: surface.border ?? withAlpha(surface.start, GLASS_BORDER_LEVEL),
-        }, {scale}),
+        }, {scale}) + width,
         opaque: customHighlightOpaque(surface, scale),
     };
 }
@@ -353,7 +364,7 @@ function customGlassStyle(surface, state, strength, panelButton) {
 export function customGlassHighlight(
     settings,
     {hovered, focused, pressed = false, strength = 100, theme = HIGHLIGHT_THEME.DARK,
-        panelButton = false, tintOpacity, useCustom = true},
+        panelButton = false, tintOpacity, useCustom = true, renderScale = 1},
     tint = null
 ) {
     if (!hovered && !focused && !pressed)
@@ -363,22 +374,23 @@ export function customGlassHighlight(
     const light = customColorsLight(theme);
     const surface = useCustom && !tint ? customHighlightSurface(settings, light) : null;
     if (surface)
-        return customGlassStyle(surface, state, strength, panelButton);
+        return customGlassStyle(surface, state, strength, panelButton, renderScale);
 
     const gain = Math.max(100, strength) / 100;
     const border = customBorder(settings, gain, light);
+    const width = border ? `border-width: ${customBorderWidth(settings, renderScale)}px; ` : '';
     const highlight = tint ? tintHighlight(tint, tintOpacity) : null;
     if (highlight)
-        return stockLook(glassStyle(highlight, GLASS_LEVELS[state], gain, border));
+        return stockLook(glassStyle(highlight, GLASS_LEVELS[state], gain, border) + width);
     if (strength > 100) {
         const stockState = pressed
             ? panelButton ? 'focus' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover'
             : state;
         const stock = stockGlassHighlight(stockState, theme, panelButton, hovered);
-        return stockLook(glassStyle(stock, stock.levels, gain, border));
+        return stockLook(glassStyle(stock, stock.levels, gain, border) + width);
     }
 
-    return stockLook(border ? `border-color: ${border};` : '');
+    return stockLook(border ? `border-color: ${border}; ${width}` : '');
 }
 
 export function customGlassHighlightStyle(settings, options, tint = null) {
@@ -409,7 +421,7 @@ export function previewHighlightStyle(settings, state, light = false) {
     // The preview item has no border width of its own, so its custom border
     // is drawn inside it and the window thumbnail does not move.
     const border = own?.border
-        ? `box-shadow: inset 0 0 0 1px ${cssRgba(withAlpha(own.border, scale))}; `
+        ? `box-shadow: inset 0 0 0 ${own.borderWidth}px ${cssRgba(withAlpha(own.border, scale))}; `
         : '';
     return surfaceCss({...surface, border: null}, {scale}) + border;
 }

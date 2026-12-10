@@ -456,7 +456,7 @@ export class TaskbarAppearanceController {
             style: `${radius}border-width: ${renderScale}px;` +
                 customGlassHighlightStyle(
                     this._settings,
-                    {hovered: !focused, focused, theme},
+                    {hovered: !focused, focused, theme, renderScale},
                     tint
                 ),
         };
@@ -483,6 +483,7 @@ export class TaskbarAppearanceController {
             theme,
             tintOpacity: 0.1,
             useCustom: !useDominant,
+            renderScale: item._taskbarClassicRenderScale ?? 1,
         }, tint);
         setHighlightLayerStyle(item._taskbarGlass, geometryStyle + highlight.style, highlight.opaque);
         const custom = !useDominant && customHighlightShown(settings, null, theme);

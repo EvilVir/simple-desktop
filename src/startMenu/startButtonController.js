@@ -809,6 +809,7 @@ export class StartButtonController {
             strength,
             theme,
             panelButton: true,
+            renderScale: this._highlightRenderScale,
         });
         setHighlightLayerStyle(
             this._hover,

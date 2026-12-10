@@ -23,6 +23,7 @@ export const HIGHLIGHT_STYLE_FIELDS = Object.freeze({
     'highlight-border-custom-color-enabled': 'border-custom-color-enabled',
     'highlight-border-color': 'border-color',
     'highlight-border-transparency': 'border-transparency',
+    'highlight-border-width': 'border-width',
     'highlight-blur-enabled': 'blur-enabled',
     'highlight-blur-radius': 'blur-radius',
 });

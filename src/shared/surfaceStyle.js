@@ -62,6 +62,7 @@ export const SURFACE_KEYS = Object.freeze({
         borderCustomEnabled: 'app-folder-popup-border-custom-color-enabled',
         borderColor: 'app-folder-popup-border-color',
         borderTransparency: 'app-folder-popup-border-transparency',
+        borderWidth: 'app-folder-popup-border-width',
         blurEnabled: 'app-folder-popup-blur-enabled',
         blurMode: 'app-folder-popup-blur-mode',
         blurRadius: 'app-folder-popup-blur-radius',
@@ -76,6 +77,7 @@ export const SURFACE_KEYS = Object.freeze({
         borderCustomEnabled: 'highlight-border-custom-color-enabled',
         borderColor: 'highlight-border-color',
         borderTransparency: 'highlight-border-transparency',
+        borderWidth: 'highlight-border-width',
         blurEnabled: 'highlight-blur-enabled',
         blurRadius: 'highlight-blur-radius',
     }),
@@ -89,6 +91,7 @@ export const SURFACE_KEYS = Object.freeze({
         borderCustomEnabled: 'window-preview-highlight-border-custom-color-enabled',
         borderColor: 'window-preview-highlight-border-color',
         borderTransparency: 'window-preview-highlight-border-transparency',
+        borderWidth: 'window-preview-highlight-border-width',
     }),
 });
 
@@ -210,6 +213,7 @@ export function resolveSurface(settings, surfaceKeys, {
         direction,
         border: borderColor &&
             withAlpha(borderColor, settingsOpacity(settings, keys.borderTransparency)),
+        borderWidth: keys.borderWidth ? settings.get_int(keys.borderWidth) : 0,
         translucent,
         blur: {
             enabled: Boolean(keys.blurEnabled) &&

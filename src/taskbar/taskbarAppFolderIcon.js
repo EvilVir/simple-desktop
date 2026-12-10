@@ -30,6 +30,7 @@ export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-gradient-direction',
     'app-folder-icon-border-color',
     'app-folder-icon-border-transparency',
+    'app-folder-icon-border-width',
 ]);
 
 const RADIUS_RATIO = 0.22;
@@ -612,6 +613,7 @@ export function appFolderIconAppearance(settings, light) {
             settings.get_string(key('app-folder-icon-border-color')),
             settings.get_int(key('app-folder-icon-border-transparency'))
         ),
+        borderWidth: settings.get_int('app-folder-icon-border-width'),
     };
 }
 
@@ -1113,12 +1115,12 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     }
 
     _syncStyle() {
-        const {backgroundStyle, border} = this._appearance;
+        const {backgroundStyle, border, borderWidth} = this._appearance;
         const size = this._styleSize || this._iconSize;
         this.set_style(
             `border-radius: ${Math.round(size * RADIUS_RATIO)}px;` +
             ` ${backgroundStyle}` +
-            ` border: 1px solid ${border};`
+            ` border: ${borderWidth}px solid ${border};`
         );
     }
 });

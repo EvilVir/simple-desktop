@@ -51,6 +51,7 @@ const PANEL_BORDER_KEYS = [
     'panel-border-transparency',
     'panel-border-light-color',
     'panel-border-light-transparency',
+    'panel-border-width',
 ];
 
 const PANEL_THEME_KEYS = [

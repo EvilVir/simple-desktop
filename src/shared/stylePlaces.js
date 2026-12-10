@@ -36,6 +36,7 @@ function surfaceEntries(prefix) {
         ...pair('border-custom-color-enabled', 'hasBorder'),
         ...pair('border-color', 'border'),
         ...pair('border-transparency', 'borderTransparency'),
+        [`${prefix}border-width`, 'borderWidth'],
     ];
 }
 
@@ -94,6 +95,7 @@ function globalPopupEntries() {
     return [
         ...scheme('dark'),
         ...scheme('light'),
+        ['popup-border-width', 'borderWidth'],
         ['popup-font', 'font'],
         ['popup-blur-enabled', 'blurEnabled'],
         ['popup-blur-mode', 'blurMode'],
@@ -114,6 +116,7 @@ function panelEntries(prefix) {
         ...both(`${prefix}panel-border-color`, `${prefix}panel-border-light-color`, 'border'),
         ...both(`${prefix}panel-border-transparency`, `${prefix}panel-border-light-transparency`,
             'borderTransparency'),
+        [`${prefix}panel-border-width`, 'borderWidth'],
         [`${prefix}native-blur-enabled`, 'blurEnabled'],
         [`${prefix}native-blur-mode`, 'blurMode'],
         [`${prefix}native-blur-radius`, 'blurRadius'],
@@ -130,6 +133,7 @@ function folderIconEntries() {
         ...sibling(key('gradient-direction'), 'direction'),
         ...sibling(key('border-color'), 'border'),
         ...sibling(key('border-transparency'), 'borderTransparency'),
+        [key('border-width'), 'borderWidth'],
     ];
 }
 
@@ -145,6 +149,7 @@ function previewHighlightEntries() {
         ...sibling(key('border-custom-color-enabled'), 'hasBorder'),
         ...sibling(key('border-color'), 'border'),
         ...sibling(key('border-transparency'), 'borderTransparency'),
+        [key('border-width'), 'borderWidth'],
         [key('blur-enabled'), 'blurEnabled'],
         [key('blur-radius'), 'blurRadius'],
     ];
@@ -374,6 +379,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return hasBorder ? sourceColor(border.source, border.color, accent) : fallback;
     case 'borderTransparency':
         return hasBorder ? border.transparency : fallback;
+    case 'borderWidth':
+        return border.source === 'theme' ? fallback : border.width;
     case 'hasText':
         return hasText;
     case 'text':

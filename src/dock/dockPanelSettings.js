@@ -48,6 +48,7 @@ const DOCK_SETTING_KEYS = new Map([
     ['panel-border-enabled', 'dock-panel-border-enabled'],
     ['panel-border-light-enabled', 'dock-panel-border-light-enabled'],
     ['panel-border-color', 'dock-panel-border-color'],
+    ['panel-border-width', 'dock-panel-border-width'],
     ['panel-border-transparency', 'dock-panel-border-transparency'],
     ['panel-border-light-color', 'dock-panel-border-light-color'],
     [

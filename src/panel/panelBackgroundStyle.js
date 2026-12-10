@@ -35,18 +35,21 @@ export function panelBorderWidth(scale) {
         BORDER_WIDTHS[0];
 }
 
+// The width of the style is in pixels of the edge border; a full border
+// multiplies it by borderWidth, which keeps it on whole device pixels.
 export function panelBorderStyle(settings, light, borderEnabled,
     fullBorder = false, important = false, borderWidth = 1,
     borderColor = panelBorderColor(settings, light)) {
     const position = panelPosition(settings);
     const priority = important ? ' !important' : '';
+    const width = settings.get_int('panel-border-width');
     let borderStyle =
         `border-top: 0${priority}; ` +
         `border-bottom: 0${priority}; ` +
         `border-left: 0${priority}; ` +
         `border-right: 0${priority}; `;
     if (borderEnabled && fullBorder) {
-        borderStyle += `border: ${borderWidth}px solid ${borderColor}${priority}; `;
+        borderStyle += `border: ${width * borderWidth}px solid ${borderColor}${priority}; `;
     } else if (borderEnabled) {
         const borderEdge = {
             top: 'bottom',
@@ -54,7 +57,7 @@ export function panelBorderStyle(settings, light, borderEnabled,
             left: 'right',
             right: 'left',
         }[position];
-        borderStyle += `border-${borderEdge}: 1px solid ${borderColor}${priority}; `;
+        borderStyle += `border-${borderEdge}: ${width}px solid ${borderColor}${priority}; `;
     }
     return borderStyle;
 }
