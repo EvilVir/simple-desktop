@@ -41,6 +41,7 @@ export class StyleKeyBackend {
         this._sourceIds = [];
         this._interface = null;
         this._interfaceId = 0;
+        this._updateId = 0;
         this.settings_schema = {
             // The keys are not stored, so a profile neither holds nor sets
             // them.
@@ -62,14 +63,36 @@ export class StyleKeyBackend {
         const watched = [
             STYLE_LIBRARY_KEY,
             STYLE_ASSIGNMENTS_KEY,
-            ...Object.values(PANEL_TRANSPARENCY_KEYS).flatMap(keys => [keys.dynamic, ...keys.opaqueThemes]),
+            ...Object.values(PANEL_TRANSPARENCY_KEYS).map(keys => keys.dynamic),
         ];
         for (const key of watched)
             this._sourceIds.push(settings.connect(`changed::${key}`, () => this._update()));
+        // Switching a theme runs the panel mode transition from its own
+        // handler, which saves the settings of the previous mode first. The
+        // transparency follows once that is done, as it did when the themes
+        // wrote it themselves.
+        const themes = Object.values(PANEL_TRANSPARENCY_KEYS)
+            .flatMap(keys => [...keys.opaqueThemes, ...keys.lockedOpaqueThemes]);
+        for (const key of new Set(themes))
+            this._sourceIds.push(settings.connect(`changed::${key}`, () => this._queueUpdate()));
         this._interfaceId = this._interface?.connect('changed::accent-color', () => this._update()) ?? 0;
     }
 
+    _queueUpdate() {
+        if (this._updateId)
+            return;
+
+        this._updateId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._updateId = 0;
+            this._update();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     destroy() {
+        if (this._updateId)
+            GLib.source_remove(this._updateId);
+        this._updateId = 0;
         for (const id of this._sourceIds)
             this._settings.disconnect(id);
         this._sourceIds = [];
@@ -103,7 +126,8 @@ export class StyleKeyBackend {
                     enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
                     level: STYLE_KEY_DEFAULTS.get(keys.level)[1],
                     dynamicLevel: STYLE_KEY_DEFAULTS.get(keys.dynamicLevel)[1],
-                }, keys.opaqueThemes.some(key => settings.get_boolean(key)));
+                }, keys.opaqueThemes.some(key => settings.get_boolean(key)),
+                keys.lockedOpaqueThemes.some(key => settings.get_boolean(key)));
             for (const [key, value] of Object.entries(transparency))
                 values.set(key, value);
         }

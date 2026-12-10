@@ -257,7 +257,8 @@ export const PANEL_TRANSPARENCY_KEYS = Object.freeze({
         level: 'transparency-level',
         dynamicLevel: 'transparency-dynamic-level',
         dynamic: 'transparency-on-unmaximized',
-        opaqueThemes: ['windows-xp-theme-enabled', 'windows-10-theme-enabled'],
+        opaqueThemes: ['windows-10-theme-enabled'],
+        lockedOpaqueThemes: ['windows-xp-theme-enabled'],
     },
     'dock-': {
         place: 'dock',
@@ -267,6 +268,7 @@ export const PANEL_TRANSPARENCY_KEYS = Object.freeze({
         dynamicLevel: 'dock-transparency-dynamic-level',
         dynamic: 'dock-transparency-on-unmaximized',
         opaqueThemes: [],
+        lockedOpaqueThemes: [],
     },
 });
 
@@ -392,12 +394,14 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
 // The transparency keys of a panel: with Dynamic Transparency the style of
 // the panel is the look without a touching window, and the style for a
 // touching window, or the panel style while it has none, the look with one.
-// The Windows XP and Windows 10 themes keep a taskbar without a style opaque.
-export function panelTransparencyValues(keys, panelStyle, touchedStyle, dynamic, defaults, opaque) {
+// The Windows 10 theme keeps a taskbar without a style opaque, and the
+// Windows XP theme keeps it opaque with any style.
+export function panelTransparencyValues(keys, panelStyle, touchedStyle, dynamic, defaults, opaque,
+    lockedOpaque = false) {
     const level = panelStyle?.background.transparency ?? defaults.level;
     const touchedLevel = touchedStyle?.background.transparency ?? level;
     return {
-        [keys.enabled]: panelStyle || touchedStyle ? true : !opaque && defaults.enabled,
+        [keys.enabled]: !lockedOpaque && (panelStyle || touchedStyle ? true : !opaque && defaults.enabled),
         [keys.level]: dynamic ? touchedLevel : level,
         [keys.dynamicLevel]: dynamic && panelStyle ? level : defaults.dynamicLevel,
     };
