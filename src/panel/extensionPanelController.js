@@ -179,7 +179,8 @@ export class ExtensionPanelController {
             isPanelMenuOpen: () => this._folderMenuController.menuIsOpen ||
                 this._trayOverflowController?.menuIsOpen ||
                 this._menuManager.activeMenu?.isOpen,
-            isAutoHideHidden: () => this._autoHideController.hidden,
+            isAutoHideHidden: () => this._autoHideController.hidden ||
+                Boolean(this._overviewVisibilityController?.slidOut),
             onHoverAnimationReserveChanged: () => this._magnifyController.onReserveChanged(),
             onHoverAnimationExtentsChanged: (before, after) => this._magnifyController.onExtentsChanged(before, after),
             onRedisplay: () => this._panelLayoutUpdater.update(),
@@ -271,6 +272,7 @@ export class ExtensionPanelController {
                 settings,
                 actor: this.actor,
                 positionActor: this._panelBox,
+                onHidden: () => this._core.onPanelHidden(),
             });
         this._menuManager = null;
         this._indicatorController = null;

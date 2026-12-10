@@ -10,10 +10,12 @@ import {
 } from '../shared/panelPositionUtils.js';
 
 export class PanelOverviewVisibilityController {
-    constructor({settings, actor, positionActor}) {
+    constructor({settings, actor, positionActor, onHidden = null}) {
         this._settings = settings;
         this._actor = actor;
         this._positionActor = positionActor;
+        this._onHidden = onHidden;
+        this._slidOut = false;
         this._adjustment = null;
         this._canFocus = actor.can_focus;
         this._reactive = actor.reactive;
@@ -60,6 +62,12 @@ export class PanelOverviewVisibilityController {
         this._actor = null;
         this._positionActor = null;
         this._settings = null;
+        this._onHidden = null;
+    }
+
+    // Whether the panel has started to slide out for the Overview.
+    get slidOut() {
+        return this._slidOut;
     }
 
     _sync() {
@@ -77,6 +85,12 @@ export class PanelOverviewVisibilityController {
         const offset = Math.round((1 - visibility) * distance) * direction;
         this._actor.translation_x = vertical ? offset : 0;
         this._actor.translation_y = vertical ? 0 : offset;
+        // What is drawn outside the panel, like the raised and magnified
+        // copies of its icons and their tooltip, does not slide with it.
+        const slidOut = visibility < 1;
+        if (slidOut && !this._slidOut)
+            this._onHidden?.();
+        this._slidOut = slidOut;
         const fullyHidden = visibility <= 0;
         this._actor.can_focus = !fullyHidden && this._canFocus;
         this._actor.reactive = !fullyHidden && this._reactive;

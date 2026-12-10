@@ -156,6 +156,7 @@ export class PrimaryPanelController {
                 settings,
                 actor: Main.panel,
                 positionActor: Main.layoutManager.panelBox,
+                onHidden: () => core.onPanelHidden(),
             });
         this._windowDodgeController = new PanelWindowDodgeController({
             settings,
@@ -387,6 +388,10 @@ export class PrimaryPanelController {
 
     get autoHideHidden() {
         return this._autoHideController.hidden;
+    }
+
+    get overviewSlidOut() {
+        return this._overviewVisibilityController.slidOut;
     }
 
     get autoHideHiddenForOverview() {

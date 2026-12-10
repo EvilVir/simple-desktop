@@ -149,7 +149,8 @@ export default class SimpleTaskbarExtension extends Extension {
             isPanelMenuOpen: () => this._folderMenuController.menuIsOpen ||
                 this._trayOverflowController.menuIsOpen ||
                 Main.panel.menuManager.activeMenu?.isOpen,
-            isAutoHideHidden: () => this._primaryPanelController.autoHideHidden,
+            isAutoHideHidden: () => this._primaryPanelController.autoHideHidden ||
+                this._primaryPanelController.overviewSlidOut,
             onHoverAnimationReserveChanged: () => this._primaryPanelController.onHoverAnimationReserveChanged(),
             onHoverAnimationExtentsChanged: (before, after) =>
                 this._primaryPanelController.onHoverAnimationExtentsChanged(before, after),
