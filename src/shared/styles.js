@@ -271,6 +271,19 @@ function cloneLibrary(library) {
     return next;
 }
 
+// Values parsed from JSON, with the keys of objects in any order.
+function sameValue(a, b) {
+    if (a === b)
+        return true;
+    if (typeof a !== 'object' || typeof b !== 'object' || !a || !b ||
+        Array.isArray(a) !== Array.isArray(b))
+        return false;
+
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length &&
+        keys.every(key => Object.hasOwn(b, key) && sameValue(a[key], b[key]));
+}
+
 function originalBuiltinSet(id) {
     const set = BUILTIN_SETS[id];
     return set ? normalizeSet(set) : null;
@@ -296,8 +309,13 @@ export function libraryStyle(library, ref) {
     return librarySet(library, parts.setRef)?.styles[parts.styleId] ?? null;
 }
 
+// A changed copy saved before it was changed back still counts as unchanged.
 export function isBuiltinSetChanged(library, ref) {
-    return isBuiltinRef(ref) && refId(ref) in (library.builtinSets ?? {});
+    if (!isBuiltinRef(ref))
+        return false;
+
+    const changed = library.builtinSets?.[refId(ref)];
+    return Boolean(changed) && !sameValue(changed, originalBuiltinSet(refId(ref)));
 }
 
 // The sets in the order they are listed: built-in ones first.
@@ -327,8 +345,15 @@ export function putSet(library, ref, set) {
     const normalized = normalizeSet(set);
     if (isBuiltinRef(ref)) {
         const id = refId(ref);
-        if (id in BUILTIN_SETS)
-            next.builtinSets[id] = {...normalized, name: BUILTIN_SETS[id].name};
+        if (!(id in BUILTIN_SETS))
+            return next;
+
+        // A built-in set changed back to how it ships is no longer changed.
+        const changed = {...normalized, name: BUILTIN_SETS[id].name};
+        if (sameValue(changed, originalBuiltinSet(id)))
+            delete next.builtinSets[id];
+        else
+            next.builtinSets[id] = changed;
     } else if (ref.startsWith(USER)) {
         next.sets[refId(ref)] = normalized;
     }
