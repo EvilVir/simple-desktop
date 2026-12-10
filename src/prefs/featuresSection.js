@@ -10,11 +10,10 @@ import {addBottomHotEdgeGroup} from './bottomHotEdgeGroup.js';
 import {addFileManagerGroup} from './fileManagerGroup.js';
 import {addProfileTransferGroup} from './profileTransfer.js';
 import {addResetGroup} from './preferencesDialogs.js';
-import {createSwitchRow} from './preferencesWidgets.js';
-import {addIcon} from './panelShapeRows.js';
+import {addCardGroup, addCardSwitch} from './panelShapeRows.js';
 import {addSettingsSubpages} from './settingsSubpage.js';
 import {addWindowSwitchingGroup} from './windowSwitchingGroup.js';
-import {createWindowAttentionOptionsButton} from './windowAttentionDialog.js';
+import {addWindowAttentionRows} from './windowAttentionRows.js';
 
 export function addFeaturesSection({window, settings, connectSettings}) {
     const section = window._preferencesLayout.addSection({
@@ -58,24 +57,18 @@ export function addFeaturesSection({window, settings, connectSettings}) {
     addBottomHotEdgeGroup(subpages.hotEdge, settings, connectSettings);
     addFileManagerGroup(subpages.fileManager, settings, connectSettings);
     addWindowSwitchingGroup(subpages.windowSwitching, settings, connectSettings);
-    addNotificationsGroup(subpages.notifications, settings);
+    addNotificationsGroup(subpages.notifications, settings, connectSettings);
 }
 
-function addNotificationsGroup(page, settings) {
-    const group = page.addGroup({});
-    const attentionButton = createWindowAttentionOptionsButton(settings);
-    const attentionRow = new Adw.ActionRow({
-        title: _('Window Attention'),
-        subtitle: _('What happens when a window wants attention'),
-        activatable_widget: attentionButton,
-    });
-    attentionRow.add_suffix(attentionButton);
-    group.add(addIcon(attentionRow, 'preferences-system-notifications-symbolic'));
-    group.add(addIcon(createSwitchRow(settings, {
+function addNotificationsGroup(page, settings, connectSettings) {
+    const card = addCardGroup(page, {title: _('Notifications')});
+    addWindowAttentionRows(card, settings, connectSettings);
+    addCardSwitch(card, settings, {
         key: 'clear-notifications-on-focus',
         title: _('Clear Notifications on Focus'),
-        subtitle: _('Remove the notifications of an application when one of its windows comes to the front'),
-    }), 'edit-clear-all-symbolic'));
+        tooltip: _('Remove the notifications of an application when one of its windows comes to the front'),
+        iconName: 'edit-clear-all-symbolic',
+    });
 }
 
 export function addProfilesPage({window, settings, createSettings, connectSettings}) {
