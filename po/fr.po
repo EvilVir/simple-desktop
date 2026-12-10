@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:42+0100\n"
+"POT-Creation-Date: 2026-12-10 14:52+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -51,7 +51,7 @@ msgstr "Dock"
 #: prefs.js:91 src/integration/systemMenuControls/shortcuts.js:325
 #: src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:60
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
-#: src/prefs/stylesPage.js:54 src/shared/stylePlaces.js:233
+#: src/prefs/stylesPage.js:55 src/shared/stylePlaces.js:233
 msgid "Start Menu"
 msgstr "Menu démarrer"
 
@@ -334,7 +334,7 @@ msgid "Slight"
 msgstr "Léger"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:76
 msgid "Medium"
 msgstr "Moyen"
 
@@ -1594,7 +1594,7 @@ msgid "Automatic"
 msgstr "Automatique"
 
 #: src/prefs/appGridGroup.js:24 src/prefs/clockDialog.js:105
-#: src/prefs/stylesPage.js:65
+#: src/prefs/stylesPage.js:66
 msgid "Custom"
 msgstr "Personnalisé"
 
@@ -1854,7 +1854,7 @@ msgid "Remove the custom icon"
 msgstr "Retirer l'icône personnalisée"
 
 #: src/prefs/applicationFoldersDialog.js:358 src/prefs/panelSettingsHubs.js:45
-#: src/prefs/stylesPage.js:58
+#: src/prefs/stylesPage.js:59
 msgid "Folders"
 msgstr "Dossiers"
 
@@ -1989,7 +1989,7 @@ msgstr ""
 msgid "Hide"
 msgstr "Masquage"
 
-#: src/prefs/applicationFoldersDialog.js:485 src/prefs/stylesPage.js:291
+#: src/prefs/applicationFoldersDialog.js:485 src/prefs/stylesPage.js:367
 msgid "Transparency"
 msgstr "Transparence"
 
@@ -3286,7 +3286,7 @@ msgid "Invalid pattern"
 msgstr "Format non valide"
 
 #: src/prefs/clockDialog.js:232 src/prefs/fontRows.js:55
-#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:354
+#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:441
 msgid "Font"
 msgstr "Police"
 
@@ -3942,15 +3942,15 @@ msgid "Black"
 msgstr "Noir"
 
 #: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:164
-#: src/prefs/stylesPage.js:384
+#: src/prefs/stylesPage.js:470
 msgid "Font Size"
 msgstr "Taille de police"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:396
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:486
 msgid "Font Weight"
 msgstr "Graisse"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:403
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:494
 msgid "Italic"
 msgstr "Italique"
 
@@ -4284,12 +4284,12 @@ msgstr "En bas à gauche"
 msgid "Bottom Center"
 msgstr "En bas au centre"
 
-#: src/prefs/notificationBadgeDialog.js:93 src/prefs/stylesPage.js:269
+#: src/prefs/notificationBadgeDialog.js:93 src/prefs/stylesPage.js:333
 msgid "Background"
 msgstr "Arrière-plan"
 
-#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:270
-#: src/prefs/stylesPage.js:271
+#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:334
+#: src/prefs/stylesPage.js:335
 msgid "Background Color"
 msgstr "Couleur d'arrière-plan"
 
@@ -4325,7 +4325,7 @@ msgstr "Flouter l’arrière-plan"
 msgid "Visible only while the badge background is translucent"
 msgstr "Visible uniquement lorsque l’arrière-plan du badge est translucide"
 
-#: src/prefs/notificationBadgeDialog.js:124 src/prefs/stylesPage.js:305
+#: src/prefs/notificationBadgeDialog.js:124 src/prefs/stylesPage.js:384
 msgid "Blur Radius"
 msgstr "Rayon du flou"
 
@@ -4333,7 +4333,7 @@ msgstr "Rayon du flou"
 msgid "Higher values blur more"
 msgstr "Des valeurs plus élevées floutent davantage"
 
-#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:317
+#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:399
 #: src/prefs/windowAttentionDialog.js:94
 msgid "Border"
 msgstr "Bordure"
@@ -4342,16 +4342,17 @@ msgstr "Bordure"
 msgid "Show Border"
 msgstr "Afficher la bordure"
 
-#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:318
+#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:400
+#: src/prefs/stylesPage.js:401
 msgid "Border Color"
 msgstr "Couleur de la bordure"
 
-#: src/prefs/notificationBadgeDialog.js:141 src/prefs/stylesPage.js:330
+#: src/prefs/notificationBadgeDialog.js:141 src/prefs/stylesPage.js:415
 #: src/shared/builtinStyleSets.js:109
 msgid "Text"
 msgstr "Texte"
 
-#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:331
+#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:416
 msgid "Text Color"
 msgstr "Couleur du texte"
 
@@ -4632,7 +4633,7 @@ msgstr ""
 "le style de surbrillance au survol, la taille et le rayon des coins des "
 "icônes d’applications"
 
-#: src/prefs/panelItemsPage.js:151 src/prefs/stylesPage.js:55
+#: src/prefs/panelItemsPage.js:151 src/prefs/stylesPage.js:56
 #: src/prefs/taskbarBehaviorGroup.js:219 src/prefs/trayOverflowDialog.js:30
 msgid "Tray Icon Arrow"
 msgstr "Flèche des icônes de la zone de notification"
@@ -4719,7 +4720,7 @@ msgstr "Bouton de l’aperçu des espaces de travail GNOME"
 msgid "Taskbar applications"
 msgstr "Applications de la barre des tâches"
 
-#: src/prefs/panelItemsPage.js:353 src/prefs/stylesPage.js:56
+#: src/prefs/panelItemsPage.js:353 src/prefs/stylesPage.js:57
 #: src/prefs/systemMenuDialog.js:241 src/prefs/taskbarBehaviorGroup.js:227
 #: src/shared/stylePlaces.js:230
 msgid "System Menu"
@@ -4854,7 +4855,7 @@ msgstr ""
 "Sélectionner le schéma de couleurs lorsqu’il n’est pas accordé au système"
 
 #: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:30
-#: src/prefs/stylesPage.js:73
+#: src/prefs/stylesPage.js:74
 msgid "Light"
 msgstr "Clair"
 
@@ -4882,11 +4883,11 @@ msgstr "Inverser les couleurs de fond et de dégradé"
 msgid "Choose how the gradient flows"
 msgstr "Choisir l’orientation du dégradé"
 
-#: src/prefs/panelPreferenceRows.js:124 src/prefs/stylesPage.js:285
+#: src/prefs/panelPreferenceRows.js:124 src/prefs/stylesPage.js:357
 msgid "Vertical"
 msgstr "Vertical"
 
-#: src/prefs/panelPreferenceRows.js:125 src/prefs/stylesPage.js:285
+#: src/prefs/panelPreferenceRows.js:125 src/prefs/stylesPage.js:357
 msgid "Horizontal"
 msgstr "Horizontal"
 
@@ -4930,7 +4931,7 @@ msgstr "Ordre, visibilité et espacement des éléments"
 msgid "Applications"
 msgstr "Applications"
 
-#: src/prefs/panelSettingsHubs.js:39 src/prefs/stylesPage.js:52
+#: src/prefs/panelSettingsHubs.js:39 src/prefs/stylesPage.js:53
 msgid "Application Icons"
 msgstr "Icônes d’applications"
 
@@ -5118,7 +5119,7 @@ msgstr ""
 "ordre, seront conservés."
 
 #: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:236
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:161
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:162
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "Annuler"
@@ -6187,116 +6188,120 @@ msgstr "Tant que le pointeur est dessus"
 msgid "While it is clicked and held"
 msgstr "Tant qu’il est cliqué et maintenu"
 
-#: src/prefs/stylesPage.js:51
+#: src/prefs/stylesPage.js:52
 msgid "Panels"
 msgstr "Panneaux"
 
-#: src/prefs/stylesPage.js:53
+#: src/prefs/stylesPage.js:54
 msgid "Default Panel"
 msgstr "Panneau par défaut"
 
-#: src/prefs/stylesPage.js:57 src/shared/stylePlaces.js:229
+#: src/prefs/stylesPage.js:58 src/shared/stylePlaces.js:229
 msgid "Clock Menu"
 msgstr "Menu de l'horloge"
 
-#: src/prefs/stylesPage.js:60 src/startMenu/startMenuCategorySidebar.js:58
+#: src/prefs/stylesPage.js:61 src/startMenu/startMenuCategorySidebar.js:58
 msgid "Other"
 msgstr "Autres"
 
-#: src/prefs/stylesPage.js:64 src/prefs/stylesPage.js:358
-#: src/prefs/stylesPage.js:397
+#: src/prefs/stylesPage.js:65 src/prefs/stylesPage.js:445
+#: src/prefs/stylesPage.js:485
 msgid "Theme"
 msgstr "Thème"
 
-#: src/prefs/stylesPage.js:66
+#: src/prefs/stylesPage.js:67
 msgid "Icon Dominant"
 msgstr "Couleur dominante de l’icône"
 
-#: src/prefs/stylesPage.js:67
+#: src/prefs/stylesPage.js:68
 msgid "Accent"
 msgstr "Accentuation"
 
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:72
 msgid "Thin"
 msgstr "Fin"
 
-#: src/prefs/stylesPage.js:72
+#: src/prefs/stylesPage.js:73
 msgid "Extra Light"
 msgstr "Extra-léger"
 
-#: src/prefs/stylesPage.js:74
+#: src/prefs/stylesPage.js:75
 msgid "Regular"
 msgstr "Normal"
 
-#: src/prefs/stylesPage.js:76
+#: src/prefs/stylesPage.js:77
 msgid "Semi Bold"
 msgstr "Demi-gras"
 
-#: src/prefs/stylesPage.js:77
+#: src/prefs/stylesPage.js:78
 msgid "Bold"
 msgstr "Gras"
 
-#: src/prefs/stylesPage.js:78
+#: src/prefs/stylesPage.js:79
 msgid "Extra Bold"
 msgstr "Extra-gras"
 
-#: src/prefs/stylesPage.js:79
+#: src/prefs/stylesPage.js:80
 msgid "Black"
 msgstr "Noir"
 
-#: src/prefs/stylesPage.js:123
+#: src/prefs/stylesPage.js:124
 msgid "Style set exported"
 msgstr "Ensemble de styles exporté"
 
-#: src/prefs/stylesPage.js:126
+#: src/prefs/stylesPage.js:127
 msgid "The style set could not be saved"
 msgstr "L’ensemble de styles n’a pas pu être enregistré"
 
-#: src/prefs/stylesPage.js:133 src/prefs/stylesPage.js:731
+#: src/prefs/stylesPage.js:134 src/prefs/stylesPage.js:839
 msgid "Style Sets"
 msgstr "Ensembles de styles"
 
-#: src/prefs/stylesPage.js:153
+#: src/prefs/stylesPage.js:154
 msgid "The style set could not be read"
 msgstr "L’ensemble de styles n’a pas pu être lu"
 
-#: src/prefs/stylesPage.js:261
+#: src/prefs/stylesPage.js:265
+msgid "Restore Default"
+msgstr "Rétablir la valeur par défaut"
+
+#: src/prefs/stylesPage.js:317
 msgid "Style Name"
 msgstr "Nom du style"
 
-#: src/prefs/stylesPage.js:273
+#: src/prefs/stylesPage.js:339
 msgid "Gradient"
 msgstr "Dégradé"
 
-#: src/prefs/stylesPage.js:282 src/prefs/stylesPage.js:283
+#: src/prefs/stylesPage.js:352 src/prefs/stylesPage.js:353
 msgid "Second Color"
 msgstr "Seconde couleur"
 
-#: src/prefs/stylesPage.js:284
+#: src/prefs/stylesPage.js:358
 msgid "Direction"
 msgstr "Direction"
 
-#: src/prefs/stylesPage.js:296
+#: src/prefs/stylesPage.js:372
 msgid "Blur"
 msgstr "Flou"
 
-#: src/prefs/stylesPage.js:297
+#: src/prefs/stylesPage.js:373
 msgid "Blurs what is behind a transparent background"
 msgstr "Floute ce qui se trouve derrière un fond transparent"
 
-#: src/prefs/stylesPage.js:309
-msgid "Blur Mode"
-msgstr "Mode de flou"
-
-#: src/prefs/stylesPage.js:310
+#: src/prefs/stylesPage.js:388
 msgid "Static"
 msgstr "Statique"
 
-#: src/prefs/stylesPage.js:310
+#: src/prefs/stylesPage.js:388
 msgid "Dynamic"
 msgstr "Dynamique"
 
-#: src/prefs/stylesPage.js:313
+#: src/prefs/stylesPage.js:389
+msgid "Blur Mode"
+msgstr "Mode de flou"
+
+#: src/prefs/stylesPage.js:392
 msgid ""
 "Static blurs the wallpaper; dynamic blurs everything behind, for every "
 "transparent surface of this style"
@@ -6304,39 +6309,35 @@ msgstr ""
 "Statique floute le fond d’écran ; dynamique floute tout ce qui est derrière, "
 "pour chaque surface transparente de ce style"
 
-#: src/prefs/stylesPage.js:320
+#: src/prefs/stylesPage.js:404
 msgid "Border Width"
 msgstr "Largeur de la bordure"
 
-#: src/prefs/stylesPage.js:324
+#: src/prefs/stylesPage.js:409
 msgid "Border Transparency"
 msgstr "Transparence de la bordure"
 
-#: src/prefs/stylesPage.js:333
+#: src/prefs/stylesPage.js:420
 msgid "Text Transparency"
 msgstr "Transparence du texte"
 
-#: src/prefs/stylesPage.js:355
+#: src/prefs/stylesPage.js:442
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "Les parties laissées sur « Thème » gardent la police du thème"
 
-#: src/prefs/stylesPage.js:357 src/prefs/stylesPage.js:361
+#: src/prefs/stylesPage.js:444 src/prefs/stylesPage.js:448
 msgid "Font Family"
 msgstr "Famille de police"
 
-#: src/prefs/stylesPage.js:374
-msgid "Use the Theme Font"
-msgstr "Utiliser la police du thème"
-
-#: src/prefs/stylesPage.js:385
+#: src/prefs/stylesPage.js:471
 msgid "0 keeps the size of the theme"
 msgstr "0 conserve la taille du thème"
 
-#: src/prefs/stylesPage.js:486
+#: src/prefs/stylesPage.js:582
 msgid "The elements use the styles of this set"
 msgstr "Les éléments utilisent les styles de ce jeu"
 
-#: src/prefs/stylesPage.js:487
+#: src/prefs/stylesPage.js:583
 msgid ""
 "Gives every element its style of this set and every setting the value of "
 "this set"
@@ -6344,74 +6345,74 @@ msgstr ""
 "Donne à chaque élément son style de ce jeu et à chaque réglage la valeur de "
 "ce jeu"
 
-#: src/prefs/stylesPage.js:493
+#: src/prefs/stylesPage.js:589
 msgid "Set Name"
 msgstr "Nom de l’ensemble"
 
-#: src/prefs/stylesPage.js:505
+#: src/prefs/stylesPage.js:601
 msgid "Apply Set"
 msgstr "Appliquer l’ensemble"
 
-#: src/prefs/stylesPage.js:506 src/prefs/stylesPage.js:545
+#: src/prefs/stylesPage.js:604 src/prefs/stylesPage.js:643
 msgid "Apply"
 msgstr "Appliquer"
 
-#: src/prefs/stylesPage.js:511
+#: src/prefs/stylesPage.js:609
 msgid "Save Current Look"
 msgstr "Enregistrer l’apparence actuelle"
 
-#: src/prefs/stylesPage.js:512
+#: src/prefs/stylesPage.js:610
 msgid "Stores every setting and the style of every element in this set"
 msgstr "Enregistre chaque réglage et le style de chaque élément dans ce jeu"
 
-#: src/prefs/stylesPage.js:514 src/prefs/stylesPage.js:559
+#: src/prefs/stylesPage.js:612 src/prefs/stylesPage.js:657
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/prefs/stylesPage.js:517
+#: src/prefs/stylesPage.js:615
 msgid "Set"
 msgstr "Ensemble"
 
-#: src/prefs/stylesPage.js:518
+#: src/prefs/stylesPage.js:616
 msgid "Duplicate"
 msgstr "Dupliquer"
 
-#: src/prefs/stylesPage.js:519
+#: src/prefs/stylesPage.js:617
 msgid "Export"
 msgstr "Exporter"
 
-#: src/prefs/stylesPage.js:520
+#: src/prefs/stylesPage.js:618
 msgid "Export Style Set"
 msgstr "Exporter l’ensemble de styles"
 
-#: src/prefs/stylesPage.js:525
+#: src/prefs/stylesPage.js:623
 msgid "Restore Original"
 msgstr "Restaurer l’original"
 
-#: src/prefs/stylesPage.js:527
+#: src/prefs/stylesPage.js:625
 msgid "Restore the Original Set?"
 msgstr "Restaurer l’ensemble d’origine ?"
 
-#: src/prefs/stylesPage.js:528
+#: src/prefs/stylesPage.js:626
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr ""
 "Vos modifications des styles et des paramètres de cet ensemble seront "
 "perdues."
 
-#: src/prefs/stylesPage.js:529
+#: src/prefs/stylesPage.js:627
 msgid "Restore"
 msgstr "Restaurer"
 
-#: src/prefs/stylesPage.js:534 src/prefs/stylesPage.js:608
-#: src/prefs/stylesPage.js:651
+#: src/prefs/stylesPage.js:632 src/prefs/stylesPage.js:706
+#: src/prefs/stylesPage.js:749
 msgid "Delete"
 msgstr "Supprimer"
 
-#: src/prefs/stylesPage.js:543
+#: src/prefs/stylesPage.js:641
 msgid "Apply This Set?"
 msgstr "Appliquer ce jeu ?"
 
-#: src/prefs/stylesPage.js:544
+#: src/prefs/stylesPage.js:642
 msgid ""
 "Every setting is changed to the value of this set, and every element gets "
 "its style of this set. Pinned applications, folders and custom menu items "
@@ -6421,15 +6422,15 @@ msgstr ""
 "de ce jeu. Les applications épinglées, les dossiers et les éléments de menu "
 "personnalisés sont conservés."
 
-#: src/prefs/stylesPage.js:549
+#: src/prefs/stylesPage.js:647
 msgid "Style set applied"
 msgstr "Ensemble de styles appliqué"
 
-#: src/prefs/stylesPage.js:557
+#: src/prefs/stylesPage.js:655
 msgid "Save the Current Look?"
 msgstr "Enregistrer l’apparence actuelle ?"
 
-#: src/prefs/stylesPage.js:558
+#: src/prefs/stylesPage.js:656
 msgid ""
 "The settings and element styles stored in this set are replaced by the "
 "current ones."
@@ -6437,30 +6438,30 @@ msgstr ""
 "Les réglages et styles d’éléments stockés dans ce jeu sont remplacés par les "
 "actuels."
 
-#: src/prefs/stylesPage.js:590
+#: src/prefs/stylesPage.js:688
 msgid "Current look saved"
 msgstr "Apparence actuelle enregistrée"
 
-#: src/prefs/stylesPage.js:598 src/prefs/stylesPage.js:643
+#: src/prefs/stylesPage.js:696 src/prefs/stylesPage.js:741
 #, javascript-format
 msgid "%s Copy"
 msgstr "Copie de %s"
 
-#: src/prefs/stylesPage.js:606 src/prefs/stylesPage.js:649
+#: src/prefs/stylesPage.js:704 src/prefs/stylesPage.js:747
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "Supprimer “%s” ?"
 
-#: src/prefs/stylesPage.js:607
+#: src/prefs/stylesPage.js:705
 msgid "Elements that use its styles get their default look."
 msgstr ""
 "Les éléments qui utilisent ses styles retrouvent leur apparence par défaut."
 
-#: src/prefs/stylesPage.js:622 src/prefs/stylesPage.js:799
+#: src/prefs/stylesPage.js:720 src/prefs/stylesPage.js:917
 msgid "Styles"
 msgstr "Styles"
 
-#: src/prefs/stylesPage.js:623
+#: src/prefs/stylesPage.js:721
 msgid ""
 "Choose the style of each element on its own settings page, or below for this "
 "set"
@@ -6468,42 +6469,46 @@ msgstr ""
 "Choisissez le style de chaque élément dans sa page de réglages, ou ci-"
 "dessous pour ce jeu"
 
-#: src/prefs/stylesPage.js:625
+#: src/prefs/stylesPage.js:723
 msgid "Add Style"
 msgstr "Ajouter un style"
 
-#: src/prefs/stylesPage.js:628
+#: src/prefs/stylesPage.js:726
 msgid "New Style"
 msgstr "Nouveau style"
 
-#: src/prefs/stylesPage.js:639
+#: src/prefs/stylesPage.js:737
 msgid "Duplicate Style"
 msgstr "Dupliquer le style"
 
-#: src/prefs/stylesPage.js:647
+#: src/prefs/stylesPage.js:745
 msgid "Delete Style"
 msgstr "Supprimer le style"
 
-#: src/prefs/stylesPage.js:650
+#: src/prefs/stylesPage.js:748
 msgid "Elements that use it get their default look."
 msgstr "Les éléments qui l’utilisent retrouvent leur apparence par défaut."
 
-#: src/prefs/stylesPage.js:687
+#: src/prefs/stylesPage.js:785
 msgid "Elements"
 msgstr "Éléments"
 
-#: src/prefs/stylesPage.js:688
+#: src/prefs/stylesPage.js:786
 msgid "The style each element gets when this set is applied"
 msgstr "Le style que reçoit chaque élément quand ce jeu est appliqué"
 
-#: src/prefs/stylesPage.js:695
+#: src/prefs/stylesPage.js:793
 #, javascript-format
 msgid "%d styled"
 msgid_plural "%d styled"
 msgstr[0] "%d stylisé"
 msgstr[1] "%d stylisés"
 
-#: src/prefs/stylesPage.js:732
+#: src/prefs/stylesPage.js:831 src/prefs/stylesPage.js:891
+msgid "In use"
+msgstr "Utilisé"
+
+#: src/prefs/stylesPage.js:840
 msgid ""
 "A set is a complete look: its styles, the style of each element and every "
 "setting. Choose single styles for each element on its own settings page."
@@ -6512,43 +6517,39 @@ msgstr ""
 "et tous les réglages. Choisissez des styles individuels pour chaque élément "
 "dans sa page de réglages."
 
-#: src/prefs/stylesPage.js:735
+#: src/prefs/stylesPage.js:843
 msgid "Import"
 msgstr "Importer"
 
-#: src/prefs/stylesPage.js:736
+#: src/prefs/stylesPage.js:844
 msgid "Import Style Set"
 msgstr "Importer un ensemble de styles"
 
-#: src/prefs/stylesPage.js:745
+#: src/prefs/stylesPage.js:853
 msgid "This file is not a style set"
 msgstr "Ce fichier n’est pas un ensemble de styles"
 
-#: src/prefs/stylesPage.js:749
+#: src/prefs/stylesPage.js:857
 msgid "Style set imported"
 msgstr "Ensemble de styles importé"
 
-#: src/prefs/stylesPage.js:752
+#: src/prefs/stylesPage.js:860
 msgid "New Set"
 msgstr "Nouvel ensemble"
 
-#: src/prefs/stylesPage.js:753
+#: src/prefs/stylesPage.js:861
 msgid "New Style Set"
 msgstr "Nouvel ensemble de styles"
 
-#: src/prefs/stylesPage.js:769
+#: src/prefs/stylesPage.js:877
 msgid "Built-in, changed"
 msgstr "Intégré, modifié"
 
-#: src/prefs/stylesPage.js:769
+#: src/prefs/stylesPage.js:877
 msgid "Built-in"
 msgstr "Intégré"
 
-#: src/prefs/stylesPage.js:771
-msgid "In use"
-msgstr "Utilisé"
-
-#: src/prefs/stylesPage.js:780
+#: src/prefs/stylesPage.js:898
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7583,11 +7584,13 @@ msgstr "Surbrillance du menu système à l’appui"
 
 #: src/shared/stylePlaces.js:260
 msgid "Tray Icon Arrow Hover Highlight"
-msgstr "Surbrillance de la flèche des icônes de la zone de notification au survol"
+msgstr ""
+"Surbrillance de la flèche des icônes de la zone de notification au survol"
 
 #: src/shared/stylePlaces.js:260
 msgid "Tray Icon Arrow Pressed Highlight"
-msgstr "Surbrillance de la flèche des icônes de la zone de notification à l’appui"
+msgstr ""
+"Surbrillance de la flèche des icônes de la zone de notification à l’appui"
 
 #: src/shared/stylePlaces.js:261
 msgid "Folder Menu Hover Highlight"
@@ -7843,6 +7846,9 @@ msgstr "Déplacer vers l’espace de travail de droite"
 #: src/taskbar/windowPreviewController.js:1590
 msgid "Close Window"
 msgstr "Fermer la fenêtre"
+
+#~ msgid "Use the Theme Font"
+#~ msgstr "Utiliser la police du thème"
 
 #~ msgid "Attention"
 #~ msgstr "Attention"

@@ -352,6 +352,13 @@ export function deleteSet(library, ref) {
     return next;
 }
 
+// A style as it was made: a built-in one as it ships, or null for a style
+// the user added.
+export function originalStyle(setRef, styleId) {
+    const raw = isBuiltinRef(setRef) ? BUILTIN_SETS[refId(setRef)]?.styles?.[styleId] : null;
+    return raw ? normalizeStyle(raw) : null;
+}
+
 // A built-in set as it was made, without the user's changes.
 export function restoreSet(library, ref) {
     const next = cloneLibrary(library);

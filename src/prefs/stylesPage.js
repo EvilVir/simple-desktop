@@ -33,6 +33,7 @@ import {
     newSet,
     newStyle,
     normalizeStyle,
+    originalStyle,
     putSet,
     readAssignments,
     restoreSet,
@@ -189,6 +190,10 @@ function comboRow(title, choices, selected, onSelected, subtitle = '') {
     return row;
 }
 
+function selectChoice(row, choices, value) {
+    row.selected = Math.max(choices.findIndex(([choice]) => choice === value), 0);
+}
+
 function colorButton(title, value, onChanged) {
     const color = new Gdk.RGBA();
     color.parse(value);
@@ -208,6 +213,11 @@ function sliderRow(title, value, onChanged, connectSettings, {lower = 0, upper =
     return row;
 }
 
+function revertSlider(revert, row, current, original) {
+    revert(row, style => current() !== original(style), style => row.set_value(original(style)));
+    return row;
+}
+
 // A colour source with the custom colour beside it, shown while custom.
 function colorSourceRows(group, title, sources, field, colorTitle, update) {
     const button = colorButton(colorTitle, field.color, color => update(target => {
@@ -222,7 +232,48 @@ function colorSourceRows(group, title, sources, field, colorTitle, update) {
     button.visible = field.source === COLOR_SOURCE.CUSTOM;
     row.add_suffix(button);
     group.add(row);
-    return row;
+    const restore = original => {
+        const color = new Gdk.RGBA();
+        color.parse(original.color);
+        button.rgba = color;
+        row.selected = Math.max(sources.findIndex(([value]) => value === original.source), 0);
+    };
+    return {row, restore};
+}
+
+function sameColor(a, b) {
+    const first = new Gdk.RGBA();
+    const second = new Gdk.RGBA();
+    return first.parse(a) && second.parse(b) ? first.equal(second) : a === b;
+}
+
+// A hidden custom colour is not a change.
+function colorSourceChanged(field, original) {
+    return field.source !== original.source ||
+        (field.source === COLOR_SOURCE.CUSTOM && !sameColor(field.color, original.color));
+}
+
+// Gives each row a button that puts back the original value, shown while
+// the value differs from it.
+function revertButtons(original) {
+    const syncs = [];
+    const sync = () => syncs.forEach(update => update());
+    const add = (row, changed, restore) => {
+        if (!original)
+            return;
+
+        const button = iconButton('edit-undo-symbolic', _('Restore Default'), () => {
+            restore(original);
+            sync();
+        });
+        row.add_suffix(button);
+        const update = () => {
+            button.visible = changed(original);
+        };
+        syncs.push(update);
+        update();
+    };
+    return {add, sync};
 }
 
 // The editor of one style. Every change is saved at once.
@@ -231,6 +282,9 @@ function styleEditorPage({settings, connectSettings, setRef, styleId}) {
     const set = librarySet(library, setRef);
     const builtin = setRef.startsWith('builtin:');
     let style = normalizeStyle(set.styles[styleId]);
+    const builtinOriginal = originalStyle(setRef, styleId);
+    // A style the user added goes back to how a new style starts.
+    const reverts = revertButtons(builtinOriginal ?? newStyle(style.name));
     const save = () => {
         const current = readLibrary(settings);
         const next = JSON.parse(JSON.stringify(librarySet(current, setRef)));
@@ -250,7 +304,9 @@ function styleEditorPage({settings, connectSettings, setRef, styleId}) {
             save();
             return GLib.SOURCE_REMOVE;
         });
+        reverts.sync();
     };
+    const revert = reverts.add;
     const edit = part => change => {
         change(part(style));
         queueSave();
@@ -263,12 +319,22 @@ function styleEditorPage({settings, connectSettings, setRef, styleId}) {
         style.name = nameRow.text.trim();
         queueSave();
     });
+    if (builtinOriginal) {
+        revert(nameRow, original => style.name !== original.name && style.name !== _(original.name),
+            original => {
+                nameRow.text = styleName(original, builtin);
+                style.name = original.name;
+                queueSave();
+            });
+    }
     general.add(nameRow);
     page.add(general);
 
     const background = new Adw.PreferencesGroup({title: _('Background')});
-    colorSourceRows(background, _('Background Color'), COLOR_SOURCES, style.background,
-        _('Background Color'), edit(target => target.background));
+    const backgroundColor = colorSourceRows(background, _('Background Color'), COLOR_SOURCES,
+        style.background, _('Background Color'), edit(target => target.background));
+    revert(backgroundColor.row, original => colorSourceChanged(style.background, original.background),
+        original => backgroundColor.restore(original.background));
     const gradient = new Adw.ExpanderRow({
         title: _('Gradient'),
         show_enable_switch: true,
@@ -278,20 +344,30 @@ function styleEditorPage({settings, connectSettings, setRef, styleId}) {
         style.background.gradient.enabled = gradient.enable_expansion;
         queueSave();
     });
+    revert(gradient, original => style.background.gradient.enabled !== original.background.gradient.enabled,
+        original => {
+            gradient.enable_expansion = original.background.gradient.enabled;
+        });
     const gradientGroup = {add: row => gradient.add_row(row)};
-    colorSourceRows(gradientGroup, _('Second Color'), COLOR_SOURCES.slice(1), style.background.gradient,
-        _('Second Color'), edit(target => target.background.gradient));
-    gradient.add_row(comboRow(_('Direction'),
-        [['vertical', N_('Vertical')], ['horizontal', N_('Horizontal')]],
-        style.background.gradient.direction, direction => {
-            style.background.gradient.direction = direction;
+    const gradientColor = colorSourceRows(gradientGroup, _('Second Color'), COLOR_SOURCES.slice(1),
+        style.background.gradient, _('Second Color'), edit(target => target.background.gradient));
+    revert(gradientColor.row,
+        original => colorSourceChanged(style.background.gradient, original.background.gradient),
+        original => gradientColor.restore(original.background.gradient));
+    const directions = [['vertical', N_('Vertical')], ['horizontal', N_('Horizontal')]];
+    const direction = comboRow(_('Direction'), directions,
+        style.background.gradient.direction, value => {
+            style.background.gradient.direction = value;
             queueSave();
-        }));
+        });
+    revert(direction, original => style.background.gradient.direction !== original.background.gradient.direction,
+        original => selectChoice(direction, directions, original.background.gradient.direction));
+    gradient.add_row(direction);
     background.add(gradient);
-    background.add(sliderRow(_('Transparency'), style.background.transparency, value => {
+    background.add(revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
         style.background.transparency = value;
         queueSave();
-    }, connectSettings));
+    }, connectSettings), () => style.background.transparency, original => original.background.transparency));
     const blur = new Adw.ExpanderRow({
         title: _('Blur'),
         subtitle: _('Blurs what is behind a transparent background'),
@@ -302,41 +378,52 @@ function styleEditorPage({settings, connectSettings, setRef, styleId}) {
         style.blur.enabled = blur.enable_expansion;
         queueSave();
     });
-    blur.add_row(sliderRow(_('Blur Radius'), style.blur.radius, value => {
+    revert(blur, original => style.blur.enabled !== original.blur.enabled, original => {
+        blur.enable_expansion = original.blur.enabled;
+    });
+    blur.add_row(revertSlider(revert, sliderRow(_('Blur Radius'), style.blur.radius, value => {
         style.blur.radius = value;
         queueSave();
-    }, connectSettings, {lower: 1, upper: 100, unit: 'px'}));
-    blur.add_row(comboRow(_('Blur Mode'),
-        [['static', N_('Static')], ['dynamic', N_('Dynamic')]], style.blur.mode, mode => {
-            style.blur.mode = mode;
-            queueSave();
-        }, _('Static blurs the wallpaper; dynamic blurs everything behind, for every transparent surface of this style')));
+    }, connectSettings, {lower: 1, upper: 100, unit: 'px'}), () => style.blur.radius, original => original.blur.radius));
+    const blurModes = [['static', N_('Static')], ['dynamic', N_('Dynamic')]];
+    const blurMode = comboRow(_('Blur Mode'), blurModes, style.blur.mode, mode => {
+        style.blur.mode = mode;
+        queueSave();
+    }, _('Static blurs the wallpaper; dynamic blurs everything behind, for every transparent surface of this style'));
+    revert(blurMode, original => style.blur.mode !== original.blur.mode,
+        original => selectChoice(blurMode, blurModes, original.blur.mode));
+    blur.add_row(blurMode);
     background.add(blur);
     page.add(background);
 
     const border = new Adw.PreferencesGroup({title: _('Border')});
-    colorSourceRows(border, _('Border Color'), COLOR_SOURCES, style.border, _('Border Color'),
-        edit(target => target.border));
-    border.add(sliderRow(_('Border Width'), style.border.width, value => {
+    const borderColor = colorSourceRows(border, _('Border Color'), COLOR_SOURCES, style.border,
+        _('Border Color'), edit(target => target.border));
+    revert(borderColor.row, original => colorSourceChanged(style.border, original.border),
+        original => borderColor.restore(original.border));
+    border.add(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
         style.border.width = value;
         queueSave();
-    }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}));
-    border.add(sliderRow(_('Border Transparency'), style.border.transparency, value => {
+    }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}),
+    () => style.border.width, original => original.border.width));
+    border.add(revertSlider(revert, sliderRow(_('Border Transparency'), style.border.transparency, value => {
         style.border.transparency = value;
         queueSave();
-    }, connectSettings));
+    }, connectSettings), () => style.border.transparency, original => original.border.transparency));
     page.add(border);
 
     const text = new Adw.PreferencesGroup({title: _('Text')});
-    colorSourceRows(text, _('Text Color'), COLOR_SOURCES, style.text, _('Text Color'),
+    const textColor = colorSourceRows(text, _('Text Color'), COLOR_SOURCES, style.text, _('Text Color'),
         edit(target => target.text));
-    text.add(sliderRow(_('Text Transparency'), style.text.transparency, value => {
+    revert(textColor.row, original => colorSourceChanged(style.text, original.text),
+        original => textColor.restore(original.text));
+    text.add(revertSlider(revert, sliderRow(_('Text Transparency'), style.text.transparency, value => {
         style.text.transparency = value;
         queueSave();
-    }, connectSettings));
+    }, connectSettings), () => style.text.transparency, original => original.text.transparency));
     page.add(text);
 
-    page.add(fontGroup(style, queueSave));
+    page.add(fontGroup(style, queueSave, revert));
 
     const navigation = navigationPage(styleName(style, builtin), page);
     navigation.connect('hidden', () => {
@@ -349,7 +436,7 @@ function styleEditorPage({settings, connectSettings, setRef, styleId}) {
     return navigation;
 }
 
-function fontGroup(style, queueSave) {
+function fontGroup(style, queueSave, revert) {
     const group = new Adw.PreferencesGroup({
         title: _('Font'),
         description: _('Parts left at Theme keep the font of the theme'),
@@ -371,13 +458,12 @@ function fontGroup(style, queueSave) {
             }
         });
     });
-    const resetFamily = iconButton('edit-clear-symbolic', _('Use the Theme Font'), () => {
-        style.font.family = null;
+    familyRow.add_suffix(familyButton);
+    revert(familyRow, original => style.font.family !== original.font.family, original => {
+        style.font.family = original.font.family;
         familyButton.label = familyLabel();
         queueSave();
     });
-    familyRow.add_suffix(familyButton);
-    familyRow.add_suffix(resetFamily);
     group.add(familyRow);
 
     const size = new Adw.SpinRow({
@@ -391,19 +477,27 @@ function fontGroup(style, queueSave) {
         style.font.size = size.value >= 4 ? size.value : null;
         queueSave();
     });
+    revert(size, original => style.font.size !== original.font.size, original => {
+        size.value = original.font.size ?? 0;
+    });
     group.add(size);
 
-    group.add(comboRow(_('Font Weight'),
-        [[null, N_('Theme')], ...FONT_WEIGHTS.map(weight => [weight, WEIGHT_NAMES[weight]])],
-        style.font.weight, weight => {
-            style.font.weight = weight;
-            queueSave();
-        }));
+    const weights = [[null, N_('Theme')], ...FONT_WEIGHTS.map(weight => [weight, WEIGHT_NAMES[weight]])];
+    const weight = comboRow(_('Font Weight'), weights, style.font.weight, value => {
+        style.font.weight = value;
+        queueSave();
+    });
+    revert(weight, original => style.font.weight !== original.font.weight,
+        original => selectChoice(weight, weights, original.font.weight));
+    group.add(weight);
 
     const italic = new Adw.SwitchRow({title: _('Italic'), active: style.font.italic});
     italic.connect('notify::active', () => {
         style.font.italic = italic.active;
         queueSave();
+    });
+    revert(italic, original => style.font.italic !== original.font.italic, original => {
+        italic.active = original.font.italic;
     });
     group.add(italic);
     return group;

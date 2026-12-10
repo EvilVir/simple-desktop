@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:42+0100\n"
+"POT-Creation-Date: 2026-12-10 14:52+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -49,7 +49,7 @@ msgstr "Dock"
 #: prefs.js:91 src/integration/systemMenuControls/shortcuts.js:325
 #: src/prefs/dockItemsPage.js:63 src/prefs/startButtonDialog.js:60
 #: src/prefs/startMenuPage.js:69 src/prefs/startMenuPage.js:354
-#: src/prefs/stylesPage.js:54 src/shared/stylePlaces.js:233
+#: src/prefs/stylesPage.js:55 src/shared/stylePlaces.js:233
 msgid "Start Menu"
 msgstr "开始菜单"
 
@@ -332,7 +332,7 @@ msgid "Slight"
 msgstr "轻微"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:76
 msgid "Medium"
 msgstr "中等"
 
@@ -1587,7 +1587,7 @@ msgid "Automatic"
 msgstr "自动"
 
 #: src/prefs/appGridGroup.js:24 src/prefs/clockDialog.js:105
-#: src/prefs/stylesPage.js:65
+#: src/prefs/stylesPage.js:66
 msgid "Custom"
 msgstr "自定义"
 
@@ -1843,7 +1843,7 @@ msgid "Remove the custom icon"
 msgstr "移除自定义图标"
 
 #: src/prefs/applicationFoldersDialog.js:358 src/prefs/panelSettingsHubs.js:45
-#: src/prefs/stylesPage.js:58
+#: src/prefs/stylesPage.js:59
 msgid "Folders"
 msgstr "文件夹"
 
@@ -1968,7 +1968,7 @@ msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示
 msgid "Hide"
 msgstr "隐藏"
 
-#: src/prefs/applicationFoldersDialog.js:485 src/prefs/stylesPage.js:291
+#: src/prefs/applicationFoldersDialog.js:485 src/prefs/stylesPage.js:367
 msgid "Transparency"
 msgstr "透明度"
 
@@ -3186,7 +3186,7 @@ msgid "Invalid pattern"
 msgstr "格式无效"
 
 #: src/prefs/clockDialog.js:232 src/prefs/fontRows.js:55
-#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:354
+#: src/prefs/fontRows.js:60 src/prefs/stylesPage.js:441
 msgid "Font"
 msgstr "字体"
 
@@ -3800,15 +3800,15 @@ msgid "Black"
 msgstr "极粗"
 
 #: src/prefs/fontRows.js:83 src/prefs/notificationBadgeDialog.js:164
-#: src/prefs/stylesPage.js:384
+#: src/prefs/stylesPage.js:470
 msgid "Font Size"
 msgstr "字体大小"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:396
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:486
 msgid "Font Weight"
 msgstr "字重"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:403
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:494
 msgid "Italic"
 msgstr "斜体"
 
@@ -4123,12 +4123,12 @@ msgstr "左下"
 msgid "Bottom Center"
 msgstr "底部居中"
 
-#: src/prefs/notificationBadgeDialog.js:93 src/prefs/stylesPage.js:269
+#: src/prefs/notificationBadgeDialog.js:93 src/prefs/stylesPage.js:333
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:270
-#: src/prefs/stylesPage.js:271
+#: src/prefs/notificationBadgeDialog.js:96 src/prefs/stylesPage.js:334
+#: src/prefs/stylesPage.js:335
 msgid "Background Color"
 msgstr "背景颜色"
 
@@ -4164,7 +4164,7 @@ msgstr "模糊背景"
 msgid "Visible only while the badge background is translucent"
 msgstr "仅在徽章背景半透明时可见"
 
-#: src/prefs/notificationBadgeDialog.js:124 src/prefs/stylesPage.js:305
+#: src/prefs/notificationBadgeDialog.js:124 src/prefs/stylesPage.js:384
 msgid "Blur Radius"
 msgstr "模糊半径"
 
@@ -4172,7 +4172,7 @@ msgstr "模糊半径"
 msgid "Higher values blur more"
 msgstr "值越大越模糊"
 
-#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:317
+#: src/prefs/notificationBadgeDialog.js:130 src/prefs/stylesPage.js:399
 #: src/prefs/windowAttentionDialog.js:94
 msgid "Border"
 msgstr "边框"
@@ -4181,16 +4181,17 @@ msgstr "边框"
 msgid "Show Border"
 msgstr "显示边框"
 
-#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:318
+#: src/prefs/notificationBadgeDialog.js:138 src/prefs/stylesPage.js:400
+#: src/prefs/stylesPage.js:401
 msgid "Border Color"
 msgstr "边框颜色"
 
-#: src/prefs/notificationBadgeDialog.js:141 src/prefs/stylesPage.js:330
+#: src/prefs/notificationBadgeDialog.js:141 src/prefs/stylesPage.js:415
 #: src/shared/builtinStyleSets.js:109
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:331
+#: src/prefs/notificationBadgeDialog.js:144 src/prefs/stylesPage.js:416
 msgid "Text Color"
 msgstr "文本颜色"
 
@@ -4432,7 +4433,7 @@ msgstr ""
 "为时钟、快捷设置和扩展指示器应用与应用程序图标相同的悬停高亮样式、大小和圆角"
 "半径"
 
-#: src/prefs/panelItemsPage.js:151 src/prefs/stylesPage.js:55
+#: src/prefs/panelItemsPage.js:151 src/prefs/stylesPage.js:56
 #: src/prefs/taskbarBehaviorGroup.js:219 src/prefs/trayOverflowDialog.js:30
 msgid "Tray Icon Arrow"
 msgstr "托盘图标箭头"
@@ -4515,7 +4516,7 @@ msgstr "GNOME 工作区概览按钮"
 msgid "Taskbar applications"
 msgstr "任务栏应用"
 
-#: src/prefs/panelItemsPage.js:353 src/prefs/stylesPage.js:56
+#: src/prefs/panelItemsPage.js:353 src/prefs/stylesPage.js:57
 #: src/prefs/systemMenuDialog.js:241 src/prefs/taskbarBehaviorGroup.js:227
 #: src/shared/stylePlaces.js:230
 msgid "System Menu"
@@ -4642,7 +4643,7 @@ msgid "Choose the colour scheme when system matching is off"
 msgstr "当系统捕获关闭时选择配色方案"
 
 #: src/prefs/panelPreferenceRows.js:42 src/prefs/startMenuAppearanceGroup.js:30
-#: src/prefs/stylesPage.js:73
+#: src/prefs/stylesPage.js:74
 msgid "Light"
 msgstr "浅色"
 
@@ -4670,11 +4671,11 @@ msgstr "交换背景色和渐变色"
 msgid "Choose how the gradient flows"
 msgstr "选择渐变方向"
 
-#: src/prefs/panelPreferenceRows.js:124 src/prefs/stylesPage.js:285
+#: src/prefs/panelPreferenceRows.js:124 src/prefs/stylesPage.js:357
 msgid "Vertical"
 msgstr "垂直"
 
-#: src/prefs/panelPreferenceRows.js:125 src/prefs/stylesPage.js:285
+#: src/prefs/panelPreferenceRows.js:125 src/prefs/stylesPage.js:357
 msgid "Horizontal"
 msgstr "水平"
 
@@ -4716,7 +4717,7 @@ msgstr "项目的顺序、可见性和间距"
 msgid "Applications"
 msgstr "应用程序"
 
-#: src/prefs/panelSettingsHubs.js:39 src/prefs/stylesPage.js:52
+#: src/prefs/panelSettingsHubs.js:39 src/prefs/stylesPage.js:53
 msgid "Application Icons"
 msgstr "应用程序图标"
 
@@ -4892,7 +4893,7 @@ msgstr ""
 "目（包括文件夹及其顺序）将被保留。"
 
 #: src/prefs/preferencesDialogs.js:32 src/prefs/preferencesDialogs.js:236
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:161
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:162
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "取消"
@@ -5863,225 +5864,225 @@ msgstr "指针悬停在其上时"
 msgid "While it is clicked and held"
 msgstr "单击并按住时"
 
-#: src/prefs/stylesPage.js:51
+#: src/prefs/stylesPage.js:52
 msgid "Panels"
 msgstr "面板"
 
-#: src/prefs/stylesPage.js:53
+#: src/prefs/stylesPage.js:54
 msgid "Default Panel"
 msgstr "默认面板"
 
-#: src/prefs/stylesPage.js:57 src/shared/stylePlaces.js:229
+#: src/prefs/stylesPage.js:58 src/shared/stylePlaces.js:229
 msgid "Clock Menu"
 msgstr "时钟菜单"
 
-#: src/prefs/stylesPage.js:60 src/startMenu/startMenuCategorySidebar.js:58
+#: src/prefs/stylesPage.js:61 src/startMenu/startMenuCategorySidebar.js:58
 msgid "Other"
 msgstr "其他"
 
-#: src/prefs/stylesPage.js:64 src/prefs/stylesPage.js:358
-#: src/prefs/stylesPage.js:397
+#: src/prefs/stylesPage.js:65 src/prefs/stylesPage.js:445
+#: src/prefs/stylesPage.js:485
 msgid "Theme"
 msgstr "主题"
 
-#: src/prefs/stylesPage.js:66
+#: src/prefs/stylesPage.js:67
 msgid "Icon Dominant"
 msgstr "图标主色"
 
-#: src/prefs/stylesPage.js:67
+#: src/prefs/stylesPage.js:68
 msgid "Accent"
 msgstr "强调色"
 
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:72
 msgid "Thin"
 msgstr "极细"
 
-#: src/prefs/stylesPage.js:72
+#: src/prefs/stylesPage.js:73
 msgid "Extra Light"
 msgstr "特细"
 
-#: src/prefs/stylesPage.js:74
+#: src/prefs/stylesPage.js:75
 msgid "Regular"
 msgstr "常规"
 
-#: src/prefs/stylesPage.js:76
+#: src/prefs/stylesPage.js:77
 msgid "Semi Bold"
 msgstr "半粗"
 
-#: src/prefs/stylesPage.js:77
+#: src/prefs/stylesPage.js:78
 msgid "Bold"
 msgstr "粗体"
 
-#: src/prefs/stylesPage.js:78
+#: src/prefs/stylesPage.js:79
 msgid "Extra Bold"
 msgstr "特粗"
 
-#: src/prefs/stylesPage.js:79
+#: src/prefs/stylesPage.js:80
 msgid "Black"
 msgstr "黑色"
 
-#: src/prefs/stylesPage.js:123
+#: src/prefs/stylesPage.js:124
 msgid "Style set exported"
 msgstr "样式集已导出"
 
-#: src/prefs/stylesPage.js:126
+#: src/prefs/stylesPage.js:127
 msgid "The style set could not be saved"
 msgstr "无法保存样式集"
 
-#: src/prefs/stylesPage.js:133 src/prefs/stylesPage.js:731
+#: src/prefs/stylesPage.js:134 src/prefs/stylesPage.js:839
 msgid "Style Sets"
 msgstr "样式集"
 
-#: src/prefs/stylesPage.js:153
+#: src/prefs/stylesPage.js:154
 msgid "The style set could not be read"
 msgstr "无法读取样式集"
 
-#: src/prefs/stylesPage.js:261
+#: src/prefs/stylesPage.js:265
+msgid "Restore Default"
+msgstr "恢复默认值"
+
+#: src/prefs/stylesPage.js:317
 msgid "Style Name"
 msgstr "样式名称"
 
-#: src/prefs/stylesPage.js:273
+#: src/prefs/stylesPage.js:339
 msgid "Gradient"
 msgstr "渐变"
 
-#: src/prefs/stylesPage.js:282 src/prefs/stylesPage.js:283
+#: src/prefs/stylesPage.js:352 src/prefs/stylesPage.js:353
 msgid "Second Color"
 msgstr "第二种颜色"
 
-#: src/prefs/stylesPage.js:284
+#: src/prefs/stylesPage.js:358
 msgid "Direction"
 msgstr "方向"
 
-#: src/prefs/stylesPage.js:296
+#: src/prefs/stylesPage.js:372
 msgid "Blur"
 msgstr "模糊"
 
-#: src/prefs/stylesPage.js:297
+#: src/prefs/stylesPage.js:373
 msgid "Blurs what is behind a transparent background"
 msgstr "模糊透明背景后面的内容"
 
-#: src/prefs/stylesPage.js:309
-msgid "Blur Mode"
-msgstr "模糊模式"
-
-#: src/prefs/stylesPage.js:310
+#: src/prefs/stylesPage.js:388
 msgid "Static"
 msgstr "静态"
 
-#: src/prefs/stylesPage.js:310
+#: src/prefs/stylesPage.js:388
 msgid "Dynamic"
 msgstr "动态"
 
-#: src/prefs/stylesPage.js:313
+#: src/prefs/stylesPage.js:389
+msgid "Blur Mode"
+msgstr "模糊模式"
+
+#: src/prefs/stylesPage.js:392
 msgid ""
 "Static blurs the wallpaper; dynamic blurs everything behind, for every "
 "transparent surface of this style"
 msgstr "静态模糊壁纸；动态模糊后面的所有内容，适用于此样式的每个透明表面"
 
-#: src/prefs/stylesPage.js:320
+#: src/prefs/stylesPage.js:404
 msgid "Border Width"
 msgstr "边框宽度"
 
-#: src/prefs/stylesPage.js:324
+#: src/prefs/stylesPage.js:409
 msgid "Border Transparency"
 msgstr "边框透明度"
 
-#: src/prefs/stylesPage.js:333
+#: src/prefs/stylesPage.js:420
 msgid "Text Transparency"
 msgstr "文字透明度"
 
-#: src/prefs/stylesPage.js:355
+#: src/prefs/stylesPage.js:442
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "保持为“主题”的部分使用主题字体"
 
-#: src/prefs/stylesPage.js:357 src/prefs/stylesPage.js:361
+#: src/prefs/stylesPage.js:444 src/prefs/stylesPage.js:448
 msgid "Font Family"
 msgstr "字体系列"
 
-#: src/prefs/stylesPage.js:374
-msgid "Use the Theme Font"
-msgstr "使用主题字体"
-
-#: src/prefs/stylesPage.js:385
+#: src/prefs/stylesPage.js:471
 msgid "0 keeps the size of the theme"
 msgstr "0 表示保持主题的大小"
 
-#: src/prefs/stylesPage.js:486
+#: src/prefs/stylesPage.js:582
 msgid "The elements use the styles of this set"
 msgstr "元素使用此样式集的样式"
 
-#: src/prefs/stylesPage.js:487
+#: src/prefs/stylesPage.js:583
 msgid ""
 "Gives every element its style of this set and every setting the value of "
 "this set"
 msgstr "为每个元素应用此样式集中的样式，并将每项设置改为此样式集中的值"
 
-#: src/prefs/stylesPage.js:493
+#: src/prefs/stylesPage.js:589
 msgid "Set Name"
 msgstr "样式集名称"
 
-#: src/prefs/stylesPage.js:505
+#: src/prefs/stylesPage.js:601
 msgid "Apply Set"
 msgstr "应用样式集"
 
-#: src/prefs/stylesPage.js:506 src/prefs/stylesPage.js:545
+#: src/prefs/stylesPage.js:604 src/prefs/stylesPage.js:643
 msgid "Apply"
 msgstr "应用"
 
-#: src/prefs/stylesPage.js:511
+#: src/prefs/stylesPage.js:609
 msgid "Save Current Look"
 msgstr "保存当前外观"
 
-#: src/prefs/stylesPage.js:512
+#: src/prefs/stylesPage.js:610
 msgid "Stores every setting and the style of every element in this set"
 msgstr "将每项设置和每个元素的样式存入此样式集"
 
-#: src/prefs/stylesPage.js:514 src/prefs/stylesPage.js:559
+#: src/prefs/stylesPage.js:612 src/prefs/stylesPage.js:657
 msgid "Save"
 msgstr "保存"
 
-#: src/prefs/stylesPage.js:517
+#: src/prefs/stylesPage.js:615
 msgid "Set"
 msgstr "样式集"
 
-#: src/prefs/stylesPage.js:518
+#: src/prefs/stylesPage.js:616
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/prefs/stylesPage.js:519
+#: src/prefs/stylesPage.js:617
 msgid "Export"
 msgstr "导出"
 
-#: src/prefs/stylesPage.js:520
+#: src/prefs/stylesPage.js:618
 msgid "Export Style Set"
 msgstr "导出样式集"
 
-#: src/prefs/stylesPage.js:525
+#: src/prefs/stylesPage.js:623
 msgid "Restore Original"
 msgstr "恢复原始设置"
 
-#: src/prefs/stylesPage.js:527
+#: src/prefs/stylesPage.js:625
 msgid "Restore the Original Set?"
 msgstr "恢复原始样式集？"
 
-#: src/prefs/stylesPage.js:528
+#: src/prefs/stylesPage.js:626
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "您对此样式集的样式和设置所做的更改将会丢失。"
 
-#: src/prefs/stylesPage.js:529
+#: src/prefs/stylesPage.js:627
 msgid "Restore"
 msgstr "恢复"
 
-#: src/prefs/stylesPage.js:534 src/prefs/stylesPage.js:608
-#: src/prefs/stylesPage.js:651
+#: src/prefs/stylesPage.js:632 src/prefs/stylesPage.js:706
+#: src/prefs/stylesPage.js:749
 msgid "Delete"
 msgstr "删除"
 
-#: src/prefs/stylesPage.js:543
+#: src/prefs/stylesPage.js:641
 msgid "Apply This Set?"
 msgstr "应用此样式集？"
 
-#: src/prefs/stylesPage.js:544
+#: src/prefs/stylesPage.js:642
 msgid ""
 "Every setting is changed to the value of this set, and every element gets "
 "its style of this set. Pinned applications, folders and custom menu items "
@@ -6090,83 +6091,87 @@ msgstr ""
 "每项设置都会改为此样式集中的值，每个元素都会获得此样式集中的样式。固定的应用"
 "程序、文件夹和自定义菜单项将保留。"
 
-#: src/prefs/stylesPage.js:549
+#: src/prefs/stylesPage.js:647
 msgid "Style set applied"
 msgstr "已应用样式集"
 
-#: src/prefs/stylesPage.js:557
+#: src/prefs/stylesPage.js:655
 msgid "Save the Current Look?"
 msgstr "保存当前外观？"
 
-#: src/prefs/stylesPage.js:558
+#: src/prefs/stylesPage.js:656
 msgid ""
 "The settings and element styles stored in this set are replaced by the "
 "current ones."
 msgstr "此样式集中存储的设置和元素样式将被当前的替换。"
 
-#: src/prefs/stylesPage.js:590
+#: src/prefs/stylesPage.js:688
 msgid "Current look saved"
 msgstr "当前外观已保存"
 
-#: src/prefs/stylesPage.js:598 src/prefs/stylesPage.js:643
+#: src/prefs/stylesPage.js:696 src/prefs/stylesPage.js:741
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s 副本"
 
-#: src/prefs/stylesPage.js:606 src/prefs/stylesPage.js:649
+#: src/prefs/stylesPage.js:704 src/prefs/stylesPage.js:747
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "删除“%s”？"
 
-#: src/prefs/stylesPage.js:607
+#: src/prefs/stylesPage.js:705
 msgid "Elements that use its styles get their default look."
 msgstr "使用其样式的元素将恢复默认外观。"
 
-#: src/prefs/stylesPage.js:622 src/prefs/stylesPage.js:799
+#: src/prefs/stylesPage.js:720 src/prefs/stylesPage.js:917
 msgid "Styles"
 msgstr "样式"
 
-#: src/prefs/stylesPage.js:623
+#: src/prefs/stylesPage.js:721
 msgid ""
 "Choose the style of each element on its own settings page, or below for this "
 "set"
 msgstr "在各元素自己的设置页面选择其样式，或在下方为此样式集选择"
 
-#: src/prefs/stylesPage.js:625
+#: src/prefs/stylesPage.js:723
 msgid "Add Style"
 msgstr "添加样式"
 
-#: src/prefs/stylesPage.js:628
+#: src/prefs/stylesPage.js:726
 msgid "New Style"
 msgstr "新样式"
 
-#: src/prefs/stylesPage.js:639
+#: src/prefs/stylesPage.js:737
 msgid "Duplicate Style"
 msgstr "复制样式"
 
-#: src/prefs/stylesPage.js:647
+#: src/prefs/stylesPage.js:745
 msgid "Delete Style"
 msgstr "删除样式"
 
-#: src/prefs/stylesPage.js:650
+#: src/prefs/stylesPage.js:748
 msgid "Elements that use it get their default look."
 msgstr "使用它的元素将恢复默认外观。"
 
-#: src/prefs/stylesPage.js:687
+#: src/prefs/stylesPage.js:785
 msgid "Elements"
 msgstr "元素"
 
-#: src/prefs/stylesPage.js:688
+#: src/prefs/stylesPage.js:786
 msgid "The style each element gets when this set is applied"
 msgstr "应用此样式集时每个元素获得的样式"
 
-#: src/prefs/stylesPage.js:695
+#: src/prefs/stylesPage.js:793
 #, javascript-format
 msgid "%d styled"
 msgid_plural "%d styled"
 msgstr[0] "%d 个已设样式"
 
-#: src/prefs/stylesPage.js:732
+#: src/prefs/stylesPage.js:831 src/prefs/stylesPage.js:891
+msgid "In use"
+msgstr "使用中"
+
+#: src/prefs/stylesPage.js:840
 msgid ""
 "A set is a complete look: its styles, the style of each element and every "
 "setting. Choose single styles for each element on its own settings page."
@@ -6174,43 +6179,39 @@ msgstr ""
 "样式集是一套完整的外观：包括其样式、每个元素的样式和所有设置。请在各元素自己"
 "的设置页面为其选择单独的样式。"
 
-#: src/prefs/stylesPage.js:735
+#: src/prefs/stylesPage.js:843
 msgid "Import"
 msgstr "导入"
 
-#: src/prefs/stylesPage.js:736
+#: src/prefs/stylesPage.js:844
 msgid "Import Style Set"
 msgstr "导入样式集"
 
-#: src/prefs/stylesPage.js:745
+#: src/prefs/stylesPage.js:853
 msgid "This file is not a style set"
 msgstr "此文件不是样式集"
 
-#: src/prefs/stylesPage.js:749
+#: src/prefs/stylesPage.js:857
 msgid "Style set imported"
 msgstr "样式集已导入"
 
-#: src/prefs/stylesPage.js:752
+#: src/prefs/stylesPage.js:860
 msgid "New Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesPage.js:753
+#: src/prefs/stylesPage.js:861
 msgid "New Style Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesPage.js:769
+#: src/prefs/stylesPage.js:877
 msgid "Built-in, changed"
 msgstr "内置，已更改"
 
-#: src/prefs/stylesPage.js:769
+#: src/prefs/stylesPage.js:877
 msgid "Built-in"
 msgstr "内置"
 
-#: src/prefs/stylesPage.js:771
-msgid "In use"
-msgstr "使用中"
-
-#: src/prefs/stylesPage.js:780
+#: src/prefs/stylesPage.js:898
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7436,6 +7437,9 @@ msgstr "移至右侧工作区"
 #: src/taskbar/windowPreviewController.js:1590
 msgid "Close Window"
 msgstr "关闭窗口"
+
+#~ msgid "Use the Theme Font"
+#~ msgstr "使用主题字体"
 
 #~ msgid "Attention"
 #~ msgstr "注意"
