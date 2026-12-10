@@ -44,6 +44,8 @@ export function defaultStyleLabel(elementId) {
     switch (stylePlace(elementId)?.inherits) {
     case PLACE_DEFAULT.POPUPS:
         return _('Same as Other Menus and Popups');
+    case PLACE_DEFAULT.SYSTEM:
+        return _('System Theme Style');
     case PLACE_DEFAULT.HIGHLIGHT:
         return _('Same as Application Icon Highlight');
     case PLACE_DEFAULT.PANEL:

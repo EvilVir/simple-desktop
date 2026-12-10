@@ -11,6 +11,11 @@ export const POPUP_STYLE_SCOPES = Object.freeze({
     preview: 'window-preview',
 });
 
+// Popups of GNOME Shell itself, which keep the system look unless they have a
+// style of their own.
+export const SYSTEM_POPUP_SCOPES = Object.freeze(['clock', 'system']);
+const SYSTEM_POPUP_PREFIXES = new Set(SYSTEM_POPUP_SCOPES.map(scope => POPUP_STYLE_SCOPES[scope]));
+
 export const POPUP_STYLE_FIELDS = Object.freeze([
     'custom-color-enabled',
     'color',
@@ -95,6 +100,8 @@ export const GLOBAL_POPUP_STYLE_KEYS = Object.freeze([...new Set([
 export function popupStyleSurfaceKeys(settings, scope, light) {
     if (scope && settings.get_boolean(`${scope}-style-override`))
         return popupScopeSurfaceKeys(scope);
+    if (SYSTEM_POPUP_PREFIXES.has(scope))
+        return null;
 
     const keys = GLOBAL_POPUP_SURFACE_KEYS[light ? 'light' : 'dark'];
     return settings.get_boolean(keys.customEnabled) ? keys : null;

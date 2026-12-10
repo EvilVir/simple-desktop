@@ -106,9 +106,6 @@ function glassSet(name, {surface, text, theme}) {
             background: background('custom', WHITE, 100),
             border: border(WHITE, 100),
         }),
-        attention: style(N_('Attention'), {
-            background: background('custom', WHITE, 15),
-        }),
         ...text ? {text: style(N_('Text'), {text: textStyle})} : {},
     };
     const elements = {
@@ -125,7 +122,6 @@ function glassSet(name, {surface, text, theme}) {
         trayPopup: 'popup',
         previewPopup: 'popup',
         folderIcon: 'clear',
-        attention: 'attention',
     };
     if (text) {
         elements.appLabels = 'text';

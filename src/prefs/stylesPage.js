@@ -440,6 +440,12 @@ class SetPage {
         return librarySet(readLibrary(this._settings), this._setRef);
     }
 
+    // Whether any element uses a style of this set.
+    _inUse() {
+        const assignments = readAssignments(this._settings, readLibrary(this._settings));
+        return Object.values(assignments).some(ref => splitStyleRef(ref)?.setRef === this._setRef);
+    }
+
     _writeSet(change) {
         const library = readLibrary(this._settings);
         const set = JSON.parse(JSON.stringify(librarySet(library, this._setRef)));
@@ -694,13 +700,16 @@ class SetPage {
                 row.selected = Math.max(choices.indexOf(set.elements[elementId] ?? null), 0);
                 row.connect('notify::selected', () => {
                     this._editing = true;
+                    const id = choices[row.selected];
                     this._writeSet(target => {
-                        const id = choices[row.selected];
                         if (id)
                             target.elements[elementId] = id;
                         else
                             delete target.elements[elementId];
                     });
+                    // The set the elements use now shows the change at once.
+                    if (this._inUse())
+                        setElementStyle(this._settings, elementId, id ? styleRef(this._setRef, id) : null);
                     this._editing = false;
                 });
                 expander.add_row(row);

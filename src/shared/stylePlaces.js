@@ -2,7 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {HIGHLIGHT_STYLE_SCOPES} from './highlightStyleScopes.js';
-import {POPUP_STYLE_SCOPES} from './popupStyleSettings.js';
+import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
 
 // The places that take a style, and the setting keys each one draws with.
@@ -181,6 +181,7 @@ export const PLACE_DEFAULT = Object.freeze({
     POPUPS: 'popups',
     HIGHLIGHT: 'highlight',
     PANEL: 'panel',
+    SYSTEM: 'system',
 });
 
 function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME} = {}) {
@@ -232,8 +233,9 @@ export const STYLE_PLACES = Object.freeze([
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
     place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries()),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
-        place(popupPlaceId(scope), POPUP_TITLES[scope], popupScopeEntries(prefix),
-            {inherits: PLACE_DEFAULT.POPUPS})),
+        place(popupPlaceId(scope), POPUP_TITLES[scope], popupScopeEntries(prefix), {
+            inherits: SYSTEM_POPUP_SCOPES.includes(scope) ? PLACE_DEFAULT.SYSTEM : PLACE_DEFAULT.POPUPS,
+        })),
     ...Object.entries(HIGHLIGHT_STYLE_SCOPES).map(([scope, prefix]) =>
         place(highlightPlaceId(scope), HIGHLIGHT_TITLES[scope], highlightScopeEntries(prefix),
             {inherits: PLACE_DEFAULT.HIGHLIGHT})),
