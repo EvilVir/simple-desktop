@@ -344,9 +344,10 @@ function classicLook(settings, state, tint, {
     theme = HIGHLIGHT_THEME.DARK,
     renderScale = 1,
     open = false,
+    openState = 'hover',
 } = {}) {
     const light = customColorsLight(theme);
-    const visualState = state === 'focus' ? open ? 'hover' : null : state;
+    const visualState = state === 'focus' ? open ? openState : null : state;
     const own = tint || !visualState ? null : stateHighlight(settings, visualState, light);
     if (own?.surface)
         return {...customClassicStyle(own.surface, 'hover', 100, renderScale), exact: true};
@@ -430,8 +431,9 @@ function customGlassStyle(surface, state, strength, panelButton, renderScale) {
 
 // The inline style of a Glass highlight layer, whether the custom color
 // fills the layer opaquely, and whether a hover or pressed style draws it as
-// it is, at full layer opacity. Pressing takes the pressed style, and
-// hovering or an open panel button the hover style.
+// it is, at full layer opacity. Pressing takes the pressed style, hovering
+// the hover style, and an open panel button the style of its open state,
+// hover unless the caller asks for pressed.
 export function customGlassHighlight(settings, options, tint = null) {
     return withFade(settings, options.theme, glassLook(settings, options, tint));
 }
@@ -439,8 +441,8 @@ export function customGlassHighlight(settings, options, tint = null) {
 function glassLook(
     settings,
     {hovered, focused, pressed = false, strength = 100, theme = HIGHLIGHT_THEME.DARK,
-        panelButton = false, open = panelButton && focused, tintOpacity, useCustom = true,
-        renderScale = 1},
+        panelButton = false, open = panelButton && focused, openState = 'hover', tintOpacity,
+        useCustom = true, renderScale = 1},
     tint
 ) {
     if (!hovered && !focused && !pressed)
@@ -448,7 +450,7 @@ function glassLook(
 
     const state = pressed ? 'pressed' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover';
     const light = customColorsLight(theme);
-    const visualState = pressed && !open ? 'pressed' : hovered || open ? 'hover' : null;
+    const visualState = pressed && !open ? 'pressed' : open ? openState : hovered ? 'hover' : null;
     const own = useCustom && !tint && visualState ? stateHighlight(settings, visualState, light) : null;
     if (own?.surface)
         return {...customGlassStyle(own.surface, 'hover', 100, false, renderScale), exact: true};

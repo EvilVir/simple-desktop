@@ -294,6 +294,9 @@ class PanelButtonHighlightLayer extends St.Widget {
                 strength: settings.get_int(key),
                 theme,
                 panelButton: true,
+                // A menu opens on press, so its button shows the pressed
+                // style while the menu is open.
+                openState: 'pressed',
             });
             setHighlightLayerStyle(glass, radiusStyle + highlight.style, highlight.opaque);
             setHighlightLayerOpacity(glass,
@@ -306,7 +309,7 @@ class PanelButtonHighlightLayer extends St.Widget {
             strength: settings.get_int(hoverKey), theme,
         });
         const focus = customClassicHighlight(settings, 'focus', null, {
-            strength: classicFocusStrength(settings), theme, open: true,
+            strength: classicFocusStrength(settings), theme, open: true, openState: 'pressed',
         });
         setHighlightLayerStyle(classicHover, radiusStyle + hover.style, hover.opaque);
         setHighlightLayerStyle(classicFocus, radiusStyle + focus.style, focus.opaque);
