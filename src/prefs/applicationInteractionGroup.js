@@ -296,11 +296,11 @@ export function addApplicationInteractionGroup({
     );
     hoverActionRow.tooltip_text = _('Choose what happens when hovering over an application icon');
     addIcon(hoverActionRow, 'view-dual-symbolic');
+    addPreviewOptionsRow(hover, settings, connectSettings);
     addStyleSelectorRow(hover, settings, connectSettings, popupPlaceId('tooltip'), {
         title: _('Tooltip Style'),
         subtitle: _('The look of the tooltips of the icons and of the Start Menu'),
     });
-    addPreviewOptionsRow(hover, settings, connectSettings);
     const hoverAnimationChoices = [
         {
             value: APP_ICON_HOVER_ANIMATION.NONE,
