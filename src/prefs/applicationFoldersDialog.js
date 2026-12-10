@@ -49,6 +49,8 @@ const APPLICATION_FOLDER_SETTINGS = [
     'app-folder-popup-animation',
     'app-folder-popup-animation-duration',
     'app-folder-popup-gap',
+    'app-folder-popup-padding',
+    'app-folder-popup-spacing',
     'app-folder-popup-columns',
     'app-folder-popup-icon-size',
     'app-folder-popup-highlight-enabled',
@@ -563,6 +565,24 @@ export function addApplicationFoldersPage({window, page, settings, themedSetting
         lower: -48,
         upper: 48,
         unit: 'px',
+    }, connectSettings);
+    addSliderRow(layoutGroup, settings, {
+        key: 'app-folder-popup-padding',
+        title: _('Padding'),
+        subtitle: _('Space between the edge of the popup and the applications'),
+        lower: -1,
+        upper: 40,
+        unit: 'px',
+        format: value => value < 0 ? _('Default') : `${value} px`,
+    }, connectSettings);
+    addSliderRow(layoutGroup, settings, {
+        key: 'app-folder-popup-spacing',
+        title: _('Spacing'),
+        subtitle: _('Space between the applications'),
+        lower: -1,
+        upper: 40,
+        unit: 'px',
+        format: value => value < 0 ? _('Default') : `${value} px`,
     }, connectSettings);
     layoutGroup.add(createSwitchRow(settings, {
         key: 'app-folder-popup-show-app-names',

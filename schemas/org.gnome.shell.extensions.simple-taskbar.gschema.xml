@@ -716,6 +716,18 @@
       <default>''</default>
       <summary>Folder displayed by the taskbar folder menu</summary>
     </key>
+    <key name="folder-menu-padding" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the edge of the folder menu and its items</summary>
+      <description>-1 keeps the space of the theme</description>
+    </key>
+    <key name="folder-menu-spacing" type="i">
+      <range min="-1" max="24"/>
+      <default>-1</default>
+      <summary>Space between the items of the folder menu</summary>
+      <description>-1 keeps the space of the theme</description>
+    </key>
     <key name="focused-app-visible" type="b">
       <default>false</default>
       <summary>Show the focused application in the panel</summary>
@@ -1274,6 +1286,18 @@
       <default>15</default>
       <summary>Distance from the application icon to the window preview box</summary>
     </key>
+    <key name="window-preview-padding" type="i">
+      <range min="3" max="40"/>
+      <default>3</default>
+      <summary>Space between the window preview box and its previews</summary>
+      <description>3 keeps the space of the preview style</description>
+    </key>
+    <key name="window-preview-spacing" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the window previews</summary>
+      <description>-1 keeps the space of the preview style</description>
+    </key>
     <key name="window-preview-animation" type="s">
       <choices>
         <choice value="default"/>
@@ -1821,6 +1845,18 @@
       <default>8</default>
       <summary>Distance in pixels between the folder icon and its popup</summary>
     </key>
+    <key name="app-folder-popup-padding" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the edge of a folder popup and its applications</summary>
+      <description>-1 keeps the space of the stylesheet</description>
+    </key>
+    <key name="app-folder-popup-spacing" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the applications of a folder popup</summary>
+      <description>-1 keeps the space of the stylesheet</description>
+    </key>
     <key name="app-folder-popup-columns" type="i">
       <range min="0" max="12"/>
       <default>0</default>
@@ -1947,6 +1983,18 @@
       <default>0</default>
       <summary>Size of the icons in the tray icon arrow menu</summary>
       <description>0 keeps the size each application gives its icon</description>
+    </key>
+    <key name="tray-overflow-menu-padding" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the edge of the tray icon arrow menu and its icons</summary>
+      <description>-1 keeps the space of the stylesheet</description>
+    </key>
+    <key name="tray-overflow-menu-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between the icons of the tray icon arrow menu</summary>
+      <description>-1 keeps the space of the stylesheet</description>
     </key>
     <key name="style-library" type="s">
       <default>'{}'</default>

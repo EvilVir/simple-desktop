@@ -10,6 +10,7 @@ import {
     createPreferencesDialogButton,
     PreferencesOptionsDialog,
 } from './preferencesWidgets.js';
+import {addSliderRow} from './sliderRow.js';
 import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function createFolderMenuOptionsButton(settings) {
@@ -37,6 +38,24 @@ class FolderMenuOptionsDialog extends PreferencesOptionsDialog {
             description: _('Background, border and blur of the folder menu'),
         });
         addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('folderMenu'));
+        addSliderRow(appearanceGroup, settings, {
+            key: 'folder-menu-padding',
+            title: _('Padding'),
+            subtitle: _('Space between the edge of the menu and its items'),
+            lower: -1,
+            upper: 40,
+            unit: 'px',
+            format: value => value < 0 ? _('Default') : `${value} px`,
+        }, connectSettings);
+        addSliderRow(appearanceGroup, settings, {
+            key: 'folder-menu-spacing',
+            title: _('Spacing'),
+            subtitle: _('Space between the items'),
+            lower: -1,
+            upper: 24,
+            unit: 'px',
+            format: value => value < 0 ? _('Default') : `${value} px`,
+        }, connectSettings);
 
         const highlightGroup = addGroup({
             title: _('Highlight'),
@@ -47,6 +66,10 @@ class FolderMenuOptionsDialog extends PreferencesOptionsDialog {
 
     _resetPlaces() {
         return [popupPlaceId('folderMenu'), ...highlightPlaceIds(highlightPlaceId('folderMenu'))];
+    }
+
+    _resetKeys() {
+        return ['folder-menu-padding', 'folder-menu-spacing'];
     }
 }
 );

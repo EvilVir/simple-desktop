@@ -20,6 +20,7 @@ import {
     openPopupMenu,
 } from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
@@ -76,6 +77,7 @@ export class TrayOverflowController {
         const section = new PopupMenu.PopupMenuSection();
         this._grid = new St.BoxLayout({
             style_class: 'simple-taskbar-tray-overflow-grid',
+            style: this._spacingStyle(),
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -92,6 +94,8 @@ export class TrayOverflowController {
             scope: POPUP_STYLE_SCOPES.tray,
             isLight: shellMenusUseLightTheme,
             getMonitorIndex: () => Main.layoutManager.findIndexForActor(this._button),
+            layoutKeys: [POPUP_SPACING_KEYS.tray.padding],
+            layoutStyle: () => popupLengthStyle(this._settings, POPUP_SPACING_KEYS.tray.padding, 'padding'),
         });
         this._styler.enable();
 
@@ -133,6 +137,11 @@ export class TrayOverflowController {
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${ICON_SIZE_KEY}`, () => this._syncIconSizes(),
+            `changed::${POPUP_SPACING_KEYS.tray.spacing}`, () => {
+                this._grid?.set_style(this._spacingStyle());
+                if (this._grid)
+                    this._relayoutGrid();
+            },
             'changed::windows-xp-theme-enabled',
             () => this._syncPanelPosition(),
             this
@@ -864,6 +873,11 @@ export class TrayOverflowController {
         this._relayoutGrid();
     }
 
+    // The spacing between the rows and between the icons of a row.
+    _spacingStyle() {
+        return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.tray.spacing, 'spacing') || null;
+    }
+
     _relayoutGrid() {
         if (this._actorsDestroyed)
             return;
@@ -886,6 +900,7 @@ export class TrayOverflowController {
         for (let index = 0; index < cells.length; index += GRID_MAX_COLUMNS) {
             const row = new St.BoxLayout({
                 style_class: 'simple-taskbar-tray-overflow-row',
+                style: this._spacingStyle(),
                 orientation: Clutter.Orientation.HORIZONTAL,
                 x_expand: true,
             });

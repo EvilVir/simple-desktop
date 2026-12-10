@@ -40,6 +40,8 @@ import {
     disconnectPanelThemeChanged,
     panelUsesLightTheme,
 } from '../themeUtils.js';
+import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
+import {appendStyle} from '../shared/styleUtils.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 
 const POPUP_SETTING_KEYS = Object.freeze([
@@ -56,6 +58,8 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-hover-lift',
     'app-folder-popup-show-app-names',
     'app-folder-popup-show-folder-name',
+    POPUP_SPACING_KEYS.folderPopup.padding,
+    POPUP_SPACING_KEYS.folderPopup.spacing,
 ]);
 const STYLE_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
@@ -614,6 +618,7 @@ export class TaskbarAppFolderPopupController {
         }
         const list = new St.BoxLayout({
             style_class: 'simple-taskbar-app-folder-popup-list',
+            style: this._spacingStyle(),
             orientation: Clutter.Orientation.VERTICAL,
         });
         surface.scrollView = new St.ScrollView({
@@ -816,6 +821,7 @@ export class TaskbarAppFolderPopupController {
             if (index % columns === 0) {
                 row = new St.BoxLayout({
                     style_class: 'simple-taskbar-app-folder-popup-grid-row',
+                    style: this._spacingStyle(),
                 });
                 list.add_child(row);
             }
@@ -845,7 +851,12 @@ export class TaskbarAppFolderPopupController {
                 : 'simple-taskbar-app-folder-popup-dark'
         );
         // Without a custom border colour the stylesheet keeps the theme border.
-        surface.content.set_style(css);
+        const padding = popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderPopup.padding, 'padding');
+        surface.content.set_style(padding ? appendStyle(css, padding) : css);
+    }
+
+    _spacingStyle() {
+        return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderPopup.spacing, 'spacing') || null;
     }
 
     _syncBlur(surface, blur) {

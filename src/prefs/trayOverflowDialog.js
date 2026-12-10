@@ -47,6 +47,24 @@ class TrayOverflowOptionsDialog extends PreferencesOptionsDialog {
             unit: 'px',
             format: value => value === 0 ? _('Default') : `${value} px`,
         }, connectSettings);
+        addSliderRow(appearanceGroup, settings, {
+            key: 'tray-overflow-menu-padding',
+            title: _('Padding'),
+            subtitle: _('Space between the edge of the menu and the icons'),
+            lower: -1,
+            upper: 40,
+            unit: 'px',
+            format: value => value < 0 ? _('Default') : `${value} px`,
+        }, connectSettings);
+        addSliderRow(appearanceGroup, settings, {
+            key: 'tray-overflow-menu-spacing',
+            title: _('Spacing'),
+            subtitle: _('Space between the icons'),
+            lower: -1,
+            upper: 48,
+            unit: 'px',
+            format: value => value < 0 ? _('Default') : `${value} px`,
+        }, connectSettings);
 
         const highlightGroup = addGroup({
             title: _('Highlight'),
@@ -56,7 +74,7 @@ class TrayOverflowOptionsDialog extends PreferencesOptionsDialog {
     }
 
     _resetKeys() {
-        return ['tray-overflow-menu-icon-size'];
+        return ['tray-overflow-menu-icon-size', 'tray-overflow-menu-padding', 'tray-overflow-menu-spacing'];
     }
 
     _resetPlaces() {

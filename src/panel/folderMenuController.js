@@ -12,6 +12,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {closePopupMenu} from '../popupMenuUtils.js';
+import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {MenuPopupStyler} from './menuPopupStyler.js';
 import {panelArrowSide, syncPanelMenuPosition} from './panelMenuPositioner.js';
@@ -65,6 +66,10 @@ export class FolderMenuController {
             scope: POPUP_STYLE_SCOPES.folderMenu,
             isLight: shellMenusUseLightTheme,
             getMonitorIndex: () => Main.layoutManager.findIndexForActor(this.actor),
+            layoutKeys: Object.values(POPUP_SPACING_KEYS.folderMenu),
+            layoutStyle: () =>
+                popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderMenu.padding, 'padding') +
+                popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderMenu.spacing, 'spacing'),
         });
         this._styler.enable();
 

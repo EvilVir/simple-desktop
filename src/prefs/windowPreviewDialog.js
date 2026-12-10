@@ -27,6 +27,8 @@ const WINDOW_PREVIEW_SETTINGS = [
     'window-preview-enhanced-style',
     'window-preview-offset-enabled',
     'window-preview-offset',
+    'window-preview-padding',
+    'window-preview-spacing',
     'window-preview-animation',
     'window-preview-animation-duration',
 ];
@@ -112,6 +114,24 @@ class WindowPreviewOptionsDialog extends PreferencesOptionsDialog {
             },
             connectSettings
         );
+        addSliderRow(previewBoxGroup, settings, {
+            key: 'window-preview-padding',
+            title: _('Padding'),
+            subtitle: _('Space between the edge of the box and the previews'),
+            lower: 3,
+            upper: 40,
+            unit: 'px',
+            format: value => value < 4 ? _('Default') : `${value} px`,
+        }, connectSettings);
+        addSliderRow(previewBoxGroup, settings, {
+            key: 'window-preview-spacing',
+            title: _('Spacing'),
+            subtitle: _('Space between the previews'),
+            lower: -1,
+            upper: 40,
+            unit: 'px',
+            format: value => value < 0 ? _('Default') : `${value} px`,
+        }, connectSettings);
         previewBoxGroup.add(createSwitchRow(settings, {
             key: 'preview-middle-click-close',
             title: _('Middle-Click Closes the Window'),

@@ -76,15 +76,18 @@ export class MenuPopupBlur {
 }
 
 // Applies the Menus and Popups style, or the override of the scope, to a
-// menu the extension does not style otherwise. Nothing is written while
-// neither is on, and the style the box had is restored on destroy, because
-// the menu can outlive the extension.
+// menu the extension does not style otherwise, and the padding and spacing
+// the user set for it, which layoutStyle returns from the layoutKeys.
+// Nothing is written while none is set, and the style the box had is
+// restored on destroy, because the menu can outlive the extension.
 export class MenuPopupStyler {
-    constructor({settings, menu, scope, isLight, getMonitorIndex}) {
+    constructor({settings, menu, scope, isLight, getMonitorIndex, layoutKeys = [], layoutStyle = null}) {
         this._settings = settings;
         this._menu = menu;
         this._scope = scope;
         this._isLight = isLight;
+        this._layoutKeys = layoutKeys;
+        this._layoutStyle = layoutStyle;
         this._blur = new MenuPopupBlur({menu, getMonitorIndex});
         this._originalStyle = null;
         this._styled = false;
@@ -105,6 +108,8 @@ export class MenuPopupStyler {
             ...popupStyleOverrideKeys(this._scope),
             ...GLOBAL_POPUP_STYLE_KEYS,
         ]))
+            this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
+        for (const key of this._layoutKeys)
             this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
         St.Settings.get().connectObject('notify::color-scheme', () => this._sync(), this);
         St.ThemeContext.get_for_stage(global.stage).connectObject(
@@ -128,6 +133,7 @@ export class MenuPopupStyler {
         this._menu = null;
         this._settings = null;
         this._isLight = null;
+        this._layoutStyle = null;
     }
 
     _sync() {
@@ -142,11 +148,15 @@ export class MenuPopupStyler {
             this._isLight(),
             {important: blurMyShellStylesPopups()}
         );
-        if (style || this._styled) {
-            this._menu.box.set_style(style
-                ? appendStyle(this._originalStyle, style)
-                : this._originalStyle);
-            this._styled = Boolean(style);
+        const layout = this._layoutStyle?.() ?? '';
+        if (style || layout || this._styled) {
+            let boxStyle = this._originalStyle;
+            if (layout)
+                boxStyle = appendStyle(boxStyle, layout);
+            if (style)
+                boxStyle = appendStyle(boxStyle, style);
+            this._menu.box.set_style(boxStyle);
+            this._styled = Boolean(style || layout);
         }
         this._blur.sync(blur && !getPopupBlur() ? blur : null);
     }

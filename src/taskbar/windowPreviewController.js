@@ -38,6 +38,7 @@ import {
     POPUP_STYLE_SCOPES,
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
+import {POPUP_SPACING_KEYS, PREVIEW_SCROLL_RESERVE, popupLengthStyle} from '../shared/popupSpacing.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -490,10 +491,17 @@ export class WindowPreviewController {
         );
         menu._taskbarPreviewLight = light;
         menu._taskbarPreviewBoxStyle = menu.box.get_style();
+        const padding = popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.padding,
+            'padding', PREVIEW_SCROLL_RESERVE);
+        if (padding) {
+            menu._taskbarPreviewBoxStyle = appendStyle(menu._taskbarPreviewBoxStyle, padding);
+            menu.box.set_style(menu._taskbarPreviewBoxStyle);
+        }
         const blur = this._applyPreviewStyle(menu);
         const section = new PopupMenu.PopupMenuSection();
         const previewBox = new St.BoxLayout({
             style_class: 'simple-taskbar-preview-list',
+            style: popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.spacing, 'spacing') || null,
         });
         const viewport = new St.Viewport({
             layout_manager: new Clutter.BinLayout(),
