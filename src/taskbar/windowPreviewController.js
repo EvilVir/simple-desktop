@@ -107,7 +107,8 @@ function findStyledDescendant(actor, styleClass) {
 
 // The close button of the enhanced style sits with its centre on the top
 // edge of the box of previews, and as far right of its preview as the last
-// preview is from the right edge, so that one sits on the corner.
+// preview is from the right edge, so that one sits on the corner. The button
+// is in the close layer of the box, at its origin.
 function placeCloseButtonOnBorder(bin, preview, menuActor) {
     const box = findStyledDescendant(menuActor, 'simple-taskbar-preview-popup-content');
     const list = findStyledDescendant(menuActor, 'simple-taskbar-preview-list');
@@ -117,9 +118,10 @@ function placeCloseButtonOnBorder(bin, preview, menuActor) {
     const boxRect = extentsRect(box);
     const listRect = extentsRect(list);
     const previewRect = extentsRect(preview);
+    const layerRect = extentsRect(bin.get_parent());
     const [width, height] = bin.get_transformed_size();
-    bin.translation_x = boxRect.x2 - listRect.x2 + width / 2;
-    bin.translation_y = boxRect.y1 - previewRect.y1 - height / 2;
+    bin.translation_x = previewRect.x2 + boxRect.x2 - listRect.x2 - width / 2 - layerRect.x1;
+    bin.translation_y = boxRect.y1 - height / 2 - layerRect.y1;
 }
 
 export class WindowPreviewController {
@@ -516,15 +518,12 @@ export class WindowPreviewController {
             layout_manager: new Clutter.BinLayout(),
         });
         viewport.add_child(previewBox);
-        // The close buttons reach past the previews onto the border of the
-        // box, so the previews are only clipped while they scroll.
-        const syncViewportClip = () => {
-            viewport.clip_to_view = [viewport.hadjustment, viewport.vadjustment]
-                .some(adjustment => adjustment && adjustment.upper - adjustment.page_size > 0.5);
-        };
-        for (const adjustment of [viewport.hadjustment, viewport.vadjustment])
-            adjustment?.connect('changed', syncViewportClip);
-        syncViewportClip();
+        // The close buttons of the enhanced style sit on the border of the
+        // box. Inside a scroll view they could be seen there but not hovered
+        // or clicked, because a scroll view picks only inside its box, so
+        // they are in a layer above the previews.
+        const closeLayer = new St.Widget({x_expand: true, y_expand: true});
+        menu.actor._taskbarPreviewCloseLayer = closeLayer;
         const scrollView = new St.ScrollView({
             style_class: 'simple-taskbar-preview-scroll',
             style: `max-width: ${Math.max(320, monitor.width - 32)}px;`,
@@ -558,17 +557,20 @@ export class WindowPreviewController {
             return;
         }
 
-        const body = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
-        body.add_child(scrollView);
-        body.add_child(mediaRow);
+        const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+        column.add_child(scrollView);
+        column.add_child(mediaRow);
+        const body = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        body.add_child(column);
+        body.add_child(closeLayer);
         section.actor.add_child(body);
         menu.addMenuItem(section);
-        // The close buttons reach past the box. The boxes around the previews
-        // would cut them off, and so would the box pointer while it always
-        // draws offscreen. It still does while it fades, so the fade stays
-        // one image.
-        for (let actor = previewBox; actor && actor !== menu.actor; actor = actor.get_parent()) {
-            if (actor !== viewport && 'clip_to_view' in actor)
+        // The close buttons reach past the box. The boxes around them would
+        // cut them off, and so would the box pointer while it always draws
+        // offscreen. It still does while it fades, so the fade stays one
+        // image.
+        for (let actor = closeLayer; actor && actor !== menu.actor; actor = actor.get_parent()) {
+            if ('clip_to_view' in actor)
                 actor.clip_to_view = false;
         }
         menu.actor.offscreen_redirect = Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY;
@@ -1555,7 +1557,6 @@ export class WindowPreviewController {
                 style_class: enhanced
                     ? 'window-close simple-taskbar-preview-close-enhanced'
                     : 'simple-taskbar-preview-close',
-                reactive: true,
                 can_focus: true,
                 track_hover: true,
                 accessible_name: _('Close Window'),
@@ -1564,22 +1565,32 @@ export class WindowPreviewController {
                     icon_name: 'window-close-symbolic',
                 }),
             });
+            const closeLayer = enhanced ? menuActor._taskbarPreviewCloseLayer : null;
             const closeButtonBin = new St.Widget({
                 layout_manager: new Clutter.BinLayout(),
                 opacity: 0,
                 x_align: Clutter.ActorAlign.END,
                 y_align: Clutter.ActorAlign.START,
-                x_expand: true,
-                y_expand: true,
+                x_expand: !closeLayer,
+                y_expand: !closeLayer,
             });
+            // A hidden button in the close layer lies over other previews, so
+            // it takes the pointer only while it is shown.
+            closeButton.reactive = !closeLayer;
             const setCloseButtonVisible = visible => {
                 if (visible && enhanced)
                     placeCloseButtonOnBorder(closeButtonBin, preview, menuActor);
+                if (visible && closeLayer)
+                    closeButton.reactive = true;
                 closeButtonBin.remove_all_transitions();
                 closeButtonBin.ease({
                     opacity: visible ? 255 : 0,
                     duration: 100,
                     mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    onComplete: () => {
+                        if (!visible && closeLayer)
+                            closeButton.reactive = false;
+                    },
                 });
             };
 
@@ -1598,7 +1609,25 @@ export class WindowPreviewController {
             preview.connect('notify::hover', actor => {
                 setCloseButtonVisible(actor.hover);
             });
-            preview.add_child(closeButtonBin);
+            if (closeLayer) {
+                // The preview stays hovered while its close button is: moving
+                // onto the button does not leave the preview, and leaving the
+                // button checks the preview again.
+                preview.connect('leave-event', (_actor, event) => {
+                    const related = event.get_related();
+                    return related && closeButtonBin.contains(related)
+                        ? Clutter.EVENT_STOP
+                        : Clutter.EVENT_PROPAGATE;
+                });
+                closeButton.connect('notify::hover', () => {
+                    if (!closeButton.hover)
+                        preview.sync_hover();
+                });
+                preview.connectObject('destroy', () => closeButtonBin.destroy(), closeButtonBin);
+                closeLayer.add_child(closeButtonBin);
+            } else {
+                preview.add_child(closeButtonBin);
+            }
         }
 
         // The blur of the highlight is added beside the preview, which in
