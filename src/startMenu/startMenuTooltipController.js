@@ -8,7 +8,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {tooltipStyle} from '../panel/tooltipStyle.js';
+import {TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
 
 const TOOLTIP_DELAY = 500;
 const TOOLTIP_SHOW_TIME = 120;
@@ -32,6 +32,7 @@ export class StartMenuTooltipController {
         });
         this.actor.hide();
         global.stage.add_child(this.actor);
+        this._blur = new TooltipBlur(this.actor);
     }
 
     add(button, app, label, alignLeft = false, alwaysShowTitle = false) {
@@ -104,6 +105,8 @@ export class StartMenuTooltipController {
 
     destroy() {
         this.hide(true);
+        this._blur.destroy();
+        this._blur = null;
         this.actor.destroy();
         this.actor = null;
         this._settings = null;
@@ -170,7 +173,8 @@ export class StartMenuTooltipController {
         } else {
             this.actor.text = description;
         }
-        this.actor.set_style(tooltipStyle(this._settings, this._usesLightTheme()));
+        const look = tooltipLook(this._settings, this._usesLightTheme());
+        this.actor.set_style(look.style);
         this.actor.opacity = 0;
         this.actor.show();
 
@@ -195,6 +199,7 @@ export class StartMenuTooltipController {
             : Math.max(monitor.y + gap, aboveY);
 
         this.actor.set_position(Math.round(x), Math.round(y));
+        this._blur.sync(look.blur);
         this.actor.ease({
             opacity: 255,
             duration: TOOLTIP_SHOW_TIME,

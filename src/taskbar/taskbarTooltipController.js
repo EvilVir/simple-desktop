@@ -7,7 +7,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {taskbarItemHighlightTest} from '../shared/classicHighlightSettings.js';
 import {panelIsTop, panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
-import {tooltipStyle} from '../panel/tooltipStyle.js';
+import {TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
 const APP_TOOLTIP_DELAY = 300;
@@ -26,6 +26,7 @@ export class TaskbarTooltipController {
         this._isPointerInMagnifyBounds = isPointerInMagnifyBounds;
         this._raiseOverlays = raiseOverlays;
         this._appTooltip = null;
+        this._tooltipBlur = null;
         this._tooltipItem = null;
         this._tooltipItemDestroyId = 0;
         this._tooltipTimeoutId = 0;
@@ -38,6 +39,8 @@ export class TaskbarTooltipController {
 
     destroy() {
         this.hide(false);
+        this._tooltipBlur?.destroy();
+        this._tooltipBlur = null;
         this._appTooltip?.destroy();
         this._appTooltip = null;
         this._settings = null;
@@ -49,8 +52,10 @@ export class TaskbarTooltipController {
     }
 
     raise() {
-        if (this._appTooltip)
+        if (this._appTooltip) {
             Main.uiGroup.set_child_above_sibling(this._appTooltip, null);
+            this._tooltipBlur.restack();
+        }
     }
 
     _clearTimeout(name) {
@@ -158,16 +163,19 @@ export class TaskbarTooltipController {
             this._appTooltip = new St.Label({style_class: 'dash-label'});
             this._appTooltip.hide();
             Main.layoutManager.addChrome(this._appTooltip);
+            this._tooltipBlur = new TooltipBlur(this._appTooltip);
         }
 
         const label = this._appTooltip;
         this._raiseOverlays();
         label.remove_all_transitions();
         label.set_text(item._taskbarApp.get_name());
-        label.set_style(tooltipStyle(this._settings, panelUsesLightTheme(this._settings)));
+        const look = tooltipLook(this._settings, panelUsesLightTheme(this._settings));
+        label.set_style(look.style);
         label.opacity = 0;
         label.show();
         this._positionTooltip(item);
+        this._tooltipBlur.sync(look.blur);
         label.ease({
             opacity: 255,
             duration: APP_TOOLTIP_SHOW_TIME,
