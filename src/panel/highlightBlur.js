@@ -87,7 +87,8 @@ export class HighlightBlur {
         this._transparencyKey = transparencyKey;
         this._surfaces = new Map(targets.map(target => [target, null]));
         this._held = new Map();
-        this._radius = 0;
+        this._overrides = new Map();
+        this._appliedOptions = new Map();
         this._syncLaterId = 0;
         this._createLaterId = 0;
         this._waiting = new Set();
@@ -122,6 +123,24 @@ export class HighlightBlur {
         this._queueSync();
     }
 
+    // A state style owns its blur. Removing its override restores the
+    // scoped highlight settings, including their live changes.
+    setTargetOverride(target, options) {
+        if (!this._surfaces?.has(target))
+            return;
+
+        const previous = this._overrides.get(target);
+        if (options) {
+            if (previous && previous.enabled === options.enabled &&
+                previous.radius === options.radius && previous.mode === options.mode)
+                return;
+            this._overrides.set(target, options);
+        } else if (!this._overrides.delete(target)) {
+            return;
+        }
+        this._queueSync();
+    }
+
     destroy({targetsDestroyed = false} = {}) {
         if (!this._surfaces)
             return;
@@ -143,6 +162,8 @@ export class HighlightBlur {
             this._destroySurface(target, surface, targetsDestroyed);
         }
         this._surfaces = null;
+        this._overrides = null;
+        this._appliedOptions = null;
         this._waiting = null;
         this._held = null;
         this._settings = null;
@@ -171,30 +192,44 @@ export class HighlightBlur {
             (!this._transparencyKey || this._settings.get_int(this._transparencyKey) > 0);
     }
 
+    _defaultOptions() {
+        return {
+            enabled: this._enabled(),
+            radius: this._settings.get_int(this._keys.radius),
+            mode: 'dynamic',
+        };
+    }
+
+    _visibleOptions(target, fallback, xpTheme) {
+        const options = this._overrides.get(target) ?? fallback;
+        return !xpTheme && options.enabled && options.radius > 0 &&
+            highlightWantsBlur(target, Boolean(this._transparencyKey)) ? options : null;
+    }
+
     _sync() {
-        const enabled = this._enabled();
-        const radius = this._settings.get_int(this._keys.radius);
-        const radiusChanged = radius !== this._radius;
-        this._radius = radius;
-        let pending = false;
+        const fallback = this._defaultOptions();
+        const xpTheme = this._settings.get_boolean('windows-xp-theme-enabled');
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
-                this._destroySurface(target, surface);
-            else if (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target))
+            const options = this._visibleOptions(target, fallback, xpTheme);
+            if (!options || (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target)))
                 this._destroySurface(target, surface);
         }
+        const pending = new Map();
         for (const [target, surface] of this._surfaces) {
-            if (!enabled || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
+            const options = this._visibleOptions(target, fallback, xpTheme);
+            if (!options)
                 continue;
 
-            if (!surface)
-                pending = true;
-            else if (radiusChanged)
-                surface.update({mode: 'dynamic', radius});
+            const applied = this._appliedOptions.get(target);
+            if (!surface) {
+                pending.set(target, options);
+            } else if (applied.radius !== options.radius || applied.mode !== options.mode) {
+                surface.update(options);
+                this._appliedOptions.set(target, options);
+            }
         }
-        if (pending)
-            this._createClonedSurfaces(radius);
-        if (pending && !this._createLaterId) {
+        this._createClonedSurfaces(pending);
+        if (pending.size && !this._createLaterId) {
             this._createLaterId = global.compositor.get_laters().add(
                 Meta.LaterType.IDLE,
                 () => {
@@ -208,21 +243,23 @@ export class HighlightBlur {
 
     // The blur of an item shown through a clone follows the clone from the
     // frame the clone appears in, so it is not left for a later.
-    _createClonedSurfaces(radius) {
-        for (const [target, surface] of this._surfaces) {
-            if (!surface && highlightWantsBlur(target, Boolean(this._transparencyKey)) && findHighlightClone(target) &&
+    _createClonedSurfaces(pending) {
+        for (const [target, options] of pending) {
+            if (findHighlightClone(target) &&
                 target.has_allocation() && target.get_width())
-                this._createSurface(target, radius);
+                this._createSurface(target, options);
         }
     }
 
     _createSurfaces() {
-        if (!this._enabled())
-            return;
-
-        const radius = this._settings.get_int(this._keys.radius);
+        const fallback = this._defaultOptions();
+        const xpTheme = this._settings.get_boolean('windows-xp-theme-enabled');
         for (const [target, surface] of this._surfaces) {
-            if (surface || !highlightWantsBlur(target, Boolean(this._transparencyKey)))
+            if (surface)
+                continue;
+
+            const options = this._visibleOptions(target, fallback, xpTheme);
+            if (!options)
                 continue;
 
             if (!target.has_allocation() || !target.get_width()) {
@@ -230,11 +267,11 @@ export class HighlightBlur {
                 continue;
             }
 
-            this._createSurface(target, radius);
+            this._createSurface(target, options);
         }
     }
 
-    _createSurface(target, radius) {
+    _createSurface(target, blurOptions) {
         const cloneEntry = findHighlightClone(target);
         const options = {
             target,
@@ -244,8 +281,9 @@ export class HighlightBlur {
             ? new ClonedHighlightBlurSurface({...options, cloneEntry})
             : new HighlightBlurSurface(options);
         created.enable();
-        created.update({mode: 'dynamic', radius});
+        created.update(blurOptions);
         this._surfaces.set(target, created);
+        this._appliedOptions.set(target, blurOptions);
         this._held.set(target, holdRedirects(created.actor));
     }
 
@@ -282,5 +320,6 @@ export class HighlightBlur {
         this._held.delete(target);
         surface.destroy({actorsDestroyed: targetsDestroyed});
         this._surfaces.set(target, null);
+        this._appliedOptions.delete(target);
     }
 }
