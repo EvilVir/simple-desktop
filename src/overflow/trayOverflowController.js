@@ -26,9 +26,8 @@ import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
 import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
 import {POINTER_STATES} from '../shared/elementStylePlaces.js';
-import {plainStyleCss} from '../shared/plainStyle.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
-import {itemLabels, pointerState, setItemStyle} from '../startMenu/menuItemStyle.js';
+import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from '../startMenu/menuItemStyle.js';
 import {TrayIconSizer} from './trayIconSizer.js';
 
 export const TRAY_OVERFLOW_ROLE = 'simple-taskbar-tray-overflow';
@@ -687,7 +686,7 @@ export class TrayOverflowController {
         const pointer = pointerState(indicator, this._pressedItem?.entry === entry);
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
-        setItemStyle(cell, surface && plainStyleCss(surface));
+        setItemStyle(cell, surface && itemSurfaceCss(surface));
         const text = surface && surfaceTextCss(surface);
         if (!text) {
             this._restoreItemLabels(entry);

@@ -6,10 +6,9 @@ import Shell from 'gi://Shell';
 
 import {connectElementStyles, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/elementStylePlaces.js';
-import {plainStyleCss} from '../shared/plainStyle.js';
 import {parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
-import {itemLabels, pointerState, setItemStyle} from './menuItemStyle.js';
+import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from './menuItemStyle.js';
 
 const START_MENU_BUTTONS = ['startMenuNav', 'startMenuFooter', 'startMenuCategory'];
 const START_MENU_APPS = ['startMenuPinned', 'startMenuApp'];
@@ -146,7 +145,8 @@ export class StartMenuItemStyles {
         const pointer = pointerState(button, button.pressed || button.has_style_pseudo_class('active'));
         if (!appStates)
             return prefix + pointer;
-        if (app && [...this._apps.get(app).windows].some(window => window.demands_attention || window.urgent))
+        if (pointer === 'Rest' && app &&
+            [...this._apps.get(app).windows].some(window => window.demands_attention || window.urgent))
             return prefix + 'Attention';
         let state = 'Idle';
         if (app && app === this._tracker.focus_app)
@@ -167,7 +167,7 @@ export class StartMenuItemStyles {
                 dominant = parseColor(color);
         }
         const surface = elementSurface(this._settings, place, {dominant});
-        setItemStyle(item.surface, surface && plainStyleCss(surface));
+        setItemStyle(item.surface, surface && itemSurfaceCss(surface));
         const text = surface && surfaceTextCss(surface);
         for (const label of item.labels)
             setItemStyle(label, text);
