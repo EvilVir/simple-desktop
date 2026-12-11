@@ -288,6 +288,16 @@ function revertButtons(original) {
     return {add, sync};
 }
 
+// A list in a group whose rows are each a card of their own.
+function separateList(group) {
+    const list = new Gtk.ListBox({
+        selection_mode: Gtk.SelectionMode.NONE,
+        css_classes: ['boxed-list-separate'],
+    });
+    group.add(list);
+    return list;
+}
+
 // Lets colorSourceRows add its rows to an unfolding row.
 function rowsOf(expander) {
     return {add: row => expander.add_row(row)};
@@ -832,8 +842,9 @@ class SetPage {
                 target.order.push(id);
             });
         }));
+        const list = separateList(group);
         for (const id of set.order)
-            group.add(this._styleRow(set, id));
+            list.append(this._styleRow(set, id));
         return group;
     }
 
@@ -891,6 +902,7 @@ class SetPage {
         });
         const choices = [null, ...set.order];
         const styleNames = set.order.map(id => styleName(set.styles[id], this._builtin));
+        const list = separateList(group);
         for (const [title, elementIds] of ELEMENT_GROUPS) {
             const expander = this._expander(`elements:${title}`, {title: _(title)});
             const used = elementIds.filter(id => set.elements[id]).length;
@@ -917,7 +929,7 @@ class SetPage {
                 });
                 expander.add_row(row);
             }
-            group.add(expander);
+            list.append(expander);
         }
         return group;
     }
