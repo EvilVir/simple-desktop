@@ -19,6 +19,7 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {connectElementStyles} from '../shared/elementStyle.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {
     cssRgba,
@@ -27,6 +28,12 @@ import {
     surfaceCss,
     surfaceTextCss,
 } from '../shared/surfaceStyle.js';
+import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
+import {
+    thumbnailSurface,
+    thumbnailSurfaceCss,
+    watchThumbnailPress,
+} from './windowThumbnailStyle.js';
 
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
@@ -39,6 +46,11 @@ const POPUP_WIDTH_RATIO = 0.86;
 const POPUP_HEIGHT_RATIO = 0.74;
 const SCROLLBAR_RESERVE = 14;
 const CARD_REMOVE_DURATION = 150;
+const ALT_TAB_ITEM_PLACES = {
+    rest: 'altTabItemRest',
+    pressed: 'altTabItemPressed',
+    attention: 'altTabItemAttention',
+};
 // The border width the stylesheet gives the switcher.
 const LIST_BORDER_WIDTH = 1;
 
@@ -260,6 +272,7 @@ class GridAltTabCard extends St.Button {
         });
 
         this.window = window;
+        this.pointerPressed = false;
         this._title = new St.Label({
             style_class: 'simple-taskbar-grid-alt-tab-title',
             text: title,
@@ -338,6 +351,22 @@ class GridAltTabCard extends St.Button {
             this._title.text = updatedTitle;
             this.accessible_name = updatedTitle;
         }, this);
+    }
+
+    syncStyle(settings, textStyle, selectedStyle, iconColors) {
+        const selected = this.has_style_pseudo_class('selected');
+        const fallback = selected ? selectedStyle : '';
+        const surface = thumbnailSurface(settings, ALT_TAB_ITEM_PLACES, this.window, {
+            pressed: this.pointerPressed,
+            highlighted: selected || this.hover,
+            getDominant: () => {
+                const app = Shell.WindowTracker.get_default().get_window_app(this.window);
+                return app ? iconColors.getColor(app) : null;
+            },
+        });
+        const cardStyle = surface ? thumbnailSurfaceCss(surface, fallback) : fallback;
+        this.set_style(textStyle + cardStyle || null);
+        this._title.set_style(surface ? surfaceTextCss(surface) || null : null);
     }
 
     destroy() {
@@ -429,6 +458,8 @@ const GridAltTabList = GObject.registerClass({
         // since the stylesheet gives them a color of their own.
         this._cardTextStyle = surface ? surfaceTextCss(surface) : '';
         this._selectedCardStyle = selectedCardStyle(settings, light) ?? '';
+        this._settings = settings;
+        this._iconColors = new IconDominantColorCache();
 
         const visualOrder = rows.flat();
         this.windows = visualOrder.map(index => windows[index]);
@@ -484,30 +515,44 @@ const GridAltTabList = GObject.registerClass({
                             this.cards.indexOf(card)
                         );
                     }
+                    this._syncCardStyle(card);
                 },
                 this
             );
             window.connectObject(
-                'unmanaged',
-                () => this._removeWindow(window),
+                'unmanaged', () => this._removeWindow(window),
+                'notify::demands-attention', () => this._syncCardStyle(card),
+                'notify::urgent', () => this._syncCardStyle(card),
                 this
             );
-            card.set_style(this._cardTextStyle || null);
+            watchThumbnailPress(card, pressed => {
+                card.pointerPressed = pressed;
+                this._syncCardStyle(card);
+            }, this);
+            this._syncCardStyle(card);
             this.cards.push(card);
         }
+        connectElementStyles(settings, Object.values(ALT_TAB_ITEM_PLACES), () => {
+            for (const card of this.cards)
+                this._syncCardStyle(card);
+        }, this);
         this._layoutCards();
+    }
+
+    _syncCardStyle(card) {
+        card.syncStyle(this._settings, this._cardTextStyle, this._selectedCardStyle, this._iconColors);
     }
 
     highlight(index) {
         const previous = this.cards[this._highlighted];
         if (previous) {
             previous.remove_style_pseudo_class('selected');
-            previous.set_style(this._cardTextStyle || null);
+            this._syncCardStyle(previous);
         }
         const card = this.cards[index];
         if (card) {
             card.add_style_pseudo_class('selected');
-            card.set_style(this._cardTextStyle + this._selectedCardStyle || null);
+            this._syncCardStyle(card);
         }
 
         this._highlighted = index;
@@ -515,6 +560,8 @@ const GridAltTabList = GObject.registerClass({
     }
 
     destroy() {
+        this._settings.disconnectObject(this);
+        this._iconColors.destroy();
         for (const window of this.windows)
             window.disconnectObject(this);
         for (const card of this.cards)

@@ -27,9 +27,11 @@ import {
     openPopupMenu,
 } from '../popupMenuUtils.js';
 import {
+    HIGHLIGHT_BLUR_SETTINGS,
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightStyle,
 } from '../shared/classicHighlightSettings.js';
+import {connectElementStyles} from '../shared/elementStyle.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
@@ -40,7 +42,7 @@ import {
 } from '../shared/popupStyleSettings.js';
 import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {appendStyle} from '../shared/styleUtils.js';
-import {surfaceCss} from '../shared/surfaceStyle.js';
+import {surfaceCss, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     connectPanelThemeChanged,
@@ -49,6 +51,7 @@ import {
 } from '../themeUtils.js';
 import {getScrollDelta, PanelScrollDirection, pointerButtonIsPressed} from '../inputUtils.js';
 import {sortWindowsByRecentUse, windowsForTaskbarItem} from './taskbarItemWindows.js';
+import {IconDominantColorCache} from './iconDominantColor.js';
 import {
     acquireMprisPlayerWatcher,
     releaseMprisPlayerWatcher,
@@ -62,6 +65,11 @@ import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
+import {
+    thumbnailSurface,
+    thumbnailSurfaceCss,
+    watchThumbnailPress,
+} from '../windowSwitching/windowThumbnailStyle.js';
 
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
@@ -77,6 +85,11 @@ const ANIMATION_KEY = 'window-preview-animation';
 const ANIMATION_DURATION_KEY = 'window-preview-animation-duration';
 const ENHANCED_STYLE_CLASS = 'simple-taskbar-preview-enhanced';
 const MEDIA_STYLE_CLASS = 'simple-taskbar-preview-media-controls';
+const PREVIEW_ITEM_PLACES = {
+    rest: 'previewItemRest',
+    pressed: 'previewItemPressed',
+    attention: 'previewItemAttention',
+};
 // A box that zooms in and out grows from its side next to the panel.
 const PREVIEW_PIVOTS = Object.freeze({
     top: [0.5, 0],
@@ -136,6 +149,24 @@ function placeCloseButtonInHighlight(bin, preview) {
     bin.translation_y = previewRect.y1 + CLOSE_BUTTON_INSET - layerRect.y1;
 }
 
+class PreviewItemBlurSettings extends PreviewHighlightBlurSettings {
+    blur = null;
+
+    get_boolean(key) {
+        if (key === HIGHLIGHT_BLUR_SETTINGS.enabled && this.blur)
+            return this.blur.enabled;
+
+        return super.get_boolean(key);
+    }
+
+    get_int(key) {
+        if (key === HIGHLIGHT_BLUR_SETTINGS.radius && this.blur)
+            return this.blur.radius;
+
+        return super.get_int(key);
+    }
+}
+
 export class WindowPreviewController {
     constructor(
         getTaskbarItems,
@@ -181,6 +212,7 @@ export class WindowPreviewController {
         this._mediaWatcher = null;
         this._closingPreviewMenus = new Set();
         this._previewHighlights = new Set();
+        this._iconColors = new IconDominantColorCache();
         this._peekController = new WindowPeekController(settings, () => Boolean(this._previewItem));
         this._tooltipController = new TaskbarTooltipController({
             settings,
@@ -237,12 +269,13 @@ export class WindowPreviewController {
         ]))
             settings.connectObject(`changed::${key}`, () => this._syncPreviewStyle(), this);
         connectPanelThemeChanged(settings, () => this._syncPreviewTheme(), this);
-        for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS) {
-            settings.connectObject(`changed::${key}`, () => {
-                for (const syncHighlight of this._previewHighlights)
-                    syncHighlight();
-            }, this);
-        }
+        const syncHighlights = () => {
+            for (const syncHighlight of this._previewHighlights)
+                syncHighlight();
+        };
+        for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS)
+            settings.connectObject(`changed::${key}`, syncHighlights, this);
+        connectElementStyles(settings, Object.values(PREVIEW_ITEM_PLACES), syncHighlights, this);
         this._syncMediaWatcher();
     }
 
@@ -293,6 +326,7 @@ export class WindowPreviewController {
         this.destroyDraggableCopies();
         this._draggedCopies = null;
         this._previewHighlights = null;
+        this._iconColors.destroy();
 
         this._getTaskbarItems = null;
         this._getInterestingWindows = null;
@@ -1408,7 +1442,7 @@ export class WindowPreviewController {
             : [];
         const unplaced = new Set(entries);
         for (const window of windows) {
-            const preview = this._createWindowPreview(window, enhanced, menuActor);
+            const preview = this._createWindowPreview(window, item._taskbarApp, enhanced, menuActor);
             if (!preview)
                 continue;
 
@@ -1468,7 +1502,7 @@ export class WindowPreviewController {
         this._mediaStrips = [];
     }
 
-    _createWindowPreview(window, enhanced, menuActor) {
+    _createWindowPreview(window, app, enhanced, menuActor) {
         const source = window.get_compositor_private();
         if (!source)
             return null;
@@ -1560,14 +1594,24 @@ export class WindowPreviewController {
         });
         preview._taskbarPreviewWidth = previewWidth;
         preview.add_child(previewButton);
+        const getLight = () => menuActor.has_style_class_name('simple-taskbar-preview-light');
+        const itemBlurSettings = new PreviewItemBlurSettings(this._settings, getLight);
+        const itemBlur = new HighlightBlur({settings: itemBlurSettings, targets: [preview]});
+        itemBlur.enable();
+        new HighlightBlur({
+            settings: new PreviewHighlightBlurSettings(this._settings, getLight),
+            targets: [previewButton],
+        }).enable();
+
         // An inline highlight has no :hover or :focus, so it is set and
         // cleared with each state. A focused button draws the only layer:
         // the hovered item under it stays clear, also of its :hover color,
         // so two gradients of different widths never meet at an edge.
         let focused = false;
+        let pressed = false;
         const syncHighlight = () => {
-            const light = menuActor.has_style_class_name('simple-taskbar-preview-light');
-            const focusStyle = focused
+            const light = getLight();
+            let focusStyle = focused
                 ? previewHighlightStyle(this._settings, 'focus', light)
                 : null;
             let itemStyle = null;
@@ -1576,8 +1620,26 @@ export class WindowPreviewController {
                     ? 'background-color: transparent;'
                     : previewHighlightStyle(this._settings, 'hover', light);
             }
+            const surface = thumbnailSurface(this._settings, PREVIEW_ITEM_PLACES, window, {
+                pressed,
+                highlighted: preview.hover || focused,
+                getDominant: () => app ? this._iconColors.getColor(app) : null,
+            });
+            if (surface) {
+                itemStyle = thumbnailSurfaceCss(surface, itemStyle ?? '') || null;
+                if (surface.custom && focused)
+                    focusStyle = 'background-color: transparent;';
+            }
+            const blur = surface?.custom ? surface.blur : null;
+            if (blur?.enabled !== itemBlurSettings.blur?.enabled ||
+                blur?.radius !== itemBlurSettings.blur?.radius) {
+                itemBlurSettings.blur = blur;
+                // A blur-only edit does not emit a style change on the item.
+                itemBlur._queueSync();
+            }
             preview.set_style(itemStyle);
             previewButton.set_style(focusStyle);
+            label.set_style(surface ? surfaceTextCss(surface) || null : null);
         };
         previewButton.connect('key-focus-in', () => {
             focused = true;
@@ -1588,13 +1650,18 @@ export class WindowPreviewController {
             syncHighlight();
         });
         preview.connect('notify::hover', syncHighlight);
-        new HighlightBlur({
-            settings: new PreviewHighlightBlurSettings(this._settings,
-                () => menuActor.has_style_class_name('simple-taskbar-preview-light')),
-            targets: [preview, previewButton],
-        }).enable();
+        watchThumbnailPress(previewButton, value => {
+            pressed = value;
+            syncHighlight();
+        }, preview);
+        window.connectObject(
+            'notify::demands-attention', syncHighlight,
+            'notify::urgent', syncHighlight,
+            preview
+        );
         this._previewHighlights.add(syncHighlight);
         preview.connect('destroy', () => this._previewHighlights?.delete(syncHighlight));
+        syncHighlight();
         preview.connect('notify::hover', actor => {
             if (actor.hover)
                 this._peekController.schedule(window, actor);

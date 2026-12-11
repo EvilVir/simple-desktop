@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+
+import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {cssRgba, surfaceCss} from '../shared/surfaceStyle.js';
+
+export function thumbnailSurface(settings, places, window, {pressed, highlighted, getDominant}) {
+    if (!pressed && highlighted)
+        return null;
+
+    const place = pressed ? places.pressed :
+        (window.demands_attention || window.urgent ? places.attention : places.rest);
+    if (!elementStyleAssigned(settings, place))
+        return null;
+
+    return elementSurface(settings, place, {dominant: getDominant()});
+}
+
+export function thumbnailSurfaceCss(surface, fallback = '') {
+    const background = surface.custom
+        ? surfaceCss({...surface, border: null, text: null})
+        : fallback;
+    if (surface.borderWidth <= 0)
+        return surface.custom ? background + 'border-color: transparent; ' : background;
+
+    // Drawing the border inside the card keeps the thumbnail's allocation.
+    return background +
+        `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `;
+}
+
+export function watchThumbnailPress(button, onChanged, owner) {
+    // St.Button also reports presses from the keyboard. Leave keyboard
+    // activation to the existing focus and selection styles.
+    button.connectObject('notify::pressed', () => {
+        onChanged(button.pressed &&
+            Clutter.get_current_event()?.type() === Clutter.EventType.BUTTON_PRESS);
+    }, owner);
+}
