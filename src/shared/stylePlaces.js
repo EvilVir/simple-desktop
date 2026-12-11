@@ -8,6 +8,8 @@ import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
 import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
+import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
+import {gradientAxis} from './gradientAngle.js';
 
 // The places that take a style, and the setting keys each one draws with.
 // The keys are not stored: their values come from the style the place uses
@@ -69,6 +71,15 @@ function highlightScopeEntries(scope) {
         ...surfaceEntries(`${scope}-`),
         [`${scope}-blur-enabled`, 'blurEnabled'],
         [`${scope}-blur-radius`, 'blurRadius'],
+        ...colorSourceEntries(`${scope}-`),
+    ];
+}
+
+// Where the colors of a highlight come from, so an icon can give its own.
+function colorSourceEntries(prefix) {
+    return [
+        [`${prefix}color-source`, 'bgSource'],
+        [`${prefix}gradient-color-source`, 'gradientSource'],
     ];
 }
 
@@ -77,6 +88,7 @@ function iconHighlightEntries(prefix) {
         ...surfaceEntries(`${prefix}highlight-`),
         [`${prefix}highlight-blur-enabled`, 'blurEnabled'],
         [`${prefix}highlight-blur-radius`, 'blurRadius'],
+        ...colorSourceEntries(`${prefix}highlight-`),
     ];
 }
 
@@ -95,6 +107,8 @@ function highlightStateEntries(prefix, state) {
         [key('border-color'), 'border'],
         [key('border-transparency'), 'borderTransparency'],
         [key('border-width'), 'borderWidth'],
+        [key('color-source'), 'bgSource'],
+        [key('gradient-color-source'), 'gradientSource'],
     ];
 }
 
@@ -177,6 +191,7 @@ function previewHighlightEntries(prefix) {
         [key('border-width'), 'borderWidth'],
         [key('blur-enabled'), 'blurEnabled'],
         [key('blur-radius'), 'blurRadius'],
+        ...colorSourceEntries(prefix),
     ];
 }
 
@@ -268,8 +283,8 @@ export function highlightPlaceIds(placeId) {
 
 const HIGHLIGHT_STATE_TITLES = {
     highlight: [N_('Application Icon Hover Highlight'), N_('Application Icon Pressed Highlight')],
-    defaultPanelHighlight: [N_('Default Panel Application Icon Hover Highlight'),
-        N_('Default Panel Application Icon Pressed Highlight')],
+    defaultPanelHighlight: [N_('GNOME top panel application hover highlight'),
+        N_('GNOME top panel application pressed highlight')],
     folderPopupHighlight: [N_('Folder Popup Icon Hover Highlight'),
         N_('Folder Popup Icon Pressed Highlight')],
     startButtonHighlight: [N_('Start Button Hover Highlight'), N_('Start Button Pressed Highlight')],
@@ -294,18 +309,18 @@ export function popupPlaceId(scope) {
 
 export const STYLE_PLACES = Object.freeze([
     place('taskbar', N_('Taskbar'), panelEntries('')),
-    place('taskbarTouched', N_('Taskbar While a Window Touches It'), panelEntries(TOUCHED_PREFIX),
+    place('taskbarTouched', N_('Taskbar while dynamic transparency is on'), panelEntries(TOUCHED_PREFIX),
         {inherits: PLACE_DEFAULT.PANEL, fallback: 'taskbar'}),
     place('dock', N_('Dock'), panelEntries('dock-')),
-    place('dockTouched', N_('Dock While a Window Touches It'), panelEntries(`dock-${TOUCHED_PREFIX}`),
+    place('dockTouched', N_('Dock while dynamic transparency is on'), panelEntries(`dock-${TOUCHED_PREFIX}`),
         {inherits: PLACE_DEFAULT.PANEL, fallback: 'dock'}),
     place('highlight', N_('Application Icon Highlight'), iconHighlightEntries('')),
     ...highlightStatePlaces('highlight', 'highlight-'),
-    place('defaultPanelHighlight', N_('Default Panel Application Icon Highlight'),
+    place('defaultPanelHighlight', N_('GNOME top panel application highlight'),
         iconHighlightEntries('default-panel-window-')),
     ...highlightStatePlaces('defaultPanelHighlight', 'default-panel-window-highlight-'),
     place('appLabels', N_('Application Labels'), appLabelEntries('')),
-    place('defaultPanelAppLabels', N_('Default Panel Application Labels'),
+    place('defaultPanelAppLabels', N_('GNOME top panel application labels'),
         appLabelEntries('default-panel-window-')),
     place('attention', N_('Window Attention'), attentionEntries()),
     place('showDesktop', N_('Show Desktop Button'), showDesktopEntries()),
@@ -326,6 +341,7 @@ export const STYLE_PLACES = Object.freeze([
         place(placeId, MENU_ITEM_TITLES[placeId], plainStyleEntries(prefix),
             {inherits: PLACE_DEFAULT.SYSTEM})),
     place('popups', N_('Other Menus and Popups'), globalPopupEntries()),
+    ...ELEMENT_STATE_PLACES.map(([id, title]) => place(id, title, elementPlaceEntries(id))),
 ]);
 
 export const STYLE_PLACE_IDS = Object.freeze(STYLE_PLACES.map(entry => entry.id));
@@ -418,9 +434,17 @@ function fontDescription(font) {
     return parts.join(' ');
 }
 
+// Whether a place draws its gradient from a direction key, which the theme
+// engine runs only from the top or the left.
+export function placeHasDirection(place) {
+    return place.entries.some(([, field]) => field === 'direction');
+}
+
 // The value of a field of a style, or the default when the style leaves it
-// to the place. A missing style draws every key at its default.
-export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.blue} = {}) {
+// to the place. A missing style draws every key at its default. A place with
+// a direction key gets the nearest of its two directions, with the colors
+// swapped for a gradient that runs from the bottom or the right.
+export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.blue, axis = false} = {}) {
     if (!style || field === 'none')
         return fallback;
 
@@ -428,28 +452,40 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     const hasBackground = background.source !== 'theme';
     const hasBorder = border.source !== 'theme' && border.width > 0;
     const hasText = text.source !== 'theme';
+    const gradientOn = hasBackground && background.gradient.enabled;
+    const swapped = axis && gradientOn && gradientAxis(background.gradient.angle).reversed;
+    const firstColor = () => sourceColor(background.source, background.color, accent);
+    const secondColor = () => sourceColor(background.gradient.source, background.gradient.color, accent);
     switch (field) {
     case 'assigned':
         return true;
     case 'hasBg':
         return hasBackground;
+    case 'bgSource':
+        return background.source;
+    case 'gradientSource':
+        return background.gradient.source;
+    case 'angle':
+        return background.gradient.angle;
+    case 'midpoint':
+        return background.gradient.midpoint;
     case 'bg':
-        return hasBackground ? sourceColor(background.source, background.color, accent) : fallback;
+        if (!hasBackground)
+            return fallback;
+        return swapped ? secondColor() : firstColor();
     case 'bgAlpha':
         return hasBackground
             ? withTransparency(sourceColor(background.source, background.color, accent),
                 background.transparency)
             : fallback;
     case 'hasGradient':
-        return hasBackground && background.gradient.enabled;
+        return gradientOn;
     case 'gradient':
-        return hasBackground && background.gradient.enabled
-            ? sourceColor(background.gradient.source, background.gradient.color, accent)
-            : fallback;
+        if (!gradientOn)
+            return fallback;
+        return swapped ? firstColor() : secondColor();
     case 'direction':
-        return hasBackground && background.gradient.enabled
-            ? background.gradient.direction
-            : fallback;
+        return gradientOn ? gradientAxis(background.gradient.angle).direction : fallback;
     case 'transparency':
         return background.transparency;
     case 'opacity':

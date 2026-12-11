@@ -118,3 +118,5 @@ src/windowSwitching/gridAltTabPopup.js
 src/integration/systemMenuControlsModel.js
 src/integration/systemMenuControlsView.js
 src/taskbar/previewVolumePopover.js
+src/prefs/styleElementTree.js
+src/shared/elementStylePlaces.js

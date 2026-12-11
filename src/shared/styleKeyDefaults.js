@@ -4,11 +4,13 @@
 import {
     HIGHLIGHT_STATES,
     HIGHLIGHT_STATE_PREFIXES,
+    HIGHLIGHT_STYLE_SCOPES,
     highlightStateKey,
 } from './highlightStyleScopes.js';
 import {FOLDER_POPUP_CELL_DEFAULTS} from './folderPopupCellStyle.js';
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
+import {elementStyleKeyDefaults} from './elementStylePlaces.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read
 // only while a style is assigned to the state.
@@ -24,6 +26,8 @@ const HIGHLIGHT_STATE_DEFAULTS = Object.freeze({
     'border-color': ['s', 'rgb(255,255,255)'],
     'border-transparency': ['i', 85],
     'border-width': ['i', 1],
+    'color-source': ['s', 'theme'],
+    'gradient-color-source': ['s', 'custom'],
 });
 
 function highlightStateDefaults() {
@@ -621,6 +625,18 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ...highlightStateDefaults(),
     ...MENU_ITEM_STYLE_DEFAULTS,
     ...FOLDER_POPUP_CELL_DEFAULTS,
+    ...elementStyleKeyDefaults(),
+    // Where the colors of a highlight come from.
+    ...[
+        'highlight-',
+        'default-panel-window-highlight-',
+        ...Object.values(HIGHLIGHT_STYLE_SCOPES).map(scope => `${scope}-`),
+        'window-preview-highlight-',
+        'grid-alt-tab-highlight-',
+    ].flatMap(prefix => [
+        [`${prefix}color-source`, ['s', 'theme']],
+        [`${prefix}gradient-color-source`, ['s', 'custom']],
+    ]),
 ]);
 
 // The style for a window touching the taskbar or the Dock has the defaults

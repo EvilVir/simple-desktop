@@ -83,7 +83,7 @@ export function addTransparencyRows(group, settings, connectSettings, {
     group.add(addIcon(dynamicRow, 'simple-taskbar-transparency-symbolic'));
     addAfterSwitch();
     const touchedRow = addStyleSelectorRow(group, settings, connectSettings, touchedElementId, {
-        title: _('Style While a Window Touches'),
+        title: _('Style while dynamic transparency is on'),
     });
     touchedRow.tooltip_text = _('Its transparency is used while a window touches the panel');
     addIcon(touchedRow, 'applications-graphics-symbolic');

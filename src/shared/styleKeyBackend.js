@@ -17,6 +17,7 @@ import {
     STYLE_PLACES,
     accentColor,
     panelTransparencyValues,
+    placeHasDirection,
     styleFieldValue,
 } from './stylePlaces.js';
 
@@ -117,8 +118,9 @@ export class StyleKeyBackend {
         const context = {accent: accentColor(this._interface?.get_string('accent-color'))};
         for (const place of STYLE_PLACES) {
             const style = styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null);
+            const placeContext = {...context, axis: placeHasDirection(place)};
             for (const [key, field] of place.entries)
-                values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], context));
+                values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], placeContext));
         }
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
             const transparency = panelTransparencyValues(keys, styleOf(keys.place), styleOf(keys.touched),

@@ -6,6 +6,12 @@ import GLib from 'gi://GLib';
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {STYLE_ELEMENT_IDS} from './styleElements.js';
 import {parseColor} from './surfaceStyle.js';
+import {
+    DEFAULT_GRADIENT_ANGLE,
+    DEFAULT_GRADIENT_MIDPOINT,
+    directionAngle,
+    normalizeAngle,
+} from './gradientAngle.js';
 
 // Style sets. A set holds named styles, the style each element uses and the
 // settings of the whole extension, so applying a set gives a complete look.
@@ -32,7 +38,6 @@ export const COLOR_SOURCE = Object.freeze({
 
 const COLOR_SOURCES = Object.values(COLOR_SOURCE);
 const GRADIENT_SOURCES = [COLOR_SOURCE.CUSTOM, COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT];
-const DIRECTIONS = ['vertical', 'horizontal'];
 const BLUR_MODES = ['static', 'dynamic'];
 
 export const MAX_BORDER_WIDTH = 10;
@@ -84,7 +89,8 @@ export function newStyle(name = '') {
                 enabled: false,
                 source: COLOR_SOURCE.CUSTOM,
                 color: 'rgb(255,255,255)',
-                direction: 'vertical',
+                angle: DEFAULT_GRADIENT_ANGLE,
+                midpoint: DEFAULT_GRADIENT_MIDPOINT,
             },
         },
         blur: {enabled: false, radius: 30, mode: 'static'},
@@ -134,7 +140,12 @@ export function normalizeStyle(raw) {
             enabled: gradient.enabled === true,
             source: choice(gradient.source, GRADIENT_SOURCES, COLOR_SOURCE.CUSTOM),
             color: color(gradient.color, base.background.gradient.color),
-            direction: choice(gradient.direction, DIRECTIONS, 'vertical'),
+            // Styles saved before the angle had a vertical or horizontal
+            // direction.
+            angle: Number.isFinite(gradient.angle)
+                ? normalizeAngle(gradient.angle)
+                : directionAngle(gradient.direction),
+            midpoint: integer(gradient.midpoint, 1, 99, DEFAULT_GRADIENT_MIDPOINT),
         },
     };
     style.blur = {

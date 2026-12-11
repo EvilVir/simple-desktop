@@ -26,6 +26,9 @@ export const HIGHLIGHT_STYLE_FIELDS = Object.freeze({
     'highlight-border-width': 'border-width',
     'highlight-blur-enabled': 'blur-enabled',
     'highlight-blur-radius': 'blur-radius',
+    // Whether a color comes from the icon: theme, custom, dominant or accent.
+    'highlight-color-source': 'color-source',
+    'highlight-gradient-color-source': 'gradient-color-source',
 });
 
 // A highlight can have a style of its own while its element is hovered and
@@ -47,6 +50,8 @@ export const HIGHLIGHT_STATE_FIELDS = Object.freeze([
     'border-color',
     'border-transparency',
     'border-width',
+    'color-source',
+    'gradient-color-source',
 ]);
 
 export function highlightStateKey(prefix, state, field) {

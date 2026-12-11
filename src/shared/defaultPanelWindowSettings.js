@@ -59,6 +59,8 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'highlight-border-transparency',
     'highlight-border-transparency-light',
     'highlight-border-width',
+    'highlight-color-source',
+    'highlight-gradient-color-source',
     'classic-focus-highlight-opacity',
     'glass-focus-highlight-opacity',
     ...highlightStateKeys('highlight-'),

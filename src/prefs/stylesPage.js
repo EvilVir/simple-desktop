@@ -10,9 +10,6 @@ import Pango from 'gi://Pango';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {styleElement} from '../shared/styleElements.js';
-import {CLOCK_MENU_ITEM_PLACES, SYSTEM_MENU_ITEM_PLACES} from '../shared/menuItemStyleScopes.js';
-import {highlightPlaceIds} from '../shared/stylePlaces.js';
 import {
     COLOR_SOURCE,
     FONT_WEIGHTS,
@@ -44,24 +41,10 @@ import {
     styleRef,
 } from '../shared/styles.js';
 import {createSliderRow} from './sliderRow.js';
+import {ELEMENT_TREE, VISIBILITY_KEYS, inheritedStateLabel, treePlaces} from './styleElementTree.js';
 import {defaultStyleLabel, readLibrary, setName, styleName} from './styleSelectorRow.js';
 
 const N_ = text => text;
-
-// The elements of a set, grouped as the pages that show them.
-const ELEMENT_GROUPS = Object.freeze([
-    [N_('Panels'), ['taskbar', 'taskbarTouched', 'dock', 'dockTouched']],
-    [N_('Application Icons'), [...highlightPlaceIds('highlight'), 'appLabels', 'attention']],
-    [N_('Default Panel'), [...highlightPlaceIds('defaultPanelHighlight'), 'defaultPanelAppLabels']],
-    [N_('Start Menu'), ['startMenuPopup', ...highlightPlaceIds('startButtonHighlight')]],
-    [N_('Tray Icon Arrow'), ['trayPopup', ...highlightPlaceIds('trayHighlight')]],
-    [N_('System Menu'), ['systemPopup', ...SYSTEM_MENU_ITEM_PLACES, ...highlightPlaceIds('systemHighlight')]],
-    [N_('Clock Menu'), ['clockPopup', ...CLOCK_MENU_ITEM_PLACES, ...highlightPlaceIds('clockHighlight')]],
-    [N_('Folders'), ['folderIcon', 'folderPopupPopup', 'folderPopupIcon',
-        ...highlightPlaceIds('folderPopupHighlight'),
-        'folderMenuPopup', ...highlightPlaceIds('folderMenuHighlight')]],
-    [N_('Other'), ['previewPopup', 'previewHighlight', 'tooltipPopup', 'gridAltTabPopup', 'gridAltTabHighlight', 'showDesktop', 'popups']],
-]);
 
 const COLOR_SOURCES = [
     [COLOR_SOURCE.THEME, N_('Theme')],
@@ -397,15 +380,19 @@ function addStyleEditor(styleRow, {settings, connectSettings, setRef, styleId, e
     revert(gradientColor.row,
         original => colorSourceChanged(style.background.gradient, original.background.gradient),
         original => gradientColor.restore(original.background.gradient));
-    const directions = [['vertical', N_('Vertical')], ['horizontal', N_('Horizontal')]];
-    const direction = comboRow(_('Direction'), directions,
-        style.background.gradient.direction, value => {
-            style.background.gradient.direction = value;
-            queueSave();
-        });
-    revert(direction, original => style.background.gradient.direction !== original.background.gradient.direction,
-        original => selectChoice(direction, directions, original.background.gradient.direction));
-    gradient.add_row(direction);
+    // A CSS angle: 180° runs from the top down, 90° from the left.
+    gradient.add_row(revertSlider(revert, sliderRow(_('Angle'), style.background.gradient.angle, value => {
+        style.background.gradient.angle = value;
+        queueSave();
+    }, connectSettings, {lower: 0, upper: 359, unit: '°'}),
+    () => style.background.gradient.angle, original => original.background.gradient.angle));
+    const midpoint = sliderRow(_('Mid point'), style.background.gradient.midpoint, value => {
+        style.background.gradient.midpoint = value;
+        queueSave();
+    }, connectSettings, {lower: 1, upper: 99});
+    midpoint.subtitle = _('Where the two colors meet');
+    gradient.add_row(revertSlider(revert, midpoint,
+        () => style.background.gradient.midpoint, original => original.background.gradient.midpoint));
     background.add_row(gradient);
     background.add_row(revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
         style.background.transparency = value;
@@ -898,40 +885,90 @@ class SetPage {
     _elementsGroup(set) {
         const group = new Adw.PreferencesGroup({
             title: _('Elements'),
-            description: _('The style each element gets when this set is applied'),
+            description: _('The style each element gets when this set is applied. Parts of the extension that are off are not listed.'),
         });
-        const choices = [null, ...set.order];
-        const styleNames = set.order.map(id => styleName(set.styles[id], this._builtin));
+        const context = {
+            choices: [null, ...set.order],
+            names: set.order.map(id => styleName(set.styles[id], this._builtin)),
+            set,
+            visibility: [],
+        };
         const list = separateList(group);
-        for (const [title, elementIds] of ELEMENT_GROUPS) {
-            const expander = this._expander(`elements:${title}`, {title: _(title)});
-            const used = elementIds.filter(id => set.elements[id]).length;
-            expander.subtitle = used ? ngettext('%d styled', '%d styled', used).replace('%d', used) : '';
-            for (const elementId of elementIds) {
-                const row = new Adw.ComboRow({
-                    title: _(styleElement(elementId).title),
-                    model: Gtk.StringList.new([defaultStyleLabel(elementId), ...styleNames]),
-                });
-                row.selected = Math.max(choices.indexOf(set.elements[elementId] ?? null), 0);
-                row.connect('notify::selected', () => {
-                    const id = choices[row.selected];
-                    this._quietly(() => {
-                        this._writeSet(target => {
-                            if (id)
-                                target.elements[elementId] = id;
-                            else
-                                delete target.elements[elementId];
-                        });
-                        // The set the elements use now shows the change at once.
-                        if (this._inUse())
-                            setElementStyle(this._settings, elementId, id ? styleRef(this._setRef, id) : null);
-                    });
-                });
-                expander.add_row(row);
-            }
-            list.append(expander);
-        }
+        for (const section of ELEMENT_TREE)
+            list.append(this._elementNode(section, context, 'elements'));
+        const sync = () => {
+            for (const [widget, visible] of context.visibility)
+                widget.visible = visible(this._settings);
+        };
+        sync();
+        const ids = VISIBILITY_KEYS.map(key => this._settings.connect(`changed::${key}`, sync));
+        group.connect('destroy', () => ids.forEach(id => this._settings.disconnect(id)));
         return group;
+    }
+
+    // A section or group folds open; a leaf or a row picks styles.
+    _elementNode(node, context, path) {
+        let widget;
+        if (node.children) {
+            const key = `${path}/${node.title}`;
+            widget = this._expander(key, {title: _(node.title)});
+            const used = treePlaces([node]).filter(id => context.set.elements[id]).length;
+            widget.subtitle = used ? ngettext('%d styled', '%d styled', used).replace('%d', used) : '';
+            for (const child of node.children)
+                widget.add_row(this._elementNode(child, context, key));
+        } else if (node.places) {
+            widget = new Adw.ActionRow({title: _(node.title)});
+            node.places.forEach((placeId, index) =>
+                widget.add_suffix(this._styleDropDown(placeId, _(node.columns[index]), context)));
+        } else {
+            widget = new Adw.ActionRow({title: _(node.title)});
+            widget.add_suffix(this._styleDropDown(node.place, null, context));
+        }
+        if (node.visible)
+            context.visibility.push([widget, node.visible]);
+        return widget;
+    }
+
+    // The style of this set an element gets, with a label above it in a
+    // row of several.
+    _styleDropDown(elementId, label, context) {
+        const {choices, set} = context;
+        const dropDown = new Gtk.DropDown({
+            model: Gtk.StringList.new([
+                inheritedStateLabel(elementId) ? _(inheritedStateLabel(elementId)) : defaultStyleLabel(elementId),
+                ...context.names,
+            ]),
+            valign: Gtk.Align.CENTER,
+            tooltip_text: label ?? '',
+        });
+        dropDown.selected = Math.max(choices.indexOf(set.elements[elementId] ?? null), 0);
+        dropDown.connect('notify::selected', () => {
+            const id = choices[dropDown.selected];
+            this._quietly(() => {
+                this._writeSet(target => {
+                    if (id)
+                        target.elements[elementId] = id;
+                    else
+                        delete target.elements[elementId];
+                });
+                // The set the elements use now shows the change at once.
+                if (this._inUse())
+                    setElementStyle(this._settings, elementId, id ? styleRef(this._setRef, id) : null);
+            });
+        });
+        if (!label)
+            return dropDown;
+
+        const box = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 2,
+            valign: Gtk.Align.CENTER,
+            margin_top: 6,
+            margin_bottom: 6,
+        });
+        box.append(new Gtk.Label({label, css_classes: ['caption', 'dim-label'], xalign: 0}));
+        box.append(dropDown);
+        return box;
     }
 }
 

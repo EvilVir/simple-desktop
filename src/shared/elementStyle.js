@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import {ELEMENT_STYLE_FIELDS, elementStyleKey} from './elementStylePlaces.js';
+import {gradientAxis} from './gradientAngle.js';
+import {parseColor, withAlpha} from './surfaceStyle.js';
+
+// Reads the style of an element state place (see elementStylePlaces.js)
+// from the settings that answer the style keys. A place without a style
+// gives null: the element then keeps the look it had before.
+
+const GETTERS = {b: 'get_boolean', s: 'get_string', i: 'get_int'};
+
+function field(settings, placeId, name) {
+    return settings[GETTERS[ELEMENT_STYLE_FIELDS[name][0]]](elementStyleKey(placeId, name));
+}
+
+export function elementStyleAssigned(settings, placeId) {
+    return field(settings, placeId, 'assigned');
+}
+
+// Every key of the places, for change handlers.
+export function elementStyleKeys(placeIds) {
+    return placeIds.flatMap(placeId =>
+        Object.keys(ELEMENT_STYLE_FIELDS).map(name => elementStyleKey(placeId, name)));
+}
+
+// Calls back on a change of any of the places, until the owner disconnects
+// its handlers with disconnectObject.
+export function connectElementStyles(settings, placeIds, callback, owner) {
+    for (const key of elementStyleKeys(placeIds))
+        settings.connectObject(`changed::${key}`, () => callback(), owner);
+}
+
+function color(text) {
+    return parseColor(text) ?? [0, 0, 0, 1];
+}
+
+// The surface of a place, shaped like resolveSurface() of surfaceStyle.js so
+// surfaceCss() draws it, with the gradient angle and mid point besides the
+// nearest direction of the theme engine. The dominant color, an [r, g, b, a]
+// array, stands in for the colors whose source is the icon; without one they
+// keep the color stored in the style.
+export function elementSurface(settings, placeId, {dominant = null} = {}) {
+    if (!elementStyleAssigned(settings, placeId))
+        return null;
+
+    const get = name => field(settings, placeId, name);
+    const opacity = 1 - get('transparency') / 100;
+    const sourceColor = (source, value) => source === 'dominant' && dominant ? dominant : color(value);
+    const custom = get('bgSource') !== 'theme';
+    const gradient = custom && get('hasGradient');
+    const angle = get('angle');
+    let start = custom ? withAlpha(sourceColor(get('bgSource'), get('bg')), opacity) : null;
+    let end = gradient ? withAlpha(sourceColor(get('gradientSource'), get('gradient')), opacity) : start;
+    let direction = null;
+    if (gradient) {
+        const axis = gradientAxis(angle);
+        direction = axis.direction;
+        if (axis.reversed)
+            [start, end] = [end, start];
+    }
+    const border = get('hasBorder')
+        ? withAlpha(color(get('border')), 1 - get('borderTransparency') / 100)
+        : null;
+    const translucent = custom && Math.min(start[3], end[3]) < 1;
+    return {
+        custom,
+        start,
+        end,
+        direction,
+        // The gradient as the style has it, for a renderer that draws any
+        // angle; start and end above are already in the theme engine order.
+        gradient: gradient ? {angle, midpoint: get('midpoint')} : null,
+        border,
+        borderWidth: border ? get('borderWidth') : 0,
+        translucent,
+        blur: {
+            enabled: get('blurEnabled') && translucent,
+            mode: get('blurMode'),
+            radius: get('blurRadius'),
+        },
+        text: {
+            color: get('hasText') ? color(get('text')) : null,
+            font: get('font'),
+        },
+    };
+}
