@@ -981,10 +981,11 @@ function addSetsGroup(page, window, settings, connectSettings) {
     group.set_header_suffix(header);
     page.add(group);
 
+    const list = separateList(group);
     let rows = [];
     const sync = () => {
         for (const row of rows)
-            group.remove(row);
+            list.remove(row);
         const library = readLibrary(settings);
         const assignments = readAssignments(settings, library);
         rows = listSets(library).map(entry => {
@@ -1019,7 +1020,7 @@ function addSetsGroup(page, window, settings, connectSettings) {
             }));
             row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
             row.connect('activated', () => openSetPage(window, settings, connectSettings, entry.ref));
-            group.add(row);
+            list.append(row);
             return row;
         });
     };
