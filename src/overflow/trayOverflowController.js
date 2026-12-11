@@ -23,7 +23,12 @@ import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
-import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
+import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
+import {POINTER_STATES} from '../shared/elementStylePlaces.js';
+import {plainStyleCss} from '../shared/plainStyle.js';
+import {surfaceTextCss} from '../shared/surfaceStyle.js';
+import {itemLabels, pointerState, setItemStyle} from '../startMenu/menuItemStyle.js';
 import {TrayIconSizer} from './trayIconSizer.js';
 
 export const TRAY_OVERFLOW_ROLE = 'simple-taskbar-tray-overflow';
@@ -37,6 +42,28 @@ const TRAY_INDICATOR_STYLE =
     '-natural-hpadding: 0px; -minimum-hpadding: 0px;';
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const ICON_SIZE_KEY = 'tray-overflow-menu-icon-size';
+const TRAY_ITEM_PLACES = ['', 'Open'].flatMap(open =>
+    POINTER_STATES.map(state => 'trayItem' + open + state));
+const ACTIVATION_KEYS = [Clutter.KEY_space, Clutter.KEY_Return, Clutter.KEY_KP_Enter];
+
+function activationInput(event) {
+    switch (event.type()) {
+    case Clutter.EventType.BUTTON_PRESS:
+    case Clutter.EventType.BUTTON_RELEASE:
+        return [event.get_source_device(), event.get_button()];
+    case Clutter.EventType.TOUCH_BEGIN:
+    case Clutter.EventType.TOUCH_END:
+    case Clutter.EventType.TOUCH_CANCEL:
+        return [event.get_source_device(), event.get_event_sequence()];
+    case Clutter.EventType.KEY_PRESS:
+    case Clutter.EventType.KEY_RELEASE:
+        return ACTIVATION_KEYS.includes(event.get_key_symbol())
+            ? [event.get_source_device(), event.get_key_symbol()]
+            : null;
+    default:
+        return null;
+    }
+}
 
 export class TrayOverflowController {
     constructor(settings) {
@@ -59,6 +86,8 @@ export class TrayOverflowController {
         this._alignBeforeUpdateId = 0;
         this._menuRaiseIndicator = null;
         this._stashed = new Map();
+        this._pressedItem = null;
+        this._inputFilterId = 0;
     }
 
     enable() {
@@ -134,6 +163,14 @@ export class TrayOverflowController {
             this
         );
         this._button.connectObject('destroy', () => this._onActorDestroyed(), this);
+        // The submenu can grab the release before the tray or stage gets it.
+        this._inputFilterId = Clutter.event_add_filter(
+            global.stage, event => this._handleItemRelease(event)
+        );
+        connectElementStyles(this._settings, TRAY_ITEM_PLACES, () => {
+            for (const entry of this._stashed.values())
+                this._syncItemStyle(entry);
+        }, this);
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${ICON_SIZE_KEY}`, () => this._syncIconSizes(),
@@ -191,6 +228,9 @@ export class TrayOverflowController {
         this._menu.actor.disconnectObject(this);
         this._button.disconnectObject(this);
         this._settings.disconnectObject(this);
+        Clutter.event_remove_filter(this._inputFilterId);
+        this._inputFilterId = 0;
+        this._pressedItem = null;
         Main.panel._leftBox.disconnectObject(this);
         Main.panel._centerBox.disconnectObject(this);
         Main.panel._rightBox.disconnectObject(this);
@@ -577,6 +617,13 @@ export class TrayOverflowController {
     }
 
     _handleIndicatorCapturedEvent(entry, event) {
+        const type = event.type();
+        if (type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN ||
+            type === Clutter.EventType.KEY_PRESS) {
+            const input = activationInput(event);
+            if (input)
+                this._pressItem(entry, input);
+        }
         if (event.type() !== Clutter.EventType.BUTTON_PRESS ||
             event.get_button() !== Clutter.BUTTON_PRIMARY)
             return Clutter.EVENT_PROPAGATE;
@@ -600,6 +647,71 @@ export class TrayOverflowController {
             this._queueActivationMenuClose();
 
         return Clutter.EVENT_PROPAGATE;
+    }
+
+    _pressItem(entry, [device, detail]) {
+        if (this._pressedItem?.entry === entry &&
+            this._pressedItem.device === device && this._pressedItem.detail === detail)
+            return;
+
+        this._releasePressedItem();
+        this._pressedItem = {entry, device, detail};
+        this._syncItemStyle(entry);
+    }
+
+    _handleItemRelease(event) {
+        if (this._pressedItem) {
+            const type = event.type();
+            if (type === Clutter.EventType.BUTTON_RELEASE || type === Clutter.EventType.TOUCH_END ||
+                type === Clutter.EventType.TOUCH_CANCEL || type === Clutter.EventType.KEY_RELEASE) {
+                const {device, detail} = this._pressedItem;
+                const input = activationInput(event);
+                if (input?.[0] === device && input?.[1] === detail)
+                    this._releasePressedItem();
+            }
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    _releasePressedItem() {
+        if (!this._pressedItem)
+            return;
+
+        const {entry} = this._pressedItem;
+        this._pressedItem = null;
+        this._syncItemStyle(entry);
+    }
+
+    _syncItemStyle(entry) {
+        const {cell, indicator, labelStyles} = entry;
+        const pointer = pointerState(indicator, this._pressedItem?.entry === entry);
+        const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
+        const surface = elementSurface(this._settings, place);
+        setItemStyle(cell, surface && plainStyleCss(surface));
+        const text = surface && surfaceTextCss(surface);
+        if (!text) {
+            this._restoreItemLabels(entry);
+            return;
+        }
+
+        for (const label of itemLabels(indicator)) {
+            if (!labelStyles.has(label)) {
+                labelStyles.set(label, {
+                    style: label.get_style(),
+                    destroyId: label.connect('destroy', () => labelStyles.delete(label)),
+                });
+            }
+            const {style} = labelStyles.get(label);
+            setItemStyle(label, appendStyle(style, text));
+        }
+    }
+
+    _restoreItemLabels({labelStyles}) {
+        for (const [label, {style, destroyId}] of labelStyles) {
+            label.disconnect(destroyId);
+            setItemStyle(label, style);
+        }
+        labelStyles.clear();
     }
 
     _syncIndicatorMenuStacking(indicator, open) {
@@ -772,6 +884,7 @@ export class TrayOverflowController {
             cell,
             originalStyle: indicator.get_style() ?? '',
             iconSizer: new TrayIconSizer(indicator),
+            labelStyles: new Map(),
             clickCount: 0,
             lastClickTime: -1,
             lastClickX: -1,
@@ -796,7 +909,17 @@ export class TrayOverflowController {
             'notify::visible',
             () => this._queueRelayout(),
             'notify::hover',
-            () => setStylePseudoClass(cell, 'hover', indicator.hover),
+            () => {
+                setStylePseudoClass(cell, 'hover', indicator.hover);
+                this._syncItemStyle(entry);
+            },
+            'notify::pseudo-class',
+            () => this._syncItemStyle(entry),
+            'notify::mapped',
+            () => {
+                if (!indicator.mapped && this._pressedItem?.entry === entry)
+                    this._releasePressedItem();
+            },
             this
         );
         indicator.connectObject(
@@ -809,6 +932,7 @@ export class TrayOverflowController {
             (_menu, open) => {
                 this._syncIndicatorMenuStacking(indicator, open);
                 setStylePseudoClass(cell, 'checked', open);
+                this._syncItemStyle(entry);
             },
             'activate', () => closePopupMenu(this._menu),
             this
@@ -821,6 +945,7 @@ export class TrayOverflowController {
         );
         this._applyTrayIndicatorStyle(entry);
         entry.iconSizer.setSize(this._settings.get_int(ICON_SIZE_KEY));
+        this._syncItemStyle(entry);
     }
 
     _syncIconSizes() {
@@ -836,6 +961,8 @@ export class TrayOverflowController {
             return;
 
         this._stashed.delete(role);
+        if (this._pressedItem?.entry === entry)
+            this._pressedItem = null;
         this._syncIndicatorMenuStacking(entry.indicator, false);
         this._queueRelayout();
     }
@@ -847,6 +974,9 @@ export class TrayOverflowController {
 
         this._stashed.delete(role);
         const {indicator, origin, cell} = entry;
+        if (this._pressedItem?.entry === entry)
+            this._releasePressedItem();
+        this._restoreItemLabels(entry);
         indicator.disconnectObject(this);
         this._syncIndicatorMenuStacking(indicator, false);
         indicator.menu.actor.disconnectObject(this);

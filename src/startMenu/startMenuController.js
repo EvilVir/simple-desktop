@@ -59,6 +59,9 @@ import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
+import {plainStyleCss} from '../shared/plainStyle.js';
+import {StartMenuItemStyles} from './startMenuItemStyles.js';
 import {
     blurMyShellHasKey,
     getBlurMyShellChildSettings,
@@ -143,9 +146,12 @@ export class StartMenuController {
         this._prepareHiddenMenu();
 
         this._connectMenuSignals();
+        if (this._spotlight)
+            connectElementStyles(settings, ['spotlightPopup'], () => this.queueTransparencySync(), this);
     }
 
     _createServices(settings, params) {
+        this._itemStyles = new StartMenuItemStyles(settings, this._spotlight);
         this._pinnedModel = new StartMenuPinnedModel(settings);
         this._runningIndicatorController =
             new StartMenuRunningIndicatorController(
@@ -284,6 +290,7 @@ export class StartMenuController {
                 this._searchView.setFocusVisible(visible),
         });
         this._pinnedViewBuilder = new StartMenuPinnedViewBuilder(settings, {
+            itemStyles: this._itemStyles,
             columns: GRID_COLUMNS,
             tileWidth: APP_TILE_WIDTH,
             navigationController: this._navigationController,
@@ -298,6 +305,8 @@ export class StartMenuController {
             syncButtonClasses: actor => this._syncShellButtonClasses(actor),
         });
         this._listViewBuilder = new StartMenuListViewBuilder({
+            itemStyles: this._itemStyles,
+            spotlight: this._spotlight,
             navigationController: this._navigationController,
             tooltipController: this._tooltipController,
             contextMenuController: this._contextMenuController,
@@ -349,6 +358,7 @@ export class StartMenuController {
             y_expand: true,
         });
         this._categorySidebarController = new StartMenuCategorySidebar({
+            itemStyles: this._itemStyles,
             body: this._body,
             scrollView: this._scrollView,
             navigationController: this._navigationController,
@@ -362,6 +372,7 @@ export class StartMenuController {
 
     _createFooter(settings) {
         this._footerController = new StartMenuFooterController({
+            itemStyles: this._itemStyles,
             appSystem: this._appSystem,
             powerController: this._powerController,
             powerGIcon: this._powerGIcon,
@@ -574,8 +585,20 @@ export class StartMenuController {
             this._menu.actor.add_style_class_name(BLURRED_CLASS);
         else
             this._menu.actor.remove_style_class_name(BLURRED_CLASS);
-        if (this._blurMyShellOwnsTransparency()) {
-            this._menu.box.set_style(this._blurMyShellCornerStyle());
+        const spotlight = this._spotlight
+            ? elementSurface(this._settings, 'spotlightPopup')
+            : null;
+        const style = spotlight ? plainStyleCss(spotlight) : '';
+        const thirdPartyBlur = this._blurMyShellOwnsTransparency();
+        const corners = thirdPartyBlur ? this._blurMyShellCornerStyle() : null;
+        if (spotlight?.custom) {
+            this._menu.box.set_style((corners ?? '') + style +
+                (spotlight.translucent ? 'box-shadow: none;' : ''));
+            this._syncPopupBlur(!thirdPartyBlur && spotlight.blur.enabled ? spotlight.blur : null);
+            return;
+        }
+        if (thirdPartyBlur) {
+            this._menu.box.set_style(((corners ?? '') + style) || null);
             this._syncPopupBlur(null);
             return;
         }
@@ -588,14 +611,14 @@ export class StartMenuController {
         );
         this._syncPopupBlur(popupStyle.blur);
         if (popupStyle.style) {
-            this._menu.box.set_style(popupStyle.style);
+            this._menu.box.set_style(popupStyle.style + style);
             return;
         }
 
         if (!this._settings.get_boolean(
             'start-menu-follow-panel-transparency'
         )) {
-            this._menu.box.set_style(null);
+            this._menu.box.set_style(style || null);
             return;
         }
 
@@ -608,7 +631,7 @@ export class StartMenuController {
             `background-gradient-start: rgba(${gradientStart}, ` +
                 `${opacity.toFixed(2)}); ` +
             `background-gradient-end: rgba(${gradientEnd}, ` +
-                `${opacity.toFixed(2)});`
+                `${opacity.toFixed(2)});` + style
         );
     }
 
@@ -774,6 +797,8 @@ export class StartMenuController {
     }
 
     destroy() {
+        if (this._spotlight)
+            this._settings.disconnectObject(this);
         this._content.remove_all_transitions();
         this._sourcePress.destroy();
         this._sourcePress = null;
@@ -819,6 +844,8 @@ export class StartMenuController {
         this._menu.actor.get_allocation_box();
         this._menu.destroy();
         this._menu = null;
+        this._itemStyles.destroy();
+        this._itemStyles = null;
         if (this._spotlight) {
             this._spotlightAnchor.destroy();
             this._spotlightAnchor = null;
@@ -962,6 +989,7 @@ export class StartMenuController {
             track_hover: true,
             child: box,
         });
+        this._itemStyles.add(button, 'startMenuNav');
         let pointerActivated = false;
         button.connect('button-press-event', () => {
             pointerActivated = true;

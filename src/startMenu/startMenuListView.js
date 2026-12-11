@@ -17,6 +17,8 @@ export function createAppLabel(text, width) {
 
 export class StartMenuListViewBuilder {
     constructor(params) {
+        this._itemStyles = params.itemStyles;
+        this._searchStylePrefix = params.spotlight ? 'spotlightResult' : 'startMenuApp';
         this._navigationController = params.navigationController;
         this._tooltipController = params.tooltipController;
         this._contextMenuController = params.contextMenuController;
@@ -63,6 +65,7 @@ export class StartMenuListViewBuilder {
             leading: this._runningIndicatorController.createIconStack(app, icon),
             label,
         });
+        this._itemStyles.add(button, 'startMenuApp', {app});
         this._tooltipController.add(button, app, label, !compact);
         button._startMenuAppId = app.get_id();
         button._startMenuAppIcon = icon;
@@ -94,6 +97,8 @@ export class StartMenuListViewBuilder {
             button._startMenuAppId = result.app.get_id();
             button._startMenuAppIcon = icon;
         }
+        if (result.app || this._searchStylePrefix === 'spotlightResult')
+            this._itemStyles.add(button, this._searchStylePrefix, {app: result.app});
         button.connect('clicked', () =>
             this._activateSearchResult(result, icon));
         if (result.app)
@@ -141,6 +146,7 @@ export class StartMenuListViewBuilder {
     }
 
     destroy() {
+        this._itemStyles = null;
         this._syncButtonClasses = null;
         this._activateSearchResult = null;
         this._launchApp = null;
