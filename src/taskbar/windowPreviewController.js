@@ -124,17 +124,16 @@ function extentsRect(actor) {
 }
 
 // The close button of the enhanced style is in the close layer of the box, at
-// its origin. It sits inside the highlight of its preview, in line with the
-// title, as far from the right edge of the highlight as from its top edge.
-function placeCloseButtonInHighlight(bin, preview, title) {
+// its origin. It sits inside the top right corner of the highlight of its
+// preview, CLOSE_BUTTON_INSET pixels from its top and right edges.
+const CLOSE_BUTTON_INSET = 6;
+
+function placeCloseButtonInHighlight(bin, preview) {
     const previewRect = extentsRect(preview);
-    const titleRect = extentsRect(title);
     const layerRect = extentsRect(bin.get_parent());
-    const [width, height] = bin.get_transformed_size();
-    const top = (titleRect.y1 + titleRect.y2 - height) / 2;
-    const inset = Math.max(0, top - previewRect.y1);
-    bin.translation_x = previewRect.x2 - inset - width - layerRect.x1;
-    bin.translation_y = top - layerRect.y1;
+    const [width] = bin.get_transformed_size();
+    bin.translation_x = previewRect.x2 - CLOSE_BUTTON_INSET - width - layerRect.x1;
+    bin.translation_y = previewRect.y1 + CLOSE_BUTTON_INSET - layerRect.y1;
 }
 
 export class WindowPreviewController {
@@ -1647,7 +1646,7 @@ export class WindowPreviewController {
                     if (!closeButtonBin.visible)
                         return;
 
-                    placeCloseButtonInHighlight(closeButtonBin, preview, label);
+                    placeCloseButtonInHighlight(closeButtonBin, preview);
                 };
                 closeButtonSyncs.add(syncCloseButton);
                 closeButtonBin.connect('notify::allocation', menuActor._taskbarPreviewQueueCloseSync);
