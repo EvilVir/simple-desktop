@@ -10,7 +10,8 @@ import {
 import {FOLDER_POPUP_CELL_DEFAULTS} from './folderPopupCellStyle.js';
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
-import {elementStyleKeyDefaults} from './elementStylePlaces.js';
+import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './elementStylePlaces.js';
+import {APP_HIGHLIGHT_ELEMENT_PLACES} from './stylePlaces.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read
 // only while a style is assigned to the state.
@@ -626,6 +627,8 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ...MENU_ITEM_STYLE_DEFAULTS,
     ...FOLDER_POPUP_CELL_DEFAULTS,
     ...elementStyleKeyDefaults(),
+    ...APP_HIGHLIGHT_ELEMENT_PLACES.flatMap(placeId =>
+        Object.entries(ELEMENT_STYLE_FIELDS).map(([field, value]) => [elementStyleKey(placeId, field), value])),
     // Where the colors of a highlight come from.
     ...[
         'highlight-',

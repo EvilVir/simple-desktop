@@ -86,6 +86,8 @@ import {withThemedSiblings} from '../shared/themedKeys.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
+import {connectElementStyles} from '../shared/elementStyle.js';
+import {ICON_STYLE_PLACES} from './taskbarIconStyles.js';
 
 const STARTUP_SETTLE_DELAY = 750;
 const MINIMIZED_PREVIEW_RESTORE_EXIT_TIME = 360;
@@ -1016,6 +1018,12 @@ export class TaskbarController {
                     this._syncClassicHighlight(item);
             }, this);
         }
+        connectElementStyles(this._settings, ICON_STYLE_PLACES, () => {
+            for (const item of this._appItems()) {
+                this._syncClassicHighlight(item);
+                this._attentionController.syncGeometry(item);
+            }
+        }, this);
         for (const key of [
             'taskbar-highlight-style',
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
@@ -1713,6 +1721,9 @@ export class TaskbarController {
         );
         item._taskbarFocused = focused;
         item._taskbarRunning = running;
+        const iconStyleRunning = running || (!isLocation &&
+            app.state === Shell.AppState.RUNNING && app.get_windows().length > 0);
+        item._taskbarIconStyleRunning = iconStyleRunning;
         this._attentionController.syncItem(item);
         item._taskbarWindowCount = Math.min(
             windowCount,
@@ -1723,7 +1734,7 @@ export class TaskbarController {
             ? `${app.get_name()}|${app.getMemberIds().join(',')}|` +
                 `${this._appearanceController.indicatorColors(item)?.join(',') ?? ''}`
             : '';
-        const stateKey = `${focused}|${running}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}|${appFolderKey}`;
+        const stateKey = `${focused}|${running}|${iconStyleRunning}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}|${appFolderKey}`;
         if (!force && item._taskbarStateKey === stateKey)
             return;
 

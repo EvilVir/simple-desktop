@@ -7,7 +7,8 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {IconDominantColorCache} from './iconDominantColor.js';
-import {setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
+import {iconStateStylesAssigned, iconStylePlace, iconSurfaceCss} from './taskbarIconStyles.js';
+import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
@@ -19,6 +20,7 @@ import {
     customGlassHighlight,
     customGlassHighlightStyle,
     customHighlightShown,
+    highlightFadeStyle,
     highlightFades,
     highlightLayerOpacity,
     highlightTheme,
@@ -54,7 +56,9 @@ import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {themedKey} from '../shared/themedKeys.js';
 import {folderPopupCellStyle} from '../shared/folderPopupCellStyle.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
-import {cssRgba, customPanelColorLight, settingsColor} from '../shared/surfaceStyle.js';
+import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss} from '../shared/surfaceStyle.js';
 
 const APP_LABEL_SPACING = 8;
 const WINDOWS_XP_BUTTON_Y = 3;
@@ -465,7 +469,7 @@ export class TaskbarAppearanceController {
         };
     }
 
-    _syncGlassHighlightState(item, geometryStyle, theme) {
+    _syncGlassHighlightState(item, geometryStyle, theme, stateFadeDuration) {
         const settings = item._taskbarHighlightSettings ?? this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const hovered = !item._taskbarHoverHighlightHidden &&
@@ -478,6 +482,7 @@ export class TaskbarAppearanceController {
             : focusShown ? keys.glassFocusOpacity : hovered ? keys.hoverOpacity : null;
         const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
         const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
+        const dominant = this._highlightDominant(item, settings, pressed, hovered);
         const highlight = customGlassHighlight(settings, {
             hovered: hovered && (hoverEnabled || focusShown),
             focused: focusShown,
@@ -486,18 +491,29 @@ export class TaskbarAppearanceController {
             theme,
             tintOpacity: 0.1,
             useCustom: !useDominant,
+            dominant,
+            stateFadeDuration,
             renderScale: item._taskbarClassicRenderScale ?? 1,
         }, tint);
         setHighlightLayerStyle(item._taskbarGlass, geometryStyle + highlight.style, highlight.opaque);
-        const custom = !useDominant && customHighlightShown(settings, null, theme) || highlight.exact;
-        setHighlightLayerOpacity(item._taskbarGlass, (hovered || pressed) && !hoverEnabled && !focusShown
+        const custom = !useDominant && customHighlightShown(settings, null, theme) ||
+            highlight.exact || highlight.dominant;
+        const opacity = (hovered || pressed) && !hoverEnabled && !focusShown
             ? 0
-            : strengthKey ? highlightLayerOpacity(settings, strengthKey, custom) : 255,
-        highlightFades(settings, theme));
+            : strengthKey ? highlightLayerOpacity(settings, strengthKey, custom) : 255;
+        setHighlightLayerOpacity(item._taskbarGlass, opacity, highlightFades(settings, theme, stateFadeDuration));
+        return opacity;
     }
 
     syncClassicHighlight(item) {
-        this._syncHighlightLayers(item);
+        const state = iconStylePlace(item, this._settings);
+        const stateFadeDuration = iconStateStylesAssigned(item, this._settings) ? HIGHLIGHT_FADE_DURATION : 0;
+        const surface = item._taskbarApp?._simpleTaskbarLocation
+            ? null : this.iconStateSurface(item, state.place);
+        const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration);
+        for (const layer of item._taskbarHighlightLayers)
+            item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : null);
+        this._syncStateLabelStyle(item, surface ? surfaceTextCss(surface) : '');
         if (!item._taskbarHighlightSuppressed)
             return;
 
@@ -505,7 +521,7 @@ export class TaskbarAppearanceController {
             setHighlightLayerOpacity(layer, 0, false);
     }
 
-    _syncHighlightLayers(item) {
+    _syncHighlightLayers(item, surface, stateFadeDuration) {
         const classic = this._settings.get_string(
             'taskbar-highlight-style'
         ) === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
@@ -514,6 +530,8 @@ export class TaskbarAppearanceController {
         );
         const enabled = classic && !windowsXpTheme;
         const theme = highlightTheme(item);
+        const settings = item._taskbarHighlightSettings ?? this._settings;
+        const fade = highlightFades(settings, theme, stateFadeDuration);
         item._taskbarHighlightTheme = theme;
         // The look behind each application of a folder popup, below its
         // highlight.
@@ -521,35 +539,43 @@ export class TaskbarAppearanceController {
             item._taskbarGlassHost.set_style(folderPopupCellStyle(this._settings,
                 this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius)));
         }
-        for (const actor of [
-            item._taskbarGlass,
-            item._taskbarGlassTexture,
-            item._taskbarGlassBorder,
-        ]) {
-            actor.visible = !enabled;
-        }
+        item._taskbarGlass.visible = !enabled;
+        item._taskbarGlassTexture.visible = !enabled && !surface?.custom;
+        item._taskbarGlassBorder.visible = !enabled && !surface?.custom;
         item._taskbarClassicHover.visible = enabled;
         item._taskbarClassicFocus.visible = enabled;
-        if (windowsXpTheme) {
-            setHighlightLayerStyle(item._taskbarGlass, null);
-            setHighlightLayerOpacity(item._taskbarGlass, 255, false);
-            setHighlightLayerOpacity(item._taskbarClassicHover, 0, false);
-            setHighlightLayerOpacity(item._taskbarClassicFocus, 0, false);
-            return;
-        }
-        const renderScale = item._taskbarClassicRenderScale;
+        const renderScale = item._taskbarClassicRenderScale ?? 1;
         const radius = this._settings.get_int(
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
         ) * renderScale;
         const radiusStyle = `border-radius: ${radius}px;`;
+        const target = enabled ? item._taskbarClassicHover : item._taskbarGlass;
+        if (surface?.custom) {
+            const fadeStyle = highlightFadeStyle(settings, theme, stateFadeDuration);
+            setHighlightLayerOpacity(item._taskbarClassicFocus, 0, fade);
+            setHighlightLayerStyle(target, radiusStyle + fadeStyle + iconSurfaceCss(surface, renderScale) +
+                (surface.border ? '' : 'border-width: 0;'), !surface.translucent);
+            setHighlightLayerOpacity(target, 255, fade);
+            return target;
+        }
+        if (windowsXpTheme) {
+            const fadeStyle = stateFadeDuration ? highlightFadeStyle(settings, theme, stateFadeDuration) : '';
+            setHighlightLayerStyle(item._taskbarGlass, fadeStyle || null);
+            setHighlightLayerOpacity(item._taskbarGlass, 255, Boolean(stateFadeDuration));
+            setHighlightLayerOpacity(item._taskbarClassicHover, 0, false);
+            setHighlightLayerOpacity(item._taskbarClassicFocus, 0, false);
+            this._applyIconStateBorder(target, surface, radiusStyle, renderScale, true, fadeStyle);
+            return;
+        }
         const glassStyle = radiusStyle + `border-width: ${renderScale}px;`;
         if (!enabled) {
-            this._syncGlassHighlightState(item, glassStyle, theme);
+            const opacity = this._syncGlassHighlightState(item, glassStyle, theme, stateFadeDuration);
+            this._applyIconStateBorder(target, surface, radiusStyle, renderScale, opacity > 0,
+                highlightFadeStyle(settings, theme, stateFadeDuration));
             return;
         }
 
         setHighlightLayerStyle(item._taskbarGlass, glassStyle);
-        const settings = item._taskbarHighlightSettings ?? this._settings;
         const keys = CLASSIC_HIGHLIGHT_SETTINGS;
         const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
         const hovered = !item._taskbarHoverHighlightHidden &&
@@ -562,9 +588,10 @@ export class TaskbarAppearanceController {
         const hover = hoverShown
             ? customClassicHighlight(settings, pressed ? 'pressed' : 'hover', null, {
                 strength: settings.get_int(hoverKey), theme, renderScale,
+                dominant: this._highlightDominant(item, settings, pressed, hovered),
+                stateFadeDuration,
             })
             : null;
-        const fade = highlightFades(settings, theme);
         // A hidden layer keeps its last look while it fades out.
         if (hover || !fade)
             setHighlightLayerStyle(item._taskbarClassicHover, radiusStyle + (hover?.style ?? ''), hover?.opaque);
@@ -578,13 +605,59 @@ export class TaskbarAppearanceController {
         const focus = focusShown
             ? customClassicHighlight(settings, 'focus', tint, {
                 strength: classicFocusStrength(settings), theme, renderScale,
+                dominant: this._highlightDominant(item, settings),
+                stateFadeDuration,
             })
             : null;
         if (focus || !fade)
             setHighlightLayerStyle(item._taskbarClassicFocus, radiusStyle + (focus?.style ?? ''), focus?.opaque);
         setHighlightLayerOpacity(item._taskbarClassicFocus, focusShown
-            ? highlightLayerOpacity(settings, keys.focusOpacity, customHighlightShown(settings, tint, theme))
+            ? highlightLayerOpacity(settings, keys.focusOpacity,
+                focus.dominant || customHighlightShown(settings, tint, theme))
             : 0, fade);
+        this._applyIconStateBorder(target, surface, radiusStyle, renderScale, hoverShown,
+            highlightFadeStyle(settings, theme, stateFadeDuration));
+    }
+
+    _highlightDominant(item, settings, pressed = false, hovered = false) {
+        const prefixes = ['highlight-'];
+        if (pressed)
+            prefixes.push('highlight-pressed-', 'highlight-hover-');
+        else if (hovered)
+            prefixes.push('highlight-hover-');
+
+        return prefixes.some(prefix => settings.get_string(`${prefix}color-source`) === 'dominant' ||
+            settings.get_string(`${prefix}gradient-color-source`) === 'dominant')
+            ? this._dominantColor(item) : null;
+    }
+
+    _dominantColor(item) {
+        const color = this._iconColors.getColor(this._colorSourceApp(item));
+        return color ? parseColor(color) : null;
+    }
+
+    iconStateSurface(item, place) {
+        const settings = this._settings;
+        if (!elementStyleAssigned(settings, place))
+            return null;
+
+        const dominant = ['bgSource', 'gradientSource'].some(field =>
+            settings.get_string(elementStyleKey(place, field)) === 'dominant')
+            ? this._dominantColor(item) : null;
+        return elementSurface(settings, place, {dominant});
+    }
+
+    _applyIconStateBorder(target, surface, radiusStyle, renderScale, hasFill, fadeStyle) {
+        if (!surface?.border)
+            return;
+
+        const inherited = hasFill
+            ? target.get_style() ?? ''
+            : 'background-gradient-direction: none; background-color: transparent;';
+        setHighlightLayerStyle(target, radiusStyle + fadeStyle + inherited + iconSurfaceCss(surface, renderScale),
+            hasFill && target._highlightOpaqueCustom);
+        if (!hasFill)
+            setHighlightLayerOpacity(target, 255, Boolean(fadeStyle));
     }
 
     // An item in a light panel or folder popup uses the light values of the
@@ -838,15 +911,11 @@ export class TaskbarAppearanceController {
             this._showAppLabels() &&
             !panelIsVertical(this._settings);
         item._taskbarLabel.text = text;
+        this._applyLabelStyle(item, maxLabelWidth, fixedWidth, windowsXpTheme);
         if (windowsXpTheme) {
-            item._taskbarLabel.set_style(null);
             item._taskbarLabel.clutter_text.natural_width = 0;
             item._taskbarLabel.clutter_text.natural_width_set = false;
         } else {
-            item._taskbarLabel.set_style(
-                this._labelTextStyle() +
-                (fixedWidth ? '' : `max-width: ${maxLabelWidth}px;`)
-            );
             item._taskbarLabel.set_width(fixedWidth ? maxLabelWidth : -1);
             item._taskbarLabel.clutter_text.natural_width = fixedWidth
                 ? maxLabelWidth
@@ -856,6 +925,33 @@ export class TaskbarAppearanceController {
         item._taskbarLabel.visible = hasLabel;
         if (window)
             item._taskbarButton.accessible_name = `${text}, ${_('running')}`;
+    }
+
+    syncAttentionLabelStyle(item, surface) {
+        const css = surface ? surfaceTextCss(surface) : null;
+        if ((item._taskbarAttentionTextCss ?? null) === css)
+            return;
+
+        item._taskbarAttentionTextCss = css;
+        this._applyLabelStyle(item);
+    }
+
+    _syncStateLabelStyle(item, css) {
+        if ((item._taskbarStateTextCss ?? '') === css)
+            return;
+
+        item._taskbarStateTextCss = css;
+        this._applyLabelStyle(item);
+    }
+
+    _applyLabelStyle(item, maxLabelWidth = this.labelMaxWidth(),
+        fixedWidth = this._settings.get_boolean('group-apps-use-fixed-width'),
+        windowsXpTheme = this._settings.get_boolean('windows-xp-theme-enabled')) {
+        const state = item._taskbarAttentionTextCss ?? item._taskbarStateTextCss ?? '';
+        item._taskbarFolderLabel?.set_style(state || null);
+        const legacy = windowsXpTheme ? '' : this._labelTextStyle();
+        const width = windowsXpTheme || fixedWidth ? '' : `max-width: ${maxLabelWidth}px;`;
+        item._taskbarLabel.set_style(legacy + state + width || null);
     }
 
     // The font and text color of the style the labels use, or the default

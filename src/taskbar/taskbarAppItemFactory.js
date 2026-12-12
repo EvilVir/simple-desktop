@@ -12,6 +12,7 @@ import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {AttentionBorder} from './attentionBorder.js';
 import {NotificationBadge} from './notificationBadge.js';
 import {RunningIndicator} from './runningIndicator.js';
+import {NO_ATTENTION_BLUR} from './taskbarIconStyles.js';
 import {TaskbarItemContainer} from './taskbarItemContainer.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 
@@ -213,10 +214,12 @@ export class TaskbarAppItemFactory {
         attentionMotion.add_child(attentionLine);
         attentionMotion.add_child(attentionBorder);
         attentionHost.add_child(attentionMotion);
-        new HighlightBlur({
+        const highlightBlur = new HighlightBlur({
             settings: highlightSettings,
-            targets: [glass, classicHover, classicFocus],
-        }).enable();
+            targets: [glass, classicHover, classicFocus, attentionMark],
+        });
+        highlightBlur.setTargetOverride(attentionMark, NO_ATTENTION_BLUR);
+        highlightBlur.enable();
         const layout = new St.Widget({
             layout_manager: new Clutter.BoxLayout({
                 orientation: Clutter.Orientation.VERTICAL,
@@ -408,6 +411,7 @@ export class TaskbarAppItemFactory {
             _taskbarHighlightTheme: null,
             _taskbarGlass: glass,
             _taskbarHighlightLayers: [glass, classicHover, classicFocus],
+            _taskbarHighlightBlur: highlightBlur,
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
             _taskbarAttentionMark: attentionMark,
@@ -472,6 +476,8 @@ export class TaskbarAppItemFactory {
         button.connect('notify::pressed', () => {
             this._syncClassicHighlight(item);
         });
+        for (const signal of ['key-focus-in', 'key-focus-out'])
+            button.connect(signal, () => this._syncClassicHighlight(item));
         button.connect('button-press-event', (_actor, event) =>
             dispatchItemButtonPress(event, {
                 modifierClick: actionKey => this._handleModifierClick(item, actionKey),

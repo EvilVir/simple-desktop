@@ -281,6 +281,19 @@ export function highlightPlaceIds(placeId) {
     return [placeId, ...HIGHLIGHT_STATES.map(state => highlightStatePlaceId(placeId, state))];
 }
 
+export const APP_HIGHLIGHT_ELEMENT_PLACES = Object.freeze([
+    'highlight', 'defaultPanelHighlight', 'folderPopupHighlight',
+].flatMap(highlightPlaceIds));
+
+function highlightEntries(id, entries) {
+    if (!APP_HIGHLIGHT_ELEMENT_PLACES.includes(id))
+        return entries;
+
+    // The element keys keep the original color order for elementSurface.
+    return [...entries, ...elementPlaceEntries(id).map(([key, field]) =>
+        [key, `element:${field}`])];
+}
+
 const HIGHLIGHT_STATE_TITLES = {
     highlight: [N_('Application Icon Hover Highlight'), N_('Application Icon Pressed Highlight')],
     defaultPanelHighlight: [N_('GNOME top panel application hover highlight'),
@@ -298,9 +311,12 @@ const HIGHLIGHT_STATE_TITLES = {
 // the prefix. While they have no style the state is drawn from the style of
 // the highlight.
 function highlightStatePlaces(placeId, prefix) {
-    return HIGHLIGHT_STATES.map((state, index) => place(highlightStatePlaceId(placeId, state),
-        HIGHLIGHT_STATE_TITLES[placeId][index], highlightStateEntries(prefix, state),
-        {inherits: PLACE_DEFAULT.STATE}));
+    return HIGHLIGHT_STATES.map((state, index) => {
+        const id = highlightStatePlaceId(placeId, state);
+        return place(id, HIGHLIGHT_STATE_TITLES[placeId][index],
+            highlightEntries(id, highlightStateEntries(prefix, state)),
+            {inherits: PLACE_DEFAULT.STATE});
+    });
 }
 
 export function popupPlaceId(scope) {
@@ -314,10 +330,11 @@ export const STYLE_PLACES = Object.freeze([
     place('dock', N_('Dock'), panelEntries('dock-')),
     place('dockTouched', N_('Dock while dynamic transparency is on'), panelEntries(`dock-${TOUCHED_PREFIX}`),
         {inherits: PLACE_DEFAULT.PANEL, fallback: 'dock'}),
-    place('highlight', N_('Application Icon Highlight'), iconHighlightEntries('')),
+    place('highlight', N_('Application Icon Highlight'),
+        highlightEntries('highlight', iconHighlightEntries(''))),
     ...highlightStatePlaces('highlight', 'highlight-'),
     place('defaultPanelHighlight', N_('GNOME top panel application highlight'),
-        iconHighlightEntries('default-panel-window-')),
+        highlightEntries('defaultPanelHighlight', iconHighlightEntries('default-panel-window-'))),
     ...highlightStatePlaces('defaultPanelHighlight', 'default-panel-window-highlight-'),
     place('appLabels', N_('Application Labels'), appLabelEntries('')),
     place('defaultPanelAppLabels', N_('GNOME top panel application labels'),
@@ -333,7 +350,8 @@ export const STYLE_PLACES = Object.freeze([
             inherits: SYSTEM_POPUP_SCOPES.includes(scope) ? PLACE_DEFAULT.SYSTEM : PLACE_DEFAULT.POPUPS,
         })),
     ...Object.entries(HIGHLIGHT_STYLE_SCOPES).flatMap(([scope, prefix]) => [
-        place(highlightPlaceId(scope), HIGHLIGHT_TITLES[scope], highlightScopeEntries(prefix),
+        place(highlightPlaceId(scope), HIGHLIGHT_TITLES[scope],
+            highlightEntries(highlightPlaceId(scope), highlightScopeEntries(prefix)),
             {inherits: PLACE_DEFAULT.HIGHLIGHT}),
         ...highlightStatePlaces(highlightPlaceId(scope), `${prefix}-`),
     ]),
@@ -445,6 +463,9 @@ export function placeHasDirection(place) {
 // a direction key gets the nearest of its two directions, with the colors
 // swapped for a gradient that runs from the bottom or the right.
 export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.blue, axis = false} = {}) {
+    if (field.startsWith('element:'))
+        return styleFieldValue(style, field.slice('element:'.length), fallback, {accent});
+
     if (!style || field === 'none')
         return fallback;
 
@@ -462,9 +483,9 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'hasBg':
         return hasBackground;
     case 'bgSource':
-        return background.source;
+        return swapped ? background.gradient.source : background.source;
     case 'gradientSource':
-        return background.gradient.source;
+        return swapped ? background.source : background.gradient.source;
     case 'angle':
         return background.gradient.angle;
     case 'midpoint':

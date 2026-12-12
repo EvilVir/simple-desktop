@@ -718,6 +718,7 @@ export class TaskbarAppFolderPopupController {
         if (surface.showAppNames) {
             const label = new St.Label({
                 style_class: 'simple-taskbar-app-folder-popup-label',
+                style: (item._taskbarAttentionTextCss ?? item._taskbarStateTextCss) || null,
                 text: app.get_name(),
                 x_align: grid
                     ? Clutter.ActorAlign.CENTER
@@ -727,6 +728,7 @@ export class TaskbarAppFolderPopupController {
             });
             label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             cell.add_child(label);
+            item._taskbarFolderLabel = label;
         }
 
         let pressed = false;
@@ -750,6 +752,10 @@ export class TaskbarAppFolderPopupController {
             });
             pressed = result === Clutter.EVENT_PROPAGATE &&
                 event.get_button() === Clutter.BUTTON_PRIMARY;
+            if (pressed) {
+                item._taskbarFolderCellPressed = true;
+                this._taskbarController.syncAppFolderMemberHighlight(item);
+            }
             return pressed ? Clutter.EVENT_STOP : result;
         });
         cell.connect('button-release-event', (_actor, event) => {
@@ -757,6 +763,8 @@ export class TaskbarAppFolderPopupController {
                 return Clutter.EVENT_PROPAGATE;
 
             pressed = false;
+            item._taskbarFolderCellPressed = false;
+            this._taskbarController.syncAppFolderMemberHighlight(item);
             if (cell.hover)
                 this._taskbarController.activateItem(item);
             return Clutter.EVENT_STOP;
@@ -769,6 +777,7 @@ export class TaskbarAppFolderPopupController {
         item._taskbarFocusHighlightHidden = !surface.highlight;
         this._taskbarController.syncAppFolderMemberHighlight(item);
         cell.connect('notify::hover', () => {
+            item._taskbarFolderCellPressed = pressed && cell.hover;
             item.hover = cell.hover;
             this._syncMemberHover(surface, cell, item);
         });
