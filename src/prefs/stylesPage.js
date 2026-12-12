@@ -287,8 +287,32 @@ function rowsOf(expander) {
     return {add: row => expander.add_row(row)};
 }
 
-// The controls of one style, unfolded in its row of the set page. Every
-// change is saved at once. `quietly` keeps the set page from rebuilding
+// Writing the library updates every style selector. Keep bursts of edits
+// local until the user pauses or an action needs the current values.
+function delayedSave(save, delay) {
+    let saveId = 0;
+    const queue = () => {
+        if (saveId)
+            GLib.source_remove(saveId);
+        saveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+            saveId = 0;
+            save();
+            return GLib.SOURCE_REMOVE;
+        });
+    };
+    const flush = () => {
+        if (!saveId)
+            return;
+
+        GLib.source_remove(saveId);
+        saveId = 0;
+        save();
+    };
+    return {queue, flush};
+}
+
+// The controls of one style, unfolded in its row of the set page.
+// `quietly` keeps the set page from rebuilding
 // under the controls while they save, and `expander` makes the unfolding
 // sections, which stay open across rebuilds.
 function addStyleEditor(styleRow, {settings, connectSettings, setRef, styleId, expander, quietly, onRenamed}) {
@@ -316,25 +340,10 @@ function addStyleEditor(styleRow, {settings, connectSettings, setRef, styleId, e
             onRenamed();
         }
     };
-    // Sliders move many times a second; the style is written once they stop.
-    let saveId = 0;
+    const {queue, flush} = delayedSave(save, 150);
     const queueSave = () => {
-        if (saveId)
-            GLib.source_remove(saveId);
-        saveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
-            saveId = 0;
-            save();
-            return GLib.SOURCE_REMOVE;
-        });
+        queue();
         reverts.sync();
-    };
-    const flush = () => {
-        if (!saveId)
-            return;
-
-        GLib.source_remove(saveId);
-        saveId = 0;
-        save();
     };
     const revert = reverts.add;
     const edit = part => change => {
@@ -582,13 +591,16 @@ class SetPage {
 
     _writeSet(change) {
         const library = readLibrary(this._settings);
-        const set = JSON.parse(JSON.stringify(librarySet(library, this._setRef)));
+        const current = librarySet(library, this._setRef);
+        if (!current)
+            return;
+
+        const set = JSON.parse(JSON.stringify(current));
         change(set);
         writeLibrary(this._settings, putSet(library, this._setRef, set));
     }
 
-    // Saves the style changes that wait for a slider to stop, so what comes
-    // next reads them.
+    // Include pending names and slider values in the next action.
     _flushEdits() {
         for (const editor of this._editors)
             editor.flush();
@@ -623,7 +635,7 @@ class SetPage {
             this._addGroup(this._nameGroup(set));
         this._addGroup(this._applyGroup());
         this._addGroup(this._saveGroup());
-        this._addGroup(this._manageGroup(set));
+        this._addGroup(this._manageGroup());
         if (set.order.length || !this._builtin)
             this._addGroup(this._stylesGroup(set));
         if (set.order.length) {
@@ -674,12 +686,18 @@ class SetPage {
     _nameGroup(set) {
         const group = new Adw.PreferencesGroup();
         const name = new Adw.EntryRow({title: _('Set Name'), text: set.name});
-        name.connect('changed', () => {
+        const editor = delayedSave(() => {
             this._quietly(() => this._writeSet(target => {
                 target.name = name.text.trim();
             }));
+        }, 400);
+        this._editors.push(editor);
+        name.connect('changed', () => {
             this.navigation.title = setName({name: name.text.trim()}, false);
+            editor.queue();
         });
+        name.connect('entry-activated', editor.flush);
+        name.connect('unmap', editor.flush);
         group.add(name);
         return group;
     }
@@ -705,7 +723,7 @@ class SetPage {
         return group;
     }
 
-    _manageGroup(set) {
+    _manageGroup() {
         const group = new Adw.PreferencesGroup();
         const manage = new Adw.ActionRow({title: _('Manage Set')});
         manage.add_suffix(iconButton('edit-copy-symbolic', _('Duplicate'), () => this._duplicate()));
@@ -717,7 +735,7 @@ class SetPage {
         }));
         if (!this._builtin) {
             manage.subtitle = _('Duplicate this set, export it to a file or delete it');
-            manage.add_suffix(iconButton('user-trash-symbolic', _('Delete'), () => this._delete(set)));
+            manage.add_suffix(iconButton('user-trash-symbolic', _('Delete'), () => this._delete()));
         } else if (this._setRef !== 'builtin:default') {
             manage.subtitle = _('Duplicate this set, export it to a file or restore its original styles and settings');
             manage.add_suffix(iconButton('edit-undo-symbolic', _('Restore Original'), () => {
@@ -800,9 +818,10 @@ class SetPage {
         openSetPage(this._window, this._settings, this._connectSettings, result.ref);
     }
 
-    _delete(set) {
+    _delete() {
+        this._flushEdits();
         confirm(this._window, {
-            heading: _('Delete “%s”?').replace('%s', setName(set, false)),
+            heading: _('Delete “%s”?').replace('%s', setName(this._set(), false)),
             body: _('Elements that use its styles get their default look.'),
             response: _('Delete'),
         }, () => {
@@ -1045,10 +1064,12 @@ function addSetsGroup(page, window, settings, connectSettings) {
                 notes.push(entry.changed ? _('Built-in, changed') : _('Built-in'));
             const inUse = entry.set.order.length > 0 && isSetInUse(entry.ref, entry.set, assignments);
             const row = new Adw.ActionRow({
-                title: setName(entry.set, entry.builtin),
+                use_markup: false,
                 subtitle: notes.join(' · '),
                 activatable: true,
             });
+            // The constructor can set the title before disabling markup.
+            row.title = setName(entry.set, entry.builtin);
             row.title_lines = 1;
             // The mark keeps its room on every row so the names line up.
             const mark = inUseIcon();
