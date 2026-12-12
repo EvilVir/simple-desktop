@@ -61,7 +61,7 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
             [start, end] = [end, start];
     }
     const border = get('hasBorder')
-        ? withAlpha(color(get('border')), 1 - get('borderTransparency') / 100)
+        ? withAlpha(sourceColor(get('borderSource'), get('border')), 1 - get('borderTransparency') / 100)
         : null;
     const translucent = custom && Math.min(start[3], end[3]) < 1;
     return {

@@ -10,6 +10,8 @@
 - `src/taskbar/taskbarAppFolderModel.js:enable` migrates legacy folder hover settings before subscribing to folder changes.
 - `src/popupMenuUtils.js:extentsRect` provides transformed bounds for preview controls and their volume popover.
 - `src/taskbar/taskbarCloneHighlight.js:TaskbarCloneHighlight._syncCopyStyle` fades the copies of a magnified or folder popup highlight with its own timeline. St restarts a transition on every new style, and the zoom changes the copy's corner radius each frame.
-- `src/taskbar/taskbarController.js:onMenuOpenStateChanged` leaves the hover animation running for folder popup members. `src/taskbar/taskbarAppFolderPopupController.js:_open` holds the folder icon's popup lock while a member's menu is open, so the popup stays under the menu.
+- `src/taskbar/taskbarController.js:onMenuOpenStateChanged` leaves the hover animation running for folder popup members. `src/taskbar/taskbarAppFolderPopupController.js:_open` holds the folder icon's popup lock while a member's menu is open, so the popup stays under the menu. A right click does not pin a hover-opened popup; `src/taskbar/taskbarAppFolderPopupController.js:syncHoverCloseAfterMenu` closes it after the menu when the pointer is away.
+- `src/taskbar/windowPreviewController.js:placeCloseButtonInHighlight` measures in the coordinates of the box body. Stage coordinates would include the scale of the open animation, and nothing places the button again when the animation ends.
+- `src/taskbar/taskbarWindowAttention.js:_syncHighlight` fills the mark from the background of the attention style (`src/shared/stylePlaces.js:ATTENTION_PLACE`, element fields) and colors glow, line, border and spark from its border, falling back to the running indicator color.
 
-Last verified: 2026-12-12
+Last verified: 2026-12-13

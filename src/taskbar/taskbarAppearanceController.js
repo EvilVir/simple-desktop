@@ -639,7 +639,7 @@ export class TaskbarAppearanceController {
         if (!elementStyleAssigned(settings, place))
             return null;
 
-        const dominant = ['bgSource', 'gradientSource'].some(field =>
+        const dominant = ['bgSource', 'gradientSource', 'borderSource'].some(field =>
             settings.get_string(elementStyleKey(place, field)) === 'dominant')
             ? this._dominantColor(item) : null;
         return elementSurface(settings, place, {dominant});

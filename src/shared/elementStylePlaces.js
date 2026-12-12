@@ -22,6 +22,7 @@ export const ELEMENT_STYLE_FIELDS = Object.freeze({
     midpoint: ['i', DEFAULT_GRADIENT_MIDPOINT],
     transparency: ['i', 0],
     hasBorder: ['b', false],
+    borderSource: ['s', 'theme'],
     border: ['s', 'rgb(255,255,255)'],
     borderTransparency: ['i', 0],
     borderWidth: ['i', 1],

@@ -3,6 +3,7 @@
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
@@ -134,11 +135,22 @@ function keepScrollBarRoomWhileScrolling(scrollView) {
 // preview, CLOSE_BUTTON_INSET pixels from its top and right edges.
 const CLOSE_BUTTON_INSET = 6;
 
+// The rectangle of an actor in the coordinates of one of its ancestors. The
+// scale of the box while it opens or closes is above that ancestor, so a
+// button placed during the animation still fits once it ends.
+function rectIn(actor, ancestor) {
+    const [width, height] = actor.get_size();
+    const [start, end] = [[0, 0], [width, height]].map(([x, y]) =>
+        actor.apply_relative_transform_to_point(ancestor, new Graphene.Point3D({x, y, z: 0})));
+    return {x1: start.x, y1: start.y, x2: end.x, y2: end.y};
+}
+
 function placeCloseButtonInHighlight(bin, preview) {
-    const previewRect = extentsRect(preview);
-    const layerRect = extentsRect(bin.get_parent());
-    const [width] = bin.get_transformed_size();
-    bin.translation_x = previewRect.x2 - CLOSE_BUTTON_INSET - width - layerRect.x1;
+    const layer = bin.get_parent();
+    const body = layer.get_parent();
+    const previewRect = rectIn(preview, body);
+    const layerRect = rectIn(layer, body);
+    bin.translation_x = previewRect.x2 - CLOSE_BUTTON_INSET - bin.width - layerRect.x1;
     bin.translation_y = previewRect.y1 + CLOSE_BUTTON_INSET - layerRect.y1;
 }
 
@@ -595,7 +607,7 @@ export class WindowPreviewController {
 
             closeButtonSyncId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
                 closeButtonSyncId = 0;
-                const view = extentsRect(scrollView);
+                const view = rectIn(scrollView, closeLayer.get_parent());
                 for (const sync of closeButtonSyncs)
                     sync(view);
                 return GLib.SOURCE_REMOVE;
@@ -1689,10 +1701,10 @@ export class WindowPreviewController {
                 const syncCloseButton = view => {
                     // A button that was never laid out has no size yet. Its
                     // first layout syncs it again.
-                    if (!Number.isFinite(closeButtonBin.get_transformed_size()[0]))
+                    if (!closeButtonBin.has_allocation())
                         return;
 
-                    const right = extentsRect(preview).x2;
+                    const right = rectIn(preview, closeLayer.get_parent()).x2;
                     closeButtonBin.visible = right > view.x1 + 1 && right < view.x2 + 1;
                     if (!closeButtonBin.visible)
                         return;

@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The settings of the glass sets, besides their styles: every carried key
-// whose value differs from its default, as a printed GVariant. Keys left out
-// return to their defaults when a set is applied.
+// The sets that come with the extension: Midnight Glass in the dark panel
+// theme and Midday Glass in the light one. Each is plain data, read through
+// normalizeSet() of styles.js like a set of the user.
+
+// Names are translated where they are shown.
+const N_ = text => text;
+
+// The settings the sets carry besides their styles: every carried key whose
+// value differs from its default, as a printed GVariant. Keys left out return
+// to their defaults when a set is applied.
 const GLASS_SETTINGS = Object.freeze({
     'animate-appicon-hover-animation-travel': "{'simple': 0.29999999999999999, 'ripple': 0.40000000000000002, 'magnify': 0.40000000000000002}",
     'animate-appicon-hover-animation-type': "'magnify'",
@@ -33,9 +40,9 @@ const GLASS_SETTINGS = Object.freeze({
     'application-click-animation': "'jump'",
     'classic-highlight-appicon-hover-opacity': '95',
     'classic-highlight-appicon-pressed-opacity': '140',
+    'clear-notifications-on-focus': 'true',
     'clock-style': "'gnome'",
     'dock-min-icon-size': '24',
-    'grid-alt-tab-enabled': 'false',
     'grid-alt-tab-isolate-monitors': 'true',
     'grid-alt-tab-isolate-workspaces': 'true',
     'grid-alt-tab-show-on-primary-monitor': 'true',
@@ -49,6 +56,7 @@ const GLASS_SETTINGS = Object.freeze({
     'hide-right-box-secondary-monitors': 'true',
     'hide-start-button-secondary-monitors': 'true',
     'hide-system-menu-secondary-monitors': 'true',
+    'highlight-transition-duration': '250',
     'icon-edge-padding': '8',
     'icon-spacing': '8',
     'isolate-monitors': 'true',
@@ -56,8 +64,6 @@ const GLASS_SETTINGS = Object.freeze({
     'match-icon-color': 'true',
     'middle-click-action': "'kill-process'",
     'notification-badge-custom-font-enabled': 'true',
-    'notification-badge-gradient-angle': '180',
-    'notification-badge-gradient-midpoint': '50',
     'notification-badge-gradient-color': "'rgb(122,0,16)'",
     'notification-badge-gradient-enabled': 'true',
     'notification-badge-size': '150',
@@ -78,12 +84,13 @@ const GLASS_SETTINGS = Object.freeze({
     'show-desktop-button-invisible': 'true',
     'show-desktop-button-width': '1',
     'show-desktop-peek': 'true',
-    'show-desktop-peek-delay': '150',
+    'show-desktop-peek-delay': '250',
     'show-pinned-app-separator': 'true',
     'show-progress-bars': 'true',
     'show-start-button-separator': 'true',
-    'start-button-follow-app-alignment': 'false',
     'taskbar-full-width-side-padding': '8',
+    'tray-overflow-menu-icon-size': '24',
+    'tray-overflow-menu-padding': '14',
     'window-attention-action': "'mark'",
     'window-attention-animate-highlight': 'false',
     'window-attention-animation-distance': '24',
@@ -96,153 +103,284 @@ const GLASS_SETTINGS = Object.freeze({
     'windows-start-menu-enabled': 'false',
 });
 
-// Names are translated where they are shown.
-const N_ = text => text;
+const STYLE_ORDER = ['panel', 'popup', 'highlight', 'hover', 'clear', 'attention'];
 
-// The sets that come with the extension. Each is plain data, read through
-// normalizeSet() of styles.js like a set of the user.
+const ELEMENTS = {
+    taskbar: 'panel',
+    dock: 'panel',
+    highlight: 'highlight',
+    defaultPanelHighlight: 'highlight',
+    previewHighlight: 'highlight',
+    startButtonHighlight: 'highlight',
+    trayHighlight: 'highlight',
+    folderPopupHighlight: 'highlight',
+    folderMenuHighlight: 'highlight',
+    folderPopupPopup: 'popup',
+    trayPopup: 'popup',
+    previewPopup: 'popup',
+    folderIcon: 'clear',
+    attention: 'attention',
+    popups: 'popup',
+    highlightHover: 'hover',
+    appLabels: 'clear',
+    startButtonHighlightHover: 'hover',
+    systemHighlight: 'highlight',
+    tooltipPopup: 'popup',
+    gridAltTabPopup: 'popup',
+    gridAltTabHighlight: 'highlight',
+    showDesktop: 'clear',
+    trayHighlightHover: 'hover',
+    trayHighlightPressed: 'hover',
+    systemHighlightHover: 'hover',
+    systemHighlightPressed: 'hover',
+    clockHighlight: 'highlight',
+    clockHighlightHover: 'hover',
+    clockHighlightPressed: 'hover',
+    folderPopupHighlightHover: 'hover',
+    folderPopupHighlightPressed: 'hover',
+};
 
-const WHITE = 'rgb(255,255,255)';
-const BLACK = 'rgb(0,0,0)';
+const MIDNIGHT = {
+    name: N_('Midnight Glass'),
+    styles: {
+        panel: {
+            name: N_('Panel'),
+            background: {
+                source: 'custom',
+                color: 'rgb(0,0,0)',
+                transparency: 25,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
+            text: {source: 'theme', color: 'rgb(192,97,203)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        popup: {
+            name: N_('Popup'),
+            background: {
+                source: 'custom',
+                color: 'rgb(0,0,0)',
+                transparency: 65,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        highlight: {
+            name: N_('Highlight'),
+            background: {
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                transparency: 90,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 95},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        hover: {
+            name: N_('Hovered Highlight'),
+            background: {
+                source: 'custom',
+                color: 'rgb(0,0,0)',
+                transparency: 85,
+                gradient: {enabled: false, source: 'custom', color: 'rgb(0,0,0)', angle: 180, midpoint: 50},
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        clear: {
+            name: N_('Clear'),
+            background: {
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                transparency: 100,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: false, radius: 30, mode: 'static'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        attention: {
+            name: N_('Attention'),
+            background: {
+                source: 'dominant',
+                color: 'rgb(255,255,255)',
+                transparency: 70,
+                gradient: {
+                    enabled: false,
+                    source: 'dominant',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency: 80},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+    },
+    order: STYLE_ORDER,
+    elements: ELEMENTS,
+    settings: GLASS_SETTINGS,
+};
 
-function background(source, color, transparency) {
-    return {source, color, transparency, gradient: {enabled: false}};
-}
-
-function border(color, transparency, width = 1) {
-    return {source: 'custom', color, width, transparency};
-}
-
-const THEME_BORDER = {source: 'theme', color: WHITE, width: 1, transparency: 0};
-const THEME_TEXT = {source: 'theme', color: WHITE, transparency: 0};
-const NO_BLUR = {enabled: false, radius: 30, mode: 'static'};
-const GLASS_BLUR = {enabled: true, radius: 30, mode: 'dynamic'};
-
-function style(name, fields) {
-    return {
-        name,
-        background: background('theme', BLACK, 0),
-        blur: NO_BLUR,
-        border: THEME_BORDER,
-        text: THEME_TEXT,
-        font: {},
-        ...fields,
-    };
-}
-
-function set(name, styles, elements, settings) {
-    return {name, styles, order: Object.keys(styles), elements, settings};
-}
-
-// The look of a fresh install, in the dark or the light panel theme. Only
-// the elements whose original look a style can hold use one.
-function defaultSet(name, theme) {
-    const dark = theme === 'dark';
-    const panel = style(N_('Panel'), {background: background('theme', BLACK, 20)});
-    const styles = {
-        panel,
-        // The Dock has a border in the dark theme.
-        dock: dark ? {...panel, name: N_('Dock'), border: border(WHITE, 80)} : panel,
-        highlight: style(N_('Highlight'), {
-            background: background('theme', BLACK, dark ? 90 : 91),
-            blur: {...NO_BLUR, radius: 12},
-        }),
-        plain: style(N_('Plain'), {}),
-    };
-    if (!dark)
-        delete styles.dock;
-    return set(name, styles, {
-        taskbar: 'panel',
-        dock: dark ? 'dock' : 'panel',
-        highlight: 'highlight',
-        defaultPanelHighlight: 'highlight',
-        appLabels: 'plain',
-        defaultPanelAppLabels: 'plain',
-        attention: 'plain',
-        showDesktop: 'plain',
-    }, {
-        'panel-theme-follow-system': 'false',
-        'panel-theme': `'${theme}'`,
-        'dock-panel-theme': `'${theme}'`,
-    });
-}
-
-// A glass set: blurred panels and popups, see-through highlights and clear
-// icon backgrounds. The system and clock menus keep the look of the system.
-function glassSet(name, {surface, text, theme}) {
-    const textStyle = text ? {source: 'custom', color: text, transparency: 0} : THEME_TEXT;
-    const styles = {
-        panel: style(N_('Panel'), {
-            background: background('custom', surface, 30),
-            blur: GLASS_BLUR,
-            text: textStyle,
-        }),
-        popup: style(N_('Popup'), {
-            background: background('custom', surface, 90),
-            blur: GLASS_BLUR,
-            border: border(WHITE, 85),
-            text: textStyle,
-        }),
-        highlight: style(N_('Highlight'), {
-            background: background('custom', WHITE, 90),
-            blur: GLASS_BLUR,
-            border: border(WHITE, 85),
-            text: textStyle,
-        }),
-        hover: style(N_('Hovered Highlight'), {
-            background: background('custom', WHITE, 85),
-            blur: GLASS_BLUR,
-            border: border(WHITE, 80),
-            text: textStyle,
-        }),
-        clear: style(N_('Clear'), {
-            background: background('custom', WHITE, 100),
-            border: border(WHITE, 100),
-        }),
-        ...text ? {text: style(N_('Text'), {text: textStyle})} : {},
-    };
-    const elements = {
-        taskbar: 'panel',
-        dock: 'panel',
-        highlight: 'highlight',
-        highlightHover: 'hover',
-        defaultPanelHighlight: 'highlight',
-        defaultPanelHighlightHover: 'hover',
-        previewHighlight: 'highlight',
-        gridAltTabHighlight: 'highlight',
-        startButtonHighlight: 'highlight',
-        startButtonHighlightHover: 'hover',
-        trayHighlight: 'highlight',
-        trayHighlightHover: 'hover',
-        folderPopupHighlight: 'highlight',
-        folderPopupHighlightHover: 'hover',
-        trayItemHover: 'hover',
-        trayItemPressed: 'hover',
-        trayItemOpenHover: 'hover',
-        trayItemOpenPressed: 'hover',
-        folderMenuHighlight: 'highlight',
-        folderMenuHighlightHover: 'hover',
-        folderPopupPopup: 'popup',
-        trayPopup: 'popup',
-        previewPopup: 'popup',
-        tooltipPopup: 'popup',
-        gridAltTabPopup: 'popup',
-        folderIcon: 'clear',
-    };
-    if (text) {
-        elements.appLabels = 'text';
-        elements.defaultPanelAppLabels = 'text';
-    }
-    return set(name, styles, elements, {
-        ...GLASS_SETTINGS,
-        'panel-theme': `'${theme}'`,
-        'dock-panel-theme': `'${theme}'`,
-    });
-}
+const MIDDAY = {
+    name: N_('Midday Glass'),
+    styles: {
+        panel: {
+            name: N_('Panel'),
+            background: {
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                transparency: 75,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
+            text: {source: 'custom', color: 'rgb(0,0,0)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        popup: {
+            name: N_('Popup'),
+            background: {
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                transparency: 65,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        highlight: {
+            name: N_('Highlight'),
+            background: {
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                transparency: 70,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 75},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        hover: {
+            name: N_('Hovered Highlight'),
+            background: {
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                transparency: 70,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 60},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        clear: {
+            name: N_('Clear'),
+            background: {
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                transparency: 100,
+                gradient: {
+                    enabled: false,
+                    source: 'custom',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: false, radius: 30, mode: 'static'},
+            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+        attention: {
+            name: N_('Attention'),
+            background: {
+                source: 'dominant',
+                color: 'rgb(97,53,131)',
+                transparency: 0,
+                gradient: {
+                    enabled: false,
+                    source: 'dominant',
+                    color: 'rgb(255,255,255)',
+                    angle: 180,
+                    midpoint: 50,
+                },
+            },
+            blur: {enabled: true, radius: 30, mode: 'dynamic'},
+            border: {source: 'theme', color: 'rgb(255,255,255)', width: 1, transparency: 80},
+            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+            font: {family: null, size: null, weight: null, italic: false},
+        },
+    },
+    order: STYLE_ORDER,
+    elements: ELEMENTS,
+    settings: {...GLASS_SETTINGS, 'panel-theme': "'light'"},
+};
 
 export const BUILTIN_SETS = Object.freeze({
-    defaultLight: defaultSet(N_('Default Light'), 'light'),
-    defaultDark: defaultSet(N_('Default Dark'), 'dark'),
-    midnight: glassSet(N_('Midnight Glass'), {surface: BLACK, text: null, theme: 'dark'}),
-    noon: glassSet(N_('Noon Glass'), {surface: WHITE, text: BLACK, theme: 'light'}),
+    midnight: MIDNIGHT,
+    midday: MIDDAY,
 });

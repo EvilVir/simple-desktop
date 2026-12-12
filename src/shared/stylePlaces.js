@@ -203,12 +203,15 @@ function appLabelEntries(prefix) {
     ];
 }
 
-// The mark of a window that asks for attention: its color and opacity.
+export const ATTENTION_PLACE = 'attention';
+
+// The mark of a window that asks for attention: its background fills the
+// mark and its border colors the extra effect. A mark with the background of
+// the theme is the highlight of the icon, at the opacity of the style.
 function attentionEntries() {
     return [
-        ['window-attention-highlight-custom-color', 'hasBg'],
-        ['window-attention-highlight-color', 'bg'],
         ['window-attention-highlight-opacity', 'opacity'],
+        ...elementPlaceEntries(ATTENTION_PLACE),
     ];
 }
 
@@ -345,7 +348,7 @@ export const STYLE_PLACES = Object.freeze([
     place('appLabels', N_('Application Labels'), appLabelEntries('')),
     place('defaultPanelAppLabels', N_('GNOME top panel application labels'),
         appLabelEntries('default-panel-window-')),
-    place('attention', N_('Window Attention'), attentionEntries()),
+    place(ATTENTION_PLACE, N_('Window Attention'), attentionEntries()),
     place('showDesktop', N_('Show Desktop Button'), showDesktopEntries()),
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
     place('folderPopupIcon', N_('Folder Popup Icons'), plainStyleEntries(FOLDER_POPUP_CELL_PREFIX)),
@@ -519,6 +522,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return 100 - background.transparency;
     case 'hasBorder':
         return hasBorder;
+    case 'borderSource':
+        return border.source;
     case 'border':
         return hasBorder ? sourceColor(border.source, border.color, accent) : fallback;
     case 'borderTransparency':

@@ -5,8 +5,6 @@ export const WINDOW_ATTENTION_SETTINGS = Object.freeze({
     action: 'window-attention-action',
     highlightEnabled: 'window-attention-highlight-enabled',
     highlightEffect: 'window-attention-highlight-effect',
-    highlightCustomColor: 'window-attention-highlight-custom-color',
-    highlightColor: 'window-attention-highlight-color',
     highlightOpacity: 'window-attention-highlight-opacity',
     animation: 'window-attention-animation',
     animateHighlight: 'window-attention-animate-highlight',

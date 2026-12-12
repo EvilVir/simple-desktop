@@ -330,9 +330,15 @@ export class TaskbarController {
                 onWindowClicked: window => this._onWindowClicked(window),
                 // The menu of a folder popup member keeps the folder icon as
                 // it is, since the popup and the menu are placed against it.
+                // Once it closes, a popup opened by hovering closes too while
+                // the pointer is away.
                 onMenuOpenStateChanged: (isOpen, item) => {
-                    if (isOpen && !item._taskbarAppFolderId)
-                        this._iconHoverAnimationController.dropAnimations();
+                    if (!item._taskbarAppFolderId) {
+                        if (isOpen)
+                            this._iconHoverAnimationController.dropAnimations();
+                    } else if (!isOpen) {
+                        this._appFolderPopupController?.syncHoverCloseAfterMenu();
+                    }
                 },
                 openNewWindow: app => this._openNewWindow(app),
                 openAppFolderPopupOnHover: (item, interactionItem) =>

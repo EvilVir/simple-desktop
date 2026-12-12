@@ -217,7 +217,7 @@ export class TaskbarAppFolderPopupController {
             // preview and while the menu is open.
             (x, y) => this.isPointerInPopupRegion(x, y) ||
                 this._getPreviewController().isPointerInMemberPreview() ||
-                surface.members.some(({item: member}) => member._taskbarButton._taskbarMenu?.isOpen),
+                this._memberMenuOpen(surface),
             surface.wrapper
         );
         this._taskbarController.syncAttention();
@@ -426,9 +426,7 @@ export class TaskbarAppFolderPopupController {
         const type = event.type();
         if (type === Clutter.EventType.KEY_PRESS &&
             event.get_key_symbol() === Clutter.KEY_Escape) {
-            if (surface.dragItem ||
-                surface.members.some(({item}) =>
-                    item._taskbarButton._taskbarMenu?.isOpen))
+            if (surface.dragItem || this._memberMenuOpen(surface))
                 return Clutter.EVENT_PROPAGATE;
 
             this.close();
@@ -456,6 +454,13 @@ export class TaskbarAppFolderPopupController {
         // The padding of the folder's slot is not clickable, so a press there
         // would only pin the popup without doing anything.
         if (target !== surface.sourceItem && this._targetIsInside(surface, target)) {
+            // A right click only opens the menu of a member. A popup opened
+            // by hovering stays while the menu is open and closes again once
+            // the pointer is away after it closes.
+            if (type === Clutter.EventType.BUTTON_PRESS &&
+                event.get_button() === Clutter.BUTTON_SECONDARY)
+                return Clutter.EVENT_PROPAGATE;
+
             // A press shows the user means to use the popup, so it stays.
             surface.pinOnToggle = surface.hoverOpened &&
                 !(surface.wrapper === target ||
@@ -505,22 +510,43 @@ export class TaskbarAppFolderPopupController {
         this._clearHoverClose(surface);
     }
 
+    _memberMenuOpen(surface) {
+        return surface.members.some(({item}) => item._taskbarButton._taskbarMenu?.isOpen);
+    }
+
+    // After the menu of a member closes, a popup opened by hovering closes
+    // shortly unless the pointer is back on the folder icon or the popup.
+    syncHoverCloseAfterMenu() {
+        const surface = this._surface;
+        if (!surface?.hoverOpened || this._memberMenuOpen(surface))
+            return;
+
+        const [x, y] = global.get_pointer();
+        if (this.isPointerInPopupRegion(x, y))
+            this._clearHoverClose(surface);
+        else
+            this._scheduleHoverClose(surface);
+    }
+
     // A popup opened by hovering closes shortly after the pointer has left
-    // the folder icon, the gap to the popup and the popup.
+    // the folder icon, the gap to the popup and the popup, but not while the
+    // menu of a member is open.
     _syncHoverClose(surface, event) {
         const [x, y] = event.get_coords();
-        const inside = surface.dragItem ||
+        const inside = surface.dragItem || this._memberMenuOpen(surface) ||
             (event.type() === Clutter.EventType.MOTION &&
                 (this.isPointerInPopupRegion(x, y) ||
                     this._targetIsInside(
                         surface,
                         global.stage.get_event_actor(event)
                     )));
-        if (inside) {
+        if (inside)
             this._clearHoverClose(surface);
-            return;
-        }
+        else
+            this._scheduleHoverClose(surface);
+    }
 
+    _scheduleHoverClose(surface) {
         if (surface.hoverCloseId)
             return;
 

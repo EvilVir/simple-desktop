@@ -11,7 +11,7 @@
 - `src/prefs/previewIcons.js:sampleIconColor` shares a weak cache across preview types. Theme or size changes replace the image used as its key.
 - `src/shared/styleKeyBackend.js:StyleKeyBackend._emit` snapshots subscribers by signal. `src/shared/styleKeyBackend.js:disconnectObject` removes subscriptions from both indexes.
 - `src/shared/styles.js:parseLibrary` normalizes style sets. `src/shared/stylePlaces.js:STYLE_PLACES` maps style fields to settings consumed by Shell and preferences.
-- `src/prefs/panelItemOptionRows.js:addPanelMenuOptionRows` shares folder and tray sliders. The same keys drive the reset button. `src/shared/builtinStyleSets.js:GLASS_SETTINGS` holds the built-in overrides.
+- `src/prefs/panelItemOptionRows.js:addPanelMenuOptionRows` shares folder and tray sliders. The same keys drive the reset button. `src/shared/builtinStyleSets.js:GLASS_SETTINGS` holds the built-in overrides. The only built-in sets are Midnight Glass and Midday Glass, copied from the user's saved sets; a reference to a removed built-in resolves to no style.
 - `src/prefs/stylesPage.js:SetPage._nameGroup` updates the title while typing and defers the library write for 400 ms. `tests/setName.js` covers focus, literal names, Enter, Back and window close.
 
-Last verified: 2026-12-12
+Last verified: 2026-12-13
