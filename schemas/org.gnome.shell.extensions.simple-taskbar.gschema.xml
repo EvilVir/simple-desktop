@@ -1315,6 +1315,11 @@
       <summary>Open and close animation of the window preview</summary>
       <description>Default keeps the animation GNOME gives menus.</description>
     </key>
+    <key name="highlight-transition-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>150</default>
+      <summary>Duration in milliseconds of the change between the states of a highlight with a style</summary>
+    </key>
     <key name="window-preview-animation-duration" type="i">
       <range min="0" max="1000"/>
       <default>150</default>

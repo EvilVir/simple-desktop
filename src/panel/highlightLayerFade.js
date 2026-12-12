@@ -3,9 +3,9 @@
 
 import Clutter from 'gi://Clutter';
 
-// As long as the look of a highlight with a style takes to fade into the look
-// of another state, see highlightFadeStyle().
-export const HIGHLIGHT_FADE_DURATION = 150;
+import {HIGHLIGHT_FADE_DURATION} from '../shared/highlightFadeDuration.js';
+
+export {HIGHLIGHT_FADE_DURATION};
 
 // Sets the opacity of a highlight layer, fading to it while the highlight
 // fades between its states.

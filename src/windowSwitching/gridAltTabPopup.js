@@ -30,6 +30,7 @@ import {
 } from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {
+    stateFadeCss,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
@@ -365,7 +366,7 @@ class GridAltTabCard extends St.Button {
             },
         });
         const cardStyle = surface ? thumbnailSurfaceCss(surface, fallback) : fallback;
-        this.set_style(textStyle + cardStyle || null);
+        this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + textStyle + cardStyle || null);
         this._title.set_style(surface ? surfaceTextCss(surface) || null : null);
     }
 

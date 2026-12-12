@@ -18,6 +18,7 @@ import {
     highlightStateKeys,
 } from './highlightStyleScopes.js';
 import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
+import {highlightFadeCss} from './highlightFadeDuration.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
 
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
@@ -232,7 +233,6 @@ function stateHighlight(settings, state, light, dominant) {
 // How long a highlight with a style takes to change into the look of
 // another state. Each look carries it, the one at rest too, so the change
 // to any of them fades. The look of the theme keeps its instant changes.
-const HIGHLIGHT_FADE_STYLE = 'transition-duration: 150ms; ';
 
 export function highlightFades(settings, theme = HIGHLIGHT_THEME.DARK, stateFadeDuration = 0) {
     return stateFadeDuration > 0 || Boolean(customHighlightSurface(settings, customColorsLight(theme))) ||
@@ -243,7 +243,7 @@ export function highlightFadeStyle(settings, theme = HIGHLIGHT_THEME.DARK, state
     if (stateFadeDuration > 0)
         return `transition-duration: ${stateFadeDuration}ms; `;
 
-    return highlightFades(settings, theme) ? HIGHLIGHT_FADE_STYLE : '';
+    return highlightFades(settings, theme) ? highlightFadeCss() : '';
 }
 
 function withFade(settings, {theme, stateFadeDuration}, look) {

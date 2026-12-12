@@ -69,6 +69,10 @@ import {connectPanelSizingSignals} from './src/panel/panelSettingsSignals.js';
 import {WindowsXpThemeController} from './src/panel/windowsXpThemeController.js';
 import {Windows10ThemeController} from './src/panel/windows10ThemeController.js';
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
+import {
+    HIGHLIGHT_FADE_DURATION_KEY,
+    setHighlightFadeDuration,
+} from './src/shared/highlightFadeDuration.js';
 
 export default class SimpleTaskbarExtension extends Extension {
     enable() {
@@ -78,6 +82,11 @@ export default class SimpleTaskbarExtension extends Extension {
         this._favorites = AppFavorites.getAppFavorites();
         this._settings = createRoutedSettings(this.getSettings(),
             this.getSettings(`${this.metadata['settings-schema']}.legacy`));
+        const syncFadeDuration = () =>
+            setHighlightFadeDuration(this._settings.get_int(HIGHLIGHT_FADE_DURATION_KEY));
+        syncFadeDuration();
+        this._fadeDurationId = this._settings.connect(`changed::${HIGHLIGHT_FADE_DURATION_KEY}`,
+            syncFadeDuration);
         restoreOverlayKey(this._settings);
         restoreInputSourceShortcut(this._settings);
         clearInterruptedProfileTransition(this._settings);
@@ -302,6 +311,7 @@ export default class SimpleTaskbarExtension extends Extension {
     }
 
     disable() {
+        this._settings.disconnect(this._fadeDurationId);
         if (this._rebuildId) {
             GLib.Source.remove(this._rebuildId);
             this._rebuildId = 0;

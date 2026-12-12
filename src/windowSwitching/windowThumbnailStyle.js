@@ -4,7 +4,14 @@
 import Clutter from 'gi://Clutter';
 
 import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 import {cssRgba, surfaceCss} from '../shared/surfaceStyle.js';
+
+// While any state of an item has a style, every change between its states
+// fades, also into and out of the states that keep the theme look.
+export function stateFadeCss(settings, placeIds) {
+    return placeIds.some(placeId => elementStyleAssigned(settings, placeId)) ? highlightFadeCss() : '';
+}
 
 export function thumbnailSurface(settings, places, window, {pressed, highlighted, getDominant}) {
     if (!pressed && highlighted)

@@ -40,7 +40,7 @@ import {
     splitStyleRef,
     styleRef,
 } from '../shared/styles.js';
-import {createSliderRow} from './sliderRow.js';
+import {addSliderRow, createSliderRow} from './sliderRow.js';
 import {ELEMENT_TREE, VISIBILITY_KEYS, inheritedStateLabel, treePlaces} from './styleElementTree.js';
 import {defaultStyleLabel, readLibrary, setName, styleName} from './styleSelectorRow.js';
 
@@ -1066,6 +1066,21 @@ function addSetsGroup(page, window, settings, connectSettings) {
     sync();
 }
 
+// How long a highlight with a style takes to change between its states.
+function addTransitionGroup(page, settings, connectSettings) {
+    const group = new Adw.PreferencesGroup({title: _('Transitions')});
+    addSliderRow(group, settings, {
+        key: 'highlight-transition-duration',
+        title: _('State change duration'),
+        subtitle: _('How long a styled highlight takes to fade between rest, hover, pressed and the other states'),
+        lower: 0,
+        upper: 1000,
+        step: 10,
+        unit: 'ms',
+    }, connectSettings);
+    page.add(group);
+}
+
 export function addStylesPage({window, settings, connectSettings}) {
     const page = new Adw.PreferencesPage({title: _('Styles')});
     const rootPage = new Adw.NavigationPage({title: page.title, child: page});
@@ -1089,5 +1104,6 @@ export function addStylesPage({window, settings, connectSettings}) {
         select: () => navigation.pop_to_page(rootPage),
     });
     addSetsGroup(page, window, settings, connectSettings);
+    addTransitionGroup(page, settings, connectSettings);
     return page;
 }

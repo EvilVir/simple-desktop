@@ -9,6 +9,7 @@ import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/element
 import {parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from './menuItemStyle.js';
+import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 
 const START_MENU_BUTTONS = ['startMenuNav', 'startMenuFooter', 'startMenuCategory'];
 const START_MENU_APPS = ['startMenuPinned', 'startMenuApp'];
@@ -167,7 +168,8 @@ export class StartMenuItemStyles {
                 dominant = parseColor(color);
         }
         const surface = elementSurface(this._settings, place, {dominant});
-        setItemStyle(item.surface, surface && itemSurfaceCss(surface));
+        const fade = stateFadeCss(this._settings, itemPlaces(item.prefix, item.appStates));
+        setItemStyle(item.surface, fade + (surface ? itemSurfaceCss(surface) : ''));
         const text = surface && surfaceTextCss(surface);
         for (const label of item.labels)
             setItemStyle(label, text);

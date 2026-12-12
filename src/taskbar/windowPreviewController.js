@@ -66,6 +66,7 @@ import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
+    stateFadeCss,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
@@ -1637,7 +1638,8 @@ export class WindowPreviewController {
                 // A blur-only edit does not emit a style change on the item.
                 itemBlur._queueSync();
             }
-            preview.set_style(itemStyle);
+            const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
+            preview.set_style(fade + (itemStyle ?? '') || null);
             previewButton.set_style(focusStyle);
             label.set_style(surface ? surfaceTextCss(surface) || null : null);
         };

@@ -7,7 +7,8 @@ import GLib from 'gi://GLib';
 import {panelButtonsFollowAppHighlightKey} from '../shared/panelModeSettings.js';
 import {cssRgba, surfaceCss} from '../shared/surfaceStyle.js';
 import {setHighlightLayerStyle} from '../shared/classicHighlightSettings.js';
-import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLayerFade.js';
+import {setHighlightLayerOpacity} from './highlightLayerFade.js';
+import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 
 export const PANEL_BUTTON_FOLLOW_KEYS = [
     'panel-buttons-follow-app-highlight',
@@ -28,7 +29,7 @@ export function pointerState(pressed, hovered) {
 }
 
 export function panelButtonFadeStyle(fade) {
-    return fade ? `transition-duration: ${HIGHLIGHT_FADE_DURATION}ms; ` : '';
+    return fade ? highlightFadeCss() : '';
 }
 
 // Keep state borders on a layer of their own so changing the border width
