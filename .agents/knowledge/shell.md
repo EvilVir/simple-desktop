@@ -1,0 +1,14 @@
+# Shell lifecycle
+
+- `git ls-files '*.js' | wc -l` counted 234 modules at 538ecb09. `wc -l $(git ls-files '*.js')` counted 55,189 lines.
+- `metadata.json:shell-version` targets 48 through 51. `extension.js:SimpleTaskbarExtension.enable` obtains Shell singletons, creates routed settings and wires integrations, panel controllers and keybindings.
+- `extension.js:SimpleTaskbarExtension._queueRebuild` coalesces mode changes into an idle disable/enable pair. Exercise rebuilds as well as manual toggles when testing teardown.
+- `src/panel/panelTaskbarCore.js:PanelTaskbarCore` supplies taskbar, Start button, overflow and window services to panel instances. `src/panel/primaryPanelController.js:PrimaryPanelController.destroy` restores the native panel.
+- `src/panel/panelManagerBase.js:PanelManagerBase._queueRebuild` schedules rebuilds for `src/dock/dockPanelManager.js:DockPanelManager._rebuild` and `src/secondaryPanel/secondaryPanelManager.js:SecondaryPanelManager._rebuild`. Extra bars share `src/panel/extensionPanelController.js:ExtensionPanelController`.
+- `src/panel/panelWindowDodgeController.js:PanelWindowDodgeController._sync` derives overlap and transparency from window events. `src/panel/panelAutoHideController.js:PanelAutoHideController.setDodgeState` updates reveal, input and struts.
+- `src/injectionManager.js:SafeInjectionManager.overrideMethod` wraps Shell methods. Check retained closures on allocation overrides in `src/integration/overviewIntegration.js:OverviewIntegration._adaptAllocation` and `src/panel/primaryPanelController.js:PrimaryPanelController._configureAdaptivePanelAllocation` after disable.
+- `src/integration/quickSettingsIntegrations.js:QuickSettingsIntegrations` owns mixer, power and XP icon controllers. `src/dock/dockPanelManager.js:DockPanelManager.enable` observes Blur My Shell, layout and work area changes.
+- `src/integration/windowEdgeController.js:WindowEdgeController._begin` limits move grabs to configured edges and disconnects on grab end.
+- `./package.sh` built in the workspace container. `gnome-shell --version` reported 51.1. The headless Wayland test completed 40 enable/disable cycles with no entries from `GetExtensionErrors`. Inspect Shell logs separately for warnings.
+
+Last verified: 2026-12-12

@@ -1,0 +1,9 @@
+# Applications and windows
+
+- `src/taskbar/taskbarController.js:TaskbarController.redisplay` reconciles entries and actors. `src/taskbar/taskbarController.js:TaskbarController.syncButtonStates` refreshes running and focused state per item.
+- `src/taskbar/taskbarWindowController.js:TaskbarWindowController.getInterestingWindows` filters skip-taskbar, workspace and monitor scope. `src/taskbar/taskbarItemWindows.js:windowsForTaskbarItem` distinguishes launchers, grouped apps and single windows.
+- `src/taskbar/windowPreviewController.js:WindowPreviewController.show` owns the thumbnail popup. `src/windowSwitching/gridAltTabController.js:GridAltTabController._showSwitcher` creates a separate popup with monitor-scoped windows.
+- `src/windowSwitching/switcherKeybindingRouter.js:SwitcherKeybindingRouter._handleBinding` routes system bindings to Super+Tab, grid or the Shell handler. `src/windowSwitching/gridAltTabController.js:GridAltTabController._enableBindings` also registers shortcuts from settings.
+- `src/overflow/applicationOverflowController.js:ApplicationOverflowController._sync` determines which applications fit. Tray indicators have separate ownership in `src/overflow/trayOverflowController.js:TrayOverflowController._stash` and `src/overflow/trayOverflowController.js:TrayOverflowController._releaseAll`.
+
+Last verified: 2026-12-12
