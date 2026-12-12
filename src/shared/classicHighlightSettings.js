@@ -266,12 +266,46 @@ function customHighlightOpaque(surface, scale) {
     return Math.min(surface.start[3], surface.end[3]) * scale >= 1;
 }
 
+const TRANSITION_DURATION = /transition-duration:[^;]*;?/g;
+
+// St.Side and St.GradientType.NONE, without St, which preferences cannot load.
+const SIDES = [0, 1, 2, 3];
+const NO_GRADIENT = 0;
+
+function nodeDrawsNothing(node) {
+    return node.get_background_color().alpha === 0 &&
+        node.get_background_gradient()[0] === NO_GRADIENT &&
+        !node.get_background_image() && !node.get_box_shadow() &&
+        node.get_outline_width() === 0 &&
+        SIDES.every(side => node.get_border_width(side) === 0 ||
+            node.get_border_color(side).alpha === 0);
+}
+
+// A layer shows nothing while it is hidden, transparent and not fading, or
+// settled on a look that draws nothing, such as the rest look of a clock
+// or of an application that is not running. The look is the one its last
+// style gave it: a hover pseudo-class set just before the new style already
+// switched the theme node to the stock hover look, which never showed.
+function layerShowsNothing(layer) {
+    if (!layer.mapped || (layer.opacity === 0 && !layer.get_transition('opacity')))
+        return true;
+
+    const settled = !layer._highlightStyleTime || GLib.get_monotonic_time() -
+        layer._highlightStyleTime >= layer.get_theme_node().get_transition_duration() * 1000;
+    return settled && Boolean(layer._highlightDrewNothing);
+}
+
 // Applies the inline style of a highlight layer. A layer that the custom
 // color fills opaquely is flagged, and HighlightBlur leaves it without a blur,
 // as an opaque popup gets none. Every style apply refreshes the flag, and a
 // new style re-syncs the blur through style-changed.
 export function setHighlightLayerStyle(layer, style, opaque = false) {
     layer._highlightOpaqueCustom = opaque;
+    // A state morphs from the look that was shown. A layer that showed
+    // nothing takes its new look at once, instead of St morphing it up from
+    // transparent while its blur already shows in full.
+    if (style && layer.get_stage() && layerShowsNothing(layer))
+        style = style.replace(TRANSITION_DURATION, '');
     // A copy made while the layer fades into this look, such as the one a
     // magnified icon draws, starts from the look before it.
     if (layer.get_stage() && (style ?? null) !== (layer.get_style() ?? null)) {
@@ -279,6 +313,8 @@ export function setHighlightLayerStyle(layer, style, opaque = false) {
         layer._highlightStyleTime = GLib.get_monotonic_time();
     }
     layer.set_style(style);
+    if (layer.get_stage())
+        layer._highlightDrewNothing = nodeDrawsNothing(layer.get_theme_node());
 }
 
 // Whether the custom highlight color draws a layer, which a tint replaces.

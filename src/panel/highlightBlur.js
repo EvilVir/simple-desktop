@@ -90,7 +90,6 @@ export class HighlightBlur {
         this._overrides = new Map();
         this._appliedOptions = new Map();
         this._syncLaterId = 0;
-        this._createLaterId = 0;
         this._waiting = new Set();
         this._afterUpdateId = 0;
     }
@@ -145,12 +144,9 @@ export class HighlightBlur {
         if (!this._surfaces)
             return;
 
-        for (const id of [this._syncLaterId, this._createLaterId]) {
-            if (id)
-                global.compositor.get_laters().remove(id);
-        }
+        if (this._syncLaterId)
+            global.compositor.get_laters().remove(this._syncLaterId);
         this._syncLaterId = 0;
-        this._createLaterId = 0;
         if (this._afterUpdateId) {
             global.stage.disconnect(this._afterUpdateId);
             this._afterUpdateId = 0;
@@ -183,10 +179,10 @@ export class HighlightBlur {
         );
     }
 
-    // A surface goes away in the frame its highlight does. One is created a
-    // frame later, once the layout of a new target has settled, because
-    // Clutter warns about actors added to a target that is still waiting for
-    // its allocation.
+    // A surface goes away in the frame its highlight does and comes in the
+    // first frame its target is allocated, so the blur shows with the fill.
+    // A target still waiting for its allocation is left for the next update,
+    // because Clutter warns about actors added to it before then.
     _enabled() {
         return highlightBlurEnabled(this._settings, this._keys) &&
             (!this._transparencyKey || this._settings.get_int(this._transparencyKey) > 0);
@@ -214,7 +210,6 @@ export class HighlightBlur {
             if (!options || (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target)))
                 this._destroySurface(target, surface);
         }
-        const pending = new Map();
         for (const [target, surface] of this._surfaces) {
             const options = this._visibleOptions(target, fallback, xpTheme);
             if (!options)
@@ -222,52 +217,14 @@ export class HighlightBlur {
 
             const applied = this._appliedOptions.get(target);
             if (!surface) {
-                pending.set(target, options);
+                if (target.has_allocation() && target.get_width())
+                    this._createSurface(target, options);
+                else
+                    this._waitForAllocation(target);
             } else if (applied.radius !== options.radius || applied.mode !== options.mode) {
                 surface.update(options);
                 this._appliedOptions.set(target, options);
             }
-        }
-        this._createClonedSurfaces(pending);
-        if (pending.size && !this._createLaterId) {
-            this._createLaterId = global.compositor.get_laters().add(
-                Meta.LaterType.IDLE,
-                () => {
-                    this._createLaterId = 0;
-                    this._createSurfaces();
-                    return GLib.SOURCE_REMOVE;
-                }
-            );
-        }
-    }
-
-    // The blur of an item shown through a clone follows the clone from the
-    // frame the clone appears in, so it is not left for a later.
-    _createClonedSurfaces(pending) {
-        for (const [target, options] of pending) {
-            if (findHighlightClone(target) &&
-                target.has_allocation() && target.get_width())
-                this._createSurface(target, options);
-        }
-    }
-
-    _createSurfaces() {
-        const fallback = this._defaultOptions();
-        const xpTheme = this._settings.get_boolean('windows-xp-theme-enabled');
-        for (const [target, surface] of this._surfaces) {
-            if (surface)
-                continue;
-
-            const options = this._visibleOptions(target, fallback, xpTheme);
-            if (!options)
-                continue;
-
-            if (!target.has_allocation() || !target.get_width()) {
-                this._waitForAllocation(target);
-                continue;
-            }
-
-            this._createSurface(target, options);
         }
     }
 
@@ -289,7 +246,7 @@ export class HighlightBlur {
 
     // A relayout that leaves the box of a target as it was reports no
     // allocation change, so the wait ends with the first update of the stage
-    // that finds the target allocated.
+    // that finds the target allocated with a width.
     _waitForAllocation(target) {
         this._waiting.add(target);
         if (this._afterUpdateId)
@@ -298,7 +255,7 @@ export class HighlightBlur {
         this._afterUpdateId = global.stage.connect('after-update', () => {
             const size = this._waiting.size;
             for (const waiting of this._waiting) {
-                if (waiting.has_allocation())
+                if (waiting.has_allocation() && waiting.get_width())
                     this._waiting.delete(waiting);
             }
             if (this._waiting.size === size)
