@@ -27,6 +27,10 @@ export function pointerState(pressed, hovered) {
     return pressed ? 'Pressed' : hovered ? 'Hover' : 'Rest';
 }
 
+export function panelButtonFadeStyle(fade) {
+    return fade ? `transition-duration: ${HIGHLIGHT_FADE_DURATION}ms; ` : '';
+}
+
 // Keep state borders on a layer of their own so changing the border width
 // cannot resize a button or alter the opacity of an inherited background.
 export function syncButtonStateLayer(layer, blur, surface, radiusStyle, {fade, scale = 1}) {
@@ -36,8 +40,8 @@ export function syncButtonStateLayer(layer, blur, surface, radiusStyle, {fade, s
             ? `border: ${surface.borderWidth * scale}px solid ${cssRgba(surface.border)}; `
             : '';
         blur?.setTargetOverride(layer, surface.blur);
-        setHighlightLayerStyle(layer, radiusStyle + fill + border +
-            (fade ? `transition-duration: ${HIGHLIGHT_FADE_DURATION}ms;` : ''), surface.custom && !surface.translucent);
+        setHighlightLayerStyle(layer, radiusStyle + fill + border + panelButtonFadeStyle(fade),
+            surface.custom && !surface.translucent);
         setHighlightLayerOpacity(layer, 255, fade);
     } else {
         setHighlightLayerOpacity(layer, 0, fade);

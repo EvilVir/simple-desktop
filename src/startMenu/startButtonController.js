@@ -24,6 +24,7 @@ import {HighlightBlur} from '../panel/highlightBlur.js';
 import {
     PANEL_BUTTON_FOLLOW_KEYS,
     PanelButtonPointerTracker,
+    panelButtonFadeStyle,
     panelButtonsFollowAppHighlight,
     pointerState,
     syncButtonStateLayer,
@@ -821,18 +822,14 @@ export class StartButtonController {
         const hovered = this.actor.hover ||
             this.actor.has_style_pseudo_class('hover') ||
             this.actor.has_style_pseudo_class('focus');
-        const surface = this._elementSurface(hovered);
-        const fade = highlightFades(highlightSettings, theme);
-        const elementFade = !windowsXpTheme &&
-            (fade || this._elementLayer.opacity > 0 || Boolean(surface?.custom || surface?.border));
+        const elementFade = this._hasElementStyles && panelButtonsFollowAppHighlight(this._settings);
+        const surface = this._elementSurface(hovered, elementFade);
+        const fade = elementFade || highlightFades(highlightSettings, theme);
+        const fadeStyle = panelButtonFadeStyle(elementFade);
         syncButtonStateLayer(this._elementLayer, this._highlightBlur, surface,
-            `border-radius: ${radius}px;`, {fade: elementFade, scale: this._highlightRenderScale});
-        if (surface?.custom) {
-            setHighlightLayerOpacity(this._hover, 0, false);
-            setHighlightLayerOpacity(this._classicHover, 0, false);
-            return;
-        }
+            `border-radius: ${radius}px;`, {fade, scale: this._highlightRenderScale});
 
+        const showLegacy = !surface?.custom;
         const borderOverride = surface?.border ? 'border-color: transparent;' : '';
         const classicHighlight = customClassicHighlight(
             highlightSettings,
@@ -842,7 +839,7 @@ export class StartButtonController {
         );
         setHighlightLayerStyle(
             this._classicHover,
-            `${classicHighlight.style}border-radius: ${radius}px;${borderOverride}`,
+            `${classicHighlight.style}border-radius: ${radius}px;${borderOverride}${fadeStyle}`,
             classicHighlight.opaque
         );
         setStylePseudoClass(this._classicHover, 'active', pressed);
@@ -862,24 +859,22 @@ export class StartButtonController {
         setHighlightLayerStyle(
             this._hover,
             `border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;` +
-            (glassHighlight?.style ?? '') + borderOverride,
+            (glassHighlight?.style ?? '') + borderOverride + fadeStyle,
             glassHighlight?.opaque
         );
         const custom = customHighlightShown(highlightSettings, null, theme);
         const activeOpacity = highlightLayerOpacity(highlightSettings, opacityKey,
             custom || (classic ? classicHighlight : glassHighlight).exact);
-        setHighlightLayerOpacity(this._hover, hovered || pressed
-            ? hoverEnabled ? activeOpacity : 0
-            : 255, fade);
+        const active = showLegacy && hoverEnabled && (hovered || pressed);
+        const idleGlassOpacity = !elementFade && !hovered && !pressed ? 255 : 0;
+        setHighlightLayerOpacity(this._hover, active ? activeOpacity : idleGlassOpacity, fade);
         if (windowsXpTheme)
             return;
 
-        const active = hoverEnabled && (hovered || pressed);
         setHighlightLayerOpacity(this._classicHover, active && classic ? activeOpacity : 0, fade);
     }
 
-    _elementSurface(hovered) {
-        const enabled = this._hasElementStyles && panelButtonsFollowAppHighlight(this._settings);
+    _elementSurface(hovered, enabled) {
         const open = this.actor.checked || this._menuController?.contextMenu?.isOpen;
         const openHovered = this._pointerTracker?.watchOpenHover(this.actor, enabled && open);
         if (!enabled)
