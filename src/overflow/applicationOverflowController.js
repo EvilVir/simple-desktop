@@ -1026,7 +1026,6 @@ export class ApplicationOverflowController {
         this._menu.actor.queue_relayout();
     }
 
-
     _syncPanelPosition() {
         const vertical = panelIsVertical(this._settings);
         this.actor.orientation = vertical

@@ -35,7 +35,6 @@ async function readStream(stream, limit, cancellable) {
     let length = 0;
     try {
         for (;;) {
-            // eslint-disable-next-line no-await-in-loop
             const bytes = await new Promise((resolve, reject) => {
                 stream.read_bytes_async(READ_CHUNK, GLib.PRIORITY_DEFAULT, cancellable, (source, result) => {
                     try {

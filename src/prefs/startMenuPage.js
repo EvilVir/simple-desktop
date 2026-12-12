@@ -224,7 +224,6 @@ function addStartButtonRows({window, settings, connectSettings, page, topCard, e
     return followAppAlignmentSwitch;
 }
 
-
 function addStartMenuOptionRows({settings, connectSettings, card, followAppAlignmentSwitch, needsElevenReason, anyMenuEnabled, onMenuChanged}) {
     const openToRow = createBooleanChoiceRow(settings, {
         key: 'start-menu-open-all-apps',
@@ -427,7 +426,6 @@ export function addStartMenuPage({
     page: startMenuPage,
     section,
     settings,
-    themedSettings = null,
     connectSettings,
     extensionPath,
     panelPositions,

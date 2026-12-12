@@ -149,10 +149,10 @@ export class TaskbarAppFolderPopupController {
             y: anchor.y,
             width: anchor.width,
             height: anchor.height,
-        }, true, fromHover);
+        }, true);
     }
 
-    _open(item, anchorRect, animate, fromHover = false) {
+    _open(item, anchorRect, animate) {
         if (this._taskbarController.isDragging)
             return;
 

@@ -1,6 +1,7 @@
 # Shell lifecycle
 
 - `git ls-files '*.js' | wc -l` counted 348 modules at 9b97c697. `wc -l $(git ls-files '*.js')` counted 89,566 lines.
+- `git ls-files '*.js' | grep -v ^tests/ | wc -l` counted 343 shipped modules after cleanup. `CYCLES=40 bash tests/run.sh` verified that all 80 tracked panel and overview objects were collected.
 - `metadata.json:shell-version` targets 48 through 51. `extension.js:SimpleTaskbarExtension.enable` obtains Shell singletons, creates routed settings and wires integrations, panel controllers and keybindings.
 - `extension.js:SimpleTaskbarExtension._queueRebuild` coalesces mode changes into an idle disable/enable pair. Exercise rebuilds as well as manual toggles when testing teardown.
 - `src/panel/panelTaskbarCore.js:PanelTaskbarCore` supplies taskbar, Start button, overflow and window services to panel instances. `src/panel/primaryPanelController.js:PrimaryPanelController.destroy` restores the native panel.

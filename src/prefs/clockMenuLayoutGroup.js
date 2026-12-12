@@ -24,12 +24,6 @@ import {swapItemOrderNeighbour} from '../shared/panelItemOrder.js';
 const ORDER_KEY = 'clock-menu-order';
 const HIDDEN_KEY = 'clock-menu-hidden';
 
-export const CLOCK_MENU_LAYOUT_KEYS = Object.freeze([
-    ORDER_KEY,
-    HIDDEN_KEY,
-    'clock-menu-notifications-position',
-]);
-
 export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
     const hiddenItems = () => new Set(settings.get_strv(HIDDEN_KEY));
     const setHidden = (id, hide) => {

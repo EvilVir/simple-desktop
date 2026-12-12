@@ -150,8 +150,6 @@ for (const [dark, light] of [...DARK_TO_LIGHT]) {
 
 const LIGHT_TO_DARK = new Map([...DARK_TO_LIGHT].map(([dark, light]) => [light, dark]));
 
-export const THEMED_DARK_TO_LIGHT = Object.freeze(Object.fromEntries(DARK_TO_LIGHT));
-
 export const THEMED_VALUES_MIGRATED_KEY = 'themed-values-migrated';
 
 // Saved profiles carry this marker once they hold light values of their own.

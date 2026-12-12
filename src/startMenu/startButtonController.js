@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {highlightCss} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -10,6 +9,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {highlightCss} from '../shared/gradientPaint.js';
 import {StartMenuKeybindings} from './startMenuKeybindings.js';
 import {StartButtonMenuController} from './startButtonMenuController.js';
 import {WindowsXpStartButton} from './windowsXpStartButton.js';

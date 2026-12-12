@@ -39,13 +39,12 @@ import {addStyleBanner, setUnavailableReason} from './availabilityNotices.js';
 import {
     addClockOptionRows,
     addFocusedAppOptionRows,
+    addPanelMenuOptionRows,
     addShowDesktopOptionRows,
     addStartButtonOptionRows,
 } from './panelItemOptionRows.js';
 import {addPanelItemsPreview} from './panelItemsPreview.js';
-import {addFolderMenuOptionRows} from './folderMenuOptionRows.js';
 import {addSystemMenuOptionRows} from './systemMenuOptionRows.js';
-import {addTrayOverflowOptionRows} from './trayOverflowOptionRows.js';
 import {
     addAutoSpinRow,
     createPanelOrderRow,
@@ -325,14 +324,14 @@ export function addPanelItemsPage({
             visibleKey: 'folder-menu-enabled',
             ...moduleLabels['folder-menu'],
             choices: initialPositions,
-            addOptions: rows => addFolderMenuOptionRows(rows, optionSettings, connectSettings),
+            addOptions: rows => addPanelMenuOptionRows(rows, optionSettings, connectSettings, 'folderMenu'),
         }],
         ['tray-overflow', {
             key: 'tray-overflow-position',
             visibleKey: 'tray-overflow-enabled',
             ...moduleLabels['tray-overflow'],
             choices: initialPositions,
-            addOptions: rows => addTrayOverflowOptionRows(rows, optionSettings, connectSettings),
+            addOptions: rows => addPanelMenuOptionRows(rows, optionSettings, connectSettings, 'tray'),
         }],
         ['system-menu', {
             key: 'system-menu-position',

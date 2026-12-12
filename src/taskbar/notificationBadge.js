@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Cairo from 'cairo';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
+import Cairo from 'cairo';
 
 // Just under half a pixel, so an offset of exactly half a pixel is kept.
 const HALF_PIXEL = 0.499;

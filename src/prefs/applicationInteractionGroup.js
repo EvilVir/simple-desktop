@@ -248,7 +248,6 @@ export function addApplicationInteractionGroup({
     animationsPage,
     groups,
     settings,
-    themedSettings,
     connectSettings,
     previewTheme,
 }) {

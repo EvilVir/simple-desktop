@@ -13,7 +13,7 @@ import {START_BUTTON_LOCATION_KEY, clockStyleKey, dynamicTaskbarEnabled, startBu
 import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.js';
 import {startButtonPlaced, startButtonPositionChoosable} from '../shared/startButtonLocation.js';
 import {formatClockPattern} from '../shared/clockFormat.js';
-import {popupPlaceId, highlightPlaceId} from '../shared/stylePlaces.js';
+import {popupPlaceId, highlightPlaceId, highlightPlaceIds} from '../shared/stylePlaces.js';
 import {setElementStyle} from '../shared/styles.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
@@ -260,6 +260,51 @@ export function addItemOptionsResetRow(rows, settings, keys, stylePlaces) {
             setElementStyle(base, place, null);
     });
     rows.add(row);
+}
+
+export function addPanelMenuOptionRows(rows, settings, connectSettings, place) {
+    const tray = place === 'tray';
+    const prefix = tray ? 'tray-overflow-menu' : 'folder-menu';
+    const popup = popupPlaceId(place);
+    const highlight = highlightPlaceId(place);
+    const keys = [];
+    const appearanceGroup = addItemOptionsSection(rows, {
+        title: _('Menu Appearance'),
+        description: tray
+            ? _('Background, border and blur of the tray icon arrow menu')
+            : _('Background, border and blur of the folder menu'),
+    });
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, popup);
+    const addSize = (name, title, subtitle, lower, upper) => {
+        const key = `${prefix}-${name}`;
+        keys.push(key);
+        addSliderRow(appearanceGroup, settings, {
+            key,
+            title,
+            subtitle,
+            lower,
+            upper,
+            unit: 'px',
+            format: value => value === lower ? _('Default') : `${value} px`,
+        }, connectSettings);
+    };
+    if (tray)
+        addSize('icon-size', _('Icon Size'), _('Size of the icons in the menu'), 0, 64);
+    addSize('padding', _('Padding'), tray
+        ? _('Space between the edge of the menu and the icons')
+        : _('Space between the edge of the menu and its items'), -1, 40);
+    addSize('spacing', _('Spacing'), tray
+        ? _('Space between the icons')
+        : _('Space between the items'), -1, tray ? 48 : 24);
+
+    const highlightGroup = addItemOptionsSection(rows, {
+        title: _('Highlight'),
+        description: tray
+            ? _('Hover and focus highlight of the tray icon arrow')
+            : _('Hover and focus highlight of the Folder Menu button'),
+    });
+    addHighlightStyleRows(highlightGroup, settings, connectSettings, highlight);
+    addItemOptionsResetRow(rows, settings, keys, [popup, ...highlightPlaceIds(highlight)]);
 }
 
 // The calendar menu styles, the clock highlight styles and the calendar menu

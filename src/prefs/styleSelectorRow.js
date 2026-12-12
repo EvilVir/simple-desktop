@@ -92,7 +92,6 @@ function styleMenu(library, action, elementId) {
     return menu;
 }
 
-
 const LABEL_MAX_CHARS = 32;
 // A row that picks the style of an element, from a menu of the sets and
 // their styles. Styles are made and changed on the Styles page.

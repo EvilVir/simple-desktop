@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -13,15 +12,8 @@ import {BoxPointer, PopupAnimation} from 'resource:///org/gnome/shell/ui/boxpoin
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
-function extentsRect(actor) {
-    const bounds = actor.get_transformed_extents();
-    return {
-        x1: bounds.get_x(),
-        y1: bounds.get_y(),
-        x2: bounds.get_x() + bounds.get_width(),
-        y2: bounds.get_y() + bounds.get_height(),
-    };
-}
+import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
+import {extentsRect} from '../popupMenuUtils.js';
 
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const LEAVE_DELAY = 220;

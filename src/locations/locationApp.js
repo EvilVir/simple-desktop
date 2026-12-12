@@ -339,14 +339,14 @@ export const LocationApp = GObject.registerClass({
             }
         } finally {
             operation.close();
-            if (this._actionCancellable !== cancellable) {
+            if (this._actionCancellable === cancellable) {
+                this._currentAction = null;
+                cancellable.cancel();
+                this._actionCancellable = null;
+                this._syncFromVolume();
+            } else {
                 success = false;
-                return;
             }
-            this._currentAction = null;
-            cancellable.cancel();
-            this._actionCancellable = null;
-            this._syncFromVolume();
         }
         return success;
     }

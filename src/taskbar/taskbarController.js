@@ -9,9 +9,6 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {
-    migrateAppFolderPopupHoverAnimation,
-} from '../shared/appFolderPopupSettings.js';
 import {panelApplicationsEnabled} from '../shared/panelApplicationVisibility.js';
 import {taskbarAppLabelsVisible} from '../shared/panelSizing.js';
 import {
@@ -707,7 +704,6 @@ export class TaskbarController {
     }
 
     enable() {
-        migrateAppFolderPopupHoverAnimation(this._settings);
         this._appFolderModel.enable();
         this._appFolderModel.connectObject(
             'changed',
@@ -1821,8 +1817,6 @@ export class TaskbarController {
         return this._dragController.acceptItemDrop(item, source);
     }
 
-
-
     _queueRedisplay() {
         if (this._startupSettling && !Main.layoutManager._startingUp) {
             this._scheduleStartupSettle();
@@ -2062,7 +2056,6 @@ export class TaskbarController {
         );
     }
 
-
     _createAppButton(
         app,
         window = null,
@@ -2146,7 +2139,6 @@ export class TaskbarController {
         this._itemInteractionController.destroyButton(button);
     }
 
-
     _trackApp(app) {
         if (this._appSignals.has(app))
             return;
@@ -2171,7 +2163,6 @@ export class TaskbarController {
         });
         this._appSignals.set(app, id);
     }
-
 
     _untrackApp(app) {
         const id = this._appSignals.get(app);

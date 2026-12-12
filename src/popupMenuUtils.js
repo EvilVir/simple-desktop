@@ -37,6 +37,16 @@ export function openPopupMenu(menu, animate = true) {
     return menu.open(popupAnimation(animate));
 }
 
+export function extentsRect(actor) {
+    const bounds = actor.get_transformed_extents();
+    return {
+        x1: bounds.get_x(),
+        y1: bounds.get_y(),
+        x2: bounds.get_x() + bounds.get_width(),
+        y2: bounds.get_y() + bounds.get_height(),
+    };
+}
+
 export function restingStagePosition(actor) {
     let [x, y] = actor.get_transformed_position();
     for (let ancestor = actor; ancestor.get_parent() !== Main.layoutManager.uiGroup; ancestor = ancestor.get_parent()) {

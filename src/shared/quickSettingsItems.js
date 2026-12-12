@@ -71,13 +71,6 @@ export const QUICK_SETTINGS_INDICATORS = Object.freeze([
     {id: 'system', indicator: '_system', canHide: false},
 ].map(item => Object.freeze(item)));
 
-export const QUICK_SETTINGS_SYSTEM_BUTTONS = Object.freeze([
-    'screenshot',
-    'settings',
-    'lock',
-    'shutdown',
-]);
-
 export const DEFAULT_QUICK_SETTINGS_ITEM_ORDER = Object.freeze(
     QUICK_SETTINGS_ITEMS.map(item => item.id)
 );

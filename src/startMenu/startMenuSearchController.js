@@ -117,19 +117,19 @@ export class StartMenuSearchController {
                     `Start menu search provider ${group.provider.id} failed: ${error}`
                 );
             }
-        } finally {
-            if (!this._isCurrent(cancellable, generation))
-                return;
-
-            group.complete = true;
-            const complete = groups.every(item => item.complete);
-            const visibleGroups = groups.filter(item =>
-                item.complete && item.results.length > 0
-            );
-            onUpdate(visibleGroups, complete);
-            if (complete && this._cancellable === cancellable)
-                this._cancellable = null;
         }
+
+        if (!this._isCurrent(cancellable, generation))
+            return;
+
+        group.complete = true;
+        const complete = groups.every(item => item.complete);
+        const visibleGroups = groups.filter(item =>
+            item.complete && item.results.length > 0
+        );
+        onUpdate(visibleGroups, complete);
+        if (complete && this._cancellable === cancellable)
+            this._cancellable = null;
     }
 
     _getProviders() {

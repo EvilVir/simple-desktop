@@ -6,6 +6,8 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {roundedRectangle} from './runningIndicator.js';
+
 const BORDER_WIDTH = 2;
 const SPARK_RADIUS = 5;
 // The trail is as long as the stretch the spark covers in this part of a lap.
@@ -15,17 +17,6 @@ const FADE_DURATION = 350;
 // How much of the color the core of the spark keeps on a dark theme, the rest
 // being white. On a light theme, where white does not shine, it keeps all.
 const SPARK_CORE_COLOR = 0.3;
-
-function roundedRectangle(cr, x, y, width, height, radius) {
-    const right = x + width;
-    const bottom = y + height;
-    cr.newSubPath();
-    cr.arc(right - radius, y + radius, radius, -Math.PI / 2, 0);
-    cr.arc(right - radius, bottom - radius, radius, 0, Math.PI / 2);
-    cr.arc(x + radius, bottom - radius, radius, Math.PI / 2, Math.PI);
-    cr.arc(x + radius, y + radius, radius, Math.PI, 3 * Math.PI / 2);
-    cr.closePath();
-}
 
 // The pieces of a rounded rectangle run clockwise from the middle of its top
 // edge, each with its length and the point at a fraction of it.

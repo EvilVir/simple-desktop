@@ -44,7 +44,6 @@ function addApplicationIconControls({
     groups,
     lockGroup,
     settings,
-    themedSettings,
     connectSettings,
     panelPositions,
     positionKey = 'panel-position',
@@ -405,7 +404,6 @@ function addApplicationSections({
         groups,
         lockGroup,
         settings,
-        themedSettings,
         connectSettings,
         panelPositions,
         positionKey,
@@ -416,7 +414,6 @@ function addApplicationSections({
         animationsPage: pages.animations,
         groups,
         settings,
-        themedSettings,
         connectSettings,
         previewTheme,
     });

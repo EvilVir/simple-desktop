@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 
+import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
 import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 import {cssRgba, needsGradientPaint} from '../shared/surfaceStyle.js';

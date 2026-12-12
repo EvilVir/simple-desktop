@@ -9,4 +9,6 @@
 - `src/startMenu/startMenuController.js:StartMenuController.open` positions the popup on demand. Restore its original source before destroying the Shell key controller.
 - `src/startMenu/startMenuController.js:_connectMenuSignals` cancels searches when Shell dismisses a popup directly.
 
+- `src/locations/locationApp.js:_runVolumeAction` returns false for superseded actions and leaves the replacement alone. `tests/shell.sh` checks this and late provider completion after destruction.
+
 Last verified: 2026-12-12

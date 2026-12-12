@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
+import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {panelButtonsFollowAppHighlightKey} from '../shared/panelModeSettings.js';
 import {cssRgba} from '../shared/surfaceStyle.js';
 import {setHighlightLayerStyle} from '../shared/classicHighlightSettings.js';

@@ -32,7 +32,7 @@ function setColor(cr, color, scale = 1) {
     );
 }
 
-function roundedRectangle(cr, x, y, width, height, radius) {
+export function roundedRectangle(cr, x, y, width, height, radius) {
     const right = x + width;
     const bottom = y + height;
     cr.newSubPath();

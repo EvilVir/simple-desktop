@@ -4,7 +4,7 @@
 import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
-import {STYLE_ELEMENT_IDS} from './styleElements.js';
+import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {
     DEFAULT_GRADIENT_ANGLE,
@@ -233,7 +233,7 @@ export function normalizeSet(raw) {
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];
     const elements = {};
     for (const [elementId, id] of Object.entries(object(raw.elements))) {
-        if (STYLE_ELEMENT_IDS.includes(elementId) && id in styles)
+        if (STYLE_PLACE_IDS.includes(elementId) && id in styles)
             elements[elementId] = id;
     }
     return {
@@ -407,7 +407,7 @@ export function restoreSet(library, ref) {
 export function parseAssignments(library, unpacked) {
     const assignments = {};
     for (const [elementId, ref] of Object.entries(object(unpacked))) {
-        if (STYLE_ELEMENT_IDS.includes(elementId) && libraryStyle(library, ref))
+        if (STYLE_PLACE_IDS.includes(elementId) && libraryStyle(library, ref))
             assignments[elementId] = ref;
     }
     return assignments;
@@ -488,7 +488,7 @@ export function applySet(settings, setRef, set) {
 // Whether the elements use exactly the styles of the set.
 export function isSetInUse(setRef, set, assignments) {
     const expected = setAssignments(setRef, set);
-    return STYLE_ELEMENT_IDS.every(id => (expected[id] ?? null) === (assignments[id] ?? null));
+    return STYLE_PLACE_IDS.every(id => (expected[id] ?? null) === (assignments[id] ?? null));
 }
 
 // A set as a file.
