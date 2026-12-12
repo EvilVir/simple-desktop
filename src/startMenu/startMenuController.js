@@ -781,6 +781,8 @@ export class StartMenuController {
         this._powerController.close();
         this._footerController.destroy();
         this._footerController = null;
+        // PopupMenu installed its key controller on the original button.
+        this._menu.sourceActor = this._sourceActor;
         this._menu.destroy();
         this._menu = null;
         if (this._spotlight) {
@@ -1314,7 +1316,6 @@ export class StartMenuController {
         this._resolveThemeNodes(this._menu.actor);
         this._menu.actor.get_preferred_size();
         this._root.get_preferred_size();
-        this._syncPositionSource();
     }
 
     _resolveThemeNodes(actor) {

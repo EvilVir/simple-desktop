@@ -10,5 +10,6 @@
 - `src/integration/quickSettingsIntegrations.js:QuickSettingsIntegrations` owns mixer, power and XP icon controllers. `src/dock/dockPanelManager.js:DockPanelManager.enable` observes Blur My Shell, layout and work area changes.
 - `src/integration/windowEdgeController.js:WindowEdgeController._begin` limits move grabs to configured edges and disconnects on grab end.
 - `./package.sh` built in the workspace container. `gnome-shell --version` reported 51.1. The headless Wayland test completed 40 enable/disable cycles with no entries from `GetExtensionErrors`. Inspect Shell logs separately for warnings.
+- `src/injectionManager.js:dispatchOverride` isolates the native wrapper from the factory closure. `tests/shell.sh:toggle` checks weak references across rebuild and disable.
 
 Last verified: 2026-12-12

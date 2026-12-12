@@ -6,5 +6,6 @@
 - `src/startMenu/startMenuSearchView.js:StartMenuSearchView.displayResults` rebuilds the visible groups. Check both direct popup dismissal and `src/startMenu/startMenuController.js:StartMenuController.close` for cancellation.
 - `src/locations/locationsController.js:LocationsController.getEntries` combines minimized windows, folders, volumes and Trash. `src/locations/locationsController.js:LocationsController._processVolumeEvents` handles queued mount notifications via their associated volume.
 - `src/locations/locationApp.js:LocationApp.destroy` tears down app-like location resources.
+- `src/startMenu/startMenuController.js:StartMenuController.open` positions the popup on demand. Restore its original source before destroying the Shell key controller.
 
 Last verified: 2026-12-12

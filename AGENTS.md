@@ -5,7 +5,8 @@ Version lives in `metadata.json:version-name`.
 
 ## Commands
 - Build in a writable copy in the workspace container with `./package.sh`. This compiles schemas and translations and packs the extension.
-- Check schemas with `glib-compile-schemas --strict --dry-run schemas`. No dedicated test suite, linter or formatter is configured.
+- Check schemas with `glib-compile-schemas --strict --dry-run schemas`. No linter or formatter is configured.
+- Run `bash tests/run.sh` in the writable container copy with the dev-containers helper mounted at `/s/gnome-session.sh`. Set `CYCLES=40` for the longer lifecycle test.
 - Run in a private headless GNOME container. Install the package under `$HOME/.local/share/gnome-shell/extensions/simple-taskbar@sultech` before Shell starts. Check activation, disable and extension errors over the private session bus. Keep `dev.sh` off the host.
 
 ## Layout
