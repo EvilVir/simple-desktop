@@ -251,3 +251,8 @@ check 'const grid = ext._gridAltTabController;
     return (JSON.stringify(actual) === "[[false,false],[true,false],[false,true],[false,false]]") || actual;'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check typing, saving and leaving the Set Name entry"
+shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
+LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+    LD_LIBRARY_PATH="$shell_lib" gjs -m tests/setName.js

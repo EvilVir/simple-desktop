@@ -12,5 +12,6 @@
 - `src/shared/styleKeyBackend.js:StyleKeyBackend._emit` snapshots subscribers by signal. `src/shared/styleKeyBackend.js:disconnectObject` removes subscriptions from both indexes.
 - `src/shared/styles.js:parseLibrary` normalizes style sets. `src/shared/stylePlaces.js:STYLE_PLACES` maps style fields to settings consumed by Shell and preferences.
 - `src/prefs/panelItemOptionRows.js:addPanelMenuOptionRows` shares folder and tray sliders. The same keys drive the reset button. `src/shared/builtinStyleSets.js:GLASS_SETTINGS` holds the built-in overrides.
+- `src/prefs/stylesPage.js:SetPage._nameGroup` updates the title while typing and defers the library write for 400 ms. `tests/setName.js` covers focus, literal names, Enter, Back and window close.
 
 Last verified: 2026-12-12
