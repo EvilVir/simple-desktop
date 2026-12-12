@@ -6,7 +6,6 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {addIcon} from './panelShapeRows.js';
 import {addComboRow, createSwitchRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function addApplicationLabelRows(settings, connectSettings, {fontRows, widthRows, forceLabels}) {
     const addDetails = (row, description, iconName) => {
@@ -18,12 +17,6 @@ export function addApplicationLabelRows(settings, connectSettings, {fontRows, wi
         hideLabels.tooltip_text = _('Hide window titles beside application icons');
         fontRows.add(addIcon(hideLabels, 'view-conceal-symbolic'));
     }
-
-    const stylePlace = settings.isDefaultPanelWindows ? 'defaultPanelAppLabels' : 'appLabels';
-    const labelStyleRow = addStyleSelectorRow(fontRows, settings, connectSettings, stylePlace, {
-        title: _('Label Style'),
-        subtitle: _('Font and text color of the labels, made on the Styles page'),
-    });
 
     const fontSize = addSliderRow(fontRows, settings, {
         key: 'group-apps-label-font-size',
@@ -64,7 +57,7 @@ export function addApplicationLabelRows(settings, connectSettings, {fontRows, wi
     if (!forceLabels) {
         const sync = () => {
             const visible = !settings.get_boolean('hide-app-labels');
-            for (const row of [labelStyleRow, fontSize, fontWeight, maxWidth, fixedWidth])
+            for (const row of [fontSize, fontWeight, maxWidth, fixedWidth])
                 row.visible = visible;
         };
         connectSettings(settings, 'changed::hide-app-labels', sync);
