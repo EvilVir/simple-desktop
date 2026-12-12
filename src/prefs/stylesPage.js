@@ -43,6 +43,7 @@ import {
 import {createSliderRow} from './sliderRow.js';
 import {ELEMENT_TREE, VISIBILITY_KEYS, inheritedStateLabel, treePlaces} from './styleElementTree.js';
 import {defaultStyleLabel, readLibrary, setName, styleName} from './styleSelectorRow.js';
+import {createStyleSetPreview} from './styleSetPreview.js';
 
 const N_ = text => text;
 
@@ -533,6 +534,7 @@ class SetPage {
         this._connectSettings = connectSettings;
         this._setRef = setRef;
         this._page = new Adw.PreferencesPage();
+        this._page.add(createStyleSetPreview(settings, setRef));
         this._groups = [];
         this._editors = [];
         // The unfolding rows that are open, kept across rebuilds.
