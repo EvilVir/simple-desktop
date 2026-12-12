@@ -38,6 +38,7 @@ export class StyleKeyBackend {
         this._settings = null;
         this._values = new Map();
         this._handlers = new Map();
+        this._bySignal = new Map();
         this._nextHandlerId = 1;
         this._sourceIds = [];
         this._interface = null;
@@ -102,6 +103,7 @@ export class StyleKeyBackend {
         this._interfaceId = 0;
         this._interface = null;
         this._handlers.clear();
+        this._bySignal.clear();
     }
 
     has(key) {
@@ -151,10 +153,11 @@ export class StyleKeyBackend {
     }
 
     _emit(signal, key) {
-        for (const handler of [...this._handlers.values()]) {
-            if (handler.signal !== signal)
-                continue;
+        const handlers = this._bySignal.get(signal);
+        if (!handlers)
+            return;
 
+        for (const handler of [...handlers]) {
             try {
                 handler.callback(this, key);
             } catch (error) {
@@ -247,12 +250,24 @@ export class StyleKeyBackend {
 
     connect(signal, callback) {
         const id = this._nextHandlerId++;
-        this._handlers.set(id, {signal, callback, owner: null});
+        const handler = {signal, callback, owner: null};
+        this._handlers.set(id, handler);
+        if (!this._bySignal.has(signal))
+            this._bySignal.set(signal, new Set());
+        this._bySignal.get(signal).add(handler);
         return id;
     }
 
     disconnect(id) {
+        const handler = this._handlers.get(id);
+        if (!handler)
+            return;
+
         this._handlers.delete(id);
+        const handlers = this._bySignal.get(handler.signal);
+        handlers.delete(handler);
+        if (!handlers.size)
+            this._bySignal.delete(handler.signal);
     }
 
     connectObject(...args) {
@@ -269,7 +284,7 @@ export class StyleKeyBackend {
     disconnectObject(owner) {
         for (const [id, handler] of this._handlers) {
             if (handler.owner === owner)
-                this._handlers.delete(id);
+                this.disconnect(id);
         }
     }
 }

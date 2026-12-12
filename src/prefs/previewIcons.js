@@ -157,10 +157,19 @@ export function paintPreviewIcon(cr, image, {x, y, size}) {
     cr.restore();
 }
 
-export function sampleIconColor({node, size}) {
+// Lookup returns a new image when the icon theme, scale or size changes.
+const iconColors = new WeakMap();
+
+export function sampleIconColor(image) {
+    if (iconColors.has(image))
+        return iconColors.get(image);
+
+    const {node, size} = image;
     const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, size, size);
     const cr = new Cairo.Context(surface);
     node.draw(cr);
     cr.$dispose();
-    return iconDominantColor(Gdk.pixbuf_get_from_surface(surface, 0, 0, size, size));
+    const color = iconDominantColor(Gdk.pixbuf_get_from_surface(surface, 0, 0, size, size));
+    iconColors.set(image, color);
+    return color;
 }

@@ -182,13 +182,16 @@ export const TaskbarAppFolderApp = GObject.registerClass({
             return this._apps;
 
         const recent = global.display.get_tab_list(Meta.TabList.NORMAL, null);
+        const positions = new Map(recent.map((window, index) => [window, index]));
         const rank = app => {
             const windows = this._getInterestingWindows(app);
             if (windows.length === 0)
                 return -1;
 
-            const indexes = windows.map(window => recent.indexOf(window)).filter(index => index >= 0);
-            return indexes.length > 0 ? Math.min(...indexes) : recent.length;
+            let first = recent.length;
+            for (const window of windows)
+                first = Math.min(first, positions.get(window) ?? recent.length);
+            return first;
         };
         const ranked = this._apps.map(app => ({app, rank: rank(app)}));
         const running = ranked.filter(entry => entry.rank >= 0).sort((a, b) => a.rank - b.rank);

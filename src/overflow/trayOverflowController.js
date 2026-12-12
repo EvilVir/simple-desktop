@@ -86,6 +86,7 @@ export class TrayOverflowController {
         this._alignBeforeUpdateId = 0;
         this._menuRaiseIndicator = null;
         this._stashed = new Map();
+        this._pendingHides = new Map();
         this._pressedItem = null;
         this._inputFilterId = 0;
     }
@@ -560,6 +561,11 @@ export class TrayOverflowController {
                 // otherwise escape into enable() and skip the controllers
                 // built after this one.
                 try {
+                    if (container.visible && !this._pendingHides.has(container)) {
+                        const id = container.connect('destroy', () =>
+                            this._pendingHides.delete(container));
+                        this._pendingHides.set(container, id);
+                    }
                     container.hide();
                 } catch (error) {
                     logError(error, 'Unable to hide tray indicator');
@@ -568,6 +574,25 @@ export class TrayOverflowController {
             }
         }
         this._queueRescan();
+    }
+
+    _forgetPendingHide(container) {
+        const id = this._pendingHides.get(container);
+        if (id) {
+            this._pendingHides.delete(container);
+            container.disconnect(id);
+        }
+    }
+
+    _restorePendingHides() {
+        for (const container of this._pendingHides.keys()) {
+            this._forgetPendingHide(container);
+            try {
+                container.show();
+            } catch (error) {
+                logError(error, 'Unable to restore tray indicator');
+            }
+        }
     }
 
     _hidePanelTrayIndicators() {
@@ -821,6 +846,7 @@ export class TrayOverflowController {
             }
         }
 
+        this._restorePendingHides();
         for (const role of [...this._stashed.keys()]) {
             if (!Main.panel.statusArea[role])
                 this._release(role);
@@ -856,6 +882,7 @@ export class TrayOverflowController {
         entry.origin = this._recordOrigin(parent, container);
         parent.remove_child(container);
         entry.cell.child = container;
+        this._forgetPendingHide(container);
         container.show();
         this._queueRelayout();
     }
@@ -877,6 +904,7 @@ export class TrayOverflowController {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._forgetPendingHide(container);
         container.show();
         const entry = {
             indicator,
@@ -1044,6 +1072,7 @@ export class TrayOverflowController {
     }
 
     _releaseAll() {
+        this._restorePendingHides();
         for (const role of [...this._stashed.keys()].reverse())
             this._release(role);
     }

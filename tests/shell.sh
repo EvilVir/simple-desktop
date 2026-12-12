@@ -1,0 +1,223 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+
+check() {
+    local result
+    result=$(shell_eval "(() => {
+        const ext = Main.extensionManager.lookup('$UUID').stateObj;
+        $1
+    })()") || { echo "$result" >&2; exit 1; }
+    echo "$result"
+    [[ $result == "(true, 'true')" ]] || { echo "Failed: $1" >&2; exit 1; }
+}
+
+toggle() {
+    local result
+    result=$(extension_call "$UUID" "$1")
+    [[ $result == '(true,)' ]] || { echo "$result" >&2; exit 1; }
+    for ((attempt=0; attempt<50; attempt++)); do
+        if [[ $(extension_call "$UUID" GetExtensionInfo) == *"'state': <$2.0>"* ]]; then
+            return
+        fi
+        sleep 0.1
+    done
+    extension_call "$UUID" GetExtensionErrors >&2
+    exit 1
+}
+
+shell_stats() {
+    local file
+    for file in /proc/[0-9]*/comm; do
+        if [[ $(cat "$file") == gnome-shell ]]; then
+            awk '/^(VmRSS|Threads):/' "${file%/*}/status"
+            local descriptors=("${file%/*}"/fd/*)
+            echo "File descriptors: ${#descriptors[@]}"
+            return
+        fi
+    done
+}
+
+sleep 2
+shell_stats
+echo "Check allocation owners after disable"
+for ((i=0; i<${CYCLES:-3}; i++)); do
+    toggle EnableExtension 1
+    check 'const refs = global.testOwners ??= [];
+        refs.push(new WeakRef(ext._primaryPanelController), new WeakRef(ext._overviewIntegration));
+        return true;'
+    if ((i == 0)); then
+        check 'ext._queueRebuild(); return true;'
+        sleep 0.4
+        check 'return !!ext._primaryPanelController &&
+            ext._primaryPanelController !== global.testOwners[0].deref();'
+    fi
+    toggle DisableExtension 2
+done
+sleep 0.5
+for pass in 1 2 3; do
+    shell_eval '(imports.system.gc(), true)'
+done
+check 'const retained = global.testOwners.filter(ref => ref.deref()).length;
+    delete global.testOwners;
+    return retained === 0 || "Retained owners: " + retained;'
+shell_stats
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check style subscriptions and disconnection"
+toggle EnableExtension 1
+check 'const backend = ext._settings._styleKeys;
+    const owner = {};
+    let count = 0;
+    const changed = () => count++;
+    const id = backend.connect("changed::test", changed);
+    backend.connectObject("changed::test", changed, "changed::other", changed, owner);
+    backend._emit("changed::test", "test");
+    if (count !== 2)
+        return false;
+    backend.disconnectObject(owner);
+    backend._emit("changed::other", "other");
+    backend._emit("changed::test", "test");
+    backend.disconnect(id);
+    backend._emit("changed::test", "test");
+    return count === 3;'
+
+echo "Check popup dismissal and pending tray hides"
+sleep 0.5
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    global.testQueries = 0;
+    menu._searchController._getProviders = () => [{
+        getInitialResultSet() { global.testQueries++; return []; },
+        filterResults: ids => ids,
+    }];
+    menu.open();
+    menu._searchView.entry.set_text("test");
+    const pending = menu.isOpen && menu._searchController._searchTimeoutId;
+    menu._menu.close({animate: false});
+    return !!pending && !menu.isOpen;'
+sleep 0.35
+check 'const role = "appindicator-test";
+    const tray = ext._trayOverflowController;
+    const container = new imports.gi.St.Widget({visible: true});
+    Main.panel.statusArea[role] = {container};
+    tray._onPanelChildAdded(container);
+    const hidden = !container.visible;
+    ext._settings.set_boolean("tray-overflow-enabled", false);
+    const restored = container.visible;
+    delete Main.panel.statusArea[role];
+    container.destroy();
+    const calls = global.testQueries;
+    delete global.testQueries;
+    return (hidden && restored && calls === 0) || {hidden, restored, calls};'
+check 'const spotlight = ext._core.startButtonController._menuController.ensureSpotlightController();
+    spotlight.open();
+    const opened = spotlight.isOpen;
+    spotlight.close(false);
+    return opened && !spotlight.isOpen;'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check tray teardown before the rescan"
+toggle EnableExtension 1
+check 'ext._settings.set_boolean("tray-overflow-enabled", true);
+    for (const [name, visible] of [["visible", true], ["hidden", false], ["gone", true]]) {
+        const container = new imports.gi.St.Widget({visible});
+        Main.panel.statusArea["appindicator-" + name] = {container};
+        ext._trayOverflowController._onPanelChildAdded(container);
+        if (name === "gone") {
+            container.destroy();
+            delete Main.panel.statusArea["appindicator-gone"];
+        }
+    }
+    ext._trayOverflowController._releaseAll();
+    let ok = true;
+    for (const name of ["visible", "hidden"]) {
+        const {container} = Main.panel.statusArea["appindicator-" + name];
+        ok &&= container.visible === (name === "visible");
+        delete Main.panel.statusArea["appindicator-" + name];
+        container.destroy();
+    }
+    return ok;'
+toggle DisableExtension 2
+
+echo "Check per-app window scans and pressure barrier lifetime"
+toggle EnableExtension 1
+check 'Main.overview.hide();
+    ext._settings.set_boolean("hot-edge-overview-enabled", false);
+    ext._settings.set_boolean("panel-autohide-enabled", true);
+    ext._settings.set_string("panel-autohide-reveal-mode", "pressure");
+    return true;'
+sleep 2
+check 'const auto = ext._primaryPanelController._autoHideController;
+    const original = auto._edgePressureBarrier;
+    auto._syncPressureBarrier();
+    const reused = !!original && original === auto._edgePressureBarrier;
+    ext._settings.set_int("panel-autohide-pressure-threshold", 111);
+    const changed = !!auto._edgePressureBarrier && original !== auto._edgePressureBarrier;
+
+    const taskbar = Object.create(ext._core.taskbarController);
+    let reads = 0;
+    const windows = Array.from({length: 100}, () => ({
+        get skip_taskbar() { reads++; return false; },
+        get_title: () => "test",
+    }));
+    const app = {get_windows: () => windows};
+    taskbar._appButtons = windows.map(window => ({
+        _taskbarApp: app,
+        _taskbarWindow: window,
+        _taskbarButton: {remove_style_pseudo_class() {}},
+        _taskbarStateKey: "false|true|true|1|false|test|",
+        set_style_class_name() {},
+    }));
+    taskbar.syncButtonStates();
+    const first = reads;
+    taskbar.syncButtonStates();
+    return (reused && changed && first === 100 && reads === 200) ||
+        {reused, changed, first, reads};'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check command deadlines with inherited pipes"
+result=$(shell_eval '(async () => {
+    const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
+    const {runCommand} = await import("file://" + path + "/src/integration/systemMenuCommands.js");
+    const {GLib, Gio} = imports.gi;
+    const cancellable = new Gio.Cancellable();
+    const start = GLib.get_monotonic_time();
+    const timed = await runCommand(["sh", "-c", "sleep 2 &"], {timeout: 100, stdout: true, cancellable});
+    const elapsed = GLib.get_monotonic_time() - start;
+    const normal = await runCommand(["printf", "ok"], {timeout: 1000, stdout: true, cancellable});
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+        cancellable.cancel();
+        return GLib.SOURCE_REMOVE;
+    });
+    const stopped = await runCommand(["sleep", "2"], {timeout: 1000, cancellable});
+    return (!timed.ok && timed.status === -1 && elapsed < 1500000 &&
+        normal.ok && normal.stdout === "ok" && !stopped.ok && !stopped.message) ||
+        {timed, elapsed, normal, stopped};
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+echo "Check system and custom Grid Alt-Tab shortcuts"
+toggle EnableExtension 1
+check 'const grid = ext._gridAltTabController;
+    const none = imports.gi.Meta.KeyBindingAction.NONE;
+    const wm = new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.wm.keybindings"});
+    const settings = ext._settings;
+    const registered = () => [grid._forwardAction !== none, grid._backwardAction !== none];
+    const system = registered();
+    settings.set_strv("grid-alt-tab-hotkey", ["<Alt>Tab", "<Control><Alt>F9"]);
+    const mixed = registered();
+    const saved = settings.get_strv("grid-alt-tab-hotkey");
+    if (saved.length !== 2 || saved[0] !== "<Alt>Tab")
+        return "Filtering changed the saved shortcuts";
+    settings.reset("grid-alt-tab-hotkey");
+    wm.set_strv("switch-applications-backward", []);
+    const fallback = registered();
+    wm.reset("switch-applications-backward");
+    const restored = registered();
+    const actual = [system, mixed, fallback, restored];
+    return (JSON.stringify(actual) === "[[false,false],[true,false],[false,true],[false,false]]") || actual;'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]

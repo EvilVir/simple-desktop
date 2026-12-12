@@ -311,9 +311,9 @@ export class TaskbarWindowAttentionController {
             this.syncItem(item);
     }
 
-    syncItem(item) {
+    syncItem(item, windows = null) {
         const marked = this._attentionModel.hasMarks()
-            ? this._attentionModel.markedWindows(this._windowsForItem(item))
+            ? this._attentionModel.markedWindows(windows ?? this._windowsForItem(item))
             : [];
         if (marked.length === 0) {
             this._clear(item);

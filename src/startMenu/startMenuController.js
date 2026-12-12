@@ -403,6 +403,7 @@ export class StartMenuController {
                     this._updateSize();
                     this._popupBlur.sync(this._popupBlurParams);
                 } else {
+                    this._searchController.cancel();
                     this._tooltipController.hide(true);
                     this._contextMenuController.close();
                     this._powerController.close();
@@ -477,7 +478,6 @@ export class StartMenuController {
 
     close(animate = true) {
         this._sourcePress.clear();
-        this._searchController.cancel();
         this._contextMenuController.close();
         this._powerController.close();
         closePopupMenu(this._menu, animate);

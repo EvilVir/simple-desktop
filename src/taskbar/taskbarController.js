@@ -1423,9 +1423,6 @@ export class TaskbarController {
         const applicationEntries = entries.filter(entry =>
             !entry.app._simpleTaskbarLocation
         );
-        const locationEntries = entries.filter(entry =>
-            entry.app._simpleTaskbarLocation
-        );
         const animateIndicators = this._shownInitially &&
             !this._startupSettling && !labelWidthChanged;
         const animateMembershipChanges = animateIndicators &&
@@ -1452,7 +1449,7 @@ export class TaskbarController {
 
         this._removeUnwantedItems(wantedKeys, animateMembershipChanges, newlyUnpinnedAppIds);
 
-        this._syncEntryItems(entries, applicationEntries, locationEntries, {
+        this._syncEntryItems(entries, applicationEntries, {
             animateMembershipChanges,
             newlyPinnedAppIds,
             externalDropAppId,
@@ -1515,11 +1512,14 @@ export class TaskbarController {
         }
     }
 
-    _syncEntryItems(entries, applicationEntries, locationEntries, {
+    _syncEntryItems(entries, applicationEntries, {
         animateMembershipChanges,
         newlyPinnedAppIds,
         externalDropAppId,
     }) {
+        const windowsByApp = new Map();
+        let locationIndex = 0;
+        let applicationIndex = 0;
         for (let index = 0; index < entries.length; index++) {
             const {
                 key,
@@ -1531,9 +1531,7 @@ export class TaskbarController {
             } = entries[index];
             const isLocation = app._simpleTaskbarLocation;
             const targetActor = isLocation ? this._locationActor : this.actor;
-            const targetIndex = isLocation
-                ? locationEntries.indexOf(entries[index])
-                : applicationEntries.indexOf(entries[index]);
+            const targetIndex = isLocation ? locationIndex++ : applicationIndex++;
             let item = this._appButtons.get(key);
             if (item && item._taskbarApp !== app) {
                 this._getPreviews().removeItem(item);
@@ -1558,7 +1556,9 @@ export class TaskbarController {
                     item,
                     this._tracker.focus_app,
                     taskbarFocusWindow(),
-                    false
+                    false,
+                    false,
+                    windowsByApp
                 );
                 placeTaskbarItemAtIndex(
                     targetActor,
@@ -1592,12 +1592,7 @@ export class TaskbarController {
                 this._appItemFactory.sync(item);
             item._taskbarIsPinnedPrimary = isPinnedPrimary;
 
-            const applicationIndex = applicationEntries.indexOf(
-                entries[index]
-            );
-            const nextApplicationEntry = applicationIndex >= 0
-                ? applicationEntries[applicationIndex + 1]
-                : null;
+            const nextApplicationEntry = isLocation ? null : applicationEntries[targetIndex + 1];
             const nextIsRunning = Boolean(nextApplicationEntry &&
                 !nextApplicationEntry.isLauncher);
             const nextPinnedToRunningGap = isLauncher && nextIsRunning;
@@ -1680,13 +1675,14 @@ export class TaskbarController {
     syncButtonStates(animate = true, force = false) {
         const focusedApp = this._tracker.focus_app;
         const focusedWindow = taskbarFocusWindow();
+        const windowsByApp = new Map();
         for (const item of this._appButtons.values())
-            this._syncButtonState(item, focusedApp, focusedWindow, animate, force);
+            this._syncButtonState(item, focusedApp, focusedWindow, animate, force, windowsByApp);
         for (const item of this._appFolderMemberItems)
-            this._syncButtonState(item, focusedApp, focusedWindow, animate, force);
+            this._syncButtonState(item, focusedApp, focusedWindow, animate, force, windowsByApp);
     }
 
-    _syncButtonState(item, focusedApp, focusedWindow, animate, force = false) {
+    _syncButtonState(item, focusedApp, focusedWindow, animate, force = false, windowsByApp = new Map()) {
         const app = item._taskbarApp;
         const window = item._taskbarWindow;
         const button = item._taskbarButton;
@@ -1694,16 +1690,22 @@ export class TaskbarController {
         const isLocation = app._simpleTaskbarLocation;
         const isAppFolder = Boolean(app._simpleTaskbarAppFolder);
         const countsWindows = (!isLauncher || isAppFolder) && !isLocation;
-        const windowCount = countsWindows
-            ? this._windowsForItem(item).length
-            : 0;
+        if (countsWindows && !windowsByApp.has(app)) {
+            const windows = this._getInterestingWindows(app);
+            windowsByApp.set(app, {windows, members: new Set(windows)});
+        }
+        const scoped = windowsByApp.get(app);
+        const itemWindows = !countsWindows ? [] : window
+            ? (scoped.members.has(window) ? [window] : [])
+            : scoped.windows;
+        const windowCount = itemWindows.length;
         const running = countsWindows && (window
             ? windowCount > 0
             : app.state === Shell.AppState.RUNNING && windowCount > 0);
         const hasFocus = countsWindows && (window
             ? window === focusedWindow
             : (app === focusedApp || isAppFolder) &&
-                this._getInterestingWindows(app).includes(focusedWindow));
+                scoped.members.has(focusedWindow));
         const focused = hasFocus && !this._startMenuOpen;
         const focusHighlight = focused &&
             (this._settings.get_boolean('windows-xp-theme-enabled') ||
@@ -1724,7 +1726,7 @@ export class TaskbarController {
         const iconStyleRunning = running || (!isLocation &&
             app.state === Shell.AppState.RUNNING && app.get_windows().length > 0);
         item._taskbarIconStyleRunning = iconStyleRunning;
-        this._attentionController.syncItem(item);
+        this._attentionController.syncItem(item, isLocation ? null : itemWindows);
         item._taskbarWindowCount = Math.min(
             windowCount,
             MAX_RUNNING_INDICATORS

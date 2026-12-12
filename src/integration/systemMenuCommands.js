@@ -101,32 +101,39 @@ export async function runCommand(argv, {timeout = 0, cancellable = null, kill = 
         return {ok: false, status: -1, stdout: '', stderr: '', message: error.message};
     }
 
+    // A descendant can inherit the pipes and keep them open after the
+    // command exits. Bound the reads too, without cancelling the caller.
+    const reads = timeout > 0 ? new Gio.Cancellable() : cancellable;
     let timedOut = false;
     let timeoutId = 0;
     if (timeout > 0) {
         timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, timeout, () => {
             timeoutId = 0;
             timedOut = true;
+            reads.cancel();
             process.force_exit();
             return GLib.SOURCE_REMOVE;
         });
     }
-    const cancelId = kill && cancellable
-        ? cancellable.connect(() => process.force_exit())
-        : 0;
+    const cancelId = cancellable?.connect(() => {
+        if (reads !== cancellable)
+            reads.cancel();
+        if (kill)
+            process.force_exit();
+    }) ?? 0;
     const [out, err, ended] = await Promise.all([
-        stdout ? readStream(process.get_stdout_pipe(), MAX_STDOUT, cancellable) : '',
-        readStream(process.get_stderr_pipe(), MAX_STDERR, cancellable),
+        stdout ? readStream(process.get_stdout_pipe(), MAX_STDOUT, reads) : '',
+        readStream(process.get_stderr_pipe(), MAX_STDERR, reads),
         waitProcess(process, cancellable),
     ]);
     if (timeoutId)
         GLib.source_remove(timeoutId);
     if (cancelId)
         cancellable.disconnect(cancelId);
-    if (!ended)
+    if (!ended || cancellable?.is_cancelled())
         return {ok: false, status: -1, stdout: out, stderr: err, message: ''};
 
-    const exited = process.get_if_exited();
+    const exited = !timedOut && process.get_if_exited();
     const status = exited ? process.get_exit_status() : -1;
     let message = firstLine(err);
     if (!message && timedOut)
