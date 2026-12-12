@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 02:29+0100\n"
+"POT-Creation-Date: 2026-12-12 03:07+0100\n"
 "PO-Revision-Date: 2026-12-08 22:00+0000\n"
 "Last-Translator: sultech\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -466,7 +466,7 @@ msgstr "常規"
 msgid "Lighter"
 msgstr "較細"
 
-#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:63
+#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:64
 msgid "Bold"
 msgstr "粗體"
 
@@ -502,7 +502,7 @@ msgstr "寬鬆"
 msgid "Crowded"
 msgstr "擁擠"
 
-#: src/prefs/applicationGroupingPreview.js:113
+#: src/prefs/applicationGroupingPreview.js:113 src/prefs/styleSetPreview.js:137
 msgid "Editor"
 msgstr "編輯器"
 
@@ -889,8 +889,8 @@ msgid "Color"
 msgstr "顏色"
 
 #: src/prefs/applicationIconsGroup.js:277 src/prefs/panelPreferenceRows.js:29
-#: src/prefs/stylesPage.js:50 src/prefs/stylesPage.js:467
-#: src/prefs/stylesPage.js:507
+#: src/prefs/stylesPage.js:51 src/prefs/stylesPage.js:468
+#: src/prefs/stylesPage.js:508
 msgid "Theme"
 msgstr "主題"
 
@@ -901,7 +901,7 @@ msgstr "匹配圖示"
 #: src/prefs/applicationIconsGroup.js:279 src/prefs/iconStatusRows.js:48
 #: src/prefs/iconStatusRows.js:57 src/prefs/panelItemOptionRows.js:52
 #: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:66
-#: src/prefs/stylesPage.js:51
+#: src/prefs/stylesPage.js:52
 msgid "Custom"
 msgstr "自訂"
 
@@ -1225,8 +1225,8 @@ msgstr "右下"
 msgid "Bottom Left"
 msgstr "左下"
 
-#: src/prefs/iconStatusRows.js:110 src/prefs/stylesPage.js:361
-#: src/prefs/stylesPage.js:362
+#: src/prefs/iconStatusRows.js:110 src/prefs/stylesPage.js:362
+#: src/prefs/stylesPage.js:363
 msgid "Background Color"
 msgstr "背景顏色"
 
@@ -1246,15 +1246,15 @@ msgstr "漸變顏色"
 msgid "Swap the background and gradient colors"
 msgstr "交換背景顏色與漸變顏色"
 
-#: src/prefs/iconStatusRows.js:139 src/prefs/stylesPage.js:384
+#: src/prefs/iconStatusRows.js:139 src/prefs/stylesPage.js:385
 msgid "Angle"
 msgstr "角度"
 
-#: src/prefs/iconStatusRows.js:146 src/prefs/stylesPage.js:389
+#: src/prefs/iconStatusRows.js:146 src/prefs/stylesPage.js:390
 msgid "Mid point"
 msgstr "中點"
 
-#: src/prefs/iconStatusRows.js:147 src/prefs/stylesPage.js:393
+#: src/prefs/iconStatusRows.js:147 src/prefs/stylesPage.js:394
 msgid "Where the two colors meet"
 msgstr "兩種顏色交會的位置"
 
@@ -1274,7 +1274,7 @@ msgstr "模糊背景"
 msgid "Visible only while the badge background is translucent"
 msgstr "僅在徽章背景半透明時可見"
 
-#: src/prefs/iconStatusRows.js:169 src/prefs/stylesPage.js:414
+#: src/prefs/iconStatusRows.js:169 src/prefs/stylesPage.js:415
 msgid "Blur Radius"
 msgstr "模糊半徑"
 
@@ -1286,12 +1286,12 @@ msgstr "數值越大越模糊"
 msgid "Show Border"
 msgstr "顯示邊框"
 
-#: src/prefs/iconStatusRows.js:181 src/prefs/stylesPage.js:430
-#: src/prefs/stylesPage.js:431
+#: src/prefs/iconStatusRows.js:181 src/prefs/stylesPage.js:431
+#: src/prefs/stylesPage.js:432
 msgid "Border Color"
 msgstr "邊框顏色"
 
-#: src/prefs/iconStatusRows.js:186 src/prefs/stylesPage.js:446
+#: src/prefs/iconStatusRows.js:186 src/prefs/stylesPage.js:447
 msgid "Text Color"
 msgstr "文字顏色"
 
@@ -1304,7 +1304,7 @@ msgid "Custom Font Size"
 msgstr "自訂字型大小"
 
 #: src/prefs/iconStatusRows.js:205 src/prefs/fontRows.js:83
-#: src/prefs/stylesPage.js:492
+#: src/prefs/stylesPage.js:493
 msgid "Font Size"
 msgstr "字型大小"
 
@@ -2022,6 +2022,7 @@ msgid "Open the app grid instead of the window overview"
 msgstr "開啟應用程式網格而非視窗概覽"
 
 #: src/prefs/locationsGroup.js:13 src/prefs/fileManagerGroup.js:52
+#: src/prefs/styleSetPreview.js:159
 msgid "Home"
 msgstr "主目錄"
 
@@ -2039,6 +2040,7 @@ msgid "Add the Desktop folder"
 msgstr "新增桌面資料夾"
 
 #: src/prefs/locationsGroup.js:15 src/prefs/fileManagerGroup.js:52
+#: src/prefs/styleSetPreview.js:160
 msgid "Documents"
 msgstr "文件"
 
@@ -2231,7 +2233,7 @@ msgid ""
 msgstr "面板的背景、透明度、模糊與邊框，於「樣式」頁面中建立"
 
 #: src/prefs/panelAppearancePage.js:173
-#: src/prefs/applicationFoldersDialog.js:467 src/prefs/stylesPage.js:397
+#: src/prefs/applicationFoldersDialog.js:467 src/prefs/stylesPage.js:398
 msgid "Transparency"
 msgstr "透明度"
 
@@ -2252,7 +2254,7 @@ msgid "System"
 msgstr "系統"
 
 #: src/prefs/panelPreferenceRows.js:35 src/prefs/startMenuAppearanceGroup.js:26
-#: src/prefs/stylesPage.js:59
+#: src/prefs/stylesPage.js:60
 msgid "Light"
 msgstr "淺色"
 
@@ -2260,7 +2262,7 @@ msgstr "淺色"
 msgid "Dark"
 msgstr "深色"
 
-#: src/prefs/panelPreferenceRows.js:61 src/prefs/stylesPage.js:360
+#: src/prefs/panelPreferenceRows.js:61 src/prefs/stylesPage.js:361
 msgid "Background"
 msgstr "背景"
 
@@ -2635,6 +2637,7 @@ msgstr ""
 "空格會保留。"
 
 #: src/prefs/panelItemOptionRows.js:151 src/prefs/panelItemOptionRows.js:160
+#: src/prefs/styleSetPreview.js:171
 msgid "Preview"
 msgstr "預覽"
 
@@ -2923,8 +2926,8 @@ msgstr "使用帶有放大、神燈效果和最小化視窗預覽的淺色 Dock"
 msgid "Layouts"
 msgstr "佈局"
 
-#: src/prefs/panelModeGroup.js:156 src/prefs/stylesPage.js:819
-#: src/prefs/stylesPage.js:1082
+#: src/prefs/panelModeGroup.js:156 src/prefs/stylesPage.js:821
+#: src/prefs/stylesPage.js:1084
 msgid "Styles"
 msgstr "樣式"
 
@@ -3018,7 +3021,7 @@ msgstr ""
 "料夾及其順序）將被保留。"
 
 #: src/prefs/preferencesDialogs.js:34 src/prefs/preferencesDialogs.js:242
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:156
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:157
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "取消"
@@ -4203,7 +4206,7 @@ msgstr "檔案管理器捷徑預覽"
 
 #: src/prefs/fileManagerGroup.js:82
 #: src/integration/systemMenuControls/shortcuts.js:173
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:391 src/prefs/styleSetPreview.js:136
 msgid "Files"
 msgstr "檔案"
 
@@ -4444,7 +4447,8 @@ msgstr "實用工具"
 #: src/startMenu/startMenuFooterController.js:102
 #: src/integration/systemMenuControls/shortcuts.js:135
 #: src/prefs/applicationFoldersPreview.js:391
-#: src/prefs/systemMenuOptionRows.js:322
+#: src/prefs/systemMenuOptionRows.js:322 src/prefs/styleSetPreview.js:138
+#: src/prefs/styleSetPreview.js:144
 msgid "Settings"
 msgstr "設定"
 
@@ -4764,7 +4768,7 @@ msgid "Slight"
 msgstr "輕微"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:61
+#: src/prefs/stylesPage.js:62
 msgid "Medium"
 msgstr "中等"
 
@@ -6260,11 +6264,11 @@ msgstr "懸停動畫時長"
 msgid "How long the hover animations take"
 msgstr "懸停動畫的持續時間"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:391 src/prefs/styleSetPreview.js:139
 msgid "Mail"
 msgstr "郵件"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:391 src/prefs/styleSetPreview.js:149
 msgid "Calculator"
 msgstr "計算機"
 
@@ -6391,15 +6395,15 @@ msgid "Black"
 msgstr "極粗"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:457
+#: src/prefs/stylesPage.js:458
 msgid "Font"
 msgstr "字型"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:508
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:509
 msgid "Font Weight"
 msgstr "字型粗細"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:516
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:517
 msgid "Italic"
 msgstr "斜體"
 
@@ -6645,218 +6649,218 @@ msgstr "指標位於其上時"
 msgid "While it is clicked and held"
 msgstr "點選並按住時"
 
-#: src/prefs/stylesPage.js:52
+#: src/prefs/stylesPage.js:53
 msgid "Icon Dominant"
 msgstr "圖示主色"
 
-#: src/prefs/stylesPage.js:53
+#: src/prefs/stylesPage.js:54
 msgid "Accent"
 msgstr "強調色"
 
-#: src/prefs/stylesPage.js:57
+#: src/prefs/stylesPage.js:58
 msgid "Thin"
 msgstr "極細"
 
-#: src/prefs/stylesPage.js:58
+#: src/prefs/stylesPage.js:59
 msgid "Extra Light"
 msgstr "特細"
 
-#: src/prefs/stylesPage.js:60
+#: src/prefs/stylesPage.js:61
 msgid "Regular"
 msgstr "標準"
 
-#: src/prefs/stylesPage.js:62
+#: src/prefs/stylesPage.js:63
 msgid "Semi Bold"
 msgstr "半粗"
 
-#: src/prefs/stylesPage.js:64
+#: src/prefs/stylesPage.js:65
 msgid "Extra Bold"
 msgstr "特粗"
 
-#: src/prefs/stylesPage.js:65
+#: src/prefs/stylesPage.js:66
 msgid "Black"
 msgstr "黑色"
 
-#: src/prefs/stylesPage.js:118
+#: src/prefs/stylesPage.js:119
 msgid "Style set exported"
 msgstr "樣式集已匯出"
 
-#: src/prefs/stylesPage.js:121
+#: src/prefs/stylesPage.js:122
 msgid "The style set could not be saved"
 msgstr "無法儲存樣式集"
 
-#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:1004
+#: src/prefs/stylesPage.js:129 src/prefs/stylesPage.js:1006
 msgid "Style Sets"
 msgstr "樣式集"
 
-#: src/prefs/stylesPage.js:148
+#: src/prefs/stylesPage.js:149
 msgid "The style set could not be read"
 msgstr "無法讀取樣式集"
 
-#: src/prefs/stylesPage.js:260
+#: src/prefs/stylesPage.js:261
 msgid "Restore Default"
 msgstr "恢復預設值"
 
-#: src/prefs/stylesPage.js:344
+#: src/prefs/stylesPage.js:345
 msgid "Style Name"
 msgstr "樣式名稱"
 
-#: src/prefs/stylesPage.js:366
+#: src/prefs/stylesPage.js:367
 msgid "Gradient"
 msgstr "漸變"
 
-#: src/prefs/stylesPage.js:378 src/prefs/stylesPage.js:379
+#: src/prefs/stylesPage.js:379 src/prefs/stylesPage.js:380
 msgid "Second Color"
 msgstr "第二種顏色"
 
-#: src/prefs/stylesPage.js:402
+#: src/prefs/stylesPage.js:403
 msgid "Blur"
 msgstr "模糊"
 
-#: src/prefs/stylesPage.js:403
+#: src/prefs/stylesPage.js:404
 msgid "Blurs what is behind a transparent background"
 msgstr "模糊透明背景後方的內容"
 
-#: src/prefs/stylesPage.js:418
+#: src/prefs/stylesPage.js:419
 msgid "Static"
 msgstr "靜態"
 
-#: src/prefs/stylesPage.js:418
+#: src/prefs/stylesPage.js:419
 msgid "Dynamic"
 msgstr "動態"
 
-#: src/prefs/stylesPage.js:419
+#: src/prefs/stylesPage.js:420
 msgid "Blur Mode"
 msgstr "模糊模式"
 
-#: src/prefs/stylesPage.js:422
+#: src/prefs/stylesPage.js:423
 msgid ""
 "Static blurs the wallpaper; dynamic blurs everything behind, for every "
 "transparent surface of this style"
 msgstr "靜態會模糊桌布；動態會模糊後方的所有內容，適用於此樣式的每個透明表面"
 
-#: src/prefs/stylesPage.js:429 src/prefs/windowAttentionRows.js:53
+#: src/prefs/stylesPage.js:430 src/prefs/windowAttentionRows.js:53
 msgid "Border"
 msgstr "邊框"
 
-#: src/prefs/stylesPage.js:434
+#: src/prefs/stylesPage.js:435
 msgid "Border Width"
 msgstr "邊框寬度"
 
-#: src/prefs/stylesPage.js:439
+#: src/prefs/stylesPage.js:440
 msgid "Border Transparency"
 msgstr "邊框透明度"
 
-#: src/prefs/stylesPage.js:445 src/shared/builtinStyleSets.js:109
+#: src/prefs/stylesPage.js:446 src/shared/builtinStyleSets.js:109
 msgid "Text"
 msgstr "文字"
 
-#: src/prefs/stylesPage.js:450
+#: src/prefs/stylesPage.js:451
 msgid "Text Transparency"
 msgstr "文字透明度"
 
-#: src/prefs/stylesPage.js:458
+#: src/prefs/stylesPage.js:459
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "保持為「主題」的部分會使用主題的字型"
 
-#: src/prefs/stylesPage.js:466 src/prefs/stylesPage.js:470
+#: src/prefs/stylesPage.js:467 src/prefs/stylesPage.js:471
 msgid "Font Family"
 msgstr "字型系列"
 
-#: src/prefs/stylesPage.js:493
+#: src/prefs/stylesPage.js:494
 msgid "0 keeps the size of the theme"
 msgstr "0 表示保持主題的大小"
 
-#: src/prefs/stylesPage.js:668
+#: src/prefs/stylesPage.js:670
 msgid "The elements use the styles of this set"
 msgstr "各元素使用此樣式集的樣式"
 
-#: src/prefs/stylesPage.js:669
+#: src/prefs/stylesPage.js:671
 msgid ""
 "Gives every element its style of this set and every setting the value of "
 "this set"
 msgstr "為每個元素套用此樣式集中的樣式，並將每項設定改為此樣式集中的值"
 
-#: src/prefs/stylesPage.js:674
+#: src/prefs/stylesPage.js:676
 msgid "Set Name"
 msgstr "樣式集名稱"
 
-#: src/prefs/stylesPage.js:687
+#: src/prefs/stylesPage.js:689
 msgid "Apply Set"
 msgstr "套用樣式集"
 
-#: src/prefs/stylesPage.js:689 src/prefs/stylesPage.js:742
+#: src/prefs/stylesPage.js:691 src/prefs/stylesPage.js:744
 msgid "Apply"
 msgstr "套用"
 
-#: src/prefs/stylesPage.js:698
+#: src/prefs/stylesPage.js:700
 msgid "Save Current Look"
 msgstr "儲存目前外觀"
 
-#: src/prefs/stylesPage.js:699
+#: src/prefs/stylesPage.js:701
 msgid "Stores every setting and the style of every element in this set"
 msgstr "將每項設定與每個元素的樣式儲存到此樣式集中"
 
-#: src/prefs/stylesPage.js:701 src/prefs/stylesPage.js:757
+#: src/prefs/stylesPage.js:703 src/prefs/stylesPage.js:759
 msgid "Save"
 msgstr "儲存"
 
-#: src/prefs/stylesPage.js:708
+#: src/prefs/stylesPage.js:710
 msgid "Manage Set"
 msgstr "管理樣式集"
 
-#: src/prefs/stylesPage.js:709
+#: src/prefs/stylesPage.js:711
 msgid "Duplicate"
 msgstr "再製"
 
-#: src/prefs/stylesPage.js:710
+#: src/prefs/stylesPage.js:712
 msgid "Export"
 msgstr "匯出"
 
-#: src/prefs/stylesPage.js:713
+#: src/prefs/stylesPage.js:715
 msgid "Export Style Set"
 msgstr "匯出樣式集"
 
-#: src/prefs/stylesPage.js:717
+#: src/prefs/stylesPage.js:719
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "複製此樣式集、匯出到檔案或刪除"
 
-#: src/prefs/stylesPage.js:718 src/prefs/stylesPage.js:805
-#: src/prefs/stylesPage.js:846
+#: src/prefs/stylesPage.js:720 src/prefs/stylesPage.js:807
+#: src/prefs/stylesPage.js:848
 msgid "Delete"
 msgstr "刪除"
 
-#: src/prefs/stylesPage.js:720
+#: src/prefs/stylesPage.js:722
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
 msgstr "複製此樣式集、匯出到檔案或還原其原始樣式和設定"
 
-#: src/prefs/stylesPage.js:721
+#: src/prefs/stylesPage.js:723
 msgid "Restore Original"
 msgstr "恢復原始設定"
 
-#: src/prefs/stylesPage.js:724
+#: src/prefs/stylesPage.js:726
 msgid "Restore the Original Set?"
 msgstr "恢復原始樣式集？"
 
-#: src/prefs/stylesPage.js:725
+#: src/prefs/stylesPage.js:727
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "您對此樣式集的樣式與設定所做的變更將會遺失。"
 
-#: src/prefs/stylesPage.js:726
+#: src/prefs/stylesPage.js:728
 msgid "Restore"
 msgstr "恢復"
 
-#: src/prefs/stylesPage.js:730
+#: src/prefs/stylesPage.js:732
 msgid "Duplicate this set or export it to a file"
 msgstr "複製此樣式集或匯出到檔案"
 
-#: src/prefs/stylesPage.js:740
+#: src/prefs/stylesPage.js:742
 msgid "Apply This Set?"
 msgstr "套用此樣式集？"
 
-#: src/prefs/stylesPage.js:741
+#: src/prefs/stylesPage.js:743
 msgid ""
 "Every setting is changed to the value of this set, and every element gets "
 "its style of this set. Pinned applications, folders and custom menu items "
@@ -6865,85 +6869,85 @@ msgstr ""
 "每項設定都會改為此樣式集中的值，每個元素都會套用此樣式集中的樣式。已釘選的應"
 "用程式、資料夾與自訂選單項目將會保留。"
 
-#: src/prefs/stylesPage.js:746
+#: src/prefs/stylesPage.js:748
 msgid "Style set applied"
 msgstr "已套用樣式集"
 
-#: src/prefs/stylesPage.js:755
+#: src/prefs/stylesPage.js:757
 msgid "Save the Current Look?"
 msgstr "儲存目前外觀？"
 
-#: src/prefs/stylesPage.js:756
+#: src/prefs/stylesPage.js:758
 msgid ""
 "The settings and element styles stored in this set are replaced by the "
 "current ones."
 msgstr "此樣式集中儲存的設定與元素樣式將被目前的取代。"
 
-#: src/prefs/stylesPage.js:786
+#: src/prefs/stylesPage.js:788
 msgid "Current look saved"
 msgstr "已儲存目前外觀"
 
-#: src/prefs/stylesPage.js:795 src/prefs/stylesPage.js:869
+#: src/prefs/stylesPage.js:797 src/prefs/stylesPage.js:871
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s 副本"
 
-#: src/prefs/stylesPage.js:803 src/prefs/stylesPage.js:844
+#: src/prefs/stylesPage.js:805 src/prefs/stylesPage.js:846
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "刪除「%s」？"
 
-#: src/prefs/stylesPage.js:804
+#: src/prefs/stylesPage.js:806
 msgid "Elements that use its styles get their default look."
 msgstr "使用其樣式的元素將恢復預設外觀。"
 
-#: src/prefs/stylesPage.js:820
+#: src/prefs/stylesPage.js:822
 msgid ""
 "Choose the style of each element on its own settings page, or below for this "
 "set"
 msgstr "在各元素自己的設定頁面中選擇其樣式，或於下方為此樣式集選擇"
 
-#: src/prefs/stylesPage.js:822
+#: src/prefs/stylesPage.js:824
 msgid "Add Style"
 msgstr "新增樣式"
 
-#: src/prefs/stylesPage.js:828
+#: src/prefs/stylesPage.js:830
 msgid "New Style"
 msgstr "新樣式"
 
-#: src/prefs/stylesPage.js:842
+#: src/prefs/stylesPage.js:844
 msgid "Delete Style"
 msgstr "刪除樣式"
 
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:847
 msgid "Elements that use it get their default look."
 msgstr "使用它的元素將恢復預設外觀。"
 
-#: src/prefs/stylesPage.js:864
+#: src/prefs/stylesPage.js:866
 msgid "Duplicate Style"
 msgstr "再製樣式"
 
-#: src/prefs/stylesPage.js:887
+#: src/prefs/stylesPage.js:889
 msgid "Elements"
 msgstr "元素"
 
-#: src/prefs/stylesPage.js:888
+#: src/prefs/stylesPage.js:890
 msgid ""
 "The style each element gets when this set is applied. Parts of the extension "
 "that are off are not listed."
 msgstr "套用此樣式集時每個元素取得的樣式。擴充功能中已關閉的部分不會列出。"
 
-#: src/prefs/stylesPage.js:916
+#: src/prefs/stylesPage.js:918
 #, javascript-format
 msgid "%d styled"
 msgid_plural "%d styled"
 msgstr[0] "%d 個已設樣式"
 
-#: src/prefs/stylesPage.js:996 src/prefs/stylesPage.js:1057
+#: src/prefs/stylesPage.js:998 src/prefs/stylesPage.js:1059
 msgid "In use"
 msgstr "使用中"
 
-#: src/prefs/stylesPage.js:1005
+#: src/prefs/stylesPage.js:1007
 msgid ""
 "A set is a complete look: its styles, the style of each element and every "
 "setting. Choose single styles for each element on its own settings page."
@@ -6951,45 +6955,45 @@ msgstr ""
 "樣式集是一套完整的外觀：包括其樣式、每個元素的樣式與所有設定。請在各元素自己"
 "的設定頁面為其選擇個別樣式。"
 
-#: src/prefs/stylesPage.js:1008
+#: src/prefs/stylesPage.js:1010
 msgid "Import"
 msgstr "匯入"
 
-#: src/prefs/stylesPage.js:1009
+#: src/prefs/stylesPage.js:1011
 msgid "Import Style Set"
 msgstr "匯入樣式集"
 
-#: src/prefs/stylesPage.js:1018
+#: src/prefs/stylesPage.js:1020
 msgid "This file is not a style set"
 msgstr "此檔案不是樣式集"
 
-#: src/prefs/stylesPage.js:1022
+#: src/prefs/stylesPage.js:1024
 msgid "Style set imported"
 msgstr "樣式集已匯入"
 
-#: src/prefs/stylesPage.js:1025
+#: src/prefs/stylesPage.js:1027
 msgid "New Set"
 msgstr "新增樣式集"
 
-#: src/prefs/stylesPage.js:1026
+#: src/prefs/stylesPage.js:1028
 msgid "New Style Set"
 msgstr "新樣式集"
 
-#: src/prefs/stylesPage.js:1043
+#: src/prefs/stylesPage.js:1045
 msgid "Built-in, changed"
 msgstr "內建，已變更"
 
-#: src/prefs/stylesPage.js:1043
+#: src/prefs/stylesPage.js:1045
 msgid "Built-in"
 msgstr "內建"
 
-#: src/prefs/stylesPage.js:1064
+#: src/prefs/stylesPage.js:1066
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
 msgstr[0] "%d 個樣式"
 
-#: src/prefs/stylesPage.js:1096
+#: src/prefs/stylesPage.js:1098
 msgid "Style sets and the styles of each element"
 msgstr "樣式集及每個元素的樣式"
 
@@ -8000,6 +8004,14 @@ msgstr "開始選單分類"
 #: src/shared/elementStylePlaces.js:104
 msgid "Spotlight result"
 msgstr "Spotlight 結果"
+
+#: src/prefs/styleSetPreview.js:135
+msgid "Web"
+msgstr "網路"
+
+#: src/prefs/styleSetPreview.js:150
+msgid "Software"
+msgstr "軟體"
 
 #~ msgid "Transitions"
 #~ msgstr "轉場"
