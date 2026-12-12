@@ -8,28 +8,38 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {CLICK_ACTION} from '../shared/interactionActions.js';
 import {sortWindowsByRecentUse, taskbarFocusWindow} from './taskbarItemWindows.js';
+import {
+    appOwnsWindow,
+    killWindowProcesses,
+} from './taskbarWindowManagement.js';
 
 const CYCLE_MEMORY_TIME = 3000;
 
 export class TaskbarWindowController {
     constructor(tracker, {
         settings,
+        attentionModel,
         spreadAppWindows,
+        showDesktopState = null,
         getMonitor,
         getTaskbarController,
         getPreviewController,
     }) {
         this._tracker = tracker;
         this._settings = settings;
+        this._attentionModel = attentionModel;
         this._spreadAppWindows = spreadAppWindows;
+        this._showDesktopState = showDesktopState;
         this._getMonitor = getMonitor;
         this._getTaskbar = getTaskbarController;
         this._getPreviews = getPreviewController;
         this._showDesktopButton = null;
+        this._showDesktopPeek = null;
         this._desktopStates = new Map();
         this._minimizedWindowSignals = new Map();
         this._cycleState = null;
         this._cycleResetId = 0;
+        this._folderStackOrders = new Map();
         this._workspaceSignalIds = [
             global.workspace_manager.connect(
                 'active-workspace-changed',
@@ -43,8 +53,27 @@ export class TaskbarWindowController {
     }
 
     setShowDesktopButton(button) {
+        if (this._showDesktopState)
+            this._showDesktopState.removeButton(this._showDesktopButton);
         this._showDesktopButton = button;
+        if (this._showDesktopState)
+            this._showDesktopState.addButton(button);
         this._syncShowDesktopButton();
+    }
+
+    setShowDesktopPeek(peek) {
+        this._showDesktopPeek = peek;
+    }
+
+    isDesktopShown() {
+        return this._desktopStates.has(global.workspace_manager.get_active_workspace());
+    }
+
+    getShowDesktopWindows(workspace = global.workspace_manager.get_active_workspace()) {
+        return workspace.list_windows().filter(window =>
+            !window.skip_taskbar && window.showing_on_its_workspace() &&
+            window.can_minimize()
+        );
     }
 
     getInterestingWindows(app) {
@@ -113,8 +142,46 @@ export class TaskbarWindowController {
         Main.activateWindow(windows[0]);
     }
 
-    _raiseAppWindows(app) {
+    // Folder windows are applied from the least to the most recently used one
+    // so the latest window ends up on top and focused. The returned list is
+    // most recent first, like the window list of a regular application.
+    _clickWindows(app) {
         const windows = this.getInterestingWindows(app);
+        if (!app._simpleTaskbarAppFolder || windows.length < 2)
+            return windows;
+
+        const stacked = list => global.display.sort_windows_by_stacking(list);
+        const remembered = this._folderStackOrders.get(app);
+        this._folderStackOrders.delete(app);
+        const known = remembered
+            ? windows.filter(window => remembered.includes(window))
+            : [];
+        if (known.length === 0 || known.some(window => !window.minimized))
+            return stacked(windows).reverse();
+
+        // Minimised windows lose their stacking position, so the order
+        // recorded when the folder minimised them is replayed instead.
+        const others = windows.filter(window => !known.includes(window));
+        return [
+            ...stacked(others),
+            ...remembered.filter(window => known.includes(window)),
+        ].reverse();
+    }
+
+    _rememberFolderOrder(app, windows) {
+        if (!app._simpleTaskbarAppFolder)
+            return;
+
+        const workspace = global.workspace_manager.get_active_workspace();
+        this._folderStackOrders.set(app, global.display.sort_windows_by_stacking(
+            windows.filter(window =>
+                window.get_workspace() === workspace &&
+                window.showing_on_its_workspace())
+        ));
+    }
+
+    _raiseAppWindows(app) {
+        const windows = this._clickWindows(app);
         if (windows.length === 0) {
             this.activateApp(app);
             return;
@@ -167,6 +234,7 @@ export class TaskbarWindowController {
             return;
         }
 
+        this._rememberFolderOrder(app, windows);
         this._minimizeWindows(windows);
     }
 
@@ -320,6 +388,20 @@ export class TaskbarWindowController {
         if (!isCycleAction)
             this._resetCycleState();
 
+        // A window that asked for attention comes first, unless the click
+        // was meant to open or close the application.
+        const attentionWindow = action !== CLICK_ACTION.LAUNCH &&
+            action !== CLICK_ACTION.QUIT &&
+            action !== CLICK_ACTION.KILL_PROCESS
+            ? this._attentionModel.markedWindow(windows)
+            : null;
+        if (attentionWindow && attentionWindow !== taskbarFocusWindow()) {
+            this._resetCycleState();
+            previews.hide();
+            Main.activateWindow(attentionWindow);
+            return;
+        }
+
         if (action === CLICK_ACTION.TOGGLE_SPREAD && windows.length > 1) {
             previews.hideTooltip(false);
             previews.hide();
@@ -369,10 +451,15 @@ export class TaskbarWindowController {
             }
             break;
         case CLICK_ACTION.MINIMIZE:
-            if (windows.length === 0)
+            if (windows.length === 0) {
                 this.activateApp(app);
-            else
-                this._minimizeWindows(windows, false);
+            } else if (app._simpleTaskbarAppFolder) {
+                // Each application of a folder minimizes a window of its own.
+                for (const member of app.getMemberApps())
+                    this._minimizeWindows(this.getInterestingWindows(member), false);
+            } else {
+                this._minimizeWindows(this._clickWindows(app), false);
+            }
             break;
         case CLICK_ACTION.RAISE_WINDOWS:
             this._raiseAppWindows(app);
@@ -382,6 +469,13 @@ export class TaskbarWindowController {
             break;
         case CLICK_ACTION.QUIT:
             this._getTaskbar().closeApp(app, global.get_current_time());
+            break;
+        case CLICK_ACTION.KILL_PROCESS:
+            this._resetCycleState();
+            if (windows.length === 0)
+                this.activateApp(app);
+            else
+                killWindowProcesses(windows, appOwnsWindow(app));
             break;
         }
     }
@@ -395,6 +489,11 @@ export class TaskbarWindowController {
 
         if (action === CLICK_ACTION.QUIT) {
             window.delete(global.get_current_time());
+            return;
+        }
+
+        if (action === CLICK_ACTION.KILL_PROCESS) {
+            killWindowProcesses([window], appOwnsWindow(app));
             return;
         }
 
@@ -457,17 +556,16 @@ export class TaskbarWindowController {
     toggleDesktop() {
         const workspace = global.workspace_manager.get_active_workspace();
         if (this._desktopStates.has(workspace)) {
+            this._showDesktopPeek?.handOff([]);
             this.restoreDesktop(workspace, true);
             return;
         }
 
-        const visibleWindows = workspace.list_windows().filter(window =>
-            !window.skip_taskbar && window.showing_on_its_workspace() &&
-            window.can_minimize()
-        );
+        const visibleWindows = this.getShowDesktopWindows(workspace);
         const windows =
             global.display.sort_windows_by_stacking(visibleWindows);
         if (windows.length === 0) {
+            this._showDesktopPeek?.handOff([]);
             this._syncShowDesktopButton();
             return;
         }
@@ -480,6 +578,7 @@ export class TaskbarWindowController {
                 : windows.at(-1),
         });
         this._getTaskbar().updateWindowIconGeometries();
+        this._showDesktopPeek?.handOff(windows);
         for (const window of windows) {
             this._minimizedWindowSignals.set(
                 window,
@@ -503,6 +602,7 @@ export class TaskbarWindowController {
             );
             window.minimize();
         }
+        this._showDesktopPeek?.settle();
         this._syncShowDesktopButton();
     }
 
@@ -566,26 +666,34 @@ export class TaskbarWindowController {
     }
 
     _syncShowDesktopButton() {
-        if (!this._showDesktopButton)
+        if (!this._showDesktopButton && !this._showDesktopState)
             return;
 
-        this._showDesktopButton.checked = this._desktopStates.has(
-            global.workspace_manager.get_active_workspace()
-        );
+        const checked = this.isDesktopShown();
+        if (this._showDesktopState)
+            this._showDesktopState.setChecked(checked);
+        else
+            this._showDesktopButton.checked = checked;
     }
 
     destroy() {
         this._resetCycleState();
+        this._folderStackOrders = null;
         for (const id of this._workspaceSignalIds)
             global.workspace_manager.disconnect(id);
         this._workspaceSignalIds = [];
         this.restoreAllDesktops();
+        if (this._showDesktopState)
+            this._showDesktopState.removeButton(this._showDesktopButton);
         this._showDesktopButton = null;
+        this._showDesktopState = null;
+        this._showDesktopPeek = null;
         this._getPreviews = null;
         this._getTaskbar = null;
         this._spreadAppWindows = null;
         this._getMonitor = null;
         this._settings = null;
+        this._attentionModel = null;
         this._tracker = null;
     }
 }

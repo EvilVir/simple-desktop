@@ -5,6 +5,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {
     BLUR_MY_SHELL_DOCK_STYLES,
     BLUR_MY_SHELL_DOCK_TRANSPARENT,
@@ -35,8 +36,11 @@ import {panelButtonHoverInset} from '../shared/panelSizing.js';
 import {PanelButtonCornerRadiusController} from '../panel/panelButtonCornerRadiusController.js';
 import {PanelButtonHighlightLayer} from '../panel/panelButtonHighlightLayer.js';
 import {constrainTaskbarSize, fitTaskbarToAvailableLength} from '../panel/panelLayout.js';
+import {panelNativeBlurEnabled} from '../panel/panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from '../panel/panelSettingsSignals.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
+import {dynamicTransparencyStyle} from '../panel/dynamicTransparency.js';
+import {syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
 
 const EXTERNAL_DOCK_STYLES = new Set(BLUR_MY_SHELL_DOCK_STYLES);
 const DOCK_BACKGROUND_CLASS = 'dash-background';
@@ -260,8 +264,9 @@ export class DockController {
 
     syncTheme() {
         const dockFloating = this._isShorterThanEdge();
-        const dockBlurActive = dockBlurIsActive(this._actor);
-        const panelBlurActive = panelBlurIsActive(this._actor);
+        const nativeBlurActive = panelNativeBlurEnabled(this._settings);
+        const dockBlurActive = !nativeBlurActive && dockBlurIsActive(this._actor);
+        const panelBlurActive = !nativeBlurActive && panelBlurIsActive(this._actor);
         const cornerRadius = this._cornerRadius();
         const cornerRadiusStyle = dockFloating
             ? `border-radius: ${cornerRadius}px;`
@@ -306,6 +311,10 @@ export class DockController {
         );
         syncPanelBlurCornerRadius(this._actor, cornerRadius);
         if (blurActive) {
+            syncSurfaceGradient(this._actor, null);
+            syncPanelTouchedClass(this._actor, dynamicTransparencyStyle(this._settings,
+                this._settings.get_boolean('transparency-on-unmaximized'), this._monitor,
+                () => this.getGeometry()).touched);
             const borderStyle = panelBorderStyle(
                 this._settings,
                 light,
@@ -322,6 +331,7 @@ export class DockController {
             return;
         }
         this._actor.set_style(dynamicPanelBackgroundStyle(this._settings, {
+            actor: this._actor,
             monitor: this._monitor,
             getGeometry: () => this.getGeometry(),
             dynamic: this._settings.get_boolean('transparency-on-unmaximized'),

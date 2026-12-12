@@ -2,12 +2,21 @@
 // Copyright (C) 2026 sultech
 
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {NOTIFICATION_BADGE_HIDDEN_APPS_KEY} from '../shared/iconOverlaySettings.js';
 import {
     FileManagerPlacesSection,
     supportsFileManagerPlaces,
 } from '../integration/fileManagerPlacesSection.js';
+import {PopupSeparatorNormalizer} from './popupSeparatorNormalizer.js';
+import {
+    WindowManagementMenuItem,
+    killProcessIds,
+    killProcesses,
+    setItemChecked,
+} from './taskbarWindowManagement.js';
 
 export class TaskbarAppMenu extends AppMenu {
     constructor(sourceActor, side, params = {}) {
@@ -35,6 +44,29 @@ export class TaskbarAppMenu extends AppMenu {
         );
         this.moveMenuItem(this._closeWindowItem, quitIndex);
 
+        this._badgeSettings = params.settings ?? null;
+        this._badgeItem = null;
+        this._folderSubmenuItem = null;
+        this._removeFromAppFolderItem = null;
+        this._appFolderModel = params.appFolderModel ?? null;
+        this._appFoldersEnabled = params.appFoldersEnabled ?? null;
+        if (this._badgeSettings) {
+            this._badgeItem = new PopupMenu.PopupMenuItem(_('Show badge'));
+            this._badgeItem.connect('activate', () =>
+                this._setBadgeVisible(!this._isBadgeVisible()));
+            this.addMenuItem(
+                this._badgeItem,
+                this._getMenuItems().indexOf(this._toggleFavoriteItem) + 1
+            );
+            this._badgeSettings.connectObject(
+                'changed::show-notification-badges', () => this._syncBadgeItem(),
+                'changed::notification-badge-hidden-apps', () => this._syncBadgeItem(),
+                this
+            );
+        }
+        if (this._appFolderModel)
+            this._addAppFolderItems();
+
         this._placesSection = supportsFileManagerPlaces(
             params.fileManagerPlacesApp
         )
@@ -43,12 +75,222 @@ export class TaskbarAppMenu extends AppMenu {
         if (this._placesSection)
             this.addMenuItem(this._placesSection.section, 0);
         this._syncWindowCloseItems();
+
+        this._appMenuSettings = params.appMenuSettings ?? null;
+        this._windowManagement = null;
+        this._killProcessItem = null;
+        this._separators = new PopupSeparatorNormalizer(this);
+        if (this._appMenuSettings) {
+            this._addWindowManagementItems();
+            this._addKillProcessItem();
+            this._updateDetailsVisibility();
+            this._appMenuSettings.connectObject(
+                'changed::app-menu-window-management-enabled',
+                () => this._refreshWhileOpen(),
+                'changed::app-menu-kill-process-enabled',
+                () => this._refreshWhileOpen(),
+                'changed::app-menu-app-details-enabled',
+                () => this._refreshWhileOpen(),
+                this
+            );
+            global.workspace_manager.connectObject(
+                'workspace-added', () => this._refreshWhileOpen(),
+                'workspace-removed', () => this._refreshWhileOpen(),
+                'notify::n-workspaces', () => this._refreshWhileOpen(),
+                this
+            );
+        }
+    }
+
+    open(animate) {
+        this._syncAppFolderItems();
+        if (this._appMenuSettings) {
+            this._updateDetailsVisibility();
+            this._syncAppMenuItems();
+        }
+        super.open(animate);
+        if (this._appMenuSettings)
+            this._normalizeSeparators();
+    }
+
+    _refreshWhileOpen() {
+        if (!this.isOpen)
+            return;
+
+        this._updateDetailsVisibility();
+        this._syncAppMenuItems();
+    }
+
+    _normalizeSeparators() {
+        this._separators.normalize();
+    }
+
+    _addWindowManagementItems() {
+        const index = this._getMenuItems().indexOf(this._closeWindowItem);
+        this._windowManagement = new WindowManagementMenuItem({
+            getWindows: () => this._windowManagementTargets(),
+            onChanged: () => this._refreshWhileOpen(),
+        });
+        this.addMenuItem(this._windowManagement.item, index);
+        this.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(), index + 1);
+    }
+
+    _addKillProcessItem() {
+        this._killProcessItem = this.addAction(
+            _('Kill process'),
+            () => this._killProcesses()
+        );
+        this.moveMenuItem(
+            this._killProcessItem,
+            this._getMenuItems().indexOf(this._quitItem)
+        );
+    }
+
+    _windowManagementTargets() {
+        const targetWindow = this._targetWindow;
+        if (targetWindow) {
+            return targetWindow.get_compositor_private() !== null
+                ? [targetWindow]
+                : [];
+        }
+
+        return this._app ? this._getInterestingWindows(this._app) : [];
+    }
+
+    _syncAppMenuItems() {
+        if (!this._appMenuSettings)
+            return;
+
+        this._syncWindowManagementItems();
+        this._syncKillProcessItem();
+        this._normalizeSeparators();
+    }
+
+    _syncWindowManagementItems() {
+        this._windowManagement.sync(this._appMenuSettings.get_boolean(
+            'app-menu-window-management-enabled'
+        ));
+    }
+
+    _killProcessIds() {
+        return killProcessIds(
+            this._windowManagementTargets(),
+            app => app === this._app
+        );
+    }
+
+    _syncKillProcessItem() {
+        this._killProcessItem.visible = this._appMenuSettings.get_boolean(
+            'app-menu-kill-process-enabled'
+        ) && this._killProcessIds().length > 0;
+    }
+
+    _killProcesses() {
+        if (!this._appMenuSettings?.get_boolean(
+            'app-menu-kill-process-enabled'))
+            return;
+
+        // GJS has no pidfd or kill(2) binding, so a PID cannot be pinned to
+        // its process. The PIDs are re-derived from live windows right before
+        // spawning to keep the reuse window as small as possible.
+        const pids = this._killProcessIds();
+        if (pids.length === 0)
+            return;
+
+        killProcesses(pids);
+    }
+
+    _updateDetailsVisibility() {
+        super._updateDetailsVisibility();
+        if (!this._appMenuSettings)
+            return;
+
+        if (!this._appMenuSettings.get_boolean('app-menu-app-details-enabled'))
+            this._detailsItem.visible = false;
+        this._normalizeSeparators();
+    }
+
+    _addAppFolderItems() {
+        const index = this._getMenuItems().indexOf(
+            this._badgeItem ?? this._toggleFavoriteItem
+        ) + 1;
+        this._folderSubmenuItem = new PopupMenu.PopupSubMenuMenuItem(
+            _('Add to folder')
+        );
+        this.addMenuItem(this._folderSubmenuItem, index);
+        this._removeFromAppFolderItem = new PopupMenu.PopupMenuItem(
+            _('Remove from folder')
+        );
+        this._removeFromAppFolderItem.connect('activate', () => {
+            if (this._app)
+                this._appFolderModel.removeApp(this._app.get_id());
+        });
+        this.addMenuItem(this._removeFromAppFolderItem, index + 1);
+    }
+
+    _syncAppFolderItems() {
+        if (!this._appFolderModel)
+            return;
+
+        const appId = this._app?.get_id();
+        const enabled = Boolean(appId) &&
+            this._appFoldersEnabled() &&
+            !this._app.is_window_backed() &&
+            this._appFavorites.isFavorite(appId);
+        const currentFolder = enabled
+            ? this._appFolderModel.getFolderForApp(appId)
+            : null;
+        const folders = enabled && this._appFolderModel.canReorderFavorites()
+            ? this._appFolderModel.getFolders().filter(folder =>
+                folder !== currentFolder
+            )
+            : [];
+        const subMenu = this._folderSubmenuItem.menu;
+        subMenu.removeAll();
+        for (const folder of folders) {
+            subMenu.addAction(folder.name, () =>
+                this._appFolderModel.addApp(folder.id, appId));
+        }
+        this._folderSubmenuItem.visible = folders.length > 0;
+        if (!this._folderSubmenuItem.visible)
+            subMenu.close();
+        this._removeFromAppFolderItem.visible = Boolean(currentFolder);
     }
 
     setApp(app) {
         super.setApp(app);
         if (this._placesSection)
             this._placesSection.setApp(app);
+        this._syncBadgeItem();
+    }
+
+    _syncBadgeItem() {
+        if (!this._badgeItem)
+            return;
+
+        const appId = this._app?.get_id();
+        this._badgeItem.visible = Boolean(appId) &&
+            this._badgeSettings.get_boolean('show-notification-badges');
+        if (appId) {
+            setItemChecked(this._badgeItem, this._isBadgeVisible());
+        }
+    }
+
+    _isBadgeVisible() {
+        const appId = this._app?.get_id();
+        return !this._badgeSettings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY).includes(appId);
+    }
+
+    _setBadgeVisible(visible) {
+        const appId = this._app?.get_id();
+        if (!appId)
+            return;
+
+        const hidden = this._badgeSettings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY)
+            .filter(id => id !== appId);
+        if (!visible)
+            hidden.push(appId);
+        this._badgeSettings.set_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY, hidden);
     }
 
     setFileManagerPlacesEnabled(enabled) {
@@ -59,15 +301,18 @@ export class TaskbarAppMenu extends AppMenu {
     _updateWindowsSection() {
         super._updateWindowsSection();
         this._syncWindowCloseItems();
+        this._syncAppMenuItems();
     }
 
     _updateQuitItem() {
         super._updateQuitItem();
         this._syncWindowCloseItems();
+        this._syncAppMenuItems();
     }
 
     syncWindowScope() {
         this._syncWindowCloseItems();
+        this._syncAppMenuItems();
     }
 
     _syncWindowCloseItems() {
@@ -97,6 +342,21 @@ export class TaskbarAppMenu extends AppMenu {
     }
 
     destroy() {
+        this._separators.destroy();
+        this._separators = null;
+        this._appMenuSettings?.disconnectObject(this);
+        global.workspace_manager.disconnectObject(this);
+        this._windowManagement?.destroy();
+        this._windowManagement = null;
+        this._appMenuSettings = null;
+        this._killProcessItem = null;
+        this._folderSubmenuItem = null;
+        this._removeFromAppFolderItem = null;
+        this._appFoldersEnabled = null;
+        this._appFolderModel = null;
+        this._badgeSettings?.disconnectObject(this);
+        this._badgeSettings = null;
+        this._badgeItem = null;
         this._targetWindow = null;
         this._closeWindowItem = null;
         if (this._placesSection) {

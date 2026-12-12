@@ -4,6 +4,7 @@
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {usesPanelName} from './shared/panelModeSettings.js';
@@ -32,11 +33,21 @@ export function addBarSettingsAction(menu, settings, openPreferences) {
     };
 }
 
-export function openPopupMenu(menu) {
-    return menu.open(popupAnimation(true));
+export function openPopupMenu(menu, animate = true) {
+    return menu.open(popupAnimation(animate));
 }
 
-function restingStagePosition(actor) {
+export function extentsRect(actor) {
+    const bounds = actor.get_transformed_extents();
+    return {
+        x1: bounds.get_x(),
+        y1: bounds.get_y(),
+        x2: bounds.get_x() + bounds.get_width(),
+        y2: bounds.get_y() + bounds.get_height(),
+    };
+}
+
+export function restingStagePosition(actor) {
     let [x, y] = actor.get_transformed_position();
     for (let ancestor = actor; ancestor.get_parent() !== Main.layoutManager.uiGroup; ancestor = ancestor.get_parent()) {
         x -= ancestor.translation_x;
@@ -75,4 +86,43 @@ export function togglePopupMenu(menu, actor, pinned) {
 
 export function closePopupMenu(menu, animate = true) {
     return menu.close(popupAnimation(animate));
+}
+
+function flattenedMenuItems(menu) {
+    return menu._getMenuItems().flatMap(item => {
+        if (!(item instanceof PopupMenu.PopupMenuSection))
+            return [item];
+
+        return item.actor.visible ? flattenedMenuItems(item) : [];
+    });
+}
+
+export function normalizePopupMenuSeparators(menu) {
+    let pendingSeparator = null;
+    let afterContent = false;
+    for (const item of flattenedMenuItems(menu)) {
+        if (!(item instanceof PopupMenu.PopupSeparatorMenuItem)) {
+            if (!item.visible)
+                continue;
+
+            pendingSeparator?.show();
+            pendingSeparator = null;
+            afterContent = true;
+            continue;
+        }
+
+        // Labelled separators are headings whose visibility is owned by the
+        // menu, but they still end the preceding group like GNOME's own logic.
+        if (item.label.text) {
+            if (item.visible) {
+                pendingSeparator = null;
+                afterContent = false;
+            }
+            continue;
+        }
+
+        item.hide();
+        if (afterContent && !pendingSeparator)
+            pendingSeparator = item;
+    }
 }

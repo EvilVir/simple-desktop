@@ -7,18 +7,72 @@ import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {HIGHLIGHT_THEME, highlightTheme} from '../shared/classicHighlightSettings.js';
+import {connectElementStyles, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
+import {
+    PANEL_BUTTON_FOLLOW_KEYS,
+    PLAIN_BUTTON_ELEMENT_PLACES,
+    panelButtonFadeStyle,
+    panelButtonsFollowAppHighlight,
+    pointerState,
+    syncButtonStateLayer,
+} from './panelButtonStateStyle.js';
+
+const CLEAR_BUTTON_FILL = ' background-color: transparent; background-gradient-direction: none; box-shadow: none;';
+
+// Whether the button sits in a panel with the light theme.
+function lightThemed(button) {
+    return highlightTheme(button) !== HIGHLIGHT_THEME.DARK;
+}
+
+export function showDesktopPanelCorner({
+    settings,
+    hasGeometry,
+    button,
+    panel,
+    leftBox,
+    rightBox,
+    thickness,
+}) {
+    if (!hasGeometry || settings.get_boolean('windows-xp-theme-enabled'))
+        return null;
+
+    const box = button?.get_parent();
+    if (!box)
+        return null;
+
+    const visibleChildren = box.get_children().filter(child => child.visible);
+    let edge = null;
+    if (box === leftBox && visibleChildren[0] === button)
+        edge = 'start';
+    else if (box === rightBox && visibleChildren.at(-1) === button)
+        edge = 'end';
+    if (!edge)
+        return null;
+
+    const themeNode = panel.get_theme_node();
+    return {
+        edge,
+        radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
+        border: themeNode.get_border_width(St.Side.TOP),
+        thickness,
+    };
+}
 
 export class ShowDesktopButtonController {
-    constructor(settings, extensionDir, onClicked, onReplaced) {
+    constructor(settings, extensionDir, onClicked, onReplaced, onHoverChanged) {
         this._settings = settings;
         this._extensionDir = extensionDir;
         this._onClicked = onClicked;
         this._onReplaced = onReplaced;
+        this._onHoverChanged = onHoverChanged;
         this._button = null;
         this._visual = null;
         this._panelCorner = null;
+        this._lineLight = false;
         this._createButton();
     }
 
@@ -29,20 +83,23 @@ export class ShowDesktopButtonController {
     enable() {
         this._settings.connectObject(
             'changed::windows-xp-theme-enabled',
-            () => {
-                this._syncIcon();
-                this._syncStyle();
-            },
+            () => this._syncStyle(),
             'changed::show-desktop-button-width',
             () => this._syncStyle(),
             'changed::show-desktop-button-invisible',
             () => this._syncStyle(),
-            'changed::show-desktop-button-custom-line-color-enabled',
-            () => this._syncStyle(),
-            'changed::show-desktop-button-custom-line-color',
-            () => this._syncStyle(),
             this
         );
+        for (const key of withThemedSiblings([
+            'show-desktop-button-custom-line-color-enabled',
+            'show-desktop-button-custom-line-color',
+        ]))
+            this._settings.connectObject(`changed::${key}`, () => this._syncStyle(), this);
+        for (const key of PANEL_BUTTON_FOLLOW_KEYS) {
+            if (key !== 'windows-xp-theme-enabled')
+                this._settings.connectObject(`changed::${key}`, () => this._syncStyle(), this);
+        }
+        connectElementStyles(this._settings, PLAIN_BUTTON_ELEMENT_PLACES, () => this._syncStyle(), this);
     }
 
     destroy() {
@@ -50,22 +107,24 @@ export class ShowDesktopButtonController {
         this._destroyButton();
         this._onReplaced = null;
         this._onClicked = null;
+        this._onHoverChanged = null;
         this._extensionDir = null;
         this._settings = null;
     }
 
     setPanelCorner(corner) {
         this._panelCorner = corner;
-        this._syncIcon();
         this._syncStyle();
     }
 
     replace(button) {
         const checked = button.checked;
+        const oldButton = button;
         this._destroyButton();
         this._createButton();
         this._button.checked = checked;
-        this._onReplaced(this._button);
+        this._onReplaced(this._button, oldButton);
+        this._onHoverChanged(this._button.hover);
         return this._button;
     }
 
@@ -129,6 +188,7 @@ export class ShowDesktopButtonController {
         this._cornerFill = new St.Widget({
             style_class: 'simple-taskbar-show-desktop-fill',
         });
+        this._elementLayer = new St.Widget({x_expand: true, y_expand: true, opacity: 0});
         this._cornerLine = new St.Widget({
             style_class: 'simple-taskbar-show-desktop-line',
         });
@@ -153,54 +213,95 @@ export class ShowDesktopButtonController {
         this._button.connectObject(
             'clicked',
             () => this._onClicked(),
+            'notify::hover',
+            () => this._onHoverChanged(this._button.hover),
+            'notify::pressed', () => this._syncStyle(),
+            'notify::pseudo-class', () => this._syncStyle(),
+            // A switch of the panel theme switches the custom line color.
+            'style-changed',
+            () => {
+                if (this._lineLight !== lightThemed(this._button))
+                    this._syncStyle();
+            },
             this
         );
-        this._syncIcon();
         this._syncStyle();
-    }
-
-    _syncIcon() {
-        if (this._settings.get_boolean('windows-xp-theme-enabled'))
-            this._button.child = this._visual;
-        else
-            this._button.child = this._panelCorner ? this._cornerVisual : null;
     }
 
     _syncStyle() {
         const vertical = panelIsVertical(this._settings);
+        const light = lightThemed(this._button);
+        this._lineLight = light;
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
+            this._syncIcon(false, false);
             this._button.set_style(null);
             this._button.x_expand = false;
             this._button.y_expand = false;
             return;
         }
 
+        const fade = panelButtonsFollowAppHighlight(this._settings) &&
+            PLAIN_BUTTON_ELEMENT_PLACES.some(place => elementStyleAssigned(this._settings, place));
+        const surface = fade ? this._elementSurface() : null;
+        // The highlight must stay mapped through states with no visible fill.
+        this._syncIcon(fade, Boolean(this._panelCorner));
+        const fill = surface?.custom ? CLEAR_BUTTON_FILL : '';
+        const fadeStyle = panelButtonFadeStyle(fade);
         const width = this._settings.get_int('show-desktop-button-width');
         const dimension = vertical
             ? `height: ${width}px; min-height: ${width}px;`
             : `width: ${width}px; min-width: ${width}px;`;
         const customLineColor = this._settings.get_boolean(
-            'show-desktop-button-custom-line-color-enabled'
+            themedKey('show-desktop-button-custom-line-color-enabled', light)
         );
         const lineColor = this._settings.get_boolean(
             'show-desktop-button-invisible'
         )
             ? 'transparent'
             : customLineColor
-                ? this._settings.get_string('show-desktop-button-custom-line-color')
+                ? this._settings.get_string(themedKey('show-desktop-button-custom-line-color', light))
                 : null;
         this._button.x_expand = vertical;
         this._button.y_expand = !vertical;
         if (this._panelCorner) {
-            this._button.set_style(`${dimension} border-width: 0; background-color: transparent;`);
-            this._syncCornerVisual(width, vertical, lineColor);
+            this._button.set_style(`${dimension} border-width: 0;${fill || ' background-color: transparent;'}${fadeStyle}`);
+            this._syncCornerVisual(width, vertical, lineColor, surface, fade);
             return;
         }
 
-        this._button.set_style(`${dimension}${lineColor ? ` border-color: ${lineColor};` : ''}`);
+        this._button.set_style(dimension + (lineColor ? ` border-color: ${lineColor};` : '') +
+            fill + fadeStyle);
+        syncButtonStateLayer(this._elementLayer, null, surface, 'border-radius: 0;', {fade});
     }
 
-    _syncCornerVisual(width, vertical, lineColor) {
+    _syncIcon(useElementLayer, corner) {
+        const parent = this._elementLayer.get_parent();
+        if (corner !== (parent === this._cornerVisual)) {
+            if (parent === this._button)
+                this._button.child = null;
+            else if (parent)
+                parent.remove_child(this._elementLayer);
+
+            if (corner)
+                this._cornerVisual.insert_child_below(this._elementLayer, this._cornerLine);
+            else {
+                this._elementLayer.set_position(0, 0);
+                this._elementLayer.set_size(-1, -1);
+            }
+        }
+        if (this._settings.get_boolean('windows-xp-theme-enabled'))
+            this._button.child = this._visual;
+        else
+            this._button.child = corner ? this._cornerVisual : useElementLayer ? this._elementLayer : null;
+    }
+
+    _elementSurface() {
+        const hovered = this._button.hover || this._button.has_style_pseudo_class('focus');
+        const state = pointerState(this._button.pressed, hovered);
+        return elementSurface(this._settings, `plainButton${state}`);
+    }
+
+    _syncCornerVisual(width, vertical, lineColor, surface, fade) {
         const {edge, radius, border, thickness} = this._panelCorner;
         const cornerRadius = Math.max(0, Math.min(radius, thickness / 2) - border);
         const extent = thickness - border * 2;
@@ -214,24 +315,33 @@ export class ShowDesktopButtonController {
         const radii = corners.map(rounded => `${rounded ? cornerRadius : 0}px`).join(' ');
         const fillOffset = start ? 0 : width - fillLength;
         const lineOffset = start ? width - 1 : 0;
+        const [x, y, fillWidth, fillHeight] = vertical
+            ? [0, fillOffset, extent, fillLength]
+            : [fillOffset, 0, fillLength, extent];
+        for (const layer of [this._cornerFill, this._elementLayer]) {
+            layer.set_position(x, y);
+            layer.set_size(fillWidth, fillHeight);
+        }
         if (vertical) {
-            this._cornerFill.set_position(0, fillOffset);
-            this._cornerFill.set_size(extent, fillLength);
             this._cornerLine.set_position(lineInset, lineOffset);
             this._cornerLine.set_size(extent - lineInset * 2, 1);
         } else {
-            this._cornerFill.set_position(fillOffset, 0);
-            this._cornerFill.set_size(fillLength, extent);
             this._cornerLine.set_position(lineOffset, lineInset);
             this._cornerLine.set_size(1, extent - lineInset * 2);
         }
-        this._cornerFill.set_style(`border-radius: ${radii};`);
+        const radiusStyle = `border-radius: ${radii};`;
+        this._cornerFill.set_style(radiusStyle + (surface?.custom ? CLEAR_BUTTON_FILL : '') + panelButtonFadeStyle(fade));
+        syncButtonStateLayer(this._elementLayer, null, surface, radiusStyle, {fade});
         this._cornerLine.set_style(lineColor ? `background-color: ${lineColor};` : null);
     }
 
     _destroyButton() {
+        if (this._button.hover)
+            this._onHoverChanged(false);
         this._button.disconnectObject(this);
         this._button.child = null;
+        this._elementLayer.destroy();
+        this._elementLayer = null;
         this._visual.destroy();
         this._visual = null;
         this._cornerVisual.destroy();

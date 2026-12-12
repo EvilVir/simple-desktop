@@ -3,7 +3,8 @@
 
 import St from 'gi://St';
 
-import {panelButtonCornerRadiusKey, panelButtonsFollowAppHighlightKey} from '../shared/panelModeSettings.js';
+import {panelButtonCornerRadiusKey} from '../shared/panelModeSettings.js';
+import {panelButtonsFollowAppHighlight} from './panelButtonStateStyle.js';
 
 const CORNER_RADIUS_CLASS = 'simple-taskbar-panel-button-radius';
 const THEME_CORNER_RADIUS = -1;
@@ -17,11 +18,6 @@ const HIGHLIGHT_EXCLUDED_CLASSES = [
 const TASKBAR_ITEM_CLASS = 'simple-taskbar-app-item';
 const PANEL_BUTTON_HIGHLIGHT_CLASS = 'simple-taskbar-panel-button-highlight';
 const PANEL_BUTTON_HIGHLIGHT_CLOCK_CLASS = 'simple-taskbar-panel-button-highlight-clock';
-
-function panelButtonsFollowAppHighlight(settings) {
-    return settings.get_boolean(panelButtonsFollowAppHighlightKey(settings)) &&
-        !settings.get_boolean('windows-xp-theme-enabled');
-}
 
 export class PanelButtonCornerRadiusController {
     constructor(settings, boxes, getHoverInset, onHighlightChanged, followAppHighlight = panelButtonsFollowAppHighlight) {

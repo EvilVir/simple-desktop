@@ -1,27 +1,25 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+import Gio from 'gi://Gio';
+
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
 
-const saved = new Map([['dock-position', 'left'], ['dock-mode', true]]);
-const current = new Map([['dock-mode', false]]);
-let writable = false;
-const legacy = {
-    settings_schema: {list_keys: () => [...saved.keys()]},
-    get_user_value: key => saved.get(key),
-    reset: key => saved.delete(key),
-};
-const settings = {
-    get_child: () => settings,
-    get_user_value: key => current.get(key) ?? null,
-    set_value(key, value) {
-        if (writable)
-            current.set(key, value);
-        return writable;
-    },
-};
-createRoutedSettings(settings, legacy);
-if (saved.get('dock-position') !== 'left')
+const schema = 'org.gnome.shell.extensions.simple-taskbar';
+const main = new Gio.Settings({schema_id: schema});
+const legacy = new Gio.Settings({schema_id: `${schema}.legacy`});
+const dock = main.get_child('dock');
+legacy.set_string('dock-position', 'left');
+legacy.set_boolean('dock-mode', true);
+dock.set_boolean('dock-mode', false);
+
+const getChild = main.get_child.bind(main);
+main.get_child = name => name === 'dock' ? dock : getChild(name);
+dock.set_value = () => false;
+createRoutedSettings(main, legacy).destroy();
+if (legacy.get_string('dock-position') !== 'left')
     throw new Error('Rejected migration lost the saved position');
-writable = true;
-createRoutedSettings(settings, legacy);
-if (current.get('dock-position') !== 'left' || current.get('dock-mode') !== false || saved.size)
+
+delete dock.set_value;
+createRoutedSettings(main, legacy).destroy();
+if (dock.get_string('dock-position') !== 'left' || dock.get_boolean('dock-mode') ||
+    legacy.get_user_value('dock-position') || legacy.get_user_value('dock-mode'))
     throw new Error('Retry must migrate missing values and preserve existing ones');

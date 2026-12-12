@@ -18,7 +18,10 @@ export class PanelTaskbarCore {
         tracker,
         favorites,
         overlayModel,
+        attentionModel,
         spreadAppWindows,
+        showDesktopState = null,
+        toggleDesktop = null,
         openPreferences,
         getMonitor,
         getPositionActor,
@@ -47,7 +50,9 @@ export class PanelTaskbarCore {
         this.interactionController = null;
         this.windowController = new TaskbarWindowController(tracker, {
             settings,
+            attentionModel,
             spreadAppWindows,
+            showDesktopState,
             getMonitor,
             getTaskbarController: () => this.taskbarController,
             getPreviewController: () => this.windowPreviews,
@@ -58,6 +63,7 @@ export class PanelTaskbarCore {
             tracker,
             favorites,
             overlayModel,
+            attentionModel,
             iconSize,
             panelHeight,
             getInterestingWindows: app => this.windowController.getInterestingWindows(app),
@@ -85,11 +91,27 @@ export class PanelTaskbarCore {
             () => this.taskbarController.getItems(),
             app => this.windowController.getInterestingWindows(app),
             settings,
-            () => this.overflowController.closeWithAnimation(),
+            () => {
+                this.overflowController.closeWithAnimation();
+                this.taskbarController.closeAppFolderPopup();
+            },
             () => this.taskbarController.getHoverAnimationOutwardReserve(),
             () => this.taskbarController.isPointerInMagnifyBounds(),
             (item, includeHighlight) =>
-                this.taskbarController.getHoverAnimationTooltipRect(item, includeHighlight)
+                this.taskbarController.getHoverAnimationTooltipRect(item, includeHighlight),
+            getPositionActor,
+            item => this.taskbarController.getHoverAnimationEnlargedIconRect(item),
+            (item, contains) =>
+                this.taskbarController.setHoverAnimationPreviewLock(item, contains),
+            {
+                getStackBase: () => this.taskbarController.getHoverAnimationCloneHost(),
+                handleInput: (item, clone, event) =>
+                    this.taskbarController.handleItemCopyEvent(item, clone, event),
+                makeDraggable: (item, clone) =>
+                    this.taskbarController.makeItemCloneDraggable(item, clone),
+                isDragging: clone => this.taskbarController.isItemCloneDragging(clone),
+                release: clone => this.taskbarController.releaseItemCloneDraggable(clone, true),
+            }
         );
         this.startButtonController = new StartButtonController({
             extensionDir,
@@ -101,7 +123,8 @@ export class PanelTaskbarCore {
             openPreferences,
             closeApp: (app, timestamp) => this.taskbarController.closeApp(app, timestamp),
             getInterestingWindows: app => this.windowController.getInterestingWindows(app),
-            toggleDesktop: () => this.windowController.toggleDesktop(),
+            toggleDesktop: toggleDesktop ??
+                (() => this.windowController.toggleDesktop()),
             onMenuOpenStateChanged: open => {
                 this.taskbarController.setStartMenuOpen(open);
                 onStartMenuOpenChanged(open);
@@ -165,7 +188,7 @@ export class PanelTaskbarCore {
             this._isPanelMenuOpen() ||
             (includeWindowPreviews && this.windowPreviews.isOpen) ||
             this.taskbarController.isDragging ||
-            this.taskbarController.hasOpenMenu()
+            this.taskbarController.hasOpenMenu(includeWindowPreviews)
         );
     }
 

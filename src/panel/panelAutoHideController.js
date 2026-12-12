@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
 import {panelGeometry} from './panelGeometry.js';
 import {PanelFullscreenRevealController} from './panelFullscreenRevealController.js';
@@ -18,6 +19,7 @@ import {
     autoHideUsesPressure,
 } from '../shared/autoHideSettings.js';
 import {hasWindowCoveringMonitor, monitorInFullscreen, monitorIsAttached} from './panelWindowQueries.js';
+import {overviewPanelVisibility} from '../shared/overviewVisibilitySettings.js';
 
 const BLOCKED_RECHECK_DELAY = 150;
 const ANIMATION_TIME = 180;
@@ -53,6 +55,9 @@ export class PanelAutoHideController {
         this._hideAfterReveal = false;
         this._hidden = false;
         this._overviewSuspended = false;
+        this._overviewRevealActive = false;
+        this._overviewAdjustment = null;
+        this._overviewLastValue = ControlsState.HIDDEN;
         this._overviewEdgeRevealBlocked = false;
         this._trackedActorData = null;
         this._strutActorData = null;
@@ -144,6 +149,18 @@ export class PanelAutoHideController {
             'hidden', () => this._resumeAfterOverview(),
             this
         );
+        this._overviewAdjustment =
+            Main.overview._overview.controls._stateAdjustment;
+        this._overviewLastValue = this._overviewAdjustment.value;
+        this._overviewAdjustment.connectObject(
+            'notify::value', () => this._syncOverviewReveal(),
+            this
+        );
+        this._settings.connectObject(
+            'changed::panel-show-in-overview', () => this._syncOverviewReveal(),
+            'changed::panel-show-in-app-grid', () => this._syncOverviewReveal(),
+            this
+        );
         global.display.connectObject(
             'in-fullscreen-changed', () => this._fullscreenChanged(),
             this
@@ -164,6 +181,11 @@ export class PanelAutoHideController {
         return this._hidden;
     }
 
+    get hiddenForOverview() {
+        return this._overviewSuspended && this._hidden &&
+            (!this._positionAnimating || Main.overview.visibleTarget);
+    }
+
     destroy() {
         this._clearHideTimeout();
         this._cancelRevealDwell();
@@ -177,11 +199,14 @@ export class PanelAutoHideController {
         global.stage.disconnectObject(this);
         this._settings.disconnectObject(this);
         Main.overview.disconnectObject(this);
+        this._overviewAdjustment.disconnectObject(this);
         global.display.disconnectObject(this);
 
         this._fullscreenRevealController.restoreState();
         this._hidden = false;
         this._overviewSuspended = false;
+        this._overviewRevealActive = false;
+        this._overviewAdjustment = null;
         this._overviewEdgeRevealBlocked = false;
         this._dodgeEnabled = false;
         this._dodgeActive = false;
@@ -378,7 +403,11 @@ export class PanelAutoHideController {
         else
             this._restoreStrutTracking();
         if (this._overviewSuspended) {
-            this.show(false);
+            this._overviewRevealActive = this._enabled();
+            if (this._overviewRevealActive)
+                this._syncOverviewReveal();
+            else
+                this.show(false);
             return;
         }
 
@@ -617,22 +646,67 @@ export class PanelAutoHideController {
 
         this._overviewSuspended = true;
         this._clearHideTimeout();
-        if (!this._enabled() && !this._dodgeActive)
+        // The dodge controller drops its active state on 'showing', so the
+        // reveal decision is latched here and applied as the state changes.
+        this._overviewRevealActive = this._enabled() || this._dodgeActive;
+        this._syncOverviewReveal();
+    }
+
+    _syncOverviewReveal() {
+        const value = this._overviewAdjustment.value;
+        const lastValue = this._overviewLastValue;
+        this._overviewLastValue = value;
+        if (!this._overviewSuspended || !this._overviewRevealActive)
             return;
 
-        this._hidden = false;
-        this._syncPressureBarrier();
-        this._moveTo(
-            this._geometry(this._getMonitor()).visibleOffset,
-            false
-        );
+        const transition = this._overviewAdjustment.get_transition('value');
+        let target;
+        if (!Main.overview.visibleTarget)
+            target = ControlsState.HIDDEN;
+        else if (transition)
+            target = transition.get_interval().peek_final_value();
+        else if (value > lastValue)
+            target = Math.ceil(value);
+        else if (value < lastValue)
+            target = Math.floor(value);
+        else
+            target = Math.round(value);
+
+        const direction = Math.sign(target - value);
+        const nextState = direction > 0
+            ? Math.floor(value) + 1
+            : direction < 0 ? Math.ceil(value) - 1 : value;
+        const visibility = state => overviewPanelVisibility(this._settings, state);
+        // Reveal only while the Show in Overview / Apps Grid fraction is not
+        // falling, so the panel slides in instead of popping in and out.
+        const trend = Math.sign(visibility(nextState) - visibility(value));
+        if (Main.overview.visibleTarget && target > ControlsState.HIDDEN &&
+            visibility(target) > 0 && trend >= 0) {
+            if (this._hidden) {
+                this._hidden = false;
+                this._syncPressureBarrier();
+                this._moveTo(
+                    this._geometry(this._getMonitor()).visibleOffset,
+                    false
+                );
+            }
+            return;
+        }
+
+        if ((visibility(value) <= 0 || trend > 0) && !this._isBlocked() &&
+            (!this._hidden || this._positionAnimating))
+            this._hide(false);
     }
 
     _hideForOverview() {
         this._overviewEdgeRevealBlocked = true;
         this._fullscreenRevealController.restore();
-        if ((this._enabled() || this._dodgeActive) && !this._isBlocked())
-            this._hide();
+        if (this._hidden || (!this._enabled() && !this._dodgeActive) ||
+            this._isBlocked())
+            return;
+
+        this._hide();
+        this._syncOverviewReveal();
     }
 
     _resumeAfterOverview() {
@@ -640,6 +714,7 @@ export class PanelAutoHideController {
             return;
 
         this._overviewSuspended = false;
+        this._overviewRevealActive = false;
         if (!this._enabled() && !this._dodgeActive)
             return;
         if (this._isBlocked()) {

@@ -13,6 +13,31 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+    blurMyShellStylesPopups,
+    getPopupBlur,
+} from '../integration/blurMyShellRuntime.js';
+import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
+import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
+import {connectElementStyles} from '../shared/elementStyle.js';
+import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
+import {
+    cssRgba,
+    needsGradientPaint,
+    resolveSurface,
+    SURFACE_KEYS,
+    surfaceCss,
+    surfaceTextCss,
+} from '../shared/surfaceStyle.js';
+import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
+import {
+    stateFadeCss,
+    thumbnailSurface,
+    thumbnailSurfaceCss,
+    watchThumbnailPress,
+} from './windowThumbnailStyle.js';
+
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
 const CARD_HEADER_HEIGHT = 30;
@@ -24,6 +49,32 @@ const POPUP_WIDTH_RATIO = 0.86;
 const POPUP_HEIGHT_RATIO = 0.74;
 const SCROLLBAR_RESERVE = 14;
 const CARD_REMOVE_DURATION = 150;
+const ALT_TAB_ITEM_PLACES = {
+    rest: 'altTabItemRest',
+    pressed: 'altTabItemPressed',
+    attention: 'altTabItemAttention',
+};
+// The border width the stylesheet gives the switcher.
+const LIST_BORDER_WIDTH = 1;
+
+// The highlight of the selected window from its own style. Null keeps the
+// stylesheet look. A border of the style is drawn inside the card, so the
+// card keeps its size.
+function selectedCardLook(settings, light) {
+    const surface = resolveSurface(settings, SURFACE_KEYS.gridAltTabHighlight, {fallback: null, light});
+    if (!surface)
+        return null;
+
+    const painted = needsGradientPaint(surface);
+    const border = surface.border && surface.borderWidth > 0
+        ? (painted ? 'border-color: transparent; '
+            : `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `)
+        : '';
+    return {
+        style: surfaceCss({...surface, border: null}, {painted}) + border,
+        surface: {...surface, insetBorder: surface.border},
+    };
+}
 
 function getWindowAspect(window) {
     const source = window.get_compositor_private();
@@ -229,6 +280,7 @@ class GridAltTabCard extends St.Button {
         });
 
         this.window = window;
+        this.pointerPressed = false;
         this._title = new St.Label({
             style_class: 'simple-taskbar-grid-alt-tab-title',
             text: title,
@@ -309,6 +361,22 @@ class GridAltTabCard extends St.Button {
         }, this);
     }
 
+    syncStyle(settings, textStyle, selectedStyle, iconColors) {
+        const selected = this.has_style_pseudo_class('selected');
+        const fallback = selected ? selectedStyle : null;
+        const surface = thumbnailSurface(settings, ALT_TAB_ITEM_PLACES, this.window, {
+            pressed: this.pointerPressed,
+            highlighted: selected || this.hover,
+            getDominant: () => {
+                const app = Shell.WindowTracker.get_default().get_window_app(this.window);
+                return app ? iconColors.getColor(app) : null;
+            },
+        });
+        const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
+        this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + textStyle + cardStyle || null);
+        this._title.set_style(surface ? surfaceTextCss(surface) || null : null);
+    }
+
     destroy() {
         this.window.disconnectObject(this);
         this.window = null;
@@ -324,7 +392,7 @@ const GridAltTabList = GObject.registerClass({
         'item-removed': {param_types: [GObject.TYPE_INT]},
     },
 }, class GridAltTabList extends St.ScrollView {
-    constructor(windows, monitor, maxPreviewHeight) {
+    constructor(windows, monitor, maxPreviewHeight, settings) {
         const availableWidth = Math.floor(
             monitor.width * POPUP_WIDTH_RATIO
         );
@@ -354,15 +422,29 @@ const GridAltTabList = GObject.registerClass({
                 )
             )
         );
+        const light = Main.panel.has_style_class_name(
+            'simple-taskbar-theme-light'
+        );
+        // The style of the switcher, or else the global style of the popups.
+        // The switcher is built anew each time it opens, so it reads the
+        // style then. A border wider than the stylesheet one gets its room,
+        // so the previews are not cut off.
+        const popupStyle = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
+            important: blurMyShellStylesPopups(),
+        });
+        const surface = popupStyle.surface;
+        const borderRoom = surface?.border && surface.borderWidth > LIST_BORDER_WIDTH
+            ? 2 * (surface.borderWidth - LIST_BORDER_WIDTH)
+            : 0;
         const width = contentWidth +
             CARD_PADDING +
+            borderRoom +
             (rows.length > visibleRows ? SCROLLBAR_RESERVE : 0);
         const height = visibleRows * cardHeight +
             Math.max(0, visibleRows - 1) * CARD_SPACING +
-            CARD_PADDING;
-        const themeClass = Main.panel.has_style_class_name(
-            'simple-taskbar-theme-light'
-        )
+            CARD_PADDING +
+            borderRoom;
+        const themeClass = light
             ? 'simple-taskbar-grid-alt-tab-light'
             : 'simple-taskbar-grid-alt-tab-dark';
 
@@ -377,6 +459,10 @@ const GridAltTabList = GObject.registerClass({
             width,
             height,
         });
+        this._syncPopupStyle(settings, light);
+        this._selectedCardStyle = selectedCardLook(settings, light);
+        this._settings = settings;
+        this._iconColors = new IconDominantColorCache();
 
         const visualOrder = rows.flat();
         this.windows = visualOrder.map(index => windows[index]);
@@ -432,32 +518,77 @@ const GridAltTabList = GObject.registerClass({
                             this.cards.indexOf(card)
                         );
                     }
+                    this._syncCardStyle(card);
                 },
                 this
             );
             window.connectObject(
-                'unmanaged',
-                () => this._removeWindow(window),
+                'unmanaged', () => this._removeWindow(window),
+                'notify::demands-attention', () => this._syncCardStyle(card),
+                'notify::urgent', () => this._syncCardStyle(card),
                 this
             );
+            watchThumbnailPress(card, pressed => {
+                card.pointerPressed = pressed;
+                this._syncCardStyle(card);
+            }, this);
+            this._syncCardStyle(card);
             this.cards.push(card);
+        }
+        connectElementStyles(settings, Object.values(ALT_TAB_ITEM_PLACES), () => {
+            for (const card of this.cards)
+                this._syncCardStyle(card);
+        }, this);
+        const styleKeys = withThemedSiblings([
+            ...Object.values(SURFACE_KEYS.gridAltTabHighlight),
+            ...GLOBAL_POPUP_STYLE_KEYS,
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.gridAltTab),
+        ]);
+        for (const key of styleKeys) {
+            settings.connectObject(`changed::${key}`, () => {
+                this._syncPopupStyle(settings, light);
+                this._selectedCardStyle = selectedCardLook(settings, light);
+                for (const card of this.cards)
+                    this._syncCardStyle(card);
+            }, this);
         }
         this._layoutCards();
     }
 
+    _syncPopupStyle(settings, light) {
+        const {style, blur, surface} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
+            actor: this,
+            important: blurMyShellStylesPopups(),
+        });
+        this.set_style(style);
+        this.popupBlur = getPopupBlur() ? null : blur;
+        // The card stylesheet sets its own text color.
+        this._cardTextStyle = surface ? surfaceTextCss(surface) : '';
+    }
+
+    _syncCardStyle(card) {
+        card.syncStyle(this._settings, this._cardTextStyle, this._selectedCardStyle, this._iconColors);
+    }
+
     highlight(index) {
-        if (this.cards[this._highlighted])
-            this.cards[this._highlighted].remove_style_pseudo_class(
-                'selected'
-            );
-        if (this.cards[index])
-            this.cards[index].add_style_pseudo_class('selected');
+        const previous = this.cards[this._highlighted];
+        if (previous) {
+            previous.remove_style_pseudo_class('selected');
+            this._syncCardStyle(previous);
+        }
+        const card = this.cards[index];
+        if (card) {
+            card.add_style_pseudo_class('selected');
+            this._syncCardStyle(card);
+        }
 
         this._highlighted = index;
         this._scrollToCard(index);
     }
 
     destroy() {
+        this._settings.disconnectObject(this);
+        this._iconColors.destroy();
         for (const window of this.windows)
             window.disconnectObject(this);
         for (const card of this.cards)
@@ -613,19 +744,42 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
         monitor,
         maxPreviewHeight,
         switchActions,
-        focusedWindowFirst
+        focusedWindowFirst,
+        settings
     ) {
         super();
 
         this._monitor = monitor;
         this._switchActions = switchActions;
         this._focusedWindowFirst = focusedWindowFirst;
+        this._blur = null;
         this._switcherList = new GridAltTabList(
             windows,
             this._monitor,
-            maxPreviewHeight
+            maxPreviewHeight,
+            settings
         );
         this._items = this._switcherList.cards;
+    }
+
+    show(backward, binding, mask) {
+        if (!super.show(backward, binding, mask))
+            return false;
+
+        // When the modifier was already released, show() has switched and
+        // destroyed the popup, which clears the monitor.
+        if (!this._monitor)
+            return true;
+
+        if (this._switcherList.popupBlur) {
+            this._blur = new PopupBlurSurface({
+                target: this._switcherList,
+                getMonitorIndex: () => this._monitor.index,
+            });
+            this._blur.enable();
+            this._blur.update(this._switcherList.popupBlur);
+        }
+        return true;
     }
 
     vfunc_allocate(box) {
@@ -650,9 +804,12 @@ class GridAltTabPopup extends SwitcherPopup.SwitcherPopup {
             Math.floor((this._monitor.height - naturalHeight) / 2);
         childBox.y2 = childBox.y1 + naturalHeight;
         this._switcherList.allocate(childBox);
+        this._blur?.actor.allocate_preferred_size(0, 0);
     }
 
     destroy() {
+        this._blur?.destroy();
+        this._blur = null;
         this._monitor = null;
         this._switchActions = null;
         this._focusedWindowFirst = false;

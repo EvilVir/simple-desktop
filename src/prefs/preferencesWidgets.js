@@ -22,11 +22,15 @@ export function createSwitchRow(settings, {
     getKey = () => key,
     keyChangedKey = null,
     keyChangedKeys = keyChangedKey ? [keyChangedKey] : [],
+    inverted = false,
 }, connectSettings = null) {
     const row = new Adw.SwitchRow({title, subtitle});
+    const flags = inverted
+        ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
+        : Gio.SettingsBindFlags.DEFAULT;
     const bindKey = () => {
         Gio.Settings.unbind(row, 'active');
-        settings.bind(getKey(), row, 'active', Gio.SettingsBindFlags.DEFAULT);
+        settings.bind(getKey(), row, 'active', flags);
     };
     for (const changedKey of keyChangedKeys)
         connectSettings(settings, `changed::${changedKey}`, bindKey);
@@ -37,7 +41,8 @@ export function createSwitchRow(settings, {
 export function createCheckRow(settings, {key, title, tooltip, iconName, inverted = false, indented = false}) {
     const check = new Gtk.CheckButton({valign: Gtk.Align.CENTER, margin_start: indented ? 24 : 0});
     const row = new Adw.ActionRow({title, tooltip_text: tooltip, activatable_widget: check});
-    row.add_prefix(new Gtk.Image({icon_name: iconName}));
+    if (iconName)
+        row.add_prefix(new Gtk.Image({icon_name: iconName}));
     row.add_prefix(check);
     const flags = inverted
         ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
@@ -65,18 +70,46 @@ export function createSwitchExpanderRow(settings, {
     getKey,
     keyChangedKey = null,
     inverted = false,
+    state = null,
 }, connectSettings) {
     const row = new Adw.ExpanderRow({title, subtitle, show_enable_switch: true});
-    const flags = inverted
-        ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
-        : Gio.SettingsBindFlags.DEFAULT;
-    const bindKey = () => {
-        Gio.Settings.unbind(row, 'enable-expansion');
-        settings.bind(getKey(), row, 'enable-expansion', flags);
-    };
-    if (keyChangedKey)
-        connectSettings(settings, `changed::${keyChangedKey}`, bindKey);
-    bindKey();
+    if (state) {
+        let syncing = false;
+        const syncState = () => {
+            syncing = true;
+            row.enable_expansion = state.get();
+            syncing = false;
+        };
+        row.connect('notify::enable-expansion', () => {
+            if (syncing || row.enable_expansion === state.get())
+                return;
+
+            state.set(row.enable_expansion);
+            // The state may refuse the change; show what it kept.
+            if (row.enable_expansion !== state.get())
+                syncState();
+        });
+        for (const changedKey of state.changedKeys)
+            connectSettings(settings, `changed::${changedKey}`, syncState);
+        syncState();
+    } else {
+        const flags = inverted
+            ? Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN
+            : Gio.SettingsBindFlags.DEFAULT;
+        const bindKey = () => {
+            Gio.Settings.unbind(row, 'enable-expansion');
+            settings.bind(getKey(), row, 'enable-expansion', flags);
+        };
+        if (keyChangedKey)
+            connectSettings(settings, `changed::${keyChangedKey}`, bindKey);
+        bindKey();
+    }
+    // The section follows its switch: open while it is on, folded while it
+    // is off. The chevron still folds and unfolds it by hand in between.
+    row.expanded = row.enable_expansion;
+    row.connect('notify::enable-expansion', () => {
+        row.expanded = row.enable_expansion;
+    });
     return row;
 }
 
@@ -164,7 +197,7 @@ export function addAutoSpinRow(group, settings, {
     return row;
 }
 
-function createChoiceModel(choices) {
+export function createChoiceModel(choices) {
     const model = new Gtk.StringList();
     for (const choice of choices)
         model.append(choice.label);
@@ -207,14 +240,18 @@ export function createPanelOrderRow(settings, {
     key,
     positionState = null,
     title,
+    subtitle = '',
     tooltip = '',
-    choices,
+    choices = null,
     fixedPosition = null,
     visibleKey = null,
     visibleState = null,
     addOptions = null,
 }, connectSettings) {
-    const position = fixedPosition ? null : positionState ?? {
+    // Without choices the row has no position drop-down, only its move
+    // buttons and the Visible toggle.
+    const hasPosition = Boolean(choices);
+    const position = fixedPosition || !hasPosition ? null : positionState ?? {
         get: () => settings.get_string(key),
         set: value => settings.set_string(key, value),
         changedKeys: [key],
@@ -227,13 +264,13 @@ export function createPanelOrderRow(settings, {
         }
         : null);
     const dropDown = new Gtk.DropDown({tooltip_text: _('Item Position'), valign: Gtk.Align.CENTER, width_request: 104});
-    let positionChoices = choices;
+    let positionChoices = choices ?? [];
     let hideable = Boolean(visibility);
     let locked = Boolean(fixedPosition);
     let displayPosition = null;
     let model = [];
     let syncing = false;
-    const currentPosition = () => displayPosition ?? fixedPosition ?? position.get();
+    const currentPosition = () => displayPosition ?? fixedPosition ?? position?.get() ?? null;
     const visibleButton = visibility ? new Gtk.ToggleButton({label: _('Visible'), valign: Gtk.Align.CENTER}) : null;
     const selectCurrent = () => {
         const index = model.findIndex(choice => choice.value === currentPosition());
@@ -284,10 +321,12 @@ export function createPanelOrderRow(settings, {
     moveBox.append(upButton);
     moveBox.append(downButton);
 
-    const row = addOptions ? new Adw.ExpanderRow({title}) : new Adw.ActionRow({title, activatable_widget: dropDown});
+    const row = addOptions
+        ? new Adw.ExpanderRow({title, subtitle})
+        : new Adw.ActionRow({title, subtitle, activatable_widget: hasPosition ? dropDown : visibleButton});
     row.tooltip_text = tooltip;
     row.add_prefix(moveBox);
-    const suffixes = [visibleButton, dropDown].filter(widget => widget);
+    const suffixes = [visibleButton, hasPosition ? dropDown : null].filter(widget => widget);
     for (const widget of addOptions ? suffixes.reverse() : suffixes)
         row.add_suffix(widget);
     if (!addOptions)
@@ -317,7 +356,8 @@ export function createPanelOrderRow(settings, {
             rebuild();
         },
         setOptionsAvailable: available => {
-            row.enable_expansion = available;
+            if (addOptions)
+                row.enable_expansion = available;
         },
         group: null,
     };
@@ -337,6 +377,7 @@ export function addComboRow(group, settings, {
     setValue = value => settings.set_string(key, value),
     configureDropDown = () => {},
     addSuffix = () => {},
+    addRow = row => group.add(row),
 }, connectSettings) {
     let currentChoices = choicesProvider();
     let syncingChoices = false;
@@ -389,7 +430,7 @@ export function addComboRow(group, settings, {
             syncingChoices = false;
         });
     }
-    group.add(row);
+    addRow(row);
     return row;
 }
 
@@ -445,9 +486,17 @@ export function addToggleButtons(row, choices, onSelected, {homogeneous = false}
         box.append(button);
     }
     row.add_suffix(box);
+    // A stored value without a button, such as one from a newer version,
+    // leaves every button off.
     return value => {
         syncing = true;
-        buttons.get(value).active = true;
+        const button = buttons.get(value);
+        if (button) {
+            button.active = true;
+        } else {
+            for (const other of buttons.values())
+                other.active = false;
+        }
         syncing = false;
     };
 }
@@ -478,4 +527,85 @@ export function addToggleChoiceRow(group, settings, {
     sync();
     group.add(row);
     return row;
+}
+
+export function addSwitchRow(group, settings, {
+    key,
+    title,
+    subtitle = '',
+    addSuffix = () => {},
+}) {
+    const toggle = new Gtk.Switch({
+        valign: Gtk.Align.CENTER,
+        active: settings.get_boolean(key),
+    });
+    const row = new Adw.ActionRow({title, subtitle});
+    addSuffix(row);
+    row.add_suffix(toggle);
+    row.activatable_widget = toggle;
+    group.add(row);
+    settings.bind(key, toggle, 'active', Gio.SettingsBindFlags.DEFAULT);
+    return {row, toggle};
+}
+
+export function createItemMoveButtons() {
+    const upButton = new Gtk.Button({
+        tooltip_text: _('Move Up'),
+        valign: Gtk.Align.CENTER,
+    });
+    const downButton = new Gtk.Button({
+        tooltip_text: _('Move Down'),
+        valign: Gtk.Align.CENTER,
+    });
+    setButtonIcon(upButton, 'go-up-symbolic');
+    setButtonIcon(downButton, 'go-down-symbolic');
+    upButton.add_css_class('flat');
+    downButton.add_css_class('flat');
+    const moveBox = new Gtk.Box({
+        orientation: Gtk.Orientation.HORIZONTAL,
+        spacing: 2,
+        valign: Gtk.Align.CENTER,
+    });
+    moveBox.append(upButton);
+    moveBox.append(downButton);
+    return {moveBox, upButton, downButton};
+}
+
+export function createOrderedSwitchRow(settings, {
+    title,
+    subtitle = '',
+    visibleState,
+}, connectSettings) {
+    const {moveBox, upButton, downButton} = createItemMoveButtons();
+    const visibleSwitch = createVisibilitySwitch(settings, visibleState, connectSettings);
+    const row = new Adw.ActionRow({title, subtitle});
+    row.add_prefix(moveBox);
+    row.add_suffix(visibleSwitch);
+    row.activatable_widget = visibleSwitch;
+    return {row, upButton, downButton, visibleSwitch, group: null};
+}
+
+function createVisibilitySwitch(settings, visibility, connectSettings) {
+    const visibleSwitch = new Gtk.Switch({
+        tooltip_text: _('Visible'),
+        active: visibility.get(),
+        valign: Gtk.Align.CENTER,
+    });
+    let syncingVisibility = false;
+    const syncVisibility = () => {
+        const active = visibility.get();
+        if (visibleSwitch.active === active)
+            return;
+
+        syncingVisibility = true;
+        visibleSwitch.active = active;
+        syncingVisibility = false;
+    };
+    visibleSwitch.connect('notify::active', widget => {
+        if (!syncingVisibility)
+            visibility.set(widget.active);
+    });
+    for (const key of visibility.changedKeys)
+        connectSettings(settings, `changed::${key}`, syncVisibility);
+    return visibleSwitch;
 }

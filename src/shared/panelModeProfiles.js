@@ -7,6 +7,7 @@ import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHi
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
+import {STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styles.js';
 import {
     setBoolean,
     setInteger,
@@ -19,6 +20,14 @@ import {
 } from './windowsXpTheme.js';
 import {applyWindows10ThemeDefaults} from './windows10Theme.js';
 import {applyMacosDockDefaults} from './macosDockTheme.js';
+import {
+    THEMED_VALUES_MIGRATED_KEY,
+    THEMED_VALUES_VERSION,
+    THEMED_VALUES_VERSION_KEY,
+    withThemedProfileValues,
+    withThemedSiblings,
+} from './themedKeys.js';
+import {WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
 export const PANEL_MODE_DEFAULT = 'default-panel';
@@ -112,6 +121,8 @@ const MODE_SETTING_KEYS = new Set([
     'blur-my-shell-dock-mode',
     'dock-autohide-enabled',
     ...Object.values(DOCK_AUTO_HIDE_SETTINGS),
+    'dock-show-in-overview',
+    'dock-show-in-app-grid',
     'dock-dodge-windows-enabled',
     'dock-dodge-windows-mode',
     'dock-stop-windows-enabled',
@@ -139,8 +150,15 @@ const MODE_SETTING_KEYS = new Set([
     'dock-panel-theme-follow-system',
     'dock-panel-theme',
     'dock-panel-blur-enabled',
+    'dock-native-blur-enabled',
+    'dock-native-blur-mode',
+    'dock-native-blur-radius',
     'dock-panel-border-enabled',
     'dock-panel-border-light-enabled',
+    'dock-panel-border-color',
+    'dock-panel-border-transparency',
+    'dock-panel-border-light-color',
+    'dock-panel-border-light-transparency',
     'dock-workspace-scroll-action',
     'dock-workspace-scroll-delay',
     'dock-panel-mode',
@@ -163,9 +181,30 @@ const MODE_SETTING_KEYS = new Set([
     'macos-dock-theme-enabled',
     'start-menu-displaced-overlay-key',
     'start-menu-pinned-apps',
+    'taskbar-app-folders',
+    'notification-badge-hidden-apps',
+    // One display-wide hook serves every panel, so these are not per mode.
+    ...WINDOW_ATTENTION_SETTING_KEYS,
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
+    'clock-custom-format',
+    'clock-custom-alignment',
+    'clock-custom-font-enabled',
+    'clock-custom-font',
+    'clock-menu-order',
+    'clock-menu-hidden',
+    'clock-menu-notifications-position',
+    // Quick Settings keeps one layout in every panel mode.
+    'volume-mixer-enabled',
+    'system-menu-item-order',
+    'system-menu-hidden-items',
+    'system-menu-indicator-order',
+    'system-menu-hidden-indicators',
+    'system-menu-controls',
+    'system-menu-separate-categories',
+    'system-menu-custom-items',
+    'system-menu-control-state',
     'hot-edge-overview-enabled',
     'hot-edge-pressure-threshold',
     'hot-edge-animation-enabled',
@@ -180,6 +219,7 @@ const MODE_SETTING_KEYS = new Set([
     'app-grid-layout',
     'app-grid-columns',
     'app-grid-rows',
+    'app-grid-pinned-apps-mode',
     'nautilus-places-enabled',
     'super-e-file-manager-enabled',
     'super-e-file-manager-hotkey',
@@ -189,9 +229,16 @@ const MODE_SETTING_KEYS = new Set([
     'default-panel-button-corner-radius',
     'panel-buttons-follow-app-highlight',
     'default-panel-buttons-follow-app-highlight',
+    THEMED_VALUES_MIGRATED_KEY,
+    // Named styles and the style of each place are shared by every mode.
+    STYLE_LIBRARY_KEY,
+    STYLE_ASSIGNMENTS_KEY,
 ]);
 for (const key of DEFAULT_PANEL_WINDOW_SETTING_KEYS)
     MODE_SETTING_KEYS.add(defaultPanelWindowSettingKey(key));
+// The value of each theme is kept where the other one is.
+for (const key of withThemedSiblings([...MODE_SETTING_KEYS]))
+    MODE_SETTING_KEYS.add(key);
 
 for (const profile of PROFILE_KEYS.values()) {
     MODE_SETTING_KEYS.add(profile.settings);
@@ -254,6 +301,15 @@ const DOCK_AXIS_EXCLUDED_SETTING_KEYS = new Set([
     'dock-axis-profiles-enabled',
 ]);
 const DOCK_AXIS_PROFILE_VERSION_KEY = 'dock-axis-profile-version';
+const DOCK_AXIS_PROFILE_VERSION = 2;
+// These joined the dock axis profiles in version 2. An older profile does
+// not hold them, so they keep their current value.
+const DOCK_AXIS_VERSION_2_KEYS = new Set([
+    'classic-highlight-appicon-hover-background-color',
+    'classic-highlight-appicon-pressed-background-color',
+    'classic-focus-highlight-color',
+    'window-preview-offset-enabled',
+]);
 
 const PANEL_AXIS_DOMAIN = Object.freeze({
     positionKey: 'panel-position',
@@ -313,7 +369,9 @@ function panelModeSettingKeys(settings, mode) {
 }
 
 function savedSettingValues(settings, keys) {
-    const values = {};
+    const values = {
+        [THEMED_VALUES_VERSION_KEY]: new GLib.Variant('u', THEMED_VALUES_VERSION),
+    };
     for (const key of keys) {
         const value = settings.get_user_value(key);
         if (value)
@@ -341,7 +399,8 @@ function restorePanelModeSettings(settings, mode) {
     if (!settings.get_boolean(profile.saved))
         return false;
 
-    const values = settings.get_value(profile.settings).deepUnpack();
+    const values = withThemedProfileValues(settings,
+        settings.get_value(profile.settings).deepUnpack());
     for (const key of panelModeSettingKeys(settings, mode))
         restoreSettingValue(settings, key, values[key]);
     if (mode === PANEL_MODE_TASKBAR && !values['dock-min-icon-size'] && axisProfilesEnabled(settings, mode)) {
@@ -363,7 +422,8 @@ function saveDockLayout(settings) {
 }
 
 function restoreDockLayout(settings) {
-    const values = settings.get_value('dock-layout-settings').deepUnpack();
+    const values = withThemedProfileValues(settings,
+        settings.get_value('dock-layout-settings').deepUnpack());
     for (const key of DOCK_LAYOUT_SETTING_KEYS)
         restoreSettingValue(settings, key, values[key]);
 }
@@ -389,7 +449,7 @@ function savePanelAxisSettings(settings, mode, axis) {
     const profile = axisProfile(mode, axis);
     const values = savedSettingValues(settings, panelAxisSettingKeys(settings, mode));
     if (mode === PANEL_MODE_DOCK)
-        values[DOCK_AXIS_PROFILE_VERSION_KEY] = new GLib.Variant('u', 1);
+        values[DOCK_AXIS_PROFILE_VERSION_KEY] = new GLib.Variant('u', DOCK_AXIS_PROFILE_VERSION);
     settings.set_value(profile.settings, new GLib.Variant('a{sv}', values));
     settings.set_boolean(profile.saved, true);
 }
@@ -399,11 +459,16 @@ function restorePanelAxisSettings(settings, mode, axis) {
     if (!settings.get_boolean(profile.saved))
         return false;
 
-    const values = settings.get_value(profile.settings).deepUnpack();
-    const legacyDockProfile = mode === PANEL_MODE_DOCK && !values[DOCK_AXIS_PROFILE_VERSION_KEY];
+    const saved = settings.get_value(profile.settings).deepUnpack();
+    const dockVersion = mode === PANEL_MODE_DOCK
+        ? saved[DOCK_AXIS_PROFILE_VERSION_KEY]?.unpack() ?? 0
+        : DOCK_AXIS_PROFILE_VERSION;
+    const keptLive = key => dockVersion === 0 ||
+        (dockVersion < 2 && DOCK_AXIS_VERSION_2_KEYS.has(key));
+    const values = withThemedProfileValues(settings, saved, keptLive);
     const missingKeys = new Set();
     for (const key of panelAxisSettingKeys(settings, mode)) {
-        if (legacyDockProfile && !values[key])
+        if (!values[key] && keptLive(key))
             continue;
         if (!values[key])
             missingKeys.add(key);

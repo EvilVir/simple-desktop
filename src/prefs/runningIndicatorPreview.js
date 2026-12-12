@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
@@ -11,6 +10,7 @@ import {
     runningIndicatorFillsLength,
     runningIndicatorPositionIsHorizontal,
 } from '../shared/runningIndicatorSettings.js';
+import {themedKey} from '../shared/themedKeys.js';
 import {parseColor, roundedRectangle, setColor} from './choiceCards.js';
 import {addFeaturePreview} from './featurePreview.js';
 import {PREVIEW_APP_ICONS, paintPreviewIcon, sampleIconColor} from './previewIcons.js';
@@ -41,12 +41,13 @@ function paintIndicator(cr, {style, horizontal, origin, length, size, count, col
     cr.restore();
 }
 
-function indicatorColors(settings, images) {
-    const defaultFocused = settings.get_default_value('focused-indicator-color').deepUnpack();
-    const defaultUnfocused = settings.get_default_value('unfocused-indicator-color').deepUnpack();
-    const custom = settings.get_boolean('custom-indicator-colors-enabled');
-    const focused = custom ? settings.get_string('focused-indicator-color') : defaultFocused;
-    const unfocused = custom ? settings.get_string('unfocused-indicator-color') : defaultUnfocused;
+function indicatorColors(settings, images, light) {
+    const colorKey = key => themedKey(key, light);
+    const defaultFocused = settings.get_default_value(colorKey('focused-indicator-color')).deepUnpack();
+    const defaultUnfocused = settings.get_default_value(colorKey('unfocused-indicator-color')).deepUnpack();
+    const custom = settings.get_boolean(colorKey('custom-indicator-colors-enabled'));
+    const focused = custom ? settings.get_string(colorKey('focused-indicator-color')) : defaultFocused;
+    const unfocused = custom ? settings.get_string(colorKey('unfocused-indicator-color')) : defaultUnfocused;
     const match = !custom && settings.get_boolean('match-icon-color');
     return images.map((image, index) => {
         const matched = match ? sampleIconColor(image) : null;
@@ -103,14 +104,20 @@ export function addRunningIndicatorPreview(page, settings, connectSettings, prev
                 size: iconExtent,
                 image: lookupIcon(app, iconExtent),
             }));
-            const colors = indicatorColors(settings, icons.map(icon => icon.image));
+            const colors = indicatorColors(settings, icons.map(icon => icon.image), previewTheme.isLight());
             const box = highlightBox(settings, dock, iconSize, scale);
+            const offset = settings.get_int('running-indicator-offset') * scale;
             icons.forEach((icon, index) => {
                 paintPreviewIcon(cr, icon.image, icon);
                 const length = fill ? iconExtent + gap : iconExtent * 0.8;
+                const {horizontal, origin} = indicatorPlacement(position, icon, box, length, size);
                 paintIndicator(cr, {
                     style,
-                    ...indicatorPlacement(position, icon, box, length, size),
+                    horizontal,
+                    origin: {
+                        x: origin.x + (horizontal ? 0 : offset),
+                        y: origin.y + (horizontal ? offset : 0),
+                    },
                     length,
                     size,
                     count: WINDOW_COUNTS[index],

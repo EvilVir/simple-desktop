@@ -1,0 +1,290 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
+import {
+    STYLE_ASSIGNMENTS_KEY,
+    STYLE_LIBRARY_KEY,
+    libraryStyle,
+    parseAssignments,
+    parseLibrary,
+} from './styles.js';
+import {
+    PANEL_TRANSPARENCY_KEYS,
+    STYLE_PLACES,
+    accentColor,
+    panelTransparencyValues,
+    placeHasDirection,
+    styleFieldValue,
+} from './stylePlaces.js';
+
+const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
+
+// The accent color of GNOME, where the system has one.
+function interfaceSettings() {
+    const schema = Gio.SettingsSchemaSource.get_default()?.lookup(INTERFACE_SCHEMA, true);
+    return schema?.has_key('accent-color') ? new Gio.Settings({settings_schema: schema}) : null;
+}
+
+// Answers the keys the style places draw with, like a Gio.Settings that
+// cannot be written. Each value is resolved from the style its place uses,
+// and a change of a style, of the styles in use or of a panel theme emits
+// changed:: only for the keys whose value changed.
+export class StyleKeyBackend {
+    constructor() {
+        this._settings = null;
+        this._values = new Map();
+        this._handlers = new Map();
+        this._bySignal = new Map();
+        this._nextHandlerId = 1;
+        this._sourceIds = [];
+        this._interface = null;
+        this._interfaceId = 0;
+        this._updateId = 0;
+        this.settings_schema = {
+            // The keys are not stored, so a profile neither holds nor sets
+            // them.
+            list_keys: () => [],
+            has_key: () => false,
+            get_key: key => ({
+                range_check: () => STYLE_KEY_DEFAULTS.has(key),
+                get_value_type: () => new GLib.VariantType(STYLE_KEY_DEFAULTS.get(key)[0]),
+            }),
+        };
+    }
+
+    // The settings the library, the assignments and the panel themes are
+    // read from.
+    attach(settings) {
+        this._settings = settings;
+        this._interface = interfaceSettings();
+        this._values = this._resolve();
+        const watched = [
+            STYLE_LIBRARY_KEY,
+            STYLE_ASSIGNMENTS_KEY,
+            ...Object.values(PANEL_TRANSPARENCY_KEYS).map(keys => keys.dynamic),
+        ];
+        for (const key of watched)
+            this._sourceIds.push(settings.connect(`changed::${key}`, () => this._update()));
+        // Switching a theme runs the panel mode transition from its own
+        // handler, which saves the settings of the previous mode first. The
+        // transparency follows once that is done, as it did when the themes
+        // wrote it themselves.
+        const themes = Object.values(PANEL_TRANSPARENCY_KEYS)
+            .flatMap(keys => [...keys.opaqueThemes, ...keys.lockedOpaqueThemes]);
+        for (const key of new Set(themes))
+            this._sourceIds.push(settings.connect(`changed::${key}`, () => this._queueUpdate()));
+        this._interfaceId = this._interface?.connect('changed::accent-color', () => this._update()) ?? 0;
+    }
+
+    _queueUpdate() {
+        if (this._updateId)
+            return;
+
+        this._updateId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._updateId = 0;
+            this._update();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    destroy() {
+        if (this._updateId)
+            GLib.source_remove(this._updateId);
+        this._updateId = 0;
+        for (const id of this._sourceIds)
+            this._settings.disconnect(id);
+        this._sourceIds = [];
+        if (this._interfaceId)
+            this._interface.disconnect(this._interfaceId);
+        this._interfaceId = 0;
+        this._interface = null;
+        this._handlers.clear();
+        this._bySignal.clear();
+    }
+
+    has(key) {
+        return STYLE_KEY_DEFAULTS.has(key);
+    }
+
+    _resolve() {
+        const values = new Map();
+        const settings = this._settings;
+        const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
+        const assignments = parseAssignments(library,
+            settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack());
+        const styleOf = id => libraryStyle(library, assignments[id]);
+        const context = {accent: accentColor(this._interface?.get_string('accent-color'))};
+        for (const place of STYLE_PLACES) {
+            const style = styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null);
+            const placeContext = {...context, axis: placeHasDirection(place)};
+            for (const [key, field] of place.entries)
+                values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], placeContext));
+        }
+        for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
+            const transparency = panelTransparencyValues(keys, styleOf(keys.place), styleOf(keys.touched),
+                settings.get_boolean(keys.dynamic), {
+                    enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
+                    level: STYLE_KEY_DEFAULTS.get(keys.level)[1],
+                    dynamicLevel: STYLE_KEY_DEFAULTS.get(keys.dynamicLevel)[1],
+                }, keys.opaqueThemes.some(key => settings.get_boolean(key)),
+                keys.lockedOpaqueThemes.some(key => settings.get_boolean(key)));
+            for (const [key, value] of Object.entries(transparency))
+                values.set(key, value);
+        }
+        return values;
+    }
+
+    _update() {
+        const values = this._resolve();
+        const changed = [...values.keys()].filter(key => values.get(key) !== this._values.get(key));
+        this._values = values;
+        if (!changed.length)
+            return;
+
+        this._emit('change-event', null);
+        for (const key of changed) {
+            this._emit(`changed::${key}`, key);
+            this._emit('changed', key);
+        }
+    }
+
+    _emit(signal, key) {
+        const handlers = this._bySignal.get(signal);
+        if (!handlers)
+            return;
+
+        for (const handler of [...handlers]) {
+            try {
+                handler.callback(this, key);
+            } catch (error) {
+                logError(error, `Style key handler for ${signal}`);
+            }
+        }
+    }
+
+    _value(key) {
+        if (!this._values.has(key))
+            throw new Error(`No style key ${key}`);
+
+        return this._values.get(key);
+    }
+
+    get_boolean(key) {
+        return this._value(key);
+    }
+
+    get_string(key) {
+        return this._value(key);
+    }
+
+    get_int(key) {
+        return this._value(key);
+    }
+
+    get_double(key) {
+        return this._value(key);
+    }
+
+    get_value(key) {
+        return new GLib.Variant(STYLE_KEY_DEFAULTS.get(key)[0], this._value(key));
+    }
+
+    get_default_value(key) {
+        const [type, value] = STYLE_KEY_DEFAULTS.get(key);
+        return new GLib.Variant(type, value);
+    }
+
+    get_user_value() {
+        return null;
+    }
+
+    _refuseWrite(key) {
+        console.warn(`Simple Taskbar: ${key} comes from a named style and cannot be set`);
+        return false;
+    }
+
+    set_boolean(key) {
+        return this._refuseWrite(key);
+    }
+
+    set_string(key) {
+        return this._refuseWrite(key);
+    }
+
+    set_int(key) {
+        return this._refuseWrite(key);
+    }
+
+    set_double(key) {
+        return this._refuseWrite(key);
+    }
+
+    set_strv(key) {
+        return this._refuseWrite(key);
+    }
+
+    set_value(key) {
+        return this._refuseWrite(key);
+    }
+
+    reset() {}
+
+    is_writable() {
+        return false;
+    }
+
+    delay() {}
+
+    apply() {}
+
+    bind(key, object, property) {
+        object[property] = this._value(key);
+        this.connect(`changed::${key}`, () => {
+            object[property] = this._value(key);
+        });
+    }
+
+    connect(signal, callback) {
+        const id = this._nextHandlerId++;
+        const handler = {signal, callback, owner: null};
+        this._handlers.set(id, handler);
+        if (!this._bySignal.has(signal))
+            this._bySignal.set(signal, new Set());
+        this._bySignal.get(signal).add(handler);
+        return id;
+    }
+
+    disconnect(id) {
+        const handler = this._handlers.get(id);
+        if (!handler)
+            return;
+
+        this._handlers.delete(id);
+        const handlers = this._bySignal.get(handler.signal);
+        handlers.delete(handler);
+        if (!handlers.size)
+            this._bySignal.delete(handler.signal);
+    }
+
+    connectObject(...args) {
+        const owner = args.pop();
+        for (let index = 0; index < args.length; index += 2) {
+            const id = this.connect(args[index], args[index + 1]);
+            this._handlers.get(id).owner = owner;
+            // Connect flags may follow a handler.
+            if (typeof args[index + 2] === 'number')
+                index++;
+        }
+    }
+
+    disconnectObject(owner) {
+        for (const [id, handler] of this._handlers) {
+            if (handler.owner === owner)
+                this.disconnect(id);
+        }
+    }
+}

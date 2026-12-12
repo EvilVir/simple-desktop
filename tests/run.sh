@@ -9,8 +9,8 @@ export HOME
 HOME=$(mktemp -d)
 trap 'rm -r -- "$HOME"' EXIT
 export OUT_DIR="$HOME/out" UUID=simple-taskbar@sultech
-glib-compile-schemas --strict --dry-run schemas
-gjs -m tests/migration.js
+glib-compile-schemas --strict schemas
+GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/migration.js
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" gjs -m tests/preview.js
 for catalog in po/*.po; do

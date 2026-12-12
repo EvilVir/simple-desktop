@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {formatClockPattern, WINDOWS_DATE_FORMATS} from './clockFormat.js';
 import {defaultPanelWindowsEnabled} from './panelApplicationVisibility.js';
 
 const GNOME_DATE_FORMAT = '%b %-e';
-const WINDOWS_DATE_FORMATS = {
-    'day-month-year': '%d/%m/%Y',
-    'month-day-year': '%m/%d/%Y',
-    'year-month-day': '%Y/%m/%d',
-};
 const GNOME_CLOCK_SEPARATOR = '\u2002';
 
 export const START_BUTTON_LOCATION_KEY = 'default-panel-start-button-location';
@@ -109,6 +105,11 @@ export function startButtonFollowsApplications(settings) {
         settings.get_boolean('default-panel-start-button-follow-app-alignment');
 }
 
+export function customClockEnabled(settings) {
+    return !settings.get_boolean('windows-xp-theme-enabled') &&
+        settings.get_string(clockStyleKey(settings)) === 'custom';
+}
+
 export function panelStartButtonPosition(settings) {
     if (dynamicTaskbarEnabled(settings))
         return 'center';
@@ -174,4 +175,11 @@ export function clockLayoutCandidates(settings, desktopSettings, now, {windows, 
     if (vertical)
         candidates.push({...clockTimeParts(desktopSettings, now), stacked: true});
     return candidates;
+}
+
+// The lines of the custom clock style at now, or null for an empty or
+// invalid pattern.
+export function customClockLines(settings, now) {
+    const text = formatClockPattern(now, settings.get_string('clock-custom-format'));
+    return text ? text.split('\n') : null;
 }

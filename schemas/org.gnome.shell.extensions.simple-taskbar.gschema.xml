@@ -83,6 +83,16 @@
       <default>true</default>
       <summary>Reveal the auto-hidden taskbar or panel while the Overview is open</summary>
     </key>
+    <key name="panel-show-in-overview" type="b">
+      <default>true</default>
+      <summary>Show the taskbar while the Overview is open</summary>
+      <description>Slide the taskbar to its screen edge while the Overview is open when disabled</description>
+    </key>
+    <key name="panel-show-in-app-grid" type="b">
+      <default>true</default>
+      <summary>Show the taskbar while the Apps Grid is open</summary>
+      <description>Slide the taskbar to its screen edge while the Apps Grid is open when disabled</description>
+    </key>
     <key name="panel-autohide-reveal-delay" type="i">
       <range min="50" max="2000"/>
       <default>250</default>
@@ -194,10 +204,38 @@
       <default>'#EEEEEE'</default>
       <summary>Focused application highlight color</summary>
     </key>
+    <key name="glass-highlight-hover-color" type="s">
+      <default>'rgba(255, 255, 255, 0.16)'</default>
+      <summary>Hover highlight color for the glass style</summary>
+    </key>
+    <key name="glass-highlight-pressed-color" type="s">
+      <default>'rgba(255, 255, 255, 0.16)'</default>
+      <summary>Pressed highlight color for the glass style</summary>
+    </key>
+    <key name="glass-highlight-focus-color" type="s">
+      <default>'rgba(255, 255, 255, 0.28)'</default>
+      <summary>Focused application highlight color for the glass style</summary>
+    </key>
+    <key name="classic-highlight-appicon-hover-opacity" type="i">
+      <range min="5" max="400"/>
+      <default>100</default>
+      <summary>Hover highlight strength</summary>
+    </key>
+    <key name="classic-highlight-appicon-pressed-opacity" type="i">
+      <range min="5" max="400"/>
+      <default>100</default>
+      <summary>Pressed highlight strength</summary>
+    </key>
     <key name="classic-focus-highlight-opacity" type="i">
-      <range min="5" max="100"/>
+      <range min="1" max="100"/>
       <default>25</default>
       <summary>Focused application highlight opacity</summary>
+    </key>
+    <key name="glass-focus-highlight-opacity" type="i">
+      <range min="5" max="400"/>
+      <default>100</default>
+      <summary>Glass focus highlight strength</summary>
+      <description>Percentage of the normal Glass focus highlight strength</description>
     </key>
     <key name="animate-appicon-hover-animation-type" type="s">
       <choices>
@@ -244,16 +282,110 @@
       <summary>Notification badge size</summary>
       <description>Notification badge size as a percentage of its automatic size</description>
     </key>
+    <key name="notification-badge-hidden-apps" type="as">
+      <default>[]</default>
+      <summary>Applications whose notification badge is hidden</summary>
+      <description>Desktop file ids of applications that never show a notification badge</description>
+    </key>
     <key name="notification-badge-position" type="s">
       <choices>
         <choice value="top-right"/>
         <choice value="top-left"/>
+        <choice value="top-center"/>
         <choice value="bottom-right"/>
         <choice value="bottom-left"/>
+        <choice value="bottom-center"/>
       </choices>
       <default>'top-right'</default>
       <summary>Notification badge position</summary>
-      <description>Corner of the application icon where the notification badge is shown</description>
+      <description>Corner or edge centre of the application icon where the notification badge is shown</description>
+    </key>
+    <key name="notification-badge-color" type="s">
+      <default>'#e01b24'</default>
+      <summary>Notification badge background color</summary>
+      <description>Color of the notification badge background</description>
+    </key>
+    <key name="notification-badge-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a notification badge gradient</summary>
+      <description>Blend the badge background color with a second color</description>
+    </key>
+    <key name="notification-badge-gradient-color" type="s">
+      <default>'#a51d2d'</default>
+      <summary>Notification badge gradient color</summary>
+      <description>Second color of the notification badge background gradient</description>
+    </key>
+    <key name="notification-badge-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Notification badge gradient direction</summary>
+      <description>Direction of the notification badge background gradient</description>
+    </key>
+    <key name="notification-badge-gradient-angle" type="i">
+      <range min="0" max="359"/>
+      <default>180</default>
+      <summary>Notification badge gradient angle</summary>
+    </key>
+    <key name="notification-badge-gradient-midpoint" type="i">
+      <range min="1" max="99"/>
+      <default>50</default>
+      <summary>Notification badge gradient mid point</summary>
+    </key>
+    <key name="notification-badge-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Notification badge transparency</summary>
+      <description>Percentage of transparency of the notification badge background</description>
+    </key>
+    <key name="notification-badge-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur behind notification badges</summary>
+      <description>Blur the area behind a translucent notification badge</description>
+    </key>
+    <key name="notification-badge-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Notification badge blur radius</summary>
+      <description>Radius of the notification badge background blur in pixels</description>
+    </key>
+    <key name="notification-badge-border-enabled" type="b">
+      <default>false</default>
+      <summary>Show notification badge borders</summary>
+      <description>Draw a border around notification badges</description>
+    </key>
+    <key name="notification-badge-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Notification badge border color</summary>
+      <description>Color of the border around notification badges</description>
+    </key>
+    <key name="notification-badge-text-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>Notification badge text color</summary>
+      <description>Color of the notification count</description>
+    </key>
+    <key name="notification-badge-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font</summary>
+      <description>Choose the font family and face of the notification count</description>
+    </key>
+    <key name="notification-badge-font" type="s">
+      <default>'Sans Bold'</default>
+      <summary>Notification badge font</summary>
+      <description>Pango font description for the notification count</description>
+    </key>
+    <key name="notification-badge-custom-font-size-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font size</summary>
+      <description>Choose the base font size of the notification count</description>
+    </key>
+    <key name="notification-badge-font-size" type="i">
+      <range min="5" max="32"/>
+      <default>11</default>
+      <summary>Notification badge font size</summary>
+      <description>Notification count font size in pixels at 100% badge size</description>
     </key>
     <key name="show-progress-bars" type="b">
       <default>false</default>
@@ -280,6 +412,78 @@
       <default>2</default>
       <summary>Progress bar thickness</summary>
       <description>Progress bar fill thickness in pixels</description>
+    </key>
+    <key name="window-attention-action" type="s">
+      <choices>
+        <choice value="notify"/>
+        <choice value="focus"/>
+        <choice value="mark"/>
+      </choices>
+      <default>'notify'</default>
+      <summary>When a window wants attention</summary>
+      <description>Show the GNOME notification, focus the window, or mark its taskbar icon</description>
+    </key>
+    <key name="window-attention-highlight-enabled" type="b">
+      <default>true</default>
+      <summary>Mark icons of windows that want attention</summary>
+      <description>Draw a mark on the application icon until its window is focused</description>
+    </key>
+    <key name="window-attention-highlight-effect" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="glow"/>
+        <choice value="line"/>
+        <choice value="border"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Window attention mark extra effect</summary>
+      <description>Effect drawn on top of the attention mark</description>
+    </key>
+    <key name="window-attention-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="bounce"/>
+        <choice value="squeeze"/>
+        <choice value="shake"/>
+        <choice value="wiggle"/>
+      </choices>
+      <default>'bounce'</default>
+      <summary>Window attention animation</summary>
+    </key>
+    <key name="window-attention-animate-highlight" type="b">
+      <default>true</default>
+      <summary>Animate the icon highlight with the icon</summary>
+      <description>Move and zoom the highlight behind the icon, or the attention mark, together with the icon while the attention animation plays</description>
+    </key>
+    <key name="window-attention-repeat-count" type="i">
+      <range min="0" max="10"/>
+      <default>3</default>
+      <summary>Window attention animation repeats</summary>
+      <description>How many times the animation plays, or 0 to repeat until the window is focused</description>
+    </key>
+    <key name="window-attention-repeat-interval" type="i">
+      <range min="1" max="30"/>
+      <default>1</default>
+      <summary>Window attention repeat interval</summary>
+      <description>Seconds between two plays of the animation</description>
+    </key>
+    <key name="window-attention-animation-speed" type="i">
+      <range min="50" max="200"/>
+      <default>100</default>
+      <summary>Window attention animation speed</summary>
+      <description>Animation speed as a percentage of the normal speed</description>
+    </key>
+    <key name="window-attention-animation-distance" type="i">
+      <range min="0" max="64"/>
+      <default>8</default>
+      <summary>Window attention animation distance</summary>
+      <description>How far in pixels the icon travels at the peak of the animation</description>
+    </key>
+    <key name="window-attention-animation-zoom" type="i">
+      <range min="100" max="200"/>
+      <default>115</default>
+      <summary>Window attention animation zoom</summary>
+      <description>How large the icon gets at the peak of the animation, as a percentage of its size</description>
     </key>
     <key name="running-indicator-style" type="s">
       <choices>
@@ -310,6 +514,12 @@
       <default>4</default>
       <summary>Running application indicator thickness</summary>
     </key>
+    <key name="running-indicator-offset" type="i">
+      <range min="-30" max="30"/>
+      <default>0</default>
+      <summary>Running indicator offset</summary>
+      <description>Moves running indicators across the application icon and highlight, in pixels: negative values move them up or left, positive values down or right</description>
+    </key>
     <key name="running-indicator-full-length" type="b">
       <default>true</default>
       <summary>Stretch running indicators across the application icon</summary>
@@ -331,6 +541,10 @@
       <default>false</default>
       <summary>Use custom running indicator colors</summary>
     </key>
+    <key name="custom-indicator-colors-enabled-light" type="b">
+      <default>false</default>
+      <summary>Use custom running indicator colors in the light theme</summary>
+    </key>
     <key name="match-icon-color" type="b">
       <default>false</default>
       <summary>Match the running indicator to the application icon color</summary>
@@ -339,18 +553,17 @@
       <default>'#60aef7'</default>
       <summary>Focused application indicator color</summary>
     </key>
+    <key name="focused-indicator-color-light" type="s">
+      <default>'#2b82d0'</default>
+      <summary>Focused application indicator color in the light theme</summary>
+    </key>
     <key name="unfocused-indicator-color" type="s">
       <default>'#8d8d8d'</default>
       <summary>Unfocused application indicator color</summary>
     </key>
-    <key name="transparency-enabled" type="b">
-      <default>true</default>
-      <summary>Enable taskbar transparency</summary>
-    </key>
-    <key name="transparency-level" type="i">
-      <range min="0" max="100"/>
-      <default>20</default>
-      <summary>Taskbar background transparency percentage</summary>
+    <key name="unfocused-indicator-color-light" type="s">
+      <default>'#555a60'</default>
+      <summary>Unfocused application indicator color in the light theme</summary>
     </key>
     <key name="transparency-on-unmaximized" type="b">
       <default>false</default>
@@ -371,47 +584,10 @@
       <default>20</default>
       <summary>Dynamic taskbar transparency trigger distance</summary>
     </key>
-    <key name="transparency-dynamic-level" type="i">
-      <range min="0" max="100"/>
-      <default>100</default>
-      <summary>Taskbar transparency without a matching window</summary>
-    </key>
     <key name="transparency-dynamic-animation-time" type="i">
       <range min="0" max="2000"/>
       <default>300</default>
       <summary>Taskbar transparency animation duration</summary>
-    </key>
-    <key name="panel-border-enabled" type="b">
-      <default>false</default>
-      <summary>Show the panel border in dark mode</summary>
-    </key>
-    <key name="panel-border-light-enabled" type="b">
-      <default>false</default>
-      <summary>Show the panel border in light mode</summary>
-    </key>
-    <key name="custom-panel-color-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom taskbar color</summary>
-    </key>
-    <key name="custom-panel-color" type="s">
-      <default>'#18181b'</default>
-      <summary>Custom taskbar color</summary>
-    </key>
-    <key name="custom-panel-gradient-enabled" type="b">
-      <default>false</default>
-      <summary>Use a gradient for the custom taskbar color</summary>
-    </key>
-    <key name="custom-panel-gradient-color" type="s">
-      <default>'#333333'</default>
-      <summary>Secondary custom taskbar color</summary>
-    </key>
-    <key name="custom-panel-gradient-direction" type="s">
-      <choices>
-        <choice value="vertical"/>
-        <choice value="horizontal"/>
-      </choices>
-      <default>'vertical'</default>
-      <summary>Custom taskbar gradient direction</summary>
     </key>
     <key name="panel-theme-follow-system" type="b">
       <default>true</default>
@@ -455,6 +631,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
         <choice value="open-new-window"/>
         <choice value="close-applications"/>
       </choices>
@@ -472,6 +649,10 @@
     <key name="notification-banner-bottom-end" type="b">
       <default>true</default>
       <summary>Align notification banners with the taskbar edge and clock</summary>
+    </key>
+    <key name="clear-notifications-on-focus" type="b">
+      <default>false</default>
+      <summary>Clear the notifications of an application when one of its windows is focused</summary>
     </key>
     <key name="task-manager-app" type="s">
       <default>'net.nokyan.Resources.desktop'</default>
@@ -513,18 +694,20 @@
       <summary>Cancel Show Desktop when a window is restored</summary>
       <description>Restoring any tracked window cancels Show Desktop instead of keeping the remaining hidden windows available to restore</description>
     </key>
+    <key name="show-desktop-peek" type="b">
+      <default>false</default>
+      <summary>Peek at the desktop while hovering the Show Desktop button</summary>
+      <description>Slide windows to the screen edges while the pointer rests on the Show Desktop button and bring them back when it leaves</description>
+    </key>
+    <key name="show-desktop-peek-delay" type="i">
+      <range min="0" max="2000"/>
+      <default>500</default>
+      <summary>Delay before peeking at the desktop</summary>
+    </key>
     <key name="show-desktop-button-invisible" type="b">
       <default>false</default>
       <summary>Hide the Show Desktop button separator</summary>
       <description>Leave the Show Desktop button undrawn while it stays clickable and still highlights on hover</description>
-    </key>
-    <key name="show-desktop-button-custom-line-color-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom Show Desktop separator color</summary>
-    </key>
-    <key name="show-desktop-button-custom-line-color" type="s">
-      <default>'rgba(255,255,255,0.28)'</default>
-      <summary>Show Desktop separator color</summary>
     </key>
     <key name="windows-xp-show-desktop-position" type="i">
       <default>0</default>
@@ -546,6 +729,18 @@
     <key name="folder-menu-uri" type="s">
       <default>''</default>
       <summary>Folder displayed by the taskbar folder menu</summary>
+    </key>
+    <key name="folder-menu-padding" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the edge of the folder menu and its items</summary>
+      <description>-1 keeps the space of the theme</description>
+    </key>
+    <key name="folder-menu-spacing" type="i">
+      <range min="-1" max="24"/>
+      <default>-1</default>
+      <summary>Space between the items of the folder menu</summary>
+      <description>-1 keeps the space of the theme</description>
     </key>
     <key name="focused-app-visible" type="b">
       <default>false</default>
@@ -805,6 +1000,54 @@
       <summary>Hide pinned applications on secondary monitor taskbars</summary>
       <description>Show pinned applications only on the primary monitor taskbar, while secondary monitors show running windows alone</description>
     </key>
+    <key name="hide-left-box-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the left section on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-activities-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide Activities on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-focused-app-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the focused application on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-center-box-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the center section on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-start-button-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the Start button on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-unpinned-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide unpinned applications on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-folder-menu-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the folder menu on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-tray-overflow-secondary-monitors" type="b">
+      <default>true</default>
+      <summary>Hide the tray overflow arrow on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-right-box-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the right section on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-system-menu-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the system menu on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-clock-secondary-monitors" type="b">
+      <default>false</default>
+      <summary>Hide the clock on secondary monitor taskbars</summary>
+    </key>
+    <key name="hide-show-desktop-secondary-monitors" type="b">
+      <default>true</default>
+      <summary>Hide the Show Desktop button on secondary monitor taskbars</summary>
+    </key>
     <key name="use-pinned-apps-as-launchers" type="b">
       <default>false</default>
       <summary>Use pinned applications as separate launchers</summary>
@@ -860,24 +1103,6 @@
       <default>false</default>
       <summary>Hide window title labels when applications are not combined</summary>
     </key>
-    <key name="group-apps-label-font-size" type="i">
-      <range min="6" max="24"/>
-      <default>14</default>
-      <summary>Application title font size</summary>
-      <description>Font size for window title labels on uncombined applications</description>
-    </key>
-    <key name="group-apps-label-font-weight" type="s">
-      <choices>
-        <choice value="inherit"/>
-        <choice value="normal"/>
-        <choice value="lighter"/>
-        <choice value="bold"/>
-        <choice value="bolder"/>
-      </choices>
-      <default>'inherit'</default>
-      <summary>Application title font weight</summary>
-      <description>Font weight for window title labels on uncombined applications</description>
-    </key>
     <key name="group-apps-label-max-width" type="i">
       <range min="30" max="1000"/>
       <default>160</default>
@@ -911,6 +1136,7 @@
         <choice value="toggle-windows"/>
         <choice value="raise-windows"/>
         <choice value="launch-new-instance"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'toggle-spread'</default>
       <summary>Action when a running application is clicked</summary>
@@ -964,6 +1190,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'minimize-window'</default>
       <summary>Action when Shift-clicking a running application</summary>
@@ -979,6 +1206,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Ctrl-clicking a running application</summary>
@@ -994,6 +1222,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Shift-middle-clicking a running application</summary>
@@ -1053,6 +1282,59 @@
       <default>true</default>
       <summary>Close a window when its preview is middle-clicked</summary>
     </key>
+    <key name="window-preview-media-controls-enabled" type="b">
+      <default>false</default>
+      <summary>Show media controls in window previews</summary>
+    </key>
+    <key name="window-preview-enhanced-style" type="b">
+      <default>false</default>
+      <summary>Use enhanced styling for the window preview box</summary>
+    </key>
+    <key name="window-preview-offset-enabled" type="b">
+      <default>false</default>
+      <summary>Measure the window preview distance from the icon</summary>
+      <description>When off, the preview is placed against the taskbar button as GNOME places menus.</description>
+    </key>
+    <key name="window-preview-offset" type="i">
+      <range min="-64" max="64"/>
+      <default>15</default>
+      <summary>Distance from the application icon to the window preview box</summary>
+    </key>
+    <key name="window-preview-padding" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the window preview box and its previews</summary>
+      <description>-1 keeps the space of the preview style</description>
+    </key>
+    <key name="window-preview-spacing" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the window previews</summary>
+      <description>-1 keeps the space of the preview style</description>
+    </key>
+    <key name="window-preview-animation" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="none"/>
+        <choice value="fade"/>
+        <choice value="zoom"/>
+        <choice value="slide"/>
+        <choice value="pop"/>
+      </choices>
+      <default>'default'</default>
+      <summary>Open and close animation of the window preview</summary>
+      <description>Default keeps the animation GNOME gives menus.</description>
+    </key>
+    <key name="highlight-transition-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>150</default>
+      <summary>Duration in milliseconds of the change between the states of a highlight with a style</summary>
+    </key>
+    <key name="window-preview-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>150</default>
+      <summary>Duration in milliseconds of the window preview open and close animation</summary>
+    </key>
     <key name="grid-alt-tab-enabled" type="b">
       <default>true</default>
       <summary>Replace the application switcher with a grid of open windows</summary>
@@ -1085,6 +1367,18 @@
     <key name="nautilus-places-enabled" type="b">
       <default>true</default>
       <summary>Show common folder shortcuts in the Nautilus taskbar menu</summary>
+    </key>
+    <key name="app-menu-window-management-enabled" type="b">
+      <default>false</default>
+      <summary>Show window management in application menus</summary>
+    </key>
+    <key name="app-menu-kill-process-enabled" type="b">
+      <default>false</default>
+      <summary>Show Kill Process in application menus</summary>
+    </key>
+    <key name="app-menu-app-details-enabled" type="b">
+      <default>true</default>
+      <summary>Show App Details in application menus</summary>
     </key>
     <key name="app-alignment" type="s">
       <choices>
@@ -1138,6 +1432,7 @@
       <choices>
         <choice value="gnome"/>
         <choice value="windows"/>
+        <choice value="custom"/>
       </choices>
       <default>'windows'</default>
       <summary>Show the time above the date when the taskbar has room</summary>
@@ -1150,6 +1445,47 @@
       </choices>
       <default>'day-month-year'</default>
       <summary>Date order in the Windows-style clock</summary>
+    </key>
+    <key name="clock-custom-format" type="s">
+      <default>'%R\\n%x'</default>
+      <summary>Pattern of the custom clock style</summary>
+      <description>GLib date and time codes such as %H:%M or %x. Type \n for a new line and \t for a tab; spaces are kept.</description>
+    </key>
+    <key name="clock-custom-alignment" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Alignment of the lines of the custom clock</summary>
+    </key>
+    <key name="clock-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom font for the taskbar clock</summary>
+    </key>
+    <key name="clock-custom-font" type="s">
+      <default>''</default>
+      <summary>Font of the taskbar clock</summary>
+      <description>Pango font description with the family, style and size</description>
+    </key>
+    <key name="clock-menu-order" type="as">
+      <default>['today', 'calendar', 'displays', 'events', 'world-clocks', 'weather']</default>
+      <summary>Order of the parts of the clock menu</summary>
+      <description>Today, calendar and displays are ordered within the calendar column; events, world clocks and weather within displays</description>
+    </key>
+    <key name="clock-menu-hidden" type="as">
+      <default>[]</default>
+      <summary>Hidden parts of the clock menu</summary>
+      <description>Any of notifications, media, message-footer, today, calendar, displays, events, world-clocks and weather</description>
+    </key>
+    <key name="clock-menu-notifications-position" type="s">
+      <choices>
+        <choice value="start"/>
+        <choice value="end"/>
+      </choices>
+      <default>'start'</default>
+      <summary>Side of the notification list in the clock menu</summary>
     </key>
     <key name="windows-start-menu-enabled" type="b">
       <default>true</default>
@@ -1172,6 +1508,15 @@
       <range min="2" max="10"/>
       <default>4</default>
       <summary>Rows in the GNOME app grid</summary>
+    </key>
+    <key name="app-grid-pinned-apps-mode" type="s">
+      <choices>
+        <choice value="never"/>
+        <choice value="always"/>
+        <choice value="folders"/>
+      </choices>
+      <default>'never'</default>
+      <summary>Pinned applications shown in the Apps grid</summary>
     </key>
     <key name="start-menu-show-locations" type="b">
       <default>false</default>
@@ -1347,6 +1692,232 @@
       <default>[]</default>
       <summary>Applications and folders pinned to the Eleven-style Start Menu</summary>
     </key>
+    <key name="taskbar-app-folders" type="as">
+      <default>[]</default>
+      <summary>Taskbar application folders</summary>
+    </key>
+    <key name="app-folder-icon-style" type="s">
+      <choices>
+        <choice value="grid"/>
+        <choice value="stack"/>
+        <choice value="fan"/>
+        <choice value="fan-pair"/>
+        <choice value="duo"/>
+        <choice value="center"/>
+        <choice value="lead"/>
+        <choice value="first"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'grid'</default>
+      <summary>Style of the application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-padding" type="i">
+      <range min="0" max="30"/>
+      <default>8</default>
+      <summary>Padding inside the application folder icon in percent of its size</summary>
+    </key>
+    <key name="app-folder-icon-cutout" type="b">
+      <default>false</default>
+      <summary>Cut transparent outlines around overlapping application folder icons</summary>
+    </key>
+    <key name="app-folder-icon-cutout-width" type="d">
+      <range min="0.25" max="12.0"/>
+      <default>0.75</default>
+      <summary>Width of the application folder icon outline in logical pixels</summary>
+    </key>
+    <key name="app-folder-icon-inactive-style" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="grayscale"/>
+        <choice value="hide"/>
+        <choice value="transparency"/>
+      </choices>
+      <default>'none'</default>
+      <summary>How applications that are not running are marked in a multi-icon application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-inactive-opacity" type="i">
+      <range min="10" max="90"/>
+      <default>50</default>
+      <summary>Opacity in percent of the applications that are not running in an application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-reorder" type="b">
+      <default>false</default>
+      <summary>Order the overlapping icons of an application folder by the recent use of its running applications</summary>
+    </key>
+    <key name="app-folder-left-click-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="kill-processes"/>
+        <choice value="none"/>
+      </choices>
+      <default>'open-popup'</default>
+      <summary>Action of a left click on an application folder</summary>
+    </key>
+    <key name="app-folder-long-press-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="kill-processes"/>
+        <choice value="none"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of a long left click on an application folder</summary>
+    </key>
+    <key name="app-folder-long-press-duration" type="i">
+      <range min="200" max="2000"/>
+      <default>500</default>
+      <summary>Long left click duration of an application folder in milliseconds</summary>
+    </key>
+    <key name="app-folder-middle-click-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="kill-processes"/>
+        <choice value="none"/>
+      </choices>
+      <default>'open-popup'</default>
+      <summary>Action of a middle click on an application folder</summary>
+    </key>
+    <key name="app-folder-right-click-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="kill-processes"/>
+        <choice value="none"/>
+      </choices>
+      <default>'menu'</default>
+      <summary>Action of a right click on an application folder</summary>
+    </key>
+    <key name="app-folder-hover-action" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="window-action"/>
+        <choice value="menu"/>
+        <choice value="kill-processes"/>
+        <choice value="none"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Action of hovering an application folder</summary>
+    </key>
+    <key name="app-folder-hover-duration" type="i">
+      <range min="0" max="2000"/>
+      <default>500</default>
+      <summary>Hover delay of an application folder in milliseconds</summary>
+    </key>
+    <key name="app-folder-window-action-fallback" type="s">
+      <choices>
+        <choice value="open-popup"/>
+        <choice value="none"/>
+        <choice value="launch-first"/>
+      </choices>
+      <default>'open-popup'</default>
+      <summary>Window Action of an application folder when no application has a window</summary>
+    </key>
+    <key name="app-folder-popup-layout" type="s">
+      <choices>
+        <choice value="grid"/>
+        <choice value="list"/>
+      </choices>
+      <default>'grid'</default>
+      <summary>Layout of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="fade"/>
+        <choice value="zoom"/>
+        <choice value="slide"/>
+        <choice value="pop"/>
+      </choices>
+      <default>'zoom'</default>
+      <summary>Open and close animation of the application folder popup</summary>
+    </key>
+    <key name="app-folder-popup-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>220</default>
+      <summary>Duration in milliseconds of the application folder popup open and close animation</summary>
+    </key>
+    <key name="app-folder-popup-hover-animation" type="s">
+      <!-- Deprecated: read once to migrate to the two switches below, then reset. -->
+      <default>'zoom'</default>
+      <summary>Deprecated hover animation of applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-highlight-enabled" type="b">
+      <default>true</default>
+      <summary>Show the hover and focus highlight on applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-zoom-enabled" type="b">
+      <default>true</default>
+      <summary>Enlarge the application under the pointer in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-lift-enabled" type="b">
+      <default>false</default>
+      <summary>Raise the application under the pointer in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-gap" type="i">
+      <range min="-48" max="48"/>
+      <default>8</default>
+      <summary>Distance in pixels between the folder icon and its popup</summary>
+    </key>
+    <key name="app-folder-popup-padding" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the edge of a folder popup and its applications</summary>
+      <description>-1 keeps the space of the stylesheet</description>
+    </key>
+    <key name="app-folder-popup-spacing" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the applications of a folder popup</summary>
+      <description>-1 keeps the space of the stylesheet</description>
+    </key>
+    <key name="app-folder-popup-columns" type="i">
+      <range min="0" max="12"/>
+      <default>0</default>
+      <summary>Number of columns in the grid folder popup, 0 for automatic</summary>
+    </key>
+    <key name="app-folder-popup-icon-size" type="i">
+      <range min="50" max="200"/>
+      <default>100</default>
+      <summary>Size of the applications in the folder popup as a percentage of the panel icon size</summary>
+    </key>
+    <key name="app-folder-popup-hover-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>140</default>
+      <summary>Duration in milliseconds of the hover animation of applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-zoom" type="i">
+      <range min="100" max="200"/>
+      <default>120</default>
+      <summary>Percentage the zoom hover animation enlarges applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-hover-lift" type="i">
+      <range min="0" max="24"/>
+      <default>6</default>
+      <summary>Distance in pixels the lift hover animation raises applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-show-app-names" type="b">
+      <default>true</default>
+      <summary>Show application names in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-show-folder-name" type="b">
+      <default>true</default>
+      <summary>Show the folder name in the folder popup</summary>
+    </key>
+    <key name="app-folder-keep-icon-highlight" type="b">
+      <default>true</default>
+      <summary>Keep the folder icon highlighted while its popup is open</summary>
+    </key>
+    <key name="themed-values-migrated" type="b">
+      <default>false</default>
+      <summary>Whether the light theme values were set up from earlier settings</summary>
+      <description>Internal flag set by the one-time migration that copies customised settings into their light theme keys</description>
+    </key>
     <key name="target-prefs-page" type="s">
       <default>''</default>
       <summary>Preferences page to display when opening settings</summary>
@@ -1373,6 +1944,46 @@
       <default>true</default>
       <summary>Show per-application volume controls in Quick Settings</summary>
     </key>
+    <key name="system-menu-item-order" type="as">
+      <default>['system', 'volume-output', 'volume-input', 'brightness', 'network-wired', 'network-wireless', 'network-modem', 'network-bluetooth', 'network-vpn', 'bluetooth', 'power-profiles', 'night-light', 'dark-mode', 'do-not-disturb', 'keyboard-brightness', 'airplane-mode', 'auto-rotate', 'volume-mixer', 'other-extensions']</default>
+      <summary>Order of the Quick Settings menu items</summary>
+      <description>Full-width rows and toggles are ordered separately; 'other-extensions' places the toggles of other extensions. 'category:ID' places a control category, 'separator:full:TOKEN' and 'separator:toggles:TOKEN' are separators, and 'custom:TOKEN' places a custom control. The default keeps GNOME's own order</description>
+    </key>
+    <key name="system-menu-controls" type="as">
+      <default>[]</default>
+      <summary>Controls shown in the Quick Settings menu</summary>
+      <description>Control ids written as 'CATEGORY.CONTROL'. A control the system can't use stays hidden</description>
+    </key>
+    <key name="system-menu-separate-categories" type="as">
+      <default>[]</default>
+      <summary>Control categories shown as separate tiles</summary>
+      <description>Other categories are one tile with a menu</description>
+    </key>
+    <key name="system-menu-custom-items" type="as">
+      <default>[]</default>
+      <summary>Custom Quick Settings buttons and sliders</summary>
+      <description>One JSON object per item with id, type ('button' or 'slider'), name, icon, command, getCommand, setCommand, shell, min and max</description>
+    </key>
+    <key name="system-menu-control-state" type="a{ss}">
+      <default>{}</default>
+      <summary>Saved state of Quick Settings controls</summary>
+      <description>JSON per control id, such as the end of a timer, so that it survives the screen lock</description>
+    </key>
+    <key name="system-menu-hidden-items" type="as">
+      <default>[]</default>
+      <summary>Hidden Quick Settings menu items</summary>
+      <description>Item ids of system-menu-item-order, plus 'screenshot', 'settings', 'lock' and 'shutdown' for the system buttons</description>
+    </key>
+    <key name="system-menu-indicator-order" type="as">
+      <default>['screen-sharing', 'camera', 'microphone', 'location', 'other-extensions', 'thunderbolt', 'night-light', 'network', 'do-not-disturb', 'bluetooth', 'airplane-mode', 'volume', 'power-profiles', 'system']</default>
+      <summary>Order of the Quick Settings status icons</summary>
+      <description>'other-extensions' places the icons of other extensions. The default keeps GNOME's own order</description>
+    </key>
+    <key name="system-menu-hidden-indicators" type="as">
+      <default>[]</default>
+      <summary>Hidden Quick Settings status icons</summary>
+      <description>Privacy icons and the battery are never hidden</description>
+    </key>
     <key name="tray-overflow-position" type="s">
       <choices>
         <choice value="left"/>
@@ -1386,7 +1997,136 @@
       <default>true</default>
       <summary>Collect application tray icons behind a panel arrow</summary>
     </key>
+    <key name="tray-overflow-menu-icon-size" type="i">
+      <range min="0" max="64"/>
+      <default>0</default>
+      <summary>Size of the icons in the tray icon arrow menu</summary>
+      <description>0 keeps the size each application gives its icon</description>
+    </key>
+    <key name="tray-overflow-menu-padding" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between the edge of the tray icon arrow menu and its icons</summary>
+      <description>-1 keeps the space of the stylesheet</description>
+    </key>
+    <key name="tray-overflow-menu-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between the icons of the tray icon arrow menu</summary>
+      <description>-1 keeps the space of the stylesheet</description>
+    </key>
+    <key name="style-library" type="s">
+      <default>'{}'</default>
+      <summary>Named styles and style sets</summary>
+      <description>The user's named styles and style sets, as JSON</description>
+    </key>
+    <key name="style-assignments" type="a{ss}">
+      <default>{}</default>
+      <summary>Style of each place</summary>
+      <description>The named style each place uses; a place left out uses its default look</description>
+    </key>
     <child name="dock" schema="org.gnome.shell.extensions.simple-taskbar.dock"/>
     <child name="default-panel" schema="org.gnome.shell.extensions.simple-taskbar.default-panel"/>
+  </schema>
+  <!-- Holds the style being edited in the preferences, in memory only. -->
+  <schema id="org.gnome.shell.extensions.simple-taskbar.style-editor">
+    <key name="background-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="background" type="s">
+      <default>'rgb(36,36,40)'</default>
+    </key>
+    <key name="gradient-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="gradient" type="s">
+      <default>'rgb(51,51,51)'</default>
+    </key>
+    <key name="direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+    </key>
+    <key name="transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+    </key>
+    <key name="border-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="border" type="s">
+      <default>'rgb(255,255,255)'</default>
+    </key>
+    <key name="border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+    </key>
+    <key name="text-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="text" type="s">
+      <default>'rgb(255,255,255)'</default>
+    </key>
+    <key name="background-enabled-light" type="b">
+      <default>false</default>
+    </key>
+    <key name="background-light" type="s">
+      <default>'rgb(36,36,40)'</default>
+    </key>
+    <key name="gradient-enabled-light" type="b">
+      <default>false</default>
+    </key>
+    <key name="gradient-light" type="s">
+      <default>'rgb(51,51,51)'</default>
+    </key>
+    <key name="direction-light" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+    </key>
+    <key name="transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+    </key>
+    <key name="border-enabled-light" type="b">
+      <default>false</default>
+    </key>
+    <key name="border-light" type="s">
+      <default>'rgb(255,255,255)'</default>
+    </key>
+    <key name="border-transparency-light" type="i">
+      <range min="0" max="100"/>
+      <default>80</default>
+    </key>
+    <key name="text-enabled-light" type="b">
+      <default>false</default>
+    </key>
+    <key name="text-light" type="s">
+      <default>'rgb(255,255,255)'</default>
+    </key>
+    <key name="blur-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="blur-mode" type="s">
+      <choices>
+        <choice value="static"/>
+        <choice value="dynamic"/>
+      </choices>
+      <default>'static'</default>
+    </key>
+    <key name="blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>30</default>
+    </key>
+    <key name="font-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="font" type="s">
+      <default>'Cantarell 11'</default>
+    </key>
   </schema>
 </schemalist>

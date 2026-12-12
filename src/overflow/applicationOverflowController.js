@@ -14,6 +14,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {panelApplicationsEnabled} from '../shared/panelApplicationVisibility.js';
 import {PANEL_BUTTON_PADDING_KEYS, dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {GLOBAL_POPUP_STYLE_KEYS} from '../shared/popupStyleSettings.js';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {panelArrowSide, syncPanelMenuPosition} from '../panel/panelMenuPositioner.js';
@@ -92,6 +93,8 @@ export class ApplicationOverflowController {
         this._taskbarController = taskbarController;
         this._previewController = previewController;
         this._viewport = viewport;
+        this._hadjustmentValueId = 0;
+        this._vadjustmentValueId = 0;
         this._locationActor = taskbarController.getLocationActor();
         const {
             separator: locationSeparator,
@@ -151,6 +154,13 @@ export class ApplicationOverflowController {
         this._connectItemSignals();
         this._connectViewportSignals();
         this._connectShellSignals();
+        // The taskbar is kept off stage while the panel does not show it, so
+        // the shell cannot destroy it at exit; GC would then finalize it with
+        // its destroy handlers still connected.
+        Main.uiGroup.connectObject('destroy', () => {
+            if (!this.actor.get_parent())
+                this.actor.destroy();
+        }, this);
         this._syncPanelPosition();
         this._sync();
     }
@@ -253,6 +263,11 @@ export class ApplicationOverflowController {
         this._settings.connectObject('changed::transparency-level', () => {
             this._themeController.sync();
         }, this);
+        for (const key of GLOBAL_POPUP_STYLE_KEYS) {
+            this._settings.connectObject(`changed::${key}`, () => {
+                this._themeController.sync();
+            }, this);
+        }
         this._settings.connectObject(
             'changed::panel-theme-follow-system',
             () => this._themeController.sync(),
@@ -348,18 +363,21 @@ export class ApplicationOverflowController {
         this._viewport.connectObject('notify::allocation', () => {
             this._queueSync();
         }, this);
-        this._viewport.hadjustment.connectObject('notify::value', () => {
+        // Plain handler ids: adjustments have no destroy signal, so tracked
+        // handlers would be disconnected from a disposed adjustment when the
+        // shell exits without disabling the extension.
+        this._hadjustmentValueId = this._viewport.hadjustment.connect('notify::value', () => {
             if (this._settings.get_boolean('application-overflow-enabled') &&
                 this._viewport.hadjustment.get_value() !== 0) {
                 this._viewport.hadjustment.set_value(0);
             }
-        }, this);
-        this._viewport.vadjustment.connectObject('notify::value', () => {
+        });
+        this._vadjustmentValueId = this._viewport.vadjustment.connect('notify::value', () => {
             if (this._settings.get_boolean('application-overflow-enabled') &&
                 this._viewport.vadjustment.get_value() !== 0) {
                 this._viewport.vadjustment.set_value(0);
             }
-        }, this);
+        });
     }
 
     _connectShellSignals() {
@@ -417,9 +435,12 @@ export class ApplicationOverflowController {
         this._locationActor.disconnectObject(this);
         this._locationSeparator.disconnectObject(this);
         this._viewport.disconnectObject(this);
-        this._viewport.hadjustment.disconnectObject(this);
-        this._viewport.vadjustment.disconnectObject(this);
+        this._viewport.hadjustment.disconnect(this._hadjustmentValueId);
+        this._hadjustmentValueId = 0;
+        this._viewport.vadjustment.disconnect(this._vadjustmentValueId);
+        this._vadjustmentValueId = 0;
         Main.panel.disconnectObject(this);
+        Main.uiGroup.disconnectObject(this);
         Main.overview.disconnectObject(this);
         global.stage.disconnectObject(this);
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
@@ -1004,7 +1025,6 @@ export class ApplicationOverflowController {
         }
         this._menu.actor.queue_relayout();
     }
-
 
     _syncPanelPosition() {
         const vertical = panelIsVertical(this._settings);

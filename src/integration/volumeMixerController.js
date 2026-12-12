@@ -38,7 +38,7 @@ const GENERIC_STREAM_NAMES = new Set([
     'playbackstream',
 ]);
 
-function findStreamApp(stream, appSystem) {
+export function findStreamApp(stream, appSystem) {
     const identifiers = [
         stream.get_application_id(),
         stream.get_name(),
@@ -486,6 +486,9 @@ class VolumeMixerToggle extends QuickMenuToggle {
         this._soundSettings = null;
         this._control = null;
         this._appSystem = null;
+        // Quick Settings keeps the menu in its overlay and never destroys it
+        // together with the toggle.
+        this.menu.destroy();
         super.destroy();
     }
 });
@@ -526,6 +529,10 @@ export class VolumeMixerController {
         this._quickSettings = null;
         this._control = null;
         this._appSystem = null;
+    }
+
+    get quickSettingsItems() {
+        return this._indicator?.quickSettingsItems ?? [];
     }
 
     _sync() {

@@ -238,32 +238,36 @@ export class StartMenuKeybindings {
 
         this._disableSuperTab();
         this._superTabMode = mode;
+        const resync = () => {
+            this._disableSuperTab();
+            this._enableSuperTab(mode);
+        };
+        this._switcherKeybindings.connectSwitcherBindingsChanged(resync, this);
+        this._settings.mainSettings.connectObject(
+            `changed::${SUPER_TAB_KEYBINDING}`, resync, this);
+        const {modifiers, remaining} = this._switcherKeybindings.routeSuperTabAccelerators(
+            this._settings.get_strv(SUPER_TAB_KEYBINDING));
         this._switcherKeybindings.setSuperTabHandler(
-            () => this._activateSuperTab()
+            () => this._activateSuperTab(),
+            modifiers
         );
-        const sync = () => this._syncSuperTabFallback();
-        this._switcherKeybindings.watchSystemBindings(this, sync);
-        this._settings.connectObject(`changed::${SUPER_TAB_KEYBINDING}`, sync, this);
-        sync();
-    }
-
-    _syncSuperTabFallback() {
-        if (this._superTabAction !== Meta.KeyBindingAction.NONE)
-            Main.wm.removeKeybinding(SUPER_TAB_KEYBINDING);
-        this._superTabAction = this._switcherKeybindings.addFallback(
-            SUPER_TAB_KEYBINDING, ACTION_MODES, () => this._activateSuperTab()
+        this._superTabAction = this._switcherKeybindings.addKeybinding(
+            SUPER_TAB_KEYBINDING,
+            this._settings.mainSettings,
+            remaining,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            ACTION_MODES,
+            () => this._activateSuperTab()
         );
     }
 
     _disableSuperTab() {
-        if (!this._superTabMode)
-            return;
-        this._switcherKeybindings.unwatchSystemBindings(this);
-        this._settings.disconnectObject(this);
         if (this._superTabAction !== Meta.KeyBindingAction.NONE)
             Main.wm.removeKeybinding(SUPER_TAB_KEYBINDING);
         this._superTabAction = Meta.KeyBindingAction.NONE;
         this._superTabMode = null;
+        this._switcherKeybindings.disconnectSwitcherBindingsChanged(this);
+        this._settings.mainSettings.disconnectObject(this);
         this._switcherKeybindings.setSuperTabHandler(null);
     }
 

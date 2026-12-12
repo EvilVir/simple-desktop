@@ -24,6 +24,10 @@ import {
 import {dockFloatingEnabled, floatingTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {CachedSettings} from '../shared/remappedSettings.js';
 import {DOCK_AUTO_HIDE_SETTINGS, autoHideRevealsInOverview} from '../shared/autoHideSettings.js';
+import {
+    DOCK_OVERVIEW_VISIBILITY_SETTINGS,
+    overviewPanelVisibility,
+} from '../shared/overviewVisibilitySettings.js';
 
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const OVERVIEW_LABEL_MARGIN = 60;
@@ -45,9 +49,11 @@ function insetBoxEdge(box, position, inset) {
 }
 
 export class OverviewIntegration {
-    constructor(panelHeight, settings) {
+    constructor(panelHeight, settings, {panelHiddenForOverview, dockHiddenForOverview}) {
         this._panelHeight = panelHeight;
         this._settings = new CachedSettings(settings);
+        this._panelHiddenForOverview = panelHiddenForOverview;
+        this._dockHiddenForOverview = dockHiddenForOverview;
         this._dashState = null;
         this._bottomInsets = new Map();
         this._dashVisibilityRepairId = 0;
@@ -96,6 +102,10 @@ export class OverviewIntegration {
             'changed::panel-autohide-enabled', () => this.queueRelayout(),
             'changed::panel-autohide-reveal-overview', () => this.queueRelayout(),
             `changed::${DOCK_AUTO_HIDE_SETTINGS.revealOverview}`, () => this.queueRelayout(),
+            'changed::panel-show-in-overview', () => this.queueRelayout(),
+            'changed::panel-show-in-app-grid', () => this.queueRelayout(),
+            'changed::dock-show-in-overview', () => this.queueRelayout(),
+            'changed::dock-show-in-app-grid', () => this.queueRelayout(),
             'changed::panel-dodge-windows-enabled', () =>
                 this.queueRelayout(),
             this
@@ -167,6 +177,8 @@ export class OverviewIntegration {
         this.queueRelayout();
         this._maximizedWindowDrag = null;
         this._tracker = null;
+        this._panelHiddenForOverview = null;
+        this._dockHiddenForOverview = null;
         this._settings.destroy();
         this._settings = null;
     }
@@ -425,16 +437,21 @@ export class OverviewIntegration {
                 const panelDodge = integration._settings.get_boolean(
                     'panel-dodge-windows-enabled'
                 );
-                const panelHiddenInOverview = panelAutohide &&
-                    !autoHideRevealsInOverview(integration._settings);
+                const panelHiddenInOverview = (panelAutohide &&
+                    !autoHideRevealsInOverview(integration._settings)) ||
+                    integration._panelHiddenForOverview(Main.layoutManager.primaryIndex);
                 if (!panelHiddenInOverview && position === 'bottom') {
-                    const inset = panelAutohide
+                    const baseInset = panelAutohide
                         ? integration._panelOverviewInset() * Math.clamp(
                             controls._stateAdjustment.value,
                             0,
                             1
                         )
                         : integration._panelOverviewInset();
+                    const inset = baseInset *
+                        integration._overviewPanelVisibility(
+                            controls._stateAdjustment
+                        );
                     box.y2 -= inset;
                 } else if (!panelHiddenInOverview && (panelAutohide || panelDodge)) {
                     const progress = Math.clamp(
@@ -442,13 +459,16 @@ export class OverviewIntegration {
                         0,
                         1
                     );
-                    const inset = integration._panelOverviewInset() * progress;
+                    const inset = integration._panelOverviewInset() * progress *
+                        integration._overviewPanelVisibility(
+                            controls._stateAdjustment
+                        );
                     insetBoxEdge(box, position, inset);
                 }
                 integration._reserveDockSpace(
                     box,
                     controls._stateAdjustment,
-                    true
+                    Main.layoutManager.primaryIndex
                 );
                 integration._bottomInsets.set(Main.layoutManager.primaryIndex, bottom - box.y2);
                 originalAllocate.call(controls, box);
@@ -465,21 +485,24 @@ export class OverviewIntegration {
                 const panelDodge = integration._settings.get_boolean(
                     'panel-dodge-windows-enabled'
                 );
-                if ((panelAutohide && autoHideRevealsInOverview(integration._settings)) ||
-                    panelDodge) {
+                if (((panelAutohide && autoHideRevealsInOverview(integration._settings)) ||
+                    panelDodge) && !integration._panelHiddenForOverview(this._monitorIndex)) {
                     const progress = Math.clamp(
                         this._overviewAdjustment.value,
                         0,
                         1
                     );
                     const inset = integration._panelOverviewInset() * progress;
+                    const visibility = integration._overviewPanelVisibility(
+                        this._overviewAdjustment
+                    );
                     const position = panelPosition(integration._settings);
-                    insetBoxEdge(box, position, inset);
+                    insetBoxEdge(box, position, inset * visibility);
                 }
                 integration._reserveDockSpace(
                     box,
                     this._overviewAdjustment,
-                    false
+                    this._monitorIndex
                 );
                 integration._bottomInsets.set(this._monitorIndex, bottom - box.y2);
                 originalAllocate.call(this, box);
@@ -518,7 +541,8 @@ export class OverviewIntegration {
             : this._panelHeight;
     }
 
-    _reserveDockSpace(box, overviewAdjustment, primaryMonitor) {
+    _reserveDockSpace(box, overviewAdjustment, monitorIndex) {
+        const primaryMonitor = monitorIndex === Main.layoutManager.primaryIndex;
         if (!this._settings.get_boolean('dock-mode') ||
             (!primaryMonitor && !this._settings.get_boolean(
                 'dock-multi-monitor-panels'
@@ -533,6 +557,8 @@ export class OverviewIntegration {
             'dock-dodge-windows-enabled'
         );
         if (dockAutohide && !this._settings.get_boolean(DOCK_AUTO_HIDE_SETTINGS.revealOverview))
+            return;
+        if (this._dockHiddenForOverview(monitorIndex))
             return;
 
         const iconSize = this._settings.get_int('icon-size');
@@ -551,8 +577,23 @@ export class OverviewIntegration {
         const progress = dockAutohide || dockDodge
             ? Math.clamp(overviewAdjustment.value, 0, 1)
             : 1;
-        const inset = dockHeight * progress;
+        const visibility = Main.overview.visible
+            ? overviewPanelVisibility(
+                this._settings,
+                overviewAdjustment.value,
+                DOCK_OVERVIEW_VISIBILITY_SETTINGS
+            )
+            : 1;
+        if (visibility <= 0)
+            return;
+        const inset = dockHeight * progress * visibility;
         insetBoxEdge(box, position, inset);
+    }
+
+    _overviewPanelVisibility(adjustment) {
+        return Main.overview.visible
+            ? overviewPanelVisibility(this._settings, adjustment.value)
+            : 1;
     }
 
     _beginAppSpread() {

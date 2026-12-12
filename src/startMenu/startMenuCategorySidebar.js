@@ -11,12 +11,14 @@ import {APP_CATEGORIES} from './startMenuAppModel.js';
 export class StartMenuCategorySidebar {
     constructor({
         body,
+        itemStyles,
         scrollView,
         navigationController,
         syncButtonClasses,
         displayAppList,
     }) {
         this._body = body;
+        this._itemStyles = itemStyles;
         this._scrollView = scrollView;
         this._navigationController = navigationController;
         this._syncButtonClasses = syncButtonClasses;
@@ -84,6 +86,7 @@ export class StartMenuCategorySidebar {
             });
             button._startMenuCategoryId = category.id;
             this._navigationController.enable(button);
+            this._itemStyles.add(button, 'startMenuCategory');
             button.connect('clicked', () => {
                 this._selectedAppCategory = category.id;
                 for (const child of this._categorySidebar.get_children()) {
@@ -115,6 +118,7 @@ export class StartMenuCategorySidebar {
     }
 
     destroy() {
+        this._itemStyles = null;
         this._categorySidebar.destroy();
         this._categorySidebar = null;
         this._displayAppList = null;

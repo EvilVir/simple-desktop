@@ -7,6 +7,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {taskbarItemHighlightTest} from '../shared/classicHighlightSettings.js';
 import {panelIsTop, panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
+import {connectTooltipStyles, TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
+import {panelUsesLightTheme} from '../themeUtils.js';
 
 const APP_TOOLTIP_DELAY = 300;
 const APP_TOOLTIP_SHOW_TIME = 150;
@@ -24,10 +26,15 @@ export class TaskbarTooltipController {
         this._isPointerInMagnifyBounds = isPointerInMagnifyBounds;
         this._raiseOverlays = raiseOverlays;
         this._appTooltip = null;
+        this._tooltipBlur = null;
         this._tooltipItem = null;
         this._tooltipItemDestroyId = 0;
         this._tooltipTimeoutId = 0;
         this._tooltipCloseId = 0;
+        connectTooltipStyles(settings, () => {
+            if (this._appTooltip?.visible)
+                this._syncLook();
+        }, this);
     }
 
     get item() {
@@ -35,7 +42,10 @@ export class TaskbarTooltipController {
     }
 
     destroy() {
+        this._settings.disconnectObject(this);
         this.hide(false);
+        this._tooltipBlur?.destroy();
+        this._tooltipBlur = null;
         this._appTooltip?.destroy();
         this._appTooltip = null;
         this._settings = null;
@@ -47,8 +57,10 @@ export class TaskbarTooltipController {
     }
 
     raise() {
-        if (this._appTooltip)
+        if (this._appTooltip) {
             Main.uiGroup.set_child_above_sibling(this._appTooltip, null);
+            this._tooltipBlur.restack();
+        }
     }
 
     _clearTimeout(name) {
@@ -156,6 +168,7 @@ export class TaskbarTooltipController {
             this._appTooltip = new St.Label({style_class: 'dash-label'});
             this._appTooltip.hide();
             Main.layoutManager.addChrome(this._appTooltip);
+            this._tooltipBlur = new TooltipBlur(this._appTooltip);
         }
 
         const label = this._appTooltip;
@@ -164,12 +177,20 @@ export class TaskbarTooltipController {
         label.set_text(item._taskbarApp.get_name());
         label.opacity = 0;
         label.show();
+        this._syncLook();
         this._positionTooltip(item);
         label.ease({
             opacity: 255,
             duration: APP_TOOLTIP_SHOW_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
+    }
+
+    _syncLook() {
+        const label = this._appTooltip;
+        const look = tooltipLook(this._settings, panelUsesLightTheme(this._settings), label);
+        label.set_style(look.style);
+        this._tooltipBlur.sync(look.blur);
     }
 
     syncPosition() {
@@ -183,6 +204,18 @@ export class TaskbarTooltipController {
 
     _magnifiedAnchorRect(item) {
         return this._getHoverAnimationTooltipRect(item, taskbarItemHighlightTest(this._settings)(item));
+    }
+
+    _appFolderMemberAnchorRect(item) {
+        const rect = item._taskbarAppFolderTooltipRect?.();
+        return rect
+            ? {
+                x1: rect.x,
+                y1: rect.y,
+                x2: rect.x + rect.width,
+                y2: rect.y + rect.height,
+            }
+            : null;
     }
 
     _restingAnchorRect(item, position) {
@@ -212,7 +245,8 @@ export class TaskbarTooltipController {
         const monitor = Main.layoutManager.findMonitorForActor(item) ??
             Main.layoutManager.primaryMonitor;
         const position = panelPosition(this._settings);
-        const anchor = magnifiedAnchor ?? this._restingAnchorRect(item, position);
+        const anchor = this._appFolderMemberAnchorRect(item) ?? magnifiedAnchor ??
+            this._restingAnchorRect(item, position);
         let x;
         let y;
         if (positionIsVertical(position)) {

@@ -26,7 +26,7 @@ export class QuickSettingsIndicatorsController {
         this._childOrientations = new Map();
         indicators.connectObject(
             'child-added', (_box, child) => this._syncChild(child),
-            'child-removed', (_box, child) => this._childOrientations.delete(child),
+            'child-removed', (_box, child) => this._restoreChild(child),
             this
         );
     }
@@ -35,11 +35,27 @@ export class QuickSettingsIndicatorsController {
         if (!(child instanceof St.BoxLayout))
             return;
 
-        if (!this._childOrientations.has(child))
+        if (!this._childOrientations.has(child)) {
             this._childOrientations.set(child, child.orientation);
+            child.connectObject(
+                'destroy', () => this._childOrientations.delete(child),
+                this
+            );
+        }
         child.orientation = this._vertical
             ? Clutter.Orientation.VERTICAL
             : this._childOrientations.get(child);
+    }
+
+    // A box that leaves the indicators, such as a hidden status icon, gets
+    // its own orientation back so it does not return vertical.
+    _restoreChild(child) {
+        if (!this._childOrientations.has(child))
+            return;
+
+        child.disconnectObject(this);
+        child.orientation = this._childOrientations.get(child);
+        this._childOrientations.delete(child);
     }
 
     sync(vertical, padding, spacing) {
@@ -68,8 +84,10 @@ export class QuickSettingsIndicatorsController {
 
     destroy() {
         this._indicators.disconnectObject(this);
-        for (const [child, orientation] of this._childOrientations)
+        for (const [child, orientation] of this._childOrientations) {
+            child.disconnectObject(this);
             child.orientation = orientation;
+        }
         this._childOrientations.clear();
         this._indicators.orientation = this._orientation;
         this._indicators.x_align = this._xAlign;

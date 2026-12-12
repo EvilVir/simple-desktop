@@ -12,7 +12,13 @@ import Cairo from 'cairo';
 import {BLACK, WHITE, parseColor, roundedRectangle, setColor} from './choiceCards.js';
 import {dockPanelModeHeight, iconEdgeReserve, panelButtonHoverInset, taskbarPanelHeight} from '../shared/panelSizing.js';
 import {DEFAULT_PANEL_BACKGROUND} from '../shared/styleUtils.js';
-import {clockLayoutCandidates, gnomeClockText, windowsClockEnabled} from '../shared/panelModeSettings.js';
+import {
+    clockLayoutCandidates,
+    customClockEnabled,
+    customClockLines,
+    gnomeClockText,
+    windowsClockEnabled,
+} from '../shared/panelModeSettings.js';
 
 export const BAR_PREVIEW_BACKDROP = [0.12, 0.1, 0.14];
 
@@ -51,6 +57,7 @@ const LIGHT_FOREGROUND = [0.12, 0.13, 0.16];
 const CLOCK_KEYS = ['clock-format', 'clock-show-seconds', 'clock-show-weekday', 'clock-show-date', 'text-scaling-factor'];
 const CLOCK_STYLE_KEYS = [
     'clock-style', 'default-panel-clock-style', 'clock-date-order',
+    'clock-custom-format', 'clock-custom-alignment',
     'panel-height', 'panel-height-follow-icon-size', 'icon-size',
 ];
 const WINDOWS_CLOCK_FONTS = {stacked: [9.75, Pango.Weight.MEDIUM], single: [10.5, Pango.Weight.SEMIBOLD]};
@@ -170,6 +177,16 @@ export function createBarPreviewTheme(settings, connectSettings, {dock, blurActi
             font: gtkSettings.gtk_font_name,
             clock: gnomeClockText(desktopSettings, now),
             clockLayout: vertical => {
+                // The custom clock shows its own lines as they are, like
+                // the panel clock does.
+                const customLines = customClockEnabled(settings) ? customClockLines(settings, now) : null;
+                if (customLines) {
+                    return {
+                        lines: customLines,
+                        custom: true,
+                        alignment: settings.get_string('clock-custom-alignment'),
+                    };
+                }
                 const windows = windowsClockEnabled(settings);
                 if (!windows && !vertical)
                     return null;

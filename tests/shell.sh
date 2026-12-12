@@ -31,6 +31,8 @@ shell_stats() {
     for file in /proc/[0-9]*/comm; do
         if [[ $(cat "$file") == gnome-shell ]]; then
             awk '/^(VmRSS|Threads):/' "${file%/*}/status"
+            local descriptors=("${file%/*}"/fd/*)
+            echo "File descriptors: ${#descriptors[@]}"
             return
         fi
     done
@@ -62,8 +64,25 @@ check 'const retained = global.testOwners.filter(ref => ref.deref()).length;
 shell_stats
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
-echo "Check popup dismissal and pending tray hides"
+echo "Check style subscriptions and disconnection"
 toggle EnableExtension 1
+check 'const backend = ext._settings._styleKeys;
+    const owner = {};
+    let count = 0;
+    const changed = () => count++;
+    const id = backend.connect("changed::test", changed);
+    backend.connectObject("changed::test", changed, "changed::other", changed, owner);
+    backend._emit("changed::test", "test");
+    if (count !== 2)
+        return false;
+    backend.disconnectObject(owner);
+    backend._emit("changed::other", "other");
+    backend._emit("changed::test", "test");
+    backend.disconnect(id);
+    backend._emit("changed::test", "test");
+    return count === 3;'
+
+echo "Check popup dismissal and pending tray hides"
 sleep 0.5
 check 'const menu = ext._core.startButtonController._menuController.startMenu;
     global.testQueries = 0;
@@ -147,7 +166,7 @@ check 'const auto = ext._primaryPanelController._autoHideController;
         _taskbarApp: app,
         _taskbarWindow: window,
         _taskbarButton: {remove_style_pseudo_class() {}},
-        _taskbarStateKey: "false|true|1|false|test",
+        _taskbarStateKey: "false|true|true|1|false|test|",
         set_style_class_name() {},
     }));
     taskbar.syncButtonStates();
@@ -157,6 +176,58 @@ check 'const auto = ext._primaryPanelController._autoHideController;
         {reused, changed, first, reads};'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check superseded volume actions and late search results"
+result=$(shell_eval '(async () => {
+    const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
+    const {LocationApp} = await import("file://" + path + "/src/locations/locationApp.js");
+    const replacement = new imports.gi.Gio.Cancellable();
+    const action = {
+        get_actions: () => [{id: "mount", label: "Mount"}],
+        _volume: {
+            get_drive: () => null,
+            mount() { action._actionCancellable = replacement; },
+        },
+    };
+    const mounted = await LocationApp.prototype._runVolumeAction.call(action, "mount");
+    if (mounted !== false || action._actionCancellable !== replacement)
+        return false;
+
+    const {StartMenuSearchController} = await import("file://" + path + "/src/startMenu/startMenuSearchController.js");
+    const search = new StartMenuSearchController();
+    let updates = 0;
+    const provider = {getInitialResultSet: async () => [], filterResults: ids => ids};
+    const group = {provider, results: [], complete: false};
+    const pending = search._queryProvider(group, ["test"], null, new imports.gi.Gio.Cancellable(),
+        search._generation, [group], () => updates++);
+    search.destroy();
+    await pending;
+    return updates === 0 && !group.complete;
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+echo "Check command deadlines with inherited pipes"
+result=$(shell_eval '(async () => {
+    const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
+    const {runCommand} = await import("file://" + path + "/src/integration/systemMenuCommands.js");
+    const {GLib, Gio} = imports.gi;
+    const cancellable = new Gio.Cancellable();
+    const start = GLib.get_monotonic_time();
+    const timed = await runCommand(["sh", "-c", "sleep 2 &"], {timeout: 100, stdout: true, cancellable});
+    const elapsed = GLib.get_monotonic_time() - start;
+    const normal = await runCommand(["printf", "ok"], {timeout: 1000, stdout: true, cancellable});
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+        cancellable.cancel();
+        return GLib.SOURCE_REMOVE;
+    });
+    const stopped = await runCommand(["sleep", "2"], {timeout: 1000, cancellable});
+    return (!timed.ok && timed.status === -1 && elapsed < 1500000 &&
+        normal.ok && normal.stdout === "ok" && !stopped.ok && !stopped.message) ||
+        {timed, elapsed, normal, stopped};
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
 
 echo "Check system and custom Grid Alt-Tab shortcuts"
 toggle EnableExtension 1

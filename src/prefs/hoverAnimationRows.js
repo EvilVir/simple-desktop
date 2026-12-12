@@ -180,7 +180,8 @@ function controlDefinitions() {
     ];
 }
 
-export function addHoverAnimationRows(card, settings, connectSettings) {
+// Rows that addRowsBefore adds go above the advanced options.
+export function addHoverAnimationRows(card, settings, connectSettings, addRowsBefore = null) {
     const controls = [];
     let syncing = false;
     const animationType = () => settings.get_string(TYPE_KEY);
@@ -218,6 +219,7 @@ export function addHoverAnimationRows(card, settings, connectSettings) {
         });
         controls.push({definition, row});
     }
+    addRowsBefore?.();
     card.add(addIcon(advanced, 'view-more-symbolic'));
     let shown = false;
     const sync = () => {

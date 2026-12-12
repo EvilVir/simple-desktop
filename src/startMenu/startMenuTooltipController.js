@@ -8,12 +8,16 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {connectTooltipStyles, TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
+
 const TOOLTIP_DELAY = 500;
 const TOOLTIP_SHOW_TIME = 120;
 const TOOLTIP_HIDE_TIME = 100;
 
 export class StartMenuTooltipController {
-    constructor() {
+    constructor({settings, usesLightTheme}) {
+        this._settings = settings;
+        this._usesLightTheme = usesLightTheme;
         this._timeoutId = 0;
         this._source = null;
         this.actor = new St.Label({
@@ -28,6 +32,11 @@ export class StartMenuTooltipController {
         });
         this.actor.hide();
         global.stage.add_child(this.actor);
+        this._blur = new TooltipBlur(this.actor);
+        connectTooltipStyles(settings, () => {
+            if (this.actor.visible)
+                this._syncLook();
+        }, this);
     }
 
     add(button, app, label, alignLeft = false, alwaysShowTitle = false) {
@@ -99,9 +108,14 @@ export class StartMenuTooltipController {
     }
 
     destroy() {
+        this._settings.disconnectObject(this);
         this.hide(true);
+        this._blur.destroy();
+        this._blur = null;
         this.actor.destroy();
         this.actor = null;
+        this._settings = null;
+        this._usesLightTheme = null;
     }
 
     _queue(
@@ -166,6 +180,7 @@ export class StartMenuTooltipController {
         }
         this.actor.opacity = 0;
         this.actor.show();
+        this._syncLook();
 
         const [buttonX, buttonY] = button.get_transformed_position();
         const [buttonWidth, buttonHeight] = button.get_transformed_size();
@@ -194,4 +209,10 @@ export class StartMenuTooltipController {
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
     }
+    _syncLook() {
+        const look = tooltipLook(this._settings, this._usesLightTheme(), this.actor);
+        this.actor.set_style(look.style);
+        this._blur.sync(look.blur);
+    }
+
 }

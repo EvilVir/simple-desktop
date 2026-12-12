@@ -7,6 +7,7 @@ import {
 } from '../shared/panelSizing.js';
 import {AUTO_HIDE_SETTINGS, DOCK_AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
 import {CachedSettings} from '../shared/remappedSettings.js';
+import {PANEL_LOOK_KEYS, touchedKey} from '../shared/panelTouchedKeys.js';
 
 const DOCK_SETTING_KEYS = new Map([
     ['panel-position', 'dock-position'],
@@ -37,13 +38,27 @@ const DOCK_SETTING_KEYS = new Map([
         'transparency-dynamic-animation-time',
         'dock-transparency-dynamic-animation-time',
     ],
+    ['native-blur-enabled', 'dock-native-blur-enabled'],
+    ['native-blur-mode', 'dock-native-blur-mode'],
+    ['native-blur-radius', 'dock-native-blur-radius'],
     ['custom-panel-color-enabled', 'dock-custom-panel-color-enabled'],
     ['custom-panel-color', 'dock-custom-panel-color'],
+    ['custom-panel-color-light', 'dock-custom-panel-color-light'],
     ['panel-theme-follow-system', 'dock-panel-theme-follow-system'],
     ['panel-theme', 'dock-panel-theme'],
     ['panel-border-enabled', 'dock-panel-border-enabled'],
     ['panel-border-light-enabled', 'dock-panel-border-light-enabled'],
+    ['panel-border-color', 'dock-panel-border-color'],
+    ['panel-border-width', 'dock-panel-border-width'],
+    ['panel-border-transparency', 'dock-panel-border-transparency'],
+    ['panel-border-light-color', 'dock-panel-border-light-color'],
+    [
+        'panel-border-light-transparency',
+        'dock-panel-border-light-transparency',
+    ],
     ['panel-autohide-enabled', 'dock-autohide-enabled'],
+    ['panel-show-in-overview', 'dock-show-in-overview'],
+    ['panel-show-in-app-grid', 'dock-show-in-app-grid'],
     ['edge-reveal-enabled', 'dock-edge-reveal-enabled'],
     ['taskbar-floating-gap', 'dock-floating-gap'],
     ['taskbar-floating-snap-to-edge', 'dock-floating-snap-to-edge'],
@@ -63,12 +78,24 @@ const DOCK_SETTING_KEYS = new Map([
         'dock-custom-panel-gradient-enabled',
     ],
     [
+        'custom-panel-gradient-enabled-light',
+        'dock-custom-panel-gradient-enabled-light',
+    ],
+    [
         'custom-panel-gradient-color',
         'dock-custom-panel-gradient-color',
     ],
     [
+        'custom-panel-gradient-color-light',
+        'dock-custom-panel-gradient-color-light',
+    ],
+    [
         'custom-panel-gradient-direction',
         'dock-custom-panel-gradient-direction',
+    ],
+    [
+        'custom-panel-gradient-direction-light',
+        'dock-custom-panel-gradient-direction-light',
     ],
     [
         'panel-dodge-pointer-reveal-enabled',
@@ -76,6 +103,9 @@ const DOCK_SETTING_KEYS = new Map([
     ],
     ...Object.keys(AUTO_HIDE_SETTINGS).map(name =>
         [AUTO_HIDE_SETTINGS[name], DOCK_AUTO_HIDE_SETTINGS[name]]),
+    ...PANEL_LOOK_KEYS.filter(key => /gradient-(angle|midpoint)/.test(key))
+        .map(key => [key, `dock-${key}`]),
+    ...PANEL_LOOK_KEYS.map(key => [touchedKey(key), `dock-${touchedKey(key)}`]),
 ]);
 
 const DOCK_COMPUTED_SETTING_KEYS = new Map([

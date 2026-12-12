@@ -210,8 +210,9 @@ export class SettingsSearchController {
                             path.splice(context.path.length, 0, parent.title);
                     }
                 }
-                const subtitle = (widget instanceof Adw.ActionRow || widget instanceof Adw.ExpanderRow) &&
-                    !widget._unavailableReason ? widget.subtitle : '';
+                const subtitle = widget instanceof Adw.ActionRow || widget instanceof Adw.ExpanderRow
+                    ? widget._unavailableReason ? '' : widget.subtitle
+                    : widget._settingsSearchSubtitle ?? '';
                 const labels = [...path, ...context.keywords, title, subtitle, widget.tooltip_text];
                 for (const child of widgets(widget)) {
                     if (child instanceof Gtk.DropDown) {

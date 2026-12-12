@@ -17,6 +17,7 @@ import {SETTINGS_APP_ID, openSettingsPanel} from '../shared/systemApps.js';
 export class StartMenuFooterController {
     constructor({
         appSystem,
+        itemStyles,
         powerController,
         powerGIcon,
         settings,
@@ -27,6 +28,7 @@ export class StartMenuFooterController {
         onLocationsChanged,
     }) {
         this._appSystem = appSystem;
+        this._itemStyles = itemStyles;
         this._powerController = powerController;
         this._settings = settings;
         this._closeMenu = closeMenu;
@@ -88,6 +90,7 @@ export class StartMenuFooterController {
             child: userBox,
         });
         this._enableNavigation(userButton);
+        this._itemStyles.add(userButton, 'startMenuFooter');
         userButton.connect('clicked', () => {
             this._closeMenu();
             openSettingsPanel('system', ['users']);
@@ -152,6 +155,7 @@ export class StartMenuFooterController {
     }
 
     destroy() {
+        this._itemStyles = null;
         this._user.disconnectObject(this._userAvatar);
         this._locationController.destroy();
         this._locationController = null;
@@ -202,6 +206,7 @@ export class StartMenuFooterController {
             }),
         });
         this._enableNavigation(button);
+        this._itemStyles.add(button, 'startMenuFooter');
         if (params.activateOnPress) {
             button.connect('captured-event', (_actor, event) => {
                 if (isPrimaryPressOrTouch(event))

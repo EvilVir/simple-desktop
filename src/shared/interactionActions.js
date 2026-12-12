@@ -12,6 +12,7 @@ export const CLICK_ACTION = {
     LAUNCH: 'launch-new-instance',
     MINIMIZE: 'minimize-window',
     QUIT: 'quit-applications',
+    KILL_PROCESS: 'kill-process',
 };
 
 export const LEGACY_MIDDLE_CLICK_ACTION = {
@@ -50,4 +51,18 @@ export const PANEL_SCROLL_ACTION = {
     CYCLE_WINDOWS: 'cycle-windows',
     CHANGE_VOLUME: 'change-volume',
     DO_NOTHING: 'do-nothing',
+};
+
+export const FOLDER_ACTION = {
+    OPEN_POPUP: 'open-popup',
+    WINDOW_ACTION: 'window-action',
+    MENU: 'menu',
+    KILL_PROCESSES: 'kill-processes',
+    NONE: 'none',
+};
+
+export const FOLDER_FALLBACK = {
+    OPEN_POPUP: 'open-popup',
+    NONE: 'none',
+    LAUNCH_FIRST: 'launch-first',
 };

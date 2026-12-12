@@ -3,31 +3,162 @@
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {panelPosition} from '../shared/panelPositionUtils.js';
+import {highlightCss} from '../shared/gradientPaint.js';
+import {
+    blurMyShellStylesPopups,
+    getPopupBlur,
+} from '../integration/blurMyShellRuntime.js';
+import {HighlightBlur} from '../panel/highlightBlur.js';
+import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
+import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
+import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
+    extentsRect,
     openPopupMenu,
 } from '../popupMenuUtils.js';
+import {
+    HIGHLIGHT_BLUR_SETTINGS,
+    PREVIEW_HIGHLIGHT_STYLE_KEYS,
+    previewHighlightLook,
+} from '../shared/classicHighlightSettings.js';
+import {connectElementStyles} from '../shared/elementStyle.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
-import {panelUsesLightTheme} from '../themeUtils.js';
+import {panelPosition} from '../shared/panelPositionUtils.js';
+import {
+    GLOBAL_POPUP_STYLE_KEYS,
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
+import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
+import {appendStyle} from '../shared/styleUtils.js';
+import {surfaceTextCss} from '../shared/surfaceStyle.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
+import {
+    connectPanelThemeChanged,
+    disconnectPanelThemeChanged,
+    panelUsesLightTheme,
+} from '../themeUtils.js';
 import {getScrollDelta, PanelScrollDirection, pointerButtonIsPressed} from '../inputUtils.js';
 import {sortWindowsByRecentUse, windowsForTaskbarItem} from './taskbarItemWindows.js';
+import {IconDominantColorCache} from './iconDominantColor.js';
+import {
+    acquireMprisPlayerWatcher,
+    releaseMprisPlayerWatcher,
+} from './mprisPlayerWatcher.js';
+import {
+    isInsideMediaStrip,
+    mediaEntriesForApp,
+    PreviewMediaStrip,
+} from './previewMediaControls.js';
+import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
+import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
+import {
+    stateFadeCss,
+    thumbnailSurface,
+    thumbnailSurfaceCss,
+    watchThumbnailPress,
+} from '../windowSwitching/windowThumbnailStyle.js';
 
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
 const PREVIEW_CLOSE_RECHECK_INTERVAL = 50;
 const PREVIEW_REPOSITION_DURATION = 150;
+const ANCHOR_STABLE_FRAMES = 8;
+const MEDIA_STRIP_MIN_WIDTH = 190;
+const MEDIA_ENABLED_KEY = 'window-preview-media-controls-enabled';
+const ENHANCED_STYLE_KEY = 'window-preview-enhanced-style';
+const PREVIEW_OFFSET_ENABLED_KEY = 'window-preview-offset-enabled';
+const PREVIEW_OFFSET_KEY = 'window-preview-offset';
+const ANIMATION_KEY = 'window-preview-animation';
+const ANIMATION_DURATION_KEY = 'window-preview-animation-duration';
+const ENHANCED_STYLE_CLASS = 'simple-taskbar-preview-enhanced';
+const MEDIA_STYLE_CLASS = 'simple-taskbar-preview-media-controls';
+const PREVIEW_ITEM_PLACES = {
+    rest: 'previewItemRest',
+    pressed: 'previewItemPressed',
+    attention: 'previewItemAttention',
+};
+// A box that zooms in and out grows from its side next to the panel.
+const PREVIEW_PIVOTS = Object.freeze({
+    top: [0.5, 0],
+    bottom: [0.5, 1],
+    left: [0, 0.5],
+    right: [1, 0.5],
+});
+
+// Draws the scroll bars over the previews while they fit, so the box keeps
+// no room for them, and gives them their own room while the previews scroll.
+function keepScrollBarRoomWhileScrolling(scrollView) {
+    const overflows = adjustment => adjustment.upper - adjustment.page_size > 0.5;
+    let laterId = 0;
+    const sync = () => {
+        laterId = 0;
+        const overlay = !overflows(scrollView.hadjustment) && !overflows(scrollView.vadjustment);
+        if (scrollView.overlay_scrollbars !== overlay)
+            scrollView.overlay_scrollbars = overlay;
+        return GLib.SOURCE_REMOVE;
+    };
+    // The bounds change while the box lays the previews out, so the room
+    // follows before the next frame.
+    const queueSync = () => {
+        if (!laterId)
+            laterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, sync);
+    };
+    for (const adjustment of [scrollView.hadjustment, scrollView.vadjustment]) {
+        adjustment.connectObject('notify::upper', queueSync, 'notify::page-size', queueSync, scrollView);
+    }
+    scrollView.connect('destroy', () => {
+        if (laterId)
+            global.compositor.get_laters().remove(laterId);
+        laterId = 0;
+    });
+}
+
+// The close button of the enhanced style is in the close layer of the box, at
+// its origin. It sits inside the top right corner of the highlight of its
+// preview, CLOSE_BUTTON_INSET pixels from its top and right edges.
+const CLOSE_BUTTON_INSET = 6;
+
+function placeCloseButtonInHighlight(bin, preview) {
+    const previewRect = extentsRect(preview);
+    const layerRect = extentsRect(bin.get_parent());
+    const [width] = bin.get_transformed_size();
+    bin.translation_x = previewRect.x2 - CLOSE_BUTTON_INSET - width - layerRect.x1;
+    bin.translation_y = previewRect.y1 + CLOSE_BUTTON_INSET - layerRect.y1;
+}
+
+class PreviewItemBlurSettings extends PreviewHighlightBlurSettings {
+    blur = null;
+
+    get_boolean(key) {
+        if (key === HIGHLIGHT_BLUR_SETTINGS.enabled && this.blur)
+            return this.blur.enabled;
+
+        return super.get_boolean(key);
+    }
+
+    get_int(key) {
+        if (key === HIGHLIGHT_BLUR_SETTINGS.radius && this.blur)
+            return this.blur.radius;
+
+        return super.get_int(key);
+    }
+}
 
 export class WindowPreviewController {
     constructor(
@@ -37,19 +168,25 @@ export class WindowPreviewController {
         onPreviewActivated,
         getHoverAnimationOutwardReserve,
         isPointerInMagnifyBounds,
-        getHoverAnimationTooltipRect
+        getHoverAnimationTooltipRect,
+        getPositionActor,
+        getHoverAnimationIconRect,
+        setHoverAnimationPreviewLock,
+        itemCopy
     ) {
         this._getTaskbarItems = getTaskbarItems;
         this._getInterestingWindows = getInterestingWindows;
         this._settings = settings;
         this._scrollDirection = new PanelScrollDirection(settings);
         this._onPreviewActivated = onPreviewActivated;
-        this._getHoverAnimationOutwardReserve =
-            getHoverAnimationOutwardReserve;
+        this._getPositionActor = getPositionActor;
+        this._getHoverAnimationIconRect = getHoverAnimationIconRect;
+        this._setHoverAnimationPreviewLock = setHoverAnimationPreviewLock;
+        this._itemCopy = itemCopy;
+        this._getHoverAnimationOutwardReserve = getHoverAnimationOutwardReserve;
         this._isPointerInMagnifyBounds = isPointerInMagnifyBounds;
         this._previewItem = null;
         this._previewItemDestroyId = 0;
-        this._previewAnchor = null;
         this._previewPendingItem = null;
         this._previewOpenId = 0;
         this._previewCloseId = 0;
@@ -57,8 +194,18 @@ export class WindowPreviewController {
         this._previewSwitchItem = null;
         this._previewSwitchItemDestroyId = 0;
         this._previewRefreshId = 0;
+        this._refreshDeferred = false;
+        this._anchorLaterId = 0;
+        this._anchorStableFrames = 0;
+        this._draggedCopies = new Set();
         this._previewHoverItem = null;
-        this._closingPreviewMenus = new Map();
+        this._previewMediaRow = null;
+        this._mediaStrips = [];
+        this._volumeStrip = null;
+        this._mediaWatcher = null;
+        this._closingPreviewMenus = new Set();
+        this._previewHighlights = new Set();
+        this._iconColors = new IconDominantColorCache();
         this._peekController = new WindowPeekController(settings, () => Boolean(this._previewItem));
         this._tooltipController = new TaskbarTooltipController({
             settings,
@@ -94,6 +241,35 @@ export class WindowPreviewController {
             this.hideTooltip(false);
             this.hide();
         });
+        settings.connectObject(`changed::${MEDIA_ENABLED_KEY}`, () => {
+            this._syncMediaWatcher();
+            if (this._previewItem)
+                this._queueRefresh(this._previewItem._taskbarApp);
+        }, this);
+        settings.connectObject(`changed::${ENHANCED_STYLE_KEY}`, () => {
+            if (this._previewItem)
+                this._queueRefresh(this._previewItem._taskbarApp);
+        }, this);
+        settings.connectObject(`changed::${PREVIEW_OFFSET_ENABLED_KEY}`, () => this.hide(), this);
+        settings.connectObject(`changed::${PREVIEW_OFFSET_KEY}`, () => {
+            const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+            if (menu?._taskbarPreviewOffset)
+                this._applyPreviewOffset(menu);
+        }, this);
+        for (const key of withThemedSiblings([
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
+            ...GLOBAL_POPUP_STYLE_KEYS,
+        ]))
+            settings.connectObject(`changed::${key}`, () => this._syncPreviewStyle(), this);
+        connectPanelThemeChanged(settings, () => this._syncPreviewTheme(), this);
+        const syncHighlights = () => {
+            for (const syncHighlight of this._previewHighlights)
+                syncHighlight();
+        };
+        for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS)
+            settings.connectObject(`changed::${key}`, syncHighlights, this);
+        connectElementStyles(settings, Object.values(PREVIEW_ITEM_PLACES), syncHighlights, this);
+        this._syncMediaWatcher();
     }
 
     get currentItem() {
@@ -126,26 +302,33 @@ export class WindowPreviewController {
 
     destroy() {
         this._clearTimeouts();
+        this._settings.disconnectObject(this);
+        disconnectPanelThemeChanged(this);
         Main.overview.disconnect(this._overviewShowingId);
         this._overviewShowingId = 0;
         this._settings.disconnect(this._hoverActionChangedId);
         this._hoverActionChangedId = 0;
         this._tooltipController.hide(false);
         this._hidePreview(false);
+        this._releaseMediaWatcher();
         this._peekController.destroy();
         this._peekController = null;
         this._tooltipController.destroy();
         this._tooltipController = null;
 
-        const closingMenus = [...this._closingPreviewMenus];
-        this._closingPreviewMenus.clear();
-        for (const [menu, anchor] of closingMenus)
-            this._destroyPreviewMenu(menu, anchor);
+        this.destroyDraggableCopies();
+        this._draggedCopies = null;
+        this._previewHighlights = null;
+        this._iconColors.destroy();
 
         this._getTaskbarItems = null;
         this._getInterestingWindows = null;
         this._onPreviewActivated = null;
+        this._getPositionActor = null;
         this._getHoverAnimationOutwardReserve = null;
+        this._getHoverAnimationIconRect = null;
+        this._setHoverAnimationPreviewLock = null;
+        this._itemCopy = null;
         this._isPointerInMagnifyBounds = null;
         this._scrollDirection.destroy();
         this._scrollDirection = null;
@@ -166,11 +349,23 @@ export class WindowPreviewController {
             this.hide();
     }
 
+    // The taskbar calls this before it destroys the drag controller that
+    // made the copies of the icons above the previews draggable: the copies
+    // of closing previews and the copies still being dragged.
+    destroyDraggableCopies() {
+        const menus = [...this._closingPreviewMenus];
+        this._closingPreviewMenus.clear();
+        for (const menu of menus)
+            this._destroyPreviewMenu(menu);
+        for (const copy of [...this._draggedCopies])
+            copy.destroy();
+    }
+
     destroyButton(button) {
         if (this._previewItem?._taskbarButton === button)
             this.hide();
-        else
-            button._taskbarPreviewMenu?.destroy();
+        else if (button._taskbarPreviewMenu)
+            this._destroyPreviewMenu(button._taskbarPreviewMenu);
         button._taskbarPreviewMenu = null;
         button._taskbarPreviewBox = null;
     }
@@ -220,7 +415,8 @@ export class WindowPreviewController {
                 this._previewCloseId = 0;
                 if (this._pointerIsOverPreview(this._previewItem))
                     return GLib.SOURCE_REMOVE;
-                if (pointerButtonIsPressed()) {
+                if (pointerButtonIsPressed() ||
+                    this._pointerIsBetweenIconAndPreview(this._previewItem)) {
                     this.scheduleClose(PREVIEW_CLOSE_RECHECK_INTERVAL);
                     return GLib.SOURCE_REMOVE;
                 }
@@ -273,27 +469,6 @@ export class WindowPreviewController {
         this._tooltipController.syncPosition();
     }
 
-    syncPreviewPosition() {
-        const item = this._previewItem;
-        const menu = item?._taskbarButton._taskbarPreviewMenu;
-        const outward = this._getHoverAnimationOutwardReserve();
-        if (!menu?.isOpen || !outward)
-            return;
-
-        if (!this._previewAnchor)
-            this._anchorPreview(menu, item);
-        const [property, target] = this._previewOffset(outward);
-        if (menu.actor[property] === target)
-            return;
-
-        menu.actor.remove_transition(property);
-        menu.actor.ease({
-            [property]: target,
-            duration: PREVIEW_REPOSITION_DURATION,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        });
-    }
-
     scheduleTooltipClose() {
         this._tooltipController.scheduleClose();
     }
@@ -344,7 +519,7 @@ export class WindowPreviewController {
             this.hide();
             return;
         }
-        const windows = sortWindowsByRecentUse(this._windowsForItem(item));
+        const windows = sortWindowsByRecentUse(this._previewWindows(item));
         if (windows.length === 0)
             return;
 
@@ -362,7 +537,8 @@ export class WindowPreviewController {
             0.5,
             panelArrowSide(this._settings)
         );
-        const themeClass = panelUsesLightTheme(this._settings)
+        const light = panelUsesLightTheme(this._settings);
+        const themeClass = light
             ? 'simple-taskbar-preview-light'
             : 'simple-taskbar-preview-dark';
         menu.actor.add_style_class_name('simple-taskbar-preview-menu');
@@ -370,23 +546,62 @@ export class WindowPreviewController {
         menu.box.add_style_class_name(
             'simple-taskbar-preview-popup-content'
         );
+        menu._taskbarPreviewLight = light;
+        menu._taskbarPreviewBoxStyle = menu.box.get_style();
+        const padding = popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.padding, 'padding');
+        if (padding) {
+            menu._taskbarPreviewBoxStyle = appendStyle(menu._taskbarPreviewBoxStyle, padding);
+            menu.box.set_style(menu._taskbarPreviewBoxStyle);
+        }
+        const blur = this._applyPreviewStyle(menu);
         const section = new PopupMenu.PopupMenuSection();
         const previewBox = new St.BoxLayout({
             style_class: 'simple-taskbar-preview-list',
+            style: popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.spacing, 'spacing') || null,
         });
         const viewport = new St.Viewport({
             layout_manager: new Clutter.BinLayout(),
         });
         viewport.add_child(previewBox);
+        // The close buttons of the enhanced style sit on the border of the
+        // box. Inside a scroll view they could be seen there but not hovered
+        // or clicked, because a scroll view picks only inside its box, so
+        // they are in a layer above the previews.
+        const closeLayer = new St.Widget({x_expand: true, y_expand: true});
+        menu.actor._taskbarPreviewCloseLayer = closeLayer;
+        // The close buttons follow their previews when the box lays them out
+        // again or scrolls them.
+        const closeButtonSyncs = new Set();
+        menu.actor._taskbarPreviewCloseSyncs = closeButtonSyncs;
         const scrollView = new St.ScrollView({
             style_class: 'simple-taskbar-preview-scroll',
             style: `max-width: ${Math.max(320, monitor.width - 32)}px;`,
             hscrollbar_policy: St.PolicyType.AUTOMATIC,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             enable_mouse_scrolling: true,
-            overlay_scrollbars: false,
+            // The scroll view keeps room for its scroll bars around the
+            // previews even while they fit. A padding of the user's own
+            // replaces that room, and the scroll bars get theirs back only
+            // while the previews scroll.
+            overlay_scrollbars: Boolean(padding),
             child: viewport,
         });
+        if (padding)
+            keepScrollBarRoomWhileScrolling(scrollView);
+        let closeButtonSyncId = 0;
+        const queueCloseButtonSync = () => {
+            if (closeButtonSyncId || !closeButtonSyncs.size)
+                return;
+
+            closeButtonSyncId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+                closeButtonSyncId = 0;
+                const view = extentsRect(scrollView);
+                for (const sync of closeButtonSyncs)
+                    sync(view);
+                return GLib.SOURCE_REMOVE;
+            });
+        };
+        menu.actor._taskbarPreviewQueueCloseSync = queueCloseButtonSync;
         const scrollPreviews = event => {
             const adjustment = scrollView.hadjustment;
             const increment = Math.max(
@@ -398,25 +613,61 @@ export class WindowPreviewController {
             adjustment.set_value(adjustment.get_value() + delta);
             return Clutter.EVENT_STOP;
         };
-        for (const window of windows) {
-            const preview = this._createWindowPreview(window);
-            if (preview)
-                previewBox.add_child(preview);
-        }
+        const mediaRow = new St.BoxLayout({
+            style_class: 'simple-taskbar-preview-media-row',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._populatePreviews(item, windows, menu.actor, previewBox, mediaRow);
         if (previewBox.get_n_children() === 0) {
+            this._deactivateMediaStrips();
+            mediaRow.destroy();
             menu.destroy();
             return;
         }
 
-        section.actor.add_child(scrollView);
+        const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+        column.add_child(scrollView);
+        column.add_child(mediaRow);
+        const body = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        body.add_child(column);
+        body.add_child(closeLayer);
+        section.actor.add_child(body);
         menu.addMenuItem(section);
+        // The close buttons reach past the box. The boxes around them would
+        // cut them off, and so would the box pointer while it always draws
+        // offscreen. It still does while it fades, so the fade stays one
+        // image.
+        for (let actor = closeLayer; actor && actor !== menu.actor; actor = actor.get_parent()) {
+            if ('clip_to_view' in actor)
+                actor.clip_to_view = false;
+        }
+        menu.actor.offscreen_redirect = Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY;
+        closeLayer.connect('notify::allocation', queueCloseButtonSync);
+        previewBox.connect('notify::allocation', queueCloseButtonSync);
+        scrollView.hadjustment.connect('notify::value', queueCloseButtonSync);
+        menu.actor.connect('notify::mapped', queueCloseButtonSync);
+        menu.actor.connect('destroy', () => {
+            if (closeButtonSyncId)
+                global.compositor.get_laters().remove(closeButtonSyncId);
+            closeButtonSyncId = 0;
+            closeButtonSyncs.clear();
+        });
         // Window previews are visual flyouts rather than modal menus, so they
         // must not consume the first click intended for the source icon.
         menu.actor.track_hover = true;
         menu.actor.hide();
+        fadeBlursWith(menu.actor);
         Main.uiGroup.add_child(menu.actor);
+        menu._taskbarPreviewOffset = this._settings.get_boolean(PREVIEW_OFFSET_ENABLED_KEY);
+        if (menu._taskbarPreviewOffset) {
+            menu._taskbarPreviewAnchor = this._createAnchor();
+            this._syncAnchor(menu, item);
+            this._applyPreviewOffset(menu);
+        }
         button._taskbarPreviewMenu = menu;
         button._taskbarPreviewBox = previewBox;
+        this._previewMediaRow = mediaRow;
         this._setPreviewItem(item);
         this._setHoverItem(item);
 
@@ -434,8 +685,11 @@ export class WindowPreviewController {
             if (this._previewItem !== item)
                 return Clutter.EVENT_PROPAGATE;
 
-            if (event.type() === Clutter.EventType.SCROLL)
+            if (event.type() === Clutter.EventType.SCROLL) {
+                if (isInsideMediaStrip(global.stage.get_event_actor(event)))
+                    return Clutter.EVENT_PROPAGATE;
                 return scrollPreviews(event);
+            }
             if (event.type() !== Clutter.EventType.MOTION)
                 return Clutter.EVENT_PROPAGATE;
             if (pointerButtonIsPressed())
@@ -465,12 +719,33 @@ export class WindowPreviewController {
             return Clutter.EVENT_PROPAGATE;
         });
         menu.connect('open-state-changed', (_popup, isOpen) => {
-            if (!isOpen && this._previewItem === item)
+            if (!isOpen && this._previewItem === item &&
+                button._taskbarPreviewMenu === menu)
                 this.scheduleClose();
         });
 
-        openPopupMenu(menu);
-        this._positionPreview(menu, item);
+        const animation = this._settings.get_string(ANIMATION_KEY);
+        openPopupMenu(menu, animation === 'default');
+        if (menu._taskbarPreviewOffset)
+            menu._boxPointer.setPosition(menu._taskbarPreviewAnchor, 0.5);
+        else
+            this._positionPreview(menu, item);
+        if (animation !== 'default') {
+            menu.actor.set_pivot_point(...PREVIEW_PIVOTS[panelPosition(this._settings)]);
+            animatePopupIn(menu.actor, this._animationOptions(menu));
+        }
+        menu._taskbarPreviewBlur = new MenuPopupBlur({
+            menu,
+            getMonitorIndex: () => monitor.index,
+        });
+        menu._taskbarPreviewBlur.enable();
+        menu._taskbarPreviewBlur.sync(blur);
+        if (menu._taskbarPreviewOffset) {
+            this._stackPreview(menu, item);
+            this._queueAnchorFollow();
+        }
+        if (!item._taskbarAppFolderPopupActor)
+            this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
     }
 
     hide(animate = false) {
@@ -479,12 +754,14 @@ export class WindowPreviewController {
     }
 
     _hidePreview(animate) {
+        this._refreshDeferred = false;
+        this._clearAnchorFollow();
+        this._setHoverAnimationPreviewLock(null, null);
         this._peekController.restore();
         this._releaseHoverItem();
         const item = this._previewItem;
-        const anchor = this._previewAnchor;
         this._setPreviewItem(null);
-        this._previewAnchor = null;
+        this._deactivateMediaStrips();
         if (!item)
             return;
 
@@ -492,35 +769,331 @@ export class WindowPreviewController {
         const menu = button._taskbarPreviewMenu;
         button._taskbarPreviewMenu = null;
         button._taskbarPreviewBox = null;
+        this._previewMediaRow = null;
+        item._taskbarAppFolderReleaseHover?.();
         if (!menu)
             return;
 
         if (!animate || !menu.isOpen) {
-            this._destroyPreviewMenu(menu, anchor);
+            this._destroyPreviewMenu(menu);
             return;
         }
 
-        this._closingPreviewMenus.set(menu, anchor);
+        this._closingPreviewMenus.add(menu);
         menu.connect('menu-closed', () => {
-            if (!this._closingPreviewMenus.has(menu))
+            if (this._closingPreviewMenus.delete(menu))
+                this._destroyPreviewMenu(menu);
+        });
+        this._followClosingTopClone(menu, item);
+        const options = this._animationOptions(menu);
+        if (options.style === 'default') {
+            closePopupMenu(menu);
+            return;
+        }
+
+        // The box takes no input while it animates out, as it does while
+        // GNOME closes it.
+        Shell.util_set_hidden_from_pick(menu.actor, true);
+        animatePopupOut(menu.actor, options, () => {
+            if (!this._closingPreviewMenus.delete(menu))
                 return;
 
-            this._closingPreviewMenus.delete(menu);
-            this._destroyPreviewMenu(menu, anchor);
+            closePopupMenu(menu, false);
+            this._destroyPreviewMenu(menu);
         });
-        closePopupMenu(menu);
     }
 
-    _destroyPreviewMenu(menu, anchor) {
+    // The box rests at the translation that keeps it clear of the hover
+    // animation, which the animations start from and return to.
+    _animationOptions(menu) {
+        return {
+            style: this._settings.get_string(ANIMATION_KEY),
+            duration: this._settings.get_int(ANIMATION_DURATION_KEY),
+            position: panelPosition(this._settings),
+            rest: {
+                translation_x: menu.actor.translation_x,
+                translation_y: menu.actor.translation_y,
+            },
+        };
+    }
+
+    // The icon eases back while its preview fades out, and the copy above the
+    // preview has to move with it, or the icon is drawn twice until the
+    // preview is gone. The box itself closes where it is.
+    _followClosingTopClone(menu, item) {
+        const top = menu._taskbarPreviewTop;
+        if (!top)
+            return;
+
+        menu._taskbarPreviewTopLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                if (item.mapped && !top._taskbarIsDragging?.()) {
+                    this._syncTopClone(menu, item, this._enlargedIconRect(item));
+                    this._syncClosingTopOpacity(top, item);
+                }
+                return GLib.SOURCE_CONTINUE;
+            }
+        );
+        item.connectObject('destroy', () => this._stopClosingTopClone(menu), top);
+    }
+
+    // An item that animates out fades, and so does its icon unless a hover
+    // clone draws it: the clones are not faded with the item.
+    _syncClosingTopOpacity(top, item) {
+        const icon = item._taskbarIconContainer;
+        if (item._taskbarAppFolderTopSource || !icon)
+            return;
+
+        top.opacity = this._getHoverAnimationIconRect(item) ? 255 : icon.get_paint_opacity();
+    }
+
+    _stopClosingTopClone(menu) {
+        if (menu._taskbarPreviewTopLaterId)
+            global.compositor.get_laters().remove(menu._taskbarPreviewTopLaterId);
+        menu._taskbarPreviewTopLaterId = 0;
+    }
+
+    _destroyPreviewMenu(menu) {
+        this._stopClosingTopClone(menu);
+        const anchor = menu._taskbarPreviewAnchor;
+        const top = menu._taskbarPreviewTop;
+        menu._taskbarPreviewAnchor = null;
+        menu._taskbarPreviewTop = null;
+        menu._taskbarPreviewBlur?.destroy();
+        menu._taskbarPreviewBlur = null;
         menu.destroy();
-        if (anchor)
-            anchor.destroy();
+        anchor?.destroy();
+        // A copy being dragged lives until the drag ends.
+        if (top?._taskbarIsDragging?.()) {
+            top.hide();
+            top._taskbarDestroyOnDragEnd = true;
+            this._draggedCopies.add(top);
+            top.connect('destroy', () => this._draggedCopies?.delete(top));
+        } else {
+            top?.destroy();
+        }
+    }
+
+    // With a custom distance the box is positioned against an invisible actor
+    // that mirrors the live extents of the enlarged icon, which a plain icon
+    // actor does not report while a hover animation draws a clone of it.
+    _createAnchor() {
+        const anchor = new St.Widget({opacity: 0, reactive: false});
+        Main.uiGroup.add_child(anchor);
+        // It must not be the topmost actor under the pointer.
+        Main.uiGroup.set_child_below_sibling(anchor, null);
+        return anchor;
+    }
+
+    _enlargedIconRect(item) {
+        const rect = item._taskbarAppFolderIconRect?.() ??
+            this._getHoverAnimationIconRect(item);
+        if (rect)
+            return rect;
+
+        return extentsRect(item._taskbarIconContainer ?? item._taskbarIcon);
+    }
+
+    // The hovered icon is drawn again above its preview, which sits above the
+    // highlight (a bar item) or the popup background (a folder member), so
+    // the icon is never covered by the box.
+    _syncTopClone(menu, item, rect) {
+        const member = Boolean(item._taskbarAppFolderTopSource);
+        const source = member ? item._taskbarAppFolderTopSource() : item._taskbarIconContainer;
+        let clone = menu._taskbarPreviewTop;
+        if (!source) {
+            clone?.hide();
+            return;
+        }
+
+        if (!clone) {
+            clone = new Clutter.Clone({reactive: true});
+            clone._taskbarPreviewItem = item;
+            clone.connect('destroy', () => clone.source?.disconnectObject(clone));
+            // The copy covers the item, so it handles the item's input.
+            for (const signal of ['button-press-event', 'button-release-event', 'scroll-event']) {
+                clone.connect(signal, (_actor, event) => member
+                    ? item._taskbarAppFolderCopyInput?.(event) ?? Clutter.EVENT_PROPAGATE
+                    : this._itemCopy?.handleInput(item, clone, event) ?? Clutter.EVENT_PROPAGATE);
+            }
+            // The copy hides the member from the pointer, so it keeps the
+            // preview open instead of the member's own hover.
+            clone.connect('enter-event', () => {
+                if (this._previewItem === item)
+                    this._clearTimeout('_previewCloseId');
+                return Clutter.EVENT_PROPAGATE;
+            });
+            clone.connect('leave-event', () => {
+                if (this._previewItem === item)
+                    this.scheduleClose();
+                return Clutter.EVENT_PROPAGATE;
+            });
+            Main.uiGroup.add_child(clone);
+            if (member)
+                item._taskbarAppFolderAttachCopy?.(clone);
+            else
+                this._attachItemCopy(item, clone);
+            menu._taskbarPreviewTop = clone;
+            this._stackPreview(menu, item);
+        }
+        const {x1, y1, x2, y2} = rect;
+        if (clone.source !== source) {
+            clone.source?.disconnectObject(clone);
+            clone.set_source(source);
+            // A source that left the stage must not be allocated by the copy.
+            source.connectObject('notify::mapped', () => {
+                if (!source.mapped)
+                    clone.hide();
+            }, clone);
+        }
+        clone.set_position(x1, y1);
+        clone.set_size(x2 - x1, y2 - y1);
+        clone.show();
+    }
+
+    _attachItemCopy(item, clone) {
+        const draggable = this._itemCopy.makeDraggable(item, clone);
+        if (!draggable)
+            return;
+
+        clone._taskbarIsDragging = () => this._itemCopy?.isDragging(clone) ?? false;
+        const ended = draggable.connect('drag-end', () => {
+            this._itemCopy?.release(clone);
+            if (clone._taskbarDestroyOnDragEnd)
+                clone.destroy();
+        });
+        clone.connect('destroy', () => {
+            if (!this._itemCopy)
+                return;
+            draggable.disconnect(ended);
+            this._itemCopy.release(clone);
+        });
+    }
+
+    _syncAnchor(menu, item) {
+        const anchor = menu._taskbarPreviewAnchor;
+        if (!anchor || !item.mapped)
+            return false;
+
+        const {x1, y1, x2, y2} = this._enlargedIconRect(item);
+        this._syncTopClone(menu, item, {x1, y1, x2, y2});
+        const last = menu._taskbarPreviewAnchorRect;
+        if (last && Math.abs(last.x1 - x1) < 0.01 && Math.abs(last.y1 - y1) < 0.01 &&
+            Math.abs(last.x2 - x2) < 0.01 && Math.abs(last.y2 - y2) < 0.01)
+            return false;
+
+        menu._taskbarPreviewAnchorRect = {x1, y1, x2, y2};
+        anchor.set_position(x1, y1);
+        anchor.set_size(x2 - x1, y2 - y1);
+        anchor.allocate_preferred_size(x1, y1);
+        return true;
+    }
+
+    // The preview of a bar item sits above the panel and its highlight, the
+    // preview of a folder popup member above the popup background, and the
+    // icon is drawn again above either. The blur of the box stays right
+    // below the box.
+    _stackPreview(menu, item) {
+        let base = item._taskbarAppFolderPopupActor?.();
+        const children = Main.uiGroup.get_children();
+        if (base?.get_parent() !== Main.uiGroup)
+            base = this._getPositionActor();
+        const host = this._itemCopy.getStackBase();
+        if (host && children.indexOf(host) > children.indexOf(base))
+            base = host;
+        if (base?.get_parent() === Main.uiGroup)
+            Main.uiGroup.set_child_above_sibling(menu.actor, base);
+        menu._taskbarPreviewBlur?.surface?.restack();
+        if (menu._taskbarPreviewTop)
+            Main.uiGroup.set_child_above_sibling(menu._taskbarPreviewTop, menu.actor);
+    }
+
+    syncPreviewPosition() {
+        const item = this._previewItem;
+        const menu = item?._taskbarButton._taskbarPreviewMenu;
+        if (!menu?.isOpen || !menu._taskbarPreviewOffset || !this._syncAnchor(menu, item))
+            return;
+
+        menu.actor.queue_relayout();
+        this._queueAnchorFollow();
+    }
+
+    followPreviewPosition() {
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (menu?.isOpen && menu._taskbarPreviewOffset)
+            this._queueAnchorFollow();
+    }
+
+    // Without a custom distance the box keeps GNOME's placement against its
+    // button, moved outward by the room the hover animation takes whenever
+    // that room changes. That room belongs to the bar, so the preview of a
+    // folder member stays against the member.
+    syncPreviewReserve() {
+        const item = this._previewItem;
+        const menu = item?._taskbarButton._taskbarPreviewMenu;
+        if (!menu?.isOpen || menu._taskbarPreviewOffset || item._taskbarAppFolderPopupActor)
+            return;
+
+        const outward = this._getHoverAnimationOutwardReserve();
+        if (!outward && !menu._taskbarPreviewAnchor)
+            return;
+
+        if (!menu._taskbarPreviewAnchor)
+            this._anchorPreview(menu, item);
+        const [property, target] = this._previewOffset(outward);
+        if (menu.actor[property] === target)
+            return;
+
+        menu.actor.remove_transition(property);
+        menu.actor.ease({
+            [property]: target,
+            duration: PREVIEW_REPOSITION_DURATION,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+
+    // Follows an enlarged icon that is still animating, frame by frame, and
+    // stops once it has been still for a few frames.
+    _queueAnchorFollow() {
+        this._anchorStableFrames = 0;
+        if (this._anchorLaterId)
+            return;
+
+        this._anchorLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                const item = this._previewItem;
+                const menu = item?._taskbarButton._taskbarPreviewMenu;
+                if (!menu?.isOpen) {
+                    this._anchorLaterId = 0;
+                    return GLib.SOURCE_REMOVE;
+                }
+
+                if (this._syncAnchor(menu, item)) {
+                    this._anchorStableFrames = 0;
+                    menu.actor.queue_relayout();
+                } else if (++this._anchorStableFrames >= ANCHOR_STABLE_FRAMES) {
+                    this._anchorLaterId = 0;
+                    return GLib.SOURCE_REMOVE;
+                }
+                return GLib.SOURCE_CONTINUE;
+            }
+        );
+    }
+
+    _clearAnchorFollow() {
+        if (this._anchorLaterId)
+            global.compositor.get_laters().remove(this._anchorLaterId);
+        this._anchorLaterId = 0;
     }
 
     _positionPreview(menu, item) {
-        const dynamic = dynamicTaskbarEnabled(this._settings);
-        if (dynamic)
+        if (dynamicTaskbarEnabled(this._settings))
             menu._boxPointer.setPosition(item, 0.5);
+
+        if (item._taskbarAppFolderPopupActor)
+            return;
 
         const outward = this._getHoverAnimationOutwardReserve();
         if (!outward)
@@ -536,17 +1109,12 @@ export class WindowPreviewController {
         const source = dynamicTaskbarEnabled(this._settings) ? item : item._taskbarButton;
         const [x, y] = source.get_transformed_position();
         const [width, height] = source.get_transformed_size();
-        this._previewAnchor = new St.Widget({
-            x,
-            y,
-            width,
-            height,
-            opacity: 0,
-            reactive: false,
-        });
-        Main.uiGroup.add_child(this._previewAnchor);
-        this._previewAnchor.allocate_preferred_size(x, y);
-        menu._boxPointer.setPosition(this._previewAnchor, 0.5);
+        const anchor = this._createAnchor();
+        anchor.set_position(x, y);
+        anchor.set_size(width, height);
+        anchor.allocate_preferred_size(x, y);
+        menu._taskbarPreviewAnchor = anchor;
+        menu._boxPointer.setPosition(anchor, 0.5);
     }
 
     _previewOffset(outward) {
@@ -560,11 +1128,81 @@ export class WindowPreviewController {
         return [property, direction * outward];
     }
 
+    _applyPreviewOffset(menu) {
+        const theme = St.ThemeContext.get_for_stage(global.stage);
+        const node = menu.actor.get_theme_node();
+        // BoxPointer adds the invisible arrow area between the source and the visible box.
+        const inset = node.get_length('-arrow-rise') + node.get_length('-arrow-border-width');
+        const distance = this._settings.get_int(PREVIEW_OFFSET_KEY);
+        menu.actor.set_style(`-boxpointer-gap: ${distance - inset / theme.scale_factor}px;`);
+        menu.actor.queue_relayout();
+    }
+
+    // The box takes the override of the window preview or the Menus and
+    // Popups style, with the theme of the preview, and the bubble
+    // of its volume slider the same background. Returns the blur the style
+    // asks for.
+    _applyPreviewStyle(menu) {
+        const important = blurMyShellStylesPopups();
+        const {style, blur, surface} = resolvePopupStyle(
+            this._settings,
+            POPUP_STYLE_SCOPES.preview,
+            menu._taskbarPreviewLight,
+            {actor: menu.box, important}
+        );
+        if (style || menu._taskbarPreviewStyled) {
+            menu.box.set_style(style
+                ? appendStyle(menu._taskbarPreviewBoxStyle, style)
+                : menu._taskbarPreviewBoxStyle);
+            menu._taskbarPreviewStyled = Boolean(style);
+            menu.actor._taskbarPreviewTrackSurface = style ? {...surface, border: null} : null;
+            this._volumeStrip?.volumePopover.syncTheme();
+        }
+        return blur && !getPopupBlur() ? blur : null;
+    }
+
+    _syncPreviewStyle() {
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (menu)
+            menu._taskbarPreviewBlur?.sync(this._applyPreviewStyle(menu));
+    }
+
+    // An open preview takes a new theme of its panel, with its values.
+    _syncPreviewTheme() {
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (!menu)
+            return;
+
+        const light = panelUsesLightTheme(this._settings);
+        if (menu._taskbarPreviewLight === light)
+            return;
+
+        menu.actor.remove_style_class_name(
+            light ? 'simple-taskbar-preview-dark' : 'simple-taskbar-preview-light'
+        );
+        menu.actor.add_style_class_name(
+            light ? 'simple-taskbar-preview-light' : 'simple-taskbar-preview-dark'
+        );
+        menu._taskbarPreviewLight = light;
+        this._syncPreviewStyle();
+        this._volumeStrip?.volumePopover.syncTheme();
+        for (const syncHighlight of this._previewHighlights)
+            syncHighlight();
+    }
+
     _overviewIsVisible() {
         return Main.overview.visible || Main.overview.visibleTarget;
     }
 
+    // Hover never previews a folder, but a folder click action may show them.
     _windowsForItem(item) {
+        if (item._taskbarApp?._simpleTaskbarAppFolder)
+            return [];
+
+        return this._previewWindows(item);
+    }
+
+    _previewWindows(item) {
         return windowsForTaskbarItem(
             item,
             app => this._getInterestingWindows(app)
@@ -604,12 +1242,68 @@ export class WindowPreviewController {
         const [x, y] = global.get_pointer();
         const actor = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
         const menuActor = item._taskbarButton._taskbarPreviewMenu?.actor;
-        return item.contains(actor) || menuActor?.contains(actor) === true;
+        const top = item._taskbarButton._taskbarPreviewMenu?._taskbarPreviewTop;
+        return item.contains(actor) || menuActor?.contains(actor) === true ||
+            (top && actor === top) ||
+            this._volumeStrip?.volumePopover.contains(actor) === true;
+    }
+
+    // The pointer is inside the open preview of a member of a folder popup.
+    isPointerInMemberPreview() {
+        const item = this._previewItem;
+        const menu = item?._taskbarButton._taskbarPreviewMenu;
+        return Boolean(item?._taskbarAppFolderPopupActor && menu &&
+            this._pointerIsInsideBox(menu));
+    }
+
+    _pointerIsInsideBox(menu) {
+        if (!menu.box.mapped)
+            return false;
+
+        const [x, y] = global.get_pointer();
+        const {x1, y1, x2, y2} = extentsRect(menu.box);
+        return x >= x1 && x < x2 && y >= y1 && y < y2;
+    }
+
+    // Only a box at a custom distance holds the preview open across the gap;
+    // with GNOME's placement it closes as it always did.
+    _pointerIsBetweenIconAndPreview(item) {
+        const menu = item._taskbarButton._taskbarPreviewMenu;
+        if (!item.mapped || !menu?._taskbarPreviewOffset || !menu.box.mapped)
+            return false;
+
+        const [x, y] = global.get_pointer();
+        const icon = this._enlargedIconRect(item);
+        const box = menu.box.get_transformed_extents();
+        const [iconStart, iconEnd] = [{x: icon.x1, y: icon.y1}, {x: icon.x2, y: icon.y2}];
+        const [boxStart, boxEnd] = [box.get_top_left(), box.get_bottom_right()];
+        const within = (value, start, end) => value >= start && value <= end;
+        const insideBoxWidth = within(x, boxStart.x, boxEnd.x);
+        const insideBoxHeight = within(y, boxStart.y, boxEnd.y);
+        if (insideBoxWidth && insideBoxHeight)
+            return true;
+
+        const insideWidth = insideBoxWidth && within(x, iconStart.x, iconEnd.x);
+        const insideHeight = insideBoxHeight && within(y, iconStart.y, iconEnd.y);
+        switch (menu._boxPointer.arrowSide) {
+        case St.Side.TOP:
+            return insideWidth && within(y, iconEnd.y, boxStart.y);
+        case St.Side.BOTTOM:
+            return insideWidth && within(y, boxEnd.y, iconStart.y);
+        case St.Side.LEFT:
+            return insideHeight && within(x, iconEnd.x, boxStart.x);
+        case St.Side.RIGHT:
+            return insideHeight && within(x, boxEnd.x, iconStart.x);
+        }
+        return false;
     }
 
     _taskbarItemAtPointer() {
         const [x, y] = global.get_pointer();
         const actor = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
+
+        if (actor?._taskbarPreviewItem?.mapped)
+            return actor._taskbarPreviewItem;
 
         for (const item of this._getTaskbarItems()) {
             if (item.mapped && item.contains(actor))
@@ -634,11 +1328,27 @@ export class WindowPreviewController {
     }
 
     raiseOverlays() {
-        const menuActor =
-            this._previewItem?._taskbarButton._taskbarPreviewMenu?.actor;
-        if (menuActor)
-            Main.uiGroup.set_child_above_sibling(menuActor, null);
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (menu?._taskbarPreviewOffset) {
+            this._stackPreview(menu, this._previewItem);
+        } else if (menu) {
+            Main.uiGroup.set_child_above_sibling(menu.actor, null);
+            menu._taskbarPreviewBlur?.surface?.restack();
+        }
+        this._volumeStrip?.volumePopover.raise();
         this._tooltipController.raise();
+    }
+
+    // The pointer is on another item, so the one kept highlighted for its
+    // preview no longer has a reason to be.
+    dropHoverItem(except) {
+        const item = this._previewHoverItem;
+        if (!item || item === except)
+            return;
+
+        this._previewHoverItem = null;
+        item.remove_style_pseudo_class('hover');
+        item._taskbarAppFolderReleaseHover?.();
     }
 
     _releaseHoverItem() {
@@ -655,7 +1365,10 @@ export class WindowPreviewController {
         this._previewRefreshId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._previewRefreshId = 0;
             const item = this._previewItem;
-            if (item?._taskbarApp === app)
+            // Rebuilding the cards would destroy a volume bubble in use.
+            if (item?._taskbarApp === app && this._volumeStrip)
+                this._refreshDeferred = true;
+            else if (item?._taskbarApp === app)
                 this._refresh(item);
             return GLib.SOURCE_REMOVE;
         });
@@ -664,7 +1377,7 @@ export class WindowPreviewController {
     _refresh(item) {
         const button = item._taskbarButton;
         const previewBox = button._taskbarPreviewBox;
-        const windows = sortWindowsByRecentUse(this._windowsForItem(item));
+        const windows = sortWindowsByRecentUse(this._previewWindows(item));
         if (!previewBox || windows.length === 0) {
             this.hide(true);
             return;
@@ -672,16 +1385,115 @@ export class WindowPreviewController {
 
         this._peekController.cancel();
         this._peekController.restore();
+        this._deactivateMediaStrips();
         previewBox.destroy_all_children();
-        for (const window of windows) {
-            const preview = this._createWindowPreview(window);
-            if (preview)
-                previewBox.add_child(preview);
-        }
-        button._taskbarPreviewMenu.actor.queue_relayout();
+        this._previewMediaRow?.destroy_all_children();
+        const menuActor = button._taskbarPreviewMenu.actor;
+        this._populatePreviews(item, windows, menuActor, previewBox, this._previewMediaRow);
+        menuActor.queue_relayout();
     }
 
-    _createWindowPreview(window) {
+    _syncMediaWatcher() {
+        if (!this._settings.get_boolean(MEDIA_ENABLED_KEY)) {
+            this._releaseMediaWatcher();
+            return;
+        }
+        if (this._mediaWatcher)
+            return;
+
+        this._mediaWatcher = acquireMprisPlayerWatcher(this);
+        this._mediaWatcher.subscribe(this, () => {
+            if (this._previewItem)
+                this._queueRefresh(this._previewItem._taskbarApp);
+        });
+    }
+
+    _releaseMediaWatcher() {
+        if (!this._mediaWatcher)
+            return;
+
+        this._mediaWatcher.unsubscribe(this);
+        this._mediaWatcher = null;
+        releaseMprisPlayerWatcher(this);
+    }
+
+    _populatePreviews(item, windows, menuActor, previewBox, mediaRow) {
+        const enhanced = this._settings.get_boolean(ENHANCED_STYLE_KEY);
+        if (enhanced)
+            menuActor.add_style_class_name(ENHANCED_STYLE_CLASS);
+        else
+            menuActor.remove_style_class_name(ENHANCED_STYLE_CLASS);
+        if (this._settings.get_boolean(MEDIA_ENABLED_KEY))
+            menuActor.add_style_class_name(MEDIA_STYLE_CLASS);
+        else
+            menuActor.remove_style_class_name(MEDIA_STYLE_CLASS);
+
+        const entries = this._mediaWatcher
+            ? mediaEntriesForApp(this._mediaWatcher.players, item._taskbarApp, windows)
+            : [];
+        const unplaced = new Set(entries);
+        for (const window of windows) {
+            const preview = this._createWindowPreview(window, item._taskbarApp, enhanced, menuActor);
+            if (!preview)
+                continue;
+
+            const own = entries.filter(entry => entry.window === window);
+            if (own.length === 0) {
+                previewBox.add_child(preview);
+                continue;
+            }
+
+            const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+            column.add_child(preview);
+            for (const entry of own) {
+                unplaced.delete(entry);
+                const strip = this._createMediaStrip(entry, item, preview._taskbarPreviewWidth);
+                if (enhanced) {
+                    strip.y_expand = true;
+                    strip.y_align = Clutter.ActorAlign.CENTER;
+                }
+                column.add_child(strip);
+            }
+            previewBox.add_child(column);
+        }
+        for (const entry of unplaced)
+            mediaRow.add_child(this._createMediaStrip(entry, item, PREVIEW_WIDTH));
+        mediaRow.visible = mediaRow.get_n_children() > 0;
+    }
+
+    _createMediaStrip({player}, item, width) {
+        const strip = new PreviewMediaStrip({
+            player,
+            app: item._taskbarApp,
+            width: Math.max(MEDIA_STRIP_MIN_WIDTH, width),
+            onVolumePopoverChanged: (owner, open) => this._volumePopoverChanged(owner, open),
+        });
+        this._mediaStrips.push(strip);
+        return strip;
+    }
+
+    _volumePopoverChanged(strip, open) {
+        if (open) {
+            this._volumeStrip?.volumePopover.dismiss();
+            this._volumeStrip = strip;
+            this._clearTimeout('_previewCloseId');
+        } else if (this._volumeStrip === strip) {
+            this._volumeStrip = null;
+            if (this._refreshDeferred && this._previewItem) {
+                this._refreshDeferred = false;
+                this._queueRefresh(this._previewItem._taskbarApp);
+            }
+            this.scheduleClose();
+        }
+    }
+
+    _deactivateMediaStrips() {
+        for (const strip of this._mediaStrips)
+            strip.deactivate();
+        this._mediaStrips = [];
+    }
+
+    _createWindowPreview(window, app, enhanced, menuActor) {
         const source = window.get_compositor_private();
         if (!source)
             return null;
@@ -714,6 +1526,10 @@ export class WindowPreviewController {
             clip_to_allocation: true,
         });
         thumbnail.add_child(clone);
+        if (enhanced) {
+            thumbnail.x_align = Clutter.ActorAlign.CENTER;
+            clipPreviewThumbnail(thumbnail, previewWidth, previewHeight);
+        }
 
         const title = window.get_title() || _('Untitled Window');
         const label = new St.Label({
@@ -727,6 +1543,12 @@ export class WindowPreviewController {
             style_class: 'simple-taskbar-preview-content',
             orientation: Clutter.Orientation.VERTICAL,
         });
+        if (enhanced) {
+            label.set_width(-1);
+            label.x_expand = true;
+            label.x_align = Clutter.ActorAlign.FILL;
+            label.y_align = Clutter.ActorAlign.CENTER;
+        }
         content.add_child(label);
         content.add_child(thumbnail);
 
@@ -761,7 +1583,69 @@ export class WindowPreviewController {
             reactive: true,
             track_hover: true,
         });
+        preview._taskbarPreviewWidth = previewWidth;
         preview.add_child(previewButton);
+        const getLight = () => menuActor.has_style_class_name('simple-taskbar-preview-light');
+        const itemBlurSettings = new PreviewItemBlurSettings(this._settings, getLight);
+        const itemBlur = new HighlightBlur({settings: itemBlurSettings, targets: [preview]});
+        itemBlur.enable();
+        new HighlightBlur({
+            settings: new PreviewHighlightBlurSettings(this._settings, getLight),
+            targets: [previewButton],
+        }).enable();
+
+        // An inline highlight has no :hover or :focus, so it is set and
+        // cleared with each state. A focused button draws the only layer:
+        // the hovered item under it stays clear, also of its :hover color,
+        // so two gradients of different widths never meet at an edge.
+        let focused = false;
+        let pressed = false;
+        const syncHighlight = () => {
+            const light = getLight();
+            const focusLook = focused ? previewHighlightLook(this._settings, 'focus', light) : null;
+            const hoverLook = preview.hover && !focusLook
+                ? previewHighlightLook(this._settings, 'hover', light) : null;
+            const surface = thumbnailSurface(this._settings, PREVIEW_ITEM_PLACES, window, {
+                pressed,
+                highlighted: preview.hover || focused,
+                getDominant: () => app ? this._iconColors.getColor(app) : null,
+            });
+            const clear = {style: 'background-color: transparent;'};
+            const itemStyle = thumbnailSurfaceCss(preview, surface, focusLook && preview.hover ? clear : hoverLook);
+            const focusStyle = highlightCss(previewButton, surface?.custom && focused ? clear : focusLook) || null;
+            const blur = surface?.custom ? surface.blur : null;
+            if (blur?.enabled !== itemBlurSettings.blur?.enabled ||
+                blur?.radius !== itemBlurSettings.blur?.radius) {
+                itemBlurSettings.blur = blur;
+                // A blur-only edit does not emit a style change on the item.
+                itemBlur._queueSync();
+            }
+            const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
+            preview.set_style(fade + (itemStyle ?? '') || null);
+            previewButton.set_style(focusStyle);
+            label.set_style(surface ? surfaceTextCss(surface) || null : null);
+        };
+        previewButton.connect('key-focus-in', () => {
+            focused = true;
+            syncHighlight();
+        });
+        previewButton.connect('key-focus-out', () => {
+            focused = false;
+            syncHighlight();
+        });
+        preview.connect('notify::hover', syncHighlight);
+        watchThumbnailPress(previewButton, value => {
+            pressed = value;
+            syncHighlight();
+        }, preview);
+        window.connectObject(
+            'notify::demands-attention', syncHighlight,
+            'notify::urgent', syncHighlight,
+            preview
+        );
+        this._previewHighlights.add(syncHighlight);
+        preview.connect('destroy', () => this._previewHighlights?.delete(syncHighlight));
+        syncHighlight();
         preview.connect('notify::hover', actor => {
             if (actor.hover)
                 this._peekController.schedule(window, actor);
@@ -773,8 +1657,9 @@ export class WindowPreviewController {
 
         if (window.can_close()) {
             const closeButton = new St.Button({
-                style_class: 'simple-taskbar-preview-close',
-                reactive: true,
+                style_class: enhanced
+                    ? 'window-close simple-taskbar-preview-close-enhanced'
+                    : 'simple-taskbar-preview-close',
                 can_focus: true,
                 track_hover: true,
                 accessible_name: _('Close Window'),
@@ -783,41 +1668,81 @@ export class WindowPreviewController {
                     icon_name: 'window-close-symbolic',
                 }),
             });
+            const closeLayer = enhanced ? menuActor._taskbarPreviewCloseLayer : null;
             const closeButtonBin = new St.Widget({
                 layout_manager: new Clutter.BinLayout(),
-                opacity: 0,
+                opacity: closeLayer ? 255 : 0,
                 x_align: Clutter.ActorAlign.END,
                 y_align: Clutter.ActorAlign.START,
-                x_expand: true,
-                y_expand: true,
+                x_expand: !closeLayer,
+                y_expand: !closeLayer,
             });
-            const setCloseButtonVisible = visible => {
-                closeButtonBin.remove_all_transitions();
-                closeButtonBin.ease({
-                    opacity: visible ? 255 : 0,
-                    duration: 100,
-                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-                });
-            };
-
             closeButtonBin.add_child(closeButton);
             closeButton.connect('clicked', () => {
-                setCloseButtonVisible(false);
                 window.delete(global.get_current_time());
             });
-            closeButton.connect('key-focus-in', () => {
-                setCloseButtonVisible(true);
-            });
-            closeButton.connect('key-focus-out', () => {
-                if (!preview.hover)
-                    setCloseButtonVisible(false);
-            });
-            preview.connect('notify::hover', actor => {
-                setCloseButtonVisible(actor.hover);
-            });
-            preview.add_child(closeButtonBin);
+            if (closeLayer) {
+                // The close button of the enhanced style shows while the box
+                // does, inside the highlight of its preview. A preview
+                // scrolled out of the box hides it.
+                const closeButtonSyncs = menuActor._taskbarPreviewCloseSyncs;
+                const syncCloseButton = view => {
+                    // A button that was never laid out has no size yet. Its
+                    // first layout syncs it again.
+                    if (!Number.isFinite(closeButtonBin.get_transformed_size()[0]))
+                        return;
+
+                    const right = extentsRect(preview).x2;
+                    closeButtonBin.visible = right > view.x1 + 1 && right < view.x2 + 1;
+                    if (!closeButtonBin.visible)
+                        return;
+
+                    placeCloseButtonInHighlight(closeButtonBin, preview);
+                };
+                closeButtonSyncs.add(syncCloseButton);
+                closeButtonBin.connect('notify::allocation', menuActor._taskbarPreviewQueueCloseSync);
+                closeButtonBin.connect('destroy', () => closeButtonSyncs.delete(syncCloseButton));
+                // The preview stays hovered while its close button is: moving
+                // onto the button does not leave the preview, and leaving the
+                // button checks the preview again.
+                preview.connect('leave-event', (_actor, event) => {
+                    const related = event.get_related();
+                    return related && closeButtonBin.contains(related)
+                        ? Clutter.EVENT_STOP
+                        : Clutter.EVENT_PROPAGATE;
+                });
+                closeButton.connect('notify::hover', () => {
+                    if (!closeButton.hover)
+                        preview.sync_hover();
+                });
+                preview.connectObject('destroy', () => closeButtonBin.destroy(), closeButtonBin);
+                closeLayer.add_child(closeButtonBin);
+            } else {
+                const setCloseButtonVisible = visible => {
+                    closeButtonBin.remove_all_transitions();
+                    closeButtonBin.ease({
+                        opacity: visible ? 255 : 0,
+                        duration: 100,
+                        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    });
+                };
+                closeButton.connect('clicked', () => setCloseButtonVisible(false));
+                closeButton.connect('key-focus-in', () => setCloseButtonVisible(true));
+                closeButton.connect('key-focus-out', () => {
+                    if (!preview.hover)
+                        setCloseButtonVisible(false);
+                });
+                preview.connect('notify::hover', actor => setCloseButtonVisible(actor.hover));
+                preview.add_child(closeButtonBin);
+            }
         }
 
-        return preview;
+        // The blur of the highlight is added beside the preview, which in
+        // the box of previews would take a place of its own and push the
+        // preview aside, so the preview gets a parent of its own.
+        const slot = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        slot._taskbarPreviewWidth = previewWidth;
+        slot.add_child(preview);
+        return slot;
     }
 }

@@ -18,6 +18,7 @@ export class StartMenuPinnedViewBuilder {
         this._navigationController = params.navigationController;
         this._tooltipController = params.tooltipController;
         this._contextMenuController = params.contextMenuController;
+        this._itemStyles = params.itemStyles;
         this._pinnedDragController = params.pinnedDragController;
         this._createRunningIndicator = params.createRunningIndicator;
         this._launchApp = params.launchApp;
@@ -45,6 +46,7 @@ export class StartMenuPinnedViewBuilder {
     }
 
     destroy() {
+        this._itemStyles = null;
         this._syncButtonClasses = null;
         this._showFolder = null;
         this._openFolderApps = null;
@@ -131,6 +133,7 @@ export class StartMenuPinnedViewBuilder {
             child: surface,
         });
         this._navigationController.enable(button);
+        this._itemStyles.add(button, 'startMenuPinned', {app, surface});
         this._tooltipController.add(button, app, label, false, hideTitle);
         button._startMenuAppId = app.get_id();
         button._startMenuAppIcon = icon;

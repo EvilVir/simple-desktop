@@ -6,6 +6,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {dockBlurStylesDock} from './integration/blurMyShellRuntime.js';
+import {panelNativeBlurEnabled} from './panel/panelNativeBlurController.js';
 import {
     BLUR_MY_SHELL_DOCK_DARK,
     BLUR_MY_SHELL_DOCK_LIGHT,
@@ -48,7 +49,9 @@ export function panelUsesLightTheme(settings) {
             'simple-taskbar-theme-light'
         );
 
-    const blurStyle = dockBlurStylesDock(settings) ? blurMyShellDockStyle() : null;
+    const blurStyle = !panelNativeBlurEnabled(settings) && dockBlurStylesDock(settings)
+        ? blurMyShellDockStyle()
+        : null;
     if (blurStyle === BLUR_MY_SHELL_DOCK_LIGHT)
         return true;
     if (blurStyle === BLUR_MY_SHELL_DOCK_DARK)
@@ -60,4 +63,28 @@ export function panelUsesLightTheme(settings) {
         return settings.get_string('panel-theme') === 'light';
 
     return shellMenusUseLightTheme();
+}
+
+// Calls back whenever panelUsesLightTheme can change. A panel reads the class
+// of the top panel, which is only set once its theme is known, and a Dock
+// works out its own theme. The settings handlers go with the other handlers
+// of the owner on the settings.
+export function connectPanelThemeChanged(settings, callback, owner) {
+    Main.panel.connectObject('notify::style-class', callback, owner);
+    if (!settings.isDock)
+        return;
+
+    settings.connectObject(
+        'changed::panel-theme', callback,
+        'changed::panel-theme-follow-system', callback,
+        owner
+    );
+    St.Settings.get().connectObject('notify::color-scheme', callback, owner);
+    St.ThemeContext.get_for_stage(global.stage).connectObject('changed', callback, owner);
+}
+
+export function disconnectPanelThemeChanged(owner) {
+    Main.panel.disconnectObject(owner);
+    St.Settings.get().disconnectObject(owner);
+    St.ThemeContext.get_for_stage(global.stage).disconnectObject(owner);
 }

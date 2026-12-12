@@ -52,6 +52,11 @@ export class SecondaryPanelManager extends PanelManagerBase {
         super.destroy();
     }
 
+    startButtonVisibleAt(x, y) {
+        return this._panels.some(panel =>
+            panel.containsPoint(x, y) && panel.startButtonVisible);
+    }
+
     toggleStartMenuAt(x, y) {
         const target = this._panels.find(panel => panel.containsPoint(x, y));
         if (!target)
@@ -96,8 +101,10 @@ export class SecondaryPanelManager extends PanelManagerBase {
         if (!panelBlur)
             return;
 
-        for (const panel of this._panels)
-            panelBlur.maybe_blur_panel(panel.actor);
+        for (const panel of this._panels) {
+            if (!panel.nativeBlurEnabled)
+                panelBlur.maybe_blur_panel(panel.actor);
+        }
 
         if (!Main.overview.visibleTarget)
             refreshPanelBlurVisibility(panelBlur);

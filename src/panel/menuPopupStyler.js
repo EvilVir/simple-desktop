@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
+import {
+    blurMyShellStylesPopups,
+    getPopupBlur,
+} from '../integration/blurMyShellRuntime.js';
+import {
+    GLOBAL_POPUP_STYLE_KEYS,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
+import {appendStyle} from '../shared/styleUtils.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
+import {MenuBlurSurface} from './menuBlurSurface.js';
+import {resolvePopupStyle} from './popupSurfaceStyle.js';
+
+// Keeps the blur of a menu from the moment it opens until its close animation
+// has finished.
+export class MenuPopupBlur {
+    constructor({menu, getMonitorIndex}) {
+        this._menu = menu;
+        this._getMonitorIndex = getMonitorIndex;
+        this.surface = null;
+    }
+
+    // An animated close emits menu-closed after open-state-changed, but a close
+    // without animation emits it first, while the menu is still open, so the
+    // blur goes with whichever of the two comes last.
+    enable() {
+        this._menu.connectObject(
+            'open-state-changed', (_menu, open) => {
+                if (!open && !this._menu._boxPointer.visible)
+                    this._destroySurface();
+            },
+            'menu-closed', () => {
+                if (!this._menu.isOpen)
+                    this._destroySurface();
+            }, this);
+    }
+
+    // Takes the blur the style of the menu asks for, or null. A closed menu
+    // only drops its blur; it is created when the menu opens.
+    sync(blur) {
+        if (!blur) {
+            this._destroySurface();
+            return;
+        }
+        if (!this._menu.isOpen)
+            return;
+
+        if (!this.surface) {
+            this.surface = new MenuBlurSurface({
+                menu: this._menu,
+                getMonitorIndex: this._getMonitorIndex,
+            });
+            this.surface.enable();
+        }
+        this.surface.update(blur);
+    }
+
+    destroy(options = {}) {
+        this._menu.disconnectObject(this);
+        this._destroySurface(options);
+        this._menu = null;
+        this._getMonitorIndex = null;
+    }
+
+    _destroySurface(options = {}) {
+        this.surface?.destroy(options);
+        this.surface = null;
+    }
+}
+
+// Applies the Menus and Popups style, or the override of the scope, to a
+// menu the extension does not style otherwise, and the padding and spacing
+// the user set for it, which layoutStyle returns from the layoutKeys.
+// Nothing is written while none is set, and the style the box had is
+// restored on destroy, because the menu can outlive the extension.
+export class MenuPopupStyler {
+    constructor({settings, menu, scope, isLight, getMonitorIndex, layoutKeys = [], layoutStyle = null}) {
+        this._settings = settings;
+        this._menu = menu;
+        this._scope = scope;
+        this._isLight = isLight;
+        this._layoutKeys = layoutKeys;
+        this._layoutStyle = layoutStyle;
+        this._blur = new MenuPopupBlur({menu, getMonitorIndex});
+        this._originalStyle = null;
+        this._styled = false;
+    }
+
+    get blurSurface() {
+        return this._blur.surface;
+    }
+
+    enable() {
+        this._originalStyle = this._menu.box.get_style();
+        this._blur.enable();
+        this._menu.connectObject('open-state-changed', (_menu, open) => {
+            if (open)
+                this._apply();
+        }, this);
+        for (const key of withThemedSiblings([
+            ...popupStyleOverrideKeys(this._scope),
+            ...GLOBAL_POPUP_STYLE_KEYS,
+        ]))
+            this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
+        for (const key of this._layoutKeys)
+            this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
+        St.Settings.get().connectObject('notify::color-scheme', () => this._sync(), this);
+        St.ThemeContext.get_for_stage(global.stage).connectObject(
+            'changed', () => this._sync(), this);
+        Main.uiGroup.connectObject('notify::style-class', () => this._sync(), this);
+        this._sync();
+    }
+
+    destroy({actorsDestroyed = false} = {}) {
+        this._settings.disconnectObject(this);
+        St.Settings.get().disconnectObject(this);
+        St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
+        Main.uiGroup.disconnectObject(this);
+        this._menu.disconnectObject(this);
+        this._blur.destroy({actorsDestroyed});
+        this._blur = null;
+        if (this._styled && !actorsDestroyed) {
+            syncSurfaceGradient(this._menu.box, null);
+            this._menu.box.set_style(this._originalStyle);
+        }
+        this._styled = false;
+        this._originalStyle = null;
+        this._menu = null;
+        this._settings = null;
+        this._isLight = null;
+        this._layoutStyle = null;
+    }
+
+    _sync() {
+        if (this._menu.isOpen)
+            this._apply();
+    }
+
+    _apply() {
+        const {style, blur} = resolvePopupStyle(
+            this._settings,
+            this._scope,
+            this._isLight(),
+            {actor: this._menu.box, important: blurMyShellStylesPopups()}
+        );
+        const layout = this._layoutStyle?.() ?? '';
+        if (style || layout || this._styled) {
+            let boxStyle = this._originalStyle;
+            if (layout)
+                boxStyle = appendStyle(boxStyle, layout);
+            if (style)
+                boxStyle = appendStyle(boxStyle, style);
+            this._menu.box.set_style(boxStyle);
+            this._styled = Boolean(style || layout);
+        }
+        this._blur.sync(blur && !getPopupBlur() ? blur : null);
+    }
+}

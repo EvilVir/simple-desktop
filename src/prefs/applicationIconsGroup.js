@@ -184,6 +184,7 @@ function addIndicatorControls({
     page,
     groups,
     settings,
+    themedSettings,
     connectSettings,
     previewTheme,
     dock,
@@ -258,7 +259,17 @@ function addIndicatorControls({
     reserveSizeRow.tooltip_text = _('Reserve in pixels');
     addIcon(reserveSizeRow, 'simple-taskbar-side-padding-symbolic');
 
-    const colorModeRow = addComboRow(colors, settings, {
+    const offsetRow = addSliderRow(layout, settings, {
+        key: 'running-indicator-offset',
+        title: _('Indicator Offset'),
+        subtitle: _('Move indicators across the icon and its highlight: negative values move them up or left, positive values down or right'),
+        lower: -30,
+        upper: 30,
+        unit: 'px',
+    }, connectSettings);
+    addIcon(offsetRow, 'go-bottom-symbolic');
+
+    const colorModeRow = addComboRow(colors, themedSettings, {
         key: 'custom-indicator-colors-enabled',
         title: _('Color'),
         choices: [
@@ -267,24 +278,24 @@ function addIndicatorControls({
             {value: 'custom', label: _('Custom')},
         ],
         getValue: () => {
-            if (settings.get_boolean('custom-indicator-colors-enabled'))
+            if (themedSettings.get_boolean('custom-indicator-colors-enabled'))
                 return 'custom';
             return settings.get_boolean('match-icon-color') ? 'match' : 'theme';
         },
         setValue: mode => {
-            settings.set_boolean('custom-indicator-colors-enabled', mode === 'custom');
+            themedSettings.set_boolean('custom-indicator-colors-enabled', mode === 'custom');
             settings.set_boolean('match-icon-color', mode === 'match');
         },
         changedKeys: ['match-icon-color'],
     }, connectSettings);
     colorModeRow.tooltip_text = _('Use the theme colors, the application icon color, or colors of your own');
     addIcon(colorModeRow, 'color-select-symbolic');
-    const focusedColorRow = addColorRow(colors, settings, {
+    const focusedColorRow = addColorRow(colors, themedSettings, {
         key: 'focused-indicator-color',
         title: _('Focused Color'),
     }, connectSettings);
     addIcon(focusedColorRow, 'focus-windows-symbolic');
-    const unfocusedColorRow = addColorRow(colors, settings, {
+    const unfocusedColorRow = addColorRow(colors, themedSettings, {
         key: 'unfocused-indicator-color',
         title: _('Unfocused Color'),
     }, connectSettings);
@@ -293,7 +304,7 @@ function addIndicatorControls({
     const syncIndicatorControls = () => {
         const windows10Theme = settings.get_boolean('windows-10-theme-enabled');
         const style = settings.get_string('running-indicator-style');
-        const custom = settings.get_boolean('custom-indicator-colors-enabled');
+        const custom = themedSettings.get_boolean('custom-indicator-colors-enabled');
         styleRow.visible = !windows10Theme;
         sizeRow.visible = !windows10Theme;
         stretchSwitch.visible = !windows10Theme && runningIndicatorFillsLength(style);
@@ -310,9 +321,9 @@ function addIndicatorControls({
         'panel-position',
         'running-indicator-position',
         'running-indicator-style',
-        'custom-indicator-colors-enabled',
     ])
         connectSettings(settings, `changed::${key}`, syncIndicatorControls);
+    connectSettings(themedSettings, 'changed::custom-indicator-colors-enabled', syncIndicatorControls);
     syncIndicatorControls();
 }
 
@@ -365,6 +376,7 @@ function addOverflowAndIsolationControls({
 function addApplicationSections({
     pages,
     settings,
+    themedSettings,
     connectSettings,
     panelPositions,
     positionKey,
@@ -425,6 +437,7 @@ function addApplicationSections({
         page: pages.indicators,
         groups,
         settings,
+        themedSettings,
         connectSettings,
         previewTheme,
         dock: positionKey === 'dock-position',
@@ -436,10 +449,11 @@ function addApplicationSections({
     return {controls, isolateMonitorsSwitch, setVisible};
 }
 
-function addDockApplicationSections({pages, settings, connectSettings, panelPositions, previewTheme}) {
+function addDockApplicationSections({pages, settings, themedSettings = settings, connectSettings, panelPositions, previewTheme}) {
     const {controls} = addApplicationSections({
         pages,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'dock-position',
@@ -453,6 +467,7 @@ function addDockApplicationSections({pages, settings, connectSettings, panelPosi
         monitorTooltip: _(
             'Show running applications only in the Dock for their monitor'
         ),
+        showSecondaryPinnedRow: true,
     });
     const syncDockApplicationIcons = () => {
         setUnavailableReason(controls.appAlignmentRow,
@@ -463,11 +478,12 @@ function addDockApplicationSections({pages, settings, connectSettings, panelPosi
     syncDockApplicationIcons();
 }
 
-function addDefaultPanelApplicationSections({pages, settings, connectSettings, panelPositions, previewTheme}) {
+function addDefaultPanelApplicationSections({pages, settings, themedSettings = settings, connectSettings, panelPositions, previewTheme}) {
     const windowSettings = new DefaultPanelWindowSettings(settings);
     const {isolateMonitorsSwitch, setVisible} = addApplicationSections({
         pages,
         settings: windowSettings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -489,10 +505,15 @@ function addDefaultPanelApplicationSections({pages, settings, connectSettings, p
     syncVisibility();
 }
 
+// Each section edits the values of the theme of its surface. The default
+// panel shows its running windows in the taskbar theme.
 export function addApplicationIconsGroup({
     appPages,
     previewThemes,
     settings,
+    themedSettings,
+    defaultPanelThemedSettings,
+    dockThemedSettings,
     connectSettings,
     panelPositions,
 }) {
@@ -504,6 +525,7 @@ export function addApplicationIconsGroup({
     } = addApplicationSections({
         pages: panelPages,
         settings,
+        themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
@@ -524,7 +546,14 @@ export function addApplicationIconsGroup({
     for (const key of ['default-gnome-panel', 'dock-mode'])
         connectSettings(settings, `changed::${key}`, syncTaskbarApplicationIcons);
     syncTaskbarApplicationIcons();
-    addDefaultPanelApplicationSections({pages: panelPages, settings, connectSettings, panelPositions, previewTheme: previewThemes.panel});
+    addDefaultPanelApplicationSections({
+        pages: panelPages,
+        settings,
+        themedSettings: defaultPanelThemedSettings,
+        connectSettings,
+        panelPositions,
+        previewTheme: previewThemes.panel,
+    });
     addStyleBanner(panelPages.icons.page, settings, connectSettings, {windowsXp: true, windows10: true});
     addStyleBanner(panelPages.grouping.page, settings, connectSettings, {windowsXp: true});
     addStyleBanner(panelPages.indicators.page, settings, connectSettings, {windows10: true});
@@ -532,6 +561,7 @@ export function addApplicationIconsGroup({
     addDockApplicationSections({
         pages: appPages.dock,
         settings,
+        themedSettings: dockThemedSettings,
         connectSettings,
         panelPositions,
         previewTheme: previewThemes.dock,

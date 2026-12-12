@@ -17,6 +17,7 @@
       <choices>
         <choice value="gnome"/>
         <choice value="windows"/>
+        <choice value="custom"/>
       </choices>
       <default>'gnome'</default>
       <summary>Default panel: Show the time above the date when the panel has room</summary>
@@ -43,24 +44,6 @@
       <range min="3" max="20" />
       <default>7</default>
       <summary>Default panel windows: Space between application icons and the taskbar edges</summary>
-    </key>
-    <key name="default-panel-window-group-apps-label-font-size" type="i">
-      <range min="6" max="24" />
-      <default>14</default>
-      <summary>Default panel windows: Application title font size</summary>
-      <description>Font size for window title labels on uncombined applications</description>
-    </key>
-    <key name="default-panel-window-group-apps-label-font-weight" type="s">
-      <choices>
-        <choice value="inherit" />
-        <choice value="normal" />
-        <choice value="lighter" />
-        <choice value="bold" />
-        <choice value="bolder" />
-      </choices>
-      <default>'inherit'</default>
-      <summary>Default panel windows: Application title font weight</summary>
-      <description>Font weight for window title labels on uncombined applications</description>
     </key>
     <key name="default-panel-window-group-apps-label-max-width" type="i">
       <range min="30" max="1000"/>
@@ -110,6 +93,11 @@
       <default>4</default>
       <summary>Default panel windows: Running application indicator thickness</summary>
     </key>
+    <key name="default-panel-window-running-indicator-offset" type="i">
+      <range min="-30" max="30" />
+      <default>0</default>
+      <summary>Default panel windows: Running indicator offset</summary>
+    </key>
     <key name="default-panel-window-running-indicator-full-length" type="b">
       <default>true</default>
       <summary>Default panel windows: Stretch running indicators across the application icon</summary>
@@ -117,6 +105,10 @@
     <key name="default-panel-window-custom-indicator-colors-enabled" type="b">
       <default>false</default>
       <summary>Default panel windows: Use custom running indicator colors</summary>
+    </key>
+    <key name="default-panel-window-custom-indicator-colors-enabled-light" type="b">
+      <default>false</default>
+      <summary>Default panel windows: Use custom running indicator colors in the light theme</summary>
     </key>
     <key name="default-panel-window-match-icon-color" type="b">
       <default>false</default>
@@ -126,9 +118,17 @@
       <default>'#60aef7'</default>
       <summary>Default panel windows: Focused application indicator color</summary>
     </key>
+    <key name="default-panel-window-focused-indicator-color-light" type="s">
+      <default>'#2b82d0'</default>
+      <summary>Default panel windows: Focused application indicator color in the light theme</summary>
+    </key>
     <key name="default-panel-window-unfocused-indicator-color" type="s">
       <default>'#8d8d8d'</default>
       <summary>Default panel windows: Unfocused application indicator color</summary>
+    </key>
+    <key name="default-panel-window-unfocused-indicator-color-light" type="s">
+      <default>'#555a60'</default>
+      <summary>Default panel windows: Unfocused application indicator color in the light theme</summary>
     </key>
     <key name="default-panel-window-running-indicator-reserve-enabled" type="b">
       <default>true</default>
@@ -193,10 +193,38 @@
       <default>'#EEEEEE'</default>
       <summary>Default panel windows: Focused application highlight color</summary>
     </key>
+    <key name="default-panel-window-glass-highlight-hover-color" type="s">
+      <default>'rgba(255, 255, 255, 0.16)'</default>
+      <summary>Default panel windows: Hover highlight color for the glass style</summary>
+    </key>
+    <key name="default-panel-window-glass-highlight-pressed-color" type="s">
+      <default>'rgba(255, 255, 255, 0.16)'</default>
+      <summary>Default panel windows: Pressed highlight color for the glass style</summary>
+    </key>
+    <key name="default-panel-window-glass-highlight-focus-color" type="s">
+      <default>'rgba(255, 255, 255, 0.28)'</default>
+      <summary>Default panel windows: Focused application highlight color for the glass style</summary>
+    </key>
+    <key name="default-panel-window-classic-highlight-appicon-hover-opacity" type="i">
+      <range min="5" max="400" />
+      <default>100</default>
+      <summary>Default panel windows: Hover highlight strength</summary>
+    </key>
+    <key name="default-panel-window-classic-highlight-appicon-pressed-opacity" type="i">
+      <range min="5" max="400" />
+      <default>100</default>
+      <summary>Default panel windows: Pressed highlight strength</summary>
+    </key>
     <key name="default-panel-window-classic-focus-highlight-opacity" type="i">
-      <range min="5" max="100" />
+      <range min="1" max="100" />
       <default>25</default>
       <summary>Default panel windows: Focused application highlight opacity</summary>
+    </key>
+    <key name="default-panel-window-glass-focus-highlight-opacity" type="i">
+      <range min="5" max="400"/>
+      <default>100</default>
+      <summary>Glass focus highlight strength</summary>
+      <description>Percentage of the normal Glass focus highlight strength</description>
     </key>
     <key name="default-panel-window-animate-appicon-hover-animation-type" type="s">
       <choices>
@@ -242,6 +270,7 @@
         <choice value="toggle-windows"/>
         <choice value="raise-windows"/>
         <choice value="launch-new-instance"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'toggle-spread'</default>
       <summary>Action when a running application is clicked</summary>
@@ -291,12 +320,101 @@
       <choices>
         <choice value="top-right"/>
         <choice value="top-left"/>
+        <choice value="top-center"/>
         <choice value="bottom-right"/>
         <choice value="bottom-left"/>
+        <choice value="bottom-center"/>
       </choices>
       <default>'top-right'</default>
       <summary>Default panel windows: Notification badge position</summary>
-      <description>Corner of the application icon where the notification badge is shown</description>
+      <description>Corner or edge centre of the application icon where the notification badge is shown</description>
+    </key>
+    <key name="default-panel-window-notification-badge-color" type="s">
+      <default>'#e01b24'</default>
+      <summary>Notification badge background color</summary>
+      <description>Color of the notification badge background</description>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a notification badge gradient</summary>
+      <description>Blend the badge background color with a second color</description>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-color" type="s">
+      <default>'#a51d2d'</default>
+      <summary>Notification badge gradient color</summary>
+      <description>Second color of the notification badge background gradient</description>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-direction" type="s">
+      <choices>
+        <choice value="vertical"/>
+        <choice value="horizontal"/>
+      </choices>
+      <default>'vertical'</default>
+      <summary>Notification badge gradient direction</summary>
+      <description>Direction of the notification badge background gradient</description>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-angle" type="i">
+      <range min="0" max="359"/>
+      <default>180</default>
+      <summary>Notification badge gradient angle</summary>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-midpoint" type="i">
+      <range min="1" max="99"/>
+      <default>50</default>
+      <summary>Notification badge gradient mid point</summary>
+    </key>
+    <key name="default-panel-window-notification-badge-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Notification badge transparency</summary>
+      <description>Percentage of transparency of the notification badge background</description>
+    </key>
+    <key name="default-panel-window-notification-badge-blur-enabled" type="b">
+      <default>false</default>
+      <summary>Blur behind notification badges</summary>
+      <description>Blur the area behind a translucent notification badge</description>
+    </key>
+    <key name="default-panel-window-notification-badge-blur-radius" type="i">
+      <range min="1" max="100"/>
+      <default>12</default>
+      <summary>Notification badge blur radius</summary>
+      <description>Radius of the notification badge background blur in pixels</description>
+    </key>
+    <key name="default-panel-window-notification-badge-border-enabled" type="b">
+      <default>false</default>
+      <summary>Show notification badge borders</summary>
+      <description>Draw a border around notification badges</description>
+    </key>
+    <key name="default-panel-window-notification-badge-border-color" type="s">
+      <default>'rgb(255,255,255)'</default>
+      <summary>Notification badge border color</summary>
+      <description>Color of the border around notification badges</description>
+    </key>
+    <key name="default-panel-window-notification-badge-text-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>Notification badge text color</summary>
+      <description>Color of the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-custom-font-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font</summary>
+      <description>Choose the font family and face of the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-font" type="s">
+      <default>'Sans Bold'</default>
+      <summary>Notification badge font</summary>
+      <description>Pango font description for the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-custom-font-size-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom notification badge font size</summary>
+      <description>Choose the base font size of the notification count</description>
+    </key>
+    <key name="default-panel-window-notification-badge-font-size" type="i">
+      <range min="5" max="32"/>
+      <default>11</default>
+      <summary>Notification badge font size</summary>
+      <description>Notification count font size in pixels at 100% badge size</description>
     </key>
     <key name="default-panel-window-show-progress-bars" type="b">
       <default>false</default>
@@ -347,6 +465,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'minimize-window'</default>
       <summary>Action when Shift-clicking a running application</summary>
@@ -362,6 +481,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Ctrl-clicking a running application</summary>
@@ -377,6 +497,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
         <choice value="open-new-window"/>
         <choice value="close-applications"/>
       </choices>
@@ -394,6 +515,7 @@
         <choice value="toggle-cycle"/>
         <choice value="toggle-spread"/>
         <choice value="quit-applications"/>
+        <choice value="kill-process"/>
       </choices>
       <default>'launch-new-instance'</default>
       <summary>Action when Shift-middle-clicking a running application</summary>
@@ -452,6 +574,42 @@
     <key name="default-panel-window-preview-middle-click-close" type="b">
       <default>true</default>
       <summary>Close a window when its preview is middle-clicked</summary>
+    </key>
+    <key name="default-panel-window-window-preview-media-controls-enabled" type="b">
+      <default>false</default>
+      <summary>Show media controls in window previews</summary>
+    </key>
+    <key name="default-panel-window-window-preview-enhanced-style" type="b">
+      <default>false</default>
+      <summary>Use enhanced styling for the window preview box</summary>
+    </key>
+    <key name="default-panel-window-window-preview-offset-enabled" type="b">
+      <default>false</default>
+      <summary>Measure the window preview distance from the icon</summary>
+      <description>When off, the preview is placed against the taskbar button as GNOME places menus.</description>
+    </key>
+    <key name="default-panel-window-window-preview-offset" type="i">
+      <range min="-64" max="64"/>
+      <default>15</default>
+      <summary>Distance from the application icon to the window preview box</summary>
+    </key>
+    <key name="default-panel-window-window-preview-animation" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="none"/>
+        <choice value="fade"/>
+        <choice value="zoom"/>
+        <choice value="slide"/>
+        <choice value="pop"/>
+      </choices>
+      <default>'default'</default>
+      <summary>Open and close animation of the window preview</summary>
+      <description>Default keeps the animation GNOME gives menus.</description>
+    </key>
+    <key name="default-panel-window-window-preview-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>150</default>
+      <summary>Duration in milliseconds of the window preview open and close animation</summary>
     </key>
     <key name="default-panel-window-isolate-workspaces" type="b">
       <default>false</default>

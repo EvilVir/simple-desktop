@@ -27,6 +27,7 @@ import {addColorRow, createStateChoiceRow, createSwitchRow} from './preferencesW
 import {addSliderRow} from './sliderRow.js';
 import {RUNNING_INDICATOR_RESERVE_SETTING_KEYS} from '../shared/runningIndicatorSettings.js';
 import {previewSizingSettings} from './barAppearancePreview.js';
+import {addHighlightStyleRows} from './styleSelectorRow.js';
 
 const PANEL_SHAPE_KEYS = [
     'default-gnome-panel',
@@ -111,6 +112,9 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
     const options = new Adw.ExpanderRow({title: _('Highlight Options')});
     highlight.add(addIcon(options, 'view-more-symbolic'));
     const optionRows = expanderRows(options);
+    const highlightStylePlace = settings.isDefaultPanelWindows ? 'defaultPanelHighlight' : 'highlight';
+    for (const row of addHighlightStyleRows(optionRows, settings, connectSettings, highlightStylePlace))
+        addIcon(row, 'color-select-symbolic');
     const thicknessRow = addExtentRow(optionRows, settings, connectSettings, {
         keys: HIGHLIGHT_SIZE_SETTINGS,
         title: _('Custom Highlight Thickness'),
@@ -148,6 +152,27 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         [CLASSIC_HIGHLIGHT_SETTINGS.pressedColor, _('Pressed Color')],
     ])
         addIcon(addColorRow(hoverRows, settings, {key, title}, connectSettings), 'color-select-symbolic');
+    const hoverStrengthRow = addSliderRow(hoverRows, settings, {
+        key: CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity,
+        unit: '%',
+        title: _('Hover Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 5,
+        upper: 400,
+        step: 5,
+        scale: 4,
+    }, connectSettings);
+    addIcon(hoverStrengthRow, 'simple-taskbar-transparency-symbolic');
+    const pressedStrengthRow = addSliderRow(hoverRows, settings, {
+        key: CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity,
+        unit: '%',
+        title: _('Pressed Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 5,
+        upper: 400,
+        step: 5,
+    }, connectSettings);
+    addIcon(pressedStrengthRow, 'simple-taskbar-transparency-symbolic');
 
     const focusSwitch = addCardSwitch(optionRows, settings, {
         key: CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
@@ -175,12 +200,24 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
     const opacityRow = addSliderRow(focusRows, settings, {
         key: CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
         unit: '%',
-        title: _('Opacity'),
-        lower: 5,
-        upper: 100,
-        step: 5,
+        title: _('Focus Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 4,
+        upper: 400,
+        step: 4,
+        scale: 4,
     }, connectSettings);
     addIcon(opacityRow, 'simple-taskbar-transparency-symbolic');
+    const glassFocusOpacityRow = addSliderRow(focusRows, settings, {
+        key: CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity,
+        unit: '%',
+        title: _('Focus Highlight Strength'),
+        subtitle: _('100% is the normal highlight'),
+        lower: 5,
+        upper: 400,
+        step: 5,
+    }, connectSettings);
+    addIcon(glassFocusOpacityRow, 'simple-taskbar-transparency-symbolic');
 
     const sync = () => {
         const style = settings.get_string('taskbar-highlight-style');
@@ -189,19 +226,22 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         const windowsXp = settings.get_boolean('windows-xp-theme-enabled');
         highlight.group.title = windowsXp ? '' : _('Highlight');
         styleRow.visible = !windowsXp && !windows10;
-        options.visible = !windowsXp;
-        hoverSwitch.visible = !classic;
-        hoverExpander.visible = classic;
-        focusSwitch.visible = !classic;
-        focusExpander.visible = classic;
+        // The styles are used by every theme, so the options stay; only
+        // the rows the Windows XP look has no use for go.
+        hoverSwitch.visible = !windowsXp && !classic;
+        hoverExpander.visible = !windowsXp && classic;
+        focusSwitch.visible = !windowsXp && !classic;
+        focusExpander.visible = !windowsXp && classic;
         focusColorRow.visible = !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusDominant);
+        opacityRow.visible = classic;
+        glassFocusOpacityRow.visible = !classic;
         radiusRow.visible = !windowsXp && !windows10 && (settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled) ||
             settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
-        thicknessRow.visible = !windows10;
+        thicknessRow.visible = !windowsXp && !windows10;
         fitToIconSwitch.visible = !windowsXp && !windows10;
         setUnavailableReason(fitToIconSwitch, fitToIconReason(settings));
         if (lengthRow) {
-            lengthRow.visible = !windows10;
+            lengthRow.visible = !windowsXp && !windows10;
             setUnavailableReason(lengthRow, taskbarAppLabelsVisible(settings) ? _('Not used while app labels are shown') : '');
         }
     };

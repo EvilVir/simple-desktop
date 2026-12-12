@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT} from './gradientAngle.js';
+
+// The places of element states that had no style of their own before the
+// element tree: each answers the same keys, element-<place>-<field>, with
+// the fields of its style. While a place has no style its "assigned" key is
+// false and the element keeps the look it had before.
+
+const N_ = text => text;
+
+// Each field with the type and the default of its key.
+export const ELEMENT_STYLE_FIELDS = Object.freeze({
+    assigned: ['b', false],
+    bgSource: ['s', 'theme'],
+    bg: ['s', 'rgb(0,0,0)'],
+    hasGradient: ['b', false],
+    gradientSource: ['s', 'custom'],
+    gradient: ['s', 'rgb(255,255,255)'],
+    angle: ['i', DEFAULT_GRADIENT_ANGLE],
+    midpoint: ['i', DEFAULT_GRADIENT_MIDPOINT],
+    transparency: ['i', 0],
+    hasBorder: ['b', false],
+    border: ['s', 'rgb(255,255,255)'],
+    borderTransparency: ['i', 0],
+    borderWidth: ['i', 1],
+    hasText: ['b', false],
+    text: ['s', 'rgb(255,255,255)'],
+    font: ['s', ''],
+    blurEnabled: ['b', false],
+    blurRadius: ['i', 30],
+    blurMode: ['s', 'static'],
+});
+
+const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
+
+export function elementStyleKey(placeId, field) {
+    return `element-${kebab(placeId)}-${kebab(field)}`;
+}
+
+// The running states of an application element, and the look of each
+// pointer state: at rest, hovered or selected, and pressed or activated.
+export const APP_RUN_STATES = Object.freeze(['Idle', 'Running', 'Focused']);
+export const POINTER_STATES = Object.freeze(['Rest', 'Hover', 'Pressed']);
+
+const RUN_TITLES = {Idle: N_('not running'), Running: N_('running'), Focused: N_('focused')};
+const POINTER_TITLES = {Rest: N_('at rest'), Hover: N_('hovered'), Pressed: N_('pressed')};
+
+function appStatePlaces(prefix, title, {skip = []} = {}) {
+    const places = [];
+    for (const pointer of POINTER_STATES) {
+        for (const run of APP_RUN_STATES) {
+            const id = `${prefix}${pointer}${run}`;
+            if (!skip.includes(id))
+                places.push([id, `${title}, ${POINTER_TITLES[pointer]}, ${RUN_TITLES[run]}`]);
+        }
+    }
+    if (!skip.includes(`${prefix}Attention`))
+        places.push([`${prefix}Attention`, `${title}, ${N_('attention')}`]);
+    return places;
+}
+
+function pointerPlaces(prefix, title) {
+    return POINTER_STATES.map(pointer => [`${prefix}${pointer}`, `${title}, ${POINTER_TITLES[pointer]}`]);
+}
+
+// The look of a button that opens a menu, with its menu closed and open.
+function menuButtonPlaces(prefix, title) {
+    return [
+        ...pointerPlaces(prefix, title),
+        ...POINTER_STATES.map(pointer => [`${prefix}Open${pointer}`,
+            `${title}, ${N_('menu open')}, ${POINTER_TITLES[pointer]}`]),
+    ];
+}
+
+// Every element state place: [id, title]. Titles are joined in English for
+// logs; the preferences show their own labels.
+export const ELEMENT_STATE_PLACES = Object.freeze([
+    // The focused states of the application icons are the highlight places.
+    ...appStatePlaces('icon', N_('Application icon'), {skip: ['iconRestFocused', 'iconHoverFocused',
+        'iconPressedFocused', 'iconAttention']}),
+    ...appStatePlaces('topPanelIcon', N_('GNOME top panel application'), {skip: ['topPanelIconRestFocused',
+        'topPanelIconHoverFocused', 'topPanelIconPressedFocused', 'topPanelIconAttention']}),
+    ...menuButtonPlaces('startButton', N_('Start button')).filter(([id]) =>
+        !['startButtonHover', 'startButtonPressed'].includes(id)),
+    ...menuButtonPlaces('menuButton', N_('Panel menu button')),
+    ...pointerPlaces('plainButton', N_('Panel button')),
+    ...menuButtonPlaces('trayItem', N_('Tray menu button')),
+    ...appStatePlaces('folderItem', N_('Folder popup application'), {skip: ['folderItemRestFocused',
+        'folderItemHoverFocused', 'folderItemPressedFocused']}),
+    ['previewItemRest', N_('Window preview, at rest')],
+    ['previewItemPressed', N_('Window preview, pressed')],
+    ['previewItemAttention', N_('Window preview, attention')],
+    ['altTabItemRest', N_('Alt-Tab window, at rest')],
+    ['altTabItemPressed', N_('Alt-Tab window, pressed')],
+    ['altTabItemAttention', N_('Alt-Tab window, attention')],
+    ...pointerPlaces('startMenuNav', N_('Start menu navigation button')),
+    ...pointerPlaces('startMenuFooter', N_('Start menu bottom button')),
+    ...appStatePlaces('startMenuPinned', N_('Start menu pinned application')),
+    ...appStatePlaces('startMenuApp', N_('Start menu application')),
+    ...pointerPlaces('startMenuCategory', N_('Start menu category')),
+    ['spotlightPopup', N_('Spotlight')],
+    ...appStatePlaces('spotlightResult', N_('Spotlight result')),
+]);
+
+export function elementPlaceEntries(placeId) {
+    return Object.keys(ELEMENT_STYLE_FIELDS).map(field => [elementStyleKey(placeId, field), field]);
+}
+
+export function elementStyleKeyDefaults() {
+    return ELEMENT_STATE_PLACES.flatMap(([placeId]) =>
+        Object.entries(ELEMENT_STYLE_FIELDS).map(([field, value]) => [elementStyleKey(placeId, field), value]));
+}

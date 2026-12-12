@@ -37,12 +37,6 @@ function addPinnedApps(page, settings, connectSettings, dock) {
         tooltip: hidePinnedTooltip,
         iconName: 'view-conceal-symbolic',
     });
-    addCardSwitch(rows, settings, {
-        key: 'hide-pinned-secondary-monitors',
-        title: _('Hide Pinned Applications on Secondary Monitors'),
-        tooltip: _('Show pinned applications only on the primary monitor'),
-        iconName: 'preferences-desktop-display-symbolic',
-    });
     const hideUnpinned = addCardSwitch(rows, settings, {
         key: 'hide-unpinned-taskbar-apps',
         title: _('Hide Unpinned Applications'),
@@ -68,6 +62,16 @@ function addPinnedApps(page, settings, connectSettings, dock) {
         tooltip: _('Open pinned applications with Super+1 through Super+9'),
         iconName: 'preferences-desktop-keyboard-shortcuts-symbolic',
     });
+    addComboRow(rows, settings, {
+        key: 'app-grid-pinned-apps-mode',
+        title: _('Pinned Apps in Apps Grid'),
+        tooltip_text: _('Which pinned apps also stay in the Apps grid'),
+        choices: [
+            {value: 'never', label: _('None of the Pinned')},
+            {value: 'always', label: _('All Pinned')},
+            {value: 'folders', label: _('Only Apps in Folders')},
+        ],
+    }, connectSettings);
     const sync = () => {
         const supported = !settings.get_boolean(XP_KEY);
         separator.visible = supported;

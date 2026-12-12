@@ -10,8 +10,10 @@ import {addBottomHotEdgeGroup} from './bottomHotEdgeGroup.js';
 import {addFileManagerGroup} from './fileManagerGroup.js';
 import {addProfileTransferGroup} from './profileTransfer.js';
 import {addResetGroup} from './preferencesDialogs.js';
+import {addCardGroup, addCardSwitch} from './panelShapeRows.js';
 import {addSettingsSubpages} from './settingsSubpage.js';
 import {addWindowSwitchingGroup} from './windowSwitchingGroup.js';
+import {addWindowAttentionRows} from './windowAttentionRows.js';
 
 export function addFeaturesSection({window, settings, connectSettings}) {
     const section = window._preferencesLayout.addSection({
@@ -44,11 +46,29 @@ export function addFeaturesSection({window, settings, connectSettings}) {
             subtitle: _('Folder shortcuts and the Super+E shortcut'),
             iconName: 'system-file-manager-symbolic',
         },
+        {
+            id: 'notifications',
+            title: _('Notifications'),
+            subtitle: _('Window attention and clearing notifications'),
+            iconName: 'preferences-system-notifications-symbolic',
+        },
     ]);
     addAppGridGroup(subpages.appGrid, settings, connectSettings);
     addBottomHotEdgeGroup(subpages.hotEdge, settings, connectSettings);
     addFileManagerGroup(subpages.fileManager, settings, connectSettings);
     addWindowSwitchingGroup(subpages.windowSwitching, settings, connectSettings);
+    addNotificationsGroup(subpages.notifications, settings, connectSettings);
+}
+
+function addNotificationsGroup(page, settings, connectSettings) {
+    const card = addCardGroup(page, {title: _('Notifications')});
+    addWindowAttentionRows(card, settings, connectSettings);
+    addCardSwitch(card, settings, {
+        key: 'clear-notifications-on-focus',
+        title: _('Clear Notifications on Focus'),
+        tooltip: _('Remove the notifications of an application when one of its windows comes to the front'),
+        iconName: 'edit-clear-all-symbolic',
+    });
 }
 
 export function addProfilesPage({window, settings, createSettings, connectSettings}) {

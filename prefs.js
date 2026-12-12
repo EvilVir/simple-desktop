@@ -9,6 +9,7 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {addApplicationFoldersPage} from './src/prefs/applicationFoldersDialog.js';
 import {addApplicationIconsGroup} from './src/prefs/applicationIconsGroup.js';
 import {addEmptyBarScrollCard} from './src/prefs/applicationInteractionGroup.js';
 import {addDockAppearanceGroup} from './src/prefs/dockAppearanceGroup.js';
@@ -28,6 +29,9 @@ import {addModesPage} from './src/prefs/panelModeGroup.js';
 import {addAppearancePage, addAppsSection, addAutoHidePage, addBarBehaviorPage, addItemsPage, addLocationsPage, addSizePage} from './src/prefs/panelSubpages.js';
 import {PreferencesLayout} from './src/prefs/preferencesLayout.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
+import {addStylesPage} from './src/prefs/stylesPage.js';
+import {ThemedSettings} from './src/prefs/themedSettings.js';
+import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -45,6 +49,12 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         window._settings = createSettings();
         const settings = window._settings;
         const settingsSignalTracker = new SettingsSignalTracker();
+        // The taskbar pages edit the values of the taskbar theme, and the
+        // Dock pages those of the Dock theme.
+        const themedSettings = new ThemedSettings(settings);
+        const defaultPanelThemedSettings =
+            new ThemedSettings(new DefaultPanelWindowSettings(settings));
+        const dockThemedSettings = new ThemedSettings(settings, {keyPrefix: 'dock-'});
         window.connect('close-request', () => {
             window._settingsSearch.destroy();
             window._settingsSearch = null;
@@ -53,6 +63,13 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             window._preferencesLayout.destroy();
             window._preferencesLayout = null;
             settingsSignalTracker.destroy();
+            for (const pageSettings of [
+                themedSettings,
+                defaultPanelThemedSettings,
+                dockThemedSettings,
+            ])
+                pageSettings.destroy();
+            settings.destroy();
         });
         const connectSettings = (object, signal, callback) =>
             settingsSignalTracker.connect(object, signal, callback);
@@ -62,6 +79,15 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         const previewThemes = {
             panel: createBarPreviewTheme(settings, connectSettings, {dock: false, blurActive: blurMyShellPanelBlurEnabled}),
             dock: createBarPreviewTheme(settings, connectSettings, {dock: true, blurActive: blurMyShell.dockBlurActive}),
+        };
+        // Every builder of the bar pages gets the themed settings of each
+        // bar, the window and the extension path.
+        const themeOptions = {
+            themedSettings,
+            dockThemedSettings,
+            defaultPanelThemedSettings,
+            window,
+            extensionPath: this.path,
         };
         const panelPositions = [
             {value: 'left', label: _('Left')},
@@ -75,7 +101,8 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         const layout = window._preferencesLayout;
         const size = addSizePage({window, settings, connectSettings});
         const appearance = addAppearancePage({window, settings, connectSettings});
-        const appPages = addAppsSection({window, settings, connectSettings});
+        addStylesPage({...themeOptions, settings, connectSettings});
+        const appPages = addAppsSection({...themeOptions, settings, connectSettings});
         const locations = addLocationsPage({window, settings, connectSettings});
         const autoHide = addAutoHidePage({window, settings, connectSettings});
         const items = addItemsPage({window, settings, connectSettings});
@@ -93,11 +120,10 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         });
         window._settingsSearch.addSubpage({page: startMenuPage, row: startMenuRow});
         const startMenu = addStartMenuPage({
-            window,
+            ...themeOptions,
             page: startMenuPage,
             section: startMenuSection,
             settings,
-            extensionPath: this.path,
             panelPositions,
             blurMyShellPanelBlurEnabled,
             blurMyShellPopupBlurEnabled: blurMyShell.blurMyShellPopupBlurEnabled,
@@ -109,6 +135,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         const profilesPage = addProfilesPage({window, settings, createSettings, connectSettings});
 
         const icons = addApplicationIconsGroup({
+            ...themeOptions,
             appPages,
             previewThemes,
             settings,
@@ -117,6 +144,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         });
 
         const panelAppearance = addPanelAppearancePage({
+            ...themeOptions,
             sizePage: size.panel,
             appearancePage: appearance.panel,
             settings,
@@ -137,6 +165,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         );
 
         const dockAppearance = addDockAppearanceGroup({
+            ...themeOptions,
             sizePage: size.dock,
             appearancePage: appearance.dock,
             settings,
@@ -156,6 +185,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
 
         addEmptyBarScrollCard(barBehavior.panel, settings, connectSettings, {dock: false});
         addTaskbarBehaviorGroup({
+            ...themeOptions,
             visibilityPage: autoHide.panel,
             behaviorPage: barBehavior.panel,
             settings,
@@ -165,6 +195,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         });
         addEmptyBarScrollCard(barBehavior.dock, settings, connectSettings, {dock: true});
         addDockBehaviorGroup({
+            ...themeOptions,
             visibilityPage: autoHide.dock,
             behaviorPage: barBehavior.dock,
             settings,
@@ -173,7 +204,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         });
 
         addPanelItemsPage({
-            window,
+            ...themeOptions,
             settings,
             connectSettings,
             page: items.panel,
@@ -182,10 +213,28 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             previewTheme: previewThemes.panel,
         });
         addDockItemsPage({
+            ...themeOptions,
             page: items.dock,
             settings,
             connectSettings,
             panelPositions,
+            previewTheme: previewThemes.dock,
+        });
+
+        addApplicationFoldersPage({
+            window,
+            page: appPages.panel.folders,
+            settings,
+            connectSettings,
+            dock: false,
+            previewTheme: previewThemes.panel,
+        });
+        addApplicationFoldersPage({
+            window,
+            page: appPages.dock.folders,
+            settings,
+            connectSettings,
+            dock: true,
             previewTheme: previewThemes.dock,
         });
 

@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {getPopupBlur} from '../integration/blurMyShellRuntime.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
+import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
+import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 
 const LIGHT_MENU_CLASS = 'simple-taskbar-application-overflow-light';
 const DARK_MENU_CLASS = 'simple-taskbar-application-overflow-dark';
@@ -16,6 +21,11 @@ export class ApplicationOverflowThemeController {
         this._settings = settings;
         this._menu = menu;
         this._getStyle = getStyle;
+        this._blur = new MenuPopupBlur({
+            menu,
+            getMonitorIndex: () => Main.layoutManager.findIndexForActor(menu.sourceActor),
+        });
+        this._blur.enable();
     }
 
     sync() {
@@ -37,11 +47,21 @@ export class ApplicationOverflowThemeController {
         const radiusDeclaration = radiusMatch ? radiusMatch[1] : '';
         if (windowsXpThemeEnabled && this._getStyle() === 'taskbar') {
             this._menu.actor.add_style_class_name(XP_MENU_CLASS);
+            syncSurfaceGradient(this._menu.box, null);
             this._menu.box.set_style(null);
+            this._blur.sync(null);
             return;
         }
 
+        // The overflow has no style of its own to override the global one.
         const popupBlurEnabled = Boolean(getPopupBlur());
+        const popupStyle = resolvePopupStyle(this._settings, null, light, {actor: this._menu.box, important: true});
+        this._blur.sync(popupBlurEnabled ? null : popupStyle.blur);
+        if (popupStyle.style) {
+            this._menu.box.set_style(popupStyle.style + radiusDeclaration);
+            return;
+        }
+
         if (popupBlurEnabled && !light) {
             this._menu.box.set_style(
                 'background: transparent !important; ' + radiusDeclaration
@@ -72,6 +92,8 @@ export class ApplicationOverflowThemeController {
     }
 
     destroy() {
+        this._blur.destroy();
+        this._blur = null;
         this._getStyle = null;
         this._menu = null;
         this._settings = null;

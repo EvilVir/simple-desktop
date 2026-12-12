@@ -47,6 +47,8 @@ import {createStartButtonAlignmentRow, startButtonFollowReason, startButtonPosit
 import {addPageBanner, setUnavailableReason} from './availabilityNotices.js';
 import {createStartMenuFolderRows} from './startMenuFoldersGroup.js';
 import {addStartMenuFeatureTiles, addStartMenuPreview} from './startMenuPreview.js';
+import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
+import {popupPlaceId, highlightPlaceId} from '../shared/stylePlaces.js';
 
 const START_BUTTON_POSITION_KEYS = [
     'taskbar-dynamic',
@@ -159,6 +161,15 @@ function addStartButtonRows({window, settings, connectSettings, page, topCard, e
         iconName: 'simple-taskbar-separator-symbolic',
     });
 
+    // The highlight styles stay available like the Start menu style: the
+    // Start button keeps its highlight in every layout.
+    const highlightCard = addCardGroup(page, {title: _('Start Button Highlight')});
+    const highlightRows = addHighlightStyleRows(highlightCard, settings, connectSettings,
+        highlightPlaceId('startButton'));
+    highlightRows[0].tooltip_text = _('Hover and focus highlight of the Start button');
+    for (const row of highlightRows)
+        addIcon(row, 'simple-taskbar-highlight-symbolic');
+
     const banner = addPageBanner(page.page);
     const syncStartButtonRows = () => {
         const windowsXpTheme = settings.get_boolean('windows-xp-theme-enabled');
@@ -212,7 +223,6 @@ function addStartButtonRows({window, settings, connectSettings, page, topCard, e
 
     return followAppAlignmentSwitch;
 }
-
 
 function addStartMenuOptionRows({settings, connectSettings, card, followAppAlignmentSwitch, needsElevenReason, anyMenuEnabled, onMenuChanged}) {
     const openToRow = createBooleanChoiceRow(settings, {
@@ -487,6 +497,12 @@ export function addStartMenuPage({
         blurMyShellPanelBlurEnabled,
         blurMyShellPopupBlurEnabled,
     });
+    // Spotlight uses the Start menu style too, so the row stays available
+    // while the Start menu is off.
+    const popupStyleRow = addStyleSelectorRow(appearanceCard, settings, connectSettings,
+        popupPlaceId('startMenu'), {title: _('Start Menu and Spotlight Style')});
+    popupStyleRow.tooltip_text = _('Background, border and blur of the Start menu and Spotlight');
+    addIcon(popupStyleRow, 'preferences-desktop-appearance-symbolic');
 
     const keyboardCard = addCardGroup(keyboardSubpage, {title: _('Shortcuts')});
     addStartMenuKeybindingRows({

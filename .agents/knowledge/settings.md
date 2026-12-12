@@ -6,10 +6,11 @@
 - `src/shared/remappedSettings.js:CachedSettings` caches typed reads until a change event. Its owner must call destroy to disconnect that hook.
 - `src/shared/panelModeProfiles.js:setPanelMode` saves the outgoing profile, restores the requested profile and activates axis settings under the transition flag.
 - `src/prefs/runningIndicatorPreview.js:indicatorColors` uses `src/prefs/previewIcons.js:sampleIconColor` for matching preview colours.
-- `git ls-files 'po/*.po' | wc -l` counted 10 translation catalogues. `update-po.sh:xgettext` extracts messages and `package.sh:gnome-extensions pack` includes translations. `glib-compile-schemas --strict --dry-run schemas` passed.
-
+- `git ls-files 'po/*.po' | wc -l` counted 11 translation catalogues. `update-po.sh:xgettext` extracts messages and `package.sh:gnome-extensions pack` includes translations. `glib-compile-schemas --strict --dry-run schemas` passed.
 - `src/shared/routedSettings.js:moveLegacyValues` retains failed writes for retry. `tests/migration.js` covers retry and existing destination values.
-
 - `src/prefs/previewIcons.js:sampleIconColor` shares a weak cache across preview types. Theme or size changes replace the image used as its key.
+- `src/shared/styleKeyBackend.js:StyleKeyBackend._emit` snapshots subscribers by signal. `src/shared/styleKeyBackend.js:disconnectObject` removes subscriptions from both indexes.
+- `src/shared/styles.js:parseLibrary` normalizes style sets. `src/shared/stylePlaces.js:STYLE_PLACES` maps style fields to settings consumed by Shell and preferences.
+- `src/prefs/panelItemOptionRows.js:addPanelMenuOptionRows` shares folder and tray sliders. The same keys drive the reset button. `src/shared/builtinStyleSets.js:GLASS_SETTINGS` holds the built-in overrides.
 
 Last verified: 2026-12-12

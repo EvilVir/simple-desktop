@@ -1,19 +1,29 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Gtk from 'gi://Gtk';
+import Pango from 'gi://Pango';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {START_BUTTON_LOCATION_KEY, clockStyleKey, dynamicTaskbarEnabled, startButtonAlignmentKey, startButtonInPanel} from '../shared/panelModeSettings.js';
 import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.js';
 import {startButtonPlaced, startButtonPositionChoosable} from '../shared/startButtonLocation.js';
+import {formatClockPattern} from '../shared/clockFormat.js';
+import {popupPlaceId, highlightPlaceId, highlightPlaceIds} from '../shared/stylePlaces.js';
+import {setElementStyle} from '../shared/styles.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
-import {addColorRow, addComboRow, addToggleChoiceRow, createStateChoiceRow, createSwitchRow} from './preferencesWidgets.js';
+import {addColorRow, addComboRow, addToggleChoiceRow, createStateChoiceRow, createSwitchExpanderRow, createSwitchRow} from './preferencesWidgets.js';
 import {setUnavailableReason} from './availabilityNotices.js';
 import {isDefaultPanelWithoutDock} from '../shared/panelModeProfiles.js';
 import {addSliderRow} from './sliderRow.js';
+import {addFontRows} from './fontRows.js';
+import {addClockMenuLayoutGroup} from './clockMenuLayoutGroup.js';
+import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function addClockOptionRows(rows, settings, connectSettings) {
     const desktopSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
@@ -39,6 +49,7 @@ export function addClockOptionRows(rows, settings, connectSettings) {
         choices: [
             {value: 'gnome', label: _('GNOME')},
             {value: 'windows', label: _('Windows')},
+            {value: 'custom', label: _('Custom')},
         ],
         getValue: () => settings.get_string(clockStyleKey(settings)),
         setValue: value => settings.set_string(clockStyleKey(settings), value),
@@ -69,6 +80,277 @@ export function addClockOptionRows(rows, settings, connectSettings) {
         connectSettings(settings, `changed::${key}`, syncDateOrder);
     connectSettings(desktopSettings, 'changed::clock-show-date', syncDateOrder);
     syncDateOrder();
+
+    const styleKeys = ['clock-style', 'default-panel-clock-style', 'default-gnome-panel'];
+    const customRows = addCustomClockRows(rows, settings, connectSettings, styleKeys);
+    const fontRow = addClockFontRow(rows, settings, desktopSettings, connectSettings);
+    const layoutRow = addClockMenuRows(rows, settings, connectSettings);
+
+    // The Windows XP theme shows the GNOME clock in its own font and keeps
+    // the GNOME calendar layout, so only the GNOME clock settings and the
+    // calendar menu styles still apply.
+    const syncWindowsXpTheme = () => {
+        const sensitive = !settings.get_boolean('windows-xp-theme-enabled');
+        for (const row of [styleRow, dateOrderRow, ...customRows, fontRow, layoutRow])
+            row.sensitive = sensitive;
+    };
+    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncWindowsXpTheme);
+    syncWindowsXpTheme();
+}
+
+const CUSTOM_FORMAT_KEY = 'clock-custom-format';
+const CUSTOM_ALIGNMENT_KEY = 'clock-custom-alignment';
+const PREVIEW_SCALE = 1.6;
+const PREVIEW_ALIGNMENTS = {
+    left: {xalign: 0, justify: Gtk.Justification.LEFT},
+    center: {xalign: 0.5, justify: Gtk.Justification.CENTER},
+    right: {xalign: 1, justify: Gtk.Justification.RIGHT},
+};
+
+// Custom Pattern, Text Alignment and Preview, shown while the clock style is
+// Custom.
+function addCustomClockRows(rows, settings, connectSettings, styleKeys) {
+    const patternRow = new Adw.EntryRow({
+        title: _('Custom Pattern'),
+        text: settings.get_string(CUSTOM_FORMAT_KEY),
+        show_apply_button: true,
+    });
+    patternRow.tooltip_text = _('Press Enter or the apply button to use the pattern');
+    rows.add(addIcon(patternRow, 'document-edit-symbolic'));
+    const alignmentRow = addToggleChoiceRow(rows, settings, {
+        key: CUSTOM_ALIGNMENT_KEY,
+        title: _('Text Alignment'),
+        choices: [
+            {value: 'left', label: _('Left')},
+            {value: 'center', label: _('Center')},
+            {value: 'right', label: _('Right')},
+        ],
+    }, connectSettings);
+    alignmentRow.tooltip_text = _('How the lines of the custom clock line up');
+    addIcon(alignmentRow, 'format-justify-left-symbolic');
+
+    const previewAttributes = new Pango.AttrList();
+    previewAttributes.insert(Pango.attr_scale_new(PREVIEW_SCALE));
+    const previewLabel = new Gtk.Label({
+        hexpand: true,
+        wrap: true,
+        wrap_mode: Pango.WrapMode.WORD_CHAR,
+        attributes: previewAttributes,
+        css_classes: ['numeric'],
+        margin_top: 6,
+    });
+    const patternHint = _('GLib date codes, for example %H:%M\\n%d.%m.%Y. Type \\n for a new line and \\t for a tab; spaces are kept.');
+    const previewBox = new Gtk.Box({
+        orientation: Gtk.Orientation.VERTICAL,
+        spacing: 3,
+        margin_top: 12,
+        margin_bottom: 12,
+        margin_start: 12,
+        margin_end: 12,
+    });
+    previewBox.append(new Gtk.Label({label: _('Preview'), xalign: 0, wrap: true}));
+    previewBox.append(new Gtk.Label({
+        label: patternHint,
+        xalign: 0,
+        wrap: true,
+        css_classes: ['dim-label', 'caption'],
+    }));
+    previewBox.append(previewLabel);
+    const previewRow = new Adw.PreferencesRow({
+        title: _('Preview'),
+        activatable: false,
+        child: previewBox,
+    });
+    previewRow._settingsSearchSubtitle = patternHint;
+    rows.add(previewRow);
+
+    const syncPreviewAlignment = () => {
+        const {xalign, justify} = PREVIEW_ALIGNMENTS[settings.get_string(CUSTOM_ALIGNMENT_KEY)] ??
+            PREVIEW_ALIGNMENTS.center;
+        previewLabel.xalign = previewLabel.get_direction() === Gtk.TextDirection.RTL
+            ? 1 - xalign
+            : xalign;
+        previewLabel.justify = justify;
+    };
+    connectSettings(settings, `changed::${CUSTOM_ALIGNMENT_KEY}`, syncPreviewAlignment);
+    syncPreviewAlignment();
+    const formatPattern = () =>
+        formatClockPattern(GLib.DateTime.new_now_local(), patternRow.text);
+    const syncPreview = () => {
+        const text = formatPattern();
+        previewLabel.label = text || _('Invalid pattern');
+        for (const widget of [patternRow, previewLabel]) {
+            if (text)
+                widget.remove_css_class('error');
+            else
+                widget.add_css_class('error');
+        }
+    };
+    patternRow.connect('changed', syncPreview);
+    patternRow.connect('apply', () => {
+        if (formatPattern())
+            settings.set_string(CUSTOM_FORMAT_KEY, patternRow.text);
+    });
+    connectSettings(settings, `changed::${CUSTOM_FORMAT_KEY}`, () => {
+        const pattern = settings.get_string(CUSTOM_FORMAT_KEY);
+        if (patternRow.text !== pattern)
+            patternRow.text = pattern;
+    });
+    syncPreview();
+
+    const customRows = [patternRow, alignmentRow, previewRow];
+    const syncCustom = () => {
+        const custom = settings.get_string(clockStyleKey(settings)) === 'custom';
+        for (const row of customRows)
+            row.visible = custom;
+    };
+    for (const key of styleKeys)
+        connectSettings(settings, `changed::${key}`, syncCustom);
+    syncCustom();
+    return customRows;
+}
+
+function addClockFontRow(rows, settings, desktopSettings, connectSettings) {
+    const fontRow = createSwitchExpanderRow(settings, {
+        title: _('Custom Font'),
+        getKey: () => 'clock-custom-font-enabled',
+    }, connectSettings);
+    fontRow.tooltip_text = _('Font, style and size of the taskbar clock. Off uses the theme font.');
+    rows.add(addIcon(fontRow, 'font-x-generic-symbolic'));
+    const fallbackFont = desktopSettings.get_string('font-name');
+    addFontRows({add: row => fontRow.add_row(row)}, settings, {
+        key: 'clock-custom-font',
+        fallback: fallbackFont,
+    }, connectSettings);
+    // Store the font the rows show, so the taskbar uses the same font when
+    // Custom Font is switched on without picking one.
+    connectSettings(settings, 'changed::clock-custom-font-enabled', () => {
+        if (settings.get_boolean('clock-custom-font-enabled') &&
+            !settings.get_string('clock-custom-font')) {
+            settings.set_string('clock-custom-font',
+                Pango.FontDescription.from_string(fallbackFont).to_string());
+        }
+    });
+    return fontRow;
+}
+
+function addOptionsExpander(rows, {title, tooltip, iconName}) {
+    const expander = new Adw.ExpanderRow({title});
+    expander.tooltip_text = tooltip;
+    if (iconName)
+        addIcon(expander, iconName);
+    rows.add(expander);
+    return expander;
+}
+
+export function addItemOptionsSection(rows, {title, description}) {
+    return expanderRows(addOptionsExpander(rows, {title, tooltip: description}));
+}
+
+export function addItemOptionsResetRow(rows, settings, keys, stylePlaces) {
+    const row = new Adw.ButtonRow({
+        title: _('Reset to Defaults'),
+        start_icon_name: 'edit-undo-symbolic',
+    });
+    row.connect('activated', () => {
+        for (const key of keys)
+            settings.reset(key);
+        const base = settings.baseSettings ?? settings;
+        for (const place of stylePlaces)
+            setElementStyle(base, place, null);
+    });
+    rows.add(row);
+}
+
+export function addPanelMenuOptionRows(rows, settings, connectSettings, place) {
+    const tray = place === 'tray';
+    const prefix = tray ? 'tray-overflow-menu' : 'folder-menu';
+    const popup = popupPlaceId(place);
+    const highlight = highlightPlaceId(place);
+    const keys = [];
+    const appearanceGroup = addItemOptionsSection(rows, {
+        title: _('Menu Appearance'),
+        description: tray
+            ? _('Background, border and blur of the tray icon arrow menu')
+            : _('Background, border and blur of the folder menu'),
+    });
+    addStyleSelectorRow(appearanceGroup, settings, connectSettings, popup);
+    const addSize = (name, title, subtitle, lower, upper) => {
+        const key = `${prefix}-${name}`;
+        keys.push(key);
+        addSliderRow(appearanceGroup, settings, {
+            key,
+            title,
+            subtitle,
+            lower,
+            upper,
+            unit: 'px',
+            format: value => value === lower ? _('Default') : `${value} px`,
+        }, connectSettings);
+    };
+    if (tray)
+        addSize('icon-size', _('Icon Size'), _('Size of the icons in the menu'), 0, 64);
+    addSize('padding', _('Padding'), tray
+        ? _('Space between the edge of the menu and the icons')
+        : _('Space between the edge of the menu and its items'), -1, 40);
+    addSize('spacing', _('Spacing'), tray
+        ? _('Space between the icons')
+        : _('Space between the items'), -1, tray ? 48 : 24);
+
+    const highlightGroup = addItemOptionsSection(rows, {
+        title: _('Highlight'),
+        description: tray
+            ? _('Hover and focus highlight of the tray icon arrow')
+            : _('Hover and focus highlight of the Folder Menu button'),
+    });
+    addHighlightStyleRows(highlightGroup, settings, connectSettings, highlight);
+    addItemOptionsResetRow(rows, settings, keys, [popup, ...highlightPlaceIds(highlight)]);
+}
+
+// The calendar menu styles, the clock highlight styles and the calendar menu
+// layout. Returns the layout row, which the Windows XP theme does not use.
+function addClockMenuRows(rows, settings, connectSettings) {
+    const menuRow = addOptionsExpander(rows, {
+        title: _('Calendar Menu Style'),
+        tooltip: _('Background, border and blur of the calendar menu, and the widgets and notifications inside it'),
+        iconName: 'x-office-calendar-symbolic',
+    });
+    const menuRows = {add: row => menuRow.add_row(row)};
+    addStyleSelectorRow(menuRows, settings, connectSettings, popupPlaceId('clock'), {
+        title: _('Menu'),
+        subtitle: _('Background, border and blur of the calendar menu'),
+    });
+    for (const [placeId, title, subtitle] of [
+        ['clockWidgets', _('Widgets'), _('The date, calendar, events, world clocks and weather')],
+        ['clockWidgetsHighlight', _('Widget Highlight'), _('Hovered and pressed widgets, and the selected day')],
+        ['clockNotifications', _('Notifications'), _('The notifications and the button that clears them')],
+        ['clockNotificationsHighlight', _('Notification Highlight'), _('Hovered and pressed notifications')],
+    ])
+        addStyleSelectorRow(menuRows, settings, connectSettings, placeId, {title, subtitle});
+
+    const highlightRow = addOptionsExpander(rows, {
+        title: _('Clock Highlight'),
+        tooltip: _('Hover and focus highlight of the clock'),
+        iconName: 'simple-taskbar-highlight-symbolic',
+    });
+    addHighlightStyleRows({add: row => highlightRow.add_row(row)}, settings, connectSettings,
+        highlightPlaceId('clock'));
+
+    const layoutRow = addOptionsExpander(rows, {
+        title: _('Calendar Menu Layout'),
+        tooltip: _('Hide or reorder the parts of the clock menu. Parts that are not set up in GNOME stay hidden.'),
+        iconName: 'view-list-symbolic',
+    });
+    addClockMenuLayoutGroup({
+        settings,
+        // The layout rows go into the expander row in place of a group.
+        addGroup: () => ({
+            add: row => layoutRow.add_row(row),
+            remove: row => layoutRow.remove(row),
+        }),
+        connectSettings,
+    });
+    return layoutRow;
 }
 
 export function addFocusedAppOptionRows(rows, settings, connectSettings) {
@@ -130,9 +412,31 @@ export function addShowDesktopOptionRows(rows, settings, connectSettings) {
         title: _('Separator Color'),
     }, connectSettings);
     addIcon(colorRow, 'color-select-symbolic');
+    const peekRow = addCardSwitchExpander(rows, settings, {
+        key: 'show-desktop-peek',
+        title: _('Peek'),
+        tooltip: _('Show the desktop while the pointer rests on the button'),
+        iconName: 'view-reveal-symbolic',
+    }, connectSettings);
+    const peekDelayRow = addSliderRow(expanderRows(peekRow), settings, {
+        key: 'show-desktop-peek-delay',
+        title: _('Peek Delay'),
+        lower: 0,
+        upper: 2000,
+        step: 50,
+        unit: 'ms',
+    }, connectSettings);
+    peekDelayRow.tooltip_text = _('Delay in milliseconds before windows move aside');
+    addIcon(peekDelayRow, 'preferences-system-time-symbolic');
+    const lineStyleRow = addStyleSelectorRow(rows, settings, connectSettings, 'showDesktop', {
+        title: _('Separator Style'),
+    });
+    lineStyleRow.tooltip_text = _('Its background color draws the Show Desktop separator');
+    addIcon(lineStyleRow, 'simple-taskbar-separator-symbolic');
     const sync = () => {
         const drawn = !settings.get_boolean('show-desktop-button-invisible');
         customColorSwitch.visible = drawn;
+        lineStyleRow.visible = drawn;
     };
     connectSettings(settings, 'changed::show-desktop-button-invisible', sync);
     sync();
