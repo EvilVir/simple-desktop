@@ -788,11 +788,11 @@ export class PanelAutoHideController {
     }
 
     _syncPressureBarrier() {
-        this._destroyPressureBarrier();
         const monitor = this._getMonitor();
         // A barrier would resist crossing between monitors even when fullscreen reveal is disabled.
         if (!monitorIsAttached(monitor) || !this._hidden || !this._usesPressureReveal() ||
             !pressureBarriersSupported() || this._fullscreenBlocksReveal()) {
+            this._destroyPressureBarrier();
             return;
         }
 
@@ -804,13 +804,20 @@ export class PanelAutoHideController {
             limit: this._geometryValue('getLimitRevealToPanel', true),
             position,
         });
-        if (edge.x1 >= edge.x2 && edge.y1 >= edge.y2)
+        if (edge.x1 >= edge.x2 && edge.y1 >= edge.y2) {
+            this._destroyPressureBarrier();
+            return;
+        }
+
+        const threshold = this._settings.get_int(AUTO_HIDE_SETTINGS.pressureThreshold);
+        if (this._edgePressureBarrier?.matches(edge, position, threshold))
             return;
 
+        this._destroyPressureBarrier();
         this._edgePressureBarrier = new EdgePressureBarrier({
             edge,
             position,
-            threshold: this._settings.get_int('panel-autohide-pressure-threshold'),
+            threshold,
             onTrigger: () => this._revealFromPressure(),
         });
     }

@@ -131,12 +131,6 @@ export function addApplicationIconPreview(page, settings, connectSettings, posit
     const area = createPreviewArea(_('Preview of application icons'));
     group.add(area);
     const lookupIcon = createPreviewIconLookup(area, connectSettings);
-    const iconColors = new WeakMap();
-    const iconColor = image => {
-        if (!iconColors.has(image))
-            iconColors.set(image, sampleIconColor(image));
-        return iconColors.get(image);
-    };
     const redraw = () => area.queue_draw();
     const currentPointer = trackPreviewPointer(area);
     let pressed = false;
@@ -181,7 +175,7 @@ export function addApplicationIconPreview(page, settings, connectSettings, posit
             const hover = index === hovered && settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled);
             if (classic) {
                 if (focused)
-                    paintHighlight(cr, icon.highlight, settings, {...highlightStyle, focused: true, iconColor: iconColor(images[index])});
+                    paintHighlight(cr, icon.highlight, settings, {...highlightStyle, focused: true, iconColor: sampleIconColor(images[index])});
                 if (hover)
                     paintHighlight(cr, icon.highlight, settings, {...highlightStyle, focused: false, pressed});
             } else if (focused || hover) {
@@ -192,7 +186,7 @@ export function addApplicationIconPreview(page, settings, connectSettings, posit
         for (const [index, icon] of preview.icons.entries())
             paintPreviewIcon(cr, images[index], icon);
         if (settings.get_boolean('show-progress-bars')) {
-            paintProgressBar(cr, settings, preview.icons[PROGRESS_ICON], preview.scale, iconColor(images[PROGRESS_ICON]));
+            paintProgressBar(cr, settings, preview.icons[PROGRESS_ICON], preview.scale, sampleIconColor(images[PROGRESS_ICON]));
         }
         if (settings.get_boolean('show-notification-badges'))
             paintNotificationBadge(cr, settings, preview.icons[BADGE_ICON], preview.scale);

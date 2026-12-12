@@ -1224,6 +1224,7 @@ export class TaskbarController {
         newlyPinnedAppIds,
         externalDropAppId,
     }) {
+        const windowsByApp = new Map();
         for (let index = 0; index < entries.length; index++) {
             const {
                 key,
@@ -1262,6 +1263,7 @@ export class TaskbarController {
                     item,
                     this._tracker.focus_app,
                     taskbarFocusWindow(),
+                    windowsByApp,
                     false
                 );
                 placeTaskbarItemAtIndex(
@@ -1384,26 +1386,30 @@ export class TaskbarController {
     syncButtonStates(animate = true, force = false) {
         const focusedApp = this._tracker.focus_app;
         const focusedWindow = taskbarFocusWindow();
+        const windowsByApp = new Map();
         for (const item of this._appButtons.values())
-            this._syncButtonState(item, focusedApp, focusedWindow, animate, force);
+            this._syncButtonState(item, focusedApp, focusedWindow, windowsByApp, animate, force);
     }
 
-    _syncButtonState(item, focusedApp, focusedWindow, animate, force = false) {
+    _syncButtonState(item, focusedApp, focusedWindow, windowsByApp, animate, force = false) {
         const app = item._taskbarApp;
         const window = item._taskbarWindow;
         const button = item._taskbarButton;
         const isLauncher = item._taskbarIsLauncher;
         const isLocation = app._simpleTaskbarLocation;
+        let windows = windowsByApp.get(app);
+        if (!isLauncher && !isLocation && !windows) {
+            windows = new Set(this._getInterestingWindows(app));
+            windowsByApp.set(app, windows);
+        }
         const windowCount = isLauncher || isLocation
             ? 0
-            : this._windowsForItem(item).length;
-        const running = !isLauncher && !isLocation && (window
-            ? windowCount > 0
-            : app.state === Shell.AppState.RUNNING && windowCount > 0);
+            : window ? Number(windows.has(window)) : windows.size;
+        const running = windowCount > 0 && (Boolean(window) ||
+            app.state === Shell.AppState.RUNNING);
         const hasFocus = !isLauncher && !isLocation && (window
             ? window === focusedWindow
-            : app === focusedApp &&
-                this._getInterestingWindows(app).includes(focusedWindow));
+            : app === focusedApp && windows.has(focusedWindow));
         const focused = hasFocus && !this._startMenuOpen;
         const focusHighlight = focused &&
             (this._settings.get_boolean('windows-xp-theme-enabled') ||

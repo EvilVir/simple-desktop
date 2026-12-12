@@ -10,4 +10,6 @@
 
 - `src/shared/routedSettings.js:moveLegacyValues` retains failed writes for retry. `tests/migration.js` covers retry and existing destination values.
 
+- `src/prefs/previewIcons.js:sampleIconColor` shares a weak cache across preview types. Theme or size changes replace the image used as its key.
+
 Last verified: 2026-12-12

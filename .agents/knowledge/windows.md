@@ -8,4 +8,6 @@
 
 - `src/overflow/trayOverflowController.js:_restorePendingHides` restores visible icons hidden before the delayed rescan, including when overflow is disabled.
 
+- `src/taskbar/taskbarController.js:_syncButtonState` reuses scoped window sets within one refresh or insertion pass. Keep the map local so workspace and focus changes see fresh results.
+
 Last verified: 2026-12-12
