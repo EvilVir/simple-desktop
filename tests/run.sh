@@ -10,6 +10,7 @@ HOME=$(mktemp -d)
 trap 'rm -r -- "$HOME"' EXIT
 export OUT_DIR="$HOME/out" UUID=simple-taskbar@sultech
 glib-compile-schemas --strict --dry-run schemas
+gjs -m tests/migration.js
 for catalog in po/*.po; do
     msgfmt --check -o /dev/null "$catalog"
 done

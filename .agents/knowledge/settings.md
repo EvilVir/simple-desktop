@@ -8,4 +8,6 @@
 - `src/prefs/runningIndicatorPreview.js:indicatorColors` uses `src/prefs/previewIcons.js:sampleIconColor` for matching preview colours.
 - `git ls-files 'po/*.po' | wc -l` counted 10 translation catalogues. `update-po.sh:xgettext` extracts messages and `package.sh:gnome-extensions pack` includes translations. `glib-compile-schemas --strict --dry-run schemas` passed.
 
+- `src/shared/routedSettings.js:moveLegacyValues` retains failed writes for retry. `tests/migration.js` covers retry and existing destination values.
+
 Last verified: 2026-12-12

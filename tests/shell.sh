@@ -49,3 +49,57 @@ check 'const retained = global.testOwners.filter(ref => ref.deref()).length;
     delete global.testOwners;
     return retained === 0 || "Retained owners: " + retained;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check popup dismissal and pending tray hides"
+toggle EnableExtension 1
+sleep 0.5
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    global.testQueries = 0;
+    menu._searchController._getProviders = () => [{
+        getInitialResultSet() { global.testQueries++; return []; },
+        filterResults: ids => ids,
+    }];
+    menu.open();
+    menu._searchView.entry.set_text("test");
+    const pending = menu.isOpen && menu._searchController._searchTimeoutId;
+    menu._menu.close({animate: false});
+    return !!pending && !menu.isOpen;'
+sleep 0.35
+check 'const role = "appindicator-test";
+    const tray = ext._trayOverflowController;
+    const container = new imports.gi.St.Widget({visible: true});
+    Main.panel.statusArea[role] = {container};
+    tray._onPanelChildAdded(container);
+    const hidden = !container.visible;
+    ext._settings.set_boolean("tray-overflow-enabled", false);
+    const restored = container.visible;
+    delete Main.panel.statusArea[role];
+    container.destroy();
+    const calls = global.testQueries;
+    delete global.testQueries;
+    return (hidden && restored && calls === 0) || {hidden, restored, calls};'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check tray teardown before the rescan"
+toggle EnableExtension 1
+check 'ext._settings.set_boolean("tray-overflow-enabled", true);
+    for (const [name, visible] of [["visible", true], ["hidden", false], ["gone", true]]) {
+        const container = new imports.gi.St.Widget({visible});
+        Main.panel.statusArea["appindicator-" + name] = {container};
+        ext._trayOverflowController._onPanelChildAdded(container);
+        if (name === "gone") {
+            container.destroy();
+            delete Main.panel.statusArea["appindicator-gone"];
+        }
+    }
+    ext._trayOverflowController._releaseAll();
+    let ok = true;
+    for (const name of ["visible", "hidden"]) {
+        const {container} = Main.panel.statusArea["appindicator-" + name];
+        ok &&= container.visible === (name === "visible");
+        delete Main.panel.statusArea["appindicator-" + name];
+        container.destroy();
+    }
+    return ok;'
+toggle DisableExtension 2

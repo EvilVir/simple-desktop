@@ -8,4 +8,6 @@
 - `src/locations/locationApp.js:LocationApp.destroy` tears down app-like location resources.
 - `src/startMenu/startMenuController.js:StartMenuController.open` positions the popup on demand. Restore its original source before destroying the Shell key controller.
 
+- `src/startMenu/startMenuController.js:_connectMenuSignals` cancels searches when Shell dismisses a popup directly.
+
 Last verified: 2026-12-12

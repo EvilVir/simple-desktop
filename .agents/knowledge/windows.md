@@ -6,4 +6,6 @@
 - `src/windowSwitching/switcherKeybindingRouter.js:SwitcherKeybindingRouter._handleBinding` routes system bindings to Super+Tab, grid or the Shell handler. `src/windowSwitching/gridAltTabController.js:GridAltTabController._enableBindings` also registers shortcuts from settings.
 - `src/overflow/applicationOverflowController.js:ApplicationOverflowController._sync` determines which applications fit. Tray indicators have separate ownership in `src/overflow/trayOverflowController.js:TrayOverflowController._stash` and `src/overflow/trayOverflowController.js:TrayOverflowController._releaseAll`.
 
+- `src/overflow/trayOverflowController.js:_restorePendingHides` restores visible icons hidden before the delayed rescan, including when overflow is disabled.
+
 Last verified: 2026-12-12

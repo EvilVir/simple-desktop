@@ -12,8 +12,9 @@ function moveLegacyValues(legacySettings, routedSettings) {
         if (!value)
             continue;
 
-        if (routedSettings.get_user_value(key) === null)
-            routedSettings.set_value(key, value);
+        if (routedSettings.get_user_value(key) === null &&
+            !routedSettings.set_value(key, value))
+            continue;
         legacySettings.reset(key);
     }
 }
