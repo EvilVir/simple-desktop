@@ -30,7 +30,6 @@ export class GridAltTabController {
     constructor(settings, switcherKeybindings) {
         this._settings = settings;
         this._switcherKeybindings = switcherKeybindings;
-        this._settingChangedId = 0;
         this._forwardAction = Meta.KeyBindingAction.NONE;
         this._backwardAction = Meta.KeyBindingAction.NONE;
         this._popup = null;
@@ -38,18 +37,15 @@ export class GridAltTabController {
     }
 
     enable() {
-        this._settingChangedId = this._settings.connect(
-            'changed::grid-alt-tab-enabled',
-            () => this._sync()
-        );
+        for (const key of ['grid-alt-tab-enabled', FORWARD_BINDING, BACKWARD_BINDING])
+            this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
+        this._switcherKeybindings.watchSystemBindings(this, () => this._sync());
         this._sync();
     }
 
     destroy() {
-        if (this._settingChangedId) {
-            this._settings.disconnect(this._settingChangedId);
-            this._settingChangedId = 0;
-        }
+        this._settings.disconnectObject(this);
+        this._switcherKeybindings.unwatchSystemBindings(this);
         this._closePopup();
         this._disableBindings();
         this._systemHandler = null;
@@ -67,28 +63,13 @@ export class GridAltTabController {
 
     _enableBindings() {
         this._switcherKeybindings.setGridHandler(this._systemHandler);
-        if (this._forwardAction !== Meta.KeyBindingAction.NONE)
-            return;
-
-        this._forwardAction = Main.wm.addKeybinding(
-            FORWARD_BINDING,
-            this._settings,
-            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-            Shell.ActionMode.NORMAL,
-            this._startSwitcher.bind(this, false)
+        this._removeRegisteredBindings();
+        this._forwardAction = this._switcherKeybindings.addFallback(
+            FORWARD_BINDING, Shell.ActionMode.NORMAL, this._startSwitcher.bind(this, false)
         );
-        this._backwardAction = Main.wm.addKeybinding(
-            BACKWARD_BINDING,
-            this._settings,
-            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-            Shell.ActionMode.NORMAL,
-            this._startSwitcher.bind(this, true)
+        this._backwardAction = this._switcherKeybindings.addFallback(
+            BACKWARD_BINDING, Shell.ActionMode.NORMAL, this._startSwitcher.bind(this, true)
         );
-
-        if (this._forwardAction === Meta.KeyBindingAction.NONE ||
-            this._backwardAction === Meta.KeyBindingAction.NONE) {
-            this._removeRegisteredBindings();
-        }
     }
 
     _disableBindings() {

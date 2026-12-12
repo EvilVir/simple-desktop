@@ -71,7 +71,7 @@ export default class SimpleTaskbarExtension extends Extension {
         restoreOverlayKey(this._settings);
         restoreInputSourceShortcut(this._settings);
         clearInterruptedProfileTransition(this._settings);
-        this._switcherKeybindings = new SwitcherKeybindingRouter();
+        this._switcherKeybindings = new SwitcherKeybindingRouter(this._settings.mainSettings);
         this._extensionConflictController =
             new ExtensionConflictController(this._settings);
         this._extensionConflictController.enable();

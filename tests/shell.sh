@@ -26,7 +26,18 @@ toggle() {
     exit 1
 }
 
+shell_stats() {
+    local file
+    for file in /proc/[0-9]*/comm; do
+        if [[ $(cat "$file") == gnome-shell ]]; then
+            awk '/^(VmRSS|Threads):/' "${file%/*}/status"
+            return
+        fi
+    done
+}
+
 sleep 2
+shell_stats
 echo "Check allocation owners after disable"
 for ((i=0; i<${CYCLES:-3}; i++)); do
     toggle EnableExtension 1
@@ -48,6 +59,7 @@ done
 check 'const retained = global.testOwners.filter(ref => ref.deref()).length;
     delete global.testOwners;
     return retained === 0 || "Retained owners: " + retained;'
+shell_stats
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
 echo "Check popup dismissal and pending tray hides"
@@ -78,6 +90,11 @@ check 'const role = "appindicator-test";
     const calls = global.testQueries;
     delete global.testQueries;
     return (hidden && restored && calls === 0) || {hidden, restored, calls};'
+check 'const spotlight = ext._core.startButtonController._menuController.ensureSpotlightController();
+    spotlight.open();
+    const opened = spotlight.isOpen;
+    spotlight.close(false);
+    return opened && !spotlight.isOpen;'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
@@ -138,5 +155,28 @@ check 'const auto = ext._primaryPanelController._autoHideController;
     taskbar.syncButtonStates();
     return (reused && changed && first === 100 && reads === 200) ||
         {reused, changed, first, reads};'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check system and custom Grid Alt-Tab shortcuts"
+toggle EnableExtension 1
+check 'const grid = ext._gridAltTabController;
+    const none = imports.gi.Meta.KeyBindingAction.NONE;
+    const wm = new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.wm.keybindings"});
+    const settings = ext._settings;
+    const registered = () => [grid._forwardAction !== none, grid._backwardAction !== none];
+    const system = registered();
+    settings.set_strv("grid-alt-tab-hotkey", ["<Alt>Tab", "<Control><Alt>F9"]);
+    const mixed = registered();
+    const saved = settings.get_strv("grid-alt-tab-hotkey");
+    if (saved.length !== 2 || saved[0] !== "<Alt>Tab")
+        return "Filtering changed the saved shortcuts";
+    settings.reset("grid-alt-tab-hotkey");
+    wm.set_strv("switch-applications-backward", []);
+    const fallback = registered();
+    wm.reset("switch-applications-backward");
+    const restored = registered();
+    const actual = [system, mixed, fallback, restored];
+    return (JSON.stringify(actual) === "[[false,false],[true,false],[false,true],[false,false]]") || actual;'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]

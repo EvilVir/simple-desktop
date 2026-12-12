@@ -241,16 +241,25 @@ export class StartMenuKeybindings {
         this._switcherKeybindings.setSuperTabHandler(
             () => this._activateSuperTab()
         );
-        this._superTabAction = Main.wm.addKeybinding(
-            SUPER_TAB_KEYBINDING,
-            this._settings.mainSettings,
-            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-            ACTION_MODES,
-            () => this._activateSuperTab()
+        const sync = () => this._syncSuperTabFallback();
+        this._switcherKeybindings.watchSystemBindings(this, sync);
+        this._settings.connectObject(`changed::${SUPER_TAB_KEYBINDING}`, sync, this);
+        sync();
+    }
+
+    _syncSuperTabFallback() {
+        if (this._superTabAction !== Meta.KeyBindingAction.NONE)
+            Main.wm.removeKeybinding(SUPER_TAB_KEYBINDING);
+        this._superTabAction = this._switcherKeybindings.addFallback(
+            SUPER_TAB_KEYBINDING, ACTION_MODES, () => this._activateSuperTab()
         );
     }
 
     _disableSuperTab() {
+        if (!this._superTabMode)
+            return;
+        this._switcherKeybindings.unwatchSystemBindings(this);
+        this._settings.disconnectObject(this);
         if (this._superTabAction !== Meta.KeyBindingAction.NONE)
             Main.wm.removeKeybinding(SUPER_TAB_KEYBINDING);
         this._superTabAction = Meta.KeyBindingAction.NONE;
