@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import GLib from 'gi://GLib';
+
 import {
     SURFACE_KEYS,
     cssRgba,
@@ -270,6 +272,12 @@ function customHighlightOpaque(surface, scale) {
 // new style re-syncs the blur through style-changed.
 export function setHighlightLayerStyle(layer, style, opaque = false) {
     layer._highlightOpaqueCustom = opaque;
+    // A copy made while the layer fades into this look, such as the one a
+    // magnified icon draws, starts from the look before it.
+    if (layer.get_stage() && (style ?? null) !== (layer.get_style() ?? null)) {
+        layer._highlightPreviousNode = layer.get_theme_node();
+        layer._highlightStyleTime = GLib.get_monotonic_time();
+    }
     layer.set_style(style);
 }
 

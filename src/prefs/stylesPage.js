@@ -40,7 +40,7 @@ import {
     splitStyleRef,
     styleRef,
 } from '../shared/styles.js';
-import {addSliderRow, createSliderRow} from './sliderRow.js';
+import {createSliderRow} from './sliderRow.js';
 import {ELEMENT_TREE, VISIBILITY_KEYS, inheritedStateLabel, treePlaces} from './styleElementTree.js';
 import {defaultStyleLabel, readLibrary, setName, styleName} from './styleSelectorRow.js';
 
@@ -918,8 +918,33 @@ class SetPage {
                 widget.add_row(this._elementNode(child, context, key));
         } else if (node.places) {
             widget = new Adw.ActionRow({title: _(node.title)});
-            node.places.forEach((placeId, index) =>
-                widget.add_suffix(this._styleDropDown(placeId, _(node.columns[index]), context)));
+            // One line per column, so long style names stay readable.
+            const lines = new Gtk.Box({
+                orientation: Gtk.Orientation.VERTICAL,
+                spacing: 6,
+                valign: Gtk.Align.CENTER,
+                margin_top: 6,
+                margin_bottom: 6,
+            });
+            // Shared by every row, so the columns line up down the tree.
+            context.labels ??= new Gtk.SizeGroup({mode: Gtk.SizeGroupMode.HORIZONTAL});
+            context.dropDowns ??= new Gtk.SizeGroup({mode: Gtk.SizeGroupMode.HORIZONTAL});
+            const {labels, dropDowns} = context;
+            node.places.forEach((placeId, index) => {
+                const label = new Gtk.Label({
+                    label: _(node.columns[index]),
+                    css_classes: ['dim-label'],
+                    xalign: 1,
+                });
+                labels.add_widget(label);
+                const line = new Gtk.Box({spacing: 12, halign: Gtk.Align.END});
+                line.append(label);
+                const dropDown = this._styleDropDown(placeId, _(node.columns[index]), context);
+                dropDowns.add_widget(dropDown);
+                line.append(dropDown);
+                lines.append(line);
+            });
+            widget.add_suffix(lines);
         } else {
             widget = new Adw.ActionRow({title: _(node.title)});
             widget.add_suffix(this._styleDropDown(node.place, null, context));
@@ -929,8 +954,7 @@ class SetPage {
         return widget;
     }
 
-    // The style of this set an element gets, with a label above it in a
-    // row of several.
+    // The style of this set an element gets.
     _styleDropDown(elementId, label, context) {
         const {choices, set} = context;
         const dropDown = new Gtk.DropDown({
@@ -956,19 +980,7 @@ class SetPage {
                     setElementStyle(this._settings, elementId, id ? styleRef(this._setRef, id) : null);
             });
         });
-        if (!label)
-            return dropDown;
-
-        const box = new Gtk.Box({
-            orientation: Gtk.Orientation.VERTICAL,
-            spacing: 2,
-            valign: Gtk.Align.CENTER,
-            margin_top: 6,
-            margin_bottom: 6,
-        });
-        box.append(new Gtk.Label({label, css_classes: ['caption', 'dim-label'], xalign: 0}));
-        box.append(dropDown);
-        return box;
+        return dropDown;
     }
 }
 
@@ -1066,21 +1078,6 @@ function addSetsGroup(page, window, settings, connectSettings) {
     sync();
 }
 
-// How long a highlight with a style takes to change between its states.
-function addTransitionGroup(page, settings, connectSettings) {
-    const group = new Adw.PreferencesGroup({title: _('Transitions')});
-    addSliderRow(group, settings, {
-        key: 'highlight-transition-duration',
-        title: _('State change duration'),
-        subtitle: _('How long a styled highlight takes to fade between rest, hover, pressed and the other states'),
-        lower: 0,
-        upper: 1000,
-        step: 10,
-        unit: 'ms',
-    }, connectSettings);
-    page.add(group);
-}
-
 export function addStylesPage({window, settings, connectSettings}) {
     const page = new Adw.PreferencesPage({title: _('Styles')});
     const rootPage = new Adw.NavigationPage({title: page.title, child: page});
@@ -1104,6 +1101,5 @@ export function addStylesPage({window, settings, connectSettings}) {
         select: () => navigation.pop_to_page(rootPage),
     });
     addSetsGroup(page, window, settings, connectSettings);
-    addTransitionGroup(page, settings, connectSettings);
     return page;
 }

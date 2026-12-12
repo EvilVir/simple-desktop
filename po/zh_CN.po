@@ -168,7 +168,7 @@ msgid "Quit"
 msgstr "退出"
 
 #: src/prefs/applicationActionRows.js:28
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 #: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "强制结束进程"
@@ -1594,43 +1594,53 @@ msgstr "悬停动画"
 msgid "Choose the animation style for application icon hover"
 msgstr "选择应用图标悬停动画样式"
 
-#: src/prefs/applicationInteractionGroup.js:343
+#: src/prefs/applicationInteractionGroup.js:344
+msgid "Highlight transition duration"
+msgstr "高亮过渡时长"
+
+#: src/prefs/applicationInteractionGroup.js:345
+msgid ""
+"How long a styled highlight takes to fade between rest, hover, pressed and "
+"the other states"
+msgstr "带样式的高亮在静止、悬停、按下及其他状态之间渐变所需的时间"
+
+#: src/prefs/applicationInteractionGroup.js:353
 msgid "Window Effects"
 msgstr "窗口效果"
 
-#: src/prefs/applicationInteractionGroup.js:350
+#: src/prefs/applicationInteractionGroup.js:360
 msgid "Window Minimize Effect"
 msgstr "窗口最小化效果"
 
-#: src/prefs/applicationInteractionGroup.js:354
+#: src/prefs/applicationInteractionGroup.js:364
 msgid "GNOME Default"
 msgstr "GNOME 默认"
 
-#: src/prefs/applicationInteractionGroup.js:358
+#: src/prefs/applicationInteractionGroup.js:368
 msgid "Magic Lamp"
 msgstr "神灯"
 
-#: src/prefs/applicationInteractionGroup.js:364
+#: src/prefs/applicationInteractionGroup.js:374
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr "选择窗口最小化或还原时显示的效果"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Window Management"
 msgstr "窗口管理"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Show always on top, sticky and workspace actions"
 msgstr "显示置顶、固定和工作区操作"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 msgid "Show an action that force-stops the application"
 msgstr "显示强制停止应用的操作"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "App Details"
 msgstr "应用详细信息"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "Show the link to the application in Software"
 msgstr "显示在“软件”中打开应用的链接"
 
@@ -2914,7 +2924,7 @@ msgid "Layouts"
 msgstr "布局"
 
 #: src/prefs/panelModeGroup.js:156 src/prefs/stylesPage.js:819
-#: src/prefs/stylesPage.js:1085
+#: src/prefs/stylesPage.js:1082
 msgid "Styles"
 msgstr "样式"
 
@@ -6675,7 +6685,7 @@ msgstr "样式集已导出"
 msgid "The style set could not be saved"
 msgstr "无法保存样式集"
 
-#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:992
+#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:1004
 msgid "Style Sets"
 msgstr "样式集"
 
@@ -6929,11 +6939,11 @@ msgid "%d styled"
 msgid_plural "%d styled"
 msgstr[0] "%d 个已设样式"
 
-#: src/prefs/stylesPage.js:984 src/prefs/stylesPage.js:1045
+#: src/prefs/stylesPage.js:996 src/prefs/stylesPage.js:1057
 msgid "In use"
 msgstr "使用中"
 
-#: src/prefs/stylesPage.js:993
+#: src/prefs/stylesPage.js:1005
 msgid ""
 "A set is a complete look: its styles, the style of each element and every "
 "setting. Choose single styles for each element on its own settings page."
@@ -6941,59 +6951,45 @@ msgstr ""
 "样式集是一套完整的外观：包括其样式、每个元素的样式和所有设置。请在各元素自己"
 "的设置页面为其选择单独的样式。"
 
-#: src/prefs/stylesPage.js:996
+#: src/prefs/stylesPage.js:1008
 msgid "Import"
 msgstr "导入"
 
-#: src/prefs/stylesPage.js:997
+#: src/prefs/stylesPage.js:1009
 msgid "Import Style Set"
 msgstr "导入样式集"
 
-#: src/prefs/stylesPage.js:1006
+#: src/prefs/stylesPage.js:1018
 msgid "This file is not a style set"
 msgstr "此文件不是样式集"
 
-#: src/prefs/stylesPage.js:1010
+#: src/prefs/stylesPage.js:1022
 msgid "Style set imported"
 msgstr "样式集已导入"
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1025
 msgid "New Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesPage.js:1014
+#: src/prefs/stylesPage.js:1026
 msgid "New Style Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in, changed"
 msgstr "内置，已更改"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in"
 msgstr "内置"
 
-#: src/prefs/stylesPage.js:1052
+#: src/prefs/stylesPage.js:1064
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
 msgstr[0] "%d 个样式"
 
-#: src/prefs/stylesPage.js:1071
-msgid "Transitions"
-msgstr "过渡"
-
-#: src/prefs/stylesPage.js:1074
-msgid "State change duration"
-msgstr "状态切换时长"
-
-#: src/prefs/stylesPage.js:1075
-msgid ""
-"How long a styled highlight takes to fade between rest, hover, pressed and "
-"the other states"
-msgstr "带样式的高亮在静止、悬停、按下及其他状态之间渐变所需的时间"
-
-#: src/prefs/stylesPage.js:1099
+#: src/prefs/stylesPage.js:1096
 msgid "Style sets and the styles of each element"
 msgstr "样式集及每个元素的样式"
 
@@ -8005,6 +8001,12 @@ msgstr "开始菜单分类"
 #: src/shared/elementStylePlaces.js:104
 msgid "Spotlight result"
 msgstr "Spotlight 结果"
+
+#~ msgid "Transitions"
+#~ msgstr "过渡"
+
+#~ msgid "State change duration"
+#~ msgstr "状态切换时长"
 
 #~ msgid "Label Style"
 #~ msgstr "标签样式"

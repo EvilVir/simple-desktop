@@ -170,7 +170,7 @@ msgid "Quit"
 msgstr "Kilépés"
 
 #: src/prefs/applicationActionRows.js:28
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 #: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "Folyamat kilövése"
@@ -1631,45 +1631,57 @@ msgstr "Rámutatási animáció"
 msgid "Choose the animation style for application icon hover"
 msgstr "Válassza ki az alkalmazásikon rámutatási animációjának stílusát"
 
-#: src/prefs/applicationInteractionGroup.js:343
+#: src/prefs/applicationInteractionGroup.js:344
+msgid "Highlight transition duration"
+msgstr "Kiemelés átmenetének időtartama"
+
+#: src/prefs/applicationInteractionGroup.js:345
+msgid ""
+"How long a styled highlight takes to fade between rest, hover, pressed and "
+"the other states"
+msgstr ""
+"Mennyi idő alatt vált át egy stílusos kiemelés a nyugalmi, rámutatott, "
+"lenyomott és a többi állapot között"
+
+#: src/prefs/applicationInteractionGroup.js:353
 msgid "Window Effects"
 msgstr "Ablakeffektusok"
 
-#: src/prefs/applicationInteractionGroup.js:350
+#: src/prefs/applicationInteractionGroup.js:360
 msgid "Window Minimize Effect"
 msgstr "Ablak kis méretre állításának effektusa"
 
-#: src/prefs/applicationInteractionGroup.js:354
+#: src/prefs/applicationInteractionGroup.js:364
 msgid "GNOME Default"
 msgstr "GNOME alapértelmezett"
 
-#: src/prefs/applicationInteractionGroup.js:358
+#: src/prefs/applicationInteractionGroup.js:368
 msgid "Magic Lamp"
 msgstr "Varázslámpa"
 
-#: src/prefs/applicationInteractionGroup.js:364
+#: src/prefs/applicationInteractionGroup.js:374
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr ""
 "Válassza ki az ablak kis méretre állításakor vagy visszaállításakor "
 "megjelenő effektust"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Window Management"
 msgstr "Ablakkezelés"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Show always on top, sticky and workspace actions"
 msgstr "A mindig felül, a rögzítés és a munkaterület-műveletek megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 msgid "Show an action that force-stops the application"
 msgstr "Az alkalmazást kényszerítve leállító művelet megjelenítése"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "App Details"
 msgstr "Alkalmazás részletei"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "Show the link to the application in Software"
 msgstr "Az alkalmazás Szoftverekben lévő hivatkozásának megjelenítése"
 
@@ -3015,7 +3027,7 @@ msgid "Layouts"
 msgstr "Elrendezések"
 
 #: src/prefs/panelModeGroup.js:156 src/prefs/stylesPage.js:819
-#: src/prefs/stylesPage.js:1085
+#: src/prefs/stylesPage.js:1082
 msgid "Styles"
 msgstr "Stílusok"
 
@@ -6901,7 +6913,7 @@ msgstr "Stíluskészlet exportálva"
 msgid "The style set could not be saved"
 msgstr "A stíluskészletet nem sikerült menteni"
 
-#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:992
+#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:1004
 msgid "Style Sets"
 msgstr "Stíluskészletek"
 
@@ -7050,7 +7062,9 @@ msgstr "Törlés"
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
-msgstr "A készlet kettőzése, fájlba exportálása vagy eredeti stílusainak és beállításainak visszaállítása"
+msgstr ""
+"A készlet kettőzése, fájlba exportálása vagy eredeti stílusainak és "
+"beállításainak visszaállítása"
 
 #: src/prefs/stylesPage.js:721
 msgid "Restore Original"
@@ -7157,7 +7171,9 @@ msgstr "Elemek"
 msgid ""
 "The style each element gets when this set is applied. Parts of the extension "
 "that are off are not listed."
-msgstr "Az egyes elemek stílusa a készlet alkalmazásakor. A bővítmény kikapcsolt részei nem jelennek meg."
+msgstr ""
+"Az egyes elemek stílusa a készlet alkalmazásakor. A bővítmény kikapcsolt "
+"részei nem jelennek meg."
 
 #: src/prefs/stylesPage.js:916
 #, javascript-format
@@ -7166,11 +7182,11 @@ msgid_plural "%d styled"
 msgstr[0] "%d stílusos"
 msgstr[1] "%d stílusos"
 
-#: src/prefs/stylesPage.js:984 src/prefs/stylesPage.js:1045
+#: src/prefs/stylesPage.js:996 src/prefs/stylesPage.js:1057
 msgid "In use"
 msgstr "Használatban"
 
-#: src/prefs/stylesPage.js:993
+#: src/prefs/stylesPage.js:1005
 msgid ""
 "A set is a complete look: its styles, the style of each element and every "
 "setting. Choose single styles for each element on its own settings page."
@@ -7179,60 +7195,46 @@ msgstr ""
 "beállítás. Az egyes stílusokat az elemek saját beállítási oldalán "
 "választhatja ki."
 
-#: src/prefs/stylesPage.js:996
+#: src/prefs/stylesPage.js:1008
 msgid "Import"
 msgstr "Importálás"
 
-#: src/prefs/stylesPage.js:997
+#: src/prefs/stylesPage.js:1009
 msgid "Import Style Set"
 msgstr "Stíluskészlet importálása"
 
-#: src/prefs/stylesPage.js:1006
+#: src/prefs/stylesPage.js:1018
 msgid "This file is not a style set"
 msgstr "Ez a fájl nem stíluskészlet"
 
-#: src/prefs/stylesPage.js:1010
+#: src/prefs/stylesPage.js:1022
 msgid "Style set imported"
 msgstr "Stíluskészlet importálva"
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1025
 msgid "New Set"
 msgstr "Új készlet"
 
-#: src/prefs/stylesPage.js:1014
+#: src/prefs/stylesPage.js:1026
 msgid "New Style Set"
 msgstr "Új stíluskészlet"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in, changed"
 msgstr "Beépített, módosítva"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in"
 msgstr "Beépített"
 
-#: src/prefs/stylesPage.js:1052
+#: src/prefs/stylesPage.js:1064
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
 msgstr[0] "%d stílus"
 msgstr[1] "%d stílus"
 
-#: src/prefs/stylesPage.js:1071
-msgid "Transitions"
-msgstr "Átmenetek"
-
-#: src/prefs/stylesPage.js:1074
-msgid "State change duration"
-msgstr "Állapotváltás időtartama"
-
-#: src/prefs/stylesPage.js:1075
-msgid ""
-"How long a styled highlight takes to fade between rest, hover, pressed and "
-"the other states"
-msgstr "Mennyi idő alatt vált át egy stílusos kiemelés a nyugalmi, rámutatott, lenyomott és a többi állapot között"
-
-#: src/prefs/stylesPage.js:1099
+#: src/prefs/stylesPage.js:1096
 msgid "Style sets and the styles of each element"
 msgstr "Stíluskészletek és az egyes elemek stílusai"
 
@@ -8265,6 +8267,12 @@ msgstr "Start menü kategória"
 #: src/shared/elementStylePlaces.js:104
 msgid "Spotlight result"
 msgstr "Spotlight találat"
+
+#~ msgid "Transitions"
+#~ msgstr "Átmenetek"
+
+#~ msgid "State change duration"
+#~ msgstr "Állapotváltás időtartama"
 
 #~ msgid "Label Style"
 #~ msgstr "Címkestílus"

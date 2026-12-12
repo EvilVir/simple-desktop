@@ -29,6 +29,7 @@ export class TaskbarCloneHighlight {
         this._container = container;
         this._source = source;
         this._laterId = 0;
+        this._fadeEndId = 0;
         this._copies = [];
         for (const layer of layers) {
             if (!layer || !source.contains(layer))
@@ -55,10 +56,12 @@ export class TaskbarCloneHighlight {
                 );
             }
             const unlinkGradient = mirrorSurfaceGradient(layer, copy);
-            this._copies.push({layer, chain, copy, style: null, unlinkGradient});
+            this._copies.push({layer, chain, copy, look: null, radius: null, fadeEnd: 0, startStyle: null, unlinkGradient});
         }
         if (!this._copies.length)
             return;
+
+        this._startFromPreviousLooks();
 
         for (const actor of [clone, container]) {
             actor.connectObject(
@@ -75,6 +78,10 @@ export class TaskbarCloneHighlight {
     }
 
     destroy() {
+        if (this._fadeEndId) {
+            GLib.Source.remove(this._fadeEndId);
+            this._fadeEndId = 0;
+        }
         if (this._laterId) {
             global.compositor.get_laters().remove(this._laterId);
             this._laterId = 0;
@@ -93,6 +100,26 @@ export class TaskbarCloneHighlight {
         this._clone = null;
         this._container = null;
         this._source = null;
+    }
+
+    // A copy made while its layer fades into a new look, as when the icon is
+    // magnified on hover, starts from the look the layer fades from, so the
+    // copy fades too instead of showing the new look at once.
+    _startFromPreviousLooks() {
+        const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const now = GLib.get_monotonic_time();
+        for (const entry of this._copies) {
+            const {layer} = entry;
+            const previous = layer._highlightPreviousNode;
+            if (!previous || !layer.get_stage())
+                continue;
+
+            const fade = layer.get_theme_node().get_transition_duration();
+            if (fade <= 0 || now - layer._highlightStyleTime > fade * 1000)
+                continue;
+
+            entry.startStyle = this._nodeStyle(previous, themeScale, 0);
+        }
     }
 
     _queueSync() {
@@ -147,12 +174,50 @@ export class TaskbarCloneHighlight {
             copy.set_scale(layer.scale_x, layer.scale_y);
             copy.set_size(snappedWidth / layer.scale_x, snappedHeight / layer.scale_y);
             const zoom = rect.width / (width * layer.scale_x);
-            const style = this._style(layer, zoom, themeScale);
-            if (style !== entry.style) {
-                entry.style = style;
-                copy.set_style(style);
-            }
+            this._syncCopyStyle(entry, layer.get_theme_node(), zoom, themeScale);
         }
+    }
+
+    // A new style starts the fade over from the look it names, so while
+    // the copy fades into a new look its corners keep their radius, which
+    // the zoom changes on every frame, and follow once the fade is done.
+    _syncCopyStyle(entry, node, zoom, themeScale) {
+        const {copy} = entry;
+        const fade = node.get_transition_duration();
+        const look = this._nodeStyle(node, themeScale, fade);
+        const radius = Math.round(node.get_border_radius(St.Corner.TOPLEFT) / themeScale * zoom);
+        const now = GLib.get_monotonic_time();
+        // A shown copy restyles at once, so the look it starts from gives
+        // the next look something to fade from.
+        let fromLook = entry.look;
+        if (entry.startStyle) {
+            copy.set_style(`${entry.startStyle}border-radius: ${radius}px;`);
+            fromLook = entry.startStyle;
+            entry.startStyle = null;
+        }
+        if (look !== entry.look) {
+            entry.look = look;
+            // Only a change from a shown look fades.
+            entry.fadeEnd = fromLook ? now + fade * 1000 : 0;
+        } else if (radius === entry.radius) {
+            return;
+        } else if (now < entry.fadeEnd) {
+            this._queueSyncAfter(entry.fadeEnd - now);
+            return;
+        }
+        entry.radius = radius;
+        copy.set_style(`${look}border-radius: ${radius}px;`);
+    }
+
+    _queueSyncAfter(microseconds) {
+        if (this._fadeEndId)
+            return;
+
+        this._fadeEndId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.ceil(microseconds / 1000), () => {
+            this._fadeEndId = 0;
+            this._queueSync();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     // The rect of the layer in the container, where the clone paints it. A
@@ -183,8 +248,8 @@ export class TaskbarCloneHighlight {
 
     // The computed look of the layer, which the copy cannot get from the
     // stylesheet outside the item. Lengths are in stylesheet pixels.
-    _style(layer, zoom, themeScale) {
-        const node = layer.get_theme_node();
+    // The look of a theme node without its corner radius.
+    _nodeStyle(node, themeScale, fade) {
         const [gradient, start, end] = node.get_background_gradient();
         const direction = GRADIENT_DIRECTIONS.get(gradient);
         let style = `background-color: ${cssColor(node.get_background_color())}; `;
@@ -196,11 +261,9 @@ export class TaskbarCloneHighlight {
         const border = node.get_border_width(St.Side.TOP) / themeScale;
         if (border > 0)
             style += `border: ${border}px solid ${cssColor(node.get_border_color(St.Side.TOP))}; `;
-        const radius = node.get_border_radius(St.Corner.TOPLEFT) / themeScale;
         // A layer that fades between its looks has the copy fade with it.
-        const fade = node.get_transition_duration();
         if (fade > 0)
             style += `transition-duration: ${fade}ms; `;
-        return `${style}border-radius: ${Math.round(radius * zoom)}px;`;
+        return style;
     }
 }

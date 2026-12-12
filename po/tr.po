@@ -170,7 +170,7 @@ msgid "Quit"
 msgstr "Çık"
 
 #: src/prefs/applicationActionRows.js:28
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 #: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "Süreci öldür"
@@ -1631,44 +1631,56 @@ msgstr "Üzerine Gelme Animasyonu"
 msgid "Choose the animation style for application icon hover"
 msgstr "Uygulama simgesi üzerine gelme animasyon stilini seç"
 
-#: src/prefs/applicationInteractionGroup.js:343
+#: src/prefs/applicationInteractionGroup.js:344
+msgid "Highlight transition duration"
+msgstr "Vurgu geçişi süresi"
+
+#: src/prefs/applicationInteractionGroup.js:345
+msgid ""
+"How long a styled highlight takes to fade between rest, hover, pressed and "
+"the other states"
+msgstr ""
+"Biçemli bir vurgunun bekleme, üzerine gelme, basılı ve diğer durumlar "
+"arasında geçişinin ne kadar süreceği"
+
+#: src/prefs/applicationInteractionGroup.js:353
 msgid "Window Effects"
 msgstr "Pencere Efektleri"
 
-#: src/prefs/applicationInteractionGroup.js:350
+#: src/prefs/applicationInteractionGroup.js:360
 msgid "Window Minimize Effect"
 msgstr "Pencere Küçültme Efekti"
 
-#: src/prefs/applicationInteractionGroup.js:354
+#: src/prefs/applicationInteractionGroup.js:364
 msgid "GNOME Default"
 msgstr "GNOME Varsayılanı"
 
-#: src/prefs/applicationInteractionGroup.js:358
+#: src/prefs/applicationInteractionGroup.js:368
 msgid "Magic Lamp"
 msgstr "Sihirli Lamba"
 
-#: src/prefs/applicationInteractionGroup.js:364
+#: src/prefs/applicationInteractionGroup.js:374
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr ""
 "Bir pencere küçültüldüğünde veya geri yüklendiğinde gösterilen efekti seç"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Window Management"
 msgstr "Pencere Yönetimi"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Show always on top, sticky and workspace actions"
 msgstr "Her zaman üstte, sabitleme ve çalışma alanı eylemlerini göster"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 msgid "Show an action that force-stops the application"
 msgstr "Uygulamayı zorla durduran bir eylem göster"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "App Details"
 msgstr "Uygulama Ayrıntıları"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "Show the link to the application in Software"
 msgstr "Yazılımlar içindeki uygulama bağlantısını göster"
 
@@ -3002,7 +3014,7 @@ msgid "Layouts"
 msgstr "Düzenler"
 
 #: src/prefs/panelModeGroup.js:156 src/prefs/stylesPage.js:819
-#: src/prefs/stylesPage.js:1085
+#: src/prefs/stylesPage.js:1082
 msgid "Styles"
 msgstr "Stiller"
 
@@ -6870,7 +6882,7 @@ msgstr "Stil seti dışa aktarıldı"
 msgid "The style set could not be saved"
 msgstr "Stil seti kaydedilemedi"
 
-#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:992
+#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:1004
 msgid "Style Sets"
 msgstr "Stil setleri"
 
@@ -7017,7 +7029,9 @@ msgstr "Sil"
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
-msgstr "Bu seti çoğalt, bir dosyaya aktar veya özgün biçemlerini ve ayarlarını geri yükle"
+msgstr ""
+"Bu seti çoğalt, bir dosyaya aktar veya özgün biçemlerini ve ayarlarını geri "
+"yükle"
 
 #: src/prefs/stylesPage.js:721
 msgid "Restore Original"
@@ -7120,7 +7134,9 @@ msgstr "Öğeler"
 msgid ""
 "The style each element gets when this set is applied. Parts of the extension "
 "that are off are not listed."
-msgstr "Bu set uygulandığında her öğenin aldığı biçem. Uzantının kapalı bölümleri listelenmez."
+msgstr ""
+"Bu set uygulandığında her öğenin aldığı biçem. Uzantının kapalı bölümleri "
+"listelenmez."
 
 #: src/prefs/stylesPage.js:916
 #, javascript-format
@@ -7129,11 +7145,11 @@ msgid_plural "%d styled"
 msgstr[0] "%d stilli"
 msgstr[1] "%d stilli"
 
-#: src/prefs/stylesPage.js:984 src/prefs/stylesPage.js:1045
+#: src/prefs/stylesPage.js:996 src/prefs/stylesPage.js:1057
 msgid "In use"
 msgstr "Kullanımda"
 
-#: src/prefs/stylesPage.js:993
+#: src/prefs/stylesPage.js:1005
 msgid ""
 "A set is a complete look: its styles, the style of each element and every "
 "setting. Choose single styles for each element on its own settings page."
@@ -7141,60 +7157,46 @@ msgstr ""
 "Küme, eksiksiz bir görünümdür: stilleri, her öğenin stili ve tüm ayarlar. "
 "Tek tek stilleri her öğe için kendi ayarlar sayfasında seçin."
 
-#: src/prefs/stylesPage.js:996
+#: src/prefs/stylesPage.js:1008
 msgid "Import"
 msgstr "İçe Aktar"
 
-#: src/prefs/stylesPage.js:997
+#: src/prefs/stylesPage.js:1009
 msgid "Import Style Set"
 msgstr "Stil Setini İçe Aktar"
 
-#: src/prefs/stylesPage.js:1006
+#: src/prefs/stylesPage.js:1018
 msgid "This file is not a style set"
 msgstr "Bu dosya bir stil seti değil"
 
-#: src/prefs/stylesPage.js:1010
+#: src/prefs/stylesPage.js:1022
 msgid "Style set imported"
 msgstr "Stil seti içe aktarıldı"
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1025
 msgid "New Set"
 msgstr "Yeni Set"
 
-#: src/prefs/stylesPage.js:1014
+#: src/prefs/stylesPage.js:1026
 msgid "New Style Set"
 msgstr "Yeni stil seti"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in, changed"
 msgstr "Yerleşik, değiştirildi"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in"
 msgstr "Yerleşik"
 
-#: src/prefs/stylesPage.js:1052
+#: src/prefs/stylesPage.js:1064
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
 msgstr[0] "%d stil"
 msgstr[1] "%d stil"
 
-#: src/prefs/stylesPage.js:1071
-msgid "Transitions"
-msgstr "Geçişler"
-
-#: src/prefs/stylesPage.js:1074
-msgid "State change duration"
-msgstr "Durum değişimi süresi"
-
-#: src/prefs/stylesPage.js:1075
-msgid ""
-"How long a styled highlight takes to fade between rest, hover, pressed and "
-"the other states"
-msgstr "Biçemli bir vurgunun bekleme, üzerine gelme, basılı ve diğer durumlar arasında geçişinin ne kadar süreceği"
-
-#: src/prefs/stylesPage.js:1099
+#: src/prefs/stylesPage.js:1096
 msgid "Style sets and the styles of each element"
 msgstr "Stil setleri ve her öğenin stilleri"
 
@@ -8218,6 +8220,12 @@ msgstr "Başlat menüsü kategorisi"
 #: src/shared/elementStylePlaces.js:104
 msgid "Spotlight result"
 msgstr "Spotlight sonucu"
+
+#~ msgid "Transitions"
+#~ msgstr "Geçişler"
+
+#~ msgid "State change duration"
+#~ msgstr "Durum değişimi süresi"
 
 #~ msgid "Label Style"
 #~ msgstr "Etiket stili"

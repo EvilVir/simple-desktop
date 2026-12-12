@@ -173,7 +173,7 @@ msgid "Quit"
 msgstr "Sair"
 
 #: src/prefs/applicationActionRows.js:28
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 #: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "Matar processo"
@@ -1649,43 +1649,55 @@ msgid "Choose the animation style for application icon hover"
 msgstr ""
 "Escolha o estilo de animação ao passar o ponteiro sobre ícones de aplicativos"
 
-#: src/prefs/applicationInteractionGroup.js:343
+#: src/prefs/applicationInteractionGroup.js:344
+msgid "Highlight transition duration"
+msgstr "Duração da transição do destaque"
+
+#: src/prefs/applicationInteractionGroup.js:345
+msgid ""
+"How long a styled highlight takes to fade between rest, hover, pressed and "
+"the other states"
+msgstr ""
+"Quanto tempo um destaque com estilo leva para fazer a transição entre "
+"repouso, passar o cursor, pressionado e os outros estados"
+
+#: src/prefs/applicationInteractionGroup.js:353
 msgid "Window Effects"
 msgstr "Efeitos de janela"
 
-#: src/prefs/applicationInteractionGroup.js:350
+#: src/prefs/applicationInteractionGroup.js:360
 msgid "Window Minimize Effect"
 msgstr "Efeito de minimizar janela"
 
-#: src/prefs/applicationInteractionGroup.js:354
+#: src/prefs/applicationInteractionGroup.js:364
 msgid "GNOME Default"
 msgstr "Padrão do GNOME"
 
-#: src/prefs/applicationInteractionGroup.js:358
+#: src/prefs/applicationInteractionGroup.js:368
 msgid "Magic Lamp"
 msgstr "Lâmpada mágica"
 
-#: src/prefs/applicationInteractionGroup.js:364
+#: src/prefs/applicationInteractionGroup.js:374
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr "Escolha o efeito exibido quando uma janela é minimizada ou restaurada"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Window Management"
 msgstr "Gerenciamento de janelas"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:378
 msgid "Show always on top, sticky and workspace actions"
 msgstr "Mostrar ações de sempre na frente, fixar e espaços de trabalho"
 
-#: src/prefs/applicationInteractionGroup.js:369
+#: src/prefs/applicationInteractionGroup.js:379
 msgid "Show an action that force-stops the application"
 msgstr "Mostrar uma ação que força o encerramento do aplicativo"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "App Details"
 msgstr "Detalhes do aplicativo"
 
-#: src/prefs/applicationInteractionGroup.js:370
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "Show the link to the application in Software"
 msgstr "Mostrar o link para o aplicativo em Programas"
 
@@ -3033,7 +3045,7 @@ msgid "Layouts"
 msgstr "Disposições"
 
 #: src/prefs/panelModeGroup.js:156 src/prefs/stylesPage.js:819
-#: src/prefs/stylesPage.js:1085
+#: src/prefs/stylesPage.js:1082
 msgid "Styles"
 msgstr "Estilos"
 
@@ -6930,7 +6942,7 @@ msgstr "Conjunto de estilos exportado"
 msgid "The style set could not be saved"
 msgstr "Não foi possível salvar o conjunto de estilos"
 
-#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:992
+#: src/prefs/stylesPage.js:128 src/prefs/stylesPage.js:1004
 msgid "Style Sets"
 msgstr "Conjuntos de estilos"
 
@@ -7079,7 +7091,9 @@ msgstr "Excluir"
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
-msgstr "Duplicar este conjunto, exportá-lo para um arquivo ou restaurar seus estilos e configurações originais"
+msgstr ""
+"Duplicar este conjunto, exportá-lo para um arquivo ou restaurar seus estilos "
+"e configurações originais"
 
 #: src/prefs/stylesPage.js:721
 msgid "Restore Original"
@@ -7186,7 +7200,9 @@ msgstr "Elementos"
 msgid ""
 "The style each element gets when this set is applied. Parts of the extension "
 "that are off are not listed."
-msgstr "O estilo que cada elemento recebe quando este conjunto é aplicado. As partes desativadas da extensão não são listadas."
+msgstr ""
+"O estilo que cada elemento recebe quando este conjunto é aplicado. As partes "
+"desativadas da extensão não são listadas."
 
 #: src/prefs/stylesPage.js:916
 #, javascript-format
@@ -7195,11 +7211,11 @@ msgid_plural "%d styled"
 msgstr[0] "%d com estilo"
 msgstr[1] "%d com estilo"
 
-#: src/prefs/stylesPage.js:984 src/prefs/stylesPage.js:1045
+#: src/prefs/stylesPage.js:996 src/prefs/stylesPage.js:1057
 msgid "In use"
 msgstr "Em uso"
 
-#: src/prefs/stylesPage.js:993
+#: src/prefs/stylesPage.js:1005
 msgid ""
 "A set is a complete look: its styles, the style of each element and every "
 "setting. Choose single styles for each element on its own settings page."
@@ -7208,60 +7224,46 @@ msgstr ""
 "todas as configurações. Escolha estilos individuais para cada elemento na "
 "sua página de configurações."
 
-#: src/prefs/stylesPage.js:996
+#: src/prefs/stylesPage.js:1008
 msgid "Import"
 msgstr "Importar"
 
-#: src/prefs/stylesPage.js:997
+#: src/prefs/stylesPage.js:1009
 msgid "Import Style Set"
 msgstr "Importar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1006
+#: src/prefs/stylesPage.js:1018
 msgid "This file is not a style set"
 msgstr "Este arquivo não é um conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1010
+#: src/prefs/stylesPage.js:1022
 msgid "Style set imported"
 msgstr "Conjunto de estilos importado"
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1025
 msgid "New Set"
 msgstr "Novo conjunto"
 
-#: src/prefs/stylesPage.js:1014
+#: src/prefs/stylesPage.js:1026
 msgid "New Style Set"
 msgstr "Novo conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in, changed"
 msgstr "Integrado, alterado"
 
-#: src/prefs/stylesPage.js:1031
+#: src/prefs/stylesPage.js:1043
 msgid "Built-in"
 msgstr "Integrado"
 
-#: src/prefs/stylesPage.js:1052
+#: src/prefs/stylesPage.js:1064
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
 msgstr[0] "%d estilo"
 msgstr[1] "%d estilos"
 
-#: src/prefs/stylesPage.js:1071
-msgid "Transitions"
-msgstr "Transições"
-
-#: src/prefs/stylesPage.js:1074
-msgid "State change duration"
-msgstr "Duração da mudança de estado"
-
-#: src/prefs/stylesPage.js:1075
-msgid ""
-"How long a styled highlight takes to fade between rest, hover, pressed and "
-"the other states"
-msgstr "Quanto tempo um destaque com estilo leva para fazer a transição entre repouso, passar o cursor, pressionado e os outros estados"
-
-#: src/prefs/stylesPage.js:1099
+#: src/prefs/stylesPage.js:1096
 msgid "Style sets and the styles of each element"
 msgstr "Conjuntos de estilos e os estilos de cada elemento"
 
@@ -7868,7 +7870,8 @@ msgstr "Destaque dos ícones de aplicativos ao pressionar"
 
 #: src/shared/stylePlaces.js:305
 msgid "GNOME top panel application hover highlight"
-msgstr "Destaque ao passar o cursor sobre aplicativos no painel superior do GNOME"
+msgstr ""
+"Destaque ao passar o cursor sobre aplicativos no painel superior do GNOME"
 
 #: src/shared/stylePlaces.js:306
 msgid "GNOME top panel application pressed highlight"
@@ -8285,6 +8288,12 @@ msgstr "Categoria do menu Iniciar"
 #: src/shared/elementStylePlaces.js:104
 msgid "Spotlight result"
 msgstr "Resultado do Spotlight"
+
+#~ msgid "Transitions"
+#~ msgstr "Transições"
+
+#~ msgid "State change duration"
+#~ msgstr "Duração da mudança de estado"
 
 #~ msgid "Label Style"
 #~ msgstr "Estilo dos rótulos"

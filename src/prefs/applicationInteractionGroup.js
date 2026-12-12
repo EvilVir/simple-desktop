@@ -339,6 +339,16 @@ export function addApplicationInteractionGroup({
     hoverAnimationTypeRow.tooltip_text = _('Choose the animation style for application icon hover');
     addIcon(hoverAnimationTypeRow, 'starred-symbolic');
     const setAnimationRowsVisible = addHoverAnimationRows(animationGroup, settings, connectSettings);
+    const transitionRow = addSliderRow(animationGroup, settings, {
+        key: 'highlight-transition-duration',
+        title: _('Highlight transition duration'),
+        subtitle: _('How long a styled highlight takes to fade between rest, hover, pressed and the other states'),
+        lower: 0,
+        upper: 1000,
+        step: 10,
+        unit: 'ms',
+    }, connectSettings);
+    addIcon(transitionRow, 'starred-symbolic');
     if (!settings.isDefaultPanelWindows) {
         const effectsGroup = addCardGroup(animationsPage, {title: _('Window Effects')});
         groups.push(effectsGroup.group);
