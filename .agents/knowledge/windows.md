@@ -9,5 +9,7 @@
 - `src/taskbar/taskbarController.js:_syncButtonState` reuses scoped window sets within one refresh or insertion pass. Keep the map local so workspace and focus changes see fresh results.
 - `src/taskbar/taskbarAppFolderModel.js:enable` migrates legacy folder hover settings before subscribing to folder changes.
 - `src/popupMenuUtils.js:extentsRect` provides transformed bounds for preview controls and their volume popover.
+- `src/taskbar/taskbarCloneHighlight.js:TaskbarCloneHighlight._syncCopyStyle` fades the copies of a magnified or folder popup highlight with its own timeline. St restarts a transition on every new style, and the zoom changes the copy's corner radius each frame.
+- `src/taskbar/taskbarController.js:onMenuOpenStateChanged` leaves the hover animation running for folder popup members. `src/taskbar/taskbarAppFolderPopupController.js:open` holds the folder icon's popup lock while a member's menu is open, so the popup stays under the menu.
 
 Last verified: 2026-12-12

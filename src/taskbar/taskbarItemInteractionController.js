@@ -632,7 +632,7 @@ export class TaskbarItemInteractionController {
         const menuManager = new PopupMenu.PopupMenuManager(button);
 
         menu.connect('open-state-changed', (_popup, isOpen) => {
-            this._onMenuOpenStateChanged(isOpen);
+            this._onMenuOpenStateChanged(isOpen, item);
             if (isOpen) {
                 item.add_style_pseudo_class('hover');
             } else if (!item.hover &&

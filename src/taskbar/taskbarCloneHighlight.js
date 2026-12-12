@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
@@ -14,8 +15,60 @@ const GRADIENT_DIRECTIONS = new Map([
     [St.GradientType.RADIAL, 'radial'],
 ]);
 
-function cssColor(color) {
-    return `rgba(${color.red}, ${color.green}, ${color.blue}, ${(color.alpha / 255).toFixed(3)})`;
+// St eases the transitions of a theme node the same way.
+const FADE_MODE = Clutter.AnimationMode.EASE_IN_OUT_QUAD;
+
+const channels = color => [color.red, color.green, color.blue, color.alpha];
+
+function cssColor([red, green, blue, alpha]) {
+    return `rgba(${Math.round(red)}, ${Math.round(green)}, ${Math.round(blue)}, ${(alpha / 255).toFixed(3)})`;
+}
+
+// The paint of a layer: its background, gradient and border. Lengths are
+// in stylesheet pixels.
+function nodeLook(node, themeScale) {
+    const [gradient, start, end] = node.get_background_gradient();
+    return {
+        background: channels(node.get_background_color()),
+        gradient: GRADIENT_DIRECTIONS.get(gradient) ?? null,
+        start: channels(start),
+        end: channels(end),
+        border: node.get_border_width(St.Side.TOP) / themeScale,
+        borderColor: channels(node.get_border_color(St.Side.TOP)),
+    };
+}
+
+function lookCss(look) {
+    let style = `background-color: ${cssColor(look.background)}; `;
+    if (look.gradient) {
+        style += `background-gradient-direction: ${look.gradient}; ` +
+            `background-gradient-start: ${cssColor(look.start)}; ` +
+            `background-gradient-end: ${cssColor(look.end)}; `;
+    }
+    if (look.border > 0)
+        style += `border: ${look.border}px solid ${cssColor(look.borderColor)}; `;
+    return style;
+}
+
+// The look part way from one look to another. A look without a gradient
+// fades its background into the stops, and one without a border its
+// transparent border color into the other.
+function mixLooks(from, to, progress) {
+    const mix = (a, b) => a.map((value, index) => value + (b[index] - value) * progress);
+    const stops = look => look.gradient ? [look.start, look.end] : [look.background, look.background];
+    const borderColor = look => look.border > 0 ? look.borderColor : [...look.borderColor.slice(0, 3), 0];
+    const [fromStart, fromEnd] = stops(from);
+    const [toStart, toEnd] = stops(to);
+    return {
+        background: mix(from.background, to.background),
+        gradient: to.gradient ?? from.gradient,
+        start: mix(fromStart, toStart),
+        end: mix(fromEnd, toEnd),
+        border: from.border > 0 && to.border > 0
+            ? from.border + (to.border - from.border) * progress
+            : Math.max(from.border, to.border),
+        borderColor: mix(borderColor(from), borderColor(to)),
+    };
 }
 
 // A clone that shows an item enlarged scales the border of its highlight with
@@ -29,7 +82,6 @@ export class TaskbarCloneHighlight {
         this._container = container;
         this._source = source;
         this._laterId = 0;
-        this._fadeEndId = 0;
         this._copies = [];
         for (const layer of layers) {
             if (!layer || !source.contains(layer))
@@ -56,7 +108,10 @@ export class TaskbarCloneHighlight {
                 );
             }
             const unlinkGradient = mirrorSurfaceGradient(layer, copy);
-            this._copies.push({layer, chain, copy, look: null, radius: null, fadeEnd: 0, startStyle: null, unlinkGradient});
+            this._copies.push({
+                layer, chain, copy, unlinkGradient,
+                target: null, targetCss: null, shown: null, style: null, fade: null, start: null,
+            });
         }
         if (!this._copies.length)
             return;
@@ -78,15 +133,13 @@ export class TaskbarCloneHighlight {
     }
 
     destroy() {
-        if (this._fadeEndId) {
-            GLib.Source.remove(this._fadeEndId);
-            this._fadeEndId = 0;
-        }
         if (this._laterId) {
             global.compositor.get_laters().remove(this._laterId);
             this._laterId = 0;
         }
-        for (const {layer, chain, copy, unlinkGradient} of this._copies) {
+        for (const entry of this._copies) {
+            const {layer, chain, copy, unlinkGradient} = entry;
+            this._stopFade(entry);
             unlinkGradient();
             layer.disconnectObject(this);
             for (const actor of chain)
@@ -118,7 +171,10 @@ export class TaskbarCloneHighlight {
             if (fade <= 0 || now - layer._highlightStyleTime > fade * 1000)
                 continue;
 
-            entry.startStyle = this._nodeStyle(previous, themeScale, 0);
+            entry.start = {
+                look: nodeLook(previous, themeScale),
+                elapsed: (now - layer._highlightStyleTime) / 1000,
+            };
         }
     }
 
@@ -178,46 +234,62 @@ export class TaskbarCloneHighlight {
         }
     }
 
-    // A new style starts the fade over from the look it names, so while
-    // the copy fades into a new look its corners keep their radius, which
-    // the zoom changes on every frame, and follow once the fade is done.
+    // A new style of the layer restarts a transition of St from the look it
+    // names, and the zoom changes the corner radius of the copy on every
+    // frame, so the copy fades between the looks of its layer by itself,
+    // with the radius of the moment.
     _syncCopyStyle(entry, node, zoom, themeScale) {
-        const {copy} = entry;
-        const fade = node.get_transition_duration();
-        const look = this._nodeStyle(node, themeScale, fade);
+        const target = nodeLook(node, themeScale);
+        const targetCss = lookCss(target);
+        if (targetCss !== entry.targetCss) {
+            const start = entry.start;
+            entry.start = null;
+            this._startFade(entry, start?.look ?? entry.shown, node.get_transition_duration(), start?.elapsed ?? 0);
+            entry.target = target;
+            entry.targetCss = targetCss;
+        }
+        const look = entry.fade
+            ? mixLooks(entry.fade.from, entry.target, entry.fade.timeline.get_progress())
+            : entry.target;
+        entry.shown = look;
         const radius = Math.round(node.get_border_radius(St.Corner.TOPLEFT) / themeScale * zoom);
-        const now = GLib.get_monotonic_time();
-        // A shown copy restyles at once, so the look it starts from gives
-        // the next look something to fade from.
-        let fromLook = entry.look;
-        if (entry.startStyle) {
-            copy.set_style(`${entry.startStyle}border-radius: ${radius}px;`);
-            fromLook = entry.startStyle;
-            entry.startStyle = null;
-        }
-        if (look !== entry.look) {
-            entry.look = look;
-            // Only a change from a shown look fades.
-            entry.fadeEnd = fromLook ? now + fade * 1000 : 0;
-        } else if (radius === entry.radius) {
+        const style = `${entry.fade ? lookCss(look) : entry.targetCss}border-radius: ${radius}px;`;
+        if (style === entry.style)
             return;
-        } else if (now < entry.fadeEnd) {
-            this._queueSyncAfter(entry.fadeEnd - now);
-            return;
-        }
-        entry.radius = radius;
-        copy.set_style(`${look}border-radius: ${radius}px;`);
+
+        entry.style = style;
+        entry.copy.set_style(style);
     }
 
-    _queueSyncAfter(microseconds) {
-        if (this._fadeEndId)
+    // Only a change from a shown look fades, for as long as the layer does,
+    // continuing a fade the layer began before the copy was made.
+    _startFade(entry, from, duration, elapsed) {
+        this._stopFade(entry);
+        if (!from || duration <= 0 || elapsed >= duration || !St.Settings.get().enable_animations)
             return;
 
-        this._fadeEndId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.ceil(microseconds / 1000), () => {
-            this._fadeEndId = 0;
-            this._queueSync();
-            return GLib.SOURCE_REMOVE;
-        });
+        const timeline = new Clutter.Timeline({actor: entry.copy, duration, progress_mode: FADE_MODE});
+        entry.fade = {from, timeline};
+        timeline.connectObject(
+            'new-frame', () => this._sync(),
+            'completed', () => {
+                this._stopFade(entry);
+                this._sync();
+            },
+            this
+        );
+        timeline.start();
+        if (elapsed > 0)
+            timeline.advance(elapsed);
+    }
+
+    _stopFade(entry) {
+        if (!entry.fade)
+            return;
+
+        entry.fade.timeline.disconnectObject(this);
+        entry.fade.timeline.stop();
+        entry.fade = null;
     }
 
     // The rect of the layer in the container, where the clone paints it. A
@@ -244,26 +316,5 @@ export class TaskbarCloneHighlight {
             width: Math.max(corners[0].x, corners[1].x) - x,
             height: Math.max(corners[0].y, corners[1].y) - y,
         };
-    }
-
-    // The computed look of the layer, which the copy cannot get from the
-    // stylesheet outside the item. Lengths are in stylesheet pixels.
-    // The look of a theme node without its corner radius.
-    _nodeStyle(node, themeScale, fade) {
-        const [gradient, start, end] = node.get_background_gradient();
-        const direction = GRADIENT_DIRECTIONS.get(gradient);
-        let style = `background-color: ${cssColor(node.get_background_color())}; `;
-        if (direction) {
-            style += `background-gradient-direction: ${direction}; ` +
-                `background-gradient-start: ${cssColor(start)}; ` +
-                `background-gradient-end: ${cssColor(end)}; `;
-        }
-        const border = node.get_border_width(St.Side.TOP) / themeScale;
-        if (border > 0)
-            style += `border: ${border}px solid ${cssColor(node.get_border_color(St.Side.TOP))}; `;
-        // A layer that fades between its looks has the copy fade with it.
-        if (fade > 0)
-            style += `transition-duration: ${fade}ms; `;
-        return style;
     }
 }

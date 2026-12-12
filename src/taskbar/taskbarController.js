@@ -328,8 +328,10 @@ export class TaskbarController {
                 onAppClicked: (item, app, action) =>
                     this._onAppClicked(item, app, action),
                 onWindowClicked: window => this._onWindowClicked(window),
-                onMenuOpenStateChanged: isOpen => {
-                    if (isOpen)
+                // The menu of a folder popup member keeps the folder icon as
+                // it is, since the popup and the menu are placed against it.
+                onMenuOpenStateChanged: (isOpen, item) => {
+                    if (isOpen && !item._taskbarAppFolderId)
                         this._iconHoverAnimationController.dropAnimations();
                 },
                 openNewWindow: app => this._openNewWindow(app),

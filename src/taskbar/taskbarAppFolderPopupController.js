@@ -212,10 +212,12 @@ export class TaskbarAppFolderPopupController {
         this._connectOpenSignals(surface);
         this._taskbarController.setHoverAnimationPopupLock(
             item,
-            // The preview of a member opens beyond the popup; the folder icon
-            // keeps its animation while the pointer is in it.
+            // The preview and the menu of a member open beyond the popup; the
+            // folder icon keeps its animation while the pointer is in the
+            // preview and while the menu is open.
             (x, y) => this.isPointerInPopupRegion(x, y) ||
-                this._getPreviewController().isPointerInMemberPreview(),
+                this._getPreviewController().isPointerInMemberPreview() ||
+                surface.members.some(({item: member}) => member._taskbarButton._taskbarMenu?.isOpen),
             surface.wrapper
         );
         this._taskbarController.syncAttention();
