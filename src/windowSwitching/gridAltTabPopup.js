@@ -19,10 +19,12 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
-import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
 import {
     cssRgba,
+    needsGradientPaint,
     resolveSurface,
     SURFACE_KEYS,
     surfaceCss,
@@ -58,15 +60,20 @@ const LIST_BORDER_WIDTH = 1;
 // The highlight of the selected window from its own style. Null keeps the
 // stylesheet look. A border of the style is drawn inside the card, so the
 // card keeps its size.
-function selectedCardStyle(settings, light) {
+function selectedCardLook(settings, light) {
     const surface = resolveSurface(settings, SURFACE_KEYS.gridAltTabHighlight, {fallback: null, light});
     if (!surface)
         return null;
 
+    const painted = needsGradientPaint(surface);
     const border = surface.border && surface.borderWidth > 0
-        ? `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `
+        ? (painted ? 'border-color: transparent; '
+            : `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `)
         : '';
-    return surfaceCss({...surface, border: null}) + border;
+    return {
+        style: surfaceCss({...surface, border: null}, {painted}) + border,
+        surface: {...surface, insetBorder: surface.border},
+    };
 }
 
 function getWindowAspect(window) {
@@ -356,7 +363,7 @@ class GridAltTabCard extends St.Button {
 
     syncStyle(settings, textStyle, selectedStyle, iconColors) {
         const selected = this.has_style_pseudo_class('selected');
-        const fallback = selected ? selectedStyle : '';
+        const fallback = selected ? selectedStyle : null;
         const surface = thumbnailSurface(settings, ALT_TAB_ITEM_PLACES, this.window, {
             pressed: this.pointerPressed,
             highlighted: selected || this.hover,
@@ -365,7 +372,7 @@ class GridAltTabCard extends St.Button {
                 return app ? iconColors.getColor(app) : null;
             },
         });
-        const cardStyle = surface ? thumbnailSurfaceCss(surface, fallback) : fallback;
+        const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
         this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + textStyle + cardStyle || null);
         this._title.set_style(surface ? surfaceTextCss(surface) || null : null);
     }
@@ -452,13 +459,8 @@ const GridAltTabList = GObject.registerClass({
             width,
             height,
         });
-        if (popupStyle.style)
-            this.set_style(popupStyle.style);
-        this.popupBlur = getPopupBlur() ? null : popupStyle.blur;
-        // The cards carry the text color and font of the style themselves,
-        // since the stylesheet gives them a color of their own.
-        this._cardTextStyle = surface ? surfaceTextCss(surface) : '';
-        this._selectedCardStyle = selectedCardStyle(settings, light) ?? '';
+        this._syncPopupStyle(settings, light);
+        this._selectedCardStyle = selectedCardLook(settings, light);
         this._settings = settings;
         this._iconColors = new IconDominantColorCache();
 
@@ -537,7 +539,31 @@ const GridAltTabList = GObject.registerClass({
             for (const card of this.cards)
                 this._syncCardStyle(card);
         }, this);
+        const styleKeys = withThemedSiblings([
+            ...Object.values(SURFACE_KEYS.gridAltTabHighlight),
+            ...GLOBAL_POPUP_STYLE_KEYS,
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.gridAltTab),
+        ]);
+        for (const key of styleKeys) {
+            settings.connectObject(`changed::${key}`, () => {
+                this._syncPopupStyle(settings, light);
+                this._selectedCardStyle = selectedCardLook(settings, light);
+                for (const card of this.cards)
+                    this._syncCardStyle(card);
+            }, this);
+        }
         this._layoutCards();
+    }
+
+    _syncPopupStyle(settings, light) {
+        const {style, blur, surface} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
+            actor: this,
+            important: blurMyShellStylesPopups(),
+        });
+        this.set_style(style);
+        this.popupBlur = getPopupBlur() ? null : blur;
+        // The card stylesheet sets its own text color.
+        this._cardTextStyle = surface ? surfaceTextCss(surface) : '';
     }
 
     _syncCardStyle(card) {

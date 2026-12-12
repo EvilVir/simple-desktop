@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {highlightCss} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -370,7 +371,7 @@ class PanelButtonHighlightLayer extends St.Widget {
                 // style while the menu is open.
                 openState: 'pressed',
             });
-            setHighlightLayerStyle(glass, radiusStyle + highlight.style + borderOverride + fadeStyle, highlight.opaque);
+            setHighlightLayerStyle(glass, radiusStyle + highlightCss(glass, highlight) + borderOverride + fadeStyle, highlight.opaque);
             const showGlass = showLegacy && (!elementFade || hoverShown || focusShown);
             setHighlightLayerOpacity(glass, showGlass
                 ? highlightLayerOpacity(settings, key, custom || highlight.exact) : 0, fade);
@@ -384,8 +385,8 @@ class PanelButtonHighlightLayer extends St.Widget {
         const focus = customClassicHighlight(settings, 'focus', null, {
             strength: classicFocusStrength(settings), theme, open: true, openState: 'pressed',
         });
-        setHighlightLayerStyle(classicHover, radiusStyle + hover.style + borderOverride + fadeStyle, hover.opaque);
-        setHighlightLayerStyle(classicFocus, radiusStyle + focus.style + borderOverride + fadeStyle, focus.opaque);
+        setHighlightLayerStyle(classicHover, radiusStyle + highlightCss(classicHover, hover) + borderOverride + fadeStyle, hover.opaque);
+        setHighlightLayerStyle(classicFocus, radiusStyle + highlightCss(classicFocus, focus) + borderOverride + fadeStyle, focus.opaque);
         setHighlightLayerOpacity(classicHover, showLegacy && hoverShown
             ? highlightLayerOpacity(settings, hoverKey, custom || hover.exact)
             : 0, fade);

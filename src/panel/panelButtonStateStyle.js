@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
 import {panelButtonsFollowAppHighlightKey} from '../shared/panelModeSettings.js';
-import {cssRgba, surfaceCss} from '../shared/surfaceStyle.js';
+import {cssRgba} from '../shared/surfaceStyle.js';
 import {setHighlightLayerStyle} from '../shared/classicHighlightSettings.js';
 import {setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
@@ -36,7 +37,9 @@ export function panelButtonFadeStyle(fade) {
 // cannot resize a button or alter the opacity of an inherited background.
 export function syncButtonStateLayer(layer, blur, surface, radiusStyle, {fade, scale = 1}) {
     if (surface?.custom || surface?.border) {
-        const fill = surface.custom ? surfaceCss({...surface, border: null, text: null}) : '';
+        if (!surface.custom)
+            syncSurfaceGradient(layer, null);
+        const fill = surface.custom ? paintSurfaceCss(layer, {...surface, border: null, text: null}) : '';
         const border = surface.border
             ? `border: ${surface.borderWidth * scale}px solid ${cssRgba(surface.border)}; `
             : '';

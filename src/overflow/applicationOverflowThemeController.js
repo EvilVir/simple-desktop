@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {getPopupBlur} from '../integration/blurMyShellRuntime.js';
@@ -46,6 +47,7 @@ export class ApplicationOverflowThemeController {
         const radiusDeclaration = radiusMatch ? radiusMatch[1] : '';
         if (windowsXpThemeEnabled && this._getStyle() === 'taskbar') {
             this._menu.actor.add_style_class_name(XP_MENU_CLASS);
+            syncSurfaceGradient(this._menu.box, null);
             this._menu.box.set_style(null);
             this._blur.sync(null);
             return;
@@ -53,7 +55,7 @@ export class ApplicationOverflowThemeController {
 
         // The overflow has no style of its own to override the global one.
         const popupBlurEnabled = Boolean(getPopupBlur());
-        const popupStyle = resolvePopupStyle(this._settings, null, light, {important: true});
+        const popupStyle = resolvePopupStyle(this._settings, null, light, {actor: this._menu.box, important: true});
         this._blur.sync(popupBlurEnabled ? null : popupStyle.blur);
         if (popupStyle.style) {
             this._menu.box.set_style(popupStyle.style + radiusDeclaration);

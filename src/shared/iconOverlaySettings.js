@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {directionAngle} from './gradientAngle.js';
+
 export const PROGRESS_BAR_SETTINGS = Object.freeze({
     followIndicatorColors: 'progress-bar-follow-indicator-colors',
     color: 'progress-bar-color',
@@ -18,7 +20,8 @@ export const NOTIFICATION_BADGE_SETTINGS = Object.freeze({
     color: 'notification-badge-color',
     gradientEnabled: 'notification-badge-gradient-enabled',
     gradientColor: 'notification-badge-gradient-color',
-    gradientDirection: 'notification-badge-gradient-direction',
+    gradientAngle: 'notification-badge-gradient-angle',
+    gradientMidpoint: 'notification-badge-gradient-midpoint',
     transparency: 'notification-badge-transparency',
     blurEnabled: 'notification-badge-blur-enabled',
     blurRadius: 'notification-badge-blur-radius',
@@ -45,3 +48,21 @@ export const NOTIFICATION_BADGE_POSITION = Object.freeze({
     BOTTOM_LEFT: 'bottom-left',
     BOTTOM_CENTER: 'bottom-center',
 });
+
+// Consume the old setting once so a later reset of Angle keeps its new default.
+export function migrateNotificationBadgeGradient(settings) {
+    for (const prefix of ['', 'default-panel-window-']) {
+        const oldKey = `${prefix}notification-badge-gradient-direction`;
+        const key = prefix + NOTIFICATION_BADGE_SETTINGS.gradientAngle;
+        const direction = settings.get_user_value(oldKey);
+        if (!direction)
+            continue;
+
+        if (!direction.equal(settings.get_default_value(oldKey)) &&
+            !settings.get_user_value(key) &&
+            !settings.set_int(key, directionAngle(direction.unpack())))
+            continue;
+
+        settings.reset(oldKey);
+    }
+}

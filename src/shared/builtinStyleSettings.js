@@ -56,6 +56,8 @@ export const GLASS_SETTINGS = Object.freeze({
     'match-icon-color': "true",
     'middle-click-action': "'kill-process'",
     'notification-badge-custom-font-enabled': "true",
+    'notification-badge-gradient-angle': "180",
+    'notification-badge-gradient-midpoint': "50",
     'notification-badge-gradient-color': "'rgb(122,0,16)'",
     'notification-badge-gradient-enabled': "true",
     'notification-badge-size': "150",

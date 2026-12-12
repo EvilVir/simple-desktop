@@ -9,7 +9,7 @@ import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
-import {gradientAxis} from './gradientAngle.js';
+import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 
 // The places that take a style, and the setting keys each one draws with.
 // The keys are not stored: their values come from the style the place uses
@@ -232,6 +232,12 @@ export const PLACE_DEFAULT = Object.freeze({
 
 // A place with a fallback takes the style of that place while it uses none.
 function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME, fallback = null} = {}) {
+    entries = entries.flatMap(entry => {
+        const [key, field] = entry;
+        return field === 'direction'
+            ? [entry, ...['angle', 'midpoint'].map(field => [gradientGeometryKey(key, field), field])]
+            : [entry];
+    });
     return Object.freeze({id, title, entries, inherits, fallback});
 }
 

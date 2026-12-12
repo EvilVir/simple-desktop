@@ -12,6 +12,9 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {readGradient} from '../shared/gradientAngle.js';
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
+import {parseColor} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 
@@ -28,6 +31,8 @@ export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-gradient-enabled',
     'app-folder-icon-gradient-color',
     'app-folder-icon-gradient-direction',
+    'app-folder-icon-gradient-angle',
+    'app-folder-icon-gradient-midpoint',
     'app-folder-icon-border-color',
     'app-folder-icon-border-transparency',
     'app-folder-icon-border-width',
@@ -594,7 +599,13 @@ export function appFolderIconAppearance(settings, light) {
     );
     const gradientColor = settings.get_string(key('app-folder-icon-gradient-color'));
     const [gradientParsed] = Cogl.Color.from_string(gradientColor);
+    const gradientEnabled = settings.get_boolean(key('app-folder-icon-gradient-enabled')) && gradientParsed;
+    const directionKey = key('app-folder-icon-gradient-direction');
+    const end = gradientEnabled ? rgba(gradientColor, transparency) : null;
     return {
+        gradient: gradientEnabled ? {
+            start: parseColor(start), end: parseColor(end), gradient: readGradient(settings, directionKey),
+        } : null,
         style: settings.get_string('app-folder-icon-style'),
         padding: settings.get_int('app-folder-icon-padding') / 100,
         cutout: settings.get_boolean('app-folder-icon-cutout'),
@@ -602,12 +613,8 @@ export function appFolderIconAppearance(settings, light) {
         inactiveStyle: settings.get_string('app-folder-icon-inactive-style'),
         inactiveOpacity: settings.get_int('app-folder-icon-inactive-opacity') / 100,
         reorder: settings.get_boolean('app-folder-icon-reorder'),
-        backgroundStyle: settings.get_boolean(key('app-folder-icon-gradient-enabled')) && gradientParsed
-            ? gradientBackgroundStyle(
-                settings.get_string(key('app-folder-icon-gradient-direction')),
-                start,
-                rgba(gradientColor, transparency)
-            ).trimEnd()
+        backgroundStyle: gradientEnabled
+            ? gradientBackgroundStyle(settings.get_string(directionKey), start, end).trimEnd()
             : `background-color: ${start};`,
         border: rgba(
             settings.get_string(key('app-folder-icon-border-color')),
@@ -1115,11 +1122,13 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     }
 
     _syncStyle() {
-        const {backgroundStyle, border, borderWidth} = this._appearance;
+        const {backgroundStyle, border, borderWidth, gradient} = this._appearance;
+        const fill = syncSurfaceGradient(this, gradient)
+            ? 'background-color: transparent; background-gradient-direction: none;' : backgroundStyle;
         const size = this._styleSize || this._iconSize;
         this.set_style(
             `border-radius: ${Math.round(size * RADIUS_RATIO)}px;` +
-            ` ${backgroundStyle}` +
+            ` ${fill}` +
             ` border: ${borderWidth}px solid ${border};`
         );
     }

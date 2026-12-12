@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {gradientGeometryKey} from './gradientAngle.js';
 import {HIGHLIGHT_STYLE_SCOPES, highlightScopeBlocks} from './highlightStyleScopes.js';
 import {POPUP_STYLE_SCOPES} from './popupStyleSettings.js';
 
@@ -130,6 +131,7 @@ const SIBLING_BLOCKS = Object.freeze([
     WINDOW_PREVIEW_HIGHLIGHT_BLOCK,
     WINDOW_PREVIEW_HIGHLIGHT_BORDER_BLOCK,
     FOLDER_ICON_BLOCK,
+    {keys: ['grid-alt-tab-highlight-gradient-direction']},
     panelColorBlock(''),
     panelColorBlock('dock-'),
 ].map(({keys, triggers = []}) => Object.freeze({keys, triggers})));
@@ -138,6 +140,13 @@ const DARK_TO_LIGHT = new Map([
     ...EXISTING_PAIRS,
     ...SIBLING_BLOCKS.flatMap(block => block.keys.map(key => [key, `${key}-light`])),
 ]);
+for (const [dark, light] of [...DARK_TO_LIGHT]) {
+    if (!dark.endsWith('gradient-direction'))
+        continue;
+
+    for (const field of ['angle', 'midpoint'])
+        DARK_TO_LIGHT.set(gradientGeometryKey(dark, field), gradientGeometryKey(light, field));
+}
 
 const LIGHT_TO_DARK = new Map([...DARK_TO_LIGHT].map(([dark, light]) => [light, dark]));
 
@@ -195,8 +204,12 @@ export function themedSectionKeys(dock) {
 
 // The keys with the keys of both themes, for lists of change signals.
 export function withThemedSiblings(keys) {
-    return [...new Set(keys.flatMap(key =>
-        [key, themedKey(key, false), themedKey(key, true)]))];
+    return [...new Set(keys.flatMap(key => {
+        const siblings = [key, themedKey(key, false), themedKey(key, true)];
+        return /-gradient-direction(?:-light)?$/.test(key)
+            ? siblings.flatMap(key => [key, gradientGeometryKey(key, 'angle'), gradientGeometryKey(key, 'midpoint')])
+            : siblings;
+    }))];
 }
 
 // The light values a block takes over from its dark values: all of them,

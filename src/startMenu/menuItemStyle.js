@@ -6,8 +6,8 @@ import St from 'gi://St';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {thumbnailSurfaceCss} from '../windowSwitching/windowThumbnailStyle.js';
 
-export function itemSurfaceCss(surface) {
-    return thumbnailSurfaceCss(surface) + surfaceTextCss(surface);
+export function itemSurfaceCss(actor, surface) {
+    return thumbnailSurfaceCss(actor, surface) + (surface ? surfaceTextCss(surface) : '');
 }
 
 export function pointerState(actor, pressed) {

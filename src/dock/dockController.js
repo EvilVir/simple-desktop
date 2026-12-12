@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -310,6 +311,7 @@ export class DockController {
         );
         syncPanelBlurCornerRadius(this._actor, cornerRadius);
         if (blurActive) {
+            syncSurfaceGradient(this._actor, null);
             syncPanelTouchedClass(this._actor, dynamicTransparencyStyle(this._settings,
                 this._settings.get_boolean('transparency-on-unmaximized'), this._monitor,
                 () => this.getGeometry()).touched);

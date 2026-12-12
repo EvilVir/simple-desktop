@@ -4,6 +4,7 @@
 import {
     SURFACE_KEYS,
     cssRgba,
+    needsGradientPaint,
     parseColor as parseCssColor,
     resolveSurface,
     settingsOpacity,
@@ -345,12 +346,14 @@ function stockLook(style) {
 // drawn with its width.
 function customClassicStyle(surface, state, strength, renderScale) {
     const scale = CLASSIC_STATE_SCALE[state] * strength / 100;
-    const style = surfaceCss({...surface, border: null}, {scale});
+    const style = surfaceCss({...surface, border: null}, {scale, painted: needsGradientPaint(surface)});
     const width = surface.borderWidth * renderScale;
     return {
         style: surface.border
             ? `${style}border: ${width}px solid ${cssRgba(withAlpha(surface.border, scale))};`
             : style,
+        surface,
+        scale,
         opaque: customHighlightOpaque(surface, scale),
     };
 }
@@ -407,10 +410,6 @@ function classicLook(settings, state, tint, {
     return stockLook(`background-color: ${rgba(highlight.color, level)};` + borderStyle);
 }
 
-export function customClassicHighlightStyle(settings, state, tint = null, options = {}) {
-    return customClassicHighlight(settings, state, tint, options).style;
-}
-
 function glassStyle(highlight, [start, end, border], gain, borderOverride) {
     const {color, opacity} = highlight;
     return `background-gradient-start: ${rgba(color, opacity * start * gain)}; ` +
@@ -452,7 +451,9 @@ function customGlassStyle(surface, state, strength, panelButton, renderScale) {
         style: surfaceCss({
             ...surface,
             border: surface.border ?? withAlpha(surface.start, GLASS_BORDER_LEVEL),
-        }, {scale}) + width,
+        }, {scale, painted: needsGradientPaint(surface)}) + width,
+        surface,
+        scale,
         opaque: customHighlightOpaque(surface, scale),
     };
 }
@@ -509,10 +510,6 @@ function glassLook(
     return stockLook(border ? `border-color: ${border}; ${width}` : '');
 }
 
-export function customGlassHighlightStyle(settings, options, tint = null) {
-    return customGlassHighlight(settings, options, tint).style;
-}
-
 export const PREVIEW_HIGHLIGHT_SETTING_KEYS = Object.freeze(
     Object.values(SURFACE_KEYS.previewHighlight)
 );
@@ -527,7 +524,7 @@ const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
 // The highlight of a hovered or keyboard-focused window preview, drawn like a
 // popup background: the preview color, or else the fill of the custom
 // application icon highlight color. Null keeps the stylesheet look.
-export function previewHighlightStyle(settings, state, light = false) {
+export function previewHighlightLook(settings, state, light = false) {
     const own = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light});
     const surface = own ?? customHighlightSurface(settings, light);
     if (!surface)
@@ -536,10 +533,15 @@ export function previewHighlightStyle(settings, state, light = false) {
     const scale = PREVIEW_HIGHLIGHT_SCALE[state];
     // The preview item has no border width of its own, so its custom border
     // is drawn inside it and the window thumbnail does not move.
-    const border = own?.border
+    const painted = needsGradientPaint(surface);
+    const border = own?.border && !painted
         ? `box-shadow: inset 0 0 0 ${own.borderWidth}px ${cssRgba(withAlpha(own.border, scale))}; `
         : '';
-    return surfaceCss({...surface, border: null}, {scale}) + border;
+    return {
+        style: surfaceCss({...surface, border: null}, {scale, painted}) + border,
+        surface: {...surface, insetBorder: own?.border},
+        scale,
+    };
 }
 
 // The keys the highlight of a window preview is drawn from.

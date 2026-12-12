@@ -5,9 +5,18 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
+
 import {MENU_ITEM_STYLE_KEYS, MENU_ITEM_STYLE_SCOPES} from '../shared/menuItemStyleScopes.js';
 import {plainStyleCss, plainStyleSurface, plainTextCss} from '../shared/plainStyle.js';
-import {cssRgba} from '../shared/surfaceStyle.js';
+import {cssRgba, needsGradientPaint} from '../shared/surfaceStyle.js';
+
+const GRADIENT_ANGLE = '-simple-taskbar-gradient-angle';
+const GRADIENT_MIDPOINT = '-simple-taskbar-gradient-midpoint';
+const GRADIENT_START = '-simple-taskbar-gradient-start';
+const GRADIENT_END = '-simple-taskbar-gradient-end';
 
 const HIGHLIGHT_STATES = [':hover', ':focus', ':active', ':checked'];
 
@@ -136,6 +145,8 @@ function ruleCss(selectors, css) {
 
 export function shellMenuItemCss(settings) {
     let css = '';
+    const customGradients = RULES.some(rule => !rule.slider &&
+        needsGradientPaint(plainStyleSurface(settings, MENU_ITEM_STYLE_SCOPES[rule.placeId])));
     for (const rule of RULES) {
         const surface = plainStyleSurface(settings, MENU_ITEM_STYLE_SCOPES[rule.placeId]);
         if (!surface)
@@ -145,10 +156,21 @@ export function shellMenuItemCss(settings) {
             css += ruleCss([SLIDER], sliderCss(surface, rule.slider));
             continue;
         }
-        css += ruleCss(rule.selectors, plainStyleCss(surface));
+        const painted = needsGradientPaint(surface);
+        let style = plainStyleCss(surface, {painted});
+        // Let St choose the winning gradient along with the rest of the state.
+        if (painted) {
+            const {angle, midpoint} = surface.gradient;
+            style += `${GRADIENT_ANGLE}: ${angle}px; ${GRADIENT_MIDPOINT}: ${midpoint}px; ` +
+                `${GRADIENT_START}: ${cssRgba(surface.start)}; ${GRADIENT_END}: ${cssRgba(surface.end)}; `;
+        } else if (customGradients && surface.custom) {
+            style += `${GRADIENT_ANGLE}: -1px; `;
+        }
+        css += ruleCss(rule.selectors, style);
         css += ruleCss(rule.text, plainTextCss(surface));
         if (rule.clear && surface.custom)
-            css += ruleCss(rule.clear, 'background-gradient-direction: none; background-color: transparent;');
+            css += ruleCss(rule.clear, 'background-gradient-direction: none; background-color: transparent; ' +
+                (customGradients ? `${GRADIENT_ANGLE}: -1px;` : ''));
     }
     return css;
 }
@@ -166,6 +188,7 @@ export class ShellMenuItemStylesheet {
         ]));
         this._css = '';
         this._theme = null;
+        this._gradientActors = new Set();
         for (const key of MENU_ITEM_STYLE_KEYS)
             this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
         // A theme loaded again drops the stylesheets of the old one. Loading
@@ -209,9 +232,62 @@ export class ShellMenuItemStylesheet {
             Gio.FileCreateFlags.REPLACE_DESTINATION, null);
         this._theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
         this._theme.load_stylesheet(this._file);
+        if (css.includes(GRADIENT_MIDPOINT)) {
+            for (const name of ['quickSettings', 'dateMenu']) {
+                const box = Main.panel.statusArea[name]?.menu?.box;
+                if (box)
+                    this._watchGradientActors(box);
+            }
+        }
+    }
+
+    _watchGradientActors(actor) {
+        if (this._gradientActors.has(actor))
+            return;
+
+        this._gradientActors.add(actor);
+        actor.connectObject(
+            'child-added', (_actor, child) => this._watchGradientActors(child),
+            'destroy', () => this._gradientActors.delete(actor), this);
+        if (actor instanceof St.Widget) {
+            actor.connectObject('style-changed', () => this._syncGradient(actor), this);
+            this._syncGradient(actor);
+        }
+        for (const child of actor.get_children())
+            this._watchGradientActors(child);
+    }
+
+    _syncGradient(actor) {
+        if (!actor.get_stage())
+            return;
+
+        const node = actor.get_theme_node();
+        const [found, scaledAngle] = node.lookup_length(GRADIENT_ANGLE, false);
+        if (!found || scaledAngle < 0) {
+            syncSurfaceGradient(actor, null);
+            return;
+        }
+
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const [, scaledMidpoint] = node.lookup_length(GRADIENT_MIDPOINT, false);
+        const color = key => {
+            const [, rgba] = node.lookup_color(key, false);
+            return [rgba.red, rgba.green, rgba.blue, rgba.alpha / 255];
+        };
+        syncSurfaceGradient(actor, {
+            start: color(GRADIENT_START),
+            end: color(GRADIENT_END),
+            gradient: {angle: scaledAngle / scale, midpoint: scaledMidpoint / scale},
+        });
     }
 
     _unload() {
+        for (const actor of this._gradientActors) {
+            actor.disconnectObject(this);
+            if (actor instanceof St.Widget)
+                syncSurfaceGradient(actor, null);
+        }
+        this._gradientActors.clear();
         this._css = '';
         if (!this._theme)
             return;

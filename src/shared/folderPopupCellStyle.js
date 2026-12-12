@@ -11,9 +11,11 @@ export const FOLDER_POPUP_CELL_DEFAULTS = Object.freeze(plainStyleKeyDefaults(FO
 
 export const FOLDER_POPUP_CELL_KEYS = Object.freeze(plainStyleKeys(FOLDER_POPUP_CELL_PREFIX));
 
-// The inline style of the cell, with the corner radius of the highlight, or
-// null for none.
-export function folderPopupCellStyle(settings, radius) {
-    const surface = plainStyleSurface(settings, FOLDER_POPUP_CELL_PREFIX);
-    return surface ? `border-radius: ${radius}px; ${plainStyleCss(surface)}` : null;
+export function folderPopupCellSurface(settings) {
+    return plainStyleSurface(settings, FOLDER_POPUP_CELL_PREFIX);
+}
+
+// Match the highlight's corner radius so the two layers share an outline.
+export function folderPopupCellStyle(surface, radius, painted) {
+    return surface ? `border-radius: ${radius}px; ${plainStyleCss(surface, {painted})}` : null;
 }

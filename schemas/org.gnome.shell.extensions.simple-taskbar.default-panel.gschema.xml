@@ -353,6 +353,16 @@
       <summary>Notification badge gradient direction</summary>
       <description>Direction of the notification badge background gradient</description>
     </key>
+    <key name="default-panel-window-notification-badge-gradient-angle" type="i">
+      <range min="0" max="359"/>
+      <default>180</default>
+      <summary>Notification badge gradient angle</summary>
+    </key>
+    <key name="default-panel-window-notification-badge-gradient-midpoint" type="i">
+      <range min="1" max="99"/>
+      <default>50</default>
+      <summary>Notification badge gradient mid point</summary>
+    </key>
     <key name="default-panel-window-notification-badge-transparency" type="i">
       <range min="0" max="100"/>
       <default>0</default>

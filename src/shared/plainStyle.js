@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {fontDescriptionStyle} from './fontStyle.js';
+import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT} from './gradientAngle.js';
 import {cssRgba, resolveSurface, surfaceCss} from './surfaceStyle.js';
 
 // A place drawn with a plain style: a background, a border and text, with
@@ -16,6 +17,8 @@ const FIELD_DEFAULTS = Object.freeze({
     'gradient-enabled': ['b', false],
     'gradient-color': ['s', 'rgb(255,255,255)'],
     'gradient-direction': ['s', 'vertical'],
+    'gradient-angle': ['i', DEFAULT_GRADIENT_ANGLE],
+    'gradient-midpoint': ['i', DEFAULT_GRADIENT_MIDPOINT],
     'transparency': ['i', 0],
     'border-custom-color-enabled': ['b', false],
     'border-color': ['s', 'rgb(255,255,255)'],
@@ -99,9 +102,9 @@ export function plainTextCss(surface) {
     return css;
 }
 
-export function plainStyleCss(surface) {
+export function plainStyleCss(surface, {painted = false} = {}) {
     let css = surface.custom
-        ? surfaceCss({...surface, border: null, text: null})
+        ? surfaceCss({...surface, border: null, text: null}, {painted})
         : '';
     if (surface.border) {
         css += `border-color: ${cssRgba(surface.border)}; ` +

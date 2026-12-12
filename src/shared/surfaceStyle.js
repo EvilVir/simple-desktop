@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {isAxisGradient, readGradient} from './gradientAngle.js';
 import {fontDescriptionStyle} from './fontStyle.js';
 import {gradientBackgroundStyle} from './gradientStyle.js';
 import {DEFAULT_PANEL_BACKGROUND} from './styleUtils.js';
@@ -191,7 +192,7 @@ export function resolveSurface(settings, surfaceKeys, {
     const color = keys.customEnabled && settings.get_boolean(keys.customEnabled)
         ? settingsColor(settings, keys.color)
         : null;
-    let start, end, direction;
+    let start, end, direction, gradient;
     if (color) {
         const gradientColor = keys.gradientEnabled &&
             settings.get_boolean(keys.gradientEnabled)
@@ -200,6 +201,7 @@ export function resolveSurface(settings, surfaceKeys, {
         start = withAlpha(color, factor);
         end = gradientColor ? withAlpha(gradientColor, factor) : start;
         direction = gradientColor ? settings.get_string(keys.direction) : null;
+        gradient = gradientColor ? readGradient(settings, keys.direction) : null;
     } else if (fallback) {
         const theme = fallback[light ? 'light' : 'dark'];
         start = withAlpha(theme.start, factor);
@@ -223,6 +225,7 @@ export function resolveSurface(settings, surfaceKeys, {
         start,
         end,
         direction,
+        gradient,
         border: borderColor &&
             withAlpha(borderColor, settingsOpacity(settings, keys.borderTransparency)),
         borderWidth: keys.borderWidth ? settings.get_int(keys.borderWidth) : 0,
@@ -242,12 +245,17 @@ export function resolveSurface(settings, surfaceKeys, {
     };
 }
 
+export function needsGradientPaint(surface) {
+    const gradient = surface?.gradient;
+    return Boolean(gradient && !isAxisGradient(gradient.angle, gradient.midpoint));
+}
+
 // A solid fill also sets the gradient direction to none, because
 // background-color alone keeps a gradient set by a stylesheet rule. The scale
 // multiplies the alpha of every colour, so a gradient keeps its proportions.
-export function surfaceCss(surface, {priority = '', scale = 1} = {}) {
-    const start = cssRgba(withAlpha(surface.start, scale));
-    let style = surface.direction
+export function surfaceCss(surface, {priority = '', scale = 1, painted = false} = {}) {
+    const start = painted ? 'transparent' : cssRgba(withAlpha(surface.start, scale));
+    let style = surface.direction && !painted
         ? gradientBackgroundStyle(
             surface.direction,
             start,

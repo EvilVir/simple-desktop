@@ -169,7 +169,7 @@ export class StartMenuItemStyles {
         }
         const surface = elementSurface(this._settings, place, {dominant});
         const fade = stateFadeCss(this._settings, itemPlaces(item.prefix, item.appStates));
-        setItemStyle(item.surface, fade + (surface ? itemSurfaceCss(surface) : ''));
+        setItemStyle(item.surface, fade + itemSurfaceCss(item.surface, surface));
         const text = surface && surfaceTextCss(surface);
         for (const label of item.labels)
             setItemStyle(label, text);

@@ -6,6 +6,8 @@ import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {mirrorSurfaceGradient} from '../shared/gradientPaint.js';
+
 const GRADIENT_DIRECTIONS = new Map([
     [St.GradientType.VERTICAL, 'vertical'],
     [St.GradientType.HORIZONTAL, 'horizontal'],
@@ -52,7 +54,8 @@ export class TaskbarCloneHighlight {
                     this
                 );
             }
-            this._copies.push({layer, chain, copy, style: null});
+            const unlinkGradient = mirrorSurfaceGradient(layer, copy);
+            this._copies.push({layer, chain, copy, style: null, unlinkGradient});
         }
         if (!this._copies.length)
             return;
@@ -76,7 +79,8 @@ export class TaskbarCloneHighlight {
             global.compositor.get_laters().remove(this._laterId);
             this._laterId = 0;
         }
-        for (const {layer, chain, copy} of this._copies) {
+        for (const {layer, chain, copy, unlinkGradient} of this._copies) {
+            unlinkGradient();
             layer.disconnectObject(this);
             for (const actor of chain)
                 actor.disconnectObject(this);

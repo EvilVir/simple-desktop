@@ -24,6 +24,8 @@ export const POPUP_STYLE_FIELDS = Object.freeze([
     'gradient-enabled',
     'gradient-color',
     'gradient-direction',
+    'gradient-angle',
+    'gradient-midpoint',
     'transparency',
     'border-custom-color-enabled',
     'border-color',
@@ -97,6 +99,9 @@ export const GLOBAL_POPUP_SURFACE_KEYS = Object.freeze({
 export const GLOBAL_POPUP_STYLE_KEYS = Object.freeze([...new Set([
     ...Object.values(GLOBAL_POPUP_SURFACE_KEYS.dark),
     ...Object.values(GLOBAL_POPUP_SURFACE_KEYS.light),
+    ...['dark', 'light'].flatMap(scheme => [
+        `popup-${scheme}-gradient-angle`, `popup-${scheme}-gradient-midpoint`,
+    ]),
 ])]);
 
 // The override of the scope wins over the global style of the scheme the

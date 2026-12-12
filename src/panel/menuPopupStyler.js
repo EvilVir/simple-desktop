@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -126,8 +127,10 @@ export class MenuPopupStyler {
         this._menu.disconnectObject(this);
         this._blur.destroy({actorsDestroyed});
         this._blur = null;
-        if (this._styled && !actorsDestroyed)
+        if (this._styled && !actorsDestroyed) {
+            syncSurfaceGradient(this._menu.box, null);
             this._menu.box.set_style(this._originalStyle);
+        }
         this._styled = false;
         this._originalStyle = null;
         this._menu = null;
@@ -146,7 +149,7 @@ export class MenuPopupStyler {
             this._settings,
             this._scope,
             this._isLight(),
-            {important: blurMyShellStylesPopups()}
+            {actor: this._menu.box, important: blurMyShellStylesPopups()}
         );
         const layout = this._layoutStyle?.() ?? '';
         if (style || layout || this._styled) {

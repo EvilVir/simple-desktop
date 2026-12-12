@@ -8,7 +8,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
+import {connectTooltipStyles, TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
 
 const TOOLTIP_DELAY = 500;
 const TOOLTIP_SHOW_TIME = 120;
@@ -33,6 +33,10 @@ export class StartMenuTooltipController {
         this.actor.hide();
         global.stage.add_child(this.actor);
         this._blur = new TooltipBlur(this.actor);
+        connectTooltipStyles(settings, () => {
+            if (this.actor.visible)
+                this._syncLook();
+        }, this);
     }
 
     add(button, app, label, alignLeft = false, alwaysShowTitle = false) {
@@ -104,6 +108,7 @@ export class StartMenuTooltipController {
     }
 
     destroy() {
+        this._settings.disconnectObject(this);
         this.hide(true);
         this._blur.destroy();
         this._blur = null;
@@ -173,10 +178,9 @@ export class StartMenuTooltipController {
         } else {
             this.actor.text = description;
         }
-        const look = tooltipLook(this._settings, this._usesLightTheme());
-        this.actor.set_style(look.style);
         this.actor.opacity = 0;
         this.actor.show();
+        this._syncLook();
 
         const [buttonX, buttonY] = button.get_transformed_position();
         const [buttonWidth, buttonHeight] = button.get_transformed_size();
@@ -199,11 +203,16 @@ export class StartMenuTooltipController {
             : Math.max(monitor.y + gap, aboveY);
 
         this.actor.set_position(Math.round(x), Math.round(y));
-        this._blur.sync(look.blur);
         this.actor.ease({
             opacity: 255,
             duration: TOOLTIP_SHOW_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
     }
+    _syncLook() {
+        const look = tooltipLook(this._settings, this._usesLightTheme(), this.actor);
+        this.actor.set_style(look.style);
+        this._blur.sync(look.blur);
+    }
+
 }

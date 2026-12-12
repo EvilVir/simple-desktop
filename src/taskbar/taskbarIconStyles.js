@@ -53,8 +53,8 @@ export function iconStylePlace(item, settings) {
     return {place, focused};
 }
 
-export function iconSurfaceCss(surface, renderScale) {
-    const fill = surface.custom ? surfaceCss({...surface, border: null, text: null}) : '';
+export function iconSurfaceCss(surface, renderScale, painted = false) {
+    const fill = surface.custom ? surfaceCss({...surface, border: null, text: null}, {painted}) : '';
     const border = surface.border
         ? `border: ${surface.borderWidth * renderScale}px solid ${cssRgba(surface.border)};`
         : '';

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
 import {migrateThemedValues} from './themedKeys.js';
 
@@ -31,6 +32,7 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     styleKeys.attach(routedSettings);
     moveLegacyValues(legacySettings, routedSettings);
     migrateThemedValues(routedSettings);
+    migrateNotificationBadgeGradient(routedSettings);
     return routedSettings;
 }
 

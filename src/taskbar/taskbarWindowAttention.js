@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -535,12 +536,13 @@ export class TaskbarWindowAttentionController {
         mark.set_style_class_name(
             `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`
         );
-        let style = look?.style ?? 'background-color: rgba(255, 255, 255, 0.35);';
+        let style = highlightCss(mark, look) || 'background-color: rgba(255, 255, 255, 0.35);';
         if (surface?.custom)
             style = `border-radius: ${(this._appearanceController.highlightCornerRadius() ?? 0) * renderScale}px;` +
                 (surface.border ? '' : 'border-width: 0;');
         if (surface)
-            style += iconSurfaceCss(surface, renderScale);
+            style += iconSurfaceCss(surface, renderScale,
+                surface.custom && syncSurfaceGradient(mark, surface));
         if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW) {
             style += `box-shadow: 0 0 ${GLOW_BLUR * renderScale}px ` +
                 `${GLOW_SPREAD * renderScale}px ${rgba(0.6)};`;

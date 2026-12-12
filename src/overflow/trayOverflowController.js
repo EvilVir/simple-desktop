@@ -687,7 +687,7 @@ export class TrayOverflowController {
         const pointer = pointerState(indicator, this._pressedItem?.entry === entry);
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
-        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + (surface ? itemSurfaceCss(surface) : ''));
+        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface));
         const text = surface && surfaceTextCss(surface);
         if (!text) {
             this._restoreItemLabels(entry);

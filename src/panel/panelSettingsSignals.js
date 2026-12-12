@@ -43,6 +43,8 @@ const PANEL_BACKGROUND_KEYS = withThemedSiblings([
     'custom-panel-gradient-enabled',
     'custom-panel-gradient-color',
     'custom-panel-gradient-direction',
+    'custom-panel-gradient-angle',
+    'custom-panel-gradient-midpoint',
 ]);
 
 const PANEL_BORDER_KEYS = [

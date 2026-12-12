@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -148,7 +149,10 @@ class PreviewVolumePopover extends BoxPointer {
         const light = preview?.has_style_class_name('simple-taskbar-preview-light');
         this.remove_style_class_name(light ? 'simple-taskbar-preview-dark' : 'simple-taskbar-preview-light');
         this.add_style_class_name(light ? 'simple-taskbar-preview-light' : 'simple-taskbar-preview-dark');
-        this._track.set_style(preview?._taskbarPreviewTrackStyle ?? null);
+        const surface = preview?._taskbarPreviewTrackSurface;
+        if (!surface)
+            syncSurfaceGradient(this._track, null);
+        this._track.set_style(surface ? paintSurfaceCss(this._track, surface) : null);
     }
 
     dismiss(restoreFocus = false) {

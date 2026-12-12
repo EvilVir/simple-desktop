@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -588,7 +589,9 @@ export class StartMenuController {
         const spotlight = this._spotlight
             ? elementSurface(this._settings, 'spotlightPopup')
             : null;
-        const style = spotlight ? plainStyleCss(spotlight) : '';
+        const box = this._menu.box;
+        const painted = syncSurfaceGradient(box, spotlight);
+        const style = spotlight ? plainStyleCss(spotlight, {painted}) : '';
         const thirdPartyBlur = this._blurMyShellOwnsTransparency();
         const corners = thirdPartyBlur ? this._blurMyShellCornerStyle() : null;
         if (spotlight?.custom) {
@@ -607,7 +610,8 @@ export class StartMenuController {
         const popupStyle = resolvePopupStyle(
             this._settings,
             POPUP_STYLE_SCOPES.startMenu,
-            light
+            light,
+            {actor: box}
         );
         this._syncPopupBlur(popupStyle.blur);
         if (popupStyle.style) {

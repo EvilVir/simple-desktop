@@ -5,6 +5,9 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import Pango from 'gi://Pango';
 
+import {gradientAxis} from '../shared/gradientAngle.js';
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
+import {parseColor} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {
     hoverRenderScale,
@@ -72,29 +75,43 @@ function badgeColor(text, opacity = 1) {
         : '';
 }
 
-function badgeAppearanceStyle(settings, renderScale) {
+function badgeAppearanceStyle(actor, settings, renderScale) {
     const keys = NOTIFICATION_BADGE_SETTINGS;
     const opacity = 1 - settings.get_int(keys.transparency) / 100;
     const colorText = settings.get_string(keys.color);
     const textColor = settings.get_string(keys.textColor);
     const shadow = `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * opacity).toFixed(3)});`;
+    const gradientEnabled = settings.get_boolean(keys.gradientEnabled);
     if (
-        !settings.get_boolean(keys.gradientEnabled) &&
+        !gradientEnabled &&
         !settings.get_boolean(keys.borderEnabled) &&
         opacity === 1 &&
         colorText.toLowerCase() === '#e01b24' &&
         textColor.toLowerCase() === '#ffffff'
-    )
+    ) {
+        syncSurfaceGradient(actor, null);
         return shadow;
+    }
     const color = badgeColor(colorText, opacity) || badgeColor('#e01b24', opacity);
-    const gradient = settings.get_boolean(keys.gradientEnabled)
+    const gradient = gradientEnabled
         ? badgeColor(settings.get_string(keys.gradientColor), opacity)
         : '';
     const border = settings.get_boolean(keys.borderEnabled) ? badgeColor(settings.get_string(keys.borderColor)) : '';
     const text = badgeColor(textColor);
-    let style = gradient
-        ? gradientBackgroundStyle(settings.get_string(keys.gradientDirection), color, gradient)
-        : `background-color: ${color};`;
+    let style = `background-color: ${color};`;
+    if (gradient) {
+        const angle = settings.get_int(keys.gradientAngle);
+        const midpoint = settings.get_int(keys.gradientMidpoint);
+        const {direction, reversed} = gradientAxis(angle);
+        const [start, end] = reversed ? [gradient, color] : [color, gradient];
+        const painted = syncSurfaceGradient(actor, {
+            start: parseColor(start), end: parseColor(end), gradient: {angle, midpoint},
+        });
+        style = painted ? 'background-color: transparent; background-gradient-direction: none;'
+            : gradientBackgroundStyle(direction, start, end);
+    } else {
+        syncSurfaceGradient(actor, null);
+    }
     if (border)
         style += `border: ${renderScale}px solid ${border};`;
     if (text)
@@ -423,7 +440,7 @@ export class TaskbarOverlayController {
             `min-width: ${singleDigit ? circleExtent : pillWidth}px;` +
             `min-height: ${singleDigit ? circleExtent : 0}px;` +
             `padding: 0 ${padding}px;` +
-            badgeAppearanceStyle(this._settings, renderScale)
+            badgeAppearanceStyle(item._taskbarNotificationBadge, this._settings, renderScale)
         );
         const position = this._settings.get_string(NOTIFICATION_BADGE_SETTINGS.position);
         const left = position === NOTIFICATION_BADGE_POSITION.TOP_LEFT ||

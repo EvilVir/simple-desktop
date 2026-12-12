@@ -31,3 +31,16 @@ export function gradientAxis(angle) {
 export function isAxisGradient(angle, midpoint) {
     return normalizeAngle(angle) % 90 === 0 && midpoint === DEFAULT_GRADIENT_MIDPOINT;
 }
+
+// Style-owned keys keep the exact angle beside the St direction, including
+// the light siblings and the keys remapped by the dock and highlight scopes.
+export function gradientGeometryKey(directionKey, field) {
+    return directionKey.replace(/gradient-direction(?=-light$|$)/, `gradient-${field}`);
+}
+
+export function readGradient(settings, directionKey) {
+    return {
+        angle: settings.get_int(gradientGeometryKey(directionKey, 'angle')),
+        midpoint: settings.get_int(gradientGeometryKey(directionKey, 'midpoint')),
+    };
+}

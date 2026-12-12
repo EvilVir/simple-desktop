@@ -31,6 +31,7 @@ import {
     LIGHT_BLUR_OVERLAY_CLASS,
 } from './panelStyleClasses.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
+import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {panelSurfaceStyle} from './panelBackgroundStyle.js';
 import {panelNativeBlurEnabled} from './panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
@@ -218,6 +219,7 @@ export class PrimaryPanelThemeController {
     }
 
     restore() {
+        syncSurfaceGradient(Main.panel, null);
         syncPanelBlurSuppression(Main.panel, false);
         Main.panel.remove_style_class_name('simple-taskbar-panel');
         if (Main.panel.has_style_class_name('simple-taskbar-floating'))

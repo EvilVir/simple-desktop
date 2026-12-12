@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gtk from 'gi://Gtk';
+
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
@@ -16,7 +18,6 @@ import {
     createSwitchExpanderRow,
 } from './preferencesWidgets.js';
 import {addFontRows} from './fontRows.js';
-import {addGradientExpanderRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 
 function addBooleanChoice(rows, settings, connectSettings, {key, title, tooltip, iconName, labels: [onLabel, offLabel]}) {
@@ -109,16 +110,45 @@ export function createNotificationBadgeRow(settings, connectSettings) {
         title: _('Background Color'),
     }, connectSettings);
     addIcon(bgColorRow, 'color-select-symbolic');
-    addGradientExpanderRow(rows, settings, connectSettings, {
-        enabledKey: NOTIFICATION_BADGE_SETTINGS.gradientEnabled,
-        startKey: NOTIFICATION_BADGE_SETTINGS.color,
-        colorKey: NOTIFICATION_BADGE_SETTINGS.gradientColor,
-        directionKey: NOTIFICATION_BADGE_SETTINGS.gradientDirection,
+    const gradient = createSwitchExpanderRow(settings, {
         title: _('Use Gradient'),
         subtitle: _('Blend the background color with a second color'),
-        colorTitle: _('Gradient Color'),
-        directionTitle: _('Gradient Direction'),
+        getKey: () => NOTIFICATION_BADGE_SETTINGS.gradientEnabled,
+    }, connectSettings);
+    rows.add(gradient);
+    const gradientRows = {add: row => gradient.add_row(row)};
+    const {color, gradientColor, gradientAngle, gradientMidpoint} = NOTIFICATION_BADGE_SETTINGS;
+    const gradientColorRow = addColorRow(gradientRows, settings, {
+        key: gradientColor,
+        title: _('Gradient Color'),
+    }, connectSettings);
+    const swap = new Gtk.Button({
+        icon_name: 'object-flip-horizontal-symbolic',
+        tooltip_text: _('Swap the background and gradient colors'),
+        valign: Gtk.Align.CENTER,
     });
+    swap.add_css_class('flat');
+    swap.connect('clicked', () => {
+        const start = settings.get_string(color);
+        settings.set_string(color, settings.get_string(gradientColor));
+        settings.set_string(gradientColor, start);
+    });
+    gradientColorRow.add_suffix(swap);
+    addSliderRow(gradientRows, settings, {
+        key: gradientAngle,
+        title: _('Angle'),
+        lower: 0,
+        upper: 359,
+        unit: '°',
+    }, connectSettings);
+    addSliderRow(gradientRows, settings, {
+        key: gradientMidpoint,
+        title: _('Mid point'),
+        subtitle: _('Where the two colors meet'),
+        lower: 1,
+        upper: 99,
+        unit: '%',
+    }, connectSettings);
     const transparencyRow = addSliderRow(rows, settings, {
         key: NOTIFICATION_BADGE_SETTINGS.transparency,
         title: _('Background Transparency'),

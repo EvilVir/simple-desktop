@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 
 import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
-import {cssRgba, surfaceCss} from '../shared/surfaceStyle.js';
+import {cssRgba, needsGradientPaint} from '../shared/surfaceStyle.js';
 
 // While any state of an item has a style, every change between its states
 // fades, also into and out of the states that keep the theme look.
@@ -25,11 +26,14 @@ export function thumbnailSurface(settings, places, window, {pressed, highlighted
     return elementSurface(settings, place, {dominant: getDominant()});
 }
 
-export function thumbnailSurfaceCss(surface, fallback = '') {
-    const background = surface.custom
-        ? surfaceCss({...surface, border: null, text: null})
-        : fallback;
-    if (surface.borderWidth <= 0)
+export function thumbnailSurfaceCss(actor, surface, fallback = null) {
+    const background = surface?.custom
+        ? paintSurfaceCss(actor, {...surface, insetBorder: surface.border, border: null, text: null})
+        : highlightCss(actor, fallback);
+    if (!surface)
+        return background;
+
+    if (surface.borderWidth <= 0 || needsGradientPaint(surface))
         return surface.custom ? background + 'border-color: transparent; ' : background;
 
     // Drawing the border inside the card keeps the thumbnail's allocation.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {highlightCss} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -29,7 +30,7 @@ import {
 import {
     HIGHLIGHT_BLUR_SETTINGS,
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
-    previewHighlightStyle,
+    previewHighlightLook,
 } from '../shared/classicHighlightSettings.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
@@ -42,7 +43,7 @@ import {
 } from '../shared/popupStyleSettings.js';
 import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {appendStyle} from '../shared/styleUtils.js';
-import {surfaceCss, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     connectPanelThemeChanged,
@@ -1156,16 +1157,14 @@ export class WindowPreviewController {
             this._settings,
             POPUP_STYLE_SCOPES.preview,
             menu._taskbarPreviewLight,
-            {important}
+            {actor: menu.box, important}
         );
         if (style || menu._taskbarPreviewStyled) {
             menu.box.set_style(style
                 ? appendStyle(menu._taskbarPreviewBoxStyle, style)
                 : menu._taskbarPreviewBoxStyle);
             menu._taskbarPreviewStyled = Boolean(style);
-            menu.actor._taskbarPreviewTrackStyle = style
-                ? surfaceCss({...surface, border: null})
-                : null;
+            menu.actor._taskbarPreviewTrackSurface = style ? {...surface, border: null} : null;
             this._volumeStrip?.volumePopover.syncTheme();
         }
         return blur && !getPopupBlur() ? blur : null;
@@ -1612,25 +1611,17 @@ export class WindowPreviewController {
         let pressed = false;
         const syncHighlight = () => {
             const light = getLight();
-            let focusStyle = focused
-                ? previewHighlightStyle(this._settings, 'focus', light)
-                : null;
-            let itemStyle = null;
-            if (preview.hover) {
-                itemStyle = focusStyle
-                    ? 'background-color: transparent;'
-                    : previewHighlightStyle(this._settings, 'hover', light);
-            }
+            const focusLook = focused ? previewHighlightLook(this._settings, 'focus', light) : null;
+            const hoverLook = preview.hover && !focusLook
+                ? previewHighlightLook(this._settings, 'hover', light) : null;
             const surface = thumbnailSurface(this._settings, PREVIEW_ITEM_PLACES, window, {
                 pressed,
                 highlighted: preview.hover || focused,
                 getDominant: () => app ? this._iconColors.getColor(app) : null,
             });
-            if (surface) {
-                itemStyle = thumbnailSurfaceCss(surface, itemStyle ?? '') || null;
-                if (surface.custom && focused)
-                    focusStyle = 'background-color: transparent;';
-            }
+            const clear = {style: 'background-color: transparent;'};
+            const itemStyle = thumbnailSurfaceCss(preview, surface, focusLook && preview.hover ? clear : hoverLook);
+            const focusStyle = highlightCss(previewButton, surface?.custom && focused ? clear : focusLook) || null;
             const blur = surface?.custom ? surface.blur : null;
             if (blur?.enabled !== itemBlurSettings.blur?.enabled ||
                 blur?.radius !== itemBlurSettings.blur?.radius) {

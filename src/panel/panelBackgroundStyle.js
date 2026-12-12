@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {preservePanelBlurRadiusStyle, syncPanelBlurCornerRadius} from '../integration/blurMyShellRuntime.js';
+import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {
     FLAT_PANEL_SURFACE,
@@ -80,7 +81,7 @@ export function floatingBlurPanelStyle(settings, light, borderEnabled, radius) {
 
 export function panelBackgroundStyle(settings, light, borderEnabled,
     originalStyle = '', fullBorder = false, dynamicOpacity = null,
-    transitionDuration = 0, borderWidth = 1) {
+    transitionDuration = 0, borderWidth = 1, actor = null) {
     const borderStyle = panelBorderStyle(
         settings,
         light,
@@ -89,12 +90,14 @@ export function panelBackgroundStyle(settings, light, borderEnabled,
         false,
         borderWidth
     );
-    const backgroundStyle = surfaceCss(resolveSurface(settings, SURFACE_KEYS.taskbar, {
+    const surface = resolveSurface(settings, SURFACE_KEYS.taskbar, {
         light,
         keysLight: customPanelColorLight(settings),
         opacity: dynamicOpacity,
         fallback: FLAT_PANEL_SURFACE,
-    }), {priority: ' !important'});
+    });
+    const options = {priority: ' !important'};
+    const backgroundStyle = actor ? paintSurfaceCss(actor, surface, options) : surfaceCss(surface, options);
     const transitionStyle = transitionDuration > 0
         ? `transition-duration: ${transitionDuration}ms; `
         : '';
@@ -130,7 +133,7 @@ export function dynamicPanelBackgroundStyle(settings, {
         borderEnabled = settings.get_boolean(light ? 'panel-border-light-enabled' : 'panel-border-enabled');
     }
     return panelBackgroundStyle(settings, light, borderEnabled, baseStyle, fullBorder,
-        dynamicOpacity, transitionDuration, borderWidth);
+        dynamicOpacity, transitionDuration, borderWidth, actor);
 }
 
 export function panelSurfaceStyle(actor, settings, {
@@ -150,6 +153,7 @@ export function panelSurfaceStyle(actor, settings, {
     if (floating)
         syncPanelBlurCornerRadius(actor, radius);
     if (blurActive) {
+        syncSurfaceGradient(actor, null);
         syncPanelTouchedClass(actor, dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry).touched);
         return floating
             ? [baseStyle, floatingBlurPanelStyle(settings, light, borderEnabled, radius)].filter(Boolean).join('; ')

@@ -103,6 +103,8 @@ const DOCK_SETTING_KEYS = new Map([
     ],
     ...Object.keys(AUTO_HIDE_SETTINGS).map(name =>
         [AUTO_HIDE_SETTINGS[name], DOCK_AUTO_HIDE_SETTINGS[name]]),
+    ...PANEL_LOOK_KEYS.filter(key => /gradient-(angle|midpoint)/.test(key))
+        .map(key => [key, `dock-${key}`]),
     ...PANEL_LOOK_KEYS.map(key => [touchedKey(key), `dock-${touchedKey(key)}`]),
 ]);
 

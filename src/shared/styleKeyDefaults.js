@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT, gradientGeometryKey} from './gradientAngle.js';
 import {
     HIGHLIGHT_STATES,
     HIGHLIGHT_STATE_PREFIXES,
@@ -641,6 +642,14 @@ export const STYLE_KEY_DEFAULTS = new Map([
         [`${prefix}gradient-color-source`, ['s', 'custom']],
     ]),
 ]);
+
+for (const key of [...STYLE_KEY_DEFAULTS.keys()]) {
+    if (!/-gradient-direction(?:-light)?$/.test(key))
+        continue;
+
+    STYLE_KEY_DEFAULTS.set(gradientGeometryKey(key, 'angle'), ['i', DEFAULT_GRADIENT_ANGLE]);
+    STYLE_KEY_DEFAULTS.set(gradientGeometryKey(key, 'midpoint'), ['i', DEFAULT_GRADIENT_MIDPOINT]);
+}
 
 // The style for a window touching the taskbar or the Dock has the defaults
 // of the panel.

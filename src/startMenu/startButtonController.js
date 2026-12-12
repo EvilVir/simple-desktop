@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {highlightCss} from '../shared/gradientPaint.js';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -839,7 +840,7 @@ export class StartButtonController {
         );
         setHighlightLayerStyle(
             this._classicHover,
-            `${classicHighlight.style}border-radius: ${radius}px;${borderOverride}${fadeStyle}`,
+            `${highlightCss(this._classicHover, classicHighlight)}border-radius: ${radius}px;${borderOverride}${fadeStyle}`,
             classicHighlight.opaque
         );
         setStylePseudoClass(this._classicHover, 'active', pressed);
@@ -859,7 +860,7 @@ export class StartButtonController {
         setHighlightLayerStyle(
             this._hover,
             `border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;` +
-            (glassHighlight?.style ?? '') + borderOverride + fadeStyle,
+            highlightCss(this._hover, glassHighlight) + borderOverride + fadeStyle,
             glassHighlight?.opaque
         );
         const custom = customHighlightShown(highlightSettings, null, theme);

@@ -7,7 +7,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {taskbarItemHighlightTest} from '../shared/classicHighlightSettings.js';
 import {panelIsTop, panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
-import {TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
+import {connectTooltipStyles, TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 
 const APP_TOOLTIP_DELAY = 300;
@@ -31,6 +31,10 @@ export class TaskbarTooltipController {
         this._tooltipItemDestroyId = 0;
         this._tooltipTimeoutId = 0;
         this._tooltipCloseId = 0;
+        connectTooltipStyles(settings, () => {
+            if (this._appTooltip?.visible)
+                this._syncLook();
+        }, this);
     }
 
     get item() {
@@ -38,6 +42,7 @@ export class TaskbarTooltipController {
     }
 
     destroy() {
+        this._settings.disconnectObject(this);
         this.hide(false);
         this._tooltipBlur?.destroy();
         this._tooltipBlur = null;
@@ -170,17 +175,22 @@ export class TaskbarTooltipController {
         this._raiseOverlays();
         label.remove_all_transitions();
         label.set_text(item._taskbarApp.get_name());
-        const look = tooltipLook(this._settings, panelUsesLightTheme(this._settings));
-        label.set_style(look.style);
         label.opacity = 0;
         label.show();
+        this._syncLook();
         this._positionTooltip(item);
-        this._tooltipBlur.sync(look.blur);
         label.ease({
             opacity: 255,
             duration: APP_TOOLTIP_SHOW_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
+    }
+
+    _syncLook() {
+        const label = this._appTooltip;
+        const look = tooltipLook(this._settings, panelUsesLightTheme(this._settings), label);
+        label.set_style(look.style);
+        this._tooltipBlur.sync(look.blur);
     }
 
     syncPosition() {

@@ -3,16 +3,25 @@
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PopupBlurSurface} from './popupBlurSurface.js';
 import {resolvePopupStyle} from './popupSurfaceStyle.js';
 
 // The look of a tooltip: its own style, or else the style of the other menus
 // and popups, and the blur that style asks for. A null style keeps the look
 // of the theme.
-export function tooltipLook(settings, light) {
-    const {style, blur} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.tooltip, light);
+export function tooltipLook(settings, light, actor) {
+    const {style, blur} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.tooltip, light, {actor});
     return {style, blur};
+}
+
+export function connectTooltipStyles(settings, callback, owner) {
+    for (const key of withThemedSiblings([
+        ...GLOBAL_POPUP_STYLE_KEYS,
+        ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.tooltip),
+    ]))
+        settings.connectObject(`changed::${key}`, callback, owner);
 }
 
 // The blur of a tooltip lies directly below its label, which is a plain

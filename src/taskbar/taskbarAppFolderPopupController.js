@@ -841,9 +841,9 @@ export class TaskbarAppFolderPopupController {
     _syncStyle(surface) {
         const light = panelUsesLightTheme(this._settings);
         const scope = POPUP_STYLE_SCOPES.folderPopup;
-        let resolved = resolvePopupStyle(this._settings, scope, light);
+        let resolved = resolvePopupStyle(this._settings, scope, light, {actor: surface.content});
         if (!resolved.style)
-            resolved = defaultPopupStyle(this._settings, scope, light);
+            resolved = defaultPopupStyle(this._settings, scope, light, {actor: surface.content});
         this._syncTheme(surface, light, resolved.style);
         this._syncBlur(surface, resolved.blur);
     }
