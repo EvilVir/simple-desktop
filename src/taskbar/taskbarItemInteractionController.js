@@ -640,6 +640,14 @@ export class TaskbarItemInteractionController {
                 item.remove_style_pseudo_class('hover');
             }
         });
+        // Shell destroys the menu with its actor when it shuts down, so the
+        // button forgets it instead of destroying it a second time.
+        menu.connect('destroy', () => {
+            if (button._taskbarMenu !== menu)
+                return;
+            button._taskbarMenu = null;
+            button._taskbarMenuManager = null;
+        });
         menu.actor.hide();
         Main.uiGroup.add_child(menu.actor);
         menuManager.addMenu(menu);

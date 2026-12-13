@@ -14,5 +14,6 @@
 - `src/taskbar/windowPreviewController.js:placeCloseButtonInHighlight` measures in the coordinates of the box body. Stage coordinates would include the scale of the open animation, and nothing places the button again when the animation ends.
 - `src/taskbar/taskbarWindowAttention.js:_syncHighlight` fills the mark from the background of the attention style (`src/shared/stylePlaces.js:ATTENTION_PLACE`, element fields) and colors glow, line, border and spark from its border, falling back to the running indicator color.
 - `src/taskbar/taskbarAppFolderPopupController.js:_syncMemberPointer` keeps a zoomed or lifted member hovered while the pointer is anywhere on its enlarged clone, even past its cell or the popup. A neighbour cell under the clone does not take the hover. `_raisedMemberAt` also extends `isPointerInPopupRegion`, so hover-close waits. The clone takes no input, so `_routeRaisedMemberInput` sends clicks and scrolls on it beyond the cell to the member through `_handleCopyInput`.
+- `src/taskbar/taskbarItemInteractionController.js:_installMenu` drops the button's menu when the menu emits `destroy`. At Shell shutdown, `PopupMenu` destroys itself with its actor before `destroyButton` runs.
 
 Last verified: 2026-12-13
