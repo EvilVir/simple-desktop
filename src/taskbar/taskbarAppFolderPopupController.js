@@ -177,6 +177,7 @@ export class TaskbarAppFolderPopupController {
             content: null,
             overlay: null,
             raised: new Map(),
+            heldMember: null,
             blur: null,
             scrollView: null,
             members: [],
@@ -434,6 +435,7 @@ export class TaskbarAppFolderPopupController {
         }
 
         if (type === Clutter.EventType.MOTION) {
+            this._syncMemberPointer(surface);
             this._resumeFollow(surface);
             this._taskbarController.syncHoverAnimationPopupLock();
         }
@@ -806,8 +808,7 @@ export class TaskbarAppFolderPopupController {
         this._taskbarController.syncAppFolderMemberHighlight(item);
         cell.connect('notify::hover', () => {
             item._taskbarFolderCellPressed = pressed && cell.hover;
-            item.hover = cell.hover;
-            this._syncMemberHover(surface, cell, item);
+            this._syncMemberPointer(surface, item);
         });
         return cell;
     }
@@ -1266,13 +1267,53 @@ export class TaskbarAppFolderPopupController {
         item._taskbarIcon.set_size(size, size);
     }
 
+    // The enlarged look of a hovered member, where it reaches past its cell or
+    // the popup, is part of its hover area, and a neighbour below it does not
+    // take the hover. The clone that draws it takes no input itself.
+    _raisedMemberAt(surface, x, y) {
+        const contains = entry => {
+            const extents = entry.clone.get_transformed_extents();
+            return x >= extents.get_x() && x < extents.get_x() + extents.get_width() &&
+                y >= extents.get_y() && y < extents.get_y() + extents.get_height();
+        };
+        const held = surface.raised.get(surface.heldMember);
+        if (held?.hovered && contains(held))
+            return surface.heldMember;
+
+        for (const [item, entry] of surface.raised) {
+            if (entry.hovered && contains(entry))
+                return item;
+        }
+        return null;
+    }
+
+    _memberPointerOn(surface, cell, item) {
+        return surface.heldMember ? surface.heldMember === item : cell.hover;
+    }
+
+    // Changes the hover of the members once the pointer moves or a cell
+    // reports it, with `changed` synced even when its hover stays.
+    _syncMemberPointer(surface, changed = null) {
+        const [x, y] = global.get_pointer();
+        surface.heldMember = surface === this._surface && surface.raised.size
+            ? this._raisedMemberAt(surface, x, y) : null;
+        for (const {cell, item} of surface.members) {
+            const hovered = this._memberPointerOn(surface, cell, item);
+            if (item.hover === hovered && item !== changed)
+                continue;
+
+            item.hover = hovered;
+            this._syncMemberHover(surface, cell, item);
+        }
+    }
+
     _syncMemberHover(surface, cell, item) {
         if (!surface.hoverZoom && !surface.hoverLift)
             return;
 
         // The member stays enlarged while the pointer is in its preview, so the
         // preview does not move when the pointer travels from the member into it.
-        const hovered = surface === this._surface && (cell.hover ||
+        const hovered = surface === this._surface && (this._memberPointerOn(surface, cell, item) ||
             this._getPreviewController().hoverItem === item);
         const entry = hovered
             ? this._raiseMember(surface, item)
@@ -1484,7 +1525,8 @@ export class TaskbarAppFolderPopupController {
         const within = (left, top, right, bottom) =>
             x >= left && x < right && y >= top && y < bottom;
         if (within(icon.x, icon.y, icon.x + icon.width, icon.y + icon.height) ||
-            within(popup.x, popup.y, popup.x + popup.width, popup.y + popup.height))
+            within(popup.x, popup.y, popup.x + popup.width, popup.y + popup.height) ||
+            this._raisedMemberAt(surface, x, y))
             return true;
 
         const left = Math.min(icon.x, popup.x);
