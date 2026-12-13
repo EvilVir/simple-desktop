@@ -14,7 +14,7 @@
 - `src/injectionManager.js:dispatchOverride` isolates the native wrapper from the factory closure. `tests/shell.sh:toggle` checks weak references across rebuild and disable.
 - `src/panel/edgePressureBarrier.js:EdgePressureBarrier.matches` keeps accumulated input while the edge, direction and threshold are unchanged.
 - `src/integration/systemMenuCommands.js:runCommand` times out pipe reads as well as the immediate subprocess. `tests/shell.sh` exercises inherited descriptors, cancellation and successful output.
-- `src/shared/classicHighlightSettings.js:setHighlightLayerStyle` drops `transition-duration` when the layer showed nothing, so a hover shows its look at once instead of morphing. It judges this from the look recorded at the previous call (`_highlightDrewNothing`). By the time of the call the `:hover` pseudo-class has already switched the theme node to the stock dark hover look, which was never painted.
+- `src/shared/classicHighlightSettings.js:setHighlightLayerStyle` judges each new look against `frameStart`, the look the layer had at the last stage paint. It drops `transition-duration` when that look drew nothing, or when the frame ends on the look it began with. In-frame churn includes the `:hover` pseudo-class switching to the stock dark look, and a zoom clone (Start button, icons) dropping and restoring hover. Records are cleared on `after-paint`, because an idle source starves while animations redraw.
 - `src/panel/highlightBlur.js:HighlightBlur._sync` creates a blur surface in the first frame its target is allocated with a width. An idle later delayed it until the fade ended, so the blur popped in about 260 ms after the fill.
 
 Last verified: 2026-12-13

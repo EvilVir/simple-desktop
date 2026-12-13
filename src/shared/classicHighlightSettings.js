@@ -281,19 +281,50 @@ function nodeDrawsNothing(node) {
             node.get_border_color(side).alpha === 0);
 }
 
-// A layer shows nothing while it is hidden, transparent and not fading, or
+// The look each layer had when the current frame began. A hover can reach
+// a layer as several changes in one frame: the hover pseudo-class switches it
+// to the stock hover look, and an icon that a magnified clone takes over
+// loses its hover and gets it back. None of these looks is painted, so a
+// layer judges its new look against the frame start, and the record is
+// dropped when the stage is painted. An idle source would be starved while
+// an animation keeps the stage redrawing.
+const frameStarts = new Map();
+let frameStartsPaintId = 0;
+
+function frameStart(layer) {
+    let start = frameStarts.get(layer);
+    if (start)
+        return start;
+
+    start = {
+        style: layer.get_style() ?? null,
+        node: layer._highlightNode ?? layer.get_theme_node(),
+        previous: layer._highlightPreviousNode,
+        time: layer._highlightStyleTime,
+        drewNothing: Boolean(layer._highlightDrewNothing),
+    };
+    frameStarts.set(layer, start);
+    frameStartsPaintId ||= global.stage.connect('after-paint', () => {
+        global.stage.disconnect(frameStartsPaintId);
+        frameStartsPaintId = 0;
+        frameStarts.clear();
+    });
+    return start;
+}
+
+// A layer showed nothing while it was hidden, transparent and not fading, or
 // settled on a look that draws nothing, such as the rest look of a clock
-// or of an application that is not running. The look is the one its last
-// style gave it: a hover pseudo-class set just before the new style already
-// switched the theme node to the stock hover look, which never showed.
-function layerShowsNothing(layer) {
+// or of an application that is not running.
+function layerShowedNothing(layer, start) {
     if (!layer.mapped || (layer.opacity === 0 && !layer.get_transition('opacity')))
         return true;
 
-    const settled = !layer._highlightStyleTime || GLib.get_monotonic_time() -
-        layer._highlightStyleTime >= layer.get_theme_node().get_transition_duration() * 1000;
-    return settled && Boolean(layer._highlightDrewNothing);
+    const settled = !start.time ||
+        GLib.get_monotonic_time() - start.time >= start.node.get_transition_duration() * 1000;
+    return settled && start.drewNothing;
 }
+
+const withoutTransition = style => (style ?? '').replace(TRANSITION_DURATION, '');
 
 // Applies the inline style of a highlight layer. A layer that the custom
 // color fills opaquely is flagged, and HighlightBlur leaves it without a blur,
@@ -301,20 +332,33 @@ function layerShowsNothing(layer) {
 // new style re-syncs the blur through style-changed.
 export function setHighlightLayerStyle(layer, style, opaque = false) {
     layer._highlightOpaqueCustom = opaque;
+    if (!layer.get_stage()) {
+        layer.set_style(style);
+        return;
+    }
+
     // A state morphs from the look that was shown. A layer that showed
     // nothing takes its new look at once, instead of St morphing it up from
-    // transparent while its blur already shows in full.
-    if (style && layer.get_stage() && layerShowsNothing(layer))
-        style = style.replace(TRANSITION_DURATION, '');
+    // transparent, or from the stock hover look, while its blur already shows
+    // in full. A layer that ends the frame on the look it began with keeps
+    // it, instead of morphing back from a look in between.
+    const start = frameStart(layer);
+    const current = layer.get_style() ?? null;
+    const kept = withoutTransition(style) === withoutTransition(start.style);
+    if (style && style !== current && (kept || layerShowedNothing(layer, start)))
+        style = withoutTransition(style);
     // A copy made while the layer fades into this look, such as the one a
     // magnified icon draws, starts from the look before it.
-    if (layer.get_stage() && (style ?? null) !== (layer.get_style() ?? null)) {
-        layer._highlightPreviousNode = layer.get_theme_node();
+    if (kept) {
+        layer._highlightPreviousNode = start.previous;
+        layer._highlightStyleTime = start.time;
+    } else if ((style ?? null) !== current) {
+        layer._highlightPreviousNode = start.node;
         layer._highlightStyleTime = GLib.get_monotonic_time();
     }
     layer.set_style(style);
-    if (layer.get_stage())
-        layer._highlightDrewNothing = nodeDrawsNothing(layer.get_theme_node());
+    layer._highlightNode = layer.get_theme_node();
+    layer._highlightDrewNothing = nodeDrawsNothing(layer._highlightNode);
 }
 
 // Whether the custom highlight color draws a layer, which a tint replaces.
