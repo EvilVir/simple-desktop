@@ -208,7 +208,7 @@ class FolderListGroup {
 
         addComboRow(null, this._settings, {
             key: APP_FOLDERS_KEY,
-            title: _('Icon Style'),
+            title: _('Automatic icon'),
             subtitle: _('Overrides the style set under Folder Icon'),
             choices: [
                 {value: '', label: _('Default')},
