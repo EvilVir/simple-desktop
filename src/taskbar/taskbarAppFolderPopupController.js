@@ -19,6 +19,7 @@ import {
     restingStagePosition,
 } from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
+import {knownFolderLayout} from '../shared/pinnedItemFormat.js';
 import {
     GLOBAL_POPUP_STYLE_KEYS,
     POPUP_STYLE_SCOPES,
@@ -601,7 +602,10 @@ export class TaskbarAppFolderPopupController {
 
     _buildSurface(surface) {
         const folderApp = surface.folderApp;
-        const layout = this._settings.get_string('app-folder-popup-layout');
+        // A folder can have its own layout, which overrides the setting.
+        const layout = knownFolderLayout(this._taskbarController.getAppFolderModel()
+            .getFolder(folderApp.folderId)?.layout) ||
+            this._settings.get_string('app-folder-popup-layout');
         surface.layout = layout;
         surface.hoverZoom = this._settings.get_boolean(
             'app-folder-popup-hover-zoom-enabled'

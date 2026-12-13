@@ -10,7 +10,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {closePopupMenu} from '../popupMenuUtils.js';
 import {FOLDER_FALLBACK} from '../shared/interactionActions.js';
-import {knownFolderFallback, knownFolderStyle} from '../shared/pinnedItemFormat.js';
+import {knownFolderFallback, knownFolderLayout, knownFolderStyle} from '../shared/pinnedItemFormat.js';
 import {PopupSeparatorNormalizer} from './popupSeparatorNormalizer.js';
 import {
     WindowManagementMenuItem,
@@ -39,6 +39,14 @@ function fallbackChoices() {
         {value: FOLDER_FALLBACK.OPEN_POPUP, label: _('Open Folder')},
         {value: FOLDER_FALLBACK.NONE, label: _('Nothing')},
         {value: FOLDER_FALLBACK.LAUNCH_FIRST, label: _('Open First App')},
+    ];
+}
+
+function layoutChoices() {
+    return [
+        {value: '', label: _('Default')},
+        {value: 'grid', label: _('Grid')},
+        {value: 'list', label: _('List')},
     ];
 }
 
@@ -167,6 +175,17 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
             }),
         }));
 
+        parts.layoutSubmenu = new PopupMenu.PopupSubMenuMenuItem(
+            _('Popup layout')
+        );
+        menu.addMenuItem(parts.layoutSubmenu);
+        parts.layoutItems = layoutChoices().map(({value, label}) => ({
+            value,
+            item: parts.layoutSubmenu.menu.addAction(label, () => {
+                this._model.setFolderLayout(this._folderId, value);
+            }),
+        }));
+
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         menu.addAction(_('Remove Folder'), () => {
             this._model.removeFolder(this._folderId);
@@ -176,7 +195,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
     }
 
     open(animate) {
-        const {renameItem, renameEntryItem, styleItems, fallbackItems} =
+        const {renameItem, renameEntryItem, styleItems, fallbackItems, layoutItems} =
             this._folderParts;
         renameItem.show();
         renameEntryItem.hide();
@@ -196,6 +215,14 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
         for (const {value, item} of fallbackItems) {
             item.setOrnament(value === fallback
+                ? PopupMenu.Ornament.CHECK
+                : PopupMenu.Ornament.HIDDEN);
+        }
+        const layout = knownFolderLayout(
+            this._model.getFolder(this._folderId)?.layout
+        );
+        for (const {value, item} of layoutItems) {
+            item.setOrnament(value === layout
                 ? PopupMenu.Ornament.CHECK
                 : PopupMenu.Ornament.HIDDEN);
         }

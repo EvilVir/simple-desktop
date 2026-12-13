@@ -13,6 +13,7 @@ import {
     decodePinnedFolder,
     encodePinnedFolder,
     knownFolderFallback,
+    knownFolderLayout,
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
@@ -51,6 +52,12 @@ function folderIcon(settings, id) {
 function folderFallback(settings, id) {
     return knownFolderFallback(
         readFolders(settings).find(folder => folder.id === id)?.fallback
+    );
+}
+
+function folderLayout(settings, id) {
+    return knownFolderLayout(
+        readFolders(settings).find(folder => folder.id === id)?.layout
     );
 }
 
@@ -226,6 +233,19 @@ class FolderListGroup {
             setValue: value => this._setFolderFallback(folder.id, value),
             addRow: fallbackRow => row.add_row(fallbackRow),
         }, connectRowSettings);
+        addComboRow(null, this._settings, {
+            key: APP_FOLDERS_KEY,
+            title: _('Popup layout'),
+            subtitle: _('Overrides the layout set under Popup Layout'),
+            choices: [
+                {value: '', label: _('Default')},
+                {value: 'grid', label: _('Grid')},
+                {value: 'list', label: _('List')},
+            ],
+            getValue: () => folderLayout(this._settings, folder.id),
+            setValue: value => this._setFolderLayout(folder.id, value),
+            addRow: layoutRow => row.add_row(layoutRow),
+        }, connectRowSettings);
         return row;
     }
 
@@ -316,6 +336,11 @@ class FolderListGroup {
     _setFolderFallback(id, fallback) {
         updateFolder(this._settings, id, ({fallback: _fallback, ...folder}) =>
             fallback ? {...folder, fallback} : folder);
+    }
+
+    _setFolderLayout(id, layout) {
+        updateFolder(this._settings, id, ({layout: _layout, ...folder}) =>
+            layout ? {...folder, layout} : folder);
     }
 
     _removeFolder(id) {

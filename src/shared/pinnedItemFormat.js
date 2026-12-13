@@ -28,6 +28,13 @@ export function knownFolderFallback(fallback) {
     return Object.values(FOLDER_FALLBACK).includes(fallback) ? fallback : '';
 }
 
+export const APP_FOLDER_POPUP_LAYOUTS = Object.freeze(['grid', 'list']);
+
+// A folder without a known layout uses the popup layout of the settings.
+export function knownFolderLayout(layout) {
+    return APP_FOLDER_POPUP_LAYOUTS.includes(layout) ? layout : '';
+}
+
 // Mirrors the layouts of taskbarAppFolderIcon.js whose icons overlap.
 export function appFolderStyleOverlaps(style) {
     return ['stack', 'fan', 'fan-pair', 'duo', 'center'].includes(style);
@@ -58,6 +65,7 @@ export function pinnedFolderIsValid(value) {
         folder.apps.every(appId => typeof appId === 'string') &&
         (folder.style === undefined || typeof folder.style === 'string') &&
         (folder.fallback === undefined || typeof folder.fallback === 'string') &&
+        (folder.layout === undefined || typeof folder.layout === 'string') &&
         (folder.icon === undefined || typeof folder.icon === 'string');
 }
 

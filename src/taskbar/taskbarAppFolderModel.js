@@ -268,6 +268,20 @@ export class TaskbarAppFolderModel extends EventEmitter {
         return true;
     }
 
+    setFolderLayout(folderId, layout) {
+        const folders = this.getFolders().map(folder => ({...folder}));
+        const folder = folders.find(candidate => candidate.id === folderId);
+        if (!folder || (folder.layout ?? '') === layout)
+            return false;
+
+        if (layout)
+            folder.layout = layout;
+        else
+            delete folder.layout;
+        this._writeFolders(folders);
+        return true;
+    }
+
     reorderMembers(folderId, appIds) {
         const folder = this.getFolder(folderId);
         const shown = new Set(appIds);
