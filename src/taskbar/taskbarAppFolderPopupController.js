@@ -178,6 +178,7 @@ export class TaskbarAppFolderPopupController {
             overlay: null,
             raised: new Map(),
             heldMember: null,
+            raisedPress: null,
             blur: null,
             scrollView: null,
             members: [],
@@ -433,6 +434,10 @@ export class TaskbarAppFolderPopupController {
             this.close();
             return Clutter.EVENT_STOP;
         }
+
+        const raisedResult = this._routeRaisedMemberInput(surface, event);
+        if (raisedResult !== null)
+            return raisedResult;
 
         if (type === Clutter.EventType.MOTION) {
             this._syncMemberPointer(surface);
@@ -1285,6 +1290,40 @@ export class TaskbarAppFolderPopupController {
                 return item;
         }
         return null;
+    }
+
+    // The enlarged member takes the clicks and scrolls on its enlarged look
+    // beyond its cell, which would otherwise reach a neighbour, the panel or
+    // nothing and close the popup. Its own cell handles the rest as usual.
+    _routeRaisedMemberInput(surface, event) {
+        const type = event.type();
+        if (type === Clutter.EventType.BUTTON_RELEASE) {
+            const press = surface.raisedPress;
+            if (!press || event.get_button() !== press.button)
+                return null;
+
+            surface.raisedPress = null;
+            return this._handleCopyInput(surface, press.item, press.clone, event);
+        }
+        if (type !== Clutter.EventType.BUTTON_PRESS && type !== Clutter.EventType.SCROLL)
+            return null;
+
+        const item = surface.heldMember;
+        const member = item && surface.members.find(entry => entry.item === item);
+        const entry = item && surface.raised.get(item);
+        const target = global.stage.get_event_actor(event);
+        if (!member || !entry || member.cell === target || member.cell.contains(target))
+            return null;
+
+        if (type === Clutter.EventType.SCROLL)
+            return this._handleCopyInput(surface, item, entry.clone, event);
+
+        // A press shows the user means to use the popup, so it stays.
+        if (event.get_button() !== Clutter.BUTTON_SECONDARY)
+            this._pin(surface);
+        surface.raisedPress = {item, clone: entry.clone, button: event.get_button()};
+        this._handleCopyInput(surface, item, entry.clone, event);
+        return Clutter.EVENT_STOP;
     }
 
     _memberPointerOn(surface, cell, item) {
