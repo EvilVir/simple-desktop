@@ -62,6 +62,7 @@ import {AppGridPinnedApps} from './src/integration/appGridPinnedApps.js';
 import {hidePanelBlur, resetPanelBlur} from './src/integration/blurMyShellRuntime.js';
 import {
     clearInterruptedProfileTransition,
+    migrateSubtleScreenIndicators,
     synchronizePanelPosition,
 } from './src/shared/panelModeProfiles.js';
 import {PanelModeController} from './src/panel/panelModeController.js';
@@ -90,6 +91,7 @@ export default class SimpleTaskbarExtension extends Extension {
         restoreOverlayKey(this._settings);
         restoreInputSourceShortcut(this._settings);
         clearInterruptedProfileTransition(this._settings);
+        migrateSubtleScreenIndicators(this._settings);
         this._switcherKeybindings = new SwitcherKeybindingRouter();
         this._extensionConflictController =
             new ExtensionConflictController(this._settings);
