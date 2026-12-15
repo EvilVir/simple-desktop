@@ -13,5 +13,10 @@
 - `src/shared/styles.js:parseLibrary` normalizes style sets. `src/shared/stylePlaces.js:STYLE_PLACES` maps style fields to settings consumed by Shell and preferences.
 - `src/prefs/panelItemOptionRows.js:addPanelMenuOptionRows` shares folder and tray sliders. The same keys drive the reset button. `src/shared/builtinStyleSets.js:GLASS_SETTINGS` holds the built-in overrides. The only built-in sets are Midnight Glass and Midday Glass, copied from the user's saved sets; a reference to a removed built-in resolves to no style.
 - `src/prefs/stylesPage.js:SetPage._nameGroup` updates the title while typing and defers the library write for 400 ms. `tests/setName.js` covers focus, literal names, Enter, Back and window close.
+- `src/shared/styleGroups.js:STYLE_GROUPS` maps each style group, part and state to the style places it draws. A set keeps one style per state (`<group>-<part>-<state>`). `toGroupSet` derives `set.elements` from the styles that differ from `newStyle()`, and converts older sets. `normalizeSet` converts by default; `{groups: false}` reads them as stored. `migrateStyleGroups` runs once from `createRoutedSettings`.
+- `src/prefs/stylesPage.js:writeSet` rewrites `style-assignments` when the edited set is in use, so a state styled for the first time reaches the desktop without Apply. `tests/styleGroups.js` covers this.
+- `src/prefs/stylesPage.js:addStyleSections` shows only the fields `groupStyleFields` finds in the places of a state. A field appears once a place has a key for it.
+- `src/prefs/panelSubpages.js:addAppearancePage` puts the style sets group under whichever tab is shown (`setFooter`), and shows only it in the Windows XP theme.
+- The macOS Dock and Windows XP themes write the running indicator colour keys, so those keys must stay in the schema (`src/shared/macosDockTheme.js`, `src/shared/windowsXpTheme.js`).
 
-Last verified: 2026-12-13
+Last verified: 2026-12-15
