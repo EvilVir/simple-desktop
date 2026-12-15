@@ -135,7 +135,9 @@ export class StartMenuController {
             showEmptyMessage: () => this._showEmptyMessage(),
             onQueryChanged: query => this._onSearchQueryChanged(query),
             onActivate: () => this._activateSearchSelection(),
+            itemStyles: this._itemStyles,
         });
+        this._itemStyles.addSearch(this._searchView.entry);
         this._root.connect('key-press-event', (_actor, event) =>
             this._searchView.typeIntoSearch(event));
         this._createHeader();
@@ -333,6 +335,7 @@ export class StartMenuController {
             pinnedModel: this._pinnedModel,
             pinnedViewBuilder: this._pinnedViewBuilder,
             listViewBuilder: this._listViewBuilder,
+            itemStyles: this._itemStyles,
             onChanged: () => this._queuePrepare(),
         });
     }
@@ -562,7 +565,7 @@ export class StartMenuController {
                 : theme === 'dark'
                     ? 'color: #f6f6f6;'
                     : null;
-            this._searchView.entry.set_style(searchTextStyle);
+            this._itemStyles.setSearchBase(searchTextStyle);
             this._syncShellButtonClasses(this._root);
             this._appliedTheme = theme;
             this._queuePrepare();
@@ -957,6 +960,7 @@ export class StartMenuController {
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._itemStyles.addHeading(this._headerTitle);
         this._allAppsButton = this._createTextButton(
             _('All apps'),
             'go-next-symbolic',

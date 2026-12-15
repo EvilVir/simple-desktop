@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:07+0100\n"
+"POT-Creation-Date: 2026-12-15 15:37+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -3186,8 +3186,8 @@ msgid "Choose what the Start Menu shows when it opens"
 msgstr "选择开始菜单打开时显示的内容"
 
 #: src/prefs/startMenuPage.js:221 src/prefs/startMenuPreview.js:38
-#: src/startMenu/startMenuController.js:956
-#: src/startMenu/startMenuController.js:1065
+#: src/startMenu/startMenuController.js:959
+#: src/startMenu/startMenuController.js:1069
 msgid "Pinned"
 msgstr "已固定"
 
@@ -3437,13 +3437,13 @@ msgid "Open General"
 msgstr "打开“常规”"
 
 #: src/prefs/startMenuPreview.js:40 src/prefs/startMenuPreview.js:72
-#: src/startMenu/startMenuController.js:961
-#: src/startMenu/startMenuController.js:1160
+#: src/startMenu/startMenuController.js:965
+#: src/startMenu/startMenuController.js:1164
 msgid "All apps"
 msgstr "所有应用"
 
 #: src/prefs/startMenuPreview.js:61
-#: src/startMenu/startMenuPinnedViewController.js:93
+#: src/startMenu/startMenuPinnedViewController.js:94
 msgid "Recommended"
 msgstr "推荐的应用"
 
@@ -4134,37 +4134,37 @@ msgstr "Dock 和面板行为"
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "滚动操作、菜单、通知和多显示器"
 
-#: src/startMenu/startMenuController.js:169
+#: src/startMenu/startMenuController.js:171
 #: src/taskbar/taskbarController.js:219
 msgid "Folder"
 msgstr "文件夹"
 
-#: src/startMenu/startMenuController.js:186
+#: src/startMenu/startMenuController.js:188
 msgid "Remove folder"
 msgstr "移除文件夹"
 
-#: src/startMenu/startMenuController.js:187
+#: src/startMenu/startMenuController.js:189
 msgid "Open All"
 msgstr "全部打开"
 
-#: src/startMenu/startMenuController.js:544
+#: src/startMenu/startMenuController.js:547
 msgid "Search"
 msgstr "搜索"
 
-#: src/startMenu/startMenuController.js:975
+#: src/startMenu/startMenuController.js:979
 msgid "Back"
 msgstr "返回"
 
-#: src/startMenu/startMenuController.js:1138
+#: src/startMenu/startMenuController.js:1142
 #: src/panel/folderMenuController.js:287
 msgid "This folder is empty"
 msgstr "此文件夹为空"
 
-#: src/startMenu/startMenuController.js:1203
+#: src/startMenu/startMenuController.js:1207
 msgid "Search results"
 msgstr "搜索结果"
 
-#: src/startMenu/startMenuController.js:1229
+#: src/startMenu/startMenuController.js:1233
 msgid "No results found"
 msgstr "未找到结果"
 
@@ -7278,8 +7278,8 @@ msgstr "托盘图标菜单"
 msgid "Window Preview Box"
 msgstr "窗口预览框"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:148
-#: src/shared/styleGroups.js:149
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:154
+#: src/shared/styleGroups.js:155
 msgid "Tooltips"
 msgstr "工具提示"
 
@@ -7452,7 +7452,7 @@ msgid "Folder, overflow and tray popups"
 msgstr "文件夹、溢出和托盘弹出窗口"
 
 #: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
-#: src/shared/styleGroups.js:139 src/shared/styleGroups.js:152
+#: src/shared/styleGroups.js:145 src/shared/styleGroups.js:158
 msgid "Popups"
 msgstr "弹出窗口"
 
@@ -7464,23 +7464,31 @@ msgstr "托盘项目"
 msgid "Start menu and Spotlight popups"
 msgstr "开始菜单和 Spotlight 弹出窗口"
 
-#: src/shared/styleGroups.js:138
+#: src/shared/styleGroups.js:137
+msgid "Search box"
+msgstr "搜索框"
+
+#: src/shared/styleGroups.js:142
+msgid "Headings"
+msgstr "标题"
+
+#: src/shared/styleGroups.js:144
 msgid "Window popups"
 msgstr "窗口弹出窗口"
 
-#: src/shared/styleGroups.js:140
+#: src/shared/styleGroups.js:146
 msgid "Window cards"
 msgstr "窗口卡片"
 
-#: src/shared/styleGroups.js:147
+#: src/shared/styleGroups.js:153
 msgid "Volume popover"
 msgstr "音量弹出窗口"
 
-#: src/shared/styleGroups.js:151
+#: src/shared/styleGroups.js:157
 msgid "Menu popups"
 msgstr "弹出菜单"
 
-#: src/shared/styleGroups.js:154
+#: src/shared/styleGroups.js:160
 msgid "Separators"
 msgstr "分隔线"
 
@@ -7488,11 +7496,11 @@ msgstr "分隔线"
 msgid "Start Menu Settings"
 msgstr "开始菜单设置"
 
-#: src/startMenu/startMenuPinnedViewController.js:85
+#: src/startMenu/startMenuPinnedViewController.js:86
 msgid "Choose All, then right-click an app to pin it"
 msgstr "选择“所有”，然后右键点击应用以将其固定"
 
-#: src/startMenu/startMenuSearchView.js:81
+#: src/startMenu/startMenuSearchView.js:82
 msgid "Type here to search"
 msgstr "在此输入以搜索"
 
@@ -7678,6 +7686,22 @@ msgid "Spotlight"
 msgstr "Spotlight"
 
 #: src/shared/elementStylePlaces.js:110
+msgid "Start menu search box, at rest"
+msgstr "开始菜单搜索框，静止"
+
+#: src/shared/elementStylePlaces.js:111
+msgid "Start menu search box, hovered"
+msgstr "开始菜单搜索框，悬停"
+
+#: src/shared/elementStylePlaces.js:112
+msgid "Start menu search box, focused"
+msgstr "开始菜单搜索框，聚焦"
+
+#: src/shared/elementStylePlaces.js:113
+msgid "Start menu heading"
+msgstr "开始菜单标题"
+
+#: src/shared/elementStylePlaces.js:114
 msgid "Spotlight result"
 msgstr "Spotlight 结果"
 
@@ -8059,9 +8083,6 @@ msgstr "Spotlight 结果"
 
 #~ msgid "Other applications"
 #~ msgstr "其他应用"
-
-#~ msgid "Same as focused"
-#~ msgstr "与已聚焦相同"
 
 #~ msgid "Same as pressed"
 #~ msgstr "与按下相同"

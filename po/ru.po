@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:07+0100\n"
+"POT-Creation-Date: 2026-12-15 15:37+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -3309,8 +3309,8 @@ msgid "Choose what the Start Menu shows when it opens"
 msgstr "Выберите, что показывает меню «Пуск» при открытии"
 
 #: src/prefs/startMenuPage.js:221 src/prefs/startMenuPreview.js:38
-#: src/startMenu/startMenuController.js:956
-#: src/startMenu/startMenuController.js:1065
+#: src/startMenu/startMenuController.js:959
+#: src/startMenu/startMenuController.js:1069
 msgid "Pinned"
 msgstr "Закреплённые"
 
@@ -3567,13 +3567,13 @@ msgid "Open General"
 msgstr "Открыть «Общие»"
 
 #: src/prefs/startMenuPreview.js:40 src/prefs/startMenuPreview.js:72
-#: src/startMenu/startMenuController.js:961
-#: src/startMenu/startMenuController.js:1160
+#: src/startMenu/startMenuController.js:965
+#: src/startMenu/startMenuController.js:1164
 msgid "All apps"
 msgstr "Все приложения"
 
 #: src/prefs/startMenuPreview.js:61
-#: src/startMenu/startMenuPinnedViewController.js:93
+#: src/startMenu/startMenuPinnedViewController.js:94
 msgid "Recommended"
 msgstr "Рекомендуемые"
 
@@ -4299,37 +4299,37 @@ msgstr "Поведение дока и панели"
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Действия при прокрутке, меню, уведомления и несколько мониторов"
 
-#: src/startMenu/startMenuController.js:169
+#: src/startMenu/startMenuController.js:171
 #: src/taskbar/taskbarController.js:219
 msgid "Folder"
 msgstr "Папка"
 
-#: src/startMenu/startMenuController.js:186
+#: src/startMenu/startMenuController.js:188
 msgid "Remove folder"
 msgstr "Удалить папку"
 
-#: src/startMenu/startMenuController.js:187
+#: src/startMenu/startMenuController.js:189
 msgid "Open All"
 msgstr "Открыть все"
 
-#: src/startMenu/startMenuController.js:544
+#: src/startMenu/startMenuController.js:547
 msgid "Search"
 msgstr "Поиск"
 
-#: src/startMenu/startMenuController.js:975
+#: src/startMenu/startMenuController.js:979
 msgid "Back"
 msgstr "Назад"
 
-#: src/startMenu/startMenuController.js:1138
+#: src/startMenu/startMenuController.js:1142
 #: src/panel/folderMenuController.js:287
 msgid "This folder is empty"
 msgstr "Эта папка пуста"
 
-#: src/startMenu/startMenuController.js:1203
+#: src/startMenu/startMenuController.js:1207
 msgid "Search results"
 msgstr "Результаты поиска"
 
-#: src/startMenu/startMenuController.js:1229
+#: src/startMenu/startMenuController.js:1233
 msgid "No results found"
 msgstr "Результаты не найдены"
 
@@ -7495,8 +7495,8 @@ msgstr "Меню значков в трее"
 msgid "Window Preview Box"
 msgstr "Окно предпросмотра"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:148
-#: src/shared/styleGroups.js:149
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:154
+#: src/shared/styleGroups.js:155
 msgid "Tooltips"
 msgstr "Подсказки"
 
@@ -7669,7 +7669,7 @@ msgid "Folder, overflow and tray popups"
 msgstr "Всплывающие окна папок, переполнения и области уведомлений"
 
 #: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
-#: src/shared/styleGroups.js:139 src/shared/styleGroups.js:152
+#: src/shared/styleGroups.js:145 src/shared/styleGroups.js:158
 msgid "Popups"
 msgstr "Всплывающие окна"
 
@@ -7681,23 +7681,31 @@ msgstr "Элементы трея"
 msgid "Start menu and Spotlight popups"
 msgstr "Всплывающие окна меню «Пуск» и Spotlight"
 
-#: src/shared/styleGroups.js:138
+#: src/shared/styleGroups.js:137
+msgid "Search box"
+msgstr "Поле поиска"
+
+#: src/shared/styleGroups.js:142
+msgid "Headings"
+msgstr "Заголовки"
+
+#: src/shared/styleGroups.js:144
 msgid "Window popups"
 msgstr "Всплывающие окна окон"
 
-#: src/shared/styleGroups.js:140
+#: src/shared/styleGroups.js:146
 msgid "Window cards"
 msgstr "Карточки окон"
 
-#: src/shared/styleGroups.js:147
+#: src/shared/styleGroups.js:153
 msgid "Volume popover"
 msgstr "Всплывающее окно громкости"
 
-#: src/shared/styleGroups.js:151
+#: src/shared/styleGroups.js:157
 msgid "Menu popups"
 msgstr "Всплывающие меню"
 
-#: src/shared/styleGroups.js:154
+#: src/shared/styleGroups.js:160
 msgid "Separators"
 msgstr "Разделители"
 
@@ -7705,13 +7713,13 @@ msgstr "Разделители"
 msgid "Start Menu Settings"
 msgstr "Настройки меню «Пуск»"
 
-#: src/startMenu/startMenuPinnedViewController.js:85
+#: src/startMenu/startMenuPinnedViewController.js:86
 msgid "Choose All, then right-click an app to pin it"
 msgstr ""
 "Выберите «Все», затем нажмите правой кнопкой на приложение, чтобы закрепить "
 "его"
 
-#: src/startMenu/startMenuSearchView.js:81
+#: src/startMenu/startMenuSearchView.js:82
 msgid "Type here to search"
 msgstr "Введите текст для поиска"
 
@@ -7897,6 +7905,22 @@ msgid "Spotlight"
 msgstr "Spotlight"
 
 #: src/shared/elementStylePlaces.js:110
+msgid "Start menu search box, at rest"
+msgstr "Поле поиска меню «Пуск», в покое"
+
+#: src/shared/elementStylePlaces.js:111
+msgid "Start menu search box, hovered"
+msgstr "Поле поиска меню «Пуск», при наведении"
+
+#: src/shared/elementStylePlaces.js:112
+msgid "Start menu search box, focused"
+msgstr "Поле поиска меню «Пуск», в фокусе"
+
+#: src/shared/elementStylePlaces.js:113
+msgid "Start menu heading"
+msgstr "Заголовок меню «Пуск»"
+
+#: src/shared/elementStylePlaces.js:114
 msgid "Spotlight result"
 msgstr "Результат Spotlight"
 
@@ -8298,9 +8322,6 @@ msgstr "Результат Spotlight"
 
 #~ msgid "Other applications"
 #~ msgstr "Другие приложения"
-
-#~ msgid "Same as focused"
-#~ msgstr "Как в фокусе"
 
 #~ msgid "Same as pressed"
 #~ msgstr "Как при нажатии"

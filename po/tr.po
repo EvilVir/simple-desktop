@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:07+0100\n"
+"POT-Creation-Date: 2026-12-15 15:37+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -3310,8 +3310,8 @@ msgid "Choose what the Start Menu shows when it opens"
 msgstr "Başlat Menüsünün açılırken ne göstereceğini seçin"
 
 #: src/prefs/startMenuPage.js:221 src/prefs/startMenuPreview.js:38
-#: src/startMenu/startMenuController.js:956
-#: src/startMenu/startMenuController.js:1065
+#: src/startMenu/startMenuController.js:959
+#: src/startMenu/startMenuController.js:1069
 msgid "Pinned"
 msgstr "Sabitlenmiş"
 
@@ -3567,13 +3567,13 @@ msgid "Open General"
 msgstr "Genel'i Aç"
 
 #: src/prefs/startMenuPreview.js:40 src/prefs/startMenuPreview.js:72
-#: src/startMenu/startMenuController.js:961
-#: src/startMenu/startMenuController.js:1160
+#: src/startMenu/startMenuController.js:965
+#: src/startMenu/startMenuController.js:1164
 msgid "All apps"
 msgstr "Tüm uygulamalar"
 
 #: src/prefs/startMenuPreview.js:61
-#: src/startMenu/startMenuPinnedViewController.js:93
+#: src/startMenu/startMenuPinnedViewController.js:94
 msgid "Recommended"
 msgstr "Önerilen"
 
@@ -4301,37 +4301,37 @@ msgstr "Dock ve Panel Davranışı"
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Kaydırma eylemleri, menüler, bildirimler ve birden fazla monitör"
 
-#: src/startMenu/startMenuController.js:169
+#: src/startMenu/startMenuController.js:171
 #: src/taskbar/taskbarController.js:219
 msgid "Folder"
 msgstr "Klasör"
 
-#: src/startMenu/startMenuController.js:186
+#: src/startMenu/startMenuController.js:188
 msgid "Remove folder"
 msgstr "Klasörü kaldır"
 
-#: src/startMenu/startMenuController.js:187
+#: src/startMenu/startMenuController.js:189
 msgid "Open All"
 msgstr "Tümünü Aç"
 
-#: src/startMenu/startMenuController.js:544
+#: src/startMenu/startMenuController.js:547
 msgid "Search"
 msgstr "Ara"
 
-#: src/startMenu/startMenuController.js:975
+#: src/startMenu/startMenuController.js:979
 msgid "Back"
 msgstr "Geri"
 
-#: src/startMenu/startMenuController.js:1138
+#: src/startMenu/startMenuController.js:1142
 #: src/panel/folderMenuController.js:287
 msgid "This folder is empty"
 msgstr "Bu klasör boş"
 
-#: src/startMenu/startMenuController.js:1203
+#: src/startMenu/startMenuController.js:1207
 msgid "Search results"
 msgstr "Arama sonuçları"
 
-#: src/startMenu/startMenuController.js:1229
+#: src/startMenu/startMenuController.js:1233
 msgid "No results found"
 msgstr "Sonuç bulunamadı"
 
@@ -7491,8 +7491,8 @@ msgstr "Tepsi simgesi menüsü"
 msgid "Window Preview Box"
 msgstr "Pencere Önizleme Kutusu"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:148
-#: src/shared/styleGroups.js:149
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:154
+#: src/shared/styleGroups.js:155
 msgid "Tooltips"
 msgstr "İpuçları"
 
@@ -7665,7 +7665,7 @@ msgid "Folder, overflow and tray popups"
 msgstr "Klasör, taşma ve tepsi açılır pencereleri"
 
 #: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
-#: src/shared/styleGroups.js:139 src/shared/styleGroups.js:152
+#: src/shared/styleGroups.js:145 src/shared/styleGroups.js:158
 msgid "Popups"
 msgstr "Açılır pencereler"
 
@@ -7677,23 +7677,31 @@ msgstr "Tepsi öğeleri"
 msgid "Start menu and Spotlight popups"
 msgstr "Başlat menüsü ve Spotlight açılır pencereleri"
 
-#: src/shared/styleGroups.js:138
+#: src/shared/styleGroups.js:137
+msgid "Search box"
+msgstr "Arama kutusu"
+
+#: src/shared/styleGroups.js:142
+msgid "Headings"
+msgstr "Başlıklar"
+
+#: src/shared/styleGroups.js:144
 msgid "Window popups"
 msgstr "Pencere açılır pencereleri"
 
-#: src/shared/styleGroups.js:140
+#: src/shared/styleGroups.js:146
 msgid "Window cards"
 msgstr "Pencere kartları"
 
-#: src/shared/styleGroups.js:147
+#: src/shared/styleGroups.js:153
 msgid "Volume popover"
 msgstr "Ses açılır penceresi"
 
-#: src/shared/styleGroups.js:151
+#: src/shared/styleGroups.js:157
 msgid "Menu popups"
 msgstr "Açılır menüler"
 
-#: src/shared/styleGroups.js:154
+#: src/shared/styleGroups.js:160
 msgid "Separators"
 msgstr "Ayırıcılar"
 
@@ -7701,11 +7709,11 @@ msgstr "Ayırıcılar"
 msgid "Start Menu Settings"
 msgstr "Başlat Menüsü Ayarları"
 
-#: src/startMenu/startMenuPinnedViewController.js:85
+#: src/startMenu/startMenuPinnedViewController.js:86
 msgid "Choose All, then right-click an app to pin it"
 msgstr "Tümü'nü seç, ardından sabitlemek için bir uygulamaya sağ tıkla"
 
-#: src/startMenu/startMenuSearchView.js:81
+#: src/startMenu/startMenuSearchView.js:82
 msgid "Type here to search"
 msgstr "Aramak için buraya yaz"
 
@@ -7891,6 +7899,22 @@ msgid "Spotlight"
 msgstr "Spotlight"
 
 #: src/shared/elementStylePlaces.js:110
+msgid "Start menu search box, at rest"
+msgstr "Başlat menüsü arama kutusu, beklemede"
+
+#: src/shared/elementStylePlaces.js:111
+msgid "Start menu search box, hovered"
+msgstr "Başlat menüsü arama kutusu, üzerine gelindiğinde"
+
+#: src/shared/elementStylePlaces.js:112
+msgid "Start menu search box, focused"
+msgstr "Başlat menüsü arama kutusu, odakta"
+
+#: src/shared/elementStylePlaces.js:113
+msgid "Start menu heading"
+msgstr "Başlat menüsü başlığı"
+
+#: src/shared/elementStylePlaces.js:114
 msgid "Spotlight result"
 msgstr "Spotlight sonucu"
 
@@ -8294,9 +8318,6 @@ msgstr "Spotlight sonucu"
 
 #~ msgid "Other applications"
 #~ msgstr "Diğer uygulamalar"
-
-#~ msgid "Same as focused"
-#~ msgstr "Odaktaki ile aynı"
 
 #~ msgid "Same as pressed"
 #~ msgstr "Basılı ile aynı"

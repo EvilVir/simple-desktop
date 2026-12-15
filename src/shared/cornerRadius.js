@@ -11,6 +11,8 @@ export const FOLDER_ITEM_RADIUS_KEY = 'app-folder-popup-item-corner-radius';
 export const SPOTLIGHT_RADIUS_KEY = 'spotlight-corner-radius';
 export const START_MENU_APP_RADIUS_KEY = 'start-menu-app-corner-radius';
 export const START_MENU_BUTTON_RADIUS_KEY = 'start-menu-button-corner-radius';
+export const START_MENU_SEARCH_RADIUS_KEY = 'start-menu-search-corner-radius';
+export const START_MENU_HEADING_RADIUS_KEY = 'start-menu-heading-corner-radius';
 export const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
 export const TRAY_ITEM_RADIUS_KEY = 'tray-item-corner-radius';
 // The popups without a style of their own take this radius, as they take
@@ -42,6 +44,8 @@ export const CORNER_RADIUS_KEYS = Object.freeze({
     spotlightPopup: SPOTLIGHT_RADIUS_KEY,
     startMenuPinnedRestIdle: START_MENU_APP_RADIUS_KEY,
     startMenuNavRest: START_MENU_BUTTON_RADIUS_KEY,
+    startMenuSearchRest: START_MENU_SEARCH_RADIUS_KEY,
+    startMenuHeading: START_MENU_HEADING_RADIUS_KEY,
     previewItemRest: WINDOW_CARD_RADIUS_KEY,
     trayItemRest: TRAY_ITEM_RADIUS_KEY,
     popups: POPUP_RADIUS_KEY,

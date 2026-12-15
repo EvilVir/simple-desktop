@@ -134,6 +134,12 @@ export const STYLE_GROUPS = Object.freeze([
         })},
         {id: 'buttons', title: N_('Buttons'),
             states: pointerStates('startMenuNav', 'startMenuFooter', 'startMenuCategory')},
+        {id: 'search', title: N_('Search box'), states: {
+            normal: ['startMenuSearchRest'],
+            hover: ['startMenuSearchHover'],
+            active: ['startMenuSearchFocused'],
+        }},
+        {id: 'headings', title: N_('Headings'), states: {normal: ['startMenuHeading']}},
     ]},
     {id: 'windowPopups', title: N_('Window popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup', 'gridAltTabPopup']}},

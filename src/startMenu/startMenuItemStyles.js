@@ -4,18 +4,62 @@
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
-import {radiusCss, START_MENU_APP_RADIUS_KEY, START_MENU_BUTTON_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {
+    radiusCss,
+    START_MENU_APP_RADIUS_KEY,
+    START_MENU_BUTTON_RADIUS_KEY,
+    START_MENU_HEADING_RADIUS_KEY,
+    START_MENU_SEARCH_RADIUS_KEY,
+} from '../shared/cornerRadius.js';
+import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
-import {START_MENU_APP_PADDING_KEY, START_MENU_BUTTON_PADDING_KEY, stylePaddingCss} from '../shared/stylePadding.js';
+import {
+    START_MENU_APP_PADDING_KEY,
+    START_MENU_BUTTON_PADDING_KEY,
+    START_MENU_HEADING_PADDING_KEY,
+    START_MENU_SEARCH_PADDING_KEY,
+    stylePaddingCss,
+} from '../shared/stylePadding.js';
 import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/elementStylePlaces.js';
-import {parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {cssRgba, parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from './menuItemStyle.js';
+import {PASSIVE_SEARCH_CLASS} from './startMenuSearchView.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 
 const START_MENU_BUTTONS = ['startMenuNav', 'startMenuFooter', 'startMenuCategory'];
+const SEARCH_PLACES = ['startMenuSearchRest', 'startMenuSearchHover', 'startMenuSearchFocused'];
+const HEADING_PLACE = 'startMenuHeading';
+// The dark stylesheet gives the search box its colors with priority.
+const SEARCH_PRIORITY = ' !important';
+
+// The look of a style on the search box: the stylesheet draws its border, so
+// the border of the style colors that border instead of an inset line.
+function searchSurfaceCss(entry, surface) {
+    if (!surface?.custom)
+        syncSurfaceGradient(entry, null);
+    if (!surface)
+        return '';
+
+    let css = surface.custom
+        ? paintSurfaceCss(entry, {...surface, border: null, text: null}, {priority: SEARCH_PRIORITY})
+        : '';
+    if (surface.border) {
+        css += `border-color: ${cssRgba(surface.border)}${SEARCH_PRIORITY}; `;
+        if (surface.borderWidth > 0)
+            css += `border-width: ${surface.borderWidth}px; `;
+    }
+    if (surface.text?.color) {
+        const color = cssRgba(surface.text.color);
+        css += `color: ${color}${SEARCH_PRIORITY}; caret-color: ${color}; `;
+    }
+    if (surface.text?.font)
+        css += `${fontDescriptionStyle(surface.text.font)} `;
+    return css;
+}
 const START_MENU_APPS = ['startMenuPinned', 'startMenuApp'];
 
 function itemPlaces(prefix, app) {
@@ -42,7 +86,9 @@ export class StartMenuItemStyles {
                 ...START_MENU_BUTTONS.flatMap(prefix => itemPlaces(prefix, false)),
                 ...START_MENU_APPS.flatMap(prefix => itemPlaces(prefix, true)),
             ];
-        connectElementStyles(settings, places, () => this._queueStyleSync(), this);
+        connectElementStyles(settings, [...places, ...SEARCH_PLACES, HEADING_PLACE], () => this._queueStyleSync(), this);
+        this._search = null;
+        this._headings = new Set();
         // Spotlight results share the corners of the Start menu apps.
         if (spotlight) {
             for (const key of [START_MENU_APP_RADIUS_KEY, START_MENU_APP_PADDING_KEY])
@@ -70,9 +116,41 @@ export class StartMenuItemStyles {
         this._syncItem(item);
     }
 
+    // The search box, whose own style is the text color of the theme.
+    addSearch(entry) {
+        this._search = {entry, base: entry.get_style() ?? ''};
+        entry.connectObject(
+            'notify::hover', () => this._syncSearch(),
+            'notify::pseudo-class', () => this._syncSearch(),
+            'notify::style-class', () => this._syncSearch(),
+            'destroy', () => {
+                this._search = null;
+            },
+            this
+        );
+        this._syncSearch();
+    }
+
+    setSearchBase(style) {
+        if (!this._search)
+            return;
+
+        this._search.base = style ?? '';
+        this._syncSearch();
+    }
+
+    addHeading(label) {
+        this._headings.add(label);
+        label.connect('destroy', () => this._headings.delete(label));
+        this._syncHeading(label);
+    }
+
     destroy() {
         this._settings.disconnectObject(this);
         this._tracker.disconnectObject(this);
+        this._search?.entry.disconnectObject(this);
+        this._search = null;
+        this._headings.clear();
         this._colors.destroy();
         if (this._styleSyncId)
             GLib.Source.remove(this._styleSyncId);
@@ -131,6 +209,35 @@ export class StartMenuItemStyles {
 
     _sync() {
         this._syncItems(this._items.values());
+        this._syncSearch();
+        for (const label of this._headings)
+            this._syncHeading(label);
+    }
+
+    _syncSearch() {
+        if (!this._search)
+            return;
+
+        const {entry, base} = this._search;
+        // A passive search box keeps the focus for typing but looks at rest.
+        const focused = entry.has_style_pseudo_class('focus') &&
+            !entry.has_style_class_name(PASSIVE_SEARCH_CLASS);
+        const place = focused ? SEARCH_PLACES[2] : entry.hover ? SEARCH_PLACES[1] : SEARCH_PLACES[0];
+        const surface = elementSurface(this._settings, place);
+        const effects = elementEffects(this._settings, place);
+        syncStyleEffects(entry, effects);
+        syncContentShadows(entry, {iconShadow: effects.iconShadow});
+        setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, surface) +
+            radiusCss(this._settings, START_MENU_SEARCH_RADIUS_KEY) +
+            stylePaddingCss(this._settings, START_MENU_SEARCH_PADDING_KEY) + textShadowCss(effects.textShadow));
+    }
+
+    _syncHeading(label) {
+        const surface = elementSurface(this._settings, HEADING_PLACE);
+        const effects = elementEffects(this._settings, HEADING_PLACE);
+        syncStyleEffects(label, effects);
+        setItemStyle(label, itemSurfaceCss(label, surface) + radiusCss(this._settings, START_MENU_HEADING_RADIUS_KEY) +
+            stylePaddingCss(this._settings, START_MENU_HEADING_PADDING_KEY) + textShadowCss(effects.textShadow));
     }
 
     _queueStyleSync() {

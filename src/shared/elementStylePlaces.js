@@ -107,6 +107,10 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ...appStatePlaces('startMenuApp', N_('Start menu application')),
     ...pointerPlaces('startMenuCategory', N_('Start menu category')),
     ['spotlightPopup', N_('Spotlight')],
+    ['startMenuSearchRest', N_('Start menu search box, at rest')],
+    ['startMenuSearchHover', N_('Start menu search box, hovered')],
+    ['startMenuSearchFocused', N_('Start menu search box, focused')],
+    ['startMenuHeading', N_('Start menu heading')],
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
 

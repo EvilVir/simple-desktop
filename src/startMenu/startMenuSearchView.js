@@ -21,7 +21,8 @@ function searchResultKey(result) {
 
 export class StartMenuSearchView {
     constructor({root, getContent, navigationController, listViewBuilder,
-        clearContent, showEmptyMessage, onQueryChanged, onActivate}) {
+        clearContent, showEmptyMessage, onQueryChanged, onActivate, itemStyles}) {
+        this._itemStyles = itemStyles;
         this._getContent = getContent;
         this._navigationController = navigationController;
         this._listViewBuilder = listViewBuilder;
@@ -151,10 +152,12 @@ export class StartMenuSearchView {
 
         for (const group of groups) {
             if (group.name) {
-                this._getContent().add_child(new St.Label({
+                const heading = new St.Label({
                     style_class: 'simple-taskbar-windows-start-section-heading',
                     text: group.name,
-                }));
+                });
+                this._getContent().add_child(heading);
+                this._itemStyles.addHeading(heading);
             }
             const list = new St.BoxLayout({
                 style_class: 'simple-taskbar-windows-start-app-list',

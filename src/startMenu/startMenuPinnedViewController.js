@@ -8,7 +8,8 @@ import {appShouldShow, getRecommendedApps} from './startMenuAppModel.js';
 
 export class StartMenuPinnedViewController {
     constructor({settings, appSystem, favorites, pinnedModel,
-        pinnedViewBuilder, listViewBuilder, onChanged}) {
+        pinnedViewBuilder, listViewBuilder, itemStyles, onChanged}) {
+        this._itemStyles = itemStyles;
         this._settings = settings;
         this._appSystem = appSystem;
         this._favorites = favorites;
@@ -88,10 +89,12 @@ export class StartMenuPinnedViewController {
         }
 
         if (recommended.length > 0) {
-            view.add_child(new St.Label({
+            const heading = new St.Label({
                 style_class: 'simple-taskbar-windows-start-section-heading',
                 text: _('Recommended'),
-            }));
+            });
+            view.add_child(heading);
+            this._itemStyles.addHeading(heading);
             view.add_child(
                 this._listViewBuilder.createRecommendedGrid(recommended)
             );

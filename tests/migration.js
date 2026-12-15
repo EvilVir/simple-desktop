@@ -310,6 +310,29 @@ main.reset('style-assignments');
 if (JSON.stringify(shadedLook) !== JSON.stringify([false, 6, '', false, '1,2,3,0.8', 2, null]))
     throw new Error(`A style of shadows only gave ${shadedLook}`);
 
+// The search box of the Start menu takes a style for each of its states,
+// and the headings one of their own, with their own corners.
+const searchFields = [...groupStyleFields('startMenu-search-active'), ...groupStyleFields('startMenu-search-normal')];
+if (!['bg', 'border', 'radius', 'padding', 'shadow'].every(field => searchFields.includes(field)))
+    throw new Error(`The search box draws only ${searchFields}`);
+const searchSet = {name: 'Search', styles: {
+    'startMenu-search-active': {background: {source: 'custom', color: 'rgb(0,0,140)', transparency: 0}},
+    'startMenu-headings-normal': {radius: 6},
+}};
+main.set_string('style-library', JSON.stringify({version: 2, sets: {search: searchSet}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', setAssignments('user:search', normalizeSet(searchSet))));
+const searched = createRoutedSettings(main, legacy);
+const searchLook = [
+    elementStyleAssigned(searched, 'startMenuSearchRest'),
+    elementStyleAssigned(searched, 'startMenuSearchFocused'),
+    searched.get_int(CORNER_RADIUS_KEYS.startMenuHeading),
+];
+searched.destroy();
+main.reset('style-library');
+main.reset('style-assignments');
+if (JSON.stringify(searchLook) !== JSON.stringify([false, true, 6]))
+    throw new Error(`The search box and headings gave ${searchLook}`);
+
 // Midnight Glass leaves the open Start button and the tray items to the look
 // they had in the original extension.
 const midnightPlaces = Object.keys(setAssignments('builtin:midnight', normalizeSet(BUILTIN_SETS.midnight)));
