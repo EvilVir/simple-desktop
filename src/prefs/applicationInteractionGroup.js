@@ -244,7 +244,6 @@ export function addEmptyBarScrollCard(page, settings, connectSettings, {dock}) {
 export function addApplicationInteractionGroup({
     page,
     animationsPage,
-    popups,
     groups,
     settings,
     connectSettings,
@@ -294,7 +293,7 @@ export function addApplicationInteractionGroup({
     );
     hoverActionRow.tooltip_text = _('Choose what happens when hovering over an application icon');
     addIcon(hoverActionRow, 'view-dual-symbolic');
-    groups.push(addPreviewOptionsRow(hover, popups, settings, connectSettings));
+    addPreviewOptionsRow(hover, null, settings, connectSettings);
     const hoverAnimationChoices = [
         {
             value: APP_ICON_HOVER_ANIMATION.NONE,

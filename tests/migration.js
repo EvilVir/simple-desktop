@@ -178,7 +178,8 @@ if (leaked.length)
 main.set_string('style-library', JSON.stringify({version: 2, sets: {old: {
     name: 'Old',
     styles: {'taskbar-bar-normal': {background: {source: 'custom', color: 'rgb(1,1,1)', transparency: 0}}},
-    settings: {'match-icon-color': 'true', 'notification-badge-gradient-enabled': 'true', 'icon-size': '40'},
+    settings: {'match-icon-color': 'true', 'notification-badge-gradient-enabled': 'true',
+        'highlight-transition-duration': '300'},
 }}}));
 main.set_value('style-assignments', new GLib.Variant('a{ss}', {
     taskbar: 'user:old/taskbar-bar-normal',
@@ -200,7 +201,7 @@ moved.destroy();
 const badgeStyle = movedSet.styles['appButtons-badges-normal'];
 if (['match-icon-color', 'notification-badge-gradient-enabled', 'notification-badge-gradient-color',
     'notification-badge-custom-font-enabled'].some(key => main.get_user_value(key) !== null) ||
-    'match-icon-color' in movedSet.settings || movedSet.settings['icon-size'] !== '40' ||
+    'match-icon-color' in movedSet.settings || movedSet.settings['highlight-transition-duration'] !== '300' ||
     movedSet.styles['appButtons-indicators-active']?.background.source !== 'dominant' ||
     badgeStyle?.background.gradient.color !== 'rgb(122,0,16)' || badgeStyle.font.weight !== 700 ||
     movedAssignments.notificationBadges !== 'user:old/appButtons-badges-normal' ||
@@ -432,19 +433,21 @@ if (restyled.length)
     applySet(main, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
     const inUse = JSON.stringify(main.get_value('style-assignments').deepUnpack());
     startPreview(main, 'builtin:midday', librarySet(library(), 'builtin:midday'));
-    const middaySpacing = librarySet(library(), 'builtin:midday').settings['icon-spacing'];
+    // A carried setting that is not an option of a style.
+    const key = 'highlight-transition-duration';
+    const middayDuration = librarySet(library(), 'builtin:midday').settings[key];
     const capture = new StyleSetCapture(main);
-    main.set_int('icon-spacing', 9);
+    main.set_int(key, 300);
     capture.capture();
     capture.destroy();
-    if (librarySet(library(), 'builtin:midnight').settings['icon-spacing'] !== '9' ||
-        librarySet(library(), 'builtin:midday').settings['icon-spacing'] !== middaySpacing)
+    if (librarySet(library(), 'builtin:midnight').settings[key] !== '300' ||
+        librarySet(library(), 'builtin:midday').settings[key] !== middayDuration)
         throw new Error('The change was not kept in the set in use');
     endPreview(main);
     if (JSON.stringify(main.get_value('style-assignments').deepUnpack()) !== inUse || main.get_string('style-preview'))
         throw new Error('Ending the preview did not bring back the set in use');
-    for (const key of ['style-library', 'style-assignments', 'icon-spacing'])
-        main.reset(key);
+    for (const name of ['style-library', 'style-assignments', key])
+        main.reset(name);
 }
 
 // Options live in the styles. A set that kept one among its settings has it
@@ -518,4 +521,40 @@ if (restyled.length)
         main.reset(key);
     if (themedStyle !== 'metro')
         throw new Error(`The Windows XP theme lost its indicator style to a style: ${themedStyle}`);
+}
+
+// The options of the Bar style reach the taskbar and the Dock through the
+// routed settings, and the bar takes the corners of the style of its state
+// while it keeps its stored ones without a style.
+{
+    const {barRadius} = await import('../src/shared/cornerRadius.js');
+    const routedLook = () => {
+        const routed = createRoutedSettings(main, legacy);
+        const look = [routed.get_int('panel-height'), routed.get_int('dock-panel-height'),
+            barRadius(routed), barRadius(routed, {dock: true}), barRadius(routed, {touched: true})];
+        routed.destroy();
+        return look;
+    };
+    main.set_int('taskbar-corner-radius', 7);
+    dock.set_int('dock-corner-radius', 5);
+    const unstyled = routedLook();
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {name: 'Bar', styles: {
+        'taskbar-bar-normal': {options: {'panel-height': 52, 'dock-panel-height': 61}},
+        'taskbar-bar-touched': {radius: 3},
+    }}}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+        taskbar: 'user:bar/taskbar-bar-normal',
+        taskbarTouched: 'user:bar/taskbar-bar-touched',
+    }));
+    const styled = routedLook();
+    const stored = [main.get_int('panel-height'), dock.get_int('dock-panel-height')];
+    for (const key of ['style-library', 'style-assignments', 'taskbar-corner-radius', 'style-options-migrated'])
+        main.reset(key);
+    dock.reset('dock-corner-radius');
+    const defaults = [main.get_default_value('panel-height').deepUnpack(),
+        dock.get_default_value('dock-panel-height').deepUnpack()];
+    if (JSON.stringify(unstyled) !== JSON.stringify([...defaults, 7, 5, 7]) ||
+        JSON.stringify(styled) !== JSON.stringify([52, 61, 7, 5, 3]) ||
+        JSON.stringify(stored) !== JSON.stringify(defaults))
+        throw new Error(`The Bar options gave ${JSON.stringify({unstyled, styled, stored})}`);
 }

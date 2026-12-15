@@ -94,9 +94,11 @@ export function getStartIconDisplayName(location) {
     return file.get_basename() ?? location;
 }
 
+// Picks one of the bundled Start button icons: onChosen gets its location.
+// An image file is picked by chooseStartIconFile.
 export const StartIconChooserDialog = GObject.registerClass(
 class StartIconChooserDialog extends Adw.Window {
-    constructor({extensionPath, settings, parent}) {
+    constructor({extensionPath, current, onChosen, parent}) {
         super({
             title: _('Choose a Start Button Icon'),
             transient_for: parent,
@@ -106,7 +108,8 @@ class StartIconChooserDialog extends Adw.Window {
         });
 
         this._extensionPath = extensionPath;
-        this._settings = settings;
+        this._current = current;
+        this._onChosen = onChosen;
         this._query = '';
 
         const toolbarView = new Adw.ToolbarView();
@@ -178,15 +181,6 @@ class StartIconChooserDialog extends Adw.Window {
         });
         content.append(scrolledWindow);
 
-        const browseButton = new Gtk.Button({
-            label: _('Browse Files…'),
-            halign: Gtk.Align.CENTER,
-        });
-        browseButton.connect('clicked', () => {
-            this._browseFiles();
-        });
-        content.append(browseButton);
-
         this._populateIcons();
     }
 
@@ -250,9 +244,7 @@ class StartIconChooserDialog extends Adw.Window {
             return a.displayName.localeCompare(b.displayName);
         });
 
-        const currentLocation = this._settings.get_string(
-            'start-button-custom-icon'
-        );
+        const currentLocation = this._current;
         for (const entry of entries) {
             const child = this._createIconChild(entry);
             this._iconGrid.append(child);
@@ -309,48 +301,42 @@ class StartIconChooserDialog extends Adw.Window {
         if (!selected)
             return;
 
-        this._settings.set_string(
-            'start-button-custom-icon',
-            selected._location
-        );
+        this._onChosen(selected._location);
         this.close();
     }
-
-    _browseFiles() {
-        const imageFilter = new Gtk.FileFilter({
-            name: _('Image Files'),
-        });
-        for (const mimeType of [
-            'image/png',
-            'image/svg+xml',
-            'image/jpeg',
-            'image/webp',
-            'image/gif',
-        ])
-            imageFilter.add_mime_type(mimeType);
-
-        const filters = new Gio.ListStore({
-            item_type: Gtk.FileFilter,
-        });
-        filters.append(imageFilter);
-        const dialog = new Gtk.FileDialog({
-            title: _('Choose a Start Button Icon'),
-            filters,
-            default_filter: imageFilter,
-        });
-        dialog.open(this, null, (source, result) => {
-            let file;
-            try {
-                file = source.open_finish(result);
-            } catch {
-                return;
-            }
-
-            this._settings.set_string(
-                'start-button-custom-icon',
-                file.get_uri()
-            );
-            this.close();
-        });
-    }
 });
+
+// Picks an image file for the Start button: onChosen gets its URI.
+export function chooseStartIconFile(parent, onChosen) {
+    const imageFilter = new Gtk.FileFilter({
+        name: _('Image Files'),
+    });
+    for (const mimeType of [
+        'image/png',
+        'image/svg+xml',
+        'image/jpeg',
+        'image/webp',
+        'image/gif',
+    ])
+        imageFilter.add_mime_type(mimeType);
+
+    const filters = new Gio.ListStore({
+        item_type: Gtk.FileFilter,
+    });
+    filters.append(imageFilter);
+    const dialog = new Gtk.FileDialog({
+        title: _('Choose a Start Button Icon'),
+        filters,
+        default_filter: imageFilter,
+    });
+    dialog.open(parent, null, (source, result) => {
+        let file;
+        try {
+            file = source.open_finish(result);
+        } catch {
+            return;
+        }
+
+        onChosen(file.get_uri());
+    });
+}

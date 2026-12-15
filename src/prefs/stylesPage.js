@@ -505,6 +505,10 @@ function unstyledPadding(settings, groupId, partId) {
 
 function unstyledRadius(settings, placeId) {
     const key = partRadiusKey(placeId);
+    // Each bar keeps its stored radius without a style
+    // (cornerRadius.js:BAR_RADIUS_KEY).
+    if (key === 'bar-corner-radius')
+        return settings.get_int(placeId.startsWith('dock') ? 'dock-corner-radius' : 'taskbar-corner-radius');
     return UNSTYLED_RADIUS[key] ?? settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
 }
 

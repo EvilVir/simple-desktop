@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {BAR_RADIUS_KEY, radiusKeysOf} from '../shared/cornerRadius.js';
 import {PANEL_BUTTON_PADDING_KEYS, START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
 import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -76,7 +77,8 @@ export function connectPanelAppearanceSignals({
     onThemeChanged = onBackgroundChanged,
 }) {
     for (const [keys, reaction] of [
-        [[...PANEL_BACKGROUND_KEYS, ...BAR_APPEARANCE_KEYS, cornerRadiusKey], onBackgroundChanged],
+        [[...PANEL_BACKGROUND_KEYS, ...BAR_APPEARANCE_KEYS, cornerRadiusKey, ...radiusKeysOf(BAR_RADIUS_KEY)],
+            onBackgroundChanged],
         [PANEL_BORDER_KEYS, onBorderChanged],
         [PANEL_THEME_KEYS, onThemeChanged],
         [TOUCHED_PANEL_LOOK_KEYS, onBackgroundChanged],

@@ -37,6 +37,7 @@ import {panelNativeBlurEnabled} from './panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
 import {taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {floatingPanelCornerRadius} from './panelGeometry.js';
+import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {removePanelTouchedClasses} from '../shared/panelTouchedKeys.js';
 
@@ -185,7 +186,13 @@ export class PrimaryPanelThemeController {
 
         const floating = taskbarGeometryEnabled(this._settings);
         const monitor = Main.layoutManager.primaryMonitor;
-        const radius = floating ? floatingPanelCornerRadius(this._settings, monitor) : 0;
+        const windowsXpThemeEnabled = this._settings.get_boolean('windows-xp-theme-enabled');
+        const dynamic = !windowsXpThemeEnabled && this._settings.get_boolean('transparency-on-unmaximized');
+        const getGeometry = () => this._getPanelGeometry(monitor);
+        const radius = floating
+            ? floatingPanelCornerRadius(this._settings, monitor,
+                dynamicTransparencyStyle(this._settings, dynamic, monitor, getGeometry).touched)
+            : 0;
         const savedStyle = this._oldPanelStyle ?? '';
         const baseStyle = floating
             ? savedStyle.replace(/border-radius\s*:[^;]+;?/g, '').replace(/^[\s;]+|[\s;]+$/g, '')
@@ -194,13 +201,12 @@ export class PrimaryPanelThemeController {
             Main.panel.add_style_class_name('simple-taskbar-floating');
         else
             Main.panel.remove_style_class_name('simple-taskbar-floating');
-        const windowsXpThemeEnabled = this._settings.get_boolean('windows-xp-theme-enabled');
         const nativeBlurActive = panelNativeBlurEnabled(this._settings);
         syncPanelBlurSuppression(Main.panel, nativeBlurActive);
         this._setPanelStyle(panelSurfaceStyle(Main.panel, this._settings, {
             monitor,
-            getGeometry: () => this._getPanelGeometry(monitor),
-            dynamic: !windowsXpThemeEnabled && this._settings.get_boolean('transparency-on-unmaximized'),
+            getGeometry,
+            dynamic,
             light: this._usesLightTheme(),
             borderEnabled: this._panelBorderEnabled(),
             blurActive: !windowsXpThemeEnabled && panelBlurIsActive(Main.panel),

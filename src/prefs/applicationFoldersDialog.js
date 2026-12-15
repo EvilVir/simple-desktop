@@ -9,7 +9,6 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
-    appFolderStyleOverlaps,
     decodePinnedFolder,
     encodePinnedFolder,
     knownFolderFallback,
@@ -22,7 +21,6 @@ import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
     addComboRow,
     createSwitchExpanderRow,
-    createSwitchRow,
 } from './preferencesWidgets.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {SymbolicIconChooserDialog} from './symbolicIconChooser.js';
@@ -364,141 +362,6 @@ class FolderListGroup {
     }
 }
 
-// The Folder icons group of the Appearance page. The arrangement of the icons
-// is in the Folder icons style.
-function addFolderIconGroup(appearancePage, settings, connectSettings) {
-    const iconGroup = addCardGroup(appearancePage.section('folderIcons'), {title: _('Folder icons')});
-    addSliderRow(iconGroup, settings, {
-        key: 'app-folder-icon-padding',
-        title: _('Padding'),
-        subtitle: _('Space between the folder icon edge and the applications'),
-        lower: 0,
-        upper: 30,
-        unit: '%',
-    }, connectSettings);
-    const outlineExpander = createSwitchExpanderRow(settings, {
-        title: _('Outline Overlapping Icons'),
-        subtitle: _('Cut a transparent outline around front icons so the panel shows through'),
-        getKey: () => 'app-folder-icon-cutout',
-    }, connectSettings);
-    iconGroup.add(outlineExpander);
-    addSliderRow({add: row => outlineExpander.add_row(row)}, settings, {
-        key: 'app-folder-icon-cutout-width',
-        title: _('Outline Width'),
-        subtitle: _('Thickness of the transparent outline in pixels'),
-        lower: 0.25,
-        upper: 12,
-        step: 0.25,
-        digits: 2,
-        unit: 'px',
-    }, connectSettings);
-    addComboRow(iconGroup, settings, {
-        key: 'app-folder-icon-inactive-style',
-        title: _('Mark Inactive Apps'),
-        subtitle: _('How applications that are not running look while another one in the folder is running'),
-        choices: [
-            {value: 'none', label: _('None')},
-            {value: 'grayscale', label: _('Grayscale')},
-            {value: 'hide', label: _('Hide')},
-            {value: 'transparency', label: _('Transparency')},
-        ],
-    }, connectSettings);
-    const inactiveOpacityRow = addSliderRow(iconGroup, settings, {
-        key: 'app-folder-icon-inactive-opacity',
-        title: _('Inactive App Transparency'),
-        subtitle: _('How see-through applications that are not running are'),
-        lower: 10,
-        upper: 90,
-        invertFrom: 100,
-        unit: '%',
-    }, connectSettings);
-    const syncInactiveOpacity = () => {
-        inactiveOpacityRow.visible =
-            settings.get_string('app-folder-icon-inactive-style') === 'transparency';
-    };
-    connectSettings(settings, 'changed::app-folder-icon-inactive-style', syncInactiveOpacity);
-    syncInactiveOpacity();
-    const reorderRow = createSwitchRow(settings, {
-        key: 'app-folder-icon-reorder',
-        title: _('Reorder by Activity'),
-        subtitle: _('Put the most recently used running app in front'),
-    });
-    iconGroup.add(reorderRow);
-    const syncReorder = () => {
-        reorderRow.visible = appFolderStyleOverlaps(settings.get_string('app-folder-icon-style'));
-    };
-    connectSettings(settings, 'changed::app-folder-icon-style', syncReorder);
-    syncReorder();
-
-    iconGroup.add(createSwitchRow(settings, {
-        key: 'app-folder-keep-icon-highlight',
-        title: _('Keep Folder Highlighted'),
-        subtitle: _('Keep the folder icon highlighted while its popup is open'),
-    }));
-}
-
-// The folder popup rows of the Popups card of the Appearance page. Its padding
-// comes from the popup style and its spacing from the Spacing card.
-function addFolderPopupRows(popups, settings, connectSettings) {
-    const expander = new Adw.ExpanderRow({title: _('Folder popup')});
-    popups.add(addIcon(expander, 'view-grid-symbolic'));
-    const layoutGroup = expanderRows(expander);
-    addComboRow(layoutGroup, settings, {
-        key: 'app-folder-popup-layout',
-        title: _('Layout'),
-        subtitle: _('How applications are arranged in the folder popup'),
-        choices: [
-            {value: 'grid', label: _('Grid')},
-            {value: 'list', label: _('List')},
-        ],
-    }, connectSettings);
-    const columnsRow = addSliderRow(layoutGroup, settings, {
-        key: 'app-folder-popup-columns',
-        title: _('Grid Columns'),
-        subtitle: _('Number of columns in the grid layout, 0 for automatic'),
-        lower: 0,
-        upper: 12,
-        format: value => value === 0 ? _('Automatic') : `${value}`,
-    }, connectSettings);
-    const syncColumnsSensitivity = () => {
-        columnsRow.sensitive =
-            settings.get_string('app-folder-popup-layout') === 'grid';
-    };
-    connectSettings(settings, 'changed::app-folder-popup-layout', syncColumnsSensitivity);
-    syncColumnsSensitivity();
-    addSliderRow(layoutGroup, settings, {
-        key: 'app-folder-popup-icon-size',
-        title: _('Icon Size'),
-        subtitle: _('Size of the applications compared to the panel icons'),
-        lower: 50,
-        upper: 200,
-        unit: '%',
-    }, connectSettings);
-    addSliderRow(layoutGroup, settings, {
-        key: 'app-folder-popup-gap',
-        title: _('Distance From Icon'),
-        subtitle: _('Space between the folder icon and its popup'),
-        lower: -48,
-        upper: 48,
-        unit: 'px',
-    }, connectSettings);
-    layoutGroup.add(createSwitchRow(settings, {
-        key: 'app-folder-popup-show-app-names',
-        title: _('Show App Names'),
-        subtitle: _('Show the application names next to their icons'),
-    }));
-    layoutGroup.add(createSwitchRow(settings, {
-        key: 'app-folder-popup-show-folder-name',
-        title: _('Show Folder Name'),
-        subtitle: _('Show the folder name at the top of the popup'),
-    }));
-    layoutGroup.add(createSwitchRow(settings, {
-        key: 'app-folder-popup-highlight-enabled',
-        title: _('Highlight Items'),
-        subtitle: _('Show the hover and focus highlight on apps in the popup'),
-    }));
-}
-
 function addFolderPopupAnimationGroup(page, settings, connectSettings) {
     const animationGroup = addCardGroup(page, {title: _('Folder popup')});
     addComboRow(animationGroup, settings, {
@@ -578,7 +441,7 @@ function addFolderPopupAnimationGroup(page, settings, connectSettings) {
 
 // The Dock tab previews the folders on the Dock, the Panel tab on the panel.
 export function addApplicationFoldersPage({
-    window, page, appearancePage, animationsPage, settings, connectSettings, dock, previewTheme,
+    window, page, animationsPage, settings, connectSettings, dock, previewTheme,
 }) {
     addApplicationFoldersPreview(page, settings, connectSettings, {dock, previewTheme});
 
@@ -674,6 +537,4 @@ export function addApplicationFoldersPage({
     syncActionSensitivity();
 
     addFolderPopupAnimationGroup(animationsPage, settings, connectSettings);
-    addFolderIconGroup(appearancePage, settings, connectSettings);
-    addFolderPopupRows(appearancePage.cards.popups, settings, connectSettings);
 }

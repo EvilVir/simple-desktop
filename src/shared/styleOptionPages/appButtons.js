@@ -4,7 +4,18 @@
 // The option pages of the parts of the "Taskbar app, folder and Start menu
 // buttons" group (see styleOptions.js for the shape of a page).
 
+import {MAX_ICON_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
+import {isBundledStartIcon} from '../startIcons.js';
+import {sliderOption} from './sliderOption.js';
+
 const N_ = text => text;
+
+// The icons of the Start button a style can pick: the bundled ones. A
+// custom image file stays a stored setting.
+function validStartIcon(value) {
+    return value === '' || value === 'theme:app-grid' ||
+        (typeof value === 'string' && isBundledStartIcon(value));
+}
 
 export const FOLDER_ICON_STYLE_CHOICES = Object.freeze([
     ['grid', N_('Grid')],
@@ -36,7 +47,37 @@ export const FOLDER_ICON_STYLE_CHOICES = Object.freeze([
 
 export const PAGES = {
     'appButtons-buttons': [
+        {id: 'icons', title: N_('Icons'), groups: [
+            {title: N_('Icons'), options: [
+                {key: 'icon-size', title: N_('Icon Size'), kind: 'int', lower: MIN_ICON_SIZE,
+                    upper: MAX_ICON_SIZE, unit: 'px'},
+                {key: 'app-alignment', title: N_('Icon Alignment'), kind: 'choice',
+                    choices: [['left', N_('Left')], ['center', N_('Center')]]},
+                {key: 'dock-min-icon-size', title: N_('Minimum Icon Size'),
+                    subtitle: N_('Smallest application icon size used when space is limited'),
+                    kind: 'int', lower: MIN_ICON_SIZE, upper: MAX_ICON_SIZE, unit: 'px'},
+            ]},
+        ]},
+        {id: 'spacing', title: N_('Spacing'), bars: true, groups: [
+            {title: N_('Spacing'), options: [
+                {key: 'icon-spacing', title: N_('Icon Spacing'), kind: 'int', lower: 0, upper: 16, unit: 'px'},
+                {key: 'taskbar-highlight-edge-gap', title: N_('Highlight Edge Gap'), kind: 'int', lower: 0,
+                    upper: 16, unit: 'px', dock: {key: 'dock-highlight-edge-gap'}},
+            ]},
+        ]},
         {id: 'highlight', title: N_('Highlight'), groups: [
+            {title: N_('Highlight'), options: [
+                {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'), kind: 'choice',
+                    choices: [['glass', N_('Glass')], ['classic', N_('Classic')]]},
+                {key: 'classic-highlight-appicon-hover', title: N_('Highlight Hovered Apps'),
+                    subtitle: N_('Highlight application icons under the pointer'), kind: 'bool'},
+                {key: 'classic-focus-highlight', title: N_('Highlight the Focused App'),
+                    subtitle: N_('Keep a highlight behind the application that owns the active window'),
+                    kind: 'bool'},
+                {key: 'panel-buttons-follow-app-highlight', title: N_('Match Application Highlight'),
+                    subtitle: N_('Give the clock, Quick Settings and extension indicators the hover highlight style, size and corner radius of application icons'),
+                    kind: 'bool'},
+            ]},
             // The size of the highlight of the application buttons, the
             // same in each state.
             {title: N_('Highlight size'), options: [
@@ -46,6 +87,22 @@ export const PAGES = {
         {key: 'taskbar-highlight-length', enabledKey: 'taskbar-highlight-length-enabled',
             title: N_('Custom Highlight Length'), kind: 'switch-int', lower: 8, upper: 256, unit: 'px'},
     ]},
+        ]},
+        {id: 'labels', title: N_('Labels'), groups: [
+            {title: N_('Labels'), options: [
+                sliderOption({key: 'group-apps-label-max-width', title: N_('Maximum Label Width'),
+                    subtitle: N_('Maximum application title width in pixels'),
+                    lower: 30, upper: 1000, curve: 2, step: 10}),
+                {key: 'group-apps-use-fixed-width', title: N_('Use Fixed Label Width'),
+                    subtitle: N_('Use the maximum label width for every application'), kind: 'bool'},
+            ]},
+        ]},
+        {id: 'start', title: N_('Start button'), groups: [
+            {title: N_('Start Button Appearance'), options: [
+                {key: 'start-button-custom-icon', title: N_('Icon'), kind: 'start-icon', valid: validStartIcon},
+                {key: 'show-start-button-separator', title: N_('Show Separator'),
+                    subtitle: N_('Show a line between the Start button and applications'), kind: 'bool'},
+            ]},
         ]},
     ],
     'appButtons-folderIcons': [
@@ -67,8 +124,52 @@ export const PAGES = {
         ]},
     ]},
         ]},
+        {id: 'folderIcons', title: N_('Folder icons'), groups: [
+            {title: N_('Folder icons'), options: [
+                {key: 'app-folder-icon-padding', title: N_('Padding'),
+                    subtitle: N_('Space between the folder icon edge and the applications'),
+                    kind: 'int', lower: 0, upper: 30, unit: '%'},
+                {key: 'app-folder-icon-cutout', title: N_('Outline Overlapping Icons'),
+                    subtitle: N_('Cut a transparent outline around front icons so the panel shows through'),
+                    kind: 'switch', children: [
+                        sliderOption({key: 'app-folder-icon-cutout-width', title: N_('Outline Width'),
+                            subtitle: N_('Thickness of the transparent outline in pixels'),
+                            lower: 0.25, upper: 12, step: 0.25, digits: 2}),
+                    ]},
+                {key: 'app-folder-icon-inactive-style', title: N_('Mark Inactive Apps'),
+                    subtitle: N_('How applications that are not running look while another one in the folder is running'),
+                    kind: 'choice', choices: [
+                        ['none', N_('None')],
+                        ['grayscale', N_('Grayscale')],
+                        ['hide', N_('Hide')],
+                        ['transparency', N_('Transparency')],
+                    ]},
+                // Used by the Transparency mark; the key stores the opacity.
+                sliderOption({key: 'app-folder-icon-inactive-opacity', title: N_('Inactive App Transparency'),
+                    subtitle: N_('How see-through applications that are not running are'),
+                    lower: 10, upper: 90, invertFrom: 100, unit: '%'}),
+                {key: 'app-folder-icon-reorder', title: N_('Reorder by Activity'),
+                    subtitle: N_('Put the most recently used running app in front'), kind: 'bool'},
+                {key: 'app-folder-keep-icon-highlight', title: N_('Keep Folder Highlighted'),
+                    subtitle: N_('Keep the folder icon highlighted while its popup is open'), kind: 'bool'},
+            ]},
+        ]},
     ],
     'appButtons-attention': [
+        {id: 'mark', title: N_('Mark the Icon'), groups: [
+            {title: N_('Mark the Icon'), options: [
+                {key: 'window-attention-highlight-enabled', title: N_('Mark the Icon'),
+                    subtitle: N_('Mark the icon until its window is focused'), kind: 'switch', children: [
+                        {key: 'window-attention-highlight-effect', title: N_('Extra Effect'),
+                            subtitle: N_('Drawn on top of the mark'), kind: 'choice', choices: [
+                                ['none', N_('None')],
+                                ['glow', N_('Glow')],
+                                ['line', N_('Line')],
+                                ['border', N_('Border')],
+                            ]},
+                    ]},
+            ]},
+        ]},
         {id: 'spark', title: N_('Spark'), groups: [
             {title: N_('Spark'), options: [
         {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 20,
@@ -105,9 +206,66 @@ export const PAGES = {
         {key: 'running-indicator-offset', title: N_('Indicator Offset'), kind: 'int', lower: -30, upper: 30,
             unit: 'px'},
     ]},
+            {title: N_('Length and space'), options: [
+                {key: 'running-indicator-full-length', title: N_('Stretch Indicators'),
+                    subtitle: N_('Run indicators the full length of the application icon'), kind: 'bool'},
+                {key: 'running-indicator-reserve-enabled', title: N_('Reserve Space'),
+                    subtitle: N_('Add space beside indicators for Glass and Classic effects'), kind: 'switch',
+                    children: [
+                        {key: 'running-indicator-reserve-symmetrical', title: N_('Symmetrical'),
+                            subtitle: N_('Add the same reserve to the opposite side'), kind: 'bool'},
+                        {key: 'running-indicator-reserve-size', title: N_('Reserve Size'),
+                            subtitle: N_('Reserve in pixels'), kind: 'int', lower: 1, upper: 20, unit: 'px'},
+                    ]},
+            ]},
+        ]},
+    ],
+    'appButtons-badges': [
+        {id: 'badges', title: N_('Badges'), groups: [
+            {title: N_('Badges'), options: [
+                {key: 'show-notification-badges', title: N_('Show Notification Badges'),
+                    subtitle: N_('Display unread counts on application icons'), kind: 'switch', children: [
+                        sliderOption({key: 'notification-badge-size', title: N_('Badge Size'),
+                            subtitle: N_('Percentage of the automatic badge size'),
+                            lower: 50, upper: 200, step: 5, unit: '%'}),
+                        {key: 'notification-badge-position', title: N_('Badge Position'), kind: 'choice',
+                            choices: [
+                                ['top-right', N_('Top Right')],
+                                ['top-left', N_('Top Left')],
+                                ['bottom-right', N_('Bottom Right')],
+                                ['bottom-left', N_('Bottom Left')],
+                            ]},
+                        // 49 is the size on the taskbar.
+                        {key: 'notification-badge-folder-size', title: N_('Size in the folder popup'),
+                            subtitle: N_('Off uses the badge size of the taskbar'),
+                            kind: 'auto-int', auto: 49, lower: 50, upper: 200, unit: '%'},
+                    ]},
+            ]},
         ]},
     ],
     'appButtons-progress': [
+        {id: 'bars', title: N_('Progress bars'), groups: [
+            {title: N_('Progress bars'), options: [
+                {key: 'show-progress-bars', title: N_('Show Progress Bars'),
+                    subtitle: N_('Display file transfer and install progress on application icons'),
+                    kind: 'switch', children: [
+                        // The custom thickness counts while automatic
+                        // thickness is off.
+                        sliderOption({key: 'progress-bar-thickness', followKey: 'progress-bar-automatic-thickness',
+                            kind: 'progress-thickness', title: N_('Thickness'),
+                            subtitle: N_('Scale the thickness with the icon size or choose it yourself'),
+                            sliderTitle: N_('Custom Thickness'), lower: 1, upper: 8}),
+                        {key: 'progress-bar-folder-automatic-thickness',
+                            title: N_('Automatic thickness in the folder popup'),
+                            subtitle: N_('Scale the thickness with the icon size in the folder popup when the taskbar does'),
+                            kind: 'bool'},
+                        // 0 is the thickness on the taskbar.
+                        {key: 'progress-bar-folder-thickness', title: N_('Thickness in the folder popup'),
+                            subtitle: N_('Off uses the thickness of the taskbar'),
+                            kind: 'auto-int', auto: 0, lower: 1, upper: 8, unit: 'px'},
+                    ]},
+            ]},
+        ]},
         {id: 'track', title: N_('Track and borders'), groups: [
             {title: N_('Track and borders'), options: [
         {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},

@@ -20,6 +20,9 @@ export const FOLDER_TITLE_RADIUS_KEY = 'folder-popup-title-corner-radius';
 export const WINDOW_TITLE_RADIUS_KEY = 'window-title-corner-radius';
 export const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
 export const TRAY_ITEM_RADIUS_KEY = 'tray-item-corner-radius';
+// The taskbar and the dock share the radius of the Bar style; without one
+// each keeps its stored radius.
+export const BAR_RADIUS_KEY = 'bar-corner-radius';
 // The popups without a style of their own take this radius, as they take
 // the global popup style.
 export const POPUP_RADIUS_KEY = 'popup-corner-radius';
@@ -43,6 +46,7 @@ export function popupRadiusKey(scope) {
 }
 
 const NORMAL_RADIUS_KEYS = Object.freeze({
+    taskbar: BAR_RADIUS_KEY,
     iconRestIdle: APP_BUTTON_RADIUS_KEY,
     menuButtonRest: PANEL_BUTTON_RADIUS_KEY,
     folderPopupIcon: FOLDER_ITEM_RADIUS_KEY,
@@ -82,6 +86,13 @@ export function placeRadius(settings, placeId, radius) {
             return styled;
     }
     return radius;
+}
+
+// The radius a floating or fit-to-contents bar draws in a state: that of its
+// style, else its stored radius.
+export function barRadius(settings, {dock = false, touched = false} = {}) {
+    return placeRadius(settings, touched ? 'taskbarTouched' : 'taskbar',
+        settings.get_int(dock ? 'dock-corner-radius' : 'taskbar-corner-radius'));
 }
 
 // The radius of a place as CSS to append, or an empty string that keeps the

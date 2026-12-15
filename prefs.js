@@ -29,8 +29,6 @@ import {addModesPage} from './src/prefs/panelModeGroup.js';
 import {addAppearancePage, addAppsSection, addAutoHidePage, addBarBehaviorPage, addItemsPage, addLocationsPage, addSizePage} from './src/prefs/panelSubpages.js';
 import {PreferencesLayout} from './src/prefs/preferencesLayout.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
-import {addAppearanceSpacingRows} from './src/prefs/appearanceSpacingRows.js';
-import {addAltTabPreviewSizeRow} from './src/prefs/windowSwitchingGroup.js';
 import {addStyleSets} from './src/prefs/stylesPage.js';
 import {ThemedSettings} from './src/prefs/themedSettings.js';
 import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
@@ -102,7 +100,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
 
         const layout = window._preferencesLayout;
         const size = addSizePage({window, settings, connectSettings});
-        const appearance = addAppearancePage({window, settings, connectSettings});
+        const appearance = addAppearancePage({window});
         const appPages = addAppsSection({...themeOptions, settings, connectSettings});
         const locations = addLocationsPage({window, settings, connectSettings});
         const autoHide = addAutoHidePage({window, settings, connectSettings});
@@ -126,58 +124,36 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             section: startMenuSection,
             settings,
             panelPositions,
-            blurMyShellPanelBlurEnabled,
-            blurMyShellPopupBlurEnabled: blurMyShell.blurMyShellPopupBlurEnabled,
             connectSettings,
         });
-        blurMyShell.setStartMenuSync(startMenu.syncTransparency);
 
         addFeaturesSection({window, settings, connectSettings});
         const profilesPage = addProfilesPage({window, settings, createSettings, connectSettings});
 
-        const panelAppearance = addPanelAppearancePage({
-            ...themeOptions,
+        addPanelAppearancePage({
             sizePage: size.panel,
-            appearancePage: appearance.panel,
             settings,
             connectSettings,
             createSettings,
-            blurMyShellPanelBlurEnabled,
             previewTheme: previewThemes.panel,
         });
-        blurMyShell.setPanelSync(() => {
-            panelAppearance.syncTransparency();
-            previewThemes.panel.refresh();
-        });
+        blurMyShell.setPanelSync(() => previewThemes.panel.refresh());
 
-        const dockAppearance = addDockAppearanceGroup({
-            ...themeOptions,
+        addDockAppearanceGroup({
             sizePage: size.dock,
-            appearancePage: appearance.dock,
             settings,
             connectSettings,
             createSettings,
-            dockBlurAvailable: blurMyShell.dockBlurAvailable,
-            dockBlurActive: blurMyShell.dockBlurActive,
             previewTheme: previewThemes.dock,
         });
-        blurMyShell.setDockPanelSync(() => {
-            dockAppearance.syncTransparency();
-            previewThemes.dock.refresh();
-        });
+        blurMyShell.setDockPanelSync(() => previewThemes.dock.refresh());
 
-        // After the bar rows: the icon rows follow Thickness in the Size
-        // cards of the Appearance page.
         const icons = addApplicationIconsGroup({
-            ...themeOptions,
             appPages,
-            appearance,
             previewThemes,
             settings,
             connectSettings,
-            panelPositions,
         });
-        panelAppearance.bindIconRows(icons);
         addStyleSets({window, settings, connectSettings, appearance});
 
         addEmptyBarScrollCard(barBehavior.panel, settings, connectSettings, {dock: false});
@@ -221,7 +197,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         addApplicationFoldersPage({
             window,
             page: appPages.panel.folders,
-            appearancePage: appearance.panel,
             animationsPage: appPages.panel.animations,
             settings,
             connectSettings,
@@ -231,18 +206,12 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         addApplicationFoldersPage({
             window,
             page: appPages.dock.folders,
-            appearancePage: appearance.dock,
             animationsPage: appPages.dock.animations,
             settings,
             connectSettings,
             dock: true,
             previewTheme: previewThemes.dock,
         });
-        // After the rows of the apps and the folders in the same cards.
-        for (const tab of [appearance.panel, appearance.dock]) {
-            addAppearanceSpacingRows(tab.cards.spacing, settings, connectSettings);
-            addAltTabPreviewSizeRow(tab.cards.popups, settings, connectSettings);
-        }
 
         addLocationsGroup({
             page: locations.panel,

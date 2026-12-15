@@ -51,6 +51,7 @@ import {
 import {placePanelItems} from '../shared/panelItemOrder.js';
 import {createPanelItems, PanelGroupSpacing} from './panelItems.js';
 import {floatingPanelCornerRadius, panelGeometry} from './panelGeometry.js';
+import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 import {PanelMagnifyController} from './panelMagnifyController.js';
 import {PanelNativeBlurController, panelNativeBlurEnabled} from './panelNativeBlurController.js';
 import {PanelGeometryController, syncPanelGeometryController} from './panelGeometryController.js';
@@ -1103,16 +1104,19 @@ export class ExtensionPanelController {
         }
 
         const floating = Boolean(this._geometryController);
+        const getGeometry = () => this._panelGeometry();
+        const dynamic = this._settings.get_boolean('transparency-on-unmaximized');
+        const touched = floating && dynamicTransparencyStyle(this._settings, dynamic, this._monitor, getGeometry).touched;
         this.actor.set_style(panelSurfaceStyle(this.actor, this._settings, {
             monitor: this._monitor,
-            getGeometry: () => this._panelGeometry(),
-            dynamic: this._settings.get_boolean('transparency-on-unmaximized'),
+            getGeometry,
+            dynamic,
             light,
             borderEnabled,
             blurActive,
             nativeBlurActive,
             floating,
-            radius: floating ? floatingPanelCornerRadius(this._settings, this._monitor) : 0,
+            radius: floating ? floatingPanelCornerRadius(this._settings, this._monitor, touched) : 0,
         }));
         this._syncShowDesktopPanelCorner();
     }

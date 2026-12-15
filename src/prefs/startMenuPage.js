@@ -16,10 +16,7 @@ import {
     startButtonAlignmentKey,
     startButtonInPanel,
 } from '../shared/panelModeSettings.js';
-import {
-    getStartIconDisplayName,
-    StartIconChooserDialog,
-} from './startIconChooser.js';
+import {chooseStartIconFile, getStartIconDisplayName} from './startIconChooser.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {axisPanelPositions} from './panelPositionChoices.js';
 import {activePanelPosition} from '../shared/panelPositionUtils.js';
@@ -42,7 +39,6 @@ import {
 } from '../shared/systemApps.js';
 import {addSliderRow} from './sliderRow.js';
 import {addStartMenuKeybindingRows} from './startMenuKeybindingsGroup.js';
-import {addStartMenuAppearanceRows} from './startMenuAppearanceGroup.js';
 import {createStartButtonAlignmentRow, startButtonFollowReason, startButtonPositionReason} from './panelItemOptionRows.js';
 import {addPageBanner, setUnavailableReason} from './availabilityNotices.js';
 import {createStartMenuFolderRows} from './startMenuFoldersGroup.js';
@@ -66,7 +62,7 @@ function effectiveStartButtonPosition(settings) {
     return panelStartButtonPosition(startButtonInPanel(settings) ? panelApplicationSettings(settings) : settings);
 }
 
-function addStartButtonRows({window, settings, connectSettings, page, topCard, extensionPath, panelPositions, windowsStartMenuSwitch}) {
+function addStartButtonRows({window, settings, connectSettings, page, topCard, panelPositions, windowsStartMenuSwitch}) {
     const alignmentCard = addCardGroup(page, {title: _('Start Button Alignment')});
     const appearanceCard = addCardGroup(page, {title: _('Start Button Appearance')});
 
@@ -126,6 +122,8 @@ function addStartButtonRows({window, settings, connectSettings, page, topCard, e
     startButtonPaddingRow.tooltip_text = _('Space between the Start button and the panel edge when it sits at either end');
     addIcon(startButtonPaddingRow, 'simple-taskbar-side-padding-symbolic');
 
+    // The bundled icons are in the Start button options of the style; a
+    // style that sets one draws it instead of this file.
     const customIconRow = new Adw.ActionRow({title: _('Icon')});
     const clearCustomIconButton = new Gtk.Button({
         tooltip_text: _('Use the built-in icon'),
@@ -142,22 +140,15 @@ function addStartButtonRows({window, settings, connectSettings, page, topCard, e
     appearanceCard.add(addIcon(customIconRow, 'image-x-generic-symbolic'));
     const updateCustomIconRow = () => {
         const location = settings.get_string('start-button-custom-icon');
-        customIconRow.subtitle = location ? getStartIconDisplayName(location) : _('Built-in icon');
+        customIconRow.subtitle = `${location ? getStartIconDisplayName(location) : _('Built-in icon')}\n${
+            _('An icon set by the style replaces this one while it is set')}`;
         clearCustomIconButton.visible = Boolean(location);
     };
-    chooseCustomIconButton.connect('clicked', () => {
-        new StartIconChooserDialog({extensionPath, settings, parent: window}).present();
-    });
+    chooseCustomIconButton.connect('clicked', () => chooseStartIconFile(window,
+        uri => settings.set_string('start-button-custom-icon', uri)));
     clearCustomIconButton.connect('clicked', () => settings.set_string('start-button-custom-icon', ''));
     connectSettings(settings, 'changed::start-button-custom-icon', updateCustomIconRow);
     updateCustomIconRow();
-
-    addCardSwitch(appearanceCard, settings, {
-        key: 'show-start-button-separator',
-        title: _('Show Separator'),
-        tooltip: _('Show a line between the Start button and applications'),
-        iconName: 'simple-taskbar-separator-symbolic',
-    });
 
     const banner = addPageBanner(page.page);
     const syncStartButtonRows = () => {
@@ -416,10 +407,7 @@ export function addStartMenuPage({
     section,
     settings,
     connectSettings,
-    extensionPath,
     panelPositions,
-    blurMyShellPanelBlurEnabled,
-    blurMyShellPopupBlurEnabled,
 }) {
     const mainPage = {
         page: startMenuPage,
@@ -439,7 +427,6 @@ export function addStartMenuPage({
         connectSettings,
         page: mainPage,
         topCard,
-        extensionPath,
         panelPositions,
         windowsStartMenuSwitch,
     });
@@ -478,14 +465,6 @@ export function addStartMenuPage({
         anyMenuEnabled,
         onMenuChanged,
     });
-    const appearanceCard = addCardGroup(menuOptionsSubpage, {title: _('Appearance')});
-    const syncStartMenuTransparency = addStartMenuAppearanceRows({
-        settings,
-        connectSettings,
-        card: appearanceCard,
-        blurMyShellPanelBlurEnabled,
-        blurMyShellPopupBlurEnabled,
-    });
 
     const keyboardCard = addCardGroup(keyboardSubpage, {title: _('Shortcuts')});
     addStartMenuKeybindingRows({
@@ -513,7 +492,6 @@ export function addStartMenuPage({
         else
             tiles.elevenTile.tooltip_text = '';
         preview.visible = anyMenuEnabled();
-        appearanceCard.group.sensitive = anyMenuEnabled();
         keyboardCard.group.sensitive = anyMenuEnabled();
         for (const banner of [optionsBanner, keyboardBanner]) {
             if (!anyMenuEnabled())
@@ -530,6 +508,5 @@ export function addStartMenuPage({
 
     return {
         followAppAlignmentSwitch,
-        syncTransparency: syncStartMenuTransparency,
     };
 }

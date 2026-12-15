@@ -5,6 +5,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {barRadius} from '../shared/cornerRadius.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {
     BLUR_MY_SHELL_DOCK_STYLES,
@@ -209,7 +210,7 @@ export class DockController {
             !this.getPanelEndGaps()?.some(Boolean))
             return 0;
 
-        return this._settings.get_int('dock-corner-radius');
+        return barRadius(this._settings, {dock: true, touched: this._touched});
     }
 
     getGeometry() {

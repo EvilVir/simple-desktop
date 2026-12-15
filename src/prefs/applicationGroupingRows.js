@@ -115,17 +115,14 @@ export function addApplicationGroupingRows({page, groups, settings, connectSetti
     addIcon(row, 'view-restore-symbolic');
     groups.push(preview, grouping.group);
 
+    // The panel always labels its windows.
     const labels = addCardGroup(page, {title: _('Window Labels')});
-    const labelOptions = new Adw.ExpanderRow({
-        title: _('Label Options'),
-        tooltip_text: _('Customize the titles shown beside individual windows'),
-    });
-    labels.add(addIcon(labelOptions, 'font-x-generic-symbolic'));
-    const rows = {add: labelRow => labelOptions.add_row(labelRow)};
-    addApplicationLabelRows(settings, connectSettings, {fontRows: rows, widthRows: rows, forceLabels: defaultPanel});
+    if (!defaultPanel)
+        addApplicationLabelRows(settings, connectSettings, {rows: labels});
 
     const syncLabels = () => {
-        labels.group.visible = grouping.group.visible && !settings.get_boolean(XP_KEY) && canShowLabels();
+        labels.group.visible = !defaultPanel && grouping.group.visible && !settings.get_boolean(XP_KEY) &&
+            canShowLabels();
     };
     const sync = () => {
         preview.redraw();

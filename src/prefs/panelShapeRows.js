@@ -17,6 +17,7 @@ import {addSliderRow} from './sliderRow.js';
 import {setUnavailableReason} from './availabilityNotices.js';
 import {positionIsVertical} from '../shared/panelPositionUtils.js';
 import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
+import {BAR_RADIUS_KEY, barRadius, radiusKeysOf} from '../shared/cornerRadius.js';
 
 const EDGES = Object.freeze(['top', 'bottom', 'left', 'right']);
 const PREVIEW_HEIGHT = 200;
@@ -67,11 +68,6 @@ function addBarPositionIcon(row, settings, connectSettings, positionKey, iconFor
     connectSettings(settings, `changed::${positionKey}`, sync);
     sync();
     return row;
-}
-
-export function addBarAxisIcon(row, settings, connectSettings, positionKey, [horizontalIcon, verticalIcon]) {
-    return addBarPositionIcon(row, settings, connectSettings, positionKey,
-        position => positionIsVertical(position) ? verticalIcon : horizontalIcon);
 }
 
 export function addCardSwitch(card, settings, {key, title, tooltip, iconName}) {
@@ -129,7 +125,7 @@ export function addAutoHidingCard(page, params) {
 
 export function barShapeKeys(dock) {
     const keys = shapeKeys(dock);
-    return [keys.positionKey, ...keys.watched, `${keys.prefix}-corner-radius`];
+    return [keys.positionKey, ...keys.watched, `${keys.prefix}-corner-radius`, ...radiusKeysOf(BAR_RADIUS_KEY)];
 }
 
 export function barPreviewShape(settings, dock) {
@@ -138,7 +134,7 @@ export function barPreviewShape(settings, dock) {
     const horizontal = position === 'top' || position === 'bottom';
     const dynamic = keys.isDynamic(settings);
     const floating = settings.get_boolean(keys.floatingKey(dynamic));
-    const cornerRadius = dynamic || floating ? settings.get_int(`${keys.prefix}-corner-radius`) : 0;
+    const cornerRadius = dynamic || floating ? barRadius(settings, {dock}) : 0;
     return {horizontal, position, floating, dynamic, cornerRadius};
 }
 
@@ -357,43 +353,27 @@ export function addBarLayoutRows(page, settings, connectSettings, {dock, setPosi
         connectSettings(settings, `changed::${key}`, sync);
     sync();
 
-    const size = addAutoHidingCard(page, {title: _('Size')});
+    const size = addAutoHidingCard(page, {title: _('Length')});
     return {groups: [preview, layout.group, size.group], size};
 }
 
-export function addShapeSizeRows(page, size, settings, connectSettings, {dock, highlightAvailable = () => true}) {
+// The corner radius of the bar is in its style, the highlight edge gap in
+// the Spacing options of the app Buttons style.
+export function addShapeSizeRows(page, size, settings, connectSettings, {dock}) {
     const keys = shapeKeys(dock);
     const {prefix} = keys;
     const isDynamic = () => keys.isDynamic(settings);
     const isFloating = () => settings.get_boolean(keys.floatingKey(isDynamic()));
-    const slider = (key, title, iconName, lower, upper, tooltips, unit = 'px') => {
-        const row = addSliderRow(size, settings, {key, title, subtitle: '', unit, lower, upper}, connectSettings);
-        if (iconName instanceof Function)
-            addBarPositionIcon(row, settings, connectSettings, keys.positionKey, iconName);
-        else
-            addIcon(row, iconName);
-        return bindBarTooltip(row, settings, connectSettings, dock, tooltips);
-    };
-
-    const maxLengthRow = slider(`${prefix}-max-length`,
-        _('Maximum Length'),
-        position => positionIsVertical(position) ? 'object-flip-vertical-symbolic' : 'object-flip-horizontal-symbolic', 1, 90, [
-            _('Limit the Dock to this percentage of the monitor length'),
-            _('Limit the taskbar to this percentage of the monitor length'),
-            _('Limit the panel to this percentage of the monitor length'),
-        ], '%');
-    const cornerRadiusRow = slider(`${prefix}-corner-radius`,
-        _('Corner Radius'), 'simple-taskbar-corner-radius-symbolic', 0, 64, [
-            _('Round the corners of the floating or fit-to-contents Dock'),
-            _('Round the corners of the floating or fit-to-contents taskbar'),
-            _('Round the corners of the floating or fit-to-contents panel'),
-        ]);
-    const highlightEdgeGapRow = slider(`${prefix}-highlight-edge-gap`, _('Highlight Edge Gap'),
-        'view-fullscreen-symbolic', 0, 16, [
-            _('Space between the highlight and the edges of the Dock'),
-            _('Space between the highlight and the edges of the taskbar'),
-            _('Space between the highlight and the edges of the panel'),
-        ]);
+    const maxLengthRow = addSliderRow(size, settings, {
+        key: `${prefix}-max-length`, title: _('Maximum Length'), subtitle: '', unit: '%', lower: 1, upper: 90,
+    }, connectSettings);
+    addBarPositionIcon(maxLengthRow, settings, connectSettings, keys.positionKey,
+        position => positionIsVertical(position) ? 'object-flip-vertical-symbolic' : 'object-flip-horizontal-symbolic');
+    bindBarTooltip(maxLengthRow, settings, connectSettings, dock, [
+        _('Limit the Dock to this percentage of the monitor length'),
+        _('Limit the taskbar to this percentage of the monitor length'),
+        _('Limit the panel to this percentage of the monitor length'),
+    ]);
 
     const maximized = addCardGroup(page, {title: _('When a Window Is Maximized')});
     const snapKey = `${prefix}-floating-snap-to-edge`;
@@ -407,10 +387,7 @@ export function addShapeSizeRows(page, size, settings, connectSettings, {dock, h
     const sync = () => {
         const dynamic = isDynamic();
         const floating = isFloating();
-        const shaped = dynamic || floating;
         maxLengthRow.visible = dynamic;
-        cornerRadiusRow.visible = shaped;
-        highlightEdgeGapRow.visible = dynamic && highlightAvailable();
         maximized.group.visible = floating;
         const windowsAllowed = !settings.get_boolean(keys.autoHideKey) &&
             !settings.get_boolean(keys.dodgeKey);

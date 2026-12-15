@@ -12,7 +12,7 @@ import {
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
 import {addComboRow} from './preferencesWidgets.js';
-import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
+import {addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
 
 function addActionRow(rows, settings, connectSettings) {
@@ -29,29 +29,6 @@ function addActionRow(rows, settings, connectSettings) {
         'Applications can ask for attention, for example when a message arrives or a task finishes'
     )}\n${_('A window that was just opened is always focused, and the application in use is left alone')}`;
     return addIcon(row, 'preferences-system-notifications-symbolic');
-}
-
-function addMarkRows(rows, settings, connectSettings) {
-    const mark = addCardSwitchExpander(rows, settings, {
-        key: WINDOW_ATTENTION_SETTINGS.highlightEnabled,
-        title: _('Mark the Icon'),
-        tooltip: `${_('Mark the icon until its window is focused')}\n${_('Drawn like the highlight of your taskbar style')}`,
-        iconName: 'starred-symbolic',
-    }, connectSettings);
-    const markRows = expanderRows(mark);
-    const effect = addComboRow(markRows, settings, {
-        key: WINDOW_ATTENTION_SETTINGS.highlightEffect,
-        title: _('Extra Effect'),
-        choices: [
-            {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.NONE, label: _('None')},
-            {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW, label: _('Glow')},
-            {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE, label: _('Line')},
-            {value: WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER, label: _('Border')},
-        ],
-    }, connectSettings);
-    effect.tooltip_text = _('Drawn on top of the mark');
-    addIcon(effect, 'weather-clear-symbolic');
-    return mark;
 }
 
 function addAnimationSlider(rows, settings, connectSettings, {tooltip, iconName, ...options}) {
@@ -142,7 +119,8 @@ function addAnimationRows(rows, settings, connectSettings) {
 }
 
 // The Window Attention section: what happens when a window asks for
-// attention, with the mark and the animation of its taskbar icon.
+// attention, with the animation of its taskbar icon. The mark is in the
+// Attention options of the style.
 export function addWindowAttentionRows(card, settings, connectSettings) {
     const expander = new Adw.ExpanderRow({
         title: _('Window Attention'),
@@ -153,13 +131,11 @@ export function addWindowAttentionRows(card, settings, connectSettings) {
     card.add(addIcon(expander, 'preferences-system-notifications-symbolic'));
     const rows = expanderRows(expander);
     addActionRow(rows, settings, connectSettings);
-    const mark = addMarkRows(rows, settings, connectSettings);
     const {animation, timingRows, motionRows} = addAnimationRows(rows, settings, connectSettings);
 
     const syncSensitivity = () => {
         const marking = settings.get_string(WINDOW_ATTENTION_SETTINGS.action) ===
             WINDOW_ATTENTION_ACTION.MARK;
-        mark.sensitive = marking;
         animation.sensitive = marking;
         const animated = settings.get_string(WINDOW_ATTENTION_SETTINGS.animation) !==
             WINDOW_ATTENTION_ANIMATION.NONE;
