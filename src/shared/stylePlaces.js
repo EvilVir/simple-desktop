@@ -11,7 +11,8 @@ import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS, paddingText} from './stylePadding.js';
-import {EFFECT_FIELDS, effectText, POPUP_EFFECT_KEYS} from './styleEffects.js';
+import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
+import {MARGIN_KEYS, marginText} from './styleMargin.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 
 // The places that take a style, and the setting keys each one draws with.
@@ -250,8 +251,10 @@ function place(id, title, entries,
         entries = [...entries, [CORNER_RADIUS_KEYS[id], 'radius']];
     if (PADDING_KEYS[id])
         entries = [...entries, [PADDING_KEYS[id], 'padding']];
-    if (POPUP_EFFECT_KEYS[id])
-        entries = [...entries, ...Object.entries(POPUP_EFFECT_KEYS[id]).map(([field, key]) => [key, field])];
+    if (MARGIN_KEYS[id])
+        entries = [...entries, [MARGIN_KEYS[id], 'margin']];
+    if (STYLE_EFFECT_KEYS[id])
+        entries = [...entries, ...Object.entries(STYLE_EFFECT_KEYS[id]).map(([field, key]) => [key, field])];
     entries = entries.flatMap(entry => {
         const [key, field] = entry;
         return field === 'direction'
@@ -537,8 +540,9 @@ export function placeHasDirection(place) {
 // A style that only gives its place corners, padding or shadows leaves the
 // place its look otherwise, as if it had no style.
 function isShapeOnlyStyle(style) {
-    const {background, border, text, blur, font, radius, padding} = style;
-    if ((radius === null || radius === undefined) && !padding && !EFFECT_FIELDS.some(field => style[field]))
+    const {background, border, text, blur, font, radius, padding, margin} = style;
+    if ((radius === null || radius === undefined) && !padding && !margin &&
+        !EFFECT_FIELDS.some(field => style[field]))
         return false;
 
     return background.source === 'theme' && !background.transparency &&
@@ -639,6 +643,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.radius ?? fallback;
     case 'padding':
         return style.padding ? paddingText(style.padding) : fallback;
+    case 'margin':
+        return style.margin ? marginText(style.margin) : fallback;
     case 'shadow':
     case 'glow':
     case 'iconShadow':

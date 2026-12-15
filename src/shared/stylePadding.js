@@ -7,9 +7,10 @@ import {stateShapeKeys} from './styleStateKeys.js';
 // The padding of a style part is a style key of the place of its normal
 // state (see stylePlaces.js), like its corner radius. The key holds the four
 // sides as "top right bottom left" in pixels; an empty string keeps the
-// padding the part has without a style. Only parts whose padding is plain
-// box padding have a key: the padding of the taskbar buttons sets the size
-// of their icons, so they keep their own.
+// padding the part has without a style. The padding of the taskbar bar is
+// the space inside its ends and edges (barShape.js); the padding of the
+// application buttons is the space around their icons, across the bar the
+// edge padding that sets the thickness of the bar (appButtonShape.js).
 
 export const MAX_PADDING = 40;
 
@@ -22,6 +23,8 @@ export const FOLDER_TITLE_PADDING_KEY = 'folder-popup-title-style-padding';
 export const WINDOW_TITLE_PADDING_KEY = 'window-title-style-padding';
 export const WINDOW_CARD_PADDING_KEY = 'window-card-style-padding';
 export const TRAY_ITEM_PADDING_KEY = 'tray-item-style-padding';
+export const BAR_PADDING_KEY = 'bar-style-padding';
+export const APP_BUTTON_PADDING_KEY = 'app-button-style-padding';
 // The popups without a style of their own take this padding, as they take
 // the global popup style.
 export const POPUP_PADDING_KEY = 'popup-style-padding';
@@ -43,6 +46,8 @@ const NORMAL_PADDING_KEYS = Object.freeze({
     previewTitle: WINDOW_TITLE_PADDING_KEY,
     previewItemRest: WINDOW_CARD_PADDING_KEY,
     trayItemRest: TRAY_ITEM_PADDING_KEY,
+    taskbar: BAR_PADDING_KEY,
+    iconRestIdle: APP_BUTTON_PADDING_KEY,
     popups: POPUP_PADDING_KEY,
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupPaddingKey(scope)])),
@@ -60,17 +65,22 @@ export const paddingKeysOf = SHAPE_KEYS.keysOf;
 
 const SIDES = ['top', 'right', 'bottom', 'left'];
 
-// The value of a padding key for the padding of a style.
+// The value of a padding or margin key for the sides of a style.
 export function paddingText(padding) {
     return padding ? SIDES.map(side => padding[side]).join(' ') : '';
 }
 
-// The padding a key holds, or null.
-export function readPadding(settings, key) {
-    const values = settings.get_string(key).trim().split(/\s+/).map(Number);
+// The sides a padding or margin key holds, or null.
+export function readSides(text) {
+    const values = text.trim().split(/\s+/).map(Number);
     if (values.length !== SIDES.length || !values.every(value => Number.isInteger(value) && value >= 0))
         return null;
     return Object.fromEntries(SIDES.map((side, index) => [side, values[index]]));
+}
+
+// The padding a key holds, or null.
+export function readPadding(settings, key) {
+    return readSides(settings.get_string(key));
 }
 
 // The padding as CSS to append, or an empty string.

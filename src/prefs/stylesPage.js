@@ -53,6 +53,9 @@ import {createSliderRow} from './sliderRow.js';
 import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
+import {MAX_MARGIN} from '../shared/styleMargin.js';
+import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
+import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, normalizeEffect} from '../shared/styleEffects.js';
 import {
     GROUP_STYLES,
@@ -413,12 +416,15 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
             shadows.add(effectRow(style, 'iconShadow', _('Icon shadow'), '', {...options, offset: true}));
     }
 
-    if (draws(fields, 'radius', 'padding')) {
+    if (draws(fields, 'radius', 'padding', 'margin')) {
         const shape = addGroup(_('Shape'));
+        const options = {connectSettings, queueSave, revert, inherited};
         if (draws(fields, 'radius'))
-            shape.add(radiusRow(style, {connectSettings, queueSave, revert, inherited}));
+            shape.add(radiusRow(style, options));
         if (draws(fields, 'padding'))
-            shape.add(paddingRow(style, {connectSettings, queueSave, revert, inherited}));
+            shape.add(sidesRow(style, 'padding', options));
+        if (draws(fields, 'margin'))
+            shape.add(sidesRow(style, 'margin', options));
     }
 
     if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow')) {
@@ -507,6 +513,15 @@ const UNSTYLED_RADIUS = {
 };
 const DEFAULT_PADDING = 8;
 
+// The padding a part has without a style.
+function unstyledPadding(settings, groupId, partId) {
+    if (groupId === 'taskbar')
+        return barUnstyledPadding(settings);
+    if (groupId === 'appButtons' && partId === 'buttons')
+        return appButtonUnstyledPadding(settings);
+    return {top: DEFAULT_PADDING, right: DEFAULT_PADDING, bottom: DEFAULT_PADDING, left: DEFAULT_PADDING};
+}
+
 function unstyledRadius(settings, placeId) {
     const key = partRadiusKey(placeId);
     return UNSTYLED_RADIUS[key] ?? settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
@@ -585,27 +600,27 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
     return row;
 }
 
-// The padding of a part, the same in each of its states. Off keeps the
-// padding the part has without a style. While the sides are linked one
-// slider sets all four.
-// The padding of a state, inherited like its corners until it has its own.
-function paddingRow(style, {connectSettings, queueSave, revert, inherited}) {
+// The padding or the margins of a state, inherited like its corners until
+// it has its own. While the sides are linked one slider sets all four.
+function sidesRow(style, field, {connectSettings, queueSave, revert, inherited}) {
     const SIDES = [
         ['top', pgettext('padding side', 'Top')],
         ['right', pgettext('padding side', 'Right')],
         ['bottom', pgettext('padding side', 'Bottom')],
         ['left', pgettext('padding side', 'Left')],
     ];
-    const row = new Adw.ExpanderRow({title: _('Padding')});
-    const shown = () => style.padding ?? inherited.padding;
+    const title = field === 'margin' ? _('Margins') : _('Padding');
+    const upper = field === 'margin' ? MAX_MARGIN : MAX_PADDING;
+    const row = new Adw.ExpanderRow({title});
+    const shown = () => style[field] ?? inherited[field];
     const value = {...shown()};
     const same = sides => sides.every(side => sides[0] === side);
     let syncing = false;
     const syncSubtitle = () => {
-        row.subtitle = style.padding === null ? inherited.paddingLabel : '';
+        row.subtitle = style[field] === null ? inherited[`${field}Label`] : '';
     };
     const write = () => {
-        style.padding = {...value};
+        style[field] = {...value};
         syncSubtitle();
         queueSave();
     };
@@ -615,21 +630,21 @@ function paddingRow(style, {connectSettings, queueSave, revert, inherited}) {
         active: same(Object.values(value)),
     });
     row.add_row(linked);
-    const all = sliderRow(_('Padding'), value.top, padding => {
+    const all = sliderRow(title, value.top, size => {
         if (syncing)
             return;
         for (const [side] of SIDES)
-            value[side] = padding;
+            value[side] = size;
         write();
-    }, connectSettings, {lower: 0, upper: MAX_PADDING, unit: 'px'});
+    }, connectSettings, {lower: 0, upper, unit: 'px'});
     row.add_row(all);
-    const sides = SIDES.map(([side, title]) => {
-        const slider = sliderRow(title, value[side], padding => {
+    const sides = SIDES.map(([side, sideTitle]) => {
+        const slider = sliderRow(sideTitle, value[side], size => {
             if (syncing)
                 return;
-            value[side] = padding;
+            value[side] = size;
             write();
-        }, connectSettings, {lower: 0, upper: MAX_PADDING, unit: 'px'});
+        }, connectSettings, {lower: 0, upper, unit: 'px'});
         row.add_row(slider);
         return [side, slider];
     });
@@ -651,8 +666,8 @@ function paddingRow(style, {connectSettings, queueSave, revert, inherited}) {
         }
         syncSliders();
     });
-    revert(row, before => JSON.stringify(style.padding) !== JSON.stringify(before.padding), before => {
-        style.padding = before.padding ? {...before.padding} : null;
+    revert(row, before => JSON.stringify(style[field]) !== JSON.stringify(before[field]), before => {
+        style[field] = before[field] ? {...before[field]} : null;
         Object.assign(value, shown());
         syncSliders();
         syncSubtitle();
@@ -854,10 +869,11 @@ class GroupPage {
         const place = GROUP_STYLES.find(entry => entry.id === id)?.places[0];
         return {
             radius: normal?.radius ?? unstyledRadius(this._settings, place),
-            padding: normal?.padding ?? {top: DEFAULT_PADDING, right: DEFAULT_PADDING,
-                bottom: DEFAULT_PADDING, left: DEFAULT_PADDING},
+            padding: normal?.padding ?? unstyledPadding(this._settings, this._group.id, this._part.id),
+            margin: normal?.margin ?? barUnstyledMargin(this._settings),
             radiusLabel: label,
             paddingLabel: label,
+            marginLabel: label,
         };
     }
 

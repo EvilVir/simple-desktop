@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
 import {MAX_PADDING} from './stylePadding.js';
+import {MAX_MARGIN} from './styleMargin.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
@@ -114,6 +115,9 @@ export function newStyle(name = '') {
         // The padding of each side in pixels; null keeps the padding of the
         // place.
         padding: null,
+        // The margins of each side in pixels; null keeps the margins of the
+        // place.
+        margin: null,
         // The shadows of the style (see styleEffects.js), null for none.
         shadow: null,
         glow: null,
@@ -186,11 +190,15 @@ export function normalizeStyle(raw) {
         : null;
     for (const field of EFFECT_FIELDS)
         style[field] = normalizeEffect(raw[field]);
-    const padding = object(raw.padding);
-    style.padding = raw.padding && ['top', 'right', 'bottom', 'left'].every(side => Number.isInteger(padding[side]))
-        ? Object.fromEntries(['top', 'right', 'bottom', 'left']
-            .map(side => [side, integer(padding[side], 0, MAX_PADDING, 0)]))
-        : null;
+    const sides = (value, upper) => {
+        const given = object(value);
+        return value && ['top', 'right', 'bottom', 'left'].every(side => Number.isInteger(given[side]))
+            ? Object.fromEntries(['top', 'right', 'bottom', 'left']
+                .map(side => [side, integer(given[side], 0, upper, 0)]))
+            : null;
+    };
+    style.padding = sides(raw.padding, MAX_PADDING);
+    style.margin = sides(raw.margin, MAX_MARGIN);
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,
         size: typeof font.size === 'number' && font.size >= 4 && font.size <= 72 ? font.size : null,

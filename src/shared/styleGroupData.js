@@ -57,7 +57,7 @@ const startMenuApps = appStates('startMenuPinned', 'startMenuApp', 'spotlightRes
 const startMenuAppPrefixes = ['startMenuPinned', 'startMenuApp', 'spotlightResult'];
 
 export const STYLE_GROUPS = Object.freeze([
-    {id: 'taskbar', title: N_('Taskbar'), parts: [
+    {id: 'taskbar', title: N_('Taskbar and dock'), parts: [
         {id: 'bar', title: N_('Bar'), states: {
             normal: ['taskbar', 'dock'],
             touched: ['taskbarTouched', 'dockTouched'],

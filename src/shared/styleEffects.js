@@ -35,6 +35,24 @@ export const POPUP_EFFECT_KEYS = Object.freeze(Object.fromEntries(
         [placeId, Object.freeze(Object.fromEntries(POPUP_EFFECT_FIELDS.map(field =>
             [field, popupEffectKey(scope, field)])))])));
 
+// The bar and the badges draw no element of their own either; their
+// shadows also take keys of their own. The bar has a pair for each of its
+// states.
+export const BAR_EFFECT_KEYS = Object.freeze({shadow: 'bar-style-shadow', glow: 'bar-style-glow'});
+export const BAR_TOUCHED_EFFECT_KEYS = Object.freeze({
+    shadow: 'bar-touched-style-shadow',
+    glow: 'bar-touched-style-glow',
+});
+export const BADGE_EFFECT_KEYS = Object.freeze({shadow: 'badge-style-shadow', glow: 'badge-style-glow'});
+
+// The effect keys of each place with keys of its own, by field.
+export const STYLE_EFFECT_KEYS = Object.freeze({
+    ...POPUP_EFFECT_KEYS,
+    taskbar: BAR_EFFECT_KEYS,
+    taskbarTouched: BAR_TOUCHED_EFFECT_KEYS,
+    notificationBadges: BADGE_EFFECT_KEYS,
+});
+
 const COLOR_PATTERN = /^rgba?\([\d\s.,]+\)$/;
 
 function integer(value, lower, upper, fallback) {
