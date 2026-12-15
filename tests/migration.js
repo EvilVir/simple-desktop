@@ -305,18 +305,22 @@ main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {
             margin: {top: 5, right: 6, bottom: 7, left: 8}, glow: {color: 'rgb(1,2,3)', size: 3}},
         'appButtons-indicators-running': {options: {'running-indicator-style': 'dashes', 'unknown-key': 1,
             'running-indicator-size': 99}},
+        'appButtons-buttons-normal': {options: {'taskbar-highlight-size-enabled': true,
+            'taskbar-highlight-size': 40}},
     },
 }}}));
 main.set_value('style-assignments', new GLib.Variant('a{ss}', {
     taskbar: 'user:bar/taskbar-bar-normal',
     dock: 'user:bar/taskbar-bar-normal',
     indicatorRunning: 'user:bar/appButtons-indicators-running',
+    iconRestIdle: 'user:bar/appButtons-buttons-normal',
 }));
 const barred = createRoutedSettings(main, legacy);
 const barLook = [barred.get_string('bar-style-padding'), barred.get_string('bar-style-margin'),
     Boolean(barred.get_string('bar-style-glow')), barred.get_string('bar-style-padding-touched'),
     barred.get_string('running-indicator-style'), barred.get_string('running-indicator-position'),
-    barred.get_int('running-indicator-size')];
+    barred.get_int('running-indicator-size'), barred.get_boolean('taskbar-highlight-size-enabled'),
+    barred.get_int('taskbar-highlight-size')];
 barred.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
@@ -324,7 +328,7 @@ const unoptioned = createRoutedSettings(main, legacy);
 const storedStyle = unoptioned.get_string('running-indicator-style');
 unoptioned.destroy();
 main.reset('running-indicator-position');
-if (JSON.stringify(barLook) !== JSON.stringify(['1 2 3 4', '5 6 7 8', true, '1 2 3 4', 'dashes', 'top', 4]))
+if (JSON.stringify(barLook) !== JSON.stringify(['1 2 3 4', '5 6 7 8', true, '1 2 3 4', 'dashes', 'top', 4, true, 40]))
     throw new Error(`The bar style and options gave ${barLook}`);
 if (storedStyle !== 'rounded')
     throw new Error(`Without a style the indicator style was ${storedStyle}`);

@@ -105,6 +105,8 @@ src/prefs/windowAttentionRows.js
 src/shared/builtinStyleSets.js
 src/shared/stylePlaces.js
 src/shared/styleGroups.js
+src/shared/styleGroupData.js
+src/shared/styleOptions.js
 src/startMenu/startButtonMenuController.js
 src/startMenu/startMenuPinnedViewController.js
 src/startMenu/startMenuSearchView.js

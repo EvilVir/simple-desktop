@@ -43,8 +43,20 @@ export const FOLDER_ICON_STYLE_CHOICES = Object.freeze([
 // - int: an integer from lower to upper;
 // - color: '' for the automatic color, else a color;
 // - auto-int: automatic (the value of auto) or an integer from lower to
-//   upper.
+//   upper;
+// - bool: on or off;
+// - switch-int: an integer from lower to upper, used while the boolean
+//   option enabledKey is on.
 const OPTION_GROUPS = Object.freeze({
+    // The size of the highlight of the application buttons, the same in
+    // each state.
+    iconRestIdle: {title: N_('Highlight size'), options: [
+        {key: 'taskbar-highlight-size-follow-icon', title: N_('Fit Highlight to Icon'), kind: 'bool'},
+        {key: 'taskbar-highlight-size', enabledKey: 'taskbar-highlight-size-enabled',
+            title: N_('Custom Highlight Thickness'), kind: 'switch-int', lower: 8, upper: 176, unit: 'px'},
+        {key: 'taskbar-highlight-length', enabledKey: 'taskbar-highlight-length-enabled',
+            title: N_('Custom Highlight Length'), kind: 'switch-int', lower: 8, upper: 256, unit: 'px'},
+    ]},
     indicatorRunning: {title: N_('Shape and position'), options: [
         {key: 'running-indicator-style', title: N_('Style'), kind: 'choice', choices: [
             ['rounded', N_('Rounded')],
@@ -109,8 +121,12 @@ export function placeOptions(placeId) {
 // The places that offer options.
 export const OPTION_PLACE_IDS = Object.freeze(Object.keys(OPTION_GROUPS));
 
+// Each option by key, with the switch of a switch-int as a bool option.
 const OPTIONS = new Map(Object.values(OPTION_GROUPS).flatMap(group =>
-    group.options.map(option => [option.key, option])));
+    group.options.flatMap(option => [
+        [option.key, option],
+        ...option.enabledKey ? [[option.enabledKey, {key: option.enabledKey, kind: 'bool'}]] : [],
+    ])));
 
 // Every option key, for the backend.
 export const OPTION_KEYS = Object.freeze([...OPTIONS.keys()]);
@@ -122,7 +138,10 @@ function validOption(option, value) {
     case 'choice':
         return option.choices.some(([choice]) => choice === value);
     case 'int':
+    case 'switch-int':
         return Number.isInteger(value) && value >= option.lower && value <= option.upper;
+    case 'bool':
+        return typeof value === 'boolean';
     case 'auto-int':
         return value === option.auto ||
             (Number.isInteger(value) && value >= option.lower && value <= option.upper);

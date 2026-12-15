@@ -689,22 +689,47 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited})
 // An option of a part (styleOptions.js). Until the style has a value of its
 // own the row shows the stored setting, which the part keeps.
 function optionRow(style, option, {connectSettings, queueSave, revert, storedSettings}) {
-    const {key, kind} = option;
-    const stored = () => storedSettings.get_value(key).deepUnpack();
-    const shown = () => style.options[key] ?? stored();
+    const {key, kind, enabledKey} = option;
+    const keys = enabledKey ? [key, enabledKey] : [key];
+    const stored = name => storedSettings.get_value(name).deepUnpack();
+    const shownOf = name => style.options[name] ?? stored(name);
+    const shown = () => shownOf(key);
     const title = _(option.title);
     let syncing = false;
     let row;
-    const subtitle = () => key in style.options ? '' : _('As without a style');
-    const write = value => {
+    const subtitle = () => keys.some(name => name in style.options) ? '' : _('As without a style');
+    // A switch-int keeps its switch and its value together.
+    const writeAll = values => {
         if (syncing)
             return;
-        style.options[key] = value;
+        for (const name of keys)
+            style.options[name] = values[name] ?? shownOf(name);
         row.subtitle = subtitle();
         queueSave();
     };
+    const write = value => writeAll({[key]: value});
     let show;
     switch (kind) {
+    case 'bool': {
+        row = new Adw.SwitchRow({title, active: shown()});
+        row.connect('notify::active', () => write(row.active));
+        show = () => {
+            row.active = shown();
+        };
+        break;
+    }
+    case 'switch-int': {
+        row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: shownOf(enabledKey)});
+        const slider = sliderRow(title, shown(), write, connectSettings,
+            {lower: option.lower, upper: option.upper, unit: option.unit});
+        row.add_row(slider);
+        row.connect('notify::enable-expansion', () => writeAll({[enabledKey]: row.enable_expansion}));
+        show = () => {
+            slider.set_value(shown());
+            row.enable_expansion = shownOf(enabledKey);
+        };
+        break;
+    }
     case 'choice': {
         row = comboRow(title, option.choices, shown(), write);
         show = value => selectChoice(row, option.choices, value);
@@ -755,11 +780,13 @@ function optionRow(style, option, {connectSettings, queueSave, revert, storedSet
         throw new Error(`Unknown option kind ${kind}`);
     }
     row.subtitle = subtitle();
-    revert(row, before => style.options[key] !== before.options?.[key], before => {
-        if (before.options && key in before.options)
-            style.options[key] = before.options[key];
-        else
-            delete style.options[key];
+    revert(row, before => keys.some(name => style.options[name] !== before.options?.[name]), before => {
+        for (const name of keys) {
+            if (before.options && name in before.options)
+                style.options[name] = before.options[name];
+            else
+                delete style.options[name];
+        }
         syncing = true;
         show(shown());
         syncing = false;
