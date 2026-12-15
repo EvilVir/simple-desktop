@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
+import {isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
 const main = new Gio.Settings({schema_id: schema});
@@ -58,3 +59,10 @@ const before = main.get_string('style-library');
 createRoutedSettings(main, legacy).destroy();
 if (main.get_string('style-library') !== before)
     throw new Error('A migrated library must stay as it is');
+
+// A set that styles nothing is never the set in use, even on a desktop
+// with no styles, so editing a new set leaves the desktop alone.
+if (isSetInUse('user:empty', normalizeSet({name: 'Empty'}), {}))
+    throw new Error('A set that styles nothing must not count as in use');
+if (!isSetInUse('user:mine', migrated, setAssignments('user:mine', normalizeSet(migrated))))
+    throw new Error('A set whose styles the desktop uses must count as in use');

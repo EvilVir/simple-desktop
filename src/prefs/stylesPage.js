@@ -988,7 +988,7 @@ function createSetsGroup(window, settings, connectSettings) {
             const notes = [];
             if (entry.builtin)
                 notes.push(entry.changed ? _('Built-in, changed') : _('Built-in'));
-            const inUse = entry.set.order.length > 0 && isSetInUse(entry.ref, entry.set, assignments);
+            const inUse = isSetInUse(entry.ref, entry.set, assignments);
             const row = new Adw.ActionRow({
                 use_markup: false,
                 subtitle: notes.join(' · '),

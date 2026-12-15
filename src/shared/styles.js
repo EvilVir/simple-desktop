@@ -487,6 +487,10 @@ export function applySet(settings, setRef, set) {
 // Whether the elements use exactly the styles of the set.
 export function isSetInUse(setRef, set, assignments) {
     const expected = setAssignments(setRef, set);
+    // A set that styles nothing matches a desktop with no styles, but
+    // applying it changes nothing, so it is never the one in use.
+    if (Object.keys(expected).length === 0)
+        return false;
     return STYLE_PLACE_IDS.every(id => (expected[id] ?? null) === (assignments[id] ?? null));
 }
 
