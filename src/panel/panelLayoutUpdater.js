@@ -16,6 +16,9 @@ export class PanelLayoutUpdater {
     }
 
     update() {
+        if (!this._updateLayout)
+            return;
+
         if (this._updating) {
             this.queue();
             return;
@@ -27,7 +30,7 @@ export class PanelLayoutUpdater {
     }
 
     queue() {
-        if (this._queuedId)
+        if (this._queuedId || !this._updateLayout)
             return;
 
         const laters = global.compositor.get_laters();

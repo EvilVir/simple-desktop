@@ -18,3 +18,4 @@
 - `src/panel/highlightBlur.js:HighlightBlur._sync` creates a blur surface in the first frame its target is allocated with a width. An idle later delayed it until the fade ended, so the blur popped in about 260 ms after the fill.
 
 Last verified: 2026-12-13
+- Shell shutdown destroys `Main.panel` while the extension is still enabled. `primaryPanelController.js` cancels its queued layout on the panel's `destroy` (`panelLayoutUpdater.js` ignores updates after `destroy()`), or the later reaches disposed boxes.

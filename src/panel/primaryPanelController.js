@@ -97,6 +97,10 @@ export class PrimaryPanelController {
         this._panelLayoutUpdater = new PanelLayoutUpdater(
             () => this._updateTaskbarWidthInternal()
         );
+        // Shell shutdown destroys the top panel before the extension, so a
+        // queued layout must not reach its boxes.
+        Main.panel.connectObject('destroy',
+            () => this._panelLayoutUpdater.destroy(), this);
         this._groupSpacing = new PanelGroupSpacing(settings,
             [Main.panel._leftBox, Main.panel._centerBox, Main.panel._rightBox],
             () => this.queueTaskbarWidth(), true);
