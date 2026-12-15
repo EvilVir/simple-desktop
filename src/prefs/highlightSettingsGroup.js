@@ -7,26 +7,12 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
-    HIGHLIGHT_LENGTH_SETTINGS,
     HIGHLIGHT_SIZE_SETTINGS,
     TASKBAR_HIGHLIGHT_STYLE,
 } from '../shared/classicHighlightSettings.js';
-import {
-    highlightFitToIconHasEffect,
-    highlightLengthLowerBound,
-    highlightLengthUpperBound,
-    highlightSizeLowerBound,
-    highlightSizeUpperBound,
-    matchHighlightSizeParity,
-    taskbarAppLabelsVisible,
-} from '../shared/panelSizing.js';
 import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
-import {setUnavailableReason} from './availabilityNotices.js';
-import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {addColorRow, createStateChoiceRow, createSwitchRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {RUNNING_INDICATOR_RESERVE_SETTING_KEYS} from '../shared/runningIndicatorSettings.js';
-import {previewSizingSettings} from './barAppearancePreview.js';
 
 const PANEL_SHAPE_KEYS = [
     'default-gnome-panel',
@@ -40,47 +26,9 @@ const PANEL_SHAPE_KEYS = [
     'dock-position',
 ];
 
-function fitToIconReason(settings) {
-    if (settings.get_boolean(HIGHLIGHT_SIZE_SETTINGS.enabled))
-        return _('Not used while Custom Highlight Thickness is on');
-    if (highlightFitToIconHasEffect(settings))
-        return '';
-    const dock = settings.isDock || settings.get_boolean('dock-mode');
-    const fullWidth = dock ? settings.get_boolean('dock-panel-mode') : !dynamicTaskbarEnabled(settings);
-    return fullWidth
-        ? _('Not used while Match Thickness to Icon Size is on')
-        : _('Needs the Full Width shape');
-}
-
-function addExtentRow(card, settings, connectSettings, {keys, title, tooltip, sliderTitle, iconName, bounds, boundsKeys = []}) {
-    const expander = addCardSwitchExpander(card, settings, {key: keys.enabled, title, tooltip, iconName}, connectSettings);
-    const [initialLower, initialUpper] = bounds(settings.get_int('icon-size'));
-    addSliderRow(null, settings, {
-        key: keys.size,
-        title: sliderTitle,
-        lower: initialLower,
-        upper: initialUpper,
-        step: 2,
-        addRow: sliderRow => expander.add_row(addIcon(sliderRow, iconName)),
-        getBounds: () => bounds(settings.get_int('icon-size')),
-        boundsChangedKeys: ['icon-size', ...boundsKeys],
-    }, connectSettings);
-    const alignStoredSize = () => {
-        if (settings.get_boolean('windows-10-theme-enabled'))
-            return;
-        const iconSize = settings.get_int('icon-size');
-        const stored = settings.get_int(keys.size);
-        const aligned = Math.max(bounds(iconSize)[0], matchHighlightSizeParity(stored, iconSize));
-        if (aligned !== stored)
-            settings.set_int(keys.size, aligned);
-    };
-    expander.connect('map', alignStoredSize);
-    return expander;
-}
-
-// The corners come from the corner radius of the style.
+// The corners come from the corner radius of the style; the size of the
+// highlight comes from the options of the app Buttons style.
 export function addHighlightGroups({page, groups, settings, connectSettings, dock}) {
-    const sizing = previewSizingSettings(settings, dock);
     const highlight = addCardGroup(page, {title: _('Highlight')});
     groups.push(highlight.group);
     const styleRow = createStateChoiceRow(settings, connectSettings, {
@@ -95,34 +43,9 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         changedKeys: ['taskbar-highlight-style'],
     });
     highlight.add(addIcon(styleRow, 'simple-taskbar-highlight-symbolic'));
-    const fitToIconSwitch = addCardSwitch(highlight, settings, {
-        key: HIGHLIGHT_SIZE_SETTINGS.followIcon,
-        title: _('Fit Highlight to Icon'),
-        tooltip: _('Keep the highlight around the icon and running indicator instead of following the panel thickness'),
-        iconName: 'zoom-fit-best-symbolic',
-    });
     const options = new Adw.ExpanderRow({title: _('Highlight Options')});
     highlight.add(addIcon(options, 'view-more-symbolic'));
     const optionRows = expanderRows(options);
-    const thicknessRow = addExtentRow(optionRows, settings, connectSettings, {
-        keys: HIGHLIGHT_SIZE_SETTINGS,
-        title: _('Custom Highlight Thickness'),
-        tooltip: _('Keep the highlight a fixed size instead of following the panel thickness'),
-        sliderTitle: _('Thickness'),
-        iconName: 'object-flip-vertical-symbolic',
-        bounds: iconSize => [highlightSizeLowerBound(iconSize), highlightSizeUpperBound(iconSize)],
-    });
-    const lengthRow = settings.isDefaultPanelWindows ? null : addExtentRow(optionRows, settings, connectSettings, {
-        keys: HIGHLIGHT_LENGTH_SETTINGS,
-        title: _('Custom Highlight Length'),
-        tooltip: _('Grow the highlight along the panel beyond the application icon'),
-        sliderTitle: _('Length'),
-        iconName: 'object-flip-horizontal-symbolic',
-        bounds: iconSize => [highlightLengthLowerBound(sizing, iconSize), highlightLengthUpperBound(iconSize)],
-        boundsKeys: ['panel-position', 'dock-position', 'dock-mode', 'default-gnome-panel', 'default-panel-show-running-windows',
-            'windows-xp-theme-enabled', 'running-indicator-position', ...RUNNING_INDICATOR_RESERVE_SETTING_KEYS],
-    });
-
     const hoverSwitch = addCardSwitch(optionRows, settings, {
         key: CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
         title: _('Highlight Hovered Apps'),
@@ -224,13 +147,6 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         focusColorRow.visible = !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusDominant);
         opacityRow.visible = classic;
         glassFocusOpacityRow.visible = !classic;
-        thicknessRow.visible = !windowsXp && !windows10;
-        fitToIconSwitch.visible = !windowsXp && !windows10;
-        setUnavailableReason(fitToIconSwitch, fitToIconReason(settings));
-        if (lengthRow) {
-            lengthRow.visible = !windowsXp && !windows10;
-            setUnavailableReason(lengthRow, taskbarAppLabelsVisible(settings) ? _('Not used while app labels are shown') : '');
-        }
     };
     for (const key of [
         'taskbar-highlight-style',

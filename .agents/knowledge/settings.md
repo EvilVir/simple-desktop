@@ -26,4 +26,7 @@
 - `src/prefs/panelSubpages.js:addAppearancePage` puts the style sets group under whichever tab is shown (`setFooter`), and shows only it in the Windows XP theme.
 - The macOS Dock and Windows XP themes write the running indicator colour keys, so those keys must stay in the schema (`src/shared/macosDockTheme.js`, `src/shared/windowsXpTheme.js`).
 
+- Appearance page order: `src/prefs/settingsSubpage.js:SettingsPage.section` orders the groups (`APPEARANCE_SECTIONS`); `src/prefs/panelSubpages.js:addAppearancePage` builds the shared Size/Spacing/Popups cards; `src/prefs/availabilityNotices.js:setHiddenBy` combines several hide conditions on one row. Keys whose -1 means automatic use `src/prefs/customValueRows.js:addCustomValueRow`; H/V spacing pairs use `src/prefs/appearanceSpacingRows.js:addGridSpacingRow`.
+- Part options (indicator shape, attention spark, progress track, folder arrangement, app highlight size) are style fields, not rows: `src/shared/styleOptions.js`, overridden in `src/shared/styleKeyBackend.js:_resolveOverrides` only when a style sets them.
+
 Last verified: 2026-12-15
