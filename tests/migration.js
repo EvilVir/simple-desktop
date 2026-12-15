@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
 
@@ -23,3 +24,37 @@ createRoutedSettings(main, legacy).destroy();
 if (dock.get_string('dock-position') !== 'left' || dock.get_boolean('dock-mode') ||
     legacy.get_user_value('dock-position') || legacy.get_user_value('dock-mode'))
     throw new Error('Retry must migrate missing values and preserve existing ones');
+
+// A set of free styles becomes a group set, and the elements that used it
+// use its group styles.
+const style = (color, transparency) => ({
+    background: {source: 'custom', color, transparency},
+    border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 80},
+});
+main.set_string('style-library', JSON.stringify({version: 2, sets: {mine: {
+    name: 'Mine',
+    styles: {bar: style('rgb(1,2,3)', 20), glow: style('rgb(9,9,9)', 50)},
+    order: ['bar', 'glow'],
+    elements: {taskbar: 'bar', highlightHover: 'glow', iconRestIdle: 'glow'},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    taskbar: 'user:mine/bar',
+    highlightHover: 'user:mine/glow',
+    iconRestIdle: 'user:mine/glow',
+}));
+createRoutedSettings(main, legacy).destroy();
+const migrated = JSON.parse(main.get_string('style-library')).sets.mine;
+const assignments = main.get_value('style-assignments').deepUnpack();
+if (Object.keys(migrated.styles).sort().join() !==
+    'appButtons-buttons-hover,appButtons-buttons-normal,taskbar-bar-normal' ||
+    migrated.styles['taskbar-bar-normal'].background.color !== 'rgb(1,2,3)' ||
+    assignments.dock !== 'user:mine/taskbar-bar-normal' ||
+    assignments.iconHoverIdle !== 'user:mine/appButtons-buttons-hover' ||
+    assignments.topPanelIconRestIdle !== 'user:mine/appButtons-buttons-normal' ||
+    'iconRestRunning' in assignments)
+    throw new Error(`Style groups migration gave ${JSON.stringify(migrated)} ${JSON.stringify(assignments)}`);
+
+const before = main.get_string('style-library');
+createRoutedSettings(main, legacy).destroy();
+if (main.get_string('style-library') !== before)
+    throw new Error('A migrated library must stay as it is');

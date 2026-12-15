@@ -3,6 +3,7 @@
 
 import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
+import {migrateStyleGroups} from './styleGroups.js';
 import {migrateThemedValues} from './themedKeys.js';
 
 const SETTINGS_ROUTES = Object.freeze([
@@ -34,6 +35,7 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     moveLegacyValues(legacySettings, routedSettings);
     migrateThemedValues(routedSettings);
     migrateNotificationBadgeGradient(routedSettings);
+    migrateStyleGroups(routedSettings);
     return routedSettings;
 }
 

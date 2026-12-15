@@ -3,7 +3,8 @@
 
 // The sets that come with the extension: Midnight Glass in the dark panel
 // theme and Midday Glass in the light one. Each is plain data, read through
-// normalizeSet() of styles.js like a set of the user.
+// normalizeSet() of styles.js like a set of the user. Their styles are the
+// states of the style groups, see styleGroups.js.
 
 // Names are translated where they are shown.
 const N_ = text => text;
@@ -103,280 +104,269 @@ const GLASS_SETTINGS = Object.freeze({
     'windows-start-menu-enabled': 'false',
 });
 
-const STYLE_ORDER = ['panel', 'popup', 'highlight', 'hover', 'clear', 'attention'];
+// The style of each state of a part, by the name of its look below. A state
+// left out keeps the look of the original extension.
+const GROUP_LOOKS = {
+'taskbar-bar-normal': 'panel',
+'appButtons-buttons-hover': 'hover',
+'appButtons-buttons-active': 'highlight',
+'appButtons-folderIcons-normal': 'clear',
+'appButtons-attention-normal': 'attention',
+'otherButtons-buttons-hover': 'hover',
+'otherButtons-buttons-pressed': 'hover',
+'otherButtons-buttons-active': 'highlight',
+'showDesktop-line-normal': 'clear',
+'appPopups-popups-normal': 'popup',
+'appPopups-items-hover': 'hover',
+'appPopups-items-pressed': 'hover',
+'appPopups-items-active': 'highlight',
+'windowPopups-popups-normal': 'popup',
+'windowPopups-cards-hover': 'highlight',
+'tooltips-tooltips-normal': 'popup',
+'menus-popups-normal': 'popup',
+};
 
-const ELEMENTS = {
-    taskbar: 'panel',
-    dock: 'panel',
-    highlight: 'highlight',
-    defaultPanelHighlight: 'highlight',
-    previewHighlight: 'highlight',
-    startButtonHighlight: 'highlight',
-    trayHighlight: 'highlight',
-    folderPopupHighlight: 'highlight',
-    folderMenuHighlight: 'highlight',
-    folderPopupPopup: 'popup',
-    trayPopup: 'popup',
-    previewPopup: 'popup',
-    folderIcon: 'clear',
-    attention: 'attention',
-    popups: 'popup',
-    highlightHover: 'hover',
-    appLabels: 'clear',
-    startButtonHighlightHover: 'hover',
-    systemHighlight: 'highlight',
-    tooltipPopup: 'popup',
-    gridAltTabPopup: 'popup',
-    gridAltTabHighlight: 'highlight',
-    showDesktop: 'clear',
-    trayHighlightHover: 'hover',
-    trayHighlightPressed: 'hover',
-    systemHighlightHover: 'hover',
-    systemHighlightPressed: 'hover',
-    clockHighlight: 'highlight',
-    clockHighlightHover: 'hover',
-    clockHighlightPressed: 'hover',
-    folderPopupHighlightHover: 'hover',
-    folderPopupHighlightPressed: 'hover',
+function groupStyles(looks) {
+    return Object.fromEntries(Object.entries(GROUP_LOOKS).map(([id, look]) => [id, looks[look]]));
+}
+
+const MIDNIGHT_LOOKS = {
+    panel: {
+        name: N_('Panel'),
+        background: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 25,
+            gradient: {
+                enabled: false,
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
+        text: {source: 'theme', color: 'rgb(192,97,203)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    popup: {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 65,
+            gradient: {
+                enabled: false,
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    highlight: {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 90,
+            gradient: {
+                enabled: false,
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 95},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    hover: {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+            gradient: {enabled: false, source: 'custom', color: 'rgb(0,0,0)', angle: 180, midpoint: 50},
+        },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    clear: {
+        name: N_('Clear'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 100,
+            gradient: {
+                enabled: false,
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: false, radius: 30, mode: 'static'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    attention: {
+        name: N_('Attention'),
+        background: {
+            source: 'dominant',
+            color: 'rgb(255,255,255)',
+            transparency: 70,
+            gradient: {
+                enabled: false,
+                source: 'dominant',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency: 80},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
 };
 
 const MIDNIGHT = {
     name: N_('Midnight Glass'),
-    styles: {
-        panel: {
-            name: N_('Panel'),
-            background: {
-                source: 'custom',
-                color: 'rgb(0,0,0)',
-                transparency: 25,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
-            text: {source: 'theme', color: 'rgb(192,97,203)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        popup: {
-            name: N_('Popup'),
-            background: {
-                source: 'custom',
-                color: 'rgb(0,0,0)',
-                transparency: 65,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        highlight: {
-            name: N_('Highlight'),
-            background: {
+    styles: groupStyles(MIDNIGHT_LOOKS),
+    settings: GLASS_SETTINGS,
+};
+
+const MIDDAY_LOOKS = {
+    panel: {
+        name: N_('Panel'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 75,
+            gradient: {
+                enabled: false,
                 source: 'custom',
                 color: 'rgb(255,255,255)',
-                transparency: 90,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
+                angle: 180,
+                midpoint: 50,
             },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 95},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
         },
-        hover: {
-            name: N_('Hovered Highlight'),
-            background: {
-                source: 'custom',
-                color: 'rgb(0,0,0)',
-                transparency: 85,
-                gradient: {enabled: false, source: 'custom', color: 'rgb(0,0,0)', angle: 180, midpoint: 50},
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        clear: {
-            name: N_('Clear'),
-            background: {
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
+        text: {source: 'custom', color: 'rgb(0,0,0)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    popup: {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 65,
+            gradient: {
+                enabled: false,
                 source: 'custom',
                 color: 'rgb(255,255,255)',
-                transparency: 100,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
+                angle: 180,
+                midpoint: 50,
             },
-            blur: {enabled: false, radius: 30, mode: 'static'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
         },
-        attention: {
-            name: N_('Attention'),
-            background: {
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    highlight: {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 70,
+            gradient: {
+                enabled: false,
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 75},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    hover: {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 70,
+            gradient: {
+                enabled: false,
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 60},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    clear: {
+        name: N_('Clear'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 100,
+            gradient: {
+                enabled: false,
+                source: 'custom',
+                color: 'rgb(255,255,255)',
+                angle: 180,
+                midpoint: 50,
+            },
+        },
+        blur: {enabled: false, radius: 30, mode: 'static'},
+        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
+    },
+    attention: {
+        name: N_('Attention'),
+        background: {
+            source: 'dominant',
+            color: 'rgb(97,53,131)',
+            transparency: 0,
+            gradient: {
+                enabled: false,
                 source: 'dominant',
                 color: 'rgb(255,255,255)',
-                transparency: 70,
-                gradient: {
-                    enabled: false,
-                    source: 'dominant',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
+                angle: 180,
+                midpoint: 50,
             },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency: 80},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
         },
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'theme', color: 'rgb(255,255,255)', width: 1, transparency: 80},
+        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+        font: {family: null, size: null, weight: null, italic: false},
     },
-    order: STYLE_ORDER,
-    elements: ELEMENTS,
-    settings: GLASS_SETTINGS,
 };
 
 const MIDDAY = {
     name: N_('Midday Glass'),
-    styles: {
-        panel: {
-            name: N_('Panel'),
-            background: {
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                transparency: 75,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
-            text: {source: 'custom', color: 'rgb(0,0,0)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        popup: {
-            name: N_('Popup'),
-            background: {
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                transparency: 65,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        highlight: {
-            name: N_('Highlight'),
-            background: {
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                transparency: 70,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 75},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        hover: {
-            name: N_('Hovered Highlight'),
-            background: {
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                transparency: 70,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 60},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        clear: {
-            name: N_('Clear'),
-            background: {
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                transparency: 100,
-                gradient: {
-                    enabled: false,
-                    source: 'custom',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: false, radius: 30, mode: 'static'},
-            border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-        attention: {
-            name: N_('Attention'),
-            background: {
-                source: 'dominant',
-                color: 'rgb(97,53,131)',
-                transparency: 0,
-                gradient: {
-                    enabled: false,
-                    source: 'dominant',
-                    color: 'rgb(255,255,255)',
-                    angle: 180,
-                    midpoint: 50,
-                },
-            },
-            blur: {enabled: true, radius: 30, mode: 'dynamic'},
-            border: {source: 'theme', color: 'rgb(255,255,255)', width: 1, transparency: 80},
-            text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-            font: {family: null, size: null, weight: null, italic: false},
-        },
-    },
-    order: STYLE_ORDER,
-    elements: ELEMENTS,
+    styles: groupStyles(MIDDAY_LOOKS),
     settings: {...GLASS_SETTINGS, 'panel-theme': "'light'"},
 };
 

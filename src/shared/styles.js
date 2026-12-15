@@ -4,6 +4,7 @@
 import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
+import {toGroupSet} from './styleGroups.js';
 import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {
@@ -219,7 +220,9 @@ function normalizeSettings(raw) {
     return settings;
 }
 
-export function normalizeSet(raw) {
+// A set as a group set (see styleGroups.js); with groups false, as it was
+// stored.
+export function normalizeSet(raw, {groups = true} = {}) {
     raw = object(raw);
     const styles = {};
     const order = [];
@@ -236,13 +239,14 @@ export function normalizeSet(raw) {
         if (STYLE_PLACE_IDS.includes(elementId) && id in styles)
             elements[elementId] = id;
     }
-    return {
+    const set = {
         name: typeof raw.name === 'string' ? raw.name.trim() : '',
         styles,
         order: [...new Set([...requestedOrder, ...order])],
         elements,
         settings: normalizeSettings(raw.settings),
     };
+    return groups ? toGroupSet(set) : set;
 }
 
 export function newSet(name) {
@@ -251,7 +255,7 @@ export function newSet(name) {
 
 // The user's sets and changed built-in sets, read from the stored JSON.
 // Anything that does not parse is left out.
-export function parseLibrary(text) {
+export function parseLibrary(text, options = {}) {
     let raw;
     try {
         raw = JSON.parse(text || '{}');
@@ -263,10 +267,10 @@ export function parseLibrary(text) {
         return library;
 
     for (const [id, value] of Object.entries(object(raw.sets)))
-        library.sets[id] = normalizeSet(value);
+        library.sets[id] = normalizeSet(value, options);
     for (const [id, value] of Object.entries(object(raw.builtinSets))) {
         if (id in BUILTIN_SETS)
-            library.builtinSets[id] = normalizeSet({...value, name: BUILTIN_SETS[id].name});
+            library.builtinSets[id] = normalizeSet({...value, name: BUILTIN_SETS[id].name}, options);
     }
     return library;
 }
@@ -391,8 +395,8 @@ export function deleteSet(library, ref) {
 // A style as it was made: a built-in one as it ships, or null for a style
 // the user added.
 export function originalStyle(setRef, styleId) {
-    const raw = isBuiltinRef(setRef) ? BUILTIN_SETS[refId(setRef)]?.styles?.[styleId] : null;
-    return raw ? normalizeStyle(raw) : null;
+    const style = isBuiltinRef(setRef) ? originalBuiltinSet(refId(setRef))?.styles[styleId] : null;
+    return style ? normalizeStyle(style) : null;
 }
 
 // A built-in set as it was made, without the user's changes.
