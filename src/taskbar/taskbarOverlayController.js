@@ -14,6 +14,7 @@ import {
     iconRenderScale,
 } from '../shared/applicationAnimations.js';
 import {
+    INHERIT_NOTIFICATION_BADGE_SIZE,
     NOTIFICATION_BADGE_HIDDEN_APPS_KEY,
     NOTIFICATION_BADGE_POSITION,
     NOTIFICATION_BADGE_SETTINGS,
@@ -41,7 +42,7 @@ const BADGE_INWARD_OFFSET_DIVISOR = 8;
 const BADGE_MAXIMUM_INWARD_OFFSET = 8;
 const BADGE_SLOT_WIDTH_FACTOR = 2;
 const PROGRESS_BAR_FILL_HEIGHT_RATIO = 0.05;
-const PROGRESS_BAR_MINIMUM_FILL_HEIGHT = 2;
+const PROGRESS_BAR_MINIMUM_FILL_HEIGHT = 1;
 const PROGRESS_BAR_MAXIMUM_FILL_HEIGHT = 3;
 const PROGRESS_BAR_BORDER_WIDTH = 1;
 const PROGRESS_BAR_BOTTOM_GAP_RATIO = 0.08;
@@ -68,7 +69,10 @@ function badgeFontStyle(description) {
     return style;
 }
 
-function badgeColor(text, opacity = 1) {
+function overlayColor(text, opacity = 1) {
+    if (!text)
+        return '';
+
     const [parsed, color] = Cogl.Color.from_string(text);
     return parsed
         ? `rgba(${color.red}, ${color.green}, ${color.blue}, ${(color.alpha / 255 * opacity).toFixed(3)})`
@@ -92,12 +96,12 @@ function badgeAppearanceStyle(actor, settings, renderScale) {
         syncSurfaceGradient(actor, null);
         return shadow;
     }
-    const color = badgeColor(colorText, opacity) || badgeColor('#e01b24', opacity);
+    const color = overlayColor(colorText, opacity) || overlayColor('#e01b24', opacity);
     const gradient = gradientEnabled
-        ? badgeColor(settings.get_string(keys.gradientColor), opacity)
+        ? overlayColor(settings.get_string(keys.gradientColor), opacity)
         : '';
-    const border = settings.get_boolean(keys.borderEnabled) ? badgeColor(settings.get_string(keys.borderColor)) : '';
-    const text = badgeColor(textColor);
+    const border = settings.get_boolean(keys.borderEnabled) ? overlayColor(settings.get_string(keys.borderColor)) : '';
+    const text = overlayColor(textColor);
     let style = `background-color: ${color};`;
     if (gradient) {
         const angle = settings.get_int(keys.gradientAngle);
@@ -136,6 +140,9 @@ export class TaskbarOverlayController {
         this._getOrderedApplicationItems = getOrderedApplicationItems;
         this._getIconSize = getIconSize;
         this._appearanceController = appearanceController;
+        this._progressBarKeys = Object.fromEntries(
+            Object.entries(PROGRESS_BAR_SETTINGS).map(([name, key]) => [name, this._overlaySettingKey(key)])
+        );
     }
 
     enable() {
@@ -156,13 +163,13 @@ export class TaskbarOverlayController {
             this
         );
         for (const key of PROGRESS_BAR_SETTING_KEYS) {
-            this._settings.connectObject(`changed::${key}`, () => {
+            this._settings.connectObject(`changed::${this._overlaySettingKey(key)}`, () => {
                 for (const item of this._items())
                     this.syncProgressBarGeometry(item);
             }, this);
         }
         for (const key of NOTIFICATION_BADGE_SETTING_KEYS) {
-            this._settings.connectObject(`changed::${key}`, () => {
+            this._settings.connectObject(`changed::${this._overlaySettingKey(key)}`, () => {
                 for (const item of this._items())
                     this.syncNotificationBadgeGeometry(item);
             }, this);
@@ -184,6 +191,12 @@ export class TaskbarOverlayController {
     sync() {
         this._syncNotificationBadges();
         this._syncProgressBars();
+    }
+
+    _overlaySettingKey(key) {
+        // Overlay settings have a dedicated schema when the default panel
+        // displays its own windows.
+        return this._settings.isDefaultPanelWindows ? `default-panel-window-${key}` : key;
     }
 
     _items() {
@@ -283,35 +296,35 @@ export class TaskbarOverlayController {
     }
 
     syncProgressBarGeometry(item) {
+        const keys = this._progressBarKeys;
         const iconSize = this._getIconSize();
-        const fillHeight = this._settings.get_boolean(
-            PROGRESS_BAR_SETTINGS.automaticThickness
-        )
-            ? Math.max(
-                PROGRESS_BAR_MINIMUM_FILL_HEIGHT,
-                Math.min(
-                    PROGRESS_BAR_MAXIMUM_FILL_HEIGHT,
-                    Math.round(iconSize * PROGRESS_BAR_FILL_HEIGHT_RATIO)
-                )
-            )
-            : this._settings.get_int(PROGRESS_BAR_SETTINGS.thickness);
-        const height = fillHeight + PROGRESS_BAR_BORDER_WIDTH * 2;
+        // The popup scales the whole button. Round the bar's geometry in the
+        // smaller icon's pixels so its track border still paints a full pixel.
+        const folderScale = item._taskbarAppFolderId
+            ? this._settings.get_int('app-folder-popup-icon-size') / 100 : 1;
+        const scale = Math.min(1, folderScale);
+        const borderWidth = PROGRESS_BAR_BORDER_WIDTH / scale;
         const bottomGap = Math.max(
             PROGRESS_BAR_MINIMUM_BOTTOM_GAP,
-            Math.round(iconSize * PROGRESS_BAR_BOTTOM_GAP_RATIO)
-        );
-        const sideGap = Math.round(
-            iconSize * PROGRESS_BAR_SIDE_GAP_RATIO
-        );
+            Math.round(iconSize * scale * PROGRESS_BAR_BOTTOM_GAP_RATIO)
+        ) / scale;
+        const sideGap = Math.round(iconSize * scale * PROGRESS_BAR_SIDE_GAP_RATIO) / scale;
         const width = Math.max(1, iconSize - sideGap * 2);
-        const radius = Math.floor(height / 2);
-        const fillRadius = Math.max(0, radius - PROGRESS_BAR_BORDER_WIDTH);
+        const fillHeight = Math.min(
+            this._progressBarFillHeight(item, iconSize, folderScale),
+            iconSize - bottomGap - borderWidth * 2
+        );
+        const height = fillHeight + borderWidth * 2;
+        const cornerRadius = this._settings.get_int(keys.cornerRadius);
+        const radius = cornerRadius < 0 ? Math.floor(height / 2) : cornerRadius / folderScale;
+        const fillRadius = Math.max(0, radius - borderWidth);
         const renderScale = hoverRenderScale(this._settings);
-        const color = this._settings.get_boolean(
-            PROGRESS_BAR_SETTINGS.followIndicatorColors
-        )
+        const color = this._settings.get_boolean(keys.followIndicatorColors)
             ? this._appearanceController.indicatorColor(item)
-            : this._settings.get_string(PROGRESS_BAR_SETTINGS.color);
+            : this._settings.get_string(keys.color);
+        const trackColor = overlayColor(this._settings.get_string(keys.trackColor));
+        const trackBorder = overlayColor(this._settings.get_string(keys.trackBorderColor));
+        const fillBorder = overlayColor(this._settings.get_string(keys.fillBorderColor));
         item._taskbarProgressBarTrack.set_position(
             sideGap,
             iconSize - height - bottomGap
@@ -326,20 +339,38 @@ export class TaskbarOverlayController {
         );
         item._taskbarProgressBarTrack.set_style(
             `border-radius: ${radius * renderScale}px;` +
-            `border-width: ${PROGRESS_BAR_BORDER_WIDTH * renderScale}px;`
+            `border-width: ${borderWidth * renderScale}px;` +
+            (trackColor ? `background-color: ${trackColor};` : '') +
+            (trackBorder ? `border-color: ${trackBorder};` : '')
         );
-        const innerWidth = Math.max(
-            0,
-            width - PROGRESS_BAR_BORDER_WIDTH * 2
-        );
+        const innerWidth = width - borderWidth * 2;
+        const fillWidth = Math.min(innerWidth, Math.round(item._taskbarProgress * innerWidth * scale) / scale);
+        const fillBorderWidth = Math.min(borderWidth, fillWidth / 2, fillHeight / 2);
         item._taskbarProgressBarFill.set_size(
-            Math.round(item._taskbarProgress * innerWidth) * renderScale,
+            fillWidth * renderScale,
             fillHeight * renderScale
         );
         item._taskbarProgressBarFill.set_style(
             `border-radius: ${fillRadius * renderScale}px;` +
-            (color ? `background-color: ${color};` : '')
+            (color ? `background-color: ${color};` : '') +
+            (fillBorder && fillBorderWidth > 0
+                ? `border: ${fillBorderWidth * renderScale}px solid ${fillBorder};` : '')
         );
+    }
+
+    _progressBarFillHeight(item, iconSize, folderScale) {
+        const keys = this._progressBarKeys;
+        const inFolder = Boolean(item._taskbarAppFolderId);
+        const folderThickness = inFolder ? this._settings.get_int(keys.folderThickness) : 0;
+        const allowAutomatic = !inFolder || this._settings.get_boolean(keys.folderAutomaticThickness);
+        if (!allowAutomatic || (!folderThickness && !this._settings.get_boolean(keys.automaticThickness))) {
+            return folderThickness
+                ? folderThickness / folderScale : this._settings.get_int(keys.thickness);
+        }
+
+        const scale = Math.min(1, folderScale);
+        const height = Math.round(iconSize * scale * PROGRESS_BAR_FILL_HEIGHT_RATIO);
+        return Math.clamp(height, PROGRESS_BAR_MINIMUM_FILL_HEIGHT, PROGRESS_BAR_MAXIMUM_FILL_HEIGHT) / scale;
     }
 
     _notificationBadgeText(count) {
@@ -356,7 +387,12 @@ export class TaskbarOverlayController {
     syncNotificationBadgeGeometry(item) {
         const iconSize = this._getIconSize();
         const keys = NOTIFICATION_BADGE_SETTINGS;
-        const badgeScale = this._settings.get_int(keys.size) / 100;
+        const folderSize = item._taskbarAppFolderId
+            ? this._settings.get_int(this._overlaySettingKey(keys.folderSize))
+            : INHERIT_NOTIFICATION_BADGE_SIZE;
+        const badgeSize = folderSize === INHERIT_NOTIFICATION_BADGE_SIZE
+            ? this._settings.get_int(keys.size) : folderSize;
+        const badgeScale = badgeSize / 100;
         const customSize = this._settings.get_boolean(keys.customFontSizeEnabled);
         const customFont = this._settings.get_boolean(keys.customFontEnabled);
         const baseFontSize = customSize ? this._settings.get_int(keys.fontSize) : Math.min(

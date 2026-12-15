@@ -316,6 +316,12 @@
       <summary>Default panel windows: Notification badge size</summary>
       <description>Notification badge size as a percentage of its automatic size</description>
     </key>
+    <key name="default-panel-window-notification-badge-folder-size" type="i">
+      <range min="49" max="200"/>
+      <default>49</default>
+      <summary>Default panel windows: Folder popup notification badge size</summary>
+      <description>A percentage from 50 to 200 of the automatic badge size, or 49 to use the taskbar setting</description>
+    </key>
     <key name="default-panel-window-notification-badge-position" type="s">
       <choices>
         <choice value="top-right"/>
@@ -431,6 +437,27 @@
       <summary>Default panel windows: Progress bar color</summary>
       <description>Custom fill color used when progress bars do not follow the running indicator colors</description>
     </key>
+    <key name="default-panel-window-progress-bar-track-color" type="s">
+      <default>''</default>
+      <summary>Default panel windows: Progress bar track color</summary>
+      <description>A CSS color for the track background, or an empty string to use the stylesheet</description>
+    </key>
+    <key name="default-panel-window-progress-bar-track-border-color" type="s">
+      <default>''</default>
+      <summary>Default panel windows: Progress bar track border color</summary>
+      <description>A CSS color for the track border, or an empty string to use the stylesheet</description>
+    </key>
+    <key name="default-panel-window-progress-bar-fill-border-color" type="s">
+      <default>''</default>
+      <summary>Default panel windows: Progress bar fill border color</summary>
+      <description>A CSS color for the fill border, or an empty string to omit it</description>
+    </key>
+    <key name="default-panel-window-progress-bar-corner-radius" type="i">
+      <range min="-1" max="20"/>
+      <default>-1</default>
+      <summary>Default panel windows: Progress bar corner radius</summary>
+      <description>Corner radius in pixels, or -1 to use the automatic rounded shape</description>
+    </key>
     <key name="default-panel-window-progress-bar-automatic-thickness" type="b">
       <default>true</default>
       <summary>Default panel windows: Automatic progress bar thickness</summary>
@@ -441,6 +468,17 @@
       <default>2</default>
       <summary>Default panel windows: Progress bar thickness</summary>
       <description>Progress bar fill thickness in pixels</description>
+    </key>
+    <key name="default-panel-window-progress-bar-folder-automatic-thickness" type="b">
+      <default>true</default>
+      <summary>Default panel windows: Automatic progress bar thickness in folder popups</summary>
+      <description>Allow automatic fill thickness in folder popups</description>
+    </key>
+    <key name="default-panel-window-progress-bar-folder-thickness" type="i">
+      <range min="0" max="8"/>
+      <default>0</default>
+      <summary>Default panel windows: Progress bar thickness in folder popups</summary>
+      <description>Custom fill thickness in pixels, or 0 to inherit the taskbar thickness</description>
     </key>
     <key name="default-panel-window-application-overflow-enabled" type="b">
       <default>true</default>

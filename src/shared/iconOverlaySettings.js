@@ -6,16 +6,25 @@ import {directionAngle} from './gradientAngle.js';
 export const PROGRESS_BAR_SETTINGS = Object.freeze({
     followIndicatorColors: 'progress-bar-follow-indicator-colors',
     color: 'progress-bar-color',
+    trackColor: 'progress-bar-track-color',
+    trackBorderColor: 'progress-bar-track-border-color',
+    fillBorderColor: 'progress-bar-fill-border-color',
+    cornerRadius: 'progress-bar-corner-radius',
     automaticThickness: 'progress-bar-automatic-thickness',
     thickness: 'progress-bar-thickness',
+    folderThickness: 'progress-bar-folder-thickness',
+    folderAutomaticThickness: 'progress-bar-folder-automatic-thickness',
 });
 
 export const PROGRESS_BAR_SETTING_KEYS = Object.freeze(
     Object.values(PROGRESS_BAR_SETTINGS)
 );
 
+export const INHERIT_NOTIFICATION_BADGE_SIZE = 49;
+
 export const NOTIFICATION_BADGE_SETTINGS = Object.freeze({
     size: 'notification-badge-size',
+    folderSize: 'notification-badge-folder-size',
     position: 'notification-badge-position',
     color: 'notification-badge-color',
     gradientEnabled: 'notification-badge-gradient-enabled',
