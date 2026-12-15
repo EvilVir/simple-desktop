@@ -70,6 +70,7 @@ import {connectPanelSizingSignals} from './src/panel/panelSettingsSignals.js';
 import {WindowsXpThemeController} from './src/panel/windowsXpThemeController.js';
 import {Windows10ThemeController} from './src/panel/windows10ThemeController.js';
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
+import {clearStyleEffects} from './src/shared/styleEffectPaint.js';
 import {
     HIGHLIGHT_FADE_DURATION_KEY,
     setHighlightFadeDuration,
@@ -403,6 +404,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;
+        clearStyleEffects();
     }
 
     _queueRebuild() {

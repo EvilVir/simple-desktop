@@ -26,7 +26,7 @@ import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
 import {radiusCss, TRAY_ITEM_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {stylePaddingCss, TRAY_ITEM_PADDING_KEY} from '../shared/stylePadding.js';
-import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {POINTER_STATES} from '../shared/elementStylePlaces.js';
@@ -1013,6 +1013,7 @@ export class TrayOverflowController {
         if (this._pressedItem?.entry === entry)
             this._releasePressedItem();
         this._restoreItemLabels(entry);
+        syncContentShadows(indicator, NO_EFFECTS);
         indicator.disconnectObject(this);
         this._syncIndicatorMenuStacking(indicator, false);
         indicator.menu.actor.disconnectObject(this);

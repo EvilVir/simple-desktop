@@ -3,6 +3,8 @@
 
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -146,6 +148,23 @@ class StyleEffect extends Clutter.Effect {
     }
 }
 
+// Every actor given an effect or a shadow, also those of the shell and of
+// other extensions, so disabling takes them all back. Destroying an actor
+// forgets it.
+const touched = new Map();
+// The shadow class each actor has.
+const shadowClasses = new Map();
+
+function touch(actor) {
+    if (touched.has(actor))
+        return;
+
+    touched.set(actor, actor.connect('destroy', () => {
+        touched.delete(actor);
+        shadowClasses.delete(actor);
+    }));
+}
+
 // Gives the actor the shadow and the glow, or takes them away when both are
 // null.
 export function syncStyleEffects(actor, {shadow = null, glow = null} = {}) {
@@ -156,43 +175,112 @@ export function syncStyleEffects(actor, {shadow = null, glow = null} = {}) {
         return;
     }
 
+    touch(actor);
     const painter = effect ?? new StyleEffect();
     if (!effect)
         actor.add_effect_with_name(EFFECT_NAME, painter);
     painter.sync(shadow, glow);
 }
 
-const ownStyles = new WeakMap();
+// The icon and text shadows come from a stylesheet of their own, one class
+// for each pair of shadows in use, so the inline style of an actor, which
+// the shell and other code write, is left alone. The text shadow is
+// inherited; the icon shadow is not, so it names the icons.
+const SHADOW_CLASS_PREFIX = 'simple-taskbar-content-shadow-';
+const shadowRules = new Map();
+let stylesheet = null;
 
-function syncOwnStyle(actor, css) {
-    if (!ownStyles.has(actor)) {
-        if (!css)
-            return;
-        ownStyles.set(actor, actor.get_style() ?? '');
-    }
-    const style = ownStyles.get(actor) + css;
-    if ((actor.get_style() ?? '') !== style)
-        actor.set_style(style || null);
-    if (!css)
-        ownStyles.delete(actor);
+function stylesheetFile() {
+    // The directory of the extension is three levels up.
+    const uuid = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_parent().get_basename();
+    return Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_runtime_dir(), uuid, 'content-shadows.css']));
 }
 
+function theme() {
+    return St.ThemeContext.get_for_stage(global.stage).get_theme();
+}
+
+function unloadStylesheet() {
+    if (!stylesheet)
+        return;
+
+    theme().unload_stylesheet(stylesheet);
+    try {
+        stylesheet.delete(null);
+    } catch (error) {
+        logError(error, 'Simple Taskbar: could not remove the shadow stylesheet');
+    }
+    stylesheet = null;
+}
+
+function writeStylesheet() {
+    unloadStylesheet();
+    const css = [...shadowRules].map(([className, {icon, text}]) =>
+        (text ? `.${className}, .${className} StLabel { ${text} }\n` : '') +
+        (icon ? `StIcon.${className}, .${className} StIcon { ${icon} }\n` : '')).join('');
+    if (!css)
+        return;
+
+    const file = stylesheetFile();
+    try {
+        file.get_parent().make_directory_with_parents(null);
+    } catch (error) {
+        if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS))
+            throw error;
+    }
+    file.replace_contents(new TextEncoder().encode(css), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+    theme().load_stylesheet(file);
+    stylesheet = file;
+}
+
+function shadowClass(icon, text) {
+    for (const [className, rule] of shadowRules) {
+        if (rule.icon === icon && rule.text === text)
+            return className;
+    }
+    const className = `${SHADOW_CLASS_PREFIX}${shadowRules.size}`;
+    shadowRules.set(className, {icon, text});
+    writeStylesheet();
+    return className;
+}
+
+const important = css => css.replace(/;\s*$/, ' !important;');
+
 // Gives every icon in the actor the icon shadow and every label the text
-// shadow, keeping the style each had of its own.
+// shadow.
 export function syncContentShadows(actor, {iconShadow = null, textShadow = null} = {}) {
-    const iconCss = iconShadowCss(iconShadow);
-    const textCss = textShadowCss(textShadow);
-    const visit = child => {
-        if (child instanceof St.Icon) {
-            syncOwnStyle(child, iconCss);
-            return;
-        }
-        if (child instanceof St.Label) {
-            syncOwnStyle(child, textCss);
-            return;
-        }
-        for (const grandchild of child.get_children())
-            visit(grandchild);
-    };
-    visit(actor);
+    const icon = iconShadow ? important(iconShadowCss(iconShadow)) : '';
+    const text = textShadow ? important(textShadowCss(textShadow)) : '';
+    const className = icon || text ? shadowClass(icon, text) : null;
+    const last = shadowClasses.get(actor) ?? null;
+    if (className === last)
+        return;
+
+    if (last)
+        actor.remove_style_class_name(last);
+    if (className) {
+        touch(actor);
+        actor.add_style_class_name(className);
+        shadowClasses.set(actor, className);
+    } else {
+        shadowClasses.delete(actor);
+    }
+}
+
+// Takes every effect and shadow back, when the extension is disabled.
+export function clearStyleEffects() {
+    for (const [actor, destroyId] of [...touched]) {
+        actor.disconnect(destroyId);
+        const effect = actor.get_effect(EFFECT_NAME);
+        if (effect)
+            actor.remove_effect(effect);
+        const className = shadowClasses.get(actor);
+        if (className)
+            actor.remove_style_class_name(className);
+    }
+    touched.clear();
+    shadowClasses.clear();
+    shadowRules.clear();
+    unloadStylesheet();
+    template = null;
 }

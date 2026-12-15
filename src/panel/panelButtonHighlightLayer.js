@@ -269,6 +269,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._pointerTracker.forget(button);
         this._clearHide(entry);
         this._syncButtonText(entry, null);
+        syncContentShadows(entry.target, NO_EFFECTS);
         for (const source of entry.chain)
             source.disconnectObject(entry.item);
         entry.highlightBlur.destroy();

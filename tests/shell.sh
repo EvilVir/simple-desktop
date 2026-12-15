@@ -252,6 +252,49 @@ check 'const grid = ext._gridAltTabController;
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+echo "Check that disabling takes back style shadows from shell actors"
+toggle EnableExtension 1
+check 'const fx = {color: "rgb(255,0,0)", transparency: 0, size: 6, offset: 2};
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fx: {name: "FX", styles: {
+        "menus-popups-normal": {shadow: fx, glow: fx, textShadow: fx},
+        "otherButtons-buttons-normal": {textShadow: fx, iconShadow: fx},
+        "otherButtons-buttons-hover": {shadow: fx},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        popups: "user:fx/menus-popups-normal",
+        menuButtonRest: "user:fx/otherButtons-buttons-normal",
+        plainButtonRest: "user:fx/otherButtons-buttons-normal",
+        menuButtonHover: "user:fx/otherButtons-buttons-hover",
+        plainButtonHover: "user:fx/otherButtons-buttons-hover",
+    }));
+    return true;'
+sleep 1
+check 'Main.panel.statusArea.dateMenu.set_hover(true);
+    Main.panel.statusArea.quickSettings.menu.open(false);
+    return true;'
+sleep 1
+count_styled='const counts = {effects: 0, shadows: 0, inline: 0};
+    const walk = actor => {
+        if (actor.get_effect("simple-taskbar-style-effects"))
+            counts.effects++;
+        if (/simple-taskbar-content-shadow-/.test(actor.get_style_class_name?.() ?? ""))
+            counts.shadows++;
+        if (/(text|icon)-shadow/.test(actor.get_style?.() ?? ""))
+            counts.inline++;
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);'
+check "$count_styled
+    return (counts.effects > 0 && counts.shadows > 0) || counts;"
+check 'Main.panel.statusArea.quickSettings.menu.close(false);
+    Main.panel.statusArea.dateMenu.set_hover(false);
+    return true;'
+toggle DisableExtension 2
+check "$count_styled
+    return (counts.effects === 0 && counts.shadows === 0 && counts.inline === 0) || counts;"
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
