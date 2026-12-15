@@ -2014,7 +2014,7 @@ msgstr ""
 "Klasörler, sürücüler ve Çöp Kutusu'ndan önce tıklanabilir pencere küçük "
 "resimleri göster"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:110
+#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:112
 msgid "Items"
 msgstr "Öğeler"
 
@@ -2211,7 +2211,7 @@ msgid "Right Items"
 msgstr "Sağ Öğeler"
 
 #: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:100 src/shared/styleGroups.js:129
+#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:135
 msgid "Buttons"
 msgstr "Düğmeler"
 
@@ -4131,7 +4131,7 @@ msgstr ""
 "Uygulamaları alfabetik sırada tut; kapatıldığında kendi düzeniniz geri gelir"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:229
-#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:90
+#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:92
 msgid "Folders"
 msgstr "Klasörler"
 
@@ -5740,7 +5740,7 @@ msgstr "çalışıyor"
 msgid "Start"
 msgstr "Başlat"
 
-#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:123
+#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:129
 msgid "Applications"
 msgstr "Uygulamalar"
 
@@ -5822,8 +5822,8 @@ msgstr "Görev Çubuğu Ayarları"
 msgid "Application overflow"
 msgstr "Uygulama taşması"
 
-#: src/overflow/trayOverflowController.js:321
-#: src/overflow/trayOverflowController.js:445
+#: src/overflow/trayOverflowController.js:318
+#: src/overflow/trayOverflowController.js:442
 msgid "Tray icons"
 msgstr "Sistem tepsisi simgeleri"
 
@@ -7256,7 +7256,7 @@ msgstr "Görev çubuğu stilinizin vurgusu gibi çizilir"
 msgid "Extra Effect"
 msgstr "Ek Efekt"
 
-#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:106
+#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:108
 msgid "Line"
 msgstr "Çizgi"
 
@@ -7362,7 +7362,7 @@ msgid "Clear"
 msgstr "Temizle"
 
 #: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
-#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:91
+#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:93
 msgid "Attention"
 msgstr "Dikkat"
 
@@ -7446,8 +7446,8 @@ msgstr "Tepsi simgesi menüsü"
 msgid "Window Preview Box"
 msgstr "Pencere Önizleme Kutusu"
 
-#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:142
-#: src/shared/styleGroups.js:143
+#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:149
 msgid "Tooltips"
 msgstr "İpuçları"
 
@@ -7595,56 +7595,60 @@ msgstr "Çubuk"
 msgid "Taskbar app, folder and Start menu buttons"
 msgstr "Görev çubuğu uygulama, klasör ve Başlat menüsü düğmeleri"
 
-#: src/shared/styleGroups.js:92
+#: src/shared/styleGroups.js:94
 msgid "Indicators"
 msgstr "Göstergeler"
 
-#: src/shared/styleGroups.js:96
+#: src/shared/styleGroups.js:98
 msgid "Badges"
 msgstr "Rozetler"
 
-#: src/shared/styleGroups.js:97
+#: src/shared/styleGroups.js:99
 msgid "Progress"
 msgstr "İlerleme"
 
-#: src/shared/styleGroups.js:99
+#: src/shared/styleGroups.js:101
 msgid "Taskbar other buttons"
 msgstr "Görev çubuğunun diğer düğmeleri"
 
-#: src/shared/styleGroups.js:105
+#: src/shared/styleGroups.js:107
 msgid "Show desktop button"
 msgstr "Masaüstünü göster düğmesi"
 
-#: src/shared/styleGroups.js:108
+#: src/shared/styleGroups.js:110
 msgid "Folder, overflow and tray popups"
 msgstr "Klasör, taşma ve tepsi açılır pencereleri"
 
-#: src/shared/styleGroups.js:109 src/shared/styleGroups.js:122
-#: src/shared/styleGroups.js:133 src/shared/styleGroups.js:146
+#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
+#: src/shared/styleGroups.js:139 src/shared/styleGroups.js:152
 msgid "Popups"
 msgstr "Açılır pencereler"
 
-#: src/shared/styleGroups.js:121
+#: src/shared/styleGroups.js:123
+msgid "Tray items"
+msgstr "Tepsi öğeleri"
+
+#: src/shared/styleGroups.js:127
 msgid "Start menu and Spotlight popups"
 msgstr "Başlat menüsü ve Spotlight açılır pencereleri"
 
-#: src/shared/styleGroups.js:132
+#: src/shared/styleGroups.js:138
 msgid "Window popups"
 msgstr "Pencere açılır pencereleri"
 
-#: src/shared/styleGroups.js:134
+#: src/shared/styleGroups.js:140
 msgid "Window cards"
 msgstr "Pencere kartları"
 
-#: src/shared/styleGroups.js:141
+#: src/shared/styleGroups.js:147
 msgid "Volume popover"
 msgstr "Ses açılır penceresi"
 
-#: src/shared/styleGroups.js:145
+#: src/shared/styleGroups.js:151
 msgid "Menu popups"
 msgstr "Açılır menüler"
 
-#: src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:154
 msgid "Separators"
 msgstr "Ayırıcılar"
 

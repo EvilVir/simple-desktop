@@ -12,6 +12,7 @@ export const SPOTLIGHT_RADIUS_KEY = 'spotlight-corner-radius';
 export const START_MENU_APP_RADIUS_KEY = 'start-menu-app-corner-radius';
 export const START_MENU_BUTTON_RADIUS_KEY = 'start-menu-button-corner-radius';
 export const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
+export const TRAY_ITEM_RADIUS_KEY = 'tray-item-corner-radius';
 // The popups without a style of their own take this radius, as they take
 // the global popup style.
 export const POPUP_RADIUS_KEY = 'popup-corner-radius';
@@ -42,6 +43,7 @@ export const CORNER_RADIUS_KEYS = Object.freeze({
     startMenuPinnedRestIdle: START_MENU_APP_RADIUS_KEY,
     startMenuNavRest: START_MENU_BUTTON_RADIUS_KEY,
     previewItemRest: WINDOW_CARD_RADIUS_KEY,
+    trayItemRest: TRAY_ITEM_RADIUS_KEY,
     popups: POPUP_RADIUS_KEY,
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupRadiusKey(scope)])),

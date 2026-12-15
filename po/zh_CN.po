@@ -1961,7 +1961,7 @@ msgstr "显示最小化窗口预览"
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "在文件夹、驱动器和回收站之前显示可点击的窗口缩略图"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:110
+#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:112
 msgid "Items"
 msgstr "项目"
 
@@ -2145,7 +2145,7 @@ msgid "Right Items"
 msgstr "右侧项目"
 
 #: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:100 src/shared/styleGroups.js:129
+#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:135
 msgid "Buttons"
 msgstr "按钮"
 
@@ -3968,7 +3968,7 @@ msgid ""
 msgstr "保持应用程序按字母顺序排列；关闭后恢复您自己的排列"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:229
-#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:90
+#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:92
 msgid "Folders"
 msgstr "文件夹"
 
@@ -5573,7 +5573,7 @@ msgstr "正在运行"
 msgid "Start"
 msgstr "开始"
 
-#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:123
+#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:129
 msgid "Applications"
 msgstr "应用程序"
 
@@ -5653,8 +5653,8 @@ msgstr "任务栏设置"
 msgid "Application overflow"
 msgstr "应用溢出"
 
-#: src/overflow/trayOverflowController.js:321
-#: src/overflow/trayOverflowController.js:445
+#: src/overflow/trayOverflowController.js:318
+#: src/overflow/trayOverflowController.js:442
 msgid "Tray icons"
 msgstr "托盘图标"
 
@@ -7044,7 +7044,7 @@ msgstr "绘制方式与当前任务栏样式的高亮相同"
 msgid "Extra Effect"
 msgstr "额外效果"
 
-#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:106
+#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:108
 msgid "Line"
 msgstr "线条"
 
@@ -7149,7 +7149,7 @@ msgid "Clear"
 msgstr "清除"
 
 #: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
-#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:91
+#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:93
 msgid "Attention"
 msgstr "请求注意"
 
@@ -7233,8 +7233,8 @@ msgstr "托盘图标菜单"
 msgid "Window Preview Box"
 msgstr "窗口预览框"
 
-#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:142
-#: src/shared/styleGroups.js:143
+#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:149
 msgid "Tooltips"
 msgstr "工具提示"
 
@@ -7382,56 +7382,60 @@ msgstr "栏"
 msgid "Taskbar app, folder and Start menu buttons"
 msgstr "任务栏应用、文件夹和开始菜单按钮"
 
-#: src/shared/styleGroups.js:92
+#: src/shared/styleGroups.js:94
 msgid "Indicators"
 msgstr "指示器"
 
-#: src/shared/styleGroups.js:96
+#: src/shared/styleGroups.js:98
 msgid "Badges"
 msgstr "徽章"
 
-#: src/shared/styleGroups.js:97
+#: src/shared/styleGroups.js:99
 msgid "Progress"
 msgstr "进度"
 
-#: src/shared/styleGroups.js:99
+#: src/shared/styleGroups.js:101
 msgid "Taskbar other buttons"
 msgstr "任务栏其他按钮"
 
-#: src/shared/styleGroups.js:105
+#: src/shared/styleGroups.js:107
 msgid "Show desktop button"
 msgstr "显示桌面按钮"
 
-#: src/shared/styleGroups.js:108
+#: src/shared/styleGroups.js:110
 msgid "Folder, overflow and tray popups"
 msgstr "文件夹、溢出和托盘弹出窗口"
 
-#: src/shared/styleGroups.js:109 src/shared/styleGroups.js:122
-#: src/shared/styleGroups.js:133 src/shared/styleGroups.js:146
+#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
+#: src/shared/styleGroups.js:139 src/shared/styleGroups.js:152
 msgid "Popups"
 msgstr "弹出窗口"
 
-#: src/shared/styleGroups.js:121
+#: src/shared/styleGroups.js:123
+msgid "Tray items"
+msgstr "托盘项目"
+
+#: src/shared/styleGroups.js:127
 msgid "Start menu and Spotlight popups"
 msgstr "开始菜单和 Spotlight 弹出窗口"
 
-#: src/shared/styleGroups.js:132
+#: src/shared/styleGroups.js:138
 msgid "Window popups"
 msgstr "窗口弹出窗口"
 
-#: src/shared/styleGroups.js:134
+#: src/shared/styleGroups.js:140
 msgid "Window cards"
 msgstr "窗口卡片"
 
-#: src/shared/styleGroups.js:141
+#: src/shared/styleGroups.js:147
 msgid "Volume popover"
 msgstr "音量弹出窗口"
 
-#: src/shared/styleGroups.js:145
+#: src/shared/styleGroups.js:151
 msgid "Menu popups"
 msgstr "弹出菜单"
 
-#: src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:154
 msgid "Separators"
 msgstr "分隔线"
 

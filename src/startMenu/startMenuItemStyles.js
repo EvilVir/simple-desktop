@@ -40,6 +40,9 @@ export class StartMenuItemStyles {
                 ...START_MENU_APPS.flatMap(prefix => itemPlaces(prefix, true)),
             ];
         connectElementStyles(settings, places, () => this._queueStyleSync(), this);
+        // Spotlight results share the corners of the Start menu apps.
+        if (spotlight)
+            settings.connectObject(`changed::${START_MENU_APP_RADIUS_KEY}`, () => this._queueStyleSync(), this);
         this._tracker.connectObject('notify::focus-app', () => this._sync(), this);
     }
 

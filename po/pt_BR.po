@@ -2039,7 +2039,7 @@ msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr ""
 "Mostrar miniaturas clicáveis de janelas antes das pastas, unidades e Lixeira"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:110
+#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:112
 msgid "Items"
 msgstr "Itens"
 
@@ -2239,7 +2239,7 @@ msgid "Right Items"
 msgstr "Itens à direita"
 
 #: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:100 src/shared/styleGroups.js:129
+#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:135
 msgid "Buttons"
 msgstr "Botões"
 
@@ -4201,7 +4201,7 @@ msgstr ""
 "quando isto é desativado"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:229
-#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:90
+#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:92
 msgid "Folders"
 msgstr "Pastas"
 
@@ -5808,7 +5808,7 @@ msgstr "em execução"
 msgid "Start"
 msgstr "Iniciar"
 
-#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:123
+#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:129
 msgid "Applications"
 msgstr "Aplicativos"
 
@@ -5890,8 +5890,8 @@ msgstr "Configurações da barra de tarefas"
 msgid "Application overflow"
 msgstr "Excedente de aplicativos"
 
-#: src/overflow/trayOverflowController.js:321
-#: src/overflow/trayOverflowController.js:445
+#: src/overflow/trayOverflowController.js:318
+#: src/overflow/trayOverflowController.js:442
 msgid "Tray icons"
 msgstr "Ícones da área de notificação"
 
@@ -7329,7 +7329,7 @@ msgstr "Desenhada como o destaque do estilo da sua barra de tarefas"
 msgid "Extra Effect"
 msgstr "Efeito extra"
 
-#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:106
+#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:108
 msgid "Line"
 msgstr "Linha"
 
@@ -7436,7 +7436,7 @@ msgid "Clear"
 msgstr "Limpar"
 
 #: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
-#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:91
+#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:93
 msgid "Attention"
 msgstr "Atenção"
 
@@ -7520,8 +7520,8 @@ msgstr "Menu dos ícones da bandeja"
 msgid "Window Preview Box"
 msgstr "Caixa de pré-visualização de janelas"
 
-#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:142
-#: src/shared/styleGroups.js:143
+#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:149
 msgid "Tooltips"
 msgstr "Dicas"
 
@@ -7670,56 +7670,60 @@ msgstr "Barra"
 msgid "Taskbar app, folder and Start menu buttons"
 msgstr "Botões de aplicativos, pastas e menu Iniciar da barra de tarefas"
 
-#: src/shared/styleGroups.js:92
+#: src/shared/styleGroups.js:94
 msgid "Indicators"
 msgstr "Indicadores"
 
-#: src/shared/styleGroups.js:96
+#: src/shared/styleGroups.js:98
 msgid "Badges"
 msgstr "Emblemas"
 
-#: src/shared/styleGroups.js:97
+#: src/shared/styleGroups.js:99
 msgid "Progress"
 msgstr "Progresso"
 
-#: src/shared/styleGroups.js:99
+#: src/shared/styleGroups.js:101
 msgid "Taskbar other buttons"
 msgstr "Outros botões da barra de tarefas"
 
-#: src/shared/styleGroups.js:105
+#: src/shared/styleGroups.js:107
 msgid "Show desktop button"
 msgstr "Botão Mostrar a área de trabalho"
 
-#: src/shared/styleGroups.js:108
+#: src/shared/styleGroups.js:110
 msgid "Folder, overflow and tray popups"
 msgstr "Pop-ups de pastas, excedente e bandeja"
 
-#: src/shared/styleGroups.js:109 src/shared/styleGroups.js:122
-#: src/shared/styleGroups.js:133 src/shared/styleGroups.js:146
+#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
+#: src/shared/styleGroups.js:139 src/shared/styleGroups.js:152
 msgid "Popups"
 msgstr "Pop-ups"
 
-#: src/shared/styleGroups.js:121
+#: src/shared/styleGroups.js:123
+msgid "Tray items"
+msgstr "Itens da bandeja"
+
+#: src/shared/styleGroups.js:127
 msgid "Start menu and Spotlight popups"
 msgstr "Pop-ups do menu Iniciar e do Spotlight"
 
-#: src/shared/styleGroups.js:132
+#: src/shared/styleGroups.js:138
 msgid "Window popups"
 msgstr "Pop-ups de janelas"
 
-#: src/shared/styleGroups.js:134
+#: src/shared/styleGroups.js:140
 msgid "Window cards"
 msgstr "Cartões de janela"
 
-#: src/shared/styleGroups.js:141
+#: src/shared/styleGroups.js:147
 msgid "Volume popover"
 msgstr "Pop-up de volume"
 
-#: src/shared/styleGroups.js:145
+#: src/shared/styleGroups.js:151
 msgid "Menu popups"
 msgstr "Menus pop-up"
 
-#: src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:154
 msgid "Separators"
 msgstr "Separadores"
 

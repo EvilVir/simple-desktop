@@ -85,7 +85,9 @@ export const STYLE_GROUPS = Object.freeze([
                 hover: ['highlightHover', 'defaultPanelHighlightHover', 'startButtonHighlightHover',
                     'startButtonHighlight'],
                 pressed: ['highlightPressed', 'defaultPanelHighlightPressed', 'startButtonHighlightPressed'],
-                active: ['highlight', 'defaultPanelHighlight', ...openStates('startButton')],
+                // The open Start button keeps the look of its highlight, as
+                // the original extension drew it.
+                active: ['highlight', 'defaultPanelHighlight'],
             })},
         {id: 'folderIcons', title: N_('Folders'), states: {normal: ['folderIcon']}},
         {id: 'attention', title: N_('Attention'), states: {normal: ['attention']}},
@@ -109,14 +111,18 @@ export const STYLE_GROUPS = Object.freeze([
         {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup', 'trayPopup']}},
         {id: 'items', title: N_('Items'), states: joinStates(
             appStates('folderItem'),
-            pointerStates('trayItem'),
             {
                 normal: ['folderPopupIcon'],
                 hover: ['folderPopupHighlightHover'],
                 pressed: ['folderPopupHighlightPressed'],
-                active: ['folderPopupHighlight', ...openStates('trayItem')],
+                active: ['folderPopupHighlight'],
                 attention: ['folderItemAttention'],
             })},
+        // Tray items keep the look of the stylesheet while folder items
+        // take a style, as in the original extension.
+        {id: 'trayItems', title: N_('Tray items'), states: joinStates(
+            pointerStates('trayItem'),
+            {active: openStates('trayItem')})},
     ]},
     {id: 'startMenu', title: N_('Start menu and Spotlight popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['startMenuPopup', 'spotlightPopup']}},

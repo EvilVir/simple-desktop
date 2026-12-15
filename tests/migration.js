@@ -9,6 +9,7 @@ import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS} from '../src/shared/cornerRadius.js';
 import {stylePlace} from '../src/shared/stylePlaces.js';
 import {elementStyleAssigned} from '../src/shared/elementStyle.js';
+import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
 const main = new Gio.Settings({schema_id: schema});
@@ -257,3 +258,10 @@ main.reset('style-library');
 main.reset('style-assignments');
 if (JSON.stringify(popupLook) !== JSON.stringify([false, 5, false, 4]))
     throw new Error(`A style of corners only gave ${popupLook}`);
+
+// Midnight Glass leaves the open Start button and the tray items to the look
+// they had in the original extension.
+const midnightPlaces = Object.keys(setAssignments('builtin:midnight', normalizeSet(BUILTIN_SETS.midnight)));
+const restyled = midnightPlaces.filter(place => /^(startButtonOpen|trayItem)/.test(place));
+if (restyled.length)
+    throw new Error(`Midnight Glass styles ${restyled}`);

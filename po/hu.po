@@ -2022,7 +2022,7 @@ msgstr ""
 "Kattintható ablakbélyegképek megjelenítése a mappák, a meghajtók és a Kuka "
 "előtt"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:110
+#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:112
 msgid "Items"
 msgstr "Elemek"
 
@@ -2221,7 +2221,7 @@ msgid "Right Items"
 msgstr "Jobb oldali elemek"
 
 #: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:100 src/shared/styleGroups.js:129
+#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:135
 msgid "Buttons"
 msgstr "Gombok"
 
@@ -4167,7 +4167,7 @@ msgstr ""
 "visszaáll"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:229
-#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:90
+#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:92
 msgid "Folders"
 msgstr "Mappák"
 
@@ -5775,7 +5775,7 @@ msgstr "fut"
 msgid "Start"
 msgstr "Start"
 
-#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:123
+#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:129
 msgid "Applications"
 msgstr "Alkalmazások"
 
@@ -5857,8 +5857,8 @@ msgstr "Tálca beállításai"
 msgid "Application overflow"
 msgstr "Alkalmazások túlfolyása"
 
-#: src/overflow/trayOverflowController.js:321
-#: src/overflow/trayOverflowController.js:445
+#: src/overflow/trayOverflowController.js:318
+#: src/overflow/trayOverflowController.js:442
 msgid "Tray icons"
 msgstr "Tálcaikonok"
 
@@ -7299,7 +7299,7 @@ msgstr "A választott tálcastílus kiemeléséhez hasonlóan rajzolva"
 msgid "Extra Effect"
 msgstr "Extra effektus"
 
-#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:106
+#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:108
 msgid "Line"
 msgstr "Vonal"
 
@@ -7405,7 +7405,7 @@ msgid "Clear"
 msgstr "Törlés"
 
 #: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
-#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:91
+#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:93
 msgid "Attention"
 msgstr "Figyelemkérés"
 
@@ -7489,8 +7489,8 @@ msgstr "Tálcaikon-menü"
 msgid "Window Preview Box"
 msgstr "Ablakelőnézet doboza"
 
-#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:142
-#: src/shared/styleGroups.js:143
+#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:149
 msgid "Tooltips"
 msgstr "Buboréksúgók"
 
@@ -7638,56 +7638,60 @@ msgstr "Sáv"
 msgid "Taskbar app, folder and Start menu buttons"
 msgstr "A tálca alkalmazás-, mappa- és Start menü gombjai"
 
-#: src/shared/styleGroups.js:92
+#: src/shared/styleGroups.js:94
 msgid "Indicators"
 msgstr "Jelzők"
 
-#: src/shared/styleGroups.js:96
+#: src/shared/styleGroups.js:98
 msgid "Badges"
 msgstr "Jelvények"
 
-#: src/shared/styleGroups.js:97
+#: src/shared/styleGroups.js:99
 msgid "Progress"
 msgstr "Folyamat"
 
-#: src/shared/styleGroups.js:99
+#: src/shared/styleGroups.js:101
 msgid "Taskbar other buttons"
 msgstr "A tálca további gombjai"
 
-#: src/shared/styleGroups.js:105
+#: src/shared/styleGroups.js:107
 msgid "Show desktop button"
 msgstr "Asztal megjelenítése gomb"
 
-#: src/shared/styleGroups.js:108
+#: src/shared/styleGroups.js:110
 msgid "Folder, overflow and tray popups"
 msgstr "Mappa-, túlcsordulás- és tálcaterület-felugrók"
 
-#: src/shared/styleGroups.js:109 src/shared/styleGroups.js:122
-#: src/shared/styleGroups.js:133 src/shared/styleGroups.js:146
+#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
+#: src/shared/styleGroups.js:139 src/shared/styleGroups.js:152
 msgid "Popups"
 msgstr "Felugró ablakok"
 
-#: src/shared/styleGroups.js:121
+#: src/shared/styleGroups.js:123
+msgid "Tray items"
+msgstr "Tálcaelemek"
+
+#: src/shared/styleGroups.js:127
 msgid "Start menu and Spotlight popups"
 msgstr "Start menü és Spotlight felugrók"
 
-#: src/shared/styleGroups.js:132
+#: src/shared/styleGroups.js:138
 msgid "Window popups"
 msgstr "Ablak-felugrók"
 
-#: src/shared/styleGroups.js:134
+#: src/shared/styleGroups.js:140
 msgid "Window cards"
 msgstr "Ablakkártyák"
 
-#: src/shared/styleGroups.js:141
+#: src/shared/styleGroups.js:147
 msgid "Volume popover"
 msgstr "Hangerő-felugró"
 
-#: src/shared/styleGroups.js:145
+#: src/shared/styleGroups.js:151
 msgid "Menu popups"
 msgstr "Felugró menük"
 
-#: src/shared/styleGroups.js:148
+#: src/shared/styleGroups.js:154
 msgid "Separators"
 msgstr "Elválasztók"
 
