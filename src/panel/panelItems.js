@@ -141,14 +141,15 @@ export class PanelGroupSpacing {
         const tray = this._hasNativeTray ? this._settings.get_int('tray-icon-spacing') : -1;
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const trayActors = new Set();
-        if (tray >= 0) {
+        if (group >= 0 || tray >= 0) {
             for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
                 if (isTrayIndicator(role, indicator))
                     trayActors.add(indicator.container);
             }
         }
         for (const box of this._boxes)
-            this._syncBox(box, group >= 0 ? group * scale : null, tray * scale, trayActors);
+            this._syncBox(box, group >= 0 ? group * scale : null,
+                tray >= 0 ? tray * scale : null, trayActors);
     }
 
     _syncBox(box, groupSpacing, traySpacing, trayActors) {
@@ -170,7 +171,7 @@ export class PanelGroupSpacing {
         const trayPairs = items.map((actor, index) =>
             trayActors.has(actor) && trayActors.has(items[index - 1]));
         const defaultSpacing = box.get_theme_node().get_length('spacing');
-        const custom = groupSpacing !== null || trayPairs.some(Boolean);
+        const custom = groupSpacing !== null || (traySpacing !== null && trayPairs.some(Boolean));
         if (custom) {
             this._adjustedBoxes.add(box);
             box.layout_manager.spacing = 0;
@@ -182,8 +183,10 @@ export class PanelGroupSpacing {
         // adjacent tray icons. The first item keeps its normal edge margin.
         const gaps = new Map();
         if (custom) {
-            for (let index = 1; index < items.length; index++)
-                gaps.set(items[index], trayPairs[index] ? traySpacing : groupSpacing ?? defaultSpacing);
+            for (let index = 1; index < items.length; index++) {
+                const spacing = trayPairs[index] ? traySpacing : groupSpacing;
+                gaps.set(items[index], spacing ?? defaultSpacing);
+            }
         }
         const property = vertical ? 'margin_top'
             : box.get_text_direction() === Clutter.TextDirection.RTL ? 'margin_right' : 'margin_left';
