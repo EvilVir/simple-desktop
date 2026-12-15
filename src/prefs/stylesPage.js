@@ -8,7 +8,7 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
-import {gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {gettext as _, ngettext, pgettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
     COLOR_SOURCE,
@@ -554,7 +554,12 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
 // slider sets all four.
 function paddingRow(style, {connectSettings, queueSave, revert}) {
     const DEFAULT_PADDING = 8;
-    const SIDES = [['top', _('Top')], ['right', _('Right')], ['bottom', _('Bottom')], ['left', _('Left')]];
+    const SIDES = [
+        ['top', pgettext('padding side', 'Top')],
+        ['right', pgettext('padding side', 'Right')],
+        ['bottom', pgettext('padding side', 'Bottom')],
+        ['left', pgettext('padding side', 'Left')],
+    ];
     const row = new Adw.ExpanderRow({
         title: _('Padding'),
         subtitle: _('Every state of this part has this padding'),
