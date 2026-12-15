@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 20:04+0100\n"
+"POT-Creation-Date: 2026-12-15 20:30+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -1540,7 +1540,7 @@ msgid "Leave a gap between the panel and the screen edge"
 msgstr "Dejar una separación entre el panel y el borde de la pantalla"
 
 #: src/prefs/panelShapeRows.js:360 src/prefs/panelSubpages.js:153
-#: src/prefs/stylesPage.js:606 src/shared/styleOptions.js:77
+#: src/prefs/stylesPage.js:609 src/shared/styleOptions.js:77
 msgid "Size"
 msgstr "Tamaño"
 
@@ -1974,7 +1974,7 @@ msgstr ""
 
 #: src/prefs/panelAppearancePage.js:166
 #: src/prefs/applicationFoldersDialog.js:403 src/prefs/stylesPage.js:377
-#: src/prefs/stylesPage.js:605
+#: src/prefs/stylesPage.js:607
 msgid "Transparency"
 msgstr "Transparencia"
 
@@ -1993,7 +1993,7 @@ msgstr ""
 "el panel"
 
 #: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:75
-#: src/prefs/stylesPage.js:834 src/prefs/stylesPage.js:874
+#: src/prefs/stylesPage.js:838 src/prefs/stylesPage.js:878
 msgid "Theme"
 msgstr "Tema"
 
@@ -2427,7 +2427,7 @@ msgstr ""
 "desactivado, se usa la fuente del tema."
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:1062
+#: src/prefs/stylesPage.js:1066
 msgid "Reset to Defaults"
 msgstr "Restablecer valores predeterminados"
 
@@ -2448,7 +2448,7 @@ msgid "Size of the icons in the menu"
 msgstr "Tamaño de los iconos del menú"
 
 #: src/prefs/panelItemOptionRows.js:285
-#: src/prefs/applicationFoldersDialog.js:373 src/prefs/stylesPage.js:621
+#: src/prefs/applicationFoldersDialog.js:373 src/prefs/stylesPage.js:625
 msgid "Padding"
 msgstr "Relleno"
 
@@ -6314,15 +6314,15 @@ msgstr "Ultranegrita"
 msgid "Font"
 msgstr "Fuente"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:859
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:863
 msgid "Font Size"
 msgstr "Tamaño de la fuente"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:875
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:879
 msgid "Font Weight"
 msgstr "Grosor de fuente"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:883
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:887
 msgid "Italic"
 msgstr "Cursiva"
 
@@ -6674,99 +6674,104 @@ msgstr "Donde se encuentran los dos colores"
 msgid "Corner radius"
 msgstr "Radio de las esquinas"
 
-#: src/prefs/stylesPage.js:585 src/prefs/stylesPage.js:753
+#: src/prefs/stylesPage.js:587 src/prefs/stylesPage.js:757
 msgid "Color"
 msgstr "Color"
 
-#: src/prefs/stylesPage.js:608
+#: src/prefs/stylesPage.js:610
+msgctxt "shadow"
+msgid "Spread"
+msgstr "Difuminado"
+
+#: src/prefs/stylesPage.js:612
 msgid "Offset"
 msgstr "Desplazamiento"
 
-#: src/prefs/stylesPage.js:616
+#: src/prefs/stylesPage.js:620
 msgctxt "padding side"
 msgid "Top"
 msgstr "Arriba"
 
-#: src/prefs/stylesPage.js:617
+#: src/prefs/stylesPage.js:621
 msgctxt "padding side"
 msgid "Right"
 msgstr "Derecha"
 
-#: src/prefs/stylesPage.js:618
+#: src/prefs/stylesPage.js:622
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "Abajo"
 
-#: src/prefs/stylesPage.js:619
+#: src/prefs/stylesPage.js:623
 msgctxt "padding side"
 msgid "Left"
 msgstr "Izquierda"
 
-#: src/prefs/stylesPage.js:621
+#: src/prefs/stylesPage.js:625
 msgid "Margins"
 msgstr "Márgenes"
 
-#: src/prefs/stylesPage.js:638
+#: src/prefs/stylesPage.js:642
 msgid "Same on every side"
 msgstr "Igual en todos los lados"
 
-#: src/prefs/stylesPage.js:701 src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:705 src/prefs/stylesPage.js:1017
 msgid "As without a style"
 msgstr "Como sin estilo"
 
-#: src/prefs/stylesPage.js:802
+#: src/prefs/stylesPage.js:806
 msgid "Blur"
 msgstr "Difuminado"
 
-#: src/prefs/stylesPage.js:803
+#: src/prefs/stylesPage.js:807
 msgid "Blurs what is behind a transparent background"
 msgstr "Desenfoca lo que hay detrás de un fondo transparente"
 
-#: src/prefs/stylesPage.js:814
+#: src/prefs/stylesPage.js:818
 msgid "Blur Radius"
 msgstr "Radio del difuminado"
 
-#: src/prefs/stylesPage.js:821
+#: src/prefs/stylesPage.js:825
 msgid "Static"
 msgstr "Estático"
 
-#: src/prefs/stylesPage.js:821
+#: src/prefs/stylesPage.js:825
 msgid "Dynamic"
 msgstr "Dinámico"
 
-#: src/prefs/stylesPage.js:822
+#: src/prefs/stylesPage.js:826
 msgid "Blur Mode"
 msgstr "Modo de difuminado"
 
-#: src/prefs/stylesPage.js:825
+#: src/prefs/stylesPage.js:829
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "Estático desenfoca el fondo de pantalla; dinámico desenfoca todo lo que hay "
 "detrás"
 
-#: src/prefs/stylesPage.js:833 src/prefs/stylesPage.js:837
+#: src/prefs/stylesPage.js:837 src/prefs/stylesPage.js:841
 msgid "Font Family"
 msgstr "Familia tipográfica"
 
-#: src/prefs/stylesPage.js:860
+#: src/prefs/stylesPage.js:864
 msgid "0 keeps the size of the theme"
 msgstr "0 mantiene el tamaño del tema"
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1017
 msgid "Same as Normal"
 msgstr "Igual que Normal"
 
-#: src/prefs/stylesPage.js:1062
+#: src/prefs/stylesPage.js:1066
 msgid "Restore original"
 msgstr "Restaurar el original"
 
-#: src/prefs/stylesPage.js:1176
+#: src/prefs/stylesPage.js:1180
 msgid "In use: changes show on the desktop at once and are saved in this set"
 msgstr ""
 "En uso: los cambios se ven en el escritorio al instante y se guardan en este "
 "conjunto"
 
-#: src/prefs/stylesPage.js:1177
+#: src/prefs/stylesPage.js:1181
 msgid ""
 "The desktop shows the styles of this set while it is open. Apply it to keep "
 "it, with its settings."
@@ -6774,43 +6779,43 @@ msgstr ""
 "Mientras este conjunto está abierto, el escritorio muestra sus estilos. "
 "Aplíquelo para conservarlo, con sus ajustes."
 
-#: src/prefs/stylesPage.js:1182
+#: src/prefs/stylesPage.js:1186
 msgid "Set Name"
 msgstr "Nombre del conjunto"
 
-#: src/prefs/stylesPage.js:1201
+#: src/prefs/stylesPage.js:1205
 msgid "Apply Set"
 msgstr "Aplicar conjunto"
 
-#: src/prefs/stylesPage.js:1203
+#: src/prefs/stylesPage.js:1207
 msgid "Apply"
 msgstr "Aplicar"
 
-#: src/prefs/stylesPage.js:1212
+#: src/prefs/stylesPage.js:1216
 msgid "Manage Set"
 msgstr "Gestionar conjunto"
 
-#: src/prefs/stylesPage.js:1213
+#: src/prefs/stylesPage.js:1217
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/prefs/stylesPage.js:1214
+#: src/prefs/stylesPage.js:1218
 msgid "Export"
 msgstr "Exportar"
 
-#: src/prefs/stylesPage.js:1217
+#: src/prefs/stylesPage.js:1221
 msgid "Export Style Set"
 msgstr "Exportar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1221
+#: src/prefs/stylesPage.js:1225
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "Duplicar este conjunto, exportarlo a un archivo o eliminarlo"
 
-#: src/prefs/stylesPage.js:1222 src/prefs/stylesPage.js:1276
+#: src/prefs/stylesPage.js:1226 src/prefs/stylesPage.js:1280
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/prefs/stylesPage.js:1224
+#: src/prefs/stylesPage.js:1228
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -6818,72 +6823,72 @@ msgstr ""
 "Duplicar este conjunto, exportarlo a un archivo o restaurar sus estilos y "
 "ajustes originales"
 
-#: src/prefs/stylesPage.js:1225
+#: src/prefs/stylesPage.js:1229
 msgid "Restore Original"
 msgstr "Restaurar original"
 
-#: src/prefs/stylesPage.js:1228
+#: src/prefs/stylesPage.js:1232
 msgid "Restore the Original Set?"
 msgstr "¿Restaurar el conjunto original?"
 
-#: src/prefs/stylesPage.js:1229
+#: src/prefs/stylesPage.js:1233
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "Se perderán sus cambios en los estilos y ajustes de este conjunto."
 
-#: src/prefs/stylesPage.js:1230
+#: src/prefs/stylesPage.js:1234
 msgid "Restore"
 msgstr "Restaurar"
 
-#: src/prefs/stylesPage.js:1234
+#: src/prefs/stylesPage.js:1238
 msgid "Duplicate this set or export it to a file"
 msgstr "Duplicar este conjunto o exportarlo a un archivo"
 
-#: src/prefs/stylesPage.js:1246
+#: src/prefs/stylesPage.js:1250
 msgid "Style set applied"
 msgstr "Conjunto de estilos aplicado"
 
-#: src/prefs/stylesPage.js:1265
+#: src/prefs/stylesPage.js:1269
 #, javascript-format
 msgid "%s Copy"
 msgstr "Copia de %s"
 
-#: src/prefs/stylesPage.js:1274
+#: src/prefs/stylesPage.js:1278
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "¿Eliminar “%s”?"
 
-#: src/prefs/stylesPage.js:1275
+#: src/prefs/stylesPage.js:1279
 msgid "Elements that use its styles get their default look."
 msgstr ""
 "Los elementos que usan sus estilos recuperan su aspecto predeterminado."
 
-#: src/prefs/stylesPage.js:1293
+#: src/prefs/stylesPage.js:1297
 msgid "Style groups"
 msgstr "Grupos de estilos"
 
-#: src/prefs/stylesPage.js:1294
+#: src/prefs/stylesPage.js:1298
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr ""
 "Cada grupo da estilo a un tipo de elemento del escritorio, en cada uno de "
 "sus estados"
 
-#: src/prefs/stylesPage.js:1304
+#: src/prefs/stylesPage.js:1308
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "%d estado con estilo"
 msgstr[1] "%d estados con estilo"
 
-#: src/prefs/stylesPage.js:1333 src/prefs/stylesPage.js:1395
+#: src/prefs/stylesPage.js:1337 src/prefs/stylesPage.js:1399
 msgid "In use"
 msgstr "En uso"
 
-#: src/prefs/stylesPage.js:1341
+#: src/prefs/stylesPage.js:1345
 msgid "Styles"
 msgstr "Estilos"
 
-#: src/prefs/stylesPage.js:1342
+#: src/prefs/stylesPage.js:1346
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -6891,39 +6896,39 @@ msgstr ""
 "Un conjunto de estilos es un aspecto completo: el estilo de cada parte del "
 "escritorio y todos los ajustes."
 
-#: src/prefs/stylesPage.js:1345
+#: src/prefs/stylesPage.js:1349
 msgid "Import"
 msgstr "Importar"
 
-#: src/prefs/stylesPage.js:1346
+#: src/prefs/stylesPage.js:1350
 msgid "Import Style Set"
 msgstr "Importar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1355
+#: src/prefs/stylesPage.js:1359
 msgid "This file is not a style set"
 msgstr "Este archivo no es un conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1359
+#: src/prefs/stylesPage.js:1363
 msgid "Style set imported"
 msgstr "Conjunto de estilos importado"
 
-#: src/prefs/stylesPage.js:1362
+#: src/prefs/stylesPage.js:1366
 msgid "New Set"
 msgstr "Nuevo conjunto"
 
-#: src/prefs/stylesPage.js:1363
+#: src/prefs/stylesPage.js:1367
 msgid "New Style Set"
 msgstr "Nuevo conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1379
+#: src/prefs/stylesPage.js:1383
 msgid "Built-in, changed"
 msgstr "Integrado, modificado"
 
-#: src/prefs/stylesPage.js:1379
+#: src/prefs/stylesPage.js:1383
 msgid "Built-in"
 msgstr "Integrado"
 
-#: src/prefs/stylesPage.js:1402
+#: src/prefs/stylesPage.js:1406
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"

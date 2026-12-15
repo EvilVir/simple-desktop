@@ -57,7 +57,7 @@ import {MAX_MARGIN} from '../shared/styleMargin.js';
 import {placeOptions} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
 import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
-import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, normalizeEffect} from '../shared/styleEffects.js';
+import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, MAX_SHADOW_SPREAD, normalizeEffect} from '../shared/styleEffects.js';
 import {
     GROUP_STYLES,
     STYLE_GROUPS,
@@ -563,8 +563,10 @@ function radiusRow(style, {connectSettings, queueSave, revert, inherited}) {
     return row;
 }
 
-// A shadow of a style: off, or a color with its transparency, size and,
-// for a shadow cast downwards, offset.
+// A shadow of a style: off, or a color with its transparency, size, spread
+// and, for a shadow cast downwards, offset. The size is a solid outline
+// along the edge and the spread the blur that fades it; icons and text
+// take only the blur, so their shadows show no size.
 function effectRow(style, field, title, subtitle, {connectSettings, queueSave, revert, offset = false}) {
     const row = new Adw.ExpanderRow({
         title,
@@ -603,7 +605,9 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
         row.add_row(revertSlider(revert, control, () => value[key], before => before[field]?.[key] ?? value[key]));
     };
     slider(_('Transparency'), 'transparency');
-    slider(_('Size'), 'size', {lower: 1, upper: MAX_SHADOW_SIZE, unit: 'px'});
+    if (field === 'shadow' || field === 'glow')
+        slider(_('Size'), 'size', {lower: 0, upper: MAX_SHADOW_SIZE, unit: 'px'});
+    slider(pgettext('shadow', 'Spread'), 'spread', {lower: 0, upper: MAX_SHADOW_SPREAD, unit: 'px'});
     if (offset)
         slider(_('Offset'), 'offset', {lower: 0, upper: MAX_SHADOW_OFFSET, unit: 'px'});
     return row;

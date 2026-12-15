@@ -10,7 +10,7 @@ import {CORNER_RADIUS_KEYS, placeRadius} from '../src/shared/cornerRadius.js';
 import {PADDING_KEYS} from '../src/shared/stylePadding.js';
 import {stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
-import {POPUP_EFFECT_KEYS} from '../src/shared/styleEffects.js';
+import {POPUP_EFFECT_KEYS, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
@@ -352,7 +352,9 @@ main.set_value('style-assignments', new GLib.Variant('a{ss}', {
 const shaded = createRoutedSettings(main, legacy);
 const shadedLook = [
     shaded.get_boolean('popup-dark-style-enabled'),
+    // A shadow saved before spread existed kept its blur in its size.
     JSON.parse(shaded.get_string('popup-style-shadow') || 'null')?.size,
+    JSON.parse(shaded.get_string('popup-style-shadow') || 'null')?.spread,
     shaded.get_string('popup-style-glow'),
     elementStyleAssigned(shaded, 'iconRestIdle'),
     elementEffects(shaded, 'iconRestIdle').glow?.color.join(),
@@ -362,8 +364,16 @@ const shadedLook = [
 shaded.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(shadedLook) !== JSON.stringify([false, 6, '', false, '1,2,3,0.8', 2, null]))
+if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', false, '1,2,3,0.8', 2, null]))
     throw new Error(`A style of shadows only gave ${shadedLook}`);
+
+// A shadow has a solid outline (size) and a blur (spread); icons and text
+// take only the blur.
+const outlined = normalizeEffect({color: 'rgb(1,2,3)', size: 3, spread: 5, offset: 1});
+const outlinedLook = [outlined.size, outlined.spread, normalizeEffect({}).size, normalizeEffect({}).spread,
+    textShadowCss(readEffect(JSON.stringify(outlined)))];
+if (JSON.stringify(outlinedLook) !== JSON.stringify([3, 5, 0, 8, 'text-shadow: 0 1px 5px rgba(1, 2, 3, 0.500); ']))
+    throw new Error(`A shadow with a spread gave ${outlinedLook}`);
 
 // The search box of the Start menu takes a style for each of its states,
 // and the headings one of their own, with their own corners.

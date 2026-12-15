@@ -146,18 +146,25 @@ function setFill(cr, rect, fill) {
         cr.setSourceRGBA(...fill);
 }
 
-// Rings around a shape, the outermost faintest.
+// A solid outline of the effect's size along the shape, then rings over its
+// spread, the outermost faintest.
 function paintRings(cr, rect, radius, effect, inside) {
     const color = effectColor(effect);
-    const step = effect.size / EFFECT_STEPS;
+    const step = effect.spread / EFFECT_STEPS;
     cr.save();
     if (inside) {
         shapePath(cr, rect, radius);
         cr.clip();
+        if (effect.size > 0) {
+            cr.setLineWidth(effect.size);
+            cr.setSourceRGBA(...color);
+            shapePath(cr, rect, radius, -effect.size / 2);
+            cr.stroke();
+        }
         cr.setLineWidth(step + 0.5);
         for (let index = 0; index < EFFECT_STEPS; index++) {
             cr.setSourceRGBA(...color.slice(0, 3), color[3] * (1 - index / EFFECT_STEPS));
-            shapePath(cr, rect, radius, -(index + 0.5) * step);
+            shapePath(cr, rect, radius, -(effect.size + (index + 0.5) * step));
             cr.stroke();
         }
     } else {
@@ -169,7 +176,7 @@ function paintRings(cr, rect, radius, effect, inside) {
         const shifted = {...rect, y: rect.y + effect.offset};
         for (let index = EFFECT_STEPS; index > 0; index--) {
             cr.setSourceRGBA(...color.slice(0, 3), color[3] * 2 / EFFECT_STEPS);
-            shapePath(cr, shifted, radius, index * step);
+            shapePath(cr, shifted, radius, effect.size + index * step);
             cr.fill();
         }
     }
@@ -201,7 +208,7 @@ export function paintIconShadow(cr, {x, y, size}, effect) {
     if (!effect)
         return;
     const color = effectColor(effect);
-    const step = effect.size / EFFECT_STEPS;
+    const step = effect.spread / EFFECT_STEPS;
     for (let index = EFFECT_STEPS; index > 0; index--) {
         cr.setSourceRGBA(...color.slice(0, 3), color[3] * 2 / EFFECT_STEPS);
         shapePath(cr, {x: x + size * 0.1, y: y + size * 0.1 + effect.offset, width: size * 0.8, height: size * 0.8},
@@ -232,7 +239,7 @@ export function paintLabel(cr, text, rect, look, {size = DEFAULT_FONT_SIZE, bold
     cr.clip();
     if (look.textShadow) {
         const color = effectColor(look.textShadow);
-        const spread = look.textShadow.size / 4;
+        const spread = look.textShadow.spread / 4;
         for (const [dx, dy] of [[-spread, 0], [spread, 0], [0, -spread], [0, spread], [0, 0]]) {
             cr.setSourceRGBA(...color.slice(0, 3), color[3] / 3);
             cr.moveTo(x + dx, y + dy + look.textShadow.offset);

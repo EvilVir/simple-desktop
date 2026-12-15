@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 20:04+0100\n"
+"POT-Creation-Date: 2026-12-15 20:30+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -1514,7 +1514,7 @@ msgid "Leave a gap between the panel and the screen edge"
 msgstr "Távolság hagyása a panel és a képernyő széle között"
 
 #: src/prefs/panelShapeRows.js:360 src/prefs/panelSubpages.js:153
-#: src/prefs/stylesPage.js:606 src/shared/styleOptions.js:77
+#: src/prefs/stylesPage.js:609 src/shared/styleOptions.js:77
 msgid "Size"
 msgstr "Méret"
 
@@ -1940,7 +1940,7 @@ msgstr ""
 
 #: src/prefs/panelAppearancePage.js:166
 #: src/prefs/applicationFoldersDialog.js:403 src/prefs/stylesPage.js:377
-#: src/prefs/stylesPage.js:605
+#: src/prefs/stylesPage.js:607
 msgid "Transparency"
 msgstr "Átlátszóság"
 
@@ -1959,7 +1959,7 @@ msgstr ""
 "a panelt"
 
 #: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:75
-#: src/prefs/stylesPage.js:834 src/prefs/stylesPage.js:874
+#: src/prefs/stylesPage.js:838 src/prefs/stylesPage.js:878
 msgid "Theme"
 msgstr "Téma"
 
@@ -2389,7 +2389,7 @@ msgstr ""
 "betűtípusát használja."
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:1062
+#: src/prefs/stylesPage.js:1066
 msgid "Reset to Defaults"
 msgstr "Visszaállítás az alapértékekre"
 
@@ -2410,7 +2410,7 @@ msgid "Size of the icons in the menu"
 msgstr "A menü ikonjainak mérete"
 
 #: src/prefs/panelItemOptionRows.js:285
-#: src/prefs/applicationFoldersDialog.js:373 src/prefs/stylesPage.js:621
+#: src/prefs/applicationFoldersDialog.js:373 src/prefs/stylesPage.js:625
 msgid "Padding"
 msgstr "Belső margó"
 
@@ -6237,15 +6237,15 @@ msgstr "Fekete"
 msgid "Font"
 msgstr "Betűtípus"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:859
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:863
 msgid "Font Size"
 msgstr "Betűméret"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:875
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:879
 msgid "Font Weight"
 msgstr "Betűvastagság"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:883
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:887
 msgid "Italic"
 msgstr "Dőlt"
 
@@ -6596,98 +6596,103 @@ msgstr "Ahol a két szín találkozik"
 msgid "Corner radius"
 msgstr "Sarokkerekítés sugara"
 
-#: src/prefs/stylesPage.js:585 src/prefs/stylesPage.js:753
+#: src/prefs/stylesPage.js:587 src/prefs/stylesPage.js:757
 msgid "Color"
 msgstr "Szín"
 
-#: src/prefs/stylesPage.js:608
+#: src/prefs/stylesPage.js:610
+msgctxt "shadow"
+msgid "Spread"
+msgstr "Elmosás"
+
+#: src/prefs/stylesPage.js:612
 msgid "Offset"
 msgstr "Eltolás"
 
-#: src/prefs/stylesPage.js:616
+#: src/prefs/stylesPage.js:620
 msgctxt "padding side"
 msgid "Top"
 msgstr "Fent"
 
-#: src/prefs/stylesPage.js:617
+#: src/prefs/stylesPage.js:621
 msgctxt "padding side"
 msgid "Right"
 msgstr "Jobb"
 
-#: src/prefs/stylesPage.js:618
+#: src/prefs/stylesPage.js:622
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "Lent"
 
-#: src/prefs/stylesPage.js:619
+#: src/prefs/stylesPage.js:623
 msgctxt "padding side"
 msgid "Left"
 msgstr "Bal"
 
-#: src/prefs/stylesPage.js:621
+#: src/prefs/stylesPage.js:625
 msgid "Margins"
 msgstr "Külső margók"
 
-#: src/prefs/stylesPage.js:638
+#: src/prefs/stylesPage.js:642
 msgid "Same on every side"
 msgstr "Minden oldalon azonos"
 
-#: src/prefs/stylesPage.js:701 src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:705 src/prefs/stylesPage.js:1017
 msgid "As without a style"
 msgstr "Mint stílus nélkül"
 
-#: src/prefs/stylesPage.js:802
+#: src/prefs/stylesPage.js:806
 msgid "Blur"
 msgstr "Elmosás"
 
-#: src/prefs/stylesPage.js:803
+#: src/prefs/stylesPage.js:807
 msgid "Blurs what is behind a transparent background"
 msgstr "Elmossa, ami az átlátszó háttér mögött van"
 
-#: src/prefs/stylesPage.js:814
+#: src/prefs/stylesPage.js:818
 msgid "Blur Radius"
 msgstr "Elmosás sugara"
 
-#: src/prefs/stylesPage.js:821
+#: src/prefs/stylesPage.js:825
 msgid "Static"
 msgstr "Statikus"
 
-#: src/prefs/stylesPage.js:821
+#: src/prefs/stylesPage.js:825
 msgid "Dynamic"
 msgstr "Dinamikus"
 
-#: src/prefs/stylesPage.js:822
+#: src/prefs/stylesPage.js:826
 msgid "Blur Mode"
 msgstr "Elmosás módja"
 
-#: src/prefs/stylesPage.js:825
+#: src/prefs/stylesPage.js:829
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "A statikus a háttérképet mossa el, a dinamikus mindent, ami mögötte van"
 
-#: src/prefs/stylesPage.js:833 src/prefs/stylesPage.js:837
+#: src/prefs/stylesPage.js:837 src/prefs/stylesPage.js:841
 msgid "Font Family"
 msgstr "Betűcsalád"
 
-#: src/prefs/stylesPage.js:860
+#: src/prefs/stylesPage.js:864
 msgid "0 keeps the size of the theme"
 msgstr "A 0 megtartja a téma méretét"
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1017
 msgid "Same as Normal"
 msgstr "Mint a Normál"
 
-#: src/prefs/stylesPage.js:1062
+#: src/prefs/stylesPage.js:1066
 msgid "Restore original"
 msgstr "Eredeti visszaállítása"
 
-#: src/prefs/stylesPage.js:1176
+#: src/prefs/stylesPage.js:1180
 msgid "In use: changes show on the desktop at once and are saved in this set"
 msgstr ""
 "Használatban: a változások azonnal megjelennek az asztalon, és ebbe a "
 "készletbe mentődnek"
 
-#: src/prefs/stylesPage.js:1177
+#: src/prefs/stylesPage.js:1181
 msgid ""
 "The desktop shows the styles of this set while it is open. Apply it to keep "
 "it, with its settings."
@@ -6695,43 +6700,43 @@ msgstr ""
 "Amíg ez a készlet nyitva van, az asztal a stílusait mutatja. Alkalmazza, "
 "hogy megtartsa a beállításaival együtt."
 
-#: src/prefs/stylesPage.js:1182
+#: src/prefs/stylesPage.js:1186
 msgid "Set Name"
 msgstr "Készlet neve"
 
-#: src/prefs/stylesPage.js:1201
+#: src/prefs/stylesPage.js:1205
 msgid "Apply Set"
 msgstr "Készlet alkalmazása"
 
-#: src/prefs/stylesPage.js:1203
+#: src/prefs/stylesPage.js:1207
 msgid "Apply"
 msgstr "Alkalmazás"
 
-#: src/prefs/stylesPage.js:1212
+#: src/prefs/stylesPage.js:1216
 msgid "Manage Set"
 msgstr "Készlet kezelése"
 
-#: src/prefs/stylesPage.js:1213
+#: src/prefs/stylesPage.js:1217
 msgid "Duplicate"
 msgstr "Kettőzés"
 
-#: src/prefs/stylesPage.js:1214
+#: src/prefs/stylesPage.js:1218
 msgid "Export"
 msgstr "Exportálás"
 
-#: src/prefs/stylesPage.js:1217
+#: src/prefs/stylesPage.js:1221
 msgid "Export Style Set"
 msgstr "Stíluskészlet exportálása"
 
-#: src/prefs/stylesPage.js:1221
+#: src/prefs/stylesPage.js:1225
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "A készlet kettőzése, fájlba exportálása vagy törlése"
 
-#: src/prefs/stylesPage.js:1222 src/prefs/stylesPage.js:1276
+#: src/prefs/stylesPage.js:1226 src/prefs/stylesPage.js:1280
 msgid "Delete"
 msgstr "Törlés"
 
-#: src/prefs/stylesPage.js:1224
+#: src/prefs/stylesPage.js:1228
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -6739,70 +6744,70 @@ msgstr ""
 "A készlet kettőzése, fájlba exportálása vagy eredeti stílusainak és "
 "beállításainak visszaállítása"
 
-#: src/prefs/stylesPage.js:1225
+#: src/prefs/stylesPage.js:1229
 msgid "Restore Original"
 msgstr "Eredeti visszaállítása"
 
-#: src/prefs/stylesPage.js:1228
+#: src/prefs/stylesPage.js:1232
 msgid "Restore the Original Set?"
 msgstr "Visszaállítja az eredeti készletet?"
 
-#: src/prefs/stylesPage.js:1229
+#: src/prefs/stylesPage.js:1233
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "A készlet stílusain és beállításain végzett módosításai elvesznek."
 
-#: src/prefs/stylesPage.js:1230
+#: src/prefs/stylesPage.js:1234
 msgid "Restore"
 msgstr "Visszaállítás"
 
-#: src/prefs/stylesPage.js:1234
+#: src/prefs/stylesPage.js:1238
 msgid "Duplicate this set or export it to a file"
 msgstr "A készlet kettőzése vagy fájlba exportálása"
 
-#: src/prefs/stylesPage.js:1246
+#: src/prefs/stylesPage.js:1250
 msgid "Style set applied"
 msgstr "Stíluskészlet alkalmazva"
 
-#: src/prefs/stylesPage.js:1265
+#: src/prefs/stylesPage.js:1269
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s másolata"
 
-#: src/prefs/stylesPage.js:1274
+#: src/prefs/stylesPage.js:1278
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "Törli a következőt: “%s”?"
 
-#: src/prefs/stylesPage.js:1275
+#: src/prefs/stylesPage.js:1279
 msgid "Elements that use its styles get their default look."
 msgstr ""
 "A stílusait használó elemek visszakapják alapértelmezett megjelenésüket."
 
-#: src/prefs/stylesPage.js:1293
+#: src/prefs/stylesPage.js:1297
 msgid "Style groups"
 msgstr "Stíluscsoportok"
 
-#: src/prefs/stylesPage.js:1294
+#: src/prefs/stylesPage.js:1298
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr "Minden csoport az asztal egyfajta elemét formázza, minden állapotában"
 
-#: src/prefs/stylesPage.js:1304
+#: src/prefs/stylesPage.js:1308
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "%d állapot formázva"
 msgstr[1] "%d állapot formázva"
 
-#: src/prefs/stylesPage.js:1333 src/prefs/stylesPage.js:1395
+#: src/prefs/stylesPage.js:1337 src/prefs/stylesPage.js:1399
 msgid "In use"
 msgstr "Használatban"
 
-#: src/prefs/stylesPage.js:1341
+#: src/prefs/stylesPage.js:1345
 msgid "Styles"
 msgstr "Stílusok"
 
-#: src/prefs/stylesPage.js:1342
+#: src/prefs/stylesPage.js:1346
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -6810,39 +6815,39 @@ msgstr ""
 "A stíluskészlet egy teljes megjelenés: az asztal minden részének stílusa és "
 "minden beállítás."
 
-#: src/prefs/stylesPage.js:1345
+#: src/prefs/stylesPage.js:1349
 msgid "Import"
 msgstr "Importálás"
 
-#: src/prefs/stylesPage.js:1346
+#: src/prefs/stylesPage.js:1350
 msgid "Import Style Set"
 msgstr "Stíluskészlet importálása"
 
-#: src/prefs/stylesPage.js:1355
+#: src/prefs/stylesPage.js:1359
 msgid "This file is not a style set"
 msgstr "Ez a fájl nem stíluskészlet"
 
-#: src/prefs/stylesPage.js:1359
+#: src/prefs/stylesPage.js:1363
 msgid "Style set imported"
 msgstr "Stíluskészlet importálva"
 
-#: src/prefs/stylesPage.js:1362
+#: src/prefs/stylesPage.js:1366
 msgid "New Set"
 msgstr "Új készlet"
 
-#: src/prefs/stylesPage.js:1363
+#: src/prefs/stylesPage.js:1367
 msgid "New Style Set"
 msgstr "Új stíluskészlet"
 
-#: src/prefs/stylesPage.js:1379
+#: src/prefs/stylesPage.js:1383
 msgid "Built-in, changed"
 msgstr "Beépített, módosítva"
 
-#: src/prefs/stylesPage.js:1379
+#: src/prefs/stylesPage.js:1383
 msgid "Built-in"
 msgstr "Beépített"
 
-#: src/prefs/stylesPage.js:1402
+#: src/prefs/stylesPage.js:1406
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"

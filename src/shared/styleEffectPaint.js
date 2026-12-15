@@ -6,6 +6,7 @@ import Cogl from 'gi://Cogl';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
 import {iconShadowCss, textShadowCss} from './styleEffects.js';
@@ -13,7 +14,8 @@ import {iconShadowCss, textShadowCss} from './styleEffects.js';
 // Paints the shadow and the glow of a style (see styleEffects.js) around and
 // inside the rounded shape of an actor's theme node. The shadow is painted
 // below the actor and only outside the shape; the glow above it and only
-// inside, fading from the edge inwards.
+// inside. Each is a solid outline of its size along the edge, then a blur
+// of its spread that fades it out.
 
 const EFFECT_NAME = 'simple-taskbar-style-effects';
 const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
@@ -23,7 +25,8 @@ const DECLARATIONS = `
     uniform vec2 effect_origin;
     uniform vec4 effect_radii;
     uniform vec4 effect_color;
-    uniform float effect_spread;
+    uniform float effect_width;
+    uniform float effect_blur;
     uniform float effect_offset;
     uniform float effect_inside;
     uniform float effect_opacity;
@@ -41,14 +44,15 @@ const FRAGMENT = `
     vec2 position = effect_origin + cogl_tex_coord0_in.st * effect_rect - half_size;
     float edge = effect_edge(position, half_size);
     float aa = max(fwidth(edge) * 0.5, 0.5);
+    float blur = max(effect_blur, aa);
     float alpha;
     if (effect_inside > 0.5) {
         float inside = 1.0 - smoothstep(-aa, aa, edge);
-        alpha = inside * (1.0 - smoothstep(0.0, effect_spread, -edge));
+        alpha = inside * (1.0 - smoothstep(effect_width, effect_width + blur, -edge));
     } else {
         float outside = smoothstep(-aa, aa, edge);
         float shadow_edge = effect_edge(position - vec2(0.0, effect_offset), half_size);
-        float falloff = 1.0 - smoothstep(0.0, effect_spread, shadow_edge);
+        float falloff = 1.0 - smoothstep(effect_width, effect_width + blur, shadow_edge);
         alpha = outside * falloff * falloff;
     }
     alpha *= effect_color.a * effect_opacity;
@@ -92,7 +96,8 @@ class StyleEffect extends Clutter.Effect {
 
     // How far the shadow reaches past the shape, in actor pixels.
     _reach() {
-        return this._shadow ? (this._shadow.size + this._shadow.offset) * themeScale() : 0;
+        const shadow = this._shadow;
+        return shadow ? (shadow.size + shadow.spread + shadow.offset) * themeScale() : 0;
     }
 
     vfunc_modify_paint_volume(volume) {
@@ -109,15 +114,28 @@ class StyleEffect extends Clutter.Effect {
     }
 
     // The box the effect follows, in the coordinates of the actor: its own,
-    // or that of the child it takes the shape of.
+    // or that of the child it takes the shape of, as the child shows after
+    // its scale and translation (a highlight drawn at the hover zoom's scale
+    // shows scaled down). The scale also applies to the child's corners.
     _box(actor) {
         const shape = this._shape;
         if (shape && shape.get_parent() === actor) {
-            const box = shape.get_allocation_box();
-            return {x: box.x1, y: box.y1, width: box.get_width(), height: box.get_height(), node: shape};
+            const [width, height] = shape.get_size();
+            const point = (x, y) => shape.apply_relative_transform_to_point(actor,
+                new Graphene.Point3D({x, y, z: 0}));
+            const start = point(0, 0);
+            const end = point(width, height);
+            return {
+                x: start.x,
+                y: start.y,
+                width: end.x - start.x,
+                height: end.y - start.y,
+                scale: width > 0 ? (end.x - start.x) / width : 1,
+                node: shape,
+            };
         }
         const [width, height] = actor.get_size();
-        return {x: 0, y: 0, width, height, node: actor};
+        return {x: 0, y: 0, width, height, scale: 1, node: actor};
     }
 
     _node(effect, inside, {x, y, width, height}, reach, radii, opacity) {
@@ -131,7 +149,8 @@ class StyleEffect extends Clutter.Effect {
             effect_origin: [-reach, -reach],
             effect_radii: radii,
             effect_color: [red / 255, green / 255, blue / 255, alpha],
-            effect_spread: [effect.size * scale],
+            effect_width: [effect.size * scale],
+            effect_blur: [effect.spread * scale],
             effect_offset: [inside ? 0 : effect.offset * scale],
             effect_inside: [inside ? 1 : 0],
             effect_opacity: [opacity],
@@ -151,7 +170,7 @@ class StyleEffect extends Clutter.Effect {
         if (drawn) {
             const theme = box.node.get_theme_node();
             radii = CORNERS.map(corner =>
-                Math.min(theme.get_border_radius(corner), box.width / 2, box.height / 2));
+                Math.min(theme.get_border_radius(corner) * box.scale, box.width / 2, box.height / 2));
             opacity = actor.get_paint_opacity() / 255;
             if (this._shadow)
                 node.add_child(this._node(this._shadow, false, box, this._reach(), radii, opacity));

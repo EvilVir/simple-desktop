@@ -3,8 +3,10 @@
 
 // The shadows of a style: a shadow outside the shape of an element, a glow
 // inside it, and the shadows of its icons and text. Each is null or
-// {color, transparency, size, offset}, kept in a style key as JSON (an empty
-// string for none). The shadow and the glow are painted by an effect on the
+// {color, transparency, size, spread, offset}, kept in a style key as JSON
+// (an empty string for none). The size is the width of a solid outline along
+// the edge, the spread the width of the blur that fades it out; icons and
+// text take only the blur. The shadow and the glow are painted by an effect on the
 // actor that draws the element, from the corners of its theme node, so the
 // shadow never shows through a translucent fill and the glow never leaves
 // the shape. Icons and text take CSS shadows.
@@ -13,6 +15,7 @@ import {POPUP_RADIUS_SCOPES} from './cornerRadius.js';
 
 export const EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'iconShadow', 'textShadow']);
 export const MAX_SHADOW_SIZE = 40;
+export const MAX_SHADOW_SPREAD = 40;
 export const MAX_SHADOW_OFFSET = 20;
 
 // The popups keep their shadows in keys of their own, as they keep their
@@ -61,14 +64,17 @@ function integer(value, lower, upper, fallback) {
     return Number.isInteger(value) ? Math.min(Math.max(value, lower), upper) : fallback;
 }
 
-// A copy holding only valid values, or null.
+// A copy holding only valid values, or null. An effect saved before it had
+// a spread kept only the width of its blur, in its size.
 export function normalizeEffect(raw) {
     if (!raw || typeof raw !== 'object')
         return null;
+    const legacy = raw.spread === undefined && raw.size !== undefined;
     return {
         color: typeof raw.color === 'string' && COLOR_PATTERN.test(raw.color) ? raw.color : 'rgb(0,0,0)',
         transparency: integer(raw.transparency, 0, 100, 50),
-        size: integer(raw.size, 1, MAX_SHADOW_SIZE, 8),
+        size: legacy ? 0 : integer(raw.size, 0, MAX_SHADOW_SIZE, 0),
+        spread: integer(legacy ? raw.size : raw.spread, 0, MAX_SHADOW_SPREAD, 8),
         offset: integer(raw.offset, 0, MAX_SHADOW_OFFSET, 0),
     };
 }
@@ -92,7 +98,12 @@ export function readEffect(text) {
     const effect = normalizeEffect(raw);
     const parts = effect.color.match(/[\d.]+/g).map(Number);
     const alpha = (parts[3] ?? 1) * (1 - effect.transparency / 100);
-    return {color: [parts[0], parts[1], parts[2], alpha], size: effect.size, offset: effect.offset};
+    return {
+        color: [parts[0], parts[1], parts[2], alpha],
+        size: effect.size,
+        spread: effect.spread,
+        offset: effect.offset,
+    };
 }
 
 function rgbaCss([red, green, blue, alpha]) {
@@ -101,10 +112,10 @@ function rgbaCss([red, green, blue, alpha]) {
 
 // The text of an element and its children inherit a text shadow.
 export function textShadowCss(effect) {
-    return effect ? `text-shadow: 0 ${effect.offset}px ${effect.size}px ${rgbaCss(effect.color)}; ` : '';
+    return effect ? `text-shadow: 0 ${effect.offset}px ${effect.spread}px ${rgbaCss(effect.color)}; ` : '';
 }
 
 // An icon takes its shadow only from its own style.
 export function iconShadowCss(effect) {
-    return effect ? `icon-shadow: 0 ${effect.offset}px ${effect.size}px ${rgbaCss(effect.color)}; ` : '';
+    return effect ? `icon-shadow: 0 ${effect.offset}px ${effect.spread}px ${rgbaCss(effect.color)}; ` : '';
 }

@@ -83,7 +83,12 @@ function overlayColor(text, opacity = 1) {
 
 function scaleEffect(effect, renderScale) {
     return effect && renderScale !== 1
-        ? {...effect, size: effect.size * renderScale, offset: effect.offset * renderScale}
+        ? {
+            ...effect,
+            size: effect.size * renderScale,
+            spread: effect.spread * renderScale,
+            offset: effect.offset * renderScale,
+        }
         : effect;
 }
 
