@@ -19,6 +19,7 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {ALT_TAB_GRID_SPACING, gridSpacing, spacingStyle} from '../shared/popupSpacing.js';
 import {placeRadiusCss, radiusKeysOf, WINDOW_CARD_RADIUS_KEY, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {readPadding, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -106,7 +107,7 @@ function getCardWidth(aspect, previewHeight) {
     );
 }
 
-function buildRows(itemWidths, rowCount) {
+function buildRows(itemWidths, rowCount, spacing) {
     const minimumRowSize = Math.floor(
         itemWidths.length / rowCount
     );
@@ -150,7 +151,7 @@ function buildRows(itemWidths, rowCount) {
             const width =
                 prefixWidths[start + size] -
                 prefixWidths[start] +
-                CARD_SPACING * Math.max(0, size - 1);
+                spacing * Math.max(0, size - 1);
             const maximumWidth = Math.max(
                 width,
                 next.maximumWidth
@@ -177,11 +178,11 @@ function buildRows(itemWidths, rowCount) {
     return partition(0, 0).rows;
 }
 
-function getRowWidth(row, aspects, previewHeight) {
+function getRowWidth(row, aspects, previewHeight, spacing) {
     return row.reduce(
         (width, index) =>
             width + getCardWidth(aspects[index], previewHeight),
-        CARD_SPACING * Math.max(0, row.length - 1)
+        spacing * Math.max(0, row.length - 1)
     );
 }
 
@@ -190,7 +191,9 @@ function calculateLayout(
     availableWidth,
     availableHeight,
     maxPreviewHeight,
-    headerHeight = CARD_HEADER_HEIGHT
+    headerHeight,
+    columnSpacing,
+    rowSpacing
 ) {
     if (windows.length === 0) {
         return {
@@ -208,16 +211,16 @@ function calculateLayout(
     let selectedRows = [windows.map((_window, index) => index)];
     let selectedHeight = 0;
     for (let rowCount = 1; rowCount <= windows.length; rowCount++) {
-        const rows = buildRows(layoutWidths, rowCount);
+        const rows = buildRows(layoutWidths, rowCount, columnSpacing);
         if (rows.some(row =>
-            getRowWidth(row, aspects, MIN_PREVIEW_HEIGHT) >
+            getRowWidth(row, aspects, MIN_PREVIEW_HEIGHT, columnSpacing) >
                 availableWidth)) {
             continue;
         }
 
         const availableCardHeight =
             (availableHeight -
-                CARD_SPACING * Math.max(0, rowCount - 1)) /
+                rowSpacing * Math.max(0, rowCount - 1)) /
             rowCount;
         let upperHeight = Math.min(
             maxPreviewHeight,
@@ -236,7 +239,7 @@ function calculateLayout(
                 (lowerHeight + upperHeight) / 2
             );
             const fits = rows.every(row =>
-                getRowWidth(row, aspects, candidateHeight) <=
+                getRowWidth(row, aspects, candidateHeight, columnSpacing) <=
                     availableWidth);
             if (fits) {
                 previewHeight = candidateHeight;
@@ -253,7 +256,7 @@ function calculateLayout(
     }
 
     if (selectedHeight === 0) {
-        selectedRows = buildRows(layoutWidths, windows.length);
+        selectedRows = buildRows(layoutWidths, windows.length, columnSpacing);
         selectedHeight = MIN_PREVIEW_HEIGHT;
     }
     const cardWidths = aspects.map(
@@ -263,7 +266,7 @@ function calculateLayout(
         ...selectedRows.map(row =>
             row.reduce(
                 (width, index) => width + cardWidths[index],
-                CARD_SPACING * Math.max(0, row.length - 1)
+                columnSpacing * Math.max(0, row.length - 1)
             )
         )
     );
@@ -273,6 +276,71 @@ function calculateLayout(
         previewHeight: selectedHeight,
         contentWidth,
     };
+}
+
+function listGeometry(windows, monitor, maxPreviewHeight, settings, light) {
+    const spacing = gridSpacing(settings, ALT_TAB_GRID_SPACING);
+    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    const columnSpacing = spacing.horizontal === null ? CARD_SPACING : spacing.horizontal * scale;
+    const rowSpacing = spacing.vertical === null ? CARD_SPACING : spacing.vertical * scale;
+    // The padding of the titles makes the header of each card taller.
+    const titlePadding = readPadding(settings, WINDOW_TITLE_PADDING_KEY);
+    const headerHeight = CARD_HEADER_HEIGHT + (titlePadding ? titlePadding.top + titlePadding.bottom : 0);
+    const availableWidth = Math.floor(
+        monitor.width * POPUP_WIDTH_RATIO
+    );
+    const availableHeight = Math.floor(
+        monitor.height * POPUP_HEIGHT_RATIO
+    );
+    const {
+        rows,
+        cardWidths,
+        previewHeight,
+        contentWidth,
+    } = calculateLayout(
+        windows,
+        availableWidth,
+        availableHeight,
+        maxPreviewHeight,
+        headerHeight,
+        columnSpacing,
+        rowSpacing
+    );
+    const cardHeight =
+        previewHeight + headerHeight + CARD_PADDING;
+    const visibleRows = Math.min(
+        rows.length,
+        Math.max(
+            1,
+            Math.floor(
+                (availableHeight + rowSpacing) /
+                (cardHeight + rowSpacing)
+            )
+        )
+    );
+    // Reserve room when the popup style uses a wider border.
+    const popupStyle = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
+        important: blurMyShellStylesPopups(),
+    });
+    const surface = popupStyle.surface;
+    const borderRoom = surface?.border && surface.borderWidth > LIST_BORDER_WIDTH
+        ? 2 * (surface.borderWidth - LIST_BORDER_WIDTH)
+        : 0;
+    // The padding of a style part replaces that of the stylesheet.
+    const padding = popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab);
+    const widthRoom = padding ? padding.left + padding.right - 2 * LIST_PADDING : 0;
+    const heightRoom = padding ? padding.top + padding.bottom - 2 * LIST_PADDING : 0;
+    const width = contentWidth +
+        CARD_PADDING +
+        borderRoom +
+        widthRoom +
+        (rows.length > visibleRows ? SCROLLBAR_RESERVE : 0);
+    const height = visibleRows * cardHeight +
+        Math.max(0, visibleRows - 1) * rowSpacing +
+        CARD_PADDING +
+        borderRoom +
+        heightRoom;
+    return {rows, cardWidths, previewHeight, contentWidth, width, height, spacing, columnSpacing, rowSpacing};
 }
 
 const GridAltTabCard = GObject.registerClass(
@@ -354,6 +422,7 @@ class GridAltTabCard extends St.Button {
             preview.add_child(fallbackIcon);
         }
 
+        this._preview = preview;
         const content = new St.BoxLayout({
             style_class: 'simple-taskbar-grid-alt-tab-card-content',
             orientation: Clutter.Orientation.VERTICAL,
@@ -368,6 +437,23 @@ class GridAltTabCard extends St.Button {
             this._title.text = updatedTitle;
             this.accessible_name = updatedTitle;
         }, this);
+    }
+
+    setPreviewSize(width, height) {
+        this.width = width;
+        const previewWidth = width - CARD_PADDING;
+        this._preview.set_size(previewWidth, height);
+        const clone = this._preview.get_first_child();
+        const source = clone instanceof Clutter.Clone ? clone.get_source() : null;
+        if (!source)
+            return;
+
+        const [sourceWidth, sourceHeight] = source.get_size();
+        if (sourceWidth > 0 && sourceHeight > 0) {
+            const scale = Math.min(previewWidth / sourceWidth, height / sourceHeight);
+            clone.set_size(Math.max(1, Math.round(sourceWidth * scale)),
+                Math.max(1, Math.round(sourceHeight * scale)));
+        }
     }
 
     syncStyle(settings, textStyle, selectedStyle, iconColors) {
@@ -414,67 +500,11 @@ const GridAltTabList = GObject.registerClass({
     },
 }, class GridAltTabList extends St.ScrollView {
     constructor(windows, monitor, maxPreviewHeight, settings) {
-        // The padding of the titles makes the header of each card taller.
-        const titlePadding = readPadding(settings, WINDOW_TITLE_PADDING_KEY);
-        const headerHeight = CARD_HEADER_HEIGHT + (titlePadding ? titlePadding.top + titlePadding.bottom : 0);
-        const availableWidth = Math.floor(
-            monitor.width * POPUP_WIDTH_RATIO
-        );
-        const availableHeight = Math.floor(
-            monitor.height * POPUP_HEIGHT_RATIO
-        );
-        const {
-            rows,
-            cardWidths,
-            previewHeight,
-            contentWidth,
-        } = calculateLayout(
-            windows,
-            availableWidth,
-            availableHeight,
-            maxPreviewHeight,
-            headerHeight
-        );
-        const cardHeight =
-            previewHeight + headerHeight + CARD_PADDING;
-        const visibleRows = Math.min(
-            rows.length,
-            Math.max(
-                1,
-                Math.floor(
-                    (availableHeight + CARD_SPACING) /
-                    (cardHeight + CARD_SPACING)
-                )
-            )
-        );
         const light = Main.panel.has_style_class_name(
             'simple-taskbar-theme-light'
         );
-        // The style of the switcher, or else the global style of the popups.
-        // The switcher is built anew each time it opens, so it reads the
-        // style then. A border wider than the stylesheet one gets its room,
-        // so the previews are not cut off.
-        const popupStyle = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
-            important: blurMyShellStylesPopups(),
-        });
-        const surface = popupStyle.surface;
-        const borderRoom = surface?.border && surface.borderWidth > LIST_BORDER_WIDTH
-            ? 2 * (surface.borderWidth - LIST_BORDER_WIDTH)
-            : 0;
-        // The padding of a style part replaces that of the stylesheet.
-        const padding = popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab);
-        const widthRoom = padding ? padding.left + padding.right - 2 * LIST_PADDING : 0;
-        const heightRoom = padding ? padding.top + padding.bottom - 2 * LIST_PADDING : 0;
-        const width = contentWidth +
-            CARD_PADDING +
-            borderRoom +
-            widthRoom +
-            (rows.length > visibleRows ? SCROLLBAR_RESERVE : 0);
-        const height = visibleRows * cardHeight +
-            Math.max(0, visibleRows - 1) * CARD_SPACING +
-            CARD_PADDING +
-            borderRoom +
-            heightRoom;
+        const geometry = listGeometry(windows, monitor, maxPreviewHeight, settings, light);
+        const {width, height} = geometry;
         const themeClass = light
             ? 'simple-taskbar-grid-alt-tab-light'
             : 'simple-taskbar-grid-alt-tab-dark';
@@ -495,23 +525,9 @@ const GridAltTabList = GObject.registerClass({
         this._settings = settings;
         this._iconColors = new IconDominantColorCache();
 
-        const visualOrder = rows.flat();
-        this.windows = visualOrder.map(index => windows[index]);
+        this.windows = [...windows];
         this.cards = [];
-        this._rowIndices = [];
-        this._cardWidths = visualOrder.map(
-            index => cardWidths[index]
-        );
-        let visualIndex = 0;
-        for (const row of rows) {
-            this._rowIndices.push(
-                Array.from(
-                    {length: row.length},
-                    () => visualIndex++
-                )
-            );
-        }
-        this._contentWidth = contentWidth;
+        this._setGeometry(geometry);
         this._highlighted = -1;
         this._content = new St.BoxLayout({
             style_class: 'simple-taskbar-grid-alt-tab-content',
@@ -533,7 +549,7 @@ const GridAltTabList = GObject.registerClass({
                 window,
                 tracker,
                 this._cardWidths[index],
-                previewHeight
+                geometry.previewHeight
             );
             card.connectObject(
                 'clicked',
@@ -589,7 +605,26 @@ const GridAltTabList = GObject.registerClass({
                     this._syncCardStyle(card);
             }, this);
         }
+        for (const key of Object.values(ALT_TAB_GRID_SPACING)) {
+            settings.connectObject(`changed::${key}`, () => {
+                const next = listGeometry(this.windows, monitor, maxPreviewHeight, settings, light);
+                this._setGeometry(next);
+                this.set_size(next.width, next.height);
+                this.cards.forEach((card, index) =>
+                    card.setPreviewSize(this._cardWidths[index], next.previewHeight));
+                this._scrollAfterLayout = true;
+                this._layoutCards();
+            }, this);
+        }
         this._layoutCards();
+    }
+
+    vfunc_allocate(box) {
+        super.vfunc_allocate(box);
+        if (this._scrollAfterLayout) {
+            this._scrollAfterLayout = false;
+            this._scrollToCard(this._highlighted);
+        }
     }
 
     _syncPopupStyle(settings, light) {
@@ -638,6 +673,17 @@ const GridAltTabList = GObject.registerClass({
         super.destroy();
     }
 
+    _setGeometry({rows, cardWidths, contentWidth, spacing, columnSpacing, rowSpacing}) {
+        // Rows partition the original order, so the current selection keeps
+        // its index when the open switcher is reflowed.
+        this._rowIndices = rows;
+        this._cardWidths = cardWidths;
+        this._contentWidth = contentWidth;
+        this._spacing = spacing;
+        this._columnSpacing = columnSpacing;
+        this._rowSpacing = rowSpacing;
+    }
+
     _layoutCards() {
         for (const card of this.cards) {
             const parent = card.get_parent();
@@ -645,10 +691,12 @@ const GridAltTabList = GObject.registerClass({
                 parent.remove_child(card);
         }
         this._content.destroy_all_children();
+        this._content.set_style(spacingStyle(this._spacing.vertical));
 
         for (const indices of this._rowIndices) {
             const row = new St.BoxLayout({
                 style_class: 'simple-taskbar-grid-alt-tab-row',
+                style: spacingStyle(this._spacing.horizontal),
                 x_align: Clutter.ActorAlign.CENTER,
             });
             for (const index of indices)
@@ -665,7 +713,7 @@ const GridAltTabList = GObject.registerClass({
             indices => indices.includes(index)
         );
         const cardHeight = this.cards[index].height;
-        const top = row * (cardHeight + CARD_SPACING);
+        const top = row * (cardHeight + this._rowSpacing);
         const bottom = top + cardHeight;
         const adjustment = this.vadjustment;
         const value = adjustment.value;
@@ -753,7 +801,7 @@ const GridAltTabList = GObject.registerClass({
             const width = this._cardWidths[candidate];
             if (candidate === index)
                 return position + width / 2;
-            position += width + CARD_SPACING;
+            position += width + this._columnSpacing;
         }
         return position;
     }
@@ -761,7 +809,7 @@ const GridAltTabList = GObject.registerClass({
     _rowWidth(row) {
         return row.reduce(
             (width, index) => width + this._cardWidths[index],
-            CARD_SPACING * Math.max(0, row.length - 1)
+            this._columnSpacing * Math.max(0, row.length - 1)
         );
     }
 

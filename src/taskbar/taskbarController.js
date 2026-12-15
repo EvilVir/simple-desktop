@@ -75,7 +75,7 @@ import {
 } from '../shared/classicHighlightSettings.js';
 import {
     TaskbarPinnedSeparator,
-    TASKBAR_SEPARATOR_EXTENT,
+    groupSeparatorExtent,
 } from './taskbarSeparator.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
@@ -535,6 +535,11 @@ export class TaskbarController {
         return this._locationActor;
     }
 
+    getLocationSpacing() {
+        return Math.max(0, this._settings.get_int('locations-spacing')) *
+            St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    }
+
     getLocationItems() {
         return this._locationActor.get_children();
     }
@@ -990,6 +995,14 @@ export class TaskbarController {
     }
 
     _connectAppearanceSettings() {
+        this._settings.connectObject(
+            'changed::panel-group-spacing', () => this._queueRedisplay(),
+            'changed::locations-spacing', () => {
+                this.applyAppearance();
+                this._queueRedisplay();
+            },
+            this
+        );
         for (const key of [
             'windows-10-theme-enabled',
             'running-indicator-style',
@@ -1209,8 +1222,9 @@ export class TaskbarController {
             (total, item) => total + this.getItemLength(item, iconSize),
             0
         );
-        return length + this.getPinnedSeparatorLength() +
-            this.getLocationSeparatorLength();
+        const locations = items.filter(item => item._taskbarApp?._simpleTaskbarLocation).length;
+        return length + this.getPinnedSeparatorLength() + this.getLocationSeparatorLength() +
+            Math.max(0, locations - 1) * this.getLocationSpacing();
     }
 
     getPinnedSeparatorLength() {
@@ -1218,12 +1232,9 @@ export class TaskbarController {
     }
 
     getLocationSeparatorLength() {
-        if (!this._settings.get_boolean('show-location-separator'))
-            return 0;
-
         return this.getOrderedApplicationItems().length > 0 &&
             this.getLocationItems().length > 0
-            ? TASKBAR_SEPARATOR_EXTENT
+            ? groupSeparatorExtent(this._settings, this._settings.get_boolean('show-location-separator'))
             : 0;
     }
 
@@ -1293,7 +1304,7 @@ export class TaskbarController {
         this._locationActor.x_expand = this.actor.x_expand;
         this._locationActor.y_align = this.actor.y_align;
         this._locationActor.y_expand = this.actor.y_expand;
-        this._locationActor.set_style('spacing: 0;');
+        this._locationActor.set_style(`spacing: ${Math.max(0, this._settings.get_int('locations-spacing'))}px;`);
         this._pinnedSeparatorController.syncGeometry();
         for (const item of this._appItems()) {
             this._syncIndicatorVisibility(item);
@@ -1787,9 +1798,11 @@ export class TaskbarController {
 
         const [x, y] = this._locationActor.get_transformed_position();
         const vertical = panelIsVertical(this._settings);
-        const step = this._itemSlotWidth(null);
+        const slot = this._appearanceController.itemSlotWidth(
+            null, false, false, false, false, this._iconSize, null, true);
+        const step = slot + this.getLocationSpacing();
         const cross = this._appearanceController.visualPanelHeight();
-        const mainInset = (step - this._iconSize) / 2;
+        const mainInset = (slot - this._iconSize) / 2;
         const crossInset = (cross - this._iconSize) / 2;
         return {
             geometry: {
@@ -2037,13 +2050,15 @@ export class TaskbarController {
     _entriesWidth(entries, showLabels) {
         return taskbarEntriesLength(entries, {
             showLabels,
-            showPinnedSeparator: this._settings.get_boolean('show-pinned-app-separator'),
-            showLocationSeparator: this._settings.get_boolean('show-location-separator'),
-            separatorExtent: TASKBAR_SEPARATOR_EXTENT,
+            pinnedSeparatorExtent: groupSeparatorExtent(this._settings,
+                this._settings.get_boolean('show-pinned-app-separator')),
+            locationSeparatorExtent: groupSeparatorExtent(this._settings,
+                this._settings.get_boolean('show-location-separator')),
+            locationSpacing: this.getLocationSpacing(),
             measureEntry: (entry, entryShowLabels, pinnedToRunningGap) => {
                 const item = this._appButtons.get(entry.key);
                 const transitionGap = this._appearanceController.transitionGap(pinnedToRunningGap);
-                const iconSpacing = this._iconSpacing(entry.isLauncher);
+                const iconSpacing = this._appearanceController.iconSpacing(entry.isLauncher, entry.app._simpleTaskbarLocation);
                 const mainExtent = this._appearanceController.itemMainExtent(
                     entry.window,
                     entryShowLabels,
@@ -2273,10 +2288,6 @@ export class TaskbarController {
 
     _syncLauncherIconPosition(item) {
         this._appearanceController.syncLauncherIconPosition(item);
-    }
-
-    _iconSpacing(isLauncher) {
-        return this._appearanceController.iconSpacing(isLauncher);
     }
 
     _itemSlotWidth(

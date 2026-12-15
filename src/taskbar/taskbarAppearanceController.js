@@ -843,7 +843,10 @@ export class TaskbarAppearanceController {
         item._taskbarProgressBar.translation_x = offset;
     }
 
-    iconSpacing(isLauncher) {
+    iconSpacing(isLauncher, isLocation = false) {
+        if (isLocation && this._settings.get_int('locations-spacing') >= 0)
+            return 0;
+
         const spacing = this._settings.get_int('icon-spacing');
         if (this._settings.get_boolean('windows-xp-theme-enabled') &&
             isLauncher) {
@@ -854,7 +857,7 @@ export class TaskbarAppearanceController {
 
     transitionGap(pinnedToRunningGap) {
         return this._settings.get_boolean('windows-xp-theme-enabled') &&
-            pinnedToRunningGap
+            pinnedToRunningGap && this._settings.get_int('panel-group-spacing') < 0
             ? WINDOWS_XP_PINNED_TO_RUNNING_GAP
             : 0;
     }
@@ -887,7 +890,8 @@ export class TaskbarAppearanceController {
             item._taskbarIsCombinedApp,
             item._taskbarTrailingSpacing,
             iconSize,
-            item._taskbarLabel
+            item._taskbarLabel,
+            item._taskbarApp?._simpleTaskbarLocation
         );
     }
 
@@ -898,10 +902,11 @@ export class TaskbarAppearanceController {
         isCombined = false,
         trailing = false,
         iconSize = this._getIconSize(),
-        label = null
+        label = null,
+        isLocation = false
     ) {
         const transitionGap = this.transitionGap(pinnedToRunningGap);
-        const iconSpacing = this.iconSpacing(isLauncher);
+        const iconSpacing = this.iconSpacing(isLauncher, isLocation);
         return this.itemMainExtent(
             window,
             this._showAppLabels(),

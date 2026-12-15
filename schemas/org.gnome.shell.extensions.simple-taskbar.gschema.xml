@@ -831,6 +831,12 @@
       <default>['left-box', 'center-box', 'right-box', 'start-button', 'activities', 'focused-app', 'applications', 'folder-menu', 'tray-overflow', 'system-menu', 'clock', 'show-desktop']</default>
       <summary>Panel item order within each position</summary>
     </key>
+    <key name="panel-group-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between groups of panel items</summary>
+      <description>-1 keeps the existing spacing</description>
+    </key>
     <key name="multi-monitor-panels" type="b">
       <default>true</default>
       <summary>Show taskbar panels on every connected monitor</summary>
@@ -1131,6 +1137,12 @@
       <summary>Show a separator before locations</summary>
       <description>Show a line between applications and locations</description>
     </key>
+    <key name="locations-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between taskbar locations</summary>
+      <description>-1 keeps the existing spacing</description>
+    </key>
     <key name="show-start-button-separator" type="b">
       <default>false</default>
       <summary>Show a separator beside the Start button</summary>
@@ -1413,6 +1425,18 @@
       <range min="120" max="500"/>
       <default>250</default>
       <summary>Maximum Grid Alt-Tab card preview height</summary>
+    </key>
+    <key name="grid-alt-tab-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between window cards in Alt-Tab grid rows</summary>
+      <description>-1 keeps the existing spacing</description>
+    </key>
+    <key name="grid-alt-tab-spacing-vertical" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between rows of window cards in the Alt-Tab grid</summary>
+      <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>
     </key>
     <key name="grid-alt-tab-hotkey" type="as">
       <default>['&lt;Alt&gt;Tab']</default>
@@ -1763,6 +1787,18 @@
       <default>[]</default>
       <summary>Applications and folders pinned to the Eleven-style Start Menu</summary>
     </key>
+    <key name="start-menu-grid-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between items in Start menu grid rows</summary>
+      <description>-1 keeps the existing spacing</description>
+    </key>
+    <key name="start-menu-grid-spacing-vertical" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between rows of Start menu grids</summary>
+      <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>
+    </key>
     <key name="taskbar-app-folders" type="as">
       <default>[]</default>
       <summary>Taskbar application folders</summary>
@@ -1983,6 +2019,12 @@
       <summary>Space between the applications of a folder popup</summary>
       <description>-1 keeps the space of the stylesheet</description>
     </key>
+    <key name="app-folder-popup-spacing-vertical" type="i">
+      <range min="-1" max="40"/>
+      <default>-1</default>
+      <summary>Space between rows of a folder popup grid</summary>
+      <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>
+    </key>
     <key name="app-folder-popup-columns" type="i">
       <range min="0" max="12"/>
       <default>0</default>
@@ -2104,6 +2146,12 @@
       <default>true</default>
       <summary>Collect application tray icons behind a panel arrow</summary>
     </key>
+    <key name="tray-icon-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between neighbouring tray icons on the panel</summary>
+      <description>-1 keeps the existing spacing</description>
+    </key>
     <key name="tray-overflow-menu-icon-size" type="i">
       <range min="0" max="64"/>
       <default>0</default>
@@ -2121,6 +2169,12 @@
       <default>-1</default>
       <summary>Space between the icons of the tray icon arrow menu</summary>
       <description>-1 keeps the space of the stylesheet</description>
+    </key>
+    <key name="tray-overflow-menu-spacing-vertical" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between rows of the tray icon arrow menu</summary>
+      <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>
     </key>
     <key name="style-library" type="s">
       <default>'{}'</default>

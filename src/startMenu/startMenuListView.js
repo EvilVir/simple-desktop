@@ -5,6 +5,8 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {gridSpacing, spacingStyle, START_MENU_GRID_SPACING} from '../shared/popupSpacing.js';
+
 export function createAppLabel(text, width) {
     const label = new St.Label({
         text,
@@ -31,7 +33,7 @@ export class StartMenuListViewBuilder {
         this._closeMenu = params.closeMenu;
     }
 
-    createRecommendedGrid(apps) {
+    createRecommendedGrid(apps, settings) {
         const grid = new St.BoxLayout({
             style_class: 'simple-taskbar-windows-start-recommended-grid',
             orientation: Clutter.Orientation.VERTICAL,
@@ -48,6 +50,15 @@ export class StartMenuListViewBuilder {
                 row.add_child(new St.Widget({x_expand: true}));
             grid.add_child(row);
         }
+        const syncSpacing = () => {
+            const spacing = gridSpacing(settings, START_MENU_GRID_SPACING);
+            grid.set_style(spacingStyle(spacing.vertical));
+            for (const row of grid.get_children())
+                row.set_style(spacingStyle(spacing.horizontal));
+        };
+        syncSpacing();
+        for (const key of Object.values(START_MENU_GRID_SPACING))
+            settings.connectObject(`changed::${key}`, syncSpacing, grid);
         return grid;
     }
 

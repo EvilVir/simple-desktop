@@ -22,6 +22,7 @@ import {MaximumSizeClamp} from '../taskbar/maximumSizeClamp.js';
 import {
     createTaskbarSeparator,
     resetSeparatorToTarget,
+    groupSeparatorExtent,
     separatorTargetLength,
     syncSeparatorGeometry,
     syncSeparatorVisibility,
@@ -289,8 +290,9 @@ export class ApplicationOverflowController {
             this
         );
         this._settings.connectObject(
-            'changed::show-location-separator',
-            () => this._queueSync(),
+            'changed::show-location-separator', () => this._queueSync(),
+            'changed::panel-group-spacing', () => this._queueSync(),
+            'changed::locations-spacing', () => this._queueSync(),
             this
         );
         this._settings.connectObject(
@@ -711,8 +713,7 @@ export class ApplicationOverflowController {
     }
 
     _shouldShowLocationSeparator(items, locationItems) {
-        return this._settings.get_boolean('show-location-separator') &&
-            items.length > 0 &&
+        return items.length > 0 &&
             locationItems.some(item => !item.animatingOut);
     }
 
@@ -724,6 +725,11 @@ export class ApplicationOverflowController {
         const orientationChanged =
             this._locationSeparatorVertical !== vertical;
         this._locationSeparatorVertical = vertical;
+        const showLine = this._settings.get_boolean('show-location-separator');
+        const extent = groupSeparatorExtent(this._settings, showLine);
+        const extentChanged = this._locationSeparator._taskbarSeparatorExtent !== extent;
+        this._locationSeparator._taskbarSeparatorExtent = extent;
+        this._locationSeparatorLine.visible = showLine;
         syncSeparatorGeometry(
             this._locationSeparator,
             this._locationSeparatorLine,
@@ -731,10 +737,10 @@ export class ApplicationOverflowController {
             this._taskbarController.getIconSize(),
             this._taskbarController.crossAxisParityOffset()
         );
-        if (orientationChanged)
+        if (orientationChanged || extentChanged)
             resetSeparatorToTarget(this._locationSeparator, vertical);
 
-        syncSeparatorVisibility(this._locationSeparator, vertical, visible);
+        syncSeparatorVisibility(this._locationSeparator, vertical, visible && extent > 0);
     }
 
     _syncOverflowButton(visible) {
@@ -917,9 +923,10 @@ export class ApplicationOverflowController {
     }
 
     _getLocationSize(locationItems) {
-        return locationItems.reduce((size, item) => item.animatingOut
-            ? size
-            : size + this._taskbarController.getItemLength(item), 0);
+        const activeItems = locationItems.filter(item => !item.animatingOut);
+        return activeItems.reduce((size, item) =>
+            size + this._taskbarController.getItemLength(item),
+        Math.max(0, activeItems.length - 1) * this._taskbarController.getLocationSpacing());
     }
 
     _setViewportSize(maximumSize, vertical, startSize, targetSize) {

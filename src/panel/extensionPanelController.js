@@ -49,7 +49,7 @@ import {
     PanelVerticalItemsController,
 } from './panelVerticalItemsController.js';
 import {placePanelItems} from '../shared/panelItemOrder.js';
-import {createPanelItems} from './panelItems.js';
+import {createPanelItems, PanelGroupSpacing} from './panelItems.js';
 import {floatingPanelCornerRadius, panelGeometry} from './panelGeometry.js';
 import {PanelMagnifyController} from './panelMagnifyController.js';
 import {PanelNativeBlurController, panelNativeBlurEnabled} from './panelNativeBlurController.js';
@@ -151,6 +151,9 @@ export class ExtensionPanelController {
         this._leftBox = this.actor.leftBox;
         this._centerBox = this.actor.centerBox;
         this._rightBox = this.actor.rightBox;
+        this._groupSpacing = new PanelGroupSpacing(settings,
+            [this._leftBox, this._centerBox, this._rightBox],
+            () => this._panelLayoutUpdater.queue());
         this._core = new PanelTaskbarCore({
             extensionDir,
             settings,
@@ -460,6 +463,7 @@ export class ExtensionPanelController {
             global.compositor.get_laters().remove(this._themeSyncLaterId);
             this._themeSyncLaterId = 0;
         }
+        this._groupSpacing.destroy();
         this._panelLayoutUpdater.destroy();
         this._panelLayoutUpdater = null;
         this._settings.disconnectObject(this);
@@ -994,6 +998,7 @@ export class ExtensionPanelController {
     }
 
     _updateTaskbarWidth() {
+        this._groupSpacing.sync();
         if (this._dockController) {
             this._dockController.updateTaskbarWidth();
             return;

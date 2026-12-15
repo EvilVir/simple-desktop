@@ -77,9 +77,9 @@ export function combinedAppsForLength({
 
 export function taskbarEntriesLength(entries, {
     showLabels,
-    showPinnedSeparator,
-    showLocationSeparator,
-    separatorExtent,
+    pinnedSeparatorExtent,
+    locationSeparatorExtent,
+    locationSpacing,
     measureEntry,
 }) {
     const applicationEntries = entries.filter(entry =>
@@ -112,9 +112,10 @@ export function taskbarEntriesLength(entries, {
             : 0;
         return total + mainExtent + iconSpacing + transitionGap + trailingSpacing;
     }, 0);
-    return width + pinnedSeparatorLength(
-        applicationEntries, showPinnedSeparator, separatorExtent
-    ) + locationSeparatorLength(entries, showLocationSeparator, separatorExtent);
+    const locationCount = entries.length - applicationEntries.length;
+    return width + Math.max(0, locationCount - 1) * locationSpacing +
+        pinnedSeparatorLength(applicationEntries, pinnedSeparatorExtent > 0, pinnedSeparatorExtent) +
+        locationSeparatorLength(entries, locationSeparatorExtent > 0, locationSeparatorExtent);
 }
 
 export function pinnedSeparatorLength(entries, enabled, separatorExtent) {

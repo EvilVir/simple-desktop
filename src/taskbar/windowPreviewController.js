@@ -263,6 +263,10 @@ export class WindowPreviewController {
             this.hideTooltip(false);
             this.hide();
         });
+        settings.connectObject(`changed::${POPUP_SPACING_KEYS.preview.spacing}`, () => {
+            const box = this._previewItem?._taskbarButton._taskbarPreviewBox;
+            box?.set_style(this._previewSpacingStyle());
+        }, this);
         settings.connectObject(`changed::${MEDIA_ENABLED_KEY}`, () => {
             this._syncMediaWatcher();
             if (this._previewItem)
@@ -581,7 +585,7 @@ export class WindowPreviewController {
         const section = new PopupMenu.PopupMenuSection();
         const previewBox = new St.BoxLayout({
             style_class: 'simple-taskbar-preview-list',
-            style: popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.spacing, 'spacing') || null,
+            style: this._previewSpacingStyle(),
         });
         const viewport = new St.Viewport({
             layout_manager: new Clutter.BinLayout(),
@@ -1442,6 +1446,10 @@ export class WindowPreviewController {
         this._mediaWatcher.unsubscribe(this);
         this._mediaWatcher = null;
         releaseMprisPlayerWatcher(this);
+    }
+
+    _previewSpacingStyle() {
+        return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.spacing, 'spacing') || null;
     }
 
     // The padding of the window cards and of their titles adds to their

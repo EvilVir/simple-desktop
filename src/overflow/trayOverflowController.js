@@ -20,7 +20,7 @@ import {
     openPopupMenu,
 } from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
-import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
+import {gridSpacing, POPUP_SPACING_KEYS, popupLengthStyle, spacingStyle} from '../shared/popupSpacing.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
@@ -49,6 +49,21 @@ const ICON_SIZE_KEY = 'tray-overflow-menu-icon-size';
 const TRAY_ITEM_PLACES = ['', 'Open'].flatMap(open =>
     POINTER_STATES.map(state => 'trayItem' + open + state));
 const ACTIVATION_KEYS = [Clutter.KEY_space, Clutter.KEY_Return, Clutter.KEY_KP_Enter];
+
+export function isTrayIndicator(role, indicator) {
+    if (role === TRAY_OVERFLOW_ROLE)
+        return false;
+    const typeName = indicator.constructor.name;
+    if (typeName === 'IndicatorStatusIcon' &&
+        (!indicator.icon || !indicator.icon._indicator))
+        return false;
+    if (typeName === 'IndicatorTrayIcon' && !indicator.isReady())
+        return false;
+    if (TRAY_ROLE_PREFIXES.some(prefix => role.startsWith(prefix)))
+        return true;
+    return TRAY_TYPE_NAMES.includes(typeName);
+}
+
 
 function activationInput(event) {
     switch (event.type()) {
@@ -111,7 +126,6 @@ export class TrayOverflowController {
         const section = new PopupMenu.PopupMenuSection();
         this._grid = new St.BoxLayout({
             style_class: 'simple-taskbar-tray-overflow-grid',
-            style: this._spacingStyle(),
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -179,11 +193,8 @@ export class TrayOverflowController {
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${ICON_SIZE_KEY}`, () => this._syncIconSizes(),
-            `changed::${POPUP_SPACING_KEYS.tray.spacing}`, () => {
-                this._grid?.set_style(this._spacingStyle());
-                if (this._grid)
-                    this._relayoutGrid();
-            },
+            `changed::${POPUP_SPACING_KEYS.tray.spacing}`, () => this._queueRelayout(),
+            `changed::${POPUP_SPACING_KEYS.tray.vertical}`, () => this._queueRelayout(),
             'changed::windows-xp-theme-enabled',
             () => this._syncPanelPosition(),
             this
@@ -557,7 +568,7 @@ export class TrayOverflowController {
             return;
 
         for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
-            if (this._isTrayIndicator(role, indicator) &&
+            if (isTrayIndicator(role, indicator) &&
                 indicator.container === container) {
                 // The container belongs to another extension, whose own
                 // handlers run from hide(). Ubuntu AppIndicator dereferences
@@ -807,19 +818,6 @@ export class TrayOverflowController {
         return Clutter.EVENT_PROPAGATE;
     }
 
-    _isTrayIndicator(role, indicator) {
-        if (role === TRAY_OVERFLOW_ROLE)
-            return false;
-        const typeName = indicator.constructor.name;
-        if (typeName === 'IndicatorStatusIcon' &&
-            (!indicator.icon || !indicator.icon._indicator))
-            return false;
-        if (typeName === 'IndicatorTrayIcon' && !indicator.isReady())
-            return false;
-        if (TRAY_ROLE_PREFIXES.some(prefix => role.startsWith(prefix)))
-            return true;
-        return TRAY_TYPE_NAMES.includes(typeName);
-    }
 
     _sync() {
         if (!this._settings.get_boolean('tray-overflow-enabled')) {
@@ -842,7 +840,7 @@ export class TrayOverflowController {
         const indicatorsByContainer = new Map();
         for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
             if (!this._stashed.has(role) &&
-                this._isTrayIndicator(role, indicator))
+                isTrayIndicator(role, indicator))
                 indicatorsByContainer.set(indicator.container, [role, indicator]);
         }
 
@@ -896,7 +894,7 @@ export class TrayOverflowController {
     }
 
     _stash(role, indicator) {
-        if (!this._isTrayIndicator(role, indicator))
+        if (!isTrayIndicator(role, indicator))
             return;
 
         const container = indicator.container;
@@ -1040,11 +1038,6 @@ export class TrayOverflowController {
         this._relayoutGrid();
     }
 
-    // The spacing between the rows and between the icons of a row.
-    _spacingStyle() {
-        return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.tray.spacing, 'spacing') || null;
-    }
-
     _relayoutGrid() {
         if (this._actorsDestroyed)
             return;
@@ -1061,13 +1054,15 @@ export class TrayOverflowController {
             row.destroy();
         }
 
+        const spacing = gridSpacing(this._settings, POPUP_SPACING_KEYS.tray);
+        this._grid.set_style(spacingStyle(spacing.vertical));
         const cells = [...this._stashed.values()]
             .filter(({indicator}) => indicator.visible)
             .map(({cell}) => cell);
         for (let index = 0; index < cells.length; index += GRID_MAX_COLUMNS) {
             const row = new St.BoxLayout({
                 style_class: 'simple-taskbar-tray-overflow-row',
-                style: this._spacingStyle(),
+                style: spacingStyle(spacing.horizontal),
                 orientation: Clutter.Orientation.HORIZONTAL,
                 x_expand: true,
             });

@@ -5,7 +5,11 @@ import Clutter from 'gi://Clutter';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 
-export const PANEL_ITEM_GAP = 8;
+const PANEL_ITEM_GAP = 8;
+
+function panelGroupGap(box) {
+    return box._simpleTaskbarGroupSpacing ?? PANEL_ITEM_GAP;
+}
 
 export function panelContentLength(boxes, crossSize, vertical) {
     const contentLength = boxes.reduce((length, box) => {
@@ -14,7 +18,7 @@ export function panelContentLength(boxes, crossSize, vertical) {
             ? box.get_preferred_height(crossSize)[1]
             : box.get_preferred_width(crossSize)[1]);
     }, 0);
-    return contentLength + PANEL_ITEM_GAP * 2;
+    return contentLength + panelGroupGap(boxes[1]) * 2;
 }
 
 function naturalLength(actor, crossSize, vertical) {
@@ -34,12 +38,10 @@ function boxEdgePadding(box, vertical) {
 }
 
 function childrenNaturalLength(box, excludedActor, crossSize, vertical) {
-    return box.get_children().reduce((length, actor) => {
-        if (actor === excludedActor)
-            return length;
-
-        return length + naturalLength(actor, crossSize, vertical);
-    }, 0);
+    return box.get_children().reduce((length, actor) => actor === excludedActor
+        ? length
+        : length + naturalLength(actor, crossSize, vertical),
+    box._simpleTaskbarChildGaps?.get(excludedActor) ?? 0);
 }
 
 function allocatePanelBoxes(
@@ -121,12 +123,16 @@ export function allocateAdaptivePanel(
         ) => {
             const physicalStart = rtl ? rightNatural : leftNatural;
             const physicalEnd = rtl ? leftNatural : rightNatural;
+            const gap = panelGroupGap(centerBox);
+            const customGap = centerBox._simpleTaskbarGroupSpacing != null;
+            const startGap = customGap && physicalStart === 0 ? 0 : gap;
+            const endGap = customGap && physicalEnd === 0 ? 0 : gap;
             if (preserveStart)
-                return physicalStart + PANEL_ITEM_GAP;
+                return physicalStart + startGap;
 
             const centered = (length - centerNatural + centerOffset) / 2;
-            const minimum = physicalStart + PANEL_ITEM_GAP;
-            const maximum = length - physicalEnd - PANEL_ITEM_GAP -
+            const minimum = physicalStart + startGap;
+            const maximum = length - physicalEnd - endGap -
                 centerNatural;
             return Math.round(Math.clamp(
                 centered,
@@ -203,7 +209,7 @@ export function constrainTaskbarSize({
             vertical
         );
         availableLength = panelLength - centerOtherLength -
-            physicalStart - physicalEnd - 2 * PANEL_ITEM_GAP;
+            physicalStart - physicalEnd - 2 * panelGroupGap(centerBox);
     } else {
         const leftOtherLength = childrenNaturalLength(
             leftBox,
@@ -223,12 +229,12 @@ export function constrainTaskbarSize({
             panelThickness,
             vertical
         );
-        let protectedStart = panelLength - rightLength - PANEL_ITEM_GAP;
+        let protectedStart = panelLength - rightLength - panelGroupGap(centerBox);
 
         if (centerLength > 0) {
             protectedStart = Math.min(
                 protectedStart,
-                (panelLength - centerLength) / 2 - PANEL_ITEM_GAP
+                (panelLength - centerLength) / 2 - panelGroupGap(centerBox)
             );
         }
         availableLength = protectedStart - leftOtherLength;

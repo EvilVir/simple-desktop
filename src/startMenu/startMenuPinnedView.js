@@ -5,6 +5,8 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {gridSpacing, spacingStyle, START_MENU_GRID_SPACING} from '../shared/popupSpacing.js';
+
 import {createAppLabel} from './startMenuListView.js';
 
 const TILE_SURFACE_WIDTH = 76;
@@ -15,6 +17,7 @@ export class StartMenuPinnedViewBuilder {
         this._settings = settings;
         this._columns = params.columns;
         this._tileWidth = params.tileWidth;
+        this._getGridWidth = params.getGridWidth;
         this._navigationController = params.navigationController;
         this._tooltipController = params.tooltipController;
         this._contextMenuController = params.contextMenuController;
@@ -56,6 +59,7 @@ export class StartMenuPinnedViewBuilder {
         this._contextMenuController = null;
         this._tooltipController = null;
         this._navigationController = null;
+        this._getGridWidth = null;
         this._settings = null;
     }
 
@@ -65,18 +69,44 @@ export class StartMenuPinnedViewBuilder {
             orientation: Clutter.Orientation.VERTICAL,
         });
         this._pinnedDragController.attachGrid(grid, folderId);
-        for (let index = 0; index < items.length; index += this._columns) {
-            const row = new St.BoxLayout({
-                style_class: 'simple-taskbar-windows-start-app-row',
-                x_align: Clutter.ActorAlign.CENTER,
-            });
-            const rowItems = items.slice(index, index + this._columns);
-            for (const item of rowItems)
-                row.add_child(createTile(item, grid));
-            for (let empty = rowItems.length; empty < this._columns; empty++)
-                row.add_child(new St.Widget({width: this._tileWidth}));
-            grid.add_child(row);
-        }
+        let tiles = items.map(item => createTile(item, grid));
+        let currentColumns = 0;
+        const syncSpacing = () => {
+            const {horizontal, vertical} = gridSpacing(this._settings, START_MENU_GRID_SPACING);
+            grid.set_style(spacingStyle(vertical));
+            const columns = horizontal === null
+                ? this._columns
+                : Math.clamp(Math.floor((this._getGridWidth() + horizontal) /
+                    (this._tileWidth + horizontal)), 1, this._columns);
+            if (columns !== currentColumns) {
+                if (currentColumns > 0) {
+                    tiles = grid.get_children().flatMap(row => row.get_children())
+                        .filter(actor => actor._startMenuPinnedItemKey);
+                }
+                for (const tile of tiles)
+                    tile.get_parent()?.remove_child(tile);
+                grid.destroy_all_children();
+                for (let index = 0; index < tiles.length; index += columns) {
+                    const row = new St.BoxLayout({
+                        style_class: 'simple-taskbar-windows-start-app-row',
+                        x_align: Clutter.ActorAlign.CENTER,
+                    });
+                    const rowTiles = tiles.slice(index, index + columns);
+                    for (const tile of rowTiles)
+                        row.add_child(tile);
+                    for (let empty = rowTiles.length; empty < columns; empty++)
+                        row.add_child(new St.Widget({width: this._tileWidth}));
+                    grid.add_child(row);
+                }
+                currentColumns = columns;
+            }
+            const style = spacingStyle(horizontal);
+            for (const row of grid.get_children())
+                row.set_style(style);
+        };
+        syncSpacing();
+        for (const key of Object.values(START_MENU_GRID_SPACING))
+            this._settings.connectObject(`changed::${key}`, syncSpacing, grid);
         return grid;
     }
 

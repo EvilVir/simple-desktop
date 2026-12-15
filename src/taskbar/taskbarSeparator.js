@@ -13,6 +13,15 @@ export const TASKBAR_SEPARATOR_LINE_SIZE = 1;
 
 const SEPARATOR_ANIMATION_TIME = 150;
 
+export function groupSeparatorExtent(settings, showLine) {
+    const spacing = settings.get_int('panel-group-spacing');
+    if (spacing < 0)
+        return showLine ? TASKBAR_SEPARATOR_EXTENT : 0;
+
+    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    return Math.max(showLine ? TASKBAR_SEPARATOR_LINE_SIZE : 0, spacing * scale);
+}
+
 export function createTaskbarSeparator() {
     const separator = new St.Widget({
         layout_manager: new Clutter.BinLayout(),
@@ -29,17 +38,18 @@ export function createTaskbarSeparator() {
     });
     separator.add_child(line);
     separator._targetVisible = false;
+    separator._taskbarSeparatorExtent = TASKBAR_SEPARATOR_EXTENT;
     return {separator, line};
 }
 
 export function separatorTargetLength(separator) {
-    return separator._targetVisible ? TASKBAR_SEPARATOR_EXTENT : 0;
+    return separator._targetVisible ? separator._taskbarSeparatorExtent : 0;
 }
 
 export function resetSeparatorToTarget(separator, vertical) {
     separator.remove_all_transitions();
     separator[vertical ? 'height' : 'width'] =
-        separator._targetVisible ? TASKBAR_SEPARATOR_EXTENT : 0;
+        separator._targetVisible ? separator._taskbarSeparatorExtent : 0;
     separator.opacity = separator._targetVisible ? 255 : 0;
     separator.visible = separator._targetVisible;
 }
@@ -59,7 +69,7 @@ export function syncSeparatorVisibility(
     if (visible) {
         separator.show();
         if (!animateSeparatorIn(separator, vertical, animateChange)) {
-            separator[mainProperty] = TASKBAR_SEPARATOR_EXTENT;
+            separator[mainProperty] = separator._taskbarSeparatorExtent;
             separator.opacity = 255;
         }
         return true;
@@ -107,7 +117,7 @@ export function animateSeparatorIn(separator, vertical, animate = true) {
         separator.opacity = 0;
     }
     separator.ease({
-        [property]: TASKBAR_SEPARATOR_EXTENT,
+        [property]: separator._taskbarSeparatorExtent,
         opacity: 255,
         duration: SEPARATOR_ANIMATION_TIME,
         mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
@@ -151,7 +161,7 @@ export class TaskbarPinnedSeparator {
     }
 
     get length() {
-        return this.actor ? TASKBAR_SEPARATOR_EXTENT : 0;
+        return this.actor?._taskbarSeparatorExtent ?? 0;
     }
 
     target(items) {
@@ -173,11 +183,9 @@ export class TaskbarPinnedSeparator {
     }
 
     sync(entries, animate) {
-        if (pinnedSeparatorLength(
-            entries,
-            this._settings.get_boolean('show-pinned-app-separator'),
-            TASKBAR_SEPARATOR_EXTENT
-        ) === 0) {
+        const showLine = this._settings.get_boolean('show-pinned-app-separator');
+        const extent = groupSeparatorExtent(this._settings, showLine);
+        if (pinnedSeparatorLength(entries, extent > 0, extent) === 0) {
             this.clear(true);
             return;
         }
@@ -192,6 +200,8 @@ export class TaskbarPinnedSeparator {
             created = true;
         }
 
+        this.actor._taskbarSeparatorExtent = extent;
+        this._line.visible = showLine;
         this.syncGeometry();
         if (!created) {
             this.actor.remove_all_transitions();
@@ -227,7 +237,7 @@ export class TaskbarPinnedSeparator {
         );
         this.actor[
             vertical ? 'height' : 'width'
-        ] = TASKBAR_SEPARATOR_EXTENT;
+        ] = this.actor._taskbarSeparatorExtent;
     }
 
     clear(animate = false) {

@@ -20,7 +20,6 @@ const FOLDER_DROP_RESTORE_TIME = 120;
 export class StartMenuPinnedDragController {
     constructor(pinnedModel, params) {
         this._pinnedModel = pinnedModel;
-        this._columns = params.columns;
         this._tileWidth = params.tileWidth;
         this._closeContextMenu = params.closeContextMenu;
         this._defaultFolderName = params.defaultFolderName;
@@ -466,7 +465,7 @@ export class StartMenuPinnedDragController {
         if (columnIndex < 0)
             columnIndex = slots.length;
 
-        const rawIndex = rowIndex * this._columns + columnIndex;
+        const rawIndex = rowIndex * slots.length + columnIndex;
         let targetIndex = rawIndex;
         if (rawIndex > sourceIndex)
             targetIndex--;
@@ -489,6 +488,7 @@ export class StartMenuPinnedDragController {
 
     _reflowGrid(grid, tiles, draggedTile = null) {
         const rows = grid.get_children();
+        const columns = rows[0].get_n_children();
         const oldPositions = new Map(tiles.map(tile => [
             tile,
             tile.get_transformed_position(),
@@ -509,8 +509,8 @@ export class StartMenuPinnedDragController {
             }
         }
 
-        for (let index = 0; index < rows.length * this._columns; index++) {
-            const row = rows[Math.floor(index / this._columns)];
+        for (let index = 0; index < rows.length * columns; index++) {
+            const row = rows[Math.floor(index / columns)];
             const tile = tiles[index];
             row.add_child(tile ?? new St.Widget({
                 width: this._tileWidth,

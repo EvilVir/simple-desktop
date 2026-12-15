@@ -45,7 +45,7 @@ import {
     disconnectPanelThemeChanged,
     panelUsesLightTheme,
 } from '../themeUtils.js';
-import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
+import {gridSpacing, POPUP_SPACING_KEYS, popupLengthStyle, spacingStyle} from '../shared/popupSpacing.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 
@@ -65,6 +65,7 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-show-folder-name',
     POPUP_SPACING_KEYS.folderPopup.padding,
     POPUP_SPACING_KEYS.folderPopup.spacing,
+    POPUP_SPACING_KEYS.folderPopup.vertical,
 ]);
 const STYLE_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
@@ -662,9 +663,10 @@ export class TaskbarAppFolderPopupController {
             surface.content.add_child(header);
             surface.header = header;
         }
+        const spacing = gridSpacing(this._settings, POPUP_SPACING_KEYS.folderPopup);
         const list = new St.BoxLayout({
             style_class: 'simple-taskbar-app-folder-popup-list',
-            style: this._spacingStyle(),
+            style: spacingStyle(layout === 'grid' ? spacing.vertical : spacing.horizontal),
             orientation: Clutter.Orientation.VERTICAL,
         });
         surface.scrollView = new St.ScrollView({
@@ -870,12 +872,13 @@ export class TaskbarAppFolderPopupController {
             row.destroy();
         }
         surface.columns = columns;
+        const style = spacingStyle(gridSpacing(this._settings, POPUP_SPACING_KEYS.folderPopup).horizontal);
         let row = null;
         surface.members.forEach(({cell}, index) => {
             if (index % columns === 0) {
                 row = new St.BoxLayout({
                     style_class: 'simple-taskbar-app-folder-popup-grid-row',
-                    style: this._spacingStyle(),
+                    style,
                 });
                 list.add_child(row);
             }
@@ -914,10 +917,6 @@ export class TaskbarAppFolderPopupController {
             ? ''
             : popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderPopup.padding, 'padding');
         surface.content.set_style(padding ? appendStyle(css, padding) : css);
-    }
-
-    _spacingStyle() {
-        return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderPopup.spacing, 'spacing') || null;
     }
 
     _syncBlur(surface, blur) {

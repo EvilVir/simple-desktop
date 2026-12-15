@@ -96,7 +96,7 @@ export class StartMenuPinnedViewController {
             view.add_child(heading);
             this._itemStyles.addHeading(heading);
             view.add_child(
-                this._listViewBuilder.createRecommendedGrid(recommended)
+                this._listViewBuilder.createRecommendedGrid(recommended, this._settings)
             );
         }
 

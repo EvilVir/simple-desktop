@@ -22,7 +22,7 @@ import {allocatePanelButtonHighlightLayers} from './panelButtonHighlightLayer.js
 import {PanelClockController} from './panelClockController.js';
 import {DateMenuLayoutController} from './dateMenuLayoutController.js';
 import {placePanelItems} from '../shared/panelItemOrder.js';
-import {createPanelItems, refreshPanelBoxSizes} from './panelItems.js';
+import {createPanelItems, PanelGroupSpacing, refreshPanelBoxSizes} from './panelItems.js';
 import {PanelMenuPositioner} from './panelMenuPositioner.js';
 import {connectPanelSettingsSignals} from './panelSettingsSignals.js';
 import {panelGeometry} from './panelGeometry.js';
@@ -94,6 +94,9 @@ export class PrimaryPanelController {
         this._panelLayoutUpdater = new PanelLayoutUpdater(
             () => this._updateTaskbarWidthInternal()
         );
+        this._groupSpacing = new PanelGroupSpacing(settings,
+            [Main.panel._leftBox, Main.panel._centerBox, Main.panel._rightBox],
+            () => this.queueTaskbarWidth(), true);
         this._applyingLayout = false;
         this._stateController = null;
         this._themeController = null;
@@ -272,6 +275,7 @@ export class PrimaryPanelController {
             global.compositor.get_laters().remove(this._layoutRepairId);
             this._layoutRepairId = 0;
         }
+        this._groupSpacing.destroy();
         this._panelLayoutUpdater.destroy();
         this._panelLayoutUpdater = null;
         this._settings.disconnectObject(this);
@@ -605,6 +609,7 @@ export class PrimaryPanelController {
     }
 
     _updateTaskbarWidthInternal() {
+        this._groupSpacing.sync();
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor)
             return;

@@ -14,6 +14,7 @@ import {showScreenshotUI} from 'resource:///org/gnome/shell/ui/screenshot.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
+import {popupLength, START_MENU_GRID_SPACING} from '../shared/popupSpacing.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     panelArrowSide,
@@ -83,6 +84,8 @@ import {
 
 const GRID_COLUMNS = 6;
 const APP_TILE_WIDTH = 88;
+// Keep room for the scroll view, content padding and menu border.
+const START_GRID_CHROME = 64;
 const MENU_MIN_HEIGHT = 420;
 const MENU_BASE_HEIGHT = 610;
 const MENU_MAX_HEIGHT = 810;
@@ -152,6 +155,10 @@ export class StartMenuController {
         this._prepareHiddenMenu();
 
         this._connectMenuSignals();
+        if (!this._spotlight) {
+            for (const key of Object.values(START_MENU_GRID_SPACING))
+                settings.connectObject(`changed::${key}`, () => this._queuePrepare(), this);
+        }
         if (this._spotlight) {
             connectElementStyles(settings, ['spotlightPopup'], () => this.queueTransparencySync(), this);
             settings.connectObject(`changed::${SPOTLIGHT_RADIUS_KEY}`, () => this.queueTransparencySync(),
@@ -199,7 +206,6 @@ export class StartMenuController {
         this._pinnedDragController = new StartMenuPinnedDragController(
             this._pinnedModel,
             {
-                columns: GRID_COLUMNS,
                 tileWidth: APP_TILE_WIDTH,
                 closeContextMenu: () => this._contextMenuController.close(),
                 defaultFolderName,
@@ -302,6 +308,7 @@ export class StartMenuController {
             itemStyles: this._itemStyles,
             columns: GRID_COLUMNS,
             tileWidth: APP_TILE_WIDTH,
+            getGridWidth: () => this._startMenuWidth(this._getMonitor()) - START_GRID_CHROME,
             navigationController: this._navigationController,
             tooltipController: this._tooltipController,
             contextMenuController: this._contextMenuController,
@@ -833,8 +840,7 @@ export class StartMenuController {
     }
 
     destroy() {
-        if (this._spotlight)
-            this._settings.disconnectObject(this);
+        this._settings.disconnectObject(this);
         this._content.remove_all_transitions();
         this._sourcePress.destroy();
         this._sourcePress = null;
@@ -1415,7 +1421,10 @@ export class StartMenuController {
             GLib.PRIORITY_DEFAULT_IDLE,
             () => {
                 this._prepareIdleId = 0;
-                this._prepareHiddenMenu();
+                if (this.isOpen)
+                    this._updateSize();
+                else
+                    this._prepareHiddenMenu();
                 return GLib.SOURCE_REMOVE;
             }
         );
@@ -1449,7 +1458,7 @@ export class StartMenuController {
             return;
         }
 
-        const width = Math.min(640, Math.max(420, monitor.width - 32));
+        const width = this._startMenuWidth(monitor);
         const available = Math.max(
             MENU_MIN_HEIGHT,
             monitor.height - MENU_MONITOR_MARGIN
@@ -1460,6 +1469,14 @@ export class StartMenuController {
             available
         );
         this._setRootSize(width, height);
+    }
+
+    _startMenuWidth(monitor) {
+        const spacing = popupLength(this._settings, START_MENU_GRID_SPACING.spacing);
+        const gridWidth = spacing === null
+            ? 640
+            : GRID_COLUMNS * APP_TILE_WIDTH + (GRID_COLUMNS - 1) * spacing + START_GRID_CHROME;
+        return Math.min(Math.max(640, gridWidth), Math.max(420, (monitor?.width ?? 672) - 32));
     }
 
     _updateSpotlightSize(monitor) {
@@ -1507,11 +1524,16 @@ export class StartMenuController {
     }
 
     _pinnedContentHeight(forWidth) {
-        if (!this._pinnedViewController.view ||
-            this._pinnedViewController.view.get_parent() !== this._content)
+        const pinnedView = this._pinnedViewController.view;
+        const customSpacing = Object.values(START_MENU_GRID_SPACING).some(key =>
+            popupLength(this._settings, key) !== null);
+        const view = this._view === 'folder' && customSpacing
+            ? this._content.get_first_child()
+            : pinnedView;
+        if (view?.get_parent() !== this._content)
             return 0;
 
-        this._resolveThemeNodes(this._pinnedViewController.view);
-        return this._pinnedViewController.view.get_preferred_height(forWidth)[1];
+        this._resolveThemeNodes(view);
+        return view.get_preferred_height(forWidth)[1];
     }
 }
