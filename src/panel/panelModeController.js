@@ -6,7 +6,6 @@ import {
     synchronizePanelMode,
 } from '../shared/panelModeProfiles.js';
 import {fitIconSizeToPanelHeight, fitPanelHeightToIconSize} from '../shared/panelSizing.js';
-import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 
 export class PanelModeController {
     constructor(settings, windowsXpThemeController, {onDefaultPanelChanged, onWindowsXpModeChanged}) {
@@ -14,11 +13,14 @@ export class PanelModeController {
         this._windowsXpThemeController = windowsXpThemeController;
         this._onDefaultPanelChanged = onDefaultPanelChanged;
         this._onWindowsXpModeChanged = onWindowsXpModeChanged;
+        // A style never writes a stored setting: the padding of the app
+        // buttons fits inside the thickness (panelSizing.js:clampPaddingPair)
+        // instead of raising panel-height, which a previewed set would leave
+        // behind.
         this._sizingCorrections = {
             'icon-size': () => this._correctIconSize(),
             'icon-spacing': () => this._correctIconSpacing(),
             'icon-edge-padding': () => this._correctIconEdgePadding(),
-            [APP_BUTTON_PADDING_KEY]: () => this._correctIconEdgePadding(),
             'panel-height': () => this._correctPanelHeight(),
         };
     }

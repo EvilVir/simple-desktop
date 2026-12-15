@@ -111,7 +111,6 @@ export function connectPanelSizingSignals({
     const reactions = {
         'icon-spacing': syncIconMetrics,
         'icon-edge-padding': syncIconMetrics,
-        [APP_BUTTON_PADDING_KEY]: syncIconMetrics,
         'panel-height': () => {
             applyPanelHeight();
             resetForDefaultPanel();
@@ -131,8 +130,10 @@ export function connectPanelSizingSignals({
         }, owner);
     }
 
+    // The style padding fits inside the thickness; nothing corrects it.
     const uncorrectedReactions = {
         'show-location-separator': updateWidth,
+        [APP_BUTTON_PADDING_KEY]: syncIconMetrics,
     };
     if (!isDock) {
         uncorrectedReactions['dock-min-icon-size'] = updateWidth;
