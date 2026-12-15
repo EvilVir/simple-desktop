@@ -8,7 +8,12 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {MINIMUM_HOVER_INSET, panelButtonHoverInset} from '../shared/panelSizing.js';
 import {appendStyle} from '../shared/styleUtils.js';
-import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
+import {barPadding, barSides} from '../shared/barShape.js';
+import {BAR_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
+import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {floatingPanelEndGaps} from './panelGeometry.js';
+import {setBarCrossPadding} from './panelLayout.js';
 import {PanelButtonCornerRadiusController} from './panelButtonCornerRadiusController.js';
 import {PanelButtonHighlightLayer} from './panelButtonHighlightLayer.js';
 import {
@@ -39,18 +44,27 @@ function panelEdgeSides(box, vertical) {
         : ['left', 'right'];
 }
 
-export function syncPanelSidePadding(boxes, startButtonController, vertical, padding, applyPadding) {
+export function syncPanelSidePadding(boxes, startButtonController, settings, touched, padding, applyPadding) {
     const [startBox, , endBox] = boxes;
+    const vertical = panelIsVertical(settings);
     const [startSide, endSide] = panelEdgeSides(startBox, vertical);
+    const styled = barPadding(settings, touched);
+    const startPadding = styled?.[startSide] ?? padding;
+    const endPadding = styled?.[endSide] ?? padding;
+    const {edge, inner} = barSides(panelPosition(settings));
+    const [crossStart, crossEnd] = edge === 'top' || edge === 'left' ? [edge, inner] : [inner, edge];
+    for (const box of boxes)
+        setBarCrossPadding(box, styled?.[crossStart] ?? 0, styled?.[crossEnd] ?? 0);
     const visibleChildren = box => box.get_children().filter(child => child.visible);
     const startItem = visibleChildren(startBox)[0];
     const endItem = visibleChildren(endBox).at(-1);
     const startButton = startButtonController.panelActor;
     const startButtonAtStart = startItem === startButton;
     const startButtonAtEnd = endItem === startButton;
-    startButtonController.setEdgePadding(startButtonAtStart ? startSide : startButtonAtEnd ? endSide : null, padding);
-    applyPadding(startBox, startSide, startItem, startButtonAtStart ? 0 : padding);
-    applyPadding(endBox, endSide, endItem, startButtonAtEnd ? 0 : padding);
+    startButtonController.setEdgePadding(startButtonAtStart ? startSide : startButtonAtEnd ? endSide : null,
+        startButtonAtEnd ? endPadding : startPadding);
+    applyPadding(startBox, startSide, startItem, startButtonAtStart ? 0 : startPadding);
+    applyPadding(endBox, endSide, endItem, startButtonAtEnd ? 0 : endPadding);
 }
 
 export class PanelButtonPaddingController {
@@ -83,14 +97,18 @@ export class PanelButtonPaddingController {
         this._appliedVertical = null;
         this._edgeBoxStyles = new Map();
         this._edgeShiftedActors = new Map();
+        this._touched = false;
     }
 
     enable() {
+        for (const key of paddingKeysOf(BAR_PADDING_KEY))
+            this._settings.connectObject(`changed::${key}`, () => this.syncEdgePadding(), this);
         this._settings.connectObject(
             'changed::panel-button-padding', () => this.sync(),
             'changed::taskbar-dynamic-panel-button-padding', () => this.sync(),
             'changed::taskbar-side-padding', () => this.syncEdgePadding(),
             'changed::taskbar-full-width-side-padding', () => this.syncEdgePadding(),
+            `changed::${BAR_MARGIN_KEY}`, () => this.syncEdgePadding(),
             'changed::windows-xp-theme-enabled', () => {
                 this._restoreAll();
                 this.sync();
@@ -125,8 +143,10 @@ export class PanelButtonPaddingController {
     destroy() {
         this._settings.disconnectObject(this);
         Main.layoutManager.uiGroup.disconnectObject(this);
-        for (const box of this._panelBoxes)
+        for (const box of this._panelBoxes) {
             box.disconnectObject(this);
+            setBarCrossPadding(box, 0, 0);
+        }
 
         this._panelActor.remove_style_class_name(
             DEFAULT_BUTTON_PADDING_CLASS
@@ -368,13 +388,16 @@ export class PanelButtonPaddingController {
     }
 
     syncEdgePadding() {
-        const sidePadding = this._settings.get_int(
-            dynamicTaskbarEnabled(this._settings) || this._getPanelEdgeGap() > 0
-                ? 'taskbar-side-padding'
-                : 'taskbar-full-width-side-padding'
-        );
-        syncPanelSidePadding(this._panelBoxes, this._startButtonController, panelIsVertical(this._settings), sidePadding,
+        const floating = dynamicTaskbarEnabled(this._settings) || this._getPanelEdgeGap() > 0 ||
+            floatingPanelEndGaps(this._settings)?.some(Boolean);
+        const sidePadding = this._settings.get_int(floating ? 'taskbar-side-padding' : 'taskbar-full-width-side-padding');
+        syncPanelSidePadding(this._panelBoxes, this._startButtonController, this._settings, this._touched, sidePadding,
             (box, side, item, padding) => this._setEdgePadding(box, side, item, padding));
+    }
+
+    setTouched(touched) {
+        this._touched = touched;
+        this.syncEdgePadding();
     }
 
     _setEdgePadding(box, side, edgeItem, sidePadding) {
@@ -387,7 +410,7 @@ export class PanelButtonPaddingController {
             this._hasEdgeClass(edgeItem, SHOW_DESKTOP_CLASS);
         this._shiftEdgeActor(box, showDesktopAtEdge ? edgeItem : null, side, sidePadding);
         const style = appendStyle(
-            this._edgeBoxStyles.get(box) ?? '',
+            this._edgeBoxStyles.get(box),
             `padding-${side}: ${(clockAtEdge ? this._hoverInset : 0) + sidePadding}px;`
         );
         if (box.get_style() !== style)

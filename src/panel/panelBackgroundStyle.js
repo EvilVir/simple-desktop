@@ -18,9 +18,45 @@ import {
 import {syncPanelBlurClasses} from './panelStyleClasses.js';
 import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 import {panelLookSettings, syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
+import {BAR_EFFECT_KEYS, BAR_TOUCHED_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
+import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 
 const BORDER_WIDTHS = [1, 2];
 const PIXEL_EPSILON = 0.001;
+const shadowClips = new WeakMap();
+
+export function clearPanelSurfaceEffects(actor) {
+    syncStyleEffects(actor);
+    const clips = shadowClips.get(actor);
+    if (!clips)
+        return;
+    for (const [widget, clip] of clips)
+        widget.clip_to_allocation = clip;
+    shadowClips.delete(actor);
+}
+
+export function syncPanelSurfaceEffects(actor, settings, touched = false) {
+    const read = field => (touched && readEffect(settings.get_string(BAR_TOUCHED_EFFECT_KEYS[field]))) ||
+        readEffect(settings.get_string(BAR_EFFECT_KEYS[field]));
+    const shadow = read('shadow');
+    const glow = read('glow');
+    if (shadow && !shadowClips.has(actor)) {
+        // Auto-hide keeps its explicit monitor clip. Allocation clips would
+        // also cut off the shadow on the desktop side of a visible bar.
+        const clips = [actor, actor.get_parent()].filter(Boolean).map(widget => [widget, widget.clip_to_allocation]);
+        shadowClips.set(actor, clips);
+        for (const [widget] of clips)
+            widget.clip_to_allocation = false;
+    } else if (!shadow && shadowClips.has(actor)) {
+        clearPanelSurfaceEffects(actor);
+    }
+    syncStyleEffects(actor, {shadow, glow});
+}
+
+export function syncDynamicPanelSurface(actor, settings, touched) {
+    syncPanelTouchedClass(actor, touched);
+    syncPanelSurfaceEffects(actor, settings, touched);
+}
 
 function panelBorderColor(settings, light) {
     const [colorKey, transparencyKey] = light
@@ -127,7 +163,7 @@ export function dynamicPanelBackgroundStyle(settings, {
     const {dynamicOpacity, transitionDuration, touched} =
         dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry);
     if (actor)
-        syncPanelTouchedClass(actor, touched);
+        syncDynamicPanelSurface(actor, settings, touched);
     if (touched) {
         settings = panelLookSettings(settings, true);
         borderEnabled = settings.get_boolean(light ? 'panel-border-light-enabled' : 'panel-border-enabled');
@@ -154,7 +190,7 @@ export function panelSurfaceStyle(actor, settings, {
         syncPanelBlurCornerRadius(actor, radius);
     if (blurActive) {
         syncSurfaceGradient(actor, null);
-        syncPanelTouchedClass(actor, dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry).touched);
+        syncDynamicPanelSurface(actor, settings, dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry).touched);
         return floating
             ? [baseStyle, floatingBlurPanelStyle(settings, light, borderEnabled, radius)].filter(Boolean).join('; ')
             : blurPanelStyle(actor, settings, light, borderEnabled, baseStyle);

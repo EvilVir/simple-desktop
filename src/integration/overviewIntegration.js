@@ -17,6 +17,8 @@ import {SafeInjectionManager} from '../injectionManager.js';
 
 import {V_SHELL_UUID, extensionIsActive, extensionWillBeActive} from './extensionState.js';
 import {panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
+import {barMargin} from '../shared/barShape.js';
+import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
 import {
     dockPanelModeHeight,
     panelHeightForIconSize,
@@ -112,6 +114,7 @@ export class OverviewIntegration {
         );
         this._settings.connectObject(
             'changed::dock-floating-gap', () => this.queueRelayout(),
+            `changed::${BAR_MARGIN_KEY}`, () => this.queueRelayout(),
             'changed::dock-highlight-edge-gap', () => this.queueRelayout(),
             this
         );
@@ -536,8 +539,9 @@ export class OverviewIntegration {
     }
 
     _panelOverviewInset() {
+        const margin = barMargin(this._settings)?.[panelPosition(this._settings)];
         return floatingTaskbarEnabled(this._settings)
-            ? this._panelHeight + this._settings.get_int('taskbar-floating-gap')
+            ? this._panelHeight + (margin ?? this._settings.get_int('taskbar-floating-gap'))
             : this._panelHeight;
     }
 
@@ -566,9 +570,11 @@ export class OverviewIntegration {
             ? dockPanelModeHeight(this._settings, iconSize)
             : panelHeightForIconSize(this._settings, iconSize) +
                 this._settings.get_int('dock-highlight-edge-gap') * 2;
-        const dockHeight = dockThickness +
-            (dockFloatingEnabled(this._settings) ? this._settings.get_int('dock-floating-gap') : 0);
         const position = this._settings.get_string('dock-position');
+        const dockFloating = dockFloatingEnabled(this._settings);
+        const dockHeight = dockThickness + (dockFloating
+            ? barMargin(this._settings)?.[position] ?? this._settings.get_int('dock-floating-gap')
+            : 0);
         if (!dockAutohide && !dockDodge &&
             (!primaryMonitor || position !== 'bottom')) {
             return;

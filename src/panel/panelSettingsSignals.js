@@ -4,6 +4,8 @@
 import {PANEL_BUTTON_PADDING_KEYS, START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {TOUCHED_PANEL_LOOK_KEYS} from '../shared/panelTouchedKeys.js';
+import {BAR_EFFECT_KEYS, BAR_TOUCHED_EFFECT_KEYS} from '../shared/styleEffects.js';
+import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
 
 const PANEL_LAYOUT_KEYS = [
     'start-button-position',
@@ -47,6 +49,8 @@ const PANEL_BACKGROUND_KEYS = withThemedSiblings([
     'custom-panel-gradient-midpoint',
 ]);
 
+const BAR_APPEARANCE_KEYS = [BAR_MARGIN_KEY, ...Object.values(BAR_EFFECT_KEYS), ...Object.values(BAR_TOUCHED_EFFECT_KEYS)];
+
 const PANEL_BORDER_KEYS = [
     'panel-border-enabled',
     'panel-border-light-enabled',
@@ -71,7 +75,7 @@ export function connectPanelAppearanceSignals({
     onThemeChanged = onBackgroundChanged,
 }) {
     for (const [keys, reaction] of [
-        [[...PANEL_BACKGROUND_KEYS, cornerRadiusKey], onBackgroundChanged],
+        [[...PANEL_BACKGROUND_KEYS, ...BAR_APPEARANCE_KEYS, cornerRadiusKey], onBackgroundChanged],
         [PANEL_BORDER_KEYS, onBorderChanged],
         [PANEL_THEME_KEYS, onThemeChanged],
         [TOUCHED_PANEL_LOOK_KEYS, onBackgroundChanged],

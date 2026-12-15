@@ -3,8 +3,9 @@
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
-import {panelIsMinimumEdge, panelIsVertical} from '../shared/panelPositionUtils.js';
+import {barMargin, barSides} from '../shared/barShape.js';
+import {dockFloatingEnabled, dynamicTaskbarEnabled, floatingTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {panelIsMinimumEdge, panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {hasMaximizedWindowOnMonitor} from './panelWindowQueries.js';
 
 export function panelGeometry(
@@ -14,29 +15,34 @@ export function panelGeometry(
     revealSize = 0,
     lengthPercentage = null,
     lengthOverride = null,
-    edgeGap = 0
+    edgeGap = 0,
+    endGaps = null
 ) {
     const vertical = panelIsVertical(settings);
     const minimumEdge = panelIsMinimumEdge(settings);
     const inset = Math.max(0, Math.floor(edgeGap));
     const fullLength = vertical ? monitor.height : monitor.width;
-    const length = lengthOverride === null
+    const [startGap, endGap] = endGaps ?? [0, 0];
+    const usableLength = Math.max(1, fullLength - startGap - endGap);
+    const requestedLength = lengthOverride === null
         ? lengthPercentage === null
             ? fullLength
             : Math.floor(fullLength * lengthPercentage / 100)
         : Math.max(1, Math.min(fullLength, Math.floor(lengthOverride)));
+    const length = Math.min(requestedLength, usableLength);
+    const alongStart = startGap + Math.floor((usableLength - length) / 2);
     const width = vertical ? thickness : length;
     const height = vertical ? length : thickness;
     const x = vertical && !minimumEdge
         ? monitor.x + monitor.width - thickness - inset
         : vertical
             ? monitor.x + inset
-            : monitor.x + Math.floor((monitor.width - length) / 2);
+            : monitor.x + alongStart;
     const y = !vertical && !minimumEdge
         ? monitor.y + monitor.height - thickness - inset
         : !vertical
             ? monitor.y + inset
-            : monitor.y + Math.floor((monitor.height - length) / 2);
+            : monitor.y + alongStart;
     const hiddenOffset = minimumEdge
         ? (vertical ? x : y) - thickness - inset + revealSize
         : (vertical ? x : y) + thickness + inset - revealSize;
@@ -52,9 +58,28 @@ export function panelGeometry(
     };
 }
 
+export function floatingPanelMargins(settings) {
+    const floats = settings.isDock
+        ? dockFloatingEnabled(settings)
+        : floatingTaskbarEnabled(settings);
+    return floats ? barMargin(settings) : null;
+}
+
+export function floatingPanelEndGaps(settings) {
+    const margin = floatingPanelMargins(settings);
+    return margin ? barSides(panelPosition(settings)).ends.map(side => margin[side]) : null;
+}
+
+export function floatingPanelLength(length, endGaps) {
+    const [start, end] = endGaps;
+    return Math.max(1, length - start - end);
+}
+
 export function floatingPanelEdgeGap(settings, monitor) {
+    const gap = floatingPanelMargins(settings)?.[panelPosition(settings)] ??
+        settings.get_int('taskbar-floating-gap');
     if (Main.overview.visibleTarget)
-        return settings.get_int('taskbar-floating-gap');
+        return gap;
 
     if (settings.get_boolean('taskbar-floating-snap-to-edge') &&
         !settings.get_boolean('panel-autohide-enabled') &&
@@ -63,11 +88,12 @@ export function floatingPanelEdgeGap(settings, monitor) {
         return 0;
     }
 
-    return settings.get_int('taskbar-floating-gap');
+    return gap;
 }
 
 export function floatingPanelCornerRadius(settings, monitor) {
-    if (!dynamicTaskbarEnabled(settings) && floatingPanelEdgeGap(settings, monitor) === 0)
+    if (!dynamicTaskbarEnabled(settings) && floatingPanelEdgeGap(settings, monitor) === 0 &&
+        !floatingPanelEndGaps(settings)?.some(Boolean))
         return 0;
 
     return settings.get_int('taskbar-corner-radius');

@@ -4,7 +4,7 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SafeInjectionManager} from '../injectionManager.js';
 
-import {floatingPanelEdgeGap, panelGeometry} from './panelGeometry.js';
+import {floatingPanelEdgeGap, floatingPanelEndGaps, floatingPanelLength, panelGeometry} from './panelGeometry.js';
 import {FloatingPanelLayout} from './floatingPanelLayout.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dynamicTaskbarEnabled, floatingTaskbarEnabled, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
@@ -98,8 +98,10 @@ export class PanelGeometryController {
     }
 
     getPanelLengthOverride() {
-        if (!dynamicTaskbarEnabled(this._settings))
-            return this._monitorLength() - this.getPanelEdgeGap() * 2;
+        if (!dynamicTaskbarEnabled(this._settings)) {
+            const edgeGap = this.getPanelEdgeGap();
+            return floatingPanelLength(this._monitorLength(), this.getPanelEndGaps() ?? [edgeGap, edgeGap]);
+        }
 
         return this._layout.panelLength;
     }
@@ -109,6 +111,10 @@ export class PanelGeometryController {
             ? floatingPanelEdgeGap(this._settings, this._getMonitor()) : 0;
     }
 
+    getPanelEndGaps() {
+        return floatingPanelEndGaps(this._settings);
+    }
+
     getLimitRevealToPanel() {
         return this._settings.get_boolean('edge-reveal-enabled');
     }
@@ -116,7 +122,7 @@ export class PanelGeometryController {
     getGeometry() {
         return panelGeometry(this._settings, this._getMonitor(),
             this._getPanelHeight(), 0, this.getPanelLengthPercentage(),
-            this.getPanelLengthOverride(), this.getPanelEdgeGap());
+            this.getPanelLengthOverride(), this.getPanelEdgeGap(), this.getPanelEndGaps());
     }
 
     getPositionState(animateEdgeGapRequested) {
@@ -132,9 +138,12 @@ export class PanelGeometryController {
     }
 
     getMaximumLength() {
-        return dynamicTaskbarEnabled(this._settings)
-            ? Math.floor(this._monitorLength() * this.getPanelLengthPercentage() / 100)
-            : this.getPanelLengthOverride();
+        if (!dynamicTaskbarEnabled(this._settings))
+            return this.getPanelLengthOverride();
+
+        const length = this._monitorLength();
+        const available = floatingPanelLength(length, this.getPanelEndGaps() ?? [0, 0]);
+        return Math.min(available, Math.floor(length * this.getPanelLengthPercentage() / 100));
     }
 
     queueContentUpdate() {

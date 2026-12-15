@@ -7,8 +7,10 @@ import St from 'gi://St';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {panelGeometry} from './panelGeometry.js';
-import {panelIsMinimumEdge, panelIsVertical} from '../shared/panelPositionUtils.js';
+import {floatingPanelMargins, panelGeometry} from './panelGeometry.js';
+import {barSides} from '../shared/barShape.js';
+import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {panelIsMinimumEdge, panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {FloatingPanelWindowTracker} from './floatingPanelWindowTracker.js';
 import {panelContentLength} from './panelLayout.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
@@ -45,6 +47,7 @@ export class FloatingPanelLayout {
             'changed::taskbar-floating-gap', () => this._onPosition(),
             'changed::taskbar-floating-snap-to-edge', () => this._onPosition(),
             'changed::taskbar-floating-window-gap', () => this._onPosition(),
+            `changed::${BAR_MARGIN_KEY}`, () => this._onPosition(),
             this
         );
         for (const box of this._boxes) {
@@ -110,10 +113,11 @@ export class FloatingPanelLayout {
 
         const monitor = this._getMonitor();
         let thickness = this._getPanelHeight();
-        if (!this._settings.get_boolean('taskbar-floating-snap-to-edge') &&
-            !this._settings.get_boolean('panel-autohide-enabled') &&
+        const margins = floatingPanelMargins(this._settings);
+        const snap = this._settings.get_boolean('taskbar-floating-snap-to-edge');
+        if (!this._settings.get_boolean('panel-autohide-enabled') &&
             !this._settings.get_boolean('panel-dodge-windows-enabled') &&
-            this._getEdgeGap() > 0) {
+            (margins || !snap && this._getEdgeGap() > 0)) {
             const floatingGeometry = this._getGeometry();
             const vertical = panelIsVertical(this._settings);
             const coordinate = vertical ? 'x' : 'y';
@@ -121,7 +125,8 @@ export class FloatingPanelLayout {
             thickness = panelIsMinimumEdge(this._settings)
                 ? floatingGeometry[coordinate] + floatingGeometry[extent] - monitor[coordinate]
                 : monitor[coordinate] + monitor[extent] - floatingGeometry[coordinate];
-            thickness += this._settings.get_int('taskbar-floating-window-gap');
+            thickness += margins?.[barSides(panelPosition(this._settings)).inner] ??
+                this._settings.get_int('taskbar-floating-window-gap');
         }
         const geometry = panelGeometry(this._settings, monitor, thickness);
         this.strutActor.set_position(geometry.x, geometry.y);

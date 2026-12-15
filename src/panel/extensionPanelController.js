@@ -17,7 +17,7 @@ import {
     panelBlurIsActive,
     syncPanelBlurSuppression,
 } from '../integration/blurMyShellRuntime.js';
-import {panelSurfaceStyle} from './panelBackgroundStyle.js';
+import {panelSurfaceStyle, syncPanelSurfaceEffects} from './panelBackgroundStyle.js';
 import {
     BLUR_MY_SHELL_PANEL_CLASSES,
     actorStyleClasses,
@@ -447,6 +447,8 @@ export class ExtensionPanelController {
                 ),
             onTransparencyStateChanged: touched => {
                 this._nativeBlurController?.setTouched(touched);
+                this._buttonPaddingController?.setTouched(touched);
+                this._dockController?.setTouched(touched);
                 this.syncTheme();
             },
         });
@@ -1095,6 +1097,7 @@ export class ExtensionPanelController {
         });
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
             syncPanelTouchedClass(this.actor, false);
+            syncPanelSurfaceEffects(this.actor, this._settings);
             this.actor.set_style(Main.panel.get_style());
             return;
         }

@@ -20,6 +20,8 @@ import {
     dynamicPanelBackgroundStyle,
     panelBorderStyle,
     panelBorderWidth,
+    syncDynamicPanelSurface,
+    syncPanelSurfaceEffects,
 } from '../panel/panelBackgroundStyle.js';
 import {
     BLUR_MY_SHELL_PANEL_CLASSES,
@@ -29,7 +31,7 @@ import {
 } from '../panel/panelStyleClasses.js';
 import {dockFloatingEnabled} from '../shared/panelModeSettings.js';
 import {FloatingPanelLayout} from '../panel/floatingPanelLayout.js';
-import {floatingPanelEdgeGap, panelGeometry} from '../panel/panelGeometry.js';
+import {floatingPanelEdgeGap, floatingPanelEndGaps, floatingPanelLength, panelGeometry} from '../panel/panelGeometry.js';
 import {panelIsVertical, positionIsVertical} from '../shared/panelPositionUtils.js';
 import {syncPanelSidePadding} from '../panel/panelButtonPaddingController.js';
 import {panelButtonHoverInset} from '../shared/panelSizing.js';
@@ -40,7 +42,8 @@ import {panelNativeBlurEnabled} from '../panel/panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from '../panel/panelSettingsSignals.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 import {dynamicTransparencyStyle} from '../panel/dynamicTransparency.js';
-import {syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
+import {BAR_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
+import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
 
 const EXTERNAL_DOCK_STYLES = new Set(BLUR_MY_SHELL_DOCK_STYLES);
 const DOCK_BACKGROUND_CLASS = 'dash-background';
@@ -110,6 +113,7 @@ export class DockController {
             strutName: 'simple-taskbar-dock-strut',
         });
         this._mainPanelBox = null;
+        this._touched = false;
     }
 
     get strutActor() {
@@ -175,12 +179,17 @@ export class DockController {
 
         const monitorLength = panelIsVertical(this._settings)
             ? this._monitor.height : this._monitor.width;
-        return monitorLength - this.getPanelEdgeGap() * 2;
+        const edgeGap = this.getPanelEdgeGap();
+        return floatingPanelLength(monitorLength, this.getPanelEndGaps() ?? [edgeGap, edgeGap]);
     }
 
     getPanelEdgeGap() {
         return dockFloatingEnabled(this._settings)
             ? floatingPanelEdgeGap(this._settings, this._monitor) : 0;
+    }
+
+    getPanelEndGaps() {
+        return floatingPanelEndGaps(this._settings);
     }
 
     getLimitRevealToPanel() {
@@ -196,7 +205,8 @@ export class DockController {
     _cornerRadius() {
         if (!this._isShorterThanEdge())
             return 0;
-        if (this._settings.get_boolean('dock-panel-mode') && this.getPanelEdgeGap() === 0)
+        if (this._settings.get_boolean('dock-panel-mode') && this.getPanelEdgeGap() === 0 &&
+            !this.getPanelEndGaps()?.some(Boolean))
             return 0;
 
         return this._settings.get_int('dock-corner-radius');
@@ -210,7 +220,8 @@ export class DockController {
             0,
             this.getPanelLengthPercentage(),
             this.getPanelLengthOverride(),
-            this.getPanelEdgeGap()
+            this.getPanelEdgeGap(),
+            this.getPanelEndGaps()
         );
         this._connectToMainPanel(geometry);
         return geometry;
@@ -223,7 +234,9 @@ export class DockController {
             this._getPanelHeight(),
             0,
             this.getPanelLengthPercentage(),
-            this._settings.get_boolean('dock-panel-mode') ? this.getPanelLengthOverride() : null
+            this._settings.get_boolean('dock-panel-mode') ? this.getPanelLengthOverride() : null,
+            0,
+            this.getPanelEndGaps()
         );
         this._connectToMainPanel(geometry);
         return geometry;
@@ -241,13 +254,16 @@ export class DockController {
     }
 
     syncSidePadding() {
-        const padding = this._settings.get_int(
-            !this._settings.get_boolean('dock-panel-mode') || this.getPanelEdgeGap() > 0
-                ? 'taskbar-side-padding'
-                : 'taskbar-full-width-side-padding'
-        );
-        syncPanelSidePadding(this._boxes, this._startButtonController, panelIsVertical(this._settings), padding,
+        const floating = !this._settings.get_boolean('dock-panel-mode') || this.getPanelEdgeGap() > 0 ||
+            this.getPanelEndGaps()?.some(Boolean);
+        const padding = this._settings.get_int(floating ? 'taskbar-side-padding' : 'taskbar-full-width-side-padding');
+        syncPanelSidePadding(this._boxes, this._startButtonController, this._settings, this._touched, padding,
             (box, side, _item, sidePadding) => box.set_style(`padding-${side}: ${sidePadding}px;`));
+    }
+
+    setTouched(touched) {
+        this._touched = touched;
+        this.syncSidePadding();
     }
 
     updateTaskbarWidth() {
@@ -297,6 +313,7 @@ export class DockController {
             ],
         });
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
+            syncPanelSurfaceEffects(this._actor, this._settings);
             this._actor.set_style(Main.panel.get_style());
             return;
         }
@@ -312,7 +329,7 @@ export class DockController {
         syncPanelBlurCornerRadius(this._actor, cornerRadius);
         if (blurActive) {
             syncSurfaceGradient(this._actor, null);
-            syncPanelTouchedClass(this._actor, dynamicTransparencyStyle(this._settings,
+            syncDynamicPanelSurface(this._actor, this._settings, dynamicTransparencyStyle(this._settings,
                 this._settings.get_boolean('transparency-on-unmaximized'), this._monitor,
                 () => this.getGeometry()).touched);
             const borderStyle = panelBorderStyle(
@@ -344,6 +361,8 @@ export class DockController {
     }
 
     _connectSignals() {
+        for (const key of paddingKeysOf(BAR_PADDING_KEY))
+            this._settings.connectObject(`changed::${key}`, () => this.syncSidePadding(), this);
         this._settings.connectObject(
             'changed::icon-size',
             () => {
@@ -378,6 +397,7 @@ export class DockController {
             () => this.syncSidePadding(),
             'changed::taskbar-full-width-side-padding',
             () => this.syncSidePadding(),
+            `changed::${BAR_MARGIN_KEY}`, () => this.syncSidePadding(),
             'changed::dock-max-length',
             () => {
                 this._layout.resetLength();
@@ -466,6 +486,8 @@ export class DockController {
         );
         const [mainPanelX, mainPanelY] = mainPanelBox.get_position();
         const edgeGap = this.getPanelEdgeGap();
+        const endGaps = this.getPanelEndGaps() ?? [edgeGap, edgeGap];
+        const [startGap, endGap] = endGaps;
 
         if (geometry.vertical &&
             (mainPanelPosition === 'top' ||
@@ -476,10 +498,10 @@ export class DockController {
             const maximumLength = mainPanelPosition === 'top'
                 ? this._monitor.y + this._monitor.height - panelEdge
                 : panelEdge - this._monitor.y;
-            geometry.height = Math.min(geometry.height, maximumLength - edgeGap * 2);
+            geometry.height = Math.min(geometry.height, floatingPanelLength(maximumLength, endGaps));
             geometry.y = mainPanelPosition === 'top'
-                ? panelEdge + edgeGap
-                : panelEdge - edgeGap - geometry.height;
+                ? panelEdge + startGap
+                : panelEdge - endGap - geometry.height;
         } else if (!geometry.vertical &&
             positionIsVertical(mainPanelPosition)) {
             const panelEdge = mainPanelPosition === 'left'
@@ -488,10 +510,10 @@ export class DockController {
             const maximumLength = mainPanelPosition === 'left'
                 ? this._monitor.x + this._monitor.width - panelEdge
                 : panelEdge - this._monitor.x;
-            geometry.width = Math.min(geometry.width, maximumLength - edgeGap * 2);
+            geometry.width = Math.min(geometry.width, floatingPanelLength(maximumLength, endGaps));
             geometry.x = mainPanelPosition === 'left'
-                ? panelEdge + edgeGap
-                : panelEdge - edgeGap - geometry.width;
+                ? panelEdge + startGap
+                : panelEdge - endGap - geometry.width;
         }
     }
 }

@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
 import {panelGeometry} from './panelGeometry.js';
+import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
 import {PanelFullscreenRevealController} from './panelFullscreenRevealController.js';
 import {EdgePressureBarrier, panelPressureBarrierEdge, pressureBarriersSupported} from './edgePressureBarrier.js';
 import {panelIsMinimumEdge, panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
@@ -141,6 +142,7 @@ export class PanelAutoHideController {
         );
         this._settings.connectObject(
             'changed::taskbar-floating-gap', () => this._syncPressureBarrier(),
+            `changed::${BAR_MARGIN_KEY}`, () => this._syncPressureBarrier(),
             this
         );
         Main.overview.connectObject(
@@ -951,7 +953,8 @@ export class PanelAutoHideController {
                 0,
                 this._geometryValue('getPanelLengthPercentage', null),
                 this._geometryValue('getPanelLengthOverride', null),
-                this._geometryValue('getPanelEdgeGap', 0)
+                this._geometryValue('getPanelEdgeGap', 0),
+                this._geometryValue('getPanelEndGaps', null)
             );
         }
         const vertical = panelIsVertical(this._settings);

@@ -42,6 +42,7 @@ import {
 } from './quickSettingsIndicatorsController.js';
 import {PrimaryPanelStateController} from './primaryPanelStateController.js';
 import {PrimaryPanelThemeController} from './primaryPanelThemeController.js';
+import {clearPanelSurfaceEffects} from './panelBackgroundStyle.js';
 import {
     PanelVerticalItemsController,
 } from './panelVerticalItemsController.js';
@@ -52,8 +53,10 @@ import {NotificationAreaController} from '../integration/notificationAreaControl
 import {TRAY_OVERFLOW_ROLE} from '../overflow/trayOverflowController.js';
 import {
     allocateAdaptivePanel,
+    allocateBarContent,
     allocateDynamicPanel,
     allocateExpandedSidePanel,
+    hasBarCrossPadding,
     fitPanelTaskbar,
 } from './panelLayout.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
@@ -173,6 +176,7 @@ export class PrimaryPanelController {
                 ),
             onTransparencyStateChanged: touched => {
                 this._nativeBlurController?.setTouched(touched);
+                this._buttonPaddingController.setTouched(touched);
                 this._themeController.applyTransparency();
             },
         });
@@ -325,7 +329,6 @@ export class PrimaryPanelController {
         this._hoverRepair.destroy();
         this._hoverRepair = null;
         this._notificationAreaController.destroy();
-        this._restoreNativeLayouts();
 
         this._menuPositioner.destroy();
         this._menuPositioner = null;
@@ -334,6 +337,8 @@ export class PrimaryPanelController {
 
         this._themeController.destroy();
         this._themeController = null;
+        clearPanelSurfaceEffects(Main.panel);
+        this._restoreNativeLayouts();
         this._nativeBlurController.destroy();
         this._nativeBlurController = null;
         this._stateController.destroy(restoringUnlockPanel);
@@ -673,6 +678,10 @@ export class PrimaryPanelController {
                     : !vertical;
                 if (skip) {
                     originalAllocate.call(this, box);
+                    for (const child of [this._leftBox, this._centerBox, this._rightBox]) {
+                        if (hasBarCrossPadding(child))
+                            allocateBarContent(child, child.get_allocation_box(), vertical);
+                    }
                     allocatePanelButtonHighlightLayers(this, box);
                     return;
                 }

@@ -7,6 +7,7 @@ import St from 'gi://St';
 
 import {
     allocateAdaptivePanel,
+    allocateBarContent,
     allocateDynamicPanel,
     allocateExpandedSidePanel,
 } from './panelLayout.js';
@@ -98,16 +99,16 @@ class ExtensionPanelActor extends St.Widget {
             childBox.x2 = width;
             childBox.y1 = 0;
             childBox.y2 = Math.min(Math.floor(sideHeight), leftHeight);
-            this.leftBox.allocate(childBox);
+            allocateBarContent(this.leftBox, childBox, true);
             childBox.y1 = Math.ceil(sideHeight);
             childBox.y2 = childBox.y1 + centerHeight;
-            this.centerBox.allocate(childBox);
+            allocateBarContent(this.centerBox, childBox, true);
             childBox.y1 = Math.max(
                 height - Math.min(Math.floor(sideHeight), rightHeight),
                 0
             );
             childBox.y2 = height;
-            this.rightBox.allocate(childBox);
+            allocateBarContent(this.rightBox, childBox, true);
             return;
         }
         const [, leftNaturalWidth] =
@@ -134,11 +135,11 @@ class ExtensionPanelActor extends St.Widget {
                 leftNaturalWidth
             );
         }
-        this.leftBox.allocate(childBox);
+        allocateBarContent(this.leftBox, childBox, false);
 
         childBox.x1 = Math.ceil(sideWidth);
         childBox.x2 = childBox.x1 + centerNaturalWidth;
-        this.centerBox.allocate(childBox);
+        allocateBarContent(this.centerBox, childBox, false);
 
         if (this.get_text_direction() === Clutter.TextDirection.RTL) {
             childBox.x1 = 0;
@@ -153,6 +154,6 @@ class ExtensionPanelActor extends St.Widget {
             );
             childBox.x2 = width;
         }
-        this.rightBox.allocate(childBox);
+        allocateBarContent(this.rightBox, childBox, false);
     }
 });

@@ -6,6 +6,58 @@ import Clutter from 'gi://Clutter';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 
 const PANEL_ITEM_GAP = 8;
+const barCrossPadding = new WeakMap();
+const clippedContent = new WeakSet();
+
+export function setBarCrossPadding(box, start, end) {
+    const previous = barCrossPadding.get(box);
+    if ((previous?.start ?? 0) === start && (previous?.end ?? 0) === end)
+        return;
+    if (start || end)
+        barCrossPadding.set(box, {start, end});
+    else {
+        barCrossPadding.delete(box);
+        if (clippedContent.delete(box))
+            box.remove_clip();
+    }
+    box.queue_relayout();
+}
+
+export function hasBarCrossPadding(box) {
+    return barCrossPadding.has(box);
+}
+
+export function allocateBarContent(actor, box, vertical) {
+    const padding = barCrossPadding.get(actor);
+    if (!padding) {
+        actor.allocate(box);
+        return;
+    }
+
+    const crossSize = vertical ? box.get_width() : box.get_height();
+    const length = vertical ? box.get_height() : box.get_width();
+    const start = Math.min(padding.start, crossSize);
+    const available = Math.max(0, crossSize - start - padding.end);
+    const [minimum] = vertical ? actor.get_preferred_width(length) : actor.get_preferred_height(length);
+    // Let St allocate at its normal minimum and clip to the padded area if
+    // a fixed-size item cannot fit in the reduced cross-axis space.
+    const extent = Math.max(available, minimum);
+    const childBox = new Clutter.ActorBox({x1: box.x1, x2: box.x2, y1: box.y1, y2: box.y2});
+    if (vertical) {
+        childBox.x1 += start;
+        childBox.x2 = childBox.x1 + extent;
+    } else {
+        childBox.y1 += start;
+        childBox.y2 = childBox.y1 + extent;
+    }
+    if (extent > available) {
+        actor.set_clip(0, 0, vertical ? available : length, vertical ? length : available);
+        clippedContent.add(actor);
+    } else if (clippedContent.delete(actor)) {
+        actor.remove_clip();
+    }
+    actor.allocate(childBox);
+}
 
 function panelGroupGap(box) {
     return box._simpleTaskbarGroupSpacing ?? PANEL_ITEM_GAP;
@@ -79,7 +131,7 @@ function allocatePanelBoxes(
             childBox.x1 = contentStart + start;
             childBox.x2 = childBox.x1 + extent;
         }
-        actor.allocate(childBox);
+        allocateBarContent(actor, childBox, vertical);
     };
     allocateChild(leftBox, rtl ? Math.max(length - leftNatural, 0) : 0,
         Math.min(leftNatural, length));
