@@ -17,9 +17,13 @@ import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
+import {paintWithFolderDepth, styleFolderSubIcon, TILT_X, TILT_Y, withStackDepth} from './taskbarAppFolderDepth.js';
+import {EXTRA_FOLDER_LAYOUTS} from './taskbarAppFolderLayouts.js';
 
 export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-style',
+    'app-folder-icon-depth',
+    'app-folder-icon-hover-motion',
     'app-folder-icon-padding',
     'app-folder-icon-cutout',
     'app-folder-icon-cutout-width',
@@ -55,6 +59,7 @@ const GAP_SPREAD_STEPS = 80;
 const GAP_SPREAD_STEP = 0.05;
 const GAP_VISIBLE_TOLERANCE = 0.01;
 const GAP_MINIMUM_SCALE = 0.5;
+const HOVER_DURATION = 200;
 
 function slot(app, x, y, size, rotationZ = 0) {
     return {app, x, y, size, rotationZ};
@@ -139,6 +144,7 @@ const STYLE_LAYOUTS = {
     },
     center: {
         overlaps: true,
+        spin: true,
         maxApps: 5,
         slots: count => [
             slot(4, 0.25, 0.56, 0.5),
@@ -161,6 +167,7 @@ const STYLE_LAYOUTS = {
         maxApps: 1,
         slots: () => [slot(0, 0, 0, 1)],
     },
+    ...EXTRA_FOLDER_LAYOUTS,
 };
 
 // A folder's own icon is an icon name of the theme or the path of an image.
@@ -607,6 +614,8 @@ export function appFolderIconAppearance(settings, light) {
             start: parseColor(start), end: parseColor(end), gradient: readGradient(settings, directionKey),
         } : null,
         style: settings.get_string('app-folder-icon-style'),
+        depth: settings.get_string('app-folder-icon-depth'),
+        hoverMotion: settings.get_string('app-folder-icon-hover-motion'),
         padding: settings.get_int('app-folder-icon-padding') / 100,
         cutout: settings.get_boolean('app-folder-icon-cutout'),
         cutoutWidth: settings.get_double('app-folder-icon-cutout-width'),
@@ -645,6 +654,11 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._slots = [];
         this._icons = [];
         this._badge = null;
+        this._bevel = null;
+        this._hoverButton = null;
+        this._showMotionIcons = false;
+        this._spinStep = 0;
+        this._spinTarget = null;
         this._cutoutLayer = null;
         this._cutoutSize = 0;
         this._cutoutZoom = 1;
@@ -660,8 +674,15 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._cutoutIdleId = 0;
         this._styleSize = 0;
         this._styleLaterId = 0;
-        this.connectObject('resource-scale-changed', () => this._queueCutout(), this);
+        this.connectObject(
+            'resource-scale-changed', () => this._queueCutout(),
+            'notify::mapped', () => this._syncHoverButton(),
+            this
+        );
         this.connect('destroy', () => {
+            this._hoverButton?.disconnectObject(this);
+            this._hoverButton = null;
+            this._spinTarget = null;
             St.TextureCache.get_default().disconnectObject(this);
             this._dropCutoutSurface();
             this._cutoutSources = [];
@@ -702,11 +723,15 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             return;
 
         this._apps = [...apps];
+        this._spinStep = 0;
         this._rebuild();
     }
 
     setAppearance(appearance) {
-        const layoutChanged = appearance.style !== this._appearance.style ||
+        const styleChanged = appearance.style !== this._appearance.style;
+        const motionChanged = appearance.hoverMotion !== this._appearance.hoverMotion;
+        const layoutChanged = styleChanged || motionChanged ||
+            appearance.depth !== this._appearance.depth ||
             appearance.customIcon !== this._appearance.customIcon ||
             appearance.padding !== this._appearance.padding ||
             appearance.cutout !== this._appearance.cutout ||
@@ -715,6 +740,8 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const marksChanged = appearance.inactiveStyle !== this._appearance.inactiveStyle ||
             appearance.inactiveOpacity !== this._appearance.inactiveOpacity;
         this._appearance = appearance;
+        if (styleChanged || motionChanged)
+            this._spinStep = 0;
         this._syncStyle();
         if (layoutChanged)
             this._rebuild();
@@ -722,6 +749,8 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this._applyMarks();
         else if (outlineChanged)
             this._queueCutout();
+        if (motionChanged)
+            this._syncHoverButton();
     }
 
     setInactiveApps(apps) {
@@ -755,10 +784,14 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     _applyMarks() {
         if (this._cutoutLayer) {
             this._queueCutout();
-            if (this._cutoutSurface)
+            if (this._cutoutSurface && !this._showMotionIcons)
                 return;
         }
 
+        this._applyActorMarks();
+    }
+
+    _applyActorMarks() {
         for (let index = 0; index < this._icons.length; index++) {
             const icon = this._icons[index];
             const mark = this._slotMark(index);
@@ -789,6 +822,9 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const offsetY = (height - size) / 2;
         this._queueStyleSize(Math.round(size));
         this._syncLayoutSize(Math.round(size));
+        this._bevel?.allocate(new Clutter.ActorBox({
+            x1: offsetX, y1: offsetY, x2: offsetX + size, y2: offsetY + size,
+        }));
         const pixelScale = this.get_resource_scale();
         for (let index = 0; index < this._icons.length; index++) {
             const iconSlot = this._slots[index];
@@ -797,7 +833,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             const y = offsetY + iconSlot.y * size;
             const extent = Math.max(1, iconSlot.size * size);
             // Rounding a tilted icon's allocation can push its corners past the tile.
-            const snap = iconSlot.rotationZ
+            const snap = iconSlot.rotationZ || this._appearance.depth === 'tilt'
                 ? value => value
                 : value => Math.round(value * pixelScale) / pixelScale;
             icon.allocate(new Clutter.ActorBox({
@@ -806,6 +842,11 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 x2: snap(x + extent),
                 y2: snap(y + extent),
             }));
+            if (iconSlot.clip) {
+                const width = snap(x + extent) - snap(x);
+                const height = snap(y + extent) - snap(y);
+                icon.set_clip(width * iconSlot.clip.start, 0, width * iconSlot.clip.width, height);
+            }
         }
 
         if (this._cutoutLayer && size > 0) {
@@ -813,13 +854,15 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             // allocated at that resolution and scaled back down so the zoomed icons stay sharp.
             const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
             const zoom = Math.max(1, this._iconSize * themeScale / size);
-            this._cutoutLayer.set_pivot_point(0, 0);
+            const tilt = this._appearance.depth === 'tilt';
+            const inset = tilt ? size * (zoom - 1) / 2 : 0;
+            this._cutoutLayer.set_pivot_point(tilt ? 0.5 : 0, tilt ? 0.5 : 0);
             this._cutoutLayer.set_scale(1 / zoom, 1 / zoom);
             this._cutoutLayer.allocate(new Clutter.ActorBox({
-                x1: offsetX,
-                y1: offsetY,
-                x2: offsetX + size * zoom,
-                y2: offsetY + size * zoom,
+                x1: offsetX - inset,
+                y1: offsetY - inset,
+                x2: offsetX + size * zoom - inset,
+                y2: offsetY + size * zoom - inset,
             }));
             this._cutoutOrigin = {x1: offsetX, y1: offsetY};
             if (size !== this._cutoutSize || zoom !== this._cutoutZoom) {
@@ -878,9 +921,12 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
     }
 
     _rebuild() {
+        this._spinTarget = null;
+        this._showMotionIcons = false;
         this.destroy_all_children();
         this._icons = [];
         this._badge = null;
+        this._bevel = null;
         this._cutoutLayer = null;
         this._cutoutSize = 0;
         this._cutoutZoom = 1;
@@ -890,12 +936,17 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const layout = this._layout();
         const customGicon = this._customGicon();
         const count = customGicon ? 1 : Math.min(this._apps.length, layout.maxApps);
-        const masks = customGicon
-            ? [FULL_MASK]
+        const masks = customGicon || this._appearance.style === 'split'
+            ? Array(count).fill(FULL_MASK)
             : this._apps.slice(0, count).map(app => this._appMask(app));
         this._slotMasks = masks;
         this._layoutSize = this._tileSize || this._iconSize;
         this._slots = this._computeSlots(layout, count, masks);
+        if (this._appearance.depth === 'bevel') {
+            this._bevel = new St.Widget();
+            this.add_child(this._bevel);
+            this._syncBevelStyle();
+        }
         for (const iconSlot of this._slots) {
             const icon = customGicon
                 ? new St.Icon({gicon: customGicon, icon_size: this._slotIconSize(iconSlot)})
@@ -906,6 +957,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 icon.set_pivot_point(0.5, 0.5);
                 icon.rotation_angle_z = iconSlot.rotationZ;
             }
+            styleFolderSubIcon(icon, iconSlot, this._appearance.depth);
             this.add_child(icon);
             this._icons.push(icon);
         }
@@ -918,6 +970,10 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
 
         if (this._appearance.cutout && layout.overlaps && count > 1) {
             this._cutoutLayer = new St.DrawingArea();
+            if (this._appearance.depth === 'tilt') {
+                this._cutoutLayer.rotation_angle_x = TILT_X;
+                this._cutoutLayer.rotation_angle_y = TILT_Y;
+            }
             this._cutoutLayer.connect('repaint', area => this._paintCutout(area));
             this.add_child(this._cutoutLayer);
         }
@@ -933,6 +989,9 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this.add_child(this._badge);
         }
         this._applyMarks();
+        if (this._appearance.hoverMotion === 'spread' && this._hoverButton?.hover &&
+            layout.overlaps && count > 1)
+            this._spreadSlots(true);
         this.queue_relayout();
     }
 
@@ -942,8 +1001,15 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         if (count < 1)
             return [];
 
-        const base = layout.slots(count, masks);
-        const extent = 1 - 2 * this._appearance.padding;
+        const {depth, padding} = this._appearance;
+        // Moving the priority through the slots leaves the stored folder order intact.
+        const primary = this._spinStep % count;
+        let base = layout.slots(count, masks);
+        if (primary)
+            base = base.map(item => ({...item, app: (item.app + primary) % count}));
+        if (depth === 'depth-stack')
+            base = withStackDepth(base, primary);
+        const extent = (1 - 2 * padding) * (depth === 'tilt' ? 0.90 : 1);
         this._gapFraction = 0;
         if (!this._appearance.cutout || !layout.overlaps || count < 2)
             return fitSlots(base, masks, extent);
@@ -969,6 +1035,127 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         mask = pixbuf ? pixbufMask(pixbuf) : FULL_MASK;
         this._masks.set(app, mask);
         return mask;
+    }
+
+    _syncHoverButton() {
+        let button = null;
+        if (this.mapped && this._appearance.hoverMotion !== 'none') {
+            button = this.get_parent();
+            while (button && !(button instanceof St.Button))
+                button = button.get_parent();
+        }
+        if (button === this._hoverButton)
+            return;
+
+        this._hoverButton?.disconnectObject(this);
+        this._hoverButton = button;
+        button?.connectObject('notify::hover', () => this._folderHoverChanged(), this);
+        this._folderHoverChanged();
+    }
+
+    _folderHoverChanged() {
+        const hovered = this._hoverButton?.hover ?? false;
+        const {hoverMotion} = this._appearance;
+        if (hoverMotion === 'spread' && this._layout().overlaps && this._slots.length > 1)
+            this._spreadSlots(hovered);
+        if (hoverMotion === 'spin' && this._layout().spin && this._slots.length > 1) {
+            if (hovered)
+                this._spinSlots();
+            else
+                this._finishSpin();
+        }
+    }
+
+    _showMovingSlots() {
+        this._showMotionIcons = true;
+        this._cutoutLayer?.hide();
+        this._applyActorMarks();
+    }
+
+    _restoreCutout() {
+        this._showMotionIcons = false;
+        this._cutoutLayer?.show();
+        if (this._cutoutSurface) {
+            for (const icon of this._icons)
+                icon.opacity = 0;
+        }
+    }
+
+    _spreadSlots(open) {
+        if (!open && !this._showMotionIcons)
+            return;
+
+        this._showMovingSlots();
+        const count = this._slots.length;
+        const columns = count === 5 ? 3 : 2;
+        const step = 0.88 / columns;
+        const extent = step * 0.90;
+        const openSlots = this._slots.map((item, index) => {
+            const row = Math.floor(index / columns);
+            const inRow = Math.min(columns, count - row * columns);
+            const x = 0.5 + (index % columns - (inRow - 1) / 2) * step - extent / 2;
+            const y = 0.5 + (row - (Math.ceil(count / columns) - 1) / 2) * step - extent / 2;
+            return {...item, x, y, size: extent, rotationZ: 0};
+        });
+        this._moveSlots(open ? openSlots : this._slots, open ? 3 : 0, () => {
+            if (!open)
+                this._restoreCutout();
+        });
+    }
+
+    _spinSlots() {
+        const count = this._slots.length;
+        const primary = this._spinStep % count;
+        this._spinTarget = (primary + 1) % count;
+        this._showMovingSlots();
+        const targets = this._slots.map(item => this._slots.find(next =>
+            next.app === (item.app + count - 1) % count));
+        const halfway = this._slots.map((from, index) => {
+            const to = targets[index];
+            // Opposite directions take different paths around the middle, so
+            // the front icon does not cover the whole turn in the carousel.
+            const rightward = to.x + to.size / 2 > from.x + from.size / 2;
+            const arc = rightward ? -0.09 : 0.09;
+            return {
+                x: (from.x + to.x) / 2,
+                y: (from.y + to.y) / 2 + arc,
+                size: (from.size + to.size) / 2,
+                rotationZ: (from.rotationZ + to.rotationZ) / 2,
+            };
+        });
+        this._moveSlots(halfway, 2, () => {
+            this._moveSlots(targets, 0, () => this._finishSpin(), HOVER_DURATION / 2);
+        }, HOVER_DURATION / 2);
+    }
+
+    _finishSpin() {
+        if (this._spinTarget === null)
+            return;
+
+        this._spinStep = this._spinTarget;
+        this._rebuild();
+    }
+
+    _moveSlots(targets, lift, onComplete, duration = HOVER_DURATION) {
+        const size = this._tileSize;
+        for (const [index, icon] of this._icons.entries()) {
+            const from = this._slots[index];
+            const to = targets[index];
+            const scale = to.size / from.size;
+            icon.remove_all_transitions();
+            icon.set_pivot_point(0.5, 0.5);
+            icon.ease({
+                translation_x: (to.x - from.x + (to.size - from.size) / 2) * size,
+                translation_y: (to.y - from.y + (to.size - from.size) / 2) * size,
+                translation_z: lift,
+                scale_x: scale,
+                scale_y: scale,
+                rotation_angle_z: to.rotationZ,
+                duration,
+                mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                onComplete: index === targets.length - 1 ? onComplete : undefined,
+            });
+        }
     }
 
     _queueCutout() {
@@ -1058,7 +1245,8 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             const ratio = extent / Math.max(width, height);
             const centerX = ((box.x1 + box.x2) / 2 - tileX) * scale;
             const centerY = ((box.y1 + box.y2) / 2 - tileY) * scale;
-            const angle = this._slots[index].rotationZ * Math.PI / 180;
+            const iconSlot = this._slots[index];
+            const angle = iconSlot.rotationZ * Math.PI / 180;
 
             if (index > 0) {
                 // The surface holds every icon behind this one, so the gap is cut into all of them.
@@ -1071,24 +1259,34 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
                 }
             }
 
-            context.save();
-            context.translate(centerX, centerY);
-            context.rotate(angle);
-            context.scale(ratio, ratio);
-            Gdk.cairo_set_source_pixbuf(context, pixbuf, -width / 2, -height / 2);
-            if (mark === 'transparency')
-                context.paintWithAlpha(this._appearance.inactiveOpacity);
+            const paint = (x, y, opacity) => {
+                context.save();
+                context.translate(centerX + x, centerY + y);
+                context.rotate(angle);
+                context.scale(ratio, ratio);
+                Gdk.cairo_set_source_pixbuf(context, pixbuf, -width / 2, -height / 2);
+                if (opacity < 1)
+                    context.paintWithAlpha(opacity);
+                else
+                    context.paint();
+                context.restore();
+            };
+            const shadow = this._appearance.depth === 'floating-shadows';
+            const opacity = this._markOpacity(mark);
+            if (shadow || iconSlot.blur || iconSlot.brightness < 1)
+                paintWithFolderDepth(context, paint, iconSlot, shadow, scale, opacity);
             else
-                context.paint();
-            context.restore();
+                paint(0, 0, opacity);
         }
         context.$dispose();
 
         this._dropCutoutSurface();
         this._cutoutSurface = surface;
         this._cutoutLayer.queue_repaint();
-        for (const icon of this._icons)
-            icon.opacity = 0;
+        if (!this._showMotionIcons) {
+            for (const icon of this._icons)
+                icon.opacity = 0;
+        }
     }
 
     // The label is rendered near its final size and only scaled down, so the
@@ -1123,6 +1321,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
 
     _syncStyle() {
         const {backgroundStyle, border, borderWidth, gradient} = this._appearance;
+        this.clip_to_allocation = this._appearance.depth === 'tilt';
         const fill = syncSurfaceGradient(this, gradient)
             ? 'background-color: transparent; background-gradient-direction: none;' : backgroundStyle;
         const size = this._styleSize || this._iconSize;
@@ -1130,6 +1329,21 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             `border-radius: ${Math.round(size * RADIUS_RATIO)}px;` +
             ` ${fill}` +
             ` border: ${borderWidth}px solid ${border};`
+        );
+        this._syncBevelStyle();
+    }
+
+    _syncBevelStyle() {
+        if (!this._bevel)
+            return;
+
+        const radius = Math.round((this._styleSize || this._iconSize) * RADIUS_RATIO);
+        this._bevel.set_style(
+            `border-radius: ${radius}px; border: 1px solid rgba(255,255,255,0.12);` +
+            ' border-top-color: rgba(255,255,255,0.65); border-bottom-color: rgba(0,0,0,0.78);' +
+            ' background-gradient-direction: vertical;' +
+            ' background-gradient-start: rgba(180,190,205,0.43);' +
+            ' background-gradient-end: rgba(35,42,55,0.38);'
         );
     }
 });

@@ -11,6 +11,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {POPUP_SPACING_KEYS, popupLength} from '../shared/popupSpacing.js';
 import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
+import {EXTRA_FOLDER_LAYOUTS} from '../taskbar/taskbarAppFolderLayouts.js';
 import {fillRoundedRectangle, roundedRectangle, setColor} from './choiceCards.js';
 import {previewBarThickness, previewIconSize, previewStripCornerRadius} from './barAppearancePreview.js';
 import {addFeaturePreview, drawPreviewFolder, drawPreviewPointer, PREVIEW_SELECTED} from './featurePreview.js';
@@ -105,7 +106,7 @@ const STYLE_LAYOUTS = {
     custom: {maxApps: 1, slots: () => [slot(0, 0, 0, 1)]},
 };
 
-function slotCorners({x, y, size, rotation}) {
+function slotCorners({x, y, size, rotation = 0}) {
     const angle = rotation * Math.PI / 180;
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
     const [centerX, centerY] = [x + size / 2, y + size / 2];
@@ -131,15 +132,27 @@ function fitSlots(slots, extent) {
     }));
 }
 
-function paintIconPattern(cr, image, {x, y, size, rotation = 0}) {
+function paintIconPattern(cr, image, {x, y, size, rotation = 0, clip, brightness = 1}) {
+    cr.save();
     cr.pushGroup();
     if (rotation) {
         cr.translate(x + size / 2, y + size / 2);
         cr.rotate(rotation * Math.PI / 180);
         cr.translate(-(x + size / 2), -(y + size / 2));
     }
+    if (clip) {
+        cr.rectangle(x + clip.start * size, y, clip.width * size, size);
+        cr.clip();
+    }
     paintPreviewIcon(cr, image, {x, y, size});
-    return cr.popGroup();
+    if (brightness < 1) {
+        cr.setOperator(Cairo.Operator.ATOP);
+        cr.setSourceRGBA(0, 0, 0, 1 - brightness);
+        cr.paint();
+    }
+    const pattern = cr.popGroup();
+    cr.restore();
+    return pattern;
 }
 
 function paintInactive(cr, pattern, style, opacity) {
@@ -176,7 +189,7 @@ function drawBadge(cr, text, tile) {
 
 function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
     const style = settings.get_string('app-folder-icon-style');
-    const layout = STYLE_LAYOUTS[style] ?? STYLE_LAYOUTS.grid;
+    const layout = STYLE_LAYOUTS[style] ?? EXTRA_FOLDER_LAYOUTS[style] ?? STYLE_LAYOUTS.grid;
     if (style === 'custom') {
         const inset = tile.size * 0.1;
         drawPreviewFolder(cr, tile.x + inset, tile.y + inset * 1.2, tile.size - 2 * inset, accent);
@@ -200,7 +213,8 @@ function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
         const member = shown[item.app];
         const size = item.size * tile.size;
         const pattern = paintIconPattern(cr, lookupIcon(member.app, size), {
-            x: tile.x + item.x * tile.size, y: tile.y + item.y * tile.size, size, rotation: item.rotation,
+            x: tile.x + item.x * tile.size, y: tile.y + item.y * tile.size, size,
+            rotation: item.rotation, clip: item.clip, brightness: item.brightness,
         });
         if (cutout && index > 0) {
             // Cut a transparent outline around the icon out of the icons behind it.

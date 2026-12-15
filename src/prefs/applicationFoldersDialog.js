@@ -87,6 +87,22 @@ function iconStyleChoices() {
         {value: 'lead', label: _('First Icon with Counter')},
         {value: 'first', label: _('First Icon')},
         {value: 'custom', label: _('Custom Icon')},
+        {value: 'row', label: _('Row')},
+        {value: 'column', label: _('Column')},
+        {value: 'triangle', label: _('Triangle')},
+        {value: 'inverted-triangle', label: _('Inverted Triangle')},
+        {value: 'main-strip', label: _('Main and Strip')},
+        {value: 'main-column', label: _('Main and Column')},
+        {value: 'corner-peek', label: _('Corner Peek')},
+        {value: 'diamond', label: _('Diamond')},
+        {value: 'five', label: _('Five')},
+        {value: 'carousel', label: _('Carousel')},
+        {value: 'smile', label: _('Smile')},
+        {value: 'crown', label: _('Crown')},
+        {value: 'pair-row', label: _('Pair Row')},
+        {value: 'pair-column', label: _('Pair Column')},
+        {value: 'split', label: _('Split')},
+        {value: 'mosaic', label: _('Mosaic')},
     ];
 }
 

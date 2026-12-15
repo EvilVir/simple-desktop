@@ -1778,9 +1778,45 @@
         <choice value="lead"/>
         <choice value="first"/>
         <choice value="custom"/>
+        <choice value="row"/>
+        <choice value="column"/>
+        <choice value="triangle"/>
+        <choice value="inverted-triangle"/>
+        <choice value="main-strip"/>
+        <choice value="main-column"/>
+        <choice value="corner-peek"/>
+        <choice value="diamond"/>
+        <choice value="five"/>
+        <choice value="carousel"/>
+        <choice value="smile"/>
+        <choice value="crown"/>
+        <choice value="pair-row"/>
+        <choice value="pair-column"/>
+        <choice value="split"/>
+        <choice value="mosaic"/>
       </choices>
       <default>'grid'</default>
       <summary>Style of the application folder icon</summary>
+    </key>
+    <key name="app-folder-icon-depth" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="tilt"/>
+        <choice value="depth-stack"/>
+        <choice value="floating-shadows"/>
+        <choice value="bevel"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Three-dimensional appearance of application folder icons</summary>
+    </key>
+    <key name="app-folder-icon-hover-motion" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="spread"/>
+        <choice value="spin"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Movement of application folder icons on pointer hover</summary>
     </key>
     <key name="app-folder-icon-padding" type="i">
       <range min="0" max="30"/>

@@ -15,6 +15,22 @@ export const APP_FOLDER_ICON_STYLES = Object.freeze([
     'lead',
     'first',
     'custom',
+    'row',
+    'column',
+    'triangle',
+    'inverted-triangle',
+    'main-strip',
+    'main-column',
+    'corner-peek',
+    'diamond',
+    'five',
+    'carousel',
+    'smile',
+    'crown',
+    'pair-row',
+    'pair-column',
+    'split',
+    'mosaic',
 ]);
 
 // An unknown style, such as one written by another version, is ignored by
@@ -37,7 +53,8 @@ export function knownFolderLayout(layout) {
 
 // Mirrors the layouts of taskbarAppFolderIcon.js whose icons overlap.
 export function appFolderStyleOverlaps(style) {
-    return ['stack', 'fan', 'fan-pair', 'duo', 'center'].includes(style);
+    return ['stack', 'fan', 'fan-pair', 'duo', 'center',
+        'row', 'column', 'corner-peek', 'diamond', 'five', 'carousel', 'smile', 'crown'].includes(style);
 }
 
 export function decodePinnedFolder(value) {
