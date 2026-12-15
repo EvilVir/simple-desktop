@@ -6,6 +6,7 @@
 
 import {MAX_PANEL_HEIGHT, MIN_PANEL_HEIGHT} from '../panelSizing.js';
 import {sliderOption} from './sliderOption.js';
+import {dockThicknessRange, fitDockThickness, fitThickness, thicknessRange} from './sizeRules.js';
 
 const N_ = text => text;
 
@@ -34,8 +35,10 @@ export const PAGES = {
                 sliderOption({key: 'panel-height', followKey: 'panel-height-follow-icon-size',
                     title: N_('Thickness'), followTitle: N_('Match Thickness to Icon Size'),
                     kind: 'thickness', lower: MIN_PANEL_HEIGHT, upper: MAX_PANEL_HEIGHT, curve: 2,
+                    range: thicknessRange, fit: fitThickness,
                     // The dock has a thickness only while it spans the screen.
                     dock: {key: 'dock-panel-height', followKey: 'dock-panel-height-follow-icon-size',
+                        range: dockThicknessRange, fit: fitDockThickness,
                         visible: value => value('dock-panel-mode')}}),
             ]},
         ]},

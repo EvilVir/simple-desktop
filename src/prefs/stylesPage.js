@@ -53,7 +53,7 @@ import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js'
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_MARGIN} from '../shared/styleMargin.js';
-import {partOptionPages} from '../shared/styleOptions.js';
+import {optionStyleId, partOptionPages} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
 import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, MAX_SHADOW_SPREAD, normalizeEffect} from '../shared/styleEffects.js';
@@ -304,7 +304,7 @@ const draws = (fields, ...names) => names.some(name => fields.has(name));
 // Only the fields the places of the state draw with are shown. Returns the
 // groups and a flush of the pending save.
 function addStyleSections(page, {connectSettings, style, original, fields, onChanged, inherited, sections = null,
-    optionPage = null, bar, onBar, storedSettings}) {
+    optionPage = null, bar, onBar, storedSettings, setValue, ownsKey, writeOption}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -322,7 +322,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
     const groups = [];
     if (optionPage) {
         groups.push(...addOptionPage(page, optionPage,
-            {style, bar, onBar, connectSettings, queueSave, revert, storedSettings}));
+            {style, bar, onBar, connectSettings, queueSave, revert, storedSettings, setValue, ownsKey, writeOption}));
         return {groups, flush};
     }
     const want = section => !sections || sections.includes(section);
@@ -908,10 +908,29 @@ class GroupPage {
         const id = groupStyleId(this._group.id, this._part.id, state);
         const stored = librarySet(readLibrary(this._settings), this._setRef)?.styles[id];
         const style = normalizeStyle(stored ?? newStyle(''));
+        const storedSettings = this._settings.storedValue
+            ? {get_value: key => this._settings.storedValue(key)} : this._settings;
+        // The options of the other styles of the set, which the size rules
+        // read and change.
+        const ownsKey = key => optionStyleId(key) === id;
+        const setValue = key => {
+            const owner = optionStyleId(key);
+            const options = owner === id ? style.options
+                : owner ? librarySet(readLibrary(this._settings), this._setRef)?.styles[owner]?.options : null;
+            return options?.[key] ?? storedSettings.get_value(key).deepUnpack();
+        };
+        const writeOption = (key, value) => writeSet(this._settings, this._setRef, set => {
+            const owner = optionStyleId(key);
+            const other = normalizeStyle(set.styles[owner] ?? newStyle(''));
+            other.options[key] = value;
+            set.styles[owner] = other;
+        });
         return addStyleSections(page, {
             inherited: this._inherited(id),
-            storedSettings: this._settings.storedValue
-                ? {get_value: key => this._settings.storedValue(key)} : this._settings,
+            storedSettings,
+            setValue,
+            ownsKey,
+            writeOption,
             connectSettings: this._connectSettings,
             style,
             original: originalStyle(this._setRef, id) ?? newStyle(''),

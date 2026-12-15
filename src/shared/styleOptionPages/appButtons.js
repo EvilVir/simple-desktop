@@ -9,6 +9,7 @@ import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
 import {sliderOption} from './sliderOption.js';
+import {fitIconSize, iconSizeRange, minimumIconSizeRange, minimumIconSizeShown} from './sizeRules.js';
 
 const N_ = text => text;
 
@@ -52,19 +53,24 @@ export const PAGES = {
         {id: 'icons', title: N_('Icons'), groups: [
             {title: N_('Icons'), options: [
                 {key: 'icon-size', title: N_('Icon Size'), kind: 'int', lower: MIN_ICON_SIZE,
-                    upper: MAX_ICON_SIZE, unit: 'px'},
+                    upper: MAX_ICON_SIZE, unit: 'px', range: iconSizeRange, fit: fitIconSize},
                 {key: 'app-alignment', title: N_('Icon Alignment'), kind: 'choice',
                     choices: [['left', N_('Left')], ['center', N_('Center')]]},
                 {key: 'dock-min-icon-size', title: N_('Minimum Icon Size'),
                     subtitle: N_('Smallest application icon size used when space is limited'),
-                    kind: 'int', lower: MIN_ICON_SIZE, upper: MAX_ICON_SIZE, unit: 'px'},
+                    kind: 'int', lower: MIN_ICON_SIZE, upper: MAX_ICON_SIZE, unit: 'px',
+                    range: minimumIconSizeRange, clamp: true, visible: minimumIconSizeShown},
             ]},
         ]},
         {id: 'spacing', title: N_('Spacing'), bars: true, groups: [
             {title: N_('Spacing'), options: [
                 {key: 'icon-spacing', title: N_('Icon Spacing'), kind: 'int', lower: 0, upper: 16, unit: 'px'},
+                // The gap counts on the dynamic taskbar and on the dock that
+                // does not span the screen.
                 {key: 'taskbar-highlight-edge-gap', title: N_('Highlight Edge Gap'), kind: 'int', lower: 0,
-                    upper: 16, unit: 'px', dock: {key: 'dock-highlight-edge-gap'}},
+                    upper: 16, unit: 'px',
+                    visible: value => value('taskbar-dynamic') && !value('default-gnome-panel'),
+                    dock: {key: 'dock-highlight-edge-gap', visible: value => !value('dock-panel-mode')}},
             ]},
         ]},
         {id: 'highlight', title: N_('Highlight'), groups: [
@@ -261,7 +267,8 @@ export const PAGES = {
                         // 49 is the size on the taskbar.
                         {key: 'notification-badge-folder-size', title: N_('Size in the folder popup'),
                             subtitle: N_('Off uses the badge size of the taskbar'),
-                            kind: 'auto-int', auto: 49, lower: 50, upper: 200, unit: '%'},
+                            kind: 'auto-int', auto: 49, lower: 50, upper: 200, step: 5, unit: '%',
+                            initialKey: 'notification-badge-size'},
                     ]},
             ]},
         ]},

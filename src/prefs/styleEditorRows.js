@@ -38,8 +38,8 @@ export function colorButton(title, value, onChanged) {
     return button;
 }
 
-export function sliderRow(title, value, onChanged, connectSettings, {lower = 0, upper = 100, unit = '%'} = {}) {
-    const row = createSliderRow({title, subtitle: '', lower, upper, step: 1, unit}, connectSettings);
+export function sliderRow(title, value, onChanged, connectSettings, {lower = 0, upper = 100, unit = '%', step = 1} = {}) {
+    const row = createSliderRow({title, subtitle: '', lower, upper, step, unit}, connectSettings);
     row.set_value(value);
     row.get_adjustment().connect('value-changed', () => onChanged(Math.round(row.get_value())));
     return row;

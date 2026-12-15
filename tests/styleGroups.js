@@ -198,6 +198,62 @@ await wait(100);
 navigation.pop();
 await wait(100);
 
+// The size options keep the ranges and fits of the rows they replace.
+const {MIN_ICON_SIZE, panelHeightForIconSize, standardMinimumPanelHeight} =
+    await import('../src/shared/panelSizing.js');
+for (const [key, value] of [['taskbar-dynamic', false], ['default-gnome-panel', false],
+    ['windows-xp-theme-enabled', false]])
+    settings.set_boolean(key, value);
+const slider = (title, root = navigation.visible_page) =>
+    find(root, widget => widget.title === title && 'get_adjustment' in widget);
+const setStyles = () => library().builtinSets.midnight?.styles ?? {};
+activate('Taskbar and dock');
+await wait(100);
+activate('Size');
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.SwitchRow &&
+    widget.title === 'Match Thickness to Icon Size').active = false;
+await wait(100);
+const thickness = slider('Thickness');
+if (thickness.get_adjustment().get_lower() !== standardMinimumPanelHeight(settings))
+    throw new Error(`The thickness starts at ${thickness.get_adjustment().get_lower()}`);
+thickness.set_value(standardMinimumPanelHeight(settings));
+await wait(400);
+const thinIcon = setStyles()['appButtons-buttons-normal']?.options['icon-size'];
+if (thinIcon !== MIN_ICON_SIZE)
+    throw new Error(`The thinnest bar left icons of ${thinIcon} px`);
+navigation.pop();
+await wait(100);
+navigation.pop();
+await wait(100);
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+activate('Icons');
+await wait(100);
+slider('Icon Size').set_value(48);
+await wait(400);
+const grownBar = setStyles()['taskbar-bar-normal']?.options['panel-height'];
+if (grownBar < panelHeightForIconSize(settings, 48))
+    throw new Error(`Icons of 48 px left the bar at ${grownBar} px`);
+const minimumIcon = slider('Minimum Icon Size');
+minimumIcon.set_value(40);
+await wait(100);
+slider('Icon Size').set_value(32);
+await wait(400);
+if (minimumIcon.get_adjustment().get_upper() !== 32 ||
+    setStyles()['appButtons-buttons-normal']?.options['dock-min-icon-size'] !== 32)
+    throw new Error('The minimum icon size stayed above the icon size');
+navigation.pop();
+await wait(100);
+activate('Spacing');
+await wait(100);
+if (slider('Highlight Edge Gap')?.visible !== false)
+    throw new Error('Highlight Edge Gap shows without the dynamic taskbar');
+navigation.pop();
+await wait(100);
+navigation.pop();
+await wait(100);
+
 // Each group page opens with a preview of the group. A click on an element
 // picks its part and state below, and every scene paints with the set and
 // with a loud style on every state.

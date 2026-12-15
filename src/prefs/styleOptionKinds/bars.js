@@ -53,7 +53,7 @@ function slider(option, title, value, onChanged, connectSettings) {
 export const OPTION_ROW_KINDS = {
     slider(option, {title, shown, write, connectSettings}) {
         const {row, set} = slider(option, title, shown(), write, connectSettings);
-        return {row, show: set};
+        return {row, show: set, adjustment: row.get_adjustment()};
     },
 
     // The thickness of a bar, not used while it matches the icon size
@@ -80,6 +80,7 @@ export const OPTION_ROW_KINDS = {
                 thickness.set(value);
                 follow.active = shownOf(option.followKey);
             },
+            adjustment: thickness.row.get_adjustment(),
         };
     },
 

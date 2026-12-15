@@ -21,7 +21,8 @@ const N_ = text => text;
 const THEME_CHOICES = [['system', N_('System')], ['light', N_('Light')], ['dark', N_('Dark')]];
 
 // Rows of kinds of their own: kind => builder(option, context) returning
-// {row, show}, where show(value) puts a value of the key back on the row.
+// {row, show, adjustment?}, where show(value) puts a value of the key back
+// on the row and adjustment is the slider an option range narrows.
 // The context has title, shown(), shownOf(key), write(value),
 // writeAll({key: value}) and connectSettings.
 const CUSTOM_KINDS = {...BAR_KINDS, ...POPUP_KINDS};
@@ -47,9 +48,11 @@ export function optionRow(style, option, context) {
             style.options[name] = values[name] ?? shownOf(name);
         row.subtitle = subtitle();
         queueSave();
+        option.fit?.(context.view?.(context.bar), Object.keys(values));
     };
     const write = value => writeAll({[key]: value});
     let show;
+    let adjustment = null;
     let children = [];
     switch (kind) {
     case 'bool': {
@@ -74,7 +77,7 @@ export function optionRow(style, option, context) {
     case 'switch-int': {
         row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: shownOf(enabledKey)});
         const slider = sliderRow(title, shown(), write, connectSettings,
-            {lower: option.lower, upper: option.upper, unit: option.unit});
+            {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
         row.add_row(slider);
         row.connect('notify::enable-expansion', () => writeAll({[enabledKey]: row.enable_expansion}));
         show = () => {
@@ -98,8 +101,9 @@ export function optionRow(style, option, context) {
     }
     case 'int': {
         row = sliderRow(title, shown(), write, connectSettings,
-            {lower: option.lower, upper: option.upper, unit: option.unit});
+            {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
         show = value => row.set_value(value);
+        adjustment = row.get_adjustment();
         break;
     }
     case 'color':
@@ -123,9 +127,18 @@ export function optionRow(style, option, context) {
                 row.enable_expansion = value !== automatic;
             };
         } else {
-            const slider = sliderRow(title, shown() === automatic ? option.lower : shown(), write,
-                connectSettings, {lower: option.lower, upper: option.upper, unit: option.unit});
-            custom = () => Math.round(slider.get_value());
+            // A custom value starts from initialKey, as the row it replaces did.
+            const initial = () => option.initialKey ? shownOf(option.initialKey) : option.lower;
+            const slider = sliderRow(title, shown() === automatic ? initial() : shown(), write,
+                connectSettings, {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
+            custom = () => {
+                if (shown() === automatic) {
+                    syncing = true;
+                    slider.set_value(initial());
+                    syncing = false;
+                }
+                return Math.round(slider.get_value());
+            };
             row.add_row(slider);
             show = value => {
                 if (value !== automatic)
@@ -141,11 +154,37 @@ export function optionRow(style, option, context) {
         const build = CUSTOM_KINDS[kind];
         if (!build)
             throw new Error(`Unknown option kind ${kind}`);
-        ({row, show} = build(option, {title, shown, shownOf, write, writeAll, connectSettings}));
+        ({row, show, adjustment = null} = build(option, {title, shown, shownOf, write, writeAll, connectSettings}));
     }
     }
     row.subtitle = subtitle();
     context.track?.(row, option.visible);
+    // Shows the value again after another option changed it.
+    const resync = () => {
+        syncing = true;
+        show(shown());
+        syncing = false;
+        row.subtitle = subtitle();
+    };
+    for (const name of keys)
+        context.onWritten?.(name, resync);
+    // range(settings view) narrows the slider by other values; with clamp a
+    // value left outside is written back inside.
+    if (option.range && adjustment) {
+        context.onRefresh?.(() => {
+            const {lower = option.lower, upper = option.upper} = option.range(context.view(context.bar));
+            syncing = true;
+            adjustment.set_lower(lower);
+            adjustment.set_upper(Math.max(lower, upper));
+            syncing = false;
+            const value = shown();
+            const inside = Math.min(Math.max(value, lower), Math.max(lower, upper));
+            if (option.clamp && inside !== value)
+                write(inside);
+            else if (Math.round(adjustment.get_value()) !== inside)
+                resync();
+        });
+    }
     revert(row, before => keys.some(name => style.options[name] !== before.options?.[name]), before => {
         for (const name of keys) {
             if (before.options && name in before.options)
@@ -162,28 +201,61 @@ export function optionRow(style, option, context) {
     return row;
 }
 
+// A Gio.Settings-like view of the options of a set for the size rules of
+// shared/styleOptionPages/sizeRules.js; isDock for the dock.
+function optionSettings(value, setOption, isDock) {
+    return {
+        isDock,
+        get_int: value,
+        get_boolean: value,
+        get_string: value,
+        get_double: value,
+        get_strv: value,
+        set_int: setOption,
+    };
+}
+
 // The groups of an option page on a preferences page. A page with bars
 // starts with a Taskbar | Dock switch and shows the keys of the bar it
 // picks. Returns the groups it added.
 export function addOptionPage(prefsPage, optionPage, {style, bar, onBar, ...context}) {
     const groups = [];
-    // Rows and groups shown only while visible(value) holds, value reading
-    // an option of the style or a stored setting; checked after each change.
-    const tracked = [];
-    const value = key => style.options[key] ?? context.storedSettings.get_value(key).deepUnpack();
-    const refresh = () => {
-        for (const [widget, visible] of tracked)
-            widget.visible = visible(value);
-    };
+    // value reads an option of the edited set or else a stored setting.
+    const {setValue: value, ownsKey, writeOption} = context;
+    // Run after each change: rows and groups shown only while visible(value)
+    // holds, and the ranges of the rows.
+    const refreshers = [];
+    const refresh = () => refreshers.forEach(refresher => refresher());
+    const onRefresh = refresher => refreshers.push(refresher);
     const track = (widget, visible) => {
         if (visible)
-            tracked.push([widget, visible]);
+            onRefresh(() => (widget.visible = visible(value)));
     };
     const queueSave = context.queueSave;
-    context = {...context, track, queueSave: () => {
+    const written = new Map();
+    // A change one option makes to another (option.fit): an option of this
+    // style is shown again on its row, one of another style of the set is
+    // written there.
+    const setOption = (key, number) => {
+        if (!ownsKey(key)) {
+            writeOption(key, number);
+            return;
+        }
+        style.options[key] = number;
+        written.get(key)?.forEach(resync => resync());
         queueSave();
-        refresh();
-    }};
+    };
+    const view = dock => optionSettings(value, setOption, dock);
+    const views = {taskbar: view(false), dock: view(true)};
+    for (const settings of Object.values(views))
+        Object.assign(settings, views);
+    context = {...context, track, onRefresh, value,
+        view: bar => views[bar === 'dock' ? 'dock' : 'taskbar'],
+        onWritten: (key, resync) => written.set(key, [...written.get(key) ?? [], resync]),
+        queueSave: () => {
+            queueSave();
+            refresh();
+        }};
     if (optionPage.bars) {
         const switcher = new Adw.PreferencesGroup();
         const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
