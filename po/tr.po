@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:12+0100\n"
+"POT-Creation-Date: 2026-12-15 14:23+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -996,8 +996,8 @@ msgid "Not used while Match Thickness to Icon Size is on"
 msgstr "Kalınlığı Simge Boyutuyla Eşleştir açıkken kullanılmaz"
 
 #: src/prefs/highlightSettingsGroup.js:83
-#: src/prefs/highlightSettingsGroup.js:223 src/shared/builtinStyleSets.js:192
-#: src/shared/builtinStyleSets.js:309
+#: src/prefs/highlightSettingsGroup.js:223 src/shared/builtinStyleSets.js:202
+#: src/shared/builtinStyleSets.js:319
 msgid "Highlight"
 msgstr "Vurgu"
 
@@ -2109,7 +2109,7 @@ msgstr ""
 "eşleşir"
 
 #: src/prefs/panelAppearancePage.js:160
-#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:357
+#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:360
 msgid "Transparency"
 msgstr "Saydamlık"
 
@@ -2128,7 +2128,7 @@ msgstr ""
 "kullan"
 
 #: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:59
-#: src/prefs/stylesPage.js:481 src/prefs/stylesPage.js:521
+#: src/prefs/stylesPage.js:484 src/prefs/stylesPage.js:524
 msgid "Theme"
 msgstr "Tema"
 
@@ -2554,7 +2554,7 @@ msgstr ""
 "kullanılır."
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:648
+#: src/prefs/stylesPage.js:651
 msgid "Reset to Defaults"
 msgstr "Varsayılanlara Sıfırla"
 
@@ -3115,73 +3115,73 @@ msgstr "Bu kısayol zaten kullanılıyor. Farklı bir kısayola bas."
 msgid "Choose a Folder"
 msgstr "Bir Klasör Seç"
 
-#: src/prefs/profileTransfer.js:73
+#: src/prefs/profileTransfer.js:74
 msgid "The selected file is not a valid Simple Desktop profile."
 msgstr "Seçilen dosya geçerli bir Simple Desktop profili değil."
 
-#: src/prefs/profileTransfer.js:85 src/prefs/profileTransfer.js:104
-#: src/prefs/profileTransfer.js:109
+#: src/prefs/profileTransfer.js:86 src/prefs/profileTransfer.js:105
+#: src/prefs/profileTransfer.js:110
 msgid "The selected profile is invalid."
 msgstr "Seçilen profil geçersiz."
 
-#: src/prefs/profileTransfer.js:90
+#: src/prefs/profileTransfer.js:91
 msgid "The selected profile is incompatible with this version."
 msgstr "Seçilen profil bu sürümle uyumlu değil."
 
-#: src/prefs/profileTransfer.js:158
+#: src/prefs/profileTransfer.js:159
 msgid "The profile could not be exported."
 msgstr "Profil dışa aktarılamadı."
 
-#: src/prefs/profileTransfer.js:175
+#: src/prefs/profileTransfer.js:176
 msgid "Profiles"
 msgstr "Profiller"
 
-#: src/prefs/profileTransfer.js:176
+#: src/prefs/profileTransfer.js:177
 msgid "Save all settings to a file or load them from one"
 msgstr "Tüm ayarları bir dosyaya kaydet veya bir dosyadan yükle"
 
-#: src/prefs/profileTransfer.js:181
+#: src/prefs/profileTransfer.js:182
 msgid "Export and Import Profiles"
 msgstr "Profilleri Dışa ve İçe Aktar"
 
-#: src/prefs/profileTransfer.js:185
+#: src/prefs/profileTransfer.js:186
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 "Görev çubuğu ayarlarını, Dock ayarlarını ve Başlat Menüsü sabitlemelerini "
 "bir dosyaya kaydet"
 
-#: src/prefs/profileTransfer.js:186
+#: src/prefs/profileTransfer.js:187
 msgid "Save Panel settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 "Panel ayarlarını, Dock ayarlarını ve Başlat Menüsü sabitlemelerini bir "
 "dosyaya kaydet"
 
-#: src/prefs/profileTransfer.js:189
+#: src/prefs/profileTransfer.js:190
 msgid "Export…"
 msgstr "Dışa Aktar…"
 
-#: src/prefs/profileTransfer.js:193
+#: src/prefs/profileTransfer.js:194
 msgid "Import…"
 msgstr "İçe Aktar…"
 
-#: src/prefs/profileTransfer.js:208
+#: src/prefs/profileTransfer.js:209
 #, javascript-format
 msgid "The profile operation failed: %s"
 msgstr "Profil işlemi başarısız oldu: %s"
 
-#: src/prefs/profileTransfer.js:216
+#: src/prefs/profileTransfer.js:217
 msgid "Export Profiles"
 msgstr "Profilleri Dışa Aktar"
 
-#: src/prefs/profileTransfer.js:231
+#: src/prefs/profileTransfer.js:232
 msgid "Profile exported."
 msgstr "Profil dışa aktarıldı."
 
-#: src/prefs/profileTransfer.js:243
+#: src/prefs/profileTransfer.js:244
 msgid "Import Profiles"
 msgstr "Profilleri İçe Aktar"
 
-#: src/prefs/profileTransfer.js:258
+#: src/prefs/profileTransfer.js:259
 msgid "Profile imported."
 msgstr "Profil içe aktarıldı."
 
@@ -3234,7 +3234,7 @@ msgid "Hidden"
 msgstr "Gizli"
 
 #: src/prefs/startMenuPage.js:85 src/prefs/panelSubpages.js:21
-#: src/shared/builtinStyleSets.js:154 src/shared/builtinStyleSets.js:271
+#: src/shared/builtinStyleSets.js:164 src/shared/builtinStyleSets.js:281
 msgid "Panel"
 msgstr "Panel"
 
@@ -6328,19 +6328,19 @@ msgid "Black"
 msgstr "Siyah"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:403
+#: src/prefs/stylesPage.js:406
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:506
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:509
 msgid "Font Size"
 msgstr "Yazı Tipi Boyutu"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:522
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:525
 msgid "Font Weight"
 msgstr "Yazı Tipi Kalınlığı"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:530
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:533
 msgid "Italic"
 msgstr "İtalik"
 
@@ -6604,113 +6604,113 @@ msgstr "Stil seti okunamadı"
 msgid "Restore Default"
 msgstr "Varsayılanı geri yükle"
 
-#: src/prefs/stylesPage.js:349
+#: src/prefs/stylesPage.js:352
 msgid "Background"
 msgstr "Arka Plan"
 
-#: src/prefs/stylesPage.js:351 src/prefs/stylesPage.js:352
+#: src/prefs/stylesPage.js:354 src/prefs/stylesPage.js:355
 msgid "Background Color"
 msgstr "Arka Plan Rengi"
 
-#: src/prefs/stylesPage.js:369 src/prefs/windowAttentionRows.js:49
+#: src/prefs/stylesPage.js:372 src/prefs/windowAttentionRows.js:49
 msgid "Border"
 msgstr "Kenarlık"
 
-#: src/prefs/stylesPage.js:370 src/prefs/stylesPage.js:371
+#: src/prefs/stylesPage.js:373 src/prefs/stylesPage.js:374
 msgid "Border Color"
 msgstr "Kenarlık Rengi"
 
-#: src/prefs/stylesPage.js:375
+#: src/prefs/stylesPage.js:378
 msgid "Border Width"
 msgstr "Kenarlık Genişliği"
 
-#: src/prefs/stylesPage.js:382
+#: src/prefs/stylesPage.js:385
 msgid "Border Transparency"
 msgstr "Kenarlık Saydamlığı"
 
-#: src/prefs/stylesPage.js:390
+#: src/prefs/stylesPage.js:393
 msgid "Text"
 msgstr "Metin"
 
-#: src/prefs/stylesPage.js:392
+#: src/prefs/stylesPage.js:395
 msgid "Text Color"
 msgstr "Metin Rengi"
 
-#: src/prefs/stylesPage.js:396
+#: src/prefs/stylesPage.js:399
 msgid "Text Transparency"
 msgstr "Metin Saydamlığı"
 
-#: src/prefs/stylesPage.js:404
+#: src/prefs/stylesPage.js:407
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "Tema olarak bırakılan kısımlar temanın yazı tipini korur"
 
-#: src/prefs/stylesPage.js:415
+#: src/prefs/stylesPage.js:418
 msgid "Gradient"
 msgstr "Gradyan"
 
-#: src/prefs/stylesPage.js:427 src/prefs/stylesPage.js:428
+#: src/prefs/stylesPage.js:430 src/prefs/stylesPage.js:431
 msgid "Second Color"
 msgstr "İkinci Renk"
 
-#: src/prefs/stylesPage.js:432
+#: src/prefs/stylesPage.js:435
 msgid "Angle"
 msgstr "Açı"
 
-#: src/prefs/stylesPage.js:437
+#: src/prefs/stylesPage.js:440
 msgid "Mid point"
 msgstr "Orta nokta"
 
-#: src/prefs/stylesPage.js:441
+#: src/prefs/stylesPage.js:444
 msgid "Where the two colors meet"
 msgstr "İki rengin buluştuğu yer"
 
-#: src/prefs/stylesPage.js:449
+#: src/prefs/stylesPage.js:452
 msgid "Blur"
 msgstr "Bulanıklık"
 
-#: src/prefs/stylesPage.js:450
+#: src/prefs/stylesPage.js:453
 msgid "Blurs what is behind a transparent background"
 msgstr "Saydam bir arka planın arkasındakini bulanıklaştırır"
 
-#: src/prefs/stylesPage.js:461
+#: src/prefs/stylesPage.js:464
 msgid "Blur Radius"
 msgstr "Bulanıklık Yarıçapı"
 
-#: src/prefs/stylesPage.js:468
+#: src/prefs/stylesPage.js:471
 msgid "Static"
 msgstr "Statik"
 
-#: src/prefs/stylesPage.js:468
+#: src/prefs/stylesPage.js:471
 msgid "Dynamic"
 msgstr "Dinamik"
 
-#: src/prefs/stylesPage.js:469
+#: src/prefs/stylesPage.js:472
 msgid "Blur Mode"
 msgstr "Bulanıklık Modu"
 
-#: src/prefs/stylesPage.js:472
+#: src/prefs/stylesPage.js:475
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "Statik duvar kâğıdını bulanıklaştırır; dinamik arkadaki her şeyi "
 "bulanıklaştırır"
 
-#: src/prefs/stylesPage.js:480 src/prefs/stylesPage.js:484
+#: src/prefs/stylesPage.js:483 src/prefs/stylesPage.js:487
 msgid "Font Family"
 msgstr "Yazı Tipi Ailesi"
 
-#: src/prefs/stylesPage.js:507
+#: src/prefs/stylesPage.js:510
 msgid "0 keeps the size of the theme"
 msgstr "0, temanın boyutunu korur"
 
-#: src/prefs/stylesPage.js:648
+#: src/prefs/stylesPage.js:651
 msgid "Restore original"
 msgstr "Orijinali geri yükle"
 
-#: src/prefs/stylesPage.js:761
+#: src/prefs/stylesPage.js:764
 msgid "In use: changes below show on the desktop at once"
 msgstr "Kullanımda: aşağıdaki değişiklikler masaüstünde hemen görünür"
 
-#: src/prefs/stylesPage.js:762
+#: src/prefs/stylesPage.js:765
 msgid ""
 "Gives the desktop the styles and settings of this set. Apply it to see "
 "changes below on the desktop."
@@ -6718,56 +6718,56 @@ msgstr ""
 "Masaüstüne bu setin stillerini ve ayarlarını verir. Aşağıdaki değişiklikleri "
 "masaüstünde görmek için uygulayın."
 
-#: src/prefs/stylesPage.js:767
+#: src/prefs/stylesPage.js:770
 msgid "Set Name"
 msgstr "Set adı"
 
-#: src/prefs/stylesPage.js:786
+#: src/prefs/stylesPage.js:789
 msgid "Apply Set"
 msgstr "Seti Uygula"
 
-#: src/prefs/stylesPage.js:788 src/prefs/stylesPage.js:841
+#: src/prefs/stylesPage.js:791 src/prefs/stylesPage.js:844
 msgid "Apply"
 msgstr "Uygula"
 
-#: src/prefs/stylesPage.js:797
+#: src/prefs/stylesPage.js:800
 msgid "Save Current Look"
 msgstr "Geçerli Görünümü Kaydet"
 
-#: src/prefs/stylesPage.js:798
+#: src/prefs/stylesPage.js:801
 msgid "Stores every setting and the styles the desktop uses now in this set"
 msgstr ""
 "Tüm ayarları ve masaüstünün şu anda kullandığı stilleri bu sete kaydeder"
 
-#: src/prefs/stylesPage.js:800 src/prefs/stylesPage.js:856
+#: src/prefs/stylesPage.js:803 src/prefs/stylesPage.js:859
 msgid "Save"
 msgstr "Kaydet"
 
-#: src/prefs/stylesPage.js:807
+#: src/prefs/stylesPage.js:810
 msgid "Manage Set"
 msgstr "Seti yönet"
 
-#: src/prefs/stylesPage.js:808
+#: src/prefs/stylesPage.js:811
 msgid "Duplicate"
 msgstr "Çoğalt"
 
-#: src/prefs/stylesPage.js:809
+#: src/prefs/stylesPage.js:812
 msgid "Export"
 msgstr "Dışa Aktar"
 
-#: src/prefs/stylesPage.js:812
+#: src/prefs/stylesPage.js:815
 msgid "Export Style Set"
 msgstr "Stil setini dışa aktar"
 
-#: src/prefs/stylesPage.js:816
+#: src/prefs/stylesPage.js:819
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "Bu seti çoğalt, bir dosyaya aktar veya sil"
 
-#: src/prefs/stylesPage.js:817 src/prefs/stylesPage.js:892
+#: src/prefs/stylesPage.js:820 src/prefs/stylesPage.js:895
 msgid "Delete"
 msgstr "Sil"
 
-#: src/prefs/stylesPage.js:819
+#: src/prefs/stylesPage.js:822
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -6775,31 +6775,31 @@ msgstr ""
 "Bu seti çoğalt, bir dosyaya aktar veya özgün biçemlerini ve ayarlarını geri "
 "yükle"
 
-#: src/prefs/stylesPage.js:820
+#: src/prefs/stylesPage.js:823
 msgid "Restore Original"
 msgstr "Orijinali geri yükle"
 
-#: src/prefs/stylesPage.js:823
+#: src/prefs/stylesPage.js:826
 msgid "Restore the Original Set?"
 msgstr "Özgün Set Geri Yüklensin mi?"
 
-#: src/prefs/stylesPage.js:824
+#: src/prefs/stylesPage.js:827
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "Bu setin stillerinde ve ayarlarında yaptığınız değişiklikler kaybolur."
 
-#: src/prefs/stylesPage.js:825
+#: src/prefs/stylesPage.js:828
 msgid "Restore"
 msgstr "Geri yükle"
 
-#: src/prefs/stylesPage.js:829
+#: src/prefs/stylesPage.js:832
 msgid "Duplicate this set or export it to a file"
 msgstr "Bu seti çoğalt veya bir dosyaya aktar"
 
-#: src/prefs/stylesPage.js:839
+#: src/prefs/stylesPage.js:842
 msgid "Apply This Set?"
 msgstr "Bu Küme Uygulansın mı?"
 
-#: src/prefs/stylesPage.js:840
+#: src/prefs/stylesPage.js:843
 msgid ""
 "Every setting is changed to the value of this set, and every element gets "
 "its style of this set. Pinned applications, folders and custom menu items "
@@ -6808,15 +6808,15 @@ msgstr ""
 "Her ayar bu kümenin değerine değişir ve her öğe bu kümedeki stilini alır. "
 "Sabitlenmiş uygulamalar, klasörler ve özel menü öğeleri korunur."
 
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:848
 msgid "Style set applied"
 msgstr "Stil seti uygulandı"
 
-#: src/prefs/stylesPage.js:854
+#: src/prefs/stylesPage.js:857
 msgid "Save the Current Look?"
 msgstr "Geçerli Görünüm Kaydedilsin mi?"
 
-#: src/prefs/stylesPage.js:855
+#: src/prefs/stylesPage.js:858
 msgid ""
 "The settings and styles stored in this set are replaced by the ones the "
 "desktop uses now."
@@ -6824,49 +6824,49 @@ msgstr ""
 "Bu sette saklanan ayarlar ve stiller, masaüstünün şu anda kullandıklarıyla "
 "değiştirilir."
 
-#: src/prefs/stylesPage.js:872
+#: src/prefs/stylesPage.js:875
 msgid "Current look saved"
 msgstr "Geçerli görünüm kaydedildi"
 
-#: src/prefs/stylesPage.js:881
+#: src/prefs/stylesPage.js:884
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s kopyası"
 
-#: src/prefs/stylesPage.js:890
+#: src/prefs/stylesPage.js:893
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "“%s” silinsin mi?"
 
-#: src/prefs/stylesPage.js:891
+#: src/prefs/stylesPage.js:894
 msgid "Elements that use its styles get their default look."
 msgstr "Stillerini kullanan öğeler varsayılan görünümlerine döner."
 
-#: src/prefs/stylesPage.js:907
+#: src/prefs/stylesPage.js:910
 msgid "Style groups"
 msgstr "Stil grupları"
 
-#: src/prefs/stylesPage.js:908
+#: src/prefs/stylesPage.js:911
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr "Her grup masaüstündeki bir tür öğeyi tüm durumlarında biçimlendirir"
 
-#: src/prefs/stylesPage.js:918
+#: src/prefs/stylesPage.js:921
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "%d durum biçimlendirildi"
 msgstr[1] "%d durum biçimlendirildi"
 
-#: src/prefs/stylesPage.js:947 src/prefs/stylesPage.js:1009
+#: src/prefs/stylesPage.js:950 src/prefs/stylesPage.js:1012
 msgid "In use"
 msgstr "Kullanımda"
 
-#: src/prefs/stylesPage.js:955
+#: src/prefs/stylesPage.js:958
 msgid "Styles"
 msgstr "Stiller"
 
-#: src/prefs/stylesPage.js:956
+#: src/prefs/stylesPage.js:959
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -6874,39 +6874,39 @@ msgstr ""
 "Bir stil seti eksiksiz bir görünümdür: masaüstünün her parçasının stili ve "
 "tüm ayarlar."
 
-#: src/prefs/stylesPage.js:959
+#: src/prefs/stylesPage.js:962
 msgid "Import"
 msgstr "İçe Aktar"
 
-#: src/prefs/stylesPage.js:960
+#: src/prefs/stylesPage.js:963
 msgid "Import Style Set"
 msgstr "Stil Setini İçe Aktar"
 
-#: src/prefs/stylesPage.js:969
+#: src/prefs/stylesPage.js:972
 msgid "This file is not a style set"
 msgstr "Bu dosya bir stil seti değil"
 
-#: src/prefs/stylesPage.js:973
+#: src/prefs/stylesPage.js:976
 msgid "Style set imported"
 msgstr "Stil seti içe aktarıldı"
 
-#: src/prefs/stylesPage.js:976
+#: src/prefs/stylesPage.js:979
 msgid "New Set"
 msgstr "Yeni Set"
 
-#: src/prefs/stylesPage.js:977
+#: src/prefs/stylesPage.js:980
 msgid "New Style Set"
 msgstr "Yeni stil seti"
 
-#: src/prefs/stylesPage.js:993
+#: src/prefs/stylesPage.js:996
 msgid "Built-in, changed"
 msgstr "Yerleşik, değiştirildi"
 
-#: src/prefs/stylesPage.js:993
+#: src/prefs/stylesPage.js:996
 msgid "Built-in"
 msgstr "Yerleşik"
 
-#: src/prefs/stylesPage.js:1016
+#: src/prefs/stylesPage.js:1019
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7329,32 +7329,36 @@ msgstr "Bir pencere dikkat istediğinde ne olacağı"
 msgid "Changes are previewed on this window's taskbar icon"
 msgstr "Değişiklikler bu pencerenin görev çubuğu simgesinde önizlenir"
 
-#: src/shared/builtinStyleSets.js:128
+#: src/shared/builtinStyleSets.js:129
 msgid "Badge"
 msgstr "Rozet"
 
-#: src/shared/builtinStyleSets.js:173 src/shared/builtinStyleSets.js:290
+#: src/shared/builtinStyleSets.js:150
+msgid "Icon color"
+msgstr "Simge rengi"
+
+#: src/shared/builtinStyleSets.js:183 src/shared/builtinStyleSets.js:300
 msgid "Popup"
 msgstr "Açılır Pencere"
 
-#: src/shared/builtinStyleSets.js:211 src/shared/builtinStyleSets.js:328
+#: src/shared/builtinStyleSets.js:221 src/shared/builtinStyleSets.js:338
 msgid "Hovered Highlight"
 msgstr "Üzerine Gelince Vurgu"
 
-#: src/shared/builtinStyleSets.js:224 src/shared/builtinStyleSets.js:347
+#: src/shared/builtinStyleSets.js:234 src/shared/builtinStyleSets.js:357
 msgid "Clear"
 msgstr "Temizle"
 
-#: src/shared/builtinStyleSets.js:243 src/shared/builtinStyleSets.js:366
+#: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
 #: src/shared/styleGroups.js:34 src/shared/styleGroups.js:91
 msgid "Attention"
 msgstr "Dikkat"
 
-#: src/shared/builtinStyleSets.js:264
+#: src/shared/builtinStyleSets.js:274
 msgid "Midnight Glass"
 msgstr "Gece Yarısı Camı"
 
-#: src/shared/builtinStyleSets.js:387
+#: src/shared/builtinStyleSets.js:397
 msgid "Midday Glass"
 msgstr "Öğle Camı"
 
