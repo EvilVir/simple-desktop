@@ -9,8 +9,6 @@ import {CLICK_ACTION, HOVER_ACTION, normalizeLegacyMiddleClickAction} from '../s
 import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addComboRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
-import {popupPlaceId} from '../shared/stylePlaces.js';
 import {setUnavailableReason} from './availabilityNotices.js';
 
 function clickActionLabels() {
@@ -216,12 +214,6 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         unit: 'ms',
     }, connectSettings);
     addIcon(animationDurationRow, 'preferences-system-time-symbolic');
-    addStyleSelectorRow(rows, settings, connectSettings, popupPlaceId('preview'), {
-        title: _('Preview Style'),
-    });
-    addStyleSelectorRow(rows, settings, connectSettings, 'previewHighlight', {
-        title: _('Preview Highlight Style'),
-    });
     addCardSwitch(rows, settings, {
         key: 'peek-mode',
         title: _('Window Peeking'),

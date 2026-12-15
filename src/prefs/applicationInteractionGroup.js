@@ -28,8 +28,6 @@ import {
 import {bindBarLabels, bindPanelLabels} from './panelLabels.js';
 import {addCardGroup, addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
-import {popupPlaceId} from '../shared/stylePlaces.js';
 
 function getApplicationClickAnimationChoices() {
     return [
@@ -296,10 +294,6 @@ export function addApplicationInteractionGroup({
     hoverActionRow.tooltip_text = _('Choose what happens when hovering over an application icon');
     addIcon(hoverActionRow, 'view-dual-symbolic');
     addPreviewOptionsRow(hover, settings, connectSettings);
-    addStyleSelectorRow(hover, settings, connectSettings, popupPlaceId('tooltip'), {
-        title: _('Tooltip Style'),
-        subtitle: _('The look of the tooltips of the icons and of the Start Menu'),
-    });
     const hoverAnimationChoices = [
         {
             value: APP_ICON_HOVER_ANIMATION.NONE,

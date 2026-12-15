@@ -15,7 +15,6 @@ import {
 import {setPanelPosition} from '../shared/panelModeProfiles.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {
-    addPanelStyleCard,
     addThemeCards,
     addTransparencyRows,
 } from './panelPreferenceRows.js';
@@ -37,7 +36,6 @@ export function addPanelAppearancePage({
     connectSettings,
     createSettings,
     blurMyShellPanelBlurEnabled,
-    blurMyShellPanelColorBlocked,
     previewTheme,
     iconSpacingRow,
     appAlignmentRow,
@@ -151,43 +149,29 @@ export function addPanelAppearancePage({
 
     addBarPreview(appearancePage, settings, connectSettings, {dock: false, previewTheme});
     const blockedText = _('Disable Blur My Shell panel blur to use this option');
-    addThemeCards(appearancePage, settings, connectSettings, {
+    const themeGroup = addThemeCards(appearancePage, settings, connectSettings, {
         keyPrefix: '',
         tooltip: _('System matches the active GNOME Shell theme, independently of application colours'),
     });
-    const {card: colors, row: styleRow} = addPanelStyleCard(appearancePage, settings, connectSettings, {
-        elementId: 'taskbar',
-        title: [_('Taskbar Style'), _('Panel Style')],
-        tooltip: [
-            _('Background, transparency, blur and border of the taskbar, made on the Styles page'),
-            _('Background, transparency, blur and border of the panel, made on the Styles page'),
-        ],
-    });
-    addThemeResetRow(colors, themedSettings, dockThemedSettings, connectSettings, createSettings);
+    addThemeResetRow(themeGroup, themedSettings, dockThemedSettings, connectSettings, createSettings);
     const panelBlurBlocksAppearance = () =>
         blurMyShellPanelBlurEnabled() && !settings.get_boolean('native-blur-enabled');
-    const updateCustomPanelColorControls = () => {
-        setUnavailableReason(styleRow, blurMyShellPanelColorBlocked() ? blockedText : '');
-    };
 
     const transparencyCard = addCardGroup(appearancePage, {title: _('Transparency')});
     const transparency = addTransparencyRows(transparencyCard, settings, connectSettings, {
         keyPrefix: '',
-        touchedElementId: 'taskbarTouched',
         switchTooltip: [
-            _('Use the second style while a window touches the taskbar'),
-            _('Use the second style while a window touches the panel'),
+            _('Use the Window touching look of the style while a window touches the taskbar'),
+            _('Use the Window touching look of the style while a window touches the panel'),
         ],
     });
     const updatePanelTransparencyControls = () =>
         transparency.sync(true, panelBlurBlocksAppearance(), blockedText);
     connectSettings(settings, 'changed::native-blur-enabled', updatePanelTransparencyControls);
 
-    updateCustomPanelColorControls();
     updatePanelTransparencyControls();
 
     return {
-        syncCustomColor: updateCustomPanelColorControls,
         syncTransparency: updatePanelTransparencyControls,
     };
 }

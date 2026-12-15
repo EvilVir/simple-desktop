@@ -42,7 +42,7 @@ import {
 } from '../shared/styles.js';
 import {createSliderRow} from './sliderRow.js';
 import {ELEMENT_TREE, VISIBILITY_KEYS, inheritedStateLabel, treePlaces} from './styleElementTree.js';
-import {defaultStyleLabel, readLibrary, setName, styleName} from './styleSelectorRow.js';
+import {defaultStyleLabel, readLibrary, setName, styleName} from './styleNames.js';
 import {createStyleSetPreview} from './styleSetPreview.js';
 
 const N_ = text => text;
@@ -91,7 +91,7 @@ function toast(window, title) {
     window._preferencesLayout.addToast(new Adw.Toast({title, timeout: 3}));
 }
 
-// The set pages open inside the Styles page of the sidebar.
+// The set pages open inside the Appearance page.
 function pushPage(window, page) {
     window._stylesNavigation.push(page);
 }
@@ -1020,10 +1020,10 @@ function inUseIcon() {
     });
 }
 
-function addSetsGroup(page, window, settings, connectSettings) {
+function createSetsGroup(window, settings, connectSettings) {
     const group = new Adw.PreferencesGroup({
-        title: _('Style Sets'),
-        description: _('A set is a complete look: its styles, the style of each element and every setting. Choose single styles for each element on its own settings page.'),
+        title: _('Styles'),
+        description: _('A style set is a complete look: the style of each part of the desktop and every setting.'),
     });
     const header = new Gtk.Box({spacing: 6});
     header.append(textButton(_('Import'), () => {
@@ -1049,7 +1049,6 @@ function addSetsGroup(page, window, settings, connectSettings) {
         openSetPage(window, settings, connectSettings, result.ref);
     }, ['flat']));
     group.set_header_suffix(header);
-    page.add(group);
 
     const list = separateList(group);
     let rows = [];
@@ -1099,30 +1098,17 @@ function addSetsGroup(page, window, settings, connectSettings) {
     connectSettings(settings, `changed::${STYLE_LIBRARY_KEY}`, sync);
     connectSettings(settings, `changed::${STYLE_ASSIGNMENTS_KEY}`, sync);
     sync();
+    return group;
 }
 
-export function addStylesPage({window, settings, connectSettings}) {
-    const page = new Adw.PreferencesPage({title: _('Styles')});
-    const rootPage = new Adw.NavigationPage({title: page.title, child: page});
-    const navigation = new Adw.NavigationView();
-    navigation.add(rootPage);
-    window._stylesNavigation = navigation;
+// The style sets, at the end of the Appearance page. Set pages open inside
+// that page.
+export function addStyleSets({window, settings, connectSettings, appearance}) {
+    window._stylesNavigation = appearance.navigation;
     window.connect('close-request', () => {
         window._stylesNavigation = null;
     });
-    const layout = window._preferencesLayout;
-    const {header} = layout.addSection({
-        title: page.title,
-        iconName: 'applications-graphics-symbolic',
-        page: navigation,
-    });
-    header.tooltip_text = _('Style sets and the styles of each element');
-    window._settingsSearch.addSubpage({
-        page: navigation,
-        row: header,
-        root: page,
-        select: () => navigation.pop_to_page(rootPage),
-    });
-    addSetsGroup(page, window, settings, connectSettings);
-    return page;
+    const group = createSetsGroup(window, settings, connectSettings);
+    appearance.setFooter(group);
+    return group;
 }

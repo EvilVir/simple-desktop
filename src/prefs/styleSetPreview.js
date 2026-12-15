@@ -19,7 +19,7 @@ import {
     drawPreviewFolder, drawPreviewPointer, drawPreviewScreen, drawPreviewText,
 } from './featurePreview.js';
 import {PREVIEW_APP_ICONS, createStartImagePainter, sampleIconColor} from './previewIcons.js';
-import {readLibrary} from './styleSelectorRow.js';
+import {readLibrary} from './styleNames.js';
 
 const WIDTH = 560;
 const HEIGHT = 240;

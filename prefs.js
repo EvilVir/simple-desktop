@@ -29,7 +29,7 @@ import {addModesPage} from './src/prefs/panelModeGroup.js';
 import {addAppearancePage, addAppsSection, addAutoHidePage, addBarBehaviorPage, addItemsPage, addLocationsPage, addSizePage} from './src/prefs/panelSubpages.js';
 import {PreferencesLayout} from './src/prefs/preferencesLayout.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
-import {addStylesPage} from './src/prefs/stylesPage.js';
+import {addStyleSets} from './src/prefs/stylesPage.js';
 import {ThemedSettings} from './src/prefs/themedSettings.js';
 import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
@@ -101,7 +101,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         const layout = window._preferencesLayout;
         const size = addSizePage({window, settings, connectSettings});
         const appearance = addAppearancePage({window, settings, connectSettings});
-        addStylesPage({...themeOptions, settings, connectSettings});
         const appPages = addAppsSection({...themeOptions, settings, connectSettings});
         const locations = addLocationsPage({window, settings, connectSettings});
         const autoHide = addAutoHidePage({window, settings, connectSettings});
@@ -151,18 +150,14 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             connectSettings,
             createSettings,
             blurMyShellPanelBlurEnabled,
-            blurMyShellPanelColorBlocked: blurMyShell.blurMyShellPanelColorBlocked,
             previewTheme: previewThemes.panel,
             iconSpacingRow: icons.iconSpacingRow,
             appAlignmentRow: icons.appAlignmentRow,
         });
-        blurMyShell.setPanelSyncs(
-            () => {
-                panelAppearance.syncTransparency();
-                previewThemes.panel.refresh();
-            },
-            panelAppearance.syncCustomColor
-        );
+        blurMyShell.setPanelSync(() => {
+            panelAppearance.syncTransparency();
+            previewThemes.panel.refresh();
+        });
 
         const dockAppearance = addDockAppearanceGroup({
             ...themeOptions,
@@ -175,13 +170,11 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             dockBlurActive: blurMyShell.dockBlurActive,
             previewTheme: previewThemes.dock,
         });
-        blurMyShell.setDockPanelSyncs(
-            () => {
-                dockAppearance.syncTransparency();
-                previewThemes.dock.refresh();
-            },
-            dockAppearance.syncCustomColor
-        );
+        blurMyShell.setDockPanelSync(() => {
+            dockAppearance.syncTransparency();
+            previewThemes.dock.refresh();
+        });
+        addStyleSets({window, settings, connectSettings, appearance});
 
         addEmptyBarScrollCard(barBehavior.panel, settings, connectSettings, {dock: false});
         addTaskbarBehaviorGroup({

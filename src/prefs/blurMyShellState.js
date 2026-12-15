@@ -7,9 +7,7 @@ import {extensionEnabled} from '../shared/settingsUtils.js';
 
 import {
     BLUR_MY_SHELL_UUID,
-    blurMyShellBackgroundOnProximity,
     blurMyShellHasKey,
-    blurMyShellOverridesPanelBackground,
     getBlurMyShellChildSettings,
     getBlurMyShellSettings,
 } from '../shared/blurMyShellUtils.js';
@@ -49,9 +47,6 @@ export function createBlurMyShellState(settings, connectSettings) {
     };
     const blurMyShellPanelBlurEnabled = () =>
         blurMyShellBlurEnabled(blurMyShellPanelSettings);
-    const blurMyShellPanelColorBlocked = () =>
-        blurMyShellPanelBlurEnabled() && blurMyShellOverridesPanelBackground(blurMyShellPanelSettings) &&
-        !blurMyShellBackgroundOnProximity(blurMyShellPanelSettings);
     const blurMyShellPopupBlurEnabled = () =>
         blurMyShellBlurEnabled(blurMyShellPopupSettings);
     const blurMyShellDockBlurEnabled = () =>
@@ -64,15 +59,11 @@ export function createBlurMyShellState(settings, connectSettings) {
     };
     const dockBlurActive = () => settings.get_boolean('dock-panel-blur-enabled') && dockBlurAvailable();
     let syncPanelTransparencyControls = () => {};
-    let syncCustomPanelColorControls = () => {};
     let syncDockTransparencyControls = () => {};
-    let syncDockCustomPanelColorControls = () => {};
     let syncStartMenuTransparencyControl = () => {};
     const syncBlurMyShellTransparencyState = () => {
         syncPanelTransparencyControls();
-        syncCustomPanelColorControls();
         syncDockTransparencyControls();
-        syncDockCustomPanelColorControls();
         syncStartMenuTransparencyControl();
     };
     for (const childSettings of [
@@ -105,20 +96,17 @@ export function createBlurMyShellState(settings, connectSettings) {
 
     return {
         blurMyShellPanelBlurEnabled,
-        blurMyShellPanelColorBlocked,
         blurMyShellPopupBlurEnabled,
         dockBlurAvailable,
         dockBlurActive,
         setStartMenuSync(syncTransparency) {
             syncStartMenuTransparencyControl = syncTransparency;
         },
-        setPanelSyncs(syncTransparency, syncCustomColor) {
+        setPanelSync(syncTransparency) {
             syncPanelTransparencyControls = syncTransparency;
-            syncCustomPanelColorControls = syncCustomColor;
         },
-        setDockPanelSyncs(syncTransparency, syncCustomColor) {
+        setDockPanelSync(syncTransparency) {
             syncDockTransparencyControls = syncTransparency;
-            syncDockCustomPanelColorControls = syncCustomColor;
         },
     };
 }

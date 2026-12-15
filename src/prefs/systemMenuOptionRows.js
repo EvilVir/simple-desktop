@@ -11,8 +11,6 @@ import {
     swapItemOrderNeighbour,
 } from '../shared/panelItemOrder.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
-import {SYSTEM_MENU_ITEM_PLACES} from '../shared/menuItemStyleScopes.js';
-import {highlightPlaceId, highlightPlaceIds, popupPlaceId} from '../shared/stylePlaces.js';
 import {
     OTHER_EXTENSIONS_ITEM,
     QUICK_SETTINGS_INDICATORS,
@@ -32,7 +30,6 @@ import {
 } from '../shared/systemMenuEntries.js';
 import {CUSTOM_ITEMS_KEY} from '../shared/systemMenuCustomItems.js';
 import {connectItemMoveButtons} from './panelItemOrderRows.js';
-import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 import {
     addControlCategoryRows,
     addCustomControlRows,
@@ -372,39 +369,6 @@ export function addSystemMenuOptionRows(rows, settings, connectSettings, window)
         getGroup: () => 'icons',
     }, connectSettings);
 
-    const appearanceGroup = addItemOptionsSection(rows, {
-        title: _('Menu Appearance'),
-        description: _('Background, border and blur of the system menu'),
-    });
-    addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('system'));
-
-    const itemsGroup = addItemOptionsSection(rows, {
-        title: _('Menu Items'),
-        description: _('Buttons and sliders inside the system menu'),
-    });
-    addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemButtons', {
-        title: _('Buttons'),
-        subtitle: _('The toggle and icon buttons'),
-    });
-    addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemButtonsHighlight', {
-        title: _('Button Highlight'),
-        subtitle: _('Hovered, pressed and switched-on buttons'),
-    });
-    addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemSliders', {
-        title: _('Sliders'),
-        subtitle: _('The track of the sliders'),
-    });
-    addStyleSelectorRow(itemsGroup, settings, connectSettings, 'systemSlidersHighlight', {
-        title: _('Slider Fill'),
-        subtitle: _('The filled part and the handle of the sliders'),
-    });
-
-    const highlightGroup = addItemOptionsSection(rows, {
-        title: _('Highlight'),
-        description: _('Hover and focus highlight of the System menu button'),
-    });
-    addHighlightStyleRows(highlightGroup, settings, connectSettings, highlightPlaceId('system'));
-
     addItemOptionsResetRow(rows, settings, [
         ITEM_ORDER_KEY,
         'system-menu-hidden-items',
@@ -412,9 +376,5 @@ export function addSystemMenuOptionRows(rows, settings, connectSettings, window)
         'system-menu-hidden-indicators',
         ...SYSTEM_MENU_ADDED_ITEM_KEYS,
         'volume-mixer-enabled',
-    ], [
-        popupPlaceId('system'),
-        ...SYSTEM_MENU_ITEM_PLACES,
-        ...highlightPlaceIds(highlightPlaceId('system')),
     ]);
 }

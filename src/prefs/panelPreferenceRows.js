@@ -15,11 +15,10 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 import {bindPanelLabels} from './panelLabels.js';
-import {addCardGroup, addIcon} from './panelShapeRows.js';
+import {addIcon} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
 import {windowDodgeModeChoices} from './windowDodgeGroup.js';
 import {setUnavailableReason} from './availabilityNotices.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 const THEME_SYSTEM = 'system';
 
@@ -55,21 +54,10 @@ export function addThemeCards(page, settings, connectSettings, {keyPrefix, toolt
     return group;
 }
 
-// The style of the panel: its background, transparency, blur and border.
-// Styles are made on the Styles page.
-export function addPanelStyleCard(page, settings, connectSettings, {elementId, title, tooltip}) {
-    const card = addCardGroup(page, {title: _('Background')});
-    const row = addStyleSelectorRow(card, settings, connectSettings, elementId, {title: ''});
-    bindPanelLabels(settings, connectSettings, [[row, 'title', title], [row, 'tooltip_text', tooltip]]);
-    addIcon(row, 'applications-graphics-symbolic');
-    return {card, row};
-}
-
-// Dynamic Transparency and the style the panel takes while a window touches
-// it. The transparency itself belongs to the styles of the panel.
+// Dynamic Transparency: the panel takes the Window touching look of its style
+// while a window touches it.
 export function addTransparencyRows(group, settings, connectSettings, {
     keyPrefix,
-    touchedElementId,
     switchTooltip,
     addAfterSwitch = () => {},
 }) {
@@ -82,17 +70,12 @@ export function addTransparencyRows(group, settings, connectSettings, {
     bindPanelLabels(settings, connectSettings, [[dynamicRow, 'tooltip_text', switchTooltip]]);
     group.add(addIcon(dynamicRow, 'simple-taskbar-transparency-symbolic'));
     addAfterSwitch();
-    const touchedRow = addStyleSelectorRow(group, settings, connectSettings, touchedElementId, {
-        title: _('Style while dynamic transparency is on'),
-    });
-    touchedRow.tooltip_text = _('Its transparency is used while a window touches the panel');
-    addIcon(touchedRow, 'applications-graphics-symbolic');
     const behaviorRow = addComboRow(group, settings, {
         key: behaviorKey,
         title: _('Windows That Touch It'),
         choices: windowDodgeModeChoices(),
     }, connectSettings);
-    behaviorRow.tooltip_text = _('Windows that bring in the style above when they are near');
+    behaviorRow.tooltip_text = _('Windows that bring in the Window touching look when they are near');
     addIcon(behaviorRow, 'focus-windows-symbolic');
     const distanceRow = addSliderRow(group, settings, {
         key: `${keyPrefix}transparency-dynamic-distance`,
@@ -101,7 +84,7 @@ export function addTransparencyRows(group, settings, connectSettings, {
         lower: 0,
         upper: 200,
     }, connectSettings);
-    distanceRow.tooltip_text = _('How close a window must be to bring in the style above');
+    distanceRow.tooltip_text = _('How close a window must be to bring in the Window touching look');
     addIcon(distanceRow, 'simple-taskbar-side-padding-symbolic');
     const animationRow = addSliderRow(group, settings, {
         key: `${keyPrefix}transparency-dynamic-animation-time`,
@@ -114,7 +97,7 @@ export function addTransparencyRows(group, settings, connectSettings, {
     }, connectSettings);
     animationRow.tooltip_text = _('Time taken to change between the two styles');
     addIcon(animationRow, 'preferences-system-time-symbolic');
-    const dynamicRows = [touchedRow, behaviorRow, animationRow];
+    const dynamicRows = [behaviorRow, animationRow];
     let state = {available: true, blocked: false, blockedText: ''};
     const sync = () => {
         const {available, blocked, blockedText} = state;

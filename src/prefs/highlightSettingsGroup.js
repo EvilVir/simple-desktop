@@ -27,7 +27,6 @@ import {addColorRow, createStateChoiceRow, createSwitchRow} from './preferencesW
 import {addSliderRow} from './sliderRow.js';
 import {RUNNING_INDICATOR_RESERVE_SETTING_KEYS} from '../shared/runningIndicatorSettings.js';
 import {previewSizingSettings} from './barAppearancePreview.js';
-import {addHighlightStyleRows} from './styleSelectorRow.js';
 
 const PANEL_SHAPE_KEYS = [
     'default-gnome-panel',
@@ -112,9 +111,6 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
     const options = new Adw.ExpanderRow({title: _('Highlight Options')});
     highlight.add(addIcon(options, 'view-more-symbolic'));
     const optionRows = expanderRows(options);
-    const highlightStylePlace = settings.isDefaultPanelWindows ? 'defaultPanelHighlight' : 'highlight';
-    for (const row of addHighlightStyleRows(optionRows, settings, connectSettings, highlightStylePlace))
-        addIcon(row, 'color-select-symbolic');
     const thicknessRow = addExtentRow(optionRows, settings, connectSettings, {
         keys: HIGHLIGHT_SIZE_SETTINGS,
         title: _('Custom Highlight Thickness'),

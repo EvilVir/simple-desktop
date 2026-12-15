@@ -13,8 +13,6 @@ import {
 } from './featurePreview.js';
 import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
-import {popupPlaceId} from '../shared/stylePlaces.js';
 
 const CARD = [0.36, 0.36, 0.38];
 const PREVIEW_WINDOWS = [
@@ -160,14 +158,4 @@ export function addWindowSwitchingGroup(page, settings, connectSettings) {
         tooltip: _('Always display the switcher on the primary monitor'),
         iconName: 'preferences-desktop-display-symbolic',
     });
-    const styleRow = addStyleSelectorRow(options, settings, connectSettings, popupPlaceId('gridAltTab'), {
-        title: _('Switcher Style'),
-        subtitle: _('The look of the box around the window previews'),
-    });
-    addIcon(styleRow, 'preferences-desktop-appearance-symbolic');
-    const highlightRow = addStyleSelectorRow(options, settings, connectSettings, 'gridAltTabHighlight', {
-        title: _('Highlight Style'),
-        subtitle: _('The look of the box around the selected window'),
-    });
-    addIcon(highlightRow, 'color-select-symbolic');
 }

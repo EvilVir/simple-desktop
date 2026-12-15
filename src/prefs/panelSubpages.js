@@ -10,9 +10,13 @@ import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.j
 import {watchBarLabels} from './panelLabels.js';
 import {SettingsPage} from './settingsSubpage.js';
 
+// A page with a Panel and a Dock tab. With navigation the page can push
+// subpages of its own. A Windows XP page is shown alone, without tabs, while
+// the Windows XP theme is on; the page stays available then.
 function addBarSettingsPage({
     window, settings, connectSettings, barTitles = null, title = barTitles[0], tooltip, iconName, availableInWindowsXp = false,
-    panelAvailable = () => true, panelAvailabilityKeys = [], parentSection = null,
+    panelAvailable = () => true, panelAvailabilityKeys = [], parentSection = null, navigation = null,
+    windowsXpPage = null,
 }) {
     const panelLabel = _('Panel');
     const dockLabel = _('Dock');
@@ -21,6 +25,9 @@ function addBarSettingsPage({
     const stack = new Gtk.Stack({vexpand: true});
     stack.add_child(panel.page);
     stack.add_child(dock.page);
+    if (windowsXpPage)
+        stack.add_child(windowsXpPage.page);
+    const windowsXp = () => settings.get_boolean('windows-xp-theme-enabled');
 
     const panelButton = new Gtk.ToggleButton({label: panelLabel, active: true});
     const dockButton = new Gtk.ToggleButton({label: dockLabel, group: panelButton});
@@ -36,9 +43,16 @@ function addBarSettingsPage({
         margin_bottom: 12,
         child: buttons,
     });
-    const page = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
-    page.append(clamp);
-    page.append(stack);
+    const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
+    box.append(clamp);
+    box.append(stack);
+    let page = box;
+    let rootPage = null;
+    if (navigation) {
+        rootPage = new Adw.NavigationPage({title, child: box});
+        navigation.add(rootPage);
+        page = navigation;
+    }
     const layout = window._preferencesLayout;
     const section = parentSection ?? layout.addSection({title, iconName, page});
     const row = parentSection ? layout.addSubpage(section, {title, tooltip, iconName, page}) : section.header;
@@ -53,7 +67,7 @@ function addBarSettingsPage({
         [dockButton, dock.page, dockLabel, dockAvailable],
     ]) {
         button.connect('toggled', () => {
-            if (button.active)
+            if (button.active && !(windowsXpPage && windowsXp()))
                 stack.visible_child = root;
         });
         window._settingsSearch.addSubpage({
@@ -64,8 +78,18 @@ function addBarSettingsPage({
             extraPath: () => clamp.visible ? [label] : [],
             keywords: barTitles ?? [],
             select: () => {
+                navigation?.pop_to_page(rootPage);
                 button.active = true;
             },
+        });
+    }
+    if (windowsXpPage) {
+        window._settingsSearch.addSubpage({
+            page,
+            row,
+            root: windowsXpPage.page,
+            isIncluded: windowsXp,
+            select: () => navigation?.pop_to_page(rootPage),
         });
     }
 
@@ -78,9 +102,14 @@ function addBarSettingsPage({
         else if (!panelVisible || !dockWasAvailable)
             dockButton.active = true;
         dockWasAvailable = dockVisible;
-        clamp.visible = panelVisible && dockVisible;
-        const available = (panelVisible || dockVisible) &&
-            (availableInWindowsXp || !settings.get_boolean('windows-xp-theme-enabled'));
+        const windowsXpAlone = windowsXpPage && windowsXp();
+        clamp.visible = panelVisible && dockVisible && !windowsXpAlone;
+        if (windowsXpAlone)
+            stack.visible_child = windowsXpPage.page;
+        else if (stack.visible_child === windowsXpPage?.page)
+            stack.visible_child = dockButton.active ? dock.page : panel.page;
+        const available = windowsXpAlone || ((panelVisible || dockVisible) &&
+            (availableInWindowsXp || !windowsXp()));
         if (parentSection)
             row.visible = available;
         else
@@ -98,7 +127,7 @@ function addBarSettingsPage({
         selectTab(forDock);
         layout.showPage(page);
     };
-    return {panel, dock, show};
+    return {panel, dock, show, stack};
 }
 
 export function addSizePage(options) {
@@ -110,13 +139,39 @@ export function addSizePage(options) {
     });
 }
 
+// The Appearance page ends with the style sets, under whichever tab is shown.
+// In the Windows XP theme only the style sets are shown. Set pages open
+// inside the page.
 export function addAppearancePage(options) {
-    return addBarSettingsPage({
+    const navigation = new Adw.NavigationView();
+    const windowsXpPage = new SettingsPage(_('Appearance'));
+    const appearance = addBarSettingsPage({
         ...options,
         title: _('Appearance'),
-        tooltip: _('Theme, colours, transparency, and borders'),
+        tooltip: _('Theme, transparency and style sets'),
         iconName: 'preferences-color-symbolic',
+        navigation,
+        windowsXpPage,
     });
+    const {stack} = appearance;
+    let footer = null;
+    let footerPage = null;
+    const placeFooter = () => {
+        const page = stack.visible_child;
+        if (!footer || footerPage === page)
+            return;
+        footerPage?.remove(footer);
+        page.add(footer);
+        footerPage = page;
+    };
+    stack.connect('notify::visible-child', placeFooter);
+    // Added after the groups of both tabs, so it is the last group.
+    appearance.setFooter = group => {
+        footer = group;
+        placeFooter();
+    };
+    appearance.navigation = navigation;
+    return appearance;
 }
 
 export function addItemsPage(options) {

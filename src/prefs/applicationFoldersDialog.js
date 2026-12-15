@@ -17,7 +17,6 @@ import {
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
-import {highlightPlaceId, popupPlaceId} from '../shared/stylePlaces.js';
 import {addApplicationFoldersPreview} from './applicationFoldersPreview.js';
 import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
@@ -27,7 +26,6 @@ import {
 } from './preferencesWidgets.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {SymbolicIconChooserDialog} from './symbolicIconChooser.js';
-import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 import {addSliderRow} from './sliderRow.js';
 
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
@@ -518,10 +516,6 @@ export function addApplicationFoldersPage({
     };
     connectSettings(settings, 'changed::app-folder-icon-style', syncReorder);
     syncReorder();
-    addStyleSelectorRow(iconGroup, settings, connectSettings, 'folderIcon', {
-        title: _('Background Style'),
-        subtitle: _('Background and border behind the folder icon'),
-    });
 
     iconGroup.add(createSwitchRow(settings, {
         key: 'app-folder-keep-icon-highlight',
@@ -605,21 +599,11 @@ export function addApplicationFoldersPage({
         title: _('Popup Appearance'),
         iconName: 'preferences-color-symbolic',
     });
-    addStyleSelectorRow(appearanceGroup, settings, connectSettings, popupPlaceId('folderPopup'));
-    addStyleSelectorRow(appearanceGroup, settings, connectSettings, 'folderPopupIcon', {
-        title: _('Icon Style'),
-        subtitle: _('Drawn behind each application in the popup, below its highlight'),
-    });
     appearanceGroup.add(createSwitchRow(settings, {
         key: 'app-folder-popup-highlight-enabled',
         title: _('Highlight Items'),
         subtitle: _('Show the hover and focus highlight on apps in the popup'),
     }));
-    addHighlightStyleRows(appearanceGroup, settings, connectSettings, highlightPlaceId('folderPopup'), {
-        title: _('Highlight Style'),
-        hoverTitle: _('Hover Highlight Style'),
-        pressedTitle: _('Pressed Highlight Style'),
-    });
 
     const animationGroup = addSection(page, {
         title: _('Popup Animation'),

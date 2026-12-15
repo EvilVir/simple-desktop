@@ -14,7 +14,6 @@ import {
 import {addComboRow} from './preferencesWidgets.js';
 import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
-import {addStyleSelectorRow} from './styleSelectorRow.js';
 
 function addActionRow(rows, settings, connectSettings) {
     const row = addComboRow(rows, settings, {
@@ -40,9 +39,6 @@ function addMarkRows(rows, settings, connectSettings) {
         iconName: 'starred-symbolic',
     }, connectSettings);
     const markRows = expanderRows(mark);
-    const style = addStyleSelectorRow(markRows, settings, connectSettings, 'attention', {title: _('Mark Style')});
-    style.tooltip_text = _('The background fills the mark and the border colors the extra effect; without a border the effect uses the running indicator color');
-    addIcon(style, 'applications-graphics-symbolic');
     const effect = addComboRow(markRows, settings, {
         key: WINDOW_ATTENTION_SETTINGS.highlightEffect,
         title: _('Extra Effect'),

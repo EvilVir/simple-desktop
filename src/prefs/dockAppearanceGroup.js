@@ -5,7 +5,6 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {createSwitchRow} from './preferencesWidgets.js';
 import {
-    addPanelStyleCard,
     addThemeCards,
     addTransparencyRows,
 } from './panelPreferenceRows.js';
@@ -134,12 +133,6 @@ export function addDockAppearanceGroup({
         keyPrefix: 'dock-',
         tooltip: _('System matches the active GNOME Shell theme'),
     });
-    const {card: colors, row: styleRow} = addPanelStyleCard(appearancePage, settings, connectSettings, {
-        elementId: 'dock',
-        title: _('Dock Style'),
-        tooltip: _('Background, transparency, blur and border of the Dock, made on the Styles page'),
-    });
-
     const transparencyCard = addCardGroup(appearancePage, {title: _('Transparency and Blur')});
 
     const dockPanelBlurSwitch = createSwitchRow(settings, {
@@ -148,8 +141,7 @@ export function addDockAppearanceGroup({
     });
     const transparency = addTransparencyRows(transparencyCard, settings, connectSettings, {
         keyPrefix: 'dock-',
-        touchedElementId: 'dockTouched',
-        switchTooltip: _('Use the second style while a window touches the Dock'),
+        switchTooltip: _('Use the Window touching look of the style while a window touches the Dock'),
         addAfterSwitch: () => transparencyCard.add(addIcon(dockPanelBlurSwitch, 'weather-fog-symbolic')),
     });
 
@@ -165,10 +157,7 @@ export function addDockAppearanceGroup({
         dockPanelBlurSwitch.tooltip_text = blurAvailable ? blurSubtitle : null;
         transparency.sync(available, blocked, blockedText);
     };
-    const syncCustomColorControls = () => {
-        styleRow.sensitive = dockAvailable();
-    };
-    const groups = [...barLayout.groups, maximizedGroup, themeGroup, colors.group, transparencyCard.group];
+    const groups = [...barLayout.groups, maximizedGroup, themeGroup, transparencyCard.group];
     const syncAvailability = () => {
         const available = dockAvailable();
         for (const availableGroup of groups)
@@ -178,7 +167,6 @@ export function addDockAppearanceGroup({
         dockPanelHeightRow.visible = fullWidthDock;
         setUnavailableReason(dockPanelHeightRow, dockPanelHeightFollowsIcons() ? _('Set by Match Thickness to Icon Size') : '');
         syncTransparencyControls();
-        syncCustomColorControls();
     };
 
     for (const key of [
@@ -194,15 +182,11 @@ export function addDockAppearanceGroup({
         'dock-native-blur-enabled',
         'blur-my-shell-dock-mode',
     ]) {
-        connectSettings(settings, `changed::${key}`, () => {
-            syncTransparencyControls();
-            syncCustomColorControls();
-        });
+        connectSettings(settings, `changed::${key}`, syncTransparencyControls);
     }
     syncAvailability();
 
     return {
         syncTransparency: syncTransparencyControls,
-        syncCustomColor: syncCustomColorControls,
     };
 }

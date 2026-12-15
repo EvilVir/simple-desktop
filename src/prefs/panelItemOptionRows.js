@@ -13,8 +13,6 @@ import {START_BUTTON_LOCATION_KEY, clockStyleKey, dynamicTaskbarEnabled, startBu
 import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.js';
 import {startButtonPlaced, startButtonPositionChoosable} from '../shared/startButtonLocation.js';
 import {formatClockPattern} from '../shared/clockFormat.js';
-import {popupPlaceId, highlightPlaceId, highlightPlaceIds} from '../shared/stylePlaces.js';
-import {setElementStyle} from '../shared/styles.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addColorRow, addComboRow, addToggleChoiceRow, createStateChoiceRow, createSwitchExpanderRow, createSwitchRow} from './preferencesWidgets.js';
@@ -23,7 +21,6 @@ import {isDefaultPanelWithoutDock} from '../shared/panelModeProfiles.js';
 import {addSliderRow} from './sliderRow.js';
 import {addFontRows} from './fontRows.js';
 import {addClockMenuLayoutGroup} from './clockMenuLayoutGroup.js';
-import {addHighlightStyleRows, addStyleSelectorRow} from './styleSelectorRow.js';
 
 export function addClockOptionRows(rows, settings, connectSettings) {
     const desktopSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
@@ -247,7 +244,7 @@ export function addItemOptionsSection(rows, {title, description}) {
     return expanderRows(addOptionsExpander(rows, {title, tooltip: description}));
 }
 
-export function addItemOptionsResetRow(rows, settings, keys, stylePlaces) {
+export function addItemOptionsResetRow(rows, settings, keys) {
     const row = new Adw.ButtonRow({
         title: _('Reset to Defaults'),
         start_icon_name: 'edit-undo-symbolic',
@@ -255,9 +252,6 @@ export function addItemOptionsResetRow(rows, settings, keys, stylePlaces) {
     row.connect('activated', () => {
         for (const key of keys)
             settings.reset(key);
-        const base = settings.baseSettings ?? settings;
-        for (const place of stylePlaces)
-            setElementStyle(base, place, null);
     });
     rows.add(row);
 }
@@ -265,16 +259,13 @@ export function addItemOptionsResetRow(rows, settings, keys, stylePlaces) {
 export function addPanelMenuOptionRows(rows, settings, connectSettings, place) {
     const tray = place === 'tray';
     const prefix = tray ? 'tray-overflow-menu' : 'folder-menu';
-    const popup = popupPlaceId(place);
-    const highlight = highlightPlaceId(place);
     const keys = [];
     const appearanceGroup = addItemOptionsSection(rows, {
-        title: _('Menu Appearance'),
+        title: _('Menu Layout'),
         description: tray
-            ? _('Background, border and blur of the tray icon arrow menu')
-            : _('Background, border and blur of the folder menu'),
+            ? _('Icon size and spacing of the tray icon arrow menu')
+            : _('Spacing of the folder menu'),
     });
-    addStyleSelectorRow(appearanceGroup, settings, connectSettings, popup);
     const addSize = (name, title, subtitle, lower, upper) => {
         const key = `${prefix}-${name}`;
         keys.push(key);
@@ -297,45 +288,12 @@ export function addPanelMenuOptionRows(rows, settings, connectSettings, place) {
         ? _('Space between the icons')
         : _('Space between the items'), -1, tray ? 48 : 24);
 
-    const highlightGroup = addItemOptionsSection(rows, {
-        title: _('Highlight'),
-        description: tray
-            ? _('Hover and focus highlight of the tray icon arrow')
-            : _('Hover and focus highlight of the Folder Menu button'),
-    });
-    addHighlightStyleRows(highlightGroup, settings, connectSettings, highlight);
-    addItemOptionsResetRow(rows, settings, keys, [popup, ...highlightPlaceIds(highlight)]);
+    addItemOptionsResetRow(rows, settings, keys);
 }
 
-// The calendar menu styles, the clock highlight styles and the calendar menu
-// layout. Returns the layout row, which the Windows XP theme does not use.
+// The calendar menu layout. Returns its row, which the Windows XP theme does
+// not use.
 function addClockMenuRows(rows, settings, connectSettings) {
-    const menuRow = addOptionsExpander(rows, {
-        title: _('Calendar Menu Style'),
-        tooltip: _('Background, border and blur of the calendar menu, and the widgets and notifications inside it'),
-        iconName: 'x-office-calendar-symbolic',
-    });
-    const menuRows = {add: row => menuRow.add_row(row)};
-    addStyleSelectorRow(menuRows, settings, connectSettings, popupPlaceId('clock'), {
-        title: _('Menu'),
-        subtitle: _('Background, border and blur of the calendar menu'),
-    });
-    for (const [placeId, title, subtitle] of [
-        ['clockWidgets', _('Widgets'), _('The date, calendar, events, world clocks and weather')],
-        ['clockWidgetsHighlight', _('Widget Highlight'), _('Hovered and pressed widgets, and the selected day')],
-        ['clockNotifications', _('Notifications'), _('The notifications and the button that clears them')],
-        ['clockNotificationsHighlight', _('Notification Highlight'), _('Hovered and pressed notifications')],
-    ])
-        addStyleSelectorRow(menuRows, settings, connectSettings, placeId, {title, subtitle});
-
-    const highlightRow = addOptionsExpander(rows, {
-        title: _('Clock Highlight'),
-        tooltip: _('Hover and focus highlight of the clock'),
-        iconName: 'simple-taskbar-highlight-symbolic',
-    });
-    addHighlightStyleRows({add: row => highlightRow.add_row(row)}, settings, connectSettings,
-        highlightPlaceId('clock'));
-
     const layoutRow = addOptionsExpander(rows, {
         title: _('Calendar Menu Layout'),
         tooltip: _('Hide or reorder the parts of the clock menu. Parts that are not set up in GNOME stay hidden.'),
@@ -428,15 +386,9 @@ export function addShowDesktopOptionRows(rows, settings, connectSettings) {
     }, connectSettings);
     peekDelayRow.tooltip_text = _('Delay in milliseconds before windows move aside');
     addIcon(peekDelayRow, 'preferences-system-time-symbolic');
-    const lineStyleRow = addStyleSelectorRow(rows, settings, connectSettings, 'showDesktop', {
-        title: _('Separator Style'),
-    });
-    lineStyleRow.tooltip_text = _('Its background color draws the Show Desktop separator');
-    addIcon(lineStyleRow, 'simple-taskbar-separator-symbolic');
     const sync = () => {
         const drawn = !settings.get_boolean('show-desktop-button-invisible');
         customColorSwitch.visible = drawn;
-        lineStyleRow.visible = drawn;
     };
     connectSettings(settings, 'changed::show-desktop-button-invisible', sync);
     sync();
