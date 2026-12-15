@@ -88,11 +88,12 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         border,
         borderWidth: border ? get('borderWidth') : 0,
         translucent,
-        blur: {
+        // A place whose renderer draws no blur has no blur keys.
+        blur: placeDrawsField(placeId, 'blurEnabled') ? {
             enabled: get('blurEnabled') && translucent,
             mode: get('blurMode'),
             radius: get('blurRadius'),
-        },
+        } : {enabled: false, mode: 'static', radius: 0},
         text: {
             color: get('hasText') ? color(get('text')) : null,
             font: get('font'),

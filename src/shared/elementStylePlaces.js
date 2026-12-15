@@ -129,8 +129,18 @@ const UNDRAWN_FIELDS = Object.freeze({
     altTabTitle: ['iconShadow'],
 });
 
+// The places whose renderer draws no blur behind them.
+const UNBLURRED_PREFIXES = Object.freeze([
+    'startMenuNav', 'startMenuFooter', 'startMenuCategory', 'startMenuPinned', 'startMenuApp',
+    'spotlightResult', 'startMenuSearch', 'startMenuHeading', 'trayItem', 'altTabItem',
+    'folderPopupTitle', 'previewTitle', 'altTabTitle',
+]);
+const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius']);
+
 // Whether a place has a renderer for an element field.
 export function placeDrawsField(placeId, field) {
+    if (BLUR_FIELDS.includes(field) && UNBLURRED_PREFIXES.some(prefix => placeId.startsWith(prefix)))
+        return false;
     return !UNDRAWN_FIELDS[placeId]?.includes(field);
 }
 

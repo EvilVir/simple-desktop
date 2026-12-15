@@ -340,6 +340,17 @@ for (const id of ['appPopups-titles-normal', 'windowPopups-titles-normal']) {
         throw new Error(`${id} draws ${[...fields]}`);
 }
 
+// Only parts whose renderer draws a blur offer one.
+for (const id of ['startMenu-search-normal', 'startMenu-headings-normal', 'startMenu-apps-hover',
+    'appPopups-titles-normal', 'windowPopups-titles-normal', 'appPopups-trayItems-hover']) {
+    if (groupStyleFields(id).has('blurEnabled'))
+        throw new Error(`${id} offers a blur it does not draw`);
+}
+for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'windowPopups-cards-normal']) {
+    if (!groupStyleFields(id).has('blurEnabled'))
+        throw new Error(`${id} lost its blur`);
+}
+
 // Midnight Glass leaves the open Start button and the tray items to the look
 // they had in the original extension.
 const midnightPlaces = Object.keys(setAssignments('builtin:midnight', normalizeSet(BUILTIN_SETS.midnight)));
