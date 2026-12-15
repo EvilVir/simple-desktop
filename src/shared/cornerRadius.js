@@ -8,11 +8,37 @@
 export const APP_BUTTON_RADIUS_KEY = 'app-button-corner-radius';
 export const PANEL_BUTTON_RADIUS_KEY = 'panel-button-highlight-corner-radius';
 export const FOLDER_ITEM_RADIUS_KEY = 'app-folder-popup-item-corner-radius';
+export const SPOTLIGHT_RADIUS_KEY = 'spotlight-corner-radius';
+// The popups without a style of their own take this radius, as they take
+// the global popup style.
+export const POPUP_RADIUS_KEY = 'popup-corner-radius';
+
+// The popup scopes of popupStyleSettings.js whose place has a radius, by
+// the place id of the scope.
+const POPUP_RADIUS_SCOPES = Object.freeze({
+    folderPopupPopup: 'app-folder-popup',
+    trayPopup: 'tray-overflow',
+    folderMenuPopup: 'folder-menu',
+    startMenuPopup: 'start-menu',
+    previewPopup: 'window-preview',
+    tooltipPopup: 'tooltip',
+    gridAltTabPopup: 'grid-alt-tab-popup',
+});
+const POPUP_RADIUS_PREFIXES = new Set(Object.values(POPUP_RADIUS_SCOPES));
+
+// The radius key of a popup scope, or null for a scope without one.
+export function popupRadiusKey(scope) {
+    return POPUP_RADIUS_PREFIXES.has(scope) ? `${scope}-corner-radius` : null;
+}
 
 export const CORNER_RADIUS_KEYS = Object.freeze({
     iconRestIdle: APP_BUTTON_RADIUS_KEY,
     menuButtonRest: PANEL_BUTTON_RADIUS_KEY,
     folderPopupIcon: FOLDER_ITEM_RADIUS_KEY,
+    spotlightPopup: SPOTLIGHT_RADIUS_KEY,
+    popups: POPUP_RADIUS_KEY,
+    ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
+        .map(([placeId, scope]) => [placeId, popupRadiusKey(scope)])),
 });
 
 // The radius of a style key, or the radius the part has without a style.

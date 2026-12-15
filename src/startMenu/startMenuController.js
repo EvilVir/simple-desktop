@@ -61,6 +61,7 @@ import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
 import {plainStyleCss} from '../shared/plainStyle.js';
+import {SPOTLIGHT_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
 import {StartMenuItemStyles} from './startMenuItemStyles.js';
 import {
     blurMyShellHasKey,
@@ -146,8 +147,10 @@ export class StartMenuController {
         this._prepareHiddenMenu();
 
         this._connectMenuSignals();
-        if (this._spotlight)
+        if (this._spotlight) {
             connectElementStyles(settings, ['spotlightPopup'], () => this.queueTransparencySync(), this);
+            settings.connectObject(`changed::${SPOTLIGHT_RADIUS_KEY}`, () => this.queueTransparencySync(), this);
+        }
     }
 
     _createServices(settings, params) {
@@ -593,9 +596,15 @@ export class StartMenuController {
         const style = spotlight ? plainStyleCss(spotlight, {painted}) : '';
         const thirdPartyBlur = this._blurMyShellOwnsTransparency();
         const corners = thirdPartyBlur ? this._blurMyShellCornerStyle() : null;
+        // Blur My Shell blurs the corners it gives the box, so a style part
+        // keeps them.
+        const spotlightRadius = this._spotlight && !thirdPartyBlur
+            ? styledRadius(this._settings, SPOTLIGHT_RADIUS_KEY, -1)
+            : -1;
+        const spotlightCorners = spotlightRadius >= 0 ? `border-radius: ${spotlightRadius}px; ` : '';
         if (spotlight?.custom) {
             this._menu.box.set_style((corners ?? '') + style +
-                (spotlight.translucent ? 'box-shadow: none;' : ''));
+                (spotlight.translucent ? 'box-shadow: none;' : '') + spotlightCorners);
             this._syncPopupBlur(!thirdPartyBlur && spotlight.blur.enabled ? spotlight.blur : null);
             return;
         }
@@ -613,15 +622,17 @@ export class StartMenuController {
             {actor: box}
         );
         this._syncPopupBlur(popupStyle.blur);
+        // The Spotlight part gives its own corners, or else none.
+        const radius = this._spotlight ? spotlightCorners : popupStyle.radius;
         if (popupStyle.style) {
-            this._menu.box.set_style(popupStyle.style + style);
+            this._menu.box.set_style(popupStyle.style + style + radius);
             return;
         }
 
         if (!this._settings.get_boolean(
             'start-menu-follow-panel-transparency'
         )) {
-            this._menu.box.set_style(style || null);
+            this._menu.box.set_style((style + radius) || null);
             return;
         }
 
@@ -634,7 +645,7 @@ export class StartMenuController {
             `background-gradient-start: rgba(${gradientStart}, ` +
                 `${opacity.toFixed(2)}); ` +
             `background-gradient-end: rgba(${gradientEnd}, ` +
-                `${opacity.toFixed(2)});` + style
+                `${opacity.toFixed(2)});` + style + radius
         );
     }
 

@@ -556,11 +556,11 @@ const GridAltTabList = GObject.registerClass({
     }
 
     _syncPopupStyle(settings, light) {
-        const {style, blur, surface} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
+        const {style, blur, surface, radius} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
             actor: this,
             important: blurMyShellStylesPopups(),
         });
-        this.set_style(style);
+        this.set_style(style || radius ? (style ?? '') + radius : null);
         this.popupBlur = getPopupBlur() ? null : blur;
         // The card stylesheet sets its own text color.
         this._cardTextStyle = surface ? surfaceTextCss(surface) : '';

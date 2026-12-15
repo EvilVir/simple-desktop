@@ -882,7 +882,7 @@ export class TaskbarAppFolderPopupController {
         let resolved = resolvePopupStyle(this._settings, scope, light, {actor: surface.content});
         if (!resolved.style)
             resolved = defaultPopupStyle(this._settings, scope, light, {actor: surface.content});
-        this._syncTheme(surface, light, resolved.style);
+        this._syncTheme(surface, light, (resolved.style ?? '') + resolved.radius);
         this._syncBlur(surface, resolved.blur);
     }
 

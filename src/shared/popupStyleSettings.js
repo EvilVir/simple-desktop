@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {POPUP_RADIUS_KEY, popupRadiusKey} from './cornerRadius.js';
+
 export const POPUP_STYLE_SCOPES = Object.freeze({
     folderPopup: 'app-folder-popup',
     clock: 'clock-menu',
@@ -16,7 +18,7 @@ export const POPUP_STYLE_SCOPES = Object.freeze({
 // Popups of GNOME Shell itself, which keep the system look unless they have a
 // style of their own.
 export const SYSTEM_POPUP_SCOPES = Object.freeze(['clock', 'system']);
-const SYSTEM_POPUP_PREFIXES = new Set(SYSTEM_POPUP_SCOPES.map(scope => POPUP_STYLE_SCOPES[scope]));
+export const SYSTEM_POPUP_PREFIXES = new Set(SYSTEM_POPUP_SCOPES.map(scope => POPUP_STYLE_SCOPES[scope]));
 
 export const POPUP_STYLE_FIELDS = Object.freeze([
     'custom-color-enabled',
@@ -43,7 +45,16 @@ export function popupStyleOverrideKeys(scope) {
     return [
         `${scope}-style-override`,
         ...POPUP_STYLE_FIELDS.map(field => `${scope}-${field}`),
+        ...popupRadiusKeys(scope),
     ];
+}
+
+// The radius keys a popup of the scope reads (see popupRadiusCss).
+export function popupRadiusKeys(scope) {
+    if (SYSTEM_POPUP_PREFIXES.has(scope))
+        return [];
+    const key = popupRadiusKey(scope);
+    return key ? [key, POPUP_RADIUS_KEY] : [POPUP_RADIUS_KEY];
 }
 
 export function popupScopeSurfaceKeys(scope) {
@@ -102,6 +113,7 @@ export const GLOBAL_POPUP_STYLE_KEYS = Object.freeze([...new Set([
     ...['dark', 'light'].flatMap(scheme => [
         `popup-${scheme}-gradient-angle`, `popup-${scheme}-gradient-midpoint`,
     ]),
+    POPUP_RADIUS_KEY,
 ])]);
 
 // The override of the scope wins over the global style of the scheme the

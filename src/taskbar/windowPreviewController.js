@@ -1156,18 +1156,19 @@ export class WindowPreviewController {
     // asks for.
     _applyPreviewStyle(menu) {
         const important = blurMyShellStylesPopups();
-        const {style, blur, surface} = resolvePopupStyle(
+        const {style: surfaceStyle, blur, surface, radius} = resolvePopupStyle(
             this._settings,
             POPUP_STYLE_SCOPES.preview,
             menu._taskbarPreviewLight,
             {actor: menu.box, important}
         );
+        const style = surfaceStyle || radius ? (surfaceStyle ?? '') + radius : null;
         if (style || menu._taskbarPreviewStyled) {
             menu.box.set_style(style
                 ? appendStyle(menu._taskbarPreviewBoxStyle, style)
                 : menu._taskbarPreviewBoxStyle);
             menu._taskbarPreviewStyled = Boolean(style);
-            menu.actor._taskbarPreviewTrackSurface = style ? {...surface, border: null} : null;
+            menu.actor._taskbarPreviewTrackSurface = surface ? {...surface, border: null} : null;
             this._volumeStrip?.volumePopover.syncTheme();
         }
         return blur && !getPopupBlur() ? blur : null;

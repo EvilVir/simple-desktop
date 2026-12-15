@@ -8,6 +8,7 @@ import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS} from '../src/shared/cornerRadius.js';
 import {stylePlace} from '../src/shared/stylePlaces.js';
+import {elementStyleAssigned} from '../src/shared/elementStyle.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
 const main = new Gio.Settings({schema_id: schema});
@@ -233,3 +234,26 @@ const radii = [rounded.get_int('app-button-corner-radius'), rounded.get_int('pan
 rounded.destroy();
 if (radii[0] !== 3 || radii[1] !== -1)
     throw new Error(`Corner radius keys gave ${radii}`);
+
+// A style that only gives corners leaves its place unstyled otherwise, so a
+// popup keeps the look of its stylesheet.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
+    name: 'Round',
+    styles: {'appPopups-popups-normal': {radius: 5}, 'appButtons-buttons-normal': {radius: 4}},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    folderPopupPopup: 'user:round/appPopups-popups-normal',
+    iconRestIdle: 'user:round/appButtons-buttons-normal',
+}));
+const cornered = createRoutedSettings(main, legacy);
+const popupLook = [
+    cornered.get_boolean('app-folder-popup-style-override'),
+    cornered.get_int('app-folder-popup-corner-radius'),
+    elementStyleAssigned(cornered, 'iconRestIdle'),
+    cornered.get_int('app-button-corner-radius'),
+];
+cornered.destroy();
+main.reset('style-library');
+main.reset('style-assignments');
+if (JSON.stringify(popupLook) !== JSON.stringify([false, 5, false, 4]))
+    throw new Error(`A style of corners only gave ${popupLook}`);

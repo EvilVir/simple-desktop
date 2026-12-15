@@ -528,6 +528,19 @@ export function placeHasDirection(place) {
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors
 // swapped for a gradient that runs from the bottom or the right.
+// A style that only gives its place corners leaves the place its look
+// otherwise, as if it had no style.
+function isShapeOnlyStyle({background, border, text, blur, font, radius}) {
+    if (radius === null || radius === undefined)
+        return false;
+
+    return background.source === 'theme' && !background.transparency &&
+        border.source === 'theme' &&
+        text.source === 'theme' && !text.transparency &&
+        !blur?.enabled &&
+        !font?.family && !font?.size && !font?.weight && !font?.italic;
+}
+
 export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.blue, axis = false} = {}) {
     if (field.startsWith('element:'))
         return styleFieldValue(style, field.slice('element:'.length), fallback, {accent});
@@ -545,7 +558,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     const secondColor = () => sourceColor(background.gradient.source, background.gradient.color, accent);
     switch (field) {
     case 'assigned':
-        return true;
+        return !isShapeOnlyStyle(style);
     case 'hasBg':
         return hasBackground;
     case 'customSource':

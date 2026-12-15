@@ -145,12 +145,13 @@ export class MenuPopupStyler {
     }
 
     _apply() {
-        const {style, blur} = resolvePopupStyle(
+        const {style: surfaceStyle, blur, radius} = resolvePopupStyle(
             this._settings,
             this._scope,
             this._isLight(),
             {actor: this._menu.box, important: blurMyShellStylesPopups()}
         );
+        const style = surfaceStyle || radius ? (surfaceStyle ?? '') + radius : null;
         const layout = this._layoutStyle?.() ?? '';
         if (style || layout || this._styled) {
             let boxStyle = this._originalStyle;
