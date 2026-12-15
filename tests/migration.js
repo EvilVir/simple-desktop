@@ -117,3 +117,31 @@ main.set_value('style-assignments', new GLib.Variant('a{ss}', {}));
 indicators = indicatorKeys();
 if (indicators.custom || indicators.match !== main.get_boolean('match-icon-color') || indicators.focused !== '#60aef7')
     throw new Error(`Without a style the stored indicator colors must stay: ${JSON.stringify(indicators)}`);
+
+// The badge part of Midnight Glass draws the badges, here and on the GNOME
+// top panel, and a progress bar style replaces the indicator color.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {
+    name: 'Bars',
+    styles: {'appButtons-progress-normal': {background: {source: 'custom', color: 'rgb(1,2,3)', transparency: 50}}},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    notificationBadges: 'builtin:midnight/appButtons-badges-normal',
+    progressBars: 'user:bar/appButtons-progress-normal',
+}));
+const overlay = createRoutedSettings(main, legacy);
+const badge = {
+    color: overlay.get_string('notification-badge-color'),
+    gradient: overlay.get_boolean('default-panel-window-notification-badge-gradient-enabled'),
+    gradientColor: overlay.get_string('notification-badge-gradient-color'),
+    font: overlay.get_boolean('notification-badge-custom-font-enabled') && overlay.get_string('notification-badge-font'),
+    fontSize: overlay.get_boolean('notification-badge-custom-font-size-enabled'),
+    border: overlay.get_boolean('notification-badge-border-enabled'),
+    text: overlay.get_string('notification-badge-text-color'),
+    follow: overlay.get_boolean('progress-bar-follow-indicator-colors'),
+    progress: overlay.get_string('progress-bar-color'),
+};
+overlay.destroy();
+if (badge.color !== 'rgb(224,27,36)' || !badge.gradient || badge.gradientColor !== 'rgb(122,0,16)' ||
+    badge.font !== 'Sans Bold' || badge.fontSize || badge.border || badge.text !== '#ffffff' ||
+    badge.follow || badge.progress !== 'rgba(1,2,3,0.5)')
+    throw new Error(`The badge and progress styles gave ${JSON.stringify(badge)}`);

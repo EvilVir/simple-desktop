@@ -384,6 +384,12 @@ export const STYLE_PLACES = Object.freeze([
         {fallback: 'indicatorFocused', overrides: indicatorOverrides('unfocused-indicator-color'), locked: true}),
     place('indicatorFocused', N_('Focused running indicators'), [],
         {fallback: 'indicatorRunning', overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
+    place('notificationBadges', N_('Notification badges'), [], {overrides: badgeOverrides()}),
+    // Icon Dominant leaves the progress bars the color of the indicators.
+    place('progressBars', N_('Progress bars'), [], {overrides: [
+        ['progress-bar-follow-indicator-colors', 'dominantSource', 'hasBg'],
+        ['progress-bar-color', 'bgAlpha', 'customSource'],
+    ]}),
 ]);
 
 export const STYLE_PLACE_IDS = Object.freeze(STYLE_PLACES.map(entry => entry.id));
@@ -399,6 +405,29 @@ function indicatorOverrides(colorKey) {
         ...sibling('custom-indicator-colors-enabled', 'customSource').map(entry => [...entry, 'hasBg']),
         ['match-icon-color', 'dominantSource', 'hasBg'],
         ...sibling(colorKey, 'bgAlpha').map(entry => [...entry, 'customSource']),
+    ];
+}
+
+// The look of the notification badges. Their size and position stay
+// settings.
+function badgeOverrides() {
+    const key = name => `notification-badge-${name}`;
+    return [
+        [key('color'), 'bg', 'hasBg'],
+        [key('transparency'), 'transparency', 'hasBg'],
+        [key('gradient-enabled'), 'hasGradient', 'hasBg'],
+        [key('gradient-color'), 'gradient', 'hasGradient'],
+        [key('gradient-angle'), 'angle', 'hasGradient'],
+        [key('gradient-midpoint'), 'midpoint', 'hasGradient'],
+        [key('blur-enabled'), 'blurEnabled', 'assigned'],
+        [key('blur-radius'), 'blurRadius', 'blurEnabled'],
+        [key('border-enabled'), 'hasBorderColor', 'assigned'],
+        [key('border-color'), 'border', 'hasBorderColor'],
+        [key('text-color'), 'text', 'hasText'],
+        [key('custom-font-enabled'), 'hasFontFace', 'hasFontFace'],
+        [key('font'), 'fontFace', 'hasFontFace'],
+        [key('custom-font-size-enabled'), 'hasFontSize', 'hasFontSize'],
+        [key('font-size'), 'fontSize', 'hasFontSize'],
     ];
 }
 
@@ -551,6 +580,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return 100 - background.transparency;
     case 'hasBorder':
         return hasBorder;
+    case 'hasBorderColor':
+        return border.source !== 'theme';
     case 'borderSource':
         return border.source;
     case 'border':
@@ -567,6 +598,14 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
             : fallback;
     case 'font':
         return fontDescription(style.font) || fallback;
+    case 'hasFontFace':
+        return Boolean(style.font.family || style.font.weight || style.font.italic);
+    case 'fontFace':
+        return fontDescription({...style.font, size: null}) || fallback;
+    case 'hasFontSize':
+        return Boolean(style.font.size);
+    case 'fontSize':
+        return style.font.size ?? fallback;
     case 'blurEnabled':
         return style.blur.enabled;
     case 'blurRadius':

@@ -64,9 +64,6 @@ const GLASS_SETTINGS = Object.freeze({
     'isolate-workspaces': 'true',
     'match-icon-color': 'true',
     'middle-click-action': "'kill-process'",
-    'notification-badge-custom-font-enabled': 'true',
-    'notification-badge-gradient-color': "'rgb(122,0,16)'",
-    'notification-badge-gradient-enabled': 'true',
     'notification-badge-size': '150',
     'panel-button-padding': '8',
     'panel-height': '45',
@@ -123,10 +120,33 @@ const GROUP_LOOKS = {
     'windowPopups-cards-hover': 'highlight',
     'tooltips-tooltips-normal': 'popup',
     'menus-popups-normal': 'popup',
+    'appButtons-badges-normal': 'badge',
+};
+
+// The red badge of GNOME, darkening downwards, with bold text.
+const BADGE_LOOK = {
+    name: N_('Badge'),
+    background: {
+        source: 'custom',
+        color: 'rgb(224,27,36)',
+        transparency: 0,
+        gradient: {
+            enabled: true,
+            source: 'custom',
+            color: 'rgb(122,0,16)',
+            angle: 180,
+            midpoint: 50,
+        },
+    },
+    blur: {enabled: false, radius: 30, mode: 'static'},
+    border: {source: 'theme', color: 'rgb(255,255,255)', width: 1, transparency: 0},
+    text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
+    font: {family: 'Sans', size: null, weight: 700, italic: false},
 };
 
 function groupStyles(looks) {
-    return Object.fromEntries(Object.entries(GROUP_LOOKS).map(([id, look]) => [id, looks[look]]));
+    return Object.fromEntries(Object.entries(GROUP_LOOKS).map(([id, look]) =>
+        [id, look === 'badge' ? BADGE_LOOK : looks[look]]));
 }
 
 const MIDNIGHT_LOOKS = {

@@ -386,7 +386,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
         }
     }
 
-    if (draws(fields, 'text', 'hasText', 'font')) {
+    if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize')) {
         const text = addGroup(_('Text'));
         if (draws(fields, 'text', 'hasText')) {
             const color = colorSourceRows(text, _('Text Color'), COLOR_SOURCES, style.text, _('Text Color'),
@@ -398,7 +398,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
                 queueSave();
             }, connectSettings), () => style.text.transparency, before => before.text.transparency));
         }
-        if (draws(fields, 'font')) {
+        if (draws(fields, 'font', 'fontFace', 'fontSize')) {
             const font = new Adw.ExpanderRow({
                 title: _('Font'),
                 subtitle: _('Parts left at Theme keep the font of the theme'),
@@ -562,7 +562,8 @@ function partStates(part) {
 
 // A row of linked toggles; calls onSelected with the name of the active one.
 function toggleGroup(choices, active, onSelected) {
-    const group = new Adw.ToggleGroup({halign: Gtk.Align.CENTER});
+    // Each toggle is as wide as its label, so long rows of parts still fit.
+    const group = new Adw.ToggleGroup({halign: Gtk.Align.CENTER, homogeneous: false});
     for (const [name, label] of choices)
         group.add(new Adw.Toggle({name, label}));
     group.active_name = active;

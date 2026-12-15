@@ -87,12 +87,14 @@ export const STYLE_GROUPS = Object.freeze([
                 pressed: ['highlightPressed', 'defaultPanelHighlightPressed', 'startButtonHighlightPressed'],
                 active: ['highlight', 'defaultPanelHighlight', ...openStates('startButton')],
             })},
-        {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
-        {id: 'attention', title: N_('Attention marks'), states: {normal: ['attention']}},
-        {id: 'indicators', title: N_('Running indicators'), states: {
+        {id: 'folderIcons', title: N_('Folders'), states: {normal: ['folderIcon']}},
+        {id: 'attention', title: N_('Attention'), states: {normal: ['attention']}},
+        {id: 'indicators', title: N_('Indicators'), states: {
             running: ['indicatorRunning'],
             active: ['indicatorFocused'],
         }},
+        {id: 'badges', title: N_('Badges'), states: {normal: ['notificationBadges']}},
+        {id: 'progress', title: N_('Progress'), states: {normal: ['progressBars']}},
     ]},
     {id: 'otherButtons', title: N_('Taskbar other buttons'), parts: [
         {id: 'buttons', title: N_('Buttons'), states: joinStates(
