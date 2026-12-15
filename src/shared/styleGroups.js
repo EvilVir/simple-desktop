@@ -48,12 +48,12 @@ const pointerStates = (...prefixes) => ({
     pressed: prefixes.map(prefix => `${prefix}Pressed`),
 });
 
-// The highlight of a panel button with a menu: its own look is the open
-// menu, and it shows while hovered or pressed when those have no style.
+// The highlight of a panel button with a menu. Its own look shows under the
+// pointer while the hover state has no style; an open menu shows the pressed
+// look.
 const scopeHighlightStates = (...scopes) => ({
-    hover: scopes.map(scope => `${scope}HighlightHover`),
+    hover: scopes.flatMap(scope => [`${scope}HighlightHover`, `${scope}Highlight`]),
     pressed: scopes.map(scope => `${scope}HighlightPressed`),
-    active: scopes.map(scope => `${scope}Highlight`),
 });
 
 const openStates = prefix => ['Rest', 'Hover', 'Pressed'].map(pointer => `${prefix}Open${pointer}`);
@@ -82,9 +82,10 @@ export const STYLE_GROUPS = Object.freeze([
             appStates('icon', 'topPanelIcon'),
             {
                 normal: ['startButtonRest', 'appLabels', 'defaultPanelAppLabels'],
-                hover: ['highlightHover', 'defaultPanelHighlightHover', 'startButtonHighlightHover'],
+                hover: ['highlightHover', 'defaultPanelHighlightHover', 'startButtonHighlightHover',
+                    'startButtonHighlight'],
                 pressed: ['highlightPressed', 'defaultPanelHighlightPressed', 'startButtonHighlightPressed'],
-                active: ['highlight', 'defaultPanelHighlight', ...openStates('startButton'), 'startButtonHighlight'],
+                active: ['highlight', 'defaultPanelHighlight', ...openStates('startButton')],
             })},
         {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
         {id: 'attention', title: N_('Attention marks'), states: {normal: ['attention']}},
