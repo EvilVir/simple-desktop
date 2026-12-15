@@ -42,6 +42,7 @@ const GRADIENT_SOURCES = [COLOR_SOURCE.CUSTOM, COLOR_SOURCE.DOMINANT, COLOR_SOUR
 const BLUR_MODES = ['static', 'dynamic'];
 
 export const MAX_BORDER_WIDTH = 10;
+export const MAX_CORNER_RADIUS = 40;
 export const FONT_WEIGHTS = Object.freeze([100, 200, 300, 400, 500, 600, 700, 800, 900]);
 
 // Settings a set does not carry: the user's own items and folders, what the
@@ -103,6 +104,8 @@ export function newStyle(name = '') {
         },
         text: {source: COLOR_SOURCE.THEME, color: 'rgb(255,255,255)', transparency: 0},
         font: {family: null, size: null, weight: null, italic: false},
+        // The corner radius in pixels; null keeps the corners of the place.
+        radius: null,
     };
 }
 
@@ -165,6 +168,9 @@ export function normalizeStyle(raw) {
         color: color(text.color, base.text.color),
         transparency: integer(text.transparency, 0, 100, 0),
     };
+    style.radius = Number.isInteger(raw.radius) && raw.radius >= 0 && raw.radius <= MAX_CORNER_RADIUS
+        ? raw.radius
+        : null;
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,
         size: typeof font.size === 'number' && font.size >= 4 && font.size <= 72 ? font.size : null,

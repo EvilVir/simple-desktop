@@ -5,6 +5,9 @@ import GLib from 'gi://GLib';
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
 import {captureSettings, isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
 import {setPanelMode} from '../src/shared/panelModeProfiles.js';
+import {groupStyleFields} from '../src/shared/styleGroups.js';
+import {CORNER_RADIUS_KEYS} from '../src/shared/cornerRadius.js';
+import {stylePlace} from '../src/shared/stylePlaces.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
 const main = new Gio.Settings({schema_id: schema});
@@ -210,3 +213,23 @@ main.reset('macos-dock-theme-enabled');
 main.reset('custom-indicator-colors-enabled-light');
 if (!kept)
     throw new Error('The macOS Dock theme must keep its indicator colors');
+
+// A part's corner radius is a key of its normal state, -1 while unset, and
+// only the normal state of the part offers it.
+if (Object.keys(CORNER_RADIUS_KEYS).some(id => !stylePlace(id)))
+    throw new Error('Every corner radius key needs a place');
+if (!groupStyleFields('appButtons-buttons-normal').has('radius') ||
+    groupStyleFields('appButtons-buttons-hover').has('radius'))
+    throw new Error('Only the normal state of a part offers its corner radius');
+main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
+    name: 'Round',
+    styles: {'appButtons-buttons-normal': {radius: 3}, 'otherButtons-buttons-normal': {radius: 99}},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    iconRestIdle: 'user:round/appButtons-buttons-normal',
+}));
+const rounded = createRoutedSettings(main, legacy);
+const radii = [rounded.get_int('app-button-corner-radius'), rounded.get_int('panel-button-highlight-corner-radius')];
+rounded.destroy();
+if (radii[0] !== 3 || radii[1] !== -1)
+    throw new Error(`Corner radius keys gave ${radii}`);

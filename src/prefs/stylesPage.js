@@ -14,6 +14,7 @@ import {
     COLOR_SOURCE,
     FONT_WEIGHTS,
     MAX_BORDER_WIDTH,
+    MAX_CORNER_RADIUS,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
@@ -389,6 +390,9 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
         }
     }
 
+    if (draws(fields, 'radius'))
+        addGroup(_('Shape')).add(radiusRow(style, {connectSettings, queueSave, revert}));
+
     if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize')) {
         const text = addGroup(_('Text'));
         if (draws(fields, 'text', 'hasText')) {
@@ -445,6 +449,34 @@ function gradientRow(style, {connectSettings, queueSave, revert, edit, sources})
     gradient.add_row(revertSlider(revert, midpoint,
         () => style.background.gradient.midpoint, before => before.background.gradient.midpoint));
     return gradient;
+}
+
+// The corners of a part, the same in each of its states. Off keeps the
+// corners the part has without a style.
+function radiusRow(style, {connectSettings, queueSave, revert}) {
+    const DEFAULT_RADIUS = 8;
+    const row = new Adw.ExpanderRow({
+        title: _('Corner radius'),
+        subtitle: _('Every state of this part has these corners'),
+        show_enable_switch: true,
+        enable_expansion: style.radius !== null,
+    });
+    let value = style.radius ?? DEFAULT_RADIUS;
+    row.connect('notify::enable-expansion', () => {
+        style.radius = row.enable_expansion ? value : null;
+        queueSave();
+    });
+    revert(row, before => (style.radius === null) !== (before.radius === null), before => {
+        row.enable_expansion = before.radius !== null;
+    });
+    const slider = sliderRow(_('Radius'), value, radius => {
+        value = radius;
+        if (row.enable_expansion)
+            style.radius = radius;
+        queueSave();
+    }, connectSettings, {lower: 0, upper: MAX_CORNER_RADIUS, unit: 'px'});
+    row.add_row(revertSlider(revert, slider, () => value, before => before.radius ?? value));
+    return row;
 }
 
 function blurRow(style, {connectSettings, queueSave, revert, mode}) {

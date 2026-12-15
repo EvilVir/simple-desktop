@@ -505,7 +505,7 @@ export class TaskbarWindowAttentionController {
             ? {...surface, border: null, borderWidth: 0}
             : surface;
         if (drawn?.custom)
-            style = `border-radius: ${(this._appearanceController.highlightCornerRadius() ?? 0) * renderScale}px;` +
+            style = `border-radius: ${(this._appearanceController.highlightCornerRadius(item) ?? 0) * renderScale}px;` +
                 (drawn.border ? '' : 'border-width: 0;');
         if (drawn)
             style += iconSurfaceCss(drawn, renderScale,
@@ -537,7 +537,7 @@ export class TaskbarWindowAttentionController {
             // St scales the lengths in the style of the mark by the theme
             // scale factor, so the border does the same.
             border.sync({
-                radius: this._appearanceController.highlightCornerRadius() ?? 0,
+                radius: this._appearanceController.highlightCornerRadius(item) ?? 0,
                 renderScale,
                 scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
                 color: [red, green, blue],

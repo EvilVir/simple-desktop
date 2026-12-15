@@ -54,6 +54,7 @@ import {windows10IndicatorInset} from '../shared/windows10Theme.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {themedKey} from '../shared/themedKeys.js';
 import {folderPopupCellStyle, folderPopupCellSurface} from '../shared/folderPopupCellStyle.js';
+import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
@@ -417,7 +418,7 @@ export class TaskbarAppearanceController {
             focused: item._taskbarFocused,
             color: item._taskbarRunning ? this.indicatorColor(item) : null,
             colors: item._taskbarRunning ? this.indicatorColors(item) : null,
-            radius: this.highlightCornerRadius(),
+            radius: this.highlightCornerRadius(item),
         }, animate);
     }
 
@@ -425,13 +426,16 @@ export class TaskbarAppearanceController {
         this.updateIndicatorGeometry(item, false);
     }
 
-    highlightCornerRadius() {
+    // The corners of the highlight of an item: those of its style part, an
+    // application in a folder popup or on the taskbar, or the Classic
+    // highlight radius.
+    highlightCornerRadius(item = null) {
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             return null;
 
-        return this._settings.get_int(
-            CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
-        );
+        return styledRadius(this._settings,
+            item?._taskbarAppFolderId ? FOLDER_ITEM_RADIUS_KEY : APP_BUTTON_RADIUS_KEY,
+            this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius));
     }
 
     // The highlight of the chosen highlight style, for a mark that is drawn
@@ -444,10 +448,7 @@ export class TaskbarAppearanceController {
             return null;
 
         const renderScale = hoverRenderScale(this._settings);
-        const radius = `border-radius: ${
-            this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius) *
-            renderScale
-        }px;`;
+        const radius = `border-radius: ${this.highlightCornerRadius() * renderScale}px;`;
         if (this._settings.get_string('taskbar-highlight-style') ===
             TASKBAR_HIGHLIGHT_STYLE.CLASSIC) {
             const look = customClassicHighlight(this._settings, 'hover', tint, {renderScale, theme});
@@ -532,8 +533,7 @@ export class TaskbarAppearanceController {
             const host = item._taskbarGlassHost;
             const cell = folderPopupCellSurface(this._settings);
             const painted = syncSurfaceGradient(host, cell);
-            host.set_style(folderPopupCellStyle(cell,
-                this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius), painted));
+            host.set_style(folderPopupCellStyle(cell, this.highlightCornerRadius(item), painted));
         }
         item._taskbarGlass.visible = !enabled;
         item._taskbarGlassTexture.visible = !enabled && !surface?.custom;
@@ -541,9 +541,7 @@ export class TaskbarAppearanceController {
         item._taskbarClassicHover.visible = enabled;
         item._taskbarClassicFocus.visible = enabled;
         const renderScale = item._taskbarClassicRenderScale ?? 1;
-        const radius = this._settings.get_int(
-            CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
-        ) * renderScale;
+        const radius = this.highlightCornerRadius(item) * renderScale;
         const radiusStyle = `border-radius: ${radius}px;`;
         const target = enabled ? item._taskbarClassicHover : item._taskbarGlass;
         if (surface?.custom) {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {APP_BUTTON_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -809,9 +810,9 @@ export class StartButtonController {
         this._classicHover.visible = enabled;
         if (windowsXpTheme)
             setHighlightLayerOpacity(this._classicHover, 0, false);
-        const radius = this._settings.get_int(
-            CLASSIC_HIGHLIGHT_SETTINGS.borderRadius
-        ) * this._highlightRenderScale;
+        // The Start button is one of the application buttons.
+        const radius = styledRadius(this._settings, APP_BUTTON_RADIUS_KEY,
+            this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius)) * this._highlightRenderScale;
         const pressed = this.actor.pressed || this.actor.checked;
         const open = this.actor.checked && !this.actor.pressed;
         const opacityKey = pressed

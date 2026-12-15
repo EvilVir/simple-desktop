@@ -9,6 +9,7 @@ import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
+import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 
 // The places that take a style, and the setting keys each one draws with.
@@ -243,6 +244,8 @@ export const PLACE_DEFAULT = Object.freeze({
 // is true, and keeps its own value otherwise.
 function place(id, title, entries,
     {inherits = PLACE_DEFAULT.THEME, fallback = null, overrides = [], locked = false} = {}) {
+    if (CORNER_RADIUS_KEYS[id])
+        entries = [...entries, [CORNER_RADIUS_KEYS[id], 'radius']];
     entries = entries.flatMap(entry => {
         const [key, field] = entry;
         return field === 'direction'
@@ -612,6 +615,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.blur.radius;
     case 'blurMode':
         return style.blur.mode;
+    case 'radius':
+        return style.radius ?? fallback;
     default:
         return fallback;
     }
