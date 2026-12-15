@@ -117,19 +117,6 @@ function strokeScreen(cr, screen, palette) {
     cr.stroke();
 }
 
-function drawScreen(cr, width, height, palette, drawContent) {
-    const screen = screenBounds(width, height);
-    const foreground = rgb(palette.foreground);
-    roundedRectangle(cr, screen.x, screen.y, screen.width, screen.height, SCREEN_RADIUS);
-    setColor(cr, foreground, 0.08);
-    cr.fillPreserve();
-    cr.save();
-    cr.clip();
-    drawContent(screen);
-    cr.restore();
-    strokeScreen(cr, screen, palette);
-}
-
 function fillGradient(cr, {x, y, width, height}, [top, bottom]) {
     const gradient = new Cairo.LinearGradient(x, y, x + width * 0.3, y + height);
     gradient.addColorStopRGB(0, ...top);
@@ -392,36 +379,4 @@ export function addChoiceCards(group, {choices, columns, onSelected, connectSett
             syncing = false;
         },
     };
-}
-
-const THEME_COLORS = {
-    light: {screen: [0.9, 0.9, 0.92], window: [1, 1, 1], bar: [0.97, 0.97, 0.98]},
-    dark: {screen: [0.2, 0.2, 0.22], window: [0.3, 0.3, 0.33], bar: [0.1, 0.1, 0.11]},
-};
-
-function paintTheme(cr, screen, colors) {
-    fillRectangle(cr, screen, colors.screen);
-    fillRectangle(cr, {
-        x: screen.x + screen.width * 0.28,
-        y: screen.y + screen.height * 0.25,
-        width: screen.width * 0.44,
-        height: screen.height * 0.4,
-    }, colors.window, 1, 3);
-    fillRectangle(cr, edgeRectangle(screen, 'bottom', BAR_THICKNESS), colors.bar);
-}
-
-export function drawThemeChoice(theme) {
-    return (cr, width, height, palette) => drawScreen(cr, width, height, palette, screen => {
-        if (theme !== 'system') {
-            paintTheme(cr, screen, THEME_COLORS[theme]);
-            return;
-        }
-        paintTheme(cr, screen, THEME_COLORS.light);
-        cr.moveTo(screen.x + screen.width, screen.y);
-        cr.lineTo(screen.x + screen.width, screen.y + screen.height);
-        cr.lineTo(screen.x, screen.y + screen.height);
-        cr.closePath();
-        cr.clip();
-        paintTheme(cr, screen, THEME_COLORS.dark);
-    });
 }

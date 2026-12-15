@@ -34,7 +34,9 @@ export const PAGES = {
                 sliderOption({key: 'panel-height', followKey: 'panel-height-follow-icon-size',
                     title: N_('Thickness'), followTitle: N_('Match Thickness to Icon Size'),
                     kind: 'thickness', lower: MIN_PANEL_HEIGHT, upper: MAX_PANEL_HEIGHT, curve: 2,
-                    dock: {key: 'dock-panel-height', followKey: 'dock-panel-height-follow-icon-size'}}),
+                    // The dock has a thickness only while it spans the screen.
+                    dock: {key: 'dock-panel-height', followKey: 'dock-panel-height-follow-icon-size',
+                        visible: value => value('dock-panel-mode')}}),
             ]},
         ]},
         {id: 'spacing', title: N_('Spacing'), groups: [
@@ -55,9 +57,13 @@ export const PAGES = {
                         {key: 'transparency-dynamic-behavior', title: N_('Windows That Touch It'),
                             kind: 'choice', choices: WINDOWS_THAT_TOUCH,
                             dock: {key: 'dock-transparency-dynamic-behavior'}},
+                        // Maximized windows touch the bar whatever their distance.
                         sliderOption({key: 'transparency-dynamic-distance', title: N_('Window Distance'),
                             lower: 0, upper: 200,
-                            dock: {key: 'dock-transparency-dynamic-distance'}}),
+                            visible: value => value('transparency-dynamic-behavior') !== 'maximized-windows',
+                            dock: {key: 'dock-transparency-dynamic-distance',
+                                visible: value => value('dock-transparency-dynamic-behavior') !==
+                                    'maximized-windows'}}),
                         sliderOption({key: 'transparency-dynamic-animation-time', title: N_('Animation Duration'),
                             lower: 0, upper: 2000, curve: 2, step: 10, unit: 'ms',
                             dock: {key: 'dock-transparency-dynamic-animation-time'}}),

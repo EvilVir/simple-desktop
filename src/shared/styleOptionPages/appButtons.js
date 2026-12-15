@@ -5,6 +5,8 @@
 // buttons" group (see styleOptions.js for the shape of a page).
 
 import {MAX_ICON_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
+import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
+import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
 import {sliderOption} from './sliderOption.js';
 
@@ -79,7 +81,7 @@ export const PAGES = {
                     kind: 'bool'},
             ]},
             // How strongly a highlight without a color of the style shows.
-            {title: N_('Classic'), options: [
+            {title: N_('Classic'), visible: value => value('taskbar-highlight-style') === 'classic', options: [
                 sliderOption({key: 'classic-highlight-appicon-hover-opacity', title: N_('Hover Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
                 sliderOption({key: 'classic-highlight-appicon-pressed-opacity', title: N_('Pressed Highlight Strength'),
@@ -87,19 +89,19 @@ export const PAGES = {
                 sliderOption({key: 'classic-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 4, upper: 400, step: 4, scale: 4, unit: '%'}),
             ]},
-            {title: N_('Glass'), options: [
+            {title: N_('Glass'), visible: value => value('taskbar-highlight-style') === 'glass', options: [
                 sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
             ]},
             // The size of the highlight of the application buttons, the
             // same in each state.
             {title: N_('Highlight size'), options: [
-        {key: 'taskbar-highlight-size-follow-icon', title: N_('Fit Highlight to Icon'), kind: 'bool'},
-        {key: 'taskbar-highlight-size', enabledKey: 'taskbar-highlight-size-enabled',
-            title: N_('Custom Highlight Thickness'), kind: 'switch-int', lower: 8, upper: 176, unit: 'px'},
-        {key: 'taskbar-highlight-length', enabledKey: 'taskbar-highlight-length-enabled',
-            title: N_('Custom Highlight Length'), kind: 'switch-int', lower: 8, upper: 256, unit: 'px'},
-    ]},
+                {key: 'taskbar-highlight-size-follow-icon', title: N_('Fit Highlight to Icon'), kind: 'bool'},
+                {key: 'taskbar-highlight-size', enabledKey: 'taskbar-highlight-size-enabled',
+                    title: N_('Custom Highlight Thickness'), kind: 'switch-int', lower: 8, upper: 176, unit: 'px'},
+                {key: 'taskbar-highlight-length', enabledKey: 'taskbar-highlight-length-enabled',
+                    title: N_('Custom Highlight Length'), kind: 'switch-int', lower: 8, upper: 256, unit: 'px'},
+            ]},
         ]},
         {id: 'labels', title: N_('Labels'), groups: [
             {title: N_('Labels'), options: [
@@ -121,21 +123,21 @@ export const PAGES = {
     'appButtons-folderIcons': [
         {id: 'arrangement', title: N_('Arrangement'), groups: [
             {title: N_('Arrangement'), options: [
-        {key: 'app-folder-icon-style', title: N_('Arrangement'), kind: 'choice',
-            choices: FOLDER_ICON_STYLE_CHOICES},
-        {key: 'app-folder-icon-depth', title: N_('Depth'), kind: 'choice', choices: [
-            ['none', N_('None')],
-            ['tilt', N_('Tilt')],
-            ['depth-stack', N_('Depth stack')],
-            ['floating-shadows', N_('Floating shadows')],
-            ['bevel', N_('Bevel tile')],
-        ]},
-        {key: 'app-folder-icon-hover-motion', title: N_('Hover motion'), kind: 'choice', choices: [
-            ['none', N_('None')],
-            ['spread', N_('Spread')],
-            ['spin', N_('Carousel spin')],
-        ]},
-    ]},
+                {key: 'app-folder-icon-style', title: N_('Arrangement'), kind: 'choice',
+                    choices: FOLDER_ICON_STYLE_CHOICES},
+                {key: 'app-folder-icon-depth', title: N_('Depth'), kind: 'choice', choices: [
+                    ['none', N_('None')],
+                    ['tilt', N_('Tilt')],
+                    ['depth-stack', N_('Depth stack')],
+                    ['floating-shadows', N_('Floating shadows')],
+                    ['bevel', N_('Bevel tile')],
+                ]},
+                {key: 'app-folder-icon-hover-motion', title: N_('Hover motion'), kind: 'choice', choices: [
+                    ['none', N_('None')],
+                    ['spread', N_('Spread')],
+                    ['spin', N_('Carousel spin')],
+                ]},
+            ]},
         ]},
         {id: 'folderIcons', title: N_('Folder icons'), groups: [
             {title: N_('Folder icons'), options: [
@@ -160,9 +162,11 @@ export const PAGES = {
                 // Used by the Transparency mark; the key stores the opacity.
                 sliderOption({key: 'app-folder-icon-inactive-opacity', title: N_('Inactive App Transparency'),
                     subtitle: N_('How see-through applications that are not running are'),
-                    lower: 10, upper: 90, invertFrom: 100, unit: '%'}),
+                    lower: 10, upper: 90, invertFrom: 100, unit: '%',
+                    visible: value => value('app-folder-icon-inactive-style') === 'transparency'}),
                 {key: 'app-folder-icon-reorder', title: N_('Reorder by Activity'),
-                    subtitle: N_('Put the most recently used running app in front'), kind: 'bool'},
+                    subtitle: N_('Put the most recently used running app in front'), kind: 'bool',
+                    visible: value => appFolderStyleOverlaps(value('app-folder-icon-style'))},
                 {key: 'app-folder-keep-icon-highlight', title: N_('Keep Folder Highlighted'),
                     subtitle: N_('Keep the folder icon highlighted while its popup is open'), kind: 'bool'},
             ]},
@@ -185,45 +189,51 @@ export const PAGES = {
         ]},
         {id: 'spark', title: N_('Spark'), groups: [
             {title: N_('Spark'), options: [
-        {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 20,
-            unit: 'px'},
-        {key: 'window-attention-spark-trail', title: N_('Trail length'), kind: 'int', lower: 0, upper: 100,
-            unit: '%'},
-        {key: 'window-attention-spark-glow', title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100,
-            unit: '%'},
-        {key: 'window-attention-border-width', title: N_('Border width'), kind: 'int', lower: 1, upper: 8,
-            unit: 'px'},
-    ]},
+                {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 20,
+                    unit: 'px'},
+                {key: 'window-attention-spark-trail', title: N_('Trail length'), kind: 'int', lower: 0, upper: 100,
+                    unit: '%'},
+                {key: 'window-attention-spark-glow', title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100,
+                    unit: '%'},
+                {key: 'window-attention-border-width', title: N_('Border width'), kind: 'int', lower: 1, upper: 8,
+                    unit: 'px'},
+            ]},
         ]},
     ],
     'appButtons-indicators': [
         {id: 'shape', title: N_('Shape and position'), state: 'running', groups: [
             {title: N_('Shape and position'), options: [
-        {key: 'running-indicator-style', title: N_('Style'), kind: 'choice', choices: [
-            ['rounded', N_('Rounded')],
-            ['dots', N_('Dots')],
-            ['squares', N_('Squares')],
-            ['dashes', N_('Dashes')],
-            ['segmented', N_('Segmented')],
-            ['solid', N_('Solid')],
-            ['ciliora', N_('Ciliora')],
-            ['metro', N_('Metro')],
-        ]},
-        {key: 'running-indicator-position', title: N_('Position'), kind: 'choice', choices: [
-            ['top', N_('Top')],
-            ['bottom', N_('Bottom')],
-            ['left', N_('Left')],
-            ['right', N_('Right')],
-        ]},
-        {key: 'running-indicator-size', title: N_('Size'), kind: 'int', lower: 1, upper: 5, unit: 'px'},
-        {key: 'running-indicator-offset', title: N_('Indicator Offset'), kind: 'int', lower: -30, upper: 30,
-            unit: 'px'},
-    ]},
+                {key: 'running-indicator-style', title: N_('Style'), kind: 'choice', choices: [
+                    ['rounded', N_('Rounded')],
+                    ['dots', N_('Dots')],
+                    ['squares', N_('Squares')],
+                    ['dashes', N_('Dashes')],
+                    ['segmented', N_('Segmented')],
+                    ['solid', N_('Solid')],
+                    ['ciliora', N_('Ciliora')],
+                    ['metro', N_('Metro')],
+                ]},
+                {key: 'running-indicator-position', title: N_('Position'), kind: 'choice', choices: [
+                    ['top', N_('Top')],
+                    ['bottom', N_('Bottom')],
+                    ['left', N_('Left')],
+                    ['right', N_('Right')],
+                ]},
+                {key: 'running-indicator-size', title: N_('Size'), kind: 'int', lower: 1, upper: 5, unit: 'px'},
+                {key: 'running-indicator-offset', title: N_('Indicator Offset'), kind: 'int', lower: -30, upper: 30,
+                    unit: 'px'},
+            ]},
             {title: N_('Length and space'), options: [
                 {key: 'running-indicator-full-length', title: N_('Stretch Indicators'),
-                    subtitle: N_('Run indicators the full length of the application icon'), kind: 'bool'},
+                    subtitle: N_('Run indicators the full length of the application icon'), kind: 'bool',
+                    visible: value => !value('windows-10-theme-enabled') &&
+                        runningIndicatorFillsLength(value('running-indicator-style'))},
                 {key: 'running-indicator-reserve-enabled', title: N_('Reserve Space'),
                     subtitle: N_('Add space beside indicators for Glass and Classic effects'), kind: 'switch',
+                    // Only beside indicators that run along the bar.
+                    visible: value => runningIndicatorReserveIsPossible(
+                        value('dock-mode') ? value('dock-position') : value('panel-position'),
+                        value('running-indicator-position')),
                     children: [
                         {key: 'running-indicator-reserve-symmetrical', title: N_('Symmetrical'),
                             subtitle: N_('Add the same reserve to the opposite side'), kind: 'bool'},
@@ -281,12 +291,12 @@ export const PAGES = {
         ]},
         {id: 'track', title: N_('Track and borders'), groups: [
             {title: N_('Track and borders'), options: [
-        {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},
-        {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
-        {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
-        {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
-            upper: 20, unit: 'px'},
-    ]},
+                {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},
+                {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
+                {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
+                {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
+                    upper: 20, unit: 'px'},
+            ]},
         ]},
     ],
 };

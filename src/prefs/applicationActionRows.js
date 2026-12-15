@@ -6,7 +6,7 @@ import Adw from 'gi://Adw';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {CLICK_ACTION, HOVER_ACTION, normalizeLegacyMiddleClickAction} from '../shared/interactionActions.js';
-import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
+import {addCardGroup, addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
 import {addComboRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
 import {setUnavailableReason} from './availabilityNotices.js';
@@ -118,8 +118,7 @@ export function addClickActionsCard(page, settings, connectSettings) {
     return card.group;
 }
 
-// Returns the compatibility row for the Appearance page when it is present.
-export function addPreviewOptionsRow(card, popups, settings, connectSettings) {
+export function addPreviewOptionsRow(card, settings, connectSettings) {
     const options = new Adw.ExpanderRow({
         title: _('Preview Options'),
         tooltip_text: _('Set the timing and actions for window previews'),
@@ -133,28 +132,6 @@ export function addPreviewOptionsRow(card, popups, settings, connectSettings) {
         const row = addSliderRow(rows, settings, {key, title, unit: 'ms', lower: 0, upper: 2000, step: 25, curve: 2}, connectSettings);
         row.tooltip_text = tooltip;
         addIcon(row, 'preferences-system-time-symbolic');
-    }
-    let offsetExpander;
-    if (popups) {
-        offsetExpander = addCardSwitchExpander(popups, settings, {
-            key: 'window-preview-offset-enabled',
-            title: _('Custom Preview Distance'),
-            tooltip: _('Measure the distance of the preview from the icon'),
-            iconName: 'object-flip-vertical-symbolic',
-        }, connectSettings);
-        addSliderRow(
-            {add: row => offsetExpander.add_row(addIcon(row, 'object-flip-vertical-symbolic'))},
-            settings,
-            {
-                key: 'window-preview-offset',
-                unit: 'px',
-                title: _('Distance From Icon'),
-                subtitle: _('Negative values tuck the preview under the icons'),
-                lower: -64,
-                upper: 64,
-            },
-            connectSettings
-        );
     }
     addCardSwitch(rows, settings, {
         key: 'preview-middle-click-close',
@@ -233,5 +210,5 @@ export function addPreviewOptionsRow(card, popups, settings, connectSettings) {
     for (const key of ['application-hover-action', 'peek-mode', 'window-preview-animation'])
         connectSettings(settings, `changed::${key}`, sync);
     sync();
-    return offsetExpander ?? options;
+    return options;
 }

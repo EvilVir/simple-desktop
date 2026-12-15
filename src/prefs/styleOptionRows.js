@@ -145,6 +145,7 @@ export function optionRow(style, option, context) {
     }
     }
     row.subtitle = subtitle();
+    context.track?.(row, option.visible);
     revert(row, before => keys.some(name => style.options[name] !== before.options?.[name]), before => {
         for (const name of keys) {
             if (before.options && name in before.options)
@@ -166,6 +167,23 @@ export function optionRow(style, option, context) {
 // picks. Returns the groups it added.
 export function addOptionPage(prefsPage, optionPage, {style, bar, onBar, ...context}) {
     const groups = [];
+    // Rows and groups shown only while visible(value) holds, value reading
+    // an option of the style or a stored setting; checked after each change.
+    const tracked = [];
+    const value = key => style.options[key] ?? context.storedSettings.get_value(key).deepUnpack();
+    const refresh = () => {
+        for (const [widget, visible] of tracked)
+            widget.visible = visible(value);
+    };
+    const track = (widget, visible) => {
+        if (visible)
+            tracked.push([widget, visible]);
+    };
+    const queueSave = context.queueSave;
+    context = {...context, track, queueSave: () => {
+        queueSave();
+        refresh();
+    }};
     if (optionPage.bars) {
         const switcher = new Adw.PreferencesGroup();
         const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
@@ -174,15 +192,17 @@ export function addOptionPage(prefsPage, optionPage, {style, bar, onBar, ...cont
         prefsPage.add(switcher);
         groups.push(switcher);
     }
-    for (const {title, options} of optionPage.groups) {
+    for (const {title, options, visible} of optionPage.groups) {
         const shownOptions = options.filter(option => barShows(option, bar));
         if (!shownOptions.length)
             continue;
         const group = new Adw.PreferencesGroup({title: _(title)});
+        track(group, visible);
         for (const option of shownOptions)
             group.add(optionRow(style, barOption(option, bar), {...context, bar}));
         prefsPage.add(group);
         groups.push(group);
     }
+    refresh();
     return groups;
 }

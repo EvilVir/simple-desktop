@@ -7,11 +7,7 @@ src/prefs/applicationGroupingPreview.js
 src/prefs/applicationGroupingRows.js
 src/prefs/availabilityNotices.js
 src/prefs/hoverAnimationRows.js
-src/prefs/applicationIconPreview.js
 src/prefs/applicationIconsGroup.js
-src/prefs/highlightSettingsGroup.js
-src/prefs/iconStatusRows.js
-src/prefs/defaultPanelIconSizing.js
 src/prefs/applicationInteractionGroup.js
 src/prefs/dockAppearanceGroup.js
 src/prefs/panelShapeRows.js
@@ -21,7 +17,6 @@ src/prefs/bottomHotEdgeGroup.js
 src/prefs/locationsGroup.js
 src/prefs/locationsPreview.js
 src/prefs/panelAppearancePage.js
-src/prefs/panelPreferenceRows.js
 src/prefs/panelPositionChoices.js
 src/prefs/panelItemOrderRows.js
 src/prefs/panelItemsPage.js
@@ -29,12 +24,10 @@ src/prefs/panelItemOptionRows.js
 src/prefs/panelItemsPreview.js
 src/prefs/dockItemsPage.js
 src/prefs/panelModeGroup.js
-src/prefs/panelThicknessSizing.js
 src/prefs/preferencesDialogs.js
 src/prefs/preferencesLayout.js
 src/prefs/profileTransfer.js
 src/prefs/preferencesWidgets.js
-src/prefs/runningIndicatorPreview.js
 src/prefs/startMenuPage.js
 src/prefs/startMenuPreview.js
 src/prefs/taskbarBehaviorGroup.js
@@ -132,3 +125,5 @@ src/shared/styleOptionPages/showDesktop.js
 src/shared/styleOptionPages/startMenu.js
 src/shared/styleOptionPages/taskbar.js
 src/shared/styleOptionPages/windowPopups.js
+src/prefs/styleOptionKinds/bars.js
+src/prefs/styleOptionKinds/popups.js
