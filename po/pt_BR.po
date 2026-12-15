@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:53+0100\n"
+"POT-Creation-Date: 2026-12-15 20:04+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -4076,12 +4076,12 @@ msgid "Open your home folder with the system’s default file manager"
 msgstr "Abre sua pasta pessoal com o gerenciador de arquivos padrão do sistema"
 
 #: src/prefs/panelSubpages.js:137
-msgid "Size and Position"
-msgstr "Tamanho e posição"
+msgid "Shape and Position"
+msgstr "Forma e posição"
 
 #: src/prefs/panelSubpages.js:138
-msgid "Thickness, length, and screen edge"
-msgstr "Espessura, comprimento e borda da tela"
+msgid "Screen edge, shape, length and floating"
+msgstr "Borda da tela, forma, comprimento e flutuação"
 
 #: src/prefs/panelSubpages.js:154
 msgid "Spacing"
@@ -4188,7 +4188,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Ações de rolagem, menus, notificações e vários monitores"
 
 #: src/startMenu/startMenuController.js:178
-#: src/taskbar/taskbarController.js:219
+#: src/taskbar/taskbarController.js:220
 msgid "Folder"
 msgstr "Pasta"
 
@@ -5622,17 +5622,17 @@ msgstr "Abrir"
 msgid "Untitled Window"
 msgstr "Janela sem título"
 
-#: src/taskbar/taskbarAppearanceController.js:955
-#: src/taskbar/taskbarController.js:1767 src/taskbar/taskbarController.js:1769
+#: src/taskbar/taskbarAppearanceController.js:1065
+#: src/taskbar/taskbarController.js:1778 src/taskbar/taskbarController.js:1780
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "em execução"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 msgid "Start"
 msgstr "Iniciar"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 #: src/prefs/styleGroupPreview.js:726 src/shared/styleGroupData.js:116
 msgid "Applications"
 msgstr "Aplicativos"
@@ -7984,6 +7984,12 @@ msgstr "Título da janela no Alt-Tab"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Resultado do Spotlight"
+
+#~ msgid "Size and Position"
+#~ msgstr "Tamanho e posição"
+
+#~ msgid "Thickness, length, and screen edge"
+#~ msgstr "Espessura, comprimento e borda da tela"
 
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Espaço entre a borda da caixa e as pré-visualizações"

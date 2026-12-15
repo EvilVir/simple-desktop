@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:53+0100\n"
+"POT-Creation-Date: 2026-12-15 20:04+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -4010,12 +4010,12 @@ msgid "Open your home folder with the system’s default file manager"
 msgstr "Открывать домашнюю папку в файловом менеджере по умолчанию"
 
 #: src/prefs/panelSubpages.js:137
-msgid "Size and Position"
-msgstr "Размер и положение"
+msgid "Shape and Position"
+msgstr "Форма и положение"
 
 #: src/prefs/panelSubpages.js:138
-msgid "Thickness, length, and screen edge"
-msgstr "Толщина, длина и край экрана"
+msgid "Screen edge, shape, length and floating"
+msgstr "Край экрана, форма, длина и плавающий режим"
 
 #: src/prefs/panelSubpages.js:154
 msgid "Spacing"
@@ -4122,7 +4122,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Действия при прокрутке, меню, уведомления и несколько мониторов"
 
 #: src/startMenu/startMenuController.js:178
-#: src/taskbar/taskbarController.js:219
+#: src/taskbar/taskbarController.js:220
 msgid "Folder"
 msgstr "Папка"
 
@@ -5556,17 +5556,17 @@ msgstr "Открыть"
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
-#: src/taskbar/taskbarAppearanceController.js:955
-#: src/taskbar/taskbarController.js:1767 src/taskbar/taskbarController.js:1769
+#: src/taskbar/taskbarAppearanceController.js:1065
+#: src/taskbar/taskbarController.js:1778 src/taskbar/taskbarController.js:1780
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "запущено"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 msgid "Start"
 msgstr "Пуск"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 #: src/prefs/styleGroupPreview.js:726 src/shared/styleGroupData.js:116
 msgid "Applications"
 msgstr "Приложения"
@@ -7918,6 +7918,12 @@ msgstr "Заголовок окна в Alt-Tab"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Результат Spotlight"
+
+#~ msgid "Size and Position"
+#~ msgstr "Размер и положение"
+
+#~ msgid "Thickness, length, and screen edge"
+#~ msgstr "Толщина, длина и край экрана"
 
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Расстояние между краем блока и миниатюрами"

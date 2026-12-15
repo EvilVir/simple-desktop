@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:53+0100\n"
+"POT-Creation-Date: 2026-12-15 20:04+0100\n"
 "PO-Revision-Date: 2026-08-08 06:04+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: German\n"
@@ -4106,12 +4106,12 @@ msgid "Open your home folder with the system’s default file manager"
 msgstr "Öffnet Ihren Home-Ordner mit dem Standard-Dateimanager des Systems"
 
 #: src/prefs/panelSubpages.js:137
-msgid "Size and Position"
-msgstr "Größe und Position"
+msgid "Shape and Position"
+msgstr "Form und Position"
 
 #: src/prefs/panelSubpages.js:138
-msgid "Thickness, length, and screen edge"
-msgstr "Dicke, Länge und Bildschirmrand"
+msgid "Screen edge, shape, length and floating"
+msgstr "Bildschirmrand, Form, Länge und Schweben"
 
 #: src/prefs/panelSubpages.js:154
 msgid "Spacing"
@@ -4218,7 +4218,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Scrollaktionen, Menüs, Benachrichtigungen und mehrere Monitore"
 
 #: src/startMenu/startMenuController.js:178
-#: src/taskbar/taskbarController.js:219
+#: src/taskbar/taskbarController.js:220
 msgid "Folder"
 msgstr "Ordner"
 
@@ -5652,17 +5652,17 @@ msgstr "Öffnen"
 msgid "Untitled Window"
 msgstr "Unbenanntes Fenster"
 
-#: src/taskbar/taskbarAppearanceController.js:955
-#: src/taskbar/taskbarController.js:1767 src/taskbar/taskbarController.js:1769
+#: src/taskbar/taskbarAppearanceController.js:1065
+#: src/taskbar/taskbarController.js:1778 src/taskbar/taskbarController.js:1780
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "läuft"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 msgid "Start"
 msgstr "Start"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 #: src/prefs/styleGroupPreview.js:726 src/shared/styleGroupData.js:116
 msgid "Applications"
 msgstr "Anwendungen"
@@ -8027,6 +8027,12 @@ msgstr "Fenstertitel im Alt-Tab-Umschalter"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Spotlight-Ergebnis"
+
+#~ msgid "Size and Position"
+#~ msgstr "Größe und Position"
+
+#~ msgid "Thickness, length, and screen edge"
+#~ msgstr "Dicke, Länge und Bildschirmrand"
 
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Abstand zwischen dem Rand der Box und den Vorschauen"

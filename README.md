@@ -146,9 +146,9 @@ the panel and the Dock have a switch at the top to choose which one you edit.
 | Page | What you'll find |
 | --- | --- |
 | **Modes** | Choose Taskbar, Dock, Default GNOME Panel, Windows XP, Windows 10 or macOS Dock, plus Overview and orientation options. |
-| **Size and Position** | Thickness, length and screen edge. |
-| **Appearance** | Theme, colours, transparency and borders. |
-| **Apps** | Icon appearance, click and hover actions, grouping and overflow, running indicators and animations. |
+| **Shape and Position** | Screen edge, shape, length and floating. |
+| **Appearance** | Theme, size, spacing, icons, popups, folder icons, transparency and style sets. |
+| **Apps** | Click and hover actions, grouping and overflow, folders, running indicators and animations. |
 | **Locations** | Folder, drive and Trash shortcuts. |
 | **Auto-hide and Dodge** | When the bar hides and how it comes back. |
 | **Taskbar Contents** | Order, visibility and spacing of the items on the bar. |

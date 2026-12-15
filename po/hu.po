@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:53+0100\n"
+"POT-Creation-Date: 2026-12-15 20:04+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -4045,12 +4045,12 @@ msgid "Open your home folder with the system’s default file manager"
 msgstr "A saját mappa megnyitása a rendszer alapértelmezett fájlkezelőjével"
 
 #: src/prefs/panelSubpages.js:137
-msgid "Size and Position"
-msgstr "Méret és pozíció"
+msgid "Shape and Position"
+msgstr "Alak és pozíció"
 
 #: src/prefs/panelSubpages.js:138
-msgid "Thickness, length, and screen edge"
-msgstr "Vastagság, hossz és képernyőszél"
+msgid "Screen edge, shape, length and floating"
+msgstr "Képernyőszél, alak, hossz és lebegés"
 
 #: src/prefs/panelSubpages.js:154
 msgid "Spacing"
@@ -4158,7 +4158,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Görgetési műveletek, menük, értesítések és több monitor"
 
 #: src/startMenu/startMenuController.js:178
-#: src/taskbar/taskbarController.js:219
+#: src/taskbar/taskbarController.js:220
 msgid "Folder"
 msgstr "Mappa"
 
@@ -5592,17 +5592,17 @@ msgstr "Megnyitás"
 msgid "Untitled Window"
 msgstr "Névtelen ablak"
 
-#: src/taskbar/taskbarAppearanceController.js:955
-#: src/taskbar/taskbarController.js:1767 src/taskbar/taskbarController.js:1769
+#: src/taskbar/taskbarAppearanceController.js:1065
+#: src/taskbar/taskbarController.js:1778 src/taskbar/taskbarController.js:1780
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "fut"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 msgid "Start"
 msgstr "Start"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 #: src/prefs/styleGroupPreview.js:726 src/shared/styleGroupData.js:116
 msgid "Applications"
 msgstr "Alkalmazások"
@@ -7957,6 +7957,12 @@ msgstr "Alt-Tab ablakcím"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Spotlight találat"
+
+#~ msgid "Size and Position"
+#~ msgstr "Méret és pozíció"
+
+#~ msgid "Thickness, length, and screen edge"
+#~ msgstr "Vastagság, hossz és képernyőszél"
 
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Távolság a doboz széle és az előnézetek között"

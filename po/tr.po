@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:53+0100\n"
+"POT-Creation-Date: 2026-12-15 20:04+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -4008,12 +4008,12 @@ msgid "Open your home folder with the system’s default file manager"
 msgstr "Ev klasörünüzü sistemin varsayılan dosya yöneticisiyle aç"
 
 #: src/prefs/panelSubpages.js:137
-msgid "Size and Position"
-msgstr "Boyut ve Konum"
+msgid "Shape and Position"
+msgstr "Şekil ve Konum"
 
 #: src/prefs/panelSubpages.js:138
-msgid "Thickness, length, and screen edge"
-msgstr "Kalınlık, uzunluk ve ekran kenarı"
+msgid "Screen edge, shape, length and floating"
+msgstr "Ekran kenarı, şekil, uzunluk ve yüzme"
 
 #: src/prefs/panelSubpages.js:154
 msgid "Spacing"
@@ -4120,7 +4120,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Kaydırma eylemleri, menüler, bildirimler ve birden fazla monitör"
 
 #: src/startMenu/startMenuController.js:178
-#: src/taskbar/taskbarController.js:219
+#: src/taskbar/taskbarController.js:220
 msgid "Folder"
 msgstr "Klasör"
 
@@ -5554,17 +5554,17 @@ msgstr "Aç"
 msgid "Untitled Window"
 msgstr "Adsız Pencere"
 
-#: src/taskbar/taskbarAppearanceController.js:955
-#: src/taskbar/taskbarController.js:1767 src/taskbar/taskbarController.js:1769
+#: src/taskbar/taskbarAppearanceController.js:1065
+#: src/taskbar/taskbarController.js:1778 src/taskbar/taskbarController.js:1780
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "çalışıyor"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 msgid "Start"
 msgstr "Başlat"
 
-#: src/startMenu/startButtonController.js:965
+#: src/startMenu/startButtonController.js:1053
 #: src/prefs/styleGroupPreview.js:726 src/shared/styleGroupData.js:116
 msgid "Applications"
 msgstr "Uygulamalar"
@@ -7909,6 +7909,12 @@ msgstr "Alt-Tab pencere başlığı"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Spotlight sonucu"
+
+#~ msgid "Size and Position"
+#~ msgstr "Boyut ve Konum"
+
+#~ msgid "Thickness, length, and screen edge"
+#~ msgstr "Kalınlık, uzunluk ve ekran kenarı"
 
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Kutunun kenarı ile önizlemeler arasındaki boşluk"

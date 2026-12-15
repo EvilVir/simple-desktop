@@ -134,8 +134,8 @@ function addBarSettingsPage({
 export function addSizePage(options) {
     return addBarSettingsPage({
         ...options,
-        title: _('Size and Position'),
-        tooltip: _('Thickness, length, and screen edge'),
+        title: _('Shape and Position'),
+        tooltip: _('Screen edge, shape, length and floating'),
         iconName: 'preferences-desktop-display-symbolic',
     });
 }
