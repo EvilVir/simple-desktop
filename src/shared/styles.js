@@ -25,6 +25,8 @@ import {
 // left out uses the look of the original extension.
 
 export const STYLE_LIBRARY_KEY = 'style-library';
+// The set the preferences preview on the desktop (see styleSetState.js).
+export const STYLE_PREVIEW_KEY = 'style-preview';
 export const STYLE_ASSIGNMENTS_KEY = 'style-assignments';
 export const STYLE_SET_FORMAT = 'simple-taskbar-style-set';
 export const STYLE_SET_FORMAT_VERSION = 2;
@@ -52,6 +54,7 @@ export const FONT_WEIGHTS = Object.freeze([100, 200, 300, 400, 500, 600, 700, 80
 // its axis, which change only through their profile transitions.
 const UNCARRIED_KEYS = new Set([
     STYLE_LIBRARY_KEY,
+    STYLE_PREVIEW_KEY,
     STYLE_ASSIGNMENTS_KEY,
     'start-menu-pinned-apps',
     'taskbar-app-folders',
@@ -310,7 +313,7 @@ function cloneLibrary(library) {
 }
 
 // Values parsed from JSON, with the keys of objects in any order.
-function sameValue(a, b) {
+export function sameValue(a, b) {
     if (a === b)
         return true;
     if (typeof a !== 'object' || typeof b !== 'object' || !a || !b ||

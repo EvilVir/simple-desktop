@@ -71,6 +71,7 @@ import {WindowsXpThemeController} from './src/panel/windowsXpThemeController.js'
 import {Windows10ThemeController} from './src/panel/windows10ThemeController.js';
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
 import {clearStyleEffects} from './src/shared/styleEffectPaint.js';
+import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
     HIGHLIGHT_FADE_DURATION_KEY,
     setHighlightFadeDuration,
@@ -89,6 +90,11 @@ export default class SimpleTaskbarExtension extends Extension {
         syncFadeDuration();
         this._fadeDurationId = this._settings.connect(`changed::${HIGHLIGHT_FADE_DURATION_KEY}`,
             syncFadeDuration);
+        // A preview the preferences left behind when they were killed.
+        const styleSettings = this.getSettings();
+        if (this._findPrefsWindow()?.title !== this.metadata.name)
+            endPreview(styleSettings);
+        this._styleSetCapture = new StyleSetCapture(styleSettings);
         restoreOverlayKey(this._settings);
         restoreInputSourceShortcut(this._settings);
         clearInterruptedProfileTransition(this._settings);
@@ -314,6 +320,8 @@ export default class SimpleTaskbarExtension extends Extension {
     }
 
     disable() {
+        this._styleSetCapture.destroy();
+        this._styleSetCapture = null;
         this._settings.disconnect(this._fadeDurationId);
         if (this._rebuildId) {
             GLib.Source.remove(this._rebuildId);
@@ -420,10 +428,14 @@ export default class SimpleTaskbarExtension extends Extension {
         });
     }
 
-    openPreferences() {
-        const prefsWindow = global.get_window_actors()
+    _findPrefsWindow() {
+        return global.get_window_actors()
             .map(windowActor => windowActor.meta_window)
             .find(window => window.wm_class === 'org.gnome.Shell.Extensions');
+    }
+
+    openPreferences() {
+        const prefsWindow = this._findPrefsWindow();
         if (!prefsWindow) {
             super.openPreferences();
             return;

@@ -357,3 +357,27 @@ const midnightPlaces = Object.keys(setAssignments('builtin:midnight', normalizeS
 const restyled = midnightPlaces.filter(place => /^(startButtonOpen|trayItem)/.test(place));
 if (restyled.length)
     throw new Error(`Midnight Glass styles ${restyled}`);
+
+// The set in use keeps every setting the desktop gets, also while another
+// set is previewed, and ending the preview puts the styles in use back.
+{
+    const {StyleSetCapture, startPreview, endPreview} = await import('../src/shared/styleSetState.js');
+    const {applySet, librarySet, parseLibrary} = await import('../src/shared/styles.js');
+    const library = () => parseLibrary(main.get_string('style-library'));
+    applySet(main, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
+    const inUse = JSON.stringify(main.get_value('style-assignments').deepUnpack());
+    startPreview(main, 'builtin:midday', librarySet(library(), 'builtin:midday'));
+    const middaySpacing = librarySet(library(), 'builtin:midday').settings['icon-spacing'];
+    const capture = new StyleSetCapture(main);
+    main.set_int('icon-spacing', 9);
+    capture.capture();
+    capture.destroy();
+    if (librarySet(library(), 'builtin:midnight').settings['icon-spacing'] !== '9' ||
+        librarySet(library(), 'builtin:midday').settings['icon-spacing'] !== middaySpacing)
+        throw new Error('The change was not kept in the set in use');
+    endPreview(main);
+    if (JSON.stringify(main.get_value('style-assignments').deepUnpack()) !== inUse || main.get_string('style-preview'))
+        throw new Error('Ending the preview did not bring back the set in use');
+    for (const key of ['style-library', 'style-assignments', 'icon-spacing'])
+        main.reset(key);
+}

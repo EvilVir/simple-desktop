@@ -77,4 +77,49 @@ find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
 await wait(100);
 if (assigned().iconPressedIdle || library().builtinSets.midnight)
     throw new Error('Restore original did not give the state its shipped look back');
+if (find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
+    widget.title === 'Restore original').get_ancestor(Adw.PreferencesGroup).visible)
+    throw new Error('Restore original is offered with nothing to restore');
+
+// A set that is not in use shows on the desktop while its pages are open.
+const {setAssignments} = await import('../src/shared/styles.js');
+const midnight = JSON.stringify(setAssignments('builtin:midnight', librarySet(library(), 'builtin:midnight')));
+const midday = JSON.stringify(setAssignments('builtin:midday', librarySet(library(), 'builtin:midday')));
+const shows = expected => JSON.stringify(assigned()) === expected;
+// Back from the group page and the set page to the list of sets.
+navigation.pop();
+navigation.pop();
+await wait(100);
+activate('Midday Glass');
+await wait(100);
+if (!shows(midday) || JSON.parse(settings.get_string('style-preview')).ref !== 'builtin:midday')
+    throw new Error('Opening a set that is not in use did not preview it');
+const apply = () => find(navigation.visible_page, widget => widget instanceof Gtk.Button && widget.label === 'Apply');
+if (!apply().sensitive)
+    throw new Error('Apply is off for a set that is not in use');
+navigation.pop();
+await wait(100);
+if (!shows(midnight) || settings.get_string('style-preview'))
+    throw new Error('Leaving a previewed set did not bring back the set in use');
+
+// Apply makes the set the one in use, without a preview to undo.
+activate('Midday Glass');
+await wait(100);
+apply().emit('clicked');
+await wait(100);
+if (!shows(midday) || settings.get_string('style-preview') || apply().sensitive)
+    throw new Error('Apply did not make the set the one in use');
+navigation.pop();
+await wait(100);
+if (!shows(midday))
+    throw new Error('Leaving the set in use changed the desktop');
+
+// Closing the window ends a preview.
+activate('Midnight Glass');
+await wait(100);
+if (!shows(midnight))
+    throw new Error('Midnight Glass was not previewed');
 window.close();
+await wait(100);
+if (!shows(midday) || settings.get_string('style-preview'))
+    throw new Error('Closing the window did not end the preview');

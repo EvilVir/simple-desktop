@@ -19,22 +19,21 @@ import {
     STYLE_LIBRARY_KEY,
     addSet,
     applySet,
-    captureSettings,
     deleteSet,
     duplicateSet,
     exportSet,
     importSet,
     isBuiltinRef,
+    isBuiltinSetChanged,
     isSetInUse,
     librarySet,
-    libraryStyle,
     listSets,
     newSet,
     newStyle,
     normalizeStyle,
     originalStyle,
     putSet,
-    readAssignments,
+    sameValue,
     restoreSet,
     serializeLibrary,
     setAssignments,
@@ -42,6 +41,14 @@ import {
     splitStyleRef,
     writeAssignments,
 } from '../shared/styles.js';
+import {
+    STYLE_PREVIEW_KEY,
+    dropPreview,
+    endPreview,
+    inUseAssignments,
+    readPreview,
+    startPreview,
+} from '../shared/styleSetState.js';
 import {createSliderRow} from './sliderRow.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, normalizeEffect} from '../shared/styleEffects.js';
@@ -52,7 +59,6 @@ import {
     groupStyleFields,
     groupStyleId,
     isEmptyStyle,
-    toGroupSet,
 } from '../shared/styleGroups.js';
 import {readLibrary, setName} from './styleNames.js';
 
@@ -726,12 +732,14 @@ function writeSet(settings, setRef, change) {
     if (!current)
         return;
 
-    const inUse = isSetInUse(setRef, current, readAssignments(settings, library));
+    // The desktop shows the set in use and the previewed set as they change.
+    const shown = readPreview(settings)?.ref === setRef ||
+        isSetInUse(setRef, current, inUseAssignments(settings, library));
     const set = JSON.parse(JSON.stringify(current));
     change(set);
     const next = putSet(library, setRef, set);
     writeLibrary(settings, next);
-    if (inUse)
+    if (shown)
         writeAssignments(settings, setAssignments(setRef, librarySet(next, setRef)));
 }
 
@@ -766,6 +774,7 @@ class GroupPage {
         this._state = partStates(this._part)[0];
         this._page = new Adw.PreferencesPage();
         this.navigation = navigationPage(_(group.title), this._page);
+        this.navigation._styleSetRef = setRef;
         this._switchers = new Adw.PreferencesGroup();
         this._page.add(this._switchers);
         this._box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 12});
@@ -815,14 +824,22 @@ class GroupPage {
             style,
             original,
             fields: groupStyleFields(id),
-            onChanged: () => writeSet(this._settings, this._setRef, set => {
-                if (isEmptyStyle(style))
-                    delete set.styles[id];
-                else
-                    set.styles[id] = style;
-            }),
+            onChanged: () => {
+                writeSet(this._settings, this._setRef, set => {
+                    if (isEmptyStyle(style))
+                        delete set.styles[id];
+                    else
+                        set.styles[id] = style;
+                });
+                syncReset();
+            },
         });
         const reset = new Adw.PreferencesGroup();
+        // Shown only while there is something to put back.
+        const syncReset = () => {
+            reset.visible = !sameValue({...normalizeStyle(style), name: ''}, {...normalizeStyle(original), name: ''});
+        };
+        syncReset();
         // A built-in set goes back to its shipped look, any other to none.
         const button = new Adw.ButtonRow({
             title: isBuiltinRef(this._setRef) ? _('Restore original') : _('Reset to Defaults'),
@@ -855,6 +872,7 @@ class SetPage {
         this._groups = [];
         this._editors = [];
         this.navigation = navigationPage('', this._page);
+        this.navigation._styleSetRef = setRef;
         this._rebuild();
         this._changedId = settings.connect(`changed::${STYLE_LIBRARY_KEY}`, () => {
             if (!this._editing)
@@ -913,7 +931,6 @@ class SetPage {
         if (!this._builtin)
             this._addGroup(this._nameGroup(set));
         this._addGroup(this._applyGroup());
-        this._addGroup(this._saveGroup());
         this._addGroup(this._manageGroup());
         this._addGroup(this._styleGroupsGroup(set));
     }
@@ -929,7 +946,8 @@ class SetPage {
 
         const set = this._set();
         const library = readLibrary(this._settings);
-        const inUse = !!set && isSetInUse(this._setRef, set, readAssignments(this._settings, library));
+        const inUse = !!set && isSetInUse(this._setRef, set, inUseAssignments(this._settings, library));
+        this._applyButton.sensitive = !inUse;
         // The mark is only added while shown, so the title otherwise lines
         // up with the rows below.
         const shown = !!this._inUseIcon.get_parent();
@@ -938,8 +956,8 @@ class SetPage {
         else if (!inUse && shown)
             this._applyRow.remove(this._inUseIcon);
         this._applyRow.subtitle = inUse
-            ? _('In use: changes below show on the desktop at once')
-            : _('Gives the desktop the styles and settings of this set. Apply it to see changes below on the desktop.');
+            ? _('In use: changes show on the desktop at once and are saved in this set')
+            : _('The desktop shows the styles of this set while it is open. Apply it to keep it, with its settings.');
     }
 
     _nameGroup(set) {
@@ -965,20 +983,10 @@ class SetPage {
         const group = new Adw.PreferencesGroup();
         this._applyRow = new Adw.ActionRow({title: _('Apply Set')});
         this._inUseIcon = inUseIcon();
-        this._applyRow.add_suffix(textButton(_('Apply'), () => this._apply(), ['suggested-action']));
+        this._applyButton = textButton(_('Apply'), () => this._apply(), ['suggested-action']);
+        this._applyRow.add_suffix(this._applyButton);
         group.add(this._applyRow);
         this._syncInUse();
-        return group;
-    }
-
-    _saveGroup() {
-        const group = new Adw.PreferencesGroup();
-        const save = new Adw.ActionRow({
-            title: _('Save Current Look'),
-            subtitle: _('Stores every setting and the styles the desktop uses now in this set'),
-        });
-        save.add_suffix(textButton(_('Save'), () => this._saveCurrentLook()));
-        group.add(save);
         return group;
     }
 
@@ -995,7 +1003,7 @@ class SetPage {
         if (!this._builtin) {
             manage.subtitle = _('Duplicate this set, export it to a file or delete it');
             manage.add_suffix(iconButton('user-trash-symbolic', _('Delete'), () => this._delete()));
-        } else if (this._setRef !== 'builtin:default') {
+        } else if (isBuiltinSetChanged(readLibrary(this._settings), this._setRef)) {
             manage.subtitle = _('Duplicate this set, export it to a file or restore its original styles and settings');
             manage.add_suffix(iconButton('edit-undo-symbolic', _('Restore Original'), () => {
                 this._flushEdits();
@@ -1003,7 +1011,7 @@ class SetPage {
                     heading: _('Restore the Original Set?'),
                     body: _('Your changes to the styles and settings of this set are lost.'),
                     response: _('Restore'),
-                }, () => writeLibrary(this._settings, restoreSet(readLibrary(this._settings), this._setRef)));
+                }, () => this._restore());
             }));
         } else {
             manage.subtitle = _('Duplicate this set or export it to a file');
@@ -1012,45 +1020,24 @@ class SetPage {
         return group;
     }
 
+    // Makes the set the one in use, with its settings.
     _apply() {
         this._flushEdits();
         const set = this._set();
-        confirm(this._window, {
-            heading: _('Apply This Set?'),
-            body: _('Every setting is changed to the value of this set, and every element gets its style of this set. Pinned applications, folders and custom menu items are kept.'),
-            response: _('Apply'),
-            destructive: false,
-        }, () => {
-            applySet(this._settings, this._setRef, set);
-            toast(this._window, _('Style set applied'));
-        });
+        dropPreview(this._settings);
+        applySet(this._settings, this._setRef, set);
+        toast(this._window, _('Style set applied'));
     }
 
-    // Stores the styles the desktop uses now, with every setting, in this
-    // set: each state takes the style its first place uses.
-    _saveCurrentLook() {
-        this._flushEdits();
-        confirm(this._window, {
-            heading: _('Save the Current Look?'),
-            body: _('The settings and styles stored in this set are replaced by the ones the desktop uses now.'),
-            response: _('Save'),
-            destructive: false,
-        }, () => {
-            const library = readLibrary(this._settings);
-            const assignments = readAssignments(this._settings, library);
-            const styles = {};
-            for (const ref of Object.values(assignments))
-                styles[ref] = libraryStyle(library, ref);
-            const current = toGroupSet({styles, elements: assignments});
-            this._quietly(() => this._writeSet(set => {
-                set.styles = current.styles;
-                set.settings = captureSettings(this._settings);
-            }));
-            this._rebuild();
-            // The desktop now uses the styles of this set.
-            writeAssignments(this._settings, setAssignments(this._setRef, this._set()));
-            toast(this._window, _('Current look saved'));
-        });
+    // A set in use gives the desktop its original settings again too.
+    _restore() {
+        const library = readLibrary(this._settings);
+        const inUse = isSetInUse(this._setRef, librarySet(library, this._setRef),
+            inUseAssignments(this._settings, library));
+        const next = restoreSet(library, this._setRef);
+        writeLibrary(this._settings, next);
+        if (inUse)
+            applySet(this._settings, this._setRef, librarySet(next, this._setRef));
     }
 
     _duplicate() {
@@ -1071,8 +1058,10 @@ class SetPage {
             body: _('Elements that use its styles get their default look.'),
             response: _('Delete'),
         }, () => {
+            if (readPreview(this._settings)?.ref === this._setRef)
+                endPreview(this._settings);
             const library = readLibrary(this._settings);
-            const assignments = readAssignments(this._settings, library);
+            const assignments = inUseAssignments(this._settings, library);
             for (const [elementId, ref] of Object.entries(assignments)) {
                 if (splitStyleRef(ref).setRef === this._setRef)
                     setElementStyle(this._settings, elementId, null);
@@ -1166,7 +1155,7 @@ function createSetsGroup(window, settings, connectSettings) {
         for (const row of rows)
             list.remove(row);
         const library = readLibrary(settings);
-        const assignments = readAssignments(settings, library);
+        const assignments = inUseAssignments(settings, library);
         rows = listSets(library).map(entry => {
             const notes = [];
             if (entry.builtin)
@@ -1207,16 +1196,42 @@ function createSetsGroup(window, settings, connectSettings) {
     };
     connectSettings(settings, `changed::${STYLE_LIBRARY_KEY}`, sync);
     connectSettings(settings, `changed::${STYLE_ASSIGNMENTS_KEY}`, sync);
+    connectSettings(settings, `changed::${STYLE_PREVIEW_KEY}`, sync);
     sync();
     return group;
+}
+
+// The desktop shows the styles of the set whose pages are open, while that
+// set is not in use, and goes back to the set in use when they close.
+function syncPreview(navigation, settings) {
+    if (navigation._styleClosing)
+        return;
+    const ref = navigation.visible_page?._styleSetRef ?? null;
+    const library = readLibrary(settings);
+    const set = ref ? librarySet(library, ref) : null;
+    if (!set || isSetInUse(ref, set, inUseAssignments(settings, library))) {
+        endPreview(settings);
+        return;
+    }
+    if (readPreview(settings)?.ref !== ref)
+        startPreview(settings, ref, set);
 }
 
 // The style sets, at the end of the Appearance page. Set pages open inside
 // that page.
 export function addStyleSets({window, settings, connectSettings, appearance}) {
-    window._stylesNavigation = appearance.navigation;
+    const navigation = appearance.navigation;
+    window._stylesNavigation = navigation;
+    // A preview left behind by preferences that were killed.
+    endPreview(settings);
+    const sync = () => syncPreview(navigation, settings);
+    navigation.connect('notify::visible-page', sync);
+    connectSettings(settings, `changed::${STYLE_PREVIEW_KEY}`, sync);
+    connectSettings(settings, `changed::${STYLE_ASSIGNMENTS_KEY}`, sync);
     window.connect('close-request', () => {
         window._stylesNavigation = null;
+        navigation._styleClosing = true;
+        endPreview(settings);
     });
     const group = createSetsGroup(window, settings, connectSettings);
     appearance.setFooter(group);

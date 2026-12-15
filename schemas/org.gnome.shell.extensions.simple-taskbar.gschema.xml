@@ -2038,6 +2038,11 @@
       <summary>Style of each place</summary>
       <description>The named style each place uses; a place left out uses its default look</description>
     </key>
+    <key name="style-preview" type="s">
+      <default>''</default>
+      <summary>Style set preview</summary>
+      <description>The style set the preferences show on the desktop and the styles to put back afterwards, as JSON; empty when there is no preview</description>
+    </key>
     <child name="dock" schema="org.gnome.shell.extensions.simple-taskbar.dock"/>
     <child name="default-panel" schema="org.gnome.shell.extensions.simple-taskbar.default-panel"/>
   </schema>
