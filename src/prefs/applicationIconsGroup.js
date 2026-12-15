@@ -34,7 +34,6 @@ import {
     runningIndicatorReserveIsPossible,
 } from '../shared/runningIndicatorSettings.js';
 import {
-    addColorRow,
     addComboRow,
     addToggleChoiceRow,
 } from './preferencesWidgets.js';
@@ -184,7 +183,6 @@ function addIndicatorControls({
     page,
     groups,
     settings,
-    themedSettings,
     connectSettings,
     previewTheme,
     dock,
@@ -201,8 +199,8 @@ function addIndicatorControls({
         metro: _('Metro'),
     };
     const layout = addCardGroup(page, {title: _('Style and Position')});
-    const colors = addCardGroup(page, {title: _('Colors')});
-    groups.push(preview, layout.group, colors.group);
+    // The colors come from the running indicators of the style set.
+    groups.push(preview, layout.group);
 
     const styleRow = addComboRow(layout, settings, {
         key: 'running-indicator-style',
@@ -269,42 +267,9 @@ function addIndicatorControls({
     }, connectSettings);
     addIcon(offsetRow, 'go-bottom-symbolic');
 
-    const colorModeRow = addComboRow(colors, themedSettings, {
-        key: 'custom-indicator-colors-enabled',
-        title: _('Color'),
-        choices: [
-            {value: 'theme', label: _('Theme')},
-            {value: 'match', label: _('Match Icon')},
-            {value: 'custom', label: _('Custom')},
-        ],
-        getValue: () => {
-            if (themedSettings.get_boolean('custom-indicator-colors-enabled'))
-                return 'custom';
-            return settings.get_boolean('match-icon-color') ? 'match' : 'theme';
-        },
-        setValue: mode => {
-            themedSettings.set_boolean('custom-indicator-colors-enabled', mode === 'custom');
-            settings.set_boolean('match-icon-color', mode === 'match');
-        },
-        changedKeys: ['match-icon-color'],
-    }, connectSettings);
-    colorModeRow.tooltip_text = _('Use the theme colors, the application icon color, or colors of your own');
-    addIcon(colorModeRow, 'color-select-symbolic');
-    const focusedColorRow = addColorRow(colors, themedSettings, {
-        key: 'focused-indicator-color',
-        title: _('Focused Color'),
-    }, connectSettings);
-    addIcon(focusedColorRow, 'focus-windows-symbolic');
-    const unfocusedColorRow = addColorRow(colors, themedSettings, {
-        key: 'unfocused-indicator-color',
-        title: _('Unfocused Color'),
-    }, connectSettings);
-    addIcon(unfocusedColorRow, 'color-select-symbolic');
-
     const syncIndicatorControls = () => {
         const windows10Theme = settings.get_boolean('windows-10-theme-enabled');
         const style = settings.get_string('running-indicator-style');
-        const custom = themedSettings.get_boolean('custom-indicator-colors-enabled');
         styleRow.visible = !windows10Theme;
         sizeRow.visible = !windows10Theme;
         stretchSwitch.visible = !windows10Theme && runningIndicatorFillsLength(style);
@@ -312,8 +277,6 @@ function addIndicatorControls({
             activePanelPosition(settings),
             settings.get_string('running-indicator-position')
         );
-        focusedColorRow.visible = custom;
-        unfocusedColorRow.visible = custom;
     };
     for (const key of [
         'windows-10-theme-enabled',
@@ -323,7 +286,6 @@ function addIndicatorControls({
         'running-indicator-style',
     ])
         connectSettings(settings, `changed::${key}`, syncIndicatorControls);
-    connectSettings(themedSettings, 'changed::custom-indicator-colors-enabled', syncIndicatorControls);
     syncIndicatorControls();
 }
 

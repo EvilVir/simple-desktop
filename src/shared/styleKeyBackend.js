@@ -4,6 +4,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
 import {
     STYLE_ASSIGNMENTS_KEY,
@@ -14,6 +15,7 @@ import {
 } from './styles.js';
 import {
     PANEL_TRANSPARENCY_KEYS,
+    SETTING_OVERRIDE_LOCKS,
     STYLE_PLACES,
     accentColor,
     panelTransparencyValues,
@@ -22,6 +24,14 @@ import {
 } from './stylePlaces.js';
 
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
+
+// A stored setting a style overrides, for the panel and the GNOME top panel.
+function overriddenKeys(key) {
+    return [...new Set([key, defaultPanelWindowSettingKey(key)])];
+}
+
+const OVERRIDABLE_KEYS = new Set(STYLE_PLACES.flatMap(place =>
+    place.overrides.flatMap(([key]) => overriddenKeys(key))));
 
 // The accent color of GNOME, where the system has one.
 function interfaceSettings() {
@@ -37,6 +47,7 @@ export class StyleKeyBackend {
     constructor() {
         this._settings = null;
         this._values = new Map();
+        this._overrides = new Map();
         this._handlers = new Map();
         this._bySignal = new Map();
         this._nextHandlerId = 1;
@@ -61,10 +72,11 @@ export class StyleKeyBackend {
     attach(settings) {
         this._settings = settings;
         this._interface = interfaceSettings();
-        this._values = this._resolve();
+        [this._values, this._overrides] = this._resolve();
         const watched = [
             STYLE_LIBRARY_KEY,
             STYLE_ASSIGNMENTS_KEY,
+            ...SETTING_OVERRIDE_LOCKS,
             ...Object.values(PANEL_TRANSPARENCY_KEYS).map(keys => keys.dynamic),
         ];
         for (const key of watched)
@@ -110,6 +122,16 @@ export class StyleKeyBackend {
         return STYLE_KEY_DEFAULTS.has(key);
     }
 
+    // Whether a style can override the stored setting.
+    overridable(key) {
+        return OVERRIDABLE_KEYS.has(key);
+    }
+
+    // Whether a style overrides the stored setting now.
+    overrides(key) {
+        return this._overrides.has(key);
+    }
+
     _resolve() {
         const values = new Map();
         const settings = this._settings;
@@ -135,13 +157,43 @@ export class StyleKeyBackend {
             for (const [key, value] of Object.entries(transparency))
                 values.set(key, value);
         }
-        return values;
+        return [values, this._resolveOverrides(styleOf, context)];
+    }
+
+    // The stored settings the styles in use override, with their value and
+    // type.
+    _resolveOverrides(styleOf, context) {
+        const overrides = new Map();
+        const locked = SETTING_OVERRIDE_LOCKS.some(key => this._settings.get_boolean(key));
+        for (const place of STYLE_PLACES) {
+            if (!place.overrides.length || (place.locked && locked))
+                continue;
+
+            const style = styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null);
+            if (!style)
+                continue;
+
+            for (const [key, field, condition] of place.overrides) {
+                if (!styleFieldValue(style, condition, false, context))
+                    continue;
+
+                const value = styleFieldValue(style, field, null, context);
+                for (const target of overriddenKeys(key))
+                    overrides.set(target, value);
+            }
+        }
+        return overrides;
     }
 
     _update() {
-        const values = this._resolve();
+        const [values, overrides] = this._resolve();
         const changed = [...values.keys()].filter(key => values.get(key) !== this._values.get(key));
+        for (const key of new Set([...overrides.keys(), ...this._overrides.keys()])) {
+            if (overrides.get(key) !== this._overrides.get(key) || overrides.has(key) !== this._overrides.has(key))
+                changed.push(key);
+        }
         this._values = values;
+        this._overrides = overrides;
         if (!changed.length)
             return;
 
@@ -167,6 +219,11 @@ export class StyleKeyBackend {
     }
 
     _value(key) {
+        if (this._overrides.has(key))
+            return this._overrides.get(key);
+        // A handler of a setting a style no longer overrides reads it here.
+        if (OVERRIDABLE_KEYS.has(key))
+            return this._settings.get_value(key).deepUnpack();
         if (!this._values.has(key))
             throw new Error(`No style key ${key}`);
 
@@ -190,6 +247,8 @@ export class StyleKeyBackend {
     }
 
     get_value(key) {
+        if (OVERRIDABLE_KEYS.has(key))
+            return new GLib.Variant(this._settings.get_default_value(key).get_type_string(), this._value(key));
         return new GLib.Variant(STYLE_KEY_DEFAULTS.get(key)[0], this._value(key));
     }
 

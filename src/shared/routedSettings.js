@@ -73,34 +73,41 @@ class RoutedSettings {
         return route ? route.settings : this.mainSettings;
     }
 
+    // A stored setting a style overrides is read from the style.
+    _readTarget(key) {
+        return this._styleKeys.overrides(key) ? this._styleKeys : this._target(key);
+    }
+
     _signalTargets(signal) {
-        return signal.startsWith('changed::')
-            ? [this._target(signal.slice('changed::'.length))]
-            : this._allSettings;
+        if (!signal.startsWith('changed::'))
+            return this._allSettings;
+
+        const key = signal.slice('changed::'.length);
+        return this._styleKeys.overridable(key) ? [this._target(key), this._styleKeys] : [this._target(key)];
     }
 
     get_boolean(key) {
-        return this._target(key).get_boolean(key);
+        return this._readTarget(key).get_boolean(key);
     }
 
     get_string(key) {
-        return this._target(key).get_string(key);
+        return this._readTarget(key).get_string(key);
     }
 
     get_int(key) {
-        return this._target(key).get_int(key);
+        return this._readTarget(key).get_int(key);
     }
 
     get_double(key) {
-        return this._target(key).get_double(key);
+        return this._readTarget(key).get_double(key);
     }
 
     get_strv(key) {
-        return this._target(key).get_strv(key);
+        return this._readTarget(key).get_strv(key);
     }
 
     get_value(key) {
-        return this._target(key).get_value(key);
+        return this._readTarget(key).get_value(key);
     }
 
     get_default_value(key) {

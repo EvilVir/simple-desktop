@@ -89,6 +89,10 @@ export const STYLE_GROUPS = Object.freeze([
             })},
         {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
         {id: 'attention', title: N_('Attention marks'), states: {normal: ['attention']}},
+        {id: 'indicators', title: N_('Running indicators'), states: {
+            running: ['indicatorRunning'],
+            active: ['indicatorFocused'],
+        }},
     ]},
     {id: 'otherButtons', title: N_('Taskbar other buttons'), parts: [
         {id: 'buttons', title: N_('Buttons'), states: joinStates(
@@ -166,8 +170,11 @@ export function groupStyle(id) {
 export function groupStyleFields(id) {
     const fields = new Set();
     for (const placeId of groupStyle(id)?.places ?? []) {
-        for (const [, field] of stylePlace(placeId)?.entries ?? [])
+        const place = stylePlace(placeId);
+        for (const [, field] of place?.entries ?? [])
             fields.add(field.startsWith('element:') ? field.slice('element:'.length) : field);
+        for (const [, field, condition] of place?.overrides ?? [])
+            fields.add(field).add(condition);
     }
     return fields;
 }

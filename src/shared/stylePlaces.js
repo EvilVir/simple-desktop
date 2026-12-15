@@ -20,6 +20,10 @@ import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 
 const N_ = text => text;
 
+// The themes that write settings of their own which a style would override.
+// While one of them is on, the places locked by it override nothing.
+export const SETTING_OVERRIDE_LOCKS = Object.freeze(['windows-xp-theme-enabled', 'macos-dock-theme-enabled']);
+
 // The same field for the key of each theme.
 function both(dark, light, field) {
     return [[dark, field], [light, field]];
@@ -234,14 +238,18 @@ export const PLACE_DEFAULT = Object.freeze({
 });
 
 // A place with a fallback takes the style of that place while it uses none.
-function place(id, title, entries, {inherits = PLACE_DEFAULT.THEME, fallback = null} = {}) {
+// The overrides of a place are stored settings its style wins over, as
+// [key, field, condition]: the key takes the field while the condition field
+// is true, and keeps its own value otherwise.
+function place(id, title, entries,
+    {inherits = PLACE_DEFAULT.THEME, fallback = null, overrides = [], locked = false} = {}) {
     entries = entries.flatMap(entry => {
         const [key, field] = entry;
         return field === 'direction'
             ? [entry, ...['angle', 'midpoint'].map(field => [gradientGeometryKey(key, field), field])]
             : [entry];
     });
-    return Object.freeze({id, title, entries, inherits, fallback});
+    return Object.freeze({id, title, entries, inherits, fallback, overrides, locked});
 }
 
 const HIGHLIGHT_TITLES = {
@@ -369,12 +377,29 @@ export const STYLE_PLACES = Object.freeze([
             {inherits: PLACE_DEFAULT.SYSTEM})),
     place('popups', N_('Other Menus and Popups'), globalPopupEntries()),
     ...ELEMENT_STATE_PLACES.map(([id, title]) => place(id, title, elementPlaceEntries(id))),
+    // Running indicators keep their own settings, which the Windows XP and
+    // macOS Dock themes write. While one of the two states has a style, the
+    // other one takes it too.
+    place('indicatorRunning', N_('Running indicators'), [],
+        {fallback: 'indicatorFocused', overrides: indicatorOverrides('unfocused-indicator-color'), locked: true}),
+    place('indicatorFocused', N_('Focused running indicators'), [],
+        {fallback: 'indicatorRunning', overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
 ]);
 
 export const STYLE_PLACE_IDS = Object.freeze(STYLE_PLACES.map(entry => entry.id));
 
 export function stylePlace(id) {
     return STYLE_PLACES.find(entry => entry.id === id) ?? null;
+}
+
+// The indicator color of a state: Icon Dominant matches the color of each
+// icon, any other source is a custom color.
+function indicatorOverrides(colorKey) {
+    return [
+        ...sibling('custom-indicator-colors-enabled', 'customSource').map(entry => [...entry, 'hasBg']),
+        ['match-icon-color', 'dominantSource', 'hasBg'],
+        ...sibling(colorKey, 'bgAlpha').map(entry => [...entry, 'customSource']),
+    ];
 }
 
 // The keys of the transparency of the taskbar and the Dock. They follow the
@@ -491,6 +516,10 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return true;
     case 'hasBg':
         return hasBackground;
+    case 'customSource':
+        return hasBackground && background.source !== 'dominant';
+    case 'dominantSource':
+        return hasBackground && background.source === 'dominant';
     case 'bgSource':
         return swapped ? background.gradient.source : background.source;
     case 'gradientSource':

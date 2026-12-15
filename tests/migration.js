@@ -66,3 +66,54 @@ if (isSetInUse('user:empty', normalizeSet({name: 'Empty'}), {}))
     throw new Error('A set that styles nothing must not count as in use');
 if (!isSetInUse('user:mine', migrated, setAssignments('user:mine', normalizeSet(migrated))))
     throw new Error('A set whose styles the desktop uses must count as in use');
+
+// The running indicators of a set override their stored colors in both
+// themes and on the GNOME top panel, and leave them alone under the
+// Windows XP and macOS Dock themes and without a style.
+const indicatorSet = (source, color) => JSON.stringify({version: 2, sets: {ind: {
+    name: 'Indicators',
+    styles: {'appButtons-indicators-active': {background: {source, color, transparency: 0}}},
+}}});
+const indicatorKeys = () => {
+    const routed = createRoutedSettings(main, legacy);
+    const values = {
+        custom: routed.get_boolean('custom-indicator-colors-enabled'),
+        customLight: routed.get_boolean('custom-indicator-colors-enabled-light'),
+        match: routed.get_boolean('match-icon-color'),
+        focused: routed.get_string('focused-indicator-color'),
+        focusedLight: routed.get_string('focused-indicator-color-light'),
+        unfocused: routed.get_string('unfocused-indicator-color'),
+        topPanel: routed.get_string('default-panel-window-focused-indicator-color'),
+        variant: routed.get_value('focused-indicator-color').get_type_string(),
+    };
+    routed.destroy();
+    return values;
+};
+main.set_string('style-library', indicatorSet('custom', 'rgb(10,20,30)'));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    indicatorFocused: 'user:ind/appButtons-indicators-active',
+}));
+let indicators = indicatorKeys();
+if (!indicators.custom || !indicators.customLight || indicators.match ||
+    indicators.focused !== 'rgba(10,20,30,1)' || indicators.focusedLight !== 'rgba(10,20,30,1)' ||
+    indicators.unfocused !== 'rgba(10,20,30,1)' || indicators.topPanel !== 'rgba(10,20,30,1)' ||
+    indicators.variant !== 's' || main.get_user_value('focused-indicator-color'))
+    throw new Error(`A custom indicator style gave ${JSON.stringify(indicators)}`);
+
+main.set_string('style-library', indicatorSet('dominant', 'rgb(10,20,30)'));
+indicators = indicatorKeys();
+if (indicators.custom || !indicators.match || indicators.focused !== '#60aef7')
+    throw new Error(`An Icon Dominant indicator style gave ${JSON.stringify(indicators)}`);
+
+for (const theme of ['windows-xp-theme-enabled', 'macos-dock-theme-enabled']) {
+    main.set_boolean(theme, true);
+    indicators = indicatorKeys();
+    main.reset(theme);
+    if (indicators.match !== main.get_boolean('match-icon-color') || indicators.custom)
+        throw new Error(`${theme} must keep the stored indicator colors: ${JSON.stringify(indicators)}`);
+}
+
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {}));
+indicators = indicatorKeys();
+if (indicators.custom || indicators.match !== main.get_boolean('match-icon-color') || indicators.focused !== '#60aef7')
+    throw new Error(`Without a style the stored indicator colors must stay: ${JSON.stringify(indicators)}`);
