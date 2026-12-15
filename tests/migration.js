@@ -3,7 +3,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
-import {captureSettings, isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
+import {captureSettings, isCarriedKey, isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
 import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS, placeRadius} from '../src/shared/cornerRadius.js';
@@ -445,4 +445,77 @@ if (restyled.length)
         throw new Error('Ending the preview did not bring back the set in use');
     for (const key of ['style-library', 'style-assignments', 'icon-spacing'])
         main.reset(key);
+}
+
+// Options live in the styles. A set that kept one among its settings has it
+// in the style of its part, and sets do not carry option settings.
+{
+    const converted = normalizeSet({name: 'Old', settings: {
+        'app-folder-icon-style': "'fan'",
+        'running-indicator-style': "'nonsense'",
+        'icon-spacing': '3',
+    }});
+    const folderOptions = converted.styles['appButtons-folderIcons-normal']?.options;
+    if (folderOptions?.['app-folder-icon-style'] !== 'fan' || 'app-folder-icon-style' in converted.settings ||
+        converted.styles['appButtons-indicators-running'] ||
+        converted.elements.folderIcon !== 'appButtons-folderIcons-normal')
+        throw new Error(`Set settings did not become options: ${JSON.stringify(converted)}`);
+    if (isCarriedKey('app-folder-icon-style') || isCarriedKey('default-panel-window-running-indicator-style') ||
+        !isCarriedKey('application-click-action'))
+        throw new Error('Option settings are carried by sets');
+}
+
+// The stored value of an option moves into the set in use once, and the
+// stored setting goes back to its default.
+{
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {mine: {
+        name: 'Mine',
+        styles: {'appButtons-buttons-normal': {background: {source: 'custom', color: 'rgb(1,2,3)'}}},
+    }}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+        iconRestIdle: 'user:mine/appButtons-buttons-normal',
+    }));
+    main.set_string('running-indicator-style', 'dashes');
+    main.set_string('app-folder-icon-style', 'fan');
+    main.reset('style-options-migrated');
+    const routed = createRoutedSettings(main, legacy);
+    const mine = JSON.parse(main.get_string('style-library')).sets.mine;
+    const look = [
+        mine.styles['appButtons-indicators-running']?.options?.['running-indicator-style'],
+        mine.styles['appButtons-folderIcons-normal']?.options?.['app-folder-icon-style'],
+        main.get_user_value('running-indicator-style'),
+        routed.get_string('running-indicator-style'),
+        main.get_value('style-assignments').deepUnpack().folderIcon,
+        main.get_strv('style-options-migrated').includes('running-indicator-style'),
+        routed.styled('running-indicator-style'),
+    ];
+    routed.destroy();
+    if (JSON.stringify(look) !== JSON.stringify(['dashes', 'fan', null, 'dashes',
+        'user:mine/appButtons-folderIcons-normal', true, true]))
+        throw new Error(`Stored options did not move into the set in use: ${JSON.stringify(look)}`);
+
+    // Once moved, a later stored value stays where it is.
+    main.set_string('app-folder-icon-style', 'grid');
+    createRoutedSettings(main, legacy).destroy();
+    if (main.get_string('app-folder-icon-style') !== 'grid')
+        throw new Error('A moved option moved again');
+
+    // Under the Windows XP theme the settings it writes are the theme's.
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {mine: {
+        name: 'Mine',
+        styles: {'appButtons-indicators-running': {options: {'running-indicator-style': 'dashes'}}},
+    }}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+        indicatorRunning: 'user:mine/appButtons-indicators-running',
+    }));
+    main.set_boolean('windows-xp-theme-enabled', true);
+    main.set_string('running-indicator-style', 'metro');
+    const themed = createRoutedSettings(main, legacy);
+    const themedStyle = themed.get_string('running-indicator-style');
+    themed.destroy();
+    for (const key of ['style-library', 'style-assignments', 'running-indicator-style', 'app-folder-icon-style',
+        'windows-xp-theme-enabled', 'style-options-migrated'])
+        main.reset(key);
+    if (themedStyle !== 'metro')
+        throw new Error(`The Windows XP theme lost its indicator style to a style: ${themedStyle}`);
 }

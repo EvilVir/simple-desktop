@@ -124,7 +124,7 @@ function withStyles(set, styles) {
 }
 
 // The set the desktop uses most styles of.
-function setInUse(settings) {
+export function setInUse(settings) {
     const counts = new Map();
     for (const ref of Object.values(settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack())) {
         const setRef = splitStyleRef(ref)?.setRef;

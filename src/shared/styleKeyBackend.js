@@ -6,7 +6,7 @@ import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
-import {OPTION_KEYS, OPTION_PLACE_IDS} from './styleOptions.js';
+import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from './styleOptions.js';
 import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
@@ -190,15 +190,18 @@ export class StyleKeyBackend {
                     overrides.set(target, value);
             }
         }
-        // An option a style leaves out keeps the stored setting.
+        // An option a style leaves out keeps the stored setting. Under the
+        // Windows XP and macOS Dock themes the settings they write are the
+        // theme's.
         for (const placeId of OPTION_PLACE_IDS) {
             const place = STYLE_PLACES.find(entry => entry.id === placeId);
-            if (place?.locked && locked)
-                continue;
             const style = styleOf(placeId) ?? (place?.fallback ? styleOf(place.fallback) : null);
-            for (const [key, value] of Object.entries(style?.options ?? {})) {
+            const options = style?.options ?? {};
+            for (const key of placeOptionKeys(placeId)) {
+                if (!(key in options) || (locked && THEME_LOCKED_KEYS.has(key)))
+                    continue;
                 for (const target of overriddenKeys(key))
-                    overrides.set(target, value);
+                    overrides.set(target, options[key]);
             }
         }
         return overrides;

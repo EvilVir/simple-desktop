@@ -122,3 +122,13 @@ src/integration/systemMenuControlsModel.js
 src/integration/systemMenuControlsView.js
 src/taskbar/previewVolumePopover.js
 src/shared/elementStylePlaces.js
+src/prefs/styleEditorRows.js
+src/prefs/styleOptionRows.js
+src/shared/styleOptionPages/appButtons.js
+src/shared/styleOptionPages/appPopups.js
+src/shared/styleOptionPages/menus.js
+src/shared/styleOptionPages/otherButtons.js
+src/shared/styleOptionPages/showDesktop.js
+src/shared/styleOptionPages/startMenu.js
+src/shared/styleOptionPages/taskbar.js
+src/shared/styleOptionPages/windowPopups.js

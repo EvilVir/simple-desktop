@@ -5,6 +5,7 @@ import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
 import {migrateStyleGroups} from './styleGroups.js';
 import {migrateStyleParts} from './stylePartMigration.js';
+import {migrateStyleOptions} from './styleOptionMigration.js';
 import {migrateThemedValues} from './themedKeys.js';
 
 const SETTINGS_ROUTES = Object.freeze([
@@ -38,6 +39,7 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     migrateNotificationBadgeGradient(routedSettings);
     migrateStyleGroups(routedSettings);
     migrateStyleParts(routedSettings);
+    migrateStyleOptions(routedSettings);
     return routedSettings;
 }
 
@@ -55,6 +57,17 @@ class RoutedSettings {
             has_key: key => this._target(key).settings_schema.has_key(key),
             get_key: key => this._target(key).settings_schema.get_key(key),
         };
+    }
+
+    // Whether a style sets the setting now, so the stored value does not
+    // show: mode and axis snapshots leave such a setting alone.
+    styled(key) {
+        return this._styleKeys.overrides(key);
+    }
+
+    // The stored value of a setting, also while a style overrides it.
+    storedValue(key) {
+        return this._target(key).get_value(key);
     }
 
     destroy() {

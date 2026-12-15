@@ -371,11 +371,15 @@ function panelModeSettingKeys(settings, mode) {
         mode === PANEL_MODE_MACOS_DOCK && DOCK_LAYOUT_SETTING_KEYS.has(key));
 }
 
+// A setting a style sets now belongs to the style in every mode and axis:
+// snapshots neither save nor restore it.
+const styled = (settings, key) => settings.styled?.(key) ?? false;
+
 function savedSettingValues(settings, keys) {
     const values = {
         [THEMED_VALUES_VERSION_KEY]: new GLib.Variant('u', THEMED_VALUES_VERSION),
     };
-    for (const key of keys) {
+    for (const key of keys.filter(name => !styled(settings, name))) {
         const value = settings.get_user_value(key);
         if (value)
             values[key] = value;
@@ -391,6 +395,8 @@ function savePanelModeSettings(settings, mode) {
 }
 
 function restoreSettingValue(settings, key, value) {
+    if (styled(settings, key))
+        return;
     if (value && settings.settings_schema.get_key(key).range_check(value))
         settings.set_value(key, value);
     else

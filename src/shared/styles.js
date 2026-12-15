@@ -7,7 +7,7 @@ import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
-import {normalizeOptions} from './styleOptions.js';
+import {isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
@@ -80,11 +80,17 @@ const UNCARRIED_KEYS = new Set([
     'start-menu-displaced-overlay-key',
     'spotlight-displaced-input-source-keys',
     'themed-values-migrated',
+    'style-options-migrated',
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 
+// The options of the styles (styleOptions.js) are kept in the styles, not
+// among the settings of a set.
+const WINDOW_TWIN_PREFIX = 'default-panel-window-';
+
 export function isCarriedKey(key) {
-    return !UNCARRIED_KEYS.has(key) && !UNCARRIED_PATTERN.test(key);
+    const own = key.startsWith(WINDOW_TWIN_PREFIX) ? key.slice(WINDOW_TWIN_PREFIX.length) : key;
+    return !UNCARRIED_KEYS.has(key) && !UNCARRIED_PATTERN.test(key) && !isOptionKey(own);
 }
 
 export function newStyle(name = '') {
@@ -249,13 +255,36 @@ export function splitStyleRef(ref) {
 }
 
 // Settings are kept as printed GVariants, so a set holds values of any type.
-function normalizeSettings(raw) {
+function normalizeSettings(raw, {keepOptions = false} = {}) {
     const settings = {};
     for (const [key, value] of Object.entries(object(raw))) {
-        if (typeof value === 'string' && isCarriedKey(key))
+        if (typeof value === 'string' && (isCarriedKey(key) || (keepOptions && isOptionKey(key))))
             settings[key] = value;
     }
     return settings;
+}
+
+// A set that kept options among its settings (built-in sets, and sets
+// saved before the options moved into the styles) has them in the styles
+// of their parts, where a style does not set them itself.
+function withSettingOptions(set, rawSettings) {
+    const styles = {...set.styles};
+    for (const [key, text] of Object.entries(object(rawSettings))) {
+        const id = typeof text === 'string' ? optionStyleId(key) : null;
+        if (!id)
+            continue;
+        let value;
+        try {
+            value = GLib.Variant.parse(null, text, null, null).deepUnpack();
+        } catch {
+            continue;
+        }
+        const style = styles[id] ?? newStyle('');
+        if (key in style.options || !validOptionValue(key, value))
+            continue;
+        styles[id] = {...style, options: {...style.options, [key]: value}};
+    }
+    return {...set, styles};
 }
 
 // A set as a group set (see styleGroups.js); with groups false, as it was
@@ -282,9 +311,9 @@ export function normalizeSet(raw, {groups = true} = {}) {
         styles,
         order: [...new Set([...requestedOrder, ...order])],
         elements,
-        settings: normalizeSettings(raw.settings),
+        settings: normalizeSettings(raw.settings, {keepOptions: !groups}),
     };
-    return groups ? toGroupSet(set) : set;
+    return groups ? toGroupSet(withSettingOptions(toGroupSet(set), raw.settings)) : set;
 }
 
 export function newSet(name) {

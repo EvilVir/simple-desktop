@@ -2062,6 +2062,11 @@
       <default>true</default>
       <summary>Keep the folder icon highlighted while its popup is open</summary>
     </key>
+    <key name="style-options-migrated" type="as">
+      <default>[]</default>
+      <summary>Settings already moved into the style sets</summary>
+      <description>Internal list kept by the one-time move of stored settings into the options of the style set in use</description>
+    </key>
     <key name="themed-values-migrated" type="b">
       <default>false</default>
       <summary>Whether the light theme values were set up from earlier settings</summary>

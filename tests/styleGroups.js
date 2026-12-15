@@ -61,6 +61,11 @@ await wait(100);
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal')
     .active_name = 'pressed';
 await wait(100);
+// The look of a state opens on a subpage with the preview on top.
+activate('Colours');
+await wait(100);
+if (!find(navigation.visible_page, widget => widget._groupPreview))
+    throw new Error('The Colours subpage has no preview');
 const color = find(navigation.visible_page,
     widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
 color.selected = 1;
@@ -70,6 +75,8 @@ if (assigned().iconPressedIdle !== pressed || assigned().highlightPressed !== pr
     throw new Error(`The edit did not reach the desktop: ${JSON.stringify(assigned())}`);
 if (library().builtinSets.midnight?.styles['appButtons-buttons-pressed']?.background.source !== 'custom')
     throw new Error('The edit was not saved in the set');
+navigation.pop();
+await wait(100);
 
 // Back at the default look, the state stops styling its places.
 find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
@@ -78,7 +85,7 @@ await wait(100);
 if (assigned().iconPressedIdle || library().builtinSets.midnight)
     throw new Error('Restore original did not give the state its shipped look back');
 if (find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
-    widget.title === 'Restore original').get_ancestor(Adw.PreferencesGroup).visible)
+    widget.title === 'Restore original'))
     throw new Error('Restore original is offered with nothing to restore');
 
 // A set that is not in use shows on the desktop while its pages are open.
@@ -126,6 +133,8 @@ await wait(100);
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'buttons')
     .active_name = 'indicators';
 await wait(100);
+activate('Shape and position');
+await wait(100);
 find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Style').selected = 3;
 await wait(400);
 const indicators = library().builtinSets.midnight?.styles['appButtons-indicators-running'];
@@ -134,11 +143,31 @@ if (indicators?.options['running-indicator-style'] !== 'dashes' ||
     throw new Error(`The indicator style option did not reach the desktop: ${JSON.stringify(indicators)}`);
 navigation.pop();
 await wait(100);
+navigation.pop();
+await wait(100);
 // The bar has margins; the app buttons have padding.
 activate('Taskbar and dock');
 await wait(100);
+activate('Shape');
+await wait(100);
 if (!find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins'))
     throw new Error('The bar offers no margins');
+navigation.pop();
+await wait(100);
+// A page of bar options keeps a value for the taskbar and one for the dock.
+activate('Theme');
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+    ['taskbar', 'dock'].includes(widget.active_name)).active_name = 'dock';
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Theme').selected = 1;
+await wait(400);
+const barOptions = library().builtinSets.midnight?.styles['taskbar-bar-normal']?.options;
+if (barOptions?.['dock-panel-theme'] !== 'light' || barOptions?.['dock-panel-theme-follow-system'] !== false ||
+    'panel-theme' in barOptions || settings.get_string('dock-panel-theme') !== 'light')
+    throw new Error(`The dock theme was not kept apart: ${JSON.stringify(barOptions)}`);
+navigation.pop();
+await wait(100);
 navigation.pop();
 await wait(100);
 

@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+// Rows the style editor builds its pages from.
+
+import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
+import Gtk from 'gi://Gtk';
+
+import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+import {createSliderRow} from './sliderRow.js';
+
+export function comboRow(title, choices, selected, onSelected, subtitle = '') {
+    const row = new Adw.ComboRow({
+        title,
+        subtitle,
+        model: Gtk.StringList.new(choices.map(([, label]) => _(label))),
+    });
+    row.selected = Math.max(choices.findIndex(([value]) => value === selected), 0);
+    row.connect('notify::selected', () => onSelected(choices[row.selected][0]));
+    return row;
+}
+
+export function selectChoice(row, choices, value) {
+    row.selected = Math.max(choices.findIndex(([choice]) => choice === value), 0);
+}
+
+export function colorButton(title, value, onChanged) {
+    const color = new Gdk.RGBA();
+    color.parse(value);
+    const button = new Gtk.ColorDialogButton({
+        dialog: new Gtk.ColorDialog({title, with_alpha: true}),
+        valign: Gtk.Align.CENTER,
+        rgba: color,
+    });
+    button.connect('notify::rgba', () => onChanged(button.rgba.to_string()));
+    return button;
+}
+
+export function sliderRow(title, value, onChanged, connectSettings, {lower = 0, upper = 100, unit = '%'} = {}) {
+    const row = createSliderRow({title, subtitle: '', lower, upper, step: 1, unit}, connectSettings);
+    row.set_value(value);
+    row.get_adjustment().connect('value-changed', () => onChanged(Math.round(row.get_value())));
+    return row;
+}
+
+export function revertSlider(revert, row, current, original) {
+    revert(row, style => current() !== original(style), style => row.set_value(original(style)));
+    return row;
+}
+
+// A row of linked toggles; calls onSelected with the name of the active one.
+export function toggleGroup(choices, active, onSelected) {
+    // Each toggle is as wide as its label, so long rows of parts still fit.
+    const group = new Adw.ToggleGroup({halign: Gtk.Align.CENTER, homogeneous: false});
+    for (const [name, label] of choices)
+        group.add(new Adw.Toggle({name, label}));
+    group.active_name = active;
+    group.connect('notify::active-name', () => {
+        if (group.active_name)
+            onSelected(group.active_name);
+    });
+    return group;
+}

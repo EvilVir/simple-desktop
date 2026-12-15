@@ -2,138 +2,188 @@
 // Copyright (C) 2026 sultech
 
 // The options of a style: settings of a part that are not about its colors,
-// such as the shape of the running indicators or the arrangement of the
-// icons in a folder, kept in the style as {key: value} so each set has its
-// own and the editor previews them live. A style that leaves an option out
-// keeps the stored setting. The style backend lets an option win over the
-// stored setting (styleKeyBackend.js:_resolveOverrides).
-
-const N_ = text => text;
-
-export const FOLDER_ICON_STYLE_CHOICES = Object.freeze([
-    ['grid', N_('Grid')],
-    ['stack', N_('Stack')],
-    ['fan', N_('Fan')],
-    ['fan-pair', N_('Fan (Two Icons)')],
-    ['duo', N_('Duo')],
-    ['center', N_('Center Stack')],
-    ['lead', N_('First Icon with Counter')],
-    ['first', N_('First Icon')],
-    ['custom', N_('Custom Icon')],
-    ['row', N_('Row')],
-    ['column', N_('Column')],
-    ['triangle', N_('Triangle')],
-    ['inverted-triangle', N_('Inverted Triangle')],
-    ['main-strip', N_('Main and Strip')],
-    ['main-column', N_('Main and Column')],
-    ['corner-peek', N_('Corner Peek')],
-    ['diamond', N_('Diamond')],
-    ['five', N_('Five')],
-    ['carousel', N_('Carousel')],
-    ['smile', N_('Smile')],
-    ['crown', N_('Crown')],
-    ['pair-row', N_('Pair Row')],
-    ['pair-column', N_('Pair Column')],
-    ['split', N_('Split')],
-    ['mosaic', N_('Mosaic')],
-]);
-
-// Each option: its setting key, a title, and its kind:
+// such as its size, its spacing or the shape of the running indicators,
+// kept in the style as {key: value} so each set has its own and the editor
+// previews them live. A style that leaves an option out keeps the stored
+// setting, which has no control of its own any more and so draws its
+// default once styleOptionMigration.js moved it into the sets. The style
+// backend lets an option win over the stored setting
+// (styleKeyBackend.js:_resolveOverrides).
+//
+// The options of a part are on pages, one subpage of the style editor each,
+// listed by '<group>-<part>' in the files of styleOptionPages/. A page is
+//   {id, title, state = 'normal', bars = false, groups: [{title, options}]}
+// and its options live in the style of that state of the part, whichever
+// state the editor shows. With bars, the page has a Taskbar | Dock switch
+// and an option's dock field names the keys the dock uses instead.
+//
+// Each option: its setting key, a title, an optional subtitle, and a kind:
 // - choice: one of choices, each [value, label];
 // - int: an integer from lower to upper;
 // - color: '' for the automatic color, else a color;
 // - auto-int: automatic (the value of auto) or an integer from lower to
 //   upper;
 // - bool: on or off;
+// - switch: on or off, with the options of children shown while on;
 // - switch-int: an integer from lower to upper, used while the boolean
-//   option enabledKey is on.
-const OPTION_GROUPS = Object.freeze({
-    // The size of the highlight of the application buttons, the same in
-    // each state.
-    iconRestIdle: {title: N_('Highlight size'), options: [
-        {key: 'taskbar-highlight-size-follow-icon', title: N_('Fit Highlight to Icon'), kind: 'bool'},
-        {key: 'taskbar-highlight-size', enabledKey: 'taskbar-highlight-size-enabled',
-            title: N_('Custom Highlight Thickness'), kind: 'switch-int', lower: 8, upper: 176, unit: 'px'},
-        {key: 'taskbar-highlight-length', enabledKey: 'taskbar-highlight-length-enabled',
-            title: N_('Custom Highlight Length'), kind: 'switch-int', lower: 8, upper: 256, unit: 'px'},
-    ]},
-    indicatorRunning: {title: N_('Shape and position'), options: [
-        {key: 'running-indicator-style', title: N_('Style'), kind: 'choice', choices: [
-            ['rounded', N_('Rounded')],
-            ['dots', N_('Dots')],
-            ['squares', N_('Squares')],
-            ['dashes', N_('Dashes')],
-            ['segmented', N_('Segmented')],
-            ['solid', N_('Solid')],
-            ['ciliora', N_('Ciliora')],
-            ['metro', N_('Metro')],
-        ]},
-        {key: 'running-indicator-position', title: N_('Position'), kind: 'choice', choices: [
-            ['top', N_('Top')],
-            ['bottom', N_('Bottom')],
-            ['left', N_('Left')],
-            ['right', N_('Right')],
-        ]},
-        {key: 'running-indicator-size', title: N_('Size'), kind: 'int', lower: 1, upper: 5, unit: 'px'},
-        {key: 'running-indicator-offset', title: N_('Indicator Offset'), kind: 'int', lower: -30, upper: 30,
-            unit: 'px'},
-    ]},
-    attention: {title: N_('Spark'), options: [
-        {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 20,
-            unit: 'px'},
-        {key: 'window-attention-spark-trail', title: N_('Trail length'), kind: 'int', lower: 0, upper: 100,
-            unit: '%'},
-        {key: 'window-attention-spark-glow', title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100,
-            unit: '%'},
-        {key: 'window-attention-border-width', title: N_('Border width'), kind: 'int', lower: 1, upper: 8,
-            unit: 'px'},
-    ]},
-    progressBars: {title: N_('Track and borders'), options: [
-        {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},
-        {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
-        {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
-        {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
-            upper: 20, unit: 'px'},
-    ]},
-    folderIcon: {title: N_('Arrangement'), options: [
-        {key: 'app-folder-icon-style', title: N_('Arrangement'), kind: 'choice',
-            choices: FOLDER_ICON_STYLE_CHOICES},
-        {key: 'app-folder-icon-depth', title: N_('Depth'), kind: 'choice', choices: [
-            ['none', N_('None')],
-            ['tilt', N_('Tilt')],
-            ['depth-stack', N_('Depth stack')],
-            ['floating-shadows', N_('Floating shadows')],
-            ['bevel', N_('Bevel tile')],
-        ]},
-        {key: 'app-folder-icon-hover-motion', title: N_('Hover motion'), kind: 'choice', choices: [
-            ['none', N_('None')],
-            ['spread', N_('Spread')],
-            ['spin', N_('Carousel spin')],
-        ]},
-    ]},
+//   option enabledKey is on;
+// - theme: System, Light or Dark: the string key holds 'light' or 'dark'
+//   and the boolean followKey follows the system;
+// - any other kind: a row of styleOptionRows.js's registered kinds, with a
+//   valid(value) function of the option checking a value.
+// Optional fields: dock ({key, enabledKey, followKey} on a page with bars),
+// bars (['taskbar'] or ['dock'] to show the option on one bar only).
+
+import {STYLE_GROUPS} from './styleGroupData.js';
+import {FOLDER_ICON_STYLE_CHOICES, PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
+import {PAGES as APP_POPUP_PAGES} from './styleOptionPages/appPopups.js';
+import {PAGES as MENU_PAGES} from './styleOptionPages/menus.js';
+import {PAGES as OTHER_BUTTON_PAGES} from './styleOptionPages/otherButtons.js';
+import {PAGES as SHOW_DESKTOP_PAGES} from './styleOptionPages/showDesktop.js';
+import {PAGES as START_MENU_PAGES} from './styleOptionPages/startMenu.js';
+import {PAGES as TASKBAR_PAGES} from './styleOptionPages/taskbar.js';
+import {PAGES as WINDOW_POPUP_PAGES} from './styleOptionPages/windowPopups.js';
+
+export {FOLDER_ICON_STYLE_CHOICES};
+
+const PART_PAGES = Object.freeze({
+    ...TASKBAR_PAGES,
+    ...APP_BUTTON_PAGES,
+    ...OTHER_BUTTON_PAGES,
+    ...SHOW_DESKTOP_PAGES,
+    ...APP_POPUP_PAGES,
+    ...START_MENU_PAGES,
+    ...WINDOW_POPUP_PAGES,
+    ...MENU_PAGES,
 });
 
-// The option group a place offers, or null.
-export function placeOptions(placeId) {
-    return OPTION_GROUPS[placeId] ?? null;
+// The settings the Windows XP, Windows 10 and macOS Dock modes write: while
+// one of them is on (stylePlaces.js:SETTING_OVERRIDE_LOCKS) its values win
+// over the options of a style.
+export const THEME_LOCKED_KEYS = new Set([
+    'activities-button-position', 'animate-appicon-hover-animation-type', 'app-alignment',
+    'clock-position', 'combine-app-buttons-mode', 'dock-floating', 'dock-panel-mode', 'dock-panel-theme',
+    'dock-panel-theme-follow-system', 'dock-position', 'focused-app-visible', 'hide-app-labels',
+    'icon-edge-padding', 'icon-size', 'icon-spacing', 'panel-button-padding', 'panel-height',
+    'panel-height-follow-icon-size', 'panel-position', 'panel-theme', 'panel-theme-follow-system',
+    'running-indicator-position', 'running-indicator-size', 'running-indicator-style',
+    'show-desktop-button-position', 'show-location-separator', 'show-pinned-app-separator',
+    'show-start-button-separator', 'start-button-custom-icon', 'start-button-padding', 'start-button-position',
+    'start-menu-follow-panel-transparency', 'taskbar-highlight-style',
+]);
+
+function partOf(groupId, partId) {
+    return STYLE_GROUPS.find(group => group.id === groupId)?.parts.find(part => part.id === partId) ?? null;
 }
 
-// The places that offer options.
-export const OPTION_PLACE_IDS = Object.freeze(Object.keys(OPTION_GROUPS));
+// The option pages of a part, each with its state filled in.
+export function partOptionPages(groupId, partId) {
+    return (PART_PAGES[`${groupId}-${partId}`] ?? []).map(page => ({state: 'normal', bars: false, ...page}));
+}
 
-// Each option by key, with the switch of a switch-int as a bool option.
-const OPTIONS = new Map(Object.values(OPTION_GROUPS).flatMap(group =>
-    group.options.flatMap(option => [
-        [option.key, option],
-        ...option.enabledKey ? [[option.enabledKey, {key: option.enabledKey, kind: 'bool'}]] : [],
-    ])));
+// The place whose style holds the options of a state of a part: the first
+// place of the state.
+export function optionPlace(groupId, partId, state) {
+    return partOf(groupId, partId)?.states[state]?.[0] ?? null;
+}
+
+// The option as a bar shows it: on the dock, with the dock's keys.
+export function barOption(option, bar) {
+    if (bar !== 'dock' || !option.dock)
+        return option;
+    const {dock, ...rest} = option;
+    return {...rest, ...dock};
+}
+
+// Whether a bar shows an option.
+export function barShows(option, bar) {
+    return !option.bars || option.bars.includes(bar);
+}
+
+// Every option of a list, with its dock variant and its children.
+function flatOptions(options) {
+    return options.flatMap(option => [
+        option,
+        ...option.dock ? [barOption(option, 'dock')] : [],
+        ...flatOptions(option.children ?? []),
+    ]);
+}
+
+const PAGE_LIST = Object.entries(PART_PAGES).flatMap(([id, pages]) => {
+    const [groupId, partId] = id.split('-');
+    return pages.map(page => ({groupId, partId, state: page.state ?? 'normal', page}));
+});
+
+// The places that hold options, each with the keys of its options.
+const PLACE_KEYS = new Map();
+
+// Each option by key, with the switch of a switch-int and the follow switch
+// of a theme as bool options.
+const OPTIONS = new Map();
+
+for (const {groupId, partId, state, page} of PAGE_LIST) {
+    const place = optionPlace(groupId, partId, state);
+    if (!place)
+        throw new Error(`No place for the options of ${groupId}-${partId}-${state}`);
+    const keys = PLACE_KEYS.get(place) ?? new Set();
+    PLACE_KEYS.set(place, keys);
+    for (const option of flatOptions(page.groups.flatMap(group => group.options))) {
+        const entries = [[option.key, option]];
+        if (option.enabledKey)
+            entries.push([option.enabledKey, {key: option.enabledKey, kind: 'bool'}]);
+        if (option.followKey)
+            entries.push([option.followKey, {key: option.followKey, kind: 'bool'}]);
+        for (const [key, entry] of entries) {
+            if (OPTIONS.has(key))
+                throw new Error(`The option ${key} is on two pages`);
+            OPTIONS.set(key, entry);
+            keys.add(key);
+        }
+    }
+}
+
+// The style of a set that holds each option key: '<group>-<part>-<state>'.
+const KEY_STYLE_IDS = new Map();
+for (const {groupId, partId, state} of PAGE_LIST) {
+    for (const key of PLACE_KEYS.get(optionPlace(groupId, partId, state)))
+        KEY_STYLE_IDS.set(key, `${groupId}-${partId}-${state}`);
+}
+
+export function optionStyleId(key) {
+    return KEY_STYLE_IDS.get(key) ?? null;
+}
+
+// The places that hold options.
+export const OPTION_PLACE_IDS = Object.freeze([...PLACE_KEYS.keys()]);
+
+// Whether a place holds options.
+export function placeOptions(placeId) {
+    return PLACE_KEYS.has(placeId);
+}
+
+// The keys of the options a place holds.
+export function placeOptionKeys(placeId) {
+    return [...PLACE_KEYS.get(placeId) ?? []];
+}
 
 // Every option key, for the backend.
 export const OPTION_KEYS = Object.freeze([...OPTIONS.keys()]);
+const OPTION_KEY_SET = new Set(OPTION_KEYS);
+
+export function isOptionKey(key) {
+    return OPTION_KEY_SET.has(key);
+}
+
+// The keys an option writes together.
+export function optionKeys(option) {
+    return [option.key, option.enabledKey, option.followKey].filter(Boolean);
+}
 
 const COLOR_PATTERN = /^(rgba?\([\d\s.,]+\)|#[\da-fA-F]{3,8})$/;
 
 function validOption(option, value) {
+    if (option.valid)
+        return option.valid(value);
     switch (option.kind) {
     case 'choice':
         return option.choices.some(([choice]) => choice === value);
@@ -141,12 +191,15 @@ function validOption(option, value) {
     case 'switch-int':
         return Number.isInteger(value) && value >= option.lower && value <= option.upper;
     case 'bool':
+    case 'switch':
         return typeof value === 'boolean';
     case 'auto-int':
         return value === option.auto ||
             (Number.isInteger(value) && value >= option.lower && value <= option.upper);
     case 'color':
         return value === '' || (typeof value === 'string' && COLOR_PATTERN.test(value));
+    case 'theme':
+        return value === 'light' || value === 'dark';
     default:
         return false;
     }
@@ -158,4 +211,9 @@ export function normalizeOptions(raw) {
         return {};
     return Object.fromEntries(Object.entries(raw).filter(([key, value]) =>
         OPTIONS.has(key) && validOption(OPTIONS.get(key), value)));
+}
+
+// Whether a value suits an option key.
+export function validOptionValue(key, value) {
+    return OPTIONS.has(key) && validOption(OPTIONS.get(key), value);
 }
