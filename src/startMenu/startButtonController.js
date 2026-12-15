@@ -2,6 +2,8 @@
 // Copyright (C) 2026 sultech
 
 import {APP_BUTTON_RADIUS_KEY, placeRadius, styledRadius} from '../shared/cornerRadius.js';
+import {appButtonAlongSides, paddingAxisOffset} from '../shared/appButtonShape.js';
+import {APP_BUTTON_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -37,6 +39,7 @@ import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
+    appButtonCrossMetrics,
     taskbarGlassHeight,
     taskbarHighlightLength,
     taskbarIconButtonWidth,
@@ -68,9 +71,11 @@ import {
 } from '../shared/popupStyleSettings.js';
 import {
     RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
+    runningIndicatorBottomReserve,
     runningIndicatorLeftReserve,
     runningIndicatorReserveOffset,
     runningIndicatorRightReserve,
+    runningIndicatorTopReserve,
     runningIndicatorVerticalOffset,
 } from '../shared/runningIndicatorSettings.js';
 import {
@@ -133,6 +138,8 @@ export class StartButtonController {
         this._parityOffset = 0;
         this._edgePaddingSide = null;
         this._edgePadding = 0;
+        this._applyingAppearance = false;
+        this._appliedMetricsKey = null;
 
         this._powerGIcon = new Gio.FileIcon({
             file: extensionDir
@@ -372,24 +379,63 @@ export class StartButtonController {
         this.applyAppearance(this._iconSize, this._settings.get_int('start-button-padding'));
     }
 
-    applyAppearance(iconSize, padding) {
-        this._iconSize = iconSize;
-        applyIconRenderScale(this._icon, iconSize, iconRenderScale(this._settings));
-        const windowsXpTheme = this._settings.get_boolean(
-            'windows-xp-theme-enabled'
-        );
-        const vertical = panelIsVertical(this._settings);
+    _paddingPlace() {
+        const hovered = this.actor.hover ||
+            this.actor.has_style_pseudo_class('hover') ||
+            this.actor.has_style_pseudo_class('focus');
+        const open = this.actor.checked || this._menuController?.contextMenu?.isOpen;
+        const pressed = this.actor.pressed || this._pointerTracker?.isPressed(this.actor);
+        if (open)
+            return 'highlight';
+        return pressed ? 'highlightPressed' : hovered ? 'highlightHover' : 'startButtonRest';
+    }
+
+    _buttonMetrics(iconSize = this._iconSize) {
+        const windowsXpTheme = this._settings.get_boolean('windows-xp-theme-enabled');
         const floatingDock = this._settings.isDock &&
             !this._settings.get_boolean('dock-panel-mode');
-        const glassWidth = windowsXpTheme
-            ? this._windowsXpStartButton.width
-            : taskbarIconButtonWidth(iconSize);
         const visualPanelHeight = taskbarVisualPanelHeight(
             this._settings,
             taskbarPanelHeight(this._settings, iconSize),
             iconSize,
             floatingDock
         );
+        const place = this._paddingPlace();
+        const {iconSize: buttonIconSize, crossStart, crossEnd} = windowsXpTheme
+            ? {iconSize, crossStart: 0, crossEnd: 0}
+            : appButtonCrossMetrics(this._settings, iconSize, visualPanelHeight, place);
+        const [alongStart, alongEnd] = appButtonAlongSides(this._settings, place);
+        return {
+            windowsXpTheme,
+            visualPanelHeight,
+            buttonIconSize,
+            crossStart,
+            crossEnd,
+            alongStart,
+            alongEnd,
+            key: `${buttonIconSize}|${crossStart}|${crossEnd}|${alongStart}|${alongEnd}`,
+        };
+    }
+
+    applyAppearance(iconSize, padding) {
+        this._iconSize = iconSize;
+        const {
+            windowsXpTheme,
+            visualPanelHeight,
+            buttonIconSize,
+            crossStart,
+            crossEnd,
+            alongStart,
+            alongEnd,
+            key,
+        } = this._buttonMetrics(iconSize);
+        this._appliedMetricsKey = key;
+        const alongPadding = alongStart + alongEnd;
+        applyIconRenderScale(this._icon, buttonIconSize, iconRenderScale(this._settings));
+        const vertical = panelIsVertical(this._settings);
+        const glassWidth = windowsXpTheme
+            ? this._windowsXpStartButton.width
+            : taskbarIconButtonWidth(buttonIconSize, alongPadding);
         const glassHeight = taskbarGlassHeight(
             this._settings,
             visualPanelHeight,
@@ -410,18 +456,27 @@ export class StartButtonController {
             this._settings,
             indicatorPosition
         );
+        const topReserve = runningIndicatorTopReserve(
+            this._settings,
+            indicatorPosition
+        );
+        const bottomReserve = runningIndicatorBottomReserve(
+            this._settings,
+            indicatorPosition
+        );
         const glassMainExtent = vertical
             ? Math.max(
                 taskbarVerticalItemExtent(
                     this._settings,
-                    iconSize,
-                    indicatorPosition
+                    buttonIconSize,
+                    indicatorPosition,
+                    alongPadding
                 ),
-                taskbarHighlightLength(this._settings, iconSize)
+                taskbarHighlightLength(this._settings, buttonIconSize)
             )
             : Math.max(
                 glassWidth + leftReserve + rightReserve,
-                taskbarHighlightLength(this._settings, iconSize)
+                taskbarHighlightLength(this._settings, buttonIconSize)
             );
         const glassCrossExtent = glassHeight;
         const width = windowsXpTheme
@@ -439,7 +494,12 @@ export class StartButtonController {
             );
             layer.set_scale(1 / this._highlightRenderScale, 1 / this._highlightRenderScale);
         }
-        this._syncClassicHighlight();
+        this._applyingAppearance = true;
+        try {
+            this._syncClassicHighlight();
+        } finally {
+            this._applyingAppearance = false;
+        }
         this._parityOffset = vertical
             ? taskbarCrossAxisParityOffset(
                 this._settings,
@@ -449,11 +509,31 @@ export class StartButtonController {
             : 0;
         this._content.translation_x = this._parityOffset;
         this._icon.translation_x = vertical
-            ? 0
-            : runningIndicatorReserveOffset(leftReserve, rightReserve);
+            ? windowsXpTheme
+                ? 0
+                : paddingAxisOffset(visualPanelHeight, buttonIconSize, crossStart, crossEnd)
+            : runningIndicatorReserveOffset(leftReserve, rightReserve) +
+                (windowsXpTheme
+                    ? 0
+                    : paddingAxisOffset(
+                        glassMainExtent - leftReserve - rightReserve,
+                        buttonIconSize,
+                        alongStart,
+                        alongEnd
+                    ));
         this._icon.translation_y = vertical
-            ? runningIndicatorVerticalOffset(this._settings, indicatorPosition)
-            : 0;
+            ? runningIndicatorVerticalOffset(this._settings, indicatorPosition) +
+                (windowsXpTheme
+                    ? 0
+                    : paddingAxisOffset(
+                        glassMainExtent - topReserve - bottomReserve,
+                        buttonIconSize,
+                        alongStart,
+                        alongEnd
+                    ))
+            : windowsXpTheme
+                ? 0
+                : paddingAxisOffset(visualPanelHeight, buttonIconSize, crossStart, crossEnd);
         const startButtonPosition = panelStartButtonPosition(this._settings);
         const leadingPadding = (!windowsXpTheme &&
             startButtonPosition === 'left'
@@ -624,9 +704,11 @@ export class StartButtonController {
             this
         );
         for (const key of [
+            'icon-edge-padding',
             ...RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
             ...HIGHLIGHT_SIZE_SETTING_KEYS,
             ...HIGHLIGHT_LENGTH_SETTING_KEYS,
+            ...paddingKeysOf(APP_BUTTON_PADDING_KEY),
         ]) {
             this._settings.connectObject(
                 `changed::${key}`,
@@ -799,6 +881,12 @@ export class StartButtonController {
     }
 
     _syncClassicHighlight() {
+        if (!this._applyingAppearance && this._appliedMetricsKey !== null &&
+            this._buttonMetrics().key !== this._appliedMetricsKey) {
+            this.applyAppearance(this._iconSize, this._settings.get_int('start-button-padding'));
+            this.panelActor.queue_relayout();
+            return;
+        }
         this._highlightSettings ??= new HighlightScopeSettings(this._settings, HIGHLIGHT_STYLE_SCOPES.startButton);
         const highlightSettings = this._highlightSettings;
         const classic = this._settings.get_string(

@@ -2,6 +2,13 @@
 // Copyright (C) 2026 sultech
 
 import {
+    NORMAL_APP_BUTTON_PLACE,
+    UNSTYLED_BUTTON_SIDE_PADDING,
+    appButtonAlongSides,
+    appButtonPadding,
+    clampPaddingPair,
+} from './appButtonShape.js';
+import {
     runningIndicatorBottomReserve,
     runningIndicatorLeftReserve,
     runningIndicatorRightReserve,
@@ -12,7 +19,7 @@ import {
     HIGHLIGHT_LENGTH_SETTINGS,
     HIGHLIGHT_SIZE_SETTINGS,
 } from './classicHighlightSettings.js';
-import {panelIsVertical} from './panelPositionUtils.js';
+import {panelIsVertical, positionIsVertical} from './panelPositionUtils.js';
 import {dynamicTaskbarEnabled} from './panelModeSettings.js';
 
 export const MIN_PANEL_HEIGHT = 30;
@@ -82,8 +89,9 @@ function highlightMainAxisReserve(settings) {
 }
 
 export function highlightLengthLowerBound(settings, iconSize) {
+    const [alongStart, alongEnd] = appButtonAlongSides(settings);
     return raiseToIconParity(
-        taskbarIconButtonWidth(iconSize) + highlightMainAxisReserve(settings),
+        taskbarIconButtonWidth(iconSize, alongStart + alongEnd) + highlightMainAxisReserve(settings),
         iconSize
     );
 }
@@ -92,18 +100,52 @@ export function highlightLengthUpperBound(iconSize) {
     return matchHighlightSizeParity(MAX_HIGHLIGHT_LENGTH, iconSize);
 }
 
-export function iconEdgePadding(settings) {
+export function iconCrossPaddingSides(settings, placeId = NORMAL_APP_BUTTON_PLACE, dock = Boolean(settings.isDock)) {
     if (settings.get_boolean('windows-xp-theme-enabled'))
-        return DEFAULT_ICON_EDGE_PADDING;
+        return [DEFAULT_ICON_EDGE_PADDING, DEFAULT_ICON_EDGE_PADDING];
 
-    const padding = settings.get_int('icon-edge-padding');
-    if (settings.isDefaultPanelWindows)
-        return Math.min(padding, defaultPanelWindowMaxEdgePadding(settings));
-    return padding;
+    const padding = placeId ? appButtonPadding(settings, placeId) : null;
+    if (padding) {
+        const vertical = positionIsVertical(
+            settings.get_string(dock && !settings.isDock ? 'dock-position' : 'panel-position'));
+        const [start, end] = vertical ? [padding.left, padding.right] : [padding.top, padding.bottom];
+        if (settings.isDefaultPanelWindows && placeId === NORMAL_APP_BUTTON_PLACE) {
+            const maxCross = Math.max(0,
+                settings.get_int('panel-height') - MIN_ICON_SIZE - RUNNING_INDICATOR_CLEARANCE);
+            return clampPaddingPair(start, end, maxCross);
+        }
+        return [start, end];
+    }
+
+    const edge = settings.get_int('icon-edge-padding');
+    const clamped = settings.isDefaultPanelWindows
+        ? Math.min(edge, defaultPanelWindowMaxEdgePadding(settings))
+        : edge;
+    return [clamped, clamped];
 }
 
-export function iconEdgeReserve(settings) {
-    return iconEdgePadding(settings) * 2 + RUNNING_INDICATOR_CLEARANCE;
+export function appButtonCrossMetrics(settings, baseIconSize, panelThickness, placeId = NORMAL_APP_BUTTON_PLACE) {
+    const [normalStart, normalEnd] = iconCrossPaddingSides(settings, NORMAL_APP_BUTTON_PLACE);
+    const [stateStart, stateEnd] = placeId === NORMAL_APP_BUTTON_PLACE
+        ? [normalStart, normalEnd]
+        : iconCrossPaddingSides(settings, placeId);
+    const normalTotal = normalStart + normalEnd;
+    const stateTotal = stateStart + stateEnd;
+    const maxIcon = Math.max(1, panelThickness - stateTotal);
+    const iconSize = Math.min(Math.max(1, baseIconSize + normalTotal - stateTotal), maxIcon);
+    const [crossStart, crossEnd] = clampPaddingPair(
+        stateStart, stateEnd, Math.max(0, panelThickness - iconSize));
+    return {iconSize, crossStart, crossEnd};
+}
+
+export function iconEdgePadding(settings) {
+    const [start, end] = iconCrossPaddingSides(settings);
+    return Math.floor((start + end) / 2);
+}
+
+export function iconEdgeReserve(settings, dock = Boolean(settings.isDock)) {
+    const [start, end] = iconCrossPaddingSides(settings, NORMAL_APP_BUTTON_PLACE, dock);
+    return start + end + RUNNING_INDICATOR_CLEARANCE;
 }
 
 export function defaultPanelWindowMaxEdgePadding(settings) {
@@ -202,9 +244,9 @@ export function taskbarGlassCrossRect(settings, panelHeight, iconSize) {
     return [taskbarGlassCrossOffset(visualHeight, extent, parityOffset), extent, visualHeight];
 }
 
-export function taskbarIconButtonWidth(iconSize) {
+export function taskbarIconButtonWidth(iconSize, sidePadding = UNSTYLED_BUTTON_SIDE_PADDING * 2) {
     const minimumIconWidth = iconSize % 2 === 0 ? 22 : 21;
-    return Math.max(iconSize, minimumIconWidth) + 8;
+    return Math.max(iconSize, minimumIconWidth) + sidePadding;
 }
 
 export function appFolderMemberExtent(iconSize) {
@@ -221,15 +263,20 @@ export function taskbarCrossAxisParityOffset(settings, panelThickness, iconSize)
 export function taskbarVerticalItemExtent(
     settings,
     iconSize,
-    indicatorPosition
+    indicatorPosition,
+    sidePadding = null
 ) {
-    return taskbarIconButtonWidth(iconSize) +
+    if (sidePadding === null) {
+        const [alongStart, alongEnd] = appButtonAlongSides(settings);
+        sidePadding = alongStart + alongEnd;
+    }
+    return taskbarIconButtonWidth(iconSize, sidePadding) +
         runningIndicatorTopReserve(settings, indicatorPosition) +
         runningIndicatorBottomReserve(settings, indicatorPosition);
 }
 
-export function panelHeightForIconSize(settings, iconSize) {
-    return iconSize + iconEdgeReserve(settings);
+export function panelHeightForIconSize(settings, iconSize, dock = Boolean(settings.isDock)) {
+    return iconSize + iconEdgeReserve(settings, dock);
 }
 
 export function taskbarPanelHeight(settings, iconSize) {
@@ -257,7 +304,7 @@ export function highlightFitToIconHasEffect(settings) {
 }
 
 export function dockPanelModeHeight(settings, iconSize) {
-    const derivedHeight = panelHeightForIconSize(settings, iconSize);
+    const derivedHeight = panelHeightForIconSize(settings, iconSize, true);
     if (settings.get_boolean('dock-panel-height-follow-icon-size'))
         return derivedHeight;
 

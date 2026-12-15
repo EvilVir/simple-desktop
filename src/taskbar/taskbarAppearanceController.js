@@ -37,6 +37,13 @@ import {
     runningIndicatorTopReserve,
 } from '../shared/runningIndicatorSettings.js';
 import {
+    NORMAL_APP_BUTTON_PLACE,
+    UNSTYLED_BUTTON_SIDE_PADDING,
+    appButtonAlongSides,
+    paddingAxisOffset,
+} from '../shared/appButtonShape.js';
+import {
+    appButtonCrossMetrics,
     appFolderMemberExtent,
     iconEdgePadding,
     taskbarCrossAxisParityOffset,
@@ -44,6 +51,7 @@ import {
     taskbarGlassHeight,
     taskbarHighlightLength,
     taskbarIconButtonWidth,
+    taskbarPanelHeight,
     taskbarVisualPanelHeight,
     taskbarVerticalItemExtent,
 } from '../shared/panelSizing.js';
@@ -86,6 +94,8 @@ export class TaskbarAppearanceController {
         getPanelHeight,
         showAppLabels,
         onGlassGeometry = () => {},
+        onItemIconSizeChanged = () => {},
+        onItemSizeChanged = () => {},
     }) {
         this._settings = settings;
         this._taskbarActor = taskbarActor;
@@ -96,6 +106,9 @@ export class TaskbarAppearanceController {
         this._getPanelHeight = getPanelHeight;
         this._showAppLabels = showAppLabels;
         this._onGlassGeometry = onGlassGeometry;
+        this._onItemIconSizeChanged = onItemIconSizeChanged;
+        this._onItemSizeChanged = onItemSizeChanged;
+        this._updatingGlassGeometry = false;
         this._iconColors = new IconDominantColorCache();
     }
 
@@ -110,11 +123,14 @@ export class TaskbarAppearanceController {
         );
     }
 
-    visualPanelHeight() {
+    visualPanelHeight(iconSize = this._getIconSize()) {
+        const panelHeight = iconSize === this._getIconSize()
+            ? this._getPanelHeight()
+            : taskbarPanelHeight(this._settings, iconSize);
         return taskbarVisualPanelHeight(
             this._settings,
-            this._getPanelHeight(),
-            this._getIconSize(),
+            panelHeight,
+            iconSize,
             this._settings.isDock &&
                 !this._settings.get_boolean('dock-panel-mode')
         );
@@ -124,8 +140,47 @@ export class TaskbarAppearanceController {
         return iconEdgePadding(this._settings);
     }
 
+    _paddingPlace(item, placeOverride) {
+        if (placeOverride !== undefined)
+            return placeOverride;
+        if (!item || item._taskbarAppFolderId)
+            return null;
+        if (item._taskbarApp?._simpleTaskbarLocation)
+            return NORMAL_APP_BUTTON_PLACE;
+        return iconStylePlace(item, this._settings).place;
+    }
+
+    itemMetrics(item = null, baseIconSize = this._getIconSize(), placeOverride = undefined) {
+        if (item?._taskbarAppFolderId) {
+            return {
+                iconSize: baseIconSize,
+                crossStart: 0,
+                crossEnd: 0,
+                alongStart: UNSTYLED_BUTTON_SIDE_PADDING,
+                alongEnd: UNSTYLED_BUTTON_SIDE_PADDING,
+            };
+        }
+        const place = this._paddingPlace(item, placeOverride) ?? NORMAL_APP_BUTTON_PLACE;
+        const panelThickness = this.visualPanelHeight(baseIconSize);
+        const {iconSize, crossStart, crossEnd} = appButtonCrossMetrics(
+            this._settings, baseIconSize, panelThickness, place);
+        const [alongStart, alongEnd] = appButtonAlongSides(this._settings, place);
+        return {iconSize, crossStart, crossEnd, alongStart, alongEnd};
+    }
+
+    itemIconSize(item = null, baseIconSize = this._getIconSize()) {
+        return this.itemMetrics(item, baseIconSize).iconSize;
+    }
+
     updateGlassGeometry(item) {
         const folderMember = Boolean(item._taskbarAppFolderId);
+        const metrics = this.itemMetrics(item);
+        item._taskbarMetricsKey =
+            `${metrics.iconSize}|${metrics.crossStart}|${metrics.crossEnd}|${metrics.alongStart}|${metrics.alongEnd}`;
+        if (!folderMember && item._taskbarAppliedIconSize !== metrics.iconSize) {
+            item._taskbarAppliedIconSize = metrics.iconSize;
+            this._onItemIconSizeChanged(item);
+        }
         const folderExtent = folderMember
             ? appFolderMemberExtent(this._getIconSize())
             : 0;
@@ -148,47 +203,70 @@ export class TaskbarAppearanceController {
         const itemHeight = folderMember
             ? folderExtent
             : vertical
-                ? this.verticalItemExtent()
+                ? this.verticalItemExtent(this._getIconSize(), item)
                 : visualPanelHeight;
         const indicatorPosition = this.indicatorPosition();
 
         this.syncLauncherIconPosition(item);
         item.setVertical(vertical);
-        const iconEdgeSpace = this.iconEdgeSpace();
+        const topReserve = vertical
+            ? runningIndicatorTopReserve(this._settings, indicatorPosition)
+            : 0;
+        const bottomReserve = vertical
+            ? runningIndicatorBottomReserve(this._settings, indicatorPosition)
+            : 0;
         item._taskbarTopSpacer.set_height(
             folderMember
                 ? 0
                 : vertical
-                    ? runningIndicatorTopReserve(
-                        this._settings,
-                        indicatorPosition
-                    )
-                    : iconEdgeSpace
+                    ? topReserve
+                    : metrics.crossStart
         );
         item._taskbarBottomSpacer.set_height(
             folderMember
                 ? 0
                 : vertical
-                    ? runningIndicatorBottomReserve(
-                        this._settings,
-                        indicatorPosition
-                    )
-                    : iconEdgeSpace
+                    ? bottomReserve
+                    : metrics.crossEnd
         );
         item._taskbarButtonContent.set_height(
             folderMember || vertical
                 ? -1
-                : this.buttonContentHeight(visualPanelHeight)
+                : Math.max(1, visualPanelHeight - metrics.crossStart - metrics.crossEnd)
         );
         const parityOffset = this.crossAxisParityOffset();
+        const labelWidth = !folderMember && !vertical && item._taskbarLabel.visible
+            ? APP_LABEL_SPACING + this.labelWidthForButton(
+                item._taskbarWindow, item._taskbarIsCombinedApp, item._taskbarLabel)
+            : 0;
+        const leftReserve = vertical
+            ? 0
+            : runningIndicatorLeftReserve(this._settings, indicatorPosition);
+        const rightReserve = vertical
+            ? 0
+            : runningIndicatorRightReserve(this._settings, indicatorPosition);
         item._taskbarButtonContent.translation_x = folderMember
             ? 0
             : vertical
-                ? parityOffset
+                ? parityOffset + paddingAxisOffset(
+                    visualPanelHeight, metrics.iconSize, metrics.crossStart, metrics.crossEnd)
                 : runningIndicatorHorizontalOffset(
                     this._settings,
                     indicatorPosition
+                ) + paddingAxisOffset(
+                    itemWidth - leftReserve - rightReserve,
+                    metrics.iconSize + labelWidth,
+                    metrics.alongStart,
+                    metrics.alongEnd
                 );
+        item._taskbarButtonContent.translation_y = folderMember || !vertical
+            ? 0
+            : paddingAxisOffset(
+                itemHeight - topReserve - bottomReserve,
+                metrics.iconSize,
+                metrics.alongStart,
+                metrics.alongEnd
+            );
         item._taskbarVisual.y_align = vertical
             ? Clutter.ActorAlign.CENTER
             : Clutter.ActorAlign.FILL;
@@ -280,7 +358,12 @@ export class TaskbarAppearanceController {
             actor.set_scale(inverseRenderScale, inverseRenderScale);
         }
         item._taskbarClassicRenderScale = renderScale;
-        this.syncClassicHighlight(item);
+        this._updatingGlassGeometry = true;
+        try {
+            this.syncClassicHighlight(item);
+        } finally {
+            this._updatingGlassGeometry = false;
+        }
         item._taskbarLabel.set_width(
             this.labelWidthForButton(
                 item._taskbarWindow,
@@ -315,12 +398,14 @@ export class TaskbarAppearanceController {
         );
     }
 
-    verticalItemExtent(iconSize = this._getIconSize()) {
+    verticalItemExtent(baseIconSize = this._getIconSize(), item = null, placeOverride = undefined) {
+        const {iconSize, alongStart, alongEnd} = this.itemMetrics(item, baseIconSize, placeOverride);
         return Math.max(
             taskbarVerticalItemExtent(
                 this._settings,
                 iconSize,
-                this.indicatorPosition()
+                this.indicatorPosition(),
+                alongStart + alongEnd
             ),
             taskbarHighlightLength(this._settings, iconSize)
         );
@@ -374,7 +459,7 @@ export class TaskbarAppearanceController {
                 ? this.glassHeight(visualPanelHeight)
                 : glassWidth,
             height: vertical
-                ? this.verticalItemExtent()
+                ? this.verticalItemExtent(this._getIconSize(), item)
                 : this.glassHeight(visualPanelHeight),
         };
     }
@@ -503,6 +588,17 @@ export class TaskbarAppearanceController {
     }
 
     syncClassicHighlight(item) {
+        if (!this._updatingGlassGeometry && !item._taskbarAppFolderId && item._taskbarMetricsKey !== undefined) {
+            const metrics = this.itemMetrics(item);
+            const metricsKey =
+                `${metrics.iconSize}|${metrics.crossStart}|${metrics.crossEnd}|${metrics.alongStart}|${metrics.alongEnd}`;
+            if (metricsKey !== item._taskbarMetricsKey) {
+                this.updateGlassGeometry(item);
+                this._taskbarActor.queue_relayout();
+                this._onItemSizeChanged(item);
+                return;
+            }
+        }
         const state = iconStylePlace(item, this._settings);
         const stateFadeDuration = iconStateStylesAssigned(item, this._settings) ? HIGHLIGHT_FADE_DURATION : 0;
         const surface = item._taskbarApp?._simpleTaskbarLocation
@@ -765,7 +861,8 @@ export class TaskbarAppearanceController {
             this._getAppLabelWidth(),
             item._taskbarIsCombinedApp,
             this._getIconSize(),
-            item._taskbarLabel
+            item._taskbarLabel,
+            item
         );
     }
 
@@ -774,18 +871,21 @@ export class TaskbarAppearanceController {
         showLabels = this._showAppLabels(),
         labelWidth = this._getAppLabelWidth(),
         isCombined = false,
-        iconSize = this._getIconSize(),
-        label = null
+        baseIconSize = this._getIconSize(),
+        label = null,
+        item = null,
+        placeOverride = undefined
     ) {
         const hasLabel = (Boolean(window) || isCombined) &&
             !panelIsVertical(this._settings);
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
             return hasLabel && showLabels
                 ? WINDOWS_XP_TASKBUTTON_WIDTH
-                : taskbarIconButtonWidth(iconSize);
+                : taskbarIconButtonWidth(baseIconSize);
         }
 
-        const iconWidth = taskbarIconButtonWidth(iconSize);
+        const {iconSize, alongStart, alongEnd} = this.itemMetrics(item, baseIconSize, placeOverride);
+        const iconWidth = taskbarIconButtonWidth(iconSize, alongStart + alongEnd);
         const labelShown = hasLabel && showLabels;
         const actualLabelWidth = labelShown && label
             ? this.labelWidthForButton(window, isCombined, label)
@@ -822,9 +922,10 @@ export class TaskbarAppearanceController {
     }
 
     buttonContentHeight(panelHeight = this.visualPanelHeight()) {
+        const {crossStart, crossEnd} = this.itemMetrics(null);
         return Math.max(
             1,
-            panelHeight - this.iconEdgeSpace() * 2
+            panelHeight - crossStart - crossEnd
         );
     }
 
@@ -868,17 +969,21 @@ export class TaskbarAppearanceController {
         labelWidth = this._getAppLabelWidth(),
         isCombined = false,
         iconSize = this._getIconSize(),
-        label = null
+        label = null,
+        item = null,
+        placeOverride = undefined
     ) {
         return panelIsVertical(this._settings)
-            ? this.verticalItemExtent(iconSize)
+            ? this.verticalItemExtent(iconSize, item, placeOverride)
             : this.buttonWidth(
                 window,
                 showLabels,
                 labelWidth,
                 isCombined,
                 iconSize,
-                label
+                label,
+                item,
+                placeOverride
             );
     }
 
@@ -891,7 +996,8 @@ export class TaskbarAppearanceController {
             item._taskbarTrailingSpacing,
             iconSize,
             item._taskbarLabel,
-            item._taskbarApp?._simpleTaskbarLocation
+            item._taskbarApp?._simpleTaskbarLocation,
+            item
         );
     }
 
@@ -903,7 +1009,9 @@ export class TaskbarAppearanceController {
         trailing = false,
         iconSize = this._getIconSize(),
         label = null,
-        isLocation = false
+        isLocation = false,
+        item = null,
+        placeOverride = undefined
     ) {
         const transitionGap = this.transitionGap(pinnedToRunningGap);
         const iconSpacing = this.iconSpacing(isLauncher, isLocation);
@@ -913,7 +1021,9 @@ export class TaskbarAppearanceController {
             this._getAppLabelWidth(),
             isCombined,
             iconSize,
-            label
+            label,
+            item,
+            placeOverride
         ) + iconSpacing + transitionGap +
             (trailing && iconSpacing < 0 ? -iconSpacing : 0);
     }
@@ -1002,6 +1112,9 @@ export class TaskbarAppearanceController {
     destroy() {
         this._iconColors.destroy();
         this._iconColors = null;
+        this._onItemIconSizeChanged = null;
+        this._onItemSizeChanged = null;
+        this._onGlassGeometry = null;
         this._getAppItems = null;
         this._showAppLabels = null;
         this._getPanelHeight = null;

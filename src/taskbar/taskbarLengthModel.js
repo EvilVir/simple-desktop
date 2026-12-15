@@ -9,6 +9,7 @@ export function iconSizeForTaskbarLength({
     scalableItemCount,
     maximumLength,
     measureIconSlot,
+    measureLength = null,
 }) {
     const minimum = Math.min(minimumIconSize, maximumIconSize);
     const maximumItemLength = measureIconSlot(maximumIconSize);
@@ -24,8 +25,10 @@ export function iconSizeForTaskbarLength({
         const available = scalingIconSize === null
             ? availableLength
             : availableLength + scalingItemLength - itemLength;
-        const length = maximumLength + scalableItemCount *
-            (itemLength - maximumItemLength);
+        const length = measureLength
+            ? measureLength(iconSize)
+            : maximumLength + scalableItemCount *
+                (itemLength - maximumItemLength);
         if (length <= available)
             return iconSize;
         if (length - available < closestOverflow) {

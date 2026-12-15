@@ -44,6 +44,7 @@ export class TaskbarIconHoverAnimationController {
         getStartButton,
         dragController,
         getIconSize,
+        getItemIconSize = _item => getIconSize(),
         getPanelThickness,
         getVertical,
         isDragging,
@@ -89,6 +90,7 @@ export class TaskbarIconHoverAnimationController {
         this._settingsController = new TaskbarHoverAnimationSettings({
             settings,
             getIconSize,
+            getItemIconSize,
         });
         this._geometry = new TaskbarHoverAnimationGeometry({
             taskbarActor,

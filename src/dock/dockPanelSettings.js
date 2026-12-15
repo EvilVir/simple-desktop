@@ -8,6 +8,7 @@ import {
 import {AUTO_HIDE_SETTINGS, DOCK_AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
 import {CachedSettings} from '../shared/remappedSettings.js';
 import {PANEL_LOOK_KEYS, touchedKey} from '../shared/panelTouchedKeys.js';
+import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 
 const DOCK_SETTING_KEYS = new Map([
     ['panel-position', 'dock-position'],
@@ -115,6 +116,7 @@ const DOCK_COMPUTED_SETTING_KEYS = new Map([
             'dock-panel-height',
             'dock-panel-height-follow-icon-size',
             'icon-edge-padding',
+            APP_BUTTON_PADDING_KEY,
             'dock-highlight-edge-gap',
         ],
     ],

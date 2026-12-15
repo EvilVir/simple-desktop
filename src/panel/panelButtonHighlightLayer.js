@@ -38,6 +38,7 @@ import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PANEL_BUTTON_RADIUS_KEY, placeRadius, radiusKeysOf} from '../shared/cornerRadius.js';
+import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 import {
     PanelButtonPointerTracker,
     PLAIN_BUTTON_ELEMENT_PLACES,
@@ -57,6 +58,7 @@ const HIDE_LEGACY_BORDER = 'border-color: transparent;';
 const WATCHED_KEYS = [
     'taskbar-highlight-edge-gap',
     'icon-edge-padding',
+    APP_BUTTON_PADDING_KEY,
     'taskbar-highlight-style',
     CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.hoverColor,

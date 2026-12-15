@@ -13,6 +13,8 @@ import {
     hoverRenderScale,
     iconRenderScale,
 } from '../shared/applicationAnimations.js';
+import {BADGE_EFFECT_KEYS, PROGRESS_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
+import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {
     INHERIT_NOTIFICATION_BADGE_SIZE,
     NOTIFICATION_BADGE_HIDDEN_APPS_KEY,
@@ -79,12 +81,27 @@ function overlayColor(text, opacity = 1) {
         : '';
 }
 
-function badgeAppearanceStyle(actor, settings, renderScale) {
+function scaleEffect(effect, renderScale) {
+    return effect && renderScale !== 1
+        ? {...effect, size: effect.size * renderScale, offset: effect.offset * renderScale}
+        : effect;
+}
+
+function readScaledEffects(settings, keys, renderScale) {
+    return {
+        shadow: scaleEffect(readEffect(settings.get_string(keys.shadow)), renderScale),
+        glow: scaleEffect(readEffect(settings.get_string(keys.glow)), renderScale),
+    };
+}
+
+function badgeAppearanceStyle(actor, settings, renderScale, hasStyleShadow = false) {
     const keys = NOTIFICATION_BADGE_SETTINGS;
     const opacity = 1 - settings.get_int(keys.transparency) / 100;
     const colorText = settings.get_string(keys.color);
     const textColor = settings.get_string(keys.textColor);
-    const shadow = `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * opacity).toFixed(3)});`;
+    const shadow = hasStyleShadow
+        ? ''
+        : `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * opacity).toFixed(3)});`;
     const gradientEnabled = settings.get_boolean(keys.gradientEnabled);
     if (
         !gradientEnabled &&
@@ -174,9 +191,25 @@ export class TaskbarOverlayController {
                     this.syncNotificationBadgeGeometry(item);
             }, this);
         }
+        for (const key of Object.values(PROGRESS_EFFECT_KEYS)) {
+            this._settings.connectObject(`changed::${key}`, () => {
+                for (const item of this._items())
+                    this.syncProgressBarGeometry(item);
+            }, this);
+        }
+        for (const key of Object.values(BADGE_EFFECT_KEYS)) {
+            this._settings.connectObject(`changed::${key}`, () => {
+                for (const item of this._items())
+                    this.syncNotificationBadgeGeometry(item);
+            }, this);
+        }
     }
 
     destroy() {
+        for (const item of this._items()) {
+            syncStyleEffects(item._taskbarNotificationBadge, {});
+            syncStyleEffects(item._taskbarProgressBarTrack, {});
+        }
         this._overlayModel.disconnectObject(this);
         this._settings.disconnectObject(this);
         this._overlayModel = null;
@@ -202,7 +235,7 @@ export class TaskbarOverlayController {
     _items() {
         return [
             ...this._appButtons.values(),
-            ...this._getAppFolderMemberItems(),
+            ...(this._getAppFolderMemberItems() ?? []),
         ];
     }
 
@@ -271,7 +304,7 @@ export class TaskbarOverlayController {
                 continue;
 
             target._taskbarNotificationBadgeLabel.text =
-                this._notificationBadgeText(count);
+                this._notificationBadgeText(count, target);
             this.syncNotificationBadgeGeometry(target);
             target._taskbarNotificationBadge.show();
         }
@@ -297,7 +330,7 @@ export class TaskbarOverlayController {
 
     syncProgressBarGeometry(item) {
         const keys = this._progressBarKeys;
-        const iconSize = this._getIconSize();
+        const iconSize = this._itemIconSize(item);
         // The popup scales the whole button. Round the bar's geometry in the
         // smaller icon's pixels so its track border still paints a full pixel.
         const folderScale = item._taskbarAppFolderId
@@ -343,6 +376,10 @@ export class TaskbarOverlayController {
             (trackColor ? `background-color: ${trackColor};` : '') +
             (trackBorder ? `border-color: ${trackBorder};` : '')
         );
+        syncStyleEffects(
+            item._taskbarProgressBarTrack,
+            readScaledEffects(this._settings, PROGRESS_EFFECT_KEYS, renderScale)
+        );
         const innerWidth = width - borderWidth * 2;
         const fillWidth = Math.min(innerWidth, Math.round(item._taskbarProgress * innerWidth * scale) / scale);
         const fillBorderWidth = Math.min(borderWidth, fillWidth / 2, fillHeight / 2);
@@ -373,8 +410,14 @@ export class TaskbarOverlayController {
         return Math.clamp(height, PROGRESS_BAR_MINIMUM_FILL_HEIGHT, PROGRESS_BAR_MAXIMUM_FILL_HEIGHT) / scale;
     }
 
-    _notificationBadgeText(count) {
-        const iconSize = this._getIconSize();
+    _itemIconSize(item = null) {
+        return this._appearanceController?.itemIconSize
+            ? this._appearanceController.itemIconSize(item)
+            : this._getIconSize();
+    }
+
+    _notificationBadgeText(count, item = null) {
+        const iconSize = this._itemIconSize(item);
         if (iconSize <= BADGE_SINGLE_DIGIT_ICON_SIZE && count > 9)
             return '9';
 
@@ -385,7 +428,7 @@ export class TaskbarOverlayController {
     }
 
     syncNotificationBadgeGeometry(item) {
-        const iconSize = this._getIconSize();
+        const iconSize = this._itemIconSize(item);
         const keys = NOTIFICATION_BADGE_SETTINGS;
         const folderSize = item._taskbarAppFolderId
             ? this._settings.get_int(this._overlaySettingKey(keys.folderSize))
@@ -471,13 +514,15 @@ export class TaskbarOverlayController {
         const pillWidth = customFont || customSize
             ? Math.ceil(labelHeight)
             : 0;
+        const effects = readScaledEffects(this._settings, BADGE_EFFECT_KEYS, renderScale);
         item._taskbarNotificationBadge.set_style(
             fontStyle +
             `min-width: ${singleDigit ? circleExtent : pillWidth}px;` +
             `min-height: ${singleDigit ? circleExtent : 0}px;` +
             `padding: 0 ${padding}px;` +
-            badgeAppearanceStyle(item._taskbarNotificationBadge, this._settings, renderScale)
+            badgeAppearanceStyle(item._taskbarNotificationBadge, this._settings, renderScale, Boolean(effects.shadow))
         );
+        syncStyleEffects(item._taskbarNotificationBadge, effects);
         const position = this._settings.get_string(NOTIFICATION_BADGE_SETTINGS.position);
         const left = position === NOTIFICATION_BADGE_POSITION.TOP_LEFT ||
             position === NOTIFICATION_BADGE_POSITION.BOTTOM_LEFT;

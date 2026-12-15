@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, radiusKeysOf} from '../shared/cornerRadius.js';
+import {APP_BUTTON_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -239,6 +240,12 @@ export class TaskbarController {
             getPanelHeight: () => this._panelHeight,
             showAppLabels: () => this._showAppLabels(),
             onGlassGeometry: item => this._attentionController?.syncGeometry(item),
+            onItemIconSizeChanged: item => {
+                this._iconHoverAnimationController?.syncIconResolution(item);
+                this._overlayController?.syncNotificationBadgeGeometry(item);
+                this._overlayController?.syncProgressBarGeometry(item);
+            },
+            onItemSizeChanged: () => this.queueIconGeometryUpdate(),
         });
         this._pinnedSeparatorController = new TaskbarPinnedSeparator({
             settings: this._settings,
@@ -419,6 +426,7 @@ export class TaskbarController {
                 getStartButton: () => this._getHoverAnimationStartButton(),
                 dragController: this._dragController,
                 getIconSize: () => this._iconSize,
+                getItemIconSize: item => this._appearanceController.itemIconSize(item),
                 getPanelThickness: () => this._panelHeight,
                 getVertical: () => panelIsVertical(this._settings),
                 isDragging: () => this.isDragging,
@@ -1013,6 +1021,7 @@ export class TaskbarController {
             ...RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
             ...HIGHLIGHT_SIZE_SETTING_KEYS,
             ...HIGHLIGHT_LENGTH_SETTING_KEYS,
+            ...paddingKeysOf(APP_BUTTON_PADDING_KEY),
         ]) {
             this._settings.connectObject(
                 `changed::${key}`,
@@ -1110,10 +1119,10 @@ export class TaskbarController {
         }
         this._iconSize = iconSize;
         for (const item of this._appItems()) {
+            this._updateGlassGeometry(item);
             this._iconHoverAnimationController.syncIconResolution(item);
             this._overlayController.syncNotificationBadgeGeometry(item);
             this._overlayController.syncProgressBarGeometry(item);
-            this._updateGlassGeometry(item);
         }
         this._overlayController.sync();
         this._pinnedSeparatorController.syncGeometry();
@@ -1261,6 +1270,7 @@ export class TaskbarController {
             measureIconSlot: iconSize => this._appearanceController.itemSlotWidth(
                 null, false, false, false, false, iconSize
             ),
+            measureLength: iconSize => this.getLengthForIconSize(iconSize, items),
         });
     }
 
@@ -1309,10 +1319,11 @@ export class TaskbarController {
         for (const item of this._appItems()) {
             this._syncIndicatorVisibility(item);
             this._syncItemLabel(item);
+            this._updateGlassGeometry(item);
             this._overlayController.syncNotificationBadgeGeometry(item);
             this._overlayController.syncProgressBarGeometry(item);
-            this._updateGlassGeometry(item);
         }
+        this.queueIconGeometryUpdate();
         this._syncTaskbarEdgeSpacing();
         this.actor.queue_relayout();
         this._locationActor.queue_relayout();
@@ -2059,13 +2070,19 @@ export class TaskbarController {
                 const item = this._appButtons.get(entry.key);
                 const transitionGap = this._appearanceController.transitionGap(pinnedToRunningGap);
                 const iconSpacing = this._appearanceController.iconSpacing(entry.isLauncher, entry.app._simpleTaskbarLocation);
+                const running = !entry.app._simpleTaskbarLocation &&
+                    (Boolean(entry.window) || (!entry.isLauncher && entry.app.state === Shell.AppState.RUNNING));
+                const placeOverride = item ? undefined
+                    : running ? 'iconRestRunning' : 'iconRestIdle';
                 const mainExtent = this._appearanceController.itemMainExtent(
                     entry.window,
                     entryShowLabels,
                     this._appLabelWidth,
                     entry.isCombined,
                     this._iconSize,
-                    item ? item._taskbarLabel : null
+                    item ? item._taskbarLabel : null,
+                    item,
+                    placeOverride
                 );
                 return {mainExtent, iconSpacing, transitionGap};
             },
@@ -2103,9 +2120,9 @@ export class TaskbarController {
     _initializeItemAppearance(item) {
         this._syncItemLabel(item);
         this._syncIndicatorVisibility(item);
+        this._updateGlassGeometry(item);
         this._overlayController.syncNotificationBadgeGeometry(item);
         this._overlayController.syncProgressBarGeometry(item);
-        this._updateGlassGeometry(item);
     }
 
     _dragIsEnabled(item = null) {

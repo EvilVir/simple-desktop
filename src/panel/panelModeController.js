@@ -6,6 +6,7 @@ import {
     synchronizePanelMode,
 } from '../shared/panelModeProfiles.js';
 import {fitIconSizeToPanelHeight, fitPanelHeightToIconSize} from '../shared/panelSizing.js';
+import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 
 export class PanelModeController {
     constructor(settings, windowsXpThemeController, {onDefaultPanelChanged, onWindowsXpModeChanged}) {
@@ -17,6 +18,7 @@ export class PanelModeController {
             'icon-size': () => this._correctIconSize(),
             'icon-spacing': () => this._correctIconSpacing(),
             'icon-edge-padding': () => this._correctIconEdgePadding(),
+            [APP_BUTTON_PADDING_KEY]: () => this._correctIconEdgePadding(),
             'panel-height': () => this._correctPanelHeight(),
         };
     }
