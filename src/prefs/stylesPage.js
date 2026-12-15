@@ -23,6 +23,7 @@ import {
     duplicateSet,
     exportSet,
     importSet,
+    isBuiltinRef,
     isSetInUse,
     librarySet,
     libraryStyle,
@@ -641,8 +642,9 @@ class GroupPage {
             }),
         });
         const reset = new Adw.PreferencesGroup();
+        // A built-in set goes back to its shipped look, any other to none.
         const button = new Adw.ButtonRow({
-            title: _('Reset to Defaults'),
+            title: isBuiltinRef(this._setRef) ? _('Restore original') : _('Reset to Defaults'),
             start_icon_name: 'edit-undo-symbolic',
         });
         button.connect('activated', () => {
@@ -901,7 +903,7 @@ class SetPage {
     // A row for each style group, which opens its page.
     _styleGroupsGroup(set) {
         const group = new Adw.PreferencesGroup({
-            title: _('Style Groups'),
+            title: _('Style groups'),
             description: _('Each group styles one kind of thing on the desktop, in each of its states'),
         });
         const list = separateList(group);

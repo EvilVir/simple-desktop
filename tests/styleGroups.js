@@ -73,8 +73,8 @@ if (library().builtinSets.midnight?.styles['appButtons-buttons-pressed']?.backgr
 
 // Back at the default look, the state stops styling its places.
 find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
-    widget.title === 'Reset to Defaults').emit('activated');
+    widget.title === 'Restore original').emit('activated');
 await wait(100);
 if (assigned().iconPressedIdle || library().builtinSets.midnight)
-    throw new Error('Reset to Defaults did not give the state its default look back');
+    throw new Error('Restore original did not give the state its shipped look back');
 window.close();
