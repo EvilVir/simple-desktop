@@ -19,7 +19,7 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {radiusCss, WINDOW_CARD_RADIUS_KEY, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {placeRadiusCss, radiusKeysOf, WINDOW_CARD_RADIUS_KEY, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {readPadding, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
@@ -37,6 +37,7 @@ import {
     stateFadeCss,
     syncTitleStyle,
     thumbnailEffects,
+    thumbnailShapePlace,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
@@ -382,7 +383,8 @@ class GridAltTabCard extends St.Button {
         });
         const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
         this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + textStyle + cardStyle +
-            radiusCss(settings, WINDOW_CARD_RADIUS_KEY) || null);
+            placeRadiusCss(settings, thumbnailShapePlace(ALT_TAB_ITEM_PLACES, this.window,
+                {pressed: this.pointerPressed, highlighted: selected || this.hover}, 'gridAltTabHighlight')) || null);
         const effects = thumbnailEffects(settings, ALT_TAB_ITEM_PLACES, this.window, {
             pressed: this.pointerPressed, highlighted: selected || this.hover,
         });
@@ -572,7 +574,8 @@ const GridAltTabList = GObject.registerClass({
         connectElementStyles(settings, [...Object.values(ALT_TAB_ITEM_PLACES), 'altTabTitle', 'previewTitle'],
             syncCardStyles, this);
         // The cards share their corners with the window preview items.
-        settings.connectObject(`changed::${WINDOW_CARD_RADIUS_KEY}`, syncCardStyles, this);
+        for (const key of radiusKeysOf(WINDOW_CARD_RADIUS_KEY))
+            settings.connectObject(`changed::${key}`, syncCardStyles, this);
         const styleKeys = withThemedSiblings([
             ...Object.values(SURFACE_KEYS.gridAltTabHighlight),
             ...GLOBAL_POPUP_STYLE_KEYS,

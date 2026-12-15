@@ -23,8 +23,8 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {radiusCss, WINDOW_CARD_RADIUS_KEY, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
-import {readPadding, stylePaddingCss, WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
+import {placeRadiusCss, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {placePaddingCss, readPadding, WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
@@ -74,6 +74,7 @@ import {
     stateFadeCss,
     syncTitleStyle,
     thumbnailEffects,
+    thumbnailShapePlace,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
@@ -1662,9 +1663,11 @@ export class WindowPreviewController {
                 itemBlur._queueSync();
             }
             const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
-            const radius = radiusCss(this._settings, WINDOW_CARD_RADIUS_KEY);
+            const shapePlace = thumbnailShapePlace(PREVIEW_ITEM_PLACES, window,
+                {pressed, highlighted: preview.hover || focused}, 'previewHighlight');
+            const radius = placeRadiusCss(this._settings, shapePlace);
             preview.set_style(fade + (itemStyle ?? '') + radius +
-                stylePaddingCss(this._settings, WINDOW_CARD_PADDING_KEY) || null);
+                placePaddingCss(this._settings, shapePlace) || null);
             previewButton.set_style((focusStyle ?? '') + radius || null);
             const effects = thumbnailEffects(this._settings, PREVIEW_ITEM_PLACES, window, {
                 pressed, highlighted: preview.hover || focused,

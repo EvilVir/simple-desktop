@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 17:14+0100\n"
+"POT-Creation-Date: 2026-12-15 19:02+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -286,7 +286,7 @@ msgid "Measure the distance of the preview from the icon"
 msgstr "Измерять расстояние предпросмотра от значка"
 
 #: src/prefs/applicationActionRows.js:154
-#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/applicationFoldersDialog.js:579
 msgid "Distance From Icon"
 msgstr "Расстояние от значка"
 
@@ -295,9 +295,9 @@ msgid "Negative values tuck the preview under the icons"
 msgstr "При отрицательных значениях окно предпросмотра заходит под значки"
 
 #: src/prefs/applicationActionRows.js:163 src/prefs/panelItemOptionRows.js:284
-#: src/prefs/applicationFoldersDialog.js:460
-#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:570
-#: src/prefs/stylesPage.js:593
+#: src/prefs/applicationFoldersDialog.js:476
+#: src/prefs/applicationFoldersDialog.js:587 src/prefs/stylesPage.js:599
+#: src/prefs/stylesPage.js:618
 msgid "Padding"
 msgstr "Внутренний отступ"
 
@@ -311,11 +311,11 @@ msgstr "Расстояние между краем блока и миниатю�
 #: src/prefs/panelItemsPage.js:115 src/prefs/panelItemOptionRows.js:279
 #: src/integration/systemMenuControls/keyboard.js:134
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
-#: src/prefs/applicationFoldersDialog.js:212
-#: src/prefs/applicationFoldersDialog.js:225
-#: src/prefs/applicationFoldersDialog.js:239
-#: src/prefs/applicationFoldersDialog.js:576
-#: src/prefs/applicationFoldersDialog.js:585
+#: src/prefs/applicationFoldersDialog.js:228
+#: src/prefs/applicationFoldersDialog.js:241
+#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:592
+#: src/prefs/applicationFoldersDialog.js:601
 #: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 #: src/taskbar/taskbarAppFolderMenu.js:47
@@ -323,7 +323,7 @@ msgid "Default"
 msgstr "По умолчанию"
 
 #: src/prefs/applicationActionRows.js:173 src/prefs/panelItemOptionRows.js:287
-#: src/prefs/applicationFoldersDialog.js:580
+#: src/prefs/applicationFoldersDialog.js:596
 msgid "Spacing"
 msgstr "Интервал"
 
@@ -351,7 +351,7 @@ msgstr ""
 "воспроизводящих медиа"
 
 #: src/prefs/applicationActionRows.js:195
-#: src/prefs/applicationFoldersDialog.js:614
+#: src/prefs/applicationFoldersDialog.js:630
 msgid "Open and Close Animation"
 msgstr "Анимация открытия и закрытия"
 
@@ -360,30 +360,30 @@ msgstr "Анимация открытия и закрытия"
 #: src/prefs/applicationInteractionGroup.js:300
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
-#: src/prefs/applicationFoldersDialog.js:487
-#: src/prefs/applicationFoldersDialog.js:617
+#: src/prefs/applicationFoldersDialog.js:503
+#: src/prefs/applicationFoldersDialog.js:633
 #: src/prefs/windowAttentionRows.js:46 src/prefs/windowAttentionRows.js:74
 msgid "None"
 msgstr "Нет"
 
 #: src/prefs/applicationActionRows.js:199
-#: src/prefs/applicationFoldersDialog.js:618
+#: src/prefs/applicationFoldersDialog.js:634
 msgid "Fade"
 msgstr "Затухание"
 
 #: src/prefs/applicationActionRows.js:200 src/prefs/hoverAnimationRows.js:142
-#: src/prefs/applicationFoldersDialog.js:619
+#: src/prefs/applicationFoldersDialog.js:635
 #: src/prefs/windowAttentionRows.js:133
 msgid "Zoom"
 msgstr "Масштаб"
 
 #: src/prefs/applicationActionRows.js:201
-#: src/prefs/applicationFoldersDialog.js:620
+#: src/prefs/applicationFoldersDialog.js:636
 msgid "Slide"
 msgstr "Скольжение"
 
 #: src/prefs/applicationActionRows.js:202
-#: src/prefs/applicationFoldersDialog.js:621
+#: src/prefs/applicationFoldersDialog.js:637
 msgid "Pop"
 msgstr "Появление"
 
@@ -393,7 +393,7 @@ msgstr "Анимация при открытии и закрытии эскиз�
 
 #: src/prefs/applicationActionRows.js:209 src/prefs/hoverAnimationRows.js:135
 #: src/prefs/panelPreferenceRows.js:92
-#: src/prefs/applicationFoldersDialog.js:626
+#: src/prefs/applicationFoldersDialog.js:642
 msgid "Animation Duration"
 msgstr "Длительность анимации"
 
@@ -449,7 +449,7 @@ msgstr "Начертание шрифта подписи"
 msgid "Inherit from Theme"
 msgstr "Наследовать от темы"
 
-#: src/prefs/applicationLabelRows.js:35 src/shared/styleGroups.js:29
+#: src/prefs/applicationLabelRows.js:35
 msgid "Normal"
 msgstr "Обычный"
 
@@ -457,7 +457,7 @@ msgstr "Обычный"
 msgid "Lighter"
 msgstr "Светлее"
 
-#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:81
+#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:83
 msgid "Bold"
 msgstr "Полужирный"
 
@@ -724,7 +724,7 @@ msgstr "Дополнительные размеры"
 
 #: src/prefs/applicationIconsGroup.js:64 src/prefs/defaultPanelIconSizing.js:40
 #: src/prefs/panelItemOptionRows.js:283
-#: src/prefs/applicationFoldersDialog.js:555
+#: src/prefs/applicationFoldersDialog.js:571
 msgid "Icon Size"
 msgstr "Размер значков"
 
@@ -799,7 +799,7 @@ msgid "Style and Position"
 msgstr "Стиль и положение"
 
 #: src/prefs/applicationIconsGroup.js:207
-#: src/prefs/applicationFoldersDialog.js:454
+#: src/prefs/applicationFoldersDialog.js:470
 msgid "Style"
 msgstr "Стиль"
 
@@ -827,7 +827,7 @@ msgid "Choose which edge of the application icon to use"
 msgstr "Выберите край значка приложения, который будет использоваться"
 
 #: src/prefs/applicationIconsGroup.js:226 src/prefs/panelShapeRows.js:347
-#: src/prefs/stylesPage.js:552
+#: src/prefs/stylesPage.js:582
 msgid "Size"
 msgstr "Размер"
 
@@ -1144,13 +1144,13 @@ msgstr ""
 "Масштабировать толщину по размеру значков или выбрать её самостоятельно"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/appGridGroup.js:84
-#: src/prefs/applicationFoldersDialog.js:545
+#: src/prefs/applicationFoldersDialog.js:561
 msgid "Automatic"
 msgstr "Автоматически"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/panelItemOptionRows.js:49
 #: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:85
-#: src/prefs/stylesPage.js:69
+#: src/prefs/stylesPage.js:71
 msgid "Custom"
 msgstr "Вручную"
 
@@ -1256,7 +1256,7 @@ msgstr "Уменьшение и затухание"
 msgid "Squeeze"
 msgstr "Сжатие"
 
-#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:409
+#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:411
 #: src/prefs/windowAttentionRows.js:47
 msgid "Glow"
 msgstr "Свечение"
@@ -1615,7 +1615,7 @@ msgstr "Край экрана, у которого находится панел
 msgid "Screen edge the panel sits on"
 msgstr "Край экрана, у которого находится панель"
 
-#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:415
+#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:417
 msgid "Shape"
 msgstr "Форма"
 
@@ -1859,7 +1859,7 @@ msgstr "Показывать док на всех мониторах"
 msgid "Show the Dock on every connected monitor"
 msgstr "Показывать Dock на каждом подключённом мониторе"
 
-#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:405
 msgid "Text Editor"
 msgstr "Текстовый редактор"
 
@@ -2017,7 +2017,7 @@ msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr ""
 "Показывать кликабельные эскизы окон перед папками, накопителями и корзиной"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:113
+#: src/prefs/locationsGroup.js:105
 msgid "Items"
 msgstr "Элементы"
 
@@ -2111,8 +2111,8 @@ msgstr ""
 "приложений"
 
 #: src/prefs/panelAppearancePage.js:160
-#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:369
-#: src/prefs/stylesPage.js:551
+#: src/prefs/applicationFoldersDialog.js:506 src/prefs/stylesPage.js:371
+#: src/prefs/stylesPage.js:581
 msgid "Transparency"
 msgstr "Прозрачность"
 
@@ -2127,8 +2127,8 @@ msgid ""
 "Use the Window touching look of the style while a window touches the panel"
 msgstr "Использовать вид «Касание окна» из стиля, пока окно касается панели"
 
-#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:68
-#: src/prefs/stylesPage.js:667 src/prefs/stylesPage.js:707
+#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:700 src/prefs/stylesPage.js:740
 msgid "Theme"
 msgstr "Тема"
 
@@ -2141,7 +2141,7 @@ msgid "System"
 msgstr "Система"
 
 #: src/prefs/panelPreferenceRows.js:34 src/prefs/startMenuAppearanceGroup.js:26
-#: src/prefs/stylesPage.js:77
+#: src/prefs/stylesPage.js:79
 msgid "Light"
 msgstr "Светлая"
 
@@ -2208,8 +2208,7 @@ msgstr "Элементы по центру"
 msgid "Right Items"
 msgstr "Элементы справа"
 
-#: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:136
+#: src/prefs/panelItemsPage.js:69
 msgid "Buttons"
 msgstr "Кнопки"
 
@@ -2272,7 +2271,7 @@ msgid "Icon and name of the application in focus"
 msgstr "Значок и название активного приложения"
 
 #: src/prefs/panelItemsPage.js:169 src/prefs/taskbarBehaviorGroup.js:192
-#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:289
+#: src/prefs/applicationFoldersDialog.js:113 src/shared/stylePlaces.js:289
 msgid "Folder Menu"
 msgstr "Меню папки"
 
@@ -2553,7 +2552,7 @@ msgstr ""
 "используется шрифт темы."
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:897
 msgid "Reset to Defaults"
 msgstr "Восстановить значения по умолчанию"
 
@@ -2742,7 +2741,7 @@ msgstr "Режимы"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:353 src/shared/styleGroups.js:74
+#: src/shared/stylePlaces.js:353
 msgid "Taskbar"
 msgstr "Панель задач"
 
@@ -2906,7 +2905,7 @@ msgstr ""
 "сохранены."
 
 #: src/prefs/preferencesDialogs.js:34 src/prefs/preferencesDialogs.js:242
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:174
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:176
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "Отмена"
@@ -4089,14 +4088,14 @@ msgid "Preview of the app grid"
 msgstr "Предпросмотр сетки приложений"
 
 #: src/prefs/appGridGroup.js:79 src/prefs/applicationFoldersDialog.js:81
-#: src/prefs/applicationFoldersDialog.js:240
-#: src/prefs/applicationFoldersDialog.js:535
+#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:551
 #: src/taskbar/taskbarAppFolderMenu.js:24
 #: src/taskbar/taskbarAppFolderMenu.js:48
 msgid "Grid"
 msgstr "Сетка"
 
-#: src/prefs/appGridGroup.js:82 src/prefs/applicationFoldersDialog.js:532
+#: src/prefs/appGridGroup.js:82 src/prefs/applicationFoldersDialog.js:548
 msgid "Layout"
 msgstr "Макет"
 
@@ -4133,7 +4132,7 @@ msgstr ""
 "собственное расположение"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:229
-#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:92
+#: src/prefs/applicationFoldersDialog.js:376
 msgid "Folders"
 msgstr "Папки"
 
@@ -4159,7 +4158,7 @@ msgstr "Предпросмотр ярлыков файлового менедж�
 
 #: src/prefs/fileManagerGroup.js:82
 #: src/integration/systemMenuControls/shortcuts.js:173
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Files"
 msgstr "Файлы"
 
@@ -4392,13 +4391,13 @@ msgid "Science"
 msgstr "Наука"
 
 #: src/startMenu/startMenuAppModel.js:56
-#: src/prefs/applicationFoldersPreview.js:393
+#: src/prefs/applicationFoldersPreview.js:407
 msgid "Utilities"
 msgstr "Утилиты"
 
 #: src/startMenu/startMenuFooterController.js:102
 #: src/integration/systemMenuControls/shortcuts.js:135
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 #: src/prefs/systemMenuOptionRows.js:319
 msgid "Settings"
 msgstr "Настройки"
@@ -4698,7 +4697,7 @@ msgid "Font Antialiasing"
 msgstr "Сглаживание шрифтов"
 
 #: src/integration/systemMenuControls/appearance.js:190
-#: src/prefs/applicationFoldersDialog.js:488
+#: src/prefs/applicationFoldersDialog.js:504
 msgid "Grayscale"
 msgstr "Оттенки серого"
 
@@ -4719,7 +4718,7 @@ msgid "Slight"
 msgstr "Слабый"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:79
+#: src/prefs/stylesPage.js:81
 msgid "Medium"
 msgstr "Средний"
 
@@ -5295,9 +5294,9 @@ msgid "Hibernate"
 msgstr "Гибернация"
 
 #: src/integration/systemMenuControls/powerScreen.js:482
-#: src/prefs/applicationFoldersDialog.js:99
-#: src/prefs/applicationFoldersDialog.js:227
-#: src/prefs/applicationFoldersDialog.js:425
+#: src/prefs/applicationFoldersDialog.js:115
+#: src/prefs/applicationFoldersDialog.js:243
+#: src/prefs/applicationFoldersDialog.js:441
 #: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Nothing"
 msgstr "Ничего"
@@ -5725,23 +5724,23 @@ msgstr "Открыть"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1575
-#: src/windowSwitching/gridAltTabPopup.js:280
-#: src/windowSwitching/gridAltTabPopup.js:366
+#: src/taskbar/windowPreviewController.js:1576
+#: src/windowSwitching/gridAltTabPopup.js:281
+#: src/windowSwitching/gridAltTabPopup.js:367
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
-#: src/taskbar/taskbarAppearanceController.js:949
+#: src/taskbar/taskbarAppearanceController.js:950
 #: src/taskbar/taskbarController.js:1756 src/taskbar/taskbarController.js:1758
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "запущено"
 
-#: src/startMenu/startButtonController.js:963
+#: src/startMenu/startButtonController.js:965
 msgid "Start"
 msgstr "Пуск"
 
-#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:130
+#: src/startMenu/startButtonController.js:965
 msgid "Applications"
 msgstr "Приложения"
 
@@ -5864,112 +5863,177 @@ msgid "First Icon"
 msgstr "Первый значок"
 
 #: src/prefs/applicationFoldersDialog.js:89
-#: src/prefs/applicationFoldersDialog.js:263
+#: src/prefs/applicationFoldersDialog.js:279
 #: src/taskbar/taskbarAppFolderMenu.js:32
 msgid "Custom Icon"
 msgstr "Свой значок"
 
+#: src/prefs/applicationFoldersDialog.js:90
+msgid "Row"
+msgstr "Ряд"
+
+#: src/prefs/applicationFoldersDialog.js:91
+#: src/prefs/clockMenuLayoutGroup.js:59
+msgid "Column"
+msgstr "Столбец"
+
+#: src/prefs/applicationFoldersDialog.js:92
+msgid "Triangle"
+msgstr "Треугольник"
+
+#: src/prefs/applicationFoldersDialog.js:93
+msgid "Inverted Triangle"
+msgstr "Перевёрнутый треугольник"
+
+#: src/prefs/applicationFoldersDialog.js:94
+msgid "Main and Strip"
+msgstr "Главное и полоса"
+
 #: src/prefs/applicationFoldersDialog.js:95
-#: src/prefs/applicationFoldersDialog.js:226
-#: src/prefs/applicationFoldersDialog.js:424
+msgid "Main and Column"
+msgstr "Главное и столбец"
+
+#: src/prefs/applicationFoldersDialog.js:96
+msgid "Corner Peek"
+msgstr "Выглядывание из угла"
+
+#: src/prefs/applicationFoldersDialog.js:97
+msgid "Diamond"
+msgstr "Ромб"
+
+#: src/prefs/applicationFoldersDialog.js:98
+msgid "Five"
+msgstr "Пятёрка"
+
+#: src/prefs/applicationFoldersDialog.js:99
+msgid "Carousel"
+msgstr "Карусель"
+
+#: src/prefs/applicationFoldersDialog.js:100
+msgid "Smile"
+msgstr "Улыбка"
+
+#: src/prefs/applicationFoldersDialog.js:101
+msgid "Crown"
+msgstr "Корона"
+
+#: src/prefs/applicationFoldersDialog.js:102
+msgid "Pair Row"
+msgstr "Пара в ряд"
+
+#: src/prefs/applicationFoldersDialog.js:103
+msgid "Pair Column"
+msgstr "Пара в столбец"
+
+#: src/prefs/applicationFoldersDialog.js:104
+msgid "Split"
+msgstr "Разделение"
+
+#: src/prefs/applicationFoldersDialog.js:105
+msgid "Mosaic"
+msgstr "Мозаика"
+
+#: src/prefs/applicationFoldersDialog.js:111
+#: src/prefs/applicationFoldersDialog.js:242
+#: src/prefs/applicationFoldersDialog.js:440
 #: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Open Folder"
 msgstr "Открыть папку"
 
-#: src/prefs/applicationFoldersDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:112
 msgid "Window Action"
 msgstr "Действие с окнами"
 
-#: src/prefs/applicationFoldersDialog.js:98
+#: src/prefs/applicationFoldersDialog.js:114
 #: src/taskbar/taskbarAppFolderMenu.js:82
 msgid "Kill all processes"
 msgstr "Убить все процессы"
 
-#: src/prefs/applicationFoldersDialog.js:171
+#: src/prefs/applicationFoldersDialog.js:187
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Перетащите закреплённое приложение на другое, чтобы создать папку."
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:204
 #: src/taskbar/taskbarAppFolderMenu.js:190
 msgid "Remove Folder"
 msgstr "Удалить папку"
 
-#: src/prefs/applicationFoldersDialog.js:189
+#: src/prefs/applicationFoldersDialog.js:205
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Разгруппировать приложения. Они останутся закреплёнными."
 
-#: src/prefs/applicationFoldersDialog.js:197
+#: src/prefs/applicationFoldersDialog.js:213
 #: src/prefs/systemMenuControlsGroups.js:181
 msgid "Name"
 msgstr "Название"
 
-#: src/prefs/applicationFoldersDialog.js:209
+#: src/prefs/applicationFoldersDialog.js:225
 msgid "Automatic icon"
 msgstr "Автоматический значок"
 
-#: src/prefs/applicationFoldersDialog.js:210
+#: src/prefs/applicationFoldersDialog.js:226
 msgid "Overrides the style set under Folder Icon"
 msgstr "Заменяет стиль, заданный в разделе «Значок папки»"
 
-#: src/prefs/applicationFoldersDialog.js:222
-#: src/prefs/applicationFoldersDialog.js:421
+#: src/prefs/applicationFoldersDialog.js:238
+#: src/prefs/applicationFoldersDialog.js:437
 msgid "When no apps are running"
 msgstr "Когда нет запущенных приложений"
 
-#: src/prefs/applicationFoldersDialog.js:223
+#: src/prefs/applicationFoldersDialog.js:239
 msgid "Overrides the setting under Actions"
 msgstr "Заменяет параметр, заданный в разделе «Действия»"
 
-#: src/prefs/applicationFoldersDialog.js:228
-#: src/prefs/applicationFoldersDialog.js:426
+#: src/prefs/applicationFoldersDialog.js:244
+#: src/prefs/applicationFoldersDialog.js:442
 #: src/taskbar/taskbarAppFolderMenu.js:41
 msgid "Open First App"
 msgstr "Открыть первое приложение"
 
-#: src/prefs/applicationFoldersDialog.js:236
+#: src/prefs/applicationFoldersDialog.js:252
 #: src/taskbar/taskbarAppFolderMenu.js:179
 msgid "Popup layout"
 msgstr "Расположение всплывающего окна"
 
-#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:253
 msgid "Overrides the layout set under Popup Layout"
 msgstr "Заменяет расположение, заданное в «Расположение всплывающего окна»"
 
-#: src/prefs/applicationFoldersDialog.js:241
-#: src/prefs/applicationFoldersDialog.js:536
+#: src/prefs/applicationFoldersDialog.js:257
+#: src/prefs/applicationFoldersDialog.js:552
 #: src/taskbar/taskbarAppFolderMenu.js:49
 msgid "List"
 msgstr "Список"
 
-#: src/prefs/applicationFoldersDialog.js:264
+#: src/prefs/applicationFoldersDialog.js:280
 msgid "Theme icon or image file shown by the Custom Icon style"
 msgstr "Значок темы или файл изображения для стиля «Свой значок»"
 
-#: src/prefs/applicationFoldersDialog.js:268
+#: src/prefs/applicationFoldersDialog.js:284
 msgid "Theme Icon…"
 msgstr "Значок темы…"
 
-#: src/prefs/applicationFoldersDialog.js:276
+#: src/prefs/applicationFoldersDialog.js:292
 msgid "Image…"
 msgstr "Изображение…"
 
-#: src/prefs/applicationFoldersDialog.js:278
+#: src/prefs/applicationFoldersDialog.js:294
 msgid "Images"
 msgstr "Изображения"
 
-#: src/prefs/applicationFoldersDialog.js:282
+#: src/prefs/applicationFoldersDialog.js:298
 msgid "Choose an Image"
 msgstr "Выбор изображения"
 
-#: src/prefs/applicationFoldersDialog.js:295
+#: src/prefs/applicationFoldersDialog.js:311
 msgid "Remove the custom icon"
 msgstr "Убрать свой значок"
 
-#: src/prefs/applicationFoldersDialog.js:368
+#: src/prefs/applicationFoldersDialog.js:384
 msgid "Actions"
 msgstr "Действия"
 
-#: src/prefs/applicationFoldersDialog.js:369
+#: src/prefs/applicationFoldersDialog.js:385
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
@@ -5977,104 +6041,104 @@ msgstr ""
 "Действие с окнами выполняет действие щелчка приложений над окнами всех "
 "приложений в папке."
 
-#: src/prefs/applicationFoldersDialog.js:380
+#: src/prefs/applicationFoldersDialog.js:396
 msgid "Left Click"
 msgstr "Щелчок левой кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:381
+#: src/prefs/applicationFoldersDialog.js:397
 msgid "Runs when the folder is clicked with the left button"
 msgstr "Выполняется при щелчке по папке левой кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:385
+#: src/prefs/applicationFoldersDialog.js:401
 msgid "Long Left Click"
 msgstr "Долгий щелчок левой кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:386
+#: src/prefs/applicationFoldersDialog.js:402
 msgid "Hold the left button on the folder"
 msgstr "Удерживайте левую кнопку на папке"
 
-#: src/prefs/applicationFoldersDialog.js:390
+#: src/prefs/applicationFoldersDialog.js:406
 msgid "Long Press Duration"
 msgstr "Длительность долгого нажатия"
 
-#: src/prefs/applicationFoldersDialog.js:391
+#: src/prefs/applicationFoldersDialog.js:407
 msgid "How long to hold before the long left click runs"
 msgstr ""
 "Сколько удерживать кнопку, чтобы выполнился долгий щелчок левой кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:398
+#: src/prefs/applicationFoldersDialog.js:414
 msgid "Middle Click"
 msgstr "Щелчок средней кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:399
+#: src/prefs/applicationFoldersDialog.js:415
 msgid "Runs when the folder is clicked with the middle button"
 msgstr "Выполняется при щелчке по папке средней кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:403
+#: src/prefs/applicationFoldersDialog.js:419
 msgid "Right Click"
 msgstr "Щелчок правой кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:404
+#: src/prefs/applicationFoldersDialog.js:420
 msgid "Runs when the folder is clicked with the right button"
 msgstr "Выполняется при щелчке по папке правой кнопкой"
 
-#: src/prefs/applicationFoldersDialog.js:408 src/shared/styleGroups.js:31
+#: src/prefs/applicationFoldersDialog.js:424
 msgid "Hover"
 msgstr "Наведение"
 
-#: src/prefs/applicationFoldersDialog.js:409
+#: src/prefs/applicationFoldersDialog.js:425
 msgid "Runs when the pointer rests on the folder"
 msgstr "Выполняется, когда указатель задерживается на папке"
 
-#: src/prefs/applicationFoldersDialog.js:413
+#: src/prefs/applicationFoldersDialog.js:429
 msgid "Hover Delay"
 msgstr "Задержка наведения"
 
-#: src/prefs/applicationFoldersDialog.js:414
+#: src/prefs/applicationFoldersDialog.js:430
 msgid "How long the pointer rests on the folder before the action runs"
 msgstr ""
 "Сколько указатель задерживается на папке, прежде чем выполнится действие"
 
-#: src/prefs/applicationFoldersDialog.js:422
+#: src/prefs/applicationFoldersDialog.js:438
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr ""
 "Используется действием с окнами, когда ни у одного приложения в папке нет "
 "окна."
 
-#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:370
+#: src/prefs/applicationFoldersDialog.js:465 src/shared/stylePlaces.js:370
 msgid "Folder Icon"
 msgstr "Значок папки"
 
-#: src/prefs/applicationFoldersDialog.js:455
+#: src/prefs/applicationFoldersDialog.js:471
 msgid "How the folder shows its applications on the panel"
 msgstr "Как папка показывает свои приложения на панели"
 
-#: src/prefs/applicationFoldersDialog.js:461
+#: src/prefs/applicationFoldersDialog.js:477
 msgid "Space between the folder icon edge and the applications"
 msgstr "Расстояние между краем значка папки и приложениями"
 
-#: src/prefs/applicationFoldersDialog.js:467
+#: src/prefs/applicationFoldersDialog.js:483
 msgid "Outline Overlapping Icons"
 msgstr "Контур вокруг перекрывающихся значков"
 
-#: src/prefs/applicationFoldersDialog.js:468
+#: src/prefs/applicationFoldersDialog.js:484
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr ""
 "Вырезает прозрачный контур вокруг передних значков, чтобы была видна панель"
 
-#: src/prefs/applicationFoldersDialog.js:474
+#: src/prefs/applicationFoldersDialog.js:490
 msgid "Outline Width"
 msgstr "Толщина контура"
 
-#: src/prefs/applicationFoldersDialog.js:475
+#: src/prefs/applicationFoldersDialog.js:491
 msgid "Thickness of the transparent outline in pixels"
 msgstr "Толщина прозрачного контура в пикселях"
 
-#: src/prefs/applicationFoldersDialog.js:484
+#: src/prefs/applicationFoldersDialog.js:500
 msgid "Mark Inactive Apps"
 msgstr "Отмечать неактивные приложения"
 
-#: src/prefs/applicationFoldersDialog.js:485
+#: src/prefs/applicationFoldersDialog.js:501
 msgid ""
 "How applications that are not running look while another one in the folder "
 "is running"
@@ -6082,167 +6146,163 @@ msgstr ""
 "Как выглядят незапущенные приложения, пока запущено другое приложение из "
 "папки"
 
-#: src/prefs/applicationFoldersDialog.js:489
+#: src/prefs/applicationFoldersDialog.js:505
 msgid "Hide"
 msgstr "Скрытие"
 
-#: src/prefs/applicationFoldersDialog.js:495
+#: src/prefs/applicationFoldersDialog.js:511
 msgid "Inactive App Transparency"
 msgstr "Прозрачность неактивных приложений"
 
-#: src/prefs/applicationFoldersDialog.js:496
+#: src/prefs/applicationFoldersDialog.js:512
 msgid "How see-through applications that are not running are"
 msgstr "Насколько прозрачны приложения, которые не запущены"
 
-#: src/prefs/applicationFoldersDialog.js:510
+#: src/prefs/applicationFoldersDialog.js:526
 msgid "Reorder by Activity"
 msgstr "Порядок по активности"
 
-#: src/prefs/applicationFoldersDialog.js:511
+#: src/prefs/applicationFoldersDialog.js:527
 msgid "Put the most recently used running app in front"
 msgstr "Выводить вперёд недавно использованное запущенное приложение"
 
-#: src/prefs/applicationFoldersDialog.js:522
+#: src/prefs/applicationFoldersDialog.js:538
 msgid "Keep Folder Highlighted"
 msgstr "Оставлять папку подсвеченной"
 
-#: src/prefs/applicationFoldersDialog.js:523
+#: src/prefs/applicationFoldersDialog.js:539
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "Оставляет значок папки подсвеченным, пока открыто её всплывающее окно"
 
-#: src/prefs/applicationFoldersDialog.js:527
+#: src/prefs/applicationFoldersDialog.js:543
 msgid "Popup Layout"
 msgstr "Расположение всплывающего окна"
 
-#: src/prefs/applicationFoldersDialog.js:533
+#: src/prefs/applicationFoldersDialog.js:549
 msgid "How applications are arranged in the folder popup"
 msgstr "Как приложения расположены во всплывающем окне папки"
 
-#: src/prefs/applicationFoldersDialog.js:541
+#: src/prefs/applicationFoldersDialog.js:557
 msgid "Grid Columns"
 msgstr "Столбцы сетки"
 
-#: src/prefs/applicationFoldersDialog.js:542
+#: src/prefs/applicationFoldersDialog.js:558
 msgid "Number of columns in the grid layout, 0 for automatic"
 msgstr "Количество столбцов в сетке, 0 для автоматического выбора"
 
-#: src/prefs/applicationFoldersDialog.js:556
+#: src/prefs/applicationFoldersDialog.js:572
 msgid "Size of the applications compared to the panel icons"
 msgstr "Размер приложений относительно значков панели"
 
-#: src/prefs/applicationFoldersDialog.js:564
+#: src/prefs/applicationFoldersDialog.js:580
 msgid "Space between the folder icon and its popup"
 msgstr "Расстояние между значком папки и её всплывающим окном"
 
-#: src/prefs/applicationFoldersDialog.js:572
+#: src/prefs/applicationFoldersDialog.js:588
 msgid "Space between the edge of the popup and the applications"
 msgstr "Расстояние между краем всплывающего окна и приложениями"
 
-#: src/prefs/applicationFoldersDialog.js:581
+#: src/prefs/applicationFoldersDialog.js:597
 msgid "Space between the applications"
 msgstr "Расстояние между приложениями"
 
-#: src/prefs/applicationFoldersDialog.js:589
+#: src/prefs/applicationFoldersDialog.js:605
 msgid "Show App Names"
 msgstr "Показывать названия приложений"
 
-#: src/prefs/applicationFoldersDialog.js:590
+#: src/prefs/applicationFoldersDialog.js:606
 msgid "Show the application names next to their icons"
 msgstr "Показывать названия приложений рядом с их значками"
 
-#: src/prefs/applicationFoldersDialog.js:594
+#: src/prefs/applicationFoldersDialog.js:610
 msgid "Show Folder Name"
 msgstr "Показывать название папки"
 
-#: src/prefs/applicationFoldersDialog.js:595
+#: src/prefs/applicationFoldersDialog.js:611
 msgid "Show the folder name at the top of the popup"
 msgstr "Показывать название папки в верхней части всплывающего окна"
 
-#: src/prefs/applicationFoldersDialog.js:599
+#: src/prefs/applicationFoldersDialog.js:615
 msgid "Popup Appearance"
 msgstr "Внешний вид всплывающего окна"
 
-#: src/prefs/applicationFoldersDialog.js:604
+#: src/prefs/applicationFoldersDialog.js:620
 msgid "Highlight Items"
 msgstr "Подсвечивать элементы"
 
-#: src/prefs/applicationFoldersDialog.js:605
+#: src/prefs/applicationFoldersDialog.js:621
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr ""
 "Показывать подсветку при наведении и фокусе для приложений во всплывающем "
 "окне"
 
-#: src/prefs/applicationFoldersDialog.js:609
+#: src/prefs/applicationFoldersDialog.js:625
 msgid "Popup Animation"
 msgstr "Анимация всплывающего окна"
 
-#: src/prefs/applicationFoldersDialog.js:615
+#: src/prefs/applicationFoldersDialog.js:631
 msgid "Animation used when the folder popup opens and closes"
 msgstr "Анимация при открытии и закрытии всплывающего окна папки"
 
-#: src/prefs/applicationFoldersDialog.js:627
+#: src/prefs/applicationFoldersDialog.js:643
 msgid "How long the folder popup takes to open and close"
 msgstr "Сколько времени занимает открытие и закрытие всплывающего окна папки"
 
-#: src/prefs/applicationFoldersDialog.js:634
+#: src/prefs/applicationFoldersDialog.js:650
 msgid "Hover Zoom"
 msgstr "Увеличение при наведении"
 
-#: src/prefs/applicationFoldersDialog.js:635
+#: src/prefs/applicationFoldersDialog.js:651
 msgid "Enlarge the application under the pointer"
 msgstr "Увеличивать приложение под указателем"
 
-#: src/prefs/applicationFoldersDialog.js:641
+#: src/prefs/applicationFoldersDialog.js:657
 msgid "Hover Zoom Size"
 msgstr "Размер увеличения при наведении"
 
-#: src/prefs/applicationFoldersDialog.js:642
+#: src/prefs/applicationFoldersDialog.js:658
 msgid "How much the application under the pointer is enlarged"
 msgstr "Насколько увеличивается приложение под указателем"
 
-#: src/prefs/applicationFoldersDialog.js:648
+#: src/prefs/applicationFoldersDialog.js:664
 msgid "Hover Lift"
 msgstr "Подъём при наведении"
 
-#: src/prefs/applicationFoldersDialog.js:649
+#: src/prefs/applicationFoldersDialog.js:665
 msgid "Raise the application under the pointer"
 msgstr "Приподнимать приложение под указателем"
 
-#: src/prefs/applicationFoldersDialog.js:655
+#: src/prefs/applicationFoldersDialog.js:671
 msgid "Hover Lift Height"
 msgstr "Высота подъёма при наведении"
 
-#: src/prefs/applicationFoldersDialog.js:656
+#: src/prefs/applicationFoldersDialog.js:672
 msgid "How far the application under the pointer is raised"
 msgstr "Насколько приподнимается приложение под указателем"
 
-#: src/prefs/applicationFoldersDialog.js:663
+#: src/prefs/applicationFoldersDialog.js:679
 msgid "Hover Animation Duration"
 msgstr "Длительность анимации при наведении"
 
-#: src/prefs/applicationFoldersDialog.js:664
+#: src/prefs/applicationFoldersDialog.js:680
 msgid "How long the hover animations take"
 msgstr "Длительность анимаций при наведении"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Mail"
 msgstr "Почта"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Calculator"
 msgstr "Калькулятор"
 
-#: src/prefs/applicationFoldersPreview.js:407
+#: src/prefs/applicationFoldersPreview.js:421
 msgid "Preview of a folder and its open popup"
 msgstr "Предпросмотр папки и её открытого всплывающего окна"
 
 #: src/prefs/clockMenuLayoutGroup.js:51
 msgid "Notification list and media controls"
 msgstr "Список уведомлений и управление медиа"
-
-#: src/prefs/clockMenuLayoutGroup.js:59
-msgid "Column"
-msgstr "Столбец"
 
 #: src/prefs/clockMenuLayoutGroup.js:69
 msgid "Music and video players in the notification list"
@@ -6330,19 +6390,19 @@ msgid "Black"
 msgstr "Чёрный"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:436
+#: src/prefs/stylesPage.js:438
 msgid "Font"
 msgstr "Шрифт"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:692
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:725
 msgid "Font Size"
 msgstr "Размер шрифта"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:708
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:741
 msgid "Font Weight"
 msgstr "Насыщенность шрифта"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:716
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:749
 msgid "Italic"
 msgstr "Курсив"
 
@@ -6553,277 +6613,277 @@ msgstr "Требуется Spotlight"
 msgid "Unnamed Set"
 msgstr "Набор без названия"
 
-#: src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:72
 msgid "Icon Dominant"
 msgstr "Основной цвет значка"
 
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:73
 msgid "Accent"
 msgstr "Акцентный цвет"
 
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:77
 msgid "Thin"
 msgstr "Тонкий"
 
-#: src/prefs/stylesPage.js:76
+#: src/prefs/stylesPage.js:78
 msgid "Extra Light"
 msgstr "Сверхсветлый"
 
-#: src/prefs/stylesPage.js:78
+#: src/prefs/stylesPage.js:80
 msgid "Regular"
 msgstr "Обычный"
 
-#: src/prefs/stylesPage.js:80
+#: src/prefs/stylesPage.js:82
 msgid "Semi Bold"
 msgstr "Полужирный"
 
-#: src/prefs/stylesPage.js:82
+#: src/prefs/stylesPage.js:84
 msgid "Extra Bold"
 msgstr "Сверхжирный"
 
-#: src/prefs/stylesPage.js:83
+#: src/prefs/stylesPage.js:85
 msgid "Black"
 msgstr "Чёрный"
 
-#: src/prefs/stylesPage.js:136
+#: src/prefs/stylesPage.js:138
 msgid "Style set exported"
 msgstr "Набор стилей экспортирован"
 
-#: src/prefs/stylesPage.js:139
+#: src/prefs/stylesPage.js:141
 msgid "The style set could not be saved"
 msgstr "Не удалось сохранить набор стилей"
 
-#: src/prefs/stylesPage.js:146
+#: src/prefs/stylesPage.js:148
 msgid "Style Sets"
 msgstr "Наборы стилей"
 
-#: src/prefs/stylesPage.js:166
+#: src/prefs/stylesPage.js:168
 msgid "The style set could not be read"
 msgstr "Не удалось прочитать набор стилей"
 
-#: src/prefs/stylesPage.js:278
+#: src/prefs/stylesPage.js:280
 msgid "Restore Default"
 msgstr "Восстановить по умолчанию"
 
-#: src/prefs/stylesPage.js:361
+#: src/prefs/stylesPage.js:363
 msgid "Background"
 msgstr "Фон"
 
-#: src/prefs/stylesPage.js:363 src/prefs/stylesPage.js:364
+#: src/prefs/stylesPage.js:365 src/prefs/stylesPage.js:366
 msgid "Background Color"
 msgstr "Цвет фона"
 
-#: src/prefs/stylesPage.js:381 src/prefs/windowAttentionRows.js:49
+#: src/prefs/stylesPage.js:383 src/prefs/windowAttentionRows.js:49
 msgid "Border"
 msgstr "Рамка"
 
-#: src/prefs/stylesPage.js:382 src/prefs/stylesPage.js:383
+#: src/prefs/stylesPage.js:384 src/prefs/stylesPage.js:385
 msgid "Border Color"
 msgstr "Цвет границы"
 
-#: src/prefs/stylesPage.js:387
+#: src/prefs/stylesPage.js:389
 msgid "Border Width"
 msgstr "Ширина рамки"
 
-#: src/prefs/stylesPage.js:394
+#: src/prefs/stylesPage.js:396
 msgid "Border Transparency"
 msgstr "Прозрачность границы"
 
-#: src/prefs/stylesPage.js:402
+#: src/prefs/stylesPage.js:404
 msgid "Shadows"
 msgstr "Тени"
 
-#: src/prefs/stylesPage.js:405
+#: src/prefs/stylesPage.js:407
 msgid "Shadow"
 msgstr "Тень"
 
-#: src/prefs/stylesPage.js:406
+#: src/prefs/stylesPage.js:408
 msgid "Drawn outside the background of each state"
 msgstr "Рисуется снаружи фона в каждом состоянии"
 
-#: src/prefs/stylesPage.js:409
+#: src/prefs/stylesPage.js:411
 msgid "Drawn inside the edge of each state"
 msgstr "Рисуется внутри края в каждом состоянии"
 
-#: src/prefs/stylesPage.js:411
+#: src/prefs/stylesPage.js:413
 msgid "Icon shadow"
 msgstr "Тень значка"
 
-#: src/prefs/stylesPage.js:423
+#: src/prefs/stylesPage.js:425
 msgid "Text"
 msgstr "Текст"
 
-#: src/prefs/stylesPage.js:425
+#: src/prefs/stylesPage.js:427
 msgid "Text Color"
 msgstr "Цвет текста"
 
-#: src/prefs/stylesPage.js:429
+#: src/prefs/stylesPage.js:431
 msgid "Text Transparency"
 msgstr "Прозрачность текста"
 
-#: src/prefs/stylesPage.js:437
+#: src/prefs/stylesPage.js:439
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "Части, оставленные на «Тема», сохраняют шрифт темы"
 
-#: src/prefs/stylesPage.js:443
+#: src/prefs/stylesPage.js:445
 msgid "Text shadow"
 msgstr "Тень текста"
 
-#: src/prefs/stylesPage.js:452
+#: src/prefs/stylesPage.js:454
 msgid "Gradient"
 msgstr "Градиент"
 
-#: src/prefs/stylesPage.js:464 src/prefs/stylesPage.js:465
+#: src/prefs/stylesPage.js:466 src/prefs/stylesPage.js:467
 msgid "Second Color"
 msgstr "Второй цвет"
 
-#: src/prefs/stylesPage.js:469
+#: src/prefs/stylesPage.js:471
 msgid "Angle"
 msgstr "Угол"
 
-#: src/prefs/stylesPage.js:474
+#: src/prefs/stylesPage.js:476
 msgid "Mid point"
 msgstr "Средняя точка"
 
-#: src/prefs/stylesPage.js:478
+#: src/prefs/stylesPage.js:480
 msgid "Where the two colors meet"
 msgstr "Где встречаются два цвета"
 
-#: src/prefs/stylesPage.js:489
+#: src/prefs/stylesPage.js:520
 msgid "Corner radius"
 msgstr "Радиус скругления углов"
 
-#: src/prefs/stylesPage.js:490
-msgid "Every state of this part has these corners"
-msgstr "Все состояния этой части имеют такие углы"
-
-#: src/prefs/stylesPage.js:502
-msgid "Radius"
-msgstr "Радиус"
-
-#: src/prefs/stylesPage.js:531
+#: src/prefs/stylesPage.js:561
 msgid "Color"
 msgstr "Цвет"
 
-#: src/prefs/stylesPage.js:554
+#: src/prefs/stylesPage.js:584
 msgid "Offset"
 msgstr "Смещение"
 
-#: src/prefs/stylesPage.js:564
+#: src/prefs/stylesPage.js:594
 msgctxt "padding side"
 msgid "Top"
 msgstr "Сверху"
 
-#: src/prefs/stylesPage.js:565
+#: src/prefs/stylesPage.js:595
 msgctxt "padding side"
 msgid "Right"
 msgstr "Справа"
 
-#: src/prefs/stylesPage.js:566
+#: src/prefs/stylesPage.js:596
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "Снизу"
 
-#: src/prefs/stylesPage.js:567
+#: src/prefs/stylesPage.js:597
 msgctxt "padding side"
 msgid "Left"
 msgstr "Слева"
 
-#: src/prefs/stylesPage.js:571
-msgid "Every state of this part has this padding"
-msgstr "Все состояния этой части имеют такой внутренний отступ"
-
-#: src/prefs/stylesPage.js:588
+#: src/prefs/stylesPage.js:614
 msgid "Same on every side"
 msgstr "Одинаково со всех сторон"
 
-#: src/prefs/stylesPage.js:635
+#: src/prefs/stylesPage.js:668
 msgid "Blur"
 msgstr "Размытие"
 
-#: src/prefs/stylesPage.js:636
+#: src/prefs/stylesPage.js:669
 msgid "Blurs what is behind a transparent background"
 msgstr "Размывает то, что находится за прозрачным фоном"
 
-#: src/prefs/stylesPage.js:647
+#: src/prefs/stylesPage.js:680
 msgid "Blur Radius"
 msgstr "Радиус размытия"
 
-#: src/prefs/stylesPage.js:654
+#: src/prefs/stylesPage.js:687
 msgid "Static"
 msgstr "Статическое"
 
-#: src/prefs/stylesPage.js:654
+#: src/prefs/stylesPage.js:687
 msgid "Dynamic"
 msgstr "Динамический"
 
-#: src/prefs/stylesPage.js:655
+#: src/prefs/stylesPage.js:688
 msgid "Blur Mode"
 msgstr "Режим размытия"
 
-#: src/prefs/stylesPage.js:658
+#: src/prefs/stylesPage.js:691
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr "Статическое размывает обои, динамическое — всё, что позади"
 
-#: src/prefs/stylesPage.js:666 src/prefs/stylesPage.js:670
+#: src/prefs/stylesPage.js:699 src/prefs/stylesPage.js:703
 msgid "Font Family"
 msgstr "Семейство шрифтов"
 
-#: src/prefs/stylesPage.js:693
+#: src/prefs/stylesPage.js:726
 msgid "0 keeps the size of the theme"
 msgstr "0 сохраняет размер темы"
 
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:853
+msgid "As without a style"
+msgstr "Как без стиля"
+
+#: src/prefs/stylesPage.js:853
+msgid "Same as Normal"
+msgstr "Как в обычном"
+
+#: src/prefs/stylesPage.js:897
 msgid "Restore original"
 msgstr "Восстановить исходный"
 
-#: src/prefs/stylesPage.js:959
+#: src/prefs/stylesPage.js:1011
 msgid "In use: changes show on the desktop at once and are saved in this set"
-msgstr "Используется: изменения сразу видны на рабочем столе и сохраняются в этом наборе"
+msgstr ""
+"Используется: изменения сразу видны на рабочем столе и сохраняются в этом "
+"наборе"
 
-#: src/prefs/stylesPage.js:960
+#: src/prefs/stylesPage.js:1012
 msgid ""
 "The desktop shows the styles of this set while it is open. Apply it to keep "
 "it, with its settings."
-msgstr "Пока этот набор открыт, рабочий стол показывает его стили. Примените его, чтобы оставить его вместе с его настройками."
+msgstr ""
+"Пока этот набор открыт, рабочий стол показывает его стили. Примените его, "
+"чтобы оставить его вместе с его настройками."
 
-#: src/prefs/stylesPage.js:965
+#: src/prefs/stylesPage.js:1017
 msgid "Set Name"
 msgstr "Название набора"
 
-#: src/prefs/stylesPage.js:984
+#: src/prefs/stylesPage.js:1036
 msgid "Apply Set"
 msgstr "Применить набор"
 
-#: src/prefs/stylesPage.js:986
+#: src/prefs/stylesPage.js:1038
 msgid "Apply"
 msgstr "Применить"
 
-#: src/prefs/stylesPage.js:995
+#: src/prefs/stylesPage.js:1047
 msgid "Manage Set"
 msgstr "Управление набором"
 
-#: src/prefs/stylesPage.js:996
+#: src/prefs/stylesPage.js:1048
 msgid "Duplicate"
 msgstr "Создать копию"
 
-#: src/prefs/stylesPage.js:997
+#: src/prefs/stylesPage.js:1049
 msgid "Export"
 msgstr "Экспорт"
 
-#: src/prefs/stylesPage.js:1000
+#: src/prefs/stylesPage.js:1052
 msgid "Export Style Set"
 msgstr "Экспорт набора стилей"
 
-#: src/prefs/stylesPage.js:1004
+#: src/prefs/stylesPage.js:1056
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "Дублировать этот набор, экспортировать его в файл или удалить"
 
-#: src/prefs/stylesPage.js:1005 src/prefs/stylesPage.js:1059
+#: src/prefs/stylesPage.js:1057 src/prefs/stylesPage.js:1111
 msgid "Delete"
 msgstr "Удалить"
 
-#: src/prefs/stylesPage.js:1007
+#: src/prefs/stylesPage.js:1059
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -6831,56 +6891,56 @@ msgstr ""
 "Дублировать этот набор, экспортировать его в файл или восстановить исходные "
 "стили и настройки"
 
-#: src/prefs/stylesPage.js:1008
+#: src/prefs/stylesPage.js:1060
 msgid "Restore Original"
 msgstr "Восстановить исходный"
 
-#: src/prefs/stylesPage.js:1011
+#: src/prefs/stylesPage.js:1063
 msgid "Restore the Original Set?"
 msgstr "Восстановить исходный набор?"
 
-#: src/prefs/stylesPage.js:1012
+#: src/prefs/stylesPage.js:1064
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "Ваши изменения стилей и настроек этого набора будут потеряны."
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1065
 msgid "Restore"
 msgstr "Восстановить"
 
-#: src/prefs/stylesPage.js:1017
+#: src/prefs/stylesPage.js:1069
 msgid "Duplicate this set or export it to a file"
 msgstr "Дублировать этот набор или экспортировать его в файл"
 
-#: src/prefs/stylesPage.js:1029
+#: src/prefs/stylesPage.js:1081
 msgid "Style set applied"
 msgstr "Набор стилей применён"
 
-#: src/prefs/stylesPage.js:1048
+#: src/prefs/stylesPage.js:1100
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s (копия)"
 
-#: src/prefs/stylesPage.js:1057
+#: src/prefs/stylesPage.js:1109
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "Удалить «%s»?"
 
-#: src/prefs/stylesPage.js:1058
+#: src/prefs/stylesPage.js:1110
 msgid "Elements that use its styles get their default look."
 msgstr "Элементы, использующие его стили, получат вид по умолчанию."
 
-#: src/prefs/stylesPage.js:1076
+#: src/prefs/stylesPage.js:1128
 msgid "Style groups"
 msgstr "Группы стилей"
 
-#: src/prefs/stylesPage.js:1077
+#: src/prefs/stylesPage.js:1129
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr ""
 "Каждая группа оформляет один вид элементов рабочего стола во всех его "
 "состояниях"
 
-#: src/prefs/stylesPage.js:1087
+#: src/prefs/stylesPage.js:1139
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
@@ -6888,15 +6948,15 @@ msgstr[0] "%d состояние оформлено"
 msgstr[1] "%d состояния оформлено"
 msgstr[2] "%d состояний оформлено"
 
-#: src/prefs/stylesPage.js:1116 src/prefs/stylesPage.js:1178
+#: src/prefs/stylesPage.js:1168 src/prefs/stylesPage.js:1230
 msgid "In use"
 msgstr "Используется"
 
-#: src/prefs/stylesPage.js:1124
+#: src/prefs/stylesPage.js:1176
 msgid "Styles"
 msgstr "Стили"
 
-#: src/prefs/stylesPage.js:1125
+#: src/prefs/stylesPage.js:1177
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -6904,39 +6964,39 @@ msgstr ""
 "Набор стилей — это полный облик: стиль каждой части рабочего стола и все "
 "настройки."
 
-#: src/prefs/stylesPage.js:1128
+#: src/prefs/stylesPage.js:1180
 msgid "Import"
 msgstr "Импорт"
 
-#: src/prefs/stylesPage.js:1129
+#: src/prefs/stylesPage.js:1181
 msgid "Import Style Set"
 msgstr "Импорт набора стилей"
 
-#: src/prefs/stylesPage.js:1138
+#: src/prefs/stylesPage.js:1190
 msgid "This file is not a style set"
 msgstr "Этот файл не является набором стилей"
 
-#: src/prefs/stylesPage.js:1142
+#: src/prefs/stylesPage.js:1194
 msgid "Style set imported"
 msgstr "Набор стилей импортирован"
 
-#: src/prefs/stylesPage.js:1145
+#: src/prefs/stylesPage.js:1197
 msgid "New Set"
 msgstr "Новый набор"
 
-#: src/prefs/stylesPage.js:1146
+#: src/prefs/stylesPage.js:1198
 msgid "New Style Set"
 msgstr "Новый набор стилей"
 
-#: src/prefs/stylesPage.js:1162
+#: src/prefs/stylesPage.js:1214
 msgid "Built-in, changed"
 msgstr "Встроенный, изменён"
 
-#: src/prefs/stylesPage.js:1162
+#: src/prefs/stylesPage.js:1214
 msgid "Built-in"
 msgstr "Встроенный"
 
-#: src/prefs/stylesPage.js:1185
+#: src/prefs/stylesPage.js:1237
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7276,7 +7336,7 @@ msgstr "Рисуется как подсветка выбранного стил
 msgid "Extra Effect"
 msgstr "Дополнительный эффект"
 
-#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:108
+#: src/prefs/windowAttentionRows.js:48
 msgid "Line"
 msgstr "Линия"
 
@@ -7383,7 +7443,6 @@ msgid "Clear"
 msgstr "Очистить"
 
 #: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
-#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:93
 msgid "Attention"
 msgstr "Внимание"
 
@@ -7467,8 +7526,7 @@ msgstr "Меню значков в трее"
 msgid "Window Preview Box"
 msgstr "Окно предпросмотра"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:156
-#: src/shared/styleGroups.js:157
+#: src/shared/stylePlaces.js:292
 msgid "Tooltips"
 msgstr "Подсказки"
 
@@ -7592,99 +7650,6 @@ msgstr "Значки уведомлений"
 msgid "Progress bars"
 msgstr "Индикаторы выполнения"
 
-#: src/shared/styleGroups.js:30
-msgid "Running"
-msgstr "Запущено"
-
-#: src/shared/styleGroups.js:32
-msgid "Pressed"
-msgstr "Нажато"
-
-#: src/shared/styleGroups.js:33
-msgid "Active"
-msgstr "Активно"
-
-#: src/shared/styleGroups.js:35
-msgid "Window touching"
-msgstr "Касание окна"
-
-#: src/shared/styleGroups.js:75
-msgid "Bar"
-msgstr "Панель"
-
-#: src/shared/styleGroups.js:80
-msgid "Taskbar app, folder and Start menu buttons"
-msgstr "Кнопки приложений, папок и меню «Пуск» на панели задач"
-
-#: src/shared/styleGroups.js:94
-msgid "Indicators"
-msgstr "Индикаторы"
-
-#: src/shared/styleGroups.js:98
-msgid "Badges"
-msgstr "Значки"
-
-#: src/shared/styleGroups.js:99
-msgid "Progress"
-msgstr "Выполнение"
-
-#: src/shared/styleGroups.js:101
-msgid "Taskbar other buttons"
-msgstr "Другие кнопки панели задач"
-
-#: src/shared/styleGroups.js:107
-msgid "Show desktop button"
-msgstr "Кнопка «Показать рабочий стол»"
-
-#: src/shared/styleGroups.js:110
-msgid "Folder, overflow and tray popups"
-msgstr "Всплывающие окна папок, переполнения и области уведомлений"
-
-#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:129
-#: src/shared/styleGroups.js:146 src/shared/styleGroups.js:160
-msgid "Popups"
-msgstr "Всплывающие окна"
-
-#: src/shared/styleGroups.js:112 src/shared/styleGroups.js:147
-msgid "Titles"
-msgstr "Заголовки"
-
-#: src/shared/styleGroups.js:124
-msgid "Tray items"
-msgstr "Элементы трея"
-
-#: src/shared/styleGroups.js:128
-msgid "Start menu and Spotlight popups"
-msgstr "Всплывающие окна меню «Пуск» и Spotlight"
-
-#: src/shared/styleGroups.js:138
-msgid "Search box"
-msgstr "Поле поиска"
-
-#: src/shared/styleGroups.js:143
-msgid "Headings"
-msgstr "Заголовки"
-
-#: src/shared/styleGroups.js:145
-msgid "Window popups"
-msgstr "Всплывающие окна окон"
-
-#: src/shared/styleGroups.js:148
-msgid "Window cards"
-msgstr "Карточки окон"
-
-#: src/shared/styleGroups.js:155
-msgid "Volume popover"
-msgstr "Всплывающее окно громкости"
-
-#: src/shared/styleGroups.js:159
-msgid "Menu popups"
-msgstr "Всплывающие меню"
-
-#: src/shared/styleGroups.js:162
-msgid "Separators"
-msgstr "Разделители"
-
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "Настройки меню «Пуск»"
@@ -7772,7 +7737,7 @@ msgstr "Переместить на рабочий стол слева"
 msgid "Move to Workspace on the Right"
 msgstr "Переместить на рабочий стол справа"
 
-#: src/taskbar/windowPreviewController.js:1718
+#: src/taskbar/windowPreviewController.js:1721
 msgid "Close Window"
 msgstr "Закрыть окно"
 
@@ -7911,6 +7876,84 @@ msgstr "Заголовок окна в Alt-Tab"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Результат Spotlight"
+
+#~ msgid "Every state of this part has these corners"
+#~ msgstr "Все состояния этой части имеют такие углы"
+
+#~ msgid "Radius"
+#~ msgstr "Радиус"
+
+#~ msgid "Every state of this part has this padding"
+#~ msgstr "Все состояния этой части имеют такой внутренний отступ"
+
+#~ msgid "Running"
+#~ msgstr "Запущено"
+
+#~ msgid "Pressed"
+#~ msgstr "Нажато"
+
+#~ msgid "Active"
+#~ msgstr "Активно"
+
+#~ msgid "Window touching"
+#~ msgstr "Касание окна"
+
+#~ msgid "Bar"
+#~ msgstr "Панель"
+
+#~ msgid "Taskbar app, folder and Start menu buttons"
+#~ msgstr "Кнопки приложений, папок и меню «Пуск» на панели задач"
+
+#~ msgid "Indicators"
+#~ msgstr "Индикаторы"
+
+#~ msgid "Badges"
+#~ msgstr "Значки"
+
+#~ msgid "Progress"
+#~ msgstr "Выполнение"
+
+#~ msgid "Taskbar other buttons"
+#~ msgstr "Другие кнопки панели задач"
+
+#~ msgid "Show desktop button"
+#~ msgstr "Кнопка «Показать рабочий стол»"
+
+#~ msgid "Folder, overflow and tray popups"
+#~ msgstr "Всплывающие окна папок, переполнения и области уведомлений"
+
+#~ msgid "Popups"
+#~ msgstr "Всплывающие окна"
+
+#~ msgid "Titles"
+#~ msgstr "Заголовки"
+
+#~ msgid "Tray items"
+#~ msgstr "Элементы трея"
+
+#~ msgid "Start menu and Spotlight popups"
+#~ msgstr "Всплывающие окна меню «Пуск» и Spotlight"
+
+#~ msgid "Search box"
+#~ msgstr "Поле поиска"
+
+#~ msgid "Headings"
+#~ msgstr "Заголовки"
+
+#~ msgid "Window popups"
+#~ msgstr "Всплывающие окна окон"
+
+#~ msgid "Window cards"
+#~ msgstr "Карточки окон"
+
+#~ msgid "Volume popover"
+#~ msgstr "Всплывающее окно громкости"
+
+#~ msgid "Menu popups"
+#~ msgstr "Всплывающие меню"
+
+#~ msgid "Separators"
+#~ msgstr "Разделители"
 
 #~ msgid ""
 #~ "Gives the desktop the styles and settings of this set. Apply it to see "
@@ -8174,9 +8217,6 @@ msgstr "Результат Spotlight"
 
 #~ msgid "Same as Highlight"
 #~ msgstr "Как подсветка"
-
-#~ msgid "Same as Dock"
-#~ msgstr "Как док"
 
 #~ msgid "Same as Taskbar"
 #~ msgstr "Как панель задач"

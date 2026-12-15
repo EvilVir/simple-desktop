@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {stateShapeKeys} from './styleStateKeys.js';
+
 // The corner radius of a style part is a style key of the place of its
-// normal state (see stylePlaces.js), so every state of the part draws the
-// same corners. -1 keeps the corners the part has without a style.
+// normal state (see stylePlaces.js); each other state has a key of its own
+// (styleStateKeys.js). -1 keeps the corners of the normal state, and in the
+// normal state the corners the part has without a style.
 
 export const APP_BUTTON_RADIUS_KEY = 'app-button-corner-radius';
 export const PANEL_BUTTON_RADIUS_KEY = 'panel-button-highlight-corner-radius';
@@ -39,7 +42,7 @@ export function popupRadiusKey(scope) {
     return POPUP_RADIUS_PREFIXES.has(scope) ? `${scope}-corner-radius` : null;
 }
 
-export const CORNER_RADIUS_KEYS = Object.freeze({
+const NORMAL_RADIUS_KEYS = Object.freeze({
     iconRestIdle: APP_BUTTON_RADIUS_KEY,
     menuButtonRest: PANEL_BUTTON_RADIUS_KEY,
     folderPopupIcon: FOLDER_ITEM_RADIUS_KEY,
@@ -56,6 +59,37 @@ export const CORNER_RADIUS_KEYS = Object.freeze({
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupRadiusKey(scope)])),
 });
+
+const RADIUS_KEYS = stateShapeKeys(NORMAL_RADIUS_KEYS);
+
+// The radius keys the places feed from their styles.
+export const CORNER_RADIUS_KEYS = RADIUS_KEYS.feed;
+
+// The key of a part and the keys of its states, for change handlers.
+export const radiusKeysOf = RADIUS_KEYS.keysOf;
+
+// The radius key of the part a place belongs to, or null.
+export function partRadiusKey(placeId) {
+    return RADIUS_KEYS.base[placeId] ?? null;
+}
+
+// The radius a place draws: that of its state, else that of the normal state
+// of its part, else the given radius the part has without a style.
+export function placeRadius(settings, placeId, radius) {
+    for (const key of [RADIUS_KEYS.place[placeId], RADIUS_KEYS.base[placeId]]) {
+        const styled = key ? settings.get_int(key) : -1;
+        if (styled >= 0)
+            return styled;
+    }
+    return radius;
+}
+
+// The radius of a place as CSS to append, or an empty string that keeps the
+// corners of the stylesheet.
+export function placeRadiusCss(settings, placeId) {
+    const radius = placeRadius(settings, placeId, -1);
+    return radius >= 0 ? `border-radius: ${radius}px; ` : '';
+}
 
 // The radius of a style key, or the radius the part has without a style.
 export function styledRadius(settings, key, radius) {

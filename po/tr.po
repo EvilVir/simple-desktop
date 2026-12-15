@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 17:14+0100\n"
+"POT-Creation-Date: 2026-12-15 19:02+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -287,7 +287,7 @@ msgid "Measure the distance of the preview from the icon"
 msgstr "Önizlemenin uzaklığını simgeden ölç"
 
 #: src/prefs/applicationActionRows.js:154
-#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/applicationFoldersDialog.js:579
 msgid "Distance From Icon"
 msgstr "Simgeye Uzaklık"
 
@@ -296,9 +296,9 @@ msgid "Negative values tuck the preview under the icons"
 msgstr "Negatif değerler önizlemeyi simgelerin altına kaydırır"
 
 #: src/prefs/applicationActionRows.js:163 src/prefs/panelItemOptionRows.js:284
-#: src/prefs/applicationFoldersDialog.js:460
-#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:570
-#: src/prefs/stylesPage.js:593
+#: src/prefs/applicationFoldersDialog.js:476
+#: src/prefs/applicationFoldersDialog.js:587 src/prefs/stylesPage.js:599
+#: src/prefs/stylesPage.js:618
 msgid "Padding"
 msgstr "Dolgu"
 
@@ -312,11 +312,11 @@ msgstr "Kutunun kenarı ile önizlemeler arasındaki boşluk"
 #: src/prefs/panelItemsPage.js:115 src/prefs/panelItemOptionRows.js:279
 #: src/integration/systemMenuControls/keyboard.js:134
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
-#: src/prefs/applicationFoldersDialog.js:212
-#: src/prefs/applicationFoldersDialog.js:225
-#: src/prefs/applicationFoldersDialog.js:239
-#: src/prefs/applicationFoldersDialog.js:576
-#: src/prefs/applicationFoldersDialog.js:585
+#: src/prefs/applicationFoldersDialog.js:228
+#: src/prefs/applicationFoldersDialog.js:241
+#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:592
+#: src/prefs/applicationFoldersDialog.js:601
 #: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 #: src/taskbar/taskbarAppFolderMenu.js:47
@@ -324,7 +324,7 @@ msgid "Default"
 msgstr "Varsayılan"
 
 #: src/prefs/applicationActionRows.js:173 src/prefs/panelItemOptionRows.js:287
-#: src/prefs/applicationFoldersDialog.js:580
+#: src/prefs/applicationFoldersDialog.js:596
 msgid "Spacing"
 msgstr "Aralık"
 
@@ -352,7 +352,7 @@ msgstr ""
 "ses düzeyini göster"
 
 #: src/prefs/applicationActionRows.js:195
-#: src/prefs/applicationFoldersDialog.js:614
+#: src/prefs/applicationFoldersDialog.js:630
 msgid "Open and Close Animation"
 msgstr "Açma ve Kapatma Animasyonu"
 
@@ -361,30 +361,30 @@ msgstr "Açma ve Kapatma Animasyonu"
 #: src/prefs/applicationInteractionGroup.js:300
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
-#: src/prefs/applicationFoldersDialog.js:487
-#: src/prefs/applicationFoldersDialog.js:617
+#: src/prefs/applicationFoldersDialog.js:503
+#: src/prefs/applicationFoldersDialog.js:633
 #: src/prefs/windowAttentionRows.js:46 src/prefs/windowAttentionRows.js:74
 msgid "None"
 msgstr "Yok"
 
 #: src/prefs/applicationActionRows.js:199
-#: src/prefs/applicationFoldersDialog.js:618
+#: src/prefs/applicationFoldersDialog.js:634
 msgid "Fade"
 msgstr "Soldurma"
 
 #: src/prefs/applicationActionRows.js:200 src/prefs/hoverAnimationRows.js:142
-#: src/prefs/applicationFoldersDialog.js:619
+#: src/prefs/applicationFoldersDialog.js:635
 #: src/prefs/windowAttentionRows.js:133
 msgid "Zoom"
 msgstr "Yakınlaştırma"
 
 #: src/prefs/applicationActionRows.js:201
-#: src/prefs/applicationFoldersDialog.js:620
+#: src/prefs/applicationFoldersDialog.js:636
 msgid "Slide"
 msgstr "Kaydırma"
 
 #: src/prefs/applicationActionRows.js:202
-#: src/prefs/applicationFoldersDialog.js:621
+#: src/prefs/applicationFoldersDialog.js:637
 msgid "Pop"
 msgstr "Belirme"
 
@@ -394,7 +394,7 @@ msgstr "Pencere önizlemesi açılırken ve kapanırken kullanılan animasyon"
 
 #: src/prefs/applicationActionRows.js:209 src/prefs/hoverAnimationRows.js:135
 #: src/prefs/panelPreferenceRows.js:92
-#: src/prefs/applicationFoldersDialog.js:626
+#: src/prefs/applicationFoldersDialog.js:642
 msgid "Animation Duration"
 msgstr "Animasyon Süresi"
 
@@ -450,7 +450,7 @@ msgstr "Etiket Yazı Tipi Kalınlığı"
 msgid "Inherit from Theme"
 msgstr "Temadan Devral"
 
-#: src/prefs/applicationLabelRows.js:35 src/shared/styleGroups.js:29
+#: src/prefs/applicationLabelRows.js:35
 msgid "Normal"
 msgstr "Normal"
 
@@ -458,7 +458,7 @@ msgstr "Normal"
 msgid "Lighter"
 msgstr "Daha İnce"
 
-#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:81
+#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:83
 msgid "Bold"
 msgstr "Kalın"
 
@@ -728,7 +728,7 @@ msgstr "Gelişmiş Boyutlandırma"
 
 #: src/prefs/applicationIconsGroup.js:64 src/prefs/defaultPanelIconSizing.js:40
 #: src/prefs/panelItemOptionRows.js:283
-#: src/prefs/applicationFoldersDialog.js:555
+#: src/prefs/applicationFoldersDialog.js:571
 msgid "Icon Size"
 msgstr "Simge Boyutu"
 
@@ -804,7 +804,7 @@ msgid "Style and Position"
 msgstr "Stil ve Konum"
 
 #: src/prefs/applicationIconsGroup.js:207
-#: src/prefs/applicationFoldersDialog.js:454
+#: src/prefs/applicationFoldersDialog.js:470
 msgid "Style"
 msgstr "Stil"
 
@@ -832,7 +832,7 @@ msgid "Choose which edge of the application icon to use"
 msgstr "Uygulama simgesinin hangi kenarının kullanılacağını seç"
 
 #: src/prefs/applicationIconsGroup.js:226 src/prefs/panelShapeRows.js:347
-#: src/prefs/stylesPage.js:552
+#: src/prefs/stylesPage.js:582
 msgid "Size"
 msgstr "Boyut"
 
@@ -1143,13 +1143,13 @@ msgid "Scale the thickness with the icon size or choose it yourself"
 msgstr "Kalınlığı simge boyutuyla ölçekle veya kendiniz seçin"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/appGridGroup.js:84
-#: src/prefs/applicationFoldersDialog.js:545
+#: src/prefs/applicationFoldersDialog.js:561
 msgid "Automatic"
 msgstr "Otomatik"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/panelItemOptionRows.js:49
 #: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:85
-#: src/prefs/stylesPage.js:69
+#: src/prefs/stylesPage.js:71
 msgid "Custom"
 msgstr "Özel"
 
@@ -1255,7 +1255,7 @@ msgstr "Uzaklaş ve Soluklaş"
 msgid "Squeeze"
 msgstr "Sıkma"
 
-#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:409
+#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:411
 #: src/prefs/windowAttentionRows.js:47
 msgid "Glow"
 msgstr "Parlama"
@@ -1614,7 +1614,7 @@ msgstr "Görev çubuğunun bulunduğu ekran kenarı"
 msgid "Screen edge the panel sits on"
 msgstr "Panelin bulunduğu ekran kenarı"
 
-#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:415
+#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:417
 msgid "Shape"
 msgstr "Şekil"
 
@@ -1857,7 +1857,7 @@ msgstr "Dock'u Tüm Monitörlerde Göster"
 msgid "Show the Dock on every connected monitor"
 msgstr "Dock'u bağlı olan her monitörde göster"
 
-#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:405
 msgid "Text Editor"
 msgstr "Metin Düzenleyici"
 
@@ -2016,7 +2016,7 @@ msgstr ""
 "Klasörler, sürücüler ve Çöp Kutusu'ndan önce tıklanabilir pencere küçük "
 "resimleri göster"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:113
+#: src/prefs/locationsGroup.js:105
 msgid "Items"
 msgstr "Öğeler"
 
@@ -2111,8 +2111,8 @@ msgstr ""
 "eşleşir"
 
 #: src/prefs/panelAppearancePage.js:160
-#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:369
-#: src/prefs/stylesPage.js:551
+#: src/prefs/applicationFoldersDialog.js:506 src/prefs/stylesPage.js:371
+#: src/prefs/stylesPage.js:581
 msgid "Transparency"
 msgstr "Saydamlık"
 
@@ -2130,8 +2130,8 @@ msgstr ""
 "Bir pencere panele temas ederken stilin “Pencere temas ediyor” görünümünü "
 "kullan"
 
-#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:68
-#: src/prefs/stylesPage.js:667 src/prefs/stylesPage.js:707
+#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:700 src/prefs/stylesPage.js:740
 msgid "Theme"
 msgstr "Tema"
 
@@ -2144,7 +2144,7 @@ msgid "System"
 msgstr "Sistem"
 
 #: src/prefs/panelPreferenceRows.js:34 src/prefs/startMenuAppearanceGroup.js:26
-#: src/prefs/stylesPage.js:77
+#: src/prefs/stylesPage.js:79
 msgid "Light"
 msgstr "Açık"
 
@@ -2213,8 +2213,7 @@ msgstr "Orta Öğeler"
 msgid "Right Items"
 msgstr "Sağ Öğeler"
 
-#: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:136
+#: src/prefs/panelItemsPage.js:69
 msgid "Buttons"
 msgstr "Düğmeler"
 
@@ -2276,7 +2275,7 @@ msgid "Icon and name of the application in focus"
 msgstr "Odaktaki uygulamanın simgesi ve adı"
 
 #: src/prefs/panelItemsPage.js:169 src/prefs/taskbarBehaviorGroup.js:192
-#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:289
+#: src/prefs/applicationFoldersDialog.js:113 src/shared/stylePlaces.js:289
 msgid "Folder Menu"
 msgstr "Klasör Menüsü"
 
@@ -2557,7 +2556,7 @@ msgstr ""
 "kullanılır."
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:897
 msgid "Reset to Defaults"
 msgstr "Varsayılanlara Sıfırla"
 
@@ -2747,7 +2746,7 @@ msgstr "Modlar"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:353 src/shared/styleGroups.js:74
+#: src/shared/stylePlaces.js:353
 msgid "Taskbar"
 msgstr "Görev çubuğu"
 
@@ -2911,7 +2910,7 @@ msgstr ""
 "öğeleri korunur."
 
 #: src/prefs/preferencesDialogs.js:34 src/prefs/preferencesDialogs.js:242
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:174
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:176
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "İptal"
@@ -4091,14 +4090,14 @@ msgid "Preview of the app grid"
 msgstr "Uygulama ızgarasının önizlemesi"
 
 #: src/prefs/appGridGroup.js:79 src/prefs/applicationFoldersDialog.js:81
-#: src/prefs/applicationFoldersDialog.js:240
-#: src/prefs/applicationFoldersDialog.js:535
+#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:551
 #: src/taskbar/taskbarAppFolderMenu.js:24
 #: src/taskbar/taskbarAppFolderMenu.js:48
 msgid "Grid"
 msgstr "Izgara"
 
-#: src/prefs/appGridGroup.js:82 src/prefs/applicationFoldersDialog.js:532
+#: src/prefs/appGridGroup.js:82 src/prefs/applicationFoldersDialog.js:548
 msgid "Layout"
 msgstr "Düzen"
 
@@ -4134,7 +4133,7 @@ msgstr ""
 "Uygulamaları alfabetik sırada tut; kapatıldığında kendi düzeniniz geri gelir"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:229
-#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:92
+#: src/prefs/applicationFoldersDialog.js:376
 msgid "Folders"
 msgstr "Klasörler"
 
@@ -4160,7 +4159,7 @@ msgstr "Dosya yöneticisi kısayollarının önizlemesi"
 
 #: src/prefs/fileManagerGroup.js:82
 #: src/integration/systemMenuControls/shortcuts.js:173
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Files"
 msgstr "Dosyalar"
 
@@ -4394,13 +4393,13 @@ msgid "Science"
 msgstr "Bilim"
 
 #: src/startMenu/startMenuAppModel.js:56
-#: src/prefs/applicationFoldersPreview.js:393
+#: src/prefs/applicationFoldersPreview.js:407
 msgid "Utilities"
 msgstr "Araçlar"
 
 #: src/startMenu/startMenuFooterController.js:102
 #: src/integration/systemMenuControls/shortcuts.js:135
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 #: src/prefs/systemMenuOptionRows.js:319
 msgid "Settings"
 msgstr "Ayarlar"
@@ -4700,7 +4699,7 @@ msgid "Font Antialiasing"
 msgstr "Yazı tipi yumuşatma"
 
 #: src/integration/systemMenuControls/appearance.js:190
-#: src/prefs/applicationFoldersDialog.js:488
+#: src/prefs/applicationFoldersDialog.js:504
 msgid "Grayscale"
 msgstr "Gri tonlama"
 
@@ -4721,7 +4720,7 @@ msgid "Slight"
 msgstr "Hafif"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:79
+#: src/prefs/stylesPage.js:81
 msgid "Medium"
 msgstr "Orta"
 
@@ -5297,9 +5296,9 @@ msgid "Hibernate"
 msgstr "Hazırda Beklet"
 
 #: src/integration/systemMenuControls/powerScreen.js:482
-#: src/prefs/applicationFoldersDialog.js:99
-#: src/prefs/applicationFoldersDialog.js:227
-#: src/prefs/applicationFoldersDialog.js:425
+#: src/prefs/applicationFoldersDialog.js:115
+#: src/prefs/applicationFoldersDialog.js:243
+#: src/prefs/applicationFoldersDialog.js:441
 #: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Nothing"
 msgstr "Hiçbir Şey"
@@ -5727,23 +5726,23 @@ msgstr "Aç"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1575
-#: src/windowSwitching/gridAltTabPopup.js:280
-#: src/windowSwitching/gridAltTabPopup.js:366
+#: src/taskbar/windowPreviewController.js:1576
+#: src/windowSwitching/gridAltTabPopup.js:281
+#: src/windowSwitching/gridAltTabPopup.js:367
 msgid "Untitled Window"
 msgstr "Adsız Pencere"
 
-#: src/taskbar/taskbarAppearanceController.js:949
+#: src/taskbar/taskbarAppearanceController.js:950
 #: src/taskbar/taskbarController.js:1756 src/taskbar/taskbarController.js:1758
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "çalışıyor"
 
-#: src/startMenu/startButtonController.js:963
+#: src/startMenu/startButtonController.js:965
 msgid "Start"
 msgstr "Başlat"
 
-#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:130
+#: src/startMenu/startButtonController.js:965
 msgid "Applications"
 msgstr "Uygulamalar"
 
@@ -5866,114 +5865,179 @@ msgid "First Icon"
 msgstr "İlk Simge"
 
 #: src/prefs/applicationFoldersDialog.js:89
-#: src/prefs/applicationFoldersDialog.js:263
+#: src/prefs/applicationFoldersDialog.js:279
 #: src/taskbar/taskbarAppFolderMenu.js:32
 msgid "Custom Icon"
 msgstr "Özel simge"
 
+#: src/prefs/applicationFoldersDialog.js:90
+msgid "Row"
+msgstr "Satır"
+
+#: src/prefs/applicationFoldersDialog.js:91
+#: src/prefs/clockMenuLayoutGroup.js:59
+msgid "Column"
+msgstr "Sütun"
+
+#: src/prefs/applicationFoldersDialog.js:92
+msgid "Triangle"
+msgstr "Üçgen"
+
+#: src/prefs/applicationFoldersDialog.js:93
+msgid "Inverted Triangle"
+msgstr "Ters Üçgen"
+
+#: src/prefs/applicationFoldersDialog.js:94
+msgid "Main and Strip"
+msgstr "Ana ve Şerit"
+
 #: src/prefs/applicationFoldersDialog.js:95
-#: src/prefs/applicationFoldersDialog.js:226
-#: src/prefs/applicationFoldersDialog.js:424
+msgid "Main and Column"
+msgstr "Ana ve Sütun"
+
+#: src/prefs/applicationFoldersDialog.js:96
+msgid "Corner Peek"
+msgstr "Köşeden Bakış"
+
+#: src/prefs/applicationFoldersDialog.js:97
+msgid "Diamond"
+msgstr "Elmas"
+
+#: src/prefs/applicationFoldersDialog.js:98
+msgid "Five"
+msgstr "Beşli"
+
+#: src/prefs/applicationFoldersDialog.js:99
+msgid "Carousel"
+msgstr "Atlıkarınca"
+
+#: src/prefs/applicationFoldersDialog.js:100
+msgid "Smile"
+msgstr "Gülümseme"
+
+#: src/prefs/applicationFoldersDialog.js:101
+msgid "Crown"
+msgstr "Taç"
+
+#: src/prefs/applicationFoldersDialog.js:102
+msgid "Pair Row"
+msgstr "Satırda Çift"
+
+#: src/prefs/applicationFoldersDialog.js:103
+msgid "Pair Column"
+msgstr "Sütunda Çift"
+
+#: src/prefs/applicationFoldersDialog.js:104
+msgid "Split"
+msgstr "Bölünmüş"
+
+#: src/prefs/applicationFoldersDialog.js:105
+msgid "Mosaic"
+msgstr "Mozaik"
+
+#: src/prefs/applicationFoldersDialog.js:111
+#: src/prefs/applicationFoldersDialog.js:242
+#: src/prefs/applicationFoldersDialog.js:440
 #: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Open Folder"
 msgstr "Klasörü Aç"
 
-#: src/prefs/applicationFoldersDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:112
 msgid "Window Action"
 msgstr "Pencere Eylemi"
 
-#: src/prefs/applicationFoldersDialog.js:98
+#: src/prefs/applicationFoldersDialog.js:114
 #: src/taskbar/taskbarAppFolderMenu.js:82
 msgid "Kill all processes"
 msgstr "Tüm süreçleri öldür"
 
-#: src/prefs/applicationFoldersDialog.js:171
+#: src/prefs/applicationFoldersDialog.js:187
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr ""
 "Klasör oluşturmak için sabitlenmiş bir uygulamayı diğerinin üzerine "
 "sürükleyin."
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:204
 #: src/taskbar/taskbarAppFolderMenu.js:190
 msgid "Remove Folder"
 msgstr "Klasörü kaldır"
 
-#: src/prefs/applicationFoldersDialog.js:189
+#: src/prefs/applicationFoldersDialog.js:205
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Uygulamaların grubunu çözer. Sabitlenmiş kalırlar."
 
-#: src/prefs/applicationFoldersDialog.js:197
+#: src/prefs/applicationFoldersDialog.js:213
 #: src/prefs/systemMenuControlsGroups.js:181
 msgid "Name"
 msgstr "Ad"
 
-#: src/prefs/applicationFoldersDialog.js:209
+#: src/prefs/applicationFoldersDialog.js:225
 msgid "Automatic icon"
 msgstr "Otomatik simge"
 
-#: src/prefs/applicationFoldersDialog.js:210
+#: src/prefs/applicationFoldersDialog.js:226
 msgid "Overrides the style set under Folder Icon"
 msgstr "Klasör Simgesi altında ayarlanan stili geçersiz kılar"
 
-#: src/prefs/applicationFoldersDialog.js:222
-#: src/prefs/applicationFoldersDialog.js:421
+#: src/prefs/applicationFoldersDialog.js:238
+#: src/prefs/applicationFoldersDialog.js:437
 msgid "When no apps are running"
 msgstr "Çalışan Uygulama Yokken"
 
-#: src/prefs/applicationFoldersDialog.js:223
+#: src/prefs/applicationFoldersDialog.js:239
 msgid "Overrides the setting under Actions"
 msgstr "Eylemler altında ayarlanan değeri geçersiz kılar"
 
-#: src/prefs/applicationFoldersDialog.js:228
-#: src/prefs/applicationFoldersDialog.js:426
+#: src/prefs/applicationFoldersDialog.js:244
+#: src/prefs/applicationFoldersDialog.js:442
 #: src/taskbar/taskbarAppFolderMenu.js:41
 msgid "Open First App"
 msgstr "İlk Uygulamayı Aç"
 
-#: src/prefs/applicationFoldersDialog.js:236
+#: src/prefs/applicationFoldersDialog.js:252
 #: src/taskbar/taskbarAppFolderMenu.js:179
 msgid "Popup layout"
 msgstr "Açılır pencere düzeni"
 
-#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:253
 msgid "Overrides the layout set under Popup Layout"
 msgstr "“Açılır Pencere Düzeni” altında ayarlanan düzeni geçersiz kılar"
 
-#: src/prefs/applicationFoldersDialog.js:241
-#: src/prefs/applicationFoldersDialog.js:536
+#: src/prefs/applicationFoldersDialog.js:257
+#: src/prefs/applicationFoldersDialog.js:552
 #: src/taskbar/taskbarAppFolderMenu.js:49
 msgid "List"
 msgstr "Liste"
 
-#: src/prefs/applicationFoldersDialog.js:264
+#: src/prefs/applicationFoldersDialog.js:280
 msgid "Theme icon or image file shown by the Custom Icon style"
 msgstr "Özel simge biçeminin gösterdiği tema simgesi ya da görsel dosyası"
 
-#: src/prefs/applicationFoldersDialog.js:268
+#: src/prefs/applicationFoldersDialog.js:284
 msgid "Theme Icon…"
 msgstr "Tema simgesi…"
 
-#: src/prefs/applicationFoldersDialog.js:276
+#: src/prefs/applicationFoldersDialog.js:292
 msgid "Image…"
 msgstr "Görsel…"
 
-#: src/prefs/applicationFoldersDialog.js:278
+#: src/prefs/applicationFoldersDialog.js:294
 msgid "Images"
 msgstr "Görseller"
 
-#: src/prefs/applicationFoldersDialog.js:282
+#: src/prefs/applicationFoldersDialog.js:298
 msgid "Choose an Image"
 msgstr "Görsel seç"
 
-#: src/prefs/applicationFoldersDialog.js:295
+#: src/prefs/applicationFoldersDialog.js:311
 msgid "Remove the custom icon"
 msgstr "Özel simgeyi kaldır"
 
-#: src/prefs/applicationFoldersDialog.js:368
+#: src/prefs/applicationFoldersDialog.js:384
 msgid "Actions"
 msgstr "Eylemler"
 
-#: src/prefs/applicationFoldersDialog.js:369
+#: src/prefs/applicationFoldersDialog.js:385
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
@@ -5981,269 +6045,265 @@ msgstr ""
 "Pencere Eylemi, uygulama tıklama eylemini klasördeki tüm uygulamaların "
 "pencereleri üzerinde çalıştırır."
 
-#: src/prefs/applicationFoldersDialog.js:380
+#: src/prefs/applicationFoldersDialog.js:396
 msgid "Left Click"
 msgstr "Sol Tık"
 
-#: src/prefs/applicationFoldersDialog.js:381
+#: src/prefs/applicationFoldersDialog.js:397
 msgid "Runs when the folder is clicked with the left button"
 msgstr "Klasöre sol düğmeyle tıklandığında çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:385
+#: src/prefs/applicationFoldersDialog.js:401
 msgid "Long Left Click"
 msgstr "Uzun Sol Tık"
 
-#: src/prefs/applicationFoldersDialog.js:386
+#: src/prefs/applicationFoldersDialog.js:402
 msgid "Hold the left button on the folder"
 msgstr "Klasör üzerinde sol düğmeyi basılı tutun"
 
-#: src/prefs/applicationFoldersDialog.js:390
+#: src/prefs/applicationFoldersDialog.js:406
 msgid "Long Press Duration"
 msgstr "Uzun Basma Süresi"
 
-#: src/prefs/applicationFoldersDialog.js:391
+#: src/prefs/applicationFoldersDialog.js:407
 msgid "How long to hold before the long left click runs"
 msgstr "Uzun sol tıkın çalışması için ne kadar basılı tutulacağı"
 
-#: src/prefs/applicationFoldersDialog.js:398
+#: src/prefs/applicationFoldersDialog.js:414
 msgid "Middle Click"
 msgstr "Orta Tık"
 
-#: src/prefs/applicationFoldersDialog.js:399
+#: src/prefs/applicationFoldersDialog.js:415
 msgid "Runs when the folder is clicked with the middle button"
 msgstr "Klasöre orta düğmeyle tıklandığında çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:403
+#: src/prefs/applicationFoldersDialog.js:419
 msgid "Right Click"
 msgstr "Sağ Tık"
 
-#: src/prefs/applicationFoldersDialog.js:404
+#: src/prefs/applicationFoldersDialog.js:420
 msgid "Runs when the folder is clicked with the right button"
 msgstr "Klasöre sağ düğmeyle tıklandığında çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:408 src/shared/styleGroups.js:31
+#: src/prefs/applicationFoldersDialog.js:424
 msgid "Hover"
 msgstr "Üzerine Gelme"
 
-#: src/prefs/applicationFoldersDialog.js:409
+#: src/prefs/applicationFoldersDialog.js:425
 msgid "Runs when the pointer rests on the folder"
 msgstr "İşaretçi klasör üzerinde beklediğinde çalışır"
 
-#: src/prefs/applicationFoldersDialog.js:413
+#: src/prefs/applicationFoldersDialog.js:429
 msgid "Hover Delay"
 msgstr "Üzerine Gelme Gecikmesi"
 
-#: src/prefs/applicationFoldersDialog.js:414
+#: src/prefs/applicationFoldersDialog.js:430
 msgid "How long the pointer rests on the folder before the action runs"
 msgstr "Eylem çalışmadan önce işaretçinin klasör üzerinde ne kadar bekleyeceği"
 
-#: src/prefs/applicationFoldersDialog.js:422
+#: src/prefs/applicationFoldersDialog.js:438
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr ""
 "Klasördeki hiçbir uygulamanın penceresi yokken Pencere Eylemi tarafından "
 "kullanılır."
 
-#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:370
+#: src/prefs/applicationFoldersDialog.js:465 src/shared/stylePlaces.js:370
 msgid "Folder Icon"
 msgstr "Klasör Simgesi"
 
-#: src/prefs/applicationFoldersDialog.js:455
+#: src/prefs/applicationFoldersDialog.js:471
 msgid "How the folder shows its applications on the panel"
 msgstr "Klasörün uygulamalarını panelde nasıl gösterdiği"
 
-#: src/prefs/applicationFoldersDialog.js:461
+#: src/prefs/applicationFoldersDialog.js:477
 msgid "Space between the folder icon edge and the applications"
 msgstr "Klasör simgesinin kenarı ile uygulamalar arasındaki boşluk"
 
-#: src/prefs/applicationFoldersDialog.js:467
+#: src/prefs/applicationFoldersDialog.js:483
 msgid "Outline Overlapping Icons"
 msgstr "Üst üste binen simgeleri çerçevele"
 
-#: src/prefs/applicationFoldersDialog.js:468
+#: src/prefs/applicationFoldersDialog.js:484
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr ""
 "Ön plandaki simgelerin çevresine şeffaf bir kontur keser, böylece panel "
 "görünür"
 
-#: src/prefs/applicationFoldersDialog.js:474
+#: src/prefs/applicationFoldersDialog.js:490
 msgid "Outline Width"
 msgstr "Kontur kalınlığı"
 
-#: src/prefs/applicationFoldersDialog.js:475
+#: src/prefs/applicationFoldersDialog.js:491
 msgid "Thickness of the transparent outline in pixels"
 msgstr "Şeffaf konturun piksel cinsinden kalınlığı"
 
-#: src/prefs/applicationFoldersDialog.js:484
+#: src/prefs/applicationFoldersDialog.js:500
 msgid "Mark Inactive Apps"
 msgstr "Etkin olmayan uygulamaları işaretle"
 
-#: src/prefs/applicationFoldersDialog.js:485
+#: src/prefs/applicationFoldersDialog.js:501
 msgid ""
 "How applications that are not running look while another one in the folder "
 "is running"
 msgstr ""
 "Klasördeki başka bir uygulama çalışırken çalışmayan uygulamaların görünümü"
 
-#: src/prefs/applicationFoldersDialog.js:489
+#: src/prefs/applicationFoldersDialog.js:505
 msgid "Hide"
 msgstr "Gizle"
 
-#: src/prefs/applicationFoldersDialog.js:495
+#: src/prefs/applicationFoldersDialog.js:511
 msgid "Inactive App Transparency"
 msgstr "Etkin Olmayan Uygulama Saydamlığı"
 
-#: src/prefs/applicationFoldersDialog.js:496
+#: src/prefs/applicationFoldersDialog.js:512
 msgid "How see-through applications that are not running are"
 msgstr "Çalışmayan uygulamaların ne kadar saydam olduğu"
 
-#: src/prefs/applicationFoldersDialog.js:510
+#: src/prefs/applicationFoldersDialog.js:526
 msgid "Reorder by Activity"
 msgstr "Etkinliğe Göre Sırala"
 
-#: src/prefs/applicationFoldersDialog.js:511
+#: src/prefs/applicationFoldersDialog.js:527
 msgid "Put the most recently used running app in front"
 msgstr "En son kullanılan çalışan uygulamayı öne al"
 
-#: src/prefs/applicationFoldersDialog.js:522
+#: src/prefs/applicationFoldersDialog.js:538
 msgid "Keep Folder Highlighted"
 msgstr "Klasörü Vurgulu Tut"
 
-#: src/prefs/applicationFoldersDialog.js:523
+#: src/prefs/applicationFoldersDialog.js:539
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "Açılır penceresi açıkken klasör simgesini vurgulu tutar"
 
-#: src/prefs/applicationFoldersDialog.js:527
+#: src/prefs/applicationFoldersDialog.js:543
 msgid "Popup Layout"
 msgstr "Açılır Pencere Düzeni"
 
-#: src/prefs/applicationFoldersDialog.js:533
+#: src/prefs/applicationFoldersDialog.js:549
 msgid "How applications are arranged in the folder popup"
 msgstr "Uygulamaların klasörün açılır penceresinde nasıl düzenlendiği"
 
-#: src/prefs/applicationFoldersDialog.js:541
+#: src/prefs/applicationFoldersDialog.js:557
 msgid "Grid Columns"
 msgstr "Izgara Sütunları"
 
-#: src/prefs/applicationFoldersDialog.js:542
+#: src/prefs/applicationFoldersDialog.js:558
 msgid "Number of columns in the grid layout, 0 for automatic"
 msgstr "Izgara düzenindeki sütun sayısı, otomatik için 0"
 
-#: src/prefs/applicationFoldersDialog.js:556
+#: src/prefs/applicationFoldersDialog.js:572
 msgid "Size of the applications compared to the panel icons"
 msgstr "Uygulamaların panel simgelerine göre boyutu"
 
-#: src/prefs/applicationFoldersDialog.js:564
+#: src/prefs/applicationFoldersDialog.js:580
 msgid "Space between the folder icon and its popup"
 msgstr "Klasör simgesi ile açılır penceresi arasındaki boşluk"
 
-#: src/prefs/applicationFoldersDialog.js:572
+#: src/prefs/applicationFoldersDialog.js:588
 msgid "Space between the edge of the popup and the applications"
 msgstr "Açılır pencerenin kenarı ile uygulamalar arasındaki boşluk"
 
-#: src/prefs/applicationFoldersDialog.js:581
+#: src/prefs/applicationFoldersDialog.js:597
 msgid "Space between the applications"
 msgstr "Uygulamalar arasındaki boşluk"
 
-#: src/prefs/applicationFoldersDialog.js:589
+#: src/prefs/applicationFoldersDialog.js:605
 msgid "Show App Names"
 msgstr "Uygulama Adlarını Göster"
 
-#: src/prefs/applicationFoldersDialog.js:590
+#: src/prefs/applicationFoldersDialog.js:606
 msgid "Show the application names next to their icons"
 msgstr "Uygulama adlarını simgelerinin yanında göster"
 
-#: src/prefs/applicationFoldersDialog.js:594
+#: src/prefs/applicationFoldersDialog.js:610
 msgid "Show Folder Name"
 msgstr "Klasör Adını Göster"
 
-#: src/prefs/applicationFoldersDialog.js:595
+#: src/prefs/applicationFoldersDialog.js:611
 msgid "Show the folder name at the top of the popup"
 msgstr "Klasör adını açılır pencerenin üstünde göster"
 
-#: src/prefs/applicationFoldersDialog.js:599
+#: src/prefs/applicationFoldersDialog.js:615
 msgid "Popup Appearance"
 msgstr "Açılır Pencere Görünümü"
 
-#: src/prefs/applicationFoldersDialog.js:604
+#: src/prefs/applicationFoldersDialog.js:620
 msgid "Highlight Items"
 msgstr "Öğeleri vurgula"
 
-#: src/prefs/applicationFoldersDialog.js:605
+#: src/prefs/applicationFoldersDialog.js:621
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr ""
 "Açılır pencerede uygulamaların üzerine gelince ve odaklanınca vurguyu göster"
 
-#: src/prefs/applicationFoldersDialog.js:609
+#: src/prefs/applicationFoldersDialog.js:625
 msgid "Popup Animation"
 msgstr "Açılır Pencere Animasyonu"
 
-#: src/prefs/applicationFoldersDialog.js:615
+#: src/prefs/applicationFoldersDialog.js:631
 msgid "Animation used when the folder popup opens and closes"
 msgstr "Klasörün açılır penceresi açılırken ve kapanırken kullanılan animasyon"
 
-#: src/prefs/applicationFoldersDialog.js:627
+#: src/prefs/applicationFoldersDialog.js:643
 msgid "How long the folder popup takes to open and close"
 msgstr "Klasörün açılır penceresinin açılması ve kapanması ne kadar sürer"
 
-#: src/prefs/applicationFoldersDialog.js:634
+#: src/prefs/applicationFoldersDialog.js:650
 msgid "Hover Zoom"
 msgstr "Üzerine Gelince Yakınlaştır"
 
-#: src/prefs/applicationFoldersDialog.js:635
+#: src/prefs/applicationFoldersDialog.js:651
 msgid "Enlarge the application under the pointer"
 msgstr "İşaretçinin altındaki uygulamayı büyütür"
 
-#: src/prefs/applicationFoldersDialog.js:641
+#: src/prefs/applicationFoldersDialog.js:657
 msgid "Hover Zoom Size"
 msgstr "Üzerine Gelince Yakınlaştırma Boyutu"
 
-#: src/prefs/applicationFoldersDialog.js:642
+#: src/prefs/applicationFoldersDialog.js:658
 msgid "How much the application under the pointer is enlarged"
 msgstr "İşaretçinin altındaki uygulamanın ne kadar büyütüleceği"
 
-#: src/prefs/applicationFoldersDialog.js:648
+#: src/prefs/applicationFoldersDialog.js:664
 msgid "Hover Lift"
 msgstr "Üzerine Gelince Kaldır"
 
-#: src/prefs/applicationFoldersDialog.js:649
+#: src/prefs/applicationFoldersDialog.js:665
 msgid "Raise the application under the pointer"
 msgstr "İşaretçinin altındaki uygulamayı yükseltir"
 
-#: src/prefs/applicationFoldersDialog.js:655
+#: src/prefs/applicationFoldersDialog.js:671
 msgid "Hover Lift Height"
 msgstr "Üzerine Gelince Kaldırma Yüksekliği"
 
-#: src/prefs/applicationFoldersDialog.js:656
+#: src/prefs/applicationFoldersDialog.js:672
 msgid "How far the application under the pointer is raised"
 msgstr "İşaretçinin altındaki uygulamanın ne kadar yükseltileceği"
 
-#: src/prefs/applicationFoldersDialog.js:663
+#: src/prefs/applicationFoldersDialog.js:679
 msgid "Hover Animation Duration"
 msgstr "Üzerine Gelme Animasyonu Süresi"
 
-#: src/prefs/applicationFoldersDialog.js:664
+#: src/prefs/applicationFoldersDialog.js:680
 msgid "How long the hover animations take"
 msgstr "Üzerine gelme animasyonlarının süresi"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Mail"
 msgstr "Posta"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Calculator"
 msgstr "Hesap Makinesi"
 
-#: src/prefs/applicationFoldersPreview.js:407
+#: src/prefs/applicationFoldersPreview.js:421
 msgid "Preview of a folder and its open popup"
 msgstr "Bir klasörün ve açık açılır penceresinin önizlemesi"
 
 #: src/prefs/clockMenuLayoutGroup.js:51
 msgid "Notification list and media controls"
 msgstr "Bildirim listesi ve medya denetimleri"
-
-#: src/prefs/clockMenuLayoutGroup.js:59
-msgid "Column"
-msgstr "Sütun"
 
 #: src/prefs/clockMenuLayoutGroup.js:69
 msgid "Music and video players in the notification list"
@@ -6331,19 +6391,19 @@ msgid "Black"
 msgstr "Siyah"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:436
+#: src/prefs/stylesPage.js:438
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:692
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:725
 msgid "Font Size"
 msgstr "Yazı Tipi Boyutu"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:708
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:741
 msgid "Font Weight"
 msgstr "Yazı Tipi Kalınlığı"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:716
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:749
 msgid "Italic"
 msgstr "İtalik"
 
@@ -6555,279 +6615,278 @@ msgstr "Spotlight gerekir"
 msgid "Unnamed Set"
 msgstr "Adsız Set"
 
-#: src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:72
 msgid "Icon Dominant"
 msgstr "Simgenin Baskın Rengi"
 
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:73
 msgid "Accent"
 msgstr "Vurgu Rengi"
 
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:77
 msgid "Thin"
 msgstr "İnce"
 
-#: src/prefs/stylesPage.js:76
+#: src/prefs/stylesPage.js:78
 msgid "Extra Light"
 msgstr "Ekstra Açık"
 
-#: src/prefs/stylesPage.js:78
+#: src/prefs/stylesPage.js:80
 msgid "Regular"
 msgstr "Normal"
 
-#: src/prefs/stylesPage.js:80
+#: src/prefs/stylesPage.js:82
 msgid "Semi Bold"
 msgstr "Yarı Kalın"
 
-#: src/prefs/stylesPage.js:82
+#: src/prefs/stylesPage.js:84
 msgid "Extra Bold"
 msgstr "Ekstra Kalın"
 
-#: src/prefs/stylesPage.js:83
+#: src/prefs/stylesPage.js:85
 msgid "Black"
 msgstr "Siyah"
 
-#: src/prefs/stylesPage.js:136
+#: src/prefs/stylesPage.js:138
 msgid "Style set exported"
 msgstr "Stil seti dışa aktarıldı"
 
-#: src/prefs/stylesPage.js:139
+#: src/prefs/stylesPage.js:141
 msgid "The style set could not be saved"
 msgstr "Stil seti kaydedilemedi"
 
-#: src/prefs/stylesPage.js:146
+#: src/prefs/stylesPage.js:148
 msgid "Style Sets"
 msgstr "Stil setleri"
 
-#: src/prefs/stylesPage.js:166
+#: src/prefs/stylesPage.js:168
 msgid "The style set could not be read"
 msgstr "Stil seti okunamadı"
 
-#: src/prefs/stylesPage.js:278
+#: src/prefs/stylesPage.js:280
 msgid "Restore Default"
 msgstr "Varsayılanı geri yükle"
 
-#: src/prefs/stylesPage.js:361
+#: src/prefs/stylesPage.js:363
 msgid "Background"
 msgstr "Arka Plan"
 
-#: src/prefs/stylesPage.js:363 src/prefs/stylesPage.js:364
+#: src/prefs/stylesPage.js:365 src/prefs/stylesPage.js:366
 msgid "Background Color"
 msgstr "Arka Plan Rengi"
 
-#: src/prefs/stylesPage.js:381 src/prefs/windowAttentionRows.js:49
+#: src/prefs/stylesPage.js:383 src/prefs/windowAttentionRows.js:49
 msgid "Border"
 msgstr "Kenarlık"
 
-#: src/prefs/stylesPage.js:382 src/prefs/stylesPage.js:383
+#: src/prefs/stylesPage.js:384 src/prefs/stylesPage.js:385
 msgid "Border Color"
 msgstr "Kenarlık Rengi"
 
-#: src/prefs/stylesPage.js:387
+#: src/prefs/stylesPage.js:389
 msgid "Border Width"
 msgstr "Kenarlık Genişliği"
 
-#: src/prefs/stylesPage.js:394
+#: src/prefs/stylesPage.js:396
 msgid "Border Transparency"
 msgstr "Kenarlık Saydamlığı"
 
-#: src/prefs/stylesPage.js:402
+#: src/prefs/stylesPage.js:404
 msgid "Shadows"
 msgstr "Gölgeler"
 
-#: src/prefs/stylesPage.js:405
+#: src/prefs/stylesPage.js:407
 msgid "Shadow"
 msgstr "Gölge"
 
-#: src/prefs/stylesPage.js:406
+#: src/prefs/stylesPage.js:408
 msgid "Drawn outside the background of each state"
 msgstr "Her durumda arka planın dışına çizilir"
 
-#: src/prefs/stylesPage.js:409
+#: src/prefs/stylesPage.js:411
 msgid "Drawn inside the edge of each state"
 msgstr "Her durumda kenarın içine çizilir"
 
-#: src/prefs/stylesPage.js:411
+#: src/prefs/stylesPage.js:413
 msgid "Icon shadow"
 msgstr "Simge gölgesi"
 
-#: src/prefs/stylesPage.js:423
+#: src/prefs/stylesPage.js:425
 msgid "Text"
 msgstr "Metin"
 
-#: src/prefs/stylesPage.js:425
+#: src/prefs/stylesPage.js:427
 msgid "Text Color"
 msgstr "Metin Rengi"
 
-#: src/prefs/stylesPage.js:429
+#: src/prefs/stylesPage.js:431
 msgid "Text Transparency"
 msgstr "Metin Saydamlığı"
 
-#: src/prefs/stylesPage.js:437
+#: src/prefs/stylesPage.js:439
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "Tema olarak bırakılan kısımlar temanın yazı tipini korur"
 
-#: src/prefs/stylesPage.js:443
+#: src/prefs/stylesPage.js:445
 msgid "Text shadow"
 msgstr "Metin gölgesi"
 
-#: src/prefs/stylesPage.js:452
+#: src/prefs/stylesPage.js:454
 msgid "Gradient"
 msgstr "Gradyan"
 
-#: src/prefs/stylesPage.js:464 src/prefs/stylesPage.js:465
+#: src/prefs/stylesPage.js:466 src/prefs/stylesPage.js:467
 msgid "Second Color"
 msgstr "İkinci Renk"
 
-#: src/prefs/stylesPage.js:469
+#: src/prefs/stylesPage.js:471
 msgid "Angle"
 msgstr "Açı"
 
-#: src/prefs/stylesPage.js:474
+#: src/prefs/stylesPage.js:476
 msgid "Mid point"
 msgstr "Orta nokta"
 
-#: src/prefs/stylesPage.js:478
+#: src/prefs/stylesPage.js:480
 msgid "Where the two colors meet"
 msgstr "İki rengin buluştuğu yer"
 
-#: src/prefs/stylesPage.js:489
+#: src/prefs/stylesPage.js:520
 msgid "Corner radius"
 msgstr "Köşe yarıçapı"
 
-#: src/prefs/stylesPage.js:490
-msgid "Every state of this part has these corners"
-msgstr "Bu parçanın her durumu bu köşelere sahip"
-
-#: src/prefs/stylesPage.js:502
-msgid "Radius"
-msgstr "Yarıçap"
-
-#: src/prefs/stylesPage.js:531
+#: src/prefs/stylesPage.js:561
 msgid "Color"
 msgstr "Renk"
 
-#: src/prefs/stylesPage.js:554
+#: src/prefs/stylesPage.js:584
 msgid "Offset"
 msgstr "Kaydırma"
 
-#: src/prefs/stylesPage.js:564
+#: src/prefs/stylesPage.js:594
 msgctxt "padding side"
 msgid "Top"
 msgstr "Üst"
 
-#: src/prefs/stylesPage.js:565
+#: src/prefs/stylesPage.js:595
 msgctxt "padding side"
 msgid "Right"
 msgstr "Sağ"
 
-#: src/prefs/stylesPage.js:566
+#: src/prefs/stylesPage.js:596
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "Alt"
 
-#: src/prefs/stylesPage.js:567
+#: src/prefs/stylesPage.js:597
 msgctxt "padding side"
 msgid "Left"
 msgstr "Sol"
 
-#: src/prefs/stylesPage.js:571
-msgid "Every state of this part has this padding"
-msgstr "Bu parçanın her durumu bu dolguya sahip"
-
-#: src/prefs/stylesPage.js:588
+#: src/prefs/stylesPage.js:614
 msgid "Same on every side"
 msgstr "Her kenarda aynı"
 
-#: src/prefs/stylesPage.js:635
+#: src/prefs/stylesPage.js:668
 msgid "Blur"
 msgstr "Bulanıklık"
 
-#: src/prefs/stylesPage.js:636
+#: src/prefs/stylesPage.js:669
 msgid "Blurs what is behind a transparent background"
 msgstr "Saydam bir arka planın arkasındakini bulanıklaştırır"
 
-#: src/prefs/stylesPage.js:647
+#: src/prefs/stylesPage.js:680
 msgid "Blur Radius"
 msgstr "Bulanıklık Yarıçapı"
 
-#: src/prefs/stylesPage.js:654
+#: src/prefs/stylesPage.js:687
 msgid "Static"
 msgstr "Statik"
 
-#: src/prefs/stylesPage.js:654
+#: src/prefs/stylesPage.js:687
 msgid "Dynamic"
 msgstr "Dinamik"
 
-#: src/prefs/stylesPage.js:655
+#: src/prefs/stylesPage.js:688
 msgid "Blur Mode"
 msgstr "Bulanıklık Modu"
 
-#: src/prefs/stylesPage.js:658
+#: src/prefs/stylesPage.js:691
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "Statik duvar kâğıdını bulanıklaştırır; dinamik arkadaki her şeyi "
 "bulanıklaştırır"
 
-#: src/prefs/stylesPage.js:666 src/prefs/stylesPage.js:670
+#: src/prefs/stylesPage.js:699 src/prefs/stylesPage.js:703
 msgid "Font Family"
 msgstr "Yazı Tipi Ailesi"
 
-#: src/prefs/stylesPage.js:693
+#: src/prefs/stylesPage.js:726
 msgid "0 keeps the size of the theme"
 msgstr "0, temanın boyutunu korur"
 
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:853
+msgid "As without a style"
+msgstr "Stil olmadan olduğu gibi"
+
+#: src/prefs/stylesPage.js:853
+msgid "Same as Normal"
+msgstr "Normal ile aynı"
+
+#: src/prefs/stylesPage.js:897
 msgid "Restore original"
 msgstr "Orijinali geri yükle"
 
-#: src/prefs/stylesPage.js:959
+#: src/prefs/stylesPage.js:1011
 msgid "In use: changes show on the desktop at once and are saved in this set"
-msgstr "Kullanımda: değişiklikler masaüstünde hemen görünür ve bu sete kaydedilir"
+msgstr ""
+"Kullanımda: değişiklikler masaüstünde hemen görünür ve bu sete kaydedilir"
 
-#: src/prefs/stylesPage.js:960
+#: src/prefs/stylesPage.js:1012
 msgid ""
 "The desktop shows the styles of this set while it is open. Apply it to keep "
 "it, with its settings."
-msgstr "Bu set açıkken masaüstü onun stillerini gösterir. Ayarlarıyla birlikte tutmak için uygulayın."
+msgstr ""
+"Bu set açıkken masaüstü onun stillerini gösterir. Ayarlarıyla birlikte "
+"tutmak için uygulayın."
 
-#: src/prefs/stylesPage.js:965
+#: src/prefs/stylesPage.js:1017
 msgid "Set Name"
 msgstr "Set adı"
 
-#: src/prefs/stylesPage.js:984
+#: src/prefs/stylesPage.js:1036
 msgid "Apply Set"
 msgstr "Seti Uygula"
 
-#: src/prefs/stylesPage.js:986
+#: src/prefs/stylesPage.js:1038
 msgid "Apply"
 msgstr "Uygula"
 
-#: src/prefs/stylesPage.js:995
+#: src/prefs/stylesPage.js:1047
 msgid "Manage Set"
 msgstr "Seti yönet"
 
-#: src/prefs/stylesPage.js:996
+#: src/prefs/stylesPage.js:1048
 msgid "Duplicate"
 msgstr "Çoğalt"
 
-#: src/prefs/stylesPage.js:997
+#: src/prefs/stylesPage.js:1049
 msgid "Export"
 msgstr "Dışa Aktar"
 
-#: src/prefs/stylesPage.js:1000
+#: src/prefs/stylesPage.js:1052
 msgid "Export Style Set"
 msgstr "Stil setini dışa aktar"
 
-#: src/prefs/stylesPage.js:1004
+#: src/prefs/stylesPage.js:1056
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "Bu seti çoğalt, bir dosyaya aktar veya sil"
 
-#: src/prefs/stylesPage.js:1005 src/prefs/stylesPage.js:1059
+#: src/prefs/stylesPage.js:1057 src/prefs/stylesPage.js:1111
 msgid "Delete"
 msgstr "Sil"
 
-#: src/prefs/stylesPage.js:1007
+#: src/prefs/stylesPage.js:1059
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -6835,69 +6894,69 @@ msgstr ""
 "Bu seti çoğalt, bir dosyaya aktar veya özgün biçemlerini ve ayarlarını geri "
 "yükle"
 
-#: src/prefs/stylesPage.js:1008
+#: src/prefs/stylesPage.js:1060
 msgid "Restore Original"
 msgstr "Orijinali geri yükle"
 
-#: src/prefs/stylesPage.js:1011
+#: src/prefs/stylesPage.js:1063
 msgid "Restore the Original Set?"
 msgstr "Özgün Set Geri Yüklensin mi?"
 
-#: src/prefs/stylesPage.js:1012
+#: src/prefs/stylesPage.js:1064
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "Bu setin stillerinde ve ayarlarında yaptığınız değişiklikler kaybolur."
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1065
 msgid "Restore"
 msgstr "Geri yükle"
 
-#: src/prefs/stylesPage.js:1017
+#: src/prefs/stylesPage.js:1069
 msgid "Duplicate this set or export it to a file"
 msgstr "Bu seti çoğalt veya bir dosyaya aktar"
 
-#: src/prefs/stylesPage.js:1029
+#: src/prefs/stylesPage.js:1081
 msgid "Style set applied"
 msgstr "Stil seti uygulandı"
 
-#: src/prefs/stylesPage.js:1048
+#: src/prefs/stylesPage.js:1100
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s kopyası"
 
-#: src/prefs/stylesPage.js:1057
+#: src/prefs/stylesPage.js:1109
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "“%s” silinsin mi?"
 
-#: src/prefs/stylesPage.js:1058
+#: src/prefs/stylesPage.js:1110
 msgid "Elements that use its styles get their default look."
 msgstr "Stillerini kullanan öğeler varsayılan görünümlerine döner."
 
-#: src/prefs/stylesPage.js:1076
+#: src/prefs/stylesPage.js:1128
 msgid "Style groups"
 msgstr "Stil grupları"
 
-#: src/prefs/stylesPage.js:1077
+#: src/prefs/stylesPage.js:1129
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr "Her grup masaüstündeki bir tür öğeyi tüm durumlarında biçimlendirir"
 
-#: src/prefs/stylesPage.js:1087
+#: src/prefs/stylesPage.js:1139
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "%d durum biçimlendirildi"
 msgstr[1] "%d durum biçimlendirildi"
 
-#: src/prefs/stylesPage.js:1116 src/prefs/stylesPage.js:1178
+#: src/prefs/stylesPage.js:1168 src/prefs/stylesPage.js:1230
 msgid "In use"
 msgstr "Kullanımda"
 
-#: src/prefs/stylesPage.js:1124
+#: src/prefs/stylesPage.js:1176
 msgid "Styles"
 msgstr "Stiller"
 
-#: src/prefs/stylesPage.js:1125
+#: src/prefs/stylesPage.js:1177
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -6905,39 +6964,39 @@ msgstr ""
 "Bir stil seti eksiksiz bir görünümdür: masaüstünün her parçasının stili ve "
 "tüm ayarlar."
 
-#: src/prefs/stylesPage.js:1128
+#: src/prefs/stylesPage.js:1180
 msgid "Import"
 msgstr "İçe Aktar"
 
-#: src/prefs/stylesPage.js:1129
+#: src/prefs/stylesPage.js:1181
 msgid "Import Style Set"
 msgstr "Stil Setini İçe Aktar"
 
-#: src/prefs/stylesPage.js:1138
+#: src/prefs/stylesPage.js:1190
 msgid "This file is not a style set"
 msgstr "Bu dosya bir stil seti değil"
 
-#: src/prefs/stylesPage.js:1142
+#: src/prefs/stylesPage.js:1194
 msgid "Style set imported"
 msgstr "Stil seti içe aktarıldı"
 
-#: src/prefs/stylesPage.js:1145
+#: src/prefs/stylesPage.js:1197
 msgid "New Set"
 msgstr "Yeni Set"
 
-#: src/prefs/stylesPage.js:1146
+#: src/prefs/stylesPage.js:1198
 msgid "New Style Set"
 msgstr "Yeni stil seti"
 
-#: src/prefs/stylesPage.js:1162
+#: src/prefs/stylesPage.js:1214
 msgid "Built-in, changed"
 msgstr "Yerleşik, değiştirildi"
 
-#: src/prefs/stylesPage.js:1162
+#: src/prefs/stylesPage.js:1214
 msgid "Built-in"
 msgstr "Yerleşik"
 
-#: src/prefs/stylesPage.js:1185
+#: src/prefs/stylesPage.js:1237
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7275,7 +7334,7 @@ msgstr "Görev çubuğu stilinizin vurgusu gibi çizilir"
 msgid "Extra Effect"
 msgstr "Ek Efekt"
 
-#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:108
+#: src/prefs/windowAttentionRows.js:48
 msgid "Line"
 msgstr "Çizgi"
 
@@ -7381,7 +7440,6 @@ msgid "Clear"
 msgstr "Temizle"
 
 #: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
-#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:93
 msgid "Attention"
 msgstr "Dikkat"
 
@@ -7465,8 +7523,7 @@ msgstr "Tepsi simgesi menüsü"
 msgid "Window Preview Box"
 msgstr "Pencere Önizleme Kutusu"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:156
-#: src/shared/styleGroups.js:157
+#: src/shared/stylePlaces.js:292
 msgid "Tooltips"
 msgstr "İpuçları"
 
@@ -7590,99 +7647,6 @@ msgstr "Bildirim rozetleri"
 msgid "Progress bars"
 msgstr "İlerleme çubukları"
 
-#: src/shared/styleGroups.js:30
-msgid "Running"
-msgstr "Çalışıyor"
-
-#: src/shared/styleGroups.js:32
-msgid "Pressed"
-msgstr "Basılı"
-
-#: src/shared/styleGroups.js:33
-msgid "Active"
-msgstr "Etkin"
-
-#: src/shared/styleGroups.js:35
-msgid "Window touching"
-msgstr "Pencere temas ediyor"
-
-#: src/shared/styleGroups.js:75
-msgid "Bar"
-msgstr "Çubuk"
-
-#: src/shared/styleGroups.js:80
-msgid "Taskbar app, folder and Start menu buttons"
-msgstr "Görev çubuğu uygulama, klasör ve Başlat menüsü düğmeleri"
-
-#: src/shared/styleGroups.js:94
-msgid "Indicators"
-msgstr "Göstergeler"
-
-#: src/shared/styleGroups.js:98
-msgid "Badges"
-msgstr "Rozetler"
-
-#: src/shared/styleGroups.js:99
-msgid "Progress"
-msgstr "İlerleme"
-
-#: src/shared/styleGroups.js:101
-msgid "Taskbar other buttons"
-msgstr "Görev çubuğunun diğer düğmeleri"
-
-#: src/shared/styleGroups.js:107
-msgid "Show desktop button"
-msgstr "Masaüstünü göster düğmesi"
-
-#: src/shared/styleGroups.js:110
-msgid "Folder, overflow and tray popups"
-msgstr "Klasör, taşma ve tepsi açılır pencereleri"
-
-#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:129
-#: src/shared/styleGroups.js:146 src/shared/styleGroups.js:160
-msgid "Popups"
-msgstr "Açılır pencereler"
-
-#: src/shared/styleGroups.js:112 src/shared/styleGroups.js:147
-msgid "Titles"
-msgstr "Başlıklar"
-
-#: src/shared/styleGroups.js:124
-msgid "Tray items"
-msgstr "Tepsi öğeleri"
-
-#: src/shared/styleGroups.js:128
-msgid "Start menu and Spotlight popups"
-msgstr "Başlat menüsü ve Spotlight açılır pencereleri"
-
-#: src/shared/styleGroups.js:138
-msgid "Search box"
-msgstr "Arama kutusu"
-
-#: src/shared/styleGroups.js:143
-msgid "Headings"
-msgstr "Başlıklar"
-
-#: src/shared/styleGroups.js:145
-msgid "Window popups"
-msgstr "Pencere açılır pencereleri"
-
-#: src/shared/styleGroups.js:148
-msgid "Window cards"
-msgstr "Pencere kartları"
-
-#: src/shared/styleGroups.js:155
-msgid "Volume popover"
-msgstr "Ses açılır penceresi"
-
-#: src/shared/styleGroups.js:159
-msgid "Menu popups"
-msgstr "Açılır menüler"
-
-#: src/shared/styleGroups.js:162
-msgid "Separators"
-msgstr "Ayırıcılar"
-
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "Başlat Menüsü Ayarları"
@@ -7768,7 +7732,7 @@ msgstr "Soldaki Çalışma Alanına Taşı"
 msgid "Move to Workspace on the Right"
 msgstr "Sağdaki Çalışma Alanına Taşı"
 
-#: src/taskbar/windowPreviewController.js:1718
+#: src/taskbar/windowPreviewController.js:1721
 msgid "Close Window"
 msgstr "Pencereyi Kapat"
 
@@ -7907,6 +7871,84 @@ msgstr "Alt-Tab pencere başlığı"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Spotlight sonucu"
+
+#~ msgid "Every state of this part has these corners"
+#~ msgstr "Bu parçanın her durumu bu köşelere sahip"
+
+#~ msgid "Radius"
+#~ msgstr "Yarıçap"
+
+#~ msgid "Every state of this part has this padding"
+#~ msgstr "Bu parçanın her durumu bu dolguya sahip"
+
+#~ msgid "Running"
+#~ msgstr "Çalışıyor"
+
+#~ msgid "Pressed"
+#~ msgstr "Basılı"
+
+#~ msgid "Active"
+#~ msgstr "Etkin"
+
+#~ msgid "Window touching"
+#~ msgstr "Pencere temas ediyor"
+
+#~ msgid "Bar"
+#~ msgstr "Çubuk"
+
+#~ msgid "Taskbar app, folder and Start menu buttons"
+#~ msgstr "Görev çubuğu uygulama, klasör ve Başlat menüsü düğmeleri"
+
+#~ msgid "Indicators"
+#~ msgstr "Göstergeler"
+
+#~ msgid "Badges"
+#~ msgstr "Rozetler"
+
+#~ msgid "Progress"
+#~ msgstr "İlerleme"
+
+#~ msgid "Taskbar other buttons"
+#~ msgstr "Görev çubuğunun diğer düğmeleri"
+
+#~ msgid "Show desktop button"
+#~ msgstr "Masaüstünü göster düğmesi"
+
+#~ msgid "Folder, overflow and tray popups"
+#~ msgstr "Klasör, taşma ve tepsi açılır pencereleri"
+
+#~ msgid "Popups"
+#~ msgstr "Açılır pencereler"
+
+#~ msgid "Titles"
+#~ msgstr "Başlıklar"
+
+#~ msgid "Tray items"
+#~ msgstr "Tepsi öğeleri"
+
+#~ msgid "Start menu and Spotlight popups"
+#~ msgstr "Başlat menüsü ve Spotlight açılır pencereleri"
+
+#~ msgid "Search box"
+#~ msgstr "Arama kutusu"
+
+#~ msgid "Headings"
+#~ msgstr "Başlıklar"
+
+#~ msgid "Window popups"
+#~ msgstr "Pencere açılır pencereleri"
+
+#~ msgid "Window cards"
+#~ msgstr "Pencere kartları"
+
+#~ msgid "Volume popover"
+#~ msgstr "Ses açılır penceresi"
+
+#~ msgid "Menu popups"
+#~ msgstr "Açılır menüler"
+
+#~ msgid "Separators"
+#~ msgstr "Ayırıcılar"
 
 #~ msgid ""
 #~ "Gives the desktop the styles and settings of this set. Apply it to see "
@@ -8173,9 +8215,6 @@ msgstr "Spotlight sonucu"
 
 #~ msgid "Same as Highlight"
 #~ msgstr "Vurguyla aynı"
-
-#~ msgid "Same as Dock"
-#~ msgstr "Dock ile Aynı"
 
 #~ msgid "Same as Taskbar"
 #~ msgstr "Görev Çubuğu ile Aynı"

@@ -54,7 +54,7 @@ import {windows10IndicatorInset} from '../shared/windows10Theme.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {themedKey} from '../shared/themedKeys.js';
 import {folderPopupCellStyle, folderPopupCellSurface} from '../shared/folderPopupCellStyle.js';
-import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
+import {APP_BUTTON_RADIUS_KEY, placeRadius, styledRadius} from '../shared/cornerRadius.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {textShadowCss} from '../shared/styleEffects.js';
@@ -428,16 +428,17 @@ export class TaskbarAppearanceController {
         this.updateIndicatorGeometry(item, false);
     }
 
-    // The corners of the highlight of an item: those of its style part, an
-    // application in a folder popup or on the taskbar, or the Classic
+    // The corners of the highlight of an item: those of the state it is in,
+    // of an application in a folder popup or on the taskbar, or the Classic
     // highlight radius.
     highlightCornerRadius(item = null) {
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             return null;
 
-        return styledRadius(this._settings,
-            item?._taskbarAppFolderId ? FOLDER_ITEM_RADIUS_KEY : APP_BUTTON_RADIUS_KEY,
-            this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius));
+        const radius = this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
+        return item
+            ? placeRadius(this._settings, iconStylePlace(item, this._settings).place, radius)
+            : styledRadius(this._settings, APP_BUTTON_RADIUS_KEY, radius);
     }
 
     // The highlight of the chosen highlight style, for a mark that is drawn

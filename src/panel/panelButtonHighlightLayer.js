@@ -37,7 +37,7 @@ import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
 import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
-import {PANEL_BUTTON_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
+import {PANEL_BUTTON_RADIUS_KEY, placeRadius, radiusKeysOf} from '../shared/cornerRadius.js';
 import {
     PanelButtonPointerTracker,
     PLAIN_BUTTON_ELEMENT_PLACES,
@@ -62,7 +62,7 @@ const WATCHED_KEYS = [
     CLASSIC_HIGHLIGHT_SETTINGS.hoverColor,
     CLASSIC_HIGHLIGHT_SETTINGS.pressedColor,
     CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
-    PANEL_BUTTON_RADIUS_KEY,
+    ...radiusKeysOf(PANEL_BUTTON_RADIUS_KEY),
     CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
     CLASSIC_HIGHLIGHT_SETTINGS.focusOpacity,
@@ -338,8 +338,6 @@ class PanelButtonHighlightLayer extends St.Widget {
         const hoverEnabled = settings.get_boolean(keys.hoverEnabled);
         const hoverShown = hoverEnabled && (hovered || pressed);
         const focusShown = open && settings.get_boolean(keys.focusEnabled);
-        const radiusStyle = `border-radius: ${styledRadius(settings, PANEL_BUTTON_RADIUS_KEY,
-            settings.get_int(keys.borderRadius))}px;`;
         const hoverKey = pressed ? keys.pressedOpacity : keys.hoverOpacity;
         const theme = highlightTheme(item);
         const custom = customHighlightShown(settings, null, theme);
@@ -348,6 +346,7 @@ class PanelButtonHighlightLayer extends St.Widget {
             panelButtonsFollowAppHighlight(this._settings);
         const fade = elementFade || highlightFades(settings, theme);
         const place = this._elementPlace(button, {pressed, hovered, open, menu, enabled: elementFade});
+        const radiusStyle = `border-radius: ${placeRadius(settings, place, settings.get_int(keys.borderRadius))}px;`;
         const surface = elementFade ? elementSurface(this._settings, place) : null;
         const elementShown = Boolean(surface?.custom || surface?.border);
         const showLegacy = !surface?.custom;

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {POPUP_RADIUS_SCOPES} from './cornerRadius.js';
+import {stateShapeKeys} from './styleStateKeys.js';
 
 // The padding of a style part is a style key of the place of its normal
 // state (see stylePlaces.js), like its corner radius. The key holds the four
@@ -32,7 +33,7 @@ export function popupPaddingKey(scope) {
     return POPUP_PADDING_PREFIXES.has(scope) ? `${scope}-style-padding` : null;
 }
 
-export const PADDING_KEYS = Object.freeze({
+const NORMAL_PADDING_KEYS = Object.freeze({
     spotlightPopup: SPOTLIGHT_PADDING_KEY,
     startMenuPinnedRestIdle: START_MENU_APP_PADDING_KEY,
     startMenuNavRest: START_MENU_BUTTON_PADDING_KEY,
@@ -46,6 +47,16 @@ export const PADDING_KEYS = Object.freeze({
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupPaddingKey(scope)])),
 });
+
+const SHAPE_KEYS = stateShapeKeys(NORMAL_PADDING_KEYS);
+
+// The padding keys the places feed from their styles; each state of a part
+// has its own (styleStateKeys.js), '' keeping the padding of the normal
+// state.
+export const PADDING_KEYS = SHAPE_KEYS.feed;
+
+// The key of a part and the keys of its states, for change handlers.
+export const paddingKeysOf = SHAPE_KEYS.keysOf;
 
 const SIDES = ['top', 'right', 'bottom', 'left'];
 
@@ -68,6 +79,21 @@ export function paddingCss(padding, important = false) {
         return '';
     const sides = SIDES.map(side => `${padding[side]}px`).join(' ');
     return `padding: ${sides}${important ? ' !important' : ''}; `;
+}
+
+// The padding a place draws: that of its state, else that of the normal
+// state of its part, or null.
+export function placePadding(settings, placeId) {
+    for (const key of [SHAPE_KEYS.place[placeId], SHAPE_KEYS.base[placeId]]) {
+        const padding = key ? readPadding(settings, key) : null;
+        if (padding)
+            return padding;
+    }
+    return null;
+}
+
+export function placePaddingCss(settings, placeId) {
+    return paddingCss(placePadding(settings, placeId));
 }
 
 export function stylePaddingCss(settings, key) {

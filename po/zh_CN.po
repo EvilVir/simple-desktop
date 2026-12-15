@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 17:14+0100\n"
+"POT-Creation-Date: 2026-12-15 19:02+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -285,7 +285,7 @@ msgid "Measure the distance of the preview from the icon"
 msgstr "从图标开始测量预览的距离"
 
 #: src/prefs/applicationActionRows.js:154
-#: src/prefs/applicationFoldersDialog.js:563
+#: src/prefs/applicationFoldersDialog.js:579
 msgid "Distance From Icon"
 msgstr "与图标的距离"
 
@@ -294,9 +294,9 @@ msgid "Negative values tuck the preview under the icons"
 msgstr "负值会将预览移到图标下方"
 
 #: src/prefs/applicationActionRows.js:163 src/prefs/panelItemOptionRows.js:284
-#: src/prefs/applicationFoldersDialog.js:460
-#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:570
-#: src/prefs/stylesPage.js:593
+#: src/prefs/applicationFoldersDialog.js:476
+#: src/prefs/applicationFoldersDialog.js:587 src/prefs/stylesPage.js:599
+#: src/prefs/stylesPage.js:618
 msgid "Padding"
 msgstr "内边距"
 
@@ -310,11 +310,11 @@ msgstr "预览框边缘与预览之间的距离"
 #: src/prefs/panelItemsPage.js:115 src/prefs/panelItemOptionRows.js:279
 #: src/integration/systemMenuControls/keyboard.js:134
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
-#: src/prefs/applicationFoldersDialog.js:212
-#: src/prefs/applicationFoldersDialog.js:225
-#: src/prefs/applicationFoldersDialog.js:239
-#: src/prefs/applicationFoldersDialog.js:576
-#: src/prefs/applicationFoldersDialog.js:585
+#: src/prefs/applicationFoldersDialog.js:228
+#: src/prefs/applicationFoldersDialog.js:241
+#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:592
+#: src/prefs/applicationFoldersDialog.js:601
 #: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 #: src/taskbar/taskbarAppFolderMenu.js:47
@@ -322,7 +322,7 @@ msgid "Default"
 msgstr "默认"
 
 #: src/prefs/applicationActionRows.js:173 src/prefs/panelItemOptionRows.js:287
-#: src/prefs/applicationFoldersDialog.js:580
+#: src/prefs/applicationFoldersDialog.js:596
 msgid "Spacing"
 msgstr "间距"
 
@@ -348,7 +348,7 @@ msgid ""
 msgstr "在播放媒体的应用的预览下方显示播放控制和音量"
 
 #: src/prefs/applicationActionRows.js:195
-#: src/prefs/applicationFoldersDialog.js:614
+#: src/prefs/applicationFoldersDialog.js:630
 msgid "Open and Close Animation"
 msgstr "打开和关闭动画"
 
@@ -357,30 +357,30 @@ msgstr "打开和关闭动画"
 #: src/prefs/applicationInteractionGroup.js:300
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
-#: src/prefs/applicationFoldersDialog.js:487
-#: src/prefs/applicationFoldersDialog.js:617
+#: src/prefs/applicationFoldersDialog.js:503
+#: src/prefs/applicationFoldersDialog.js:633
 #: src/prefs/windowAttentionRows.js:46 src/prefs/windowAttentionRows.js:74
 msgid "None"
 msgstr "无"
 
 #: src/prefs/applicationActionRows.js:199
-#: src/prefs/applicationFoldersDialog.js:618
+#: src/prefs/applicationFoldersDialog.js:634
 msgid "Fade"
 msgstr "淡入淡出"
 
 #: src/prefs/applicationActionRows.js:200 src/prefs/hoverAnimationRows.js:142
-#: src/prefs/applicationFoldersDialog.js:619
+#: src/prefs/applicationFoldersDialog.js:635
 #: src/prefs/windowAttentionRows.js:133
 msgid "Zoom"
 msgstr "缩放"
 
 #: src/prefs/applicationActionRows.js:201
-#: src/prefs/applicationFoldersDialog.js:620
+#: src/prefs/applicationFoldersDialog.js:636
 msgid "Slide"
 msgstr "滑动"
 
 #: src/prefs/applicationActionRows.js:202
-#: src/prefs/applicationFoldersDialog.js:621
+#: src/prefs/applicationFoldersDialog.js:637
 msgid "Pop"
 msgstr "弹出"
 
@@ -390,7 +390,7 @@ msgstr "窗口预览打开和关闭时使用的动画"
 
 #: src/prefs/applicationActionRows.js:209 src/prefs/hoverAnimationRows.js:135
 #: src/prefs/panelPreferenceRows.js:92
-#: src/prefs/applicationFoldersDialog.js:626
+#: src/prefs/applicationFoldersDialog.js:642
 msgid "Animation Duration"
 msgstr "动画时长"
 
@@ -446,7 +446,7 @@ msgstr "标签字体粗细"
 msgid "Inherit from Theme"
 msgstr "继承主题"
 
-#: src/prefs/applicationLabelRows.js:35 src/shared/styleGroups.js:29
+#: src/prefs/applicationLabelRows.js:35
 msgid "Normal"
 msgstr "常规"
 
@@ -454,7 +454,7 @@ msgstr "常规"
 msgid "Lighter"
 msgstr "较细"
 
-#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:81
+#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:83
 msgid "Bold"
 msgstr "粗体"
 
@@ -716,7 +716,7 @@ msgstr "高级尺寸"
 
 #: src/prefs/applicationIconsGroup.js:64 src/prefs/defaultPanelIconSizing.js:40
 #: src/prefs/panelItemOptionRows.js:283
-#: src/prefs/applicationFoldersDialog.js:555
+#: src/prefs/applicationFoldersDialog.js:571
 msgid "Icon Size"
 msgstr "图标尺寸"
 
@@ -790,7 +790,7 @@ msgid "Style and Position"
 msgstr "样式和位置"
 
 #: src/prefs/applicationIconsGroup.js:207
-#: src/prefs/applicationFoldersDialog.js:454
+#: src/prefs/applicationFoldersDialog.js:470
 msgid "Style"
 msgstr "样式"
 
@@ -818,7 +818,7 @@ msgid "Choose which edge of the application icon to use"
 msgstr "选择使用应用图标的哪一边"
 
 #: src/prefs/applicationIconsGroup.js:226 src/prefs/panelShapeRows.js:347
-#: src/prefs/stylesPage.js:552
+#: src/prefs/stylesPage.js:582
 msgid "Size"
 msgstr "大小"
 
@@ -1115,13 +1115,13 @@ msgid "Scale the thickness with the icon size or choose it yourself"
 msgstr "按图标大小缩放厚度或自行选择"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/appGridGroup.js:84
-#: src/prefs/applicationFoldersDialog.js:545
+#: src/prefs/applicationFoldersDialog.js:561
 msgid "Automatic"
 msgstr "自动"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/panelItemOptionRows.js:49
 #: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:85
-#: src/prefs/stylesPage.js:69
+#: src/prefs/stylesPage.js:71
 msgid "Custom"
 msgstr "自定义"
 
@@ -1227,7 +1227,7 @@ msgstr "缩小并淡出"
 msgid "Squeeze"
 msgstr "挤压"
 
-#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:409
+#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:411
 #: src/prefs/windowAttentionRows.js:47
 msgid "Glow"
 msgstr "发光"
@@ -1571,7 +1571,7 @@ msgstr "任务栏所在的屏幕边缘"
 msgid "Screen edge the panel sits on"
 msgstr "面板所在的屏幕边缘"
 
-#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:415
+#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:417
 msgid "Shape"
 msgstr "形状"
 
@@ -1810,7 +1810,7 @@ msgstr "在所有显示器上展示 Dock"
 msgid "Show the Dock on every connected monitor"
 msgstr "在每个已连接的显示器上显示 Dock"
 
-#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:405
 msgid "Text Editor"
 msgstr "文本编辑器"
 
@@ -1963,7 +1963,7 @@ msgstr "显示最小化窗口预览"
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "在文件夹、驱动器和回收站之前显示可点击的窗口缩略图"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:113
+#: src/prefs/locationsGroup.js:105
 msgid "Items"
 msgstr "项目"
 
@@ -2051,8 +2051,8 @@ msgid ""
 msgstr "“系统”与当前 GNOME Shell 主题一致，不受应用程序颜色影响"
 
 #: src/prefs/panelAppearancePage.js:160
-#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:369
-#: src/prefs/stylesPage.js:551
+#: src/prefs/applicationFoldersDialog.js:506 src/prefs/stylesPage.js:371
+#: src/prefs/stylesPage.js:581
 msgid "Transparency"
 msgstr "透明度"
 
@@ -2066,8 +2066,8 @@ msgid ""
 "Use the Window touching look of the style while a window touches the panel"
 msgstr "窗口接触面板时使用样式的“窗口接触”外观"
 
-#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:68
-#: src/prefs/stylesPage.js:667 src/prefs/stylesPage.js:707
+#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:700 src/prefs/stylesPage.js:740
 msgid "Theme"
 msgstr "主题"
 
@@ -2080,7 +2080,7 @@ msgid "System"
 msgstr "系统"
 
 #: src/prefs/panelPreferenceRows.js:34 src/prefs/startMenuAppearanceGroup.js:26
-#: src/prefs/stylesPage.js:77
+#: src/prefs/stylesPage.js:79
 msgid "Light"
 msgstr "浅色"
 
@@ -2147,8 +2147,7 @@ msgstr "居中项目"
 msgid "Right Items"
 msgstr "右侧项目"
 
-#: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:136
+#: src/prefs/panelItemsPage.js:69
 msgid "Buttons"
 msgstr "按钮"
 
@@ -2208,7 +2207,7 @@ msgid "Icon and name of the application in focus"
 msgstr "焦点应用程序的图标和名称"
 
 #: src/prefs/panelItemsPage.js:169 src/prefs/taskbarBehaviorGroup.js:192
-#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:289
+#: src/prefs/applicationFoldersDialog.js:113 src/shared/stylePlaces.js:289
 msgid "Folder Menu"
 msgstr "文件夹菜单"
 
@@ -2481,7 +2480,7 @@ msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr "任务栏时钟的字体、样式和大小。关闭时使用主题字体。"
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:897
 msgid "Reset to Defaults"
 msgstr "恢复默认设置"
 
@@ -2662,7 +2661,7 @@ msgstr "模式"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:353 src/shared/styleGroups.js:74
+#: src/shared/stylePlaces.js:353
 msgid "Taskbar"
 msgstr "任务栏"
 
@@ -2813,7 +2812,7 @@ msgstr ""
 "件夹及其顺序）将被保留。"
 
 #: src/prefs/preferencesDialogs.js:34 src/prefs/preferencesDialogs.js:242
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:174
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:176
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "取消"
@@ -3929,14 +3928,14 @@ msgid "Preview of the app grid"
 msgstr "应用程序网格预览"
 
 #: src/prefs/appGridGroup.js:79 src/prefs/applicationFoldersDialog.js:81
-#: src/prefs/applicationFoldersDialog.js:240
-#: src/prefs/applicationFoldersDialog.js:535
+#: src/prefs/applicationFoldersDialog.js:256
+#: src/prefs/applicationFoldersDialog.js:551
 #: src/taskbar/taskbarAppFolderMenu.js:24
 #: src/taskbar/taskbarAppFolderMenu.js:48
 msgid "Grid"
 msgstr "网格"
 
-#: src/prefs/appGridGroup.js:82 src/prefs/applicationFoldersDialog.js:532
+#: src/prefs/appGridGroup.js:82 src/prefs/applicationFoldersDialog.js:548
 msgid "Layout"
 msgstr "布局"
 
@@ -3971,7 +3970,7 @@ msgid ""
 msgstr "保持应用程序按字母顺序排列；关闭后恢复您自己的排列"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:229
-#: src/prefs/applicationFoldersDialog.js:360 src/shared/styleGroups.js:92
+#: src/prefs/applicationFoldersDialog.js:376
 msgid "Folders"
 msgstr "文件夹"
 
@@ -3997,7 +3996,7 @@ msgstr "文件管理器快捷方式预览"
 
 #: src/prefs/fileManagerGroup.js:82
 #: src/integration/systemMenuControls/shortcuts.js:173
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Files"
 msgstr "文件"
 
@@ -4227,13 +4226,13 @@ msgid "Science"
 msgstr "科学"
 
 #: src/startMenu/startMenuAppModel.js:56
-#: src/prefs/applicationFoldersPreview.js:393
+#: src/prefs/applicationFoldersPreview.js:407
 msgid "Utilities"
 msgstr "实用工具"
 
 #: src/startMenu/startMenuFooterController.js:102
 #: src/integration/systemMenuControls/shortcuts.js:135
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 #: src/prefs/systemMenuOptionRows.js:319
 msgid "Settings"
 msgstr "设置"
@@ -4533,7 +4532,7 @@ msgid "Font Antialiasing"
 msgstr "字体抗锯齿"
 
 #: src/integration/systemMenuControls/appearance.js:190
-#: src/prefs/applicationFoldersDialog.js:488
+#: src/prefs/applicationFoldersDialog.js:504
 msgid "Grayscale"
 msgstr "灰度"
 
@@ -4554,7 +4553,7 @@ msgid "Slight"
 msgstr "轻微"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:79
+#: src/prefs/stylesPage.js:81
 msgid "Medium"
 msgstr "中等"
 
@@ -5130,9 +5129,9 @@ msgid "Hibernate"
 msgstr "休眠"
 
 #: src/integration/systemMenuControls/powerScreen.js:482
-#: src/prefs/applicationFoldersDialog.js:99
-#: src/prefs/applicationFoldersDialog.js:227
-#: src/prefs/applicationFoldersDialog.js:425
+#: src/prefs/applicationFoldersDialog.js:115
+#: src/prefs/applicationFoldersDialog.js:243
+#: src/prefs/applicationFoldersDialog.js:441
 #: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Nothing"
 msgstr "无"
@@ -5560,23 +5559,23 @@ msgstr "打开"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1575
-#: src/windowSwitching/gridAltTabPopup.js:280
-#: src/windowSwitching/gridAltTabPopup.js:366
+#: src/taskbar/windowPreviewController.js:1576
+#: src/windowSwitching/gridAltTabPopup.js:281
+#: src/windowSwitching/gridAltTabPopup.js:367
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
-#: src/taskbar/taskbarAppearanceController.js:949
+#: src/taskbar/taskbarAppearanceController.js:950
 #: src/taskbar/taskbarController.js:1756 src/taskbar/taskbarController.js:1758
 #: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "正在运行"
 
-#: src/startMenu/startButtonController.js:963
+#: src/startMenu/startButtonController.js:965
 msgid "Start"
 msgstr "开始"
 
-#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:130
+#: src/startMenu/startButtonController.js:965
 msgid "Applications"
 msgstr "应用程序"
 
@@ -5697,374 +5696,435 @@ msgid "First Icon"
 msgstr "首个图标"
 
 #: src/prefs/applicationFoldersDialog.js:89
-#: src/prefs/applicationFoldersDialog.js:263
+#: src/prefs/applicationFoldersDialog.js:279
 #: src/taskbar/taskbarAppFolderMenu.js:32
 msgid "Custom Icon"
 msgstr "自定义图标"
 
+#: src/prefs/applicationFoldersDialog.js:90
+msgid "Row"
+msgstr "行"
+
+#: src/prefs/applicationFoldersDialog.js:91
+#: src/prefs/clockMenuLayoutGroup.js:59
+msgid "Column"
+msgstr "所在列"
+
+#: src/prefs/applicationFoldersDialog.js:92
+msgid "Triangle"
+msgstr "三角"
+
+#: src/prefs/applicationFoldersDialog.js:93
+msgid "Inverted Triangle"
+msgstr "倒三角"
+
+#: src/prefs/applicationFoldersDialog.js:94
+msgid "Main and Strip"
+msgstr "主图标和条带"
+
 #: src/prefs/applicationFoldersDialog.js:95
-#: src/prefs/applicationFoldersDialog.js:226
-#: src/prefs/applicationFoldersDialog.js:424
+msgid "Main and Column"
+msgstr "主图标和列"
+
+#: src/prefs/applicationFoldersDialog.js:96
+msgid "Corner Peek"
+msgstr "角落露出"
+
+#: src/prefs/applicationFoldersDialog.js:97
+msgid "Diamond"
+msgstr "菱形"
+
+#: src/prefs/applicationFoldersDialog.js:98
+msgid "Five"
+msgstr "五点"
+
+#: src/prefs/applicationFoldersDialog.js:99
+msgid "Carousel"
+msgstr "轮播"
+
+#: src/prefs/applicationFoldersDialog.js:100
+msgid "Smile"
+msgstr "微笑"
+
+#: src/prefs/applicationFoldersDialog.js:101
+msgid "Crown"
+msgstr "皇冠"
+
+#: src/prefs/applicationFoldersDialog.js:102
+msgid "Pair Row"
+msgstr "左右一对"
+
+#: src/prefs/applicationFoldersDialog.js:103
+msgid "Pair Column"
+msgstr "上下一对"
+
+#: src/prefs/applicationFoldersDialog.js:104
+msgid "Split"
+msgstr "分割"
+
+#: src/prefs/applicationFoldersDialog.js:105
+msgid "Mosaic"
+msgstr "马赛克"
+
+#: src/prefs/applicationFoldersDialog.js:111
+#: src/prefs/applicationFoldersDialog.js:242
+#: src/prefs/applicationFoldersDialog.js:440
 #: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Open Folder"
 msgstr "打开文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:112
 msgid "Window Action"
 msgstr "窗口操作"
 
-#: src/prefs/applicationFoldersDialog.js:98
+#: src/prefs/applicationFoldersDialog.js:114
 #: src/taskbar/taskbarAppFolderMenu.js:82
 msgid "Kill all processes"
 msgstr "强制结束所有进程"
 
-#: src/prefs/applicationFoldersDialog.js:171
+#: src/prefs/applicationFoldersDialog.js:187
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "将已固定的应用拖到另一个应用上即可创建文件夹。"
 
-#: src/prefs/applicationFoldersDialog.js:188
+#: src/prefs/applicationFoldersDialog.js:204
 #: src/taskbar/taskbarAppFolderMenu.js:190
 msgid "Remove Folder"
 msgstr "移除文件夹"
 
-#: src/prefs/applicationFoldersDialog.js:189
+#: src/prefs/applicationFoldersDialog.js:205
 msgid "Ungroup the applications. They stay pinned."
 msgstr "取消应用分组。它们仍保持固定。"
 
-#: src/prefs/applicationFoldersDialog.js:197
+#: src/prefs/applicationFoldersDialog.js:213
 #: src/prefs/systemMenuControlsGroups.js:181
 msgid "Name"
 msgstr "名称"
 
-#: src/prefs/applicationFoldersDialog.js:209
+#: src/prefs/applicationFoldersDialog.js:225
 msgid "Automatic icon"
 msgstr "自动图标"
 
-#: src/prefs/applicationFoldersDialog.js:210
+#: src/prefs/applicationFoldersDialog.js:226
 msgid "Overrides the style set under Folder Icon"
 msgstr "覆盖“文件夹图标”中设置的样式"
 
-#: src/prefs/applicationFoldersDialog.js:222
-#: src/prefs/applicationFoldersDialog.js:421
+#: src/prefs/applicationFoldersDialog.js:238
+#: src/prefs/applicationFoldersDialog.js:437
 msgid "When no apps are running"
 msgstr "没有应用运行时"
 
-#: src/prefs/applicationFoldersDialog.js:223
+#: src/prefs/applicationFoldersDialog.js:239
 msgid "Overrides the setting under Actions"
 msgstr "覆盖“操作”中的设置"
 
-#: src/prefs/applicationFoldersDialog.js:228
-#: src/prefs/applicationFoldersDialog.js:426
+#: src/prefs/applicationFoldersDialog.js:244
+#: src/prefs/applicationFoldersDialog.js:442
 #: src/taskbar/taskbarAppFolderMenu.js:41
 msgid "Open First App"
 msgstr "打开第一个应用"
 
-#: src/prefs/applicationFoldersDialog.js:236
+#: src/prefs/applicationFoldersDialog.js:252
 #: src/taskbar/taskbarAppFolderMenu.js:179
 msgid "Popup layout"
 msgstr "弹出窗口布局"
 
-#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:253
 msgid "Overrides the layout set under Popup Layout"
 msgstr "覆盖“弹出窗口布局”中设置的布局"
 
-#: src/prefs/applicationFoldersDialog.js:241
-#: src/prefs/applicationFoldersDialog.js:536
+#: src/prefs/applicationFoldersDialog.js:257
+#: src/prefs/applicationFoldersDialog.js:552
 #: src/taskbar/taskbarAppFolderMenu.js:49
 msgid "List"
 msgstr "列表"
 
-#: src/prefs/applicationFoldersDialog.js:264
+#: src/prefs/applicationFoldersDialog.js:280
 msgid "Theme icon or image file shown by the Custom Icon style"
 msgstr "“自定义图标”样式显示的主题图标或图像文件"
 
-#: src/prefs/applicationFoldersDialog.js:268
+#: src/prefs/applicationFoldersDialog.js:284
 msgid "Theme Icon…"
 msgstr "主题图标…"
 
-#: src/prefs/applicationFoldersDialog.js:276
+#: src/prefs/applicationFoldersDialog.js:292
 msgid "Image…"
 msgstr "图像…"
 
-#: src/prefs/applicationFoldersDialog.js:278
+#: src/prefs/applicationFoldersDialog.js:294
 msgid "Images"
 msgstr "图像"
 
-#: src/prefs/applicationFoldersDialog.js:282
+#: src/prefs/applicationFoldersDialog.js:298
 msgid "Choose an Image"
 msgstr "选择图像"
 
-#: src/prefs/applicationFoldersDialog.js:295
+#: src/prefs/applicationFoldersDialog.js:311
 msgid "Remove the custom icon"
 msgstr "移除自定义图标"
 
-#: src/prefs/applicationFoldersDialog.js:368
+#: src/prefs/applicationFoldersDialog.js:384
 msgid "Actions"
 msgstr "操作"
 
-#: src/prefs/applicationFoldersDialog.js:369
+#: src/prefs/applicationFoldersDialog.js:385
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
 msgstr "窗口操作会对文件夹中所有应用程序的窗口执行应用程序点击操作。"
 
-#: src/prefs/applicationFoldersDialog.js:380
+#: src/prefs/applicationFoldersDialog.js:396
 msgid "Left Click"
 msgstr "左键单击"
 
-#: src/prefs/applicationFoldersDialog.js:381
+#: src/prefs/applicationFoldersDialog.js:397
 msgid "Runs when the folder is clicked with the left button"
 msgstr "使用左键单击文件夹时运行"
 
-#: src/prefs/applicationFoldersDialog.js:385
+#: src/prefs/applicationFoldersDialog.js:401
 msgid "Long Left Click"
 msgstr "左键长按"
 
-#: src/prefs/applicationFoldersDialog.js:386
+#: src/prefs/applicationFoldersDialog.js:402
 msgid "Hold the left button on the folder"
 msgstr "在文件夹上按住鼠标左键"
 
-#: src/prefs/applicationFoldersDialog.js:390
+#: src/prefs/applicationFoldersDialog.js:406
 msgid "Long Press Duration"
 msgstr "长按时长"
 
-#: src/prefs/applicationFoldersDialog.js:391
+#: src/prefs/applicationFoldersDialog.js:407
 msgid "How long to hold before the long left click runs"
 msgstr "按住多久后执行左键长按"
 
-#: src/prefs/applicationFoldersDialog.js:398
+#: src/prefs/applicationFoldersDialog.js:414
 msgid "Middle Click"
 msgstr "中键单击"
 
-#: src/prefs/applicationFoldersDialog.js:399
+#: src/prefs/applicationFoldersDialog.js:415
 msgid "Runs when the folder is clicked with the middle button"
 msgstr "使用中键单击文件夹时运行"
 
-#: src/prefs/applicationFoldersDialog.js:403
+#: src/prefs/applicationFoldersDialog.js:419
 msgid "Right Click"
 msgstr "右键单击"
 
-#: src/prefs/applicationFoldersDialog.js:404
+#: src/prefs/applicationFoldersDialog.js:420
 msgid "Runs when the folder is clicked with the right button"
 msgstr "使用右键单击文件夹时运行"
 
-#: src/prefs/applicationFoldersDialog.js:408 src/shared/styleGroups.js:31
+#: src/prefs/applicationFoldersDialog.js:424
 msgid "Hover"
 msgstr "悬停"
 
-#: src/prefs/applicationFoldersDialog.js:409
+#: src/prefs/applicationFoldersDialog.js:425
 msgid "Runs when the pointer rests on the folder"
 msgstr "指针停留在文件夹上时执行"
 
-#: src/prefs/applicationFoldersDialog.js:413
+#: src/prefs/applicationFoldersDialog.js:429
 msgid "Hover Delay"
 msgstr "悬停延迟"
 
-#: src/prefs/applicationFoldersDialog.js:414
+#: src/prefs/applicationFoldersDialog.js:430
 msgid "How long the pointer rests on the folder before the action runs"
 msgstr "指针在文件夹上停留多久后执行操作"
 
-#: src/prefs/applicationFoldersDialog.js:422
+#: src/prefs/applicationFoldersDialog.js:438
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr "当文件夹中没有应用程序拥有窗口时，窗口操作使用此项。"
 
-#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:370
+#: src/prefs/applicationFoldersDialog.js:465 src/shared/stylePlaces.js:370
 msgid "Folder Icon"
 msgstr "文件夹图标"
 
-#: src/prefs/applicationFoldersDialog.js:455
+#: src/prefs/applicationFoldersDialog.js:471
 msgid "How the folder shows its applications on the panel"
 msgstr "文件夹在面板上显示其应用的方式"
 
-#: src/prefs/applicationFoldersDialog.js:461
+#: src/prefs/applicationFoldersDialog.js:477
 msgid "Space between the folder icon edge and the applications"
 msgstr "文件夹图标边缘与应用之间的间距"
 
-#: src/prefs/applicationFoldersDialog.js:467
+#: src/prefs/applicationFoldersDialog.js:483
 msgid "Outline Overlapping Icons"
 msgstr "为重叠图标描边"
 
-#: src/prefs/applicationFoldersDialog.js:468
+#: src/prefs/applicationFoldersDialog.js:484
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr "在前方图标周围裁出透明轮廓，使面板透出"
 
-#: src/prefs/applicationFoldersDialog.js:474
+#: src/prefs/applicationFoldersDialog.js:490
 msgid "Outline Width"
 msgstr "轮廓宽度"
 
-#: src/prefs/applicationFoldersDialog.js:475
+#: src/prefs/applicationFoldersDialog.js:491
 msgid "Thickness of the transparent outline in pixels"
 msgstr "透明轮廓的粗细（像素）"
 
-#: src/prefs/applicationFoldersDialog.js:484
+#: src/prefs/applicationFoldersDialog.js:500
 msgid "Mark Inactive Apps"
 msgstr "标记未运行的应用"
 
-#: src/prefs/applicationFoldersDialog.js:485
+#: src/prefs/applicationFoldersDialog.js:501
 msgid ""
 "How applications that are not running look while another one in the folder "
 "is running"
 msgstr "当文件夹中的其他应用正在运行时，未运行应用的显示方式"
 
-#: src/prefs/applicationFoldersDialog.js:489
+#: src/prefs/applicationFoldersDialog.js:505
 msgid "Hide"
 msgstr "隐藏"
 
-#: src/prefs/applicationFoldersDialog.js:495
+#: src/prefs/applicationFoldersDialog.js:511
 msgid "Inactive App Transparency"
 msgstr "非活动应用透明度"
 
-#: src/prefs/applicationFoldersDialog.js:496
+#: src/prefs/applicationFoldersDialog.js:512
 msgid "How see-through applications that are not running are"
 msgstr "未运行的应用的透明程度"
 
-#: src/prefs/applicationFoldersDialog.js:510
+#: src/prefs/applicationFoldersDialog.js:526
 msgid "Reorder by Activity"
 msgstr "按活动排序"
 
-#: src/prefs/applicationFoldersDialog.js:511
+#: src/prefs/applicationFoldersDialog.js:527
 msgid "Put the most recently used running app in front"
 msgstr "将最近使用的运行中应用置于最前"
 
-#: src/prefs/applicationFoldersDialog.js:522
+#: src/prefs/applicationFoldersDialog.js:538
 msgid "Keep Folder Highlighted"
 msgstr "保持文件夹高亮"
 
-#: src/prefs/applicationFoldersDialog.js:523
+#: src/prefs/applicationFoldersDialog.js:539
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "在文件夹的弹出窗口打开时保持其图标高亮"
 
-#: src/prefs/applicationFoldersDialog.js:527
+#: src/prefs/applicationFoldersDialog.js:543
 msgid "Popup Layout"
 msgstr "弹出窗口布局"
 
-#: src/prefs/applicationFoldersDialog.js:533
+#: src/prefs/applicationFoldersDialog.js:549
 msgid "How applications are arranged in the folder popup"
 msgstr "应用在文件夹弹出窗口中的排列方式"
 
-#: src/prefs/applicationFoldersDialog.js:541
+#: src/prefs/applicationFoldersDialog.js:557
 msgid "Grid Columns"
 msgstr "网格列数"
 
-#: src/prefs/applicationFoldersDialog.js:542
+#: src/prefs/applicationFoldersDialog.js:558
 msgid "Number of columns in the grid layout, 0 for automatic"
 msgstr "网格布局中的列数，0 表示自动"
 
-#: src/prefs/applicationFoldersDialog.js:556
+#: src/prefs/applicationFoldersDialog.js:572
 msgid "Size of the applications compared to the panel icons"
 msgstr "应用程序相对于面板图标的大小"
 
-#: src/prefs/applicationFoldersDialog.js:564
+#: src/prefs/applicationFoldersDialog.js:580
 msgid "Space between the folder icon and its popup"
 msgstr "文件夹图标与其弹出窗口之间的间距"
 
-#: src/prefs/applicationFoldersDialog.js:572
+#: src/prefs/applicationFoldersDialog.js:588
 msgid "Space between the edge of the popup and the applications"
 msgstr "弹窗边缘与应用之间的距离"
 
-#: src/prefs/applicationFoldersDialog.js:581
+#: src/prefs/applicationFoldersDialog.js:597
 msgid "Space between the applications"
 msgstr "应用之间的距离"
 
-#: src/prefs/applicationFoldersDialog.js:589
+#: src/prefs/applicationFoldersDialog.js:605
 msgid "Show App Names"
 msgstr "显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:590
+#: src/prefs/applicationFoldersDialog.js:606
 msgid "Show the application names next to their icons"
 msgstr "在图标旁显示应用名称"
 
-#: src/prefs/applicationFoldersDialog.js:594
+#: src/prefs/applicationFoldersDialog.js:610
 msgid "Show Folder Name"
 msgstr "显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:595
+#: src/prefs/applicationFoldersDialog.js:611
 msgid "Show the folder name at the top of the popup"
 msgstr "在弹出窗口顶部显示文件夹名称"
 
-#: src/prefs/applicationFoldersDialog.js:599
+#: src/prefs/applicationFoldersDialog.js:615
 msgid "Popup Appearance"
 msgstr "弹出窗口外观"
 
-#: src/prefs/applicationFoldersDialog.js:604
+#: src/prefs/applicationFoldersDialog.js:620
 msgid "Highlight Items"
 msgstr "高亮项目"
 
-#: src/prefs/applicationFoldersDialog.js:605
+#: src/prefs/applicationFoldersDialog.js:621
 msgid "Show the hover and focus highlight on apps in the popup"
 msgstr "在弹出窗口中的应用上显示悬停和焦点高亮"
 
-#: src/prefs/applicationFoldersDialog.js:609
+#: src/prefs/applicationFoldersDialog.js:625
 msgid "Popup Animation"
 msgstr "弹出窗口动画"
 
-#: src/prefs/applicationFoldersDialog.js:615
+#: src/prefs/applicationFoldersDialog.js:631
 msgid "Animation used when the folder popup opens and closes"
 msgstr "文件夹弹出窗口打开和关闭时使用的动画"
 
-#: src/prefs/applicationFoldersDialog.js:627
+#: src/prefs/applicationFoldersDialog.js:643
 msgid "How long the folder popup takes to open and close"
 msgstr "文件夹弹出窗口打开和关闭所需的时间"
 
-#: src/prefs/applicationFoldersDialog.js:634
+#: src/prefs/applicationFoldersDialog.js:650
 msgid "Hover Zoom"
 msgstr "悬停缩放"
 
-#: src/prefs/applicationFoldersDialog.js:635
+#: src/prefs/applicationFoldersDialog.js:651
 msgid "Enlarge the application under the pointer"
 msgstr "放大指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:641
+#: src/prefs/applicationFoldersDialog.js:657
 msgid "Hover Zoom Size"
 msgstr "悬停缩放大小"
 
-#: src/prefs/applicationFoldersDialog.js:642
+#: src/prefs/applicationFoldersDialog.js:658
 msgid "How much the application under the pointer is enlarged"
 msgstr "指针下方的应用放大的程度"
 
-#: src/prefs/applicationFoldersDialog.js:648
+#: src/prefs/applicationFoldersDialog.js:664
 msgid "Hover Lift"
 msgstr "悬停抬升"
 
-#: src/prefs/applicationFoldersDialog.js:649
+#: src/prefs/applicationFoldersDialog.js:665
 msgid "Raise the application under the pointer"
 msgstr "抬起指针下方的应用程序"
 
-#: src/prefs/applicationFoldersDialog.js:655
+#: src/prefs/applicationFoldersDialog.js:671
 msgid "Hover Lift Height"
 msgstr "悬停抬升高度"
 
-#: src/prefs/applicationFoldersDialog.js:656
+#: src/prefs/applicationFoldersDialog.js:672
 msgid "How far the application under the pointer is raised"
 msgstr "指针下方的应用上浮的距离"
 
-#: src/prefs/applicationFoldersDialog.js:663
+#: src/prefs/applicationFoldersDialog.js:679
 msgid "Hover Animation Duration"
 msgstr "悬停动画时长"
 
-#: src/prefs/applicationFoldersDialog.js:664
+#: src/prefs/applicationFoldersDialog.js:680
 msgid "How long the hover animations take"
 msgstr "悬停动画的持续时间"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Mail"
 msgstr "邮件"
 
-#: src/prefs/applicationFoldersPreview.js:391
+#: src/prefs/applicationFoldersPreview.js:405
 msgid "Calculator"
 msgstr "计算器"
 
-#: src/prefs/applicationFoldersPreview.js:407
+#: src/prefs/applicationFoldersPreview.js:421
 msgid "Preview of a folder and its open popup"
 msgstr "文件夹及其已打开弹出窗口的预览"
 
 #: src/prefs/clockMenuLayoutGroup.js:51
 msgid "Notification list and media controls"
 msgstr "通知列表和媒体控制"
-
-#: src/prefs/clockMenuLayoutGroup.js:59
-msgid "Column"
-msgstr "所在列"
 
 #: src/prefs/clockMenuLayoutGroup.js:69
 msgid "Music and video players in the notification list"
@@ -6152,19 +6212,19 @@ msgid "Black"
 msgstr "极粗"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:436
+#: src/prefs/stylesPage.js:438
 msgid "Font"
 msgstr "字体"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:692
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:725
 msgid "Font Size"
 msgstr "字体大小"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:708
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:741
 msgid "Font Weight"
 msgstr "字重"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:716
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:749
 msgid "Italic"
 msgstr "斜体"
 
@@ -6362,382 +6422,378 @@ msgstr "需要 Spotlight"
 msgid "Unnamed Set"
 msgstr "未命名样式集"
 
-#: src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:72
 msgid "Icon Dominant"
 msgstr "图标主色"
 
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:73
 msgid "Accent"
 msgstr "强调色"
 
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:77
 msgid "Thin"
 msgstr "极细"
 
-#: src/prefs/stylesPage.js:76
+#: src/prefs/stylesPage.js:78
 msgid "Extra Light"
 msgstr "特细"
 
-#: src/prefs/stylesPage.js:78
+#: src/prefs/stylesPage.js:80
 msgid "Regular"
 msgstr "常规"
 
-#: src/prefs/stylesPage.js:80
+#: src/prefs/stylesPage.js:82
 msgid "Semi Bold"
 msgstr "半粗"
 
-#: src/prefs/stylesPage.js:82
+#: src/prefs/stylesPage.js:84
 msgid "Extra Bold"
 msgstr "特粗"
 
-#: src/prefs/stylesPage.js:83
+#: src/prefs/stylesPage.js:85
 msgid "Black"
 msgstr "黑色"
 
-#: src/prefs/stylesPage.js:136
+#: src/prefs/stylesPage.js:138
 msgid "Style set exported"
 msgstr "样式集已导出"
 
-#: src/prefs/stylesPage.js:139
+#: src/prefs/stylesPage.js:141
 msgid "The style set could not be saved"
 msgstr "无法保存样式集"
 
-#: src/prefs/stylesPage.js:146
+#: src/prefs/stylesPage.js:148
 msgid "Style Sets"
 msgstr "样式集"
 
-#: src/prefs/stylesPage.js:166
+#: src/prefs/stylesPage.js:168
 msgid "The style set could not be read"
 msgstr "无法读取样式集"
 
-#: src/prefs/stylesPage.js:278
+#: src/prefs/stylesPage.js:280
 msgid "Restore Default"
 msgstr "恢复默认值"
 
-#: src/prefs/stylesPage.js:361
+#: src/prefs/stylesPage.js:363
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/stylesPage.js:363 src/prefs/stylesPage.js:364
+#: src/prefs/stylesPage.js:365 src/prefs/stylesPage.js:366
 msgid "Background Color"
 msgstr "背景颜色"
 
-#: src/prefs/stylesPage.js:381 src/prefs/windowAttentionRows.js:49
+#: src/prefs/stylesPage.js:383 src/prefs/windowAttentionRows.js:49
 msgid "Border"
 msgstr "边框"
 
-#: src/prefs/stylesPage.js:382 src/prefs/stylesPage.js:383
+#: src/prefs/stylesPage.js:384 src/prefs/stylesPage.js:385
 msgid "Border Color"
 msgstr "边框颜色"
 
-#: src/prefs/stylesPage.js:387
+#: src/prefs/stylesPage.js:389
 msgid "Border Width"
 msgstr "边框宽度"
 
-#: src/prefs/stylesPage.js:394
+#: src/prefs/stylesPage.js:396
 msgid "Border Transparency"
 msgstr "边框透明度"
 
-#: src/prefs/stylesPage.js:402
+#: src/prefs/stylesPage.js:404
 msgid "Shadows"
 msgstr "阴影"
 
-#: src/prefs/stylesPage.js:405
+#: src/prefs/stylesPage.js:407
 msgid "Shadow"
 msgstr "阴影"
 
-#: src/prefs/stylesPage.js:406
+#: src/prefs/stylesPage.js:408
 msgid "Drawn outside the background of each state"
 msgstr "在每种状态下绘制于背景外侧"
 
-#: src/prefs/stylesPage.js:409
+#: src/prefs/stylesPage.js:411
 msgid "Drawn inside the edge of each state"
 msgstr "在每种状态下绘制于边缘内侧"
 
-#: src/prefs/stylesPage.js:411
+#: src/prefs/stylesPage.js:413
 msgid "Icon shadow"
 msgstr "图标阴影"
 
-#: src/prefs/stylesPage.js:423
+#: src/prefs/stylesPage.js:425
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/stylesPage.js:425
+#: src/prefs/stylesPage.js:427
 msgid "Text Color"
 msgstr "文本颜色"
 
-#: src/prefs/stylesPage.js:429
+#: src/prefs/stylesPage.js:431
 msgid "Text Transparency"
 msgstr "文字透明度"
 
-#: src/prefs/stylesPage.js:437
+#: src/prefs/stylesPage.js:439
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "保持为“主题”的部分使用主题字体"
 
-#: src/prefs/stylesPage.js:443
+#: src/prefs/stylesPage.js:445
 msgid "Text shadow"
 msgstr "文字阴影"
 
-#: src/prefs/stylesPage.js:452
+#: src/prefs/stylesPage.js:454
 msgid "Gradient"
 msgstr "渐变"
 
-#: src/prefs/stylesPage.js:464 src/prefs/stylesPage.js:465
+#: src/prefs/stylesPage.js:466 src/prefs/stylesPage.js:467
 msgid "Second Color"
 msgstr "第二种颜色"
 
-#: src/prefs/stylesPage.js:469
+#: src/prefs/stylesPage.js:471
 msgid "Angle"
 msgstr "角度"
 
-#: src/prefs/stylesPage.js:474
+#: src/prefs/stylesPage.js:476
 msgid "Mid point"
 msgstr "中点"
 
-#: src/prefs/stylesPage.js:478
+#: src/prefs/stylesPage.js:480
 msgid "Where the two colors meet"
 msgstr "两种颜色交汇的位置"
 
-#: src/prefs/stylesPage.js:489
+#: src/prefs/stylesPage.js:520
 msgid "Corner radius"
 msgstr "圆角半径"
 
-#: src/prefs/stylesPage.js:490
-msgid "Every state of this part has these corners"
-msgstr "此部分的每种状态都使用这些圆角"
-
-#: src/prefs/stylesPage.js:502
-msgid "Radius"
-msgstr "半径"
-
-#: src/prefs/stylesPage.js:531
+#: src/prefs/stylesPage.js:561
 msgid "Color"
 msgstr "颜色"
 
-#: src/prefs/stylesPage.js:554
+#: src/prefs/stylesPage.js:584
 msgid "Offset"
 msgstr "偏移"
 
-#: src/prefs/stylesPage.js:564
+#: src/prefs/stylesPage.js:594
 msgctxt "padding side"
 msgid "Top"
 msgstr "顶部"
 
-#: src/prefs/stylesPage.js:565
+#: src/prefs/stylesPage.js:595
 msgctxt "padding side"
 msgid "Right"
 msgstr "右侧"
 
-#: src/prefs/stylesPage.js:566
+#: src/prefs/stylesPage.js:596
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "底部"
 
-#: src/prefs/stylesPage.js:567
+#: src/prefs/stylesPage.js:597
 msgctxt "padding side"
 msgid "Left"
 msgstr "左侧"
 
-#: src/prefs/stylesPage.js:571
-msgid "Every state of this part has this padding"
-msgstr "此部分的每种状态都使用此内边距"
-
-#: src/prefs/stylesPage.js:588
+#: src/prefs/stylesPage.js:614
 msgid "Same on every side"
 msgstr "各边相同"
 
-#: src/prefs/stylesPage.js:635
+#: src/prefs/stylesPage.js:668
 msgid "Blur"
 msgstr "模糊"
 
-#: src/prefs/stylesPage.js:636
+#: src/prefs/stylesPage.js:669
 msgid "Blurs what is behind a transparent background"
 msgstr "模糊透明背景后面的内容"
 
-#: src/prefs/stylesPage.js:647
+#: src/prefs/stylesPage.js:680
 msgid "Blur Radius"
 msgstr "模糊半径"
 
-#: src/prefs/stylesPage.js:654
+#: src/prefs/stylesPage.js:687
 msgid "Static"
 msgstr "静态"
 
-#: src/prefs/stylesPage.js:654
+#: src/prefs/stylesPage.js:687
 msgid "Dynamic"
 msgstr "动态"
 
-#: src/prefs/stylesPage.js:655
+#: src/prefs/stylesPage.js:688
 msgid "Blur Mode"
 msgstr "模糊模式"
 
-#: src/prefs/stylesPage.js:658
+#: src/prefs/stylesPage.js:691
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr "静态模糊壁纸；动态模糊后方的所有内容"
 
-#: src/prefs/stylesPage.js:666 src/prefs/stylesPage.js:670
+#: src/prefs/stylesPage.js:699 src/prefs/stylesPage.js:703
 msgid "Font Family"
 msgstr "字体系列"
 
-#: src/prefs/stylesPage.js:693
+#: src/prefs/stylesPage.js:726
 msgid "0 keeps the size of the theme"
 msgstr "0 表示保持主题的大小"
 
-#: src/prefs/stylesPage.js:845
+#: src/prefs/stylesPage.js:853
+msgid "As without a style"
+msgstr "与无样式时相同"
+
+#: src/prefs/stylesPage.js:853
+msgid "Same as Normal"
+msgstr "与“正常”相同"
+
+#: src/prefs/stylesPage.js:897
 msgid "Restore original"
 msgstr "恢复原样"
 
-#: src/prefs/stylesPage.js:959
+#: src/prefs/stylesPage.js:1011
 msgid "In use: changes show on the desktop at once and are saved in this set"
 msgstr "使用中：更改会立即显示在桌面上，并保存到此样式集"
 
-#: src/prefs/stylesPage.js:960
+#: src/prefs/stylesPage.js:1012
 msgid ""
 "The desktop shows the styles of this set while it is open. Apply it to keep "
 "it, with its settings."
 msgstr "此样式集打开时，桌面会显示它的样式。应用它即可保留，连同它的设置。"
 
-#: src/prefs/stylesPage.js:965
+#: src/prefs/stylesPage.js:1017
 msgid "Set Name"
 msgstr "样式集名称"
 
-#: src/prefs/stylesPage.js:984
+#: src/prefs/stylesPage.js:1036
 msgid "Apply Set"
 msgstr "应用样式集"
 
-#: src/prefs/stylesPage.js:986
+#: src/prefs/stylesPage.js:1038
 msgid "Apply"
 msgstr "应用"
 
-#: src/prefs/stylesPage.js:995
+#: src/prefs/stylesPage.js:1047
 msgid "Manage Set"
 msgstr "管理样式集"
 
-#: src/prefs/stylesPage.js:996
+#: src/prefs/stylesPage.js:1048
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/prefs/stylesPage.js:997
+#: src/prefs/stylesPage.js:1049
 msgid "Export"
 msgstr "导出"
 
-#: src/prefs/stylesPage.js:1000
+#: src/prefs/stylesPage.js:1052
 msgid "Export Style Set"
 msgstr "导出样式集"
 
-#: src/prefs/stylesPage.js:1004
+#: src/prefs/stylesPage.js:1056
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "复制此样式集、导出到文件或删除"
 
-#: src/prefs/stylesPage.js:1005 src/prefs/stylesPage.js:1059
+#: src/prefs/stylesPage.js:1057 src/prefs/stylesPage.js:1111
 msgid "Delete"
 msgstr "删除"
 
-#: src/prefs/stylesPage.js:1007
+#: src/prefs/stylesPage.js:1059
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
 msgstr "复制此样式集、导出到文件或恢复其原始样式和设置"
 
-#: src/prefs/stylesPage.js:1008
+#: src/prefs/stylesPage.js:1060
 msgid "Restore Original"
 msgstr "恢复原始设置"
 
-#: src/prefs/stylesPage.js:1011
+#: src/prefs/stylesPage.js:1063
 msgid "Restore the Original Set?"
 msgstr "恢复原始样式集？"
 
-#: src/prefs/stylesPage.js:1012
+#: src/prefs/stylesPage.js:1064
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "您对此样式集的样式和设置所做的更改将会丢失。"
 
-#: src/prefs/stylesPage.js:1013
+#: src/prefs/stylesPage.js:1065
 msgid "Restore"
 msgstr "恢复"
 
-#: src/prefs/stylesPage.js:1017
+#: src/prefs/stylesPage.js:1069
 msgid "Duplicate this set or export it to a file"
 msgstr "复制此样式集或导出到文件"
 
-#: src/prefs/stylesPage.js:1029
+#: src/prefs/stylesPage.js:1081
 msgid "Style set applied"
 msgstr "已应用样式集"
 
-#: src/prefs/stylesPage.js:1048
+#: src/prefs/stylesPage.js:1100
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s 副本"
 
-#: src/prefs/stylesPage.js:1057
+#: src/prefs/stylesPage.js:1109
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "删除“%s”？"
 
-#: src/prefs/stylesPage.js:1058
+#: src/prefs/stylesPage.js:1110
 msgid "Elements that use its styles get their default look."
 msgstr "使用其样式的元素将恢复默认外观。"
 
-#: src/prefs/stylesPage.js:1076
+#: src/prefs/stylesPage.js:1128
 msgid "Style groups"
 msgstr "样式组"
 
-#: src/prefs/stylesPage.js:1077
+#: src/prefs/stylesPage.js:1129
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr "每个组为桌面上的一类元素在其各个状态下设置样式"
 
-#: src/prefs/stylesPage.js:1087
+#: src/prefs/stylesPage.js:1139
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "已设置 %d 个状态的样式"
 
-#: src/prefs/stylesPage.js:1116 src/prefs/stylesPage.js:1178
+#: src/prefs/stylesPage.js:1168 src/prefs/stylesPage.js:1230
 msgid "In use"
 msgstr "使用中"
 
-#: src/prefs/stylesPage.js:1124
+#: src/prefs/stylesPage.js:1176
 msgid "Styles"
 msgstr "样式"
 
-#: src/prefs/stylesPage.js:1125
+#: src/prefs/stylesPage.js:1177
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
 msgstr "样式集是一套完整的外观：桌面各部分的样式和所有设置。"
 
-#: src/prefs/stylesPage.js:1128
+#: src/prefs/stylesPage.js:1180
 msgid "Import"
 msgstr "导入"
 
-#: src/prefs/stylesPage.js:1129
+#: src/prefs/stylesPage.js:1181
 msgid "Import Style Set"
 msgstr "导入样式集"
 
-#: src/prefs/stylesPage.js:1138
+#: src/prefs/stylesPage.js:1190
 msgid "This file is not a style set"
 msgstr "此文件不是样式集"
 
-#: src/prefs/stylesPage.js:1142
+#: src/prefs/stylesPage.js:1194
 msgid "Style set imported"
 msgstr "样式集已导入"
 
-#: src/prefs/stylesPage.js:1145
+#: src/prefs/stylesPage.js:1197
 msgid "New Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesPage.js:1146
+#: src/prefs/stylesPage.js:1198
 msgid "New Style Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesPage.js:1162
+#: src/prefs/stylesPage.js:1214
 msgid "Built-in, changed"
 msgstr "内置，已更改"
 
-#: src/prefs/stylesPage.js:1162
+#: src/prefs/stylesPage.js:1214
 msgid "Built-in"
 msgstr "内置"
 
-#: src/prefs/stylesPage.js:1185
+#: src/prefs/stylesPage.js:1237
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7068,7 +7124,7 @@ msgstr "绘制方式与当前任务栏样式的高亮相同"
 msgid "Extra Effect"
 msgstr "额外效果"
 
-#: src/prefs/windowAttentionRows.js:48 src/shared/styleGroups.js:108
+#: src/prefs/windowAttentionRows.js:48
 msgid "Line"
 msgstr "线条"
 
@@ -7173,7 +7229,6 @@ msgid "Clear"
 msgstr "清除"
 
 #: src/shared/builtinStyleSets.js:253 src/shared/builtinStyleSets.js:376
-#: src/shared/styleGroups.js:34 src/shared/styleGroups.js:93
 msgid "Attention"
 msgstr "请求注意"
 
@@ -7257,8 +7312,7 @@ msgstr "托盘图标菜单"
 msgid "Window Preview Box"
 msgstr "窗口预览框"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:156
-#: src/shared/styleGroups.js:157
+#: src/shared/stylePlaces.js:292
 msgid "Tooltips"
 msgstr "工具提示"
 
@@ -7382,99 +7436,6 @@ msgstr "通知徽章"
 msgid "Progress bars"
 msgstr "进度条"
 
-#: src/shared/styleGroups.js:30
-msgid "Running"
-msgstr "运行中"
-
-#: src/shared/styleGroups.js:32
-msgid "Pressed"
-msgstr "按下"
-
-#: src/shared/styleGroups.js:33
-msgid "Active"
-msgstr "活动"
-
-#: src/shared/styleGroups.js:35
-msgid "Window touching"
-msgstr "窗口接触"
-
-#: src/shared/styleGroups.js:75
-msgid "Bar"
-msgstr "栏"
-
-#: src/shared/styleGroups.js:80
-msgid "Taskbar app, folder and Start menu buttons"
-msgstr "任务栏应用、文件夹和开始菜单按钮"
-
-#: src/shared/styleGroups.js:94
-msgid "Indicators"
-msgstr "指示器"
-
-#: src/shared/styleGroups.js:98
-msgid "Badges"
-msgstr "徽章"
-
-#: src/shared/styleGroups.js:99
-msgid "Progress"
-msgstr "进度"
-
-#: src/shared/styleGroups.js:101
-msgid "Taskbar other buttons"
-msgstr "任务栏其他按钮"
-
-#: src/shared/styleGroups.js:107
-msgid "Show desktop button"
-msgstr "显示桌面按钮"
-
-#: src/shared/styleGroups.js:110
-msgid "Folder, overflow and tray popups"
-msgstr "文件夹、溢出和托盘弹出窗口"
-
-#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:129
-#: src/shared/styleGroups.js:146 src/shared/styleGroups.js:160
-msgid "Popups"
-msgstr "弹出窗口"
-
-#: src/shared/styleGroups.js:112 src/shared/styleGroups.js:147
-msgid "Titles"
-msgstr "标题"
-
-#: src/shared/styleGroups.js:124
-msgid "Tray items"
-msgstr "托盘项目"
-
-#: src/shared/styleGroups.js:128
-msgid "Start menu and Spotlight popups"
-msgstr "开始菜单和 Spotlight 弹出窗口"
-
-#: src/shared/styleGroups.js:138
-msgid "Search box"
-msgstr "搜索框"
-
-#: src/shared/styleGroups.js:143
-msgid "Headings"
-msgstr "标题"
-
-#: src/shared/styleGroups.js:145
-msgid "Window popups"
-msgstr "窗口弹出窗口"
-
-#: src/shared/styleGroups.js:148
-msgid "Window cards"
-msgstr "窗口卡片"
-
-#: src/shared/styleGroups.js:155
-msgid "Volume popover"
-msgstr "音量弹出窗口"
-
-#: src/shared/styleGroups.js:159
-msgid "Menu popups"
-msgstr "弹出菜单"
-
-#: src/shared/styleGroups.js:162
-msgid "Separators"
-msgstr "分隔线"
-
 #: src/startMenu/startButtonMenuController.js:262
 msgid "Start Menu Settings"
 msgstr "开始菜单设置"
@@ -7560,7 +7521,7 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:1718
+#: src/taskbar/windowPreviewController.js:1721
 msgid "Close Window"
 msgstr "关闭窗口"
 
@@ -7699,6 +7660,84 @@ msgstr "Alt-Tab 窗口标题"
 #: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Spotlight 结果"
+
+#~ msgid "Every state of this part has these corners"
+#~ msgstr "此部分的每种状态都使用这些圆角"
+
+#~ msgid "Radius"
+#~ msgstr "半径"
+
+#~ msgid "Every state of this part has this padding"
+#~ msgstr "此部分的每种状态都使用此内边距"
+
+#~ msgid "Running"
+#~ msgstr "运行中"
+
+#~ msgid "Pressed"
+#~ msgstr "按下"
+
+#~ msgid "Active"
+#~ msgstr "活动"
+
+#~ msgid "Window touching"
+#~ msgstr "窗口接触"
+
+#~ msgid "Bar"
+#~ msgstr "栏"
+
+#~ msgid "Taskbar app, folder and Start menu buttons"
+#~ msgstr "任务栏应用、文件夹和开始菜单按钮"
+
+#~ msgid "Indicators"
+#~ msgstr "指示器"
+
+#~ msgid "Badges"
+#~ msgstr "徽章"
+
+#~ msgid "Progress"
+#~ msgstr "进度"
+
+#~ msgid "Taskbar other buttons"
+#~ msgstr "任务栏其他按钮"
+
+#~ msgid "Show desktop button"
+#~ msgstr "显示桌面按钮"
+
+#~ msgid "Folder, overflow and tray popups"
+#~ msgstr "文件夹、溢出和托盘弹出窗口"
+
+#~ msgid "Popups"
+#~ msgstr "弹出窗口"
+
+#~ msgid "Titles"
+#~ msgstr "标题"
+
+#~ msgid "Tray items"
+#~ msgstr "托盘项目"
+
+#~ msgid "Start menu and Spotlight popups"
+#~ msgstr "开始菜单和 Spotlight 弹出窗口"
+
+#~ msgid "Search box"
+#~ msgstr "搜索框"
+
+#~ msgid "Headings"
+#~ msgstr "标题"
+
+#~ msgid "Window popups"
+#~ msgstr "窗口弹出窗口"
+
+#~ msgid "Window cards"
+#~ msgstr "窗口卡片"
+
+#~ msgid "Volume popover"
+#~ msgstr "音量弹出窗口"
+
+#~ msgid "Menu popups"
+#~ msgstr "弹出菜单"
+
+#~ msgid "Separators"
+#~ msgstr "分隔线"
 
 #~ msgid ""
 #~ "Gives the desktop the styles and settings of this set. Apply it to see "
@@ -7942,9 +7981,6 @@ msgstr "Spotlight 结果"
 
 #~ msgid "Same as Highlight"
 #~ msgstr "与高亮相同"
-
-#~ msgid "Same as Dock"
-#~ msgstr "与程序坞相同"
 
 #~ msgid "Same as Taskbar"
 #~ msgstr "与任务栏相同"

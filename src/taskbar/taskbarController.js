@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, radiusKeysOf} from '../shared/cornerRadius.js';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -1032,8 +1032,8 @@ export class TaskbarController {
         for (const key of [
             'taskbar-highlight-style',
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
-            APP_BUTTON_RADIUS_KEY,
-            FOLDER_ITEM_RADIUS_KEY,
+            ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
+            ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),
         ]) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._appItems())

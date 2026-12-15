@@ -24,8 +24,8 @@ import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
-import {radiusCss, TRAY_ITEM_RADIUS_KEY} from '../shared/cornerRadius.js';
-import {stylePaddingCss, TRAY_ITEM_PADDING_KEY} from '../shared/stylePadding.js';
+import {placeRadiusCss} from '../shared/cornerRadius.js';
+import {placePaddingCss} from '../shared/stylePadding.js';
 import {connectElementStyles, elementEffects, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
@@ -717,7 +717,7 @@ export class TrayOverflowController {
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
         setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface) +
-            radiusCss(this._settings, TRAY_ITEM_RADIUS_KEY) + stylePaddingCss(this._settings, TRAY_ITEM_PADDING_KEY));
+            placeRadiusCss(this._settings, place) + placePaddingCss(this._settings, place));
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(cell, effects);
         syncContentShadows(indicator, {iconShadow: effects.iconShadow});

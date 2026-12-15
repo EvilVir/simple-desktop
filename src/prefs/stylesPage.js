@@ -50,6 +50,8 @@ import {
     startPreview,
 } from '../shared/styleSetState.js';
 import {createSliderRow} from './sliderRow.js';
+import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js';
+import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, normalizeEffect} from '../shared/styleEffects.js';
 import {
@@ -334,7 +336,7 @@ const draws = (fields, ...names) => names.some(name => fields.has(name));
 // The controls of the style of one state, as groups of a preferences page.
 // Only the fields the places of the state draw with are shown. Returns the
 // groups and a flush of the pending save.
-function addStyleSections(page, {connectSettings, style, original, fields, onChanged}) {
+function addStyleSections(page, {connectSettings, style, original, fields, onChanged, inherited}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -414,9 +416,9 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
     if (draws(fields, 'radius', 'padding')) {
         const shape = addGroup(_('Shape'));
         if (draws(fields, 'radius'))
-            shape.add(radiusRow(style, {connectSettings, queueSave, revert}));
+            shape.add(radiusRow(style, {connectSettings, queueSave, revert, inherited}));
         if (draws(fields, 'padding'))
-            shape.add(paddingRow(style, {connectSettings, queueSave, revert}));
+            shape.add(paddingRow(style, {connectSettings, queueSave, revert, inherited}));
     }
 
     if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow')) {
@@ -481,31 +483,59 @@ function gradientRow(style, {connectSettings, queueSave, revert, edit, sources})
     return gradient;
 }
 
-// The corners of a part, the same in each of its states. Off keeps the
-// corners the part has without a style.
-function radiusRow(style, {connectSettings, queueSave, revert}) {
-    const DEFAULT_RADIUS = 8;
-    const row = new Adw.ExpanderRow({
-        title: _('Corner radius'),
-        subtitle: _('Every state of this part has these corners'),
-        show_enable_switch: true,
-        enable_expansion: style.radius !== null,
-    });
-    let value = style.radius ?? DEFAULT_RADIUS;
-    row.connect('notify::enable-expansion', () => {
-        style.radius = row.enable_expansion ? value : null;
-        queueSave();
-    });
-    revert(row, before => (style.radius === null) !== (before.radius === null), before => {
-        row.enable_expansion = before.radius !== null;
-    });
-    const slider = sliderRow(_('Radius'), value, radius => {
-        value = radius;
-        if (row.enable_expansion)
-            style.radius = radius;
+// The corners each part has without a style: those of its highlight
+// setting, of the stylesheet of the extension, or of the GNOME Shell theme
+// for the popups it draws (a pill shows as the largest radius).
+const UNSTYLED_RADIUS = {
+    'spotlight-corner-radius': 16,
+    'start-menu-app-corner-radius': 7,
+    'start-menu-button-corner-radius': 6,
+    'start-menu-search-corner-radius': 7,
+    'start-menu-heading-corner-radius': 0,
+    'folder-popup-title-corner-radius': 0,
+    'window-title-corner-radius': 0,
+    'window-card-corner-radius': 12,
+    'tray-item-corner-radius': 6,
+    'popup-corner-radius': 20,
+    'app-folder-popup-corner-radius': 14,
+    'tray-overflow-corner-radius': 8,
+    'folder-menu-corner-radius': 20,
+    'start-menu-corner-radius': 12,
+    'window-preview-corner-radius': 20,
+    'tooltip-corner-radius': MAX_CORNER_RADIUS,
+    'grid-alt-tab-popup-corner-radius': 12,
+};
+const DEFAULT_PADDING = 8;
+
+function unstyledRadius(settings, placeId) {
+    const key = partRadiusKey(placeId);
+    return UNSTYLED_RADIUS[key] ?? settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
+}
+
+// The corners of a state. Until the state has corners of its own it draws
+// those it inherits, which the slider shows: the corners of the normal
+// state, or for the normal state the corners the part has without a style.
+function radiusRow(style, {connectSettings, queueSave, revert, inherited}) {
+    let syncing = false;
+    const row = sliderRow(_('Corner radius'), style.radius ?? inherited.radius, radius => {
+        if (syncing)
+            return;
+        style.radius = radius;
+        syncSubtitle();
         queueSave();
     }, connectSettings, {lower: 0, upper: MAX_CORNER_RADIUS, unit: 'px'});
-    row.add_row(revertSlider(revert, slider, () => value, before => before.radius ?? value));
+    const syncSubtitle = () => {
+        row.subtitle = style.radius === null ? inherited.radiusLabel : '';
+    };
+    revert(row, before => style.radius !== before.radius, before => {
+        style.radius = before.radius;
+        syncing = true;
+        row.set_value(before.radius ?? inherited.radius);
+        syncing = false;
+        syncSubtitle();
+        queueSave();
+    });
+    syncSubtitle();
     return row;
 }
 
@@ -558,38 +588,33 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
 // The padding of a part, the same in each of its states. Off keeps the
 // padding the part has without a style. While the sides are linked one
 // slider sets all four.
-function paddingRow(style, {connectSettings, queueSave, revert}) {
-    const DEFAULT_PADDING = 8;
+// The padding of a state, inherited like its corners until it has its own.
+function paddingRow(style, {connectSettings, queueSave, revert, inherited}) {
     const SIDES = [
         ['top', pgettext('padding side', 'Top')],
         ['right', pgettext('padding side', 'Right')],
         ['bottom', pgettext('padding side', 'Bottom')],
         ['left', pgettext('padding side', 'Left')],
     ];
-    const row = new Adw.ExpanderRow({
-        title: _('Padding'),
-        subtitle: _('Every state of this part has this padding'),
-        show_enable_switch: true,
-        enable_expansion: style.padding !== null,
-    });
-    const value = {...style.padding ?? {top: DEFAULT_PADDING, right: DEFAULT_PADDING,
-        bottom: DEFAULT_PADDING, left: DEFAULT_PADDING}};
+    const row = new Adw.ExpanderRow({title: _('Padding')});
+    const shown = () => style.padding ?? inherited.padding;
+    const value = {...shown()};
     const same = sides => sides.every(side => sides[0] === side);
+    let syncing = false;
+    const syncSubtitle = () => {
+        row.subtitle = style.padding === null ? inherited.paddingLabel : '';
+    };
     const write = () => {
-        style.padding = row.enable_expansion ? {...value} : null;
+        style.padding = {...value};
+        syncSubtitle();
         queueSave();
     };
-    row.connect('notify::enable-expansion', write);
-    revert(row, before => (style.padding === null) !== (before.padding === null), before => {
-        row.enable_expansion = before.padding !== null;
-    });
 
     const linked = new Adw.SwitchRow({
         title: _('Same on every side'),
         active: same(Object.values(value)),
     });
     row.add_row(linked);
-    let syncing = false;
     const all = sliderRow(_('Padding'), value.top, padding => {
         if (syncing)
             return;
@@ -597,7 +622,7 @@ function paddingRow(style, {connectSettings, queueSave, revert}) {
             value[side] = padding;
         write();
     }, connectSettings, {lower: 0, upper: MAX_PADDING, unit: 'px'});
-    row.add_row(revertSlider(revert, all, () => value.top, before => before.padding?.top ?? value.top));
+    row.add_row(all);
     const sides = SIDES.map(([side, title]) => {
         const slider = sliderRow(title, value[side], padding => {
             if (syncing)
@@ -605,10 +630,10 @@ function paddingRow(style, {connectSettings, queueSave, revert}) {
             value[side] = padding;
             write();
         }, connectSettings, {lower: 0, upper: MAX_PADDING, unit: 'px'});
-        row.add_row(revertSlider(revert, slider, () => value[side], before => before.padding?.[side] ?? value[side]));
+        row.add_row(slider);
         return [side, slider];
     });
-    const syncLinked = () => {
+    const syncSliders = () => {
         all.visible = linked.active;
         for (const [, slider] of sides)
             slider.visible = !linked.active;
@@ -624,9 +649,17 @@ function paddingRow(style, {connectSettings, queueSave, revert}) {
                 value[side] = value.top;
             write();
         }
-        syncLinked();
+        syncSliders();
     });
-    syncLinked();
+    revert(row, before => JSON.stringify(style.padding) !== JSON.stringify(before.padding), before => {
+        style.padding = before.padding ? {...before.padding} : null;
+        Object.assign(value, shown());
+        syncSliders();
+        syncSubtitle();
+        queueSave();
+    });
+    syncSliders();
+    syncSubtitle();
     return row;
 }
 
@@ -810,6 +843,24 @@ class GroupPage {
         this._switchers.visible = this._group.parts.length > 1 || states.length > 1;
     }
 
+    // The shape a state draws until it has its own: that of the normal state,
+    // or for the normal state the shape the part has without a style.
+    _inherited(id) {
+        const normalId = groupStyleId(this._group.id, this._part.id, 'normal');
+        const stored = id === normalId ? null
+            : librarySet(readLibrary(this._settings), this._setRef)?.styles[normalId];
+        const normal = stored ? normalizeStyle(stored) : null;
+        const label = id === normalId ? _('As without a style') : _('Same as Normal');
+        const place = GROUP_STYLES.find(entry => entry.id === id)?.places[0];
+        return {
+            radius: normal?.radius ?? unstyledRadius(this._settings, place),
+            padding: normal?.padding ?? {top: DEFAULT_PADDING, right: DEFAULT_PADDING,
+                bottom: DEFAULT_PADDING, left: DEFAULT_PADDING},
+            radiusLabel: label,
+            paddingLabel: label,
+        };
+    }
+
     _showStyle({flush = true} = {}) {
         if (flush)
             this._editor?.flush();
@@ -820,6 +871,7 @@ class GroupPage {
         const style = normalizeStyle(stored ?? newStyle(''));
         const original = originalStyle(this._setRef, id) ?? newStyle('');
         this._editor = addStyleSections(this._page, {
+            inherited: this._inherited(id),
             connectSettings: this._connectSettings,
             style,
             original,

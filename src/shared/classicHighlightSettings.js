@@ -20,7 +20,7 @@ import {
     highlightStateKey,
     highlightStateKeys,
 } from './highlightStyleScopes.js';
-import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY} from './cornerRadius.js';
+import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, radiusKeysOf} from './cornerRadius.js';
 import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
 import {highlightFadeCss} from './highlightFadeDuration.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
@@ -655,8 +655,8 @@ export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'taskbar-highlight-style',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
-    APP_BUTTON_RADIUS_KEY,
-    FOLDER_ITEM_RADIUS_KEY,
+    ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
+    ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     'highlight-color-source',
     'highlight-gradient-color-source',

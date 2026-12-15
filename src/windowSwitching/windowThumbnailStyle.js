@@ -28,6 +28,12 @@ export function thumbnailPlace(places, window, {pressed, highlighted}) {
         (window.demands_attention || window.urgent ? places.attention : places.rest);
 }
 
+// The place whose corners and padding a window card shows: a highlighted
+// card is drawn by the highlight place of its popup.
+export function thumbnailShapePlace(places, window, state, highlightPlace) {
+    return thumbnailPlace(places, window, state) ?? highlightPlace;
+}
+
 // The shadows of the state a window card shows.
 export function thumbnailEffects(settings, places, window, state) {
     const place = thumbnailPlace(places, window, state);

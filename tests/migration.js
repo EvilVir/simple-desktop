@@ -6,7 +6,7 @@ import {createRoutedSettings} from '../src/shared/routedSettings.js';
 import {captureSettings, isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
 import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
-import {CORNER_RADIUS_KEYS} from '../src/shared/cornerRadius.js';
+import {CORNER_RADIUS_KEYS, placeRadius} from '../src/shared/cornerRadius.js';
 import {PADDING_KEYS} from '../src/shared/stylePadding.js';
 import {stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
@@ -219,12 +219,27 @@ if (!kept)
     throw new Error('The macOS Dock theme must keep its indicator colors');
 
 // A part's corner radius is a key of its normal state, -1 while unset, and
-// only the normal state of the part offers it.
+// every other state has a key of its own that falls back to it.
 if (Object.keys(CORNER_RADIUS_KEYS).some(id => !stylePlace(id)))
     throw new Error('Every corner radius key needs a place');
-if (!groupStyleFields('appButtons-buttons-normal').has('radius') ||
-    groupStyleFields('appButtons-buttons-hover').has('radius'))
-    throw new Error('Only the normal state of a part offers its corner radius');
+if (!['normal', 'hover', 'pressed'].every(state => groupStyleFields(`appButtons-buttons-${state}`).has('radius')) ||
+    !groupStyleFields('startMenu-apps-hover').has('padding'))
+    throw new Error('Every state of a part offers its corners and padding');
+main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
+    name: 'Round',
+    styles: {'appButtons-buttons-normal': {radius: 3}, 'appButtons-buttons-hover': {radius: 11}},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    iconRestIdle: 'user:round/appButtons-buttons-normal',
+    iconRestRunning: 'user:round/appButtons-buttons-normal',
+    iconHoverIdle: 'user:round/appButtons-buttons-hover',
+    iconHoverRunning: 'user:round/appButtons-buttons-hover',
+}));
+const stated = createRoutedSettings(main, legacy);
+const stateRadii = ['iconRestRunning', 'iconHoverRunning', 'iconPressedIdle'].map(id => placeRadius(stated, id, 99));
+stated.destroy();
+if (JSON.stringify(stateRadii) !== '[3,11,3]')
+    throw new Error(`State corners gave ${stateRadii}`);
 main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
     name: 'Round',
     styles: {'appButtons-buttons-normal': {radius: 3}, 'otherButtons-buttons-normal': {radius: 99}},

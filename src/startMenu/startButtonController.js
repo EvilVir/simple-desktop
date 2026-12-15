@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {APP_BUTTON_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
+import {APP_BUTTON_RADIUS_KEY, placeRadius, styledRadius} from '../shared/cornerRadius.js';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -812,9 +812,6 @@ export class StartButtonController {
         this._classicHover.visible = enabled;
         if (windowsXpTheme)
             setHighlightLayerOpacity(this._classicHover, 0, false);
-        // The Start button is one of the application buttons.
-        const radius = styledRadius(this._settings, APP_BUTTON_RADIUS_KEY,
-            this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius)) * this._highlightRenderScale;
         const pressed = this.actor.pressed || this.actor.checked;
         const open = this.actor.checked && !this.actor.pressed;
         const opacityKey = pressed
@@ -828,6 +825,11 @@ export class StartButtonController {
             this.actor.has_style_pseudo_class('focus');
         const elementFade = this._hasElementStyles && panelButtonsFollowAppHighlight(this._settings);
         const place = this._elementPlace(hovered, elementFade);
+        // The Start button is one of the application buttons.
+        const classicRadius = this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
+        const radius = (place
+            ? placeRadius(this._settings, place, classicRadius)
+            : styledRadius(this._settings, APP_BUTTON_RADIUS_KEY, classicRadius)) * this._highlightRenderScale;
         const surface = elementFade && place && !place.startsWith('highlight')
             ? elementSurface(this._settings, place) : null;
         const fade = elementFade || highlightFades(highlightSettings, theme);
