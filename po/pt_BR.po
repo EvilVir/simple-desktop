@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:56+0100\n"
+"POT-Creation-Date: 2026-12-15 15:07+0100\n"
 "PO-Revision-Date: 2026-08-22 12:38-0300\n"
 "Last-Translator: Eduardo Soares <edurbs@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: prefs.js:93 src/prefs/applicationIconsGroup.js:218
 #: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:121
 #: src/prefs/clockMenuLayoutGroup.js:61 src/prefs/clockMenuLayoutGroup.js:62
-#: src/prefs/stylesPage.js:493
+#: src/prefs/stylesPage.js:557
 msgid "Left"
 msgstr "Esquerda"
 
@@ -31,13 +31,13 @@ msgstr "Centro"
 #: prefs.js:95 src/prefs/applicationIconsGroup.js:219
 #: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:123
 #: src/prefs/clockMenuLayoutGroup.js:61 src/prefs/clockMenuLayoutGroup.js:62
-#: src/prefs/stylesPage.js:493
+#: src/prefs/stylesPage.js:557
 msgid "Right"
 msgstr "Direita"
 
 #: prefs.js:110 src/prefs/dockItemsPage.js:61
 #: src/integration/systemMenuControls/shortcuts.js:325
-#: src/shared/stylePlaces.js:287
+#: src/shared/stylePlaces.js:290
 msgid "Start Menu"
 msgstr "Menu Iniciar"
 
@@ -302,8 +302,8 @@ msgstr "Valores negativos deslocam a prévia para baixo dos ícones"
 
 #: src/prefs/applicationActionRows.js:163 src/prefs/panelItemOptionRows.js:284
 #: src/prefs/applicationFoldersDialog.js:460
-#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:495
-#: src/prefs/stylesPage.js:518
+#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:559
+#: src/prefs/stylesPage.js:582
 msgid "Padding"
 msgstr "Espaçamento interno"
 
@@ -463,7 +463,7 @@ msgstr "Normal"
 msgid "Lighter"
 msgstr "Mais leve"
 
-#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:74
+#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:75
 msgid "Bold"
 msgstr "Negrito"
 
@@ -826,12 +826,12 @@ msgid "Position"
 msgstr "Posição"
 
 #: src/prefs/applicationIconsGroup.js:216 src/prefs/panelShapeRows.js:306
-#: src/prefs/panelPositionChoices.js:13 src/prefs/stylesPage.js:493
+#: src/prefs/panelPositionChoices.js:13 src/prefs/stylesPage.js:557
 msgid "Top"
 msgstr "Topo"
 
 #: src/prefs/applicationIconsGroup.js:217 src/prefs/panelShapeRows.js:306
-#: src/prefs/panelPositionChoices.js:15 src/prefs/stylesPage.js:493
+#: src/prefs/panelPositionChoices.js:15 src/prefs/stylesPage.js:557
 msgid "Bottom"
 msgstr "Base"
 
@@ -840,6 +840,7 @@ msgid "Choose which edge of the application icon to use"
 msgstr "Escolha qual borda do ícone de aplicativo usar"
 
 #: src/prefs/applicationIconsGroup.js:226 src/prefs/panelShapeRows.js:347
+#: src/prefs/stylesPage.js:546
 msgid "Size"
 msgstr "Tamanho"
 
@@ -1163,7 +1164,7 @@ msgstr "Automático"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/panelItemOptionRows.js:49
 #: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:85
-#: src/prefs/stylesPage.js:62
+#: src/prefs/stylesPage.js:63
 msgid "Custom"
 msgstr "Personalizado"
 
@@ -1270,7 +1271,7 @@ msgstr "Reduzir e desvanecer"
 msgid "Squeeze"
 msgstr "Comprimir"
 
-#: src/prefs/applicationInteractionGroup.js:88
+#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:403
 #: src/prefs/windowAttentionRows.js:47
 msgid "Glow"
 msgstr "Brilho"
@@ -1632,7 +1633,7 @@ msgstr "Borda da tela onde a barra de tarefas fica"
 msgid "Screen edge the panel sits on"
 msgstr "Borda da tela onde o painel fica"
 
-#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:395
+#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:409
 msgid "Shape"
 msgstr "Forma"
 
@@ -2141,7 +2142,8 @@ msgstr ""
 "dos aplicativos"
 
 #: src/prefs/panelAppearancePage.js:160
-#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:362
+#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:363
+#: src/prefs/stylesPage.js:545
 msgid "Transparency"
 msgstr "Transparência"
 
@@ -2159,8 +2161,8 @@ msgstr ""
 "Usar a aparência “Janela encostada” do estilo enquanto uma janela toca o "
 "painel"
 
-#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:61
-#: src/prefs/stylesPage.js:592 src/prefs/stylesPage.js:632
+#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:62
+#: src/prefs/stylesPage.js:656 src/prefs/stylesPage.js:696
 msgid "Theme"
 msgstr "Tema"
 
@@ -2173,7 +2175,7 @@ msgid "System"
 msgstr "Sistema"
 
 #: src/prefs/panelPreferenceRows.js:34 src/prefs/startMenuAppearanceGroup.js:26
-#: src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:71
 msgid "Light"
 msgstr "Claro"
 
@@ -2307,7 +2309,7 @@ msgid "Icon and name of the application in focus"
 msgstr "Ícone e nome do aplicativo em foco"
 
 #: src/prefs/panelItemsPage.js:169 src/prefs/taskbarBehaviorGroup.js:192
-#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:286
+#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:289
 msgid "Folder Menu"
 msgstr "Menu de pastas"
 
@@ -2386,7 +2388,7 @@ msgid "Taskbar applications"
 msgstr "Aplicativos da barra de tarefas"
 
 #: src/prefs/panelItemsPage.js:347 src/prefs/taskbarBehaviorGroup.js:204
-#: src/shared/stylePlaces.js:284
+#: src/shared/stylePlaces.js:287
 msgid "System Menu"
 msgstr "Menu do sistema"
 
@@ -2399,7 +2401,7 @@ msgid "Clock"
 msgstr "Relógio"
 
 #: src/prefs/panelItemsPage.js:362 src/prefs/taskbarBehaviorGroup.js:212
-#: src/shared/stylePlaces.js:366
+#: src/shared/stylePlaces.js:369
 msgid "Show Desktop Button"
 msgstr "Botão Mostrar área de trabalho"
 
@@ -2592,7 +2594,7 @@ msgstr ""
 "usa a fonte do tema."
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:759
+#: src/prefs/stylesPage.js:823
 msgid "Reset to Defaults"
 msgstr "Restaurar padrões"
 
@@ -2782,7 +2784,7 @@ msgstr "Modos"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:350 src/shared/styleGroups.js:74
+#: src/shared/stylePlaces.js:353 src/shared/styleGroups.js:74
 msgid "Taskbar"
 msgstr "Barra de tarefas"
 
@@ -2793,7 +2795,7 @@ msgstr "Mostrar aplicativos na barra de tarefas"
 #: src/prefs/panelModeGroup.js:105 src/prefs/startMenuPage.js:84
 #: src/prefs/panelSubpages.js:22
 #: src/integration/systemMenuControls/simpleTaskbar.js:23
-#: src/shared/stylePlaces.js:353
+#: src/shared/stylePlaces.js:356
 msgid "Dock"
 msgstr "Dock"
 
@@ -2948,7 +2950,7 @@ msgstr ""
 "sua ordem, serão mantidos."
 
 #: src/prefs/preferencesDialogs.js:34 src/prefs/preferencesDialogs.js:242
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:167
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:168
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "Cancelar"
@@ -3351,8 +3353,8 @@ msgid "Choose what the Start Menu shows when it opens"
 msgstr "Escolha o que o menu Iniciar mostra ao abrir"
 
 #: src/prefs/startMenuPage.js:221 src/prefs/startMenuPreview.js:38
-#: src/startMenu/startMenuController.js:946
-#: src/startMenu/startMenuController.js:1055
+#: src/startMenu/startMenuController.js:956
+#: src/startMenu/startMenuController.js:1065
 msgid "Pinned"
 msgstr "Fixados"
 
@@ -3615,8 +3617,8 @@ msgid "Open General"
 msgstr "Abrir Geral"
 
 #: src/prefs/startMenuPreview.js:40 src/prefs/startMenuPreview.js:72
-#: src/startMenu/startMenuController.js:951
-#: src/startMenu/startMenuController.js:1150
+#: src/startMenu/startMenuController.js:961
+#: src/startMenu/startMenuController.js:1160
 msgid "All apps"
 msgstr "Todos os aplicativos"
 
@@ -4048,7 +4050,7 @@ msgstr "Requer a forma Ajustar ao conteúdo ou Flutuante"
 msgid "Preview of the window switcher"
 msgstr "Pré-visualização do alternador de janelas"
 
-#: src/prefs/windowSwitchingGroup.js:126 src/shared/stylePlaces.js:290
+#: src/prefs/windowSwitchingGroup.js:126 src/shared/stylePlaces.js:293
 msgid "Alt-Tab Switcher"
 msgstr "Alternador Alt-Tab"
 
@@ -4367,37 +4369,37 @@ msgstr "Comportamento do Dock e do painel"
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Ações de rolagem, menus, notificações e vários monitores"
 
-#: src/startMenu/startMenuController.js:167
+#: src/startMenu/startMenuController.js:169
 #: src/taskbar/taskbarController.js:219
 msgid "Folder"
 msgstr "Pasta"
 
-#: src/startMenu/startMenuController.js:184
+#: src/startMenu/startMenuController.js:186
 msgid "Remove folder"
 msgstr "Remover pasta"
 
-#: src/startMenu/startMenuController.js:185
+#: src/startMenu/startMenuController.js:187
 msgid "Open All"
 msgstr "Abrir todos"
 
-#: src/startMenu/startMenuController.js:542
+#: src/startMenu/startMenuController.js:544
 msgid "Search"
 msgstr "Pesquisar"
 
-#: src/startMenu/startMenuController.js:965
+#: src/startMenu/startMenuController.js:975
 msgid "Back"
 msgstr "Voltar"
 
-#: src/startMenu/startMenuController.js:1128
+#: src/startMenu/startMenuController.js:1138
 #: src/panel/folderMenuController.js:287
 msgid "This folder is empty"
 msgstr "Esta pasta está vazia"
 
-#: src/startMenu/startMenuController.js:1193
+#: src/startMenu/startMenuController.js:1203
 msgid "Search results"
 msgstr "Resultados da pesquisa"
 
-#: src/startMenu/startMenuController.js:1219
+#: src/startMenu/startMenuController.js:1229
 msgid "No results found"
 msgstr "Nenhum resultado encontrado"
 
@@ -4789,7 +4791,7 @@ msgid "Slight"
 msgstr "Leve"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:72
+#: src/prefs/stylesPage.js:73
 msgid "Medium"
 msgstr "Médio"
 
@@ -5522,7 +5524,7 @@ msgstr "Limpar todas as notificações"
 
 #: src/integration/systemMenuControls/shortcuts.js:294
 #: src/overflow/applicationOverflowItemController.js:129
-#: src/panel/showDesktopButtonController.js:211
+#: src/panel/showDesktopButtonController.js:212
 msgid "Show desktop"
 msgstr "Mostrar a área de trabalho"
 
@@ -5795,23 +5797,23 @@ msgstr "Abrir"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1570
-#: src/windowSwitching/gridAltTabPopup.js:275
-#: src/windowSwitching/gridAltTabPopup.js:361
+#: src/taskbar/windowPreviewController.js:1573
+#: src/windowSwitching/gridAltTabPopup.js:278
+#: src/windowSwitching/gridAltTabPopup.js:364
 msgid "Untitled Window"
 msgstr "Janela sem título"
 
-#: src/taskbar/taskbarAppearanceController.js:925
+#: src/taskbar/taskbarAppearanceController.js:948
 #: src/taskbar/taskbarController.js:1756 src/taskbar/taskbarController.js:1758
-#: src/shared/elementStylePlaces.js:48
+#: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "em execução"
 
-#: src/startMenu/startButtonController.js:955
+#: src/startMenu/startButtonController.js:963
 msgid "Start"
 msgstr "Iniciar"
 
-#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:129
+#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:129
 msgid "Applications"
 msgstr "Aplicativos"
 
@@ -5893,8 +5895,8 @@ msgstr "Configurações da barra de tarefas"
 msgid "Application overflow"
 msgstr "Excedente de aplicativos"
 
-#: src/overflow/trayOverflowController.js:319
-#: src/overflow/trayOverflowController.js:443
+#: src/overflow/trayOverflowController.js:321
+#: src/overflow/trayOverflowController.js:445
 msgid "Tray icons"
 msgstr "Ícones da área de notificação"
 
@@ -6113,7 +6115,7 @@ msgid "Used by Window Action when no app in the folder has a window."
 msgstr ""
 "Usado por Ação de janela quando nenhum aplicativo da pasta tem uma janela."
 
-#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:367
+#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:370
 msgid "Folder Icon"
 msgstr "Ícone da pasta"
 
@@ -6401,19 +6403,19 @@ msgid "Black"
 msgstr "Ultranegrito"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:416
+#: src/prefs/stylesPage.js:430
 msgid "Font"
 msgstr "Fonte"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:617
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:681
 msgid "Font Size"
 msgstr "Tamanho da fonte"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:633
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:697
 msgid "Font Weight"
 msgstr "Peso da fonte"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:641
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:705
 msgid "Italic"
 msgstr "Itálico"
 
@@ -6623,184 +6625,216 @@ msgstr "Requer o Spotlight"
 msgid "Unnamed Set"
 msgstr "Conjunto sem nome"
 
-#: src/prefs/stylesPage.js:63
+#: src/prefs/stylesPage.js:64
 msgid "Icon Dominant"
 msgstr "Cor dominante do ícone"
 
-#: src/prefs/stylesPage.js:64
+#: src/prefs/stylesPage.js:65
 msgid "Accent"
 msgstr "Destaque"
 
-#: src/prefs/stylesPage.js:68
+#: src/prefs/stylesPage.js:69
 msgid "Thin"
 msgstr "Fina"
 
-#: src/prefs/stylesPage.js:69
+#: src/prefs/stylesPage.js:70
 msgid "Extra Light"
 msgstr "Extraleve"
 
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:72
 msgid "Regular"
 msgstr "Normal"
 
-#: src/prefs/stylesPage.js:73
+#: src/prefs/stylesPage.js:74
 msgid "Semi Bold"
 msgstr "Seminegrito"
 
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:76
 msgid "Extra Bold"
 msgstr "Extranegrito"
 
-#: src/prefs/stylesPage.js:76
+#: src/prefs/stylesPage.js:77
 msgid "Black"
 msgstr "Preto"
 
-#: src/prefs/stylesPage.js:129
+#: src/prefs/stylesPage.js:130
 msgid "Style set exported"
 msgstr "Conjunto de estilos exportado"
 
-#: src/prefs/stylesPage.js:132
+#: src/prefs/stylesPage.js:133
 msgid "The style set could not be saved"
 msgstr "Não foi possível salvar o conjunto de estilos"
 
-#: src/prefs/stylesPage.js:139
+#: src/prefs/stylesPage.js:140
 msgid "Style Sets"
 msgstr "Conjuntos de estilos"
 
-#: src/prefs/stylesPage.js:159
+#: src/prefs/stylesPage.js:160
 msgid "The style set could not be read"
 msgstr "Não foi possível ler o conjunto de estilos"
 
-#: src/prefs/stylesPage.js:271
+#: src/prefs/stylesPage.js:272
 msgid "Restore Default"
 msgstr "Restaurar padrão"
 
-#: src/prefs/stylesPage.js:354
+#: src/prefs/stylesPage.js:355
 msgid "Background"
 msgstr "Plano de fundo"
 
-#: src/prefs/stylesPage.js:356 src/prefs/stylesPage.js:357
+#: src/prefs/stylesPage.js:357 src/prefs/stylesPage.js:358
 msgid "Background Color"
 msgstr "Cor de fundo"
 
-#: src/prefs/stylesPage.js:374 src/prefs/windowAttentionRows.js:49
+#: src/prefs/stylesPage.js:375 src/prefs/windowAttentionRows.js:49
 msgid "Border"
 msgstr "Borda"
 
-#: src/prefs/stylesPage.js:375 src/prefs/stylesPage.js:376
+#: src/prefs/stylesPage.js:376 src/prefs/stylesPage.js:377
 msgid "Border Color"
 msgstr "Cor da borda"
 
-#: src/prefs/stylesPage.js:380
+#: src/prefs/stylesPage.js:381
 msgid "Border Width"
 msgstr "Largura da borda"
 
-#: src/prefs/stylesPage.js:387
+#: src/prefs/stylesPage.js:388
 msgid "Border Transparency"
 msgstr "Transparência da borda"
 
+#: src/prefs/stylesPage.js:396
+msgid "Shadows"
+msgstr "Sombras"
+
+#: src/prefs/stylesPage.js:399
+msgid "Shadow"
+msgstr "Sombra"
+
+#: src/prefs/stylesPage.js:400
+msgid "Drawn outside the background of each state"
+msgstr "Desenhada fora do fundo em cada estado"
+
 #: src/prefs/stylesPage.js:403
+msgid "Drawn inside the edge of each state"
+msgstr "Desenhado dentro da borda em cada estado"
+
+#: src/prefs/stylesPage.js:405
+msgid "Icon shadow"
+msgstr "Sombra do ícone"
+
+#: src/prefs/stylesPage.js:417
 msgid "Text"
 msgstr "Texto"
 
-#: src/prefs/stylesPage.js:405
+#: src/prefs/stylesPage.js:419
 msgid "Text Color"
 msgstr "Cor do texto"
 
-#: src/prefs/stylesPage.js:409
+#: src/prefs/stylesPage.js:423
 msgid "Text Transparency"
 msgstr "Transparência do texto"
 
-#: src/prefs/stylesPage.js:417
+#: src/prefs/stylesPage.js:431
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "As partes deixadas em Tema mantêm a fonte do tema"
 
-#: src/prefs/stylesPage.js:428
+#: src/prefs/stylesPage.js:437
+msgid "Text shadow"
+msgstr "Sombra do texto"
+
+#: src/prefs/stylesPage.js:446
 msgid "Gradient"
 msgstr "Gradiente"
 
-#: src/prefs/stylesPage.js:440 src/prefs/stylesPage.js:441
+#: src/prefs/stylesPage.js:458 src/prefs/stylesPage.js:459
 msgid "Second Color"
 msgstr "Segunda cor"
 
-#: src/prefs/stylesPage.js:445
+#: src/prefs/stylesPage.js:463
 msgid "Angle"
 msgstr "Ângulo"
 
-#: src/prefs/stylesPage.js:450
+#: src/prefs/stylesPage.js:468
 msgid "Mid point"
 msgstr "Ponto médio"
 
-#: src/prefs/stylesPage.js:454
+#: src/prefs/stylesPage.js:472
 msgid "Where the two colors meet"
 msgstr "Onde as duas cores se encontram"
 
-#: src/prefs/stylesPage.js:465
+#: src/prefs/stylesPage.js:483
 msgid "Corner radius"
 msgstr "Raio dos cantos"
 
-#: src/prefs/stylesPage.js:466
+#: src/prefs/stylesPage.js:484
 msgid "Every state of this part has these corners"
 msgstr "Todos os estados desta parte têm estes cantos"
 
-#: src/prefs/stylesPage.js:478
+#: src/prefs/stylesPage.js:496
 msgid "Radius"
 msgstr "Raio"
 
-#: src/prefs/stylesPage.js:496
+#: src/prefs/stylesPage.js:525
+msgid "Color"
+msgstr "Cor"
+
+#: src/prefs/stylesPage.js:548
+msgid "Offset"
+msgstr "Deslocamento"
+
+#: src/prefs/stylesPage.js:560
 msgid "Every state of this part has this padding"
 msgstr "Todos os estados desta parte têm este espaçamento interno"
 
-#: src/prefs/stylesPage.js:513
+#: src/prefs/stylesPage.js:577
 msgid "Same on every side"
 msgstr "Igual em todos os lados"
 
-#: src/prefs/stylesPage.js:560
+#: src/prefs/stylesPage.js:624
 msgid "Blur"
 msgstr "Desfoque"
 
-#: src/prefs/stylesPage.js:561
+#: src/prefs/stylesPage.js:625
 msgid "Blurs what is behind a transparent background"
 msgstr "Desfoca o que está atrás de um fundo transparente"
 
-#: src/prefs/stylesPage.js:572
+#: src/prefs/stylesPage.js:636
 msgid "Blur Radius"
 msgstr "Raio do desfoque"
 
-#: src/prefs/stylesPage.js:579
+#: src/prefs/stylesPage.js:643
 msgid "Static"
 msgstr "Estático"
 
-#: src/prefs/stylesPage.js:579
+#: src/prefs/stylesPage.js:643
 msgid "Dynamic"
 msgstr "Dinâmico"
 
-#: src/prefs/stylesPage.js:580
+#: src/prefs/stylesPage.js:644
 msgid "Blur Mode"
 msgstr "Modo de desfoque"
 
-#: src/prefs/stylesPage.js:583
+#: src/prefs/stylesPage.js:647
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "Estático desfoca o papel de parede; dinâmico desfoca tudo o que está atrás"
 
-#: src/prefs/stylesPage.js:591 src/prefs/stylesPage.js:595
+#: src/prefs/stylesPage.js:655 src/prefs/stylesPage.js:659
 msgid "Font Family"
 msgstr "Família da fonte"
 
-#: src/prefs/stylesPage.js:618
+#: src/prefs/stylesPage.js:682
 msgid "0 keeps the size of the theme"
 msgstr "0 mantém o tamanho do tema"
 
-#: src/prefs/stylesPage.js:759
+#: src/prefs/stylesPage.js:823
 msgid "Restore original"
 msgstr "Restaurar original"
 
-#: src/prefs/stylesPage.js:872
+#: src/prefs/stylesPage.js:936
 msgid "In use: changes below show on the desktop at once"
 msgstr "Em uso: as alterações abaixo aparecem na hora na área de trabalho"
 
-#: src/prefs/stylesPage.js:873
+#: src/prefs/stylesPage.js:937
 msgid ""
 "Gives the desktop the styles and settings of this set. Apply it to see "
 "changes below on the desktop."
@@ -6808,57 +6842,57 @@ msgstr ""
 "Dá à área de trabalho os estilos e configurações deste conjunto. Aplique-o "
 "para ver as alterações abaixo na área de trabalho."
 
-#: src/prefs/stylesPage.js:878
+#: src/prefs/stylesPage.js:942
 msgid "Set Name"
 msgstr "Nome do conjunto"
 
-#: src/prefs/stylesPage.js:897
+#: src/prefs/stylesPage.js:961
 msgid "Apply Set"
 msgstr "Aplicar conjunto"
 
-#: src/prefs/stylesPage.js:899 src/prefs/stylesPage.js:952
+#: src/prefs/stylesPage.js:963 src/prefs/stylesPage.js:1016
 msgid "Apply"
 msgstr "Aplicar"
 
-#: src/prefs/stylesPage.js:908
+#: src/prefs/stylesPage.js:972
 msgid "Save Current Look"
 msgstr "Salvar o visual atual"
 
-#: src/prefs/stylesPage.js:909
+#: src/prefs/stylesPage.js:973
 msgid "Stores every setting and the styles the desktop uses now in this set"
 msgstr ""
 "Guarda neste conjunto todas as configurações e os estilos que a área de "
 "trabalho usa agora"
 
-#: src/prefs/stylesPage.js:911 src/prefs/stylesPage.js:967
+#: src/prefs/stylesPage.js:975 src/prefs/stylesPage.js:1031
 msgid "Save"
 msgstr "Salvar"
 
-#: src/prefs/stylesPage.js:918
+#: src/prefs/stylesPage.js:982
 msgid "Manage Set"
 msgstr "Gerenciar conjunto"
 
-#: src/prefs/stylesPage.js:919
+#: src/prefs/stylesPage.js:983
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/prefs/stylesPage.js:920
+#: src/prefs/stylesPage.js:984
 msgid "Export"
 msgstr "Exportar"
 
-#: src/prefs/stylesPage.js:923
+#: src/prefs/stylesPage.js:987
 msgid "Export Style Set"
 msgstr "Exportar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:927
+#: src/prefs/stylesPage.js:991
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "Duplicar este conjunto, exportá-lo para um arquivo ou excluí-lo"
 
-#: src/prefs/stylesPage.js:928 src/prefs/stylesPage.js:1003
+#: src/prefs/stylesPage.js:992 src/prefs/stylesPage.js:1067
 msgid "Delete"
 msgstr "Excluir"
 
-#: src/prefs/stylesPage.js:930
+#: src/prefs/stylesPage.js:994
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -6866,32 +6900,32 @@ msgstr ""
 "Duplicar este conjunto, exportá-lo para um arquivo ou restaurar seus estilos "
 "e configurações originais"
 
-#: src/prefs/stylesPage.js:931
+#: src/prefs/stylesPage.js:995
 msgid "Restore Original"
 msgstr "Restaurar original"
 
-#: src/prefs/stylesPage.js:934
+#: src/prefs/stylesPage.js:998
 msgid "Restore the Original Set?"
 msgstr "Restaurar o conjunto original?"
 
-#: src/prefs/stylesPage.js:935
+#: src/prefs/stylesPage.js:999
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr ""
 "Suas alterações nos estilos e configurações deste conjunto serão perdidas."
 
-#: src/prefs/stylesPage.js:936
+#: src/prefs/stylesPage.js:1000
 msgid "Restore"
 msgstr "Restaurar"
 
-#: src/prefs/stylesPage.js:940
+#: src/prefs/stylesPage.js:1004
 msgid "Duplicate this set or export it to a file"
 msgstr "Duplicar este conjunto ou exportá-lo para um arquivo"
 
-#: src/prefs/stylesPage.js:950
+#: src/prefs/stylesPage.js:1014
 msgid "Apply This Set?"
 msgstr "Aplicar este conjunto?"
 
-#: src/prefs/stylesPage.js:951
+#: src/prefs/stylesPage.js:1015
 msgid ""
 "Every setting is changed to the value of this set, and every element gets "
 "its style of this set. Pinned applications, folders and custom menu items "
@@ -6901,15 +6935,15 @@ msgstr ""
 "seu estilo deste conjunto. Aplicativos fixados, pastas e itens de menu "
 "personalizados são mantidos."
 
-#: src/prefs/stylesPage.js:956
+#: src/prefs/stylesPage.js:1020
 msgid "Style set applied"
 msgstr "Conjunto de estilos aplicado"
 
-#: src/prefs/stylesPage.js:965
+#: src/prefs/stylesPage.js:1029
 msgid "Save the Current Look?"
 msgstr "Salvar o visual atual?"
 
-#: src/prefs/stylesPage.js:966
+#: src/prefs/stylesPage.js:1030
 msgid ""
 "The settings and styles stored in this set are replaced by the ones the "
 "desktop uses now."
@@ -6917,51 +6951,51 @@ msgstr ""
 "As configurações e estilos guardados neste conjunto são substituídos pelos "
 "que a área de trabalho usa agora."
 
-#: src/prefs/stylesPage.js:983
+#: src/prefs/stylesPage.js:1047
 msgid "Current look saved"
 msgstr "Visual atual salvo"
 
-#: src/prefs/stylesPage.js:992
+#: src/prefs/stylesPage.js:1056
 #, javascript-format
 msgid "%s Copy"
 msgstr "Cópia de %s"
 
-#: src/prefs/stylesPage.js:1001
+#: src/prefs/stylesPage.js:1065
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "Excluir “%s”?"
 
-#: src/prefs/stylesPage.js:1002
+#: src/prefs/stylesPage.js:1066
 msgid "Elements that use its styles get their default look."
 msgstr "Os elementos que usam seus estilos voltam à aparência padrão."
 
-#: src/prefs/stylesPage.js:1018
+#: src/prefs/stylesPage.js:1082
 msgid "Style groups"
 msgstr "Grupos de estilos"
 
-#: src/prefs/stylesPage.js:1019
+#: src/prefs/stylesPage.js:1083
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr ""
 "Cada grupo dá estilo a um tipo de elemento da área de trabalho, em cada um "
 "de seus estados"
 
-#: src/prefs/stylesPage.js:1029
+#: src/prefs/stylesPage.js:1093
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "%d estado com estilo"
 msgstr[1] "%d estados com estilo"
 
-#: src/prefs/stylesPage.js:1058 src/prefs/stylesPage.js:1120
+#: src/prefs/stylesPage.js:1122 src/prefs/stylesPage.js:1184
 msgid "In use"
 msgstr "Em uso"
 
-#: src/prefs/stylesPage.js:1066
+#: src/prefs/stylesPage.js:1130
 msgid "Styles"
 msgstr "Estilos"
 
-#: src/prefs/stylesPage.js:1067
+#: src/prefs/stylesPage.js:1131
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -6969,39 +7003,39 @@ msgstr ""
 "Um conjunto de estilos é uma aparência completa: o estilo de cada parte da "
 "área de trabalho e todas as configurações."
 
-#: src/prefs/stylesPage.js:1070
+#: src/prefs/stylesPage.js:1134
 msgid "Import"
 msgstr "Importar"
 
-#: src/prefs/stylesPage.js:1071
+#: src/prefs/stylesPage.js:1135
 msgid "Import Style Set"
 msgstr "Importar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1080
+#: src/prefs/stylesPage.js:1144
 msgid "This file is not a style set"
 msgstr "Este arquivo não é um conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1084
+#: src/prefs/stylesPage.js:1148
 msgid "Style set imported"
 msgstr "Conjunto de estilos importado"
 
-#: src/prefs/stylesPage.js:1087
+#: src/prefs/stylesPage.js:1151
 msgid "New Set"
 msgstr "Novo conjunto"
 
-#: src/prefs/stylesPage.js:1088
+#: src/prefs/stylesPage.js:1152
 msgid "New Style Set"
 msgstr "Novo conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1104
+#: src/prefs/stylesPage.js:1168
 msgid "Built-in, changed"
 msgstr "Integrado, alterado"
 
-#: src/prefs/stylesPage.js:1104
+#: src/prefs/stylesPage.js:1168
 msgid "Built-in"
 msgstr "Integrado"
 
-#: src/prefs/stylesPage.js:1127
+#: src/prefs/stylesPage.js:1191
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7413,7 +7447,7 @@ msgstr "Quanto o ícone se move no ponto alto da animação"
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "Quanto o ícone cresce no ponto alto, 100% mantém o tamanho"
 
-#: src/prefs/windowAttentionRows.js:148 src/shared/stylePlaces.js:365
+#: src/prefs/windowAttentionRows.js:148 src/shared/stylePlaces.js:368
 msgid "Window Attention"
 msgstr "Atenção de janelas"
 
@@ -7459,201 +7493,201 @@ msgstr "Vidro meia-noite"
 msgid "Midday Glass"
 msgstr "Vidro meio-dia"
 
-#: src/shared/stylePlaces.js:262
+#: src/shared/stylePlaces.js:265
 msgid "Folder Popup Icon Highlight"
 msgstr "Realce de ícones no pop-up da pasta"
 
-#: src/shared/stylePlaces.js:263
+#: src/shared/stylePlaces.js:266
 msgid "Start Button Highlight"
 msgstr "Destaque do botão Iniciar"
 
-#: src/shared/stylePlaces.js:264
+#: src/shared/stylePlaces.js:267
 msgid "Clock Highlight"
 msgstr "Destaque do relógio"
 
-#: src/shared/stylePlaces.js:265
+#: src/shared/stylePlaces.js:268
 msgid "System Menu Highlight"
 msgstr "Destaque do menu do sistema"
 
-#: src/shared/stylePlaces.js:266
+#: src/shared/stylePlaces.js:269
 msgid "Tray Icon Arrow Highlight"
 msgstr "Destaque da seta de ícones da bandeja"
 
-#: src/shared/stylePlaces.js:267
+#: src/shared/stylePlaces.js:270
 msgid "Folder Menu Highlight"
 msgstr "Destaque do menu de pastas"
 
-#: src/shared/stylePlaces.js:271
+#: src/shared/stylePlaces.js:274
 msgid "System Menu Buttons"
 msgstr "Botões do menu do sistema"
 
-#: src/shared/stylePlaces.js:272
+#: src/shared/stylePlaces.js:275
 msgid "System Menu Button Highlight"
 msgstr "Destaque dos botões do menu do sistema"
 
-#: src/shared/stylePlaces.js:273
+#: src/shared/stylePlaces.js:276
 msgid "System Menu Sliders"
 msgstr "Controles deslizantes do menu do sistema"
 
-#: src/shared/stylePlaces.js:274
+#: src/shared/stylePlaces.js:277
 msgid "System Menu Slider Fill"
 msgstr "Preenchimento dos controles deslizantes do menu do sistema"
 
-#: src/shared/stylePlaces.js:275
+#: src/shared/stylePlaces.js:278
 msgid "Clock Menu Widgets"
 msgstr "Widgets do menu do relógio"
 
-#: src/shared/stylePlaces.js:276
+#: src/shared/stylePlaces.js:279
 msgid "Clock Menu Widget Highlight"
 msgstr "Destaque dos widgets do menu do relógio"
 
-#: src/shared/stylePlaces.js:277
+#: src/shared/stylePlaces.js:280
 msgid "Clock Menu Notifications"
 msgstr "Notificações do menu do relógio"
 
-#: src/shared/stylePlaces.js:278
+#: src/shared/stylePlaces.js:281
 msgid "Clock Menu Notification Highlight"
 msgstr "Destaque das notificações do menu do relógio"
 
-#: src/shared/stylePlaces.js:282
+#: src/shared/stylePlaces.js:285
 msgid "Folder Popup"
 msgstr "Pop-up da pasta"
 
-#: src/shared/stylePlaces.js:283
+#: src/shared/stylePlaces.js:286
 msgid "Clock Menu"
 msgstr "Menu do relógio"
 
-#: src/shared/stylePlaces.js:285
+#: src/shared/stylePlaces.js:288
 msgid "Tray Icon Menu"
 msgstr "Menu dos ícones da bandeja"
 
-#: src/shared/stylePlaces.js:288
+#: src/shared/stylePlaces.js:291
 msgid "Window Preview Box"
 msgstr "Caixa de pré-visualização de janelas"
 
-#: src/shared/stylePlaces.js:289 src/shared/styleGroups.js:148
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:148
 #: src/shared/styleGroups.js:149
 msgid "Tooltips"
 msgstr "Dicas"
 
-#: src/shared/stylePlaces.js:321
+#: src/shared/stylePlaces.js:324
 msgid "Application Icon Hover Highlight"
 msgstr "Destaque dos ícones de aplicativos ao passar o ponteiro"
 
-#: src/shared/stylePlaces.js:321
+#: src/shared/stylePlaces.js:324
 msgid "Application Icon Pressed Highlight"
 msgstr "Destaque dos ícones de aplicativos ao pressionar"
 
-#: src/shared/stylePlaces.js:322
+#: src/shared/stylePlaces.js:325
 msgid "GNOME top panel application hover highlight"
 msgstr ""
 "Destaque ao passar o cursor sobre aplicativos no painel superior do GNOME"
 
-#: src/shared/stylePlaces.js:323
+#: src/shared/stylePlaces.js:326
 msgid "GNOME top panel application pressed highlight"
 msgstr "Destaque ao pressionar aplicativos no painel superior do GNOME"
 
-#: src/shared/stylePlaces.js:324
+#: src/shared/stylePlaces.js:327
 msgid "Folder Popup Icon Hover Highlight"
 msgstr "Realce de ícones no pop-up da pasta ao passar o ponteiro"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:328
 msgid "Folder Popup Icon Pressed Highlight"
 msgstr "Realce de ícones no pop-up da pasta ao pressionar"
 
-#: src/shared/stylePlaces.js:326
+#: src/shared/stylePlaces.js:329
 msgid "Start Button Hover Highlight"
 msgstr "Destaque do botão Iniciar ao passar o ponteiro"
 
-#: src/shared/stylePlaces.js:326
+#: src/shared/stylePlaces.js:329
 msgid "Start Button Pressed Highlight"
 msgstr "Destaque do botão Iniciar ao pressionar"
 
-#: src/shared/stylePlaces.js:327
+#: src/shared/stylePlaces.js:330
 msgid "Clock Hover Highlight"
 msgstr "Destaque do relógio ao passar o ponteiro"
 
-#: src/shared/stylePlaces.js:327
+#: src/shared/stylePlaces.js:330
 msgid "Clock Pressed Highlight"
 msgstr "Destaque do relógio ao pressionar"
 
-#: src/shared/stylePlaces.js:328
+#: src/shared/stylePlaces.js:331
 msgid "System Menu Hover Highlight"
 msgstr "Destaque do menu do sistema ao passar o ponteiro"
 
-#: src/shared/stylePlaces.js:328
+#: src/shared/stylePlaces.js:331
 msgid "System Menu Pressed Highlight"
 msgstr "Destaque do menu do sistema ao pressionar"
 
-#: src/shared/stylePlaces.js:329
+#: src/shared/stylePlaces.js:332
 msgid "Tray Icon Arrow Hover Highlight"
 msgstr "Destaque da seta de ícones da bandeja ao passar o ponteiro"
 
-#: src/shared/stylePlaces.js:329
+#: src/shared/stylePlaces.js:332
 msgid "Tray Icon Arrow Pressed Highlight"
 msgstr "Destaque da seta de ícones da bandeja ao pressionar"
 
-#: src/shared/stylePlaces.js:330
+#: src/shared/stylePlaces.js:333
 msgid "Folder Menu Hover Highlight"
 msgstr "Destaque do menu de pastas ao passar o ponteiro"
 
-#: src/shared/stylePlaces.js:330
+#: src/shared/stylePlaces.js:333
 msgid "Folder Menu Pressed Highlight"
 msgstr "Destaque do menu de pastas ao pressionar"
 
-#: src/shared/stylePlaces.js:351
+#: src/shared/stylePlaces.js:354
 msgid "Taskbar while dynamic transparency is on"
 msgstr "Barra de tarefas com a transparência dinâmica ativada"
 
-#: src/shared/stylePlaces.js:354
+#: src/shared/stylePlaces.js:357
 msgid "Dock while dynamic transparency is on"
 msgstr "Dock com a transparência dinâmica ativada"
 
-#: src/shared/stylePlaces.js:356
+#: src/shared/stylePlaces.js:359
 msgid "Application Icon Highlight"
 msgstr "Destaque dos ícones de aplicativos"
 
-#: src/shared/stylePlaces.js:359
+#: src/shared/stylePlaces.js:362
 msgid "GNOME top panel application highlight"
 msgstr "Destaque de aplicativos no painel superior do GNOME"
 
-#: src/shared/stylePlaces.js:362
+#: src/shared/stylePlaces.js:365
 msgid "Application Labels"
 msgstr "Rótulos dos aplicativos"
 
-#: src/shared/stylePlaces.js:363
+#: src/shared/stylePlaces.js:366
 msgid "GNOME top panel application labels"
 msgstr "Rótulos de aplicativos no painel superior do GNOME"
 
-#: src/shared/stylePlaces.js:368
+#: src/shared/stylePlaces.js:371
 msgid "Folder Popup Icons"
 msgstr "Ícones do pop-up da pasta"
 
-#: src/shared/stylePlaces.js:369
+#: src/shared/stylePlaces.js:372
 msgid "Window Preview Highlight"
 msgstr "Destaque da prévia de janelas"
 
-#: src/shared/stylePlaces.js:370
+#: src/shared/stylePlaces.js:373
 msgid "Alt-Tab Switcher Highlight"
 msgstr "Destaque do alternador Alt-Tab"
 
-#: src/shared/stylePlaces.js:384
+#: src/shared/stylePlaces.js:387
 msgid "Other Menus and Popups"
 msgstr "Outros menus e pop-ups"
 
-#: src/shared/stylePlaces.js:389
+#: src/shared/stylePlaces.js:392
 msgid "Running indicators"
 msgstr "Indicadores de execução"
 
-#: src/shared/stylePlaces.js:391
+#: src/shared/stylePlaces.js:394
 msgid "Focused running indicators"
 msgstr "Indicadores de execução da janela em foco"
 
-#: src/shared/stylePlaces.js:393
+#: src/shared/stylePlaces.js:396
 msgid "Notification badges"
 msgstr "Emblemas de notificação"
 
-#: src/shared/stylePlaces.js:395
+#: src/shared/stylePlaces.js:398
 msgid "Progress bars"
 msgstr "Barras de progresso"
 
@@ -7824,123 +7858,120 @@ msgstr "Mover para o espaço de trabalho à esquerda"
 msgid "Move to Workspace on the Right"
 msgstr "Mover para o espaço de trabalho à direita"
 
-#: src/taskbar/windowPreviewController.js:1703
+#: src/taskbar/windowPreviewController.js:1711
 msgid "Close Window"
 msgstr "Fechar janela"
 
-#: src/shared/elementStylePlaces.js:48
+#: src/shared/elementStylePlaces.js:53
 msgid "not running"
 msgstr "não executando"
 
-#: src/shared/elementStylePlaces.js:48
+#: src/shared/elementStylePlaces.js:53
 msgid "focused"
 msgstr "em foco"
 
-#: src/shared/elementStylePlaces.js:49
+#: src/shared/elementStylePlaces.js:54
 msgid "at rest"
 msgstr "em repouso"
 
-#: src/shared/elementStylePlaces.js:49
+#: src/shared/elementStylePlaces.js:54
 msgid "hovered"
 msgstr "cursor sobre"
 
-#: src/shared/elementStylePlaces.js:49
+#: src/shared/elementStylePlaces.js:54
 msgid "pressed"
 msgstr "pressionado"
 
-#: src/shared/elementStylePlaces.js:61
+#: src/shared/elementStylePlaces.js:66
 msgid "attention"
 msgstr "atenção"
 
-#: src/shared/elementStylePlaces.js:74
+#: src/shared/elementStylePlaces.js:79
 msgid "menu open"
 msgstr "menu aberto"
 
-#: src/shared/elementStylePlaces.js:82
+#: src/shared/elementStylePlaces.js:87
 msgid "Application icon"
 msgstr "Ícone de aplicativo"
 
-#: src/shared/elementStylePlaces.js:84
+#: src/shared/elementStylePlaces.js:89
 msgid "GNOME top panel application"
 msgstr "Aplicativo do painel superior do GNOME"
 
-#: src/shared/elementStylePlaces.js:86
+#: src/shared/elementStylePlaces.js:91
 msgid "Start button"
 msgstr "Botão Iniciar"
 
-#: src/shared/elementStylePlaces.js:88
+#: src/shared/elementStylePlaces.js:93
 msgid "Panel menu button"
 msgstr "Botão de menu do painel"
 
-#: src/shared/elementStylePlaces.js:89
+#: src/shared/elementStylePlaces.js:94
 msgid "Panel button"
 msgstr "Botão do painel"
 
-#: src/shared/elementStylePlaces.js:90
+#: src/shared/elementStylePlaces.js:95
 msgid "Tray menu button"
 msgstr "Botão do menu da bandeja"
 
-#: src/shared/elementStylePlaces.js:91
+#: src/shared/elementStylePlaces.js:96
 msgid "Folder popup application"
 msgstr "Aplicativo da janela pop-up da pasta"
 
-#: src/shared/elementStylePlaces.js:93
+#: src/shared/elementStylePlaces.js:98
 msgid "Window preview, at rest"
 msgstr "Pré-visualização de janela, em repouso"
 
-#: src/shared/elementStylePlaces.js:94
+#: src/shared/elementStylePlaces.js:99
 msgid "Window preview, pressed"
 msgstr "Pré-visualização de janela, pressionada"
 
-#: src/shared/elementStylePlaces.js:95
+#: src/shared/elementStylePlaces.js:100
 msgid "Window preview, attention"
 msgstr "Pré-visualização de janela, atenção"
 
-#: src/shared/elementStylePlaces.js:96
+#: src/shared/elementStylePlaces.js:101
 msgid "Alt-Tab window, at rest"
 msgstr "Janela do Alt-Tab, em repouso"
 
-#: src/shared/elementStylePlaces.js:97
+#: src/shared/elementStylePlaces.js:102
 msgid "Alt-Tab window, pressed"
 msgstr "Janela do Alt-Tab, pressionada"
 
-#: src/shared/elementStylePlaces.js:98
+#: src/shared/elementStylePlaces.js:103
 msgid "Alt-Tab window, attention"
 msgstr "Janela do Alt-Tab, atenção"
 
-#: src/shared/elementStylePlaces.js:99
+#: src/shared/elementStylePlaces.js:104
 msgid "Start menu navigation button"
 msgstr "Botão de navegação do menu Iniciar"
 
-#: src/shared/elementStylePlaces.js:100
+#: src/shared/elementStylePlaces.js:105
 msgid "Start menu bottom button"
 msgstr "Botão inferior do menu Iniciar"
 
-#: src/shared/elementStylePlaces.js:101
+#: src/shared/elementStylePlaces.js:106
 msgid "Start menu pinned application"
 msgstr "Aplicativo fixado do menu Iniciar"
 
-#: src/shared/elementStylePlaces.js:102
+#: src/shared/elementStylePlaces.js:107
 msgid "Start menu application"
 msgstr "Aplicativo do menu Iniciar"
 
-#: src/shared/elementStylePlaces.js:103
+#: src/shared/elementStylePlaces.js:108
 msgid "Start menu category"
 msgstr "Categoria do menu Iniciar"
 
-#: src/shared/elementStylePlaces.js:104
+#: src/shared/elementStylePlaces.js:109
 msgid "Spotlight"
 msgstr "Spotlight"
 
-#: src/shared/elementStylePlaces.js:105
+#: src/shared/elementStylePlaces.js:110
 msgid "Spotlight result"
 msgstr "Resultado do Spotlight"
 
 #~ msgid "Colors"
 #~ msgstr "Cores"
-
-#~ msgid "Color"
-#~ msgstr "Cor"
 
 #~ msgid "Match Icon"
 #~ msgstr "Igual ao ícone"

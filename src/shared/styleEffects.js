@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+// The shadows of a style: a shadow outside the shape of an element, a glow
+// inside it, and the shadows of its icons and text. Each is null or
+// {color, transparency, size, offset}, kept in a style key as JSON (an empty
+// string for none). The shadow and the glow are painted by an effect on the
+// actor that draws the element, from the corners of its theme node, so the
+// shadow never shows through a translucent fill and the glow never leaves
+// the shape. Icons and text take CSS shadows.
+
+import {POPUP_RADIUS_SCOPES} from './cornerRadius.js';
+
+export const EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'iconShadow', 'textShadow']);
+export const MAX_SHADOW_SIZE = 40;
+export const MAX_SHADOW_OFFSET = 20;
+
+// The popups keep their shadows in keys of their own, as they keep their
+// corners (see cornerRadius.js); icons in a popup belong to its items.
+export const POPUP_EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'textShadow']);
+// The popups without a style of their own take these, as they take the
+// global popup style.
+export const GLOBAL_POPUP_EFFECT_PREFIX = 'popup';
+const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
+
+// The key of an effect of a popup scope, or of the global popup style for a
+// null scope.
+export function popupEffectKey(scope, field) {
+    return `${scope ?? GLOBAL_POPUP_EFFECT_PREFIX}-style-${kebab(field)}`;
+}
+
+// The effect keys of each popup place, by field.
+export const POPUP_EFFECT_KEYS = Object.freeze(Object.fromEntries(
+    [...Object.entries(POPUP_RADIUS_SCOPES), ['popups', null]].map(([placeId, scope]) =>
+        [placeId, Object.freeze(Object.fromEntries(POPUP_EFFECT_FIELDS.map(field =>
+            [field, popupEffectKey(scope, field)])))])));
+
+const COLOR_PATTERN = /^rgba?\([\d\s.,]+\)$/;
+
+function integer(value, lower, upper, fallback) {
+    return Number.isInteger(value) ? Math.min(Math.max(value, lower), upper) : fallback;
+}
+
+// A copy holding only valid values, or null.
+export function normalizeEffect(raw) {
+    if (!raw || typeof raw !== 'object')
+        return null;
+    return {
+        color: typeof raw.color === 'string' && COLOR_PATTERN.test(raw.color) ? raw.color : 'rgb(0,0,0)',
+        transparency: integer(raw.transparency, 0, 100, 50),
+        size: integer(raw.size, 1, MAX_SHADOW_SIZE, 8),
+        offset: integer(raw.offset, 0, MAX_SHADOW_OFFSET, 0),
+    };
+}
+
+// The value of a style key for an effect of a style.
+export function effectText(effect) {
+    return effect ? JSON.stringify(effect) : '';
+}
+
+// The effect a style key holds, with its color as [red, green, blue, alpha]
+// and its transparency applied, or null.
+export function readEffect(text) {
+    if (!text)
+        return null;
+    let raw;
+    try {
+        raw = JSON.parse(text);
+    } catch {
+        return null;
+    }
+    const effect = normalizeEffect(raw);
+    const parts = effect.color.match(/[\d.]+/g).map(Number);
+    const alpha = (parts[3] ?? 1) * (1 - effect.transparency / 100);
+    return {color: [parts[0], parts[1], parts[2], alpha], size: effect.size, offset: effect.offset};
+}
+
+function rgbaCss([red, green, blue, alpha]) {
+    return `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
+}
+
+// The text of an element and its children inherit a text shadow.
+export function textShadowCss(effect) {
+    return effect ? `text-shadow: 0 ${effect.offset}px ${effect.size}px ${rgbaCss(effect.color)}; ` : '';
+}
+
+// An icon takes its shadow only from its own style.
+export function iconShadowCss(effect) {
+    return effect ? `icon-shadow: 0 ${effect.offset}px ${effect.size}px ${rgbaCss(effect.color)}; ` : '';
+}

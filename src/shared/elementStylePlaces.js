@@ -32,6 +32,11 @@ export const ELEMENT_STYLE_FIELDS = Object.freeze({
     blurEnabled: ['b', false],
     blurRadius: ['i', 30],
     blurMode: ['s', 'static'],
+    // The shadows of styleEffects.js, as JSON.
+    shadow: ['s', ''],
+    glow: ['s', ''],
+    iconShadow: ['s', ''],
+    textShadow: ['s', ''],
 });
 
 const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
@@ -105,8 +110,22 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
 
+// The fields a place has no renderer for: the attention mark draws over the
+// icon, and the icons of the Spotlight belong to its results.
+const UNDRAWN_FIELDS = Object.freeze({
+    attention: ['iconShadow', 'textShadow'],
+    folderItemAttention: ['iconShadow', 'textShadow'],
+    spotlightPopup: ['iconShadow'],
+});
+
+// Whether a place has a renderer for an element field.
+export function placeDrawsField(placeId, field) {
+    return !UNDRAWN_FIELDS[placeId]?.includes(field);
+}
+
 export function elementPlaceEntries(placeId) {
-    return Object.keys(ELEMENT_STYLE_FIELDS).map(field => [elementStyleKey(placeId, field), field]);
+    return Object.keys(ELEMENT_STYLE_FIELDS).filter(field => placeDrawsField(placeId, field))
+        .map(field => [elementStyleKey(placeId, field), field]);
 }
 
 export function elementStyleKeyDefaults() {

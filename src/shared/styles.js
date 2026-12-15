@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
 import {MAX_PADDING} from './stylePadding.js';
+import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {
@@ -110,6 +111,11 @@ export function newStyle(name = '') {
         // The padding of each side in pixels; null keeps the padding of the
         // place.
         padding: null,
+        // The shadows of the style (see styleEffects.js), null for none.
+        shadow: null,
+        glow: null,
+        iconShadow: null,
+        textShadow: null,
     };
 }
 
@@ -175,6 +181,8 @@ export function normalizeStyle(raw) {
     style.radius = Number.isInteger(raw.radius) && raw.radius >= 0 && raw.radius <= MAX_CORNER_RADIUS
         ? raw.radius
         : null;
+    for (const field of EFFECT_FIELDS)
+        style[field] = normalizeEffect(raw[field]);
     const padding = object(raw.padding);
     style.padding = raw.padding && ['top', 'right', 'bottom', 'left'].every(side => Number.isInteger(padding[side]))
         ? Object.fromEntries(['top', 'right', 'bottom', 'left']

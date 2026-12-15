@@ -8,7 +8,8 @@ import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import {connectElementStyles} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
+import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
@@ -478,6 +479,7 @@ export class TaskbarWindowAttentionController {
         // the extra effect.
         const surface = folderSurface ??
             this._appearanceController.iconStateSurface(item, ATTENTION_PLACE);
+        syncStyleEffects(mark, elementEffects(this._settings, folderSurface ? FOLDER_ITEM_ATTENTION : ATTENTION_PLACE));
 
         const theme = highlightTheme(item);
         const fade = iconStateStylesAssigned(item, this._settings);

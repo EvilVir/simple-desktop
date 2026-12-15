@@ -44,6 +44,7 @@ import {
 } from '../shared/styles.js';
 import {createSliderRow} from './sliderRow.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
+import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, normalizeEffect} from '../shared/styleEffects.js';
 import {
     GROUP_STYLES,
     STYLE_GROUPS,
@@ -391,6 +392,19 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
         }
     }
 
+    if (draws(fields, 'shadow', 'glow', 'iconShadow')) {
+        const shadows = addGroup(_('Shadows'));
+        const options = {connectSettings, queueSave, revert};
+        if (draws(fields, 'shadow')) {
+            shadows.add(effectRow(style, 'shadow', _('Shadow'),
+                _('Drawn outside the background of each state'), {...options, offset: true}));
+        }
+        if (draws(fields, 'glow'))
+            shadows.add(effectRow(style, 'glow', _('Glow'), _('Drawn inside the edge of each state'), options));
+        if (draws(fields, 'iconShadow'))
+            shadows.add(effectRow(style, 'iconShadow', _('Icon shadow'), '', {...options, offset: true}));
+    }
+
     if (draws(fields, 'radius', 'padding')) {
         const shape = addGroup(_('Shape'));
         if (draws(fields, 'radius'))
@@ -399,7 +413,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
             shape.add(paddingRow(style, {connectSettings, queueSave, revert}));
     }
 
-    if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize')) {
+    if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow')) {
         const text = addGroup(_('Text'));
         if (draws(fields, 'text', 'hasText')) {
             const color = colorSourceRows(text, _('Text Color'), sources, style.text, _('Text Color'),
@@ -418,6 +432,10 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
             });
             addFontRows(font, style, queueSave, revert);
             text.add(font);
+        }
+        if (draws(fields, 'textShadow')) {
+            text.add(effectRow(style, 'textShadow', _('Text shadow'), '',
+                {connectSettings, queueSave, revert, offset: true}));
         }
     }
     return {groups, flush};
@@ -482,6 +500,52 @@ function radiusRow(style, {connectSettings, queueSave, revert}) {
         queueSave();
     }, connectSettings, {lower: 0, upper: MAX_CORNER_RADIUS, unit: 'px'});
     row.add_row(revertSlider(revert, slider, () => value, before => before.radius ?? value));
+    return row;
+}
+
+// A shadow of a style: off, or a color with its transparency, size and,
+// for a shadow cast downwards, offset.
+function effectRow(style, field, title, subtitle, {connectSettings, queueSave, revert, offset = false}) {
+    const row = new Adw.ExpanderRow({
+        title,
+        subtitle,
+        show_enable_switch: true,
+        enable_expansion: style[field] !== null,
+    });
+    const value = {...normalizeEffect(style[field] ?? {})};
+    const write = () => {
+        style[field] = row.enable_expansion ? {...value} : null;
+        queueSave();
+    };
+    row.connect('notify::enable-expansion', write);
+    revert(row, before => (style[field] === null) !== (before[field] === null), before => {
+        row.enable_expansion = before[field] !== null;
+    });
+
+    const colorRow = new Adw.ActionRow({title: _('Color')});
+    const button = colorButton(title, value.color, color => {
+        value.color = color;
+        write();
+    });
+    colorRow.add_suffix(button);
+    colorRow.activatable_widget = button;
+    row.add_row(colorRow);
+    revert(colorRow, before => before[field] !== null && before[field].color !== value.color, before => {
+        const color = new Gdk.RGBA();
+        color.parse(before[field].color);
+        button.rgba = color;
+    });
+    const slider = (name, key, options) => {
+        const control = sliderRow(name, value[key], number => {
+            value[key] = number;
+            write();
+        }, connectSettings, options);
+        row.add_row(revertSlider(revert, control, () => value[key], before => before[field]?.[key] ?? value[key]));
+    };
+    slider(_('Transparency'), 'transparency');
+    slider(_('Size'), 'size', {lower: 1, upper: MAX_SHADOW_SIZE, unit: 'px'});
+    if (offset)
+        slider(_('Offset'), 'offset', {lower: 0, upper: MAX_SHADOW_OFFSET, unit: 'px'});
     return row;
 }
 

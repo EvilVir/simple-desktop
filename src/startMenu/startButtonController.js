@@ -31,7 +31,8 @@ import {
     pointerState,
     syncButtonStateLayer,
 } from '../panel/panelButtonStateStyle.js';
-import {connectElementStyles, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -644,7 +645,8 @@ export class StartButtonController {
             if (key !== 'windows-xp-theme-enabled')
                 this._settings.connectObject(`changed::${key}`, () => this._syncClassicHighlight(), this);
         }
-        connectElementStyles(this._settings, START_BUTTON_ELEMENT_PLACES, () => {
+        // The closed highlights take their shadows from the application icons.
+        connectElementStyles(this._settings, [...START_BUTTON_ELEMENT_PLACES, 'highlightHover', 'highlightPressed'], () => {
             this._hasElementStyles = START_BUTTON_ELEMENT_PLACES.some(place => elementStyleAssigned(this._settings, place));
             this._syncClassicHighlight();
         }, this);
@@ -825,11 +827,19 @@ export class StartButtonController {
             this.actor.has_style_pseudo_class('hover') ||
             this.actor.has_style_pseudo_class('focus');
         const elementFade = this._hasElementStyles && panelButtonsFollowAppHighlight(this._settings);
-        const surface = this._elementSurface(hovered, elementFade);
+        const place = this._elementPlace(hovered, elementFade);
+        const surface = elementFade && place && !place.startsWith('highlight')
+            ? elementSurface(this._settings, place) : null;
         const fade = elementFade || highlightFades(highlightSettings, theme);
         const fadeStyle = panelButtonFadeStyle(elementFade);
         syncButtonStateLayer(this._elementLayer, this._highlightBlur, surface,
             `border-radius: ${radius}px;`, {fade, scale: this._highlightRenderScale});
+        // The shadow and glow go on the layer that draws the state.
+        const effects = place && !windowsXpTheme ? elementEffects(this._settings, place) : NO_EFFECTS;
+        const effectLayer = surface?.custom ? this._elementLayer : classic ? this._classicHover : this._hover;
+        for (const layer of [this._hover, this._classicHover, this._elementLayer])
+            syncStyleEffects(layer, layer === effectLayer ? effects : NO_EFFECTS);
+        syncContentShadows(this._icon, effects);
 
         const showLegacy = !surface?.custom;
         const borderOverride = surface?.border ? 'border-color: transparent;' : '';
@@ -876,18 +886,16 @@ export class StartButtonController {
         setHighlightLayerOpacity(this._classicHover, active && classic ? activeOpacity : 0, fade);
     }
 
-    _elementSurface(hovered, enabled) {
+    // The place of the state the Start button shows. The two closed
+    // highlights already use the Start button scope, so their shadows come
+    // from the application icon highlights, which have the same style.
+    _elementPlace(hovered, enabled) {
         const open = this.actor.checked || this._menuController?.contextMenu?.isOpen;
         const openHovered = this._pointerTracker?.watchOpenHover(this.actor, enabled && open);
-        if (!enabled)
-            return null;
-
         const pressed = this.actor.pressed || this._pointerTracker?.isPressed(this.actor);
-        // The two closed highlights already use the Start button scope.
-        const place = open
-            ? `startButtonOpen${pointerState(pressed, openHovered)}`
-            : !pressed && !hovered ? 'startButtonRest' : null;
-        return place ? elementSurface(this._settings, place) : null;
+        if (open)
+            return `startButtonOpen${pointerState(pressed, enabled ? openHovered : hovered)}`;
+        return pressed ? 'highlightPressed' : hovered ? 'highlightHover' : 'startButtonRest';
     }
 
     _currentGIcon() {

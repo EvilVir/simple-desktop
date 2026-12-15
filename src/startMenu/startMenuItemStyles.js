@@ -5,7 +5,9 @@ import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
 import {radiusCss, START_MENU_APP_RADIUS_KEY, START_MENU_BUTTON_RADIUS_KEY} from '../shared/cornerRadius.js';
-import {connectElementStyles, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {textShadowCss} from '../shared/styleEffects.js';
 import {START_MENU_APP_PADDING_KEY, START_MENU_BUTTON_PADDING_KEY, stylePaddingCss} from '../shared/stylePadding.js';
 import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
@@ -185,8 +187,11 @@ export class StartMenuItemStyles {
         // The stylesheet rounds the button under a tile surface as well.
         if (item.surface !== item.button)
             setItemStyle(item.button, radius);
-        const text = surface && surfaceTextCss(surface);
+        const effects = elementEffects(this._settings, place);
+        syncStyleEffects(item.surface, effects);
+        syncContentShadows(item.button, {iconShadow: effects.iconShadow});
+        const text = (surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow);
         for (const label of item.labels)
-            setItemStyle(label, text);
+            setItemStyle(label, text || null);
     }
 }

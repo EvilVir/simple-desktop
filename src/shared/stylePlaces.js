@@ -11,6 +11,7 @@ import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS, paddingText} from './stylePadding.js';
+import {EFFECT_FIELDS, effectText, POPUP_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 
 // The places that take a style, and the setting keys each one draws with.
@@ -249,6 +250,8 @@ function place(id, title, entries,
         entries = [...entries, [CORNER_RADIUS_KEYS[id], 'radius']];
     if (PADDING_KEYS[id])
         entries = [...entries, [PADDING_KEYS[id], 'padding']];
+    if (POPUP_EFFECT_KEYS[id])
+        entries = [...entries, ...Object.entries(POPUP_EFFECT_KEYS[id]).map(([field, key]) => [key, field])];
     entries = entries.flatMap(entry => {
         const [key, field] = entry;
         return field === 'direction'
@@ -531,10 +534,11 @@ export function placeHasDirection(place) {
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors
 // swapped for a gradient that runs from the bottom or the right.
-// A style that only gives its place corners or padding leaves the place its
-// look otherwise, as if it had no style.
-function isShapeOnlyStyle({background, border, text, blur, font, radius, padding}) {
-    if ((radius === null || radius === undefined) && !padding)
+// A style that only gives its place corners, padding or shadows leaves the
+// place its look otherwise, as if it had no style.
+function isShapeOnlyStyle(style) {
+    const {background, border, text, blur, font, radius, padding} = style;
+    if ((radius === null || radius === undefined) && !padding && !EFFECT_FIELDS.some(field => style[field]))
         return false;
 
     return background.source === 'theme' && !background.transparency &&
@@ -635,6 +639,11 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.radius ?? fallback;
     case 'padding':
         return style.padding ? paddingText(style.padding) : fallback;
+    case 'shadow':
+    case 'glow':
+    case 'iconShadow':
+    case 'textShadow':
+        return style[field] ? effectText(style[field]) : fallback;
     default:
         return fallback;
     }

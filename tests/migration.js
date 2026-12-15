@@ -9,7 +9,8 @@ import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS} from '../src/shared/cornerRadius.js';
 import {PADDING_KEYS} from '../src/shared/stylePadding.js';
 import {stylePlace} from '../src/shared/stylePlaces.js';
-import {elementStyleAssigned} from '../src/shared/elementStyle.js';
+import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
+import {POPUP_EFFECT_KEYS} from '../src/shared/styleEffects.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
@@ -276,6 +277,38 @@ main.reset('style-library');
 main.reset('style-assignments');
 if (JSON.stringify(paddedLook) !== JSON.stringify([false, '1 2 3 4', '']))
     throw new Error(`A style of padding only gave ${paddedLook}`);
+
+// Shadows work the same way: a popup takes them from keys of its own, an
+// element from its element keys.
+if (Object.keys(POPUP_EFFECT_KEYS).some(id => !stylePlace(id)))
+    throw new Error('Every popup shadow key needs a place');
+const shadow = {color: 'rgb(1,2,3)', transparency: 20, size: 6, offset: 2};
+main.set_string('style-library', JSON.stringify({version: 2, sets: {shade: {
+    name: 'Shade',
+    styles: {
+        'menus-popups-normal': {shadow},
+        'appButtons-buttons-normal': {glow: shadow, iconShadow: shadow},
+    },
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    popups: 'user:shade/menus-popups-normal',
+    iconRestIdle: 'user:shade/appButtons-buttons-normal',
+}));
+const shaded = createRoutedSettings(main, legacy);
+const shadedLook = [
+    shaded.get_boolean('popup-dark-style-enabled'),
+    JSON.parse(shaded.get_string('popup-style-shadow') || 'null')?.size,
+    shaded.get_string('popup-style-glow'),
+    elementStyleAssigned(shaded, 'iconRestIdle'),
+    elementEffects(shaded, 'iconRestIdle').glow?.color.join(),
+    elementEffects(shaded, 'iconRestIdle').iconShadow?.offset,
+    elementEffects(shaded, 'iconRestIdle').shadow,
+];
+shaded.destroy();
+main.reset('style-library');
+main.reset('style-assignments');
+if (JSON.stringify(shadedLook) !== JSON.stringify([false, 6, '', false, '1,2,3,0.8', 2, null]))
+    throw new Error(`A style of shadows only gave ${shadedLook}`);
 
 // Midnight Glass leaves the open Start button and the tray items to the look
 // they had in the original extension.

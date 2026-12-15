@@ -3,6 +3,9 @@
 
 import {POPUP_RADIUS_KEY, popupRadiusKey} from '../shared/cornerRadius.js';
 import {paddingCss, POPUP_PADDING_KEY, popupPaddingKey, readPadding} from '../shared/stylePadding.js';
+import {NO_EFFECTS} from '../shared/elementStyle.js';
+import {popupEffectKey, readEffect, textShadowCss} from '../shared/styleEffects.js';
+import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {
     SYSTEM_POPUP_PREFIXES,
@@ -41,12 +44,33 @@ export function popupPadding(settings, scope) {
     return !padding && followsOtherPopups(settings, scope) ? readPadding(settings, POPUP_PADDING_KEY) : padding;
 }
 
-// The corners and padding a style part gives a popup, as CSS to append
-// after anything else the popup sets, or an empty string to keep its own.
-export function popupShapeCss(settings, scope, important = false) {
+// The shadows a style gives a popup, each from its own style or else from
+// that of the other popups.
+export function popupEffects(settings, scope) {
+    if (SYSTEM_POPUP_PREFIXES.has(scope))
+        return NO_EFFECTS;
+
+    const follows = followsOtherPopups(settings, scope);
+    // The scopes with corners of their own have shadows of their own.
+    const own = Boolean(popupRadiusKey(scope));
+    const read = field => {
+        const value = own ? readEffect(settings.get_string(popupEffectKey(scope, field))) : null;
+        return value ?? (follows ? readEffect(settings.get_string(popupEffectKey(null, field))) : null);
+    };
+    return {...NO_EFFECTS, shadow: read('shadow'), glow: read('glow'), textShadow: read('textShadow')};
+}
+
+// The corners, padding and text shadow a style part gives a popup, as CSS to
+// append after anything else the popup sets, or an empty string to keep its
+// own. The shadow and glow go on the actor, when there is one.
+export function popupShapeCss(settings, scope, important = false, actor = null) {
     const radius = popupRadius(settings, scope);
+    const effects = popupEffects(settings, scope);
+    if (actor)
+        syncStyleEffects(actor, effects);
     return (radius >= 0 ? `border-radius: ${radius}px${important ? ' !important' : ''}; ` : '') +
-        paddingCss(popupPadding(settings, scope), important);
+        paddingCss(popupPadding(settings, scope), important) +
+        textShadowCss(effects.textShadow);
 }
 
 // The shadow of a theme popup shows through a translucent fill. Most popup
@@ -75,7 +99,7 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
 // built-in look. The shape is CSS apart from the style, which the popup
 // appends last to whatever look it takes.
 export function resolvePopupStyle(settings, scope, light, {actor = null, important = false} = {}) {
-    const shape = popupShapeCss(settings, scope, important);
+    const shape = popupShapeCss(settings, scope, important, actor);
     const keys = popupStyleSurfaceKeys(settings, scope, light);
     if (!keys) {
         if (actor)
@@ -92,6 +116,6 @@ export function defaultPopupStyle(settings, scope, light, {actor = null, importa
     return popupStyle(
         resolveSurface(settingsDefaults(settings), popupScopeSurfaceKeys(scope), {light}),
         important,
-        {actor, shape: popupShapeCss(settings, scope, important)}
+        {actor, shape: popupShapeCss(settings, scope, important, actor)}
     );
 }

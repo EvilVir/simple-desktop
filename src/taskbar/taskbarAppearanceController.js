@@ -56,7 +56,9 @@ import {themedKey} from '../shared/themedKeys.js';
 import {folderPopupCellStyle, folderPopupCellSurface} from '../shared/folderPopupCellStyle.js';
 import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
-import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {textShadowCss} from '../shared/styleEffects.js';
+import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss} from '../shared/surfaceStyle.js';
 
@@ -507,12 +509,33 @@ export class TaskbarAppearanceController {
         const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration);
         for (const layer of item._taskbarHighlightLayers)
             item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : null);
-        this._syncStateLabelStyle(item, surface ? surfaceTextCss(surface) : '');
+        this._syncStateEffects(item, state.place);
+        this._syncStateLabelStyle(item, (surface ? surfaceTextCss(surface) : '') +
+            textShadowCss(item._taskbarStateEffects.textShadow));
         if (!item._taskbarHighlightSuppressed)
             return;
 
         for (const layer of [item._taskbarGlass, item._taskbarClassicHover, item._taskbarClassicFocus])
             setHighlightLayerOpacity(layer, 0, false);
+    }
+
+    // The shadow and glow of the state go on the layer that draws the
+    // state, and show while it does; the icon takes the icon shadow.
+    _syncStateEffects(item, place) {
+        const effects = item._taskbarApp?._simpleTaskbarLocation
+            ? NO_EFFECTS
+            : elementEffects(this._settings, place);
+        item._taskbarStateEffects = effects;
+        const classic = this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC &&
+            !this._settings.get_boolean('windows-xp-theme-enabled');
+        const target = classic
+            ? item._taskbarFocused && !item._taskbarHoverHighlightHidden &&
+                !(item.hover || item._taskbarButton.pressed) ? item._taskbarClassicFocus : item._taskbarClassicHover
+            : item._taskbarGlass;
+        for (const layer of [item._taskbarGlass, item._taskbarClassicHover, item._taskbarClassicFocus])
+            syncStyleEffects(layer, layer === target ? effects : NO_EFFECTS);
+        if (item._taskbarIcon)
+            syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
     }
 
     _syncHighlightLayers(item, surface, stateFadeDuration) {

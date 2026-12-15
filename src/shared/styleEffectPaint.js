@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import GObject from 'gi://GObject';
+import St from 'gi://St';
+
+import {iconShadowCss, textShadowCss} from './styleEffects.js';
+
+// Paints the shadow and the glow of a style (see styleEffects.js) around and
+// inside the rounded shape of an actor's theme node. The shadow is painted
+// below the actor and only outside the shape; the glow above it and only
+// inside, fading from the edge inwards.
+
+const EFFECT_NAME = 'simple-taskbar-style-effects';
+const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
+const DECLARATIONS = `
+    uniform vec2 effect_rect;
+    uniform vec2 effect_size;
+    uniform vec2 effect_origin;
+    uniform vec4 effect_radii;
+    uniform vec4 effect_color;
+    uniform float effect_spread;
+    uniform float effect_offset;
+    uniform float effect_inside;
+    uniform float effect_opacity;
+
+    float effect_edge(vec2 position, vec2 half_size) {
+        float radius = position.y < 0.0
+            ? (position.x < 0.0 ? effect_radii.x : effect_radii.y)
+            : (position.x < 0.0 ? effect_radii.w : effect_radii.z);
+        vec2 corner = abs(position) - half_size + vec2(radius);
+        return length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius;
+    }
+`;
+const FRAGMENT = `
+    vec2 half_size = effect_size * 0.5;
+    vec2 position = effect_origin + cogl_tex_coord0_in.st * effect_rect - half_size;
+    float edge = effect_edge(position, half_size);
+    float aa = max(fwidth(edge) * 0.5, 0.5);
+    float alpha;
+    if (effect_inside > 0.5) {
+        float inside = 1.0 - smoothstep(-aa, aa, edge);
+        alpha = inside * (1.0 - smoothstep(0.0, effect_spread, -edge));
+    } else {
+        float outside = smoothstep(-aa, aa, edge);
+        float shadow_edge = effect_edge(position - vec2(0.0, effect_offset), half_size);
+        float falloff = 1.0 - smoothstep(0.0, effect_spread, shadow_edge);
+        alpha = outside * falloff * falloff;
+    }
+    alpha *= effect_color.a * effect_opacity;
+    cogl_color_out = vec4(effect_color.rgb * alpha, alpha);
+`;
+
+let template = null;
+
+function createPipeline() {
+    const context = (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
+    const pipeline = Cogl.Pipeline.new(context);
+    pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
+    pipeline.set_layer_texture(0, Cogl.Texture2D.new_from_data(
+        context, 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255])));
+    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, DECLARATIONS, FRAGMENT));
+    return pipeline;
+}
+
+function uniforms(pipeline, values) {
+    for (const [name, value] of Object.entries(values))
+        pipeline.set_uniform_float(pipeline.get_uniform_location(name), value.length, 1, value);
+}
+
+function themeScale() {
+    return St.ThemeContext.get_for_stage(global.stage).scale_factor;
+}
+
+class StyleEffect extends Clutter.Effect {
+    static {
+        GObject.registerClass(this);
+    }
+
+    sync(shadow, glow) {
+        this._shadow = shadow;
+        this._glow = glow;
+        // The paint volume grows and shrinks with the shadow.
+        this.get_actor()?.queue_redraw();
+        this.queue_repaint();
+    }
+
+    // How far the shadow reaches past the shape, in actor pixels.
+    _reach() {
+        return this._shadow ? (this._shadow.size + this._shadow.offset) * themeScale() : 0;
+    }
+
+    vfunc_modify_paint_volume(volume) {
+        const reach = this._reach();
+        if (reach > 0) {
+            const origin = volume.get_origin();
+            origin.x -= reach;
+            origin.y -= reach;
+            volume.set_origin(origin);
+            volume.set_width(volume.get_width() + 2 * reach);
+            volume.set_height(volume.get_height() + 2 * reach);
+        }
+        return true;
+    }
+
+    _node(effect, inside, width, height, reach, radii, opacity) {
+        const scale = themeScale();
+        template ??= createPipeline();
+        const pipeline = template.copy();
+        const [red, green, blue, alpha] = effect.color;
+        uniforms(pipeline, {
+            effect_rect: [width + 2 * reach, height + 2 * reach],
+            effect_size: [width, height],
+            effect_origin: [-reach, -reach],
+            effect_radii: radii,
+            effect_color: [red / 255, green / 255, blue / 255, alpha],
+            effect_spread: [effect.size * scale],
+            effect_offset: [inside ? 0 : effect.offset * scale],
+            effect_inside: [inside ? 1 : 0],
+            effect_opacity: [opacity],
+        });
+        const node = Clutter.PipelineNode.new(pipeline);
+        node.add_texture_rectangle(new Clutter.ActorBox({
+            x1: -reach, y1: -reach, x2: width + reach, y2: height + reach,
+        }), 0, 0, 1, 1);
+        return node;
+    }
+
+    vfunc_paint_node(node, paintContext, flags) {
+        const actor = this.get_actor();
+        const [width, height] = actor.get_size();
+        const drawn = width > 0 && height > 0;
+        let radii, opacity;
+        if (drawn) {
+            const theme = actor.get_theme_node();
+            radii = CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2));
+            opacity = actor.get_paint_opacity() / 255;
+            if (this._shadow)
+                node.add_child(this._node(this._shadow, false, width, height, this._reach(), radii, opacity));
+        }
+        super.vfunc_paint_node(node, paintContext, flags);
+        if (drawn && this._glow)
+            node.add_child(this._node(this._glow, true, width, height, 0, radii, opacity));
+    }
+}
+
+// Gives the actor the shadow and the glow, or takes them away when both are
+// null.
+export function syncStyleEffects(actor, {shadow = null, glow = null} = {}) {
+    const effect = actor.get_effect(EFFECT_NAME);
+    if (!shadow && !glow) {
+        if (effect)
+            actor.remove_effect(effect);
+        return;
+    }
+
+    const painter = effect ?? new StyleEffect();
+    if (!effect)
+        actor.add_effect_with_name(EFFECT_NAME, painter);
+    painter.sync(shadow, glow);
+}
+
+const ownStyles = new WeakMap();
+
+function syncOwnStyle(actor, css) {
+    if (!ownStyles.has(actor)) {
+        if (!css)
+            return;
+        ownStyles.set(actor, actor.get_style() ?? '');
+    }
+    const style = ownStyles.get(actor) + css;
+    if ((actor.get_style() ?? '') !== style)
+        actor.set_style(style || null);
+    if (!css)
+        ownStyles.delete(actor);
+}
+
+// Gives every icon in the actor the icon shadow and every label the text
+// shadow, keeping the style each had of its own.
+export function syncContentShadows(actor, {iconShadow = null, textShadow = null} = {}) {
+    const iconCss = iconShadowCss(iconShadow);
+    const textCss = textShadowCss(textShadow);
+    const visit = child => {
+        if (child instanceof St.Icon) {
+            syncOwnStyle(child, iconCss);
+            return;
+        }
+        if (child instanceof St.Label) {
+            syncOwnStyle(child, textCss);
+            return;
+        }
+        for (const grandchild of child.get_children())
+            visit(grandchild);
+    };
+    visit(actor);
+}

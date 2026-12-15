@@ -57,9 +57,11 @@ import {
 } from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
-import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupEffects, popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {textShadowCss} from '../shared/styleEffects.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
-import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
 import {plainStyleCss} from '../shared/plainStyle.js';
 import {SPOTLIGHT_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
 import {paddingCss, SPOTLIGHT_PADDING_KEY, stylePaddingCss} from '../shared/stylePadding.js';
@@ -603,10 +605,15 @@ export class StartMenuController {
         const spotlightRadius = this._spotlight && !thirdPartyBlur
             ? styledRadius(this._settings, SPOTLIGHT_RADIUS_KEY, -1)
             : -1;
+        // The shadow and glow of the Spotlight part, or of the popup style.
+        const effects = this._spotlight
+            ? elementEffects(this._settings, 'spotlightPopup')
+            : popupEffects(this._settings, POPUP_STYLE_SCOPES.startMenu);
         const spotlightShape = this._spotlight
             ? (spotlightRadius >= 0 ? `border-radius: ${spotlightRadius}px; ` : '') +
-                stylePaddingCss(this._settings, SPOTLIGHT_PADDING_KEY)
+                stylePaddingCss(this._settings, SPOTLIGHT_PADDING_KEY) + textShadowCss(effects.textShadow)
             : '';
+        syncStyleEffects(box, effects);
         if (spotlight?.custom) {
             this._menu.box.set_style((corners ?? '') + style +
                 (spotlight.translucent ? 'box-shadow: none;' : '') + spotlightShape);
@@ -617,7 +624,8 @@ export class StartMenuController {
             // The padding of a style part does not change the blurred shape.
             const padding = this._spotlight
                 ? spotlightShape
-                : paddingCss(popupPadding(this._settings, POPUP_STYLE_SCOPES.startMenu));
+                : paddingCss(popupPadding(this._settings, POPUP_STYLE_SCOPES.startMenu)) +
+                    textShadowCss(effects.textShadow);
             this._menu.box.set_style(((corners ?? '') + style + padding) || null);
             this._syncPopupBlur(null);
             return;
@@ -630,6 +638,8 @@ export class StartMenuController {
             light,
             {actor: box}
         );
+        // The popup style gave the box its own shadows.
+        syncStyleEffects(box, effects);
         this._syncPopupBlur(popupStyle.blur);
         // The Spotlight part gives its own corners and padding, or else none.
         const shape = this._spotlight ? spotlightShape : popupStyle.shape;

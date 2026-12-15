@@ -8,7 +8,8 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {HIGHLIGHT_THEME, highlightTheme} from '../shared/classicHighlightSettings.js';
-import {connectElementStyles, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
@@ -264,6 +265,7 @@ export class ShowDesktopButtonController {
         this._button.x_expand = vertical;
         this._button.y_expand = !vertical;
         if (this._panelCorner) {
+            syncStyleEffects(this._elementLayer, NO_EFFECTS);
             this._button.set_style(`${dimension} border-width: 0;${fill || ' background-color: transparent;'}${fadeStyle}`);
             this._syncCornerVisual(width, vertical, lineColor, surface, fade);
             return;
@@ -272,6 +274,7 @@ export class ShowDesktopButtonController {
         this._button.set_style(dimension + (lineColor ? ` border-color: ${lineColor};` : '') +
             fill + fadeStyle);
         syncButtonStateLayer(this._elementLayer, null, surface, 'border-radius: 0;', {fade});
+        syncStyleEffects(this._elementLayer, surface?.custom ? elementEffects(this._settings, this._elementPlace()) : NO_EFFECTS);
     }
 
     _syncIcon(useElementLayer, corner) {
@@ -295,10 +298,13 @@ export class ShowDesktopButtonController {
             this._button.child = corner ? this._cornerVisual : useElementLayer ? this._elementLayer : null;
     }
 
-    _elementSurface() {
+    _elementPlace() {
         const hovered = this._button.hover || this._button.has_style_pseudo_class('focus');
-        const state = pointerState(this._button.pressed, hovered);
-        return elementSurface(this._settings, `plainButton${state}`);
+        return `plainButton${pointerState(this._button.pressed, hovered)}`;
+    }
+
+    _elementSurface() {
+        return elementSurface(this._settings, this._elementPlace());
     }
 
     _syncCornerVisual(width, vertical, lineColor, surface, fade) {

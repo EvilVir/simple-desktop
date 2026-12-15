@@ -34,10 +34,13 @@ import {
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {
     stateFadeCss,
+    thumbnailEffects,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
 } from './windowThumbnailStyle.js';
+import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {textShadowCss} from '../shared/styleEffects.js';
 
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
@@ -378,7 +381,12 @@ class GridAltTabCard extends St.Button {
         const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
         this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + textStyle + cardStyle +
             radiusCss(settings, WINDOW_CARD_RADIUS_KEY) || null);
-        this._title.set_style(surface ? surfaceTextCss(surface) || null : null);
+        const effects = thumbnailEffects(settings, ALT_TAB_ITEM_PLACES, this.window, {
+            pressed: this.pointerPressed, highlighted: selected || this.hover,
+        });
+        syncStyleEffects(this, effects);
+        syncContentShadows(this, {iconShadow: effects.iconShadow});
+        this._title.set_style((surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow) || null);
     }
 
     destroy() {

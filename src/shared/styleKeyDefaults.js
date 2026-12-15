@@ -15,6 +15,7 @@ import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './
 import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE} from './stylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS} from './stylePadding.js';
+import {POPUP_EFFECT_KEYS} from './styleEffects.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read
 // only while a style is assigned to the state.
@@ -632,6 +633,7 @@ export const STYLE_KEY_DEFAULTS = new Map([
         Object.entries(ELEMENT_STYLE_FIELDS).map(([field, value]) => [elementStyleKey(placeId, field), value])),
     ...Object.values(CORNER_RADIUS_KEYS).map(key => [key, ['i', -1]]),
     ...Object.values(PADDING_KEYS).map(key => [key, ['s', '']]),
+    ...Object.values(POPUP_EFFECT_KEYS).flatMap(keys => Object.values(keys)).map(key => [key, ['s', '']]),
     // Where the colors of a highlight come from.
     ...[
         'highlight-',

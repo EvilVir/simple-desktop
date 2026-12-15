@@ -26,7 +26,9 @@ import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
 import {radiusCss, TRAY_ITEM_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {stylePaddingCss, TRAY_ITEM_PADDING_KEY} from '../shared/stylePadding.js';
-import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
+import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {textShadowCss} from '../shared/styleEffects.js';
 import {POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from '../startMenu/menuItemStyle.js';
@@ -716,7 +718,10 @@ export class TrayOverflowController {
         const surface = elementSurface(this._settings, place);
         setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface) +
             radiusCss(this._settings, TRAY_ITEM_RADIUS_KEY) + stylePaddingCss(this._settings, TRAY_ITEM_PADDING_KEY));
-        const text = surface && surfaceTextCss(surface);
+        const effects = elementEffects(this._settings, place);
+        syncStyleEffects(cell, effects);
+        syncContentShadows(indicator, {iconShadow: effects.iconShadow});
+        const text = (surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow);
         if (!text) {
             this._restoreItemLabels(entry);
             return;

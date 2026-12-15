@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:56+0100\n"
+"POT-Creation-Date: 2026-12-15 15:07+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: prefs.js:93 src/prefs/applicationIconsGroup.js:218
 #: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:121
 #: src/prefs/clockMenuLayoutGroup.js:61 src/prefs/clockMenuLayoutGroup.js:62
-#: src/prefs/stylesPage.js:493
+#: src/prefs/stylesPage.js:557
 msgid "Left"
 msgstr "Bal"
 
@@ -30,13 +30,13 @@ msgstr "Közép"
 #: prefs.js:95 src/prefs/applicationIconsGroup.js:219
 #: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:123
 #: src/prefs/clockMenuLayoutGroup.js:61 src/prefs/clockMenuLayoutGroup.js:62
-#: src/prefs/stylesPage.js:493
+#: src/prefs/stylesPage.js:557
 msgid "Right"
 msgstr "Jobb"
 
 #: prefs.js:110 src/prefs/dockItemsPage.js:61
 #: src/integration/systemMenuControls/shortcuts.js:325
-#: src/shared/stylePlaces.js:287
+#: src/shared/stylePlaces.js:290
 msgid "Start Menu"
 msgstr "Start menü"
 
@@ -299,8 +299,8 @@ msgstr "Negatív értékeknél az előnézet az ikonok alá csúszik"
 
 #: src/prefs/applicationActionRows.js:163 src/prefs/panelItemOptionRows.js:284
 #: src/prefs/applicationFoldersDialog.js:460
-#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:495
-#: src/prefs/stylesPage.js:518
+#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:559
+#: src/prefs/stylesPage.js:582
 msgid "Padding"
 msgstr "Belső margó"
 
@@ -460,7 +460,7 @@ msgstr "Normál"
 msgid "Lighter"
 msgstr "Vékonyabb"
 
-#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:74
+#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:75
 msgid "Bold"
 msgstr "Félkövér"
 
@@ -818,12 +818,12 @@ msgid "Position"
 msgstr "Pozíció"
 
 #: src/prefs/applicationIconsGroup.js:216 src/prefs/panelShapeRows.js:306
-#: src/prefs/panelPositionChoices.js:13 src/prefs/stylesPage.js:493
+#: src/prefs/panelPositionChoices.js:13 src/prefs/stylesPage.js:557
 msgid "Top"
 msgstr "Fent"
 
 #: src/prefs/applicationIconsGroup.js:217 src/prefs/panelShapeRows.js:306
-#: src/prefs/panelPositionChoices.js:15 src/prefs/stylesPage.js:493
+#: src/prefs/panelPositionChoices.js:15 src/prefs/stylesPage.js:557
 msgid "Bottom"
 msgstr "Lent"
 
@@ -832,6 +832,7 @@ msgid "Choose which edge of the application icon to use"
 msgstr "Válassza ki, az alkalmazásikon melyik széle legyen használva"
 
 #: src/prefs/applicationIconsGroup.js:226 src/prefs/panelShapeRows.js:347
+#: src/prefs/stylesPage.js:546
 msgid "Size"
 msgstr "Méret"
 
@@ -1150,7 +1151,7 @@ msgstr "Automatikus"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/panelItemOptionRows.js:49
 #: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:85
-#: src/prefs/stylesPage.js:62
+#: src/prefs/stylesPage.js:63
 msgid "Custom"
 msgstr "Egyéni"
 
@@ -1256,7 +1257,7 @@ msgstr "Kicsinyítés és elhalványítás"
 msgid "Squeeze"
 msgstr "Összeszorítás"
 
-#: src/prefs/applicationInteractionGroup.js:88
+#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:403
 #: src/prefs/windowAttentionRows.js:47
 msgid "Glow"
 msgstr "Ragyogás"
@@ -1618,7 +1619,7 @@ msgstr "A képernyő széle, ahol a tálca található"
 msgid "Screen edge the panel sits on"
 msgstr "A képernyő széle, ahol a panel található"
 
-#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:395
+#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:409
 msgid "Shape"
 msgstr "Alak"
 
@@ -2122,7 +2123,8 @@ msgstr ""
 "függetlenül"
 
 #: src/prefs/panelAppearancePage.js:160
-#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:362
+#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:363
+#: src/prefs/stylesPage.js:545
 msgid "Transparency"
 msgstr "Átlátszóság"
 
@@ -2140,8 +2142,8 @@ msgstr ""
 "A stílus „Ablak érintkezik” megjelenésének használata, amíg egy ablak érinti "
 "a panelt"
 
-#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:61
-#: src/prefs/stylesPage.js:592 src/prefs/stylesPage.js:632
+#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:62
+#: src/prefs/stylesPage.js:656 src/prefs/stylesPage.js:696
 msgid "Theme"
 msgstr "Téma"
 
@@ -2154,7 +2156,7 @@ msgid "System"
 msgstr "Rendszer"
 
 #: src/prefs/panelPreferenceRows.js:34 src/prefs/startMenuAppearanceGroup.js:26
-#: src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:71
 msgid "Light"
 msgstr "Világos"
 
@@ -2288,7 +2290,7 @@ msgid "Icon and name of the application in focus"
 msgstr "A fókuszban lévő alkalmazás ikonja és neve"
 
 #: src/prefs/panelItemsPage.js:169 src/prefs/taskbarBehaviorGroup.js:192
-#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:286
+#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:289
 msgid "Folder Menu"
 msgstr "Mappamenü"
 
@@ -2367,7 +2369,7 @@ msgid "Taskbar applications"
 msgstr "Tálca alkalmazásai"
 
 #: src/prefs/panelItemsPage.js:347 src/prefs/taskbarBehaviorGroup.js:204
-#: src/shared/stylePlaces.js:284
+#: src/shared/stylePlaces.js:287
 msgid "System Menu"
 msgstr "Rendszermenü"
 
@@ -2380,7 +2382,7 @@ msgid "Clock"
 msgstr "Óra"
 
 #: src/prefs/panelItemsPage.js:362 src/prefs/taskbarBehaviorGroup.js:212
-#: src/shared/stylePlaces.js:366
+#: src/shared/stylePlaces.js:369
 msgid "Show Desktop Button"
 msgstr "Asztal megjelenítése gomb"
 
@@ -2571,7 +2573,7 @@ msgstr ""
 "betűtípusát használja."
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:759
+#: src/prefs/stylesPage.js:823
 msgid "Reset to Defaults"
 msgstr "Visszaállítás az alapértékekre"
 
@@ -2761,7 +2763,7 @@ msgstr "Módok"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:350 src/shared/styleGroups.js:74
+#: src/shared/stylePlaces.js:353 src/shared/styleGroups.js:74
 msgid "Taskbar"
 msgstr "Tálca"
 
@@ -2772,7 +2774,7 @@ msgstr "Alkalmazások megjelenítése a tálcán"
 #: src/prefs/panelModeGroup.js:105 src/prefs/startMenuPage.js:84
 #: src/prefs/panelSubpages.js:22
 #: src/integration/systemMenuControls/simpleTaskbar.js:23
-#: src/shared/stylePlaces.js:353
+#: src/shared/stylePlaces.js:356
 msgid "Dock"
 msgstr "Dock"
 
@@ -2927,7 +2929,7 @@ msgstr ""
 "azok sorrendjét, megmaradnak."
 
 #: src/prefs/preferencesDialogs.js:34 src/prefs/preferencesDialogs.js:242
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:167
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:168
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "Mégse"
@@ -3333,8 +3335,8 @@ msgid "Choose what the Start Menu shows when it opens"
 msgstr "Annak megadása, mit mutasson a Start menü megnyitáskor"
 
 #: src/prefs/startMenuPage.js:221 src/prefs/startMenuPreview.js:38
-#: src/startMenu/startMenuController.js:946
-#: src/startMenu/startMenuController.js:1055
+#: src/startMenu/startMenuController.js:956
+#: src/startMenu/startMenuController.js:1065
 msgid "Pinned"
 msgstr "Rögzítve"
 
@@ -3592,8 +3594,8 @@ msgid "Open General"
 msgstr "Általános megnyitása"
 
 #: src/prefs/startMenuPreview.js:40 src/prefs/startMenuPreview.js:72
-#: src/startMenu/startMenuController.js:951
-#: src/startMenu/startMenuController.js:1150
+#: src/startMenu/startMenuController.js:961
+#: src/startMenu/startMenuController.js:1160
 msgid "All apps"
 msgstr "Minden alkalmazás"
 
@@ -4017,7 +4019,7 @@ msgstr "A Tartalomhoz igazítás alak vagy a Lebegő szükséges"
 msgid "Preview of the window switcher"
 msgstr "Az ablakváltó előnézete"
 
-#: src/prefs/windowSwitchingGroup.js:126 src/shared/stylePlaces.js:290
+#: src/prefs/windowSwitchingGroup.js:126 src/shared/stylePlaces.js:293
 msgid "Alt-Tab Switcher"
 msgstr "Alt-Tab váltó"
 
@@ -4334,37 +4336,37 @@ msgstr "Dock és panel viselkedése"
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Görgetési műveletek, menük, értesítések és több monitor"
 
-#: src/startMenu/startMenuController.js:167
+#: src/startMenu/startMenuController.js:169
 #: src/taskbar/taskbarController.js:219
 msgid "Folder"
 msgstr "Mappa"
 
-#: src/startMenu/startMenuController.js:184
+#: src/startMenu/startMenuController.js:186
 msgid "Remove folder"
 msgstr "Mappa eltávolítása"
 
-#: src/startMenu/startMenuController.js:185
+#: src/startMenu/startMenuController.js:187
 msgid "Open All"
 msgstr "Összes megnyitása"
 
-#: src/startMenu/startMenuController.js:542
+#: src/startMenu/startMenuController.js:544
 msgid "Search"
 msgstr "Keresés"
 
-#: src/startMenu/startMenuController.js:965
+#: src/startMenu/startMenuController.js:975
 msgid "Back"
 msgstr "Vissza"
 
-#: src/startMenu/startMenuController.js:1128
+#: src/startMenu/startMenuController.js:1138
 #: src/panel/folderMenuController.js:287
 msgid "This folder is empty"
 msgstr "Ez a mappa üres"
 
-#: src/startMenu/startMenuController.js:1193
+#: src/startMenu/startMenuController.js:1203
 msgid "Search results"
 msgstr "Keresési eredmények"
 
-#: src/startMenu/startMenuController.js:1219
+#: src/startMenu/startMenuController.js:1229
 msgid "No results found"
 msgstr "Nincs találat"
 
@@ -4756,7 +4758,7 @@ msgid "Slight"
 msgstr "Gyenge"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:72
+#: src/prefs/stylesPage.js:73
 msgid "Medium"
 msgstr "Közepes"
 
@@ -5489,7 +5491,7 @@ msgstr "Összes értesítés törlése"
 
 #: src/integration/systemMenuControls/shortcuts.js:294
 #: src/overflow/applicationOverflowItemController.js:129
-#: src/panel/showDesktopButtonController.js:211
+#: src/panel/showDesktopButtonController.js:212
 msgid "Show desktop"
 msgstr "Asztal megjelenítése"
 
@@ -5762,23 +5764,23 @@ msgstr "Megnyitás"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1570
-#: src/windowSwitching/gridAltTabPopup.js:275
-#: src/windowSwitching/gridAltTabPopup.js:361
+#: src/taskbar/windowPreviewController.js:1573
+#: src/windowSwitching/gridAltTabPopup.js:278
+#: src/windowSwitching/gridAltTabPopup.js:364
 msgid "Untitled Window"
 msgstr "Névtelen ablak"
 
-#: src/taskbar/taskbarAppearanceController.js:925
+#: src/taskbar/taskbarAppearanceController.js:948
 #: src/taskbar/taskbarController.js:1756 src/taskbar/taskbarController.js:1758
-#: src/shared/elementStylePlaces.js:48
+#: src/shared/elementStylePlaces.js:53
 msgid "running"
 msgstr "fut"
 
-#: src/startMenu/startButtonController.js:955
+#: src/startMenu/startButtonController.js:963
 msgid "Start"
 msgstr "Start"
 
-#: src/startMenu/startButtonController.js:955 src/shared/styleGroups.js:129
+#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:129
 msgid "Applications"
 msgstr "Alkalmazások"
 
@@ -5860,8 +5862,8 @@ msgstr "Tálca beállításai"
 msgid "Application overflow"
 msgstr "Alkalmazások túlfolyása"
 
-#: src/overflow/trayOverflowController.js:319
-#: src/overflow/trayOverflowController.js:443
+#: src/overflow/trayOverflowController.js:321
+#: src/overflow/trayOverflowController.js:445
 msgid "Tray icons"
 msgstr "Tálcaikonok"
 
@@ -6076,7 +6078,7 @@ msgid "Used by Window Action when no app in the folder has a window."
 msgstr ""
 "Az Ablakművelet használja, ha a mappa egyik alkalmazásának sincs ablaka."
 
-#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:367
+#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:370
 msgid "Folder Icon"
 msgstr "Mappaikon"
 
@@ -6366,19 +6368,19 @@ msgid "Black"
 msgstr "Fekete"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:416
+#: src/prefs/stylesPage.js:430
 msgid "Font"
 msgstr "Betűtípus"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:617
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:681
 msgid "Font Size"
 msgstr "Betűméret"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:633
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:697
 msgid "Font Weight"
 msgstr "Betűvastagság"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:641
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:705
 msgid "Italic"
 msgstr "Dőlt"
 
@@ -6589,184 +6591,216 @@ msgstr "A Spotlight szükséges"
 msgid "Unnamed Set"
 msgstr "Névtelen készlet"
 
-#: src/prefs/stylesPage.js:63
+#: src/prefs/stylesPage.js:64
 msgid "Icon Dominant"
 msgstr "Ikon domináns színe"
 
-#: src/prefs/stylesPage.js:64
+#: src/prefs/stylesPage.js:65
 msgid "Accent"
 msgstr "Kiemelőszín"
 
-#: src/prefs/stylesPage.js:68
+#: src/prefs/stylesPage.js:69
 msgid "Thin"
 msgstr "Vékony"
 
-#: src/prefs/stylesPage.js:69
+#: src/prefs/stylesPage.js:70
 msgid "Extra Light"
 msgstr "Extra világos"
 
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:72
 msgid "Regular"
 msgstr "Normál"
 
-#: src/prefs/stylesPage.js:73
+#: src/prefs/stylesPage.js:74
 msgid "Semi Bold"
 msgstr "Félkövér"
 
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:76
 msgid "Extra Bold"
 msgstr "Extra félkövér"
 
-#: src/prefs/stylesPage.js:76
+#: src/prefs/stylesPage.js:77
 msgid "Black"
 msgstr "Fekete"
 
-#: src/prefs/stylesPage.js:129
+#: src/prefs/stylesPage.js:130
 msgid "Style set exported"
 msgstr "Stíluskészlet exportálva"
 
-#: src/prefs/stylesPage.js:132
+#: src/prefs/stylesPage.js:133
 msgid "The style set could not be saved"
 msgstr "A stíluskészletet nem sikerült menteni"
 
-#: src/prefs/stylesPage.js:139
+#: src/prefs/stylesPage.js:140
 msgid "Style Sets"
 msgstr "Stíluskészletek"
 
-#: src/prefs/stylesPage.js:159
+#: src/prefs/stylesPage.js:160
 msgid "The style set could not be read"
 msgstr "A stíluskészletet nem sikerült beolvasni"
 
-#: src/prefs/stylesPage.js:271
+#: src/prefs/stylesPage.js:272
 msgid "Restore Default"
 msgstr "Alapértelmezés visszaállítása"
 
-#: src/prefs/stylesPage.js:354
+#: src/prefs/stylesPage.js:355
 msgid "Background"
 msgstr "Háttér"
 
-#: src/prefs/stylesPage.js:356 src/prefs/stylesPage.js:357
+#: src/prefs/stylesPage.js:357 src/prefs/stylesPage.js:358
 msgid "Background Color"
 msgstr "Háttérszín"
 
-#: src/prefs/stylesPage.js:374 src/prefs/windowAttentionRows.js:49
+#: src/prefs/stylesPage.js:375 src/prefs/windowAttentionRows.js:49
 msgid "Border"
 msgstr "Szegély"
 
-#: src/prefs/stylesPage.js:375 src/prefs/stylesPage.js:376
+#: src/prefs/stylesPage.js:376 src/prefs/stylesPage.js:377
 msgid "Border Color"
 msgstr "Szegély színe"
 
-#: src/prefs/stylesPage.js:380
+#: src/prefs/stylesPage.js:381
 msgid "Border Width"
 msgstr "Szegélyszélesség"
 
-#: src/prefs/stylesPage.js:387
+#: src/prefs/stylesPage.js:388
 msgid "Border Transparency"
 msgstr "Szegély átlátszósága"
 
+#: src/prefs/stylesPage.js:396
+msgid "Shadows"
+msgstr "Árnyékok"
+
+#: src/prefs/stylesPage.js:399
+msgid "Shadow"
+msgstr "Árnyék"
+
+#: src/prefs/stylesPage.js:400
+msgid "Drawn outside the background of each state"
+msgstr "Minden állapotban a háttéren kívül jelenik meg"
+
 #: src/prefs/stylesPage.js:403
+msgid "Drawn inside the edge of each state"
+msgstr "Minden állapotban a szélen belül jelenik meg"
+
+#: src/prefs/stylesPage.js:405
+msgid "Icon shadow"
+msgstr "Ikonárnyék"
+
+#: src/prefs/stylesPage.js:417
 msgid "Text"
 msgstr "Szöveg"
 
-#: src/prefs/stylesPage.js:405
+#: src/prefs/stylesPage.js:419
 msgid "Text Color"
 msgstr "Szöveg színe"
 
-#: src/prefs/stylesPage.js:409
+#: src/prefs/stylesPage.js:423
 msgid "Text Transparency"
 msgstr "Szöveg átlátszósága"
 
-#: src/prefs/stylesPage.js:417
+#: src/prefs/stylesPage.js:431
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "A Témára hagyott részek a téma betűtípusát megtartják"
 
-#: src/prefs/stylesPage.js:428
+#: src/prefs/stylesPage.js:437
+msgid "Text shadow"
+msgstr "Szövegárnyék"
+
+#: src/prefs/stylesPage.js:446
 msgid "Gradient"
 msgstr "Színátmenet"
 
-#: src/prefs/stylesPage.js:440 src/prefs/stylesPage.js:441
+#: src/prefs/stylesPage.js:458 src/prefs/stylesPage.js:459
 msgid "Second Color"
 msgstr "Második szín"
 
-#: src/prefs/stylesPage.js:445
+#: src/prefs/stylesPage.js:463
 msgid "Angle"
 msgstr "Szög"
 
-#: src/prefs/stylesPage.js:450
+#: src/prefs/stylesPage.js:468
 msgid "Mid point"
 msgstr "Középpont"
 
-#: src/prefs/stylesPage.js:454
+#: src/prefs/stylesPage.js:472
 msgid "Where the two colors meet"
 msgstr "Ahol a két szín találkozik"
 
-#: src/prefs/stylesPage.js:465
+#: src/prefs/stylesPage.js:483
 msgid "Corner radius"
 msgstr "Sarokkerekítés sugara"
 
-#: src/prefs/stylesPage.js:466
+#: src/prefs/stylesPage.js:484
 msgid "Every state of this part has these corners"
 msgstr "Ennek a résznek minden állapota ilyen sarkokat kap"
 
-#: src/prefs/stylesPage.js:478
+#: src/prefs/stylesPage.js:496
 msgid "Radius"
 msgstr "Sugár"
 
-#: src/prefs/stylesPage.js:496
+#: src/prefs/stylesPage.js:525
+msgid "Color"
+msgstr "Szín"
+
+#: src/prefs/stylesPage.js:548
+msgid "Offset"
+msgstr "Eltolás"
+
+#: src/prefs/stylesPage.js:560
 msgid "Every state of this part has this padding"
 msgstr "Ennek a résznek minden állapota ezt a belső margót kapja"
 
-#: src/prefs/stylesPage.js:513
+#: src/prefs/stylesPage.js:577
 msgid "Same on every side"
 msgstr "Minden oldalon azonos"
 
-#: src/prefs/stylesPage.js:560
+#: src/prefs/stylesPage.js:624
 msgid "Blur"
 msgstr "Elmosás"
 
-#: src/prefs/stylesPage.js:561
+#: src/prefs/stylesPage.js:625
 msgid "Blurs what is behind a transparent background"
 msgstr "Elmossa, ami az átlátszó háttér mögött van"
 
-#: src/prefs/stylesPage.js:572
+#: src/prefs/stylesPage.js:636
 msgid "Blur Radius"
 msgstr "Elmosás sugara"
 
-#: src/prefs/stylesPage.js:579
+#: src/prefs/stylesPage.js:643
 msgid "Static"
 msgstr "Statikus"
 
-#: src/prefs/stylesPage.js:579
+#: src/prefs/stylesPage.js:643
 msgid "Dynamic"
 msgstr "Dinamikus"
 
-#: src/prefs/stylesPage.js:580
+#: src/prefs/stylesPage.js:644
 msgid "Blur Mode"
 msgstr "Elmosás módja"
 
-#: src/prefs/stylesPage.js:583
+#: src/prefs/stylesPage.js:647
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "A statikus a háttérképet mossa el, a dinamikus mindent, ami mögötte van"
 
-#: src/prefs/stylesPage.js:591 src/prefs/stylesPage.js:595
+#: src/prefs/stylesPage.js:655 src/prefs/stylesPage.js:659
 msgid "Font Family"
 msgstr "Betűcsalád"
 
-#: src/prefs/stylesPage.js:618
+#: src/prefs/stylesPage.js:682
 msgid "0 keeps the size of the theme"
 msgstr "A 0 megtartja a téma méretét"
 
-#: src/prefs/stylesPage.js:759
+#: src/prefs/stylesPage.js:823
 msgid "Restore original"
 msgstr "Eredeti visszaállítása"
 
-#: src/prefs/stylesPage.js:872
+#: src/prefs/stylesPage.js:936
 msgid "In use: changes below show on the desktop at once"
 msgstr "Használatban: az alábbi módosítások azonnal megjelennek az asztalon"
 
-#: src/prefs/stylesPage.js:873
+#: src/prefs/stylesPage.js:937
 msgid ""
 "Gives the desktop the styles and settings of this set. Apply it to see "
 "changes below on the desktop."
@@ -6774,56 +6808,56 @@ msgstr ""
 "Az asztalra alkalmazza a készlet stílusait és beállításait. Alkalmazza, hogy "
 "az alábbi módosítások megjelenjenek az asztalon."
 
-#: src/prefs/stylesPage.js:878
+#: src/prefs/stylesPage.js:942
 msgid "Set Name"
 msgstr "Készlet neve"
 
-#: src/prefs/stylesPage.js:897
+#: src/prefs/stylesPage.js:961
 msgid "Apply Set"
 msgstr "Készlet alkalmazása"
 
-#: src/prefs/stylesPage.js:899 src/prefs/stylesPage.js:952
+#: src/prefs/stylesPage.js:963 src/prefs/stylesPage.js:1016
 msgid "Apply"
 msgstr "Alkalmazás"
 
-#: src/prefs/stylesPage.js:908
+#: src/prefs/stylesPage.js:972
 msgid "Save Current Look"
 msgstr "Jelenlegi kinézet mentése"
 
-#: src/prefs/stylesPage.js:909
+#: src/prefs/stylesPage.js:973
 msgid "Stores every setting and the styles the desktop uses now in this set"
 msgstr ""
 "Ebbe a készletbe menti az összes beállítást és az asztal jelenlegi stílusait"
 
-#: src/prefs/stylesPage.js:911 src/prefs/stylesPage.js:967
+#: src/prefs/stylesPage.js:975 src/prefs/stylesPage.js:1031
 msgid "Save"
 msgstr "Mentés"
 
-#: src/prefs/stylesPage.js:918
+#: src/prefs/stylesPage.js:982
 msgid "Manage Set"
 msgstr "Készlet kezelése"
 
-#: src/prefs/stylesPage.js:919
+#: src/prefs/stylesPage.js:983
 msgid "Duplicate"
 msgstr "Kettőzés"
 
-#: src/prefs/stylesPage.js:920
+#: src/prefs/stylesPage.js:984
 msgid "Export"
 msgstr "Exportálás"
 
-#: src/prefs/stylesPage.js:923
+#: src/prefs/stylesPage.js:987
 msgid "Export Style Set"
 msgstr "Stíluskészlet exportálása"
 
-#: src/prefs/stylesPage.js:927
+#: src/prefs/stylesPage.js:991
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "A készlet kettőzése, fájlba exportálása vagy törlése"
 
-#: src/prefs/stylesPage.js:928 src/prefs/stylesPage.js:1003
+#: src/prefs/stylesPage.js:992 src/prefs/stylesPage.js:1067
 msgid "Delete"
 msgstr "Törlés"
 
-#: src/prefs/stylesPage.js:930
+#: src/prefs/stylesPage.js:994
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -6831,31 +6865,31 @@ msgstr ""
 "A készlet kettőzése, fájlba exportálása vagy eredeti stílusainak és "
 "beállításainak visszaállítása"
 
-#: src/prefs/stylesPage.js:931
+#: src/prefs/stylesPage.js:995
 msgid "Restore Original"
 msgstr "Eredeti visszaállítása"
 
-#: src/prefs/stylesPage.js:934
+#: src/prefs/stylesPage.js:998
 msgid "Restore the Original Set?"
 msgstr "Visszaállítja az eredeti készletet?"
 
-#: src/prefs/stylesPage.js:935
+#: src/prefs/stylesPage.js:999
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "A készlet stílusain és beállításain végzett módosításai elvesznek."
 
-#: src/prefs/stylesPage.js:936
+#: src/prefs/stylesPage.js:1000
 msgid "Restore"
 msgstr "Visszaállítás"
 
-#: src/prefs/stylesPage.js:940
+#: src/prefs/stylesPage.js:1004
 msgid "Duplicate this set or export it to a file"
 msgstr "A készlet kettőzése vagy fájlba exportálása"
 
-#: src/prefs/stylesPage.js:950
+#: src/prefs/stylesPage.js:1014
 msgid "Apply This Set?"
 msgstr "Alkalmazza ezt a készletet?"
 
-#: src/prefs/stylesPage.js:951
+#: src/prefs/stylesPage.js:1015
 msgid ""
 "Every setting is changed to the value of this set, and every element gets "
 "its style of this set. Pinned applications, folders and custom menu items "
@@ -6865,15 +6899,15 @@ msgstr ""
 "készletbeli stílusát. A rögzített alkalmazások, a mappák és az egyéni "
 "menüelemek megmaradnak."
 
-#: src/prefs/stylesPage.js:956
+#: src/prefs/stylesPage.js:1020
 msgid "Style set applied"
 msgstr "Stíluskészlet alkalmazva"
 
-#: src/prefs/stylesPage.js:965
+#: src/prefs/stylesPage.js:1029
 msgid "Save the Current Look?"
 msgstr "Menti a jelenlegi kinézetet?"
 
-#: src/prefs/stylesPage.js:966
+#: src/prefs/stylesPage.js:1030
 msgid ""
 "The settings and styles stored in this set are replaced by the ones the "
 "desktop uses now."
@@ -6881,50 +6915,50 @@ msgstr ""
 "A készletben tárolt beállításokat és stílusokat felváltják az asztal "
 "jelenlegi beállításai és stílusai."
 
-#: src/prefs/stylesPage.js:983
+#: src/prefs/stylesPage.js:1047
 msgid "Current look saved"
 msgstr "Jelenlegi kinézet mentve"
 
-#: src/prefs/stylesPage.js:992
+#: src/prefs/stylesPage.js:1056
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s másolata"
 
-#: src/prefs/stylesPage.js:1001
+#: src/prefs/stylesPage.js:1065
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "Törli a következőt: “%s”?"
 
-#: src/prefs/stylesPage.js:1002
+#: src/prefs/stylesPage.js:1066
 msgid "Elements that use its styles get their default look."
 msgstr ""
 "A stílusait használó elemek visszakapják alapértelmezett megjelenésüket."
 
-#: src/prefs/stylesPage.js:1018
+#: src/prefs/stylesPage.js:1082
 msgid "Style groups"
 msgstr "Stíluscsoportok"
 
-#: src/prefs/stylesPage.js:1019
+#: src/prefs/stylesPage.js:1083
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr "Minden csoport az asztal egyfajta elemét formázza, minden állapotában"
 
-#: src/prefs/stylesPage.js:1029
+#: src/prefs/stylesPage.js:1093
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "%d állapot formázva"
 msgstr[1] "%d állapot formázva"
 
-#: src/prefs/stylesPage.js:1058 src/prefs/stylesPage.js:1120
+#: src/prefs/stylesPage.js:1122 src/prefs/stylesPage.js:1184
 msgid "In use"
 msgstr "Használatban"
 
-#: src/prefs/stylesPage.js:1066
+#: src/prefs/stylesPage.js:1130
 msgid "Styles"
 msgstr "Stílusok"
 
-#: src/prefs/stylesPage.js:1067
+#: src/prefs/stylesPage.js:1131
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -6932,39 +6966,39 @@ msgstr ""
 "A stíluskészlet egy teljes megjelenés: az asztal minden részének stílusa és "
 "minden beállítás."
 
-#: src/prefs/stylesPage.js:1070
+#: src/prefs/stylesPage.js:1134
 msgid "Import"
 msgstr "Importálás"
 
-#: src/prefs/stylesPage.js:1071
+#: src/prefs/stylesPage.js:1135
 msgid "Import Style Set"
 msgstr "Stíluskészlet importálása"
 
-#: src/prefs/stylesPage.js:1080
+#: src/prefs/stylesPage.js:1144
 msgid "This file is not a style set"
 msgstr "Ez a fájl nem stíluskészlet"
 
-#: src/prefs/stylesPage.js:1084
+#: src/prefs/stylesPage.js:1148
 msgid "Style set imported"
 msgstr "Stíluskészlet importálva"
 
-#: src/prefs/stylesPage.js:1087
+#: src/prefs/stylesPage.js:1151
 msgid "New Set"
 msgstr "Új készlet"
 
-#: src/prefs/stylesPage.js:1088
+#: src/prefs/stylesPage.js:1152
 msgid "New Style Set"
 msgstr "Új stíluskészlet"
 
-#: src/prefs/stylesPage.js:1104
+#: src/prefs/stylesPage.js:1168
 msgid "Built-in, changed"
 msgstr "Beépített, módosítva"
 
-#: src/prefs/stylesPage.js:1104
+#: src/prefs/stylesPage.js:1168
 msgid "Built-in"
 msgstr "Beépített"
 
-#: src/prefs/stylesPage.js:1127
+#: src/prefs/stylesPage.js:1191
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7383,7 +7417,7 @@ msgstr "Mennyit mozdul az ikon az animáció csúcspontján"
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "Mekkorára nő az ikon a csúcspontnál, a 100% megtartja a méretét"
 
-#: src/prefs/windowAttentionRows.js:148 src/shared/stylePlaces.js:365
+#: src/prefs/windowAttentionRows.js:148 src/shared/stylePlaces.js:368
 msgid "Window Attention"
 msgstr "Ablakok figyelemkérése"
 
@@ -7428,200 +7462,200 @@ msgstr "Éjféli üveg"
 msgid "Midday Glass"
 msgstr "Déli üveg"
 
-#: src/shared/stylePlaces.js:262
+#: src/shared/stylePlaces.js:265
 msgid "Folder Popup Icon Highlight"
 msgstr "Ikonkiemelés a mappa felugró ablakában"
 
-#: src/shared/stylePlaces.js:263
+#: src/shared/stylePlaces.js:266
 msgid "Start Button Highlight"
 msgstr "Start gomb kiemelése"
 
-#: src/shared/stylePlaces.js:264
+#: src/shared/stylePlaces.js:267
 msgid "Clock Highlight"
 msgstr "Óra kiemelése"
 
-#: src/shared/stylePlaces.js:265
+#: src/shared/stylePlaces.js:268
 msgid "System Menu Highlight"
 msgstr "Rendszermenü kiemelése"
 
-#: src/shared/stylePlaces.js:266
+#: src/shared/stylePlaces.js:269
 msgid "Tray Icon Arrow Highlight"
 msgstr "Tálcaikon-nyíl kiemelése"
 
-#: src/shared/stylePlaces.js:267
+#: src/shared/stylePlaces.js:270
 msgid "Folder Menu Highlight"
 msgstr "Mappamenü kiemelése"
 
-#: src/shared/stylePlaces.js:271
+#: src/shared/stylePlaces.js:274
 msgid "System Menu Buttons"
 msgstr "Rendszermenü gombjai"
 
-#: src/shared/stylePlaces.js:272
+#: src/shared/stylePlaces.js:275
 msgid "System Menu Button Highlight"
 msgstr "Rendszermenü gombkiemelése"
 
-#: src/shared/stylePlaces.js:273
+#: src/shared/stylePlaces.js:276
 msgid "System Menu Sliders"
 msgstr "Rendszermenü csúszkái"
 
-#: src/shared/stylePlaces.js:274
+#: src/shared/stylePlaces.js:277
 msgid "System Menu Slider Fill"
 msgstr "Rendszermenü csúszkáinak kitöltése"
 
-#: src/shared/stylePlaces.js:275
+#: src/shared/stylePlaces.js:278
 msgid "Clock Menu Widgets"
 msgstr "Óra menüjének widgetjei"
 
-#: src/shared/stylePlaces.js:276
+#: src/shared/stylePlaces.js:279
 msgid "Clock Menu Widget Highlight"
 msgstr "Óra menüjének widgetkiemelése"
 
-#: src/shared/stylePlaces.js:277
+#: src/shared/stylePlaces.js:280
 msgid "Clock Menu Notifications"
 msgstr "Óra menüjének értesítései"
 
-#: src/shared/stylePlaces.js:278
+#: src/shared/stylePlaces.js:281
 msgid "Clock Menu Notification Highlight"
 msgstr "Óra menüjének értesítéskiemelése"
 
-#: src/shared/stylePlaces.js:282
+#: src/shared/stylePlaces.js:285
 msgid "Folder Popup"
 msgstr "Mappa felugró ablaka"
 
-#: src/shared/stylePlaces.js:283
+#: src/shared/stylePlaces.js:286
 msgid "Clock Menu"
 msgstr "Óra menüje"
 
-#: src/shared/stylePlaces.js:285
+#: src/shared/stylePlaces.js:288
 msgid "Tray Icon Menu"
 msgstr "Tálcaikon-menü"
 
-#: src/shared/stylePlaces.js:288
+#: src/shared/stylePlaces.js:291
 msgid "Window Preview Box"
 msgstr "Ablakelőnézet doboza"
 
-#: src/shared/stylePlaces.js:289 src/shared/styleGroups.js:148
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:148
 #: src/shared/styleGroups.js:149
 msgid "Tooltips"
 msgstr "Buboréksúgók"
 
-#: src/shared/stylePlaces.js:321
+#: src/shared/stylePlaces.js:324
 msgid "Application Icon Hover Highlight"
 msgstr "Alkalmazásikonok kiemelése rámutatáskor"
 
-#: src/shared/stylePlaces.js:321
+#: src/shared/stylePlaces.js:324
 msgid "Application Icon Pressed Highlight"
 msgstr "Alkalmazásikonok kiemelése lenyomáskor"
 
-#: src/shared/stylePlaces.js:322
+#: src/shared/stylePlaces.js:325
 msgid "GNOME top panel application hover highlight"
 msgstr "Alkalmazás kiemelése rámutatáskor a GNOME felső paneljén"
 
-#: src/shared/stylePlaces.js:323
+#: src/shared/stylePlaces.js:326
 msgid "GNOME top panel application pressed highlight"
 msgstr "Alkalmazás kiemelése lenyomáskor a GNOME felső paneljén"
 
-#: src/shared/stylePlaces.js:324
+#: src/shared/stylePlaces.js:327
 msgid "Folder Popup Icon Hover Highlight"
 msgstr "Ikonkiemelés a mappa felugró ablakában rámutatáskor"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:328
 msgid "Folder Popup Icon Pressed Highlight"
 msgstr "Ikonkiemelés a mappa felugró ablakában lenyomáskor"
 
-#: src/shared/stylePlaces.js:326
+#: src/shared/stylePlaces.js:329
 msgid "Start Button Hover Highlight"
 msgstr "Start gomb kiemelése rámutatáskor"
 
-#: src/shared/stylePlaces.js:326
+#: src/shared/stylePlaces.js:329
 msgid "Start Button Pressed Highlight"
 msgstr "Start gomb kiemelése lenyomáskor"
 
-#: src/shared/stylePlaces.js:327
+#: src/shared/stylePlaces.js:330
 msgid "Clock Hover Highlight"
 msgstr "Óra kiemelése rámutatáskor"
 
-#: src/shared/stylePlaces.js:327
+#: src/shared/stylePlaces.js:330
 msgid "Clock Pressed Highlight"
 msgstr "Óra kiemelése lenyomáskor"
 
-#: src/shared/stylePlaces.js:328
+#: src/shared/stylePlaces.js:331
 msgid "System Menu Hover Highlight"
 msgstr "Rendszermenü kiemelése rámutatáskor"
 
-#: src/shared/stylePlaces.js:328
+#: src/shared/stylePlaces.js:331
 msgid "System Menu Pressed Highlight"
 msgstr "Rendszermenü kiemelése lenyomáskor"
 
-#: src/shared/stylePlaces.js:329
+#: src/shared/stylePlaces.js:332
 msgid "Tray Icon Arrow Hover Highlight"
 msgstr "Tálcaikon-nyíl kiemelése rámutatáskor"
 
-#: src/shared/stylePlaces.js:329
+#: src/shared/stylePlaces.js:332
 msgid "Tray Icon Arrow Pressed Highlight"
 msgstr "Tálcaikon-nyíl kiemelése lenyomáskor"
 
-#: src/shared/stylePlaces.js:330
+#: src/shared/stylePlaces.js:333
 msgid "Folder Menu Hover Highlight"
 msgstr "Mappamenü kiemelése rámutatáskor"
 
-#: src/shared/stylePlaces.js:330
+#: src/shared/stylePlaces.js:333
 msgid "Folder Menu Pressed Highlight"
 msgstr "Mappamenü kiemelése lenyomáskor"
 
-#: src/shared/stylePlaces.js:351
+#: src/shared/stylePlaces.js:354
 msgid "Taskbar while dynamic transparency is on"
 msgstr "Tálca bekapcsolt dinamikus átlátszóságnál"
 
-#: src/shared/stylePlaces.js:354
+#: src/shared/stylePlaces.js:357
 msgid "Dock while dynamic transparency is on"
 msgstr "Dokk bekapcsolt dinamikus átlátszóságnál"
 
-#: src/shared/stylePlaces.js:356
+#: src/shared/stylePlaces.js:359
 msgid "Application Icon Highlight"
 msgstr "Alkalmazásikonok kiemelése"
 
-#: src/shared/stylePlaces.js:359
+#: src/shared/stylePlaces.js:362
 msgid "GNOME top panel application highlight"
 msgstr "Alkalmazás kiemelése a GNOME felső paneljén"
 
-#: src/shared/stylePlaces.js:362
+#: src/shared/stylePlaces.js:365
 msgid "Application Labels"
 msgstr "Alkalmazásfeliratok"
 
-#: src/shared/stylePlaces.js:363
+#: src/shared/stylePlaces.js:366
 msgid "GNOME top panel application labels"
 msgstr "Alkalmazásfeliratok a GNOME felső paneljén"
 
-#: src/shared/stylePlaces.js:368
+#: src/shared/stylePlaces.js:371
 msgid "Folder Popup Icons"
 msgstr "Ikonok a mappa felugró ablakában"
 
-#: src/shared/stylePlaces.js:369
+#: src/shared/stylePlaces.js:372
 msgid "Window Preview Highlight"
 msgstr "Ablakelőnézet kiemelése"
 
-#: src/shared/stylePlaces.js:370
+#: src/shared/stylePlaces.js:373
 msgid "Alt-Tab Switcher Highlight"
 msgstr "Alt-Tab váltó kiemelése"
 
-#: src/shared/stylePlaces.js:384
+#: src/shared/stylePlaces.js:387
 msgid "Other Menus and Popups"
 msgstr "Egyéb menük és felugró ablakok"
 
-#: src/shared/stylePlaces.js:389
+#: src/shared/stylePlaces.js:392
 msgid "Running indicators"
 msgstr "Futásjelzők"
 
-#: src/shared/stylePlaces.js:391
+#: src/shared/stylePlaces.js:394
 msgid "Focused running indicators"
 msgstr "A fókuszban lévő ablak futásjelzői"
 
-#: src/shared/stylePlaces.js:393
+#: src/shared/stylePlaces.js:396
 msgid "Notification badges"
 msgstr "Értesítési jelvények"
 
-#: src/shared/stylePlaces.js:395
+#: src/shared/stylePlaces.js:398
 msgid "Progress bars"
 msgstr "Folyamatjelzők"
 
@@ -7793,123 +7827,120 @@ msgstr "Áthelyezés a bal oldali munkaterületre"
 msgid "Move to Workspace on the Right"
 msgstr "Áthelyezés a jobb oldali munkaterületre"
 
-#: src/taskbar/windowPreviewController.js:1703
+#: src/taskbar/windowPreviewController.js:1711
 msgid "Close Window"
 msgstr "Ablak bezárása"
 
-#: src/shared/elementStylePlaces.js:48
+#: src/shared/elementStylePlaces.js:53
 msgid "not running"
 msgstr "nem fut"
 
-#: src/shared/elementStylePlaces.js:48
+#: src/shared/elementStylePlaces.js:53
 msgid "focused"
 msgstr "fókuszban"
 
-#: src/shared/elementStylePlaces.js:49
+#: src/shared/elementStylePlaces.js:54
 msgid "at rest"
 msgstr "nyugalmi"
 
-#: src/shared/elementStylePlaces.js:49
+#: src/shared/elementStylePlaces.js:54
 msgid "hovered"
 msgstr "rámutatva"
 
-#: src/shared/elementStylePlaces.js:49
+#: src/shared/elementStylePlaces.js:54
 msgid "pressed"
 msgstr "lenyomva"
 
-#: src/shared/elementStylePlaces.js:61
+#: src/shared/elementStylePlaces.js:66
 msgid "attention"
 msgstr "figyelemkérés"
 
-#: src/shared/elementStylePlaces.js:74
+#: src/shared/elementStylePlaces.js:79
 msgid "menu open"
 msgstr "menü nyitva"
 
-#: src/shared/elementStylePlaces.js:82
+#: src/shared/elementStylePlaces.js:87
 msgid "Application icon"
 msgstr "Alkalmazásikon"
 
-#: src/shared/elementStylePlaces.js:84
+#: src/shared/elementStylePlaces.js:89
 msgid "GNOME top panel application"
 msgstr "Alkalmazás a GNOME felső paneljén"
 
-#: src/shared/elementStylePlaces.js:86
+#: src/shared/elementStylePlaces.js:91
 msgid "Start button"
 msgstr "Start gomb"
 
-#: src/shared/elementStylePlaces.js:88
+#: src/shared/elementStylePlaces.js:93
 msgid "Panel menu button"
 msgstr "Panel menügombja"
 
-#: src/shared/elementStylePlaces.js:89
+#: src/shared/elementStylePlaces.js:94
 msgid "Panel button"
 msgstr "Panelgomb"
 
-#: src/shared/elementStylePlaces.js:90
+#: src/shared/elementStylePlaces.js:95
 msgid "Tray menu button"
 msgstr "Tálcaterület menügombja"
 
-#: src/shared/elementStylePlaces.js:91
+#: src/shared/elementStylePlaces.js:96
 msgid "Folder popup application"
 msgstr "Alkalmazás a mappa felugró ablakában"
 
-#: src/shared/elementStylePlaces.js:93
+#: src/shared/elementStylePlaces.js:98
 msgid "Window preview, at rest"
 msgstr "Ablakelőnézet, nyugalmi"
 
-#: src/shared/elementStylePlaces.js:94
+#: src/shared/elementStylePlaces.js:99
 msgid "Window preview, pressed"
 msgstr "Ablakelőnézet, lenyomva"
 
-#: src/shared/elementStylePlaces.js:95
+#: src/shared/elementStylePlaces.js:100
 msgid "Window preview, attention"
 msgstr "Ablakelőnézet, figyelemkérés"
 
-#: src/shared/elementStylePlaces.js:96
+#: src/shared/elementStylePlaces.js:101
 msgid "Alt-Tab window, at rest"
 msgstr "Alt-Tab ablak, nyugalmi"
 
-#: src/shared/elementStylePlaces.js:97
+#: src/shared/elementStylePlaces.js:102
 msgid "Alt-Tab window, pressed"
 msgstr "Alt-Tab ablak, lenyomva"
 
-#: src/shared/elementStylePlaces.js:98
+#: src/shared/elementStylePlaces.js:103
 msgid "Alt-Tab window, attention"
 msgstr "Alt-Tab ablak, figyelemkérés"
 
-#: src/shared/elementStylePlaces.js:99
+#: src/shared/elementStylePlaces.js:104
 msgid "Start menu navigation button"
 msgstr "Start menü navigációs gomb"
 
-#: src/shared/elementStylePlaces.js:100
+#: src/shared/elementStylePlaces.js:105
 msgid "Start menu bottom button"
 msgstr "Start menü alsó gomb"
 
-#: src/shared/elementStylePlaces.js:101
+#: src/shared/elementStylePlaces.js:106
 msgid "Start menu pinned application"
 msgstr "Start menü kitűzött alkalmazás"
 
-#: src/shared/elementStylePlaces.js:102
+#: src/shared/elementStylePlaces.js:107
 msgid "Start menu application"
 msgstr "Start menü alkalmazás"
 
-#: src/shared/elementStylePlaces.js:103
+#: src/shared/elementStylePlaces.js:108
 msgid "Start menu category"
 msgstr "Start menü kategória"
 
-#: src/shared/elementStylePlaces.js:104
+#: src/shared/elementStylePlaces.js:109
 msgid "Spotlight"
 msgstr "Spotlight"
 
-#: src/shared/elementStylePlaces.js:105
+#: src/shared/elementStylePlaces.js:110
 msgid "Spotlight result"
 msgstr "Spotlight találat"
 
 #~ msgid "Colors"
 #~ msgstr "Színek"
-
-#~ msgid "Color"
-#~ msgstr "Szín"
 
 #~ msgid "Match Icon"
 #~ msgstr "Ikonnak megfelelő"

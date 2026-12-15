@@ -4,7 +4,7 @@
 import Clutter from 'gi://Clutter';
 
 import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
-import {elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 import {cssRgba, needsGradientPaint} from '../shared/surfaceStyle.js';
 
@@ -14,13 +14,25 @@ export function stateFadeCss(settings, placeIds) {
     return placeIds.some(placeId => elementStyleAssigned(settings, placeId)) ? highlightFadeCss() : '';
 }
 
-export function thumbnailSurface(settings, places, window, {pressed, highlighted, getDominant}) {
+// The place of the state a window card shows, or null while the highlight
+// of the switcher draws it.
+export function thumbnailPlace(places, window, {pressed, highlighted}) {
     if (!pressed && highlighted)
         return null;
 
-    const place = pressed ? places.pressed :
+    return pressed ? places.pressed :
         (window.demands_attention || window.urgent ? places.attention : places.rest);
-    if (!elementStyleAssigned(settings, place))
+}
+
+// The shadows of the state a window card shows.
+export function thumbnailEffects(settings, places, window, state) {
+    const place = thumbnailPlace(places, window, state);
+    return place ? elementEffects(settings, place) : NO_EFFECTS;
+}
+
+export function thumbnailSurface(settings, places, window, {pressed, highlighted, getDominant}) {
+    const place = thumbnailPlace(places, window, {pressed, highlighted});
+    if (!place || !elementStyleAssigned(settings, place))
         return null;
 
     return elementSurface(settings, place, {dominant: getDominant()});

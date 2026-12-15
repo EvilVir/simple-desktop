@@ -72,10 +72,13 @@ import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
     stateFadeCss,
+    thumbnailEffects,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
 } from '../windowSwitching/windowThumbnailStyle.js';
+import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {textShadowCss} from '../shared/styleEffects.js';
 
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
@@ -1661,7 +1664,12 @@ export class WindowPreviewController {
             preview.set_style(fade + (itemStyle ?? '') + radius +
                 stylePaddingCss(this._settings, WINDOW_CARD_PADDING_KEY) || null);
             previewButton.set_style((focusStyle ?? '') + radius || null);
-            label.set_style(surface ? surfaceTextCss(surface) || null : null);
+            const effects = thumbnailEffects(this._settings, PREVIEW_ITEM_PLACES, window, {
+                pressed, highlighted: preview.hover || focused,
+            });
+            syncStyleEffects(preview, effects);
+            syncContentShadows(preview, {iconShadow: effects.iconShadow});
+            label.set_style((surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow) || null);
         };
         previewButton.connect('key-focus-in', () => {
             focused = true;

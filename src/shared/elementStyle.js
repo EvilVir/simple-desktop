@@ -3,7 +3,8 @@
 
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS} from './stylePadding.js';
-import {ELEMENT_STYLE_FIELDS, elementStyleKey} from './elementStylePlaces.js';
+import {EFFECT_FIELDS, readEffect} from './styleEffects.js';
+import {ELEMENT_STYLE_FIELDS, elementStyleKey, placeDrawsField} from './elementStylePlaces.js';
 import {gradientAxis} from './gradientAngle.js';
 import {parseColor, withAlpha} from './surfaceStyle.js';
 
@@ -20,6 +21,15 @@ function field(settings, placeId, name) {
 export function elementStyleAssigned(settings, placeId) {
     return field(settings, placeId, 'assigned');
 }
+
+// The shadows of a place (see styleEffects.js), read whether or not the
+// place draws a surface of its own.
+export function elementEffects(settings, placeId) {
+    return Object.fromEntries(EFFECT_FIELDS.map(name =>
+        [name, placeDrawsField(placeId, name) ? readEffect(field(settings, placeId, name)) : null]));
+}
+
+export const NO_EFFECTS = Object.freeze(Object.fromEntries(EFFECT_FIELDS.map(name => [name, null])));
 
 // Every key of the places, for change handlers.
 export function elementStyleKeys(placeIds) {
