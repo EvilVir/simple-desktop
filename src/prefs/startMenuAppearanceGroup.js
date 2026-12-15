@@ -57,61 +57,55 @@ export function addStartMenuAppearanceRows({settings, connectSettings, card,
             _('Use the Dock’s configured transparency level'),
         ]],
     ];
-    // A Start menu style, or the Other Menus and Popups style for the scheme it
-    // styles, replaces the transparency. The scheme of a menu that follows
-    // the taskbar or GNOME Shell is not known here, so with one scheme styled
-    // such a menu may or may not be styled.
-    const startMenuSchemeKnown = () =>
-        !settings.get_boolean('start-menu-follow-panel-theme') &&
-        settings.get_string('start-menu-theme') !== 'shell';
-    const menusAndPopupsStyleApplies = () => {
-        const dark = settings.get_boolean('popup-dark-style-enabled');
-        const light = settings.get_boolean('popup-light-style-enabled');
-        if (dark && light)
-            return true;
-        if (!startMenuSchemeKnown())
-            return false;
-        const theme = settings.get_string('start-menu-theme');
-        return (theme === 'dark' && dark) || (theme === 'light' && light);
-    };
-    const menusAndPopupsStyleMayApply = () =>
-        settings.get_boolean('popup-dark-style-enabled') !==
-            settings.get_boolean('popup-light-style-enabled') &&
-        !startMenuSchemeKnown();
     const updateStartMenuTransparencyRow = () => {
-        const panelBlur = blurMyShellPanelBlurEnabled();
-        const popupBlur = blurMyShellPopupBlurEnabled();
         followPanelTransparencySwitch.visible = !settings.get_boolean('windows-xp-theme-enabled');
         const bar = startButtonInDock(settings) ? 2 : Number(usesPanelName(settings));
         for (const [widget, property, labels] of barLabels)
             widget[property] = labels[bar];
-        let reason = '';
-        if (panelBlur && popupBlur)
-            reason = _('Disable Blur My Shell panel and popup blur to use this option');
-        else if (panelBlur)
-            reason = _('Disable Blur My Shell panel blur to use this option');
-        else if (popupBlur)
-            reason = _('Disable Blur My Shell popup blur to use this option');
-        else if (settings.get_boolean('start-menu-style-override'))
-            reason = _('Overridden by the Start Menu and Spotlight Style');
-        else if (menusAndPopupsStyleApplies())
-            reason = _('Overridden by the Other Menus and Popups style');
+        const {reason, note} = startMenuTransparencyAvailability(settings, {
+            blurMyShellPanelBlurEnabled, blurMyShellPopupBlurEnabled,
+        });
         setUnavailableReason(followPanelTransparencySwitch, reason);
-        if (!reason && menusAndPopupsStyleMayApply()) {
-            followPanelTransparencySwitch.subtitle =
-                _('Has no effect while the Other Menus and Popups style styles the Start menu');
-        }
+        if (note)
+            followPanelTransparencySwitch.subtitle = note;
     };
     connectSettings(settings, `changed::${START_BUTTON_LOCATION_KEY}`, updateStartMenuTransparencyRow);
     watchPanelLabels(settings, connectSettings, updateStartMenuTransparencyRow);
-    for (const key of [
-        'start-menu-style-override',
-        'popup-dark-style-enabled',
-        'popup-light-style-enabled',
-        'start-menu-theme',
-        'start-menu-follow-panel-theme',
-    ])
+    for (const key of START_MENU_TRANSPARENCY_KEYS)
         connectSettings(settings, `changed::${key}`, updateStartMenuTransparencyRow);
 
     return updateStartMenuTransparencyRow;
+}
+
+export const START_MENU_TRANSPARENCY_KEYS = [
+    'start-menu-style-override',
+    'popup-dark-style-enabled',
+    'popup-light-style-enabled',
+    'start-menu-theme',
+    'start-menu-follow-panel-theme',
+];
+
+// The scheme is known when the menu uses its own light or dark theme.
+export function startMenuTransparencyAvailability(settings, blurMyShell) {
+    const panelBlur = blurMyShell.blurMyShellPanelBlurEnabled();
+    const popupBlur = blurMyShell.blurMyShellPopupBlurEnabled();
+    const dark = settings.get_boolean('popup-dark-style-enabled');
+    const light = settings.get_boolean('popup-light-style-enabled');
+    const theme = settings.get_string('start-menu-theme');
+    const known = !settings.get_boolean('start-menu-follow-panel-theme') && theme !== 'shell';
+    let reason = '';
+    if (panelBlur && popupBlur)
+        reason = _('Disable Blur My Shell panel and popup blur to use this option');
+    else if (panelBlur)
+        reason = _('Disable Blur My Shell panel blur to use this option');
+    else if (popupBlur)
+        reason = _('Disable Blur My Shell popup blur to use this option');
+    else if (settings.get_boolean('start-menu-style-override'))
+        reason = _('Overridden by the Start Menu and Spotlight Style');
+    else if (dark && light || known && (theme === 'dark' ? dark : light))
+        reason = _('Overridden by the Other Menus and Popups style');
+
+    const note = !reason && dark !== light && !known
+        ? _('Has no effect while the Other Menus and Popups style styles the Start menu') : '';
+    return {reason, note};
 }

@@ -30,7 +30,8 @@
 // - theme: System, Light or Dark: the string key holds 'light' or 'dark'
 //   and the boolean followKey follows the system;
 // - any other kind: a row of styleOptionRows.js's registered kinds, with a
-//   valid(value) function of the option checking a value.
+//   valid(value) function of the option checking a value. A row can edit
+//   relatedKeys ({key, valid} descriptors) alongside its main key.
 // Optional fields: dock ({key, enabledKey, followKey} on a page with bars),
 // bars (['taskbar'] or ['dock'] to show the option on one bar only).
 
@@ -128,7 +129,7 @@ for (const {groupId, partId, state, page} of PAGE_LIST) {
     const keys = PLACE_KEYS.get(place) ?? new Set();
     PLACE_KEYS.set(place, keys);
     for (const option of flatOptions(page.groups.flatMap(group => group.options))) {
-        const entries = [[option.key, option]];
+        const entries = [[option.key, option], ...(option.relatedKeys ?? []).map(related => [related.key, related])];
         if (option.enabledKey)
             entries.push([option.enabledKey, {key: option.enabledKey, kind: 'bool'}]);
         if (option.followKey)
@@ -176,7 +177,8 @@ export function isOptionKey(key) {
 
 // The keys an option writes together.
 export function optionKeys(option) {
-    return [option.key, option.enabledKey, option.followKey].filter(Boolean);
+    return [option.key, option.enabledKey, option.followKey, ...(option.relatedKeys ?? []).map(related => related.key)]
+        .filter(Boolean);
 }
 
 const COLOR_PATTERN = /^(rgba?\([\d\s.,]+\)|#[\da-fA-F]{3,8})$/;

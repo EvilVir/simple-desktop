@@ -171,6 +171,33 @@ await wait(100);
 navigation.pop();
 await wait(100);
 
+// A spacing row saves both axes and updates the routed settings.
+activate('Folder, overflow and tray popups');
+await wait(100);
+activate('Folder popup');
+await wait(100);
+const spacing = find(navigation.visible_page,
+    widget => widget instanceof Adw.ExpanderRow && widget.title === 'Spacing');
+spacing.enable_expansion = true;
+spacing.expanded = true;
+await wait(100);
+const sameSpacing = find(spacing,
+    widget => widget instanceof Adw.SwitchRow && widget.title === 'Same in both directions');
+sameSpacing.active = false;
+const verticalSpacing = find(spacing, widget => widget.title === 'Vertical' && 'set_value' in widget);
+verticalSpacing.set_value(19);
+await wait(400);
+const folderOptions = library().builtinSets.midnight?.styles['appPopups-popups-normal']?.options;
+if (!Number.isInteger(folderOptions?.['app-folder-popup-spacing']) ||
+    settings.get_int('app-folder-popup-spacing') !== folderOptions['app-folder-popup-spacing'] ||
+    folderOptions['app-folder-popup-spacing-vertical'] !== 19 ||
+    settings.get_int('app-folder-popup-spacing-vertical') !== 19)
+    throw new Error(`The grid spacing was not saved and routed: ${JSON.stringify(folderOptions)}`);
+navigation.pop();
+await wait(100);
+navigation.pop();
+await wait(100);
+
 // Each group page opens with a preview of the group. A click on an element
 // picks its part and state below, and every scene paints with the set and
 // with a loud style on every state.

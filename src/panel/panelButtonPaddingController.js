@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -10,7 +11,7 @@ import {MINIMUM_HOVER_INSET, panelButtonHoverInset} from '../shared/panelSizing.
 import {appendStyle} from '../shared/styleUtils.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {barPadding, barSides} from '../shared/barShape.js';
-import {BAR_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
+import {BAR_PADDING_KEY, OTHER_BUTTON_PADDING_KEY, paddingCss, paddingKeysOf, placePadding} from '../shared/stylePadding.js';
 import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
 import {floatingPanelEndGaps} from './panelGeometry.js';
 import {setBarCrossPadding} from './panelLayout.js';
@@ -34,6 +35,13 @@ const JUST_PERFECTION_BUTTON_PADDING_PREFIX =
     'just-perfection-api-panel-button-padding-size';
 const ICON_HORIZONTAL_PADDING_STYLE =
     'padding-left: 0; padding-right: 0;';
+const OTHER_BUTTON_PLACES = {
+    normal: 'menuButtonRest',
+    hover: 'menuButtonHover',
+    pressed: 'menuButtonPressed',
+    active: 'menuButtonOpenRest',
+};
+let paddingStylesheetId = 0;
 
 function panelEdgeSides(box, vertical) {
     if (vertical)
@@ -98,11 +106,19 @@ export class PanelButtonPaddingController {
         this._edgeBoxStyles = new Map();
         this._edgeShiftedActors = new Map();
         this._touched = false;
+        this._shapeClass = `simple-taskbar-other-button-padding-${++paddingStylesheetId}`;
+        this._shapes = new Map();
+        this._shapeActors = new Map();
+        this._shapeFile = null;
+        this._shapeTheme = null;
+        this._shapeCss = '';
     }
 
     enable() {
         for (const key of paddingKeysOf(BAR_PADDING_KEY))
             this._settings.connectObject(`changed::${key}`, () => this.syncEdgePadding(), this);
+        for (const key of paddingKeysOf(OTHER_BUTTON_PADDING_KEY))
+            this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
         this._settings.connectObject(
             'changed::panel-button-padding', () => this.sync(),
             'changed::taskbar-dynamic-panel-button-padding', () => this.sync(),
@@ -123,7 +139,7 @@ export class PanelButtonPaddingController {
             box.connectObject(
                 'child-added', (_box, actor) => {
                     const padding = this.effectivePadding();
-                    if (padding !== null) {
+                    if (padding !== null || this._shapes.size) {
                         this._applyToSubtree(
                             actor,
                             padding,
@@ -162,6 +178,9 @@ export class PanelButtonPaddingController {
         this._highlightLayer.destroy();
         this._highlightLayer = null;
         this._restoreAll();
+        for (const actor of this._shapeActors.keys())
+            this._forgetShapeActor(actor);
+        this._unloadShapeStylesheet();
         for (const [box, style] of this._edgeBoxStyles)
             box.set_style(style);
         this._edgeBoxStyles.clear();
@@ -188,15 +207,16 @@ export class PanelButtonPaddingController {
             this._restoreAll();
         this._appliedVertical = vertical;
         this._cornerRadiusController.sync();
+        this._syncShapeStylesheet(vertical);
         if (padding !== null && automatic && !vertical)
             this._panelActor.add_style_class_name(DEFAULT_BUTTON_PADDING_CLASS);
         else
             this._panelActor.remove_style_class_name(DEFAULT_BUTTON_PADDING_CLASS);
         this.syncEdgePadding();
-        if (padding === null) {
+        if (padding === null)
             this._restoreAll();
+        if (padding === null && !this._shapes.size)
             return;
-        }
 
         for (const box of this._panelBoxes)
             this._applyToSubtree(box, padding, vertical);
@@ -241,14 +261,16 @@ export class PanelButtonPaddingController {
             if (actor.has_style_class_name(SHOW_DESKTOP_CLASS)) {
                 this._restoreActor(actor);
             } else if (actor.has_style_class_name('panel-button')) {
+                if (!actor.has_style_class_name(SELF_SIZED_BUTTON_CLASS))
+                    this._trackShapeActor(actor);
                 const target = this._paddingTarget(actor, vertical);
-                if (target === null)
+                if (target === null || padding === null)
                     this._restoreButton(actor);
                 else
                     this._applyToActor(target, padding, vertical);
-            } else if (this._padsClockLabel(vertical) && this._isClockLabel(actor)) {
+            } else if (padding !== null && this._padsClockLabel(vertical) && this._isClockLabel(actor)) {
                 this._applyToActor(actor, padding, vertical);
-            } else if (actor.has_style_class_name(STATUS_ICON_CLASS) &&
+            } else if (padding !== null && actor.has_style_class_name(STATUS_ICON_CLASS) &&
                 !this._isPaddingTarget(actor, vertical)) {
                 this._normalizeIconSpacing(actor, vertical);
             }
@@ -256,6 +278,101 @@ export class PanelButtonPaddingController {
 
         for (const child of actor.get_children())
             this._applyToSubtree(child, padding, vertical);
+    }
+
+    _syncShapeStylesheet(vertical) {
+        const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        this._shapes.clear();
+        const rules = [];
+        for (const [state, place] of Object.entries(OTHER_BUTTON_PLACES)) {
+            const padding = placePadding(this._settings, place);
+            if (!padding)
+                continue;
+
+            const styleClass = `${this._shapeClass}-${state}`;
+            this._shapes.set(state, styleClass);
+            const selector = `#panel .panel-button.${styleClass}`;
+            // Legacy padding can be on the button, its clock label or the
+            // vertical indicator container. Override it without changing
+            // the inline style those actors use for their content.
+            rules.push(`${selector} { ${paddingCss(padding, true)}-natural-hpadding: 0px !important; -minimum-hpadding: 0px !important; }\n`);
+            if (vertical)
+                rules.push(`${selector} > StWidget { padding-top: 0px !important; padding-bottom: 0px !important; }\n`);
+            else
+                rules.push(`${selector}.clock-display .clock { padding-left: 0px !important; padding-right: 0px !important; }\n`);
+        }
+        const css = rules.join('');
+        if (css === this._shapeCss && (!css || theme === this._shapeTheme))
+            return;
+
+        this._unloadShapeStylesheet();
+        if (!css) {
+            for (const actor of this._shapeActors.keys())
+                this._forgetShapeActor(actor);
+            return;
+        }
+
+        const [file, stream] = Gio.File.new_tmp('simple-taskbar-button-padding-XXXXXX');
+        stream.close(null);
+        this._shapeFile = file;
+        file.replace_contents(new TextEncoder().encode(css), null, false,
+            Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+        theme.load_stylesheet(file);
+        this._shapeTheme = theme;
+        this._shapeCss = css;
+    }
+
+    _unloadShapeStylesheet() {
+        if (this._shapeFile) {
+            this._shapeTheme?.unload_stylesheet(this._shapeFile);
+            this._shapeFile.delete(null);
+        }
+        this._shapeFile = null;
+        this._shapeTheme = null;
+        this._shapeCss = '';
+    }
+
+    _trackShapeActor(actor) {
+        if (!this._shapes.size)
+            return;
+
+        if (!this._shapeActors.has(actor)) {
+            this._shapeActors.set(actor, null);
+            actor.connectObject(
+                'notify::pseudo-class', () => this._syncShapeActor(actor),
+                'destroy', () => this._shapeActors.delete(actor), this);
+            if (actor instanceof St.Button)
+                actor.connectObject('notify::pressed', () => this._syncShapeActor(actor), this);
+        }
+        this._syncShapeActor(actor);
+    }
+
+    _syncShapeActor(actor) {
+        const open = actor.has_style_pseudo_class('checked') || actor.has_style_pseudo_class('active');
+        const hovered = actor.has_style_pseudo_class('hover') || actor.has_style_pseudo_class('focus');
+        const pressed = actor instanceof St.Button && actor.pressed;
+        const state = pressed ? 'pressed' : open ? 'active' : hovered ? 'hover' : 'normal';
+        const styleClass = this._shapes.get(state) ?? null;
+        const previous = this._shapeActors.get(actor);
+        if (styleClass === previous)
+            return;
+
+        if (previous)
+            actor.remove_style_class_name(previous);
+        if (styleClass)
+            actor.add_style_class_name(styleClass);
+        this._shapeActors.set(actor, styleClass);
+    }
+
+    _forgetShapeActor(actor) {
+        if (!this._shapeActors.has(actor))
+            return;
+
+        const styleClass = this._shapeActors.get(actor);
+        actor.disconnectObject(this);
+        if (styleClass)
+            actor.remove_style_class_name(styleClass);
+        this._shapeActors.delete(actor);
     }
 
     _paddingTarget(actor, vertical) {
@@ -478,6 +595,7 @@ export class PanelButtonPaddingController {
     }
 
     _restoreSubtree(actor) {
+        this._forgetShapeActor(actor);
         this._restoreActor(actor);
         for (const child of actor.get_children())
             this._restoreSubtree(child);

@@ -6,8 +6,10 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {ALT_TAB_GRID_SPACING} from '../shared/popupSpacing.js';
 import {GridAltTabPopup} from './gridAltTabPopup.js';
 
+const MAX_CARD_SIZE = 'grid-alt-tab-max-card-size';
 const FORWARD_BINDING = 'grid-alt-tab-hotkey';
 const BACKWARD_BINDING = 'grid-alt-tab-backward-hotkey';
 const SYSTEM_FORWARD_ACTIONS = [
@@ -54,6 +56,8 @@ export class GridAltTabController {
             () => this._sync(),
             this
         );
+        for (const key of [MAX_CARD_SIZE, ...Object.values(ALT_TAB_GRID_SPACING)])
+            this._styleSettings.connectObject(`changed::${key}`, () => this._closePopup(), this);
         this._sync();
     }
 
@@ -63,6 +67,7 @@ export class GridAltTabController {
             this._settingChangedId = 0;
         }
         this._settings.disconnectObject(this);
+        this._styleSettings.disconnectObject(this);
         this._switcherKeybindings.disconnectSwitcherBindingsChanged(this);
         this._closePopup();
         this._disableBindings();
@@ -140,7 +145,7 @@ export class GridAltTabController {
         const popup = new GridAltTabPopup(
             windows,
             monitor,
-            this._settings.get_int('grid-alt-tab-max-card-size'),
+            this._styleSettings.get_int(MAX_CARD_SIZE),
             {
                 forward: switchActionSet(this._forwardAction, SYSTEM_FORWARD_ACTIONS),
                 backward: switchActionSet(this._backwardAction, SYSTEM_BACKWARD_ACTIONS),

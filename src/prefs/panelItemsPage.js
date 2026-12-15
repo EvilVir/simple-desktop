@@ -13,13 +13,9 @@ import {defaultPanelWindowsEnabled, panelApplicationsVisible} from '../shared/pa
 import {isDefaultPanelWithoutDock} from '../shared/panelModeProfiles.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
 import {
-    PANEL_BUTTON_PADDING_KEYS,
     START_BUTTON_LOCATION_KEY,
     dynamicTaskbarEnabled,
     panelApplicationAlignment,
-    panelButtonCornerRadiusKey,
-    panelButtonsFollowAppHighlightKey,
-    panelButtonPaddingKey,
     startButtonAlignmentKey,
     startButtonFollowsApplications,
     startButtonInPanel,
@@ -46,7 +42,6 @@ import {
 import {addPanelItemsPreview} from './panelItemsPreview.js';
 import {addSystemMenuOptionRows} from './systemMenuOptionRows.js';
 import {
-    addAutoSpinRow,
     createPanelOrderRow,
     createSwitchRow,
 } from './preferencesWidgets.js';
@@ -68,69 +63,6 @@ export function addPanelItemsPage({
     addStyleBanner(page.page, settings, connectSettings, {windowsXp: true});
     const panelGroup = addCardGroup(page, {title: _('Buttons')});
 
-    const autoSizeGroup = new Gtk.SizeGroup({mode: Gtk.SizeGroupMode.HORIZONTAL});
-    const panelButtonPaddingRow = addAutoSpinRow(
-        panelGroup,
-        settings,
-        {
-            getKey: () => panelButtonPaddingKey(settings),
-            changedKeys: [
-                ...PANEL_BUTTON_PADDING_KEYS,
-                'taskbar-dynamic',
-            ],
-            title: _('Button Padding'),
-            autoLabel: _('Auto'),
-            upper: 20,
-            customValue: 3,
-            sizeGroup: autoSizeGroup,
-        },
-        connectSettings
-    );
-    const quickSettingsIconSpacingRow = addAutoSpinRow(
-        panelGroup,
-        settings,
-        {
-            getKey: () => 'quick-settings-icon-spacing',
-            changedKeys: ['quick-settings-icon-spacing'],
-            title: _('Quick Settings Icon Spacing'),
-            autoLabel: _('Default'),
-            upper: 20,
-            customValue: 4,
-            sizeGroup: autoSizeGroup,
-        },
-        connectSettings
-    );
-    quickSettingsIconSpacingRow.tooltip_text = _('Space between the Quick Settings status icons');
-    const panelButtonCornerRadiusRow = addAutoSpinRow(
-        panelGroup,
-        settings,
-        {
-            getKey: () => panelButtonCornerRadiusKey(settings),
-            changedKeys: [
-                'panel-button-corner-radius',
-                'default-panel-button-corner-radius',
-                'default-gnome-panel',
-            ],
-            title: _('Corner Radius'),
-            autoLabel: _('Default'),
-            upper: 16,
-            customValue: 8,
-            sizeGroup: autoSizeGroup,
-        },
-        connectSettings
-    );
-    const followAppHighlightSwitch = createSwitchRow(settings, {
-        getKey: () => panelButtonsFollowAppHighlightKey(settings),
-        keyChangedKey: 'default-gnome-panel',
-        title: _('Match Application Highlight'),
-    }, connectSettings);
-    followAppHighlightSwitch.tooltip_text = _(
-        'Give the clock, Quick Settings and extension indicators the hover highlight style, size and corner radius of application icons'
-    );
-    addIcon(panelButtonPaddingRow, 'simple-taskbar-item-spacing-symbolic');
-    addIcon(quickSettingsIconSpacingRow, 'simple-taskbar-item-spacing-symbolic');
-    addIcon(panelButtonCornerRadiusRow, 'simple-taskbar-corner-radius-symbolic');
-    panelGroup.add(addIcon(followAppHighlightSwitch, 'simple-taskbar-highlight-symbolic'));
     const subtleScreenIndicatorsSwitch = createSwitchRow(settings, {
         key: 'subtle-screen-indicators',
         title: _('Subtle Screen Sharing Indicators'),
@@ -139,22 +71,11 @@ export function addPanelItemsPage({
         'Show the screen sharing and recording indicators as coloured icons instead of a filled button'
     );
     panelGroup.add(addIcon(subtleScreenIndicatorsSwitch, 'screen-shared-symbolic'));
-    const syncPanelButtonPaddingSensitivity = () => {
+    const syncButtons = () => {
         panelGroup.group.visible = !settings.get_boolean('windows-xp-theme-enabled');
-        panelButtonCornerRadiusRow.visible = !settings.get_boolean(panelButtonsFollowAppHighlightKey(settings));
     };
-    connectSettings(
-        settings,
-        'changed::windows-xp-theme-enabled',
-        syncPanelButtonPaddingSensitivity
-    );
-    for (const key of [
-        'panel-buttons-follow-app-highlight',
-        'default-panel-buttons-follow-app-highlight',
-        'default-gnome-panel',
-    ])
-        connectSettings(settings, `changed::${key}`, syncPanelButtonPaddingSensitivity);
-    syncPanelButtonPaddingSensitivity();
+    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncButtons);
+    syncButtons();
 
     const moduleLabels = {
         'tray-overflow': {
@@ -332,14 +253,13 @@ export function addPanelItemsPage({
             visibleKey: 'folder-menu-enabled',
             ...moduleLabels['folder-menu'],
             choices: initialPositions,
-            addOptions: rows => addPanelMenuOptionRows(rows, optionSettings, connectSettings, 'folderMenu'),
+            addOptions: rows => addPanelMenuOptionRows(rows, optionSettings, connectSettings),
         }],
         ['tray-overflow', {
             key: 'tray-overflow-position',
             visibleKey: 'tray-overflow-enabled',
             ...moduleLabels['tray-overflow'],
             choices: initialPositions,
-            addOptions: rows => addPanelMenuOptionRows(rows, optionSettings, connectSettings, 'tray'),
         }],
         ['system-menu', {
             key: 'system-menu-position',
@@ -377,14 +297,6 @@ export function addPanelItemsPage({
         panelOrderRows.set(id, controls);
     }
     bindPanelLabels(settings, connectSettings, [
-        [panelButtonPaddingRow, 'tooltip_text', [
-            _('Space between taskbar buttons. Auto uses Just Perfection’s value when it is configured, otherwise 3 px'),
-            _('Space between panel buttons. Auto uses Just Perfection’s value when it is configured, otherwise 3 px'),
-        ]],
-        [panelButtonCornerRadiusRow, 'tooltip_text', [
-            _('Rounding of the clock, Quick Settings and other taskbar item highlights'),
-            _('Rounding of the clock, Quick Settings and other panel item highlights'),
-        ]],
         [trayModuleRow, 'tooltip_text', [_('Gather application tray icons behind a taskbar arrow'), _('Gather application tray icons behind a panel arrow')]],
         [panelOrderRows.get('tray-overflow').row, 'tooltip_text', [
             _('Gather application tray icons behind a taskbar arrow'),
@@ -630,7 +542,6 @@ export function addPanelItemsPage({
         rows('clock').setHideable(!windowsXpTheme);
         rows('folder-menu').setPositionLocked(windowsXpTheme);
         rows('folder-menu').setOptionsAvailable(settings.get_boolean('folder-menu-enabled'));
-        rows('tray-overflow').setOptionsAvailable(settings.get_boolean('tray-overflow-enabled'));
         // The Windows XP theme keeps Quick Settings in the notification area.
         rows('system-menu').setOptionsAvailable(
             windowsXpTheme || settings.get_boolean('system-menu-visible'));

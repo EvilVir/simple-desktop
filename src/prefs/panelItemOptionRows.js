@@ -15,11 +15,10 @@ import {startButtonPlaced, startButtonPositionChoosable} from '../shared/startBu
 import {formatClockPattern} from '../shared/clockFormat.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
-import {addColorRow, addComboRow, addToggleChoiceRow, createStateChoiceRow, createSwitchExpanderRow, createSwitchRow} from './preferencesWidgets.js';
+import {addComboRow, addToggleChoiceRow, createStateChoiceRow, createSwitchRow} from './preferencesWidgets.js';
 import {setUnavailableReason} from './availabilityNotices.js';
 import {isDefaultPanelWithoutDock} from '../shared/panelModeProfiles.js';
 import {addSliderRow} from './sliderRow.js';
-import {addFontRows} from './fontRows.js';
 import {addClockMenuLayoutGroup} from './clockMenuLayoutGroup.js';
 
 export function addClockOptionRows(rows, settings, connectSettings) {
@@ -80,7 +79,6 @@ export function addClockOptionRows(rows, settings, connectSettings) {
 
     const styleKeys = ['clock-style', 'default-panel-clock-style', 'default-gnome-panel'];
     const customRows = addCustomClockRows(rows, settings, connectSettings, styleKeys);
-    const fontRow = addClockFontRow(rows, settings, desktopSettings, connectSettings);
     const layoutRow = addClockMenuRows(rows, settings, connectSettings);
 
     // The Windows XP theme shows the GNOME clock in its own font and keeps
@@ -88,7 +86,7 @@ export function addClockOptionRows(rows, settings, connectSettings) {
     // calendar menu styles still apply.
     const syncWindowsXpTheme = () => {
         const sensitive = !settings.get_boolean('windows-xp-theme-enabled');
-        for (const row of [styleRow, dateOrderRow, ...customRows, fontRow, layoutRow])
+        for (const row of [styleRow, dateOrderRow, ...customRows, layoutRow])
             row.sensitive = sensitive;
     };
     connectSettings(settings, 'changed::windows-xp-theme-enabled', syncWindowsXpTheme);
@@ -104,8 +102,7 @@ const PREVIEW_ALIGNMENTS = {
     right: {xalign: 1, justify: Gtk.Justification.RIGHT},
 };
 
-// Custom Pattern, Text Alignment and Preview, shown while the clock style is
-// Custom.
+// Custom Pattern and Preview, shown while the clock style is Custom.
 function addCustomClockRows(rows, settings, connectSettings, styleKeys) {
     const patternRow = new Adw.EntryRow({
         title: _('Custom Pattern'),
@@ -114,18 +111,6 @@ function addCustomClockRows(rows, settings, connectSettings, styleKeys) {
     });
     patternRow.tooltip_text = _('Press Enter or the apply button to use the pattern');
     rows.add(addIcon(patternRow, 'document-edit-symbolic'));
-    const alignmentRow = addToggleChoiceRow(rows, settings, {
-        key: CUSTOM_ALIGNMENT_KEY,
-        title: _('Text Alignment'),
-        choices: [
-            {value: 'left', label: _('Left')},
-            {value: 'center', label: _('Center')},
-            {value: 'right', label: _('Right')},
-        ],
-    }, connectSettings);
-    alignmentRow.tooltip_text = _('How the lines of the custom clock line up');
-    addIcon(alignmentRow, 'format-justify-left-symbolic');
-
     const previewAttributes = new Pango.AttrList();
     previewAttributes.insert(Pango.attr_scale_new(PREVIEW_SCALE));
     const previewLabel = new Gtk.Label({
@@ -195,7 +180,7 @@ function addCustomClockRows(rows, settings, connectSettings, styleKeys) {
     });
     syncPreview();
 
-    const customRows = [patternRow, alignmentRow, previewRow];
+    const customRows = [patternRow, previewRow];
     const syncCustom = () => {
         const custom = settings.get_string(clockStyleKey(settings)) === 'custom';
         for (const row of customRows)
@@ -205,30 +190,6 @@ function addCustomClockRows(rows, settings, connectSettings, styleKeys) {
         connectSettings(settings, `changed::${key}`, syncCustom);
     syncCustom();
     return customRows;
-}
-
-function addClockFontRow(rows, settings, desktopSettings, connectSettings) {
-    const fontRow = createSwitchExpanderRow(settings, {
-        title: _('Custom Font'),
-        getKey: () => 'clock-custom-font-enabled',
-    }, connectSettings);
-    fontRow.tooltip_text = _('Font, style and size of the taskbar clock. Off uses the theme font.');
-    rows.add(addIcon(fontRow, 'font-x-generic-symbolic'));
-    const fallbackFont = desktopSettings.get_string('font-name');
-    addFontRows({add: row => fontRow.add_row(row)}, settings, {
-        key: 'clock-custom-font',
-        fallback: fallbackFont,
-    }, connectSettings);
-    // Store the font the rows show, so the taskbar uses the same font when
-    // Custom Font is switched on without picking one.
-    connectSettings(settings, 'changed::clock-custom-font-enabled', () => {
-        if (settings.get_boolean('clock-custom-font-enabled') &&
-            !settings.get_string('clock-custom-font')) {
-            settings.set_string('clock-custom-font',
-                Pango.FontDescription.from_string(fallbackFont).to_string());
-        }
-    });
-    return fontRow;
 }
 
 function addOptionsExpander(rows, {title, tooltip, iconName}) {
@@ -256,37 +217,22 @@ export function addItemOptionsResetRow(rows, settings, keys) {
     rows.add(row);
 }
 
-export function addPanelMenuOptionRows(rows, settings, connectSettings, place) {
-    const tray = place === 'tray';
-    const prefix = tray ? 'tray-overflow-menu' : 'folder-menu';
-    const keys = [];
-    // The spacing is in the Spacing card of the Appearance page.
-    const appearanceGroup = addItemOptionsSection(rows, {
+export function addPanelMenuOptionRows(rows, settings, connectSettings) {
+    const key = 'folder-menu-padding';
+    const layout = addItemOptionsSection(rows, {
         title: _('Menu Layout'),
-        description: tray
-            ? _('Icon size and padding of the tray icon arrow menu')
-            : _('Padding of the folder menu'),
+        description: _('Padding of the folder menu'),
     });
-    const addSize = (name, title, subtitle, lower, upper) => {
-        const key = `${prefix}-${name}`;
-        keys.push(key);
-        addSliderRow(appearanceGroup, settings, {
-            key,
-            title,
-            subtitle,
-            lower,
-            upper,
-            unit: 'px',
-            format: value => value === lower ? _('Default') : `${value} px`,
-        }, connectSettings);
-    };
-    if (tray)
-        addSize('icon-size', _('Icon Size'), _('Size of the icons in the menu'), 0, 64);
-    addSize('padding', _('Padding'), tray
-        ? _('Space between the edge of the menu and the icons')
-        : _('Space between the edge of the menu and its items'), -1, 40);
-
-    addItemOptionsResetRow(rows, settings, keys);
+    addSliderRow(layout, settings, {
+        key,
+        title: _('Padding'),
+        subtitle: _('Space between the edge of the menu and its items'),
+        lower: -1,
+        upper: 40,
+        unit: 'px',
+        format: value => value === -1 ? _('Default') : `${value} px`,
+    }, connectSettings);
+    addItemOptionsResetRow(rows, settings, [key]);
 }
 
 // The calendar menu layout. Returns its row, which the Windows XP theme does
@@ -321,16 +267,6 @@ export function addFocusedAppOptionRows(rows, settings, connectSettings) {
     }, connectSettings);
     labelRow.tooltip_text = _('Choose what the focused application shows');
     addIcon(labelRow, 'font-x-generic-symbolic');
-    const widthRow = addSliderRow(rows, settings, {
-        key: 'focused-app-max-width',
-        title: _('Maximum Width'),
-        lower: 80,
-        upper: 800,
-        curve: 2,
-        step: 10,
-    }, connectSettings);
-    widthRow.tooltip_text = _('Longer labels are shortened with an ellipsis');
-    addIcon(widthRow, 'object-flip-horizontal-symbolic');
 }
 
 export function addShowDesktopOptionRows(rows, settings, connectSettings) {
@@ -340,34 +276,6 @@ export function addShowDesktopOptionRows(rows, settings, connectSettings) {
         tooltip: _('The next click hides visible windows instead of restoring the others'),
         iconName: 'view-restore-symbolic',
     });
-    const widthRow = addSliderRow(rows, settings, {
-        key: 'show-desktop-button-width',
-        title: _('Button Width'),
-        lower: 1,
-        upper: 40,
-    }, connectSettings);
-    bindPanelLabels(settings, connectSettings, [[widthRow, 'tooltip_text', [
-        _('Width in pixels; height is used when the taskbar or Dock is vertical'),
-        _('Width in pixels; height is used when the panel or Dock is vertical'),
-    ]]]);
-    addIcon(widthRow, 'simple-taskbar-side-padding-symbolic');
-    addCardSwitch(rows, settings, {
-        key: 'show-desktop-button-invisible',
-        title: _('Invisible Button'),
-        tooltip: _('Leave the button undrawn while it stays clickable and still highlights on hover'),
-        iconName: 'view-conceal-symbolic',
-    });
-    const customColorSwitch = addCardSwitchExpander(rows, settings, {
-        key: 'show-desktop-button-custom-line-color-enabled',
-        title: _('Custom Separator Color'),
-        tooltip: _('Use a chosen color for the Show Desktop separator'),
-        iconName: 'color-select-symbolic',
-    }, connectSettings);
-    const colorRow = addColorRow(expanderRows(customColorSwitch), settings, {
-        key: 'show-desktop-button-custom-line-color',
-        title: _('Separator Color'),
-    }, connectSettings);
-    addIcon(colorRow, 'color-select-symbolic');
     const peekRow = addCardSwitchExpander(rows, settings, {
         key: 'show-desktop-peek',
         title: _('Peek'),
@@ -384,12 +292,6 @@ export function addShowDesktopOptionRows(rows, settings, connectSettings) {
     }, connectSettings);
     peekDelayRow.tooltip_text = _('Delay in milliseconds before windows move aside');
     addIcon(peekDelayRow, 'preferences-system-time-symbolic');
-    const sync = () => {
-        const drawn = !settings.get_boolean('show-desktop-button-invisible');
-        customColorSwitch.visible = drawn;
-    };
-    connectSettings(settings, 'changed::show-desktop-button-invisible', sync);
-    sync();
 }
 
 export function startButtonPositionReason(settings) {

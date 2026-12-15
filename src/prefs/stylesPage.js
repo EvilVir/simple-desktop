@@ -491,6 +491,15 @@ function unstyledPadding(settings, groupId, partId) {
         return barUnstyledPadding(settings);
     if (groupId === 'appButtons' && partId === 'buttons')
         return appButtonUnstyledPadding(settings);
+    if (groupId === 'otherButtons' && partId === 'buttons') {
+        const dynamic = settings.get_boolean('taskbar-dynamic') && !settings.get_boolean('windows-xp-theme-enabled');
+        const key = dynamic ? 'taskbar-dynamic-panel-button-padding' : 'panel-button-padding';
+        const configured = settings.get_int(key);
+        const padding = configured < 0 ? 3 : configured;
+        const vertical = ['left', 'right'].includes(settings.get_string('panel-position'));
+        const [along, across] = vertical ? [0, padding] : [padding, 0];
+        return {top: across, right: along, bottom: across, left: along};
+    }
     return {top: DEFAULT_PADDING, right: DEFAULT_PADDING, bottom: DEFAULT_PADDING, left: DEFAULT_PADDING};
 }
 

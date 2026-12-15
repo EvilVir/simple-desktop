@@ -25,6 +25,7 @@ export const WINDOW_CARD_PADDING_KEY = 'window-card-style-padding';
 export const TRAY_ITEM_PADDING_KEY = 'tray-item-style-padding';
 export const BAR_PADDING_KEY = 'bar-style-padding';
 export const APP_BUTTON_PADDING_KEY = 'app-button-style-padding';
+export const OTHER_BUTTON_PADDING_KEY = 'other-button-style-padding';
 // The popups without a style of their own take this padding, as they take
 // the global popup style.
 export const POPUP_PADDING_KEY = 'popup-style-padding';
@@ -48,6 +49,7 @@ const NORMAL_PADDING_KEYS = Object.freeze({
     trayItemRest: TRAY_ITEM_PADDING_KEY,
     taskbar: BAR_PADDING_KEY,
     iconRestIdle: APP_BUTTON_PADDING_KEY,
+    menuButtonRest: OTHER_BUTTON_PADDING_KEY,
     popups: POPUP_PADDING_KEY,
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupPaddingKey(scope)])),

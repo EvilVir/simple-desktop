@@ -118,9 +118,7 @@ export function addClickActionsCard(page, settings, connectSettings) {
     return card.group;
 }
 
-// The distance of the previews from the icon goes into the Popups card of the
-// Appearance page; their padding comes from the popup style and their spacing
-// from the Spacing card. Returns the distance row.
+// Returns the compatibility row for the Appearance page when it is present.
 export function addPreviewOptionsRow(card, popups, settings, connectSettings) {
     const options = new Adw.ExpanderRow({
         title: _('Preview Options'),
@@ -136,31 +134,28 @@ export function addPreviewOptionsRow(card, popups, settings, connectSettings) {
         row.tooltip_text = tooltip;
         addIcon(row, 'preferences-system-time-symbolic');
     }
-    addCardSwitch(rows, settings, {
-        key: 'window-preview-enhanced-style',
-        title: _('Enhanced'),
-        tooltip: _('Use a more spacious style for the preview box'),
-        iconName: 'view-dual-symbolic',
-    });
-    const offsetExpander = addCardSwitchExpander(popups, settings, {
-        key: 'window-preview-offset-enabled',
-        title: _('Custom Preview Distance'),
-        tooltip: _('Measure the distance of the preview from the icon'),
-        iconName: 'object-flip-vertical-symbolic',
-    }, connectSettings);
-    addSliderRow(
-        {add: row => offsetExpander.add_row(addIcon(row, 'object-flip-vertical-symbolic'))},
-        settings,
-        {
-            key: 'window-preview-offset',
-            unit: 'px',
-            title: _('Distance From Icon'),
-            subtitle: _('Negative values tuck the preview under the icons'),
-            lower: -64,
-            upper: 64,
-        },
-        connectSettings
-    );
+    let offsetExpander;
+    if (popups) {
+        offsetExpander = addCardSwitchExpander(popups, settings, {
+            key: 'window-preview-offset-enabled',
+            title: _('Custom Preview Distance'),
+            tooltip: _('Measure the distance of the preview from the icon'),
+            iconName: 'object-flip-vertical-symbolic',
+        }, connectSettings);
+        addSliderRow(
+            {add: row => offsetExpander.add_row(addIcon(row, 'object-flip-vertical-symbolic'))},
+            settings,
+            {
+                key: 'window-preview-offset',
+                unit: 'px',
+                title: _('Distance From Icon'),
+                subtitle: _('Negative values tuck the preview under the icons'),
+                lower: -64,
+                upper: 64,
+            },
+            connectSettings
+        );
+    }
     addCardSwitch(rows, settings, {
         key: 'preview-middle-click-close',
         title: _('Middle-Click Closes the Window'),
@@ -238,5 +233,5 @@ export function addPreviewOptionsRow(card, popups, settings, connectSettings) {
     for (const key of ['application-hover-action', 'peek-mode', 'window-preview-animation'])
         connectSettings(settings, `changed::${key}`, sync);
     sync();
-    return offsetExpander;
+    return offsetExpander ?? options;
 }
