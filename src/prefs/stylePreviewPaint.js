@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Adw from 'gi://Adw';
+import Pango from 'gi://Pango';
+import PangoCairo from 'gi://PangoCairo';
+
+import Cairo from 'cairo';
+
+import {COLOR_SOURCE} from '../shared/styles.js';
+import {parseColor} from '../shared/surfaceStyle.js';
+import {roundedRectangle} from './choiceCards.js';
+
+// Paints one element of a style preview from a style: its fill, border,
+// corners, padding, shadows and text. Cairo has no blur, so a shadow or a
+// glow is a few rings with falling alpha, which reads the same at preview
+// size. Colors are Cairo channels [red, green, blue, alpha] from 0 to 1.
+
+const EFFECT_STEPS = 8;
+const FALLBACK_ACCENT = [0.21, 0.52, 0.89, 1];
+const DEFAULT_FONT_SIZE = 9;
+
+export function cairoColor(text, fallback = null) {
+    const color = typeof text === 'string' ? parseColor(text) : null;
+    return color ? [color[0] / 255, color[1] / 255, color[2] / 255, color[3]] : fallback;
+}
+
+export function accentColor() {
+    const accent = Adw.StyleManager.get_default().get_accent_color_rgba?.();
+    return accent ? [accent.red, accent.green, accent.blue, 1] : FALLBACK_ACCENT;
+}
+
+function fade(color, transparency) {
+    return color ? [color[0], color[1], color[2], color[3] * (1 - transparency / 100)] : null;
+}
+
+function mix(first, second, amount) {
+    return first.map((channel, index) => channel + (second[index] - channel) * amount);
+}
+
+function sourceColor(source, custom, themeColor, dominant) {
+    switch (source) {
+    case COLOR_SOURCE.CUSTOM:
+        return cairoColor(custom, themeColor);
+    case COLOR_SOURCE.ACCENT:
+        return accentColor();
+    case COLOR_SOURCE.DOMINANT:
+        return dominant ?? themeColor;
+    default:
+        return themeColor;
+    }
+}
+
+function effectColor(effect) {
+    return effect ? fade(cairoColor(effect.color, [0, 0, 0, 1]), effect.transparency) : null;
+}
+
+function resolveFill(background, theme, dominant) {
+    const start = background.source === COLOR_SOURCE.THEME
+        ? theme.fill?.start ?? theme.fill ?? null
+        : sourceColor(background.source, background.color, null, dominant);
+    if (!background.gradient.enabled) {
+        // The theme fill keeps its own gradient, as the stylesheet draws it.
+        if (background.source === COLOR_SOURCE.THEME && theme.fill?.start)
+            return {...theme.fill, start: fade(theme.fill.start, background.transparency),
+                end: fade(theme.fill.end, background.transparency)};
+        return fade(start, background.transparency);
+    }
+    const {gradient} = background;
+    const end = sourceColor(gradient.source, gradient.color, null, dominant);
+    return {
+        start: fade(start ?? [0, 0, 0, 0], background.transparency),
+        end: fade(end ?? [0, 0, 0, 0], background.transparency),
+        angle: gradient.angle,
+        midpoint: gradient.midpoint,
+    };
+}
+
+function resolveBorder(border, theme, dominant) {
+    if (border.source === COLOR_SOURCE.THEME) {
+        if (!theme.border)
+            return null;
+        // A style that only changes the width keeps the color of the theme.
+        const width = border.width === 1 ? theme.border.width : border.width;
+        return width ? {color: fade(theme.border.color, border.transparency), width} : null;
+    }
+    const color = sourceColor(border.source, border.color, null, dominant);
+    return border.width && color ? {color: fade(color, border.transparency), width: border.width} : null;
+}
+
+// What an element draws: the theme look until it has a style, with the
+// corners and padding it inherits. theme: {fill, border, text}, where fill
+// is a color or {start, end, angle, midpoint}; shape: {radius, padding}.
+export function resolveLook(style, theme, shape, dominant = null) {
+    const look = {...theme, ...shape, font: null, shadow: null, glow: null, iconShadow: null, textShadow: null};
+    if (!style)
+        return look;
+    return {
+        ...look,
+        fill: resolveFill(style.background, theme, dominant),
+        border: resolveBorder(style.border, theme, dominant),
+        text: fade(sourceColor(style.text.source, style.text.color, theme.text, dominant), style.text.transparency),
+        font: style.font,
+        shadow: style.shadow,
+        glow: style.glow,
+        iconShadow: style.iconShadow,
+        textShadow: style.textShadow,
+    };
+}
+
+export function insetRect({x, y, width, height}, padding) {
+    if (!padding)
+        return {x, y, width, height};
+    return {
+        x: x + padding.left,
+        y: y + padding.top,
+        width: Math.max(width - padding.left - padding.right, 1),
+        height: Math.max(height - padding.top - padding.bottom, 1),
+    };
+}
+
+function shapePath(cr, {x, y, width, height}, radius, grow = 0) {
+    roundedRectangle(cr, x - grow, y - grow, width + 2 * grow, height + 2 * grow, Math.max(radius + grow, 0));
+}
+
+// The gradient of gradientPaint.js: a CSS angle across the box, the two
+// colors meeting half way at the mid point.
+function gradientSource({x, y, width, height}, {start, end, angle, midpoint}) {
+    const radians = angle * Math.PI / 180;
+    const dx = Math.sin(radians);
+    const dy = -Math.cos(radians);
+    const half = (Math.abs(width * dx) + Math.abs(height * dy)) / 2;
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    const pattern = new Cairo.LinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half);
+    pattern.addColorStopRGBA(0, ...start);
+    pattern.addColorStopRGBA(midpoint / 100, ...mix(start, end, 0.5));
+    pattern.addColorStopRGBA(1, ...end);
+    return pattern;
+}
+
+function setFill(cr, rect, fill) {
+    if (fill.start)
+        cr.setSource(gradientSource(rect, {angle: 180, midpoint: 50, ...fill}));
+    else
+        cr.setSourceRGBA(...fill);
+}
+
+// Rings around a shape, the outermost faintest.
+function paintRings(cr, rect, radius, effect, inside) {
+    const color = effectColor(effect);
+    const step = effect.size / EFFECT_STEPS;
+    cr.save();
+    if (inside) {
+        shapePath(cr, rect, radius);
+        cr.clip();
+        cr.setLineWidth(step + 0.5);
+        for (let index = 0; index < EFFECT_STEPS; index++) {
+            cr.setSourceRGBA(...color.slice(0, 3), color[3] * (1 - index / EFFECT_STEPS));
+            shapePath(cr, rect, radius, -(index + 0.5) * step);
+            cr.stroke();
+        }
+    } else {
+        // Only outside the shape, so a translucent fill shows no shadow.
+        cr.rectangle(rect.x - 100, rect.y - 100, rect.width + 200, rect.height + 200);
+        shapePath(cr, rect, radius);
+        cr.setFillRule(Cairo.FillRule.EVEN_ODD);
+        cr.clip();
+        const shifted = {...rect, y: rect.y + effect.offset};
+        for (let index = EFFECT_STEPS; index > 0; index--) {
+            cr.setSourceRGBA(...color.slice(0, 3), color[3] * 2 / EFFECT_STEPS);
+            shapePath(cr, shifted, radius, index * step);
+            cr.fill();
+        }
+    }
+    cr.restore();
+}
+
+export function paintElement(cr, rect, look) {
+    const radius = Math.min(look.radius ?? 0, rect.width / 2, rect.height / 2);
+    if (look.shadow)
+        paintRings(cr, rect, radius, look.shadow, false);
+    if (look.fill) {
+        shapePath(cr, rect, radius);
+        setFill(cr, rect, look.fill);
+        cr.fill();
+    }
+    if (look.glow)
+        paintRings(cr, rect, radius, look.glow, true);
+    if (look.border) {
+        const {width, color} = look.border;
+        cr.setLineWidth(width);
+        cr.setSourceRGBA(...color);
+        shapePath(cr, rect, radius, -width / 2);
+        cr.stroke();
+    }
+}
+
+// A soft blot under an icon for its icon shadow.
+export function paintIconShadow(cr, {x, y, size}, effect) {
+    if (!effect)
+        return;
+    const color = effectColor(effect);
+    const step = effect.size / EFFECT_STEPS;
+    for (let index = EFFECT_STEPS; index > 0; index--) {
+        cr.setSourceRGBA(...color.slice(0, 3), color[3] * 2 / EFFECT_STEPS);
+        shapePath(cr, {x: x + size * 0.1, y: y + size * 0.1 + effect.offset, width: size * 0.8, height: size * 0.8},
+            size * 0.2, index * step / 2);
+        cr.fill();
+    }
+}
+
+function fontDescription(font, size, bold) {
+    const description = Pango.FontDescription.from_string(font?.family ?? 'Sans');
+    description.set_size((font?.size ?? size) * Pango.SCALE);
+    description.set_weight(font?.weight ?? (bold ? Pango.Weight.BOLD : Pango.Weight.NORMAL));
+    description.set_style(font?.italic ? Pango.Style.ITALIC : Pango.Style.NORMAL);
+    return description;
+}
+
+// A label centered in rect (or starting at its left with align 'start'),
+// clipped to it, in the text color, font and text shadow of the look.
+export function paintLabel(cr, text, rect, look, {size = DEFAULT_FONT_SIZE, bold = false, align = 'center'} = {}) {
+    const layout = PangoCairo.create_layout(cr);
+    layout.set_text(text, -1);
+    layout.set_font_description(fontDescription(look.font, size, bold));
+    const [, logical] = layout.get_pixel_extents();
+    const x = align === 'center' ? rect.x + (rect.width - logical.width) / 2 : rect.x;
+    const y = rect.y + (rect.height - logical.height) / 2;
+    cr.save();
+    cr.rectangle(rect.x - 4, rect.y - 4, rect.width + 8, rect.height + 8);
+    cr.clip();
+    if (look.textShadow) {
+        const color = effectColor(look.textShadow);
+        const spread = look.textShadow.size / 4;
+        for (const [dx, dy] of [[-spread, 0], [spread, 0], [0, -spread], [0, spread], [0, 0]]) {
+            cr.setSourceRGBA(...color.slice(0, 3), color[3] / 3);
+            cr.moveTo(x + dx, y + dy + look.textShadow.offset);
+            PangoCairo.show_layout(cr, layout);
+        }
+    }
+    cr.setSourceRGBA(...look.text);
+    cr.moveTo(x, y);
+    PangoCairo.show_layout(cr, layout);
+    cr.restore();
+}

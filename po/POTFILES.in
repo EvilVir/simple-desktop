@@ -96,6 +96,7 @@ src/prefs/settingsSearchController.js
 src/prefs/startMenuAppearanceGroup.js
 src/prefs/startMenuFoldersGroup.js
 src/prefs/startMenuKeybindingsGroup.js
+src/prefs/styleGroupPreview.js
 src/prefs/styleNames.js
 src/prefs/stylesPage.js
 src/prefs/symbolicIconChooser.js

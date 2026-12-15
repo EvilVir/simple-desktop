@@ -141,6 +141,69 @@ if (!find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &
     throw new Error('The bar offers no margins');
 navigation.pop();
 await wait(100);
+
+// Each group page opens with a preview of the group. A click on an element
+// picks its part and state below, and every scene paints with the set and
+// with a loud style on every state.
+const {default: Cairo} = await import('cairo');
+const {GROUP_STYLES, STYLE_GROUPS} = await import('../src/shared/styleGroups.js');
+const {normalizeStyle} = await import('../src/shared/styles.js');
+const all = (widget, matches, found = []) => {
+    if (matches(widget))
+        found.push(widget);
+    for (let child = widget.get_first_child(); child; child = child.get_next_sibling())
+        all(child, matches, found);
+    return found;
+};
+const loud = normalizeStyle({
+    background: {source: 'custom', color: 'rgb(255,0,0)',
+        gradient: {enabled: true, color: 'rgb(0,0,255)', angle: 45, midpoint: 30}},
+    border: {source: 'custom', color: 'rgb(255,255,0)', width: 4},
+    text: {source: 'accent'},
+    font: {family: 'Serif', size: 11, weight: 700, italic: true},
+    radius: 20,
+    padding: {top: 4, right: 4, bottom: 4, left: 4},
+    margin: {top: 8, right: 8, bottom: 8, left: 8},
+    options: {'running-indicator-style': 'dashes', 'app-folder-icon-style': 'fan'},
+    shadow: {color: 'rgb(0,0,0)', transparency: 20, size: 12, offset: 4},
+    glow: {color: 'rgb(255,255,255)', transparency: 40, size: 6},
+    iconShadow: {color: 'rgb(0,0,0)', transparency: 30, size: 6, offset: 2},
+    textShadow: {color: 'rgb(0,0,0)', transparency: 30, size: 4, offset: 1},
+});
+for (const group of STYLE_GROUPS.filter(entry => entry.parts.length)) {
+    activate(group.title);
+    await wait(100);
+    const area = find(navigation.visible_page, widget => widget._groupPreview);
+    if (!area)
+        throw new Error(`The ${group.title} page has no preview`);
+    const preview = area._groupPreview;
+    const [width, height] = [area.get_width(), area.get_height()];
+    const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, width, height);
+    const cr = new Cairo.Context(surface);
+    preview.paint(cr, width, height);
+    preview._styles = Object.fromEntries(GROUP_STYLES.map(entry => [entry.id, loud]));
+    preview.paint(cr, width, height);
+    preview._styles = null;
+    cr.$dispose();
+
+    const picks = preview.elements(width, height).filter(element => element.part);
+    const target = picks.at(-1);
+    const rect = target.hit ?? target.rect;
+    const [x, y] = [rect.x + rect.width / 2, rect.y + rect.height / 2];
+    const hit = preview.hitTest(x, y, width, height);
+    if (hit?.part !== target.part || hit?.state !== target.state)
+        throw new Error(`The ${group.title} preview hit ${JSON.stringify(hit)} for ${target.part} ${target.state}`);
+    preview.select(x, y, width, height);
+    await wait(100);
+    const active = all(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup)
+        .map(toggles => toggles.active_name);
+    if ((group.parts.length > 1 && !active.includes(target.part)) ||
+        (Object.keys(group.parts.find(part => part.id === target.part).states).length > 1 &&
+            !active.includes(target.state)))
+        throw new Error(`A click on the ${group.title} preview picked ${active}, not ${target.part} ${target.state}`);
+    navigation.pop();
+    await wait(100);
+}
 window.close();
 await wait(100);
 if (!shows(midday) || settings.get_string('style-preview'))

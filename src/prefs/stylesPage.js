@@ -67,6 +67,7 @@ import {
     isEmptyStyle,
 } from '../shared/styleGroups.js';
 import {readLibrary, setName} from './styleNames.js';
+import {GroupPreview} from './styleGroupPreview.js';
 
 const N_ = text => text;
 
@@ -928,8 +929,8 @@ function toggleGroup(choices, active, onSelected) {
     return group;
 }
 
-// The page of one style group: a switcher of its parts, one of the states
-// of the part, and the style of that state.
+// The page of one style group: a preview of the group, a switcher of its
+// parts, one of the states of the part, and the style of that state.
 class GroupPage {
     constructor({settings, connectSettings, setRef, group}) {
         this._settings = settings;
@@ -941,25 +942,51 @@ class GroupPage {
         this._page = new Adw.PreferencesPage();
         this.navigation = navigationPage(_(group.title), this._page);
         this.navigation._styleSetRef = setRef;
+        this._preview = new GroupPreview({
+            settings,
+            setRef,
+            group,
+            unstyled: {
+                radius: placeId => unstyledRadius(settings, placeId),
+                padding: (groupId, partId) => unstyledPadding(settings, groupId, partId),
+                margin: () => barUnstyledMargin(settings),
+            },
+            selection: () => ({part: this._part.id, state: this._state}),
+            onSelect: (partId, state) => this._select(partId, state),
+        });
+        this._page.add(this._preview.widget);
         this._switchers = new Adw.PreferencesGroup();
         this._page.add(this._switchers);
         this._box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 12});
         this._switchers.add(this._box);
+        this._partSwitcher = null;
         if (group.parts.length > 1) {
-            this._box.append(toggleGroup(group.parts.map(part => [part.id, _(part.title)]), this._part.id,
+            this._partSwitcher = toggleGroup(group.parts.map(part => [part.id, _(part.title)]), this._part.id,
                 id => {
                     this._part = group.parts.find(part => part.id === id);
                     this._state = partStates(this._part)[0];
                     this._showStates();
                     this._showStyle();
-                }));
+                });
+            this._box.append(this._partSwitcher);
         }
         this._stateSwitcher = null;
         this._editor = null;
         this._showStates();
         this._showStyle();
         this.navigation.connect('hidden', () => this._editor?.flush());
-        this.navigation.connect('destroy', () => this._editor?.flush());
+        this.navigation.connect('destroy', () => {
+            this._editor?.flush();
+            this._preview.destroy();
+        });
+    }
+
+    // Picks a part and a state, as a click on the preview does.
+    _select(partId, state) {
+        if (partId !== this._part.id)
+            this._partSwitcher.active_name = partId;
+        if (state !== this._state)
+            this._stateSwitcher.active_name = state;
     }
 
     _showStates() {
@@ -998,6 +1025,7 @@ class GroupPage {
     _showStyle({flush = true} = {}) {
         if (flush)
             this._editor?.flush();
+        this._preview.redraw();
         for (const group of this._editor?.groups ?? [])
             this._page.remove(group);
         const id = groupStyleId(this._group.id, this._part.id, this._state);
