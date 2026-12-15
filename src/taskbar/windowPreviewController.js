@@ -23,6 +23,7 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {radiusCss, WINDOW_CARD_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
@@ -1634,8 +1635,9 @@ export class WindowPreviewController {
                 itemBlur._queueSync();
             }
             const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
-            preview.set_style(fade + (itemStyle ?? '') || null);
-            previewButton.set_style(focusStyle);
+            const radius = radiusCss(this._settings, WINDOW_CARD_RADIUS_KEY);
+            preview.set_style(fade + (itemStyle ?? '') + radius || null);
+            previewButton.set_style((focusStyle ?? '') + radius || null);
             label.set_style(surface ? surfaceTextCss(surface) || null : null);
         };
         previewButton.connect('key-focus-in', () => {

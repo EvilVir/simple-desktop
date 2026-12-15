@@ -19,6 +19,7 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {radiusCss, WINDOW_CARD_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
@@ -373,7 +374,8 @@ class GridAltTabCard extends St.Button {
             },
         });
         const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
-        this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + textStyle + cardStyle || null);
+        this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + textStyle + cardStyle +
+            radiusCss(settings, WINDOW_CARD_RADIUS_KEY) || null);
         this._title.set_style(surface ? surfaceTextCss(surface) || null : null);
     }
 
@@ -535,10 +537,13 @@ const GridAltTabList = GObject.registerClass({
             this._syncCardStyle(card);
             this.cards.push(card);
         }
-        connectElementStyles(settings, Object.values(ALT_TAB_ITEM_PLACES), () => {
+        const syncCardStyles = () => {
             for (const card of this.cards)
                 this._syncCardStyle(card);
-        }, this);
+        };
+        connectElementStyles(settings, Object.values(ALT_TAB_ITEM_PLACES), syncCardStyles, this);
+        // The cards share their corners with the window preview items.
+        settings.connectObject(`changed::${WINDOW_CARD_RADIUS_KEY}`, syncCardStyles, this);
         const styleKeys = withThemedSiblings([
             ...Object.values(SURFACE_KEYS.gridAltTabHighlight),
             ...GLOBAL_POPUP_STYLE_KEYS,

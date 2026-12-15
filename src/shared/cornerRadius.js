@@ -9,6 +9,9 @@ export const APP_BUTTON_RADIUS_KEY = 'app-button-corner-radius';
 export const PANEL_BUTTON_RADIUS_KEY = 'panel-button-highlight-corner-radius';
 export const FOLDER_ITEM_RADIUS_KEY = 'app-folder-popup-item-corner-radius';
 export const SPOTLIGHT_RADIUS_KEY = 'spotlight-corner-radius';
+export const START_MENU_APP_RADIUS_KEY = 'start-menu-app-corner-radius';
+export const START_MENU_BUTTON_RADIUS_KEY = 'start-menu-button-corner-radius';
+export const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
 // The popups without a style of their own take this radius, as they take
 // the global popup style.
 export const POPUP_RADIUS_KEY = 'popup-corner-radius';
@@ -36,6 +39,9 @@ export const CORNER_RADIUS_KEYS = Object.freeze({
     menuButtonRest: PANEL_BUTTON_RADIUS_KEY,
     folderPopupIcon: FOLDER_ITEM_RADIUS_KEY,
     spotlightPopup: SPOTLIGHT_RADIUS_KEY,
+    startMenuPinnedRestIdle: START_MENU_APP_RADIUS_KEY,
+    startMenuNavRest: START_MENU_BUTTON_RADIUS_KEY,
+    previewItemRest: WINDOW_CARD_RADIUS_KEY,
     popups: POPUP_RADIUS_KEY,
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupRadiusKey(scope)])),
@@ -45,4 +51,11 @@ export const CORNER_RADIUS_KEYS = Object.freeze({
 export function styledRadius(settings, key, radius) {
     const styled = settings.get_int(key);
     return styled >= 0 ? styled : radius;
+}
+
+// The radius of a style key as CSS to append, or an empty string that keeps
+// the corners of the stylesheet.
+export function radiusCss(settings, key) {
+    const radius = settings.get_int(key);
+    return radius >= 0 ? `border-radius: ${radius}px; ` : '';
 }

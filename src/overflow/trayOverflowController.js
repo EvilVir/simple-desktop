@@ -24,6 +24,7 @@ import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
+import {FOLDER_ITEM_RADIUS_KEY, radiusCss} from '../shared/cornerRadius.js';
 import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
 import {POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
@@ -168,10 +169,13 @@ export class TrayOverflowController {
         this._inputFilterId = Clutter.event_add_filter(
             global.stage, event => this._handleItemRelease(event)
         );
-        connectElementStyles(this._settings, TRAY_ITEM_PLACES, () => {
+        const syncItemStyles = () => {
             for (const entry of this._stashed.values())
                 this._syncItemStyle(entry);
-        }, this);
+        };
+        connectElementStyles(this._settings, TRAY_ITEM_PLACES, syncItemStyles, this);
+        // Tray items are items of the folder popups part, with its corners.
+        this._settings.connectObject(`changed::${FOLDER_ITEM_RADIUS_KEY}`, syncItemStyles, this);
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${ICON_SIZE_KEY}`, () => this._syncIconSizes(),
@@ -712,7 +716,8 @@ export class TrayOverflowController {
         const pointer = pointerState(indicator, this._pressedItem?.entry === entry);
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
-        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface));
+        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface) +
+            radiusCss(this._settings, FOLDER_ITEM_RADIUS_KEY));
         const text = surface && surfaceTextCss(surface);
         if (!text) {
             this._restoreItemLabels(entry);
