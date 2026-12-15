@@ -54,6 +54,7 @@ import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js'
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_MARGIN} from '../shared/styleMargin.js';
+import {placeOptions} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
 import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, normalizeEffect} from '../shared/styleEffects.js';
@@ -339,7 +340,8 @@ const draws = (fields, ...names) => names.some(name => fields.has(name));
 // The controls of the style of one state, as groups of a preferences page.
 // Only the fields the places of the state draw with are shown. Returns the
 // groups and a flush of the pending save.
-function addStyleSections(page, {connectSettings, style, original, fields, onChanged, inherited}) {
+function addStyleSections(page, {connectSettings, style, original, fields, onChanged, inherited, optionGroup,
+    storedSettings}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -425,6 +427,12 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
             shape.add(sidesRow(style, 'padding', options));
         if (draws(fields, 'margin'))
             shape.add(sidesRow(style, 'margin', options));
+    }
+
+    if (optionGroup) {
+        const group = addGroup(_(optionGroup.title));
+        for (const option of optionGroup.options)
+            group.add(optionRow(style, option, {connectSettings, queueSave, revert, storedSettings}));
     }
 
     if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow')) {
@@ -678,6 +686,89 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited})
     return row;
 }
 
+// An option of a part (styleOptions.js). Until the style has a value of its
+// own the row shows the stored setting, which the part keeps.
+function optionRow(style, option, {connectSettings, queueSave, revert, storedSettings}) {
+    const {key, kind} = option;
+    const stored = () => storedSettings.get_value(key).deepUnpack();
+    const shown = () => style.options[key] ?? stored();
+    const title = _(option.title);
+    let syncing = false;
+    let row;
+    const subtitle = () => key in style.options ? '' : _('As without a style');
+    const write = value => {
+        if (syncing)
+            return;
+        style.options[key] = value;
+        row.subtitle = subtitle();
+        queueSave();
+    };
+    let show;
+    switch (kind) {
+    case 'choice': {
+        row = comboRow(title, option.choices, shown(), write);
+        show = value => selectChoice(row, option.choices, value);
+        break;
+    }
+    case 'int': {
+        row = sliderRow(title, shown(), write, connectSettings,
+            {lower: option.lower, upper: option.upper, unit: option.unit});
+        show = value => row.set_value(value);
+        break;
+    }
+    case 'color':
+    case 'auto-int': {
+        const automatic = kind === 'color' ? '' : option.auto;
+        row = new Adw.ExpanderRow({title, show_enable_switch: true});
+        let custom;
+        if (kind === 'color') {
+            const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
+            custom = () => button.rgba.to_string();
+            const colorRow = new Adw.ActionRow({title: _('Color')});
+            colorRow.add_suffix(button);
+            colorRow.activatable_widget = button;
+            row.add_row(colorRow);
+            show = value => {
+                if (value) {
+                    const color = new Gdk.RGBA();
+                    color.parse(value);
+                    button.rgba = color;
+                }
+                row.enable_expansion = value !== automatic;
+            };
+        } else {
+            const slider = sliderRow(title, shown() === automatic ? option.lower : shown(), write,
+                connectSettings, {lower: option.lower, upper: option.upper, unit: option.unit});
+            custom = () => Math.round(slider.get_value());
+            row.add_row(slider);
+            show = value => {
+                if (value !== automatic)
+                    slider.set_value(value);
+                row.enable_expansion = value !== automatic;
+            };
+        }
+        row.enable_expansion = shown() !== automatic;
+        row.connect('notify::enable-expansion', () => write(row.enable_expansion ? custom() : automatic));
+        break;
+    }
+    default:
+        throw new Error(`Unknown option kind ${kind}`);
+    }
+    row.subtitle = subtitle();
+    revert(row, before => style.options[key] !== before.options?.[key], before => {
+        if (before.options && key in before.options)
+            style.options[key] = before.options[key];
+        else
+            delete style.options[key];
+        syncing = true;
+        show(shown());
+        syncing = false;
+        row.subtitle = subtitle();
+        queueSave();
+    });
+    return row;
+}
+
 function blurRow(style, {connectSettings, queueSave, revert, mode}) {
     const blur = new Adw.ExpanderRow({
         title: _('Blur'),
@@ -888,6 +979,9 @@ class GroupPage {
         const original = originalStyle(this._setRef, id) ?? newStyle('');
         this._editor = addStyleSections(this._page, {
             inherited: this._inherited(id),
+            optionGroup: GROUP_STYLES.find(entry => entry.id === id)?.places
+                .map(placeOptions).find(Boolean) ?? null,
+            storedSettings: this._settings.mainSettings ?? this._settings,
             connectSettings: this._connectSettings,
             style,
             original,

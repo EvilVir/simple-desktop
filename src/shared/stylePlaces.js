@@ -537,12 +537,12 @@ export function placeHasDirection(place) {
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors
 // swapped for a gradient that runs from the bottom or the right.
-// A style that only gives its place corners, padding or shadows leaves the
-// place its look otherwise, as if it had no style.
+// A style that only gives its place corners, padding, margins, shadows or
+// options leaves the place its look otherwise, as if it had no style.
 function isShapeOnlyStyle(style) {
-    const {background, border, text, blur, font, radius, padding, margin} = style;
+    const {background, border, text, blur, font, radius, padding, margin, options} = style;
     if ((radius === null || radius === undefined) && !padding && !margin &&
-        !EFFECT_FIELDS.some(field => style[field]))
+        !EFFECT_FIELDS.some(field => style[field]) && !Object.keys(options ?? {}).length)
         return false;
 
     return background.source === 'theme' && !background.transparency &&

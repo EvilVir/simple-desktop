@@ -223,7 +223,7 @@ class FolderListGroup {
         addComboRow(null, this._settings, {
             key: APP_FOLDERS_KEY,
             title: _('Automatic icon'),
-            subtitle: _('Overrides the style set under Folder Icon'),
+            subtitle: _('Overrides the arrangement of the Folder icons style'),
             choices: [
                 {value: '', label: _('Default')},
                 ...iconStyleChoices(),
@@ -465,12 +465,6 @@ export function addApplicationFoldersPage({
         title: _('Folder Icon'),
         iconName: 'folder-symbolic',
     });
-    addComboRow(iconGroup, settings, {
-        key: 'app-folder-icon-style',
-        title: _('Style'),
-        subtitle: _('How the folder shows its applications on the panel'),
-        choices: iconStyleChoices(),
-    }, connectSettings);
     addSliderRow(iconGroup, settings, {
         key: 'app-folder-icon-padding',
         title: _('Padding'),

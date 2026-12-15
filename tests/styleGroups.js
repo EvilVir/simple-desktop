@@ -119,6 +119,28 @@ activate('Midnight Glass');
 await wait(100);
 if (!shows(midnight))
     throw new Error('Midnight Glass was not previewed');
+
+// The options of a part are fields of its style, and preview live.
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'buttons')
+    .active_name = 'indicators';
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Style').selected = 3;
+await wait(400);
+const indicators = library().builtinSets.midnight?.styles['appButtons-indicators-running'];
+if (indicators?.options['running-indicator-style'] !== 'dashes' ||
+    settings.get_string('running-indicator-style') !== 'dashes')
+    throw new Error(`The indicator style option did not reach the desktop: ${JSON.stringify(indicators)}`);
+navigation.pop();
+await wait(100);
+// The bar has margins; the app buttons have padding.
+activate('Taskbar and dock');
+await wait(100);
+if (!find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins'))
+    throw new Error('The bar offers no margins');
+navigation.pop();
+await wait(100);
 window.close();
 await wait(100);
 if (!shows(midday) || settings.get_string('style-preview'))

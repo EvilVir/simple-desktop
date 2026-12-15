@@ -7,6 +7,7 @@ import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
+import {normalizeOptions} from './styleOptions.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
@@ -118,6 +119,8 @@ export function newStyle(name = '') {
         // The margins of each side in pixels; null keeps the margins of the
         // place.
         margin: null,
+        // The options of the part (styleOptions.js), {key: value}.
+        options: {},
         // The shadows of the style (see styleEffects.js), null for none.
         shadow: null,
         glow: null,
@@ -199,6 +202,7 @@ export function normalizeStyle(raw) {
     };
     style.padding = sides(raw.padding, MAX_PADDING);
     style.margin = sides(raw.margin, MAX_MARGIN);
+    style.options = normalizeOptions(raw.options);
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,
         size: typeof font.size === 'number' && font.size >= 4 && font.size <= 72 ? font.size : null,

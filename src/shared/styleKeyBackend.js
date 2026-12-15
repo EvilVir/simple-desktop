@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
+import {OPTION_KEYS, OPTION_PLACE_IDS} from './styleOptions.js';
 import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
@@ -30,8 +31,10 @@ function overriddenKeys(key) {
     return [...new Set([key, defaultPanelWindowSettingKey(key)])];
 }
 
-const OVERRIDABLE_KEYS = new Set(STYLE_PLACES.flatMap(place =>
-    place.overrides.flatMap(([key]) => overriddenKeys(key))));
+const OVERRIDABLE_KEYS = new Set([
+    ...STYLE_PLACES.flatMap(place => place.overrides.flatMap(([key]) => overriddenKeys(key))),
+    ...OPTION_KEYS.flatMap(overriddenKeys),
+]);
 
 // The accent color of GNOME, where the system has one.
 function interfaceSettings() {
@@ -183,6 +186,17 @@ export class StyleKeyBackend {
                     continue;
 
                 const value = styleFieldValue(style, field, null, context);
+                for (const target of overriddenKeys(key))
+                    overrides.set(target, value);
+            }
+        }
+        // An option a style leaves out keeps the stored setting.
+        for (const placeId of OPTION_PLACE_IDS) {
+            const place = STYLE_PLACES.find(entry => entry.id === placeId);
+            if (place?.locked && locked)
+                continue;
+            const style = styleOf(placeId) ?? (place?.fallback ? styleOf(place.fallback) : null);
+            for (const [key, value] of Object.entries(style?.options ?? {})) {
                 for (const target of overriddenKeys(key))
                     overrides.set(target, value);
             }

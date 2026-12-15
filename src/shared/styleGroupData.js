@@ -75,7 +75,7 @@ export const STYLE_GROUPS = Object.freeze([
                 // the original extension drew it.
                 active: ['highlight', 'defaultPanelHighlight'],
             })},
-        {id: 'folderIcons', title: N_('Folders'), states: {normal: ['folderIcon']}},
+        {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
         {id: 'attention', title: N_('Attention'), states: {normal: ['attention']}},
         {id: 'indicators', title: N_('Indicators'), states: {
             running: ['indicatorRunning'],

@@ -14,6 +14,7 @@ import {
     writeAssignments,
 } from './styles.js';
 import {stylePlace} from './stylePlaces.js';
+import {placeOptions} from './styleOptions.js';
 import {STYLE_GROUPS, STYLE_STATES} from './styleGroupData.js';
 
 export {STYLE_GROUPS, STYLE_STATES};
@@ -47,6 +48,8 @@ export function groupStyleFields(id) {
             fields.add(field.startsWith('element:') ? field.slice('element:'.length) : field);
         for (const [, field, condition] of place?.overrides ?? [])
             fields.add(field).add(condition);
+        if (placeOptions(placeId))
+            fields.add('options');
         // A setting a style overrides takes Icon Dominant only where it says
         // what that means.
         if (place?.overrides.length && !place.overrides.some(entry => entry.includes('dominantSource')))

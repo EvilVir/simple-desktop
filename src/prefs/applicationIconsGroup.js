@@ -29,14 +29,10 @@ import {
 } from '../shared/panelSizing.js';
 import {
     RUNNING_INDICATOR_RESERVE_SETTINGS,
-    RUNNING_INDICATOR_STYLES,
     runningIndicatorFillsLength,
     runningIndicatorReserveIsPossible,
 } from '../shared/runningIndicatorSettings.js';
-import {
-    addComboRow,
-    addToggleChoiceRow,
-} from './preferencesWidgets.js';
+import {addComboRow} from './preferencesWidgets.js';
 
 function addApplicationIconControls({
     page,
@@ -188,47 +184,13 @@ function addIndicatorControls({
     dock,
 }) {
     const preview = addRunningIndicatorPreview(page, settings, connectSettings, previewTheme, dock);
-    const styleLabels = {
-        rounded: _('Rounded'),
-        dots: _('Dots'),
-        squares: _('Squares'),
-        dashes: _('Dashes'),
-        segmented: _('Segmented'),
-        solid: _('Solid'),
-        ciliora: _('Ciliora'),
-        metro: _('Metro'),
-    };
-    const layout = addCardGroup(page, {title: _('Style and Position')});
+    const layout = addCardGroup(page, {
+        title: _('Length and space'),
+        description: _('Shape, position, size and offset are in the Indicators part of the style set'),
+    });
     // The colors come from the running indicators of the style set.
     groups.push(preview, layout.group);
 
-    const styleRow = addComboRow(layout, settings, {
-        key: 'running-indicator-style',
-        title: _('Style'),
-        choices: RUNNING_INDICATOR_STYLES.map(value => ({value, label: styleLabels[value]})),
-    }, connectSettings);
-    styleRow.tooltip_text = _('Choose the shape of indicators around running applications');
-    addIcon(styleRow, 'view-more-horizontal-symbolic');
-    const positionRow = addToggleChoiceRow(layout, settings, {
-        key: 'running-indicator-position',
-        title: _('Position'),
-        choices: [
-            {value: 'top', label: _('Top')},
-            {value: 'bottom', label: _('Bottom')},
-            {value: 'left', label: _('Left')},
-            {value: 'right', label: _('Right')},
-        ],
-    }, connectSettings);
-    positionRow.tooltip_text = _('Choose which edge of the application icon to use');
-    addIcon(positionRow, 'go-bottom-symbolic');
-    const sizeRow = addSliderRow(layout, settings, {
-        key: 'running-indicator-size',
-        title: _('Size'),
-        lower: 1,
-        upper: 5,
-    }, connectSettings);
-    sizeRow.tooltip_text = _('Choose the indicator thickness in pixels');
-    addIcon(sizeRow, 'object-flip-vertical-symbolic');
     const stretchSwitch = addCardSwitch(layout, settings, {
         key: 'running-indicator-full-length',
         title: _('Stretch Indicators'),
@@ -257,21 +219,9 @@ function addIndicatorControls({
     reserveSizeRow.tooltip_text = _('Reserve in pixels');
     addIcon(reserveSizeRow, 'simple-taskbar-side-padding-symbolic');
 
-    const offsetRow = addSliderRow(layout, settings, {
-        key: 'running-indicator-offset',
-        title: _('Indicator Offset'),
-        subtitle: _('Move indicators across the icon and its highlight: negative values move them up or left, positive values down or right'),
-        lower: -30,
-        upper: 30,
-        unit: 'px',
-    }, connectSettings);
-    addIcon(offsetRow, 'go-bottom-symbolic');
-
     const syncIndicatorControls = () => {
         const windows10Theme = settings.get_boolean('windows-10-theme-enabled');
         const style = settings.get_string('running-indicator-style');
-        styleRow.visible = !windows10Theme;
-        sizeRow.visible = !windows10Theme;
         stretchSwitch.visible = !windows10Theme && runningIndicatorFillsLength(style);
         reserveRow.visible = runningIndicatorReserveIsPossible(
             activePanelPosition(settings),

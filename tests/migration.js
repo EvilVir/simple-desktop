@@ -293,6 +293,42 @@ main.reset('style-assignments');
 if (JSON.stringify(paddedLook) !== JSON.stringify([false, '1 2 3 4', '']))
     throw new Error(`A style of padding only gave ${paddedLook}`);
 
+// The bar takes padding and margins from keys of its own (the touched state
+// falls back to them), and an option of
+// a style wins over its stored setting while one a style leaves out keeps
+// the stored value.
+main.set_string('running-indicator-position', 'top');
+main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {
+    name: 'Bar',
+    styles: {
+        'taskbar-bar-normal': {padding: {top: 1, right: 2, bottom: 3, left: 4},
+            margin: {top: 5, right: 6, bottom: 7, left: 8}, glow: {color: 'rgb(1,2,3)', size: 3}},
+        'appButtons-indicators-running': {options: {'running-indicator-style': 'dashes', 'unknown-key': 1,
+            'running-indicator-size': 99}},
+    },
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    taskbar: 'user:bar/taskbar-bar-normal',
+    dock: 'user:bar/taskbar-bar-normal',
+    indicatorRunning: 'user:bar/appButtons-indicators-running',
+}));
+const barred = createRoutedSettings(main, legacy);
+const barLook = [barred.get_string('bar-style-padding'), barred.get_string('bar-style-margin'),
+    Boolean(barred.get_string('bar-style-glow')), barred.get_string('bar-style-padding-touched'),
+    barred.get_string('running-indicator-style'), barred.get_string('running-indicator-position'),
+    barred.get_int('running-indicator-size')];
+barred.destroy();
+main.reset('style-library');
+main.reset('style-assignments');
+const unoptioned = createRoutedSettings(main, legacy);
+const storedStyle = unoptioned.get_string('running-indicator-style');
+unoptioned.destroy();
+main.reset('running-indicator-position');
+if (JSON.stringify(barLook) !== JSON.stringify(['1 2 3 4', '5 6 7 8', true, '1 2 3 4', 'dashes', 'top', 4]))
+    throw new Error(`The bar style and options gave ${barLook}`);
+if (storedStyle !== 'rounded')
+    throw new Error(`Without a style the indicator style was ${storedStyle}`);
+
 // Shadows work the same way: a popup takes them from keys of its own, an
 // element from its element keys.
 if (Object.keys(POPUP_EFFECT_KEYS).some(id => !stylePlace(id)))
