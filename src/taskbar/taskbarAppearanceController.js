@@ -532,8 +532,9 @@ export class TaskbarAppearanceController {
             ? item._taskbarFocused && !item._taskbarHoverHighlightHidden &&
                 !(item.hover || item._taskbarButton.pressed) ? item._taskbarClassicFocus : item._taskbarClassicHover
             : item._taskbarGlass;
-        for (const layer of [item._taskbarGlass, item._taskbarClassicHover, item._taskbarClassicFocus])
-            syncStyleEffects(layer, layer === target ? effects : NO_EFFECTS);
+        // The host of the layers paints them in the shape of the layer of the
+        // state, so they show also while that layer is faded out at rest.
+        syncStyleEffects(item._taskbarGlassHost, effects, target);
         if (item._taskbarIcon)
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
     }

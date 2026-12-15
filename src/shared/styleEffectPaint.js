@@ -81,9 +81,10 @@ class StyleEffect extends Clutter.Effect {
         GObject.registerClass(this);
     }
 
-    sync(shadow, glow) {
+    sync(shadow, glow, shape) {
         this._shadow = shadow;
         this._glow = glow;
+        this._shape = shape;
         // The paint volume grows and shrinks with the shadow.
         this.get_actor()?.queue_redraw();
         this.queue_repaint();
@@ -107,7 +108,19 @@ class StyleEffect extends Clutter.Effect {
         return true;
     }
 
-    _node(effect, inside, width, height, reach, radii, opacity) {
+    // The box the effect follows, in the coordinates of the actor: its own,
+    // or that of the child it takes the shape of.
+    _box(actor) {
+        const shape = this._shape;
+        if (shape && shape.get_parent() === actor) {
+            const box = shape.get_allocation_box();
+            return {x: box.x1, y: box.y1, width: box.get_width(), height: box.get_height(), node: shape};
+        }
+        const [width, height] = actor.get_size();
+        return {x: 0, y: 0, width, height, node: actor};
+    }
+
+    _node(effect, inside, {x, y, width, height}, reach, radii, opacity) {
         const scale = themeScale();
         template ??= createPipeline();
         const pipeline = template.copy();
@@ -125,26 +138,27 @@ class StyleEffect extends Clutter.Effect {
         });
         const node = Clutter.PipelineNode.new(pipeline);
         node.add_texture_rectangle(new Clutter.ActorBox({
-            x1: -reach, y1: -reach, x2: width + reach, y2: height + reach,
+            x1: x - reach, y1: y - reach, x2: x + width + reach, y2: y + height + reach,
         }), 0, 0, 1, 1);
         return node;
     }
 
     vfunc_paint_node(node, paintContext, flags) {
         const actor = this.get_actor();
-        const [width, height] = actor.get_size();
-        const drawn = width > 0 && height > 0;
+        const box = this._box(actor);
+        const drawn = box.width > 0 && box.height > 0 && box.node.get_stage();
         let radii, opacity;
         if (drawn) {
-            const theme = actor.get_theme_node();
-            radii = CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2));
+            const theme = box.node.get_theme_node();
+            radii = CORNERS.map(corner =>
+                Math.min(theme.get_border_radius(corner), box.width / 2, box.height / 2));
             opacity = actor.get_paint_opacity() / 255;
             if (this._shadow)
-                node.add_child(this._node(this._shadow, false, width, height, this._reach(), radii, opacity));
+                node.add_child(this._node(this._shadow, false, box, this._reach(), radii, opacity));
         }
         super.vfunc_paint_node(node, paintContext, flags);
         if (drawn && this._glow)
-            node.add_child(this._node(this._glow, true, width, height, 0, radii, opacity));
+            node.add_child(this._node(this._glow, true, box, 0, radii, opacity));
     }
 }
 
@@ -166,8 +180,9 @@ function touch(actor) {
 }
 
 // Gives the actor the shadow and the glow, or takes them away when both are
-// null.
-export function syncStyleEffects(actor, {shadow = null, glow = null} = {}) {
+// null. With a shape, a child of the actor, they follow the box and corners
+// of that child, so they show while the child itself is faded out.
+export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape = null) {
     const effect = actor.get_effect(EFFECT_NAME);
     if (!shadow && !glow) {
         if (effect)
@@ -179,7 +194,7 @@ export function syncStyleEffects(actor, {shadow = null, glow = null} = {}) {
     const painter = effect ?? new StyleEffect();
     if (!effect)
         actor.add_effect_with_name(EFFECT_NAME, painter);
-    painter.sync(shadow, glow);
+    painter.sync(shadow, glow, shape);
 }
 
 // The icon and text shadows come from a stylesheet of their own, one class

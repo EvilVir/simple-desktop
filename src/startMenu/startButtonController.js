@@ -834,11 +834,11 @@ export class StartButtonController {
         const fadeStyle = panelButtonFadeStyle(elementFade);
         syncButtonStateLayer(this._elementLayer, this._highlightBlur, surface,
             `border-radius: ${radius}px;`, {fade, scale: this._highlightRenderScale});
-        // The shadow and glow go on the layer that draws the state.
+        // The shadow and glow take the shape of the layer that draws the
+        // state, and show also while it is faded out.
         const effects = place && !windowsXpTheme ? elementEffects(this._settings, place) : NO_EFFECTS;
         const effectLayer = surface?.custom ? this._elementLayer : classic ? this._classicHover : this._hover;
-        for (const layer of [this._hover, this._classicHover, this._elementLayer])
-            syncStyleEffects(layer, layer === effectLayer ? effects : NO_EFFECTS);
+        syncStyleEffects(this._highlightHost, effects, effectLayer);
         syncContentShadows(this._icon, effects);
 
         const showLegacy = !surface?.custom;

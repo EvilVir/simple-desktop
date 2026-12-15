@@ -355,16 +355,17 @@ class PanelButtonHighlightLayer extends St.Widget {
         glass.visible = !classic;
         classicHover.visible = classic;
         classicFocus.visible = classic;
+        // The shadow and glow take the shape of the layer that draws the
+        // state, and show also while it is faded out.
+        const effects = elementEffects(this._settings, place);
+        const effectShown = Boolean(effects.shadow || effects.glow);
         // Keep both renderers available so an inherited look can fade
         // into a state style and back again.
-        this._setItemShown(entry, button.mapped && (hoverShown || focusShown || elementShown), fade);
+        this._setItemShown(entry, button.mapped && (hoverShown || focusShown || elementShown || effectShown), fade);
         syncButtonStateLayer(elementLayer, highlightBlur, surface, radiusStyle, {fade});
-        // The shadow and glow go on the layer that draws the state.
-        const effects = elementEffects(this._settings, place);
         const effectLayer = surface?.custom ? elementLayer
             : !classic ? glass : focusShown && !hoverShown ? classicFocus : classicHover;
-        for (const layer of [elementLayer, glass, classicHover, classicFocus])
-            syncStyleEffects(layer, layer === effectLayer ? effects : NO_EFFECTS);
+        syncStyleEffects(item, effects, effectLayer);
         syncContentShadows(entry.target, effects);
 
         const borderOverride = surface?.border ? HIDE_LEGACY_BORDER : '';
