@@ -8,15 +8,65 @@ import St from 'gi://St';
 
 import {roundedRectangle} from './runningIndicator.js';
 
-const BORDER_WIDTH = 2;
-const SPARK_RADIUS = 5;
-// The trail is as long as the stretch the spark covers in this part of a lap.
-const TRAIL_LENGTH = 0.4;
 // The trail left after a lap fades out within this many milliseconds.
 const FADE_DURATION = 350;
-// How much of the color the core of the spark keeps on a dark theme, the rest
-// being white. On a light theme, where white does not shine, it keeps all.
-const SPARK_CORE_COLOR = 0.3;
+const MARK_FADE_DURATION = 120;
+
+function setAttentionLayerOpacity(layer, opacity, fade) {
+    if (!fade || !layer.mapped) {
+        layer.remove_transition('opacity');
+        layer.opacity = opacity;
+        return;
+    }
+
+    // Syncing the mark again during a fade must not restart it.
+    const fading = Boolean(layer.get_transition('opacity'));
+    if (fading ? layer._attentionFadeTarget === opacity : layer.opacity === opacity)
+        return;
+
+    layer._attentionFadeTarget = opacity;
+    layer.ease({
+        opacity,
+        duration: MARK_FADE_DURATION,
+        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+    });
+}
+
+export function showAttentionLayer(layer, opacity) {
+    if (!layer.visible)
+        layer.opacity = 0;
+    layer._taskbarAttentionFadingOut = false;
+    layer.show();
+    setAttentionLayerOpacity(layer, opacity, true);
+}
+
+export function hideAttentionLayer(layer, fade = true, afterHide = null) {
+    const hide = () => {
+        layer._taskbarAttentionFadingOut = false;
+        layer.hide();
+        afterHide?.();
+    };
+    if (!fade || !layer.visible) {
+        layer.remove_transition('opacity');
+        hide();
+        return;
+    }
+
+    if (layer._taskbarAttentionFadingOut)
+        return;
+
+    layer._taskbarAttentionFadingOut = true;
+    setAttentionLayerOpacity(layer, 0, true);
+    const transition = layer.get_transition('opacity');
+    if (transition) {
+        transition.connect('completed', () => {
+            if (layer._taskbarAttentionFadingOut)
+                hide();
+        });
+    } else {
+        hide();
+    }
+}
 
 // The pieces of a rounded rectangle run clockwise from the middle of its top
 // edge, each with its length and the point at a fraction of it.
@@ -75,25 +125,40 @@ class AttentionBorder extends St.DrawingArea {
         this._light = false;
         this._timeline = null;
         this._lapDuration = 0;
+        this._elapsed = 0;
         this.connect('destroy', () => this._stopTimeline());
     }
 
     // It is redrawn only when the look changes, since the mark is synced
     // often while it stays the same.
-    sync({radius, renderScale, scaleFactor, color, still, light}) {
+    sync({radius, renderScale, scaleFactor, color, still, light, opacity,
+        borderWidth, sparkSize, sparkTrail, sparkGlow}) {
         const changed = radius !== this._radius ||
             renderScale !== this._renderScale ||
             scaleFactor !== this._scaleFactor ||
             still !== this._still ||
             light !== this._light ||
+            borderWidth !== this._borderWidth ||
+            sparkSize !== this._sparkSize ||
+            sparkTrail !== this._sparkTrail ||
+            sparkGlow !== this._sparkGlow ||
             color.some((value, index) => value !== this._color[index]);
+        const wasStill = this._still;
         this._radius = radius;
         this._renderScale = renderScale;
         this._scaleFactor = scaleFactor;
         this._color = color;
         this._still = still;
         this._light = light;
-        this.visible = still || Boolean(this._timeline);
+        this._opacity = opacity;
+        this._borderWidth = borderWidth;
+        this._sparkSize = sparkSize;
+        this._sparkTrail = sparkTrail;
+        this._sparkGlow = sparkGlow;
+        if (still || this._timeline)
+            showAttentionLayer(this, opacity);
+        else if (wasStill)
+            hideAttentionLayer(this, false);
         if (changed)
             this.queue_repaint();
     }
@@ -101,7 +166,7 @@ class AttentionBorder extends St.DrawingArea {
     // Runs one lap of the given duration, lets the trail fade out and then
     // calls back. A lap that is stopped does not call back.
     playLap(duration, onDone) {
-        this.stop();
+        this._stopTimeline();
         this._lapDuration = duration;
         const timeline = new Clutter.Timeline({
             actor: this,
@@ -116,12 +181,14 @@ class AttentionBorder extends St.DrawingArea {
 
                 timeline.disconnectObject(this);
                 this._timeline = null;
-                this.visible = this._still;
+                this._lapDuration = 0;
+                if (!this._still)
+                    hideAttentionLayer(this, false);
                 onDone();
             },
             this
         );
-        this.show();
+        showAttentionLayer(this, this._opacity);
         this.queue_repaint();
         timeline.start();
     }
@@ -130,8 +197,11 @@ class AttentionBorder extends St.DrawingArea {
         if (!this._timeline)
             return;
 
+        // Keep the last frame for the fade when a lap is interrupted.
+        this._elapsed = this._timeline.get_elapsed_time();
         this._stopTimeline();
-        this.visible = this._still;
+        if (!this._still)
+            hideAttentionLayer(this);
     }
 
     _stopTimeline() {
@@ -148,10 +218,10 @@ class AttentionBorder extends St.DrawingArea {
         const cr = this.get_context();
         const [width, height] = this.get_surface_size();
         const scale = this._renderScale * this._scaleFactor;
-        const lineWidth = BORDER_WIDTH * scale;
+        const lineWidth = this._borderWidth * scale;
         const inset = lineWidth / 2;
         const radius = Math.max(0, Math.min(this._radius * scale, width / 2, height / 2));
-        if (width > lineWidth && height > lineWidth && (this._still || this._timeline)) {
+        if (width > lineWidth && height > lineWidth && (this._still || this._lapDuration)) {
             const [red, green, blue] = this._color.map(value => value / 255);
             roundedRectangle(cr, 0, 0, width, height, radius);
             cr.clip();
@@ -179,7 +249,7 @@ class AttentionBorder extends St.DrawingArea {
     // the trail catches up and the rest fades out.
     _paintLap(cr, width, height, radius, color) {
         const scale = this._renderScale * this._scaleFactor;
-        const lineWidth = BORDER_WIDTH * scale;
+        const lineWidth = this._borderWidth * scale;
         const inset = lineWidth / 2;
         const pieces = borderPieces(
             inset,
@@ -189,10 +259,10 @@ class AttentionBorder extends St.DrawingArea {
             Math.max(0, radius - inset)
         );
         const length = pieces.reduce((sum, piece) => sum + piece.length, 0);
-        const elapsed = this._timeline.get_elapsed_time();
+        const elapsed = this._timeline?.get_elapsed_time() ?? this._elapsed;
         const travelled = elapsed / this._lapDuration * length;
         const head = Math.min(travelled, length);
-        const trail = TRAIL_LENGTH * length;
+        const trail = this._sparkTrail * length;
         const tail = Math.max(0, travelled - trail);
         const strength = elapsed > this._lapDuration
             ? Math.max(0, 1 - (elapsed - this._lapDuration) / FADE_DURATION)
@@ -214,10 +284,12 @@ class AttentionBorder extends St.DrawingArea {
         }
 
         const [x, y] = pointAt(pieces, head);
-        const sparkRadius = SPARK_RADIUS * scale;
+        const sparkRadius = this._sparkSize * scale;
+        const coreColor = (100 - this._sparkGlow) / 100;
+        // White only makes the spark shine against a dark theme.
         const core = this._light
             ? color
-            : color.map(value => value * SPARK_CORE_COLOR + 1 - SPARK_CORE_COLOR);
+            : color.map(value => value * coreColor + 1 - coreColor);
         const spark = new Cairo.RadialGradient(x, y, 0, x, y, sparkRadius);
         spark.addColorStopRGBA(0, ...core, strength);
         spark.addColorStopRGBA(0.35, red, green, blue, 0.9 * strength);

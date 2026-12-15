@@ -12,7 +12,7 @@ import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {highlightBlurEnabled} from '../panel/highlightBlur.js';
-import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
+import {HIGHLIGHT_FADE_DURATION} from '../shared/highlightFadeDuration.js';
 import {hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
     HIGHLIGHT_THEME,
@@ -29,47 +29,18 @@ import {
     WINDOW_ATTENTION_SETTING_KEYS,
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
+import {hideAttentionLayer, showAttentionLayer} from './attentionBorder.js';
 import {taskbarFocusWindow} from './taskbarItemWindows.js';
 import {
     FOLDER_ITEM_ATTENTION, NO_ATTENTION_BLUR, iconStateStylesAssigned, iconSurfaceCss,
 } from './taskbarIconStyles.js';
 
-function showAttentionLayer(layer, opacity, fade) {
-    if (fade && !layer.visible)
-        layer.opacity = 0;
-    layer._taskbarAttentionFadingOut = false;
-    layer.show();
-    setHighlightLayerOpacity(layer, opacity, fade);
-}
-
-function hideAttentionLayer(layer, fade, afterHide = null) {
-    const hide = () => {
-        layer._taskbarAttentionFadingOut = false;
-        layer.hide();
-        afterHide?.();
-    };
-    if (!fade || !layer.visible) {
-        if (layer._taskbarAttentionFadingOut)
-            layer.remove_transition('opacity');
-        hide();
-        return;
-    }
-
-    if (layer._taskbarAttentionFadingOut)
-        return;
-
-    layer._taskbarAttentionFadingOut = true;
-    setHighlightLayerOpacity(layer, 0, true);
-    const transition = layer.get_transition('opacity');
-    if (transition) {
-        transition.connect('completed', () => {
-            if (layer._taskbarAttentionFadingOut)
-                hide();
-        });
-    } else {
-        hide();
-    }
-}
+const SPARK_SETTING_KEYS = new Set([
+    WINDOW_ATTENTION_SETTINGS.sparkSize,
+    WINDOW_ATTENTION_SETTINGS.sparkTrail,
+    WINDOW_ATTENTION_SETTINGS.borderWidth,
+    WINDOW_ATTENTION_SETTINGS.sparkGlow,
+]);
 
 // The base durations are played this much faster at the speed shown as 100%.
 const SPEED_REFERENCE = 1.125;
@@ -237,9 +208,8 @@ export class TaskbarWindowAttentionController {
     enable() {
         this._attentionModel.connectObject('changed', () => this.sync(), this);
         for (const key of [...WINDOW_ATTENTION_SETTING_KEYS, 'panel-position']) {
-            this._settings.connectObject(
-                `changed::${key}`, () => this._restart(), this
-            );
+            const sync = SPARK_SETTING_KEYS.has(key) ? () => this._syncHighlights() : () => this._restart();
+            this._settings.connectObject(`changed::${key}`, sync, this);
         }
         for (const key of withThemedSiblings([
             ...TASKBAR_HIGHLIGHT_SETTING_KEYS,
@@ -408,7 +378,7 @@ export class TaskbarWindowAttentionController {
         this._states.delete(item);
     }
 
-    _hideHighlight(item, fade = iconStateStylesAssigned(item, this._settings)) {
+    _hideHighlight(item, fade = true) {
         this._appearanceController.syncAttentionLabelStyle(item, null);
         const mark = item._taskbarAttentionMark;
         hideAttentionLayer(mark, fade, () => item._taskbarHighlightBlur.setTargetOverride(mark, NO_ATTENTION_BLUR));
@@ -525,7 +495,7 @@ export class TaskbarWindowAttentionController {
         const opacity = surface?.custom ? 255 : Math.round(
             this._settings.get_int(WINDOW_ATTENTION_SETTINGS.highlightOpacity) * 2.55
         );
-        showAttentionLayer(mark, opacity, fade);
+        showAttentionLayer(mark, opacity);
         this._syncOverlay(item);
 
         if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER) {
@@ -534,8 +504,6 @@ export class TaskbarWindowAttentionController {
             border.set_position(glass.x, glass.y);
             border.set_size(glass.width * renderScale, glass.height * renderScale);
             border.set_scale(1 / renderScale, 1 / renderScale);
-            if (fade && !border.visible)
-                border.opacity = 0;
             // St scales the lengths in the style of the mark by the theme
             // scale factor, so the border does the same.
             border.sync({
@@ -544,16 +512,19 @@ export class TaskbarWindowAttentionController {
                 scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
                 color: [red, green, blue],
                 still: !St.Settings.get().enable_animations,
-                light: highlightTheme(item) !== HIGHLIGHT_THEME.DARK,
+                light: theme !== HIGHLIGHT_THEME.DARK,
+                opacity,
+                borderWidth: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.borderWidth),
+                sparkSize: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkSize),
+                sparkTrail: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkTrail) / 100,
+                sparkGlow: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkGlow),
             });
-            border._taskbarAttentionFadingOut = false;
-            setHighlightLayerOpacity(border, opacity, fade && border.visible);
         } else {
-            hideAttentionLayer(border, fade);
+            hideAttentionLayer(border);
         }
 
         if (effect !== WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE) {
-            hideAttentionLayer(line, fade);
+            hideAttentionLayer(line);
             return;
         }
 
@@ -579,7 +550,7 @@ export class TaskbarWindowAttentionController {
         line.set_style(
             `background-color: ${rgba(1)};border-radius: ${LINE_THICKNESS / 2}px;`
         );
-        showAttentionLayer(line, opacity, fade);
+        showAttentionLayer(line, opacity);
     }
 
     _startMotion(item, state) {

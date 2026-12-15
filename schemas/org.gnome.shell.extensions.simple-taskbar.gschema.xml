@@ -477,6 +477,26 @@
       <summary>Window attention mark extra effect</summary>
       <description>Effect drawn on top of the attention mark</description>
     </key>
+    <key name="window-attention-spark-size" type="i">
+      <range min="1" max="20"/>
+      <default>5</default>
+      <summary>Attention spark radius in pixels</summary>
+    </key>
+    <key name="window-attention-spark-trail" type="i">
+      <range min="0" max="100"/>
+      <default>40</default>
+      <summary>Attention spark trail length as a percentage of one lap</summary>
+    </key>
+    <key name="window-attention-border-width" type="i">
+      <range min="1" max="8"/>
+      <default>2</default>
+      <summary>Attention border width in pixels</summary>
+    </key>
+    <key name="window-attention-spark-glow" type="i">
+      <range min="0" max="100"/>
+      <default>70</default>
+      <summary>Percentage of white in the attention spark core on dark themes</summary>
+    </key>
     <key name="window-attention-animation" type="s">
       <choices>
         <choice value="none"/>
