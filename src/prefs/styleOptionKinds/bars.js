@@ -22,7 +22,7 @@ const EXTENSION_PATH = Gio.File.new_for_uri(import.meta.url)
 // (shared/styleOptionPages/sliderOption.js). invertFrom: the key stores an
 // opacity out of this maximum while the slider shows the transparency.
 function slider(option, title, value, onChanged, connectSettings) {
-    const {lower, upper, step = 1, digits = 0, curve = 1, unit, invertFrom = null} = option;
+    const {lower, upper, step = 1, digits = 0, curve = 1, unit, invertFrom = null, scale = 1} = option;
     const flip = number => invertFrom === null ? number : invertFrom - number;
     const row = createSliderRow({
         title,
@@ -37,14 +37,14 @@ function slider(option, title, value, onChanged, connectSettings) {
     let syncing = false;
     const set = number => {
         syncing = true;
-        row.set_value(flip(number));
+        row.set_value(flip(number) * scale);
         syncing = false;
     };
     set(value);
     row.get_adjustment().connect('value-changed', () => {
         if (syncing)
             return;
-        const shown = row.get_value();
+        const shown = row.get_value() / scale;
         onChanged(flip(digits > 0 ? Number(shown.toFixed(digits)) : Math.round(shown)));
     });
     return {row, set};

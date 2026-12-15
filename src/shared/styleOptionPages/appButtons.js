@@ -78,6 +78,19 @@ export const PAGES = {
                     subtitle: N_('Give the clock, Quick Settings and extension indicators the hover highlight style, size and corner radius of application icons'),
                     kind: 'bool'},
             ]},
+            // How strongly a highlight without a color of the style shows.
+            {title: N_('Classic'), options: [
+                sliderOption({key: 'classic-highlight-appicon-hover-opacity', title: N_('Hover Highlight Strength'),
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
+                sliderOption({key: 'classic-highlight-appicon-pressed-opacity', title: N_('Pressed Highlight Strength'),
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
+                sliderOption({key: 'classic-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
+                    subtitle: N_('100% is the normal highlight'), lower: 4, upper: 400, step: 4, scale: 4, unit: '%'}),
+            ]},
+            {title: N_('Glass'), options: [
+                sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
+            ]},
             // The size of the highlight of the application buttons, the
             // same in each state.
             {title: N_('Highlight size'), options: [
