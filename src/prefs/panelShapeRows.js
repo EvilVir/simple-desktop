@@ -58,13 +58,6 @@ export function addIcon(row, iconName) {
     return row;
 }
 
-const FLOATING_GAP_ICONS = Object.freeze({
-    top: 'go-top-symbolic',
-    bottom: 'go-bottom-symbolic',
-    left: 'go-first-symbolic',
-    right: 'go-last-symbolic',
-});
-
 function addBarPositionIcon(row, settings, connectSettings, positionKey, iconForPosition) {
     const image = new Gtk.Image();
     row.add_prefix(image);
@@ -112,6 +105,26 @@ export function addCardGroup(page, params = {}) {
     });
     group.add(list);
     return {group, ...alignSwitchColumn(row => list.append(row), row => list.remove(row))};
+}
+
+// A card that hides while none of its rows shows, for cards whose rows come
+// from several builders or hide on their own.
+export function addAutoHidingCard(page, params) {
+    const card = addCardGroup(page, params);
+    const rows = [];
+    const sync = () => {
+        card.group.visible = rows.some(row => row.visible);
+    };
+    sync();
+    return {
+        ...card,
+        add: row => {
+            card.add(row);
+            rows.push(row);
+            row.connect('notify::visible', sync);
+            sync();
+        },
+    };
 }
 
 export function barShapeKeys(dock) {
@@ -344,7 +357,7 @@ export function addBarLayoutRows(page, settings, connectSettings, {dock, setPosi
         connectSettings(settings, `changed::${key}`, sync);
     sync();
 
-    const size = addCardGroup(page, {title: _('Size')});
+    const size = addAutoHidingCard(page, {title: _('Size')});
     return {groups: [preview, layout.group, size.group], size};
 }
 
@@ -369,28 +382,11 @@ export function addShapeSizeRows(page, size, settings, connectSettings, {dock, h
             _('Limit the taskbar to this percentage of the monitor length'),
             _('Limit the panel to this percentage of the monitor length'),
         ], '%');
-    const floatingGapRow = slider(`${prefix}-floating-gap`, _('Floating Gap'), position => FLOATING_GAP_ICONS[position], 1, 32, [
-        _('Distance between the floating Dock and the screen edge'),
-        _('Distance between the floating taskbar and the screen edge'),
-        _('Distance between the floating panel and the screen edge'),
-    ]);
     const cornerRadiusRow = slider(`${prefix}-corner-radius`,
         _('Corner Radius'), 'simple-taskbar-corner-radius-symbolic', 0, 64, [
             _('Round the corners of the floating or fit-to-contents Dock'),
             _('Round the corners of the floating or fit-to-contents taskbar'),
             _('Round the corners of the floating or fit-to-contents panel'),
-        ]);
-    const sidePaddingRow = slider(`${prefix}-side-padding`, _('Side Padding'),
-        'simple-taskbar-side-padding-symbolic', 0, 64, [
-            _('Space inside both ends of the Dock'),
-            _('Space inside both ends of the taskbar'),
-            _('Space inside both ends of the panel'),
-        ]);
-    const fullWidthSidePaddingRow = slider(`${prefix}-full-width-side-padding`, _('Side Padding'),
-        'simple-taskbar-side-padding-symbolic', 0, 64, [
-            _('Space inside both ends of the full-width Dock'),
-            _('Space inside both ends of the full-width taskbar'),
-            _('Space inside both ends of the full-width panel'),
         ]);
     const highlightEdgeGapRow = slider(`${prefix}-highlight-edge-gap`, _('Highlight Edge Gap'),
         'view-fullscreen-symbolic', 0, 16, [
@@ -407,38 +403,21 @@ export function addShapeSizeRows(page, size, settings, connectSettings, {dock, h
     }), 'window-maximize-symbolic');
     snapRow.tooltip_text = _('Close the floating gap for maximized windows and stretch full-length layouts to the screen edge');
     maximized.add(snapRow);
-    const windowGapRow = addIcon(addSliderRow(maximized, settings, {
-        key: `${prefix}-floating-window-gap`,
-        title: _('Maximized Window Gap'),
-        subtitle: '',
-        lower: 0,
-        upper: 32,
-    }, connectSettings), 'window-restore-symbolic');
-    bindBarTooltip(windowGapRow, settings, connectSettings, dock, [
-        _('Distance between maximized windows and the floating Dock'),
-        _('Distance between maximized windows and the floating taskbar'),
-        _('Distance between maximized windows and the floating panel'),
-    ]);
 
     const sync = () => {
         const dynamic = isDynamic();
         const floating = isFloating();
         const shaped = dynamic || floating;
         maxLengthRow.visible = dynamic;
-        floatingGapRow.visible = floating;
         cornerRadiusRow.visible = shaped;
-        sidePaddingRow.visible = shaped;
-        fullWidthSidePaddingRow.visible = !shaped;
         highlightEdgeGapRow.visible = dynamic && highlightAvailable();
         maximized.group.visible = floating;
         const windowsAllowed = !settings.get_boolean(keys.autoHideKey) &&
             !settings.get_boolean(keys.dodgeKey);
         const reason = windowsAllowed ? '' : _('Needs Visibility set to Always Shown');
         setUnavailableReason(snapRow, reason);
-        windowGapRow.visible = !settings.get_boolean(snapKey);
-        setUnavailableReason(windowGapRow, reason);
     };
-    for (const key of [...keys.watched, snapKey, keys.autoHideKey, keys.dodgeKey, 'default-gnome-panel'])
+    for (const key of [...keys.watched, keys.autoHideKey, keys.dodgeKey, 'default-gnome-panel'])
         connectSettings(settings, `changed::${key}`, sync);
     sync();
     return maximized.group;

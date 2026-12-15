@@ -8,6 +8,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.js';
 import {watchBarLabels} from './panelLabels.js';
+import {addAutoHidingCard} from './panelShapeRows.js';
 import {SettingsPage} from './settingsSubpage.js';
 
 // A page with a Panel and a Dock tab. With navigation the page can push
@@ -16,12 +17,12 @@ import {SettingsPage} from './settingsSubpage.js';
 function addBarSettingsPage({
     window, settings, connectSettings, barTitles = null, title = barTitles[0], tooltip, iconName, availableInWindowsXp = false,
     panelAvailable = () => true, panelAvailabilityKeys = [], parentSection = null, navigation = null,
-    windowsXpPage = null,
+    windowsXpPage = null, sections = [],
 }) {
     const panelLabel = _('Panel');
     const dockLabel = _('Dock');
-    const panel = new SettingsPage(title);
-    const dock = new SettingsPage(title);
+    const panel = new SettingsPage(title, sections);
+    const dock = new SettingsPage(title, sections);
     const stack = new Gtk.Stack({vexpand: true});
     stack.add_child(panel.page);
     stack.add_child(dock.page);
@@ -139,33 +140,49 @@ export function addSizePage(options) {
     });
 }
 
-// The Appearance page ends with the style sets, under whichever tab is shown.
-// In the Windows XP theme only the style sets are shown. Set pages open
-// inside the page.
+// The Appearance page, top to bottom. It ends with the style sets, under
+// whichever tab is shown. In the Windows XP theme only the style sets are
+// shown. Set pages open inside the page.
+const APPEARANCE_SECTIONS = Object.freeze([
+    'preview', 'theme', 'size', 'spacing', 'icons', 'popups', 'folderIcons', 'transparency', 'styles',
+]);
+
+// Several builders fill the Size, Spacing and Popups cards of each tab.
+function addAppearanceCards(page) {
+    return {
+        size: addAutoHidingCard(page.section('size'), {title: _('Size')}),
+        spacing: addAutoHidingCard(page.section('spacing'), {title: _('Spacing')}),
+        popups: addAutoHidingCard(page.section('popups'), {title: _('Popups')}),
+    };
+}
+
 export function addAppearancePage(options) {
     const navigation = new Adw.NavigationView();
-    const windowsXpPage = new SettingsPage(_('Appearance'));
+    const windowsXpPage = new SettingsPage(_('Appearance'), APPEARANCE_SECTIONS);
     const appearance = addBarSettingsPage({
         ...options,
         title: _('Appearance'),
-        tooltip: _('Theme, transparency and style sets'),
+        tooltip: _('Theme, size, spacing, icons, popups and style sets'),
         iconName: 'preferences-color-symbolic',
         navigation,
         windowsXpPage,
+        sections: APPEARANCE_SECTIONS,
     });
-    const {stack} = appearance;
+    const {stack, panel, dock} = appearance;
+    panel.cards = addAppearanceCards(panel);
+    dock.cards = addAppearanceCards(dock);
+    const tabs = [panel, dock, windowsXpPage];
     let footer = null;
     let footerPage = null;
     const placeFooter = () => {
-        const page = stack.visible_child;
+        const page = tabs.find(tab => tab.page === stack.visible_child);
         if (!footer || footerPage === page)
             return;
         footerPage?.remove(footer);
-        page.add(footer);
+        page.section('styles').add(footer);
         footerPage = page;
     };
     stack.connect('notify::visible-child', placeFooter);
-    // Added after the groups of both tabs, so it is the last group.
     appearance.setFooter = group => {
         footer = group;
         placeFooter();
@@ -206,12 +223,6 @@ export function addAppsSection(options) {
     const panelAvailable = () => defaultPanelWindowsEnabled(settings) ||
         (!settings.get_boolean('dock-mode') && !settings.get_boolean('default-gnome-panel'));
     for (const {id, ...row} of [
-        {
-            id: 'icons',
-            title: _('Icon Appearance'),
-            tooltip: _('Size, spacing, padding, alignment, and highlight style'),
-            iconName: 'view-app-grid-symbolic',
-        },
         {
             id: 'interaction',
             title: _('App Actions'),

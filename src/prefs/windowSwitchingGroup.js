@@ -13,6 +13,7 @@ import {
 } from './featurePreview.js';
 import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
+import {requireSwitch} from './availabilityNotices.js';
 
 const CARD = [0.36, 0.36, 0.38];
 const PREVIEW_WINDOWS = [
@@ -121,6 +122,20 @@ function addWindowSwitchingPreview(page, settings, connectSettings) {
     });
 }
 
+// The size of the Alt-Tab previews, in the Popups card of the Appearance page.
+export function addAltTabPreviewSizeRow(popups, settings, connectSettings) {
+    const row = addSliderRow(popups, settings, {
+        key: 'grid-alt-tab-max-card-size',
+        title: _('Alt-Tab preview size'),
+        lower: 120,
+        upper: 500,
+        step: 10,
+    }, connectSettings);
+    row.tooltip_text = _('Largest preview height in pixels; widths follow each window’s shape');
+    addIcon(row, 'zoom-in-symbolic');
+    requireSwitch(row, settings, connectSettings, 'grid-alt-tab-enabled', _('Needs Grid Alt-Tab'));
+}
+
 export function addWindowSwitchingGroup(page, settings, connectSettings) {
     addWindowSwitchingPreview(page, settings, connectSettings);
     const card = addCardGroup(page, {title: _('Alt-Tab Switcher')});
@@ -131,15 +146,6 @@ export function addWindowSwitchingGroup(page, settings, connectSettings) {
         iconName: 'focus-windows-symbolic',
     }, connectSettings);
     const options = expanderRows(enabledSwitch);
-    const cardSizeRow = addSliderRow(options, settings, {
-        key: 'grid-alt-tab-max-card-size',
-        title: _('Maximum Preview Size'),
-        lower: 120,
-        upper: 500,
-        step: 10,
-    }, connectSettings);
-    cardSizeRow.tooltip_text = _('Largest preview height in pixels; widths follow each window’s shape');
-    addIcon(cardSizeRow, 'zoom-in-symbolic');
     addCardSwitch(options, settings, {
         key: 'grid-alt-tab-isolate-workspaces',
         title: _('Isolate Workspaces'),

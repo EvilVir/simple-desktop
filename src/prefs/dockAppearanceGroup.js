@@ -93,8 +93,9 @@ export function addDockAppearanceGroup({
         followSubtitle: '',
         isActive: () => settings.get_boolean('dock-mode'),
     });
+    const sizeCard = appearancePage.cards.size;
     const dockPanelHeightRow = addSliderRow(
-        barLayout.size,
+        sizeCard,
         settings,
         {
             key: DOCK_PANEL_HEIGHT_KEY,
@@ -110,7 +111,7 @@ export function addDockAppearanceGroup({
     addBarAxisIcon(dockPanelHeightRow, settings, connectSettings, 'dock-position', ['object-flip-vertical-symbolic', 'object-flip-horizontal-symbolic']);
     dockPanelHeightRow.tooltip_text = _('Oversized icons shrink automatically when the Dock is made thinner');
     dockPanelHeightFollowSwitch.tooltip_text = _('Keep the Dock only as thick as its icons need');
-    barLayout.size.add(addIcon(dockPanelHeightFollowSwitch, 'zoom-fit-best-symbolic'));
+    sizeCard.add(addIcon(dockPanelHeightFollowSwitch, 'zoom-fit-best-symbolic'));
     const maximizedGroup = addShapeSizeRows(sizePage, barLayout.size, settings, connectSettings, {dock: true});
 
     const dockBlurSubtitles = {
@@ -128,12 +129,12 @@ export function addDockAppearanceGroup({
         },
     };
     const dockBlurMode = () => settings.get_string('blur-my-shell-dock-mode');
-    addBarPreview(appearancePage, settings, connectSettings, {dock: true, previewTheme});
-    const themeGroup = addThemeCards(appearancePage, settings, connectSettings, {
+    addBarPreview(appearancePage.section('preview'), settings, connectSettings, {dock: true, previewTheme});
+    const themeGroup = addThemeCards(appearancePage.section('theme'), settings, connectSettings, {
         keyPrefix: 'dock-',
         tooltip: _('System matches the active GNOME Shell theme'),
     });
-    const transparencyCard = addCardGroup(appearancePage, {title: _('Transparency and Blur')});
+    const transparencyCard = addCardGroup(appearancePage.section('transparency'), {title: _('Transparency and Blur')});
 
     const dockPanelBlurSwitch = createSwitchRow(settings, {
         key: 'dock-panel-blur-enabled',
@@ -157,7 +158,7 @@ export function addDockAppearanceGroup({
         dockPanelBlurSwitch.tooltip_text = blurAvailable ? blurSubtitle : null;
         transparency.sync(available, blocked, blockedText);
     };
-    const groups = [...barLayout.groups, maximizedGroup, themeGroup, transparencyCard.group];
+    const groups = [...barLayout.groups, maximizedGroup, themeGroup, sizeCard.group, transparencyCard.group];
     const syncAvailability = () => {
         const available = dockAvailable();
         for (const availableGroup of groups)

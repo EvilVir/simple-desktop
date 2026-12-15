@@ -78,6 +78,7 @@ function addExtentRow(card, settings, connectSettings, {keys, title, tooltip, sl
     return expander;
 }
 
+// The corners come from the corner radius of the style.
 export function addHighlightGroups({page, groups, settings, connectSettings, dock}) {
     const sizing = previewSizingSettings(settings, dock);
     const highlight = addCardGroup(page, {title: _('Highlight')});
@@ -94,14 +95,6 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         changedKeys: ['taskbar-highlight-style'],
     });
     highlight.add(addIcon(styleRow, 'simple-taskbar-highlight-symbolic'));
-    const radiusRow = addSliderRow(highlight, settings, {
-        key: CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
-        title: _('Corner Radius'),
-        lower: 0,
-        upper: 10,
-    }, connectSettings);
-    radiusRow.tooltip_text = _('Border radius in pixels');
-    addIcon(radiusRow, 'simple-taskbar-corner-radius-symbolic');
     const fitToIconSwitch = addCardSwitch(highlight, settings, {
         key: HIGHLIGHT_SIZE_SETTINGS.followIcon,
         title: _('Fit Highlight to Icon'),
@@ -231,8 +224,6 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         focusColorRow.visible = !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusDominant);
         opacityRow.visible = classic;
         glassFocusOpacityRow.visible = !classic;
-        radiusRow.visible = !windowsXp && !windows10 && (settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled) ||
-            settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
         thicknessRow.visible = !windowsXp && !windows10;
         fitToIconSwitch.visible = !windowsXp && !windows10;
         setUnavailableReason(fitToIconSwitch, fitToIconReason(settings));
@@ -247,8 +238,6 @@ export function addHighlightGroups({page, groups, settings, connectSettings, doc
         'windows-xp-theme-enabled',
         'combine-app-buttons-mode',
         CLASSIC_HIGHLIGHT_SETTINGS.focusDominant,
-        CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
-        CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
         HIGHLIGHT_SIZE_SETTINGS.enabled,
         ...(settings.isDefaultPanelWindows ? [] : PANEL_SHAPE_KEYS),
     ])

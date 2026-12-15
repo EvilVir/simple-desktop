@@ -118,7 +118,10 @@ export function addClickActionsCard(page, settings, connectSettings) {
     return card.group;
 }
 
-export function addPreviewOptionsRow(card, settings, connectSettings) {
+// The distance of the previews from the icon goes into the Popups card of the
+// Appearance page; their padding comes from the popup style and their spacing
+// from the Spacing card. Returns the distance row.
+export function addPreviewOptionsRow(card, popups, settings, connectSettings) {
     const options = new Adw.ExpanderRow({
         title: _('Preview Options'),
         tooltip_text: _('Set the timing and actions for window previews'),
@@ -139,7 +142,7 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         tooltip: _('Use a more spacious style for the preview box'),
         iconName: 'view-dual-symbolic',
     });
-    const offsetExpander = addCardSwitchExpander(rows, settings, {
+    const offsetExpander = addCardSwitchExpander(popups, settings, {
         key: 'window-preview-offset-enabled',
         title: _('Custom Preview Distance'),
         tooltip: _('Measure the distance of the preview from the icon'),
@@ -158,26 +161,6 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         },
         connectSettings
     );
-    const paddingRow = addSliderRow(rows, settings, {
-        key: 'window-preview-padding',
-        title: _('Padding'),
-        subtitle: _('Space between the edge of the box and the previews'),
-        lower: -1,
-        upper: 40,
-        unit: 'px',
-        format: value => value < 0 ? _('Default') : `${value} px`,
-    }, connectSettings);
-    addIcon(paddingRow, 'simple-taskbar-side-padding-symbolic');
-    const spacingRow = addSliderRow(rows, settings, {
-        key: 'window-preview-spacing',
-        title: _('Spacing'),
-        subtitle: _('Space between the previews'),
-        lower: -1,
-        upper: 40,
-        unit: 'px',
-        format: value => value < 0 ? _('Default') : `${value} px`,
-    }, connectSettings);
-    addIcon(spacingRow, 'simple-taskbar-item-spacing-symbolic');
     addCardSwitch(rows, settings, {
         key: 'preview-middle-click-close',
         title: _('Middle-Click Closes the Window'),
@@ -255,4 +238,5 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
     for (const key of ['application-hover-action', 'peek-mode', 'window-preview-animation'])
         connectSettings(settings, `changed::${key}`, sync);
     sync();
+    return offsetExpander;
 }

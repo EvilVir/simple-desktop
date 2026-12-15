@@ -4,11 +4,14 @@
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {
+    INHERIT_NOTIFICATION_BADGE_SIZE,
     NOTIFICATION_BADGE_POSITION,
     NOTIFICATION_BADGE_SETTINGS,
     PROGRESS_BAR_SETTINGS,
 } from '../shared/iconOverlaySettings.js';
-import {addIcon, createCardSwitchExpander, expanderRows} from './panelShapeRows.js';
+import {setUnavailableReason} from './availabilityNotices.js';
+import {addCustomValueRow} from './customValueRows.js';
+import {addCardSwitch, addIcon, createCardSwitchExpander, expanderRows} from './panelShapeRows.js';
 import {
     addComboRow,
     createStateChoiceRow,
@@ -56,8 +59,39 @@ export function createProgressBarRow(settings, connectSettings) {
     };
     connectSettings(settings, `changed::${PROGRESS_BAR_SETTINGS.automaticThickness}`, sync);
     sync();
+    // The panel shows windows, not folders.
+    if (!settings.isDefaultPanelWindows)
+        addFolderProgressRows(rows, settings, connectSettings);
     expander.expanded = false;
     return expander;
+}
+
+// A thickness of 0 in the folder popup is the thickness on the taskbar. The
+// folder thickness counts only while automatic thickness is off there.
+function addFolderProgressRows(rows, settings, connectSettings) {
+    addCardSwitch(rows, settings, {
+        key: PROGRESS_BAR_SETTINGS.folderAutomaticThickness,
+        title: _('Automatic thickness in the folder popup'),
+        tooltip: _('Scale the thickness with the icon size in the folder popup when the taskbar does'),
+        iconName: 'object-flip-vertical-symbolic',
+    });
+    const {row} = addCustomValueRow(rows, settings, {
+        key: PROGRESS_BAR_SETTINGS.folderThickness,
+        sentinel: 0,
+        initial: () => settings.get_int(PROGRESS_BAR_SETTINGS.thickness),
+        title: _('Thickness in the folder popup'),
+        tooltip: _('Off uses the thickness of the taskbar'),
+        iconName: 'object-flip-vertical-symbolic',
+        sliderTitle: _('Custom Thickness'),
+        lower: 1,
+        upper: 8,
+    }, connectSettings);
+    const sync = () => {
+        setUnavailableReason(row, settings.get_boolean(PROGRESS_BAR_SETTINGS.folderAutomaticThickness)
+            ? _('Not used while automatic thickness in the folder popup is on') : '');
+    };
+    connectSettings(settings, `changed::${PROGRESS_BAR_SETTINGS.folderAutomaticThickness}`, sync);
+    sync();
 }
 
 export function createNotificationBadgeRow(settings, connectSettings) {
@@ -89,6 +123,23 @@ export function createNotificationBadgeRow(settings, connectSettings) {
         ],
     }, connectSettings);
     addIcon(positionRow, 'find-location-symbolic');
+    // 49 in the folder popup is the size on the taskbar.
+    if (!settings.isDefaultPanelWindows) {
+        const folderSizeRow = addCustomValueRow(rows, settings, {
+            key: NOTIFICATION_BADGE_SETTINGS.folderSize,
+            sentinel: INHERIT_NOTIFICATION_BADGE_SIZE,
+            initial: () => settings.get_int(NOTIFICATION_BADGE_SETTINGS.size),
+            title: _('Size in the folder popup'),
+            tooltip: _('Off uses the badge size of the taskbar'),
+            iconName: 'zoom-in-symbolic',
+            sliderTitle: _('Badge Size'),
+            lower: 50,
+            upper: 200,
+            step: 5,
+            unit: '%',
+        }, connectSettings);
+        folderSizeRow.slider.tooltip_text = _('Percentage of the automatic badge size');
+    }
 
     // The look comes from the notification badges of the style set.
     expander.expanded = false;

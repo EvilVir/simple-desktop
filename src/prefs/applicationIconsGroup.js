@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Adw from 'gi://Adw';
-
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {DefaultPanelWindowSettings} from '../shared/defaultPanelWindowSettings.js';
 import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.js';
-import {createDefaultPanelIconSizingRows} from './defaultPanelIconSizing.js';
+import {createDefaultPanelIconSizeRow} from './defaultPanelIconSizing.js';
 import {isDefaultPanelWithoutDock} from '../shared/panelModeProfiles.js';
 import {panelApplicationAlignment} from '../shared/panelModeSettings.js';
 import {axisPanelPositions} from './panelPositionChoices.js';
@@ -19,13 +17,11 @@ import {addRunningIndicatorPreview} from './runningIndicatorPreview.js';
 import {addApplicationIconPreview} from './applicationIconPreview.js';
 import {addApplicationInteractionGroup} from './applicationInteractionGroup.js';
 import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
-import {addStyleBanner, setUnavailableReason} from './availabilityNotices.js';
+import {addStyleBanner, setHiddenBy, setUnavailableReason} from './availabilityNotices.js';
 import {addSliderRow} from './sliderRow.js';
 import {
-    MAX_ICON_EDGE_PADDING,
     MAX_ICON_SIZE,
     MIN_ICON_SIZE,
-    MIN_ICON_EDGE_PADDING,
 } from '../shared/panelSizing.js';
 import {
     RUNNING_INDICATOR_RESERVE_SETTINGS,
@@ -34,82 +30,32 @@ import {
 } from '../shared/runningIndicatorSettings.js';
 import {addComboRow} from './preferencesWidgets.js';
 
+// The icon rows go into the Size and Spacing cards of the Appearance page,
+// the highlight groups after them. The edge padding comes from the Buttons
+// style of the apps.
 function addApplicationIconControls({
-    page,
+    appearance,
     groups,
     lockGroup,
     settings,
     connectSettings,
     panelPositions,
     positionKey = 'panel-position',
-    edgePaddingTooltip,
 }) {
-    const group = addCardGroup(page, {title: _('Icon Layout')});
-    const advanced = new Adw.ExpanderRow({title: _('Advanced Sizing')});
-    const advancedRows = expanderRows(advanced);
-    groups.push(group.group);
-
-    const defaultPanelSizing = settings.isDefaultPanelWindows
-        ? createDefaultPanelIconSizingRows(settings, connectSettings)
-        : null;
-    const iconSizeRow = defaultPanelSizing ? defaultPanelSizing.iconSizeRow : addSliderRow(
-        group,
-        settings,
-        {
+    const {size, spacing} = appearance.cards;
+    const iconSizeRow = settings.isDefaultPanelWindows
+        ? createDefaultPanelIconSizeRow(settings, connectSettings)
+        : addSliderRow(size, settings, {
             key: 'icon-size',
             title: _('Icon Size'),
             subtitle: '',
             lower: MIN_ICON_SIZE,
             upper: MAX_ICON_SIZE,
-        },
-        connectSettings
-    );
-    if (defaultPanelSizing)
-        group.add(iconSizeRow);
-    const dockMinIconSizeRow = addSliderRow(
-        advancedRows,
-        settings,
-        {
-            key: 'dock-min-icon-size',
-            title: _('Minimum Icon Size'),
-            subtitle: '',
-            lower: MIN_ICON_SIZE,
-            upper: MAX_ICON_SIZE,
-        },
-        connectSettings
-    );
-    const iconSpacingRow = addSliderRow(
-        group,
-        settings,
-        {
-            key: 'icon-spacing',
-            title: _('Icon Spacing'),
-            lower: 0,
-            upper: 16,
-        },
-        connectSettings
-    );
-    const iconEdgePaddingRow = defaultPanelSizing ? defaultPanelSizing.iconEdgePaddingRow : addSliderRow(
-        advancedRows,
-        settings,
-        {
-            key: 'icon-edge-padding',
-            title: _('Icon Edge Padding'),
-            subtitle: '',
-            lower: MIN_ICON_EDGE_PADDING,
-            upper: MAX_ICON_EDGE_PADDING,
-        },
-        connectSettings
-    );
-    if (defaultPanelSizing)
-        advancedRows.add(iconEdgePaddingRow);
-    const syncIconCardLock = () => {
-        lockGroup(group.group, settings.get_boolean('windows-xp-theme-enabled'));
-    };
-    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncIconCardLock);
-    syncIconCardLock();
+        }, connectSettings);
+    if (settings.isDefaultPanelWindows)
+        size.add(iconSizeRow);
     const appAlignmentRow = addComboRow(
-        group,
+        size,
         settings,
         {
             key: 'app-alignment',
@@ -124,27 +70,54 @@ function addApplicationIconControls({
         },
         connectSettings
     );
-    group.add(addIcon(advanced, 'document-properties-symbolic'));
-    if (!defaultPanelSizing) {
+    const dockMinIconSizeRow = addSliderRow(
+        size,
+        settings,
+        {
+            key: 'dock-min-icon-size',
+            title: _('Minimum Icon Size'),
+            subtitle: '',
+            lower: MIN_ICON_SIZE,
+            upper: MAX_ICON_SIZE,
+        },
+        connectSettings
+    );
+    const iconSpacingRow = addSliderRow(
+        spacing,
+        settings,
+        {
+            key: 'icon-spacing',
+            title: _('Icon Spacing'),
+            lower: 0,
+            upper: 16,
+        },
+        connectSettings
+    );
+    const rows = [iconSizeRow, appAlignmentRow, dockMinIconSizeRow, iconSpacingRow];
+    groups.push(...rows);
+    const syncIconCardLock = () => {
+        for (const row of rows)
+            lockGroup(row, settings.get_boolean('windows-xp-theme-enabled'));
+    };
+    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncIconCardLock);
+    syncIconCardLock();
+    if (!settings.isDefaultPanelWindows)
         iconSizeRow.tooltip_text = _('The panel grows automatically when larger icons need more room');
-        iconEdgePaddingRow.tooltip_text = edgePaddingTooltip;
-    }
     dockMinIconSizeRow.tooltip_text = _('Smallest application icon size used when space is limited');
     iconSpacingRow.tooltip_text = _('Space between application icons');
     appAlignmentRow.tooltip_text = _('Choose the application icon alignment');
     addIcon(iconSizeRow, 'zoom-in-symbolic');
     addIcon(dockMinIconSizeRow, 'zoom-out-symbolic');
     addIcon(iconSpacingRow, 'simple-taskbar-item-spacing-symbolic');
-    addIcon(iconEdgePaddingRow, 'simple-taskbar-side-padding-symbolic');
     addIcon(appAlignmentRow, 'simple-taskbar-icon-alignment-symbolic');
 
-    addHighlightGroups({page, groups, settings, connectSettings, dock: positionKey === 'dock-position'});
+    addHighlightGroups({page: appearance.section('icons'), groups, settings, connectSettings, dock: positionKey === 'dock-position'});
 
     const syncMinimumIconSize = () => {
         const enabled = !settings.isDefaultPanelWindows &&
             !settings.get_boolean('windows-xp-theme-enabled') &&
             !isDefaultPanelWithoutDock(settings);
-        dockMinIconSizeRow.visible = enabled;
+        setHiddenBy(dockMinIconSizeRow, 'sizing', !enabled);
         if (!enabled || settings.get_boolean('panel-profile-transition'))
             return;
 
@@ -285,51 +258,47 @@ function addOverflowAndIsolationControls({
     });
 }
 
+// The groups and the rows in shared cards of one section. The taskbar and the
+// default panel share the Panel tab, and only one of them shows.
 function addApplicationSections({
     pages,
+    appearance,
     settings,
     themedSettings,
     connectSettings,
     panelPositions,
     positionKey,
     previewTheme,
-    edgePaddingTooltip,
     overflowTooltip,
     monitorTooltip,
 }) {
-    const groups = [addApplicationIconPreview(pages.icons, settings, connectSettings, positionKey, previewTheme)];
-    const lockedGroups = new Set();
+    const icons = appearance.section('icons');
+    const groups = [addApplicationIconPreview(icons, settings, connectSettings, positionKey, previewTheme)];
     let sectionVisible = true;
     const syncGroups = () => {
         for (const group of groups)
-            group.visible = sectionVisible && !lockedGroups.has(group);
+            setHiddenBy(group, 'section', !sectionVisible);
     };
-    const lockGroup = (group, locked) => {
-        if (locked)
-            lockedGroups.add(group);
-        else
-            lockedGroups.delete(group);
-        group.visible = sectionVisible && !locked;
-    };
+    const lockGroup = (group, locked) => setHiddenBy(group, 'locked', locked);
     const controls = addApplicationIconControls({
-        page: pages.icons,
+        appearance,
         groups,
         lockGroup,
         settings,
         connectSettings,
         panelPositions,
         positionKey,
-        edgePaddingTooltip,
     });
     addApplicationInteractionGroup({
         page: pages.interaction,
         animationsPage: pages.animations,
+        popups: appearance.cards.popups,
         groups,
         settings,
         connectSettings,
         previewTheme,
     });
-    const status = addCardGroup(pages.icons, {title: _('Badges and Progress')});
+    const status = addCardGroup(icons, {title: _('Badges and Progress')});
     status.add(createNotificationBadgeRow(settings, connectSettings));
     status.add(createProgressBarRow(settings, connectSettings));
     groups.push(status.group);
@@ -361,18 +330,16 @@ function addApplicationSections({
     return {controls, isolateMonitorsSwitch, setVisible};
 }
 
-function addDockApplicationSections({pages, settings, themedSettings = settings, connectSettings, panelPositions, previewTheme}) {
+function addDockApplicationSections({pages, appearance, settings, themedSettings = settings, connectSettings, panelPositions, previewTheme}) {
     const {controls} = addApplicationSections({
         pages,
+        appearance,
         settings,
         themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'dock-position',
         previewTheme,
-        edgePaddingTooltip: _(
-            'Space between icons and the Dock edges; lower it to fit larger icons in a thinner Dock'
-        ),
         overflowTooltip: _(
             'Show applications that do not fit in an overflow popup instead of scrolling the Dock'
         ),
@@ -390,10 +357,11 @@ function addDockApplicationSections({pages, settings, themedSettings = settings,
     syncDockApplicationIcons();
 }
 
-function addDefaultPanelApplicationSections({pages, settings, themedSettings = settings, connectSettings, panelPositions, previewTheme}) {
+function addDefaultPanelApplicationSections({pages, appearance, settings, themedSettings = settings, connectSettings, panelPositions, previewTheme}) {
     const windowSettings = new DefaultPanelWindowSettings(settings);
     const {isolateMonitorsSwitch, setVisible} = addApplicationSections({
         pages,
+        appearance,
         settings: windowSettings,
         themedSettings,
         connectSettings,
@@ -421,6 +389,7 @@ function addDefaultPanelApplicationSections({pages, settings, themedSettings = s
 // panel shows its running windows in the taskbar theme.
 export function addApplicationIconsGroup({
     appPages,
+    appearance,
     previewThemes,
     settings,
     themedSettings,
@@ -436,15 +405,13 @@ export function addApplicationIconsGroup({
         setVisible,
     } = addApplicationSections({
         pages: panelPages,
+        appearance: appearance.panel,
         settings,
         themedSettings,
         connectSettings,
         panelPositions,
         positionKey: 'panel-position',
         previewTheme: previewThemes.panel,
-        edgePaddingTooltip: _(
-            'Space between icons and the taskbar edges; lower it to fit larger icons in a thinner taskbar'
-        ),
         overflowTooltip: _(
             'Show applications that do not fit in an overflow popup instead of scrolling the taskbar'
         ),
@@ -460,18 +427,20 @@ export function addApplicationIconsGroup({
     syncTaskbarApplicationIcons();
     addDefaultPanelApplicationSections({
         pages: panelPages,
+        appearance: appearance.panel,
         settings,
         themedSettings: defaultPanelThemedSettings,
         connectSettings,
         panelPositions,
         previewTheme: previewThemes.panel,
     });
-    addStyleBanner(panelPages.icons.page, settings, connectSettings, {windowsXp: true, windows10: true});
+    addStyleBanner(appearance.panel.page, settings, connectSettings, {windows10: true});
     addStyleBanner(panelPages.grouping.page, settings, connectSettings, {windowsXp: true});
     addStyleBanner(panelPages.indicators.page, settings, connectSettings, {windows10: true});
     addStyleBanner(panelPages.animations.page, settings, connectSettings, {windowsXp: true});
     addDockApplicationSections({
         pages: appPages.dock,
+        appearance: appearance.dock,
         settings,
         themedSettings: dockThemedSettings,
         connectSettings,

@@ -260,11 +260,12 @@ export function addPanelMenuOptionRows(rows, settings, connectSettings, place) {
     const tray = place === 'tray';
     const prefix = tray ? 'tray-overflow-menu' : 'folder-menu';
     const keys = [];
+    // The spacing is in the Spacing card of the Appearance page.
     const appearanceGroup = addItemOptionsSection(rows, {
         title: _('Menu Layout'),
         description: tray
-            ? _('Icon size and spacing of the tray icon arrow menu')
-            : _('Spacing of the folder menu'),
+            ? _('Icon size and padding of the tray icon arrow menu')
+            : _('Padding of the folder menu'),
     });
     const addSize = (name, title, subtitle, lower, upper) => {
         const key = `${prefix}-${name}`;
@@ -284,9 +285,6 @@ export function addPanelMenuOptionRows(rows, settings, connectSettings, place) {
     addSize('padding', _('Padding'), tray
         ? _('Space between the edge of the menu and the icons')
         : _('Space between the edge of the menu and its items'), -1, 40);
-    addSize('spacing', _('Spacing'), tray
-        ? _('Space between the icons')
-        : _('Space between the items'), -1, tray ? 48 : 24);
 
     addItemOptionsResetRow(rows, settings, keys);
 }

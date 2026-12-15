@@ -20,7 +20,7 @@ import {
 } from './panelPreferenceRows.js';
 import {addThemeResetRow} from './preferencesDialogs.js';
 import {createPanelThicknessSizing} from './panelThicknessSizing.js';
-import {setUnavailableReason} from './availabilityNotices.js';
+import {setHiddenBy, setUnavailableReason} from './availabilityNotices.js';
 import {addSliderRow} from './sliderRow.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addBarAxisIcon, addBarLayoutRows, addBarPreview, addCardGroup, addIcon, addShapeSizeRows} from './panelShapeRows.js';
@@ -37,9 +37,8 @@ export function addPanelAppearancePage({
     createSettings,
     blurMyShellPanelBlurEnabled,
     previewTheme,
-    iconSpacingRow,
-    appAlignmentRow,
 }) {
+    const sizeCard = appearancePage.cards.size;
     const barLayout = addBarLayoutRows(sizePage, settings, connectSettings, {
         dock: false,
         previewTheme,
@@ -64,7 +63,7 @@ export function addPanelAppearancePage({
     });
 
     const panelHeightRow = addSliderRow(
-        barLayout.size,
+        sizeCard,
         settings,
         {
             key: 'panel-height',
@@ -87,11 +86,26 @@ export function addPanelAppearancePage({
         ]],
     ]);
     addBarAxisIcon(panelHeightRow, settings, connectSettings, 'panel-position', ['object-flip-vertical-symbolic', 'object-flip-horizontal-symbolic']);
-    barLayout.size.add(addIcon(panelHeightFollowSwitch, 'zoom-fit-best-symbolic'));
+    sizeCard.add(addIcon(panelHeightFollowSwitch, 'zoom-fit-best-symbolic'));
     addShapeSizeRows(sizePage, barLayout.size, settings, connectSettings, {
         dock: false,
         highlightAvailable: () => !settings.get_boolean('default-gnome-panel'),
     });
+    // The icon rows come from the app sections, built after this page.
+    let iconRows = null;
+    const syncIconRows = () => {
+        if (!iconRows)
+            return;
+        const {iconSpacingRow, appAlignmentRow} = iconRows;
+        iconSpacingRow.get_adjustment().set_lower(
+            settings.get_boolean('windows-xp-theme-enabled') ? WINDOWS_XP_ICON_SPACING : 0
+        );
+        const iconSpacing = settings.get_int('icon-spacing');
+        if (iconSpacingRow.get_value() !== iconSpacing)
+            iconSpacingRow.set_value(iconSpacing);
+        setHiddenBy(appAlignmentRow, 'shape', dynamicTaskbarEnabled(settings) ||
+            (settings.get_boolean('dock-mode') && !settings.get_boolean('dock-panel-mode')));
+    };
     const syncWindowsXpTheme = () => {
         const enabled = settings.get_boolean(
             'windows-xp-theme-enabled'
@@ -110,20 +124,12 @@ export function addPanelAppearancePage({
                 ? MIN_PANEL_HEIGHT
                 : standardMinimumPanelHeight(settings)
         );
-        iconSpacingRow.get_adjustment().set_lower(
-            enabled ? WINDOWS_XP_ICON_SPACING : 0
-        );
-        const iconSpacing = settings.get_int('icon-spacing');
-        if (iconSpacingRow.get_value() !== iconSpacing)
-            iconSpacingRow.set_value(iconSpacing);
         const defaultPanel = settings.get_boolean('default-gnome-panel');
         const dynamic = dynamicTaskbarEnabled(settings);
         panelHeightFollowSwitch.visible = !defaultPanel && !dynamic;
         panelHeightRow.visible = !dynamic;
         setUnavailableReason(panelHeightRow, panelHeightFollowsIcons() ? _('Set by Match Thickness to Icon Size') : '');
-        appAlignmentRow.visible = !dynamic &&
-            (!settings.get_boolean('dock-mode') ||
-                settings.get_boolean('dock-panel-mode'));
+        syncIconRows();
     };
     for (const key of [
         'windows-xp-theme-enabled',
@@ -147,9 +153,9 @@ export function addPanelAppearancePage({
         connectSettings(settings, `changed::${key}`, syncWindowsXpTheme);
     syncWindowsXpTheme();
 
-    addBarPreview(appearancePage, settings, connectSettings, {dock: false, previewTheme});
+    addBarPreview(appearancePage.section('preview'), settings, connectSettings, {dock: false, previewTheme});
     const blockedText = _('Disable Blur My Shell panel blur to use this option');
-    const themeGroup = addThemeCards(appearancePage, settings, connectSettings, {
+    const themeGroup = addThemeCards(appearancePage.section('theme'), settings, connectSettings, {
         keyPrefix: '',
         tooltip: _('System matches the active GNOME Shell theme, independently of application colours'),
     });
@@ -157,7 +163,7 @@ export function addPanelAppearancePage({
     const panelBlurBlocksAppearance = () =>
         blurMyShellPanelBlurEnabled() && !settings.get_boolean('native-blur-enabled');
 
-    const transparencyCard = addCardGroup(appearancePage, {title: _('Transparency')});
+    const transparencyCard = addCardGroup(appearancePage.section('transparency'), {title: _('Transparency')});
     const transparency = addTransparencyRows(transparencyCard, settings, connectSettings, {
         keyPrefix: '',
         switchTooltip: [
@@ -173,5 +179,9 @@ export function addPanelAppearancePage({
 
     return {
         syncTransparency: updatePanelTransparencyControls,
+        bindIconRows: rows => {
+            iconRows = rows;
+            syncIconRows();
+        },
     };
 }
