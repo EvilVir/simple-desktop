@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
+import {PADDING_KEYS} from './stylePadding.js';
 import {ELEMENT_STYLE_FIELDS, elementStyleKey} from './elementStylePlaces.js';
 import {gradientAxis} from './gradientAngle.js';
 import {parseColor, withAlpha} from './surfaceStyle.js';
@@ -29,8 +30,8 @@ export function elementStyleKeys(placeIds) {
 // Calls back on a change of any of the places, their corners included,
 // until the owner disconnects its handlers with disconnectObject.
 export function connectElementStyles(settings, placeIds, callback, owner) {
-    const radiusKeys = placeIds.map(placeId => CORNER_RADIUS_KEYS[placeId]).filter(Boolean);
-    for (const key of [...elementStyleKeys(placeIds), ...radiusKeys])
+    const shapeKeys = placeIds.flatMap(placeId => [CORNER_RADIUS_KEYS[placeId], PADDING_KEYS[placeId]]).filter(Boolean);
+    for (const key of [...elementStyleKeys(placeIds), ...shapeKeys])
         settings.connectObject(`changed::${key}`, () => callback(), owner);
 }
 

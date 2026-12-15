@@ -18,7 +18,7 @@ import {
     getPopupBlur,
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
-import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {radiusCss, WINDOW_CARD_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
@@ -57,6 +57,8 @@ const ALT_TAB_ITEM_PLACES = {
 };
 // The border width the stylesheet gives the switcher.
 const LIST_BORDER_WIDTH = 1;
+// The padding of the list in the stylesheet.
+const LIST_PADDING = 10;
 
 // The highlight of the selected window from its own style. Null keeps the
 // stylesheet look. A border of the style is drawn inside the card, so the
@@ -438,14 +440,20 @@ const GridAltTabList = GObject.registerClass({
         const borderRoom = surface?.border && surface.borderWidth > LIST_BORDER_WIDTH
             ? 2 * (surface.borderWidth - LIST_BORDER_WIDTH)
             : 0;
+        // The padding of a style part replaces that of the stylesheet.
+        const padding = popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab);
+        const widthRoom = padding ? padding.left + padding.right - 2 * LIST_PADDING : 0;
+        const heightRoom = padding ? padding.top + padding.bottom - 2 * LIST_PADDING : 0;
         const width = contentWidth +
             CARD_PADDING +
             borderRoom +
+            widthRoom +
             (rows.length > visibleRows ? SCROLLBAR_RESERVE : 0);
         const height = visibleRows * cardHeight +
             Math.max(0, visibleRows - 1) * CARD_SPACING +
             CARD_PADDING +
-            borderRoom;
+            borderRoom +
+            heightRoom;
         const themeClass = light
             ? 'simple-taskbar-grid-alt-tab-light'
             : 'simple-taskbar-grid-alt-tab-dark';
@@ -561,11 +569,11 @@ const GridAltTabList = GObject.registerClass({
     }
 
     _syncPopupStyle(settings, light) {
-        const {style, blur, surface, radius} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
+        const {style, blur, surface, shape} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
             actor: this,
             important: blurMyShellStylesPopups(),
         });
-        this.set_style(style || radius ? (style ?? '') + radius : null);
+        this.set_style(style || shape ? (style ?? '') + shape : null);
         this.popupBlur = getPopupBlur() ? null : blur;
         // The card stylesheet sets its own text color.
         this._cardTextStyle = surface ? surfaceTextCss(surface) : '';

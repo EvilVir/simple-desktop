@@ -22,8 +22,9 @@ import {HighlightBlur} from '../panel/highlightBlur.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
-import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {radiusCss, WINDOW_CARD_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {readPadding, stylePaddingCss, WINDOW_CARD_PADDING_KEY} from '../shared/stylePadding.js';
 import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
@@ -90,6 +91,10 @@ const ANIMATION_KEY = 'window-preview-animation';
 const ANIMATION_DURATION_KEY = 'window-preview-animation-duration';
 const ENHANCED_STYLE_CLASS = 'simple-taskbar-preview-enhanced';
 const MEDIA_STYLE_CLASS = 'simple-taskbar-preview-media-controls';
+// The max-height of .simple-taskbar-preview-scroll in the stylesheet, without
+// and with media controls.
+const SCROLL_MAX_HEIGHT = 220;
+const MEDIA_SCROLL_MAX_HEIGHT = 300;
 const PREVIEW_ITEM_PLACES = {
     rest: 'previewItemRest',
     pressed: 'previewItemPressed',
@@ -567,6 +572,8 @@ export class WindowPreviewController {
             menu.box.set_style(menu._taskbarPreviewBoxStyle);
         }
         const blur = this._applyPreviewStyle(menu);
+        // The padding of a style part replaces that room as well.
+        const ownPadding = Boolean(padding || popupPadding(this._settings, POPUP_STYLE_SCOPES.preview));
         const section = new PopupMenu.PopupMenuSection();
         const previewBox = new St.BoxLayout({
             style_class: 'simple-taskbar-preview-list',
@@ -596,10 +603,12 @@ export class WindowPreviewController {
             // previews even while they fit. A padding of the user's own
             // replaces that room, and the scroll bars get theirs back only
             // while the previews scroll.
-            overlay_scrollbars: Boolean(padding),
+            overlay_scrollbars: ownPadding,
             child: viewport,
         });
-        if (padding)
+        scrollView._taskbarBaseStyle = scrollView.get_style() ?? '';
+        menu.actor._taskbarPreviewScroll = scrollView;
+        if (ownPadding)
             keepScrollBarRoomWhileScrolling(scrollView);
         let closeButtonSyncId = 0;
         const queueCloseButtonSync = () => {
@@ -1157,13 +1166,13 @@ export class WindowPreviewController {
     // asks for.
     _applyPreviewStyle(menu) {
         const important = blurMyShellStylesPopups();
-        const {style: surfaceStyle, blur, surface, radius} = resolvePopupStyle(
+        const {style: surfaceStyle, blur, surface, shape} = resolvePopupStyle(
             this._settings,
             POPUP_STYLE_SCOPES.preview,
             menu._taskbarPreviewLight,
             {actor: menu.box, important}
         );
-        const style = surfaceStyle || radius ? (surfaceStyle ?? '') + radius : null;
+        const style = surfaceStyle || shape ? (surfaceStyle ?? '') + shape : null;
         if (style || menu._taskbarPreviewStyled) {
             menu.box.set_style(style
                 ? appendStyle(menu._taskbarPreviewBoxStyle, style)
@@ -1431,6 +1440,18 @@ export class WindowPreviewController {
         releaseMprisPlayerWatcher(this);
     }
 
+    // The padding of the window cards adds to their height, so the scroll
+    // view of the box grows by it before it scrolls.
+    _syncScrollHeight(menuActor) {
+        const scrollView = menuActor._taskbarPreviewScroll;
+        if (!scrollView)
+            return;
+        const padding = readPadding(this._settings, WINDOW_CARD_PADDING_KEY);
+        const base = menuActor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
+        scrollView.set_style(scrollView._taskbarBaseStyle +
+            (padding ? `max-height: ${base + padding.top + padding.bottom}px;` : ''));
+    }
+
     _populatePreviews(item, windows, menuActor, previewBox, mediaRow) {
         const enhanced = this._settings.get_boolean(ENHANCED_STYLE_KEY);
         if (enhanced)
@@ -1441,6 +1462,7 @@ export class WindowPreviewController {
             menuActor.add_style_class_name(MEDIA_STYLE_CLASS);
         else
             menuActor.remove_style_class_name(MEDIA_STYLE_CLASS);
+        this._syncScrollHeight(menuActor);
 
         const entries = this._mediaWatcher
             ? mediaEntriesForApp(this._mediaWatcher.players, item._taskbarApp, windows)
@@ -1636,7 +1658,8 @@ export class WindowPreviewController {
             }
             const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
             const radius = radiusCss(this._settings, WINDOW_CARD_RADIUS_KEY);
-            preview.set_style(fade + (itemStyle ?? '') + radius || null);
+            preview.set_style(fade + (itemStyle ?? '') + radius +
+                stylePaddingCss(this._settings, WINDOW_CARD_PADDING_KEY) || null);
             previewButton.set_style((focusStyle ?? '') + radius || null);
             label.set_style(surface ? surfaceTextCss(surface) || null : null);
         };

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {POPUP_RADIUS_KEY, popupRadiusKey} from './cornerRadius.js';
+import {POPUP_PADDING_KEY, popupPaddingKey} from './stylePadding.js';
 
 export const POPUP_STYLE_SCOPES = Object.freeze({
     folderPopup: 'app-folder-popup',
@@ -45,16 +46,16 @@ export function popupStyleOverrideKeys(scope) {
     return [
         `${scope}-style-override`,
         ...POPUP_STYLE_FIELDS.map(field => `${scope}-${field}`),
-        ...popupRadiusKeys(scope),
+        ...popupShapeKeys(scope),
     ];
 }
 
-// The radius keys a popup of the scope reads (see popupRadiusCss).
-export function popupRadiusKeys(scope) {
+// The corner and padding keys a popup of the scope reads (see
+// popupShapeCss).
+export function popupShapeKeys(scope) {
     if (SYSTEM_POPUP_PREFIXES.has(scope))
         return [];
-    const key = popupRadiusKey(scope);
-    return key ? [key, POPUP_RADIUS_KEY] : [POPUP_RADIUS_KEY];
+    return [popupRadiusKey(scope), popupPaddingKey(scope), POPUP_RADIUS_KEY, POPUP_PADDING_KEY].filter(Boolean);
 }
 
 export function popupScopeSurfaceKeys(scope) {
@@ -114,6 +115,7 @@ export const GLOBAL_POPUP_STYLE_KEYS = Object.freeze([...new Set([
         `popup-${scheme}-gradient-angle`, `popup-${scheme}-gradient-midpoint`,
     ]),
     POPUP_RADIUS_KEY,
+    POPUP_PADDING_KEY,
 ])]);
 
 // The override of the scope wins over the global style of the scheme the

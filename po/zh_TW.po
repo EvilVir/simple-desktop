@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:46+0100\n"
+"POT-Creation-Date: 2026-12-15 14:56+0100\n"
 "PO-Revision-Date: 2026-12-08 22:00+0000\n"
 "Last-Translator: sultech\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -20,6 +20,7 @@ msgstr ""
 #: prefs.js:93 src/prefs/applicationIconsGroup.js:218
 #: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:121
 #: src/prefs/clockMenuLayoutGroup.js:61 src/prefs/clockMenuLayoutGroup.js:62
+#: src/prefs/stylesPage.js:493
 msgid "Left"
 msgstr "左側"
 
@@ -30,12 +31,13 @@ msgstr "居中"
 #: prefs.js:95 src/prefs/applicationIconsGroup.js:219
 #: src/prefs/panelShapeRows.js:306 src/prefs/panelItemOptionRows.js:123
 #: src/prefs/clockMenuLayoutGroup.js:61 src/prefs/clockMenuLayoutGroup.js:62
+#: src/prefs/stylesPage.js:493
 msgid "Right"
 msgstr "右側"
 
 #: prefs.js:110 src/prefs/dockItemsPage.js:61
 #: src/integration/systemMenuControls/shortcuts.js:325
-#: src/shared/stylePlaces.js:284
+#: src/shared/stylePlaces.js:287
 msgid "Start Menu"
 msgstr "開始選單"
 
@@ -295,7 +297,8 @@ msgstr "負值會將預覽收到圖示下方"
 
 #: src/prefs/applicationActionRows.js:163 src/prefs/panelItemOptionRows.js:284
 #: src/prefs/applicationFoldersDialog.js:460
-#: src/prefs/applicationFoldersDialog.js:571
+#: src/prefs/applicationFoldersDialog.js:571 src/prefs/stylesPage.js:495
+#: src/prefs/stylesPage.js:518
 msgid "Padding"
 msgstr "內邊距"
 
@@ -453,7 +456,7 @@ msgstr "常規"
 msgid "Lighter"
 msgstr "較細"
 
-#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:73
+#: src/prefs/applicationLabelRows.js:37 src/prefs/stylesPage.js:74
 msgid "Bold"
 msgstr "粗體"
 
@@ -803,12 +806,12 @@ msgid "Position"
 msgstr "位置"
 
 #: src/prefs/applicationIconsGroup.js:216 src/prefs/panelShapeRows.js:306
-#: src/prefs/panelPositionChoices.js:13
+#: src/prefs/panelPositionChoices.js:13 src/prefs/stylesPage.js:493
 msgid "Top"
 msgstr "頂部"
 
 #: src/prefs/applicationIconsGroup.js:217 src/prefs/panelShapeRows.js:306
-#: src/prefs/panelPositionChoices.js:15
+#: src/prefs/panelPositionChoices.js:15 src/prefs/stylesPage.js:493
 msgid "Bottom"
 msgstr "底部"
 
@@ -1119,7 +1122,7 @@ msgstr "自動"
 
 #: src/prefs/iconStatusRows.js:44 src/prefs/panelItemOptionRows.js:49
 #: src/prefs/preferencesWidgets.js:161 src/prefs/appGridGroup.js:85
-#: src/prefs/stylesPage.js:61
+#: src/prefs/stylesPage.js:62
 msgid "Custom"
 msgstr "自訂"
 
@@ -1569,7 +1572,7 @@ msgstr "工作列所在的螢幕邊緣"
 msgid "Screen edge the panel sits on"
 msgstr "面板所在的螢幕邊緣"
 
-#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:394
+#: src/prefs/panelShapeRows.js:312 src/prefs/stylesPage.js:395
 msgid "Shape"
 msgstr "形狀"
 
@@ -2049,7 +2052,7 @@ msgid ""
 msgstr "“系統”與當前 GNOME Shell 主題一致，不受應用程式顏色影響"
 
 #: src/prefs/panelAppearancePage.js:160
-#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:361
+#: src/prefs/applicationFoldersDialog.js:490 src/prefs/stylesPage.js:362
 msgid "Transparency"
 msgstr "透明度"
 
@@ -2063,8 +2066,8 @@ msgid ""
 "Use the Window touching look of the style while a window touches the panel"
 msgstr "視窗接觸面板時使用樣式的「視窗接觸」外觀"
 
-#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:60
-#: src/prefs/stylesPage.js:516 src/prefs/stylesPage.js:556
+#: src/prefs/panelPreferenceRows.js:28 src/prefs/stylesPage.js:61
+#: src/prefs/stylesPage.js:592 src/prefs/stylesPage.js:632
 msgid "Theme"
 msgstr "主題"
 
@@ -2077,7 +2080,7 @@ msgid "System"
 msgstr "系統"
 
 #: src/prefs/panelPreferenceRows.js:34 src/prefs/startMenuAppearanceGroup.js:26
-#: src/prefs/stylesPage.js:69
+#: src/prefs/stylesPage.js:70
 msgid "Light"
 msgstr "淺色"
 
@@ -2205,7 +2208,7 @@ msgid "Icon and name of the application in focus"
 msgstr "焦點應用程式的圖示和名稱"
 
 #: src/prefs/panelItemsPage.js:169 src/prefs/taskbarBehaviorGroup.js:192
-#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:283
+#: src/prefs/applicationFoldersDialog.js:97 src/shared/stylePlaces.js:286
 msgid "Folder Menu"
 msgstr "資料夾選單"
 
@@ -2284,7 +2287,7 @@ msgid "Taskbar applications"
 msgstr "工作列應用"
 
 #: src/prefs/panelItemsPage.js:347 src/prefs/taskbarBehaviorGroup.js:204
-#: src/shared/stylePlaces.js:281
+#: src/shared/stylePlaces.js:284
 msgid "System Menu"
 msgstr "系統選單"
 
@@ -2297,7 +2300,7 @@ msgid "Clock"
 msgstr "時鐘"
 
 #: src/prefs/panelItemsPage.js:362 src/prefs/taskbarBehaviorGroup.js:212
-#: src/shared/stylePlaces.js:363
+#: src/shared/stylePlaces.js:366
 msgid "Show Desktop Button"
 msgstr "顯示桌面按鈕"
 
@@ -2478,7 +2481,7 @@ msgid "Font, style and size of the taskbar clock. Off uses the theme font."
 msgstr "工作列時鐘的字型、樣式與大小。關閉時使用主題字型。"
 
 #: src/prefs/panelItemOptionRows.js:249 src/prefs/preferencesDialogs.js:216
-#: src/prefs/stylesPage.js:683
+#: src/prefs/stylesPage.js:759
 msgid "Reset to Defaults"
 msgstr "恢復預設值"
 
@@ -2659,7 +2662,7 @@ msgstr "模式"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:347 src/shared/styleGroups.js:74
+#: src/shared/stylePlaces.js:350 src/shared/styleGroups.js:74
 msgid "Taskbar"
 msgstr "工作列"
 
@@ -2670,7 +2673,7 @@ msgstr "在工作列中顯示應用"
 #: src/prefs/panelModeGroup.js:105 src/prefs/startMenuPage.js:84
 #: src/prefs/panelSubpages.js:22
 #: src/integration/systemMenuControls/simpleTaskbar.js:23
-#: src/shared/stylePlaces.js:350
+#: src/shared/stylePlaces.js:353
 msgid "Dock"
 msgstr "Dock"
 
@@ -2810,7 +2813,7 @@ msgstr ""
 "料夾及其順序）將被保留。"
 
 #: src/prefs/preferencesDialogs.js:34 src/prefs/preferencesDialogs.js:242
-#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:166
+#: src/prefs/startIconChooser.js:122 src/prefs/stylesPage.js:167
 #: src/prefs/symbolicIconChooser.js:31
 msgid "Cancel"
 msgstr "取消"
@@ -3181,8 +3184,8 @@ msgid "Choose what the Start Menu shows when it opens"
 msgstr "選擇開始選單開啟時顯示的內容"
 
 #: src/prefs/startMenuPage.js:221 src/prefs/startMenuPreview.js:38
-#: src/startMenu/startMenuController.js:937
-#: src/startMenu/startMenuController.js:1046
+#: src/startMenu/startMenuController.js:946
+#: src/startMenu/startMenuController.js:1055
 msgid "Pinned"
 msgstr "已釘選"
 
@@ -3432,8 +3435,8 @@ msgid "Open General"
 msgstr "開啟“常規”"
 
 #: src/prefs/startMenuPreview.js:40 src/prefs/startMenuPreview.js:72
-#: src/startMenu/startMenuController.js:942
-#: src/startMenu/startMenuController.js:1141
+#: src/startMenu/startMenuController.js:951
+#: src/startMenu/startMenuController.js:1150
 msgid "All apps"
 msgstr "所有應用"
 
@@ -3823,7 +3826,7 @@ msgstr "需要“適應內容”形狀或“懸浮”"
 msgid "Preview of the window switcher"
 msgstr "視窗切換器預覽"
 
-#: src/prefs/windowSwitchingGroup.js:126 src/shared/stylePlaces.js:287
+#: src/prefs/windowSwitchingGroup.js:126 src/shared/stylePlaces.js:290
 msgid "Alt-Tab Switcher"
 msgstr "Alt-Tab 切換器"
 
@@ -4129,37 +4132,37 @@ msgstr "Dock 和面板行為"
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "捲動操作、選單、通知和多顯示器"
 
-#: src/startMenu/startMenuController.js:165
+#: src/startMenu/startMenuController.js:167
 #: src/taskbar/taskbarController.js:219
 msgid "Folder"
 msgstr "資料夾"
 
-#: src/startMenu/startMenuController.js:182
+#: src/startMenu/startMenuController.js:184
 msgid "Remove folder"
 msgstr "移除資料夾"
 
-#: src/startMenu/startMenuController.js:183
+#: src/startMenu/startMenuController.js:185
 msgid "Open All"
 msgstr "全部開啟"
 
-#: src/startMenu/startMenuController.js:540
+#: src/startMenu/startMenuController.js:542
 msgid "Search"
 msgstr "搜尋"
 
-#: src/startMenu/startMenuController.js:956
+#: src/startMenu/startMenuController.js:965
 msgid "Back"
 msgstr "返回"
 
-#: src/startMenu/startMenuController.js:1119
+#: src/startMenu/startMenuController.js:1128
 #: src/panel/folderMenuController.js:287
 msgid "This folder is empty"
 msgstr "此資料夾為空"
 
-#: src/startMenu/startMenuController.js:1184
+#: src/startMenu/startMenuController.js:1193
 msgid "Search results"
 msgstr "搜尋結果"
 
-#: src/startMenu/startMenuController.js:1210
+#: src/startMenu/startMenuController.js:1219
 msgid "No results found"
 msgstr "未找到結果"
 
@@ -4551,7 +4554,7 @@ msgid "Slight"
 msgstr "輕微"
 
 #: src/integration/systemMenuControls/appearance.js:204
-#: src/prefs/stylesPage.js:71
+#: src/prefs/stylesPage.js:72
 msgid "Medium"
 msgstr "中等"
 
@@ -5557,9 +5560,9 @@ msgstr "開啟"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1548
-#: src/windowSwitching/gridAltTabPopup.js:273
-#: src/windowSwitching/gridAltTabPopup.js:359
+#: src/taskbar/windowPreviewController.js:1570
+#: src/windowSwitching/gridAltTabPopup.js:275
+#: src/windowSwitching/gridAltTabPopup.js:361
 msgid "Untitled Window"
 msgstr "無標題視窗"
 
@@ -5653,8 +5656,8 @@ msgstr "工作列設定"
 msgid "Application overflow"
 msgstr "應用溢位"
 
-#: src/overflow/trayOverflowController.js:318
-#: src/overflow/trayOverflowController.js:442
+#: src/overflow/trayOverflowController.js:319
+#: src/overflow/trayOverflowController.js:443
 msgid "Tray icons"
 msgstr "托盤圖示"
 
@@ -5865,7 +5868,7 @@ msgstr "指標在資料夾上停留多久後執行操作"
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr "當資料夾中沒有任何應用程式開啟視窗時，由「視窗操作」使用。"
 
-#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:364
+#: src/prefs/applicationFoldersDialog.js:449 src/shared/stylePlaces.js:367
 msgid "Folder Icon"
 msgstr "資料夾圖示"
 
@@ -6149,19 +6152,19 @@ msgid "Black"
 msgstr "極粗"
 
 #: src/prefs/fontRows.js:55 src/prefs/fontRows.js:60
-#: src/prefs/stylesPage.js:410
+#: src/prefs/stylesPage.js:416
 msgid "Font"
 msgstr "字型"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:541
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:617
 msgid "Font Size"
 msgstr "字型大小"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:557
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:633
 msgid "Font Weight"
 msgstr "字型粗細"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:565
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:641
 msgid "Italic"
 msgstr "斜體"
 
@@ -6359,259 +6362,267 @@ msgstr "需要 Spotlight"
 msgid "Unnamed Set"
 msgstr "未命名樣式集"
 
-#: src/prefs/stylesPage.js:62
+#: src/prefs/stylesPage.js:63
 msgid "Icon Dominant"
 msgstr "圖示主色"
 
-#: src/prefs/stylesPage.js:63
+#: src/prefs/stylesPage.js:64
 msgid "Accent"
 msgstr "強調色"
 
-#: src/prefs/stylesPage.js:67
+#: src/prefs/stylesPage.js:68
 msgid "Thin"
 msgstr "極細"
 
-#: src/prefs/stylesPage.js:68
+#: src/prefs/stylesPage.js:69
 msgid "Extra Light"
 msgstr "特細"
 
-#: src/prefs/stylesPage.js:70
+#: src/prefs/stylesPage.js:71
 msgid "Regular"
 msgstr "標準"
 
-#: src/prefs/stylesPage.js:72
+#: src/prefs/stylesPage.js:73
 msgid "Semi Bold"
 msgstr "半粗"
 
-#: src/prefs/stylesPage.js:74
+#: src/prefs/stylesPage.js:75
 msgid "Extra Bold"
 msgstr "特粗"
 
-#: src/prefs/stylesPage.js:75
+#: src/prefs/stylesPage.js:76
 msgid "Black"
 msgstr "黑色"
 
-#: src/prefs/stylesPage.js:128
+#: src/prefs/stylesPage.js:129
 msgid "Style set exported"
 msgstr "樣式集已匯出"
 
-#: src/prefs/stylesPage.js:131
+#: src/prefs/stylesPage.js:132
 msgid "The style set could not be saved"
 msgstr "無法儲存樣式集"
 
-#: src/prefs/stylesPage.js:138
+#: src/prefs/stylesPage.js:139
 msgid "Style Sets"
 msgstr "樣式集"
 
-#: src/prefs/stylesPage.js:158
+#: src/prefs/stylesPage.js:159
 msgid "The style set could not be read"
 msgstr "無法讀取樣式集"
 
-#: src/prefs/stylesPage.js:270
+#: src/prefs/stylesPage.js:271
 msgid "Restore Default"
 msgstr "恢復預設值"
 
-#: src/prefs/stylesPage.js:353
+#: src/prefs/stylesPage.js:354
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/stylesPage.js:355 src/prefs/stylesPage.js:356
+#: src/prefs/stylesPage.js:356 src/prefs/stylesPage.js:357
 msgid "Background Color"
 msgstr "背景顏色"
 
-#: src/prefs/stylesPage.js:373 src/prefs/windowAttentionRows.js:49
+#: src/prefs/stylesPage.js:374 src/prefs/windowAttentionRows.js:49
 msgid "Border"
 msgstr "邊框"
 
-#: src/prefs/stylesPage.js:374 src/prefs/stylesPage.js:375
+#: src/prefs/stylesPage.js:375 src/prefs/stylesPage.js:376
 msgid "Border Color"
 msgstr "邊框顏色"
 
-#: src/prefs/stylesPage.js:379
+#: src/prefs/stylesPage.js:380
 msgid "Border Width"
 msgstr "邊框寬度"
 
-#: src/prefs/stylesPage.js:386
+#: src/prefs/stylesPage.js:387
 msgid "Border Transparency"
 msgstr "邊框透明度"
 
-#: src/prefs/stylesPage.js:397
+#: src/prefs/stylesPage.js:403
 msgid "Text"
 msgstr "文字"
 
-#: src/prefs/stylesPage.js:399
+#: src/prefs/stylesPage.js:405
 msgid "Text Color"
 msgstr "文字顏色"
 
-#: src/prefs/stylesPage.js:403
+#: src/prefs/stylesPage.js:409
 msgid "Text Transparency"
 msgstr "文字透明度"
 
-#: src/prefs/stylesPage.js:411
+#: src/prefs/stylesPage.js:417
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "保持為「主題」的部分會使用主題的字型"
 
-#: src/prefs/stylesPage.js:422
+#: src/prefs/stylesPage.js:428
 msgid "Gradient"
 msgstr "漸變"
 
-#: src/prefs/stylesPage.js:434 src/prefs/stylesPage.js:435
+#: src/prefs/stylesPage.js:440 src/prefs/stylesPage.js:441
 msgid "Second Color"
 msgstr "第二種顏色"
 
-#: src/prefs/stylesPage.js:439
+#: src/prefs/stylesPage.js:445
 msgid "Angle"
 msgstr "角度"
 
-#: src/prefs/stylesPage.js:444
+#: src/prefs/stylesPage.js:450
 msgid "Mid point"
 msgstr "中點"
 
-#: src/prefs/stylesPage.js:448
+#: src/prefs/stylesPage.js:454
 msgid "Where the two colors meet"
 msgstr "兩種顏色交會的位置"
 
-#: src/prefs/stylesPage.js:459
+#: src/prefs/stylesPage.js:465
 msgid "Corner radius"
 msgstr "圓角半徑"
 
-#: src/prefs/stylesPage.js:460
+#: src/prefs/stylesPage.js:466
 msgid "Every state of this part has these corners"
 msgstr "此部分的每種狀態都使用這些圓角"
 
-#: src/prefs/stylesPage.js:472
+#: src/prefs/stylesPage.js:478
 msgid "Radius"
 msgstr "半徑"
 
-#: src/prefs/stylesPage.js:484
+#: src/prefs/stylesPage.js:496
+msgid "Every state of this part has this padding"
+msgstr "此部分的每種狀態都使用此內邊距"
+
+#: src/prefs/stylesPage.js:513
+msgid "Same on every side"
+msgstr "各邊相同"
+
+#: src/prefs/stylesPage.js:560
 msgid "Blur"
 msgstr "模糊"
 
-#: src/prefs/stylesPage.js:485
+#: src/prefs/stylesPage.js:561
 msgid "Blurs what is behind a transparent background"
 msgstr "模糊透明背景後方的內容"
 
-#: src/prefs/stylesPage.js:496
+#: src/prefs/stylesPage.js:572
 msgid "Blur Radius"
 msgstr "模糊半徑"
 
-#: src/prefs/stylesPage.js:503
+#: src/prefs/stylesPage.js:579
 msgid "Static"
 msgstr "靜態"
 
-#: src/prefs/stylesPage.js:503
+#: src/prefs/stylesPage.js:579
 msgid "Dynamic"
 msgstr "動態"
 
-#: src/prefs/stylesPage.js:504
+#: src/prefs/stylesPage.js:580
 msgid "Blur Mode"
 msgstr "模糊模式"
 
-#: src/prefs/stylesPage.js:507
+#: src/prefs/stylesPage.js:583
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr "靜態模糊桌布；動態模糊後方的所有內容"
 
-#: src/prefs/stylesPage.js:515 src/prefs/stylesPage.js:519
+#: src/prefs/stylesPage.js:591 src/prefs/stylesPage.js:595
 msgid "Font Family"
 msgstr "字型系列"
 
-#: src/prefs/stylesPage.js:542
+#: src/prefs/stylesPage.js:618
 msgid "0 keeps the size of the theme"
 msgstr "0 表示保持主題的大小"
 
-#: src/prefs/stylesPage.js:683
+#: src/prefs/stylesPage.js:759
 msgid "Restore original"
 msgstr "還原原樣"
 
-#: src/prefs/stylesPage.js:796
+#: src/prefs/stylesPage.js:872
 msgid "In use: changes below show on the desktop at once"
 msgstr "使用中：下方的變更會立即顯示在桌面上"
 
-#: src/prefs/stylesPage.js:797
+#: src/prefs/stylesPage.js:873
 msgid ""
 "Gives the desktop the styles and settings of this set. Apply it to see "
 "changes below on the desktop."
 msgstr "將此集的樣式和設定套用到桌面。套用後即可在桌面上看到下方的變更。"
 
-#: src/prefs/stylesPage.js:802
+#: src/prefs/stylesPage.js:878
 msgid "Set Name"
 msgstr "樣式集名稱"
 
-#: src/prefs/stylesPage.js:821
+#: src/prefs/stylesPage.js:897
 msgid "Apply Set"
 msgstr "套用樣式集"
 
-#: src/prefs/stylesPage.js:823 src/prefs/stylesPage.js:876
+#: src/prefs/stylesPage.js:899 src/prefs/stylesPage.js:952
 msgid "Apply"
 msgstr "套用"
 
-#: src/prefs/stylesPage.js:832
+#: src/prefs/stylesPage.js:908
 msgid "Save Current Look"
 msgstr "儲存目前外觀"
 
-#: src/prefs/stylesPage.js:833
+#: src/prefs/stylesPage.js:909
 msgid "Stores every setting and the styles the desktop uses now in this set"
 msgstr "將所有設定和桌面目前使用的樣式儲存到此集中"
 
-#: src/prefs/stylesPage.js:835 src/prefs/stylesPage.js:891
+#: src/prefs/stylesPage.js:911 src/prefs/stylesPage.js:967
 msgid "Save"
 msgstr "儲存"
 
-#: src/prefs/stylesPage.js:842
+#: src/prefs/stylesPage.js:918
 msgid "Manage Set"
 msgstr "管理樣式集"
 
-#: src/prefs/stylesPage.js:843
+#: src/prefs/stylesPage.js:919
 msgid "Duplicate"
 msgstr "再製"
 
-#: src/prefs/stylesPage.js:844
+#: src/prefs/stylesPage.js:920
 msgid "Export"
 msgstr "匯出"
 
-#: src/prefs/stylesPage.js:847
+#: src/prefs/stylesPage.js:923
 msgid "Export Style Set"
 msgstr "匯出樣式集"
 
-#: src/prefs/stylesPage.js:851
+#: src/prefs/stylesPage.js:927
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "複製此樣式集、匯出到檔案或刪除"
 
-#: src/prefs/stylesPage.js:852 src/prefs/stylesPage.js:927
+#: src/prefs/stylesPage.js:928 src/prefs/stylesPage.js:1003
 msgid "Delete"
 msgstr "刪除"
 
-#: src/prefs/stylesPage.js:854
+#: src/prefs/stylesPage.js:930
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
 msgstr "複製此樣式集、匯出到檔案或還原其原始樣式和設定"
 
-#: src/prefs/stylesPage.js:855
+#: src/prefs/stylesPage.js:931
 msgid "Restore Original"
 msgstr "恢復原始設定"
 
-#: src/prefs/stylesPage.js:858
+#: src/prefs/stylesPage.js:934
 msgid "Restore the Original Set?"
 msgstr "恢復原始樣式集？"
 
-#: src/prefs/stylesPage.js:859
+#: src/prefs/stylesPage.js:935
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "您對此樣式集的樣式與設定所做的變更將會遺失。"
 
-#: src/prefs/stylesPage.js:860
+#: src/prefs/stylesPage.js:936
 msgid "Restore"
 msgstr "恢復"
 
-#: src/prefs/stylesPage.js:864
+#: src/prefs/stylesPage.js:940
 msgid "Duplicate this set or export it to a file"
 msgstr "複製此樣式集或匯出到檔案"
 
-#: src/prefs/stylesPage.js:874
+#: src/prefs/stylesPage.js:950
 msgid "Apply This Set?"
 msgstr "套用此樣式集？"
 
-#: src/prefs/stylesPage.js:875
+#: src/prefs/stylesPage.js:951
 msgid ""
 "Every setting is changed to the value of this set, and every element gets "
 "its style of this set. Pinned applications, folders and custom menu items "
@@ -6620,100 +6631,100 @@ msgstr ""
 "每項設定都會改為此樣式集中的值，每個元素都會套用此樣式集中的樣式。已釘選的應"
 "用程式、資料夾與自訂選單項目將會保留。"
 
-#: src/prefs/stylesPage.js:880
+#: src/prefs/stylesPage.js:956
 msgid "Style set applied"
 msgstr "已套用樣式集"
 
-#: src/prefs/stylesPage.js:889
+#: src/prefs/stylesPage.js:965
 msgid "Save the Current Look?"
 msgstr "儲存目前外觀？"
 
-#: src/prefs/stylesPage.js:890
+#: src/prefs/stylesPage.js:966
 msgid ""
 "The settings and styles stored in this set are replaced by the ones the "
 "desktop uses now."
 msgstr "此集中儲存的設定和樣式將被桌面目前使用的設定和樣式取代。"
 
-#: src/prefs/stylesPage.js:907
+#: src/prefs/stylesPage.js:983
 msgid "Current look saved"
 msgstr "已儲存目前外觀"
 
-#: src/prefs/stylesPage.js:916
+#: src/prefs/stylesPage.js:992
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s 副本"
 
-#: src/prefs/stylesPage.js:925
+#: src/prefs/stylesPage.js:1001
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "刪除「%s」？"
 
-#: src/prefs/stylesPage.js:926
+#: src/prefs/stylesPage.js:1002
 msgid "Elements that use its styles get their default look."
 msgstr "使用其樣式的元素將恢復預設外觀。"
 
-#: src/prefs/stylesPage.js:942
+#: src/prefs/stylesPage.js:1018
 msgid "Style groups"
 msgstr "樣式群組"
 
-#: src/prefs/stylesPage.js:943
+#: src/prefs/stylesPage.js:1019
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr "每個群組為桌面上的一類元素在其各個狀態下設定樣式"
 
-#: src/prefs/stylesPage.js:953
+#: src/prefs/stylesPage.js:1029
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "已設定 %d 個狀態的樣式"
 
-#: src/prefs/stylesPage.js:982 src/prefs/stylesPage.js:1044
+#: src/prefs/stylesPage.js:1058 src/prefs/stylesPage.js:1120
 msgid "In use"
 msgstr "使用中"
 
-#: src/prefs/stylesPage.js:990
+#: src/prefs/stylesPage.js:1066
 msgid "Styles"
 msgstr "樣式"
 
-#: src/prefs/stylesPage.js:991
+#: src/prefs/stylesPage.js:1067
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
 msgstr "樣式集是一套完整的外觀：桌面各部分的樣式和所有設定。"
 
-#: src/prefs/stylesPage.js:994
+#: src/prefs/stylesPage.js:1070
 msgid "Import"
 msgstr "匯入"
 
-#: src/prefs/stylesPage.js:995
+#: src/prefs/stylesPage.js:1071
 msgid "Import Style Set"
 msgstr "匯入樣式集"
 
-#: src/prefs/stylesPage.js:1004
+#: src/prefs/stylesPage.js:1080
 msgid "This file is not a style set"
 msgstr "此檔案不是樣式集"
 
-#: src/prefs/stylesPage.js:1008
+#: src/prefs/stylesPage.js:1084
 msgid "Style set imported"
 msgstr "樣式集已匯入"
 
-#: src/prefs/stylesPage.js:1011
+#: src/prefs/stylesPage.js:1087
 msgid "New Set"
 msgstr "新增樣式集"
 
-#: src/prefs/stylesPage.js:1012
+#: src/prefs/stylesPage.js:1088
 msgid "New Style Set"
 msgstr "新樣式集"
 
-#: src/prefs/stylesPage.js:1028
+#: src/prefs/stylesPage.js:1104
 msgid "Built-in, changed"
 msgstr "內建，已變更"
 
-#: src/prefs/stylesPage.js:1028
+#: src/prefs/stylesPage.js:1104
 msgid "Built-in"
 msgstr "內建"
 
-#: src/prefs/stylesPage.js:1051
+#: src/prefs/stylesPage.js:1127
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -7115,7 +7126,7 @@ msgstr "動畫高峰時圖示移動的距離"
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "動畫高峰時圖示放大的程度，100% 表示保持原大小"
 
-#: src/prefs/windowAttentionRows.js:148 src/shared/stylePlaces.js:362
+#: src/prefs/windowAttentionRows.js:148 src/shared/stylePlaces.js:365
 msgid "Window Attention"
 msgstr "視窗提醒"
 
@@ -7160,200 +7171,200 @@ msgstr "午夜玻璃"
 msgid "Midday Glass"
 msgstr "正午玻璃"
 
-#: src/shared/stylePlaces.js:259
+#: src/shared/stylePlaces.js:262
 msgid "Folder Popup Icon Highlight"
 msgstr "資料夾彈出視窗圖示醒目提示"
 
-#: src/shared/stylePlaces.js:260
+#: src/shared/stylePlaces.js:263
 msgid "Start Button Highlight"
 msgstr "開始按鈕醒目提示"
 
-#: src/shared/stylePlaces.js:261
+#: src/shared/stylePlaces.js:264
 msgid "Clock Highlight"
 msgstr "時鐘醒目提示"
 
-#: src/shared/stylePlaces.js:262
+#: src/shared/stylePlaces.js:265
 msgid "System Menu Highlight"
 msgstr "系統選單醒目提示"
 
-#: src/shared/stylePlaces.js:263
+#: src/shared/stylePlaces.js:266
 msgid "Tray Icon Arrow Highlight"
 msgstr "托盤圖示箭頭醒目提示"
 
-#: src/shared/stylePlaces.js:264
+#: src/shared/stylePlaces.js:267
 msgid "Folder Menu Highlight"
 msgstr "資料夾選單醒目提示"
 
-#: src/shared/stylePlaces.js:268
+#: src/shared/stylePlaces.js:271
 msgid "System Menu Buttons"
 msgstr "系統選單按鈕"
 
-#: src/shared/stylePlaces.js:269
+#: src/shared/stylePlaces.js:272
 msgid "System Menu Button Highlight"
 msgstr "系統選單按鈕醒目提示"
 
-#: src/shared/stylePlaces.js:270
+#: src/shared/stylePlaces.js:273
 msgid "System Menu Sliders"
 msgstr "系統選單滑桿"
 
-#: src/shared/stylePlaces.js:271
+#: src/shared/stylePlaces.js:274
 msgid "System Menu Slider Fill"
 msgstr "系統選單滑桿填充"
 
-#: src/shared/stylePlaces.js:272
+#: src/shared/stylePlaces.js:275
 msgid "Clock Menu Widgets"
 msgstr "時鐘選單小工具"
 
-#: src/shared/stylePlaces.js:273
+#: src/shared/stylePlaces.js:276
 msgid "Clock Menu Widget Highlight"
 msgstr "時鐘選單小工具醒目提示"
 
-#: src/shared/stylePlaces.js:274
+#: src/shared/stylePlaces.js:277
 msgid "Clock Menu Notifications"
 msgstr "時鐘選單通知"
 
-#: src/shared/stylePlaces.js:275
+#: src/shared/stylePlaces.js:278
 msgid "Clock Menu Notification Highlight"
 msgstr "時鐘選單通知醒目提示"
 
-#: src/shared/stylePlaces.js:279
+#: src/shared/stylePlaces.js:282
 msgid "Folder Popup"
 msgstr "資料夾彈出視窗"
 
-#: src/shared/stylePlaces.js:280
+#: src/shared/stylePlaces.js:283
 msgid "Clock Menu"
 msgstr "時鐘選單"
 
-#: src/shared/stylePlaces.js:282
+#: src/shared/stylePlaces.js:285
 msgid "Tray Icon Menu"
 msgstr "托盤圖示選單"
 
-#: src/shared/stylePlaces.js:285
+#: src/shared/stylePlaces.js:288
 msgid "Window Preview Box"
 msgstr "視窗預覽框"
 
-#: src/shared/stylePlaces.js:286 src/shared/styleGroups.js:148
+#: src/shared/stylePlaces.js:289 src/shared/styleGroups.js:148
 #: src/shared/styleGroups.js:149
 msgid "Tooltips"
 msgstr "工具提示"
 
-#: src/shared/stylePlaces.js:318
+#: src/shared/stylePlaces.js:321
 msgid "Application Icon Hover Highlight"
 msgstr "應用圖示懸停醒目提示"
 
-#: src/shared/stylePlaces.js:318
+#: src/shared/stylePlaces.js:321
 msgid "Application Icon Pressed Highlight"
 msgstr "應用圖示按下醒目提示"
 
-#: src/shared/stylePlaces.js:319
+#: src/shared/stylePlaces.js:322
 msgid "GNOME top panel application hover highlight"
 msgstr "GNOME 頂端面板應用程式游標停留醒目提示"
 
-#: src/shared/stylePlaces.js:320
+#: src/shared/stylePlaces.js:323
 msgid "GNOME top panel application pressed highlight"
 msgstr "GNOME 頂端面板應用程式按下醒目提示"
 
-#: src/shared/stylePlaces.js:321
+#: src/shared/stylePlaces.js:324
 msgid "Folder Popup Icon Hover Highlight"
 msgstr "資料夾彈出視窗圖示懸停醒目提示"
 
-#: src/shared/stylePlaces.js:322
+#: src/shared/stylePlaces.js:325
 msgid "Folder Popup Icon Pressed Highlight"
 msgstr "資料夾彈出視窗圖示按下醒目提示"
 
-#: src/shared/stylePlaces.js:323
+#: src/shared/stylePlaces.js:326
 msgid "Start Button Hover Highlight"
 msgstr "開始按鈕懸停醒目提示"
 
-#: src/shared/stylePlaces.js:323
+#: src/shared/stylePlaces.js:326
 msgid "Start Button Pressed Highlight"
 msgstr "開始按鈕按下醒目提示"
 
-#: src/shared/stylePlaces.js:324
+#: src/shared/stylePlaces.js:327
 msgid "Clock Hover Highlight"
 msgstr "時鐘懸停醒目提示"
 
-#: src/shared/stylePlaces.js:324
+#: src/shared/stylePlaces.js:327
 msgid "Clock Pressed Highlight"
 msgstr "時鐘按下醒目提示"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:328
 msgid "System Menu Hover Highlight"
 msgstr "系統選單懸停醒目提示"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:328
 msgid "System Menu Pressed Highlight"
 msgstr "系統選單按下醒目提示"
 
-#: src/shared/stylePlaces.js:326
+#: src/shared/stylePlaces.js:329
 msgid "Tray Icon Arrow Hover Highlight"
 msgstr "托盤圖示箭頭懸停醒目提示"
 
-#: src/shared/stylePlaces.js:326
+#: src/shared/stylePlaces.js:329
 msgid "Tray Icon Arrow Pressed Highlight"
 msgstr "托盤圖示箭頭按下醒目提示"
 
-#: src/shared/stylePlaces.js:327
+#: src/shared/stylePlaces.js:330
 msgid "Folder Menu Hover Highlight"
 msgstr "資料夾選單懸停醒目提示"
 
-#: src/shared/stylePlaces.js:327
+#: src/shared/stylePlaces.js:330
 msgid "Folder Menu Pressed Highlight"
 msgstr "資料夾選單按下醒目提示"
 
-#: src/shared/stylePlaces.js:348
+#: src/shared/stylePlaces.js:351
 msgid "Taskbar while dynamic transparency is on"
 msgstr "動態透明開啟時的工作列"
 
-#: src/shared/stylePlaces.js:351
+#: src/shared/stylePlaces.js:354
 msgid "Dock while dynamic transparency is on"
 msgstr "動態透明開啟時的 Dock"
 
-#: src/shared/stylePlaces.js:353
+#: src/shared/stylePlaces.js:356
 msgid "Application Icon Highlight"
 msgstr "應用圖示醒目提示"
 
-#: src/shared/stylePlaces.js:356
+#: src/shared/stylePlaces.js:359
 msgid "GNOME top panel application highlight"
 msgstr "GNOME 頂端面板應用程式醒目提示"
 
-#: src/shared/stylePlaces.js:359
+#: src/shared/stylePlaces.js:362
 msgid "Application Labels"
 msgstr "應用標籤"
 
-#: src/shared/stylePlaces.js:360
+#: src/shared/stylePlaces.js:363
 msgid "GNOME top panel application labels"
 msgstr "GNOME 頂端面板應用程式標籤"
 
-#: src/shared/stylePlaces.js:365
+#: src/shared/stylePlaces.js:368
 msgid "Folder Popup Icons"
 msgstr "資料夾彈出視窗圖示"
 
-#: src/shared/stylePlaces.js:366
+#: src/shared/stylePlaces.js:369
 msgid "Window Preview Highlight"
 msgstr "視窗預覽醒目提示"
 
-#: src/shared/stylePlaces.js:367
+#: src/shared/stylePlaces.js:370
 msgid "Alt-Tab Switcher Highlight"
 msgstr "Alt-Tab 切換器醒目提示"
 
-#: src/shared/stylePlaces.js:381
+#: src/shared/stylePlaces.js:384
 msgid "Other Menus and Popups"
 msgstr "其他選單與彈出視窗"
 
-#: src/shared/stylePlaces.js:386
+#: src/shared/stylePlaces.js:389
 msgid "Running indicators"
 msgstr "執行指示器"
 
-#: src/shared/stylePlaces.js:388
+#: src/shared/stylePlaces.js:391
 msgid "Focused running indicators"
 msgstr "焦點視窗的執行指示器"
 
-#: src/shared/stylePlaces.js:390
+#: src/shared/stylePlaces.js:393
 msgid "Notification badges"
 msgstr "通知徽章"
 
-#: src/shared/stylePlaces.js:392
+#: src/shared/stylePlaces.js:395
 msgid "Progress bars"
 msgstr "進度條"
 
@@ -7523,7 +7534,7 @@ msgstr "移至左側工作區"
 msgid "Move to Workspace on the Right"
 msgstr "移至右側工作區"
 
-#: src/taskbar/windowPreviewController.js:1680
+#: src/taskbar/windowPreviewController.js:1703
 msgid "Close Window"
 msgstr "關閉視窗"
 
@@ -8019,9 +8030,6 @@ msgstr "Spotlight 結果"
 
 #~ msgid "Same as focused"
 #~ msgstr "與已聚焦相同"
-
-#~ msgid "Same as hovered"
-#~ msgstr "與游標停留相同"
 
 #~ msgid "Same as pressed"
 #~ msgstr "與按下相同"

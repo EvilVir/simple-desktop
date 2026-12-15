@@ -12,8 +12,8 @@ import {resolvePopupStyle} from './popupSurfaceStyle.js';
 // and popups, and the blur that style asks for. A null style keeps the look
 // of the theme.
 export function tooltipLook(settings, light, actor) {
-    const {style, blur, radius} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.tooltip, light, {actor});
-    return {style: style || radius ? (style ?? '') + radius : null, blur};
+    const {style, blur, shape} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.tooltip, light, {actor});
+    return {style: style || shape ? (style ?? '') + shape : null, blur};
 }
 
 export function connectTooltipStyles(settings, callback, owner) {

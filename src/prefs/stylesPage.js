@@ -43,6 +43,7 @@ import {
     writeAssignments,
 } from '../shared/styles.js';
 import {createSliderRow} from './sliderRow.js';
+import {MAX_PADDING} from '../shared/stylePadding.js';
 import {
     GROUP_STYLES,
     STYLE_GROUPS,
@@ -390,8 +391,13 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
         }
     }
 
-    if (draws(fields, 'radius'))
-        addGroup(_('Shape')).add(radiusRow(style, {connectSettings, queueSave, revert}));
+    if (draws(fields, 'radius', 'padding')) {
+        const shape = addGroup(_('Shape'));
+        if (draws(fields, 'radius'))
+            shape.add(radiusRow(style, {connectSettings, queueSave, revert}));
+        if (draws(fields, 'padding'))
+            shape.add(paddingRow(style, {connectSettings, queueSave, revert}));
+    }
 
     if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize')) {
         const text = addGroup(_('Text'));
@@ -476,6 +482,76 @@ function radiusRow(style, {connectSettings, queueSave, revert}) {
         queueSave();
     }, connectSettings, {lower: 0, upper: MAX_CORNER_RADIUS, unit: 'px'});
     row.add_row(revertSlider(revert, slider, () => value, before => before.radius ?? value));
+    return row;
+}
+
+// The padding of a part, the same in each of its states. Off keeps the
+// padding the part has without a style. While the sides are linked one
+// slider sets all four.
+function paddingRow(style, {connectSettings, queueSave, revert}) {
+    const DEFAULT_PADDING = 8;
+    const SIDES = [['top', _('Top')], ['right', _('Right')], ['bottom', _('Bottom')], ['left', _('Left')]];
+    const row = new Adw.ExpanderRow({
+        title: _('Padding'),
+        subtitle: _('Every state of this part has this padding'),
+        show_enable_switch: true,
+        enable_expansion: style.padding !== null,
+    });
+    const value = {...style.padding ?? {top: DEFAULT_PADDING, right: DEFAULT_PADDING,
+        bottom: DEFAULT_PADDING, left: DEFAULT_PADDING}};
+    const same = sides => sides.every(side => sides[0] === side);
+    const write = () => {
+        style.padding = row.enable_expansion ? {...value} : null;
+        queueSave();
+    };
+    row.connect('notify::enable-expansion', write);
+    revert(row, before => (style.padding === null) !== (before.padding === null), before => {
+        row.enable_expansion = before.padding !== null;
+    });
+
+    const linked = new Adw.SwitchRow({
+        title: _('Same on every side'),
+        active: same(Object.values(value)),
+    });
+    row.add_row(linked);
+    let syncing = false;
+    const all = sliderRow(_('Padding'), value.top, padding => {
+        if (syncing)
+            return;
+        for (const [side] of SIDES)
+            value[side] = padding;
+        write();
+    }, connectSettings, {lower: 0, upper: MAX_PADDING, unit: 'px'});
+    row.add_row(revertSlider(revert, all, () => value.top, before => before.padding?.top ?? value.top));
+    const sides = SIDES.map(([side, title]) => {
+        const slider = sliderRow(title, value[side], padding => {
+            if (syncing)
+                return;
+            value[side] = padding;
+            write();
+        }, connectSettings, {lower: 0, upper: MAX_PADDING, unit: 'px'});
+        row.add_row(revertSlider(revert, slider, () => value[side], before => before.padding?.[side] ?? value[side]));
+        return [side, slider];
+    });
+    const syncLinked = () => {
+        all.visible = linked.active;
+        for (const [, slider] of sides)
+            slider.visible = !linked.active;
+        syncing = true;
+        all.set_value(value.top);
+        for (const [side, slider] of sides)
+            slider.set_value(value[side]);
+        syncing = false;
+    };
+    linked.connect('notify::active', () => {
+        if (linked.active && !same(Object.values(value))) {
+            for (const [side] of SIDES)
+                value[side] = value.top;
+            write();
+        }
+        syncLinked();
+    });
+    syncLinked();
     return row;
 }
 

@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
+import {MAX_PADDING} from './stylePadding.js';
 import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {
@@ -106,6 +107,9 @@ export function newStyle(name = '') {
         font: {family: null, size: null, weight: null, italic: false},
         // The corner radius in pixels; null keeps the corners of the place.
         radius: null,
+        // The padding of each side in pixels; null keeps the padding of the
+        // place.
+        padding: null,
     };
 }
 
@@ -170,6 +174,11 @@ export function normalizeStyle(raw) {
     };
     style.radius = Number.isInteger(raw.radius) && raw.radius >= 0 && raw.radius <= MAX_CORNER_RADIUS
         ? raw.radius
+        : null;
+    const padding = object(raw.padding);
+    style.padding = raw.padding && ['top', 'right', 'bottom', 'left'].every(side => Number.isInteger(padding[side]))
+        ? Object.fromEntries(['top', 'right', 'bottom', 'left']
+            .map(side => [side, integer(padding[side], 0, MAX_PADDING, 0)]))
         : null;
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,

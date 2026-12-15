@@ -19,7 +19,7 @@ export const POPUP_RADIUS_KEY = 'popup-corner-radius';
 
 // The popup scopes of popupStyleSettings.js whose place has a radius, by
 // the place id of the scope.
-const POPUP_RADIUS_SCOPES = Object.freeze({
+export const POPUP_RADIUS_SCOPES = Object.freeze({
     folderPopupPopup: 'app-folder-popup',
     trayPopup: 'tray-overflow',
     folderMenuPopup: 'folder-menu',

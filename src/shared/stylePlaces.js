@@ -10,6 +10,7 @@ import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
+import {PADDING_KEYS, paddingText} from './stylePadding.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 
 // The places that take a style, and the setting keys each one draws with.
@@ -246,6 +247,8 @@ function place(id, title, entries,
     {inherits = PLACE_DEFAULT.THEME, fallback = null, overrides = [], locked = false} = {}) {
     if (CORNER_RADIUS_KEYS[id])
         entries = [...entries, [CORNER_RADIUS_KEYS[id], 'radius']];
+    if (PADDING_KEYS[id])
+        entries = [...entries, [PADDING_KEYS[id], 'padding']];
     entries = entries.flatMap(entry => {
         const [key, field] = entry;
         return field === 'direction'
@@ -528,10 +531,10 @@ export function placeHasDirection(place) {
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors
 // swapped for a gradient that runs from the bottom or the right.
-// A style that only gives its place corners leaves the place its look
-// otherwise, as if it had no style.
-function isShapeOnlyStyle({background, border, text, blur, font, radius}) {
-    if (radius === null || radius === undefined)
+// A style that only gives its place corners or padding leaves the place its
+// look otherwise, as if it had no style.
+function isShapeOnlyStyle({background, border, text, blur, font, radius, padding}) {
+    if ((radius === null || radius === undefined) && !padding)
         return false;
 
     return background.source === 'theme' && !background.transparency &&
@@ -630,6 +633,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.blur.mode;
     case 'radius':
         return style.radius ?? fallback;
+    case 'padding':
+        return style.padding ? paddingText(style.padding) : fallback;
     default:
         return fallback;
     }

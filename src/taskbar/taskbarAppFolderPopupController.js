@@ -33,7 +33,7 @@ import {
 import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
-import {defaultPopupStyle, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {defaultPopupStyle, popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
@@ -882,7 +882,7 @@ export class TaskbarAppFolderPopupController {
         let resolved = resolvePopupStyle(this._settings, scope, light, {actor: surface.content});
         if (!resolved.style)
             resolved = defaultPopupStyle(this._settings, scope, light, {actor: surface.content});
-        this._syncTheme(surface, light, (resolved.style ?? '') + resolved.radius);
+        this._syncTheme(surface, light, (resolved.style ?? '') + resolved.shape);
         this._syncBlur(surface, resolved.blur);
     }
 
@@ -898,7 +898,10 @@ export class TaskbarAppFolderPopupController {
                 : 'simple-taskbar-app-folder-popup-dark'
         );
         // Without a custom border colour the stylesheet keeps the theme border.
-        const padding = popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderPopup.padding, 'padding');
+        // The padding of a style part, already in the CSS, wins.
+        const padding = popupPadding(this._settings, POPUP_STYLE_SCOPES.folderPopup)
+            ? ''
+            : popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderPopup.padding, 'padding');
         surface.content.set_style(padding ? appendStyle(css, padding) : css);
     }
 

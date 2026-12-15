@@ -7,6 +7,7 @@ import {captureSettings, isSetInUse, normalizeSet, setAssignments} from '../src/
 import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS} from '../src/shared/cornerRadius.js';
+import {PADDING_KEYS} from '../src/shared/stylePadding.js';
 import {stylePlace} from '../src/shared/stylePlaces.js';
 import {elementStyleAssigned} from '../src/shared/elementStyle.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
@@ -258,6 +259,23 @@ main.reset('style-library');
 main.reset('style-assignments');
 if (JSON.stringify(popupLook) !== JSON.stringify([false, 5, false, 4]))
     throw new Error(`A style of corners only gave ${popupLook}`);
+
+// Padding works the same way, with the four sides in one key.
+if (Object.keys(PADDING_KEYS).some(id => !stylePlace(id)))
+    throw new Error('Every padding key needs a place');
+main.set_string('style-library', JSON.stringify({version: 2, sets: {pad: {
+    name: 'Pad',
+    styles: {'menus-popups-normal': {padding: {top: 1, right: 2, bottom: 3, left: 4}}},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {popups: 'user:pad/menus-popups-normal'}));
+const padded = createRoutedSettings(main, legacy);
+const paddedLook = [padded.get_boolean('popup-dark-style-enabled'), padded.get_string('popup-style-padding'),
+    padded.get_string('tooltip-style-padding')];
+padded.destroy();
+main.reset('style-library');
+main.reset('style-assignments');
+if (JSON.stringify(paddedLook) !== JSON.stringify([false, '1 2 3 4', '']))
+    throw new Error(`A style of padding only gave ${paddedLook}`);
 
 // Midnight Glass leaves the open Start button and the tray items to the look
 // they had in the original extension.

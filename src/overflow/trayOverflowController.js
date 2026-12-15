@@ -25,6 +25,7 @@ import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
 import {radiusCss, TRAY_ITEM_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {stylePaddingCss, TRAY_ITEM_PADDING_KEY} from '../shared/stylePadding.js';
 import {connectElementStyles, elementSurface} from '../shared/elementStyle.js';
 import {POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
@@ -714,7 +715,7 @@ export class TrayOverflowController {
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
         setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface) +
-            radiusCss(this._settings, TRAY_ITEM_RADIUS_KEY));
+            radiusCss(this._settings, TRAY_ITEM_RADIUS_KEY) + stylePaddingCss(this._settings, TRAY_ITEM_PADDING_KEY));
         const text = surface && surfaceTextCss(surface);
         if (!text) {
             this._restoreItemLabels(entry);

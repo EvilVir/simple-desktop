@@ -6,6 +6,7 @@ import Shell from 'gi://Shell';
 
 import {radiusCss, START_MENU_APP_RADIUS_KEY, START_MENU_BUTTON_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {connectElementStyles, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {START_MENU_APP_PADDING_KEY, START_MENU_BUTTON_PADDING_KEY, stylePaddingCss} from '../shared/stylePadding.js';
 import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
@@ -41,8 +42,10 @@ export class StartMenuItemStyles {
             ];
         connectElementStyles(settings, places, () => this._queueStyleSync(), this);
         // Spotlight results share the corners of the Start menu apps.
-        if (spotlight)
-            settings.connectObject(`changed::${START_MENU_APP_RADIUS_KEY}`, () => this._queueStyleSync(), this);
+        if (spotlight) {
+            for (const key of [START_MENU_APP_RADIUS_KEY, START_MENU_APP_PADDING_KEY])
+                settings.connectObject(`changed::${key}`, () => this._queueStyleSync(), this);
+        }
         this._tracker.connectObject('notify::focus-app', () => this._sync(), this);
     }
 
@@ -174,7 +177,11 @@ export class StartMenuItemStyles {
         const surface = elementSurface(this._settings, place, {dominant});
         const fade = stateFadeCss(this._settings, itemPlaces(item.prefix, item.appStates));
         const radius = radiusCss(this._settings, item.appStates ? START_MENU_APP_RADIUS_KEY : START_MENU_BUTTON_RADIUS_KEY);
-        setItemStyle(item.surface, fade + itemSurfaceCss(item.surface, surface) + radius);
+        // A pinned tile has a fixed size, so padding would only squeeze it.
+        const padding = item.surface === item.button
+            ? stylePaddingCss(this._settings, item.appStates ? START_MENU_APP_PADDING_KEY : START_MENU_BUTTON_PADDING_KEY)
+            : '';
+        setItemStyle(item.surface, fade + itemSurfaceCss(item.surface, surface) + radius + padding);
         // The stylesheet rounds the button under a tile surface as well.
         if (item.surface !== item.button)
             setItemStyle(item.button, radius);
