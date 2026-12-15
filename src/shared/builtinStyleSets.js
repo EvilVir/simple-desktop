@@ -62,7 +62,6 @@ const GLASS_SETTINGS = Object.freeze({
     'icon-spacing': '8',
     'isolate-monitors': 'true',
     'isolate-workspaces': 'true',
-    'match-icon-color': 'true',
     'middle-click-action': "'kill-process'",
     'notification-badge-size': '150',
     'panel-button-padding': '8',
@@ -121,6 +120,8 @@ const GROUP_LOOKS = {
     'tooltips-tooltips-normal': 'popup',
     'menus-popups-normal': 'popup',
     'appButtons-badges-normal': 'badge',
+    'appButtons-indicators-running': 'iconColor',
+    'appButtons-indicators-active': 'iconColor',
 };
 
 // The red badge of GNOME, darkening downwards, with bold text.
@@ -144,9 +145,18 @@ const BADGE_LOOK = {
     font: {family: 'Sans', size: null, weight: 700, italic: false},
 };
 
+// Running indicators in the color of each icon.
+const ICON_COLOR_LOOK = {
+    name: N_('Icon color'),
+    background: {source: 'dominant', color: 'rgb(255,255,255)', transparency: 0},
+};
+
+// The looks both sets share.
+const SHARED_LOOKS = {badge: BADGE_LOOK, iconColor: ICON_COLOR_LOOK};
+
 function groupStyles(looks) {
     return Object.fromEntries(Object.entries(GROUP_LOOKS).map(([id, look]) =>
-        [id, look === 'badge' ? BADGE_LOOK : looks[look]]));
+        [id, SHARED_LOOKS[look] ?? looks[look]]));
 }
 
 const MIDNIGHT_LOOKS = {

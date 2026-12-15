@@ -3,7 +3,8 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
-import {isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
+import {captureSettings, isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
+import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
 const main = new Gio.Settings({schema_id: schema});
@@ -145,3 +146,67 @@ if (badge.color !== 'rgb(224,27,36)' || !badge.gradient || badge.gradientColor !
     badge.font !== 'Sans Bold' || badge.fontSize || badge.border || badge.text !== '#ffffff' ||
     badge.follow || badge.progress !== 'rgba(1,2,3,0.5)')
     throw new Error(`The badge and progress styles gave ${JSON.stringify(badge)}`);
+
+// Saving the look or switching panel modes stores the stored values, never
+// what a style overrides them with.
+main.set_string('style-library', indicatorSet('custom', 'rgb(10,20,30)'));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    indicatorFocused: 'user:ind/appButtons-indicators-active',
+}));
+const saving = createRoutedSettings(main, legacy);
+const captured = captureSettings(saving);
+setPanelMode(saving, 'default-panel');
+setPanelMode(saving, 'taskbar');
+saving.destroy();
+const indicatorStoredKeys = ['custom-indicator-colors-enabled', 'custom-indicator-colors-enabled-light',
+    'focused-indicator-color', 'focused-indicator-color-light', 'match-icon-color',
+    'default-panel-window-focused-indicator-color'];
+const leaked = indicatorStoredKeys.filter(key => key in captured ||
+    (key.startsWith('default-panel-') ? main.get_child('default-panel') : main).get_user_value(key) !== null);
+if (leaked.length)
+    throw new Error(`Overridden values were stored: ${leaked.join(', ')}`);
+
+// The colors a desktop and a set still store move into part styles of the
+// set in use, and the stored keys go back to their defaults.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {old: {
+    name: 'Old',
+    styles: {'taskbar-bar-normal': {background: {source: 'custom', color: 'rgb(1,1,1)', transparency: 0}}},
+    settings: {'match-icon-color': 'true', 'notification-badge-gradient-enabled': 'true', 'icon-size': '40'},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    taskbar: 'user:old/taskbar-bar-normal',
+    dock: 'user:old/taskbar-bar-normal',
+}));
+main.set_boolean('match-icon-color', true);
+main.set_boolean('notification-badge-gradient-enabled', true);
+main.set_string('notification-badge-gradient-color', 'rgb(122,0,16)');
+main.set_boolean('notification-badge-custom-font-enabled', true);
+const moved = createRoutedSettings(main, legacy);
+const movedSet = JSON.parse(main.get_string('style-library')).sets.old;
+const movedAssignments = main.get_value('style-assignments').deepUnpack();
+const movedValues = {
+    match: moved.get_boolean('match-icon-color'),
+    gradient: moved.get_string('notification-badge-gradient-color'),
+    font: moved.get_boolean('notification-badge-custom-font-enabled') && moved.get_string('notification-badge-font'),
+};
+moved.destroy();
+const badgeStyle = movedSet.styles['appButtons-badges-normal'];
+if (['match-icon-color', 'notification-badge-gradient-enabled', 'notification-badge-gradient-color',
+    'notification-badge-custom-font-enabled'].some(key => main.get_user_value(key) !== null) ||
+    'match-icon-color' in movedSet.settings || movedSet.settings['icon-size'] !== '40' ||
+    movedSet.styles['appButtons-indicators-active']?.background.source !== 'dominant' ||
+    badgeStyle?.background.gradient.color !== 'rgb(122,0,16)' || badgeStyle.font.weight !== 700 ||
+    movedAssignments.notificationBadges !== 'user:old/appButtons-badges-normal' ||
+    movedAssignments.indicatorFocused !== 'user:old/appButtons-indicators-active' ||
+    !movedValues.match || movedValues.gradient !== 'rgb(122,0,16)' || movedValues.font !== 'Sans Bold')
+    throw new Error(`Moving stored colors gave ${JSON.stringify({movedSet, movedAssignments, movedValues})}`);
+
+// Under the macOS Dock theme the indicator colors stay the theme's.
+main.set_boolean('macos-dock-theme-enabled', true);
+main.set_boolean('custom-indicator-colors-enabled-light', true);
+createRoutedSettings(main, legacy).destroy();
+const kept = main.get_user_value('custom-indicator-colors-enabled-light');
+main.reset('macos-dock-theme-enabled');
+main.reset('custom-indicator-colors-enabled-light');
+if (!kept)
+    throw new Error('The macOS Dock theme must keep its indicator colors');

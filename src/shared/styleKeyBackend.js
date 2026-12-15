@@ -160,15 +160,20 @@ export class StyleKeyBackend {
         return [values, this._resolveOverrides(styleOf, context)];
     }
 
-    // The stored settings the styles in use override, with their value and
-    // type.
+    // The stored settings the styles in use override. The settings have no
+    // control of their own, so one a style leaves to the theme draws its
+    // default. A place locked by a theme draws what the theme stored.
     _resolveOverrides(styleOf, context) {
         const overrides = new Map();
         const locked = SETTING_OVERRIDE_LOCKS.some(key => this._settings.get_boolean(key));
-        for (const place of STYLE_PLACES) {
-            if (!place.overrides.length || (place.locked && locked))
-                continue;
-
+        const places = STYLE_PLACES.filter(place => place.overrides.length && !(place.locked && locked));
+        for (const place of places) {
+            for (const [key] of place.overrides) {
+                for (const target of overriddenKeys(key))
+                    overrides.set(target, this._settings.get_default_value(target).deepUnpack());
+            }
+        }
+        for (const place of places) {
             const style = styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null);
             if (!style)
                 continue;

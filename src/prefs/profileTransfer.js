@@ -49,7 +49,8 @@ function createProfile(settings) {
         if (EXCLUDED_KEYS.has(key))
             continue;
 
-        const value = settings.get_value(key);
+        // The stored value: a style may override what get_value reads.
+        const value = settings.get_user_value(key) ?? settings.get_default_value(key);
         values[key] = {
             type: value.get_type_string(),
             value: value.print(true),
@@ -121,7 +122,7 @@ function applyProfile(settings, values) {
         ...values.filter(([key]) => profileStateKeys.has(key)),
     ];
     const isUnchanged = (key, value) => value
-        ? settings.get_value(key).equal(value)
+        ? (settings.get_user_value(key) ?? settings.get_default_value(key)).equal(value)
         : settings.get_user_value(key) === null;
     settings.set_boolean('panel-profile-transition', true);
     settings.delay();

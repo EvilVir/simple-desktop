@@ -326,6 +326,9 @@ const draws = (fields, ...names) => names.some(name => fields.has(name));
 // Only the fields the places of the state draw with are shown. Returns the
 // groups and a flush of the pending save.
 function addStyleSections(page, {connectSettings, style, original, fields, onChanged}) {
+    const sources = fields.has('noDominant')
+        ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
+        : COLOR_SOURCES;
     const reverts = revertButtons(original);
     const {queue, flush} = delayedSave(onChanged, 150);
     const queueSave = () => {
@@ -348,7 +351,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
     if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity', 'blurEnabled')) {
         const background = addGroup(_('Background'));
         if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource')) {
-            const color = colorSourceRows(background, _('Background Color'), COLOR_SOURCES,
+            const color = colorSourceRows(background, _('Background Color'), sources,
                 style.background, _('Background Color'), edit(target => target.background));
             revert(color.row, before => colorSourceChanged(style.background, before.background),
                 before => color.restore(before.background));
@@ -360,14 +363,14 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
             }, connectSettings), () => style.background.transparency, before => before.background.transparency));
         }
         if (draws(fields, 'hasGradient'))
-            background.add(gradientRow(style, {connectSettings, queueSave, revert, edit}));
+            background.add(gradientRow(style, {connectSettings, queueSave, revert, edit, sources}));
         if (draws(fields, 'blurEnabled'))
             background.add(blurRow(style, {connectSettings, queueSave, revert, mode: draws(fields, 'blurMode')}));
     }
 
     if (draws(fields, 'border', 'hasBorder', 'borderWidth')) {
         const border = addGroup(_('Border'));
-        const color = colorSourceRows(border, _('Border Color'), COLOR_SOURCES, style.border,
+        const color = colorSourceRows(border, _('Border Color'), sources, style.border,
             _('Border Color'), edit(target => target.border));
         revert(color.row, before => colorSourceChanged(style.border, before.border),
             before => color.restore(before.border));
@@ -389,7 +392,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
     if (draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize')) {
         const text = addGroup(_('Text'));
         if (draws(fields, 'text', 'hasText')) {
-            const color = colorSourceRows(text, _('Text Color'), COLOR_SOURCES, style.text, _('Text Color'),
+            const color = colorSourceRows(text, _('Text Color'), sources, style.text, _('Text Color'),
                 edit(target => target.text));
             revert(color.row, before => colorSourceChanged(style.text, before.text),
                 before => color.restore(before.text));
@@ -410,7 +413,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
     return {groups, flush};
 }
 
-function gradientRow(style, {connectSettings, queueSave, revert, edit}) {
+function gradientRow(style, {connectSettings, queueSave, revert, edit, sources}) {
     const gradient = new Adw.ExpanderRow({
         title: _('Gradient'),
         show_enable_switch: true,
@@ -424,7 +427,7 @@ function gradientRow(style, {connectSettings, queueSave, revert, edit}) {
         before => {
             gradient.enable_expansion = before.background.gradient.enabled;
         });
-    const color = colorSourceRows(rowsOf(gradient), _('Second Color'), COLOR_SOURCES.slice(1),
+    const color = colorSourceRows(rowsOf(gradient), _('Second Color'), sources.slice(1),
         style.background.gradient, _('Second Color'), edit(target => target.background.gradient));
     revert(color.row, before => colorSourceChanged(style.background.gradient, before.background.gradient),
         before => color.restore(before.background.gradient));

@@ -219,6 +219,12 @@ function lightSiblingCopies(isSet, darkValue) {
         .flatMap(block => block.keys.map(key => [`${key}-light`, darkValue(key)]));
 }
 
+// The stored value of a key. A style may override what get_value reads,
+// and that must not be copied into stored keys.
+function storedValue(settings, key) {
+    return settings.get_user_value(key) ?? settings.get_default_value(key);
+}
+
 // Runs once. The flag is kept by Reset All, so a dark value set later is
 // never copied.
 export function migrateThemedValues(settings) {
@@ -227,7 +233,7 @@ export function migrateThemedValues(settings) {
 
     const copies = lightSiblingCopies(
         key => settings.get_user_value(key) !== null,
-        key => settings.get_value(key)
+        key => settings.get_user_value(key)
     );
     for (const [key, value] of copies) {
         if (settings.get_user_value(key) === null)
@@ -247,7 +253,7 @@ export function withThemedProfileValues(settings, values, keptLive = () => false
 
     const copies = lightSiblingCopies(
         key => Boolean(values[key]),
-        key => values[key] ?? (keptLive(key) ? settings.get_value(key) : settings.get_default_value(key))
+        key => values[key] ?? (keptLive(key) ? storedValue(settings, key) : settings.get_default_value(key))
     );
     return {
         ...values,
@@ -273,7 +279,7 @@ export function withThemedImportValues(settings, values) {
         isSet,
         key => imported.has(key)
             ? imported.get(key) ?? settings.get_default_value(key)
-            : settings.get_value(key)
+            : storedValue(settings, key)
     ));
     const lightKeys = SIBLING_BLOCKS
         .filter(block => block.keys.some(key => imported.has(key)))

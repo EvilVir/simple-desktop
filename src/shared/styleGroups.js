@@ -177,6 +177,10 @@ export function groupStyleFields(id) {
             fields.add(field.startsWith('element:') ? field.slice('element:'.length) : field);
         for (const [, field, condition] of place?.overrides ?? [])
             fields.add(field).add(condition);
+        // A setting a style overrides takes Icon Dominant only where it says
+        // what that means.
+        if (place?.overrides.length && !place.overrides.some(entry => entry.includes('dominantSource')))
+            fields.add('noDominant');
     }
     return fields;
 }
