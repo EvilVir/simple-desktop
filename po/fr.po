@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:37+0100\n"
+"POT-Creation-Date: 2026-12-15 16:56+0100\n"
 "PO-Revision-Date: 2026-08-03 10:20+0200\n"
 "Last-Translator: Tahomaru <>\n"
 "Language-Team: French\n"
@@ -2078,7 +2078,7 @@ msgstr ""
 "Afficher des miniatures de fenêtres cliquables avant les dossiers, les "
 "lecteurs et la corbeille"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:112
+#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:113
 msgid "Items"
 msgstr "Éléments"
 
@@ -2283,7 +2283,7 @@ msgid "Right Items"
 msgstr "Éléments à droite"
 
 #: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:135
+#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:136
 msgid "Buttons"
 msgstr "Boutons"
 
@@ -5874,9 +5874,9 @@ msgstr "Ouvrir"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1573
-#: src/windowSwitching/gridAltTabPopup.js:278
-#: src/windowSwitching/gridAltTabPopup.js:364
+#: src/taskbar/windowPreviewController.js:1575
+#: src/windowSwitching/gridAltTabPopup.js:280
+#: src/windowSwitching/gridAltTabPopup.js:366
 msgid "Untitled Window"
 msgstr "Fenêtre sans titre"
 
@@ -5890,7 +5890,7 @@ msgstr "En cours d’exécution"
 msgid "Start"
 msgstr "Démarrer"
 
-#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:129
+#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:130
 msgid "Applications"
 msgstr "Applications"
 
@@ -7661,8 +7661,8 @@ msgstr "Menu des icônes de la zone de notification"
 msgid "Window Preview Box"
 msgstr "Boîte d’aperçu des fenêtres"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:154
-#: src/shared/styleGroups.js:155
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:156
+#: src/shared/styleGroups.js:157
 msgid "Tooltips"
 msgstr "Infobulles"
 
@@ -7840,44 +7840,48 @@ msgstr ""
 "Fenêtres contextuelles des dossiers, du débordement et de la zone de "
 "notification"
 
-#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
-#: src/shared/styleGroups.js:145 src/shared/styleGroups.js:158
+#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:129
+#: src/shared/styleGroups.js:146 src/shared/styleGroups.js:160
 msgid "Popups"
 msgstr "Fenêtres contextuelles"
 
-#: src/shared/styleGroups.js:123
+#: src/shared/styleGroups.js:112 src/shared/styleGroups.js:147
+msgid "Titles"
+msgstr "Titres"
+
+#: src/shared/styleGroups.js:124
 msgid "Tray items"
 msgstr "Zone de notification"
 
-#: src/shared/styleGroups.js:127
+#: src/shared/styleGroups.js:128
 msgid "Start menu and Spotlight popups"
 msgstr "Fenêtres contextuelles du menu démarrer et de Spotlight"
 
-#: src/shared/styleGroups.js:137
+#: src/shared/styleGroups.js:138
 msgid "Search box"
 msgstr "Champ de recherche"
 
-#: src/shared/styleGroups.js:142
+#: src/shared/styleGroups.js:143
 msgid "Headings"
 msgstr "Titres"
 
-#: src/shared/styleGroups.js:144
+#: src/shared/styleGroups.js:145
 msgid "Window popups"
 msgstr "Fenêtres contextuelles des fenêtres"
 
-#: src/shared/styleGroups.js:146
+#: src/shared/styleGroups.js:148
 msgid "Window cards"
 msgstr "Cartes de fenêtre"
 
-#: src/shared/styleGroups.js:153
+#: src/shared/styleGroups.js:155
 msgid "Volume popover"
 msgstr "Fenêtre contextuelle du volume"
 
-#: src/shared/styleGroups.js:157
+#: src/shared/styleGroups.js:159
 msgid "Menu popups"
 msgstr "Menus contextuels"
 
-#: src/shared/styleGroups.js:160
+#: src/shared/styleGroups.js:162
 msgid "Separators"
 msgstr "Séparateurs"
 
@@ -7968,7 +7972,7 @@ msgstr "Déplacer vers l’espace de travail de gauche"
 msgid "Move to Workspace on the Right"
 msgstr "Déplacer vers l’espace de travail de droite"
 
-#: src/taskbar/windowPreviewController.js:1711
+#: src/taskbar/windowPreviewController.js:1718
 msgid "Close Window"
 msgstr "Fermer la fenêtre"
 
@@ -8093,6 +8097,18 @@ msgid "Start menu heading"
 msgstr "Titre du menu Démarrer"
 
 #: src/shared/elementStylePlaces.js:114
+msgid "Folder popup title"
+msgstr "Titre de la fenêtre du dossier"
+
+#: src/shared/elementStylePlaces.js:115
+msgid "Window preview title"
+msgstr "Titre de l’aperçu de fenêtre"
+
+#: src/shared/elementStylePlaces.js:116
+msgid "Alt-Tab window title"
+msgstr "Titre de fenêtre dans Alt-Tab"
+
+#: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Résultat de Spotlight"
 
@@ -8481,9 +8497,6 @@ msgstr "Résultat de Spotlight"
 
 #~ msgid "Tray menu"
 #~ msgstr "Menu de la zone de notification"
-
-#~ msgid "Folder popup"
-#~ msgstr "Fenêtre de dossier"
 
 #~ msgid "Window previews"
 #~ msgstr "Aperçus des fenêtres"

@@ -109,6 +109,7 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'appPopups', title: N_('Folder, overflow and tray popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup', 'trayPopup']}},
+        {id: 'titles', title: N_('Titles'), states: {normal: ['folderPopupTitle']}},
         {id: 'items', title: N_('Items'), states: joinStates(
             appStates('folderItem'),
             {
@@ -143,6 +144,7 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'windowPopups', title: N_('Window popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup', 'gridAltTabPopup']}},
+        {id: 'titles', title: N_('Titles'), states: {normal: ['previewTitle', 'altTabTitle']}},
         {id: 'cards', title: N_('Window cards'), states: {
             normal: ['previewItemRest', 'altTabItemRest'],
             hover: ['previewHighlight', 'gridAltTabHighlight'],

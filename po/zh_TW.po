@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:37+0100\n"
+"POT-Creation-Date: 2026-12-15 16:56+0100\n"
 "PO-Revision-Date: 2026-12-08 22:00+0000\n"
 "Last-Translator: sultech\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -1965,7 +1965,7 @@ msgstr "顯示最小化視窗預覽"
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "在資料夾、磁碟和垃圾桶之前顯示可點選的視窗縮圖"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:112
+#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:113
 msgid "Items"
 msgstr "項目"
 
@@ -2150,7 +2150,7 @@ msgid "Right Items"
 msgstr "右側項目"
 
 #: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:135
+#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:136
 msgid "Buttons"
 msgstr "按鈕"
 
@@ -5562,9 +5562,9 @@ msgstr "開啟"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1573
-#: src/windowSwitching/gridAltTabPopup.js:278
-#: src/windowSwitching/gridAltTabPopup.js:364
+#: src/taskbar/windowPreviewController.js:1575
+#: src/windowSwitching/gridAltTabPopup.js:280
+#: src/windowSwitching/gridAltTabPopup.js:366
 msgid "Untitled Window"
 msgstr "無標題視窗"
 
@@ -5578,7 +5578,7 @@ msgstr "正在執行"
 msgid "Start"
 msgstr "開始"
 
-#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:129
+#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:130
 msgid "Applications"
 msgstr "應用程式"
 
@@ -7277,8 +7277,8 @@ msgstr "托盤圖示選單"
 msgid "Window Preview Box"
 msgstr "視窗預覽框"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:154
-#: src/shared/styleGroups.js:155
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:156
+#: src/shared/styleGroups.js:157
 msgid "Tooltips"
 msgstr "工具提示"
 
@@ -7450,44 +7450,48 @@ msgstr "顯示桌面按鈕"
 msgid "Folder, overflow and tray popups"
 msgstr "資料夾、溢位和系統匣彈出視窗"
 
-#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
-#: src/shared/styleGroups.js:145 src/shared/styleGroups.js:158
+#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:129
+#: src/shared/styleGroups.js:146 src/shared/styleGroups.js:160
 msgid "Popups"
 msgstr "彈出視窗"
 
-#: src/shared/styleGroups.js:123
+#: src/shared/styleGroups.js:112 src/shared/styleGroups.js:147
+msgid "Titles"
+msgstr "標題"
+
+#: src/shared/styleGroups.js:124
 msgid "Tray items"
 msgstr "托盤項目"
 
-#: src/shared/styleGroups.js:127
+#: src/shared/styleGroups.js:128
 msgid "Start menu and Spotlight popups"
 msgstr "開始選單和 Spotlight 彈出視窗"
 
-#: src/shared/styleGroups.js:137
+#: src/shared/styleGroups.js:138
 msgid "Search box"
 msgstr "搜尋框"
 
-#: src/shared/styleGroups.js:142
+#: src/shared/styleGroups.js:143
 msgid "Headings"
 msgstr "標題"
 
-#: src/shared/styleGroups.js:144
+#: src/shared/styleGroups.js:145
 msgid "Window popups"
 msgstr "視窗彈出視窗"
 
-#: src/shared/styleGroups.js:146
+#: src/shared/styleGroups.js:148
 msgid "Window cards"
 msgstr "視窗卡片"
 
-#: src/shared/styleGroups.js:153
+#: src/shared/styleGroups.js:155
 msgid "Volume popover"
 msgstr "音量彈出視窗"
 
-#: src/shared/styleGroups.js:157
+#: src/shared/styleGroups.js:159
 msgid "Menu popups"
 msgstr "彈出選單"
 
-#: src/shared/styleGroups.js:160
+#: src/shared/styleGroups.js:162
 msgid "Separators"
 msgstr "分隔線"
 
@@ -7576,7 +7580,7 @@ msgstr "移至左側工作區"
 msgid "Move to Workspace on the Right"
 msgstr "移至右側工作區"
 
-#: src/taskbar/windowPreviewController.js:1711
+#: src/taskbar/windowPreviewController.js:1718
 msgid "Close Window"
 msgstr "關閉視窗"
 
@@ -7701,6 +7705,18 @@ msgid "Start menu heading"
 msgstr "開始選單標題"
 
 #: src/shared/elementStylePlaces.js:114
+msgid "Folder popup title"
+msgstr "資料夾彈出視窗標題"
+
+#: src/shared/elementStylePlaces.js:115
+msgid "Window preview title"
+msgstr "視窗預覽標題"
+
+#: src/shared/elementStylePlaces.js:116
+msgid "Alt-Tab window title"
+msgstr "Alt-Tab 視窗標題"
+
+#: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Spotlight 結果"
 
@@ -8061,9 +8077,6 @@ msgstr "Spotlight 結果"
 
 #~ msgid "Tray menu"
 #~ msgstr "系統匣選單"
-
-#~ msgid "Folder popup"
-#~ msgstr "資料夾彈出視窗"
 
 #~ msgid "Window previews"
 #~ msgstr "視窗預覽"

@@ -19,7 +19,8 @@ import {
 } from '../integration/blurMyShellRuntime.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {radiusCss, WINDOW_CARD_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {radiusCss, WINDOW_CARD_RADIUS_KEY, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {readPadding, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
@@ -34,13 +35,13 @@ import {
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {
     stateFadeCss,
+    syncTitleStyle,
     thumbnailEffects,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
 } from './windowThumbnailStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
-import {textShadowCss} from '../shared/styleEffects.js';
 
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
@@ -187,7 +188,8 @@ function calculateLayout(
     windows,
     availableWidth,
     availableHeight,
-    maxPreviewHeight
+    maxPreviewHeight,
+    headerHeight = CARD_HEADER_HEIGHT
 ) {
     if (windows.length === 0) {
         return {
@@ -221,7 +223,7 @@ function calculateLayout(
             Math.max(
                 MIN_PREVIEW_HEIGHT,
                 availableCardHeight -
-                    CARD_HEADER_HEIGHT -
+                    headerHeight -
                     CARD_PADDING
             )
         );
@@ -386,7 +388,12 @@ class GridAltTabCard extends St.Button {
         });
         syncStyleEffects(this, effects);
         syncContentShadows(this, {iconShadow: effects.iconShadow});
-        this._title.set_style((surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow) || null);
+        syncTitleStyle(settings, this._title, 'altTabTitle', {
+            radiusKey: WINDOW_TITLE_RADIUS_KEY,
+            paddingKey: WINDOW_TITLE_PADDING_KEY,
+            fallbackText: surface ? surfaceTextCss(surface) : '',
+            fallbackEffects: effects,
+        });
     }
 
     destroy() {
@@ -405,6 +412,9 @@ const GridAltTabList = GObject.registerClass({
     },
 }, class GridAltTabList extends St.ScrollView {
     constructor(windows, monitor, maxPreviewHeight, settings) {
+        // The padding of the titles makes the header of each card taller.
+        const titlePadding = readPadding(settings, WINDOW_TITLE_PADDING_KEY);
+        const headerHeight = CARD_HEADER_HEIGHT + (titlePadding ? titlePadding.top + titlePadding.bottom : 0);
         const availableWidth = Math.floor(
             monitor.width * POPUP_WIDTH_RATIO
         );
@@ -420,10 +430,11 @@ const GridAltTabList = GObject.registerClass({
             windows,
             availableWidth,
             availableHeight,
-            maxPreviewHeight
+            maxPreviewHeight,
+            headerHeight
         );
         const cardHeight =
-            previewHeight + CARD_HEADER_HEIGHT + CARD_PADDING;
+            previewHeight + headerHeight + CARD_PADDING;
         const visibleRows = Math.min(
             rows.length,
             Math.max(
@@ -557,7 +568,9 @@ const GridAltTabList = GObject.registerClass({
             for (const card of this.cards)
                 this._syncCardStyle(card);
         };
-        connectElementStyles(settings, Object.values(ALT_TAB_ITEM_PLACES), syncCardStyles, this);
+        // The titles share the corners and padding of the preview titles.
+        connectElementStyles(settings, [...Object.values(ALT_TAB_ITEM_PLACES), 'altTabTitle', 'previewTitle'],
+            syncCardStyles, this);
         // The cards share their corners with the window preview items.
         settings.connectObject(`changed::${WINDOW_CARD_RADIUS_KEY}`, syncCardStyles, this);
         const styleKeys = withThemedSiblings([

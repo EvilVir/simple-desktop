@@ -333,6 +333,13 @@ main.reset('style-assignments');
 if (JSON.stringify(searchLook) !== JSON.stringify([false, true, 6]))
     throw new Error(`The search box and headings gave ${searchLook}`);
 
+// Titles of popups and windows are parts of their own, text only.
+for (const id of ['appPopups-titles-normal', 'windowPopups-titles-normal']) {
+    const fields = groupStyleFields(id);
+    if (!fields.has('text') || !fields.has('radius') || !fields.has('textShadow') || fields.has('iconShadow'))
+        throw new Error(`${id} draws ${[...fields]}`);
+}
+
 // Midnight Glass leaves the open Start button and the tray items to the look
 // they had in the original extension.
 const midnightPlaces = Object.keys(setAssignments('builtin:midnight', normalizeSet(BUILTIN_SETS.midnight)));

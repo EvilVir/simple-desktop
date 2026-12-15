@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:37+0100\n"
+"POT-Creation-Date: 2026-12-15 16:56+0100\n"
 "PO-Revision-Date: 2026-07-20 09:00+0300\n"
 "Last-Translator: NaumovSN\n"
 "Language-Team: Russian\n"
@@ -2019,7 +2019,7 @@ msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr ""
 "Показывать кликабельные эскизы окон перед папками, накопителями и корзиной"
 
-#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:112
+#: src/prefs/locationsGroup.js:105 src/shared/styleGroups.js:113
 msgid "Items"
 msgstr "Элементы"
 
@@ -2211,7 +2211,7 @@ msgid "Right Items"
 msgstr "Элементы справа"
 
 #: src/prefs/panelItemsPage.js:69 src/shared/styleGroups.js:81
-#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:135
+#: src/shared/styleGroups.js:102 src/shared/styleGroups.js:136
 msgid "Buttons"
 msgstr "Кнопки"
 
@@ -5727,9 +5727,9 @@ msgstr "Открыть"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1573
-#: src/windowSwitching/gridAltTabPopup.js:278
-#: src/windowSwitching/gridAltTabPopup.js:364
+#: src/taskbar/windowPreviewController.js:1575
+#: src/windowSwitching/gridAltTabPopup.js:280
+#: src/windowSwitching/gridAltTabPopup.js:366
 msgid "Untitled Window"
 msgstr "Безымянное окно"
 
@@ -5743,7 +5743,7 @@ msgstr "запущено"
 msgid "Start"
 msgstr "Пуск"
 
-#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:129
+#: src/startMenu/startButtonController.js:963 src/shared/styleGroups.js:130
 msgid "Applications"
 msgstr "Приложения"
 
@@ -7495,8 +7495,8 @@ msgstr "Меню значков в трее"
 msgid "Window Preview Box"
 msgstr "Окно предпросмотра"
 
-#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:154
-#: src/shared/styleGroups.js:155
+#: src/shared/stylePlaces.js:292 src/shared/styleGroups.js:156
+#: src/shared/styleGroups.js:157
 msgid "Tooltips"
 msgstr "Подсказки"
 
@@ -7668,44 +7668,48 @@ msgstr "Кнопка «Показать рабочий стол»"
 msgid "Folder, overflow and tray popups"
 msgstr "Всплывающие окна папок, переполнения и области уведомлений"
 
-#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:128
-#: src/shared/styleGroups.js:145 src/shared/styleGroups.js:158
+#: src/shared/styleGroups.js:111 src/shared/styleGroups.js:129
+#: src/shared/styleGroups.js:146 src/shared/styleGroups.js:160
 msgid "Popups"
 msgstr "Всплывающие окна"
 
-#: src/shared/styleGroups.js:123
+#: src/shared/styleGroups.js:112 src/shared/styleGroups.js:147
+msgid "Titles"
+msgstr "Заголовки"
+
+#: src/shared/styleGroups.js:124
 msgid "Tray items"
 msgstr "Элементы трея"
 
-#: src/shared/styleGroups.js:127
+#: src/shared/styleGroups.js:128
 msgid "Start menu and Spotlight popups"
 msgstr "Всплывающие окна меню «Пуск» и Spotlight"
 
-#: src/shared/styleGroups.js:137
+#: src/shared/styleGroups.js:138
 msgid "Search box"
 msgstr "Поле поиска"
 
-#: src/shared/styleGroups.js:142
+#: src/shared/styleGroups.js:143
 msgid "Headings"
 msgstr "Заголовки"
 
-#: src/shared/styleGroups.js:144
+#: src/shared/styleGroups.js:145
 msgid "Window popups"
 msgstr "Всплывающие окна окон"
 
-#: src/shared/styleGroups.js:146
+#: src/shared/styleGroups.js:148
 msgid "Window cards"
 msgstr "Карточки окон"
 
-#: src/shared/styleGroups.js:153
+#: src/shared/styleGroups.js:155
 msgid "Volume popover"
 msgstr "Всплывающее окно громкости"
 
-#: src/shared/styleGroups.js:157
+#: src/shared/styleGroups.js:159
 msgid "Menu popups"
 msgstr "Всплывающие меню"
 
-#: src/shared/styleGroups.js:160
+#: src/shared/styleGroups.js:162
 msgid "Separators"
 msgstr "Разделители"
 
@@ -7796,7 +7800,7 @@ msgstr "Переместить на рабочий стол слева"
 msgid "Move to Workspace on the Right"
 msgstr "Переместить на рабочий стол справа"
 
-#: src/taskbar/windowPreviewController.js:1711
+#: src/taskbar/windowPreviewController.js:1718
 msgid "Close Window"
 msgstr "Закрыть окно"
 
@@ -7921,6 +7925,18 @@ msgid "Start menu heading"
 msgstr "Заголовок меню «Пуск»"
 
 #: src/shared/elementStylePlaces.js:114
+msgid "Folder popup title"
+msgstr "Заголовок всплывающего окна папки"
+
+#: src/shared/elementStylePlaces.js:115
+msgid "Window preview title"
+msgstr "Заголовок предпросмотра окна"
+
+#: src/shared/elementStylePlaces.js:116
+msgid "Alt-Tab window title"
+msgstr "Заголовок окна в Alt-Tab"
+
+#: src/shared/elementStylePlaces.js:117
 msgid "Spotlight result"
 msgstr "Результат Spotlight"
 
@@ -8301,9 +8317,6 @@ msgstr "Результат Spotlight"
 
 #~ msgid "Tray menu"
 #~ msgstr "Меню трея"
-
-#~ msgid "Folder popup"
-#~ msgstr "Всплывающее окно папки"
 
 #~ msgid "Window previews"
 #~ msgstr "Предпросмотры окон"

@@ -23,8 +23,8 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {radiusCss, WINDOW_CARD_RADIUS_KEY} from '../shared/cornerRadius.js';
-import {readPadding, stylePaddingCss, WINDOW_CARD_PADDING_KEY} from '../shared/stylePadding.js';
+import {radiusCss, WINDOW_CARD_RADIUS_KEY, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {readPadding, stylePaddingCss, WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
@@ -72,13 +72,13 @@ import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
     stateFadeCss,
+    syncTitleStyle,
     thumbnailEffects,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
 } from '../windowSwitching/windowThumbnailStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
-import {textShadowCss} from '../shared/styleEffects.js';
 
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
@@ -289,7 +289,7 @@ export class WindowPreviewController {
         };
         for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS)
             settings.connectObject(`changed::${key}`, syncHighlights, this);
-        connectElementStyles(settings, Object.values(PREVIEW_ITEM_PLACES), syncHighlights, this);
+        connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), 'previewTitle'], syncHighlights, this);
         this._syncMediaWatcher();
     }
 
@@ -1443,16 +1443,18 @@ export class WindowPreviewController {
         releaseMprisPlayerWatcher(this);
     }
 
-    // The padding of the window cards adds to their height, so the scroll
-    // view of the box grows by it before it scrolls.
+    // The padding of the window cards and of their titles adds to their
+    // height, so the scroll view of the box grows by it before it scrolls.
     _syncScrollHeight(menuActor) {
         const scrollView = menuActor._taskbarPreviewScroll;
         if (!scrollView)
             return;
-        const padding = readPadding(this._settings, WINDOW_CARD_PADDING_KEY);
+        const room = [WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY].reduce((sum, key) => {
+            const padding = readPadding(this._settings, key);
+            return sum + (padding ? padding.top + padding.bottom : 0);
+        }, 0);
         const base = menuActor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
-        scrollView.set_style(scrollView._taskbarBaseStyle +
-            (padding ? `max-height: ${base + padding.top + padding.bottom}px;` : ''));
+        scrollView.set_style(scrollView._taskbarBaseStyle + (room ? `max-height: ${base + room}px;` : ''));
     }
 
     _populatePreviews(item, windows, menuActor, previewBox, mediaRow) {
@@ -1669,7 +1671,12 @@ export class WindowPreviewController {
             });
             syncStyleEffects(preview, effects);
             syncContentShadows(preview, {iconShadow: effects.iconShadow});
-            label.set_style((surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow) || null);
+            syncTitleStyle(this._settings, label, 'previewTitle', {
+                radiusKey: WINDOW_TITLE_RADIUS_KEY,
+                paddingKey: WINDOW_TITLE_PADDING_KEY,
+                fallbackText: surface ? surfaceTextCss(surface) : '',
+                fallbackEffects: effects,
+            });
         };
         previewButton.connect('key-focus-in', () => {
             focused = true;

@@ -17,6 +17,8 @@ export const START_MENU_APP_PADDING_KEY = 'start-menu-app-style-padding';
 export const START_MENU_BUTTON_PADDING_KEY = 'start-menu-button-style-padding';
 export const START_MENU_SEARCH_PADDING_KEY = 'start-menu-search-style-padding';
 export const START_MENU_HEADING_PADDING_KEY = 'start-menu-heading-style-padding';
+export const FOLDER_TITLE_PADDING_KEY = 'folder-popup-title-style-padding';
+export const WINDOW_TITLE_PADDING_KEY = 'window-title-style-padding';
 export const WINDOW_CARD_PADDING_KEY = 'window-card-style-padding';
 export const TRAY_ITEM_PADDING_KEY = 'tray-item-style-padding';
 // The popups without a style of their own take this padding, as they take
@@ -36,6 +38,8 @@ export const PADDING_KEYS = Object.freeze({
     startMenuNavRest: START_MENU_BUTTON_PADDING_KEY,
     startMenuSearchRest: START_MENU_SEARCH_PADDING_KEY,
     startMenuHeading: START_MENU_HEADING_PADDING_KEY,
+    folderPopupTitle: FOLDER_TITLE_PADDING_KEY,
+    previewTitle: WINDOW_TITLE_PADDING_KEY,
     previewItemRest: WINDOW_CARD_PADDING_KEY,
     trayItemRest: TRAY_ITEM_PADDING_KEY,
     popups: POPUP_PADDING_KEY,

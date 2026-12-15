@@ -111,15 +111,22 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ['startMenuSearchHover', N_('Start menu search box, hovered')],
     ['startMenuSearchFocused', N_('Start menu search box, focused')],
     ['startMenuHeading', N_('Start menu heading')],
+    ['folderPopupTitle', N_('Folder popup title')],
+    ['previewTitle', N_('Window preview title')],
+    ['altTabTitle', N_('Alt-Tab window title')],
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
 
 // The fields a place has no renderer for: the attention mark draws over the
-// icon, and the icons of the Spotlight belong to its results.
+// icon, the icons of the Spotlight belong to its results, and titles are
+// text only.
 const UNDRAWN_FIELDS = Object.freeze({
     attention: ['iconShadow', 'textShadow'],
     folderItemAttention: ['iconShadow', 'textShadow'],
     spotlightPopup: ['iconShadow'],
+    folderPopupTitle: ['iconShadow'],
+    previewTitle: ['iconShadow'],
+    altTabTitle: ['iconShadow'],
 });
 
 // Whether a place has a renderer for an element field.

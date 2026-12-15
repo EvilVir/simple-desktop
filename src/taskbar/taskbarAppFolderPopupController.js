@@ -34,6 +34,10 @@ import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {defaultPopupStyle, popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {FOLDER_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {connectElementStyles} from '../shared/elementStyle.js';
+import {FOLDER_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
+import {syncTitleStyle} from '../windowSwitching/windowThumbnailStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
@@ -66,6 +70,7 @@ const STYLE_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
     ...GLOBAL_POPUP_STYLE_KEYS,
 ]));
+const FOLDER_TITLE_PLACE = 'folderPopupTitle';
 const POPUP_MARGIN = 8;
 const GRID_MAX_COLUMNS = 4;
 const GRID_CELL_MIN_WIDTH = 84;
@@ -345,6 +350,7 @@ export class TaskbarAppFolderPopupController {
                 this
             );
         }
+        connectElementStyles(this._settings, [FOLDER_TITLE_PLACE], () => this._syncStyle(surface), this);
     }
 
     _disconnectOpenSignals(surface) {
@@ -654,6 +660,7 @@ export class TaskbarAppFolderPopupController {
             });
             header.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             surface.content.add_child(header);
+            surface.header = header;
         }
         const list = new St.BoxLayout({
             style_class: 'simple-taskbar-app-folder-popup-list',
@@ -884,6 +891,10 @@ export class TaskbarAppFolderPopupController {
             resolved = defaultPopupStyle(this._settings, scope, light, {actor: surface.content});
         this._syncTheme(surface, light, (resolved.style ?? '') + resolved.shape);
         this._syncBlur(surface, resolved.blur);
+        if (surface.header) {
+            syncTitleStyle(this._settings, surface.header, FOLDER_TITLE_PLACE,
+                {radiusKey: FOLDER_TITLE_RADIUS_KEY, paddingKey: FOLDER_TITLE_PADDING_KEY});
+        }
     }
 
     _syncTheme(surface, light, css) {

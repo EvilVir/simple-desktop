@@ -4,9 +4,13 @@
 import Clutter from 'gi://Clutter';
 
 import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
+import {radiusCss} from '../shared/cornerRadius.js';
 import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {textShadowCss} from '../shared/styleEffects.js';
+import {stylePaddingCss} from '../shared/stylePadding.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
-import {cssRgba, needsGradientPaint} from '../shared/surfaceStyle.js';
+import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
 
 // While any state of an item has a style, every change between its states
 // fades, also into and out of the states that keep the theme look.
@@ -60,4 +64,20 @@ export function watchThumbnailPress(button, onChanged, owner) {
         onChanged(button.pressed &&
             Clutter.get_current_event()?.type() === Clutter.EventType.BUTTON_PRESS);
     }, owner);
+}
+
+// Styles a title label from the style of its own place. Without one it
+// keeps the text the card or popup around it gives, and its text shadow.
+export function syncTitleStyle(settings, label, placeId,
+    {radiusKey, paddingKey, fallbackText = '', fallbackEffects = NO_EFFECTS}) {
+    const surface = elementSurface(settings, placeId);
+    const effects = elementEffects(settings, placeId);
+    syncStyleEffects(label, effects);
+    const look = surface
+        ? thumbnailSurfaceCss(label, surface) + surfaceTextCss(surface)
+        : thumbnailSurfaceCss(label, null) + fallbackText;
+    const style = look + radiusCss(settings, radiusKey) + stylePaddingCss(settings, paddingKey) +
+        textShadowCss(effects.textShadow ?? fallbackEffects.textShadow);
+    if ((label.get_style() || null) !== (style || null))
+        label.set_style(style || null);
 }
