@@ -27,7 +27,6 @@ import {
     librarySet,
     libraryStyle,
     listSets,
-    newId,
     newSet,
     newStyle,
     normalizeStyle,
@@ -36,14 +35,22 @@ import {
     readAssignments,
     restoreSet,
     serializeLibrary,
+    setAssignments,
     setElementStyle,
     splitStyleRef,
-    styleRef,
+    writeAssignments,
 } from '../shared/styles.js';
 import {createSliderRow} from './sliderRow.js';
-import {ELEMENT_TREE, VISIBILITY_KEYS, inheritedStateLabel, treePlaces} from './styleElementTree.js';
-import {defaultStyleLabel, readLibrary, setName, styleName} from './styleNames.js';
-import {createStyleSetPreview} from './styleSetPreview.js';
+import {
+    GROUP_STYLES,
+    STYLE_GROUPS,
+    STYLE_STATES,
+    groupStyleFields,
+    groupStyleId,
+    isEmptyStyle,
+    toGroupSet,
+} from '../shared/styleGroups.js';
+import {readLibrary, setName} from './styleNames.js';
 
 const N_ = text => text;
 
@@ -311,36 +318,15 @@ function delayedSave(save, delay) {
     return {queue, flush};
 }
 
-// The controls of one style, unfolded in its row of the set page.
-// `quietly` keeps the set page from rebuilding
-// under the controls while they save, and `expander` makes the unfolding
-// sections, which stay open across rebuilds.
-function addStyleEditor(styleRow, {settings, connectSettings, setRef, styleId, expander, quietly, onRenamed}) {
-    const library = readLibrary(settings);
-    const set = librarySet(library, setRef);
-    const builtin = setRef.startsWith('builtin:');
-    const style = normalizeStyle(set.styles[styleId]);
-    const builtinOriginal = originalStyle(setRef, styleId);
-    // A style the user added goes back to how a new style starts.
-    const reverts = revertButtons(builtinOriginal ?? newStyle(style.name));
-    let savedName = style.name;
-    const save = () => {
-        quietly(() => {
-            const current = readLibrary(settings);
-            const target = librarySet(current, setRef);
-            if (!target?.styles[styleId])
-                return;
+// Whether a state draws any of these fields.
+const draws = (fields, ...names) => names.some(name => fields.has(name));
 
-            const next = JSON.parse(JSON.stringify(target));
-            next.styles[styleId] = style;
-            writeLibrary(settings, putSet(current, setRef, next));
-        });
-        if (style.name !== savedName) {
-            savedName = style.name;
-            onRenamed();
-        }
-    };
-    const {queue, flush} = delayedSave(save, 150);
+// The controls of the style of one state, as groups of a preferences page.
+// Only the fields the places of the state draw with are shown. Returns the
+// groups and a flush of the pending save.
+function addStyleSections(page, {connectSettings, style, original, fields, onChanged}) {
+    const reverts = revertButtons(original);
+    const {queue, flush} = delayedSave(onChanged, 150);
     const queueSave = () => {
         queue();
         reverts.sync();
@@ -350,29 +336,81 @@ function addStyleEditor(styleRow, {settings, connectSettings, setRef, styleId, e
         change(part(style));
         queueSave();
     };
+    const groups = [];
+    const addGroup = title => {
+        const group = new Adw.PreferencesGroup({title});
+        page.add(group);
+        groups.push(group);
+        return group;
+    };
 
-    const nameRow = new Adw.EntryRow({title: _('Style Name'), text: styleName(style, builtin)});
-    nameRow.connect('changed', () => {
-        style.name = nameRow.text.trim();
-        styleRow.title = styleName(style, builtin);
-        queueSave();
-    });
-    if (builtinOriginal) {
-        revert(nameRow, original => style.name !== original.name && style.name !== _(original.name),
-            original => {
-                nameRow.text = styleName(original, builtin);
-                style.name = original.name;
+    if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity', 'blurEnabled')) {
+        const background = addGroup(_('Background'));
+        if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource')) {
+            const color = colorSourceRows(background, _('Background Color'), COLOR_SOURCES,
+                style.background, _('Background Color'), edit(target => target.background));
+            revert(color.row, before => colorSourceChanged(style.background, before.background),
+                before => color.restore(before.background));
+        }
+        if (draws(fields, 'transparency', 'opacity', 'bgAlpha')) {
+            background.add(revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
+                style.background.transparency = value;
                 queueSave();
-            });
+            }, connectSettings), () => style.background.transparency, before => before.background.transparency));
+        }
+        if (draws(fields, 'hasGradient'))
+            background.add(gradientRow(style, {connectSettings, queueSave, revert, edit}));
+        if (draws(fields, 'blurEnabled'))
+            background.add(blurRow(style, {connectSettings, queueSave, revert, mode: draws(fields, 'blurMode')}));
     }
-    styleRow.add_row(nameRow);
 
-    const background = expander('background', {title: _('Background')});
-    const backgroundColor = colorSourceRows(rowsOf(background), _('Background Color'), COLOR_SOURCES,
-        style.background, _('Background Color'), edit(target => target.background));
-    revert(backgroundColor.row, original => colorSourceChanged(style.background, original.background),
-        original => backgroundColor.restore(original.background));
-    const gradient = expander('gradient', {
+    if (draws(fields, 'border', 'hasBorder', 'borderWidth')) {
+        const border = addGroup(_('Border'));
+        const color = colorSourceRows(border, _('Border Color'), COLOR_SOURCES, style.border,
+            _('Border Color'), edit(target => target.border));
+        revert(color.row, before => colorSourceChanged(style.border, before.border),
+            before => color.restore(before.border));
+        if (draws(fields, 'borderWidth')) {
+            border.add(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
+                style.border.width = value;
+                queueSave();
+            }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}),
+            () => style.border.width, before => before.border.width));
+        }
+        if (draws(fields, 'borderTransparency')) {
+            border.add(revertSlider(revert, sliderRow(_('Border Transparency'), style.border.transparency, value => {
+                style.border.transparency = value;
+                queueSave();
+            }, connectSettings), () => style.border.transparency, before => before.border.transparency));
+        }
+    }
+
+    if (draws(fields, 'text', 'hasText', 'font')) {
+        const text = addGroup(_('Text'));
+        if (draws(fields, 'text', 'hasText')) {
+            const color = colorSourceRows(text, _('Text Color'), COLOR_SOURCES, style.text, _('Text Color'),
+                edit(target => target.text));
+            revert(color.row, before => colorSourceChanged(style.text, before.text),
+                before => color.restore(before.text));
+            text.add(revertSlider(revert, sliderRow(_('Text Transparency'), style.text.transparency, value => {
+                style.text.transparency = value;
+                queueSave();
+            }, connectSettings), () => style.text.transparency, before => before.text.transparency));
+        }
+        if (draws(fields, 'font')) {
+            const font = new Adw.ExpanderRow({
+                title: _('Font'),
+                subtitle: _('Parts left at Theme keep the font of the theme'),
+            });
+            addFontRows(font, style, queueSave, revert);
+            text.add(font);
+        }
+    }
+    return {groups, flush};
+}
+
+function gradientRow(style, {connectSettings, queueSave, revert, edit}) {
+    const gradient = new Adw.ExpanderRow({
         title: _('Gradient'),
         show_enable_switch: true,
         enable_expansion: style.background.gradient.enabled,
@@ -381,34 +419,32 @@ function addStyleEditor(styleRow, {settings, connectSettings, setRef, styleId, e
         style.background.gradient.enabled = gradient.enable_expansion;
         queueSave();
     });
-    revert(gradient, original => style.background.gradient.enabled !== original.background.gradient.enabled,
-        original => {
-            gradient.enable_expansion = original.background.gradient.enabled;
+    revert(gradient, before => style.background.gradient.enabled !== before.background.gradient.enabled,
+        before => {
+            gradient.enable_expansion = before.background.gradient.enabled;
         });
-    const gradientColor = colorSourceRows(rowsOf(gradient), _('Second Color'), COLOR_SOURCES.slice(1),
+    const color = colorSourceRows(rowsOf(gradient), _('Second Color'), COLOR_SOURCES.slice(1),
         style.background.gradient, _('Second Color'), edit(target => target.background.gradient));
-    revert(gradientColor.row,
-        original => colorSourceChanged(style.background.gradient, original.background.gradient),
-        original => gradientColor.restore(original.background.gradient));
+    revert(color.row, before => colorSourceChanged(style.background.gradient, before.background.gradient),
+        before => color.restore(before.background.gradient));
     // A CSS angle: 180° runs from the top down, 90° from the left.
     gradient.add_row(revertSlider(revert, sliderRow(_('Angle'), style.background.gradient.angle, value => {
         style.background.gradient.angle = value;
         queueSave();
     }, connectSettings, {lower: 0, upper: 359, unit: '°'}),
-    () => style.background.gradient.angle, original => original.background.gradient.angle));
+    () => style.background.gradient.angle, before => before.background.gradient.angle));
     const midpoint = sliderRow(_('Mid point'), style.background.gradient.midpoint, value => {
         style.background.gradient.midpoint = value;
         queueSave();
     }, connectSettings, {lower: 1, upper: 99});
     midpoint.subtitle = _('Where the two colors meet');
     gradient.add_row(revertSlider(revert, midpoint,
-        () => style.background.gradient.midpoint, original => original.background.gradient.midpoint));
-    background.add_row(gradient);
-    background.add_row(revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
-        style.background.transparency = value;
-        queueSave();
-    }, connectSettings), () => style.background.transparency, original => original.background.transparency));
-    const blur = expander('blur', {
+        () => style.background.gradient.midpoint, before => before.background.gradient.midpoint));
+    return gradient;
+}
+
+function blurRow(style, {connectSettings, queueSave, revert, mode}) {
+    const blur = new Adw.ExpanderRow({
         title: _('Blur'),
         subtitle: _('Blurs what is behind a transparent background'),
         show_enable_switch: true,
@@ -418,58 +454,25 @@ function addStyleEditor(styleRow, {settings, connectSettings, setRef, styleId, e
         style.blur.enabled = blur.enable_expansion;
         queueSave();
     });
-    revert(blur, original => style.blur.enabled !== original.blur.enabled, original => {
-        blur.enable_expansion = original.blur.enabled;
+    revert(blur, before => style.blur.enabled !== before.blur.enabled, before => {
+        blur.enable_expansion = before.blur.enabled;
     });
     blur.add_row(revertSlider(revert, sliderRow(_('Blur Radius'), style.blur.radius, value => {
         style.blur.radius = value;
         queueSave();
-    }, connectSettings, {lower: 1, upper: 100, unit: 'px'}), () => style.blur.radius, original => original.blur.radius));
+    }, connectSettings, {lower: 1, upper: 100, unit: 'px'}), () => style.blur.radius, before => before.blur.radius));
+    if (!mode)
+        return blur;
+
     const blurModes = [['static', N_('Static')], ['dynamic', N_('Dynamic')]];
-    const blurMode = comboRow(_('Blur Mode'), blurModes, style.blur.mode, mode => {
-        style.blur.mode = mode;
+    const modeRow = comboRow(_('Blur Mode'), blurModes, style.blur.mode, value => {
+        style.blur.mode = value;
         queueSave();
-    }, _('Static blurs the wallpaper; dynamic blurs everything behind, for every transparent surface of this style'));
-    revert(blurMode, original => style.blur.mode !== original.blur.mode,
-        original => selectChoice(blurMode, blurModes, original.blur.mode));
-    blur.add_row(blurMode);
-    background.add_row(blur);
-    styleRow.add_row(background);
-
-    const border = expander('border', {title: _('Border')});
-    const borderColor = colorSourceRows(rowsOf(border), _('Border Color'), COLOR_SOURCES, style.border,
-        _('Border Color'), edit(target => target.border));
-    revert(borderColor.row, original => colorSourceChanged(style.border, original.border),
-        original => borderColor.restore(original.border));
-    border.add_row(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
-        style.border.width = value;
-        queueSave();
-    }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}),
-    () => style.border.width, original => original.border.width));
-    border.add_row(revertSlider(revert, sliderRow(_('Border Transparency'), style.border.transparency, value => {
-        style.border.transparency = value;
-        queueSave();
-    }, connectSettings), () => style.border.transparency, original => original.border.transparency));
-    styleRow.add_row(border);
-
-    const text = expander('text', {title: _('Text')});
-    const textColor = colorSourceRows(rowsOf(text), _('Text Color'), COLOR_SOURCES, style.text, _('Text Color'),
-        edit(target => target.text));
-    revert(textColor.row, original => colorSourceChanged(style.text, original.text),
-        original => textColor.restore(original.text));
-    text.add_row(revertSlider(revert, sliderRow(_('Text Transparency'), style.text.transparency, value => {
-        style.text.transparency = value;
-        queueSave();
-    }, connectSettings), () => style.text.transparency, original => original.text.transparency));
-    styleRow.add_row(text);
-
-    const font = expander('font', {
-        title: _('Font'),
-        subtitle: _('Parts left at Theme keep the font of the theme'),
-    });
-    addFontRows(font, style, queueSave, revert);
-    styleRow.add_row(font);
-    return {flush};
+    }, _('Static blurs the wallpaper; dynamic blurs everything behind'));
+    revert(modeRow, before => style.blur.mode !== before.blur.mode,
+        before => selectChoice(modeRow, blurModes, before.blur.mode));
+    blur.add_row(modeRow);
+    return blur;
 }
 
 function addFontRows(group, style, queueSave, revert) {
@@ -534,8 +537,131 @@ function addFontRows(group, style, queueSave, revert) {
     group.add_row(italic);
 }
 
-// The page of one set: its actions, its styles and the style each element
-// gets when the set is applied.
+// Writes a set of the library and keeps the elements on it while they use
+// it, so the desktop shows each change at once.
+function writeSet(settings, setRef, change) {
+    const library = readLibrary(settings);
+    const current = librarySet(library, setRef);
+    if (!current)
+        return;
+
+    const inUse = isSetInUse(setRef, current, readAssignments(settings, library));
+    const set = JSON.parse(JSON.stringify(current));
+    change(set);
+    const next = putSet(library, setRef, set);
+    writeLibrary(settings, next);
+    if (inUse)
+        writeAssignments(settings, setAssignments(setRef, librarySet(next, setRef)));
+}
+
+// The states of a part in the order the switcher shows them.
+function partStates(part) {
+    return Object.keys(STYLE_STATES).filter(state => state in part.states);
+}
+
+// A row of linked toggles; calls onSelected with the name of the active one.
+function toggleGroup(choices, active, onSelected) {
+    const group = new Adw.ToggleGroup({halign: Gtk.Align.CENTER});
+    for (const [name, label] of choices)
+        group.add(new Adw.Toggle({name, label}));
+    group.active_name = active;
+    group.connect('notify::active-name', () => {
+        if (group.active_name)
+            onSelected(group.active_name);
+    });
+    return group;
+}
+
+// The page of one style group: a switcher of its parts, one of the states
+// of the part, and the style of that state.
+class GroupPage {
+    constructor({settings, connectSettings, setRef, group}) {
+        this._settings = settings;
+        this._connectSettings = connectSettings;
+        this._setRef = setRef;
+        this._group = group;
+        this._part = group.parts[0];
+        this._state = partStates(this._part)[0];
+        this._page = new Adw.PreferencesPage();
+        this.navigation = navigationPage(_(group.title), this._page);
+        this._switchers = new Adw.PreferencesGroup();
+        this._page.add(this._switchers);
+        this._box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 12});
+        this._switchers.add(this._box);
+        if (group.parts.length > 1) {
+            this._box.append(toggleGroup(group.parts.map(part => [part.id, _(part.title)]), this._part.id,
+                id => {
+                    this._part = group.parts.find(part => part.id === id);
+                    this._state = partStates(this._part)[0];
+                    this._showStates();
+                    this._showStyle();
+                }));
+        }
+        this._stateSwitcher = null;
+        this._editor = null;
+        this._showStates();
+        this._showStyle();
+        this.navigation.connect('hidden', () => this._editor?.flush());
+        this.navigation.connect('destroy', () => this._editor?.flush());
+    }
+
+    _showStates() {
+        if (this._stateSwitcher)
+            this._box.remove(this._stateSwitcher);
+        const states = partStates(this._part);
+        this._stateSwitcher = toggleGroup(states.map(state => [state, _(STYLE_STATES[state])]), this._state,
+            state => {
+                this._state = state;
+                this._showStyle();
+            });
+        this._stateSwitcher.visible = states.length > 1;
+        this._box.append(this._stateSwitcher);
+        this._switchers.visible = this._group.parts.length > 1 || states.length > 1;
+    }
+
+    _showStyle({flush = true} = {}) {
+        if (flush)
+            this._editor?.flush();
+        for (const group of this._editor?.groups ?? [])
+            this._page.remove(group);
+        const id = groupStyleId(this._group.id, this._part.id, this._state);
+        const stored = librarySet(readLibrary(this._settings), this._setRef)?.styles[id];
+        const style = normalizeStyle(stored ?? newStyle(''));
+        const original = originalStyle(this._setRef, id) ?? newStyle('');
+        this._editor = addStyleSections(this._page, {
+            connectSettings: this._connectSettings,
+            style,
+            original,
+            fields: groupStyleFields(id),
+            onChanged: () => writeSet(this._settings, this._setRef, set => {
+                if (isEmptyStyle(style))
+                    delete set.styles[id];
+                else
+                    set.styles[id] = style;
+            }),
+        });
+        const reset = new Adw.PreferencesGroup();
+        const button = new Adw.ButtonRow({
+            title: _('Reset to Defaults'),
+            start_icon_name: 'edit-undo-symbolic',
+        });
+        button.connect('activated', () => {
+            this._editor.flush();
+            writeSet(this._settings, this._setRef, set => {
+                if (isEmptyStyle(original))
+                    delete set.styles[id];
+                else
+                    set.styles[id] = original;
+            });
+            this._showStyle({flush: false});
+        });
+        reset.add(button);
+        this._page.add(reset);
+        this._editor.groups.push(reset);
+    }
+}
+
+// The page of one set: its actions and its style groups.
 class SetPage {
     constructor({window, settings, connectSettings, setRef}) {
         this._window = window;
@@ -543,11 +669,8 @@ class SetPage {
         this._connectSettings = connectSettings;
         this._setRef = setRef;
         this._page = new Adw.PreferencesPage();
-        this._page.add(createStyleSetPreview(settings, setRef));
         this._groups = [];
         this._editors = [];
-        // The unfolding rows that are open, kept across rebuilds.
-        this._expanded = new Set();
         this.navigation = navigationPage('', this._page);
         this._rebuild();
         this._changedId = settings.connect(`changed::${STYLE_LIBRARY_KEY}`, () => {
@@ -559,7 +682,6 @@ class SetPage {
         this.navigation.connect('hidden', () => this._flushEdits());
         this.navigation.connect('destroy', () => {
             this._flushEdits();
-            this._destroyed = true;
             settings.disconnect(this._changedId);
             settings.disconnect(this._assignmentsId);
         });
@@ -573,12 +695,6 @@ class SetPage {
         return librarySet(readLibrary(this._settings), this._setRef);
     }
 
-    // Whether any element uses a style of this set.
-    _inUse() {
-        const assignments = readAssignments(this._settings, readLibrary(this._settings));
-        return Object.values(assignments).some(ref => splitStyleRef(ref)?.setRef === this._setRef);
-    }
-
     // Writes without rebuilding the page under the controls.
     _quietly(write) {
         this._editing = true;
@@ -590,32 +706,13 @@ class SetPage {
     }
 
     _writeSet(change) {
-        const library = readLibrary(this._settings);
-        const current = librarySet(library, this._setRef);
-        if (!current)
-            return;
-
-        const set = JSON.parse(JSON.stringify(current));
-        change(set);
-        writeLibrary(this._settings, putSet(library, this._setRef, set));
+        writeSet(this._settings, this._setRef, change);
     }
 
-    // Include pending names and slider values in the next action.
+    // Include a pending name in the next action.
     _flushEdits() {
         for (const editor of this._editors)
             editor.flush();
-    }
-
-    // An unfolding row that stays open across rebuilds.
-    _expander(key, props) {
-        const row = new Adw.ExpanderRow({...props, expanded: this._expanded.has(key)});
-        row.connect('notify::expanded', () => {
-            if (row.expanded)
-                this._expanded.add(key);
-            else
-                this._expanded.delete(key);
-        });
-        return row;
     }
 
     _rebuild() {
@@ -629,39 +726,18 @@ class SetPage {
         for (const group of this._groups)
             this._page.remove(group);
         this._groups = [];
-        this._elementsGroupWidget = null;
         this.navigation.title = setName(set, this._builtin);
         if (!this._builtin)
             this._addGroup(this._nameGroup(set));
         this._addGroup(this._applyGroup());
         this._addGroup(this._saveGroup());
         this._addGroup(this._manageGroup());
-        if (set.order.length || !this._builtin)
-            this._addGroup(this._stylesGroup(set));
-        if (set.order.length) {
-            this._elementsGroupWidget = this._elementsGroup(set);
-            this._addGroup(this._elementsGroupWidget);
-        }
+        this._addGroup(this._styleGroupsGroup(set));
     }
 
     _addGroup(group) {
         this._page.add(group);
         this._groups.push(group);
-    }
-
-    // The style names in the Elements dropdowns follow a renamed style.
-    _refreshElements() {
-        if (this._destroyed || !this._elementsGroupWidget)
-            return;
-
-        const set = this._set();
-        if (!set)
-            return;
-
-        this._page.remove(this._elementsGroupWidget);
-        this._groups = this._groups.filter(group => group !== this._elementsGroupWidget);
-        this._elementsGroupWidget = this._elementsGroup(set);
-        this._addGroup(this._elementsGroupWidget);
     }
 
     _syncInUse() {
@@ -679,8 +755,8 @@ class SetPage {
         else if (!inUse && shown)
             this._applyRow.remove(this._inUseIcon);
         this._applyRow.subtitle = inUse
-            ? _('The elements use the styles of this set')
-            : _('Gives every element its style of this set and every setting the value of this set');
+            ? _('In use: changes below show on the desktop at once')
+            : _('Gives the desktop the styles and settings of this set. Apply it to see changes below on the desktop.');
     }
 
     _nameGroup(set) {
@@ -716,7 +792,7 @@ class SetPage {
         const group = new Adw.PreferencesGroup();
         const save = new Adw.ActionRow({
             title: _('Save Current Look'),
-            subtitle: _('Stores every setting and the style of every element in this set'),
+            subtitle: _('Stores every setting and the styles the desktop uses now in this set'),
         });
         save.add_suffix(textButton(_('Save'), () => this._saveCurrentLook()));
         group.add(save);
@@ -767,42 +843,29 @@ class SetPage {
         });
     }
 
-    // Copies the styles the elements use into this set, as they are now,
-    // with every setting.
+    // Stores the styles the desktop uses now, with every setting, in this
+    // set: each state takes the style its first place uses.
     _saveCurrentLook() {
         this._flushEdits();
         confirm(this._window, {
             heading: _('Save the Current Look?'),
-            body: _('The settings and element styles stored in this set are replaced by the current ones.'),
+            body: _('The settings and styles stored in this set are replaced by the ones the desktop uses now.'),
             response: _('Save'),
             destructive: false,
         }, () => {
             const library = readLibrary(this._settings);
             const assignments = readAssignments(this._settings, library);
+            const styles = {};
+            for (const ref of Object.values(assignments))
+                styles[ref] = libraryStyle(library, ref);
+            const current = toGroupSet({styles, elements: assignments});
             this._quietly(() => this._writeSet(set => {
-                const copies = new Map();
-                set.elements = {};
-                for (const [elementId, ref] of Object.entries(assignments)) {
-                    const parts = splitStyleRef(ref);
-                    let id = parts.setRef === this._setRef ? parts.styleId : copies.get(ref);
-                    if (!id) {
-                        id = newId() + copies.size;
-                        copies.set(ref, id);
-                        set.styles[id] = normalizeStyle(libraryStyle(library, ref));
-                        set.order.push(id);
-                    }
-                    set.elements[elementId] = id;
-                }
+                set.styles = current.styles;
                 set.settings = captureSettings(this._settings);
             }));
             this._rebuild();
-            // The elements now use the styles of this set.
-            const set = this._set();
-            const next = {};
-            for (const [elementId, id] of Object.entries(set.elements))
-                next[elementId] = styleRef(this._setRef, id);
-            for (const [elementId, ref] of Object.entries(next))
-                setElementStyle(this._settings, elementId, ref);
+            // The desktop now uses the styles of this set.
+            writeAssignments(this._settings, setAssignments(this._setRef, this._set()));
             toast(this._window, _('Current look saved'));
         });
     }
@@ -835,173 +898,37 @@ class SetPage {
         });
     }
 
-    _stylesGroup(set) {
+    // A row for each style group, which opens its page.
+    _styleGroupsGroup(set) {
         const group = new Adw.PreferencesGroup({
-            title: _('Styles'),
-            description: _('Choose the style of each element on its own settings page, or below for this set'),
+            title: _('Style Groups'),
+            description: _('Each group styles one kind of thing on the desktop, in each of its states'),
         });
-        group.set_header_suffix(iconButton('list-add-symbolic', _('Add Style'), () => {
-            this._flushEdits();
-            const id = newId();
-            // The new style opens with its controls shown.
-            this._expanded.add(`style:${id}`);
-            this._writeSet(target => {
-                target.styles[id] = newStyle(_('New Style'));
-                target.order.push(id);
-            });
-        }));
         const list = separateList(group);
-        for (const id of set.order)
-            list.append(this._styleRow(set, id));
-        return group;
-    }
+        for (const styleGroup of STYLE_GROUPS) {
+            if (!styleGroup.parts.length)
+                continue;
 
-    _styleRow(set, id) {
-        const style = set.styles[id];
-        const row = this._expander(`style:${id}`, {title: styleName(style, this._builtin)});
-        // An unfolding row shows its suffixes in the reverse order of adding.
-        row.add_suffix(iconButton('user-trash-symbolic', _('Delete Style'), () => {
-            confirm(this._window, {
-                heading: _('Delete “%s”?').replace('%s', row.title),
-                body: _('Elements that use it get their default look.'),
-                response: _('Delete'),
-            }, () => {
-                const ref = styleRef(this._setRef, id);
-                const library = readLibrary(this._settings);
-                for (const [elementId, assigned] of Object.entries(readAssignments(this._settings, library))) {
-                    if (assigned === ref)
-                        setElementStyle(this._settings, elementId, null);
-                }
-                this._writeSet(target => {
-                    delete target.styles[id];
-                    target.order = target.order.filter(other => other !== id);
-                    for (const [elementId, styleId] of Object.entries(target.elements)) {
-                        if (styleId === id)
-                            delete target.elements[elementId];
-                    }
+            const styled = GROUP_STYLES.filter(entry => entry.group === styleGroup && entry.id in set.styles).length;
+            const row = new Adw.ActionRow({
+                title: _(styleGroup.title),
+                subtitle: styled ? ngettext('%d state styled', '%d states styled', styled).replace('%d', styled) : '',
+                activatable: true,
+            });
+            row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
+            row.connect('activated', () => {
+                this._flushEdits();
+                const page = new GroupPage({
+                    settings: this._settings,
+                    connectSettings: this._connectSettings,
+                    setRef: this._setRef,
+                    group: styleGroup,
                 });
+                pushPage(this._window, page.navigation);
             });
-        }));
-        row.add_suffix(iconButton('edit-copy-symbolic', _('Duplicate Style'), () => {
-            this._flushEdits();
-            this._writeSet(target => {
-                const copy = newId();
-                target.styles[copy] = {...normalizeStyle(target.styles[id]),
-                    name: _('%s Copy').replace('%s', styleName(target.styles[id], this._builtin))};
-                target.order.splice(target.order.indexOf(id) + 1, 0, copy);
-            });
-        }));
-        this._editors.push(addStyleEditor(row, {
-            settings: this._settings,
-            connectSettings: this._connectSettings,
-            setRef: this._setRef,
-            styleId: id,
-            expander: (key, props) => this._expander(`style:${id}:${key}`, props),
-            quietly: write => this._quietly(write),
-            onRenamed: () => this._refreshElements(),
-        }));
-        return row;
-    }
-
-    _elementsGroup(set) {
-        const group = new Adw.PreferencesGroup({
-            title: _('Elements'),
-            description: _('The style each element gets when this set is applied. Parts of the extension that are off are not listed.'),
-        });
-        const context = {
-            choices: [null, ...set.order],
-            names: set.order.map(id => styleName(set.styles[id], this._builtin)),
-            set,
-            visibility: [],
-        };
-        const list = separateList(group);
-        for (const section of ELEMENT_TREE)
-            list.append(this._elementNode(section, context, 'elements'));
-        const sync = () => {
-            for (const [widget, visible] of context.visibility)
-                widget.visible = visible(this._settings);
-        };
-        sync();
-        const ids = VISIBILITY_KEYS.map(key => this._settings.connect(`changed::${key}`, sync));
-        group.connect('destroy', () => ids.forEach(id => this._settings.disconnect(id)));
-        return group;
-    }
-
-    // A section or group folds open; a leaf or a row picks styles.
-    _elementNode(node, context, path) {
-        let widget;
-        if (node.children) {
-            const key = `${path}/${node.title}`;
-            widget = this._expander(key, {title: _(node.title)});
-            const used = treePlaces([node]).filter(id => context.set.elements[id]).length;
-            widget.subtitle = used ? ngettext('%d styled', '%d styled', used).replace('%d', used) : '';
-            for (const child of node.children)
-                widget.add_row(this._elementNode(child, context, key));
-        } else if (node.places) {
-            widget = new Adw.ActionRow({title: _(node.title)});
-            // One line per column, so long style names stay readable.
-            const lines = new Gtk.Box({
-                orientation: Gtk.Orientation.VERTICAL,
-                spacing: 6,
-                valign: Gtk.Align.CENTER,
-                margin_top: 6,
-                margin_bottom: 6,
-            });
-            // Shared by every row, so the columns line up down the tree.
-            context.labels ??= new Gtk.SizeGroup({mode: Gtk.SizeGroupMode.HORIZONTAL});
-            context.dropDowns ??= new Gtk.SizeGroup({mode: Gtk.SizeGroupMode.HORIZONTAL});
-            const {labels, dropDowns} = context;
-            node.places.forEach((placeId, index) => {
-                const label = new Gtk.Label({
-                    label: _(node.columns[index]),
-                    css_classes: ['dim-label'],
-                    xalign: 1,
-                });
-                labels.add_widget(label);
-                const line = new Gtk.Box({spacing: 12, halign: Gtk.Align.END});
-                line.append(label);
-                const dropDown = this._styleDropDown(placeId, _(node.columns[index]), context);
-                dropDowns.add_widget(dropDown);
-                line.append(dropDown);
-                lines.append(line);
-            });
-            widget.add_suffix(lines);
-        } else {
-            widget = new Adw.ActionRow({title: _(node.title)});
-            widget.add_suffix(this._styleDropDown(node.place, null, context));
+            list.append(row);
         }
-        if (node.visible)
-            context.visibility.push([widget, node.visible]);
-        return widget;
-    }
-
-    // The style of this set an element gets.
-    _styleDropDown(elementId, label, context) {
-        const {choices, set} = context;
-        const dropDown = new Gtk.DropDown({
-            model: Gtk.StringList.new([
-                inheritedStateLabel(elementId) ? _(inheritedStateLabel(elementId)) : defaultStyleLabel(elementId),
-                ...context.names,
-            ]),
-            valign: Gtk.Align.CENTER,
-            tooltip_text: label ?? '',
-        });
-        dropDown.selected = Math.max(choices.indexOf(set.elements[elementId] ?? null), 0);
-        dropDown.connect('notify::selected', () => {
-            const id = choices[dropDown.selected];
-            this._quietly(() => {
-                this._writeSet(target => {
-                    if (id)
-                        target.elements[elementId] = id;
-                    else
-                        delete target.elements[elementId];
-                });
-                // The set the elements use now shows the change at once.
-                if (this._inUse())
-                    setElementStyle(this._settings, elementId, id ? styleRef(this._setRef, id) : null);
-            });
-        });
-        return dropDown;
+        return group;
     }
 }
 

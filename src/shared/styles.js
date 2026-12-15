@@ -349,11 +349,6 @@ export function listSets(library) {
     ];
 }
 
-// The styles of a set in their order, each with its reference.
-export function setStyles(setRef, set) {
-    return set.order.map(id => ({id, ref: styleRef(setRef, id), style: set.styles[id]}));
-}
-
 // Replaces a set with a changed copy. A built-in set keeps its name.
 export function putSet(library, ref, set) {
     const next = cloneLibrary(library);
