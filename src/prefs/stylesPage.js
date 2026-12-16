@@ -600,8 +600,11 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
     if (field === 'shadow' || field === 'glow')
         slider(_('Size'), 'size', {lower: 0, upper: MAX_SHADOW_SIZE, unit: 'px'});
     slider(pgettext('shadow', 'Spread'), 'spread', {lower: 0, upper: MAX_SHADOW_SPREAD, unit: 'px'});
-    if (offset)
+    if (offset) {
         slider(_('Offset'), 'offset', {lower: 0, upper: MAX_SHADOW_OFFSET, unit: 'px'});
+        // The direction the shadow falls: 0° up, 180° down.
+        slider(_('Angle'), 'angle', {lower: 0, upper: 359, unit: '°'});
+    }
     return row;
 }
 

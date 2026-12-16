@@ -149,6 +149,14 @@ activate('Taskbar and dock');
 await wait(100);
 if (!find(section('Shape'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins'))
     throw new Error('The bar offers no margins');
+// A shadow falls at an angle.
+const effects = section('Effects');
+find(effects, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Shadow').enable_expansion = true;
+const angle = find(effects, widget => widget.title === 'Angle' && 'get_adjustment' in widget);
+angle.set_value(90);
+await wait(400);
+if (library().builtinSets.midnight?.styles['taskbar-bar-normal']?.shadow?.angle !== 90)
+    throw new Error('The shadow angle was not saved');
 // The bar has no application icon to take a color from.
 if (find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Border Color')
     .model.get_n_items() !== 3)
