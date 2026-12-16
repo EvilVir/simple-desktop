@@ -337,14 +337,17 @@ export class TaskbarController {
                 onAppClicked: (item, app, action) =>
                     this._onAppClicked(item, app, action),
                 onWindowClicked: window => this._onWindowClicked(window),
-                // The menu of a folder popup member keeps the folder icon as
-                // it is, since the popup and the menu are placed against it.
-                // Once it closes, a popup opened by hovering closes too while
-                // the pointer is away.
+                // A bar item keeps its hover animation while its menu is
+                // open. The menu of a folder popup member keeps the folder
+                // icon as it is, since the popup and the menu are placed
+                // against it. Once it closes, a popup opened by hovering
+                // closes too while the pointer is away.
                 onMenuOpenStateChanged: (isOpen, item) => {
                     if (!item._taskbarAppFolderId) {
                         if (isOpen)
-                            this._iconHoverAnimationController.dropAnimations();
+                            this._iconHoverAnimationController.setMenuLock(item);
+                        else
+                            this._iconHoverAnimationController.clearMenuLock();
                     } else if (!isOpen) {
                         this._appFolderPopupController?.syncHoverCloseAfterMenu();
                     }
@@ -358,6 +361,7 @@ export class TaskbarController {
                 toggleAppFolderPopup: (item, interactionItem) =>
                     this.toggleAppFolderPopup(item, interactionItem),
                 windowsForItem: item => this._windowsForItem(item),
+                getEnlargedIconRect: item => this.getHoverAnimationEnlargedIconRect(item, true),
             });
         this._appFolderPopupController = new TaskbarAppFolderPopupController({
             settings: this._settings,
@@ -1182,8 +1186,8 @@ export class TaskbarController {
         return this._iconHoverAnimationController.getOutwardReserve();
     }
 
-    getHoverAnimationEnlargedIconRect(item) {
-        return this._iconHoverAnimationController.getEnlargedIconRect(item);
+    getHoverAnimationEnlargedIconRect(item, includeHighlight = false) {
+        return this._iconHoverAnimationController.getEnlargedIconRect(item, includeHighlight);
     }
 
     getHoverAnimationTooltipRect(item, includeHighlight) {

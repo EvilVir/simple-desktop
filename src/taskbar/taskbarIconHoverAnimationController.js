@@ -81,6 +81,7 @@ export class TaskbarIconHoverAnimationController {
         this._lastPointerY = null;
         this._popupLock = null;
         this._previewLock = null;
+        this._menuLock = null;
         this._lockPoint = null;
         this._lastTrackedPoint = null;
         this._magnifyUpdatePending = false;
@@ -270,6 +271,7 @@ export class TaskbarIconHoverAnimationController {
         global.stage.disconnectObject(this);
         this._popupLock = null;
         this._previewLock = null;
+        this._menuLock = null;
         this._lastTrackedPoint = null;
         this._positionActor = null;
         this._getPositionActor = null;
@@ -321,8 +323,8 @@ export class TaskbarIconHoverAnimationController {
         return this._cloneController.host;
     }
 
-    getEnlargedIconRect(item) {
-        return this._cloneController.getIconRect(item, false);
+    getEnlargedIconRect(item, includeHighlight = false) {
+        return this._cloneController.getIconRect(item, includeHighlight);
     }
 
     getTooltipRect(item, includeHighlight) {
@@ -382,6 +384,28 @@ export class TaskbarIconHoverAnimationController {
         this.syncPopupLock();
     }
 
+    // The same hold while the menu of an item is open, wherever the pointer
+    // is, the bar included: the menu's grab takes the hover from the item.
+    setMenuLock(item) {
+        this._menuLock = {item, contains: () => true};
+        const [pointerX, pointerY] = global.get_pointer();
+        this._lockedPointer(pointerX, pointerY);
+    }
+
+    clearMenuLock() {
+        const lock = this._menuLock;
+        if (!lock)
+            return;
+
+        this._menuLock = null;
+        const [pointerX, pointerY] = global.get_pointer();
+        this._lockedPointer(pointerX, pointerY);
+        // The item lost its hover to the grab while the hold ignored it. On
+        // the item it gets it back once the grab ends; anywhere else it rests.
+        if (this._viewport && !this._pointerOnActor(lock.item, pointerX, pointerY))
+            this._animator.onItemHoverChanged(lock.item);
+    }
+
     _onPreviewPointerEvent(event) {
         if (event.type() !== Clutter.EventType.MOTION || !this._viewport)
             return Clutter.EVENT_PROPAGATE;
@@ -422,7 +446,11 @@ export class TaskbarIconHoverAnimationController {
     }
 
     _pointerOnBar(pointerX, pointerY) {
-        const extents = this._viewport.get_transformed_extents();
+        return this._pointerOnActor(this._viewport, pointerX, pointerY);
+    }
+
+    _pointerOnActor(actor, pointerX, pointerY) {
+        const extents = actor.get_transformed_extents();
         return pointerX >= extents.get_x() &&
             pointerX < extents.get_x() + extents.get_width() &&
             pointerY >= extents.get_y() &&
@@ -430,9 +458,10 @@ export class TaskbarIconHoverAnimationController {
     }
 
     _lockedPointer(pointerX, pointerY) {
-        const lock = [this._popupLock, this._previewLock].find(
+        const lock = [this._menuLock, this._popupLock, this._previewLock].find(
             candidate => candidate?.contains(pointerX, pointerY));
-        if (lock && this._viewport && !this._pointerOnBar(pointerX, pointerY)) {
+        if (lock && this._viewport &&
+            (lock === this._menuLock || !this._pointerOnBar(pointerX, pointerY))) {
             if (!this._lockPoint) {
                 if (!this._animator.isMagnifyActive() &&
                     !this._cloneController.hasClones())

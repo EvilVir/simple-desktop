@@ -48,6 +48,7 @@ export class TaskbarItemInteractionController {
         openAppFolderPopupOnHover,
         toggleAppFolderPopup,
         windowsForItem,
+        getEnlargedIconRect,
     }) {
         this._settings = settings;
         this._favorites = favorites;
@@ -67,6 +68,7 @@ export class TaskbarItemInteractionController {
         this._openAppFolderPopupOnHover = openAppFolderPopupOnHover;
         this._toggleAppFolderPopup = toggleAppFolderPopup;
         this._windowsForItem = windowsForItem;
+        this._getEnlargedIconRect = getEnlargedIconRect;
         this._longPress = null;
         this._longPressFiredItem = null;
         this._longPressClearId = 0;
@@ -532,11 +534,13 @@ export class TaskbarItemInteractionController {
         menu._boxPointer.setPosition(this._menuSource(item, button), 0.5);
     }
 
+    // The icon keeps its hover animation while the menu is open, so the menu
+    // opens beyond the enlarged icon as well as the button.
     _menuSource(item, button) {
         const source = dynamicTaskbarEnabled(this._settings) && button === item._taskbarButton
             ? item
             : button;
-        return pinnedPopupSource(source);
+        return pinnedPopupSource(source, this._getEnlargedIconRect?.(item));
     }
 
     syncFileManagerPlaces(items) {

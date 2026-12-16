@@ -56,11 +56,19 @@ export function restingStagePosition(actor) {
     return [x, y];
 }
 
-export function pinnedPopupSource(actor) {
+// The resting actor, grown to take in the given stage rect when there is one.
+export function pinnedPopupSource(actor, rect = null) {
     const [x, y] = restingStagePosition(actor);
     const [width, height] = actor.get_transformed_size();
+    let [x1, y1, x2, y2] = [x, y, x + width, y + height];
+    if (rect) {
+        x1 = Math.min(x1, rect.x1);
+        y1 = Math.min(y1, rect.y1);
+        x2 = Math.max(x2, rect.x2);
+        y2 = Math.max(y2, rect.y2);
+    }
     Main.layoutManager.setDummyCursorGeometry(
-        Math.round(x), Math.round(y), Math.round(width), Math.round(height)
+        Math.round(x1), Math.round(y1), Math.round(x2 - x1), Math.round(y2 - y1)
     );
     return Main.layoutManager.dummyCursor;
 }
