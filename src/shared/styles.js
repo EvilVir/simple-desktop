@@ -289,17 +289,36 @@ function withSettingOptions(set, rawSettings) {
 
 // A set as a group set (see styleGroups.js); with groups false, as it was
 // stored.
+// The styles of groups that are gone. Their options move to the styles
+// that hold them now.
+const RETIRED_STYLE_IDS = Object.freeze(['menus-popups-normal']);
+
+function retireStyles(styles) {
+    for (const id of RETIRED_STYLE_IDS.filter(retired => retired in styles)) {
+        for (const [key, value] of Object.entries(styles[id].options)) {
+            const owner = optionStyleId(key);
+            if (!owner)
+                continue;
+            styles[owner] ??= newStyle('');
+            if (!(key in styles[owner].options))
+                styles[owner].options[key] = value;
+        }
+        delete styles[id];
+    }
+}
+
 export function normalizeSet(raw, {groups = true} = {}) {
     raw = object(raw);
     const styles = {};
-    const order = [];
     for (const [id, value] of Object.entries(object(raw.styles))) {
         if (!/^[\w-]+$/.test(id))
             continue;
 
         styles[id] = normalizeStyle(value);
-        order.push(id);
     }
+    if (groups)
+        retireStyles(styles);
+    const order = Object.keys(styles);
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];
     const elements = {};
     for (const [elementId, id] of Object.entries(object(raw.elements))) {

@@ -68,6 +68,28 @@ createRoutedSettings(main, legacy).destroy();
 if (main.get_string('style-library') !== before)
     throw new Error('A migrated library must stay as it is');
 
+// The Menu popups group is gone: its style leaves the sets, its folder menu
+// spacing moves to the folder popups, and the elements that used the style
+// take the styles of the set again.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {mine: {
+    name: 'Mine',
+    styles: {
+        'taskbar-bar-normal': style('rgb(1,2,3)', 20),
+        'menus-popups-normal': {...style('rgb(4,5,6)', 0), options: {'folder-menu-spacing': 7}},
+    },
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    taskbar: 'user:mine/taskbar-bar-normal',
+    popups: 'user:mine/menus-popups-normal',
+}));
+createRoutedSettings(main, legacy).destroy();
+const retired = JSON.parse(main.get_string('style-library')).sets.mine;
+const retiredAssignments = main.get_value('style-assignments').deepUnpack();
+if ('menus-popups-normal' in retired.styles ||
+    retired.styles['appPopups-popups-normal']?.options['folder-menu-spacing'] !== 7 ||
+    'popups' in retiredAssignments || retiredAssignments.taskbar !== 'user:mine/taskbar-bar-normal')
+    throw new Error(`Retiring Menu popups gave ${JSON.stringify(retired)} ${JSON.stringify(retiredAssignments)}`);
+
 // A set that styles nothing is never the set in use, even on a desktop
 // with no styles, so editing a new set leaves the desktop alone.
 if (isSetInUse('user:empty', normalizeSet({name: 'Empty'}), {}))
@@ -282,16 +304,16 @@ if (Object.keys(PADDING_KEYS).some(id => !stylePlace(id)))
     throw new Error('Every padding key needs a place');
 main.set_string('style-library', JSON.stringify({version: 2, sets: {pad: {
     name: 'Pad',
-    styles: {'menus-popups-normal': {padding: {top: 1, right: 2, bottom: 3, left: 4}}},
+    styles: {'tooltips-tooltips-normal': {padding: {top: 1, right: 2, bottom: 3, left: 4}}},
 }}}));
-main.set_value('style-assignments', new GLib.Variant('a{ss}', {popups: 'user:pad/menus-popups-normal'}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {tooltipPopup: 'user:pad/tooltips-tooltips-normal'}));
 const padded = createRoutedSettings(main, legacy);
 const paddedLook = [padded.get_boolean('popup-dark-style-enabled'), padded.get_string('popup-style-padding'),
     padded.get_string('tooltip-style-padding')];
 padded.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(paddedLook) !== JSON.stringify([false, '1 2 3 4', '']))
+if (JSON.stringify(paddedLook) !== JSON.stringify([false, '', '1 2 3 4']))
     throw new Error(`A style of padding only gave ${paddedLook}`);
 
 // The bar takes padding and margins from keys of its own (the touched state
@@ -342,21 +364,21 @@ const shadow = {color: 'rgb(1,2,3)', transparency: 20, size: 6, offset: 2};
 main.set_string('style-library', JSON.stringify({version: 2, sets: {shade: {
     name: 'Shade',
     styles: {
-        'menus-popups-normal': {shadow},
+        'tooltips-tooltips-normal': {shadow},
         'appButtons-buttons-normal': {glow: shadow, iconShadow: shadow},
     },
 }}}));
 main.set_value('style-assignments', new GLib.Variant('a{ss}', {
-    popups: 'user:shade/menus-popups-normal',
+    tooltipPopup: 'user:shade/tooltips-tooltips-normal',
     iconRestIdle: 'user:shade/appButtons-buttons-normal',
 }));
 const shaded = createRoutedSettings(main, legacy);
 const shadedLook = [
     shaded.get_boolean('popup-dark-style-enabled'),
     // A shadow saved before spread existed kept its blur in its size.
-    JSON.parse(shaded.get_string('popup-style-shadow') || 'null')?.size,
-    JSON.parse(shaded.get_string('popup-style-shadow') || 'null')?.spread,
-    shaded.get_string('popup-style-glow'),
+    JSON.parse(shaded.get_string('tooltip-style-shadow') || 'null')?.size,
+    JSON.parse(shaded.get_string('tooltip-style-shadow') || 'null')?.spread,
+    shaded.get_string('tooltip-style-glow'),
     elementStyleAssigned(shaded, 'iconRestIdle'),
     elementEffects(shaded, 'iconRestIdle').glow?.color.join(),
     elementEffects(shaded, 'iconRestIdle').iconShadow?.offset,

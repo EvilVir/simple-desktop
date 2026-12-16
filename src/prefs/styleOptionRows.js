@@ -1,18 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The rows of the options of a style (shared/styleOptions.js) and the
-// subpage of one option page. Until the style has a value of its own a row
-// shows the stored setting, which the part keeps.
+// The rows of the options of a style (shared/styleOptions.js) and those of
+// one option page. Until the style has a value of its own a row shows the
+// stored setting, which the part keeps.
 
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
-import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
-import {colorButton, comboRow, selectChoice, sliderRow, toggleGroup} from './styleEditorRows.js';
+import {colorButton, comboRow, selectChoice, sliderRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
 import {OPTION_ROW_KINDS as POPUP_KINDS} from './styleOptionKinds/popups.js';
 
@@ -215,11 +214,9 @@ function optionSettings(value, setOption, isDock) {
     };
 }
 
-// The groups of an option page on a preferences page. A page with bars
-// starts with a Taskbar | Dock switch and shows the keys of the bar it
-// picks. Returns the groups it added.
-export function addOptionPage(prefsPage, optionPage, {style, bar, onBar, ...context}) {
-    const groups = [];
+// The rows of an option page, in the groups of sink (styleEditorRows.js:
+// rowGroups), with the keys of the bar the editor shows.
+export function addOptionPage(sink, optionPage, {style, bar, ...context}) {
     // value reads an option of the edited set or else a stored setting.
     const {setValue: value, ownsKey, writeOption} = context;
     // Run after each change: rows and groups shown only while visible(value)
@@ -227,10 +224,6 @@ export function addOptionPage(prefsPage, optionPage, {style, bar, onBar, ...cont
     const refreshers = [];
     const refresh = () => refreshers.forEach(refresher => refresher());
     const onRefresh = refresher => refreshers.push(refresher);
-    const track = (widget, visible) => {
-        if (visible)
-            onRefresh(() => (widget.visible = visible(value)));
-    };
     const queueSave = context.queueSave;
     const written = new Map();
     // A change one option makes to another (option.fit): an option of this
@@ -249,32 +242,35 @@ export function addOptionPage(prefsPage, optionPage, {style, bar, onBar, ...cont
     const views = {taskbar: view(false), dock: view(true)};
     for (const settings of Object.values(views))
         Object.assign(settings, views);
-    context = {...context, track, onRefresh, value,
-        view: bar => views[bar === 'dock' ? 'dock' : 'taskbar'],
+    context = {...context, onRefresh, value, bar,
+        view: name => views[name === 'dock' ? 'dock' : 'taskbar'],
         onWritten: (key, resync) => written.set(key, [...written.get(key) ?? [], resync]),
         queueSave: () => {
             queueSave();
             refresh();
         }};
-    if (optionPage.bars) {
-        const switcher = new Adw.PreferencesGroup();
-        const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
-        box.append(toggleGroup([['taskbar', _('Taskbar')], ['dock', _('Dock')]], bar, onBar));
-        switcher.add(box);
-        prefsPage.add(switcher);
-        groups.push(switcher);
-    }
     for (const {title, options, visible} of optionPage.groups) {
         const shownOptions = options.filter(option => barShows(option, bar));
         if (!shownOptions.length)
             continue;
-        const group = new Adw.PreferencesGroup({title: _(title)});
-        track(group, visible);
+        const group = sink.group(_(title));
+        // A row shows while its group and its own visible(value) do.
+        let groupShown = true;
+        const tracked = new Set();
+        if (visible) {
+            onRefresh(() => {
+                groupShown = visible(value);
+                group.rows.filter(row => !tracked.has(row)).forEach(row => (row.visible = groupShown));
+            });
+        }
+        const track = (widget, rowVisible) => {
+            if (!rowVisible)
+                return;
+            tracked.add(widget);
+            onRefresh(() => (widget.visible = groupShown && rowVisible(value)));
+        };
         for (const option of shownOptions)
-            group.add(optionRow(style, barOption(option, bar), {...context, bar}));
-        prefsPage.add(group);
-        groups.push(group);
+            group.add(optionRow(style, barOption(option, bar), {...context, track}));
     }
     refresh();
-    return groups;
 }

@@ -142,8 +142,5 @@ export const STYLE_GROUPS = Object.freeze([
     {id: 'tooltips', title: N_('Tooltips'), parts: [
         {id: 'tooltips', title: N_('Tooltips'), states: {normal: ['tooltipPopup']}},
     ]},
-    {id: 'menus', title: N_('Menu popups'), parts: [
-        {id: 'popups', title: N_('Popups'), states: {normal: ['folderMenuPopup', 'popups']}},
-    ]},
     {id: 'separators', title: N_('Separators'), parts: []},
 ]);

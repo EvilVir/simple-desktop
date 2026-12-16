@@ -12,10 +12,13 @@
 //
 // The options of a part are on pages, one subpage of the style editor each,
 // listed by '<group>-<part>' in the files of styleOptionPages/. A page is
-//   {id, title, state = 'normal', bars = false, groups: [{title, options}]}
+//   {id, title, state = 'normal', bars = false, lead = false, gates = false,
+//    groups: [{title, options}]}
 // and its options live in the style of that state of the part, whichever
-// state the editor shows. With bars, the page has a Taskbar | Dock switch
-// and an option's dock field names the keys the dock uses instead.
+// state the editor shows. With bars, the editor has a Taskbar | Dock switch
+// and an option's dock field names the keys the dock uses instead. A lead
+// page shows first, and only, while its state is edited; with gates its
+// first option is a switch that turns the look of the state on.
 //
 // Each option: its setting key, a title, an optional subtitle, and a kind:
 // - choice: one of choices, each [value, label];
@@ -38,7 +41,6 @@
 import {STYLE_GROUPS} from './styleGroupData.js';
 import {FOLDER_ICON_STYLE_CHOICES, PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
 import {PAGES as APP_POPUP_PAGES} from './styleOptionPages/appPopups.js';
-import {PAGES as MENU_PAGES} from './styleOptionPages/menus.js';
 import {PAGES as OTHER_BUTTON_PAGES} from './styleOptionPages/otherButtons.js';
 import {PAGES as SHOW_DESKTOP_PAGES} from './styleOptionPages/showDesktop.js';
 import {PAGES as START_MENU_PAGES} from './styleOptionPages/startMenu.js';
@@ -55,7 +57,6 @@ const PART_PAGES = Object.freeze({
     ...APP_POPUP_PAGES,
     ...START_MENU_PAGES,
     ...WINDOW_POPUP_PAGES,
-    ...MENU_PAGES,
 });
 
 // The settings the Windows XP, Windows 10 and macOS Dock modes write: while

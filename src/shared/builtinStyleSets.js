@@ -118,7 +118,6 @@ const GROUP_LOOKS = {
     'windowPopups-popups-normal': 'popup',
     'windowPopups-cards-hover': 'highlight',
     'tooltips-tooltips-normal': 'popup',
-    'menus-popups-normal': 'popup',
     'appButtons-badges-normal': 'badge',
     'appButtons-indicators-running': 'iconColor',
     'appButtons-indicators-active': 'iconColor',

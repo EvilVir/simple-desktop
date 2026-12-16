@@ -54,6 +54,7 @@ const STATE_TINT = {normal: 0, running: 0.05, hover: 0.12, pressed: 0.2, active:
 const ATTENTION = [1, 0.62, 0.16, 1];
 const BADGE = [0.88, 0.2, 0.22, 1];
 const BAR_LOOK = ['taskbar', 'bar', 'normal'];
+// Menus keep the look of the theme: no group styles them.
 const MENU_LOOK = ['menus', 'popups', 'normal'];
 
 const box = (x, y, width, height) => ({x, y, width, height});
@@ -157,17 +158,25 @@ const SCENES = {
         const screens = [box(INSET, INSET, split - INSET * 1.5, height - 2 * INSET),
             box(split + INSET / 2, INSET, width - split - INSET * 1.5, height - 2 * INSET)];
         const elements = [];
+        // A dock that does not span the screen is as long as its icons.
+        const dock = ctx.bar === 'dock';
+        const fits = dock && !ctx.dockSpans;
         ['normal', 'touched'].forEach((state, index) => {
             const screen = screens[index];
             const {padding, margin} = ctx.shape('taskbar', 'bar', state);
+            const icons = index ? 2 : 4;
             const barHeight = ICON + 10 + vertical(padding);
             const bottom = Math.min(margin.bottom, screen.height - barHeight);
-            const bar = box(screen.x + Math.min(margin.left, screen.width / 3), screen.y + screen.height - bottom - barHeight,
-                Math.max(screen.width - margin.left - margin.right, screen.width / 3), barHeight);
+            const y = screen.y + screen.height - bottom - barHeight;
+            const width = fits
+                ? Math.min(16 + icons * (ICON + 6) + horizontal(padding), screen.width - 16)
+                : Math.max(screen.width - margin.left - margin.right, screen.width / 3);
+            const x = fits ? screen.x + (screen.width - width) / 2 : screen.x + Math.min(margin.left, screen.width / 3);
+            const bar = box(x, y, width, barHeight);
             elements.push(element('screen', null, null, screen));
             if (state === 'touched')
                 elements.push(element('window', null, null, box(screen.x + 14, screen.y + 10, screen.width - 28, bar.y - screen.y - 10)));
-            elements.push(element('bar', 'bar', state, bar, {icons: index ? 2 : 4, clock: true}));
+            elements.push(element('bar', 'bar', state, bar, {icons, clock: !dock}));
         });
         return elements;
     },
@@ -305,15 +314,6 @@ const SCENES = {
                 {look: ['appButtons', 'buttons', index === 1 ? 'hover' : 'normal'], app: APPS[index]})),
             element('tooltip', 'tooltips', 'normal', tip, {text: _('Files')})];
     },
-
-    menus(width, height, ctx) {
-        const {padding} = ctx.shape('menus', 'popups', 'normal');
-        const menuWidth = Math.min(200, width / 2 - 2 * INSET);
-        const rows = [[_('Open'), _('Pin to Taskbar'), _('Quit')], [_('Documents'), _('Music'), _('Pictures')]];
-        return [desktop(width, height), ...rows.map((items, index) => element('menu', 'popups', 'normal',
-            box(width / 2 + (index ? INSET / 2 : -INSET / 2 - menuWidth), INSET + index * 18,
-                menuWidth, 3 * 26 + 8 + vertical(padding)), {items}))];
-    },
 };
 
 // The pickable element on a point, the last on top; its index or -1.
@@ -427,13 +427,15 @@ function folderSlots(arrangement) {
 export class GroupPreview {
     // unstyled: {radius(placeId), padding(groupId, partId), margin()} give
     // the shape of a part without a style; selection() the part and state
-    // being edited; onSelect(partId, state) picks them.
-    constructor({settings, setRef, group, unstyled, selection, onSelect}) {
+    // being edited; bar() the bar it shows, 'taskbar' or 'dock';
+    // onSelect(partId, state) picks them.
+    constructor({settings, setRef, group, unstyled, selection, bar = () => 'taskbar', onSelect}) {
         this._settings = settings;
         this._setRef = setRef;
         this._group = group;
         this._unstyled = unstyled;
         this._selection = selection;
+        this._bar = bar;
         this._onSelect = onSelect;
         this._styles = null;
         this._hover = -1;
@@ -454,7 +456,7 @@ export class GroupPreview {
             this._styles = null;
             this.redraw();
         });
-        for (const key of ['panel-theme', 'panel-theme-follow-system', ...OPTION_KEYS])
+        for (const key of ['panel-theme', 'panel-theme-follow-system', 'dock-panel-mode', ...OPTION_KEYS])
             this._connect(settings, `changed::${key}`, () => this.redraw());
         this._connect(this._desktop, 'changed::color-scheme', () => this.redraw());
         this._connect(Adw.StyleManager.get_default(), 'notify::accent-color-rgba', () => this.redraw());
@@ -515,6 +517,8 @@ export class GroupPreview {
         return SCENES[this._group.id]?.(width, height, {
             shape: (...args) => this._shape(...args),
             option: (...args) => this._option(...args),
+            bar: this._bar(),
+            dockSpans: this._settings.get_boolean('dock-panel-mode'),
         }) ?? [];
     }
 
@@ -557,7 +561,7 @@ export class GroupPreview {
     }
 
     _light() {
-        return usesLightAppearance(this._settings, '', this._desktop);
+        return usesLightAppearance(this._settings, this._bar() === 'dock' ? 'dock-' : '', this._desktop);
     }
 
     _icon(cr, app, size) {

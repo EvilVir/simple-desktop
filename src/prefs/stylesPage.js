@@ -53,7 +53,7 @@ import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js'
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_MARGIN} from '../shared/styleMargin.js';
-import {optionStyleId, partOptionPages} from '../shared/styleOptions.js';
+import {barOption, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
 import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, MAX_SHADOW_SPREAD, normalizeEffect} from '../shared/styleEffects.js';
@@ -67,7 +67,7 @@ import {
 } from '../shared/styleGroups.js';
 import {readLibrary, setName} from './styleNames.js';
 import {GroupPreview} from './styleGroupPreview.js';
-import {colorButton, comboRow, revertSlider, selectChoice, sliderRow, toggleGroup} from './styleEditorRows.js';
+import {colorButton, comboRow, revertSlider, rowGroups, selectChoice, sliderRow, toggleGroup} from './styleEditorRows.js';
 import {addOptionPage} from './styleOptionRows.js';
 
 const N_ = text => text;
@@ -319,11 +319,13 @@ function delayedSave(save, delay) {
 // Whether a state draws any of these fields.
 const draws = (fields, ...names) => names.some(name => fields.has(name));
 
-// The controls of the style of one state, as groups of a preferences page.
-// Only the fields the places of the state draw with are shown. Returns the
-// groups and a flush of the pending save.
-function addStyleSections(page, {connectSettings, style, original, fields, onChanged, inherited, sections = null,
-    optionPage = null, bar, onBar, storedSettings, setValue, ownsKey, writeOption}) {
+// The controls of the style of one state, in the groups of sink
+// (styleEditorRows.js:rowGroups): the given sections of its look, or the
+// rows of an option page. Only the fields the places of the state draw with
+// are shown. onEdit runs after each change. Returns a flush of the pending
+// save.
+function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
+    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -332,25 +334,20 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
     const queueSave = () => {
         queue();
         reverts.sync();
+        onEdit?.();
     };
     const revert = reverts.add;
     const edit = part => change => {
         change(part(style));
         queueSave();
     };
-    const groups = [];
     if (optionPage) {
-        groups.push(...addOptionPage(page, optionPage,
-            {style, bar, onBar, connectSettings, queueSave, revert, storedSettings, setValue, ownsKey, writeOption}));
-        return {groups, flush};
+        addOptionPage(sink, optionPage,
+            {style, bar, connectSettings, queueSave, revert, storedSettings, setValue, ownsKey, writeOption});
+        return {flush};
     }
     const want = section => !sections || sections.includes(section);
-    const addGroup = title => {
-        const group = new Adw.PreferencesGroup({title});
-        page.add(group);
-        groups.push(group);
-        return group;
-    };
+    const addGroup = title => sink.group(title);
 
     if (want('background') && draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity',
         'blurEnabled')) {
@@ -443,7 +440,7 @@ function addStyleSections(page, {connectSettings, style, original, fields, onCha
                 {connectSettings, queueSave, revert, offset: true}));
         }
     }
-    return {groups, flush};
+    return {flush};
 }
 
 function gradientRow(style, {connectSettings, queueSave, revert, edit, sources}) {
@@ -804,8 +801,8 @@ function partStates(part) {
     return Object.keys(STYLE_STATES).filter(state => state in part.states);
 }
 
-// The look a state draws, on subpages of the group page: each with the
-// sections it shows.
+// The look a state draws, in sections of the group page that unfold: each
+// with the sections of addStyleSections it shows.
 const LOOK_PAGES = [
     {id: 'colours', title: N_('Colours'), sections: ['background', 'border'],
         fields: ['bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity', 'blurEnabled', 'border',
@@ -816,20 +813,21 @@ const LOOK_PAGES = [
     {id: 'effects', title: N_('Effects'), sections: ['shadows'], fields: ['shadow', 'glow', 'iconShadow']},
 ];
 
-// A row that opens a subpage.
-function subpageRow(title, subtitle, onActivated) {
-    const row = new Adw.ActionRow({title, subtitle, activatable: true});
-    row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
-    row.connect('activated', onActivated);
-    return row;
+// A preferences group that shows while any of its rows does, with the
+// rows added through rowGroups.
+function sectionList(title = null) {
+    const group = new Adw.PreferencesGroup({title});
+    const list = rowGroups(group, row => group.add(row)).group('');
+    return {group, add: row => list.add(row)};
 }
 
-// The page of one style group: a preview of the group, a switcher of its
-// parts, one of the states of the part, and rows that open the look of
-// that state and the options of the part on subpages, each with the
-// preview on top.
+// The page of one style group: a preview of the group, switchers of its
+// parts, of the states of the part and of the bar, then sections that
+// unfold: the look of the state and the options of the part. An option
+// page that leads a state (page.lead) shows first while that state is
+// edited, and with gates its switch turns the look of the state on.
 class GroupPage {
-    constructor({settings, connectSettings, setRef, group}) {
+    constructor({window, settings, connectSettings, setRef, group}) {
         this._settings = settings;
         this._connectSettings = connectSettings;
         this._setRef = setRef;
@@ -837,6 +835,11 @@ class GroupPage {
         this._part = group.parts[0];
         this._state = partStates(this._part)[0];
         this._bar = settings.get_boolean('dock-mode') ? 'dock' : 'taskbar';
+        // The styles being edited, by id, shared by the sections of a state.
+        this._styles = new Map();
+        this._editors = [];
+        // The sections left unfolded, kept while the page is rebuilt.
+        this._expanded = new Set();
         this._page = new Adw.PreferencesPage();
         this.navigation = navigationPage(_(group.title), this._page);
         this.navigation._styleSetRef = setRef;
@@ -858,10 +861,15 @@ class GroupPage {
             this._box.append(this._partSwitcher);
         }
         this._stateSwitcher = null;
+        this._barSwitcher = null;
         this._groups = [];
         this._showStates();
         this._showStyle();
-        this.navigation.connect('destroy', () => this._preview.destroy());
+        this.navigation.connect('hidden', () => this._flush());
+        whenGone(window, this.navigation, () => {
+            this._flush();
+            this._preview.destroy();
+        });
     }
 
     _createPreview(onSelect) {
@@ -876,6 +884,7 @@ class GroupPage {
                 margin: () => barUnstyledMargin(settings),
             },
             selection: () => ({part: this._part.id, state: this._state}),
+            bar: () => this._bar,
             onSelect,
         });
     }
@@ -889,8 +898,8 @@ class GroupPage {
     }
 
     _showStates() {
-        if (this._stateSwitcher)
-            this._box.remove(this._stateSwitcher);
+        for (const switcher of [this._stateSwitcher, this._barSwitcher].filter(Boolean))
+            this._box.remove(switcher);
         const states = partStates(this._part);
         this._stateSwitcher = toggleGroup(states.map(state => [state, _(STYLE_STATES[state])]), this._state,
             state => {
@@ -899,7 +908,16 @@ class GroupPage {
             });
         this._stateSwitcher.visible = states.length > 1;
         this._box.append(this._stateSwitcher);
-        this._switchers.visible = this._group.parts.length > 1 || states.length > 1;
+        // The options of a part with a taskbar and a dock value show those of
+        // the bar picked here, which the preview draws.
+        const bars = partOptionPages(this._group.id, this._part.id).some(page => page.bars);
+        this._barSwitcher = toggleGroup([['taskbar', _('Taskbar')], ['dock', _('Dock')]], this._bar, bar => {
+            this._bar = bar;
+            this._showStyle();
+        });
+        this._barSwitcher.visible = bars;
+        this._box.append(this._barSwitcher);
+        this._switchers.visible = this._group.parts.length > 1 || states.length > 1 || bars;
     }
 
     // The shape a state draws until it has its own: that of the normal state,
@@ -921,109 +939,99 @@ class GroupPage {
         };
     }
 
-    // The editor of the style of a state on a preferences page, with the
-    // given sections or option page.
-    _editStyle(page, state, extra) {
-        const id = groupStyleId(this._group.id, this._part.id, state);
-        const stored = librarySet(readLibrary(this._settings), this._setRef)?.styles[id];
-        const style = normalizeStyle(stored ?? newStyle(''));
-        const storedSettings = this._settings.storedValue
-            ? {get_value: key => this._settings.storedValue(key)} : this._settings;
-        // The options of the other styles of the set, which the size rules
-        // read and change.
-        const ownsKey = key => optionStyleId(key) === id;
-        const setValue = key => {
-            const owner = optionStyleId(key);
-            const options = owner === id ? style.options
-                : owner ? librarySet(readLibrary(this._settings), this._setRef)?.styles[owner]?.options : null;
-            return options?.[key] ?? storedSettings.get_value(key).deepUnpack();
-        };
-        const writeOption = (key, value) => writeSet(this._settings, this._setRef, set => {
-            const owner = optionStyleId(key);
-            const other = normalizeStyle(set.styles[owner] ?? newStyle(''));
-            other.options[key] = value;
-            set.styles[owner] = other;
+    // The style of an id as it is being edited.
+    _style(id) {
+        if (!this._styles.has(id)) {
+            const stored = librarySet(readLibrary(this._settings), this._setRef)?.styles[id];
+            this._styles.set(id, normalizeStyle(stored ?? newStyle('')));
+        }
+        return this._styles.get(id);
+    }
+
+    _save(id) {
+        const style = this._styles.get(id);
+        writeSet(this._settings, this._setRef, set => {
+            if (isEmptyStyle(style))
+                delete set.styles[id];
+            else
+                set.styles[id] = style;
         });
-        return addStyleSections(page, {
+    }
+
+    _storedSettings() {
+        return this._settings.storedValue
+            ? {get_value: key => this._settings.storedValue(key)} : this._settings;
+    }
+
+    // An option of the edited set, or else the stored setting.
+    _value(key) {
+        const owner = optionStyleId(key);
+        const options = this._styles.has(owner) ? this._styles.get(owner).options
+            : owner ? librarySet(readLibrary(this._settings), this._setRef)?.styles[owner]?.options : null;
+        return options?.[key] ?? this._storedSettings().get_value(key).deepUnpack();
+    }
+
+    // The editor of the style of a state in the groups of sink, with the
+    // given sections or option page.
+    _editStyle(sink, state, extra) {
+        const id = groupStyleId(this._group.id, this._part.id, state);
+        // The size rules read and change the options of the other styles of
+        // the set.
+        const writeOption = (key, value) => {
+            const owner = optionStyleId(key);
+            if (this._styles.has(owner)) {
+                this._styles.get(owner).options[key] = value;
+                this._save(owner);
+                return;
+            }
+            writeSet(this._settings, this._setRef, set => {
+                const other = normalizeStyle(set.styles[owner] ?? newStyle(''));
+                other.options[key] = value;
+                set.styles[owner] = other;
+            });
+        };
+        this._editors.push(addStyleSections(sink, {
             inherited: this._inherited(id),
-            storedSettings,
-            setValue,
-            ownsKey,
+            storedSettings: this._storedSettings(),
+            setValue: key => this._value(key),
+            ownsKey: key => optionStyleId(key) === id,
             writeOption,
             connectSettings: this._connectSettings,
-            style,
+            style: this._style(id),
             original: originalStyle(this._setRef, id) ?? newStyle(''),
             fields: groupStyleFields(id),
-            onChanged: () => writeSet(this._settings, this._setRef, set => {
-                if (isEmptyStyle(style))
-                    delete set.styles[id];
-                else
-                    set.styles[id] = style;
-            }),
+            onChanged: () => this._save(id),
+            onEdit: () => this._onEdit(),
             ...extra,
+        }));
+    }
+
+    // Writes the pending saves.
+    _flush() {
+        const editors = this._editors;
+        this._editors = [];
+        editors.forEach(editor => editor.flush());
+    }
+
+    // A section that unfolds, built by build(sink).
+    _section(key, title, subtitle, build) {
+        const row = new Adw.ExpanderRow({title, subtitle});
+        build(rowGroups(row, child => row.add_row(child), {heading: true}));
+        row.expanded = this._expanded.has(key);
+        row.connect('notify::expanded', () => {
+            if (row.expanded)
+                this._expanded.add(key);
+            else
+                this._expanded.delete(key);
         });
-    }
-
-    // Opens a subpage: the preview, then what build adds to the page.
-    // build(page) returns an editor; its pending save is written when the
-    // subpage closes.
-    _openSubpage(title, build) {
-        const page = new Adw.PreferencesPage();
-        const preview = this._createPreview(() => {});
-        page.add(preview.widget);
-        let editor = build(page);
-        const navigation = navigationPage(title, page);
-        // The set stays previewed while its subpages are open.
-        navigation._styleSetRef = this._setRef;
-        let closed = false;
-        const close = () => {
-            if (closed)
-                return;
-            closed = true;
-            editor?.flush();
-            editor = null;
-            preview.destroy();
-        };
-        navigation.connect('hidden', () => {
-            close();
-            this._showStyle();
-        });
-        // Closing the window while the subpage is open still saves.
-        navigation.connect('destroy', close);
-        this.navigation.get_ancestor(Adw.NavigationView).push(navigation);
-        return {page, rebuild: next => {
-            editor?.flush();
-            editor = next;
-        }};
-    }
-
-    _openLook(look) {
-        const state = this._state;
-        const title = partStates(this._part).length > 1
-            ? `${_(look.title)} · ${_(STYLE_STATES[state])}` : _(look.title);
-        this._openSubpage(title, page => this._editStyle(page, state, {sections: look.sections}));
-    }
-
-    _openOptions(optionPage) {
-        let groups = [];
-        let subpage = null;
-        const show = page => {
-            groups.forEach(group => page.remove(group));
-            const editor = this._editStyle(page, optionPage.state, {
-                optionPage,
-                bar: this._bar,
-                onBar: bar => {
-                    this._bar = bar;
-                    subpage.rebuild(show(subpage.page));
-                },
-            });
-            groups = editor.groups;
-            return editor;
-        };
-        subpage = this._openSubpage(_(optionPage.title), show);
+        return row;
     }
 
     _showStyle() {
+        this._flush();
+        this._styles.clear();
+        // Rows built below can write a value at once (a clamped option).
+        this._reset = null;
         this._preview.redraw();
         for (const group of this._groups)
             this._page.remove(group);
@@ -1033,38 +1041,54 @@ class GroupPage {
             this._groups.push(group);
             return group;
         };
-        const id = groupStyleId(this._group.id, this._part.id, this._state);
-        const fields = groupStyleFields(id);
-        const looks = LOOK_PAGES.filter(look => look.fields.some(field => fields.has(field)));
-        if (looks.length) {
-            const group = add(new Adw.PreferencesGroup({title: _('Look')}));
-            for (const look of looks)
-                group.add(subpageRow(_(look.title), '', () => this._openLook(look)));
-        }
+        const states = partStates(this._part);
         const optionPages = partOptionPages(this._group.id, this._part.id);
-        if (optionPages.length) {
-            const group = add(new Adw.PreferencesGroup({title: _('Options')}));
-            const states = partStates(this._part);
-            for (const optionPage of optionPages) {
-                const subtitle = states.length > 1 && optionPage.state !== states[0]
-                    ? _(STYLE_STATES[optionPage.state]) : '';
-                group.add(subpageRow(_(optionPage.title), subtitle, () => this._openOptions(optionPage)));
+        const leads = optionPages.filter(page => page.lead && page.state === this._state);
+        this._gateKey = null;
+        for (const page of leads) {
+            const list = sectionList();
+            add(list.group);
+            this._editStyle(rowGroups(list.group, row => list.group.add(row)), page.state,
+                {optionPage: page, bar: this._bar});
+            if (page.gates) {
+                const option = page.groups[0].options[0];
+                this._gateKey = barOption(option, this._bar).key;
             }
         }
 
-        const stored = librarySet(readLibrary(this._settings), this._setRef)?.styles[id];
-        const style = normalizeStyle(stored ?? newStyle(''));
-        const original = originalStyle(this._setRef, id) ?? newStyle('');
-        // Shown only while there is something to put back.
-        if (sameValue({...style, name: ''}, {...normalizeStyle(original), name: ''}))
-            return;
+        const id = groupStyleId(this._group.id, this._part.id, this._state);
+        const fields = groupStyleFields(id);
+        const looks = LOOK_PAGES.filter(look => look.fields.some(field => fields.has(field)));
+        this._look = null;
+        if (looks.length) {
+            const list = sectionList(_('Look'));
+            for (const look of looks) {
+                list.add(this._section(`look-${look.id}`, _(look.title), '',
+                    sink => this._editStyle(sink, this._state, {sections: look.sections})));
+            }
+            this._look = add(list.group);
+        }
+        const pages = optionPages.filter(page => !page.lead);
+        if (pages.length) {
+            const list = sectionList(_('Options'));
+            for (const page of pages) {
+                const subtitle = states.length > 1 && page.state !== states[0]
+                    ? _(STYLE_STATES[page.state]) : '';
+                list.add(this._section(`options-${page.state}-${page.id}`, _(page.title), subtitle,
+                    sink => this._editStyle(sink, page.state, {optionPage: page, bar: this._bar})));
+            }
+            add(list.group);
+        }
+
         // A built-in set goes back to its shipped look, any other to none.
-        const reset = add(new Adw.PreferencesGroup());
+        this._reset = add(new Adw.PreferencesGroup());
         const button = new Adw.ButtonRow({
             title: isBuiltinRef(this._setRef) ? _('Restore original') : _('Reset to Defaults'),
             start_icon_name: 'edit-undo-symbolic',
         });
         button.connect('activated', () => {
+            this._flush();
+            const original = originalStyle(this._setRef, id) ?? newStyle('');
             writeSet(this._settings, this._setRef, set => {
                 if (isEmptyStyle(original))
                     delete set.styles[id];
@@ -1073,7 +1097,20 @@ class GroupPage {
             });
             this._showStyle();
         });
-        reset.add(button);
+        this._reset.add(button);
+        this._onEdit();
+    }
+
+    // Shows the reset while the style of the state has something to put
+    // back, and the look of a gated state while its switch is on.
+    _onEdit() {
+        if (!this._reset)
+            return;
+        const id = groupStyleId(this._group.id, this._part.id, this._state);
+        const original = normalizeStyle(originalStyle(this._setRef, id) ?? newStyle(''));
+        this._reset.visible = !sameValue({...this._style(id), name: ''}, {...original, name: ''});
+        if (this._look)
+            this._look.sensitive = !this._gateKey || Boolean(this._value(this._gateKey));
     }
 }
 
@@ -1313,6 +1350,7 @@ class SetPage {
             row.connect('activated', () => {
                 this._flushEdits();
                 const page = new GroupPage({
+                    window: this._window,
                     settings: this._settings,
                     connectSettings: this._connectSettings,
                     setRef: this._setRef,

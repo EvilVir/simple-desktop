@@ -63,3 +63,51 @@ export function toggleGroup(choices, active, onSelected) {
     });
     return group;
 }
+
+// A heading over the rows of one group inside an unfolding row.
+function headingRow(title) {
+    return new Gtk.ListBoxRow({
+        activatable: false,
+        selectable: false,
+        child: new Gtk.Label({
+            label: title,
+            xalign: 0,
+            margin_start: 12,
+            margin_top: 12,
+            margin_bottom: 6,
+            css_classes: ['heading'],
+        }),
+    });
+}
+
+// Groups of rows inside a container: group(title) returns {rows, add(row)}.
+// The container shows while any of its rows does. With heading, a
+// container of several groups heads each with its title.
+export function rowGroups(container, append, {heading = false} = {}) {
+    const groups = [];
+    const shown = group => group.rows.some(row => row.visible);
+    const sync = () => {
+        for (const group of groups) {
+            if (group.heading)
+                group.heading.visible = groups.filter(shown).length > 1 && shown(group);
+        }
+        container.visible = groups.some(shown);
+    };
+    return {
+        group(title) {
+            const group = {rows: [], heading: heading && title ? headingRow(title) : null};
+            if (group.heading)
+                append(group.heading);
+            groups.push(group);
+            return {
+                rows: group.rows,
+                add: row => {
+                    group.rows.push(row);
+                    append(row);
+                    row.connect('notify::visible', sync);
+                    sync();
+                },
+            };
+        },
+    };
+}

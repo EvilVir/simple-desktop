@@ -52,8 +52,10 @@ export const PAGES = {
                     kind: 'auto-int', auto: -1, lower: 0, upper: 48, unit: 'px'},
             ]},
         ]},
-        // While a window touches the bar it takes the Window touching style.
-        {id: 'transparency', title: N_('Transparency'), state: 'touched', bars: true, groups: [
+        // While a window touches the bar it takes the Window touching style:
+        // the switch leads that state and turns its look on.
+        {id: 'transparency', title: N_('Transparency'), state: 'touched', bars: true, lead: true, gates: true,
+            groups: [
             {title: N_('Transparency'), options: [
                 {key: 'transparency-on-unmaximized', title: N_('Dynamic Transparency'), kind: 'switch',
                     dock: {key: 'dock-transparency-on-unmaximized'}, children: [

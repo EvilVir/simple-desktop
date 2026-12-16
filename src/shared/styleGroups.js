@@ -39,9 +39,19 @@ export function groupStyle(id) {
     return GROUP_STYLES.find(entry => entry.id === id) ?? null;
 }
 
+// The parts that show no application icon, so Icon Dominant means nothing
+// there.
+const ICONLESS_PARTS = new Set([
+    'taskbar-bar', 'showDesktop-line', 'tooltips-tooltips', 'appPopups-popups', 'appPopups-titles',
+    'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'windowPopups-popups', 'windowPopups-titles',
+]);
+
 // The fields of a style the places of a state draw with.
 export function groupStyleFields(id) {
     const fields = new Set();
+    const entry = groupStyle(id);
+    if (entry && ICONLESS_PARTS.has(`${entry.group.id}-${entry.part.id}`))
+        fields.add('noDominant');
     for (const placeId of groupStyle(id)?.places ?? []) {
         const place = stylePlace(placeId);
         for (const [, field] of place?.entries ?? [])

@@ -48,6 +48,12 @@ export const PAGES = {
                     N_('Space between the icons of the tray icon arrow menu'), 48, [16, 16]),
             ]},
         ]},
+        {id: 'folder-menu', title: N_('Folder menu'), groups: [
+            {title: N_('Folder menu'), options: [
+                spacingOption(POPUP_SPACING_KEYS.folderMenu, N_('Spacing'),
+                    N_('Space between the items of the folder menu'), 24, 0),
+            ]},
+        ]},
     ],
     'appPopups-items': [
         {id: 'folder-popup', title: N_('Folder popup'), groups: [
