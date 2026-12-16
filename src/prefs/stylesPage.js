@@ -125,6 +125,25 @@ function popPage(window) {
     window._stylesNavigation.pop();
 }
 
+// Runs cleanup once, when a page leaves the stack of the style pages or is
+// destroyed.
+function whenGone(window, page, cleanup) {
+    const navigation = window._stylesNavigation;
+    let poppedId = 0;
+    const done = () => {
+        if (!poppedId)
+            return;
+        navigation.disconnect(poppedId);
+        poppedId = 0;
+        cleanup();
+    };
+    poppedId = navigation.connect('popped', (_navigation, popped) => {
+        if (popped === page)
+            done();
+    });
+    page.connect('destroy', done);
+}
+
 function saveFile(window, title, initialName, contents) {
     const dialog = new Gtk.FileDialog({title, initial_name: initialName});
     dialog.save(window, null, (source, result) => {
@@ -1078,7 +1097,9 @@ class SetPage {
         this._assignmentsId = settings.connect(`changed::${STYLE_ASSIGNMENTS_KEY}`,
             () => this._syncInUse());
         this.navigation.connect('hidden', () => this._flushEdits());
-        this.navigation.connect('destroy', () => {
+        // A page that left the stack stays alive while its handlers hold
+        // it, so they go with it.
+        whenGone(window, this.navigation, () => {
             this._flushEdits();
             settings.disconnect(this._changedId);
             settings.disconnect(this._assignmentsId);
@@ -1118,7 +1139,11 @@ class SetPage {
         this._editors = [];
         const set = this._set();
         if (!set) {
-            popPage(this._window);
+            // The set was deleted: back to the page under this one.
+            const navigation = this._window._stylesNavigation;
+            const previous = navigation?.get_previous_page(this.navigation);
+            if (previous)
+                navigation.pop_to_page(previous);
             return;
         }
         for (const group of this._groups)

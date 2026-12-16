@@ -316,6 +316,30 @@ for (const group of STYLE_GROUPS.filter(entry => entry.parts.length)) {
     navigation.pop();
     await wait(100);
 }
+
+// The page of a set that was deleted after it was left must not close the
+// pages open later.
+const {deleteSet, serializeLibrary} = await import('../src/shared/styles.js');
+find(navigation.visible_page, widget => widget instanceof Gtk.Button && widget.tooltip_text === 'Duplicate')
+    .emit('clicked');
+await wait(100);
+const copyRef = navigation.visible_page._styleSetRef;
+navigation.pop();
+await wait(100);
+settings.set_string('style-library', serializeLibrary(deleteSet(library(), copyRef)));
+await wait(100);
+activate('Midnight Glass');
+await wait(100);
+activate('Taskbar and dock');
+await wait(100);
+activate('Colours');
+await wait(100);
+const editing = navigation.visible_page;
+find(editing, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color').selected = 2;
+await wait(400);
+if (navigation.visible_page !== editing)
+    throw new Error(`An edit closed the page: ${navigation.visible_page.title} shows`);
+
 window.close();
 await wait(100);
 if (!shows(midday) || settings.get_string('style-preview'))
