@@ -1390,13 +1390,15 @@ export class TaskbarAppFolderPopupController {
         const [x, y] = global.get_pointer();
         surface.heldMember = surface === this._surface && surface.raised.size
             ? this._raisedMemberAt(surface, x, y) : null;
-        for (const {cell, item} of surface.members) {
-            const hovered = this._memberPointerOn(surface, cell, item);
-            if (item.hover === hovered && item !== changed)
-                continue;
-
+        // The member the pointer leaves lets go first: its leave cancels a
+        // preview still waiting to open, which would be the one of the
+        // member the pointer has just reached.
+        const changes = surface.members
+            .map(({cell, item}) => ({item, hovered: this._memberPointerOn(surface, cell, item)}))
+            .filter(({item, hovered}) => item.hover !== hovered || item === changed)
+            .sort((a, b) => a.hovered - b.hovered);
+        for (const {item, hovered} of changes)
             item.hover = hovered;
-        }
         this._syncHoverAnimation(surface);
     }
 
