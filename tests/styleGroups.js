@@ -72,8 +72,11 @@ await wait(100);
 // The look of a state unfolds below the preview.
 const colours = section('Colours');
 await wait(100);
-const color = find(colours, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
-color.selected = 1;
+// The switch of the background gives the state a colour of its own.
+const ownBackground = find(colours, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Background');
+if (!ownBackground?.show_enable_switch || ownBackground.enable_expansion)
+    throw new Error('The background of a state without a style has no switch, or it is on');
+ownBackground.enable_expansion = true;
 await wait(400);
 const pressed = 'builtin:midnight/appButtons-buttons-pressed';
 if (assigned().iconPressedIdle !== pressed || assigned().highlightPressed !== pressed)
@@ -142,6 +145,24 @@ const indicators = library().builtinSets.midnight?.styles['appButtons-indicators
 if (indicators?.options['running-indicator-style'] !== 'dashes' ||
     settings.get_string('running-indicator-style') !== 'dashes')
     throw new Error(`The indicator style option did not reach the desktop: ${JSON.stringify(indicators)}`);
+// Several groups of options each fold under a switch that keeps the
+// style's own values; off, they are as without a style.
+const shape = section('Shape and position');
+const fold = title => find(shape, widget => widget instanceof Adw.ExpanderRow && widget.title === title &&
+    widget.show_enable_switch);
+const ownShape = fold('Shape and position');
+const ownLength = fold('Length and space');
+if (!ownShape?.enable_expansion || !ownLength)
+    throw new Error('The groups of the indicator options do not fold under switches, or an edited one is off');
+const indicatorOptions = () => library().builtinSets.midnight?.styles['appButtons-indicators-running']?.options ?? {};
+const lengthOwned = ownLength.enable_expansion;
+ownLength.enable_expansion = !lengthOwned;
+await wait(400);
+const toggled = 'running-indicator-full-length' in indicatorOptions();
+ownLength.enable_expansion = lengthOwned;
+await wait(400);
+if (toggled === lengthOwned || ('running-indicator-full-length' in indicatorOptions()) !== lengthOwned)
+    throw new Error(`The length switch did not keep and drop the indicator's own values: ${JSON.stringify(indicatorOptions())}`);
 navigation.pop();
 await wait(100);
 // The bar has margins; the app buttons have padding.
@@ -182,10 +203,13 @@ const reverted = barStyle();
 if (JSON.stringify(reverted?.margin ?? null) !== marginBefore || reverted?.shadow?.angle === 90 ||
     [top, angle, barThickness].some(row => revertOf(row).is_visible()))
     throw new Error(`A row revert did not put its value back: ${JSON.stringify(reverted)}`);
-// The bar has no application icon to take a color from.
-if (find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Border Color')
-    .model.get_n_items() !== 3)
-    throw new Error('The bar offers Icon Dominant');
+// The bar has no application icon to take a color from, and the theme
+// colour is the switch of the border.
+const borderColors = find(section('Colours'), widget => widget instanceof Adw.ComboRow &&
+    widget.title === 'Border Color').model;
+const borderChoices = Array.from({length: borderColors.get_n_items()}, (_, index) => borderColors.get_string(index));
+if (JSON.stringify(borderChoices) !== JSON.stringify(['Custom', 'Accent']))
+    throw new Error(`The bar offers the border colours ${borderChoices}`);
 // Bar options keep a value for the taskbar and one for the dock, and the
 // preview draws the bar picked.
 section('Theme');
@@ -377,7 +401,7 @@ await wait(100);
 activate('Taskbar and dock');
 await wait(100);
 const editing = navigation.visible_page;
-find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color').selected = 2;
+find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color').selected = 1;
 await wait(400);
 if (navigation.visible_page !== editing)
     throw new Error(`An edit closed the page: ${navigation.visible_page.title} shows`);

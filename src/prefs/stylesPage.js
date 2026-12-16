@@ -242,6 +242,43 @@ function colorSourceRows(group, title, sources, field, colorTitle, update) {
     return {row, restore};
 }
 
+// A colour the theme draws until the switch of its unfolding row is on:
+// off is the Theme source, on one of the others, picked in colorRow. pick
+// gives the colour of a style. The caller adds colorRow and the rows that
+// tune the colour to the group of row; off() and on() run after the switch
+// turns.
+function colorSwitchRow(title, colorTitle, style, pick, update,
+    {sources, revert, queueSave, off = () => {}, on = () => {}}) {
+    const THEME = COLOR_SOURCE.THEME;
+    const field = () => pick(style);
+    const own = sources.filter(([source]) => source !== THEME);
+    let lastSource = field().source !== THEME ? field().source : COLOR_SOURCE.CUSTOM;
+    const row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: field().source !== THEME});
+    const color = colorSourceRows({add: () => {}}, colorTitle, own, {...field(), source: lastSource}, colorTitle,
+        change => update(target => {
+            change(target);
+            lastSource = target.source;
+        }));
+    row.connect('notify::enable-expansion', () => {
+        update(target => {
+            target.source = row.enable_expansion ? lastSource : THEME;
+        });
+        (row.enable_expansion ? on : off)();
+        queueSave();
+    });
+    revert(row, original => (field().source === THEME) !== (pick(original).source === THEME), original => {
+        const before = pick(original);
+        if (before.source !== THEME) {
+            lastSource = before.source;
+            color.restore(before);
+        }
+        row.enable_expansion = before.source !== THEME;
+    });
+    revert(color.row, original => field().source !== THEME && pick(original).source !== THEME &&
+        colorSourceChanged(field(), pick(original)), original => color.restore(pick(original)));
+    return {row, colorRow: color.row};
+}
+
 function sameColor(a, b) {
     const first = new Gdk.RGBA();
     const second = new Gdk.RGBA();
@@ -347,35 +384,50 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
         return {flush};
     }
     const want = section => !sections || sections.includes(section);
-    const addGroup = title => sink.group(title);
+    const addGroup = (title, options) => sink.group(title, options);
 
+    const colorOptions = {sources, revert, queueSave};
     if (want('background') && draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity',
         'blurEnabled')) {
-        const background = addGroup(_('Background'));
-        if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource')) {
-            const color = colorSourceRows(background, _('Background Color'), sources,
-                style.background, _('Background Color'), edit(target => target.background));
-            revert(color.row, before => colorSourceChanged(style.background, before.background),
-                before => color.restore(before.background));
-        }
-        if (draws(fields, 'transparency', 'opacity', 'bgAlpha')) {
-            background.add(revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
+        const transparency = draws(fields, 'transparency', 'opacity', 'bgAlpha')
+            ? revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
                 style.background.transparency = value;
                 queueSave();
-            }, connectSettings), () => style.background.transparency, before => before.background.transparency));
+            }, connectSettings), () => style.background.transparency, before => before.background.transparency)
+            : null;
+        let background;
+        if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource')) {
+            // The theme background is drawn as the theme has it, so its
+            // transparency goes with the rows of an own colour.
+            let kept = style.background.transparency;
+            const fold = colorSwitchRow(_('Background'), _('Background Color'), style, target => target.background,
+                edit(target => target.background), {...colorOptions,
+                    off: () => {
+                        kept = style.background.transparency;
+                        transparency?.set_value(0);
+                    },
+                    on: () => transparency?.set_value(kept),
+                });
+            background = addGroup(null, {row: fold.row});
+            background.add(fold.colorRow);
+        } else {
+            background = addGroup(null);
         }
+        if (transparency)
+            background.add(transparency);
         if (draws(fields, 'hasGradient'))
             background.add(gradientRow(style, {connectSettings, queueSave, revert, edit, sources}));
-        if (draws(fields, 'blurEnabled'))
-            background.add(blurRow(style, {connectSettings, queueSave, revert, mode: draws(fields, 'blurMode')}));
+        if (draws(fields, 'blurEnabled')) {
+            addGroup(null).add(blurRow(style, {connectSettings, queueSave, revert,
+                mode: draws(fields, 'blurMode')}));
+        }
     }
 
     if (want('border') && draws(fields, 'border', 'hasBorder', 'borderWidth')) {
-        const border = addGroup(_('Border'));
-        const color = colorSourceRows(border, _('Border Color'), sources, style.border,
-            _('Border Color'), edit(target => target.border));
-        revert(color.row, before => colorSourceChanged(style.border, before.border),
-            before => color.restore(before.border));
+        const fold = colorSwitchRow(_('Border'), _('Border Color'), style, target => target.border,
+            edit(target => target.border), colorOptions);
+        const border = addGroup(null, {row: fold.row});
+        border.add(fold.colorRow);
         if (draws(fields, 'borderWidth')) {
             border.add(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
                 style.border.width = value;
@@ -416,12 +468,12 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
     }
 
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow')) {
-        const text = addGroup(_('Text'));
+        const text = addGroup(null);
         if (draws(fields, 'text', 'hasText')) {
-            const color = colorSourceRows(text, _('Text Color'), sources, style.text, _('Text Color'),
-                edit(target => target.text));
-            revert(color.row, before => colorSourceChanged(style.text, before.text),
-                before => color.restore(before.text));
+            const fold = colorSwitchRow(_('Text Color'), _('Color'), style, target => target.text,
+                edit(target => target.text), colorOptions);
+            addGroup(null, {row: fold.row}).add(fold.colorRow);
+            // Text drawn in the theme colour fades too.
             text.add(revertSlider(revert, sliderRow(_('Text Transparency'), style.text.transparency, value => {
                 style.text.transparency = value;
                 queueSave();

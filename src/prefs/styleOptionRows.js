@@ -226,6 +226,43 @@ function optionSettings(value, setOption, isDock) {
     };
 }
 
+// An unfolding row with a switch for the options of keys: on, the style
+// has its own values of them, from the values shown; off, it has none.
+function ownValuesRow(title, keys, style, {value, written, queueSave, revert, onRefresh}) {
+    const owned = options => keys.some(key => key in (options ?? {}));
+    const row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: owned(style.options)});
+    let syncing = false;
+    const resync = () => keys.forEach(key => written.get(key)?.forEach(show => show()));
+    row.connect('notify::enable-expansion', () => {
+        if (syncing)
+            return;
+        for (const key of keys) {
+            if (!row.enable_expansion)
+                delete style.options[key];
+            else if (!(key in style.options))
+                style.options[key] = value(key);
+        }
+        resync();
+        queueSave();
+    });
+    onRefresh(() => {
+        syncing = true;
+        row.enable_expansion = owned(style.options);
+        syncing = false;
+    });
+    revert(row, before => owned(style.options) !== owned(before.options), before => {
+        for (const key of keys) {
+            if (before.options && key in before.options)
+                style.options[key] = before.options[key];
+            else
+                delete style.options[key];
+        }
+        resync();
+        queueSave();
+    });
+    return row;
+}
+
 // The rows of an option page, in the groups of sink (styleEditorRows.js:
 // rowGroups), with the keys of the bar the editor shows.
 export function addOptionPage(sink, optionPage, {style, bar, ...context}) {
@@ -261,11 +298,16 @@ export function addOptionPage(sink, optionPage, {style, bar, ...context}) {
             queueSave();
             refresh();
         }};
-    for (const {title, options, visible} of optionPage.groups) {
-        const shownOptions = options.filter(option => barShows(option, bar));
-        if (!shownOptions.length)
-            continue;
-        const group = sink.group(_(title));
+    const groups = optionPage.groups
+        .map(group => ({...group, shownOptions: group.options.filter(option => barShows(option, bar))}))
+        .filter(group => group.shownOptions.length);
+    for (const {title, shownOptions, visible} of groups) {
+        // Of several groups each folds under a switch: on, the style keeps
+        // its own values of the group; off, they are as without a style.
+        const keys = shownOptions.flatMap(option => optionKeys(barOption(option, bar))).filter(ownsKey);
+        const folding = groups.length > 1 && keys.length
+            ? ownValuesRow(_(title), keys, style, {...context, written}) : null;
+        const group = sink.group(_(title), {row: folding});
         // A row shows while its group and its own visible(value) do.
         let groupShown = true;
         const tracked = new Set();

@@ -80,9 +80,11 @@ function headingRow(title) {
     });
 }
 
-// Groups of rows inside a container: group(title) returns {rows, add(row)}.
-// The container shows while any of its rows does. With heading, a
-// container of several groups heads each with its title.
+// Groups of rows inside a container: group(title, {row}) returns {rows,
+// add(row)}. The container shows while any of its rows does. With heading,
+// a container of several groups heads each with its title. A group given
+// an unfolding row puts its rows in that row instead, shown while any of
+// them is.
 export function rowGroups(container, append, {heading = false} = {}) {
     const groups = [];
     const shown = group => group.rows.some(row => row.visible);
@@ -90,20 +92,27 @@ export function rowGroups(container, append, {heading = false} = {}) {
         for (const group of groups) {
             if (group.heading)
                 group.heading.visible = groups.filter(shown).length > 1 && shown(group);
+            if (group.row)
+                group.row.visible = shown(group);
         }
         container.visible = groups.some(shown);
     };
     return {
-        group(title) {
-            const group = {rows: [], heading: heading && title ? headingRow(title) : null};
+        group(title, {row: folding = null} = {}) {
+            const group = {rows: [], row: folding, heading: heading && title && !folding ? headingRow(title) : null};
             if (group.heading)
                 append(group.heading);
+            if (folding)
+                append(folding);
             groups.push(group);
             return {
                 rows: group.rows,
                 add: row => {
                     group.rows.push(row);
-                    append(row);
+                    if (folding)
+                        folding.add_row(row);
+                    else
+                        append(row);
                     row.connect('notify::visible', sync);
                     sync();
                 },
