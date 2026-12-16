@@ -256,12 +256,16 @@ echo "Check that disabling takes back style shadows from shell actors"
 toggle EnableExtension 1
 check 'const fx = {color: "rgb(255,0,0)", transparency: 0, size: 6, offset: 2};
     const settings = ext._settings;
+    global.originalPanelRedirect = Main.panel.offscreen_redirect;
+    settings.set_boolean("taskbar-floating", true);
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {fx: {name: "FX", styles: {
+        "taskbar-bar-normal": {shadow: fx},
         "menus-popups-normal": {shadow: fx, glow: fx, textShadow: fx},
         "otherButtons-buttons-normal": {textShadow: fx, iconShadow: fx},
         "otherButtons-buttons-hover": {shadow: fx},
     }}}}));
     settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        taskbar: "user:fx/taskbar-bar-normal",
         popups: "user:fx/menus-popups-normal",
         menuButtonRest: "user:fx/otherButtons-buttons-normal",
         plainButtonRest: "user:fx/otherButtons-buttons-normal",
@@ -287,12 +291,16 @@ count_styled='const counts = {effects: 0, shadows: 0, inline: 0};
     walk(global.stage);'
 check "$count_styled
     return (counts.effects > 0 && counts.shadows > 0) || counts;"
+check 'const {ALWAYS, ON_IDLE} = imports.gi.Clutter.OffscreenRedirect;
+    return Boolean(Main.panel.get_effect("simple-taskbar-style-effects")) &&
+        Main.panel.offscreen_redirect === (global.originalPanelRedirect & ~(ALWAYS | ON_IDLE));'
 check 'Main.panel.statusArea.quickSettings.menu.close(false);
     Main.panel.statusArea.dateMenu.set_hover(false);
     return true;'
 toggle DisableExtension 2
 check "$count_styled
     return (counts.effects === 0 && counts.shadows === 0 && counts.inline === 0) || counts;"
+check 'return Main.panel.offscreen_redirect === global.originalPanelRedirect;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
 echo "Check typing, saving and leaving the Set Name entry"

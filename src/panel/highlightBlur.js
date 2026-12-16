@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
@@ -10,6 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
 import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
+import {holdCachingRedirect, releaseCachingRedirect} from './panelPaintRedirects.js';
 import {
     connectHighlightCloneChanged,
     disconnectHighlightCloneChanged,
@@ -40,36 +40,20 @@ function highlightWantsBlur(target, paintTransparent) {
         highlightIsPainted(target, paintTransparent);
 }
 
-const CACHING_REDIRECTS = Clutter.OffscreenRedirect.ALWAYS | Clutter.OffscreenRedirect.ON_IDLE;
-const redirectHolds = new Map();
-
 // A backdrop blur samples the framebuffer below it, which is empty while an
 // ancestor such as the panel is painted into an offscreen buffer first.
 function holdRedirects(target) {
     const held = [];
     for (let actor = target.get_parent(); actor; actor = actor.get_parent()) {
-        const hold = redirectHolds.get(actor);
-        if (hold) {
-            hold.count++;
+        if (holdCachingRedirect(actor))
             held.push(actor);
-        } else if (actor.offscreen_redirect & CACHING_REDIRECTS) {
-            redirectHolds.set(actor, {count: 1, redirect: actor.offscreen_redirect});
-            actor.offscreen_redirect &= ~CACHING_REDIRECTS;
-            held.push(actor);
-        }
     }
     return held;
 }
 
 function releaseRedirects(held) {
-    for (const actor of held) {
-        const hold = redirectHolds.get(actor);
-        if (--hold.count > 0)
-            continue;
-
-        redirectHolds.delete(actor);
-        actor.offscreen_redirect = hold.redirect;
-    }
+    for (const actor of held)
+        releaseCachingRedirect(actor);
 }
 
 export function highlightBlurEnabled(settings, keys = HIGHLIGHT_BLUR_SETTINGS) {

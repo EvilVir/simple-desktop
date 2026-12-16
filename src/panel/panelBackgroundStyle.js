@@ -20,19 +20,22 @@ import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 import {panelLookSettings, syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
 import {BAR_EFFECT_KEYS, BAR_TOUCHED_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {holdCachingRedirect, releaseCachingRedirect} from './panelPaintRedirects.js';
 
 const BORDER_WIDTHS = [1, 2];
 const PIXEL_EPSILON = 0.001;
-const shadowClips = new WeakMap();
+const shadowPaintStates = new WeakMap();
 
 export function clearPanelSurfaceEffects(actor) {
     syncStyleEffects(actor);
-    const clips = shadowClips.get(actor);
-    if (!clips)
+    const state = shadowPaintStates.get(actor);
+    if (!state)
         return;
-    for (const [widget, clip] of clips)
+    for (const [widget, clip] of state.clips)
         widget.clip_to_allocation = clip;
-    shadowClips.delete(actor);
+    if (state.heldRedirect)
+        releaseCachingRedirect(actor);
+    shadowPaintStates.delete(actor);
 }
 
 export function syncPanelSurfaceEffects(actor, settings, touched = false) {
@@ -40,14 +43,16 @@ export function syncPanelSurfaceEffects(actor, settings, touched = false) {
         readEffect(settings.get_string(BAR_EFFECT_KEYS[field]));
     const shadow = read('shadow');
     const glow = read('glow');
-    if (shadow && !shadowClips.has(actor)) {
+    if (shadow && !shadowPaintStates.has(actor)) {
         // Auto-hide keeps its explicit monitor clip. Allocation clips would
         // also cut off the shadow on the desktop side of a visible bar.
         const clips = [actor, actor.get_parent()].filter(Boolean).map(widget => [widget, widget.clip_to_allocation]);
-        shadowClips.set(actor, clips);
+        // The panel's offscreen cache crops the part of the effect outside its box.
+        const heldRedirect = holdCachingRedirect(actor);
+        shadowPaintStates.set(actor, {clips, heldRedirect});
         for (const [widget] of clips)
             widget.clip_to_allocation = false;
-    } else if (!shadow && shadowClips.has(actor)) {
+    } else if (!shadow && shadowPaintStates.has(actor)) {
         clearPanelSurfaceEffects(actor);
     }
     syncStyleEffects(actor, {shadow, glow});

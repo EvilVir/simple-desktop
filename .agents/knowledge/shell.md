@@ -20,3 +20,4 @@
 Last verified: 2026-12-13
 - Shell shutdown destroys `Main.panel` while the extension is still enabled. `primaryPanelController.js` cancels its queued layout on the panel's `destroy` (`panelLayoutUpdater.js` ignores updates after `destroy()`), or the later reaches disposed boxes.
 - `src/taskbar/attentionBorder.js:AttentionBorder._paintLap` keeps travelled distances continuous for trail length and opacity, and wraps the border lookup during the fade.
+- `src/panel/panelBackgroundStyle.js:syncPanelSurfaceEffects` holds the panel offscreen cache off while an outer shadow is in use, since the cached paint crops the shadow to the bar. `src/panel/panelPaintRedirects.js:holdCachingRedirect` shares this hold with backdrop blur and restores it after the last release.
