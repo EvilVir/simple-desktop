@@ -19,3 +19,4 @@
 
 Last verified: 2026-12-13
 - Shell shutdown destroys `Main.panel` while the extension is still enabled. `primaryPanelController.js` cancels its queued layout on the panel's `destroy` (`panelLayoutUpdater.js` ignores updates after `destroy()`), or the later reaches disposed boxes.
+- `src/taskbar/attentionBorder.js:AttentionBorder._paintLap` keeps travelled distances continuous for trail length and opacity, and wraps the border lookup during the fade.

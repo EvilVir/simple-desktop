@@ -8,7 +8,7 @@ import St from 'gi://St';
 
 import {roundedRectangle} from './runningIndicator.js';
 
-// The trail left after a lap fades out within this many milliseconds.
+// The spark and trail fade out within this many milliseconds after a lap.
 const FADE_DURATION = 350;
 const MARK_FADE_DURATION = 120;
 
@@ -163,8 +163,8 @@ class AttentionBorder extends St.DrawingArea {
             this.queue_repaint();
     }
 
-    // Runs one lap of the given duration, lets the trail fade out and then
-    // calls back. A lap that is stopped does not call back.
+    // Runs one lap of the given duration, continues while fading out and
+    // then calls back. A lap that is stopped does not call back.
     playLap(duration, onDone) {
         this._stopTimeline();
         this._lapDuration = duration;
@@ -245,8 +245,8 @@ class AttentionBorder extends St.DrawingArea {
     }
 
     // The spark leads the trail, whose light fades with the distance behind
-    // it. After the lap the spark rests where it started, while the end of
-    // the trail catches up and the rest fades out.
+    // it. Keep distances continuous for the trail's length and opacity,
+    // wrapping only when looking up a point on the border.
     _paintLap(cr, width, height, radius, color) {
         const scale = this._renderScale * this._scaleFactor;
         const lineWidth = this._borderWidth * scale;
@@ -261,7 +261,6 @@ class AttentionBorder extends St.DrawingArea {
         const length = pieces.reduce((sum, piece) => sum + piece.length, 0);
         const elapsed = this._timeline?.get_elapsed_time() ?? this._elapsed;
         const travelled = elapsed / this._lapDuration * length;
-        const head = Math.min(travelled, length);
         const trail = this._sparkTrail * length;
         const tail = Math.max(0, travelled - trail);
         const strength = elapsed > this._lapDuration
@@ -271,19 +270,19 @@ class AttentionBorder extends St.DrawingArea {
             return;
 
         const [red, green, blue] = color;
-        const count = head > tail ? Math.ceil((head - tail) / scale) : 0;
+        const count = Math.ceil((travelled - tail) / scale);
         cr.setLineCap(Cairo.LineCap.BUTT);
         for (let index = 0; index < count; index++) {
-            const from = tail + (head - tail) * index / count;
-            const to = tail + (head - tail) * (index + 1) / count;
-            const behind = 1 - (head - (from + to) / 2) / trail;
-            cr.moveTo(...pointAt(pieces, from));
-            cr.lineTo(...pointAt(pieces, to));
+            const from = tail + (travelled - tail) * index / count;
+            const to = tail + (travelled - tail) * (index + 1) / count;
+            const behind = 1 - (travelled - (from + to) / 2) / trail;
+            cr.moveTo(...pointAt(pieces, from % length));
+            cr.lineTo(...pointAt(pieces, to % length));
             cr.setSourceRGBA(red, green, blue, behind * behind * strength);
             cr.stroke();
         }
 
-        const [x, y] = pointAt(pieces, head);
+        const [x, y] = pointAt(pieces, travelled % length);
         const sparkRadius = this._sparkSize * scale;
         const coreColor = (100 - this._sparkGlow) / 100;
         // White only makes the spark shine against a dark theme.
