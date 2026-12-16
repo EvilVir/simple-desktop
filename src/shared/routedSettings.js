@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
+
 import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
 import {migrateStyleGroups} from './styleGroups.js';
@@ -172,6 +174,22 @@ class RoutedSettings {
     delay() {
         for (const settings of this._allSettings)
             settings.delay();
+    }
+
+    // Runs write(settings) with its writes sent together. GSettings never
+    // leaves delay mode, so the batch writes through settings objects of its
+    // own and this one keeps saving each change at once.
+    batch(write) {
+        const main = new Gio.Settings({settings_schema: this.mainSettings.settings_schema,
+            path: this.mainSettings.path});
+        const routes = this._routes.map(route => ({...route, settings: main.get_child(route.schema)}));
+        const copy = new RoutedSettings(main, routes, this._styleKeys);
+        copy.delay();
+        try {
+            write(copy);
+        } finally {
+            copy.apply();
+        }
     }
 
     apply() {

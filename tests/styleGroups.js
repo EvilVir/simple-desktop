@@ -83,6 +83,13 @@ if (assigned().iconPressedIdle !== pressed || assigned().highlightPressed !== pr
     throw new Error(`The edit did not reach the desktop: ${JSON.stringify(assigned())}`);
 if (library().builtinSets.midnight?.styles['appButtons-buttons-pressed']?.background.source !== 'custom')
     throw new Error('The edit was not saved in the set');
+// Applying the set left the window saving each edit: another settings
+// object, as the desktop has, reads it.
+const stored = new Gio.Settings({settings_schema: settings.mainSettings.settings_schema,
+    path: settings.mainSettings.path});
+if (settings.mainSettings.has_unapplied ||
+    !parseLibrary(stored.get_string('style-library')).builtinSets.midnight)
+    throw new Error('The edit waits unsaved in the window since the set was applied');
 
 // Back at the default look, the state stops styling its places.
 find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&

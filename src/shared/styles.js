@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
@@ -542,32 +543,50 @@ export function captureSettings(settings) {
     return values;
 }
 
+// Runs write(settings) with its writes sent together, through settings
+// objects of its own: GSettings never leaves delay mode, and the caller's
+// object must keep saving each later change.
+function batched(settings, write) {
+    if (settings.batch) {
+        settings.batch(write);
+        return;
+    }
+    const copy = settings instanceof Gio.Settings
+        ? new Gio.Settings({settings_schema: settings.settings_schema, path: settings.path}) : null;
+    if (!copy) {
+        write(settings);
+        return;
+    }
+    copy.delay();
+    try {
+        write(copy);
+    } finally {
+        copy.apply();
+    }
+}
+
 // Gives every carried key the value of the set, or its default when the
 // set leaves it out, and the elements the styles of the set.
 export function applySet(settings, setRef, set) {
-    const keys = new Set(carriedKeys(settings));
-    settings.delay?.();
-    try {
-        for (const key of keys) {
+    batched(settings, target => {
+        for (const key of new Set(carriedKeys(target))) {
             const text = set.settings[key];
             let value = null;
             if (text !== undefined) {
                 try {
-                    const type = settings.get_default_value(key).get_type_string();
+                    const type = target.get_default_value(key).get_type_string();
                     value = GLib.Variant.parse(new GLib.VariantType(type), text, null, null);
                 } catch {
                     value = null;
                 }
             }
             if (value)
-                settings.set_value(key, value);
-            else if (settings.get_user_value(key))
-                settings.reset(key);
+                target.set_value(key, value);
+            else if (target.get_user_value(key))
+                target.reset(key);
         }
-        writeAssignments(settings, setAssignments(setRef, set));
-    } finally {
-        settings.apply?.();
-    }
+        writeAssignments(target, setAssignments(setRef, set));
+    });
 }
 
 // Whether the elements use exactly the styles of the set.
