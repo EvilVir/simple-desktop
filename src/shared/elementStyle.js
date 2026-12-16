@@ -96,6 +96,7 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         } : {enabled: false, mode: 'static', radius: 0},
         text: {
             color: get('hasText') ? color(get('text')) : null,
+            themeTransparency: get('themeTextTransparency'),
             font: get('font'),
         },
     };

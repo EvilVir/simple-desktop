@@ -58,6 +58,7 @@ function textEntries(prefix) {
     return [
         ...sibling(`${prefix}text-color-enabled`, 'hasText'),
         ...sibling(`${prefix}text-color`, 'text'),
+        [`${prefix}theme-text-transparency`, 'themeTextTransparency'],
         [`${prefix}font`, 'font'],
     ];
 }
@@ -134,6 +135,7 @@ function globalPopupEntries() {
             [key('border-transparency'), 'borderTransparency'],
             [key('text-color-enabled'), 'hasText'],
             [key('text-color'), 'text'],
+            [key('theme-text-transparency'), 'themeTextTransparency'],
         ];
     };
     return [
@@ -163,6 +165,7 @@ function panelEntries(prefix) {
         [`${prefix}panel-border-width`, 'borderWidth'],
         [`${prefix}panel-text-color-enabled`, 'hasText'],
         [`${prefix}panel-text-color`, 'text'],
+        [`${prefix}panel-theme-text-transparency`, 'themeTextTransparency'],
         [`${prefix}panel-font`, 'font'],
         [`${prefix}native-blur-enabled`, 'blurEnabled'],
         [`${prefix}native-blur-mode`, 'blurMode'],
@@ -396,7 +399,9 @@ export const STYLE_PLACES = Object.freeze([
         {fallback: 'indicatorFocused', overrides: indicatorOverrides('unfocused-indicator-color'), locked: true}),
     place('indicatorFocused', N_('Focused running indicators'), [],
         {fallback: 'indicatorRunning', overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
-    place('notificationBadges', N_('Notification badges'), [], {overrides: badgeOverrides()}),
+    place('notificationBadges', N_('Notification badges'), [
+        ['notification-badge-theme-text-transparency', 'themeTextTransparency'],
+    ], {overrides: badgeOverrides()}),
     // Icon Dominant leaves the progress bars the color of the indicators.
     place('progressBars', N_('Progress bars'), [], {overrides: [
         ['progress-bar-follow-indicator-colors', 'dominantSource', 'hasBg'],
@@ -619,6 +624,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return border.source === 'theme' ? fallback : border.width;
     case 'hasText':
         return hasText;
+    case 'themeTextTransparency':
+        return hasText ? 0 : text.transparency;
     case 'text':
         return hasText
             ? withTransparency(sourceColor(text.source, text.color, accent), text.transparency)

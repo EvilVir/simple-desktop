@@ -36,5 +36,7 @@
 - Paired grid spacing: `src/shared/styleOptionPages/appPopups.js:spacingOption` registers both axes through `src/shared/styleOptions.js:optionKeys`. `src/prefs/styleOptionKinds/popups.js:spacingRow` writes both values together. The vertical value of -1 inherits horizontal spacing.
 - Other button padding: `src/panel/panelButtonPaddingController.js:_syncShapeStylesheet` applies the normal, hover, pressed and active padding through a stylesheet. The existing inline path retains configured panel padding when the current state and Normal have no style padding.
 
+- Theme text transparency: `src/shared/stylePlaces.js:styleFieldValue` stores the Theme percentage in virtual style keys and leaves explicit color alpha to the existing text-color keys. `src/shared/themeTextOpacity.js:ThemeTextOpacity` reads the inherited St rule after restyling and scales the glyph actor opacity, preserving the theme foreground, markup, backgrounds and icons. `src/prefs/stylePreviewPaint.js:paintLabel` applies the fade at paint time because the preview also uses the foreground color for glyph icons. `tests/shell.sh` checks the clock fade and restoration on disable.
+
 Last verified: 2026-12-15
 - `src/shared/styleEffects.js:shadowOffset` converts the compass angle and distance to screen offsets for CSS, Shell and the preview. Legacy effects default to 180°. `src/taskbar/taskbarOverlayController.js:scaleEffect` scales the distance of badge and progress shadows at render scale and passes the angle through.

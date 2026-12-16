@@ -422,7 +422,7 @@ class PanelButtonHighlightLayer extends St.Widget {
 
     _syncButtonText(entry, text) {
         const labels = entry.styledLabels;
-        const styled = Boolean(text?.color || text?.font);
+        const styled = Boolean(text?.color || text?.font || text?.themeTransparency);
         if (!styled && !labels.size)
             return;
 
@@ -465,6 +465,12 @@ class PanelButtonHighlightLayer extends St.Widget {
             const channels = [red, green, blue].map(channel => Math.min(channel, 255) * 257);
             attributes.change(Pango.attr_foreground_new(...channels));
             attributes.change(Pango.attr_foreground_alpha_new(Math.round(alpha * 65535)));
+        }
+        if (text?.themeTransparency && label.get_stage()) {
+            const {alpha} = label.get_theme_node().get_foreground_color();
+            attributes = attributes?.copy() ?? new Pango.AttrList();
+            attributes.change(Pango.attr_foreground_alpha_new(Math.round(alpha * 257 *
+                (1 - text.themeTransparency / 100))));
         }
         state.appliedAttributes = attributes?.to_string();
         if (currentKey !== state.appliedAttributes)

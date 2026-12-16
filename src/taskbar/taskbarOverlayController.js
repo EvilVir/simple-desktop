@@ -7,7 +7,7 @@ import Pango from 'gi://Pango';
 
 import {gradientAxis} from '../shared/gradientAngle.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
-import {parseColor} from '../shared/surfaceStyle.js';
+import {parseColor, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {
     hoverRenderScale,
@@ -202,7 +202,7 @@ export class TaskbarOverlayController {
                     this.syncProgressBarGeometry(item);
             }, this);
         }
-        for (const key of Object.values(BADGE_EFFECT_KEYS)) {
+        for (const key of ['notification-badge-theme-text-transparency', ...Object.values(BADGE_EFFECT_KEYS)]) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._items())
                     this.syncNotificationBadgeGeometry(item);
@@ -522,6 +522,7 @@ export class TaskbarOverlayController {
         const effects = readScaledEffects(this._settings, BADGE_EFFECT_KEYS, renderScale);
         item._taskbarNotificationBadge.set_style(
             fontStyle +
+            themeTextTransparencyCss(this._settings.get_int('notification-badge-theme-text-transparency'), true) +
             `min-width: ${singleDigit ? circleExtent : pillWidth}px;` +
             `min-height: ${singleDigit ? circleExtent : 0}px;` +
             `padding: 0 ${padding}px;` +

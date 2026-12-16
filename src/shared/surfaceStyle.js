@@ -240,6 +240,7 @@ export function resolveSurface(settings, surfaceKeys, {
         },
         text: {
             color: textColor,
+            themeTransparency: keys.themeTextTransparency ? settings.get_int(keys.themeTextTransparency) : 0,
             font: keys.font ? settings.get_string(keys.font) : '',
         },
     };
@@ -271,10 +272,18 @@ export function surfaceCss(surface, {priority = '', scale = 1, painted = false} 
 
 // The text color and font of a style, which the text of the surface
 // inherits.
-export function surfaceTextCss(surface) {
-    let style = '';
-    if (surface.text?.color)
-        style += `color: ${cssRgba(surface.text.color)}; `;
+// The Shell applies this inherited property to the glyph actor.
+export const THEME_TEXT_TRANSPARENCY_PROPERTY = '-simple-taskbar-text-transparency';
+
+export function themeTextTransparencyCss(transparency, custom = false) {
+    return transparency || custom ? `${THEME_TEXT_TRANSPARENCY_PROPERTY}: ${transparency}; ` : '';
+}
+
+export function surfaceTextCss(surface, {priority = ''} = {}) {
+    const {color, themeTransparency = 0} = surface.text ?? {};
+    let style = themeTextTransparencyCss(themeTransparency, Boolean(color));
+    if (color)
+        style += `color: ${cssRgba(color)}${priority}; `;
     if (surface.text?.font)
         style += `${fontDescriptionStyle(surface.text.font)} `;
     return style;

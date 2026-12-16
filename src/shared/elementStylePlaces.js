@@ -28,6 +28,7 @@ export const ELEMENT_STYLE_FIELDS = Object.freeze({
     borderWidth: ['i', 1],
     hasText: ['b', false],
     text: ['s', 'rgb(255,255,255)'],
+    themeTextTransparency: ['i', 0],
     font: ['s', ''],
     blurEnabled: ['b', false],
     blurRadius: ['i', 30],

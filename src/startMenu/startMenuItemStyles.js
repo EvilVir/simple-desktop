@@ -11,7 +11,6 @@ import {
     START_MENU_APP_RADIUS_KEY,
     START_MENU_HEADING_RADIUS_KEY,
 } from '../shared/cornerRadius.js';
-import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
@@ -52,12 +51,7 @@ function searchSurfaceCss(entry, surface) {
         if (surface.borderWidth > 0)
             css += `border-width: ${surface.borderWidth}px; `;
     }
-    if (surface.text?.color) {
-        const color = cssRgba(surface.text.color);
-        css += `color: ${color}${SEARCH_PRIORITY}; caret-color: ${color}; `;
-    }
-    if (surface.text?.font)
-        css += `${fontDescriptionStyle(surface.text.font)} `;
+    css += surfaceTextCss(surface, {priority: SEARCH_PRIORITY});
     return css;
 }
 const START_MENU_APPS = ['startMenuPinned', 'startMenuApp'];

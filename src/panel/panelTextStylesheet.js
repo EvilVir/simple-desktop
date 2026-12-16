@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import {DOCK_BOX_NAME} from '../integration/blurMyShellRuntime.js';
+import {themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {PANEL_TOUCHED_CLASS, PANEL_UNTOUCHED_CLASS, TOUCHED_PREFIX} from '../shared/panelTouchedKeys.js';
 
@@ -20,7 +21,7 @@ const PANELS = Object.freeze([
     {prefix: 'dock-', box: DOCK_BOX_NAME},
 ]);
 
-const FIELDS = ['panel-text-color-enabled', 'panel-text-color', 'panel-font'];
+const FIELDS = ['panel-text-color-enabled', 'panel-text-color', 'panel-theme-text-transparency', 'panel-font'];
 
 // A panel a window touches takes the text of the style for a touching
 // window. Each rule reaches the panels in one state only, so a text color or
@@ -38,8 +39,9 @@ export const PANEL_TEXT_KEYS = Object.freeze(
 
 function panelTextRule(settings, {prefix, box}, {keyPrefix, selector}) {
     const key = field => `${prefix}${keyPrefix}${field}`;
-    let declarations = '';
-    if (settings.get_boolean(key('panel-text-color-enabled')))
+    const custom = settings.get_boolean(key('panel-text-color-enabled'));
+    let declarations = themeTextTransparencyCss(settings.get_int(key('panel-theme-text-transparency')), custom);
+    if (custom)
         declarations += `color: ${settings.get_string(key('panel-text-color'))}; `;
     const font = settings.get_string(key('panel-font'));
     if (font)

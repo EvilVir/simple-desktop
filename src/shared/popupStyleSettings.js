@@ -40,6 +40,7 @@ export const POPUP_STYLE_FIELDS = Object.freeze([
     'blur-radius',
     'text-color-enabled',
     'text-color',
+    'theme-text-transparency',
     'font',
 ]);
 
@@ -78,6 +79,7 @@ export function popupScopeSurfaceKeys(scope) {
         blurRadius: `${scope}-blur-radius`,
         textEnabled: `${scope}-text-color-enabled`,
         text: `${scope}-text-color`,
+        themeTextTransparency: `${scope}-theme-text-transparency`,
         font: `${scope}-font`,
     });
 }
@@ -102,6 +104,7 @@ function globalSurfaceKeys(scheme) {
         blurRadius: 'popup-blur-radius',
         textEnabled: `${prefix}-text-color-enabled`,
         text: `${prefix}-text-color`,
+        themeTextTransparency: `${prefix}-theme-text-transparency`,
         font: 'popup-font',
     });
 }

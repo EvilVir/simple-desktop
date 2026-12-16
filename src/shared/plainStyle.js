@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {fontDescriptionStyle} from './fontStyle.js';
 import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT} from './gradientAngle.js';
-import {cssRgba, resolveSurface, surfaceCss} from './surfaceStyle.js';
+import {cssRgba, resolveSurface, surfaceCss, surfaceTextCss} from './surfaceStyle.js';
 
 // A place drawn with a plain style: a background, a border and text, with
 // no blur and one look for both themes. Its keys start with a prefix.
@@ -26,6 +25,7 @@ const FIELD_DEFAULTS = Object.freeze({
     'border-width': ['i', 1],
     'text-color-enabled': ['b', false],
     'text-color': ['s', 'rgb(255,255,255)'],
+    'theme-text-transparency': ['i', 0],
     'font': ['s', ''],
 });
 
@@ -44,6 +44,7 @@ const STYLE_FIELDS = Object.freeze({
     'border-width': 'borderWidth',
     'text-color-enabled': 'hasText',
     'text-color': 'text',
+    'theme-text-transparency': 'themeTextTransparency',
     'font': 'font',
 });
 
@@ -74,6 +75,7 @@ function surfaceKeys(prefix) {
         borderWidth: `${prefix}-border-width`,
         textEnabled: `${prefix}-text-color-enabled`,
         text: `${prefix}-text-color`,
+        themeTextTransparency: `${prefix}-theme-text-transparency`,
         font: `${prefix}-font`,
     });
 }
@@ -93,15 +95,6 @@ export function plainStyleSurface(settings, prefix) {
     return resolveSurface(settings, surfaceKeys(prefix), {fallback: KEEP_BACKGROUND});
 }
 
-export function plainTextCss(surface) {
-    let css = '';
-    if (surface.text.color)
-        css += `color: ${cssRgba(surface.text.color)}; `;
-    if (surface.text.font)
-        css += fontDescriptionStyle(surface.text.font);
-    return css;
-}
-
 export function plainStyleCss(surface, {painted = false} = {}) {
     let css = surface.custom
         ? surfaceCss({...surface, border: null, text: null}, {painted})
@@ -110,5 +103,5 @@ export function plainStyleCss(surface, {painted = false} = {}) {
         css += `border-color: ${cssRgba(surface.border)}; ` +
             `border-width: ${surface.borderWidth}px; border-style: solid; `;
     }
-    return css + plainTextCss(surface);
+    return css + surfaceTextCss(surface);
 }

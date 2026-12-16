@@ -68,7 +68,7 @@ import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '
 import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
-import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 
 const APP_LABEL_SPACING = 8;
 const WINDOWS_XP_BUTTON_Y = 3;
@@ -1101,7 +1101,9 @@ export class TaskbarAppearanceController {
             : `font-size: ${this._settings.get_int('group-apps-label-font-size')}px;` +
                 `font-weight: ${this._settings.get_string('group-apps-label-font-weight')};`;
         const light = customPanelColorLight(this._settings);
-        if (this._settings.get_boolean(themedKey('group-apps-label-text-color-enabled', light))) {
+        const custom = this._settings.get_boolean(themedKey('group-apps-label-text-color-enabled', light));
+        style += themeTextTransparencyCss(this._settings.get_int('group-apps-label-theme-text-transparency'), custom);
+        if (custom) {
             const color = settingsColor(this._settings, themedKey('group-apps-label-text-color', light));
             if (color)
                 style += `color: ${cssRgba(color)};`;

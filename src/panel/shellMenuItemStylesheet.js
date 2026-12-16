@@ -10,8 +10,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 
 import {MENU_ITEM_STYLE_KEYS, MENU_ITEM_STYLE_SCOPES} from '../shared/menuItemStyleScopes.js';
-import {plainStyleCss, plainStyleSurface, plainTextCss} from '../shared/plainStyle.js';
-import {cssRgba, needsGradientPaint} from '../shared/surfaceStyle.js';
+import {plainStyleCss, plainStyleSurface} from '../shared/plainStyle.js';
+import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
 
 const GRADIENT_ANGLE = '-simple-taskbar-gradient-angle';
 const GRADIENT_MIDPOINT = '-simple-taskbar-gradient-midpoint';
@@ -167,7 +167,7 @@ export function shellMenuItemCss(settings) {
             style += `${GRADIENT_ANGLE}: -1px; `;
         }
         css += ruleCss(rule.selectors, style);
-        css += ruleCss(rule.text, plainTextCss(surface));
+        css += ruleCss(rule.text, surfaceTextCss(surface));
         if (rule.clear && surface.custom)
             css += ruleCss(rule.clear, 'background-gradient-direction: none; background-color: transparent; ' +
                 (customGradients ? `${GRADIENT_ANGLE}: -1px;` : ''));

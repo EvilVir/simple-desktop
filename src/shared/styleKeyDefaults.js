@@ -12,7 +12,7 @@ import {FOLDER_POPUP_CELL_DEFAULTS} from './folderPopupCellStyle.js';
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
 import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './elementStylePlaces.js';
-import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE} from './stylePlaces.js';
+import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE, STYLE_PLACES} from './stylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS} from './stylePadding.js';
 import {STYLE_EFFECT_KEYS} from './styleEffects.js';
@@ -626,6 +626,9 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ['dock-panel-text-color-enabled', ['b', false]],
     ['dock-panel-text-color', ['s', 'rgb(255,255,255)']],
     ['dock-panel-font', ['s', '']],
+    ...STYLE_PLACES.flatMap(place => place.entries
+        .filter(([, field]) => field === 'themeTextTransparency')
+        .map(([key]) => [key, ['i', 0]])),
     ...highlightStateDefaults(),
     ...MENU_ITEM_STYLE_DEFAULTS,
     ...FOLDER_POPUP_CELL_DEFAULTS,

@@ -14,6 +14,7 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'group-apps-label-font-size',
     'group-apps-label-font-weight',
     'group-apps-label-font',
+    'group-apps-label-theme-text-transparency',
     'group-apps-label-text-color-enabled',
     'group-apps-label-text-color-enabled-light',
     'group-apps-label-text-color',

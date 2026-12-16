@@ -12,6 +12,7 @@ import {cachedPanelApplicationSettings} from './src/shared/defaultPanelWindowSet
 import {panelApplicationsEnabled} from './src/shared/panelApplicationVisibility.js';
 import {taskbarPanelHeight} from './src/shared/panelSizing.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
+import {ThemeTextOpacity} from './src/shared/themeTextOpacity.js';
 
 import {ExtensionConflictController} from './src/integration/extensionConflictController.js';
 import {FolderMenuController} from './src/panel/folderMenuController.js';
@@ -211,6 +212,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._createShowDesktopButton();
         this._folderMenuController = new FolderMenuController(this._settings);
         this._folderMenuController.enable();
+        this._themeTextOpacity = new ThemeTextOpacity(this._settings);
         this._panelTextStylesheet = new PanelTextStylesheet(this._settings, this.uuid);
         this._shellMenuItemStylesheet = new ShellMenuItemStylesheet(this._settings, this.uuid);
         this._trayOverflowController = new TrayOverflowController(
@@ -377,6 +379,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._trayOverflowController.destroy();
         this._trayOverflowController = null;
         this._folderMenuController.destroy();
+        this._themeTextOpacity.destroy();
+        this._themeTextOpacity = null;
         this._panelTextStylesheet.destroy();
         this._panelTextStylesheet = null;
         this._shellMenuItemStylesheet.destroy();

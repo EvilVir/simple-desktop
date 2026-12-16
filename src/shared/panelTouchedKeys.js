@@ -30,6 +30,7 @@ export const PANEL_LOOK_KEYS = Object.freeze([
     'panel-border-width',
     'panel-text-color-enabled',
     'panel-text-color',
+    'panel-theme-text-transparency',
     'panel-font',
     'native-blur-enabled',
     'native-blur-mode',

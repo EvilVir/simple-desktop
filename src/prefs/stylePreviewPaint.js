@@ -93,14 +93,17 @@ function resolveBorder(border, theme, dominant) {
 // corners and padding it inherits. theme: {fill, border, text}, where fill
 // is a color or {start, end, angle, midpoint}; shape: {radius, padding}.
 export function resolveLook(style, theme, shape, dominant = null) {
-    const look = {...theme, ...shape, font: null, shadow: null, glow: null, iconShadow: null, textShadow: null};
+    const look = {...theme, ...shape, font: null, shadow: null, glow: null, iconShadow: null, textShadow: null, themeTextTransparency: 0};
     if (!style)
         return look;
+    const themeText = style.text.source === COLOR_SOURCE.THEME;
     return {
         ...look,
         fill: resolveFill(style.background, theme, dominant),
         border: resolveBorder(style.border, theme, dominant),
-        text: fade(sourceColor(style.text.source, style.text.color, theme.text, dominant), style.text.transparency),
+        text: themeText ? theme.text :
+            fade(sourceColor(style.text.source, style.text.color, theme.text, dominant), style.text.transparency),
+        themeTextTransparency: themeText ? style.text.transparency : 0,
         font: style.font,
         shadow: style.shadow,
         glow: style.glow,
@@ -240,8 +243,9 @@ export function paintLabel(cr, text, rect, look, {size = DEFAULT_FONT_SIZE, bold
     cr.save();
     cr.rectangle(rect.x - 4, rect.y - 4, rect.width + 8, rect.height + 8);
     cr.clip();
+    const transparency = look.themeTextTransparency ?? 0;
     if (look.textShadow) {
-        const color = effectColor(look.textShadow);
+        const color = fade(effectColor(look.textShadow), transparency);
         const spread = look.textShadow.spread / 4;
         const [shadowX, shadowY] = shadowOffset(look.textShadow);
         for (const [dx, dy] of [[-spread, 0], [spread, 0], [0, -spread], [0, spread], [0, 0]]) {
@@ -250,7 +254,7 @@ export function paintLabel(cr, text, rect, look, {size = DEFAULT_FONT_SIZE, bold
             PangoCairo.show_layout(cr, layout);
         }
     }
-    cr.setSourceRGBA(...look.text);
+    cr.setSourceRGBA(...fade(look.text, transparency));
     cr.moveTo(x, y);
     PangoCairo.show_layout(cr, layout);
     cr.restore();
