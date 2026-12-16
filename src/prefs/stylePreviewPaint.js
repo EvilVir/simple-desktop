@@ -8,6 +8,7 @@ import PangoCairo from 'gi://PangoCairo';
 import Cairo from 'cairo';
 
 import {COLOR_SOURCE} from '../shared/styles.js';
+import {shadowOffset} from '../shared/styleEffects.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {roundedRectangle} from './choiceCards.js';
 
@@ -173,7 +174,8 @@ function paintRings(cr, rect, radius, effect, inside) {
         shapePath(cr, rect, radius);
         cr.setFillRule(Cairo.FillRule.EVEN_ODD);
         cr.clip();
-        const shifted = {...rect, y: rect.y + effect.offset};
+        const [dx, dy] = shadowOffset(effect);
+        const shifted = {...rect, x: rect.x + dx, y: rect.y + dy};
         for (let index = EFFECT_STEPS; index > 0; index--) {
             cr.setSourceRGBA(...color.slice(0, 3), color[3] * 2 / EFFECT_STEPS);
             shapePath(cr, shifted, radius, effect.size + index * step);
@@ -203,16 +205,17 @@ export function paintElement(cr, rect, look) {
     }
 }
 
-// A soft blot under an icon for its icon shadow.
+// A soft blot behind an icon for its icon shadow.
 export function paintIconShadow(cr, {x, y, size}, effect) {
     if (!effect)
         return;
     const color = effectColor(effect);
     const step = effect.spread / EFFECT_STEPS;
+    const [dx, dy] = shadowOffset(effect);
+    const rect = {x: x + size * 0.1 + dx, y: y + size * 0.1 + dy, width: size * 0.8, height: size * 0.8};
     for (let index = EFFECT_STEPS; index > 0; index--) {
         cr.setSourceRGBA(...color.slice(0, 3), color[3] * 2 / EFFECT_STEPS);
-        shapePath(cr, {x: x + size * 0.1, y: y + size * 0.1 + effect.offset, width: size * 0.8, height: size * 0.8},
-            size * 0.2, index * step / 2);
+        shapePath(cr, rect, size * 0.2, index * step / 2);
         cr.fill();
     }
 }
@@ -240,9 +243,10 @@ export function paintLabel(cr, text, rect, look, {size = DEFAULT_FONT_SIZE, bold
     if (look.textShadow) {
         const color = effectColor(look.textShadow);
         const spread = look.textShadow.spread / 4;
+        const [shadowX, shadowY] = shadowOffset(look.textShadow);
         for (const [dx, dy] of [[-spread, 0], [spread, 0], [0, -spread], [0, spread], [0, 0]]) {
             cr.setSourceRGBA(...color.slice(0, 3), color[3] / 3);
-            cr.moveTo(x + dx, y + dy + look.textShadow.offset);
+            cr.moveTo(x + dx + shadowX, y + dy + shadowY);
             PangoCairo.show_layout(cr, layout);
         }
     }

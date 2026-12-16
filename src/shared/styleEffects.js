@@ -3,7 +3,7 @@
 
 // The shadows of a style: a shadow outside the shape of an element, a glow
 // inside it, and the shadows of its icons and text. Each is null or
-// {color, transparency, size, spread, offset}, kept in a style key as JSON
+// {color, transparency, size, spread, offset, angle}, kept in a style key as JSON
 // (an empty string for none). The size is the width of a solid outline along
 // the edge, the spread the width of the blur that fades it out; icons and
 // text take only the blur. The shadow and the glow are painted by an effect on the
@@ -17,6 +17,7 @@ export const EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'iconShadow', 'tex
 export const MAX_SHADOW_SIZE = 40;
 export const MAX_SHADOW_SPREAD = 40;
 export const MAX_SHADOW_OFFSET = 20;
+export const DEFAULT_SHADOW_ANGLE = 180;
 
 // The popups keep their shadows in keys of their own, as they keep their
 // corners (see cornerRadius.js); icons in a popup belong to its items.
@@ -76,6 +77,7 @@ export function normalizeEffect(raw) {
         size: legacy ? 0 : integer(raw.size, 0, MAX_SHADOW_SIZE, 0),
         spread: integer(legacy ? raw.size : raw.spread, 0, MAX_SHADOW_SPREAD, 8),
         offset: integer(raw.offset, 0, MAX_SHADOW_OFFSET, 0),
+        angle: integer(raw.angle, 0, 359, DEFAULT_SHADOW_ANGLE),
     };
 }
 
@@ -103,19 +105,35 @@ export function readEffect(text) {
         size: effect.size,
         spread: effect.spread,
         offset: effect.offset,
+        angle: effect.angle,
     };
+}
+
+// Compass angles start at up. Positive screen coordinates go right and down.
+export function shadowOffset({offset, angle = DEFAULT_SHADOW_ANGLE}) {
+    const radians = angle * Math.PI / 180;
+    const pixel = value => Math.round(value * 1000) / 1000;
+    return [pixel(Math.sin(radians) * offset), pixel(-Math.cos(radians) * offset)];
 }
 
 function rgbaCss([red, green, blue, alpha]) {
     return `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
 }
 
+function shadowCss(property, effect) {
+    if (!effect)
+        return '';
+    const [x, y] = shadowOffset(effect);
+    const horizontal = x === 0 ? '0' : `${x}px`;
+    return `${property}: ${horizontal} ${y}px ${effect.spread}px ${rgbaCss(effect.color)}; `;
+}
+
 // The text of an element and its children inherit a text shadow.
 export function textShadowCss(effect) {
-    return effect ? `text-shadow: 0 ${effect.offset}px ${effect.spread}px ${rgbaCss(effect.color)}; ` : '';
+    return shadowCss('text-shadow', effect);
 }
 
 // An icon takes its shadow only from its own style.
 export function iconShadowCss(effect) {
-    return effect ? `icon-shadow: 0 ${effect.offset}px ${effect.spread}px ${rgbaCss(effect.color)}; ` : '';
+    return shadowCss('icon-shadow', effect);
 }

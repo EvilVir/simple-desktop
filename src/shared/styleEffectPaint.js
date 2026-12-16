@@ -9,7 +9,7 @@ import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import St from 'gi://St';
 
-import {iconShadowCss, textShadowCss} from './styleEffects.js';
+import {iconShadowCss, shadowOffset, textShadowCss} from './styleEffects.js';
 
 // Paints the shadow and the glow of a style (see styleEffects.js) around and
 // inside the rounded shape of an actor's theme node. The shadow is painted
@@ -27,7 +27,7 @@ const DECLARATIONS = `
     uniform vec4 effect_color;
     uniform float effect_width;
     uniform float effect_blur;
-    uniform float effect_offset;
+    uniform vec2 effect_offset;
     uniform float effect_inside;
     uniform float effect_opacity;
 
@@ -51,7 +51,7 @@ const FRAGMENT = `
         alpha = inside * (1.0 - smoothstep(effect_width, effect_width + blur, -edge));
     } else {
         float outside = smoothstep(-aa, aa, edge);
-        float shadow_edge = effect_edge(position - vec2(0.0, effect_offset), half_size);
+        float shadow_edge = effect_edge(position - effect_offset, half_size);
         float falloff = 1.0 - smoothstep(effect_width, effect_width + blur, shadow_edge);
         alpha = outside * falloff * falloff;
     }
@@ -87,6 +87,7 @@ class StyleEffect extends Clutter.Effect {
 
     sync(shadow, glow, shape) {
         this._shadow = shadow;
+        this._shadowOffset = shadow ? shadowOffset(shadow) : [0, 0];
         this._glow = glow;
         this._shape = shape;
         // The paint volume grows and shrinks with the shadow.
@@ -97,7 +98,10 @@ class StyleEffect extends Clutter.Effect {
     // How far the shadow reaches past the shape, in actor pixels.
     _reach() {
         const shadow = this._shadow;
-        return shadow ? (shadow.size + shadow.spread + shadow.offset) * themeScale() : 0;
+        if (!shadow)
+            return 0;
+        const [x, y] = this._shadowOffset;
+        return (shadow.size + shadow.spread + Math.max(Math.abs(x), Math.abs(y))) * themeScale();
     }
 
     vfunc_modify_paint_volume(volume) {
@@ -151,7 +155,7 @@ class StyleEffect extends Clutter.Effect {
             effect_color: [red / 255, green / 255, blue / 255, alpha],
             effect_width: [effect.size * scale],
             effect_blur: [effect.spread * scale],
-            effect_offset: [inside ? 0 : effect.offset * scale],
+            effect_offset: inside ? [0, 0] : this._shadowOffset.map(value => value * scale),
             effect_inside: [inside ? 1 : 0],
             effect_opacity: [opacity],
         });
