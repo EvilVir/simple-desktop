@@ -307,6 +307,36 @@ check 'return Main.panel.offscreen_redirect === global.originalPanelRedirect;'
 check 'return Main.panel.statusArea.dateMenu._clockDisplay.clutter_text.opacity === 255;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# St disposes every theme node when the theme changes. A highlight layer that
+# kept its node warned on each later restyle, which run.sh fails on.
+echo "Check that highlight layers restyle after a theme change"
+result=$(shell_eval '(async () => {
+    const {GLib, Gio, St} = imports.gi;
+    const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
+    const {setHighlightLayerStyle} = await import("file://" + path + "/src/shared/classicHighlightSettings.js");
+    const layer = new St.Widget({width: 20, height: 20});
+    global.stage.add_child(layer);
+    setHighlightLayerStyle(layer, "background-color: rgb(255, 0, 0); transition-duration: 200ms;");
+    // The next look counts from the frame after this one, while the red one
+    // still fades in.
+    await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const file = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_tmp_dir(), "simple-taskbar-theme-change.css"]));
+    file.replace_contents(new TextEncoder().encode(".simple-taskbar-theme-change {}"), null, false, 0, null);
+    const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
+    theme.load_stylesheet(file);
+    theme.unload_stylesheet(file);
+    file.delete(null);
+    setHighlightLayerStyle(layer, "background-color: rgb(0, 0, 255); transition-duration: 200ms;");
+    const previous = layer._highlightPreviousPaint?.background;
+    layer.destroy();
+    return JSON.stringify(previous) === "[255,0,0,255]" || previous;
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \

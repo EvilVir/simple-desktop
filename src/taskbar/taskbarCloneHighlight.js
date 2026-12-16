@@ -7,6 +7,7 @@ import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {nodePaint} from '../shared/classicHighlightSettings.js';
 import {mirrorSurfaceGradient} from '../shared/gradientPaint.js';
 
 const GRADIENT_DIRECTIONS = new Map([
@@ -18,25 +19,20 @@ const GRADIENT_DIRECTIONS = new Map([
 // St eases the transitions of a theme node the same way.
 const FADE_MODE = Clutter.AnimationMode.EASE_IN_OUT_QUAD;
 
-const channels = color => [color.red, color.green, color.blue, color.alpha];
-
 function cssColor([red, green, blue, alpha]) {
     return `rgba(${Math.round(red)}, ${Math.round(green)}, ${Math.round(blue)}, ${(alpha / 255).toFixed(3)})`;
 }
 
-// The paint of a layer: its background, gradient and border. Lengths are
-// in stylesheet pixels.
-function nodeLook(node, themeScale) {
-    const [gradient, start, end] = node.get_background_gradient();
+// The look of a paint of a layer. Lengths are in stylesheet pixels.
+function paintLook(paint, themeScale) {
     return {
-        background: channels(node.get_background_color()),
-        gradient: GRADIENT_DIRECTIONS.get(gradient) ?? null,
-        start: channels(start),
-        end: channels(end),
-        border: node.get_border_width(St.Side.TOP) / themeScale,
-        borderColor: channels(node.get_border_color(St.Side.TOP)),
+        ...paint,
+        gradient: GRADIENT_DIRECTIONS.get(paint.gradient) ?? null,
+        border: paint.border / themeScale,
     };
 }
+
+const nodeLook = (node, themeScale) => paintLook(nodePaint(node), themeScale);
 
 function lookCss(look) {
     let style = `background-color: ${cssColor(look.background)}; `;
@@ -163,7 +159,7 @@ export class TaskbarCloneHighlight {
         const now = GLib.get_monotonic_time();
         for (const entry of this._copies) {
             const {layer} = entry;
-            const previous = layer._highlightPreviousNode;
+            const previous = layer._highlightPreviousPaint;
             if (!previous || !layer.get_stage())
                 continue;
 
@@ -172,7 +168,7 @@ export class TaskbarCloneHighlight {
                 continue;
 
             entry.start = {
-                look: nodeLook(previous, themeScale),
+                look: paintLook(previous, themeScale),
                 elapsed: (now - layer._highlightStyleTime) / 1000,
             };
         }

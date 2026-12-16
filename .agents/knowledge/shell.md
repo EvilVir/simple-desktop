@@ -15,6 +15,7 @@
 - `src/panel/edgePressureBarrier.js:EdgePressureBarrier.matches` keeps accumulated input while the edge, direction and threshold are unchanged.
 - `src/integration/systemMenuCommands.js:runCommand` times out pipe reads as well as the immediate subprocess. `tests/shell.sh` exercises inherited descriptors, cancellation and successful output.
 - `src/shared/classicHighlightSettings.js:setHighlightLayerStyle` judges each new look against `frameStart`, the look the layer had at the last stage paint. It drops `transition-duration` when that look drew nothing, or when the frame ends on the look it began with. In-frame churn includes the `:hover` pseudo-class switching to the stock dark look, and a zoom clone (Start button, icons) dropping and restoring hover. Records are cleared on `after-paint`, because an idle source starves while animations redraw.
+- Never keep an `St.ThemeNode` past the current call. `st_theme_context_changed` runs `g_object_run_dispose` on every node whenever the theme changes, for example on a stylesheet load or an accent, font, icon theme or scale change. Any later read then logs a `Gjs-CRITICAL`. `src/shared/classicHighlightSettings.js:nodeShown` saves the values a layer needs instead. Guarded by `tests/shell.sh` "Check that highlight layers restyle after a theme change".
 - `src/panel/highlightBlur.js:HighlightBlur._sync` creates a blur surface in the first frame its target is allocated with a width. An idle later delayed it until the fade ended, so the blur popped in about 260 ms after the fill.
 
 Last verified: 2026-12-13

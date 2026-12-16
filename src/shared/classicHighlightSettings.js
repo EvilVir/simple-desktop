@@ -282,6 +282,33 @@ function nodeDrawsNothing(node) {
             node.get_border_color(side).alpha === 0);
 }
 
+const channels = color => [color.red, color.green, color.blue, color.alpha];
+
+// The paint of a theme node that a copy of its layer fades from: the
+// background, gradient and top border, in device pixels.
+export function nodePaint(node) {
+    const [gradient, start, end] = node.get_background_gradient();
+    return {
+        background: channels(node.get_background_color()),
+        gradient,
+        start: channels(start),
+        end: channels(end),
+        border: node.get_border_width(SIDES[0]),
+        borderColor: channels(node.get_border_color(SIDES[0])),
+    };
+}
+
+// What a theme node shows of its layer. St disposes every theme node when the
+// theme changes, as when a stylesheet is loaded, so a layer keeps these values
+// instead of its node.
+function nodeShown(node) {
+    return {
+        duration: node.get_transition_duration(),
+        paint: nodePaint(node),
+        drewNothing: nodeDrawsNothing(node),
+    };
+}
+
 // The look each layer had when the current frame began. A hover can reach
 // a layer as several changes in one frame: the hover pseudo-class switches it
 // to the stock hover look, and an icon that a magnified clone takes over
@@ -299,10 +326,9 @@ function frameStart(layer) {
 
     start = {
         style: layer.get_style() ?? null,
-        node: layer._highlightNode ?? layer.get_theme_node(),
-        previous: layer._highlightPreviousNode,
+        shown: layer._highlightShown ?? {...nodeShown(layer.get_theme_node()), drewNothing: false},
+        previous: layer._highlightPreviousPaint,
         time: layer._highlightStyleTime,
-        drewNothing: Boolean(layer._highlightDrewNothing),
     };
     frameStarts.set(layer, start);
     frameStartsPaintId ||= global.stage.connect('after-paint', () => {
@@ -321,8 +347,8 @@ function layerShowedNothing(layer, start) {
         return true;
 
     const settled = !start.time ||
-        GLib.get_monotonic_time() - start.time >= start.node.get_transition_duration() * 1000;
-    return settled && start.drewNothing;
+        GLib.get_monotonic_time() - start.time >= start.shown.duration * 1000;
+    return settled && start.shown.drewNothing;
 }
 
 const withoutTransition = style => (style ?? '').replace(TRANSITION_DURATION, '');
@@ -351,15 +377,14 @@ export function setHighlightLayerStyle(layer, style, opaque = false) {
     // A copy made while the layer fades into this look, such as the one a
     // magnified icon draws, starts from the look before it.
     if (kept) {
-        layer._highlightPreviousNode = start.previous;
+        layer._highlightPreviousPaint = start.previous;
         layer._highlightStyleTime = start.time;
     } else if ((style ?? null) !== current) {
-        layer._highlightPreviousNode = start.node;
+        layer._highlightPreviousPaint = start.shown.paint;
         layer._highlightStyleTime = GLib.get_monotonic_time();
     }
     layer.set_style(style);
-    layer._highlightNode = layer.get_theme_node();
-    layer._highlightDrewNothing = nodeDrawsNothing(layer._highlightNode);
+    layer._highlightShown = nodeShown(layer.get_theme_node());
 }
 
 // Whether the custom highlight color draws a layer, which a tint replaces.
