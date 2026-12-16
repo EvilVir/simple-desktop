@@ -157,6 +157,31 @@ angle.set_value(90);
 await wait(400);
 if (library().builtinSets.midnight?.styles['taskbar-bar-normal']?.shadow?.angle !== 90)
     throw new Error('The shadow angle was not saved');
+// Every changed value offers its own revert, also rows inside another row:
+// the angle of a shadow the shipped style lacks, one side of the margins
+// and the thickness of the bar.
+const revertOf = row => find(row, widget => widget instanceof Gtk.Button &&
+    widget.tooltip_text === 'Restore Default');
+const barStyle = () => library().builtinSets.midnight?.styles['taskbar-bar-normal'];
+const marginBefore = JSON.stringify(barStyle()?.margin ?? null);
+const margins = find(section('Shape'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins');
+find(margins, widget => widget instanceof Adw.SwitchRow && widget.title === 'Same on every side').active = false;
+const top = find(margins, widget => widget.title === 'Top' && 'get_adjustment' in widget);
+top.set_value(top.get_value() + 3);
+const barThickness = find(section('Size'), widget => widget.title === 'Thickness' && 'get_adjustment' in widget);
+barThickness.set_value(barThickness.get_value() + 4);
+await wait(400);
+for (const row of [angle, top, barThickness]) {
+    if (!revertOf(row)?.is_visible())
+        throw new Error(`${row.title} was changed but offers no revert`);
+}
+for (const row of [top, angle, barThickness])
+    revertOf(row).emit('clicked');
+await wait(400);
+const reverted = barStyle();
+if (JSON.stringify(reverted?.margin ?? null) !== marginBefore || reverted?.shadow?.angle === 90 ||
+    [top, angle, barThickness].some(row => revertOf(row).is_visible()))
+    throw new Error(`A row revert did not put its value back: ${JSON.stringify(reverted)}`);
 // The bar has no application icon to take a color from.
 if (find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Border Color')
     .model.get_n_items() !== 3)

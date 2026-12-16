@@ -575,6 +575,9 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
     revert(row, before => (style[field] === null) !== (before[field] === null), before => {
         row.enable_expansion = before[field] !== null;
     });
+    // A style that had no such shadow compares with the values a new one
+    // starts from.
+    const originalValue = before => normalizeEffect(before[field] ?? {});
 
     const colorRow = new Adw.ActionRow({title: _('Color')});
     const button = colorButton(title, value.color, color => {
@@ -584,9 +587,9 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
     colorRow.add_suffix(button);
     colorRow.activatable_widget = button;
     row.add_row(colorRow);
-    revert(colorRow, before => before[field] !== null && before[field].color !== value.color, before => {
+    revert(colorRow, before => originalValue(before).color !== value.color, before => {
         const color = new Gdk.RGBA();
-        color.parse(before[field].color);
+        color.parse(originalValue(before).color);
         button.rgba = color;
     });
     const slider = (name, key, options) => {
@@ -594,7 +597,7 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
             value[key] = number;
             write();
         }, connectSettings, options);
-        row.add_row(revertSlider(revert, control, () => value[key], before => before[field]?.[key] ?? value[key]));
+        row.add_row(revertSlider(revert, control, () => value[key], before => originalValue(before)[key]));
     };
     slider(_('Transparency'), 'transparency');
     if (field === 'shadow' || field === 'glow')
@@ -674,13 +677,32 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited})
         }
         syncSliders();
     });
-    revert(row, before => JSON.stringify(style[field]) !== JSON.stringify(before[field]), before => {
+    const changed = before => JSON.stringify(style[field]) !== JSON.stringify(before[field]);
+    const restore = before => {
         style[field] = before[field] ? {...before[field]} : null;
         Object.assign(value, shown());
+        linked.active = same(Object.values(value));
         syncSliders();
         syncSubtitle();
         queueSave();
-    });
+    };
+    revert(row, changed, restore);
+    // Each row puts back what it sets: the switch and the slider of all
+    // sides every side, a side slider its side.
+    const originalSides = before => before[field] ?? inherited[field];
+    revert(linked, before => changed(before) && linked.active !== same(Object.values(originalSides(before))),
+        restore);
+    revert(all, changed, restore);
+    for (const [side, slider] of sides) {
+        revert(slider, before => style[field] !== null && value[side] !== originalSides(before)[side], before => {
+            value[side] = originalSides(before)[side];
+            if (SIDES.every(([name]) => value[name] === originalSides(before)[name]))
+                restore(before);
+            else
+                write();
+            syncSliders();
+        });
+    }
     syncSliders();
     syncSubtitle();
     return row;

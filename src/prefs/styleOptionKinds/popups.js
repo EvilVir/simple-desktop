@@ -166,7 +166,10 @@ function spacingRow(option, {title, shown, shownOf, write, writeAll, connectSett
 
     show(shown());
     requireValue(row, option);
-    return {row, show};
+    const parts = [[horizontal, [option.key]]];
+    if (verticalKey)
+        parts.push([same, [verticalKey]], [vertical, [verticalKey]]);
+    return {row, show, parts};
 }
 
 function startMenuThemeRow(option, {title, shown, shownOf, write, writeAll}) {
@@ -200,7 +203,7 @@ function startMenuThemeRow(option, {title, shown, shownOf, write, writeAll}) {
             match.update_property([Gtk.AccessibleProperty.LABEL], [row.title]);
         });
     });
-    return {row, show};
+    return {row, show, parts: [[theme, [themeKey]]]};
 }
 
 function watchStartMenuBar(settings, connectSettings, update) {

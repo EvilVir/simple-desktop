@@ -20,8 +20,9 @@ const N_ = text => text;
 const THEME_CHOICES = [['system', N_('System')], ['light', N_('Light')], ['dark', N_('Dark')]];
 
 // Rows of kinds of their own: kind => builder(option, context) returning
-// {row, show, adjustment?}, where show(value) puts a value of the key back
-// on the row and adjustment is the slider an option range narrows.
+// {row, show, adjustment?, parts?}, where show(value) puts a value of the
+// key back on the row, adjustment is the slider an option range narrows and
+// parts lists the rows inside row with the keys each sets.
 // The context has title, shown(), shownOf(key), write(value),
 // writeAll({key: value}) and connectSettings.
 const CUSTOM_KINDS = {...BAR_KINDS, ...POPUP_KINDS};
@@ -53,6 +54,9 @@ export function optionRow(style, option, context) {
     let show;
     let adjustment = null;
     let children = [];
+    // The rows inside an unfolding row, each with the keys it sets, so each
+    // can be put back on its own.
+    let parts = [];
     switch (kind) {
     case 'bool': {
         row = new Adw.SwitchRow({title, active: shown()});
@@ -78,6 +82,7 @@ export function optionRow(style, option, context) {
         const slider = sliderRow(title, shown(), write, connectSettings,
             {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
         row.add_row(slider);
+        parts = [[slider, [key]]];
         row.connect('notify::enable-expansion', () => writeAll({[enabledKey]: row.enable_expansion}));
         show = () => {
             slider.set_value(shown());
@@ -117,6 +122,7 @@ export function optionRow(style, option, context) {
             colorRow.add_suffix(button);
             colorRow.activatable_widget = button;
             row.add_row(colorRow);
+            parts = [[colorRow, [key]]];
             show = value => {
                 if (value) {
                     const color = new Gdk.RGBA();
@@ -139,6 +145,7 @@ export function optionRow(style, option, context) {
                 return Math.round(slider.get_value());
             };
             row.add_row(slider);
+            parts = [[slider, [key]]];
             show = value => {
                 if (value !== automatic)
                     slider.set_value(value);
@@ -153,7 +160,8 @@ export function optionRow(style, option, context) {
         const build = CUSTOM_KINDS[kind];
         if (!build)
             throw new Error(`Unknown option kind ${kind}`);
-        ({row, show, adjustment = null} = build(option, {title, shown, shownOf, write, writeAll, connectSettings}));
+        ({row, show, adjustment = null, parts = []} =
+            build(option, {title, shown, shownOf, write, writeAll, connectSettings}));
     }
     }
     row.subtitle = subtitle();
@@ -184,8 +192,9 @@ export function optionRow(style, option, context) {
                 resync();
         });
     }
-    revert(row, before => keys.some(name => style.options[name] !== before.options?.[name]), before => {
-        for (const name of keys) {
+    const changed = names => before => names.some(name => style.options[name] !== before.options?.[name]);
+    const restore = names => before => {
+        for (const name of names) {
             if (before.options && name in before.options)
                 style.options[name] = before.options[name];
             else
@@ -196,7 +205,10 @@ export function optionRow(style, option, context) {
         syncing = false;
         row.subtitle = subtitle();
         queueSave();
-    });
+    };
+    revert(row, changed(keys), restore(keys));
+    for (const [part, names] of parts)
+        revert(part, changed(names), restore(names));
     return row;
 }
 

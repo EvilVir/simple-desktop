@@ -81,6 +81,7 @@ export const OPTION_ROW_KINDS = {
                 follow.active = shownOf(option.followKey);
             },
             adjustment: thickness.row.get_adjustment(),
+            parts: [[follow, [option.followKey]], [thickness.row, [option.key]]],
         };
     },
 
@@ -99,6 +100,7 @@ export const OPTION_ROW_KINDS = {
                 thickness.set(value);
                 row.enable_expansion = !shownOf(option.followKey);
             },
+            parts: [[thickness.row, [option.key]]],
         };
     },
 
