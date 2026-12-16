@@ -552,6 +552,8 @@ const UNSTYLED_RADIUS = {
     'grid-alt-tab-popup-corner-radius': 12,
 };
 const DEFAULT_PADDING = 8;
+// stylesheet.css: .simple-taskbar-tray-overflow-cell.
+const TRAY_ITEM_PADDING = 2;
 
 // The padding a part has without a style.
 function unstyledPadding(settings, groupId, partId) {
@@ -568,7 +570,8 @@ function unstyledPadding(settings, groupId, partId) {
         const [along, across] = vertical ? [0, padding] : [padding, 0];
         return {top: across, right: along, bottom: across, left: along};
     }
-    return {top: DEFAULT_PADDING, right: DEFAULT_PADDING, bottom: DEFAULT_PADDING, left: DEFAULT_PADDING};
+    const padding = groupId === 'appPopups' && partId === 'trayItems' ? TRAY_ITEM_PADDING : DEFAULT_PADDING;
+    return {top: padding, right: padding, bottom: padding, left: padding};
 }
 
 function unstyledRadius(settings, placeId) {

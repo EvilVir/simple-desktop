@@ -278,6 +278,13 @@ if (!Number.isInteger(folderOptions?.['app-folder-popup-spacing']) ||
     folderOptions['app-folder-popup-spacing-vertical'] !== 19 ||
     settings.get_int('app-folder-popup-spacing-vertical') !== 19)
     throw new Error(`The grid spacing was not saved and routed: ${JSON.stringify(folderOptions)}`);
+// Unstyled tray items show the padding the menu draws them with.
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'popups')
+    .active_name = 'trayItems';
+await wait(100);
+const trayPadding = find(section('Shape'), widget => widget.title === 'Padding' && 'get_adjustment' in widget);
+if (trayPadding?.get_value() !== 2)
+    throw new Error(`Tray items without a style show a padding of ${trayPadding?.get_value()}`);
 navigation.pop();
 await wait(100);
 
