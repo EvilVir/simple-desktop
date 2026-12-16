@@ -55,7 +55,7 @@ export function groupStyleFields(id) {
     for (const placeId of groupStyle(id)?.places ?? []) {
         const place = stylePlace(placeId);
         for (const [, field] of place?.entries ?? [])
-            fields.add(field.startsWith('element:') ? field.slice('element:'.length) : field);
+            fields.add(field.replace(/^(element|own):/, ''));
         for (const [, field, condition] of place?.overrides ?? [])
             fields.add(field).add(condition);
         if (placeOptions(placeId))

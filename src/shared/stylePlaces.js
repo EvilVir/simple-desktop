@@ -176,14 +176,16 @@ function panelEntries(prefix) {
 function folderIconEntries() {
     const key = suffix => `app-folder-icon-${suffix}`;
     return [
+        // The folder icon has no theme look: a colour left at Theme draws
+        // nothing.
         ...sibling(key('background-color'), 'bg'),
-        ...sibling(key('background-transparency'), 'transparency'),
+        ...sibling(key('background-transparency'), 'own:transparency'),
         ...sibling(key('gradient-enabled'), 'hasGradient'),
         ...sibling(key('gradient-color'), 'gradient'),
         ...sibling(key('gradient-direction'), 'direction'),
         ...sibling(key('border-color'), 'border'),
         ...sibling(key('border-transparency'), 'borderTransparency'),
-        [key('border-width'), 'borderWidth'],
+        [key('border-width'), 'own:borderWidth'],
     ];
 }
 
@@ -557,9 +559,20 @@ function isShapeOnlyStyle(style) {
         !font?.family && !font?.size && !font?.weight && !font?.italic;
 }
 
+// What an own: field takes while its colour is left at Theme, where the
+// place has no theme look to fall back to.
+const NOTHING_DRAWN = Object.freeze({transparency: 100, borderWidth: 0});
+
 export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.blue, axis = false} = {}) {
     if (field.startsWith('element:'))
         return styleFieldValue(style, field.slice('element:'.length), fallback, {accent});
+
+    if (field.startsWith('own:')) {
+        const name = field.slice('own:'.length);
+        const color = name.startsWith('border') ? style?.border : style?.background;
+        return color?.source === 'theme' ? NOTHING_DRAWN[name]
+            : styleFieldValue(style, name, fallback, {accent, axis});
+    }
 
     if (!style || field === 'none')
         return fallback;

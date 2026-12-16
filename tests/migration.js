@@ -3,12 +3,12 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
-import {captureSettings, isCarriedKey, isSetInUse, normalizeSet, setAssignments} from '../src/shared/styles.js';
+import {captureSettings, isCarriedKey, isSetInUse, newStyle, normalizeSet, setAssignments} from '../src/shared/styles.js';
 import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS, placeRadius} from '../src/shared/cornerRadius.js';
 import {PADDING_KEYS} from '../src/shared/stylePadding.js';
-import {stylePlace} from '../src/shared/stylePlaces.js';
+import {styleFieldValue, stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
 import {POPUP_EFFECT_KEYS, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
@@ -579,4 +579,20 @@ if (restyled.length)
         JSON.stringify(styled) !== JSON.stringify([52, 61, 7, 5, 3]) ||
         JSON.stringify(stored) !== JSON.stringify(defaults))
         throw new Error(`The Bar options gave ${JSON.stringify({unstyled, styled, stored})}`);
+}
+
+// The folder icon has no theme look: a background or border left at Theme
+// draws nothing, an own one draws as set, and with no style the defaults.
+{
+    const folder = stylePlace('folderIcon');
+    const drawn = style => ['app-folder-icon-background-transparency', 'app-folder-icon-border-width'].map(key =>
+        styleFieldValue(style, folder.entries.find(([entry]) => entry === key)[1], 'default'));
+    const own = newStyle('');
+    own.background = {...own.background, source: 'custom', transparency: 30};
+    own.border = {...own.border, source: 'accent', width: 2};
+    const looks = [drawn(newStyle('')), drawn(own), drawn(null)];
+    if (JSON.stringify(looks) !== JSON.stringify([[100, 0], [30, 2], ['default', 'default']]))
+        throw new Error(`The folder icon draws ${JSON.stringify(looks)}`);
+    if (!groupStyleFields('appButtons-folderIcons-normal').has('transparency'))
+        throw new Error('The folder icon editor lost its Transparency row');
 }
