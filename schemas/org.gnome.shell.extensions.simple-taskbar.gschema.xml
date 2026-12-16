@@ -1985,22 +1985,43 @@
       <default>220</default>
       <summary>Duration in milliseconds of the application folder popup open and close animation</summary>
     </key>
-    <key name="app-folder-popup-hover-animation" type="s">
-      <!-- Deprecated: read once to migrate to the two switches below, then reset. -->
-      <default>'zoom'</default>
-      <summary>Deprecated hover animation of applications in the folder popup</summary>
+    <key name="app-folder-popup-appicon-hover-animation-type" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="simple"/>
+        <choice value="ripple"/>
+        <choice value="magnify"/>
+      </choices>
+      <default>'simple'</default>
+      <summary>Hover animation of the applications in the folder popup</summary>
+    </key>
+    <key name="app-folder-popup-appicon-hover-animation-convexity" type="a{sd}">
+      <default>{'ripple':2,'magnify':1}</default>
+      <summary>Folder popup hover animation curve convexity</summary>
+    </key>
+    <key name="app-folder-popup-appicon-hover-animation-duration" type="a{su}">
+      <default>{'simple':140,'ripple':130,'magnify':80}</default>
+      <summary>Folder popup hover animation duration</summary>
+    </key>
+    <key name="app-folder-popup-appicon-hover-animation-extent" type="a{si}">
+      <default>{'ripple':4,'magnify':4}</default>
+      <summary>Folder popup hover animation extent</summary>
+    </key>
+    <key name="app-folder-popup-appicon-hover-animation-rotation" type="a{si}">
+      <default>{'simple':0,'ripple':10,'magnify':0}</default>
+      <summary>Folder popup hover animation rotation</summary>
+    </key>
+    <key name="app-folder-popup-appicon-hover-animation-travel" type="a{sd}">
+      <default>{'simple':0,'ripple':0.4,'magnify':0}</default>
+      <summary>Folder popup hover animation travel</summary>
+    </key>
+    <key name="app-folder-popup-appicon-hover-animation-zoom" type="a{sd}">
+      <default>{'simple':1.2,'ripple':1.25,'magnify':1.6}</default>
+      <summary>Folder popup hover animation zoom</summary>
     </key>
     <key name="app-folder-popup-highlight-enabled" type="b">
       <default>true</default>
       <summary>Show the hover and focus highlight on applications in the folder popup</summary>
-    </key>
-    <key name="app-folder-popup-hover-zoom-enabled" type="b">
-      <default>true</default>
-      <summary>Enlarge the application under the pointer in the folder popup</summary>
-    </key>
-    <key name="app-folder-popup-hover-lift-enabled" type="b">
-      <default>false</default>
-      <summary>Raise the application under the pointer in the folder popup</summary>
     </key>
     <key name="app-folder-popup-gap" type="i">
       <range min="-48" max="48"/>
@@ -2034,21 +2055,6 @@
       <range min="50" max="200"/>
       <default>100</default>
       <summary>Size of the applications in the folder popup as a percentage of the panel icon size</summary>
-    </key>
-    <key name="app-folder-popup-hover-animation-duration" type="i">
-      <range min="0" max="1000"/>
-      <default>140</default>
-      <summary>Duration in milliseconds of the hover animation of applications in the folder popup</summary>
-    </key>
-    <key name="app-folder-popup-hover-zoom" type="i">
-      <range min="100" max="200"/>
-      <default>120</default>
-      <summary>Percentage the zoom hover animation enlarges applications in the folder popup</summary>
-    </key>
-    <key name="app-folder-popup-hover-lift" type="i">
-      <range min="0" max="24"/>
-      <default>6</default>
-      <summary>Distance in pixels the lift hover animation raises applications in the folder popup</summary>
     </key>
     <key name="app-folder-popup-show-app-names" type="b">
       <default>true</default>

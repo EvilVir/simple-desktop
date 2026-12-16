@@ -21,23 +21,6 @@ const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const FAVORITES_KEY = 'favorite-apps';
 const MINIMUM_MEMBERS = 2;
 
-const LEGACY_HOVER_KEY = 'app-folder-popup-hover-animation';
-
-// The single hover animation choice was replaced by two independent switches.
-// A stored 'lift' becomes lift only, any other stored value except 'zoom'
-// (such as the removed 'highlight') becomes neither, and zoom is the default.
-function migrateAppFolderPopupHoverAnimation(settings) {
-    if (settings.get_user_value(LEGACY_HOVER_KEY) === null)
-        return;
-
-    const value = settings.get_string(LEGACY_HOVER_KEY);
-    if (value !== 'zoom') {
-        settings.set_boolean('app-folder-popup-hover-zoom-enabled', false);
-        settings.set_boolean('app-folder-popup-hover-lift-enabled', value === 'lift');
-    }
-    settings.reset(LEGACY_HOVER_KEY);
-}
-
 function sameIds(left, right) {
     return left.length === right.length &&
         left.every((id, index) => id === right[index]);
@@ -59,7 +42,6 @@ export class TaskbarAppFolderModel extends EventEmitter {
     }
 
     enable() {
-        migrateAppFolderPopupHoverAnimation(this._settings);
         this._settings.connectObject(`changed::${APP_FOLDERS_KEY}`, () => {
             this._folders = null;
             this._dropStaleFolderApps();

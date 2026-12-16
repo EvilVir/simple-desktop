@@ -8,6 +8,12 @@ import Cairo from 'cairo';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {
+    FOLDER_HOVER_ANIMATION_SETTINGS,
+    FOLDER_HOVER_ANIMATION_TYPE_KEY,
+    hoverAnimationProfile,
+} from '../shared/applicationAnimations.js';
+import {folderHoverTargets} from '../shared/folderHoverAnimation.js';
 import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {POPUP_SPACING_KEYS, popupLength} from '../shared/popupSpacing.js';
 import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
@@ -306,7 +312,24 @@ function popupLayout(settings, iconSize, members) {
     };
 }
 
-function drawPopup(cr, settings, popup, {x, y}, {light, folderName, appNames, lookupIcon}) {
+// The look of each icon with the pointer on the hovered one.
+function hoverLooks(settings, popup, {x, y}, position) {
+    const type = settings.get_string(FOLDER_HOVER_ANIMATION_TYPE_KEY);
+    const members = popup.cells.map((cell, index) => ({
+        item: index,
+        x: x + cell.x + (popup.grid ? cell.width / 2 : 4 + popup.icon / 2),
+        y: y + cell.y + 4 + popup.icon / 2,
+        size: popup.icon,
+    }));
+    const hovered = members[HOVERED_MEMBER];
+    return folderHoverTargets(type, hoverAnimationProfile(settings, FOLDER_HOVER_ANIMATION_SETTINGS, type), members, {
+        pointer: hovered && {x: hovered.x + popup.icon * 0.1, y: hovered.y + popup.icon * 0.1},
+        hovered: HOVERED_MEMBER,
+        position,
+    });
+}
+
+function drawPopup(cr, settings, popup, {x, y}, {light, folderName, appNames, lookupIcon, position}) {
     const palette = light ? POPUP.light : POPUP.dark;
     roundedRectangle(cr, x + 0.5, y + 0.5, popup.width - 1, popup.height - 1, POPUP.radius);
     setColor(cr, palette.background);
@@ -319,10 +342,7 @@ function drawPopup(cr, settings, popup, {x, y}, {light, folderName, appNames, lo
             popup.width - 2 * popup.padding - 16, {size: 11, color: palette.foreground, bold: true, center: popup.grid});
     }
     const highlight = settings.get_boolean('app-folder-popup-highlight-enabled');
-    const zoom = settings.get_boolean('app-folder-popup-hover-zoom-enabled')
-        ? settings.get_int('app-folder-popup-hover-zoom') / 100 : 1;
-    const lift = settings.get_boolean('app-folder-popup-hover-lift-enabled')
-        ? settings.get_int('app-folder-popup-hover-lift') : 0;
+    const looks = hoverLooks(settings, popup, {x, y}, position);
     let pointer = null;
     for (const [index, cell] of popup.cells.entries()) {
         const hovered = index === HOVERED_MEMBER;
@@ -330,12 +350,15 @@ function drawPopup(cr, settings, popup, {x, y}, {light, folderName, appNames, lo
         const cellY = y + cell.y;
         if (hovered && highlight)
             fillRoundedRectangle(cr, cellX, cellY, cell.width, cell.height, POPUP.cellRadius, palette.foreground, light ? 0.07 : 0.1);
-        const scale = hovered ? zoom : 1;
-        const size = popup.icon * scale;
+        const look = looks.get(index);
+        const size = popup.icon * look.scale;
         const iconX = popup.grid ? cellX + (cell.width - popup.icon) / 2 : cellX + 4;
-        const iconY = cellY + 4 - (hovered ? lift : 0);
-        const offset = (size - popup.icon) / 2;
-        paintPreviewIcon(cr, lookupIcon(cell.app, size), {x: iconX - offset, y: iconY - offset, size});
+        const iconY = cellY + 4;
+        cr.save();
+        cr.translate(iconX + popup.icon / 2 + look.translationX, iconY + popup.icon / 2 + look.translationY);
+        cr.rotate(look.rotation * Math.PI / 180);
+        paintPreviewIcon(cr, lookupIcon(cell.app, size), {x: -size / 2, y: -size / 2, size});
+        cr.restore();
         if (popup.names) {
             const label = {size: POPUP.labelSize, color: palette.foreground};
             if (popup.grid) {
@@ -347,7 +370,7 @@ function drawPopup(cr, settings, popup, {x, y}, {light, folderName, appNames, lo
             }
         }
         if (hovered)
-            pointer = [iconX + popup.icon * 0.6, iconY + popup.icon * 0.6];
+            pointer = [iconX + popup.icon * 0.6 + look.translationX, iconY + popup.icon * 0.6 + look.translationY];
     }
     if (pointer)
         drawPreviewPointer(cr, ...pointer);
@@ -414,8 +437,8 @@ export function addApplicationFoldersPreview(page, settings, connectSettings, {d
         'app-folder-keep-icon-highlight', 'app-folder-popup-layout', 'app-folder-popup-columns',
         'app-folder-popup-icon-size', 'app-folder-popup-gap', POPUP_SPACING_KEYS.folderPopup.padding,
         POPUP_SPACING_KEYS.folderPopup.spacing, 'app-folder-popup-show-app-names', 'app-folder-popup-show-folder-name',
-        'app-folder-popup-highlight-enabled', 'app-folder-popup-hover-zoom-enabled', 'app-folder-popup-hover-zoom',
-        'app-folder-popup-hover-lift-enabled', 'app-folder-popup-hover-lift',
+        'app-folder-popup-highlight-enabled', FOLDER_HOVER_ANIMATION_TYPE_KEY,
+        ...Object.values(FOLDER_HOVER_ANIMATION_SETTINGS),
     ]);
     const preview = addFeaturePreview(page, settings, connectSettings, {
         label: _('Preview of a folder and its open popup'),
@@ -463,7 +486,7 @@ export function addApplicationFoldersPreview(page, settings, connectSettings, {d
                 if (barApps[index])
                     paintPreviewIcon(cr, lookup(barApps[index], icon.size), icon);
             }
-            drawPopup(cr, settings, popup, scene.popupAt, {light, folderName, appNames, lookupIcon: lookup});
+            drawPopup(cr, settings, popup, scene.popupAt, {light, folderName, appNames, lookupIcon: lookup, position: scene.shape.position});
             // Only the folder icon goes above a popup that overlaps it.
             drawFolderIcon(cr, settings, scene.folder, members, lookup, PREVIEW_SELECTED);
             cr.restore();

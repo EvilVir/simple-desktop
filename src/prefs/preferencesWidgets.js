@@ -113,6 +113,32 @@ export function createSwitchExpanderRow(settings, {
     return row;
 }
 
+// A choice whose dependent rows fold under it: they open while isOn() holds
+// (by default, while the choice is not 'none') and cannot open otherwise.
+// Add them with row.add_row().
+export function addComboExpanderRow(group, settings, {
+    isOn = () => settings.get_string(params.key) !== 'none',
+    onKeys = [],
+    ...params
+}, connectSettings) {
+    const row = addComboRow(group, settings, {
+        ...params,
+        createRow: () => new Adw.ExpanderRow({title: params.title, subtitle: params.subtitle ?? ''}),
+    }, connectSettings);
+    const sync = () => {
+        const on = isOn();
+        if (row.enable_expansion === on)
+            return;
+        row.enable_expansion = on;
+        row.expanded = on;
+    };
+    for (const key of [params.key, ...onKeys])
+        connectSettings(settings, `changed::${key}`, sync);
+    row.enable_expansion = isOn();
+    row.expanded = row.enable_expansion;
+    return row;
+}
+
 export function addSpinRow(group, settings, {
     key,
     getKey = () => key,
@@ -378,6 +404,7 @@ export function addComboRow(group, settings, {
     configureDropDown = () => {},
     addSuffix = () => {},
     addRow = row => group.add(row),
+    createRow = () => new Adw.ActionRow({title, subtitle}),
 }, connectSettings) {
     let currentChoices = choicesProvider();
     let syncingChoices = false;
@@ -386,10 +413,11 @@ export function addComboRow(group, settings, {
         model: createChoiceModel(currentChoices),
         valign: Gtk.Align.CENTER,
     });
-    const row = new Adw.ActionRow({title, subtitle});
+    const row = createRow();
     addSuffix(row);
     row.add_suffix(dropDown);
-    row.activatable_widget = dropDown;
+    if (row instanceof Adw.ActionRow)
+        row.activatable_widget = dropDown;
     configureDropDown(dropDown);
     const currentValue = initialValue ?? getValue();
     const selected = currentChoices.findIndex(

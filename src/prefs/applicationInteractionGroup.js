@@ -21,6 +21,7 @@ import {
 } from '../shared/interactionActions.js';
 
 import {
+    addComboExpanderRow,
     addComboRow,
     addToggleChoiceRow,
     createSwitchRow,
@@ -256,6 +257,16 @@ export function addApplicationInteractionGroup({
     const animationPreview = addHoverAnimationPreview(animationsPage, settings, connectSettings, previewTheme);
     const animationGroup = addCardGroup(animationsPage, {title: _('Application Animations')});
     groups.push(clickGroup, hover.group, scrollGroup, contextMenuGroup.group, animationPreview, animationGroup.group);
+    const transitionRow = addSliderRow(animationGroup, settings, {
+        key: 'highlight-transition-duration',
+        title: _('Highlight transition duration'),
+        subtitle: _('How long a styled highlight takes to fade between rest, hover, pressed and the other states'),
+        lower: 0,
+        upper: 1000,
+        step: 10,
+        unit: 'ms',
+    }, connectSettings);
+    addIcon(transitionRow, 'starred-symbolic');
     const clickAnimationRow = addComboRow(
         animationGroup,
         settings,
@@ -312,7 +323,12 @@ export function addApplicationInteractionGroup({
             label: _('Magnify'),
         },
     ];
-    const hoverAnimationTypeRow = addComboRow(
+    const hoverAnimationOn = () => {
+        const type = settings.get_string('animate-appicon-hover-animation-type');
+        return type !== APP_ICON_HOVER_ANIMATION.NONE &&
+            (type !== APP_ICON_HOVER_ANIMATION.MAGNIFY || appIconMagnifyAllowed(settings));
+    };
+    const hoverAnimationTypeRow = addComboExpanderRow(
         animationGroup,
         settings,
         {
@@ -326,23 +342,14 @@ export function addApplicationInteractionGroup({
                         APP_ICON_HOVER_ANIMATION.MAGNIFY
                 ),
             choicesChangedKeys: APP_ICON_MAGNIFY_SETTING_KEYS,
+            isOn: hoverAnimationOn,
+            onKeys: APP_ICON_MAGNIFY_SETTING_KEYS,
         },
         connectSettings
     );
     hoverAnimationTypeRow.tooltip_text = _('Choose the animation style for application icon hover');
     addIcon(hoverAnimationTypeRow, 'starred-symbolic');
-    const setAnimationRowsVisible = addHoverAnimationRows(animationGroup, settings, connectSettings, () => {
-        const transitionRow = addSliderRow(animationGroup, settings, {
-            key: 'highlight-transition-duration',
-            title: _('Highlight transition duration'),
-            subtitle: _('How long a styled highlight takes to fade between rest, hover, pressed and the other states'),
-            lower: 0,
-            upper: 1000,
-            step: 10,
-            unit: 'ms',
-        }, connectSettings);
-        addIcon(transitionRow, 'starred-symbolic');
-    });
+    addHoverAnimationRows(hoverAnimationTypeRow, settings, connectSettings)(true);
     if (!settings.isDefaultPanelWindows) {
         const effectsGroup = addCardGroup(animationsPage, {title: _('Window Effects')});
         groups.push(effectsGroup.group);
@@ -376,32 +383,12 @@ export function addApplicationInteractionGroup({
         addCardSwitch(contextMenuGroup, settings, {key, title, tooltip, iconName: 'application-x-executable-symbolic'});
     }
     const syncAnimationOptionsSensitivity = () => {
-        const enabled = !settings.get_boolean('windows-xp-theme-enabled');
-        hoverAnimationTypeRow.visible = enabled;
-        const type = settings.get_string(
-            'animate-appicon-hover-animation-type'
-        );
-        setAnimationRowsVisible(enabled &&
-            type !== APP_ICON_HOVER_ANIMATION.NONE &&
-            (type !== APP_ICON_HOVER_ANIMATION.MAGNIFY ||
-                appIconMagnifyAllowed(settings)));
+        hoverAnimationTypeRow.visible = !settings.get_boolean('windows-xp-theme-enabled');
     };
-    connectSettings(
-        settings,
-        'changed::animate-appicon-hover-animation-type',
-        syncAnimationOptionsSensitivity
-    );
     connectSettings(
         settings,
         'changed::windows-xp-theme-enabled',
         syncAnimationOptionsSensitivity
     );
-    for (const key of APP_ICON_MAGNIFY_SETTING_KEYS) {
-        connectSettings(
-            settings,
-            `changed::${key}`,
-            syncAnimationOptionsSensitivity
-        );
-    }
     syncAnimationOptionsSensitivity();
 }

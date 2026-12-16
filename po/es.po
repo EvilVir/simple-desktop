@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 13:56+0100\n"
+"POT-Creation-Date: 2026-12-16 17:31+0100\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -40,7 +40,7 @@ msgstr "Derecha"
 
 #: prefs.js:110 src/prefs/dockItemsPage.js:61
 #: src/integration/systemMenuControls/shortcuts.js:325
-#: src/shared/stylePlaces.js:296
+#: src/shared/stylePlaces.js:298
 msgid "Start Menu"
 msgstr "Menú Inicio"
 
@@ -174,7 +174,7 @@ msgid "Quit"
 msgstr "Salir"
 
 #: src/prefs/applicationActionRows.js:26
-#: src/prefs/applicationInteractionGroup.js:373
+#: src/prefs/applicationInteractionGroup.js:380
 #: src/taskbar/taskbarAppMenu.js:140
 msgid "Kill process"
 msgstr "Matar proceso"
@@ -296,16 +296,16 @@ msgstr ""
 "de las aplicaciones que reproducen contenido multimedia"
 
 #: src/prefs/applicationActionRows.js:150
-#: src/prefs/applicationFoldersDialog.js:369
+#: src/prefs/applicationFoldersDialog.js:375
 msgid "Open and Close Animation"
 msgstr "Animación de apertura y cierre"
 
 #: src/prefs/applicationActionRows.js:152 src/prefs/panelItemOptionRows.js:233
 #: src/integration/systemMenuControls/keyboard.js:134
 #: src/integration/systemMenuControls/mouseTouchpad.js:82
-#: src/prefs/applicationFoldersDialog.js:226
-#: src/prefs/applicationFoldersDialog.js:239
-#: src/prefs/applicationFoldersDialog.js:253
+#: src/prefs/applicationFoldersDialog.js:232
+#: src/prefs/applicationFoldersDialog.js:245
+#: src/prefs/applicationFoldersDialog.js:259
 #: src/taskbar/taskbarAppFolderMenu.js:23
 #: src/taskbar/taskbarAppFolderMenu.js:38
 #: src/taskbar/taskbarAppFolderMenu.js:47
@@ -315,11 +315,12 @@ msgid "Default"
 msgstr "Predeterminado"
 
 #: src/prefs/applicationActionRows.js:153
-#: src/prefs/applicationInteractionGroup.js:36
-#: src/prefs/applicationInteractionGroup.js:300
+#: src/prefs/applicationInteractionGroup.js:37
+#: src/prefs/applicationInteractionGroup.js:311
 #: src/integration/systemMenuControls/appearance.js:189
 #: src/integration/systemMenuControls/appearance.js:202
-#: src/prefs/applicationFoldersDialog.js:372
+#: src/prefs/applicationFoldersDialog.js:378
+#: src/prefs/applicationFoldersDialog.js:399
 #: src/prefs/windowAttentionRows.js:51
 #: src/shared/styleOptionPages/appButtons.js:135
 #: src/shared/styleOptionPages/appButtons.js:142
@@ -329,23 +330,23 @@ msgid "None"
 msgstr "Ninguno"
 
 #: src/prefs/applicationActionRows.js:154
-#: src/prefs/applicationFoldersDialog.js:373
+#: src/prefs/applicationFoldersDialog.js:379
 msgid "Fade"
 msgstr "Desvanecer"
 
 #: src/prefs/applicationActionRows.js:155 src/prefs/hoverAnimationRows.js:142
-#: src/prefs/applicationFoldersDialog.js:374
+#: src/prefs/applicationFoldersDialog.js:380
 #: src/prefs/windowAttentionRows.js:110
 msgid "Zoom"
 msgstr "Zoom"
 
 #: src/prefs/applicationActionRows.js:156
-#: src/prefs/applicationFoldersDialog.js:375
+#: src/prefs/applicationFoldersDialog.js:381
 msgid "Slide"
 msgstr "Deslizar"
 
 #: src/prefs/applicationActionRows.js:157
-#: src/prefs/applicationFoldersDialog.js:376
+#: src/prefs/applicationFoldersDialog.js:382
 msgid "Pop"
 msgstr "Salto"
 
@@ -354,7 +355,7 @@ msgid "Animation used when the window preview opens and closes"
 msgstr "Animación al abrir y cerrar la vista previa de ventanas"
 
 #: src/prefs/applicationActionRows.js:164 src/prefs/hoverAnimationRows.js:135
-#: src/prefs/applicationFoldersDialog.js:381
+#: src/prefs/applicationFoldersDialog.js:387
 #: src/shared/styleOptionPages/taskbar.js:72
 msgid "Animation Duration"
 msgstr "Duración de la animación"
@@ -615,11 +616,11 @@ msgstr "Extensión"
 msgid "Number of icons affected by the pointer"
 msgstr "Número de iconos afectados por el puntero"
 
-#: src/prefs/hoverAnimationRows.js:189
+#: src/prefs/hoverAnimationRows.js:195
 msgid "Advanced Options"
 msgstr "Opciones avanzadas"
 
-#: src/prefs/hoverAnimationRows.js:190
+#: src/prefs/hoverAnimationRows.js:196
 msgid "Rotation, curve shape and how many neighboring icons react"
 msgstr "Rotación, forma de la curva y cuántos iconos vecinos reaccionan"
 
@@ -706,216 +707,216 @@ msgstr ""
 "Mostrar las aplicaciones en ejecución solo en la barra de tareas de su "
 "monitor"
 
-#: src/prefs/applicationInteractionGroup.js:40
+#: src/prefs/applicationInteractionGroup.js:41
 msgid "GNOME Launch Zoom"
 msgstr "Ampliación de inicio de GNOME"
 
-#: src/prefs/applicationInteractionGroup.js:44
+#: src/prefs/applicationInteractionGroup.js:45
 #: src/prefs/windowAttentionRows.js:52
 msgid "Bounce"
 msgstr "Rebote"
 
-#: src/prefs/applicationInteractionGroup.js:48
+#: src/prefs/applicationInteractionGroup.js:49
 msgid "Jump"
 msgstr "Salto"
 
-#: src/prefs/applicationInteractionGroup.js:52
+#: src/prefs/applicationInteractionGroup.js:53
 msgid "Heartbeat"
 msgstr "Latido"
 
-#: src/prefs/applicationInteractionGroup.js:56
+#: src/prefs/applicationInteractionGroup.js:57
 msgid "Squish"
 msgstr "Aplastar"
 
-#: src/prefs/applicationInteractionGroup.js:60
+#: src/prefs/applicationInteractionGroup.js:61
 msgid "Jelly"
 msgstr "Gelatina"
 
-#: src/prefs/applicationInteractionGroup.js:64
+#: src/prefs/applicationInteractionGroup.js:65
 msgid "Spin"
 msgstr "Girar"
 
-#: src/prefs/applicationInteractionGroup.js:68
+#: src/prefs/applicationInteractionGroup.js:69
 msgid "3D Spin"
 msgstr "Giro 3D"
 
-#: src/prefs/applicationInteractionGroup.js:72
+#: src/prefs/applicationInteractionGroup.js:73
 msgid "Horizontal Flip"
 msgstr "Volteado horizontal"
 
-#: src/prefs/applicationInteractionGroup.js:76
+#: src/prefs/applicationInteractionGroup.js:77
 msgid "Roll"
 msgstr "Balanceo"
 
-#: src/prefs/applicationInteractionGroup.js:80
+#: src/prefs/applicationInteractionGroup.js:81
 msgid "Zoom Out & Fade"
 msgstr "Alejar y desvanecer"
 
-#: src/prefs/applicationInteractionGroup.js:84
+#: src/prefs/applicationInteractionGroup.js:85
 #: src/prefs/windowAttentionRows.js:53
 msgid "Squeeze"
 msgstr "Comprimir"
 
-#: src/prefs/applicationInteractionGroup.js:88 src/prefs/stylesPage.js:454
+#: src/prefs/applicationInteractionGroup.js:89 src/prefs/stylesPage.js:454
 #: src/shared/styleOptionPages/appButtons.js:189
 msgid "Glow"
 msgstr "Brillo"
 
-#: src/prefs/applicationInteractionGroup.js:92
+#: src/prefs/applicationInteractionGroup.js:93
 msgid "Dim"
 msgstr "Atenuar"
 
-#: src/prefs/applicationInteractionGroup.js:96
+#: src/prefs/applicationInteractionGroup.js:97
 msgid "Tada"
 msgstr "Tada"
 
-#: src/prefs/applicationInteractionGroup.js:100
+#: src/prefs/applicationInteractionGroup.js:101
 msgid "Swing"
 msgstr "Balancear"
 
-#: src/prefs/applicationInteractionGroup.js:104
+#: src/prefs/applicationInteractionGroup.js:105
 #: src/prefs/windowAttentionRows.js:54
 msgid "Shake"
 msgstr "Sacudida"
 
-#: src/prefs/applicationInteractionGroup.js:108
+#: src/prefs/applicationInteractionGroup.js:109
 msgid "Nudge Up"
 msgstr "Desplazar hacia arriba"
 
-#: src/prefs/applicationInteractionGroup.js:112
+#: src/prefs/applicationInteractionGroup.js:113
 msgid "Nudge Down"
 msgstr "Desplazar hacia abajo"
 
-#: src/prefs/applicationInteractionGroup.js:116
+#: src/prefs/applicationInteractionGroup.js:117
 msgid "Nudge Left"
 msgstr "Desplazar a la izquierda"
 
-#: src/prefs/applicationInteractionGroup.js:120
+#: src/prefs/applicationInteractionGroup.js:121
 msgid "Nudge Right"
 msgstr "Desplazar a la derecha"
 
-#: src/prefs/applicationInteractionGroup.js:124
+#: src/prefs/applicationInteractionGroup.js:125
 msgid "Pulse Larger"
 msgstr "Pulso más grande"
 
-#: src/prefs/applicationInteractionGroup.js:128
+#: src/prefs/applicationInteractionGroup.js:129
 msgid "Pulse Smaller"
 msgstr "Pulso más pequeño"
 
-#: src/prefs/applicationInteractionGroup.js:135
+#: src/prefs/applicationInteractionGroup.js:136
 msgid "Switch Workspace"
 msgstr "Cambiar de espacio de trabajo"
 
-#: src/prefs/applicationInteractionGroup.js:136
+#: src/prefs/applicationInteractionGroup.js:137
 msgid "Cycle Windows"
 msgstr "Alternar ventanas"
 
-#: src/prefs/applicationInteractionGroup.js:139
+#: src/prefs/applicationInteractionGroup.js:140
 msgid "Change Volume"
 msgstr "Cambiar el volumen"
 
-#: src/prefs/applicationInteractionGroup.js:140
-#: src/prefs/applicationInteractionGroup.js:288
+#: src/prefs/applicationInteractionGroup.js:141
+#: src/prefs/applicationInteractionGroup.js:299
 msgid "Do Nothing"
 msgstr "No hacer nada"
 
-#: src/prefs/applicationInteractionGroup.js:148
+#: src/prefs/applicationInteractionGroup.js:149
 msgid "Scroll Delay"
 msgstr "Retardo de desplazamiento"
 
-#: src/prefs/applicationInteractionGroup.js:157
+#: src/prefs/applicationInteractionGroup.js:158
 msgid "App Icon Scrolling"
 msgstr "Desplazamiento sobre iconos de aplicaciones"
 
-#: src/prefs/applicationInteractionGroup.js:160
-#: src/prefs/applicationInteractionGroup.js:204
+#: src/prefs/applicationInteractionGroup.js:161
+#: src/prefs/applicationInteractionGroup.js:205
 msgid "Scroll Action"
 msgstr "Acción de desplazamiento"
 
-#: src/prefs/applicationInteractionGroup.js:163
+#: src/prefs/applicationInteractionGroup.js:164
 msgid "Choose what happens when scrolling over an application icon"
 msgstr "Elige qué ocurre al desplazarse sobre un icono de aplicación"
 
-#: src/prefs/applicationInteractionGroup.js:166
+#: src/prefs/applicationInteractionGroup.js:167
 msgid "Scroll Timing"
 msgstr "Tiempos de desplazamiento"
 
-#: src/prefs/applicationInteractionGroup.js:167
+#: src/prefs/applicationInteractionGroup.js:168
 msgid "Choose how quickly scrolling over an app icon can repeat"
 msgstr ""
 "Elige con qué rapidez puede repetirse el desplazamiento sobre un icono de "
 "aplicación"
 
-#: src/prefs/applicationInteractionGroup.js:176
+#: src/prefs/applicationInteractionGroup.js:177
 msgid "Use Taskbar Scroll Delay"
 msgstr "Usar el retardo de desplazamiento de la barra de tareas"
 
-#: src/prefs/applicationInteractionGroup.js:176
+#: src/prefs/applicationInteractionGroup.js:177
 msgid "Use Panel Scroll Delay"
 msgstr "Usar el retardo de desplazamiento del panel"
 
-#: src/prefs/applicationInteractionGroup.js:176
+#: src/prefs/applicationInteractionGroup.js:177
 msgid "Use Dock Scroll Delay"
 msgstr "Usar el retardo de desplazamiento del Dock"
 
-#: src/prefs/applicationInteractionGroup.js:178
+#: src/prefs/applicationInteractionGroup.js:179
 msgid "Use the same delay as scrolling over empty taskbar space"
 msgstr ""
 "Usar el mismo retardo que al desplazarse sobre el espacio vacío de la barra "
 "de tareas"
 
-#: src/prefs/applicationInteractionGroup.js:179
+#: src/prefs/applicationInteractionGroup.js:180
 msgid "Use the same delay as scrolling over empty panel space"
 msgstr ""
 "Usar el mismo retardo que al desplazarse sobre el espacio vacío del panel"
 
-#: src/prefs/applicationInteractionGroup.js:180
+#: src/prefs/applicationInteractionGroup.js:181
 msgid "Use the same delay as scrolling over empty dock space"
 msgstr ""
 "Usar el mismo retardo que al desplazarse sobre el espacio vacío del Dock"
 
-#: src/prefs/applicationInteractionGroup.js:185
+#: src/prefs/applicationInteractionGroup.js:186
 msgid "Minimum delay between app icon scrolls in milliseconds"
 msgstr ""
 "Retardo mínimo entre desplazamientos de los iconos de aplicaciones en "
 "milisegundos"
 
-#: src/prefs/applicationInteractionGroup.js:208
+#: src/prefs/applicationInteractionGroup.js:209
 msgid "Empty Dock Scrolling"
 msgstr "Desplazamiento en el Dock vacío"
 
-#: src/prefs/applicationInteractionGroup.js:209
+#: src/prefs/applicationInteractionGroup.js:210
 msgid "Choose what happens when scrolling over empty dock space"
 msgstr "Elige qué ocurre al desplazarse sobre el espacio vacío del Dock"
 
-#: src/prefs/applicationInteractionGroup.js:212
+#: src/prefs/applicationInteractionGroup.js:213
 msgid "Empty Taskbar Scrolling"
 msgstr "Desplazamiento en la barra de tareas vacía"
 
-#: src/prefs/applicationInteractionGroup.js:212
+#: src/prefs/applicationInteractionGroup.js:213
 msgid "Empty Panel Scrolling"
 msgstr "Desplazamiento en el panel vacío"
 
-#: src/prefs/applicationInteractionGroup.js:214
+#: src/prefs/applicationInteractionGroup.js:215
 msgid "Choose what happens when scrolling over empty taskbar space"
 msgstr ""
 "Elige qué ocurre al desplazarse sobre el espacio vacío de la barra de tareas"
 
-#: src/prefs/applicationInteractionGroup.js:215
+#: src/prefs/applicationInteractionGroup.js:216
 msgid "Choose what happens when scrolling over empty panel space"
 msgstr "Elige qué ocurre al desplazarse sobre el espacio vacío del panel"
 
-#: src/prefs/applicationInteractionGroup.js:221
+#: src/prefs/applicationInteractionGroup.js:222
 msgid "Minimum delay between empty-space scroll actions in milliseconds"
 msgstr ""
 "Retardo mínimo entre acciones de desplazamiento en espacio vacío, en "
 "milisegundos"
 
-#: src/prefs/applicationInteractionGroup.js:224
+#: src/prefs/applicationInteractionGroup.js:225
 msgid "Ignore Natural Scrolling"
 msgstr "Ignorar el desplazamiento natural"
 
-#: src/prefs/applicationInteractionGroup.js:227
+#: src/prefs/applicationInteractionGroup.js:228
 msgid ""
 "Use traditional scrolling on the taskbar, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -924,7 +925,7 @@ msgstr ""
 "vistas previas de ventanas, el icono de volumen y los controles deslizantes "
 "de Ajustes rápidos"
 
-#: src/prefs/applicationInteractionGroup.js:228
+#: src/prefs/applicationInteractionGroup.js:229
 msgid ""
 "Use traditional scrolling on the panel, the Dock, window previews, the "
 "volume icon and Quick Settings sliders"
@@ -932,68 +933,23 @@ msgstr ""
 "Usar el desplazamiento tradicional en el panel, el Dock, las vistas previas "
 "de ventanas, el icono de volumen y los deslizadores de los ajustes rápidos"
 
-#: src/prefs/applicationInteractionGroup.js:253
+#: src/prefs/applicationInteractionGroup.js:254
 msgid "Hovering"
 msgstr "Al pasar el ratón"
 
-#: src/prefs/applicationInteractionGroup.js:255
+#: src/prefs/applicationInteractionGroup.js:256
 msgid "Context Menu"
 msgstr "Menú contextual"
 
-#: src/prefs/applicationInteractionGroup.js:257
+#: src/prefs/applicationInteractionGroup.js:258
 msgid "Application Animations"
 msgstr "Animaciones de aplicaciones"
 
-#: src/prefs/applicationInteractionGroup.js:264
-msgid "Click Animation"
-msgstr "Animación al hacer clic"
-
-#: src/prefs/applicationInteractionGroup.js:269
-msgid "Choose the animation shown when an application is clicked"
-msgstr "Elige la animación que se muestra al hacer clic en una aplicación"
-
-#: src/prefs/applicationInteractionGroup.js:276
-msgid "Hover Action"
-msgstr "Acción al pasar el puntero"
-
-#: src/prefs/applicationInteractionGroup.js:280
-msgid "Show Previews"
-msgstr "Mostrar vistas previas"
-
-#: src/prefs/applicationInteractionGroup.js:284
-msgid "Show Tooltip"
-msgstr "Mostrar descripción emergente"
-
-#: src/prefs/applicationInteractionGroup.js:294
-msgid "Choose what happens when hovering over an application icon"
-msgstr "Elige qué ocurre al pasar el cursor sobre un icono de aplicación"
-
-#: src/prefs/applicationInteractionGroup.js:304
-msgid "Simple"
-msgstr "Simple"
-
-#: src/prefs/applicationInteractionGroup.js:308
-msgid "Ripple"
-msgstr "Ondulación"
-
-#: src/prefs/applicationInteractionGroup.js:312
-msgid "Magnify"
-msgstr "Ampliar"
-
-#: src/prefs/applicationInteractionGroup.js:320
-msgid "Hover Animation"
-msgstr "Animación al pasar el cursor"
-
-#: src/prefs/applicationInteractionGroup.js:332
-msgid "Choose the animation style for application icon hover"
-msgstr ""
-"Elige el estilo de animación al pasar el cursor sobre un icono de aplicación"
-
-#: src/prefs/applicationInteractionGroup.js:337
+#: src/prefs/applicationInteractionGroup.js:262
 msgid "Highlight transition duration"
 msgstr "Duración de la transición del resaltado"
 
-#: src/prefs/applicationInteractionGroup.js:338
+#: src/prefs/applicationInteractionGroup.js:263
 msgid ""
 "How long a styled highlight takes to fade between rest, hover, pressed and "
 "the other states"
@@ -1001,43 +957,92 @@ msgstr ""
 "Cuánto tarda un resaltado con estilo en fundirse entre reposo, al pasar el "
 "cursor, pulsado y los demás estados"
 
-#: src/prefs/applicationInteractionGroup.js:347
+#: src/prefs/applicationInteractionGroup.js:275
+msgid "Click Animation"
+msgstr "Animación al hacer clic"
+
+#: src/prefs/applicationInteractionGroup.js:280
+msgid "Choose the animation shown when an application is clicked"
+msgstr "Elige la animación que se muestra al hacer clic en una aplicación"
+
+#: src/prefs/applicationInteractionGroup.js:287
+msgid "Hover Action"
+msgstr "Acción al pasar el puntero"
+
+#: src/prefs/applicationInteractionGroup.js:291
+msgid "Show Previews"
+msgstr "Mostrar vistas previas"
+
+#: src/prefs/applicationInteractionGroup.js:295
+msgid "Show Tooltip"
+msgstr "Mostrar descripción emergente"
+
+#: src/prefs/applicationInteractionGroup.js:305
+msgid "Choose what happens when hovering over an application icon"
+msgstr "Elige qué ocurre al pasar el cursor sobre un icono de aplicación"
+
+#: src/prefs/applicationInteractionGroup.js:315
+#: src/prefs/applicationFoldersDialog.js:400
+msgid "Simple"
+msgstr "Simple"
+
+#: src/prefs/applicationInteractionGroup.js:319
+#: src/prefs/applicationFoldersDialog.js:401
+msgid "Ripple"
+msgstr "Ondulación"
+
+#: src/prefs/applicationInteractionGroup.js:323
+#: src/prefs/applicationFoldersDialog.js:402
+msgid "Magnify"
+msgstr "Ampliar"
+
+#: src/prefs/applicationInteractionGroup.js:336
+#: src/prefs/applicationFoldersDialog.js:396
+msgid "Hover Animation"
+msgstr "Animación al pasar el cursor"
+
+#: src/prefs/applicationInteractionGroup.js:350
+msgid "Choose the animation style for application icon hover"
+msgstr ""
+"Elige el estilo de animación al pasar el cursor sobre un icono de aplicación"
+
+#: src/prefs/applicationInteractionGroup.js:354
 msgid "Window Effects"
 msgstr "Efectos de ventana"
 
-#: src/prefs/applicationInteractionGroup.js:354
+#: src/prefs/applicationInteractionGroup.js:361
 msgid "Window Minimize Effect"
 msgstr "Efecto de minimizar ventana"
 
-#: src/prefs/applicationInteractionGroup.js:358
+#: src/prefs/applicationInteractionGroup.js:365
 msgid "GNOME Default"
 msgstr "Predeterminado de GNOME"
 
-#: src/prefs/applicationInteractionGroup.js:362
+#: src/prefs/applicationInteractionGroup.js:369
 msgid "Magic Lamp"
 msgstr "Lámpara mágica"
 
-#: src/prefs/applicationInteractionGroup.js:368
+#: src/prefs/applicationInteractionGroup.js:375
 msgid "Choose the effect shown when a window is minimized or restored"
 msgstr "Elige el efecto que se muestra al minimizar o restaurar una ventana"
 
-#: src/prefs/applicationInteractionGroup.js:372
+#: src/prefs/applicationInteractionGroup.js:379
 msgid "Window Management"
 msgstr "Gestión de ventanas"
 
-#: src/prefs/applicationInteractionGroup.js:372
+#: src/prefs/applicationInteractionGroup.js:379
 msgid "Show always on top, sticky and workspace actions"
 msgstr "Mostrar las acciones de siempre encima, fijar y espacios de trabajo"
 
-#: src/prefs/applicationInteractionGroup.js:373
+#: src/prefs/applicationInteractionGroup.js:380
 msgid "Show an action that force-stops the application"
 msgstr "Mostrar una acción que fuerza el cierre de la aplicación"
 
-#: src/prefs/applicationInteractionGroup.js:374
+#: src/prefs/applicationInteractionGroup.js:381
 msgid "App Details"
 msgstr "Detalles de la aplicación"
 
-#: src/prefs/applicationInteractionGroup.js:374
+#: src/prefs/applicationInteractionGroup.js:381
 msgid "Show the link to the application in Software"
 msgstr "Mostrar el enlace a la aplicación en Software"
 
@@ -1085,7 +1090,7 @@ msgid "Bottom"
 msgstr "Abajo"
 
 #: src/prefs/panelShapeRows.js:321 src/prefs/stylesPage.js:460
-#: src/prefs/stylesPage.js:887
+#: src/prefs/stylesPage.js:890
 msgid "Shape"
 msgstr "Forma"
 
@@ -1253,7 +1258,7 @@ msgstr "Mostrar el Dock en todos los monitores"
 msgid "Show the Dock on every connected monitor"
 msgstr "Mostrar el Dock en todos los monitores conectados"
 
-#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:405
+#: src/prefs/barItems.js:145 src/prefs/applicationFoldersPreview.js:428
 msgid "Text Editor"
 msgstr "Editor de texto"
 
@@ -1544,7 +1549,7 @@ msgid "Icon and name of the application in focus"
 msgstr "Icono y nombre de la aplicación enfocada"
 
 #: src/prefs/panelItemsPage.js:90 src/prefs/taskbarBehaviorGroup.js:192
-#: src/prefs/applicationFoldersDialog.js:111 src/shared/stylePlaces.js:295
+#: src/prefs/applicationFoldersDialog.js:117 src/shared/stylePlaces.js:297
 msgid "Folder Menu"
 msgstr "Menú de carpeta"
 
@@ -1624,7 +1629,7 @@ msgid "Taskbar applications"
 msgstr "Aplicaciones de la barra de tareas"
 
 #: src/prefs/panelItemsPage.js:267 src/prefs/taskbarBehaviorGroup.js:204
-#: src/shared/stylePlaces.js:293
+#: src/shared/stylePlaces.js:295
 msgid "System Menu"
 msgstr "Menú del sistema"
 
@@ -1639,7 +1644,7 @@ msgid "Clock"
 msgstr "Reloj"
 
 #: src/prefs/panelItemsPage.js:282 src/prefs/taskbarBehaviorGroup.js:212
-#: src/shared/stylePlaces.js:375
+#: src/shared/stylePlaces.js:377
 msgid "Show Desktop Button"
 msgstr "Mostrar el botón Escritorio"
 
@@ -1725,7 +1730,7 @@ msgstr "GNOME"
 msgid "Windows"
 msgstr "Windows"
 
-#: src/prefs/panelItemOptionRows.js:48 src/prefs/preferencesWidgets.js:161
+#: src/prefs/panelItemOptionRows.js:48 src/prefs/preferencesWidgets.js:187
 #: src/prefs/appGridGroup.js:85 src/prefs/stylesPage.js:77
 #: src/prefs/styleOptionKinds/popups.js:81
 msgid "Custom"
@@ -1791,7 +1796,7 @@ msgstr "Vista previa"
 msgid "Invalid pattern"
 msgstr "Patrón no válido"
 
-#: src/prefs/panelItemOptionRows.js:210 src/prefs/stylesPage.js:1163
+#: src/prefs/panelItemOptionRows.js:210 src/prefs/stylesPage.js:1166
 msgid "Reset to Defaults"
 msgstr "Restablecer valores predeterminados"
 
@@ -1803,7 +1808,7 @@ msgstr "Disposición del menú"
 msgid "Padding of the folder menu"
 msgstr "Relleno del menú de carpeta"
 
-#: src/prefs/panelItemOptionRows.js:228 src/prefs/stylesPage.js:675
+#: src/prefs/panelItemOptionRows.js:228 src/prefs/stylesPage.js:678
 #: src/shared/styleOptionPages/appButtons.js:150
 msgid "Padding"
 msgstr "Relleno"
@@ -1925,7 +1930,7 @@ msgstr "Modos"
 
 #: src/prefs/panelModeGroup.js:99
 #: src/integration/systemMenuControls/simpleTaskbar.js:22
-#: src/prefs/stylesPage.js:991 src/shared/stylePlaces.js:359
+#: src/prefs/stylesPage.js:994 src/shared/stylePlaces.js:361
 msgid "Taskbar"
 msgstr "Barra de tareas"
 
@@ -1936,7 +1941,7 @@ msgstr "Mostrar las aplicaciones en la barra de tareas"
 #: src/prefs/panelModeGroup.js:105 src/prefs/startMenuPage.js:80
 #: src/prefs/panelSubpages.js:19
 #: src/integration/systemMenuControls/simpleTaskbar.js:23
-#: src/prefs/stylesPage.js:991 src/shared/stylePlaces.js:362
+#: src/prefs/stylesPage.js:994 src/shared/stylePlaces.js:364
 msgid "Dock"
 msgstr "Dock"
 
@@ -2217,19 +2222,19 @@ msgstr "Importar perfiles"
 msgid "Profile imported."
 msgstr "Perfil importado."
 
-#: src/prefs/preferencesWidgets.js:266
+#: src/prefs/preferencesWidgets.js:292
 msgid "Item Position"
 msgstr "Posición del elemento"
 
-#: src/prefs/preferencesWidgets.js:274 src/prefs/preferencesWidgets.js:590
+#: src/prefs/preferencesWidgets.js:300 src/prefs/preferencesWidgets.js:618
 msgid "Visible"
 msgstr "Visible"
 
-#: src/prefs/preferencesWidgets.js:314 src/prefs/preferencesWidgets.js:553
+#: src/prefs/preferencesWidgets.js:340 src/prefs/preferencesWidgets.js:581
 msgid "Move Up"
 msgstr "Subir"
 
-#: src/prefs/preferencesWidgets.js:315 src/prefs/preferencesWidgets.js:557
+#: src/prefs/preferencesWidgets.js:341 src/prefs/preferencesWidgets.js:585
 msgid "Move Down"
 msgstr "Bajar"
 
@@ -2262,7 +2267,7 @@ msgid "Hidden"
 msgstr "Oculto"
 
 #: src/prefs/startMenuPage.js:81 src/prefs/panelSubpages.js:18
-#: src/shared/builtinStyleSets.js:163 src/shared/builtinStyleSets.js:280
+#: src/shared/builtinStyleSets.js:162 src/shared/builtinStyleSets.js:279
 msgid "Panel"
 msgstr "Panel"
 
@@ -3033,7 +3038,7 @@ msgstr "Requiere la forma Ajustar al contenido o Flotante"
 msgid "Preview of the window switcher"
 msgstr "Vista previa del selector de ventanas"
 
-#: src/prefs/windowSwitchingGroup.js:125 src/shared/stylePlaces.js:299
+#: src/prefs/windowSwitchingGroup.js:125 src/shared/stylePlaces.js:301
 msgid "Alt-Tab Switcher"
 msgstr "Selector Alt-Tab"
 
@@ -3135,8 +3140,8 @@ msgstr "Exporta, importa o restablece todos los ajustes"
 msgid "Preview of the app grid"
 msgstr "Vista previa de la cuadrícula de aplicaciones"
 
-#: src/prefs/appGridGroup.js:79 src/prefs/applicationFoldersDialog.js:79
-#: src/prefs/applicationFoldersDialog.js:254
+#: src/prefs/appGridGroup.js:79 src/prefs/applicationFoldersDialog.js:85
+#: src/prefs/applicationFoldersDialog.js:260
 #: src/taskbar/taskbarAppFolderMenu.js:24
 #: src/taskbar/taskbarAppFolderMenu.js:48
 #: src/shared/styleOptionPages/appButtons.js:24
@@ -3186,7 +3191,7 @@ msgstr ""
 "al desactivarlo"
 
 #: src/prefs/appGridGroup.js:114 src/prefs/panelSubpages.js:185
-#: src/prefs/applicationFoldersDialog.js:451
+#: src/prefs/applicationFoldersDialog.js:421
 msgid "Folders"
 msgstr "Carpetas"
 
@@ -3212,7 +3217,7 @@ msgstr "Vista previa de los accesos directos del gestor de archivos"
 
 #: src/prefs/fileManagerGroup.js:82
 #: src/integration/systemMenuControls/shortcuts.js:173
-#: src/prefs/applicationFoldersPreview.js:405
+#: src/prefs/applicationFoldersPreview.js:428
 #: src/prefs/styleGroupPreview.js:294 src/prefs/styleGroupPreview.js:315
 #: src/prefs/styleGroupPreview.js:767 src/prefs/styleGroupPreview.js:773
 msgid "Files"
@@ -3347,7 +3352,7 @@ msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Acciones de desplazamiento, menús, notificaciones y varios monitores"
 
 #: src/startMenu/startMenuController.js:178
-#: src/taskbar/taskbarController.js:220
+#: src/taskbar/taskbarController.js:221
 msgid "Folder"
 msgstr "Carpeta"
 
@@ -3441,13 +3446,13 @@ msgid "Science"
 msgstr "Ciencia"
 
 #: src/startMenu/startMenuAppModel.js:56
-#: src/prefs/applicationFoldersPreview.js:407
+#: src/prefs/applicationFoldersPreview.js:430
 msgid "Utilities"
 msgstr "Utilidades"
 
 #: src/startMenu/startMenuFooterController.js:102
 #: src/integration/systemMenuControls/shortcuts.js:135
-#: src/prefs/applicationFoldersPreview.js:405
+#: src/prefs/applicationFoldersPreview.js:428
 #: src/prefs/systemMenuOptionRows.js:319
 msgid "Settings"
 msgstr "Ajustes"
@@ -4346,9 +4351,9 @@ msgid "Hibernate"
 msgstr "Hibernar"
 
 #: src/integration/systemMenuControls/powerScreen.js:482
-#: src/prefs/applicationFoldersDialog.js:113
-#: src/prefs/applicationFoldersDialog.js:241
-#: src/prefs/applicationFoldersDialog.js:516
+#: src/prefs/applicationFoldersDialog.js:119
+#: src/prefs/applicationFoldersDialog.js:247
+#: src/prefs/applicationFoldersDialog.js:486
 #: src/taskbar/taskbarAppFolderMenu.js:40
 msgid "Nothing"
 msgstr "Nada"
@@ -4783,7 +4788,7 @@ msgid "Untitled Window"
 msgstr "Ventana sin título"
 
 #: src/taskbar/taskbarAppearanceController.js:1065
-#: src/taskbar/taskbarController.js:1779 src/taskbar/taskbarController.js:1781
+#: src/taskbar/taskbarController.js:1785 src/taskbar/taskbarController.js:1787
 #: src/shared/elementStylePlaces.js:54
 msgid "running"
 msgstr "en ejecución"
@@ -4876,234 +4881,234 @@ msgstr "Desbordamiento de aplicaciones"
 msgid "Tray icons"
 msgstr "Iconos de la bandeja"
 
-#: src/prefs/applicationFoldersDialog.js:80
+#: src/prefs/applicationFoldersDialog.js:86
 #: src/taskbar/taskbarAppFolderMenu.js:25
 #: src/shared/styleOptionPages/appButtons.js:25
 msgid "Stack"
 msgstr "Pila"
 
-#: src/prefs/applicationFoldersDialog.js:81
+#: src/prefs/applicationFoldersDialog.js:87
 #: src/taskbar/taskbarAppFolderMenu.js:26
 #: src/shared/styleOptionPages/appButtons.js:26
 msgid "Fan"
 msgstr "Abanico"
 
-#: src/prefs/applicationFoldersDialog.js:82
+#: src/prefs/applicationFoldersDialog.js:88
 #: src/taskbar/taskbarAppFolderMenu.js:27
 #: src/shared/styleOptionPages/appButtons.js:27
 msgid "Fan (Two Icons)"
 msgstr "Abanico (dos iconos)"
 
-#: src/prefs/applicationFoldersDialog.js:83
+#: src/prefs/applicationFoldersDialog.js:89
 #: src/taskbar/taskbarAppFolderMenu.js:28
 #: src/shared/styleOptionPages/appButtons.js:28
 msgid "Duo"
 msgstr "Dúo"
 
-#: src/prefs/applicationFoldersDialog.js:84
+#: src/prefs/applicationFoldersDialog.js:90
 #: src/taskbar/taskbarAppFolderMenu.js:29
 #: src/shared/styleOptionPages/appButtons.js:29
 msgid "Center Stack"
 msgstr "Pila central"
 
-#: src/prefs/applicationFoldersDialog.js:85
+#: src/prefs/applicationFoldersDialog.js:91
 #: src/taskbar/taskbarAppFolderMenu.js:30
 #: src/shared/styleOptionPages/appButtons.js:30
 msgid "First Icon with Counter"
 msgstr "Primer icono con contador"
 
-#: src/prefs/applicationFoldersDialog.js:86
+#: src/prefs/applicationFoldersDialog.js:92
 #: src/taskbar/taskbarAppFolderMenu.js:31
 #: src/shared/styleOptionPages/appButtons.js:31
 msgid "First Icon"
 msgstr "Primer icono"
 
-#: src/prefs/applicationFoldersDialog.js:87
-#: src/prefs/applicationFoldersDialog.js:277
+#: src/prefs/applicationFoldersDialog.js:93
+#: src/prefs/applicationFoldersDialog.js:283
 #: src/taskbar/taskbarAppFolderMenu.js:32
 #: src/shared/styleOptionPages/appButtons.js:32
 msgid "Custom Icon"
 msgstr "Icono personalizado"
 
-#: src/prefs/applicationFoldersDialog.js:88
+#: src/prefs/applicationFoldersDialog.js:94
 #: src/shared/styleOptionPages/appButtons.js:33
 msgid "Row"
 msgstr "Fila"
 
-#: src/prefs/applicationFoldersDialog.js:89
+#: src/prefs/applicationFoldersDialog.js:95
 #: src/prefs/clockMenuLayoutGroup.js:59
 #: src/shared/styleOptionPages/appButtons.js:34
 msgid "Column"
 msgstr "Columna"
 
-#: src/prefs/applicationFoldersDialog.js:90
+#: src/prefs/applicationFoldersDialog.js:96
 #: src/shared/styleOptionPages/appButtons.js:35
 msgid "Triangle"
 msgstr "Triángulo"
 
-#: src/prefs/applicationFoldersDialog.js:91
+#: src/prefs/applicationFoldersDialog.js:97
 #: src/shared/styleOptionPages/appButtons.js:36
 msgid "Inverted Triangle"
 msgstr "Triángulo invertido"
 
-#: src/prefs/applicationFoldersDialog.js:92
+#: src/prefs/applicationFoldersDialog.js:98
 #: src/shared/styleOptionPages/appButtons.js:37
 msgid "Main and Strip"
 msgstr "Principal y franja"
 
-#: src/prefs/applicationFoldersDialog.js:93
+#: src/prefs/applicationFoldersDialog.js:99
 #: src/shared/styleOptionPages/appButtons.js:38
 msgid "Main and Column"
 msgstr "Principal y columna"
 
-#: src/prefs/applicationFoldersDialog.js:94
+#: src/prefs/applicationFoldersDialog.js:100
 #: src/shared/styleOptionPages/appButtons.js:39
 msgid "Corner Peek"
 msgstr "Asomo en la esquina"
 
-#: src/prefs/applicationFoldersDialog.js:95
+#: src/prefs/applicationFoldersDialog.js:101
 #: src/shared/styleOptionPages/appButtons.js:40
 msgid "Diamond"
 msgstr "Rombo"
 
-#: src/prefs/applicationFoldersDialog.js:96
+#: src/prefs/applicationFoldersDialog.js:102
 #: src/shared/styleOptionPages/appButtons.js:41
 msgid "Five"
 msgstr "Cinco"
 
-#: src/prefs/applicationFoldersDialog.js:97
+#: src/prefs/applicationFoldersDialog.js:103
 #: src/shared/styleOptionPages/appButtons.js:42
 msgid "Carousel"
 msgstr "Carrusel"
 
-#: src/prefs/applicationFoldersDialog.js:98
+#: src/prefs/applicationFoldersDialog.js:104
 #: src/shared/styleOptionPages/appButtons.js:43
 msgid "Smile"
 msgstr "Sonrisa"
 
-#: src/prefs/applicationFoldersDialog.js:99
+#: src/prefs/applicationFoldersDialog.js:105
 #: src/shared/styleOptionPages/appButtons.js:44
 msgid "Crown"
 msgstr "Corona"
 
-#: src/prefs/applicationFoldersDialog.js:100
+#: src/prefs/applicationFoldersDialog.js:106
 #: src/shared/styleOptionPages/appButtons.js:45
 msgid "Pair Row"
 msgstr "Pareja en fila"
 
-#: src/prefs/applicationFoldersDialog.js:101
+#: src/prefs/applicationFoldersDialog.js:107
 #: src/shared/styleOptionPages/appButtons.js:46
 msgid "Pair Column"
 msgstr "Pareja en columna"
 
-#: src/prefs/applicationFoldersDialog.js:102
+#: src/prefs/applicationFoldersDialog.js:108
 #: src/shared/styleOptionPages/appButtons.js:47
 msgid "Split"
 msgstr "Dividido"
 
-#: src/prefs/applicationFoldersDialog.js:103
+#: src/prefs/applicationFoldersDialog.js:109
 #: src/shared/styleOptionPages/appButtons.js:48
 msgid "Mosaic"
 msgstr "Mosaico"
 
-#: src/prefs/applicationFoldersDialog.js:109
-#: src/prefs/applicationFoldersDialog.js:240
-#: src/prefs/applicationFoldersDialog.js:515
+#: src/prefs/applicationFoldersDialog.js:115
+#: src/prefs/applicationFoldersDialog.js:246
+#: src/prefs/applicationFoldersDialog.js:485
 #: src/taskbar/taskbarAppFolderMenu.js:39
 msgid "Open Folder"
 msgstr "Abrir carpeta"
 
-#: src/prefs/applicationFoldersDialog.js:110
+#: src/prefs/applicationFoldersDialog.js:116
 msgid "Window Action"
 msgstr "Acción de ventana"
 
-#: src/prefs/applicationFoldersDialog.js:112
+#: src/prefs/applicationFoldersDialog.js:118
 #: src/taskbar/taskbarAppFolderMenu.js:82
 msgid "Kill all processes"
 msgstr "Matar todos los procesos"
 
-#: src/prefs/applicationFoldersDialog.js:185
+#: src/prefs/applicationFoldersDialog.js:191
 msgid "Drag a pinned app onto another one to create a folder."
 msgstr "Arrastra una aplicación anclada sobre otra para crear una carpeta."
 
-#: src/prefs/applicationFoldersDialog.js:202
+#: src/prefs/applicationFoldersDialog.js:208
 #: src/taskbar/taskbarAppFolderMenu.js:190
 msgid "Remove Folder"
 msgstr "Quitar carpeta"
 
-#: src/prefs/applicationFoldersDialog.js:203
+#: src/prefs/applicationFoldersDialog.js:209
 msgid "Ungroup the applications. They stay pinned."
 msgstr "Desagrupa las aplicaciones. Siguen ancladas."
 
-#: src/prefs/applicationFoldersDialog.js:211
+#: src/prefs/applicationFoldersDialog.js:217
 #: src/prefs/systemMenuControlsGroups.js:181
 msgid "Name"
 msgstr "Nombre"
 
-#: src/prefs/applicationFoldersDialog.js:223
+#: src/prefs/applicationFoldersDialog.js:229
 msgid "Automatic icon"
 msgstr "Icono automático"
 
-#: src/prefs/applicationFoldersDialog.js:224
+#: src/prefs/applicationFoldersDialog.js:230
 msgid "Overrides the arrangement of the Folder icons style"
 msgstr "Sustituye la disposición del estilo de los iconos de carpeta"
 
-#: src/prefs/applicationFoldersDialog.js:236
-#: src/prefs/applicationFoldersDialog.js:512
+#: src/prefs/applicationFoldersDialog.js:242
+#: src/prefs/applicationFoldersDialog.js:482
 msgid "When no apps are running"
 msgstr "Cuando no hay aplicaciones en ejecución"
 
-#: src/prefs/applicationFoldersDialog.js:237
+#: src/prefs/applicationFoldersDialog.js:243
 msgid "Overrides the setting under Actions"
 msgstr "Sustituye el ajuste definido en «Acciones»"
 
-#: src/prefs/applicationFoldersDialog.js:242
-#: src/prefs/applicationFoldersDialog.js:517
+#: src/prefs/applicationFoldersDialog.js:248
+#: src/prefs/applicationFoldersDialog.js:487
 #: src/taskbar/taskbarAppFolderMenu.js:41
 msgid "Open First App"
 msgstr "Abrir la primera aplicación"
 
-#: src/prefs/applicationFoldersDialog.js:250
+#: src/prefs/applicationFoldersDialog.js:256
 #: src/taskbar/taskbarAppFolderMenu.js:179
 msgid "Popup layout"
 msgstr "Diseño de la ventana emergente"
 
-#: src/prefs/applicationFoldersDialog.js:251
+#: src/prefs/applicationFoldersDialog.js:257
 msgid "Overrides the layout set on the Appearance page"
 msgstr "Sustituye la disposición establecida en la página Apariencia"
 
-#: src/prefs/applicationFoldersDialog.js:255
+#: src/prefs/applicationFoldersDialog.js:261
 #: src/taskbar/taskbarAppFolderMenu.js:49
 #: src/shared/styleOptionPages/appPopups.js:26
 msgid "List"
 msgstr "Lista"
 
-#: src/prefs/applicationFoldersDialog.js:278
+#: src/prefs/applicationFoldersDialog.js:284
 msgid "Theme icon or image file shown by the Custom Icon style"
 msgstr ""
 "Icono del tema o archivo de imagen que muestra el estilo Icono personalizado"
 
-#: src/prefs/applicationFoldersDialog.js:282
+#: src/prefs/applicationFoldersDialog.js:288
 msgid "Theme Icon…"
 msgstr "Icono del tema…"
 
-#: src/prefs/applicationFoldersDialog.js:290
+#: src/prefs/applicationFoldersDialog.js:296
 msgid "Image…"
 msgstr "Imagen…"
 
-#: src/prefs/applicationFoldersDialog.js:292
+#: src/prefs/applicationFoldersDialog.js:298
 msgid "Images"
 msgstr "Imágenes"
 
-#: src/prefs/applicationFoldersDialog.js:296
+#: src/prefs/applicationFoldersDialog.js:302
 msgid "Choose an Image"
 msgstr "Elegir una imagen"
 
-#: src/prefs/applicationFoldersDialog.js:309
+#: src/prefs/applicationFoldersDialog.js:315
 msgid "Remove the custom icon"
 msgstr "Quitar el icono personalizado"
 
-#: src/prefs/applicationFoldersDialog.js:366
+#: src/prefs/applicationFoldersDialog.js:372
 #: src/shared/styleOptionPages/appPopups.js:22
 #: src/shared/styleOptionPages/appPopups.js:23
 #: src/shared/styleOptionPages/appPopups.js:59
@@ -5111,59 +5116,27 @@ msgstr "Quitar el icono personalizado"
 msgid "Folder popup"
 msgstr "Ventana emergente de la carpeta"
 
-#: src/prefs/applicationFoldersDialog.js:370
+#: src/prefs/applicationFoldersDialog.js:376
 msgid "Animation used when the folder popup opens and closes"
 msgstr "Animación al abrir y cerrar la ventana emergente de la carpeta"
 
-#: src/prefs/applicationFoldersDialog.js:382
+#: src/prefs/applicationFoldersDialog.js:388
 msgid "How long the folder popup takes to open and close"
 msgstr "Cuánto tarda la ventana emergente de la carpeta en abrirse y cerrarse"
 
-#: src/prefs/applicationFoldersDialog.js:389
-msgid "Hover Zoom"
-msgstr "Zoom al pasar el cursor"
-
-#: src/prefs/applicationFoldersDialog.js:390
-msgid "Enlarge the application under the pointer"
-msgstr "Amplía la aplicación bajo el puntero"
-
-#: src/prefs/applicationFoldersDialog.js:396
-msgid "Hover Zoom Size"
-msgstr "Tamaño del zoom al pasar el cursor"
-
 #: src/prefs/applicationFoldersDialog.js:397
-msgid "How much the application under the pointer is enlarged"
-msgstr "Cuánto se amplía la aplicación bajo el puntero"
+msgid "Animation of the applications under the pointer"
+msgstr "Animación de las aplicaciones bajo el puntero"
 
-#: src/prefs/applicationFoldersDialog.js:403
-msgid "Hover Lift"
-msgstr "Elevar al pasar el cursor"
+#: src/prefs/applicationFoldersDialog.js:408
+msgid "Movement away from the panel or Dock as a percentage of icon size"
+msgstr "Desplazamiento alejándose del panel o del dock como porcentaje del tamaño del icono"
 
-#: src/prefs/applicationFoldersDialog.js:404
-msgid "Raise the application under the pointer"
-msgstr "Eleva la aplicación bajo el puntero"
-
-#: src/prefs/applicationFoldersDialog.js:410
-msgid "Hover Lift Height"
-msgstr "Altura de elevación al pasar el cursor"
-
-#: src/prefs/applicationFoldersDialog.js:411
-msgid "How far the application under the pointer is raised"
-msgstr "Cuánto se eleva la aplicación bajo el puntero"
-
-#: src/prefs/applicationFoldersDialog.js:418
-msgid "Hover Animation Duration"
-msgstr "Duración de la animación al pasar el cursor"
-
-#: src/prefs/applicationFoldersDialog.js:419
-msgid "How long the hover animations take"
-msgstr "Cuánto duran las animaciones al pasar el puntero"
-
-#: src/prefs/applicationFoldersDialog.js:459
+#: src/prefs/applicationFoldersDialog.js:429
 msgid "Actions"
 msgstr "Acciones"
 
-#: src/prefs/applicationFoldersDialog.js:460
+#: src/prefs/applicationFoldersDialog.js:430
 msgid ""
 "Window Action runs the application click action on the windows of all "
 "applications in the folder."
@@ -5171,80 +5144,80 @@ msgstr ""
 "Acción de ventana ejecuta la acción de clic de las aplicaciones sobre las "
 "ventanas de todas las aplicaciones de la carpeta."
 
-#: src/prefs/applicationFoldersDialog.js:471
+#: src/prefs/applicationFoldersDialog.js:441
 msgid "Left Click"
 msgstr "Clic izquierdo"
 
-#: src/prefs/applicationFoldersDialog.js:472
+#: src/prefs/applicationFoldersDialog.js:442
 msgid "Runs when the folder is clicked with the left button"
 msgstr "Se ejecuta al hacer clic en la carpeta con el botón izquierdo"
 
-#: src/prefs/applicationFoldersDialog.js:476
+#: src/prefs/applicationFoldersDialog.js:446
 msgid "Long Left Click"
 msgstr "Clic izquierdo largo"
 
-#: src/prefs/applicationFoldersDialog.js:477
+#: src/prefs/applicationFoldersDialog.js:447
 msgid "Hold the left button on the folder"
 msgstr "Mantén pulsado el botón izquierdo sobre la carpeta"
 
-#: src/prefs/applicationFoldersDialog.js:481
+#: src/prefs/applicationFoldersDialog.js:451
 msgid "Long Press Duration"
 msgstr "Duración de la pulsación larga"
 
-#: src/prefs/applicationFoldersDialog.js:482
+#: src/prefs/applicationFoldersDialog.js:452
 msgid "How long to hold before the long left click runs"
 msgstr ""
 "Cuánto hay que mantener pulsado antes de que se ejecute el clic izquierdo "
 "largo"
 
-#: src/prefs/applicationFoldersDialog.js:489
+#: src/prefs/applicationFoldersDialog.js:459
 msgid "Middle Click"
 msgstr "Clic central"
 
-#: src/prefs/applicationFoldersDialog.js:490
+#: src/prefs/applicationFoldersDialog.js:460
 msgid "Runs when the folder is clicked with the middle button"
 msgstr "Se ejecuta al hacer clic en la carpeta con el botón central"
 
-#: src/prefs/applicationFoldersDialog.js:494
+#: src/prefs/applicationFoldersDialog.js:464
 msgid "Right Click"
 msgstr "Clic derecho"
 
-#: src/prefs/applicationFoldersDialog.js:495
+#: src/prefs/applicationFoldersDialog.js:465
 msgid "Runs when the folder is clicked with the right button"
 msgstr "Se ejecuta al hacer clic en la carpeta con el botón derecho"
 
-#: src/prefs/applicationFoldersDialog.js:499 src/shared/styleGroupData.js:17
+#: src/prefs/applicationFoldersDialog.js:469 src/shared/styleGroupData.js:17
 msgid "Hover"
 msgstr "Pasar el cursor"
 
-#: src/prefs/applicationFoldersDialog.js:500
+#: src/prefs/applicationFoldersDialog.js:470
 msgid "Runs when the pointer rests on the folder"
 msgstr "Se ejecuta cuando el puntero permanece sobre la carpeta"
 
-#: src/prefs/applicationFoldersDialog.js:504
+#: src/prefs/applicationFoldersDialog.js:474
 msgid "Hover Delay"
 msgstr "Retardo al pasar el cursor"
 
-#: src/prefs/applicationFoldersDialog.js:505
+#: src/prefs/applicationFoldersDialog.js:475
 msgid "How long the pointer rests on the folder before the action runs"
 msgstr ""
 "Cuánto permanece el puntero sobre la carpeta antes de ejecutar la acción"
 
-#: src/prefs/applicationFoldersDialog.js:513
+#: src/prefs/applicationFoldersDialog.js:483
 msgid "Used by Window Action when no app in the folder has a window."
 msgstr ""
 "Lo usa Acción de ventana cuando ninguna aplicación de la carpeta tiene una "
 "ventana."
 
-#: src/prefs/applicationFoldersPreview.js:405
+#: src/prefs/applicationFoldersPreview.js:428
 msgid "Mail"
 msgstr "Correo"
 
-#: src/prefs/applicationFoldersPreview.js:405
+#: src/prefs/applicationFoldersPreview.js:428
 msgid "Calculator"
 msgstr "Calculadora"
 
-#: src/prefs/applicationFoldersPreview.js:421
+#: src/prefs/applicationFoldersPreview.js:444
 msgid "Preview of a folder and its open popup"
 msgstr "Vista previa de una carpeta y su ventana emergente abierta"
 
@@ -5342,15 +5315,15 @@ msgstr "Ultranegrita"
 msgid "Font"
 msgstr "Fuente"
 
-#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:822
+#: src/prefs/fontRows.js:83 src/prefs/stylesPage.js:825
 msgid "Font Size"
 msgstr "Tamaño de la fuente"
 
-#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:838
+#: src/prefs/fontRows.js:110 src/prefs/stylesPage.js:841
 msgid "Font Weight"
 msgstr "Grosor de fuente"
 
-#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:846
+#: src/prefs/fontRows.js:122 src/prefs/stylesPage.js:849
 msgid "Italic"
 msgstr "Cursiva"
 
@@ -5505,8 +5478,8 @@ msgstr "Requiere Spotlight"
 msgid "Unnamed Set"
 msgstr "Conjunto sin nombre"
 
-#: src/prefs/stylesPage.js:76 src/prefs/stylesPage.js:797
-#: src/prefs/stylesPage.js:837 src/shared/styleOptionPages/startMenu.js:16
+#: src/prefs/stylesPage.js:76 src/prefs/stylesPage.js:800
+#: src/prefs/stylesPage.js:840 src/shared/styleOptionPages/startMenu.js:16
 #: src/shared/styleOptionPages/startMenu.js:17
 #: src/shared/styleOptionPages/taskbar.js:22
 #: src/shared/styleOptionPages/taskbar.js:23
@@ -5571,7 +5544,7 @@ msgstr "No se pudo leer el conjunto de estilos"
 msgid "Restore Default"
 msgstr "Restaurar valor predeterminado"
 
-#: src/prefs/stylesPage.js:393 src/prefs/stylesPage.js:654
+#: src/prefs/stylesPage.js:393 src/prefs/stylesPage.js:657
 #: src/shared/styleOptionPages/appButtons.js:166
 #: src/shared/styleOptionPages/taskbar.js:57
 #: src/shared/styleOptionPages/taskbar.js:59
@@ -5626,7 +5599,7 @@ msgstr "Sombra del icono"
 msgid "Text Color"
 msgstr "Color del texto"
 
-#: src/prefs/stylesPage.js:473 src/prefs/stylesPage.js:634
+#: src/prefs/stylesPage.js:473 src/prefs/stylesPage.js:637
 #: src/prefs/styleOptionRows.js:121
 msgid "Color"
 msgstr "Color"
@@ -5651,7 +5624,7 @@ msgstr "Degradado"
 msgid "Second Color"
 msgstr "Segundo color"
 
-#: src/prefs/stylesPage.js:517 src/prefs/stylesPage.js:661
+#: src/prefs/stylesPage.js:517 src/prefs/stylesPage.js:664
 msgid "Angle"
 msgstr "Ángulo"
 
@@ -5663,130 +5636,130 @@ msgstr "Punto medio"
 msgid "Where the two colors meet"
 msgstr "Donde se encuentran los dos colores"
 
-#: src/prefs/stylesPage.js:588 src/shared/styleOptionPages/appButtons.js:304
+#: src/prefs/stylesPage.js:591 src/shared/styleOptionPages/appButtons.js:304
 msgid "Corner radius"
 msgstr "Radio de las esquinas"
 
-#: src/prefs/stylesPage.js:656 src/shared/styleOptionPages/appButtons.js:228
+#: src/prefs/stylesPage.js:659 src/shared/styleOptionPages/appButtons.js:228
 #: src/shared/styleOptionPages/taskbar.js:32
 #: src/shared/styleOptionPages/taskbar.js:33
 msgid "Size"
 msgstr "Tamaño"
 
-#: src/prefs/stylesPage.js:657
+#: src/prefs/stylesPage.js:660
 msgctxt "shadow"
 msgid "Spread"
 msgstr "Difuminado"
 
-#: src/prefs/stylesPage.js:659
+#: src/prefs/stylesPage.js:662
 msgid "Offset"
 msgstr "Desplazamiento"
 
-#: src/prefs/stylesPage.js:670
+#: src/prefs/stylesPage.js:673
 msgctxt "padding side"
 msgid "Top"
 msgstr "Arriba"
 
-#: src/prefs/stylesPage.js:671
+#: src/prefs/stylesPage.js:674
 msgctxt "padding side"
 msgid "Right"
 msgstr "Derecha"
 
-#: src/prefs/stylesPage.js:672
+#: src/prefs/stylesPage.js:675
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "Abajo"
 
-#: src/prefs/stylesPage.js:673
+#: src/prefs/stylesPage.js:676
 msgctxt "padding side"
 msgid "Left"
 msgstr "Izquierda"
 
-#: src/prefs/stylesPage.js:675
+#: src/prefs/stylesPage.js:678
 msgid "Margins"
 msgstr "Márgenes"
 
-#: src/prefs/stylesPage.js:692
+#: src/prefs/stylesPage.js:695
 msgid "Same on every side"
 msgstr "Igual en todos los lados"
 
-#: src/prefs/stylesPage.js:765 src/shared/styleOptionPages/taskbar.js:27
+#: src/prefs/stylesPage.js:768 src/shared/styleOptionPages/taskbar.js:27
 msgid "Blur"
 msgstr "Difuminado"
 
-#: src/prefs/stylesPage.js:766
+#: src/prefs/stylesPage.js:769
 msgid "Blurs what is behind a transparent background"
 msgstr "Desenfoca lo que hay detrás de un fondo transparente"
 
-#: src/prefs/stylesPage.js:777
+#: src/prefs/stylesPage.js:780
 msgid "Blur Radius"
 msgstr "Radio del difuminado"
 
-#: src/prefs/stylesPage.js:784
+#: src/prefs/stylesPage.js:787
 msgid "Static"
 msgstr "Estático"
 
-#: src/prefs/stylesPage.js:784
+#: src/prefs/stylesPage.js:787
 msgid "Dynamic"
 msgstr "Dinámico"
 
-#: src/prefs/stylesPage.js:785
+#: src/prefs/stylesPage.js:788
 msgid "Blur Mode"
 msgstr "Modo de difuminado"
 
-#: src/prefs/stylesPage.js:788
+#: src/prefs/stylesPage.js:791
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "Estático desenfoca el fondo de pantalla; dinámico desenfoca todo lo que hay "
 "detrás"
 
-#: src/prefs/stylesPage.js:796 src/prefs/stylesPage.js:800
+#: src/prefs/stylesPage.js:799 src/prefs/stylesPage.js:803
 msgid "Font Family"
 msgstr "Familia tipográfica"
 
-#: src/prefs/stylesPage.js:823
+#: src/prefs/stylesPage.js:826
 msgid "0 keeps the size of the theme"
 msgstr "0 mantiene el tamaño del tema"
 
-#: src/prefs/stylesPage.js:884
+#: src/prefs/stylesPage.js:887
 msgid "Colours"
 msgstr "Colores"
 
-#: src/prefs/stylesPage.js:888
+#: src/prefs/stylesPage.js:891
 msgid "Text"
 msgstr "Texto"
 
-#: src/prefs/stylesPage.js:890
+#: src/prefs/stylesPage.js:893
 msgid "Effects"
 msgstr "Efectos"
 
-#: src/prefs/stylesPage.js:1007 src/prefs/styleOptionRows.js:42
+#: src/prefs/stylesPage.js:1010 src/prefs/styleOptionRows.js:42
 msgid "As without a style"
 msgstr "Como sin estilo"
 
-#: src/prefs/stylesPage.js:1007
+#: src/prefs/stylesPage.js:1010
 msgid "Same as Normal"
 msgstr "Igual que Normal"
 
-#: src/prefs/stylesPage.js:1141
+#: src/prefs/stylesPage.js:1144
 msgid "Look"
 msgstr "Aspecto"
 
-#: src/prefs/stylesPage.js:1150
+#: src/prefs/stylesPage.js:1153
 msgid "Options"
 msgstr "Opciones"
 
-#: src/prefs/stylesPage.js:1163
+#: src/prefs/stylesPage.js:1166
 msgid "Restore original"
 msgstr "Restaurar el original"
 
-#: src/prefs/stylesPage.js:1295
+#: src/prefs/stylesPage.js:1298
 msgid "In use: changes show on the desktop at once and are saved in this set"
 msgstr ""
 "En uso: los cambios se ven en el escritorio al instante y se guardan en este "
 "conjunto"
 
-#: src/prefs/stylesPage.js:1296
+#: src/prefs/stylesPage.js:1299
 msgid ""
 "The desktop shows the styles of this set while it is open. Apply it to keep "
 "it, with its settings."
@@ -5794,43 +5767,43 @@ msgstr ""
 "Mientras este conjunto está abierto, el escritorio muestra sus estilos. "
 "Aplíquelo para conservarlo, con sus ajustes."
 
-#: src/prefs/stylesPage.js:1301
+#: src/prefs/stylesPage.js:1304
 msgid "Set Name"
 msgstr "Nombre del conjunto"
 
-#: src/prefs/stylesPage.js:1320
+#: src/prefs/stylesPage.js:1323
 msgid "Apply Set"
 msgstr "Aplicar conjunto"
 
-#: src/prefs/stylesPage.js:1322
+#: src/prefs/stylesPage.js:1325
 msgid "Apply"
 msgstr "Aplicar"
 
-#: src/prefs/stylesPage.js:1331
+#: src/prefs/stylesPage.js:1334
 msgid "Manage Set"
 msgstr "Gestionar conjunto"
 
-#: src/prefs/stylesPage.js:1332
+#: src/prefs/stylesPage.js:1335
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/prefs/stylesPage.js:1333
+#: src/prefs/stylesPage.js:1336
 msgid "Export"
 msgstr "Exportar"
 
-#: src/prefs/stylesPage.js:1336
+#: src/prefs/stylesPage.js:1339
 msgid "Export Style Set"
 msgstr "Exportar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1340
+#: src/prefs/stylesPage.js:1343
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "Duplicar este conjunto, exportarlo a un archivo o eliminarlo"
 
-#: src/prefs/stylesPage.js:1341 src/prefs/stylesPage.js:1395
+#: src/prefs/stylesPage.js:1344 src/prefs/stylesPage.js:1398
 msgid "Delete"
 msgstr "Eliminar"
 
-#: src/prefs/stylesPage.js:1343
+#: src/prefs/stylesPage.js:1346
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
@@ -5838,72 +5811,72 @@ msgstr ""
 "Duplicar este conjunto, exportarlo a un archivo o restaurar sus estilos y "
 "ajustes originales"
 
-#: src/prefs/stylesPage.js:1344
+#: src/prefs/stylesPage.js:1347
 msgid "Restore Original"
 msgstr "Restaurar original"
 
-#: src/prefs/stylesPage.js:1347
+#: src/prefs/stylesPage.js:1350
 msgid "Restore the Original Set?"
 msgstr "¿Restaurar el conjunto original?"
 
-#: src/prefs/stylesPage.js:1348
+#: src/prefs/stylesPage.js:1351
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "Se perderán sus cambios en los estilos y ajustes de este conjunto."
 
-#: src/prefs/stylesPage.js:1349
+#: src/prefs/stylesPage.js:1352
 msgid "Restore"
 msgstr "Restaurar"
 
-#: src/prefs/stylesPage.js:1353
+#: src/prefs/stylesPage.js:1356
 msgid "Duplicate this set or export it to a file"
 msgstr "Duplicar este conjunto o exportarlo a un archivo"
 
-#: src/prefs/stylesPage.js:1365
+#: src/prefs/stylesPage.js:1368
 msgid "Style set applied"
 msgstr "Conjunto de estilos aplicado"
 
-#: src/prefs/stylesPage.js:1384
+#: src/prefs/stylesPage.js:1387
 #, javascript-format
 msgid "%s Copy"
 msgstr "Copia de %s"
 
-#: src/prefs/stylesPage.js:1393
+#: src/prefs/stylesPage.js:1396
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "¿Eliminar “%s”?"
 
-#: src/prefs/stylesPage.js:1394
+#: src/prefs/stylesPage.js:1397
 msgid "Elements that use its styles get their default look."
 msgstr ""
 "Los elementos que usan sus estilos recuperan su aspecto predeterminado."
 
-#: src/prefs/stylesPage.js:1412
+#: src/prefs/stylesPage.js:1415
 msgid "Style groups"
 msgstr "Grupos de estilos"
 
-#: src/prefs/stylesPage.js:1413
+#: src/prefs/stylesPage.js:1416
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr ""
 "Cada grupo da estilo a un tipo de elemento del escritorio, en cada uno de "
 "sus estados"
 
-#: src/prefs/stylesPage.js:1423
+#: src/prefs/stylesPage.js:1426
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "%d estado con estilo"
 msgstr[1] "%d estados con estilo"
 
-#: src/prefs/stylesPage.js:1453 src/prefs/stylesPage.js:1515
+#: src/prefs/stylesPage.js:1456 src/prefs/stylesPage.js:1518
 msgid "In use"
 msgstr "En uso"
 
-#: src/prefs/stylesPage.js:1461
+#: src/prefs/stylesPage.js:1464
 msgid "Styles"
 msgstr "Estilos"
 
-#: src/prefs/stylesPage.js:1462
+#: src/prefs/stylesPage.js:1465
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
@@ -5911,39 +5884,39 @@ msgstr ""
 "Un conjunto de estilos es un aspecto completo: el estilo de cada parte del "
 "escritorio y todos los ajustes."
 
-#: src/prefs/stylesPage.js:1465
+#: src/prefs/stylesPage.js:1468
 msgid "Import"
 msgstr "Importar"
 
-#: src/prefs/stylesPage.js:1466
+#: src/prefs/stylesPage.js:1469
 msgid "Import Style Set"
 msgstr "Importar conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1475
+#: src/prefs/stylesPage.js:1478
 msgid "This file is not a style set"
 msgstr "Este archivo no es un conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1479
+#: src/prefs/stylesPage.js:1482
 msgid "Style set imported"
 msgstr "Conjunto de estilos importado"
 
-#: src/prefs/stylesPage.js:1482
+#: src/prefs/stylesPage.js:1485
 msgid "New Set"
 msgstr "Nuevo conjunto"
 
-#: src/prefs/stylesPage.js:1483
+#: src/prefs/stylesPage.js:1486
 msgid "New Style Set"
 msgstr "Nuevo conjunto de estilos"
 
-#: src/prefs/stylesPage.js:1499
+#: src/prefs/stylesPage.js:1502
 msgid "Built-in, changed"
 msgstr "Integrado, modificado"
 
-#: src/prefs/stylesPage.js:1499
+#: src/prefs/stylesPage.js:1502
 msgid "Built-in"
 msgstr "Integrado"
 
-#: src/prefs/stylesPage.js:1522
+#: src/prefs/stylesPage.js:1525
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
@@ -6330,7 +6303,7 @@ msgstr "Cuánto se mueve el icono en el punto álgido de la animación"
 msgid "How large the icon gets at the peak, 100% keeps its size"
 msgstr "Cuánto crece el icono en el punto álgido, 100 % conserva su tamaño"
 
-#: src/prefs/windowAttentionRows.js:126 src/shared/stylePlaces.js:374
+#: src/prefs/windowAttentionRows.js:126 src/shared/stylePlaces.js:376
 msgid "Window Attention"
 msgstr "Atención de ventanas"
 
@@ -6344,244 +6317,244 @@ msgstr ""
 "Los cambios se previsualizan en el icono de la barra de tareas de esta "
 "ventana"
 
-#: src/shared/builtinStyleSets.js:128
+#: src/shared/builtinStyleSets.js:127
 msgid "Badge"
 msgstr "Insignia"
 
-#: src/shared/builtinStyleSets.js:149
+#: src/shared/builtinStyleSets.js:148
 msgid "Icon color"
 msgstr "Color del icono"
 
-#: src/shared/builtinStyleSets.js:182 src/shared/builtinStyleSets.js:299
+#: src/shared/builtinStyleSets.js:181 src/shared/builtinStyleSets.js:298
 msgid "Popup"
 msgstr "Ventana emergente"
 
-#: src/shared/builtinStyleSets.js:201 src/shared/builtinStyleSets.js:318
+#: src/shared/builtinStyleSets.js:200 src/shared/builtinStyleSets.js:317
 #: src/shared/styleOptionPages/appButtons.js:76
 #: src/shared/styleOptionPages/appButtons.js:77
 msgid "Highlight"
 msgstr "Resaltado"
 
-#: src/shared/builtinStyleSets.js:220 src/shared/builtinStyleSets.js:337
+#: src/shared/builtinStyleSets.js:219 src/shared/builtinStyleSets.js:336
 msgid "Hovered Highlight"
 msgstr "Resaltado al pasar"
 
-#: src/shared/builtinStyleSets.js:233 src/shared/builtinStyleSets.js:356
+#: src/shared/builtinStyleSets.js:232 src/shared/builtinStyleSets.js:355
 msgid "Clear"
 msgstr "Borrar"
 
-#: src/shared/builtinStyleSets.js:252 src/shared/builtinStyleSets.js:375
+#: src/shared/builtinStyleSets.js:251 src/shared/builtinStyleSets.js:374
 #: src/shared/styleGroupData.js:20 src/shared/styleGroupData.js:79
 msgid "Attention"
 msgstr "Atención"
 
-#: src/shared/builtinStyleSets.js:273
+#: src/shared/builtinStyleSets.js:272
 msgid "Midnight Glass"
 msgstr "Cristal de medianoche"
 
-#: src/shared/builtinStyleSets.js:396
+#: src/shared/builtinStyleSets.js:395
 msgid "Midday Glass"
 msgstr "Cristal de mediodía"
 
-#: src/shared/stylePlaces.js:271
+#: src/shared/stylePlaces.js:273
 msgid "Folder Popup Icon Highlight"
 msgstr "Resaltado de iconos en la ventana de carpeta"
 
-#: src/shared/stylePlaces.js:272
+#: src/shared/stylePlaces.js:274
 msgid "Start Button Highlight"
 msgstr "Resaltado del botón Inicio"
 
-#: src/shared/stylePlaces.js:273
+#: src/shared/stylePlaces.js:275
 msgid "Clock Highlight"
 msgstr "Resaltado del reloj"
 
-#: src/shared/stylePlaces.js:274
+#: src/shared/stylePlaces.js:276
 msgid "System Menu Highlight"
 msgstr "Resaltado del menú del sistema"
 
-#: src/shared/stylePlaces.js:275
+#: src/shared/stylePlaces.js:277
 msgid "Tray Icon Arrow Highlight"
 msgstr "Resaltado de la flecha de iconos de la bandeja"
 
-#: src/shared/stylePlaces.js:276
+#: src/shared/stylePlaces.js:278
 msgid "Folder Menu Highlight"
 msgstr "Resaltado del menú de carpetas"
 
-#: src/shared/stylePlaces.js:280
+#: src/shared/stylePlaces.js:282
 msgid "System Menu Buttons"
 msgstr "Botones del menú del sistema"
 
-#: src/shared/stylePlaces.js:281
+#: src/shared/stylePlaces.js:283
 msgid "System Menu Button Highlight"
 msgstr "Resaltado de botones del menú del sistema"
 
-#: src/shared/stylePlaces.js:282
+#: src/shared/stylePlaces.js:284
 msgid "System Menu Sliders"
 msgstr "Deslizadores del menú del sistema"
 
-#: src/shared/stylePlaces.js:283
+#: src/shared/stylePlaces.js:285
 msgid "System Menu Slider Fill"
 msgstr "Relleno de los deslizadores del menú del sistema"
 
-#: src/shared/stylePlaces.js:284
+#: src/shared/stylePlaces.js:286
 msgid "Clock Menu Widgets"
 msgstr "Widgets del menú del reloj"
 
-#: src/shared/stylePlaces.js:285
+#: src/shared/stylePlaces.js:287
 msgid "Clock Menu Widget Highlight"
 msgstr "Resaltado de widgets del menú del reloj"
 
-#: src/shared/stylePlaces.js:286
+#: src/shared/stylePlaces.js:288
 msgid "Clock Menu Notifications"
 msgstr "Notificaciones del menú del reloj"
 
-#: src/shared/stylePlaces.js:287
+#: src/shared/stylePlaces.js:289
 msgid "Clock Menu Notification Highlight"
 msgstr "Resaltado de notificaciones del menú del reloj"
 
-#: src/shared/stylePlaces.js:291
+#: src/shared/stylePlaces.js:293
 msgid "Folder Popup"
 msgstr "Ventana emergente de carpeta"
 
-#: src/shared/stylePlaces.js:292
+#: src/shared/stylePlaces.js:294
 msgid "Clock Menu"
 msgstr "Menú del reloj"
 
-#: src/shared/stylePlaces.js:294
+#: src/shared/stylePlaces.js:296
 msgid "Tray Icon Menu"
 msgstr "Menú de iconos de la bandeja"
 
-#: src/shared/stylePlaces.js:297
+#: src/shared/stylePlaces.js:299
 msgid "Window Preview Box"
 msgstr "Cuadro de vista previa de ventanas"
 
-#: src/shared/stylePlaces.js:298 src/shared/styleGroupData.js:142
+#: src/shared/stylePlaces.js:300 src/shared/styleGroupData.js:142
 #: src/shared/styleGroupData.js:143
 msgid "Tooltips"
 msgstr "Descripciones emergentes"
 
-#: src/shared/stylePlaces.js:330
+#: src/shared/stylePlaces.js:332
 msgid "Application Icon Hover Highlight"
 msgstr "Resaltado de los iconos de aplicaciones al pasar el puntero"
 
-#: src/shared/stylePlaces.js:330
+#: src/shared/stylePlaces.js:332
 msgid "Application Icon Pressed Highlight"
 msgstr "Resaltado de los iconos de aplicaciones al pulsar"
 
-#: src/shared/stylePlaces.js:331
+#: src/shared/stylePlaces.js:333
 msgid "GNOME top panel application hover highlight"
 msgstr ""
 "Resaltado al pasar el cursor sobre aplicaciones en el panel superior de GNOME"
 
-#: src/shared/stylePlaces.js:332
+#: src/shared/stylePlaces.js:334
 msgid "GNOME top panel application pressed highlight"
 msgstr "Resaltado al pulsar aplicaciones en el panel superior de GNOME"
 
-#: src/shared/stylePlaces.js:333
+#: src/shared/stylePlaces.js:335
 msgid "Folder Popup Icon Hover Highlight"
 msgstr "Resaltado de iconos en la ventana de carpeta al pasar el puntero"
 
-#: src/shared/stylePlaces.js:334
+#: src/shared/stylePlaces.js:336
 msgid "Folder Popup Icon Pressed Highlight"
 msgstr "Resaltado de iconos en la ventana de carpeta al pulsar"
 
-#: src/shared/stylePlaces.js:335
+#: src/shared/stylePlaces.js:337
 msgid "Start Button Hover Highlight"
 msgstr "Resaltado del botón Inicio al pasar el puntero"
 
-#: src/shared/stylePlaces.js:335
+#: src/shared/stylePlaces.js:337
 msgid "Start Button Pressed Highlight"
 msgstr "Resaltado del botón Inicio al pulsar"
 
-#: src/shared/stylePlaces.js:336
+#: src/shared/stylePlaces.js:338
 msgid "Clock Hover Highlight"
 msgstr "Resaltado del reloj al pasar el puntero"
 
-#: src/shared/stylePlaces.js:336
+#: src/shared/stylePlaces.js:338
 msgid "Clock Pressed Highlight"
 msgstr "Resaltado del reloj al pulsar"
 
-#: src/shared/stylePlaces.js:337
+#: src/shared/stylePlaces.js:339
 msgid "System Menu Hover Highlight"
 msgstr "Resaltado del menú del sistema al pasar el puntero"
 
-#: src/shared/stylePlaces.js:337
+#: src/shared/stylePlaces.js:339
 msgid "System Menu Pressed Highlight"
 msgstr "Resaltado del menú del sistema al pulsar"
 
-#: src/shared/stylePlaces.js:338
+#: src/shared/stylePlaces.js:340
 msgid "Tray Icon Arrow Hover Highlight"
 msgstr "Resaltado de la flecha de iconos de la bandeja al pasar el puntero"
 
-#: src/shared/stylePlaces.js:338
+#: src/shared/stylePlaces.js:340
 msgid "Tray Icon Arrow Pressed Highlight"
 msgstr "Resaltado de la flecha de iconos de la bandeja al pulsar"
 
-#: src/shared/stylePlaces.js:339
+#: src/shared/stylePlaces.js:341
 msgid "Folder Menu Hover Highlight"
 msgstr "Resaltado del menú de carpetas al pasar el puntero"
 
-#: src/shared/stylePlaces.js:339
+#: src/shared/stylePlaces.js:341
 msgid "Folder Menu Pressed Highlight"
 msgstr "Resaltado del menú de carpetas al pulsar"
 
-#: src/shared/stylePlaces.js:360
+#: src/shared/stylePlaces.js:362
 msgid "Taskbar while dynamic transparency is on"
 msgstr "Barra de tareas con la transparencia dinámica activada"
 
-#: src/shared/stylePlaces.js:363
+#: src/shared/stylePlaces.js:365
 msgid "Dock while dynamic transparency is on"
 msgstr "Dock con la transparencia dinámica activada"
 
-#: src/shared/stylePlaces.js:365
+#: src/shared/stylePlaces.js:367
 msgid "Application Icon Highlight"
 msgstr "Resaltado de los iconos de aplicaciones"
 
-#: src/shared/stylePlaces.js:368
+#: src/shared/stylePlaces.js:370
 msgid "GNOME top panel application highlight"
 msgstr "Resaltado de aplicaciones en el panel superior de GNOME"
 
-#: src/shared/stylePlaces.js:371
+#: src/shared/stylePlaces.js:373
 msgid "Application Labels"
 msgstr "Etiquetas de aplicación"
 
-#: src/shared/stylePlaces.js:372
+#: src/shared/stylePlaces.js:374
 msgid "GNOME top panel application labels"
 msgstr "Etiquetas de aplicaciones en el panel superior de GNOME"
 
-#: src/shared/stylePlaces.js:376
+#: src/shared/stylePlaces.js:378
 msgid "Folder Icon"
 msgstr "Icono de la carpeta"
 
-#: src/shared/stylePlaces.js:377
+#: src/shared/stylePlaces.js:379
 msgid "Folder Popup Icons"
 msgstr "Iconos de la ventana emergente de carpeta"
 
-#: src/shared/stylePlaces.js:378
+#: src/shared/stylePlaces.js:380
 msgid "Window Preview Highlight"
 msgstr "Resaltado de la vista previa de ventanas"
 
-#: src/shared/stylePlaces.js:379
+#: src/shared/stylePlaces.js:381
 msgid "Alt-Tab Switcher Highlight"
 msgstr "Resaltado del selector Alt-Tab"
 
-#: src/shared/stylePlaces.js:393
+#: src/shared/stylePlaces.js:395
 msgid "Other Menus and Popups"
 msgstr "Otros menús y ventanas emergentes"
 
-#: src/shared/stylePlaces.js:398
+#: src/shared/stylePlaces.js:400
 msgid "Running indicators"
 msgstr "Indicadores de ejecución"
 
-#: src/shared/stylePlaces.js:400
+#: src/shared/stylePlaces.js:402
 msgid "Focused running indicators"
 msgstr "Indicadores de ejecución de la ventana enfocada"
 
-#: src/shared/stylePlaces.js:402
+#: src/shared/stylePlaces.js:404
 msgid "Notification badges"
 msgstr "Insignias de notificación"
 
-#: src/shared/stylePlaces.js:406 src/shared/styleOptionPages/appButtons.js:277
+#: src/shared/stylePlaces.js:408 src/shared/styleOptionPages/appButtons.js:277
 #: src/shared/styleOptionPages/appButtons.js:278
 msgid "Progress bars"
 msgstr "Barras de progreso"
@@ -7753,6 +7726,33 @@ msgstr "Usar el nivel de transparencia configurado del panel"
 #: src/prefs/styleOptionKinds/popups.js:237
 msgid "Use the Dock’s configured transparency level"
 msgstr "Usar el nivel de transparencia configurado del Dock"
+
+#~ msgid "Hover Zoom"
+#~ msgstr "Zoom al pasar el cursor"
+
+#~ msgid "Enlarge the application under the pointer"
+#~ msgstr "Amplía la aplicación bajo el puntero"
+
+#~ msgid "Hover Zoom Size"
+#~ msgstr "Tamaño del zoom al pasar el cursor"
+
+#~ msgid "How much the application under the pointer is enlarged"
+#~ msgstr "Cuánto se amplía la aplicación bajo el puntero"
+
+#~ msgid "Hover Lift"
+#~ msgstr "Elevar al pasar el cursor"
+
+#~ msgid "Hover Lift Height"
+#~ msgstr "Altura de elevación al pasar el cursor"
+
+#~ msgid "How far the application under the pointer is raised"
+#~ msgstr "Cuánto se eleva la aplicación bajo el puntero"
+
+#~ msgid "Hover Animation Duration"
+#~ msgstr "Duración de la animación al pasar el cursor"
+
+#~ msgid "How long the hover animations take"
+#~ msgstr "Cuánto duran las animaciones al pasar el puntero"
 
 #~ msgid "Menu popups"
 #~ msgstr "Menús emergentes"

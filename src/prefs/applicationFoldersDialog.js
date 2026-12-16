@@ -19,8 +19,14 @@ import {
 import {addApplicationFoldersPreview} from './applicationFoldersPreview.js';
 import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
+    APP_ICON_HOVER_ANIMATION,
+    FOLDER_HOVER_ANIMATION_SETTINGS,
+    FOLDER_HOVER_ANIMATION_TYPE_KEY,
+} from '../shared/applicationAnimations.js';
+import {addHoverAnimationRows} from './hoverAnimationRows.js';
+import {
+    addComboExpanderRow,
     addComboRow,
-    createSwitchExpanderRow,
 } from './preferencesWidgets.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {SymbolicIconChooserDialog} from './symbolicIconChooser.js';
@@ -364,7 +370,7 @@ class FolderListGroup {
 
 function addFolderPopupAnimationGroup(page, settings, connectSettings) {
     const animationGroup = addCardGroup(page, {title: _('Folder popup')});
-    addComboRow(animationGroup, settings, {
+    const animationRow = addComboExpanderRow(animationGroup, settings, {
         key: 'app-folder-popup-animation',
         title: _('Open and Close Animation'),
         subtitle: _('Animation used when the folder popup opens and closes'),
@@ -376,7 +382,7 @@ function addFolderPopupAnimationGroup(page, settings, connectSettings) {
             {value: 'pop', label: _('Pop')},
         ],
     }, connectSettings);
-    const animationDurationRow = addSliderRow(animationGroup, settings, {
+    addSliderRow({add: row => animationRow.add_row(row)}, settings, {
         key: 'app-folder-popup-animation-duration',
         title: _('Animation Duration'),
         subtitle: _('How long the folder popup takes to open and close'),
@@ -385,58 +391,22 @@ function addFolderPopupAnimationGroup(page, settings, connectSettings) {
         step: 10,
         unit: 'ms',
     }, connectSettings);
-    const hoverZoomExpander = createSwitchExpanderRow(settings, {
-        title: _('Hover Zoom'),
-        subtitle: _('Enlarge the application under the pointer'),
-        getKey: () => 'app-folder-popup-hover-zoom-enabled',
+    const hoverRow = addComboExpanderRow(animationGroup, settings, {
+        key: FOLDER_HOVER_ANIMATION_TYPE_KEY,
+        title: _('Hover Animation'),
+        subtitle: _('Animation of the applications under the pointer'),
+        choices: [
+            {value: APP_ICON_HOVER_ANIMATION.NONE, label: _('None')},
+            {value: APP_ICON_HOVER_ANIMATION.SIMPLE, label: _('Simple')},
+            {value: APP_ICON_HOVER_ANIMATION.RIPPLE, label: _('Ripple')},
+            {value: APP_ICON_HOVER_ANIMATION.MAGNIFY, label: _('Magnify')},
+        ],
     }, connectSettings);
-    animationGroup.add(hoverZoomExpander);
-    addSliderRow({add: row => hoverZoomExpander.add_row(row)}, settings, {
-        key: 'app-folder-popup-hover-zoom',
-        title: _('Hover Zoom Size'),
-        subtitle: _('How much the application under the pointer is enlarged'),
-        lower: 100,
-        upper: 200,
-        unit: '%',
-    }, connectSettings);
-    const hoverLiftExpander = createSwitchExpanderRow(settings, {
-        title: _('Hover Lift'),
-        subtitle: _('Raise the application under the pointer'),
-        getKey: () => 'app-folder-popup-hover-lift-enabled',
-    }, connectSettings);
-    animationGroup.add(hoverLiftExpander);
-    addSliderRow({add: row => hoverLiftExpander.add_row(row)}, settings, {
-        key: 'app-folder-popup-hover-lift',
-        title: _('Hover Lift Height'),
-        subtitle: _('How far the application under the pointer is raised'),
-        lower: 0,
-        upper: 24,
-        unit: 'px',
-    }, connectSettings);
-    const hoverDurationRow = addSliderRow(animationGroup, settings, {
-        key: 'app-folder-popup-hover-animation-duration',
-        title: _('Hover Animation Duration'),
-        subtitle: _('How long the hover animations take'),
-        lower: 0,
-        upper: 1000,
-        step: 10,
-        unit: 'ms',
-    }, connectSettings);
-
-    const syncSensitivity = () => {
-        animationDurationRow.sensitive =
-            settings.get_string('app-folder-popup-animation') !== 'none';
-        hoverDurationRow.sensitive =
-            settings.get_boolean('app-folder-popup-hover-zoom-enabled') ||
-            settings.get_boolean('app-folder-popup-hover-lift-enabled');
-    };
-    for (const key of [
-        'app-folder-popup-animation',
-        'app-folder-popup-hover-zoom-enabled',
-        'app-folder-popup-hover-lift-enabled',
-    ])
-        connectSettings(settings, `changed::${key}`, syncSensitivity);
-    syncSensitivity();
+    addHoverAnimationRows(hoverRow, settings, connectSettings, {
+        typeKey: FOLDER_HOVER_ANIMATION_TYPE_KEY,
+        keys: FOLDER_HOVER_ANIMATION_SETTINGS,
+        travelTooltip: _('Movement away from the panel or Dock as a percentage of icon size'),
+    })(true);
 }
 
 // The Dock tab previews the folders on the Dock, the Panel tab on the panel.

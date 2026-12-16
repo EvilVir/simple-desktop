@@ -44,3 +44,4 @@
 
 Last verified: 2026-12-15
 - `src/shared/styleEffects.js:shadowOffset` converts the compass angle and distance to screen offsets for CSS, Shell and the preview. Legacy effects default to 180°. `src/taskbar/taskbarOverlayController.js:scaleEffect` scales the distance of badge and progress shadows at render scale and passes the angle through.
+- A choice with dependent rows is `src/prefs/preferencesWidgets.js:addComboExpanderRow`: the dropdown sits on an `Adw.ExpanderRow` that opens only while `isOn` holds (default: not `'none'`). Folder popup Open and Close Animation and both Hover Animations use it; `src/prefs/hoverAnimationRows.js:addHoverAnimationRows` takes the type and option keys, so the folder popup and the taskbar share it. `tests/animationPrefs.js` covers the folds, their independence and the card order.

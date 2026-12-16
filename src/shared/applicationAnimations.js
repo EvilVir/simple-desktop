@@ -56,6 +56,29 @@ export const APP_ICON_HOVER_ANIMATION_SETTINGS = {
     extent: 'animate-appicon-hover-animation-extent',
 };
 
+// The folder popup has a hover animation of its own, set apart from the
+// taskbar's, with the same choices and options.
+export const FOLDER_HOVER_ANIMATION_TYPE_KEY = 'app-folder-popup-appicon-hover-animation-type';
+
+export const FOLDER_HOVER_ANIMATION_SETTINGS = {
+    duration: 'app-folder-popup-appicon-hover-animation-duration',
+    rotation: 'app-folder-popup-appicon-hover-animation-rotation',
+    travel: 'app-folder-popup-appicon-hover-animation-travel',
+    zoom: 'app-folder-popup-appicon-hover-animation-zoom',
+    convexity: 'app-folder-popup-appicon-hover-animation-convexity',
+    extent: 'app-folder-popup-appicon-hover-animation-extent',
+};
+
+// The options of a hover animation type, where unset from their defaults.
+export function hoverAnimationProfile(settings, keys, type) {
+    const profile = {};
+    for (const [name, key] of Object.entries(keys)) {
+        const values = settings.get_value(key).deepUnpack();
+        profile[name] = values[type] ?? settings.get_default_value(key).deepUnpack()[type];
+    }
+    return profile;
+}
+
 export const APP_ICON_MAGNIFY_SETTING_KEYS = Object.freeze([
     'combine-app-buttons-mode',
     'dock-mode',

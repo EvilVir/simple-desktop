@@ -348,6 +348,8 @@ function canAnimate(actor) {
         actor.get_stage() && actor.has_allocation();
 }
 
+const RESTORE_DURATION = 200;
+
 function restore(actor, clearStyle) {
     actor.ease({
         scale_x: 1,
@@ -357,7 +359,7 @@ function restore(actor, clearStyle) {
         translation_y: 0,
         rotation_angle_z: 0,
         rotation_angle_y: 0,
-        duration: 200,
+        duration: RESTORE_DURATION,
         mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         onComplete: () => {
             if (clearStyle)
@@ -381,6 +383,15 @@ function animateFrames(actor, frames, clearStyle) {
         });
     };
     next();
+}
+
+// How long the click animation of the item plays, 0 when it plays none.
+export function taskbarIconClickDuration(item, effect) {
+    const frames = EFFECT_FRAMES[effect];
+    const actor = item._taskbarIconClickTarget;
+    return frames && actor && canAnimate(actor)
+        ? frames.reduce((total, frame) => total + frame.duration, RESTORE_DURATION)
+        : 0;
 }
 
 export function animateTaskbarIconClick(item, effect) {

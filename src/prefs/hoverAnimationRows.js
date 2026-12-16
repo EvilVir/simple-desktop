@@ -127,24 +127,24 @@ export function addHoverAnimationPreview(page, settings, connectSettings, previe
     return preview;
 }
 
-function controlDefinitions() {
+function controlDefinitions(keys, travelTooltip) {
     return [
         {
-            key: APP_ICON_HOVER_ANIMATION_SETTINGS.duration,
+            key: keys.duration,
             unit: 'ms', factor: 1, lower: 0, upper: 300, step: 1, digits: 0, integer: true, format: null,
             title: _('Animation Duration'),
             tooltip: _('How quickly icons grow and shrink when the pointer moves over them'),
             iconName: 'preferences-system-time-symbolic',
         },
         {
-            key: APP_ICON_HOVER_ANIMATION_SETTINGS.zoom,
+            key: keys.zoom,
             unit: '%', factor: 100, lower: 10, upper: 250, step: 1, digits: 0, integer: false, format: null,
             title: _('Zoom'),
             tooltip: _('Maximum icon scale as a percentage'),
             iconName: 'zoom-in-symbolic',
         },
         {
-            key: APP_ICON_HOVER_ANIMATION_SETTINGS.rotation,
+            key: keys.rotation,
             unit: '°', factor: 1, lower: -30, upper: 30, step: 1, digits: 0, integer: true, format: null,
             title: _('Rotation'),
             advanced: true,
@@ -152,17 +152,17 @@ function controlDefinitions() {
             iconName: 'object-rotate-right-symbolic',
         },
         {
-            key: APP_ICON_HOVER_ANIMATION_SETTINGS.travel,
+            key: keys.travel,
             unit: '%', factor: 100, lower: -100, upper: 100, step: 1, digits: 0, integer: false, format: null,
             title: _('Travel'),
-            tooltip: [
+            tooltip: travelTooltip ?? [
                 _('Movement beyond the taskbar or Dock edge as a percentage of icon size'),
                 _('Movement beyond the panel or Dock edge as a percentage of icon size'),
             ],
             iconName: 'go-up-symbolic',
         },
         {
-            key: APP_ICON_HOVER_ANIMATION_SETTINGS.convexity,
+            key: keys.convexity,
             unit: '', factor: 1, lower: 0, upper: 3, step: 0.1, digits: 1, integer: false, format: null,
             title: _('Convexity'),
             advanced: true,
@@ -170,7 +170,7 @@ function controlDefinitions() {
             iconName: 'simple-taskbar-curve-symbolic',
         },
         {
-            key: APP_ICON_HOVER_ANIMATION_SETTINGS.extent,
+            key: keys.extent,
             unit: '', factor: 1, lower: 1, upper: 10, step: 1, digits: 0, integer: true, format: null,
             title: _('Extent'),
             advanced: true,
@@ -180,16 +180,22 @@ function controlDefinitions() {
     ];
 }
 
-// Rows that addRowsBefore adds go above the advanced options.
-export function addHoverAnimationRows(card, settings, connectSettings, addRowsBefore = null) {
+// The options of the chosen hover animation type, added to the fold of its
+// choice (fold.add_row), with the rarely changed ones in Advanced Options.
+// keys names the settings of the options, typeKey the choice.
+export function addHoverAnimationRows(fold, settings, connectSettings, {
+    typeKey = TYPE_KEY,
+    keys = APP_ICON_HOVER_ANIMATION_SETTINGS,
+    travelTooltip = null,
+} = {}) {
     const controls = [];
     let syncing = false;
-    const animationType = () => settings.get_string(TYPE_KEY);
+    const animationType = () => settings.get_string(typeKey);
     const advanced = new Adw.ExpanderRow({
         title: _('Advanced Options'),
         tooltip_text: _('Rotation, curve shape and how many neighboring icons react'),
     });
-    for (const definition of controlDefinitions()) {
+    for (const definition of controlDefinitions(keys, travelTooltip)) {
         const row = createSliderRow({
             title: definition.title,
             lower: definition.lower,
@@ -204,7 +210,7 @@ export function addHoverAnimationRows(card, settings, connectSettings, addRowsBe
         if (definition.advanced)
             advanced.add_row(row);
         else
-            card.add(row);
+            fold.add_row(row);
         connectSettings(row.get_adjustment(), 'value-changed', () => {
             if (syncing)
                 return;
@@ -219,8 +225,7 @@ export function addHoverAnimationRows(card, settings, connectSettings, addRowsBe
         });
         controls.push({definition, row});
     }
-    addRowsBefore?.();
-    card.add(addIcon(advanced, 'view-more-symbolic'));
+    fold.add_row(addIcon(advanced, 'view-more-symbolic'));
     let shown = false;
     const sync = () => {
         const type = animationType();
@@ -240,7 +245,7 @@ export function addHoverAnimationRows(card, settings, connectSettings, addRowsBe
         syncing = false;
         advanced.visible = controls.some(({definition, row}) => definition.advanced && row.visible);
     };
-    for (const key of [TYPE_KEY, ...Object.values(APP_ICON_HOVER_ANIMATION_SETTINGS)])
+    for (const key of [typeKey, ...Object.values(keys)])
         connectSettings(settings, `changed::${key}`, sync);
     return visible => {
         shown = visible;

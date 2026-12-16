@@ -61,6 +61,7 @@ import {
 } from '../locations/locationsController.js';
 import {
     animateTaskbarIconClick,
+    taskbarIconClickDuration,
 } from './taskbarClickAnimation.js';
 import {
     MAX_RUNNING_INDICATORS,
@@ -1396,9 +1397,14 @@ export class TaskbarController {
         );
     }
 
+    // A clicked member of a folder popup plays its click animation before
+    // the popup closes.
     _closeAppFolderPopupAfter(item, keepOpen) {
-        if (item._taskbarAppFolderId && !keepOpen)
-            this._appFolderPopupController.close();
+        if (item._taskbarAppFolderId && !keepOpen) {
+            const animation = this._settings.get_string('application-click-animation');
+            this._appFolderPopupController.closeAfterClick(item,
+                item._taskbarApp._simpleTaskbarLocation ? 0 : taskbarIconClickDuration(item, animation));
+        }
         return keepOpen;
     }
 
