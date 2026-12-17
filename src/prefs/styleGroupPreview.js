@@ -110,8 +110,9 @@ function themeLook(groupId, partId, state, light) {
         return {...plain, border: {color: ATTENTION, width: 2}};
     case 'appButtons-folderIcons':
         return {...plain, fill: tint(0.1)};
-    case 'showDesktop-line':
-        return {...plain, line: [...ink, 0.35]};
+    case 'otherButtons-showDesktop':
+        return {...plain, line: [...ink, 0.35], fill: state === 'active' ? [0.38, 0.68, 0.97, 0.25]
+            : tint({hover: 0.15, pressed: 0.2}[state] ?? 0)};
     default:
         return {...plain, fill: tint(STATE_TINT[state]),
             border: state === 'attention' ? {color: ATTENTION, width: 2} : null};
@@ -210,29 +211,23 @@ const SCENES = {
             return {width: contentWidth + horizontal(padding), height: 18 + vertical(padding)};
         });
         const app = appButtonSize(ctx, 'normal');
-        const {bar, rects} = barWith(width, height, [app, app, ...sizes], ctx, {gap: 6});
+        // The Show desktop button ends the bar, in the state being edited.
+        const {bar, rects} = barWith(width, height, [app, app, ...sizes, {width: 10, height: ICON + 8}], ctx,
+            {gap: 6});
         const buttons = items.map(([content, state], index) =>
             element('button', 'buttons', state, rects[index + 2], {content}));
         const anchor = rects[5];
         const menu = element('menu', null, null, box(anchor.x + anchor.width - 120, INSET, 120, bar.rect.y - INSET - 8),
             {look: MENU_LOOK, items: [_('Documents'), _('Music'), _('Pictures')]});
+        const showDesktop = rects.at(-1);
+        showDesktop.width = bar.rect.x + bar.rect.width - showDesktop.x;
+        showDesktop.y = bar.rect.y;
+        showDesktop.height = bar.rect.height;
+        const showDesktopState = ctx.selection.part === 'showDesktop' ? ctx.selection.state : 'normal';
         return [desktop(width, height), bar, element('appButton', null, null, rects[0], {look: ['appButtons', 'buttons', 'normal'], app: APPS[0]}),
             element('appButton', null, null, rects[1], {look: ['appButtons', 'buttons', 'normal'], app: APPS[1]}),
-            menu, ...buttons];
-    },
-
-    showDesktop(width, height, ctx) {
-        const icons = [0, 1, 2].map(() => appButtonSize(ctx, 'normal'));
-        const {bar, rects} = barWith(width, height, [...icons, {width: 46, height: 18}, {width: 10, height: ICON + 8}], ctx,
-            {gap: 6, bottom: 30});
-        const line = rects.at(-1);
-        line.width = bar.rect.x + bar.rect.width - line.x;
-        line.y = bar.rect.y;
-        line.height = bar.rect.height;
-        return [element('screen', null, null, box(INSET, INSET, width - 2 * INSET, height - 2 * INSET)), bar,
-            ...[0, 1, 2].map(index => element('appButton', null, null, rects[index], {look: ['appButtons', 'buttons', 'normal'], app: APPS[index]})),
-            element('button', null, null, rects[3], {look: ['otherButtons', 'buttons', 'normal'], content: 'clock'}),
-            element('line', 'line', 'normal', line, {hit: grow(line, 2)})];
+            menu, ...buttons,
+            element('showDesktop', 'showDesktop', showDesktopState, showDesktop, {hit: grow(showDesktop, 2)})];
     },
 
     appPopups(width, height, ctx) {
@@ -519,6 +514,7 @@ export class GroupPreview {
             option: (...args) => this._option(...args),
             bar: this._bar(),
             dockSpans: this._settings.get_boolean('dock-panel-mode'),
+            selection: this._selection(),
         }) ?? [];
     }
 
@@ -737,8 +733,10 @@ const PAINTERS = {
     menu(cr, {rect, items}, look, {light}) {
         paintElement(cr, rect, look);
         const content = insetRect(rect, look.padding);
+        // The rows fit the menu, however short the preview is.
+        const step = Math.min(26, (content.height - 8) / items.length);
         items.forEach((text, index) => {
-            const row = box(content.x, content.y + 4 + index * 26, content.width, 24);
+            const row = box(content.x, content.y + 4 + index * step, content.width, step - 2);
             if (index === 0) {
                 roundedRectangle(cr, row.x, row.y, row.width, row.height, 6);
                 cr.setSourceRGBA(...light ? [0, 0, 0] : [1, 1, 1], 0.1);
@@ -803,12 +801,14 @@ const PAINTERS = {
         const size = Math.min(ICON, thumb.height - 8);
         paintIcon(cr, preview, app, look, {x: thumb.x + (thumb.width - size) / 2, y: thumb.y + (thumb.height - size) / 2, size});
     },
-    line(cr, {rect}, look) {
-        paintElement(cr, rect, look);
-        // The stylesheet line shows until a style draws the button.
-        if (look.line && !look.fill && !look.border) {
-            cr.setSourceRGBA(...look.line);
-            cr.rectangle(rect.x, rect.y + 6, 1, rect.height - 12);
+    // The Show desktop button: its background, and its border as the line
+    // on its inner side.
+    showDesktop(cr, {rect}, look) {
+        paintElement(cr, rect, {...look, border: null});
+        const color = look.border?.color ?? look.line;
+        if (color) {
+            cr.setSourceRGBA(...color);
+            cr.rectangle(rect.x, rect.y + 6, look.border?.width ?? 1, rect.height - 12);
             cr.fill();
         }
     },

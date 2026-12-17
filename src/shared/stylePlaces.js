@@ -229,10 +229,11 @@ function attentionEntries() {
 }
 
 // The line of the Show Desktop button, drawn in the background color.
+// The line beside the Show desktop button is the border of its style.
 function showDesktopEntries() {
     return [
-        ...sibling('show-desktop-button-custom-line-color-enabled', 'hasBg'),
-        ...sibling('show-desktop-button-custom-line-color', 'bgAlpha'),
+        ...sibling('show-desktop-button-custom-line-color-enabled', 'hasBorder'),
+        ...sibling('show-desktop-button-custom-line-color', 'borderAlpha'),
     ];
 }
 
@@ -633,6 +634,10 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return hasBorder ? sourceColor(border.source, border.color, accent) : fallback;
     case 'borderTransparency':
         return hasBorder ? border.transparency : fallback;
+    case 'borderAlpha':
+        return hasBorder
+            ? withTransparency(sourceColor(border.source, border.color, accent), border.transparency)
+            : fallback;
     case 'borderWidth':
         return border.source === 'theme' ? fallback : border.width;
     case 'hasText':

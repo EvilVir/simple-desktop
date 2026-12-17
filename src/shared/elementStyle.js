@@ -73,7 +73,8 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         if (axis.reversed)
             [start, end] = [end, start];
     }
-    const border = get('hasBorder')
+    // A place that draws no border has no border keys.
+    const border = placeDrawsField(placeId, 'hasBorder') && get('hasBorder')
         ? withAlpha(sourceColor(get('borderSource'), get('border')), 1 - get('borderTransparency') / 100)
         : null;
     const translucent = custom && Math.min(start[3], end[3]) < 1;

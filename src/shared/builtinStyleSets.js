@@ -109,7 +109,7 @@ const GROUP_LOOKS = {
     'appButtons-attention-normal': 'attention',
     'otherButtons-buttons-hover': 'hover',
     'otherButtons-buttons-pressed': 'hover',
-    'showDesktop-line-normal': 'clear',
+    'otherButtons-showDesktop-normal': 'clear',
     'appPopups-popups-normal': 'popup',
     'appPopups-items-hover': 'hover',
     'appPopups-items-pressed': 'hover',

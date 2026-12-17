@@ -310,6 +310,24 @@ function retireStyles(styles) {
     }
 }
 
+// The Show desktop button was a group of its own, whose background drew
+// the line beside it. It is a part of the other buttons now, and the line
+// is its border.
+function moveShowDesktopStyle(styles) {
+    const old = styles['showDesktop-line-normal'];
+    if (!old)
+        return;
+    delete styles['showDesktop-line-normal'];
+    if (styles['otherButtons-showDesktop-normal'])
+        return;
+    const {source, color, transparency} = old.background;
+    styles['otherButtons-showDesktop-normal'] = {
+        ...old,
+        background: newStyle('').background,
+        border: {...old.border, source, color, transparency, width: 1},
+    };
+}
+
 // An option kept by a style that no longer holds it (its row moved to
 // another part or state) moves to the style that does.
 function relocateOptions(styles) {
@@ -336,6 +354,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
         styles[id] = normalizeStyle(value);
     }
     if (groups) {
+        moveShowDesktopStyle(styles);
         retireStyles(styles);
         relocateOptions(styles);
     }

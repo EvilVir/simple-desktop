@@ -105,6 +105,20 @@ if (relocated.styles['appPopups-popups-normal']?.options['tray-overflow-menu-ico
     JSON.stringify(relocated.styles['appButtons-buttons-normal'].options) !== JSON.stringify({'icon-size': 40}))
     throw new Error(`Moved options stayed or were lost: ${JSON.stringify(relocated.styles)}`);
 
+// The Show desktop button left its group for the other buttons, and the
+// background that drew its line became its border.
+const showDesktop = normalizeSet({name: 'Line', styles: {
+    'showDesktop-line-normal': {...newStyle(''), background: {...newStyle('').background, source: 'custom',
+        color: 'rgb(9,8,7)', transparency: 30}},
+}});
+const showDesktopStyle = showDesktop.styles['otherButtons-showDesktop-normal'];
+if ('showDesktop-line-normal' in showDesktop.styles || showDesktopStyle?.border.source !== 'custom' ||
+    showDesktopStyle.border.color !== 'rgb(9,8,7)' || showDesktopStyle.border.transparency !== 30 ||
+    showDesktopStyle.background.source !== 'theme' ||
+    styleFieldValue(showDesktopStyle, 'borderAlpha', '', {}) === '' ||
+    showDesktop.elements.showDesktop !== 'otherButtons-showDesktop-normal')
+    throw new Error(`The Show desktop line did not become a border: ${JSON.stringify(showDesktop)}`);
+
 // A set that styles nothing is never the set in use, even on a desktop
 // with no styles, so editing a new set leaves the desktop alone.
 if (isSetInUse('user:empty', normalizeSet({name: 'Empty'}), {}))

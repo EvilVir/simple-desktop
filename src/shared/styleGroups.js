@@ -42,7 +42,7 @@ export function groupStyle(id) {
 // The parts that show no application icon, so Icon Dominant means nothing
 // there.
 const ICONLESS_PARTS = new Set([
-    'taskbar-bar', 'showDesktop-line', 'tooltips-tooltips', 'appPopups-popups', 'appPopups-titles',
+    'taskbar-bar', 'otherButtons-showDesktop', 'tooltips-tooltips', 'appPopups-popups', 'appPopups-titles',
     'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'windowPopups-popups', 'windowPopups-titles',
 ]);
 
@@ -65,6 +65,8 @@ export function groupStyleFields(id) {
         if (place?.overrides.length && !place.overrides.some(entry => entry.includes('dominantSource')))
             fields.add('noDominant');
     }
+    for (const field of entry?.part.hiddenFields ?? [])
+        fields.delete(field);
     return fields;
 }
 

@@ -432,7 +432,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}),
             () => style.border.width, before => before.border.width));
         }
-        if (draws(fields, 'borderTransparency')) {
+        if (draws(fields, 'borderTransparency', 'borderAlpha')) {
             border.add(revertSlider(revert, sliderRow(_('Border Transparency'), style.border.transparency, value => {
                 style.border.transparency = value;
                 queueSave();

@@ -93,6 +93,8 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
         !['startButtonHover', 'startButtonPressed'].includes(id)),
     ...menuButtonPlaces('menuButton', N_('Panel menu button')),
     ...pointerPlaces('plainButton', N_('Panel button')),
+    ...pointerPlaces('showDesktop', N_('Show desktop button')),
+    ['showDesktopShown', N_('Show desktop button, desktop shown')],
     ...menuButtonPlaces('trayItem', N_('Tray menu button')),
     ...appStatePlaces('folderItem', N_('Folder popup application'), {skip: ['folderItemRestFocused',
         'folderItemHoverFocused', 'folderItemPressedFocused']}),
@@ -119,9 +121,19 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
 ]);
 
 // The fields a place has no renderer for: the attention mark draws over the
-// icon, the icons of the Spotlight belong to its results, and titles are
-// text only.
+// icon, the icons of the Spotlight belong to its results, titles are text
+// only and the Show desktop button has neither. Text keys stay, as every
+// place's theme text transparency is read (themeTextOpacity.js). The border
+// of the Show desktop button is the line beside it, which only the normal
+// state draws (stylePlaces.js:showDesktopEntries), with the width of its
+// rest place.
+const SHOW_DESKTOP_UNDRAWN = ['iconShadow', 'textShadow', 'hasBorder', 'border', 'borderSource',
+    'borderTransparency'];
 const UNDRAWN_FIELDS = Object.freeze({
+    showDesktopRest: SHOW_DESKTOP_UNDRAWN,
+    showDesktopHover: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
+    showDesktopPressed: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
+    showDesktopShown: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
     attention: ['iconShadow', 'textShadow'],
     folderItemAttention: ['iconShadow', 'textShadow'],
     spotlightPopup: ['iconShadow'],
@@ -134,7 +146,7 @@ const UNDRAWN_FIELDS = Object.freeze({
 const UNBLURRED_PREFIXES = Object.freeze([
     'startMenuNav', 'startMenuFooter', 'startMenuCategory', 'startMenuPinned', 'startMenuApp',
     'spotlightResult', 'startMenuSearch', 'startMenuHeading', 'trayItem', 'altTabItem',
-    'folderPopupTitle', 'previewTitle', 'altTabTitle',
+    'folderPopupTitle', 'previewTitle', 'altTabTitle', 'showDesktop',
 ]);
 const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius']);
 

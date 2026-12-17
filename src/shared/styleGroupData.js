@@ -98,9 +98,17 @@ export const STYLE_GROUPS = Object.freeze([
             pointerStates('menuButton', 'plainButton'),
             {active: openStates('menuButton')},
             scopeHighlightStates('clock', 'system', 'tray', 'folderMenu'))},
-    ]},
-    {id: 'showDesktop', title: N_('Show desktop button'), parts: [
-        {id: 'line', title: N_('Line'), states: {normal: ['showDesktop']}},
+        // The line beside the button is its border; the active state shows
+        // while the desktop is shown.
+        {id: 'showDesktop', title: N_('Show desktop button'), stateTitles: {active: N_('Desktop shown')},
+            // The button has no text.
+            hiddenFields: ['text', 'hasText', 'themeTextTransparency', 'font'],
+            states: {
+                normal: ['showDesktop', 'showDesktopRest'],
+                hover: ['showDesktopHover'],
+                pressed: ['showDesktopPressed'],
+                active: ['showDesktopShown'],
+            }},
     ]},
     {id: 'appPopups', title: N_('Folder, overflow and tray popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup', 'trayPopup']}},
