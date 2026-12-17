@@ -179,6 +179,18 @@
       <default>3</default>
       <summary>Space between the highlight and the edges of the Dock</summary>
     </key>
+    <key name="dock-panel-group-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between groups of Dock items</summary>
+      <description>-1 keeps the existing spacing</description>
+    </key>
+    <key name="dock-locations-spacing" type="i">
+      <range min="-1" max="48"/>
+      <default>-1</default>
+      <summary>Space between Dock locations</summary>
+      <description>-1 keeps the existing spacing</description>
+    </key>
     <key name="dock-panel-height" type="i">
       <range min="32" max="175"/>
       <default>67</default>

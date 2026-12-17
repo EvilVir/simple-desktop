@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The option pages of the "Taskbar and dock" group (see styleOptions.js for
-// the shape of a page).
+// The option pages of the "Taskbar" and "Dock" groups (see styleOptions.js
+// for the shape of a page). Both come from one list: an option's `dock`
+// gives the dock its own keys, and `bars` names the bars that show it.
 
 import {MAX_PANEL_HEIGHT, MIN_PANEL_HEIGHT} from '../panelSizing.js';
+import {barOption, barShows} from '../styleOptionBars.js';
 import {sliderOption} from './sliderOption.js';
 import {dockThicknessRange, fitDockThickness, fitThickness, thicknessRange} from './sizeRules.js';
 
@@ -17,8 +19,7 @@ const WINDOWS_THAT_TOUCH = [
     ['maximized-windows', N_('Only maximized windows')],
 ];
 
-export const PAGES = {
-    'taskbar-bar': [
+const BAR_PAGES = [
         // The theme heads the look of the bar.
         {id: 'theme', title: N_('Theme'), bars: true, look: 'first', groups: [
             {title: N_('Theme'), options: [
@@ -49,10 +50,12 @@ export const PAGES = {
             {title: N_('Spacing'), options: [
                 {key: 'panel-group-spacing', title: N_('Between groups'),
                     subtitle: N_('Space between the groups of items on the panels. Off keeps the space of the theme.'),
-                    kind: 'auto-int', auto: -1, lower: 0, upper: 48, unit: 'px'},
+                    kind: 'auto-int', auto: -1, lower: 0, upper: 48, unit: 'px',
+                    dock: {key: 'dock-panel-group-spacing'}},
                 {key: 'locations-spacing', title: N_('Between locations'),
                     subtitle: N_('Space between the locations. Off keeps the spacing of the application icons.'),
-                    kind: 'auto-int', auto: -1, lower: 0, upper: 48, unit: 'px'},
+                    kind: 'auto-int', auto: -1, lower: 0, upper: 48, unit: 'px',
+                    dock: {key: 'dock-locations-spacing'}},
             ]},
         ]},
         // While a window touches the bar it takes the Window touching style:
@@ -78,5 +81,29 @@ export const PAGES = {
                     ]},
             ]},
         ]},
-    ],
+];
+
+// An object without some of its fields.
+function without(object, ...keys) {
+    return Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)));
+}
+
+// The options of a list as a bar shows them, with that bar's keys.
+function barOptions(options, bar) {
+    return options.filter(option => barShows(option, bar)).map(option => {
+        const shown = without(barOption(option, bar), 'bars', 'dock');
+        return option.children ? {...shown, children: barOptions(option.children, bar)} : shown;
+    });
+}
+
+function barPages(bar) {
+    return BAR_PAGES.map(page => ({
+        ...without(page, 'bars'),
+        groups: page.groups.map(group => ({...group, options: barOptions(group.options, bar)})),
+    })).filter(page => page.groups.some(group => group.options.length));
+}
+
+export const PAGES = {
+    'taskbar-bar': barPages('taskbar'),
+    'dock-bar': barPages('dock'),
 };

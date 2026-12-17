@@ -1106,14 +1106,14 @@ check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {r: {name: "R", partsRevision: 1, styles: {
         "windowPopups-cards-normal": {radius: 4},
         "windowPopups-titles-normal": {radius: 3},
-        "windowPopups-altTabCards-normal": {radius: 22},
-        "windowPopups-altTabTitles-normal": {radius: 7},
+        "altTab-cards-normal": {radius: 22},
+        "altTab-titles-normal": {radius: 7},
     }}}}));
     settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
         previewItemRest: "user:r/windowPopups-cards-normal",
         previewTitle: "user:r/windowPopups-titles-normal",
-        altTabItemRest: "user:r/windowPopups-altTabCards-normal",
-        altTabTitle: "user:r/windowPopups-altTabTitles-normal",
+        altTabItemRest: "user:r/altTab-cards-normal",
+        altTabTitle: "user:r/altTab-titles-normal",
     }));
     globalThis.altTabCorners = null;
     const grid = ext._gridAltTabController;

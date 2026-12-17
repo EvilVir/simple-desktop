@@ -39,6 +39,7 @@
 // bars (['taskbar'] or ['dock'] to show the option on one bar only).
 
 import {STYLE_GROUPS} from './styleGroupData.js';
+import {barOption, barShows} from './styleOptionBars.js';
 import {PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
 import {PAGES as APP_POPUP_PAGES} from './styleOptionPages/appPopups.js';
 import {PAGES as OTHER_BUTTON_PAGES} from './styleOptionPages/otherButtons.js';
@@ -74,6 +75,8 @@ export const THEME_LOCKED_KEYS = new Set([
     'start-menu-follow-panel-transparency', 'taskbar-highlight-style',
 ]);
 
+export {barOption, barShows};
+
 function partOf(groupId, partId) {
     return STYLE_GROUPS.find(group => group.id === groupId)?.parts.find(part => part.id === partId) ?? null;
 }
@@ -87,19 +90,6 @@ export function partOptionPages(groupId, partId) {
 // place of the state.
 export function optionPlace(groupId, partId, state) {
     return partOf(groupId, partId)?.states[state]?.[0] ?? null;
-}
-
-// The option as a bar shows it: on the dock, with the dock's keys.
-export function barOption(option, bar) {
-    if (bar !== 'dock' || !option.dock)
-        return option;
-    const {dock, ...rest} = option;
-    return {...rest, ...dock};
-}
-
-// Whether a bar shows an option.
-export function barShows(option, bar) {
-    return !option.bars || option.bars.includes(bar);
 }
 
 // Every option of a list, with its dock variant and its children.
@@ -192,6 +182,7 @@ function validOption(option, value) {
         return option.choices.some(([choice]) => choice === value);
     case 'int':
     case 'switch-int':
+    case 'off-slider':
         return Number.isInteger(value) && value >= option.lower && value <= option.upper;
     case 'bool':
     case 'switch':

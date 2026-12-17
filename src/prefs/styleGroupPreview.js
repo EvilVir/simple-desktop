@@ -53,7 +53,8 @@ const APPS = [
 const STATE_TINT = {normal: 0, running: 0.05, hover: 0.12, pressed: 0.2, active: 0.15, attention: 0.08, touched: 0};
 const ATTENTION = [1, 0.62, 0.16, 1];
 const BADGE = [0.88, 0.2, 0.22, 1];
-const BAR_LOOK = ['taskbar', 'bar', 'normal'];
+// The look of the bar in use: that of the Taskbar or of the Dock group.
+const barLook = ctx => [ctx.bar === 'dock' ? 'dock' : 'taskbar', 'bar', 'normal'];
 // Menus keep the look of the theme: no group styles them.
 const MENU_LOOK = ['menus', 'popups', 'normal'];
 
@@ -81,7 +82,7 @@ function themeLook(groupId, partId, state, light) {
     const plain = {fill: null, border: null, text};
     if (groupId === 'tooltips')
         return {...plain, fill: [0.12, 0.12, 0.13, 0.95], text: [0.96, 0.96, 0.96, 1]};
-    if (partId === 'popups' || partId === 'altTabPopups') {
+    if (partId === 'popups') {
         return {
             fill: {start: channels(surface.start), end: channels(surface.end), angle: 180, midpoint: 50},
             border: {color: channels(surface.border), width: 1},
@@ -90,10 +91,11 @@ function themeLook(groupId, partId, state, light) {
     }
     switch (`${groupId}-${partId}`) {
     case 'taskbar-bar':
+    case 'dock-bar':
         return {...plain, fill: [...DEFAULT_PANEL_BACKGROUND[light ? 'light' : 'dark'].map(c => c / 255), 1]};
     case 'appPopups-titles':
     case 'windowPopups-titles':
-    case 'windowPopups-altTabTitles':
+    case 'altTab-titles':
     case 'startMenu-headings':
         return {...plain, text: [...text.slice(0, 3), 0.7]};
     case 'startMenu-footer':
@@ -124,7 +126,8 @@ function themeLook(groupId, partId, state, light) {
 
 // A bar along the bottom holding items of the given widths, centred.
 function barWith(width, height, widths, ctx, {gap = 4, bottom = 16} = {}) {
-    const {padding} = ctx.shape(...BAR_LOOK);
+    const look = barLook(ctx);
+    const {padding} = ctx.shape(...look);
     const inner = Math.max(...widths.map(item => item.height)) + 8;
     const length = widths.reduce((sum, item) => sum + item.width + gap, -gap) + 16 + horizontal(padding);
     const bar = box((width - length) / 2, height - bottom - inner - vertical(padding), length, inner + vertical(padding));
@@ -134,7 +137,7 @@ function barWith(width, height, widths, ctx, {gap = 4, bottom = 16} = {}) {
         x += item.width + gap;
         return rect;
     });
-    return {bar: element('bar', null, null, bar, {look: BAR_LOOK, icons: 0}), rects};
+    return {bar: element('bar', null, null, bar, {look, icons: 0}), rects};
 }
 
 function appButtonSize(ctx, state) {
@@ -167,7 +170,7 @@ const SCENES = {
         const fits = dock && !ctx.dockSpans;
         ['normal', 'touched'].forEach((state, index) => {
             const screen = screens[index];
-            const {padding, margin} = ctx.shape('taskbar', 'bar', state);
+            const {padding, margin} = ctx.shape(ctx.group, 'bar', state);
             const icons = index ? 2 : 4;
             const barHeight = ICON + 10 + vertical(padding);
             const bottom = Math.min(margin.bottom, screen.height - barHeight);
@@ -296,10 +299,9 @@ const SCENES = {
     // The hover previews: a preview popup above a taskbar icon. Alt-Tab:
     // the grid of window cards.
     windowPopups(width, height, ctx) {
-        const altTab = ctx.variant === 'altTab';
-        const [popups, titles, cards] = altTab ? ['altTabPopups', 'altTabTitles', 'altTabCards']
-            : ['popups', 'titles', 'cards'];
-        const {padding} = ctx.shape('windowPopups', popups, 'normal');
+        const altTab = ctx.group === 'altTab';
+        const [popups, titles, cards] = ['popups', 'titles', 'cards'];
+        const {padding} = ctx.shape(ctx.group, popups, 'normal');
         const states = ['normal', 'hover', 'pressed', 'attention'];
         const elements = [desktop(width, height)];
         let popup = box(INSET, INSET, width - 2 * INSET, height - 2 * INSET);
@@ -320,11 +322,20 @@ const SCENES = {
         const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
         states.forEach((state, index) => {
             const card = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
-            const inner = insetRect(card, ctx.shape('windowPopups', cards, state).padding);
+            const inner = insetRect(card, ctx.shape(ctx.group, cards, state).padding);
             elements.push(element('card', cards, state, card, {inner, app: APPS[index]}));
             elements.push(element('title', titles, 'normal', box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
         });
         return elements;
+    },
+
+    // The dock draws as the taskbar does, with the look of the Dock group.
+    dock(width, height, ctx) {
+        return SCENES.taskbar(width, height, ctx);
+    },
+
+    altTab(width, height, ctx) {
+        return SCENES.windowPopups(width, height, ctx);
     },
 
     tooltips(width, height, ctx) {
@@ -468,17 +479,14 @@ export class GroupPreview {
     // unstyled: {radius(placeId), padding(groupId, partId), margin()} give
     // the shape of a part without a style; selection() the part and state
     // being edited; bar() the bar it shows, 'taskbar' or 'dock';
-    // variant() the variant of the group it draws (group.variants);
     // onSelect(partId, state) picks them.
-    constructor({settings, setRef, group, unstyled, selection, bar = () => 'taskbar', variant = () => null,
-        onSelect}) {
+    constructor({settings, setRef, group, unstyled, selection, bar = () => 'taskbar', onSelect}) {
         this._settings = settings;
         this._setRef = setRef;
         this._group = group;
         this._unstyled = unstyled;
         this._selection = selection;
         this._bar = bar;
-        this._variant = variant;
         this._onSelect = onSelect;
         this._styles = null;
         this._hover = -1;
@@ -560,8 +568,8 @@ export class GroupPreview {
         return SCENES[this._group.id]?.(width, height, {
             shape: (...args) => this._shape(...args),
             option: (...args) => this._option(...args),
+            group: this._group.id,
             bar: this._bar(),
-            variant: this._variant(),
             dockSpans: this._settings.get_boolean('dock-panel-mode'),
             selection: this._selection(),
         }) ?? [];

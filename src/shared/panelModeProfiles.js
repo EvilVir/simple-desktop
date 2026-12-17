@@ -136,6 +136,8 @@ const MODE_SETTING_KEYS = new Set([
     'dock-side-padding',
     'dock-full-width-side-padding',
     'dock-highlight-edge-gap',
+    'dock-panel-group-spacing',
+    'dock-locations-spacing',
     'dock-transparency-enabled',
     'dock-transparency-level',
     'dock-transparency-on-unmaximized',

@@ -103,6 +103,7 @@ const GLASS_SETTINGS = Object.freeze({
 // left out keeps the look of the original extension.
 const GROUP_LOOKS = {
     'taskbar-bar-normal': 'panel',
+    'dock-bar-normal': 'panel',
     'appButtons-buttons-hover': 'hover',
     'appButtons-buttons-active': 'highlight',
     'appButtons-folderIcons-normal': 'clear',
@@ -116,8 +117,8 @@ const GROUP_LOOKS = {
     'appPopups-items-active': 'highlight',
     'windowPopups-popups-normal': 'popup',
     'windowPopups-cards-hover': 'highlight',
-    'windowPopups-altTabPopups-normal': 'popup',
-    'windowPopups-altTabCards-hover': 'highlight',
+    'altTab-popups-normal': 'popup',
+    'altTab-cards-hover': 'highlight',
     'tooltips-tooltips-normal': 'popup',
     'appButtons-badges-normal': 'badge',
     'appButtons-indicators-running': 'iconColor',

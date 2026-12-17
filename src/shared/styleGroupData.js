@@ -11,18 +11,32 @@
 
 const N_ = text => text;
 
-// The parts of a group shown for a variant (group.variants), or all of them.
-export function variantParts(group, variant) {
-    return group.parts.filter(part => !group.variants || part.variant === variant);
-}
-
-// Parts split from one part of the same group: a set stored before the
-// split keeps drawing both with the styles of the old part (styles.js).
+// Parts split from another part: a set stored before the split (its
+// partsRevision below the split's) gives the new part a copy of the styles
+// of the old one, so both draw as before (styles.js:splitParts). Options a
+// copy keeps under another key move with `keys`.
 export const SPLIT_PARTS = Object.freeze([
-    ['windowPopups-popups', 'windowPopups-altTabPopups'],
-    ['windowPopups-titles', 'windowPopups-altTabTitles'],
-    ['windowPopups-cards', 'windowPopups-altTabCards'],
+    {from: 'windowPopups-popups', to: 'altTab-popups', revision: 1},
+    {from: 'windowPopups-titles', to: 'altTab-titles', revision: 1},
+    {from: 'windowPopups-cards', to: 'altTab-cards', revision: 1},
+    {from: 'taskbar-bar', to: 'dock-bar', revision: 2, keys: {
+        'panel-group-spacing': 'dock-panel-group-spacing',
+        'locations-spacing': 'dock-locations-spacing',
+    }},
 ]);
+
+// Parts that moved to another group under a new id.
+export const RENAMED_PARTS = Object.freeze([
+    ['windowPopups-altTabPopups', 'altTab-popups'],
+    ['windowPopups-altTabTitles', 'altTab-titles'],
+    ['windowPopups-altTabCards', 'altTab-cards'],
+]);
+
+// The groups shown in one bar mode only (group.mode): the taskbar and the
+// dock each have a style group of their own.
+export function groupShown(group, bar) {
+    return !group.mode || group.mode === bar;
+}
 
 export const STYLE_STATES = Object.freeze({
     normal: N_('Normal'),
@@ -79,10 +93,16 @@ const startMenuApps = appStates('startMenuPinned', 'startMenuApp', 'spotlightRes
 const startMenuAppPrefixes = ['startMenuPinned', 'startMenuApp', 'spotlightResult'];
 
 export const STYLE_GROUPS = Object.freeze([
-    {id: 'taskbar', title: N_('Taskbar and dock'), parts: [
+    {id: 'taskbar', title: N_('Taskbar'), mode: 'taskbar', parts: [
         {id: 'bar', title: N_('Bar'), states: {
-            normal: ['taskbar', 'dock'],
-            touched: ['taskbarTouched', 'dockTouched'],
+            normal: ['taskbar'],
+            touched: ['taskbarTouched'],
+        }},
+    ]},
+    {id: 'dock', title: N_('Dock'), mode: 'dock', parts: [
+        {id: 'bar', title: N_('Bar'), states: {
+            normal: ['dock'],
+            touched: ['dockTouched'],
         }},
     ]},
     {id: 'appButtons', title: N_('Taskbar app, folder and Start menu buttons'), parts: [
@@ -159,23 +179,20 @@ export const STYLE_GROUPS = Object.freeze([
         {id: 'headings', title: N_('Headings'), states: {normal: ['startMenuHeading']}},
         {id: 'footer', title: N_('Footer'), states: {normal: ['startMenuFooterBar']}},
     ]},
-    // The hover previews and the Alt-Tab switcher have parts of the same
-    // titles; the editor shows those of one variant at a time.
-    {id: 'windowPopups', title: N_('Window popups'), variants: [
-        ['hover', N_('Hover previews')],
-        ['altTab', N_('Alt-Tab')],
-    ], parts: [
-        {id: 'popups', variant: 'hover', title: N_('Popups'), states: {normal: ['previewPopup']}},
-        {id: 'titles', variant: 'hover', title: N_('Titles'), states: {normal: ['previewTitle']}},
-        {id: 'cards', variant: 'hover', title: N_('Window cards'), states: {
+    {id: 'windowPopups', title: N_('Window previews'), parts: [
+        {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup']}},
+        {id: 'titles', title: N_('Titles'), states: {normal: ['previewTitle']}},
+        {id: 'cards', title: N_('Window cards'), states: {
             normal: ['previewItemRest'],
             hover: ['previewHighlight'],
             pressed: ['previewItemPressed'],
             attention: ['previewItemAttention'],
         }},
-        {id: 'altTabPopups', variant: 'altTab', title: N_('Popups'), states: {normal: ['gridAltTabPopup']}},
-        {id: 'altTabTitles', variant: 'altTab', title: N_('Titles'), states: {normal: ['altTabTitle']}},
-        {id: 'altTabCards', variant: 'altTab', title: N_('Window cards'), states: {
+    ]},
+    {id: 'altTab', title: N_('Alt-Tab'), parts: [
+        {id: 'popups', title: N_('Popups'), states: {normal: ['gridAltTabPopup']}},
+        {id: 'titles', title: N_('Titles'), states: {normal: ['altTabTitle']}},
+        {id: 'cards', title: N_('Window cards'), states: {
             normal: ['altTabItemRest'],
             hover: ['gridAltTabHighlight'],
             pressed: ['altTabItemPressed'],

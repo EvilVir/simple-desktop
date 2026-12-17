@@ -16,9 +16,9 @@ import {
 } from './styles.js';
 import {stylePlace} from './stylePlaces.js';
 import {placeOptions} from './styleOptions.js';
-import {STYLE_GROUPS, STYLE_STATES, stateTitle, variantParts} from './styleGroupData.js';
+import {STYLE_GROUPS, STYLE_STATES, groupShown, stateTitle} from './styleGroupData.js';
 
-export {STYLE_GROUPS, STYLE_STATES, stateTitle, variantParts};
+export {STYLE_GROUPS, STYLE_STATES, groupShown, stateTitle};
 
 export function groupStyleId(groupId, partId, state) {
     return `${groupId}-${partId}-${state}`;
@@ -43,9 +43,9 @@ export function groupStyle(id) {
 // The parts that show no application icon, so Icon Dominant means nothing
 // there.
 const ICONLESS_PARTS = new Set([
-    'taskbar-bar', 'otherButtons-showDesktop', 'tooltips-tooltips', 'appPopups-popups', 'appPopups-titles',
-    'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'startMenu-footer',
-    'windowPopups-popups', 'windowPopups-titles', 'windowPopups-altTabPopups', 'windowPopups-altTabTitles',
+    'taskbar-bar', 'dock-bar', 'otherButtons-showDesktop', 'tooltips-tooltips', 'appPopups-popups',
+    'appPopups-titles', 'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'startMenu-footer',
+    'windowPopups-popups', 'windowPopups-titles', 'altTab-popups', 'altTab-titles',
 ]);
 
 // The fields of a style the places of a state draw with.

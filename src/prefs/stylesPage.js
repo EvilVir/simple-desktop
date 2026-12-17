@@ -66,8 +66,8 @@ import {
     groupStyleFields,
     groupStyleId,
     isEmptyStyle,
+    groupShown,
     stateTitle,
-    variantParts,
 } from '../shared/styleGroups.js';
 import {readLibrary, setName} from './styleNames.js';
 import {GroupPreview} from './styleGroupPreview.js';
@@ -563,9 +563,14 @@ const DEFAULT_PADDING = 8;
 // stylesheet.css: .simple-taskbar-tray-overflow-cell.
 const TRAY_ITEM_PADDING = 2;
 
+// The bar of the panel mode in use.
+function currentBar(settings) {
+    return settings.get_boolean('dock-mode') ? 'dock' : 'taskbar';
+}
+
 // The padding a part has without a style.
 function unstyledPadding(settings, groupId, partId) {
-    if (groupId === 'taskbar')
+    if (groupId === 'taskbar' || groupId === 'dock')
         return barUnstyledPadding(settings);
     if (groupId === 'appButtons' && partId === 'buttons')
         return appButtonUnstyledPadding(settings);
@@ -928,7 +933,7 @@ function sectionList(title = null) {
 }
 
 // The page of one style group: a preview of the group, switchers of its
-// variant (group.variants), its parts, of the states of the part and of the bar, then sections that
+// parts and of the states of the part, then sections that
 // unfold: the look of the state and the options of the part. An option
 // page that leads a state (page.lead) shows first while that state is
 // edited, and with gates its switch turns the look of the state on.
@@ -939,10 +944,11 @@ class GroupPage {
         this._connectSettings = connectSettings;
         this._setRef = setRef;
         this._group = group;
-        this._variant = group.variants?.[0][0] ?? null;
-        this._part = variantParts(group, this._variant)[0];
+        this._part = group.parts[0];
         this._state = partStates(this._part)[0];
-        this._bar = settings.get_boolean('dock-mode') ? 'dock' : 'taskbar';
+        // The bar the options and the preview show: that of the group, else
+        // that of the panel mode in use.
+        this._bar = group.mode ?? currentBar(settings);
         // The styles being edited, by id, shared by the sections of a state.
         this._styles = new Map();
         this._editors = [];
@@ -957,27 +963,9 @@ class GroupPage {
         this._page.add(this._switchers);
         this._box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 12});
         this._switchers.add(this._box);
-        // A group with variants edits the parts of the one picked here,
-        // which the preview draws.
-        this._variantSwitcher = null;
-        if (group.variants) {
-            this._variantSwitcher = toggleGroup(group.variants.map(([id, title]) => [id, _(title)]), this._variant,
-                variant => {
-                    const index = variantParts(group, this._variant).indexOf(this._part);
-                    const parts = variantParts(group, variant);
-                    this._variant = variant;
-                    this._part = parts[index] ?? parts[0];
-                    this._state = partStates(this._part)[0];
-                    this._showParts();
-                    this._showStates();
-                    this._showStyle();
-                });
-            this._box.append(this._variantSwitcher);
-        }
         this._partSwitcher = null;
         this._showParts();
         this._stateSwitcher = null;
-        this._barSwitcher = null;
         this._groups = [];
         this._showStates();
         this._showStyle();
@@ -989,11 +977,19 @@ class GroupPage {
             if (floats() === floating)
                 return;
             floating = floats();
-            if (this._group.id === 'taskbar')
+            if (this._group.mode)
                 this._showStyle();
         }));
+        // A group of no bar of its own follows the panel mode.
+        const modeId = settings.connect('changed::dock-mode', () => {
+            if (this._group.mode || currentBar(settings) === this._bar)
+                return;
+            this._bar = currentBar(settings);
+            this._showStyle();
+        });
         whenGone(window, this.navigation, () => {
             floatIds.forEach(handler => settings.disconnect(handler));
+            settings.disconnect(modeId);
             this._flush();
             this._preview.destroy();
         });
@@ -1012,7 +1008,6 @@ class GroupPage {
             },
             selection: () => ({part: this._part.id, state: this._state}),
             bar: () => this._bar,
-            variant: () => this._variant,
             onSelect,
         });
     }
@@ -1025,12 +1020,9 @@ class GroupPage {
             this._stateSwitcher.active_name = state;
     }
 
-    // The switcher of the parts of the variant, below that of the variant.
+    // The switcher of the parts of the group.
     _showParts() {
-        if (this._partSwitcher)
-            this._box.remove(this._partSwitcher);
-        this._partSwitcher = null;
-        const parts = variantParts(this._group, this._variant);
+        const parts = this._group.parts;
         if (parts.length < 2)
             return;
         this._partSwitcher = toggleGroup(parts.map(part => [part.id, _(part.title)]), this._part.id, id => {
@@ -1039,12 +1031,12 @@ class GroupPage {
             this._showStates();
             this._showStyle();
         });
-        this._box.insert_child_after(this._partSwitcher, this._variantSwitcher);
+        this._box.prepend(this._partSwitcher);
     }
 
     _showStates() {
-        for (const switcher of [this._stateSwitcher, this._barSwitcher].filter(Boolean))
-            this._box.remove(switcher);
+        if (this._stateSwitcher)
+            this._box.remove(this._stateSwitcher);
         const states = partStates(this._part);
         this._stateSwitcher = toggleGroup(states.map(state => [state, _(stateTitle(this._part, state))]), this._state,
             state => {
@@ -1053,16 +1045,7 @@ class GroupPage {
             });
         this._stateSwitcher.visible = states.length > 1;
         this._box.append(this._stateSwitcher);
-        // The options of a part with a taskbar and a dock value show those of
-        // the bar picked here, which the preview draws.
-        const bars = partOptionPages(this._group.id, this._part.id).some(page => page.bars);
-        this._barSwitcher = toggleGroup([['taskbar', _('Taskbar')], ['dock', _('Dock')]], this._bar, bar => {
-            this._bar = bar;
-            this._showStyle();
-        });
-        this._barSwitcher.visible = bars;
-        this._box.append(this._barSwitcher);
-        this._switchers.visible = Boolean(this._variantSwitcher || this._partSwitcher) || states.length > 1 || bars;
+        this._switchers.visible = Boolean(this._partSwitcher) || states.length > 1;
     }
 
     // The shape a state draws until it has its own: that of the normal state,
@@ -1532,6 +1515,12 @@ class SetPage {
             description: _('Each group styles one kind of thing on the desktop, in each of its states'),
         });
         const list = separateList(group);
+        // The taskbar and the dock show the group of the bar in use.
+        const barRows = [];
+        const syncBarRows = () => {
+            for (const [row, styleGroup] of barRows)
+                row.visible = groupShown(styleGroup, currentBar(this._settings));
+        };
         for (const styleGroup of STYLE_GROUPS) {
             if (!styleGroup.parts.length)
                 continue;
@@ -1555,7 +1544,11 @@ class SetPage {
                 pushPage(this._window, page.navigation);
             });
             list.append(row);
+            if (styleGroup.mode)
+                barRows.push([row, styleGroup]);
         }
+        syncBarRows();
+        this._connectSettings(this._settings, 'changed::dock-mode', syncBarRows);
         return group;
     }
 }

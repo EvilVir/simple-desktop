@@ -189,7 +189,7 @@ await wait(100);
 for (const [key, value] of [['taskbar-dynamic', false], ['windows-xp-theme-enabled', false],
     ['taskbar-floating', false], ['dock-mode', false]])
     settings.set_boolean(key, value);
-activate('Taskbar and dock');
+activate('Taskbar');
 await wait(100);
 const marginsRow = () => find(section('Shape'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins');
 if (marginsRow())
@@ -257,14 +257,17 @@ const borderColors = find(section('Colours'), widget => widget instanceof Adw.Co
 const borderChoices = Array.from({length: borderColors.get_n_items()}, (_, index) => borderColors.get_string(index));
 if (JSON.stringify(borderChoices) !== JSON.stringify(['Custom', 'Accent']))
     throw new Error(`The bar offers the border colours ${borderChoices}`);
-// Bar options keep a value for the taskbar and one for the dock, and the
-// preview draws the bar picked.
+// The dock is a group of its own, shown in the dock mode: its preview
+// draws the dock and its options keep the dock's values in its own style.
 const barPreview = () => find(navigation.visible_page, widget => widget._groupPreview)._groupPreview;
 const barWidth = () => barPreview().elements(600, 200).find(element => element.kind === 'bar').rect.width;
 const taskbarWidth = barWidth();
+navigation.pop();
+await wait(100);
 settings.set_boolean('dock-panel-mode', false);
-find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
-    ['taskbar', 'dock'].includes(widget.active_name)).active_name = 'dock';
+settings.set_boolean('dock-mode', true);
+await wait(100);
+activate('Dock');
 await wait(100);
 if (barWidth() >= taskbarWidth)
     throw new Error('The preview did not draw the dock');
@@ -273,9 +276,11 @@ if (find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
     throw new Error('The dock shows a thickness');
 find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Theme').selected = 1;
 await wait(400);
-const barOptions = library().builtinSets.midnight?.styles['taskbar-bar-normal']?.options;
+const barOptions = library().builtinSets.midnight?.styles['dock-bar-normal']?.options;
+const taskbarBarOptions = library().builtinSets.midnight?.styles['taskbar-bar-normal']?.options ?? {};
 if (barOptions?.['dock-panel-theme'] !== 'light' || barOptions?.['dock-panel-theme-follow-system'] !== false ||
-    'panel-theme' in barOptions || settings.get_string('dock-panel-theme') !== 'light')
+    'panel-theme' in barOptions || 'dock-panel-theme' in taskbarBarOptions ||
+    settings.get_string('dock-panel-theme') !== 'light')
     throw new Error(`The dock theme was not kept apart: ${JSON.stringify(barOptions)}`);
 // Window touching starts with the switch that turns its look on.
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal')
@@ -294,6 +299,8 @@ if (!look.sensitive || find(navigation.visible_page, widget => widget instanceof
     widget.title === 'Transparency'))
     throw new Error('Dynamic Transparency does not lead the Window touching state');
 navigation.pop();
+await wait(100);
+settings.set_boolean('dock-mode', false);
 await wait(100);
 
 // A spacing row saves both axes and updates the routed settings.
@@ -357,7 +364,7 @@ for (const [key, value] of [['taskbar-dynamic', false], ['default-gnome-panel', 
 const slider = (title, root = navigation.visible_page) =>
     find(root, widget => widget.title === title && 'get_adjustment' in widget);
 const setStyles = () => library().builtinSets.midnight?.styles ?? {};
-activate('Taskbar and dock');
+activate('Taskbar');
 await wait(100);
 find(section('Thickness'), widget => widget instanceof Adw.SwitchRow &&
     widget.title === 'Match Thickness to Icon Size').active = false;
@@ -424,46 +431,85 @@ if (!find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGr
 navigation.pop();
 await wait(100);
 
-// Window popups edit the hover previews or the Alt-Tab switcher, picked
-// above the parts; the preview draws the picked kind, and an edit reaches
-// only that kind.
-activate('Window popups');
-await wait(100);
+// The window previews and the Alt-Tab switcher are groups of their own:
+// each preview draws its kind, and an edit reaches only that kind.
 const toggleNames = toggles => Array.from({length: toggles.get_n_toggles()}, (_, index) => toggles.get_toggle(index).name);
 const toggleGroupOf = name => find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
     widget.active_name === name);
-const variantToggles = toggleGroupOf('hover');
-const popupArea = find(navigation.visible_page, widget => widget._groupPreview);
-const previewParts = () => [...new Set(popupArea._groupPreview.elements(600, 170).map(entry => entry.part).filter(Boolean))]
-    .sort().join();
-if (toggleNames(variantToggles).join() !== 'hover,altTab' || toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,cards' ||
-    toggleGroupOf('popups').get_prev_sibling() !== variantToggles || previewParts() !== 'cards,popups,titles')
-    throw new Error(`The hover previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
-variantToggles.active_name = 'altTab';
+const previewArea = () => find(navigation.visible_page, widget => widget._groupPreview);
+const previewParts = () => [...new Set(previewArea()._groupPreview.elements(600, 170)
+    .map(entry => entry.part).filter(Boolean))].sort().join();
+activate('Window previews');
 await wait(100);
-const altTabParts = toggleGroupOf('altTabPopups');
-if (!altTabParts || toggleNames(altTabParts).join() !== 'altTabPopups,altTabTitles,altTabCards' ||
-    toggleLabels(altTabParts).join() !== 'Popups,Titles,Window cards' || altTabParts.get_prev_sibling() !== variantToggles ||
-    previewParts() !== 'altTabCards,altTabPopups,altTabTitles')
+if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,cards' || previewParts() !== 'cards,popups,titles')
+    throw new Error(`The window previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
+// The distance from the icon is off at the leftmost position.
+const distance = slider('Custom preview distance');
+distance.set_value(10);
+await wait(400);
+const previewOptions = () => setStyles()['windowPopups-popups-normal']?.options ?? {};
+if (previewOptions()['window-preview-offset-enabled'] !== true || previewOptions()['window-preview-offset'] !== 10)
+    throw new Error(`The preview distance wrote ${JSON.stringify(previewOptions())}`);
+distance.set_value(distance.get_adjustment().get_lower());
+await wait(400);
+if (previewOptions()['window-preview-offset-enabled'] !== false || !slider('Spacing'))
+    throw new Error(`The preview distance at Off wrote ${JSON.stringify(previewOptions())}`);
+navigation.pop();
+await wait(100);
+activate('Alt-Tab');
+await wait(100);
+const altTabParts = toggleGroupOf('popups');
+if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Window cards' ||
+    previewParts() !== 'cards,popups,titles')
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
 const hoverPopupStyle = JSON.stringify(setStyles()['windowPopups-popups-normal']);
-const altTabPopupStyle = JSON.stringify(setStyles()['windowPopups-altTabPopups-normal']);
+const altTabPopupStyle = JSON.stringify(setStyles()['altTab-popups-normal']);
 const popupColour = find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
 popupColour.selected = popupColour.selected === 1 ? 2 : 1;
 await wait(400);
 if (JSON.stringify(setStyles()['windowPopups-popups-normal']) !== hoverPopupStyle ||
-    JSON.stringify(setStyles()['windowPopups-altTabPopups-normal']) === altTabPopupStyle ||
-    assigned().gridAltTabPopup !== 'builtin:midnight/windowPopups-altTabPopups-normal' ||
+    JSON.stringify(setStyles()['altTab-popups-normal']) === altTabPopupStyle ||
+    assigned().gridAltTabPopup !== 'builtin:midnight/altTab-popups-normal' ||
     assigned().previewPopup !== 'builtin:midnight/windowPopups-popups-normal')
     throw new Error(`The Alt-Tab popup edit reached ${JSON.stringify(assigned())}`);
+const popupArea = previewArea();
 const altTabCard = popupArea._groupPreview.elements(popupArea.get_width(), popupArea.get_height())
-    .find(entry => entry.part === 'altTabCards' && entry.state === 'hover');
+    .find(entry => entry.part === 'cards' && entry.state === 'hover');
 popupArea._groupPreview.select(altTabCard.rect.x + altTabCard.rect.width / 2, altTabCard.rect.y + altTabCard.rect.height - 4,
     popupArea.get_width(), popupArea.get_height());
 await wait(100);
-if (!toggleGroupOf('altTabCards') || !toggleGroupOf('hover') || toggleGroupOf('altTab') !== variantToggles)
-    throw new Error('A click on an Alt-Tab card did not pick the Alt-Tab card hover state');
+if (!toggleGroupOf('cards') || !toggleGroupOf('hover'))
+    throw new Error('A click on an Alt-Tab card did not pick the card hover state');
 navigation.pop();
+await wait(100);
+
+// The taskbar and the dock are groups of their own; the set shows the one
+// of the panel mode in use, and no page switches between the bars.
+const groupRow = title => find(navigation.visible_page, widget => widget instanceof Adw.ActionRow &&
+    !(widget instanceof Adw.ExpanderRow) && widget.title === title);
+settings.set_boolean('dock-mode', false);
+await wait(100);
+if (!groupRow('Taskbar').visible || groupRow('Dock').visible)
+    throw new Error('The taskbar mode does not show the Taskbar group alone');
+settings.set_boolean('dock-mode', true);
+await wait(100);
+if (groupRow('Taskbar').visible || !groupRow('Dock').visible)
+    throw new Error('The dock mode does not show the Dock group alone');
+activate('Dock');
+await wait(100);
+if (toggleGroupOf('taskbar') || toggleGroupOf('dock'))
+    throw new Error('The Dock group still switches between the bars');
+const dockSpacing = find(section('Spacing'), widget => widget.title === 'Between groups' && 'get_adjustment' in widget);
+dockSpacing.set_value(14);
+await wait(400);
+if (setStyles()['dock-bar-normal']?.options['dock-panel-group-spacing'] !== 14 ||
+    'dock-panel-group-spacing' in (setStyles()['taskbar-bar-normal']?.options ?? {}))
+    throw new Error(`The dock spacing went to ${JSON.stringify(setStyles()['dock-bar-normal']?.options)}`);
+dockSpacing.set_value(dockSpacing.get_adjustment().get_lower());
+await wait(400);
+navigation.pop();
+await wait(100);
+settings.set_boolean('dock-mode', false);
 await wait(100);
 
 // Each group page opens with a preview of the group. A click on an element
@@ -551,7 +597,7 @@ settings.set_string('style-library', serializeLibrary(deleteSet(library(), copyR
 await wait(100);
 activate('Midnight Glass');
 await wait(100);
-activate('Taskbar and dock');
+activate('Taskbar');
 await wait(100);
 const editing = navigation.visible_page;
 find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color').selected = 1;

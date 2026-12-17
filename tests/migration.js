@@ -57,7 +57,8 @@ const assignments = main.get_value('style-assignments').deepUnpack();
 if (Object.keys(migrated.styles).sort().join() !==
     'appButtons-buttons-hover,appButtons-buttons-normal,taskbar-bar-normal' ||
     migrated.styles['taskbar-bar-normal'].background.color !== 'rgb(1,2,3)' ||
-    assignments.dock !== 'user:mine/taskbar-bar-normal' ||
+    // The dock has a group of its own; the old set never styled it.
+    'dock' in assignments ||
     assignments.iconHoverIdle !== 'user:mine/appButtons-buttons-hover' ||
     assignments.topPanelIconRestIdle !== 'user:mine/appButtons-buttons-normal' ||
     'iconRestRunning' in assignments)
@@ -118,8 +119,8 @@ if ('showDesktop-line-normal' in showDesktop.styles || showDesktopStyle?.border.
     styleFieldValue(showDesktopStyle, 'borderAlpha', '', {}) === '' ||
     showDesktop.elements.showDesktop !== 'otherButtons-showDesktop-normal')
     throw new Error(`The Show desktop line did not become a border: ${JSON.stringify(showDesktop)}`);
-// The Alt-Tab parts of Window popups were split from the hover preview
-// parts: a set stored before draws both kinds as it did, through styles of
+// Alt-Tab was split from the hover window previews into a group of its
+// own: a set stored before draws both kinds as it did, through styles of
 // their own, and the assignments follow.
 main.set_string('style-library', JSON.stringify({version: 2, sets: {split: {
     name: 'Split',
@@ -142,21 +143,22 @@ const titleRadii = ['window-title-corner-radius', 'alt-tab-title-corner-radius']
 splitSettings.destroy();
 const split = JSON.parse(main.get_string('style-library')).sets.split;
 const splitAssignments = main.get_value('style-assignments').deepUnpack();
-if (split.styles['windowPopups-altTabCards-hover']?.background.color !== 'rgb(7,8,9)' ||
+if (split.styles['altTab-cards-hover']?.background.color !== 'rgb(7,8,9)' ||
     split.styles['windowPopups-cards-hover']?.background.color !== 'rgb(7,8,9)' ||
     splitAssignments.previewHighlight !== 'user:split/windowPopups-cards-hover' ||
-    splitAssignments.gridAltTabHighlight !== 'user:split/windowPopups-altTabCards-hover' ||
-    splitAssignments.altTabTitle !== 'user:split/windowPopups-altTabTitles-normal' ||
-    splitAssignments.gridAltTabPopup !== 'user:split/windowPopups-altTabPopups-normal' ||
-    split.styles['windowPopups-altTabPopups-normal'].options['grid-alt-tab-max-card-size'] !== 200 ||
+    splitAssignments.gridAltTabHighlight !== 'user:split/altTab-cards-hover' ||
+    splitAssignments.altTabTitle !== 'user:split/altTab-titles-normal' ||
+    splitAssignments.gridAltTabPopup !== 'user:split/altTab-popups-normal' ||
+    split.styles['altTab-popups-normal'].options['grid-alt-tab-max-card-size'] !== 200 ||
     'grid-alt-tab-max-card-size' in split.styles['windowPopups-popups-normal'].options ||
     JSON.stringify(titleRadii) !== '[5,5]')
     throw new Error(`Splitting the Alt-Tab parts gave ${JSON.stringify(split)} ${JSON.stringify(splitAssignments)} ${titleRadii}`);
 // A style cleared from an Alt-Tab part later stays cleared.
-delete split.styles['windowPopups-altTabCards-hover'];
-if (normalizeSet(split).styles['windowPopups-altTabCards-hover'])
+delete split.styles['altTab-cards-hover'];
+if (normalizeSet(split).styles['altTab-cards-hover'])
     throw new Error('A cleared Alt-Tab style came back from the hover previews');
-// Each kind then has corners of its own.
+// Each kind then has corners of its own. A set split while Alt-Tab was a
+// part of Window popups takes the ids of the Alt-Tab group.
 main.set_string('style-library', JSON.stringify({version: 2, sets: {split: {
     name: 'Split', partsRevision: 1,
     styles: {'windowPopups-cards-normal': {radius: 4}, 'windowPopups-altTabCards-normal': {radius: 9},
@@ -173,6 +175,27 @@ if (JSON.stringify(cardRadii) !== '[4,4,9,9]' || JSON.stringify(titleKeys) !== '
     throw new Error(`Alt-Tab and preview corners gave ${cardRadii} ${titleKeys}`);
 main.reset('style-library');
 main.reset('style-assignments');
+
+// The dock was split from the taskbar into a group of its own: a set stored
+// before gives the dock a copy of the bar's look, the dock's options move
+// to it, and options the dock now keeps under keys of its own follow.
+const barSplit = normalizeSet({name: 'Bars', partsRevision: 1, styles: {
+    'taskbar-bar-normal': {...style('rgb(5,6,7)', 0), options: {'panel-group-spacing': 9, 'panel-height': 50,
+        'dock-panel-height': 70}},
+    'taskbar-bar-touched': {radius: 6},
+}});
+const taskbarBar = barSplit.styles['taskbar-bar-normal'];
+const dockBar = barSplit.styles['dock-bar-normal'];
+if (dockBar?.background.color !== 'rgb(5,6,7)' || barSplit.styles['dock-bar-touched']?.radius !== 6 ||
+    dockBar.options['dock-panel-group-spacing'] !== 9 || dockBar.options['dock-panel-height'] !== 70 ||
+    'panel-height' in dockBar.options || 'panel-group-spacing' in dockBar.options ||
+    taskbarBar.options['panel-group-spacing'] !== 9 || taskbarBar.options['panel-height'] !== 50 ||
+    'dock-panel-height' in taskbarBar.options)
+    throw new Error(`Splitting the dock from the taskbar gave ${JSON.stringify(barSplit.styles)}`);
+// A dock style cleared later stays cleared.
+delete barSplit.styles['dock-bar-touched'];
+if (normalizeSet(barSplit).styles['dock-bar-touched'])
+    throw new Error('A cleared dock style came back from the taskbar');
 
 // A set that styles nothing is never the set in use, even on a desktop
 // with no styles, so editing a new set leaves the desktop alone.
@@ -677,9 +700,11 @@ if (restyled.length)
         'taskbar-bar-normal': {options: {'panel-height': 52, 'dock-panel-height': 61}},
         'taskbar-bar-touched': {radius: 3},
     }}}}));
+    // The set was stored when its bar style drew the dock too.
     main.set_value('style-assignments', new GLib.Variant('a{ss}', {
         taskbar: 'user:bar/taskbar-bar-normal',
         taskbarTouched: 'user:bar/taskbar-bar-touched',
+        dock: 'user:bar/taskbar-bar-normal',
     }));
     const styled = routedLook();
     const stored = [main.get_int('panel-height'), dock.get_int('dock-panel-height')];

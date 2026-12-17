@@ -6,7 +6,7 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
-import {SPLIT_PARTS} from './styleGroupData.js';
+import {RENAMED_PARTS, SPLIT_PARTS} from './styleGroupData.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
 import {isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
@@ -332,17 +332,40 @@ function moveShowDesktopStyle(styles) {
 }
 
 // The parts of a set as they are now. A set read with an older revision
-// gives each part split off another (styleGroupData.js:SPLIT_PARTS) a copy
-// of the styles of that part, so it draws as before; the set then keeps the
-// revision, and a style later cleared from the new part stays cleared.
-export const SET_PARTS_REVISION = 1;
+// gives each part split off another since (styleGroupData.js:SPLIT_PARTS) a
+// copy of the styles of that part, so it draws as before; the set then
+// keeps the revision, and a style later cleared from the new part stays
+// cleared.
+export const SET_PARTS_REVISION = Math.max(...SPLIT_PARTS.map(split => split.revision));
 
-function splitParts(styles) {
-    for (const [from, to] of SPLIT_PARTS) {
+function splitParts(styles, revision) {
+    for (const {from, to, keys = {}} of SPLIT_PARTS.filter(split => split.revision > revision)) {
+        for (const id of Object.keys(styles).filter(styleId => styleId.startsWith(`${from}-`))) {
+            const target = `${to}${id.slice(from.length)}`;
+            if (target in styles)
+                continue;
+            const copy = normalizeStyle(JSON.parse(JSON.stringify(styles[id])));
+            for (const [key, moved] of Object.entries(keys)) {
+                if (key in copy.options && !(moved in copy.options))
+                    copy.options[moved] = copy.options[key];
+            }
+            styles[target] = copy;
+        }
+    }
+}
+
+// Styles of parts that moved to another group take the new id.
+function renameParts(styles, elements) {
+    for (const [from, to] of RENAMED_PARTS) {
         for (const id of Object.keys(styles).filter(styleId => styleId.startsWith(`${from}-`))) {
             const target = `${to}${id.slice(from.length)}`;
             if (!(target in styles))
-                styles[target] = normalizeStyle(JSON.parse(JSON.stringify(styles[id])));
+                styles[target] = styles[id];
+            delete styles[id];
+            for (const [elementId, styleId] of Object.entries(elements)) {
+                if (styleId === id)
+                    elements[elementId] = target;
+            }
         }
     }
 }
@@ -373,17 +396,18 @@ export function normalizeSet(raw, {groups = true} = {}) {
         styles[id] = normalizeStyle(value);
     }
     const revision = Number.isInteger(raw.partsRevision) ? raw.partsRevision : 0;
+    const rawElements = {...object(raw.elements)};
     if (groups) {
         moveShowDesktopStyle(styles);
-        if (revision < SET_PARTS_REVISION)
-            splitParts(styles);
+        renameParts(styles, rawElements);
+        splitParts(styles, revision);
         retireStyles(styles);
         relocateOptions(styles);
     }
     const order = Object.keys(styles);
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];
     const elements = {};
-    for (const [elementId, id] of Object.entries(object(raw.elements))) {
+    for (const [elementId, id] of Object.entries(rawElements)) {
         if (STYLE_PLACE_IDS.includes(elementId) && id in styles)
             elements[elementId] = id;
     }

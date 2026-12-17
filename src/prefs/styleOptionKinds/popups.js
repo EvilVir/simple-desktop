@@ -75,6 +75,17 @@ function sizeRow(option, {title, shown, write, connectSettings}) {
     return {row, show: value => row.set_value(value)};
 }
 
+// A value with a switch (enabledKey): the leftmost position turns it off.
+function offSliderRow(option, {title, shownOf, writeAll, connectSettings}) {
+    const current = () => shownOf(option.enabledKey) ? shownOf(option.key) : null;
+    const slider = defaultSliderRow(title, current(), value => writeAll(value === null
+        ? {[option.enabledKey]: false}
+        : {[option.enabledKey]: true, [option.key]: value}), connectSettings,
+    {lower: option.lower, upper: option.upper, unit: option.unit ?? 'px', fallback: null, label: N_('Off')});
+    slider.row.tooltip_text = option.subtitle ? _(option.subtitle) : '';
+    return {row: slider.row, show: () => slider.show(current())};
+}
+
 // The leftmost position keeps the default (-1).
 function autoSizeRow(option, {title, shown, write, connectSettings}) {
     const slider = defaultSliderRow(title, shown(), write, connectSettings,
@@ -188,6 +199,7 @@ export const OPTION_ROW_KINDS = {
     'popup-spacing': spacingRow,
     'popup-size': sizeRow,
     'popup-auto-size': autoSizeRow,
+    'off-slider': offSliderRow,
     'start-menu-theme': startMenuThemeRow,
     'start-menu-transparency': startMenuTransparencyRow,
 };
