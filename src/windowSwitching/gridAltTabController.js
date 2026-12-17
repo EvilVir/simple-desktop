@@ -10,6 +10,7 @@ import {ALT_TAB_GRID_SPACING} from '../shared/popupSpacing.js';
 import {GridAltTabPopup} from './gridAltTabPopup.js';
 
 const MAX_CARD_SIZE = 'grid-alt-tab-max-card-size';
+const MAX_CARD_WIDTH = 'grid-alt-tab-max-card-width';
 const FORWARD_BINDING = 'grid-alt-tab-hotkey';
 const BACKWARD_BINDING = 'grid-alt-tab-backward-hotkey';
 const SYSTEM_FORWARD_ACTIONS = [
@@ -56,7 +57,7 @@ export class GridAltTabController {
             () => this._sync(),
             this
         );
-        for (const key of [MAX_CARD_SIZE, ...Object.values(ALT_TAB_GRID_SPACING)])
+        for (const key of [MAX_CARD_SIZE, MAX_CARD_WIDTH, ...Object.values(ALT_TAB_GRID_SPACING)])
             this._styleSettings.connectObject(`changed::${key}`, () => this._closePopup(), this);
         this._sync();
     }

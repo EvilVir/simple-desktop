@@ -199,10 +199,25 @@ function validOption(option, value) {
     }
 }
 
+// Options that became others: the value of the old key goes to each new
+// key the style does not hold yet. The miniature's longest edge limit
+// became a height and a width limit.
+const SPLIT_OPTIONS = Object.freeze({
+    'window-preview-miniature-max-size': ['window-preview-miniature-max-height', 'window-preview-miniature-max-width'],
+});
+
 // A copy of the options of a style holding only known, valid values.
 export function normalizeOptions(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         return {};
+    raw = {...raw};
+    for (const [from, keys] of Object.entries(SPLIT_OPTIONS)) {
+        if (!(from in raw))
+            continue;
+        for (const key of keys)
+            raw[key] ??= raw[from];
+        delete raw[from];
+    }
     return Object.fromEntries(Object.entries(raw).filter(([key, value]) =>
         OPTIONS.has(key) && validOption(OPTIONS.get(key), value)));
 }

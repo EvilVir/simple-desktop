@@ -461,7 +461,7 @@ preview.select(miniature.rect.x + miniature.rect.width / 2,
     miniature.rect.y + miniature.rect.height / 2, 600, 170);
 await wait(100);
 const miniatureRow = title => find(navigation.visible_page, widget => widget.title === title);
-if (!toggleGroupOf('miniatures') || !miniatureRow('Maximum size') ||
+if (!toggleGroupOf('miniatures') || !miniatureRow('Maximum height') || !miniatureRow('Maximum width') ||
     !miniatureRow('Margins') || !miniatureRow('Padding') || !miniatureRow('Shadow') ||
     miniatureRow('Text') || miniatureRow('Font'))
     throw new Error('The window miniature editor did not show the expected controls');
@@ -473,6 +473,17 @@ const altTabParts = toggleGroupOf('popups');
 if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Window cards' ||
     previewParts() !== 'cards,popups,titles')
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
+// Preview size and the grid spacing are lists of their own, not an Alt-Tab
+// section.
+const altTabRow = title => find(navigation.visible_page, widget => widget.title === title);
+const sizeSection = altTabRow('Preview size');
+if (!(sizeSection instanceof Adw.ExpanderRow) || !find(sizeSection, widget => widget.title === 'Maximum height') ||
+    !find(sizeSection, widget => widget.title === 'Maximum width') || !altTabRow('Alt-Tab grid') ||
+    find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Alt-Tab'))
+    throw new Error('The Alt-Tab options are not split into Preview size and Alt-Tab grid');
+const heightSlider = find(sizeSection, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
+if (heightSlider?.get_adjustment().get_lower() !== 60)
+    throw new Error(`The Alt-Tab preview height starts at ${heightSlider?.get_adjustment().get_lower()}`);
 const hoverPopupStyle = JSON.stringify(setStyles()['windowPopups-popups-normal']);
 const altTabPopupStyle = JSON.stringify(setStyles()['altTab-popups-normal']);
 const popupColour = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');

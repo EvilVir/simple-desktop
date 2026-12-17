@@ -217,6 +217,7 @@ const MODE_SETTING_KEYS = new Set([
     'grid-alt-tab-show-on-primary-monitor',
     'grid-alt-tab-isolate-monitors',
     'grid-alt-tab-max-card-size',
+    'grid-alt-tab-max-card-width',
     'grid-alt-tab-hotkey',
     'grid-alt-tab-backward-hotkey',
     'app-grid-layout',

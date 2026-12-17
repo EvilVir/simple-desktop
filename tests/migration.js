@@ -775,3 +775,21 @@ if (restyled.length)
     if (JSON.stringify(desktop) !== JSON.stringify([true, true, null]))
         throw new Error(`The folder highlight switch did not move into the styles: ${JSON.stringify(desktop)}`);
 }
+
+// The miniature's longest edge limit becomes a height and a width limit;
+// Alt-Tab takes a preview height below 120 px and a width limit.
+{
+    const sized = normalizeSet({name: 'Sizes', partsRevision: 2, styles: {
+        'windowPopups-miniatures-normal': {options: {'window-preview-miniature-max-size': 140}},
+        'altTab-popups-normal': {options: {'grid-alt-tab-max-card-size': 60, 'grid-alt-tab-max-card-width': 90}},
+    }});
+    const options = [sized.styles['windowPopups-miniatures-normal'].options, sized.styles['altTab-popups-normal'].options];
+    if (JSON.stringify(options) !== JSON.stringify([
+        {'window-preview-miniature-max-height': 140, 'window-preview-miniature-max-width': 140},
+        {'grid-alt-tab-max-card-size': 60, 'grid-alt-tab-max-card-width': 90}]))
+        throw new Error(`The size limits gave ${JSON.stringify(options)}`);
+    main.set_int('grid-alt-tab-max-card-size', 60);
+    main.set_int('window-preview-miniature-max-width', 1000);
+    main.reset('grid-alt-tab-max-card-size');
+    main.reset('window-preview-miniature-max-width');
+}

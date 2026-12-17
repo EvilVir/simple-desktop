@@ -10,7 +10,7 @@ import Cairo from 'cairo';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {drawRunningIndicatorMarks} from '../shared/runningIndicatorSettings.js';
-import {WINDOW_MINIATURE_SIZE_KEY} from '../shared/styleOptionPages/windowPopups.js';
+import {WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY} from '../shared/styleOptionPages/windowPopups.js';
 import {OPTION_KEYS} from '../shared/styleOptions.js';
 import {GROUP_STYLES, groupStyleId, stateTitle} from '../shared/styleGroups.js';
 import {STYLE_LIBRARY_KEY, librarySet, normalizeStyle} from '../shared/styles.js';
@@ -322,7 +322,8 @@ const SCENES = {
         const start = content.x + (content.width - 4 * cardWidth - 3 * 8) / 2;
         const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
         const miniature = hover ? ctx.shape(ctx.group, 'miniatures', 'normal') : null;
-        const size = hover ? ctx.option(ctx.group, 'miniatures', 'normal', WINDOW_MINIATURE_SIZE_KEY) : 0;
+        const limit = key => hover ? ctx.option(ctx.group, 'miniatures', 'normal', key) : 0;
+        const [maxWidth, maxHeight] = [limit(WINDOW_MINIATURE_WIDTH_KEY), limit(WINDOW_MINIATURE_HEIGHT_KEY)];
         states.forEach((state, index) => {
             const shape = ctx.shape(ctx.group, cards, state);
             const slot = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
@@ -334,7 +335,7 @@ const SCENES = {
             if (miniature) {
                 const slot = insetRect(cardThumbnailRect(inner), miniature.margin);
                 const image = insetRect(slot, miniature.padding);
-                const scale = size ? Math.min(size / 260, 1) : 1;
+                const scale = Math.min(maxWidth ? maxWidth / 260 : 1, maxHeight ? maxHeight / 260 : 1, 1);
                 const thumb = box(slot.x + image.width * (1 - scale) / 2, slot.y,
                     slot.width - image.width * (1 - scale), slot.height - image.height * (1 - scale));
                 elements.push(element('miniature', 'miniatures', 'normal', thumb,

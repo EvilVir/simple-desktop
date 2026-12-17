@@ -51,7 +51,7 @@ import {
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
-import {WINDOW_MINIATURE_SIZE_KEY} from '../shared/styleOptionPages/windowPopups.js';
+import {WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY} from '../shared/styleOptionPages/windowPopups.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -287,7 +287,7 @@ export class WindowPreviewController {
             if (this._previewItem)
                 this._queueRefresh(this._previewItem._taskbarApp);
         };
-        for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_SIZE_KEY, WINDOW_MINIATURE_MARGIN_KEY,
+        for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, WINDOW_MINIATURE_MARGIN_KEY,
             WINDOW_CARD_MARGIN_KEY])
             settings.connectObject(`changed::${key}`, refreshPreviews, this);
         connectElementStyles(settings, [MINIATURE_PLACE], refreshPreviews, this);
@@ -1482,7 +1482,7 @@ export class WindowPreviewController {
             .reduce((sum, key) => sum + extraHeight(readPadding(this._settings, key)), 0);
         const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY)) +
             extraHeight(readMargin(this._settings, WINDOW_MINIATURE_MARGIN_KEY));
-        const size = this._settings.get_int(WINDOW_MINIATURE_SIZE_KEY);
+        const size = this._settings.get_int(WINDOW_MINIATURE_HEIGHT_KEY);
         const room = padding + margins + Math.max(0, size - PREVIEW_HEIGHT);
         const base = menuActor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
         scrollView.set_style(scrollView._taskbarBaseStyle + (room ? `max-height: ${base + room}px;` : ''));
@@ -1592,8 +1592,9 @@ export class WindowPreviewController {
         if (sourceWidth <= 0 || sourceHeight <= 0)
             return null;
 
-        const size = this._settings.get_int(WINDOW_MINIATURE_SIZE_KEY);
-        const scale = Math.min(1, (size || PREVIEW_WIDTH) / sourceWidth, (size || PREVIEW_HEIGHT) / sourceHeight);
+        const maxWidth = this._settings.get_int(WINDOW_MINIATURE_WIDTH_KEY) || PREVIEW_WIDTH;
+        const maxHeight = this._settings.get_int(WINDOW_MINIATURE_HEIGHT_KEY) || PREVIEW_HEIGHT;
+        const scale = Math.min(1, maxWidth / sourceWidth, maxHeight / sourceHeight);
         const previewWidth = Math.max(1, Math.round(sourceWidth * scale));
         const previewHeight = Math.max(1, Math.round(sourceHeight * scale));
         const clone = new Clutter.Clone({

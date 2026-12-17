@@ -1359,10 +1359,15 @@
       <default>false</default>
       <summary>Use enhanced styling for the window preview box</summary>
     </key>
-    <key name="window-preview-miniature-max-size" type="i">
-      <range min="0" max="500"/>
+    <key name="window-preview-miniature-max-height" type="i">
+      <range min="0" max="1000"/>
       <default>0</default>
-      <summary>Maximum edge length of window preview miniatures</summary>
+      <summary>Maximum height of window preview miniatures (0 = as the preview has it)</summary>
+    </key>
+    <key name="window-preview-miniature-max-width" type="i">
+      <range min="0" max="1000"/>
+      <default>0</default>
+      <summary>Maximum width of window preview miniatures (0 = as the preview has it)</summary>
     </key>
     <key name="window-preview-offset-enabled" type="b">
       <default>false</default>
@@ -1370,7 +1375,7 @@
       <description>When off, the preview is placed against the taskbar button as GNOME places menus.</description>
     </key>
     <key name="window-preview-offset" type="i">
-      <range min="-64" max="64"/>
+      <range min="-128" max="128"/>
       <default>15</default>
       <summary>Distance from the application icon to the window preview box</summary>
     </key>
@@ -1381,7 +1386,7 @@
       <description>-1 keeps the space of the preview style</description>
     </key>
     <key name="window-preview-spacing" type="i">
-      <range min="-1" max="40"/>
+      <range min="-1" max="80"/>
       <default>-1</default>
       <summary>Space between the window previews</summary>
       <description>-1 keeps the space of the preview style</description>
@@ -1426,18 +1431,23 @@
       <summary>Show Grid Alt-Tab windows from its display monitor only</summary>
     </key>
     <key name="grid-alt-tab-max-card-size" type="i">
-      <range min="120" max="500"/>
+      <range min="60" max="1000"/>
       <default>250</default>
       <summary>Maximum Grid Alt-Tab card preview height</summary>
     </key>
+    <key name="grid-alt-tab-max-card-width" type="i">
+      <range min="0" max="2000"/>
+      <default>0</default>
+      <summary>Maximum Grid Alt-Tab card preview width (0 = no limit)</summary>
+    </key>
     <key name="grid-alt-tab-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between window cards in Alt-Tab grid rows</summary>
       <description>-1 keeps the existing spacing</description>
     </key>
     <key name="grid-alt-tab-spacing-vertical" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between rows of window cards in the Alt-Tab grid</summary>
       <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>

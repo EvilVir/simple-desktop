@@ -627,7 +627,7 @@
       <description>When off, the preview is placed against the taskbar button as GNOME places menus.</description>
     </key>
     <key name="default-panel-window-window-preview-offset" type="i">
-      <range min="-64" max="64"/>
+      <range min="-128" max="128"/>
       <default>15</default>
       <summary>Distance from the application icon to the window preview box</summary>
     </key>

@@ -22,6 +22,7 @@ import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {ALT_TAB_GRID_SPACING, gridSpacing, spacingStyle} from '../shared/popupSpacing.js';
 import {ALT_TAB_CARD_RADIUS_KEY, ALT_TAB_TITLE_RADIUS_KEY, placeRadiusCss, radiusKeysOf} from '../shared/cornerRadius.js';
 import {ALT_TAB_TITLE_PADDING_KEY, readPadding} from '../shared/stylePadding.js';
+import {ALT_TAB_MAX_WIDTH_KEY} from '../shared/styleOptionPages/windowPopups.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
@@ -100,10 +101,13 @@ function getWindowAspect(window) {
     );
 }
 
-function getCardWidth(aspect, previewHeight) {
+// With a maximum width (0 = none) a wider preview is cut to it and the
+// window fits inside, and a card may be narrower than its usual minimum.
+function getCardWidth(aspect, previewHeight, maxWidth = 0) {
+    const width = Math.round(previewHeight * aspect);
     return Math.max(
-        CARD_MIN_WIDTH,
-        Math.round(previewHeight * aspect) + CARD_PADDING
+        maxWidth ? Math.min(CARD_MIN_WIDTH, maxWidth + CARD_PADDING) : CARD_MIN_WIDTH,
+        (maxWidth ? Math.min(width, maxWidth) : width) + CARD_PADDING
     );
 }
 
@@ -178,10 +182,10 @@ function buildRows(itemWidths, rowCount, spacing) {
     return partition(0, 0).rows;
 }
 
-function getRowWidth(row, aspects, previewHeight, spacing) {
+function getRowWidth(row, aspects, previewHeight, spacing, maxWidth) {
     return row.reduce(
         (width, index) =>
-            width + getCardWidth(aspects[index], previewHeight),
+            width + getCardWidth(aspects[index], previewHeight, maxWidth),
         spacing * Math.max(0, row.length - 1)
     );
 }
@@ -191,29 +195,32 @@ function calculateLayout(
     availableWidth,
     availableHeight,
     maxPreviewHeight,
+    maxPreviewWidth,
     headerHeight,
     columnSpacing,
     rowSpacing
 ) {
+    // A maximum height below the usual minimum lowers the minimum.
+    const minHeight = Math.min(MIN_PREVIEW_HEIGHT, maxPreviewHeight);
     if (windows.length === 0) {
         return {
             rows: [],
             cardWidths: [],
-            previewHeight: MIN_PREVIEW_HEIGHT,
-            contentWidth: CARD_MIN_WIDTH,
+            previewHeight: minHeight,
+            contentWidth: getCardWidth(1, minHeight, maxPreviewWidth),
         };
     }
 
     const aspects = windows.map(window => getWindowAspect(window));
     const layoutWidths = aspects.map(
-        aspect => getCardWidth(aspect, MIN_PREVIEW_HEIGHT)
+        aspect => getCardWidth(aspect, minHeight, maxPreviewWidth)
     );
     let selectedRows = [windows.map((_window, index) => index)];
     let selectedHeight = 0;
     for (let rowCount = 1; rowCount <= windows.length; rowCount++) {
         const rows = buildRows(layoutWidths, rowCount, columnSpacing);
         if (rows.some(row =>
-            getRowWidth(row, aspects, MIN_PREVIEW_HEIGHT, columnSpacing) >
+            getRowWidth(row, aspects, minHeight, columnSpacing, maxPreviewWidth) >
                 availableWidth)) {
             continue;
         }
@@ -225,21 +232,21 @@ function calculateLayout(
         let upperHeight = Math.min(
             maxPreviewHeight,
             Math.max(
-                MIN_PREVIEW_HEIGHT,
+                minHeight,
                 availableCardHeight -
                     headerHeight -
                     CARD_PADDING
             )
         );
-        let lowerHeight = MIN_PREVIEW_HEIGHT;
-        let previewHeight = MIN_PREVIEW_HEIGHT;
+        let lowerHeight = minHeight;
+        let previewHeight = minHeight;
 
         while (lowerHeight <= upperHeight) {
             const candidateHeight = Math.floor(
                 (lowerHeight + upperHeight) / 2
             );
             const fits = rows.every(row =>
-                getRowWidth(row, aspects, candidateHeight, columnSpacing) <=
+                getRowWidth(row, aspects, candidateHeight, columnSpacing, maxPreviewWidth) <=
                     availableWidth);
             if (fits) {
                 previewHeight = candidateHeight;
@@ -257,10 +264,10 @@ function calculateLayout(
 
     if (selectedHeight === 0) {
         selectedRows = buildRows(layoutWidths, windows.length, columnSpacing);
-        selectedHeight = MIN_PREVIEW_HEIGHT;
+        selectedHeight = minHeight;
     }
     const cardWidths = aspects.map(
-        aspect => getCardWidth(aspect, selectedHeight)
+        aspect => getCardWidth(aspect, selectedHeight, maxPreviewWidth)
     );
     const contentWidth = Math.max(
         ...selectedRows.map(row =>
@@ -302,6 +309,7 @@ function listGeometry(windows, monitor, maxPreviewHeight, settings, light) {
         availableWidth,
         availableHeight,
         maxPreviewHeight,
+        settings.get_int(ALT_TAB_MAX_WIDTH_KEY),
         headerHeight,
         columnSpacing,
         rowSpacing
