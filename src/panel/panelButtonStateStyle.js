@@ -19,6 +19,10 @@ export const PANEL_BUTTON_FOLLOW_KEYS = [
 ];
 
 export const PLAIN_BUTTON_ELEMENT_PLACES = ['plainButtonRest', 'plainButtonHover', 'plainButtonPressed'];
+export const MENU_BUTTON_ELEMENT_PLACES = [
+    'menuButtonRest', 'menuButtonHover', 'menuButtonPressed',
+    'menuButtonOpenRest', 'menuButtonOpenHover', 'menuButtonOpenPressed',
+];
 
 export function panelButtonsFollowAppHighlight(settings) {
     return settings.get_boolean(panelButtonsFollowAppHighlightKey(settings)) &&

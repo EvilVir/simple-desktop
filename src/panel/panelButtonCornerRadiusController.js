@@ -22,15 +22,19 @@ const PANEL_BUTTON_HIGHLIGHT_CLASS = 'simple-taskbar-panel-button-highlight';
 const PANEL_BUTTON_HIGHLIGHT_CLOCK_CLASS = 'simple-taskbar-panel-button-highlight-clock';
 
 export class PanelButtonCornerRadiusController {
-    constructor(settings, boxes, getHoverInset, onHighlightChanged, followAppHighlight = panelButtonsFollowAppHighlight) {
+    constructor(settings, boxes, getHoverInset, onHighlightChanged,
+        followAppHighlight = panelButtonsFollowAppHighlight,
+        hasElementEffects = () => false) {
         this._settings = settings;
         this._boxes = boxes;
         this._getHoverInset = getHoverInset;
         this._onHighlightChanged = onHighlightChanged;
         this._followAppHighlightEnabled = followAppHighlight;
+        this._hasElementEffects = hasElementEffects;
         this._actors = new Map();
         this._radiusClass = null;
         this._followAppHighlight = false;
+        this._elementEffects = false;
         this._subtleScreenIndicators = false;
     }
 
@@ -76,11 +80,14 @@ export class PanelButtonCornerRadiusController {
         const radiusClass = radius === THEME_CORNER_RADIUS || this._settings.get_boolean('windows-xp-theme-enabled')
             ? null : `${CORNER_RADIUS_CLASS}-${radius + this._getHoverInset()}`;
         const followAppHighlight = this._followAppHighlightEnabled(this._settings);
+        const elementEffects = this._hasElementEffects();
         const subtleScreenIndicators = this._settings.get_boolean('subtle-screen-indicators');
         if (radiusClass !== this._radiusClass || followAppHighlight !== this._followAppHighlight ||
+            elementEffects !== this._elementEffects ||
             subtleScreenIndicators !== this._subtleScreenIndicators) {
             this._radiusClass = radiusClass;
             this._followAppHighlight = followAppHighlight;
+            this._elementEffects = elementEffects;
             this._subtleScreenIndicators = subtleScreenIndicators;
             for (const actor of this._actors.keys())
                 this._syncClasses(actor, true);
@@ -119,12 +126,18 @@ export class PanelButtonCornerRadiusController {
         const excluded = this._subtleScreenIndicators
             ? HIGHLIGHT_EXCLUDED_CLASSES
             : [...HIGHLIGHT_EXCLUDED_CLASSES, ...SCREEN_INDICATOR_CLASSES];
-        if (!this._followAppHighlight || excluded.some(styleClass => actor.has_style_class_name(styleClass)))
+        if (excluded.some(styleClass => actor.has_style_class_name(styleClass)))
             return null;
 
-        return actor.has_style_class_name('clock-display')
-            ? PANEL_BUTTON_HIGHLIGHT_CLOCK_CLASS
-            : PANEL_BUTTON_HIGHLIGHT_CLASS;
+        if (this._followAppHighlight) {
+            return actor.has_style_class_name('clock-display')
+                ? PANEL_BUTTON_HIGHLIGHT_CLOCK_CLASS
+                : PANEL_BUTTON_HIGHLIGHT_CLASS;
+        }
+        // Track for element effects (shadows, blur, icon/text shadows) even when
+        // the app-icon-style hover highlight is off. The highlight layer applies
+        // effects to tracked buttons; the glass hover is suppressed separately.
+        return this._elementEffects ? PANEL_BUTTON_HIGHLIGHT_CLASS : null;
     }
 
     _syncClasses(actor, applied) {

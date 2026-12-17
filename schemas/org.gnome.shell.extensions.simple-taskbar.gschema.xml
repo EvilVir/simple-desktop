@@ -1488,6 +1488,12 @@
       <summary>Spacing between Quick Settings status icons</summary>
       <description>Use -1 for the GNOME default or 0 through 20 for an explicit pixel value; ignored while the Windows XP Theme is enabled</description>
     </key>
+    <key name="other-button-icon-size" type="i">
+      <range min="0" max="64"/>
+      <default>0</default>
+      <summary>Size of icons in other panel buttons</summary>
+      <description>Size in pixels of system status icons, tray icons, the tray overflow arrow and other symbolic icons in panel buttons; 0 uses the theme size</description>
+    </key>
     <key name="subtle-screen-indicators" type="b">
       <default>true</default>
       <summary>Show the screen sharing and recording indicators as tinted icons without a filled background</summary>

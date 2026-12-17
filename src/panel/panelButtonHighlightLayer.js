@@ -32,6 +32,7 @@ import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLaye
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {EFFECT_FIELDS} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
 import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
@@ -40,6 +41,7 @@ import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PANEL_BUTTON_RADIUS_KEY, placeRadius, radiusKeysOf} from '../shared/cornerRadius.js';
 import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 import {
+    MENU_BUTTON_ELEMENT_PLACES,
     PanelButtonPointerTracker,
     PLAIN_BUTTON_ELEMENT_PLACES,
     panelButtonFadeStyle,
@@ -50,10 +52,6 @@ import {
 
 const HOVER_PSEUDO_CLASSES = ['hover', 'focus'];
 const OPEN_PSEUDO_CLASSES = ['active', 'checked'];
-const MENU_BUTTON_ELEMENT_PLACES = [
-    'menuButtonRest', 'menuButtonHover', 'menuButtonPressed',
-    'menuButtonOpenRest', 'menuButtonOpenHover', 'menuButtonOpenPressed',
-];
 const HIDE_LEGACY_BORDER = 'border-color: transparent;';
 const WATCHED_KEYS = [
     'taskbar-highlight-edge-gap',
@@ -289,6 +287,16 @@ class PanelButtonHighlightLayer extends St.Widget {
         const assigned = place => elementStyleAssigned(this._settings, place);
         this._hasMenuElementStyles = MENU_BUTTON_ELEMENT_PLACES.some(assigned);
         this._hasPlainElementStyles = PLAIN_BUTTON_ELEMENT_PLACES.some(assigned);
+        // Track when effects (shadow, glow, iconShadow, textShadow) are set even
+        // without a surface assignment (assigned=false). Effects need tracking too.
+        const hasAnyEffect = place => {
+            const effects = elementEffects(this._settings, place);
+            return EFFECT_FIELDS.some(field => effects[field] !== null);
+        };
+        this._hasMenuElementEffects = this._hasMenuElementStyles ||
+            MENU_BUTTON_ELEMENT_PLACES.some(hasAnyEffect);
+        this._hasPlainElementEffects = this._hasPlainElementStyles ||
+            PLAIN_BUTTON_ELEMENT_PLACES.some(hasAnyEffect);
     }
 
     vfunc_allocate(box) {
@@ -344,12 +352,17 @@ class PanelButtonHighlightLayer extends St.Widget {
         const theme = highlightTheme(item);
         const custom = customHighlightShown(settings, null, theme);
         const menu = buttonHasMenu(button, entry.scope);
-        const elementFade = (menu ? this._hasMenuElementStyles : this._hasPlainElementStyles) &&
-            panelButtonsFollowAppHighlight(this._settings);
+        // followHighlight: app-icon-style hover highlights on these panel buttons.
+        // elementAssigned: a custom element style is set for this button type.
+        // elementFade: fade animation between states (requires both).
+        const followHighlight = panelButtonsFollowAppHighlight(this._settings);
+        const elementAssigned = menu ? this._hasMenuElementStyles : this._hasPlainElementStyles;
+        const elementFade = elementAssigned && followHighlight;
         const fade = elementFade || highlightFades(settings, theme);
         const place = this._elementPlace(button, {pressed, hovered, open, menu, enabled: elementFade});
         const radiusStyle = `border-radius: ${placeRadius(settings, place, settings.get_int(keys.borderRadius))}px;`;
-        const surface = elementFade ? elementSurface(this._settings, place) : null;
+        // Compute surface when any element style is assigned; blur requires it.
+        const surface = elementAssigned ? elementSurface(this._settings, place) : null;
         const elementShown = Boolean(surface?.custom || surface?.border);
         const showLegacy = !surface?.custom;
         this._syncButtonText(entry, surface?.text);
@@ -387,7 +400,9 @@ class PanelButtonHighlightLayer extends St.Widget {
                 openState: 'pressed',
             });
             setHighlightLayerStyle(glass, radiusStyle + highlightCss(glass, highlight) + borderOverride + fadeStyle, highlight.opaque);
-            const showGlass = showLegacy && (!elementFade || hoverShown || focusShown);
+            // Glass hover only shown when followHighlight is on; when tracking for
+            // element effects only, suppress the glass to avoid unexpected hover fx.
+            const showGlass = followHighlight && showLegacy && (!elementFade || hoverShown || focusShown);
             setHighlightLayerOpacity(glass, showGlass
                 ? highlightLayerOpacity(settings, key, custom || highlight.exact) : 0, fade);
             return;
@@ -402,10 +417,11 @@ class PanelButtonHighlightLayer extends St.Widget {
         });
         setHighlightLayerStyle(classicHover, radiusStyle + highlightCss(classicHover, hover) + borderOverride + fadeStyle, hover.opaque);
         setHighlightLayerStyle(classicFocus, radiusStyle + highlightCss(classicFocus, focus) + borderOverride + fadeStyle, focus.opaque);
-        setHighlightLayerOpacity(classicHover, showLegacy && hoverShown
+        // Classic hover only shown when followHighlight is on (same as glass).
+        setHighlightLayerOpacity(classicHover, followHighlight && showLegacy && hoverShown
             ? highlightLayerOpacity(settings, hoverKey, custom || hover.exact)
             : 0, fade);
-        setHighlightLayerOpacity(classicFocus, showLegacy && focusShown
+        setHighlightLayerOpacity(classicFocus, followHighlight && showLegacy && focusShown
             ? highlightLayerOpacity(settings, keys.focusOpacity, custom || focus.exact)
             : 0, fade);
     }

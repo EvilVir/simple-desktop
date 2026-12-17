@@ -348,6 +348,58 @@ check 'return Main.panel.offscreen_redirect === global.originalPanelRedirect;'
 check 'return Main.panel.statusArea.dateMenu._clockDisplay.clutter_text.opacity === 255;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+echo "Check other button padding, shadow and icon size with followAppHighlight off"
+toggle EnableExtension 1
+check 'const fx = {color: "rgb(255,0,0)", transparency: 0, size: 2, spread: 4, offset: 0, angle: 180};
+    const settings = ext._settings;
+    settings.set_boolean("panel-buttons-follow-app-highlight", false);
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {t: {name: "T", styles: {
+        "otherButtons-buttons-normal": {textShadow: fx, iconShadow: fx, shadow: fx,
+            padding: {top: 5, right: 25, bottom: 5, left: 25}}
+    }, options: {}}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        menuButtonRest: "user:t/otherButtons-buttons-normal",
+        plainButtonRest: "user:t/otherButtons-buttons-normal",
+    }));
+    return true;'
+sleep 1
+check 'const counts = {effects: 0, shadows: 0};
+    const walk = actor => {
+        if (actor.get_effect("simple-taskbar-style-effects")) counts.effects++;
+        if (/simple-taskbar-content-shadow-/.test(actor.get_style_class_name?.() ?? "")) counts.shadows++;
+        actor.get_children().forEach(walk);
+    };
+    walk(Main.panel);
+    return (counts.effects > 0 && counts.shadows > 0) || counts;'
+check 'const qs = Main.panel.statusArea.quickSettings;
+    const style = qs.get_style() ?? "";
+    return style.includes("natural-hpadding: 25px") || style;'
+# A panel button pads both sides alike, so uneven sides meet halfway.
+check 'const settings = ext._settings;
+    const library = JSON.parse(settings.get_string("style-library"));
+    library.sets.t.styles["otherButtons-buttons-normal"].padding = {top: 0, right: 30, bottom: 0, left: 10};
+    settings.set_string("style-library", JSON.stringify(library));
+    settings.set_int("other-button-icon-size", 24);
+    return true;'
+sleep 1
+check 'const qs = Main.panel.statusArea.quickSettings;
+    const style = qs.get_style() ?? "";
+    return style.includes("natural-hpadding: 20px") || style;'
+check 'const icons = [];
+    const walk = actor => {
+        if (actor.is_mapped() && actor.has_style_class_name?.("system-status-icon"))
+            icons.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(Main.panel);
+    const sizes = icons.map(icon => icon.get_theme_node().get_length("icon-size"));
+    return (sizes.length > 0 && sizes.every(size => size === 24)) || JSON.stringify(sizes);'
+check 'for (const key of ["panel-buttons-follow-app-highlight", "style-library", "style-assignments", "other-button-icon-size"])
+        ext._settings.reset(key);
+    return true;'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 # A member of a folder popup takes the popup's own hover animation, and a
 # click plays the click animation before the popup closes. The window the
 # click focuses used to close the popup at once.

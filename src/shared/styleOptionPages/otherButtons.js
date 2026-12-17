@@ -20,6 +20,14 @@ export const PAGES = {
                     valid: value => Number.isInteger(value) && value >= -1 && value <= 20},
             ]},
         ]},
+        {id: 'icon-size', title: N_('Icon size'), look: 'last', groups: [
+            {title: N_('Icon size'), options: [
+                {key: 'other-button-icon-size', title: N_('Icon size'), kind: 'popup-size',
+                    subtitle: N_('Size of the status, tray and other symbolic icons in these buttons'),
+                    lower: 0, upper: 64, defaultLabel: N_('Default'),
+                    valid: value => Number.isInteger(value) && value >= 0 && value <= 64},
+            ]},
+        ]},
         {id: 'clock', title: N_('Clock'), groups: [
             {title: N_('Clock'), options: [
                 {key: 'clock-custom-alignment', title: N_('Clock text alignment'), kind: 'clock-alignment',
