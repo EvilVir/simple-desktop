@@ -5,11 +5,11 @@
 // inside it, and the shadows of its icons and text. Each is null or
 // {color, transparency, size, spread, offset, angle}, kept in a style key as JSON
 // (an empty string for none). The size is the width of a solid outline along
-// the edge, the spread the width of the blur that fades it out; icons and
-// text take only the blur. The shadow and the glow are painted by an effect on the
-// actor that draws the element, from the corners of its theme node, so the
-// shadow never shows through a translucent fill and the glow never leaves
-// the shape. Icons and text take CSS shadows.
+// the edge, the spread the width of the blur that fades it out. The shadow and
+// the glow are painted by an effect on the actor that draws the element, from
+// the corners of its theme node, so the shadow never shows through a
+// translucent fill and the glow never leaves the shape. Icons and text take
+// CSS shadows at size 0 and an outline shader property above 0.
 
 import {POPUP_RADIUS_SCOPES} from './cornerRadius.js';
 
@@ -18,6 +18,8 @@ export const MAX_SHADOW_SIZE = 40;
 export const MAX_SHADOW_SPREAD = 40;
 export const MAX_SHADOW_OFFSET = 20;
 export const DEFAULT_SHADOW_ANGLE = 180;
+export const TEXT_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-text-shadow';
+export const ICON_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-icon-shadow';
 
 // The popups keep their shadows in keys of their own, as they keep their
 // corners (see cornerRadius.js); icons in a popup belong to its items.
@@ -120,20 +122,24 @@ function rgbaCss([red, green, blue, alpha]) {
     return `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
 }
 
-function shadowCss(property, effect) {
+function shadowCss(property, outlineProperty, effect) {
     if (!effect)
         return '';
     const [x, y] = shadowOffset(effect);
     const horizontal = x === 0 ? '0' : `${x}px`;
+    if (effect.size > 0) {
+        return `${property}: none; ` +
+            `${outlineProperty}: ${horizontal} ${y}px ${effect.spread}px ${effect.size}px ${rgbaCss(effect.color)}; `;
+    }
     return `${property}: ${horizontal} ${y}px ${effect.spread}px ${rgbaCss(effect.color)}; `;
 }
 
 // The text of an element and its children inherit a text shadow.
 export function textShadowCss(effect) {
-    return shadowCss('text-shadow', effect);
+    return shadowCss('text-shadow', TEXT_SHADOW_OUTLINE_PROPERTY, effect);
 }
 
 // An icon takes its shadow only from its own style.
 export function iconShadowCss(effect) {
-    return shadowCss('icon-shadow', effect);
+    return shadowCss('icon-shadow', ICON_SHADOW_OUTLINE_PROPERTY, effect);
 }

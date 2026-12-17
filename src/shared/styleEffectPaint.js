@@ -7,9 +7,19 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import {iconShadowCss, shadowOffset, textShadowCss} from './styleEffects.js';
+import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
+import {
+    ICON_SHADOW_OUTLINE_PROPERTY,
+    TEXT_SHADOW_OUTLINE_PROPERTY,
+    iconShadowCss,
+    readEffect,
+    shadowOffset,
+    textShadowCss,
+} from './styleEffects.js';
+import {STYLE_PLACES} from './stylePlaces.js';
 
 // Paints the shadow and the glow of a style (see styleEffects.js) around and
 // inside the rounded shape of an actor's theme node. The shadow is painted
@@ -118,12 +128,12 @@ class StyleEffect extends Clutter.Effect {
     }
 
     // The box the effect follows, in the coordinates of the actor: its own,
-    // or that of the child it takes the shape of, as the child shows after
+    // or that of the descendant it takes the shape of, as it shows after
     // its scale and translation (a highlight drawn at the hover zoom's scale
     // shows scaled down). The scale also applies to the child's corners.
     _box(actor) {
         const shape = this._shape;
-        if (shape && shape.get_parent() === actor) {
+        if (shape && actor.contains(shape)) {
             const [width, height] = shape.get_size();
             const point = (x, y) => shape.apply_relative_transform_to_point(actor,
                 new Graphene.Point3D({x, y, z: 0}));
@@ -191,6 +201,8 @@ class StyleEffect extends Clutter.Effect {
 const touched = new Map();
 // The shadow class each actor has.
 const shadowClasses = new Map();
+// Actors whose offscreen cache is held off so their outer shadow is not cropped.
+const shadowRedirects = new Set();
 
 function touch(actor) {
     if (touched.has(actor))
@@ -199,13 +211,16 @@ function touch(actor) {
     touched.set(actor, actor.connect('destroy', () => {
         touched.delete(actor);
         shadowClasses.delete(actor);
+        shadowRedirects.delete(actor);
     }));
 }
 
 // Gives the actor the shadow and the glow, or takes them away when both are
-// null. With a shape, a child of the actor, they follow the box and corners
-// of that child, so they show while the child itself is faded out.
+// null. With a shape, a descendant of the actor, they follow the box and corners
+// of that descendant, so they show while the child itself is faded out.
 export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape = null) {
+    if (!shadow && shadowRedirects.delete(actor))
+        releaseCachingRedirect(actor);
     const effect = actor.get_effect(EFFECT_NAME);
     if (!shadow && !glow) {
         if (effect)
@@ -214,6 +229,8 @@ export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape
     }
 
     touch(actor);
+    if (shadow && !shadowRedirects.has(actor) && holdCachingRedirect(actor))
+        shadowRedirects.add(actor);
     const painter = effect ?? new StyleEffect();
     if (!effect)
         actor.add_effect_with_name(EFFECT_NAME, painter);
@@ -282,7 +299,7 @@ function shadowClass(icon, text) {
     return className;
 }
 
-const important = css => css.replace(/;\s*$/, ' !important;');
+const important = css => css.replace(/;(\s*)/g, ' !important;$1');
 
 // Gives every icon in the actor the icon shadow and every label the text
 // shadow.
@@ -300,13 +317,301 @@ export function syncContentShadows(actor, {iconShadow = null, textShadow = null}
         touch(actor);
         actor.add_style_class_name(className);
         shadowClasses.set(actor, className);
+        if (iconShadow?.size > 0 || textShadow?.size > 0)
+            ensureOutlineHook();
     } else {
         shadowClasses.delete(actor);
     }
 }
 
+// Paints a content shadow whose size > 0 around the glyphs of a label/entry
+// or the texture of an icon, matching StyleEffect's solid outline + blur.
+const CONTENT_OUTLINE_EFFECT = 'simple-taskbar-content-shadow-outline';
+const OUTLINE_KEYS = [...new Set(STYLE_PLACES.flatMap(place => place.entries
+    .filter(([, field]) => ['textShadow', 'iconShadow', 'element:textShadow', 'element:iconShadow'].includes(field))
+    .map(([key]) => key)))];
+const CONTENT_DECLARATIONS = `
+    uniform vec2 tex_step;
+    uniform vec2 shadow_offset;
+    uniform float shadow_size;
+    uniform float shadow_blur;
+    uniform vec4 shadow_color;
+    uniform float actor_opacity;
+
+    vec4 sample_tex(vec2 uv) {
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
+            return vec4(0.0);
+        return texture2D(cogl_sampler0, uv);
+    }
+`;
+const CONTENT_FRAGMENT = `
+    vec2 uv = cogl_tex_coord0_in.st;
+    vec4 fg = sample_tex(uv);
+    vec2 base = uv - shadow_offset * tex_step;
+    float blur = max(shadow_blur, 1.0);
+    float total = shadow_size + blur;
+    float alpha = sample_tex(base).a;
+    const int DIRS = 16;
+    int rings = int(clamp(ceil(total), 1.0, 16.0));
+    for (int r = 1; r <= 16; r++) {
+        if (r > rings)
+            break;
+        float dist = total * float(r) / float(rings);
+        float falloff = dist <= shadow_size ? 1.0 : 1.0 - (dist - shadow_size) / blur;
+        float weight = falloff * falloff;
+        for (int d = 0; d < DIRS; d++) {
+            float angle = 6.2831853 * float(d) / float(DIRS);
+            vec2 off = vec2(cos(angle), sin(angle)) * dist * tex_step;
+            alpha = max(alpha, sample_tex(base + off).a * weight);
+        }
+    }
+    float sa = alpha * shadow_color.a;
+    vec4 sh = vec4(shadow_color.rgb * sa, sa);
+    cogl_color_out = (fg + sh * (1.0 - fg.a)) * actor_opacity;
+`;
+
+let contentTemplate = null;
+
+function createContentPipeline() {
+    const context = (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
+    const pipeline = Cogl.Pipeline.new(context);
+    pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
+    pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
+    pipeline.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
+    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, CONTENT_DECLARATIONS, CONTENT_FRAGMENT));
+    return pipeline;
+}
+
+class ContentShadowEffect extends Clutter.OffscreenEffect {
+    static {
+        GObject.registerClass(this);
+    }
+
+    sync(shadow) {
+        const {red, green, blue, alpha} = shadow.color;
+        this._outline = {
+            dx: shadow.xoffset,
+            dy: shadow.yoffset,
+            blur: shadow.blur,
+            size: shadow.spread,
+            color: [red / 255, green / 255, blue / 255, alpha / 255],
+        };
+        this.get_actor()?.queue_redraw();
+        this.queue_repaint();
+    }
+
+    _reach() {
+        const outline = this._outline;
+        if (!outline)
+            return 0;
+        return outline.size + outline.blur + Math.max(Math.abs(outline.dx), Math.abs(outline.dy)) + 2;
+    }
+
+    vfunc_modify_paint_volume(volume) {
+        const reach = this._reach();
+        if (reach > 0) {
+            const origin = volume.get_origin();
+            origin.x -= reach;
+            origin.y -= reach;
+            volume.set_origin(origin);
+            volume.set_width(volume.get_width() + 2 * reach);
+            volume.set_height(volume.get_height() + 2 * reach);
+        }
+        return true;
+    }
+
+    vfunc_paint_target(node, paintContext) {
+        const texture = this.get_texture();
+        const outline = this._outline;
+        if (!texture || !outline) {
+            super.vfunc_paint_target(node, paintContext);
+            return;
+        }
+
+        const [hasRect, rect] = this.get_target_rect ? this.get_target_rect() : [false, null];
+        const width = hasRect ? rect.size.width : texture.get_width();
+        const height = hasRect ? rect.size.height : texture.get_height();
+        const x = hasRect ? rect.origin.x : 0;
+        const y = hasRect ? rect.origin.y : 0;
+        const texWidth = texture.get_width();
+        const texHeight = texture.get_height();
+        if (width <= 0 || height <= 0 || texWidth <= 0 || texHeight <= 0)
+            return;
+
+        contentTemplate ??= createContentPipeline();
+        const pipeline = contentTemplate.copy();
+        pipeline.set_layer_texture(0, texture);
+        const scaleX = texWidth / width;
+        const scaleY = texHeight / height;
+        const reach = this._reach();
+        uniforms(pipeline, {
+            tex_step: [1 / texWidth, 1 / texHeight],
+            shadow_offset: [outline.dx * scaleX, outline.dy * scaleY],
+            shadow_size: [outline.size * scaleX],
+            shadow_blur: [outline.blur * scaleX],
+            shadow_color: outline.color,
+            actor_opacity: [this.get_actor().get_paint_opacity() / 255],
+        });
+        const paintNode = Clutter.PipelineNode.new(pipeline);
+        paintNode.add_texture_rectangle(new Clutter.ActorBox({
+            x1: x - reach, y1: y - reach, x2: x + width + reach, y2: y + height + reach,
+        }), -reach / width, -reach / height, 1 + reach / width, 1 + reach / height);
+        node.add_child(paintNode);
+    }
+}
+
+let outlineSettings = null;
+let outlineSettingsId = 0;
+let outlineHook = 0;
+let outlineLaterId = 0;
+let outlineSignal = 0;
+const outlinePending = new Map();
+const outlineWidgets = new Map();
+
+function isContentShadowWidget(actor) {
+    return actor instanceof St.Label || actor instanceof St.Entry || actor instanceof St.Icon;
+}
+
+function resolveTextShadowOutline(widget) {
+    for (let actor = widget; actor instanceof St.Widget; actor = actor.get_parent()) {
+        const node = actor.get_theme_node();
+        const [hasOutline, outline] = node.lookup_shadow(TEXT_SHADOW_OUTLINE_PROPERTY, false);
+        if (hasOutline)
+            return outline && outline.spread > 0 ? outline : null;
+        const [hasPlain] = node.lookup_shadow('text-shadow', false);
+        if (hasPlain)
+            return null;
+    }
+    return null;
+}
+
+function resolveIconShadowOutline(widget) {
+    const [hasOutline, outline] = widget.get_theme_node().lookup_shadow(ICON_SHADOW_OUTLINE_PROPERTY, false);
+    return hasOutline && outline && outline.spread > 0 ? outline : null;
+}
+
+function restoreContentOutline(widget, {target, destroyId, heldRedirect}) {
+    outlineWidgets.delete(widget);
+    widget.disconnect(destroyId);
+    const effect = target.get_effect(CONTENT_OUTLINE_EFFECT);
+    if (effect)
+        target.remove_effect(effect);
+    if (heldRedirect)
+        releaseCachingRedirect(widget);
+}
+
+function applyContentOutline(widget) {
+    const isIcon = widget instanceof St.Icon;
+    const target = isIcon ? widget : widget.clutter_text;
+    const shadow = target ? (isIcon ? resolveIconShadowOutline(widget) : resolveTextShadowOutline(widget)) : null;
+    let state = outlineWidgets.get(widget);
+    if (!shadow) {
+        if (state)
+            restoreContentOutline(widget, state);
+        return;
+    }
+
+    if (!state) {
+        const heldRedirect = holdCachingRedirect(widget);
+        const destroyId = widget.connect('destroy', () => outlineWidgets.delete(widget));
+        state = {target, destroyId, heldRedirect};
+        outlineWidgets.set(widget, state);
+    }
+    const existing = target.get_effect(CONTENT_OUTLINE_EFFECT);
+    const painter = existing ?? new ContentShadowEffect();
+    if (!existing)
+        target.add_effect_with_name(CONTENT_OUTLINE_EFFECT, painter);
+    painter.sync(shadow);
+}
+
+function queueContentOutline(widget) {
+    if (outlinePending.has(widget))
+        return;
+
+    const destroyId = widget.connect('destroy', () => outlinePending.delete(widget));
+    outlinePending.set(widget, destroyId);
+    if (!outlineLaterId) {
+        outlineLaterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            for (const [candidate, id] of outlinePending) {
+                if (candidate.get_stage())
+                    applyContentOutline(candidate);
+                candidate.disconnect(id);
+            }
+            outlinePending.clear();
+            outlineLaterId = 0;
+            return false;
+        });
+    }
+}
+
+function walkStageContent(actor) {
+    if (isContentShadowWidget(actor))
+        queueContentOutline(actor);
+    for (const child of actor.get_children())
+        walkStageContent(child);
+}
+
+function ensureOutlineHook() {
+    if (outlineHook)
+        return;
+
+    outlineSignal ||= GObject.signal_lookup('style-changed', St.Widget.$gtype);
+    outlineHook = GObject.signal_add_emission_hook(outlineSignal, 0, (_hint, [widget]) => {
+        if (isContentShadowWidget(widget))
+            queueContentOutline(widget);
+        return true;
+    });
+    walkStageContent(global.stage);
+}
+
+function clearOutlineHook() {
+    if (outlineHook) {
+        GObject.signal_remove_emission_hook(outlineSignal, outlineHook);
+        outlineHook = 0;
+    }
+    if (outlineLaterId) {
+        global.compositor.get_laters().remove(outlineLaterId);
+        outlineLaterId = 0;
+    }
+    for (const [widget, id] of outlinePending)
+        widget.disconnect(id);
+    outlinePending.clear();
+    for (const [widget, state] of [...outlineWidgets])
+        restoreContentOutline(widget, state);
+}
+
+function syncOutlineHook() {
+    if (!outlineSettings)
+        return;
+
+    const active = OUTLINE_KEYS.some(key => (readEffect(outlineSettings.get_string(key))?.size ?? 0) > 0);
+    if (active)
+        ensureOutlineHook();
+    else if (outlineHook)
+        clearOutlineHook();
+}
+
+export function watchContentShadowOutlines(settings) {
+    if (outlineSettings && outlineSettingsId)
+        outlineSettings.disconnect(outlineSettingsId);
+    outlineSettings = settings;
+    outlineSettingsId = settings.connect('change-event', () => {
+        syncOutlineHook();
+        return false;
+    });
+    syncOutlineHook();
+}
+
 // Takes every effect and shadow back, when the extension is disabled.
 export function clearStyleEffects() {
+    if (outlineSettings && outlineSettingsId)
+        outlineSettings.disconnect(outlineSettingsId);
+    outlineSettings = null;
+    outlineSettingsId = 0;
+    clearOutlineHook();
+    for (const actor of shadowRedirects)
+        releaseCachingRedirect(actor);
+    shadowRedirects.clear();
     for (const [actor, destroyId] of [...touched]) {
         actor.disconnect(destroyId);
         const effect = actor.get_effect(EFFECT_NAME);
@@ -321,4 +626,5 @@ export function clearStyleEffects() {
     shadowRules.clear();
     unloadStylesheet();
     template = null;
+    contentTemplate = null;
 }

@@ -8,7 +8,7 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {HIGHLIGHT_THEME, highlightTheme} from '../shared/classicHighlightSettings.js';
-import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -241,6 +241,7 @@ export class ShowDesktopButtonController {
         const light = lightThemed(this._button);
         this._lineLight = light;
         if (this._settings.get_boolean('windows-xp-theme-enabled')) {
+            syncStyleEffects(this._button);
             this._syncIcon(false, false);
             this._button.set_style(null);
             this._button.x_expand = false;
@@ -255,9 +256,9 @@ export class ShowDesktopButtonController {
         const fade = !own && panelButtonsFollowAppHighlight(this._settings) &&
             PLAIN_BUTTON_ELEMENT_PLACES.some(place => elementStyleAssigned(this._settings, place));
         const surface = own ?? (fade ? this._elementSurface() : null);
-        const effectPlace = own ? ownPlace : this._elementPlace();
+        const effects = elementEffects(this._settings, own ? ownPlace : this._elementPlace());
         // The highlight must stay mapped through states with no visible fill.
-        this._syncIcon(Boolean(own) || fade, Boolean(this._panelCorner));
+        this._syncIcon(Boolean(own || effects.shadow || effects.glow) || fade, Boolean(this._panelCorner));
         const fill = surface?.custom ? CLEAR_BUTTON_FILL : '';
         const fadeStyle = panelButtonFadeStyle(fade);
         const width = this._settings.get_int('show-desktop-button-width');
@@ -280,9 +281,8 @@ export class ShowDesktopButtonController {
         this._button.x_expand = vertical;
         this._button.y_expand = !vertical;
         if (this._panelCorner) {
-            syncStyleEffects(this._elementLayer, NO_EFFECTS);
             this._button.set_style(`${dimension} border-width: 0;${fill || ' background-color: transparent;'}${fadeStyle}`);
-            this._syncCornerVisual(width, vertical, lineColor, surface, fade, lineWidth);
+            this._syncCornerVisual(width, vertical, lineColor, surface, fade, lineWidth, effects);
             return;
         }
 
@@ -292,8 +292,17 @@ export class ShowDesktopButtonController {
         const lineStyle = lineWidth !== 1 ? ` border-${side}-width: ${lineWidth}px;` : '';
         this._button.set_style(dimension + (lineColor ? ` border-color: ${lineColor};` : '') + lineStyle +
             fill + fadeStyle);
-        syncButtonStateLayer(this._elementLayer, null, surface, 'border-radius: 0;', {fade});
-        syncStyleEffects(this._elementLayer, surface?.custom ? elementEffects(this._settings, effectPlace) : NO_EFFECTS);
+        this._syncElementLayer(surface, 'border-radius: 0;', fade, effects);
+    }
+
+    _syncElementLayer(surface, radiusStyle, fade, effects) {
+        const layer = this._elementLayer;
+        syncButtonStateLayer(layer, null, surface, radiusStyle, {fade});
+        if (!surface?.custom && (effects.shadow || effects.glow))
+            layer.set_style(radiusStyle);
+        // The clipped corner visual contains the shape, but the button
+        // paints the shadow outside it.
+        syncStyleEffects(this._button, effects, layer);
     }
 
     _syncIcon(useElementLayer, corner) {
@@ -337,7 +346,7 @@ export class ShowDesktopButtonController {
         return elementSurface(this._settings, this._elementPlace());
     }
 
-    _syncCornerVisual(width, vertical, lineColor, surface, fade, lineWidth = 1) {
+    _syncCornerVisual(width, vertical, lineColor, surface, fade, lineWidth, effects) {
         const {edge, radius, border, thickness} = this._panelCorner;
         const cornerRadius = Math.max(0, Math.min(radius, thickness / 2) - border);
         const extent = thickness - border * 2;
@@ -367,7 +376,7 @@ export class ShowDesktopButtonController {
         }
         const radiusStyle = `border-radius: ${radii};`;
         this._cornerFill.set_style(radiusStyle + (surface?.custom ? CLEAR_BUTTON_FILL : '') + panelButtonFadeStyle(fade));
-        syncButtonStateLayer(this._elementLayer, null, surface, radiusStyle, {fade});
+        this._syncElementLayer(surface, radiusStyle, fade, effects);
         this._cornerLine.set_style(lineColor ? `background-color: ${lineColor};` : null);
     }
 

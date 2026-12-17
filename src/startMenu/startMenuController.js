@@ -63,6 +63,7 @@ import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
+import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {plainStyleCss} from '../shared/plainStyle.js';
 import {SPOTLIGHT_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
 import {paddingCss, SPOTLIGHT_PADDING_KEY, stylePaddingCss} from '../shared/stylePadding.js';
@@ -167,7 +168,7 @@ export class StartMenuController {
     }
 
     _createServices(settings, params) {
-        this._itemStyles = new StartMenuItemStyles(settings, this._spotlight);
+        this._itemStyles = new StartMenuItemStyles(settings, this._spotlight, reach => this._syncShadowRoom(reach));
         this._pinnedModel = new StartMenuPinnedModel(settings);
         this._runningIndicatorController =
             new StartMenuRunningIndicatorController(
@@ -368,7 +369,14 @@ export class StartMenuController {
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
-        this._scrollView.add_child(this._content);
+        // The scrollable box clips to its content area. A separate child
+        // can reserve room for effects while staying inside that clip.
+        this._scrollContent = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+        });
+        this._scrollContent.add_child(this._content);
+        this._scrollView.add_child(this._scrollContent);
         this._body = new St.BoxLayout({
             style_class: 'simple-taskbar-windows-start-body',
             x_expand: true,
@@ -606,9 +614,25 @@ export class StartMenuController {
             ? elementSurface(this._settings, 'spotlightPopup')
             : null;
         const box = this._menu.box;
-        const painted = syncSurfaceGradient(box, spotlight);
-        const style = spotlight ? plainStyleCss(spotlight, {painted}) : '';
+        const light = this._usesLightTheme();
         const thirdPartyBlur = this._blurMyShellOwnsTransparency();
+        const popupStyle = resolvePopupStyle(this._settings, POPUP_STYLE_SCOPES.startMenu, light, {
+            actor: spotlight || thirdPartyBlur ? null : box,
+            keepThemeBackground: true,
+        });
+        const text = (spotlight ?? popupStyle.surface)?.text;
+        this._itemStyles.setPopupText(text);
+        this._popupTextCss = text ? surfaceTextCss({text}) : '';
+        this._syncRootStyle();
+        let style = popupStyle.style ?? '';
+        if (spotlight) {
+            const painted = syncSurfaceGradient(box, spotlight);
+            style = plainStyleCss(spotlight, {painted});
+        } else if (thirdPartyBlur) {
+            // Blur My Shell owns the popup background. The style still supplies its border and text.
+            syncSurfaceGradient(box, null);
+            style = popupStyle.surface ? plainStyleCss({...popupStyle.surface, custom: false}) : '';
+        }
         const corners = thirdPartyBlur ? this._blurMyShellCornerStyle() : null;
         // Blur My Shell blurs the corners it gives the box, so a style part
         // keeps them.
@@ -641,20 +665,10 @@ export class StartMenuController {
             return;
         }
 
-        const light = this._usesLightTheme();
-        const popupStyle = resolvePopupStyle(
-            this._settings,
-            POPUP_STYLE_SCOPES.startMenu,
-            light,
-            {actor: box}
-        );
-        // The popup style gave the box its own shadows.
-        syncStyleEffects(box, effects);
-        this._syncPopupBlur(popupStyle.blur);
-        // The Spotlight part gives its own corners and padding, or else none.
+        this._syncPopupBlur(spotlight ? null : popupStyle.blur);
         const shape = this._spotlight ? spotlightShape : popupStyle.shape;
-        if (popupStyle.style) {
-            this._menu.box.set_style(popupStyle.style + style + shape);
+        if (style) {
+            box.set_style(style + shape);
             return;
         }
 
@@ -916,6 +930,7 @@ export class StartMenuController {
         this._appliedTheme = null;
         this._root = null;
         this._scrollView = null;
+        this._scrollContent = null;
         this._content = null;
         this._header = null;
         this._headerTitle = null;
@@ -1495,9 +1510,32 @@ export class StartMenuController {
 
         this._menuWidth = width;
         this._menuHeight = height;
-        this._root.set_style(height
-            ? `width: ${width}px; height: ${height}px;`
-            : `width: ${width}px;`);
+        this._syncRootStyle();
+    }
+
+    _syncRootStyle() {
+        const height = this._menuHeight ? ` height: ${this._menuHeight}px;` : '';
+        this._root.set_style(`width: ${this._menuWidth}px;${height} ${this._popupTextCss ?? ''}`);
+    }
+
+    _syncShadowRoom(reach) {
+        const scroll = this._scrollView;
+        if (!scroll || reach === this._shadowRoom)
+            return;
+
+        this._shadowRoom = reach;
+        scroll.set_style(null);
+        let padding = null;
+        if (reach) {
+            const node = scroll.get_theme_node();
+            const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+            const sides = [St.Side.TOP, St.Side.RIGHT, St.Side.BOTTOM, St.Side.LEFT];
+            padding = sides.map(side => Math.max(reach, node.get_padding(side) / scale));
+            // ScrollView clips at its content box. Put the gutter inside it.
+            scroll.set_style('padding: 0;');
+        }
+        this._content.set_style(padding ? `padding: ${padding.map(value => `${value}px`).join(' ')};` : null);
+        this._updateSize();
     }
 
     _preferredHeight(width) {
@@ -1508,16 +1546,18 @@ export class StartMenuController {
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         const forWidth = width * scale;
         const scrollNode = this._scrollView.get_theme_node();
+        const contentNode = this._content.get_theme_node();
+        const padding = side => scrollNode.get_padding(side) + contentNode.get_padding(side);
         const chrome =
             this._searchView.entry.get_preferred_height(forWidth)[1] +
             this._header.get_preferred_height(forWidth)[1] +
             this._footerController.actor.get_preferred_height(forWidth)[1] +
-            scrollNode.get_padding(St.Side.TOP) +
-            scrollNode.get_padding(St.Side.BOTTOM);
+            padding(St.Side.TOP) +
+            padding(St.Side.BOTTOM);
 
         const contentWidth = forWidth -
-            scrollNode.get_padding(St.Side.LEFT) -
-            scrollNode.get_padding(St.Side.RIGHT);
+            padding(St.Side.LEFT) -
+            padding(St.Side.RIGHT);
         return Math.ceil(
             (chrome + this._pinnedContentHeight(contentWidth)) / scale
         );

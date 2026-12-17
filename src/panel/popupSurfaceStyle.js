@@ -3,6 +3,7 @@
 
 import {POPUP_RADIUS_KEY, popupRadiusKey} from '../shared/cornerRadius.js';
 import {paddingCss, POPUP_PADDING_KEY, popupPaddingKey, readPadding} from '../shared/stylePadding.js';
+import {plainStyleCss} from '../shared/plainStyle.js';
 import {NO_EFFECTS} from '../shared/elementStyle.js';
 import {popupEffectKey, readEffect, textShadowCss} from '../shared/styleEffects.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
@@ -98,7 +99,7 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
 // global style for the scheme the style is null, so the popup keeps its
 // built-in look. The shape is CSS apart from the style, which the popup
 // appends last to whatever look it takes.
-export function resolvePopupStyle(settings, scope, light, {actor = null, important = false} = {}) {
+export function resolvePopupStyle(settings, scope, light, {actor = null, important = false, keepThemeBackground = false} = {}) {
     const shape = popupShapeCss(settings, scope, important, actor);
     const keys = popupStyleSurfaceKeys(settings, scope, light);
     if (!keys) {
@@ -107,12 +108,18 @@ export function resolvePopupStyle(settings, scope, light, {actor = null, importa
         return shape ? {...NO_POPUP_STYLE, shape} : NO_POPUP_STYLE;
     }
 
-    return popupStyle(resolveSurface(settings, keys, {light}), important, {actor, borderWidth: true, shape});
+    const surface = resolveSurface(settings, keys, {light});
+    if (keepThemeBackground && !surface.custom && scope && !followsOtherPopups(settings, scope)) {
+        if (actor)
+            syncSurfaceGradient(actor, null);
+        return {...NO_POPUP_STYLE, surface, style: plainStyleCss(surface) || null, shape};
+    }
+    return popupStyle(surface, important, {actor, borderWidth: true, shape});
 }
 
 // The built-in look of a popup that drew its style from its scope keys before
 // the global style existed: those keys at their defaults.
-export function defaultPopupStyle(settings, scope, light, {actor = null, important = false} = {}) {
+export function defaultPopupStyle(settings, scope, light, {actor = null, important = false, keepThemeBackground = false} = {}) {
     return popupStyle(
         resolveSurface(settingsDefaults(settings), popupScopeSurfaceKeys(scope), {light}),
         important,

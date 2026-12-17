@@ -321,6 +321,30 @@ await wait(100);
 const trayPadding = find(section('Shape'), widget => widget.title === 'Padding' && 'get_adjustment' in widget);
 if (trayPadding?.get_value() !== 2)
     throw new Error(`Tray items without a style show a padding of ${trayPadding?.get_value()}`);
+// Icon shadow and Text shadow offer a Weight slider alongside Spread.
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'trayItems')
+    .active_name = 'items';
+await wait(100);
+const itemEffects = section('Effects');
+const iconShadowRow = find(itemEffects, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Icon shadow');
+iconShadowRow.enable_expansion = true;
+iconShadowRow.expanded = true;
+const iconShadowWeight = find(iconShadowRow, widget => widget.title === 'Weight' && 'get_adjustment' in widget);
+if (!iconShadowWeight)
+    throw new Error('Icon shadow offers no Weight slider');
+iconShadowWeight.set_value(5);
+const itemText = section('Text');
+const textShadowRow = find(itemText, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Text shadow');
+textShadowRow.enable_expansion = true;
+textShadowRow.expanded = true;
+const textShadowWeight = find(textShadowRow, widget => widget.title === 'Weight' && 'get_adjustment' in widget);
+if (!textShadowWeight)
+    throw new Error('Text shadow offers no Weight slider');
+textShadowWeight.set_value(4);
+await wait(400);
+const itemStyle = library().builtinSets.midnight?.styles['appPopups-items-normal'];
+if (itemStyle?.iconShadow?.size !== 5 || itemStyle?.textShadow?.size !== 4)
+    throw new Error(`Icon and text shadow sizes were not saved: ${JSON.stringify(itemStyle)}`);
 navigation.pop();
 await wait(100);
 

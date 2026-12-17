@@ -3,11 +3,18 @@
 
 import St from 'gi://St';
 
-import {surfaceTextCss} from '../shared/surfaceStyle.js';
+import {cssRgba, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {thumbnailSurfaceCss} from '../windowSwitching/windowThumbnailStyle.js';
 
 export function itemSurfaceCss(actor, surface) {
-    return thumbnailSurfaceCss(actor, surface) + (surface ? surfaceTextCss(surface) : '');
+    if (!surface)
+        return thumbnailSurfaceCss(actor, null);
+
+    const background = thumbnailSurfaceCss(actor, surface.custom ? surface : null);
+    const border = !surface.custom && surface.border
+        ? `border: ${surface.borderWidth}px solid ${cssRgba(surface.border)}; `
+        : '';
+    return background + border + surfaceTextCss(surface);
 }
 
 export function pointerState(actor, pressed) {

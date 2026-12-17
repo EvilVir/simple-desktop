@@ -71,7 +71,7 @@ import {connectPanelSizingSignals} from './src/panel/panelSettingsSignals.js';
 import {WindowsXpThemeController} from './src/panel/windowsXpThemeController.js';
 import {Windows10ThemeController} from './src/panel/windows10ThemeController.js';
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
-import {clearStyleEffects} from './src/shared/styleEffectPaint.js';
+import {clearStyleEffects, watchContentShadowOutlines} from './src/shared/styleEffectPaint.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from './src/shared/styles.js';
 import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
@@ -87,6 +87,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._favorites = AppFavorites.getAppFavorites();
         this._settings = createRoutedSettings(this.getSettings(),
             this.getSettings(`${this.metadata['settings-schema']}.legacy`));
+        watchContentShadowOutlines(this._settings);
         const syncFadeDuration = () =>
             setHighlightFadeDuration(this._settings.get_int(HIGHLIGHT_FADE_DURATION_KEY));
         syncFadeDuration();
@@ -418,10 +419,10 @@ export default class SimpleTaskbarExtension extends Extension {
         this._applicationSettings = null;
         if (!rebuilding)
             this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
+        clearStyleEffects();
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;
-        clearStyleEffects();
     }
 
     _queueRebuild() {

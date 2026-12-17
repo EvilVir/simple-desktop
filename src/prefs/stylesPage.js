@@ -622,8 +622,7 @@ function radiusRow(style, {connectSettings, queueSave, revert, inherited}) {
 
 // A shadow of a style: off, or a color with its transparency, size, spread
 // and, for a shadow cast downwards, offset. The size is a solid outline
-// along the edge and the spread the blur that fades it; icons and text
-// take only the blur, so their shadows show no size.
+// along the edge and the spread is the blur that fades it.
 function effectRow(style, field, title, subtitle, {connectSettings, queueSave, revert, offset = false}) {
     const row = new Adw.ExpanderRow({
         title,
@@ -665,8 +664,7 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
         row.add_row(revertSlider(revert, control, () => value[key], before => originalValue(before)[key]));
     };
     slider(_('Transparency'), 'transparency');
-    if (field === 'shadow' || field === 'glow')
-        slider(pgettext('shadow', 'Weight'), 'size', {lower: 0, upper: MAX_SHADOW_SIZE, unit: 'px'});
+    slider(pgettext('shadow', 'Weight'), 'size', {lower: 0, upper: MAX_SHADOW_SIZE, unit: 'px'});
     slider(pgettext('shadow', 'Spread'), 'spread', {lower: 0, upper: MAX_SHADOW_SPREAD, unit: 'px'});
     if (offset) {
         slider(_('Offset'), 'offset', {lower: 0, upper: MAX_SHADOW_OFFSET, unit: 'px'});

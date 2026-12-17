@@ -10,7 +10,7 @@ import {CORNER_RADIUS_KEYS, placeRadius} from '../src/shared/cornerRadius.js';
 import {PADDING_KEYS} from '../src/shared/stylePadding.js';
 import {styleFieldValue, stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
-import {POPUP_EFFECT_KEYS, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
+import {POPUP_EFFECT_KEYS, iconShadowCss, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
@@ -475,12 +475,27 @@ if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', false, '1,2,
     throw new Error(`A style of shadows only gave ${shadedLook}`);
 
 // A shadow has a solid outline (size) and a blur (spread); icons and text
-// take only the blur.
+// keep plain CSS shadows at size 0 and draw an outline property above 0.
 const outlined = normalizeEffect({color: 'rgb(1,2,3)', size: 3, spread: 5, offset: 1});
-const outlinedLook = [outlined.size, outlined.spread, normalizeEffect({}).size, normalizeEffect({}).spread,
-    textShadowCss(readEffect(JSON.stringify(outlined)))];
-if (JSON.stringify(outlinedLook) !== JSON.stringify([3, 5, 0, 8, 'text-shadow: 0 1px 5px rgba(1, 2, 3, 0.500); ']))
-    throw new Error(`A shadow with a spread gave ${outlinedLook}`);
+const blurred = normalizeEffect({color: 'rgb(1,2,3)', size: 0, spread: 5, offset: 1});
+const outlinedLook = [
+    outlined.size,
+    outlined.spread,
+    normalizeEffect({}).size,
+    normalizeEffect({}).spread,
+    textShadowCss(readEffect(JSON.stringify(blurred))),
+    iconShadowCss(readEffect(JSON.stringify(blurred))),
+    textShadowCss(readEffect(JSON.stringify(outlined))),
+    iconShadowCss(readEffect(JSON.stringify(outlined))),
+];
+if (JSON.stringify(outlinedLook) !== JSON.stringify([
+    3, 5, 0, 8,
+    'text-shadow: 0 1px 5px rgba(1, 2, 3, 0.500); ',
+    'icon-shadow: 0 1px 5px rgba(1, 2, 3, 0.500); ',
+    'text-shadow: none; -simple-taskbar-text-shadow: 0 1px 5px 3px rgba(1, 2, 3, 0.500); ',
+    'icon-shadow: none; -simple-taskbar-icon-shadow: 0 1px 5px 3px rgba(1, 2, 3, 0.500); ',
+]))
+    throw new Error(`A shadow with a spread gave ${JSON.stringify(outlinedLook)}`);
 
 // The search box of the Start menu takes a style for each of its states,
 // and the headings one of their own, with their own corners.

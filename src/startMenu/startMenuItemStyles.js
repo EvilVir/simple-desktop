@@ -14,7 +14,7 @@ import {
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
-import {textShadowCss} from '../shared/styleEffects.js';
+import {shadowOffset, textShadowCss} from '../shared/styleEffects.js';
 import {
     paddingKeysOf,
     placePaddingCss,
@@ -67,7 +67,7 @@ function itemPlaces(prefix, app) {
 }
 
 export class StartMenuItemStyles {
-    constructor(settings, spotlight) {
+    constructor(settings, spotlight, onShadowRoomChanged) {
         this._settings = settings;
         this._tracker = Shell.WindowTracker.get_default();
         this._items = new Map();
@@ -82,6 +82,9 @@ export class StartMenuItemStyles {
                 ...START_MENU_BUTTONS.flatMap(prefix => itemPlaces(prefix, false)),
                 ...START_MENU_APPS.flatMap(prefix => itemPlaces(prefix, true)),
             ];
+        const scrollItems = spotlight ? places : START_MENU_APPS.flatMap(prefix => itemPlaces(prefix, true));
+        this._scrollPlaces = [...scrollItems, HEADING_PLACE];
+        this._onShadowRoomChanged = onShadowRoomChanged;
         connectElementStyles(settings, [...places, ...SEARCH_PLACES, HEADING_PLACE], () => this._queueStyleSync(), this);
         this._search = null;
         this._footer = null;
@@ -215,12 +218,30 @@ export class StartMenuItemStyles {
             window.disconnectObject(this);
     }
 
+    setPopupText(text) {
+        this._popupText = text;
+        this._sync();
+    }
+
     _sync() {
+        const reach = this._scrollPlaces.reduce((maximum, place) => {
+            const {shadow} = elementEffects(this._settings, place);
+            if (!shadow)
+                return maximum;
+            const [x, y] = shadowOffset(shadow);
+            return Math.max(maximum, shadow.size + shadow.spread + Math.max(Math.abs(x), Math.abs(y)));
+        }, 0);
+        this._onShadowRoomChanged(Math.ceil(reach));
         this._syncItems(this._items.values());
         this._syncSearch();
         this._syncFooter();
         for (const label of this._headings)
             this._syncHeading(label);
+    }
+
+    _text(surface) {
+        const text = surface?.text;
+        return text?.color || text?.themeTransparency ? text : {...this._popupText, font: text?.font};
     }
 
     _syncSearch() {
@@ -233,10 +254,11 @@ export class StartMenuItemStyles {
             !entry.has_style_class_name(PASSIVE_SEARCH_CLASS);
         const place = focused ? SEARCH_PLACES[2] : entry.hover ? SEARCH_PLACES[1] : SEARCH_PLACES[0];
         const surface = elementSurface(this._settings, place);
+        const look = {...surface, text: this._text(surface)};
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(entry, effects);
         syncContentShadows(entry, {iconShadow: effects.iconShadow});
-        setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, surface) +
+        setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, look) +
             placeRadiusCss(this._settings, place) + placePaddingCss(this._settings, place) +
             textShadowCss(effects.textShadow));
     }
@@ -264,7 +286,8 @@ export class StartMenuItemStyles {
         const surface = elementSurface(this._settings, HEADING_PLACE);
         const effects = elementEffects(this._settings, HEADING_PLACE);
         syncStyleEffects(label, effects);
-        setItemStyle(label, itemSurfaceCss(label, surface) + radiusCss(this._settings, START_MENU_HEADING_RADIUS_KEY) +
+        const look = {...surface, text: this._text(surface)};
+        setItemStyle(label, itemSurfaceCss(label, look) + radiusCss(this._settings, START_MENU_HEADING_RADIUS_KEY) +
             stylePaddingCss(this._settings, START_MENU_HEADING_PADDING_KEY) + textShadowCss(effects.textShadow));
     }
 
@@ -323,7 +346,7 @@ export class StartMenuItemStyles {
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(item.surface, effects);
         syncContentShadows(item.button, {iconShadow: effects.iconShadow});
-        const text = (surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow);
+        const text = surfaceTextCss({text: this._text(surface)}) + textShadowCss(effects.textShadow);
         // The user button keeps its own text styles for each pointer state.
         const footer = item.footerName ? elementSurface(this._settings, FOOTER_PLACE) : null;
         const footerText = footer ? surfaceTextCss(footer) +
