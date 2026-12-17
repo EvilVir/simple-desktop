@@ -3,11 +3,10 @@
 
 // Keep the primary slot and fill the remaining slots in order. The returned
 // order is still the paint order, including for partly filled folders.
-function arrangement(positions, {primary = null, overlaps = false, spin = false} = {}) {
+function arrangement(positions, {primary = null, overlaps = false} = {}) {
     return {
         maxApps: positions.length,
         overlaps,
-        spin,
         slots: count => {
             if (!count)
                 return [];
@@ -38,12 +37,12 @@ export const EXTRA_FOLDER_LAYOUTS = {
     ], {primary: 0}),
     'corner-peek': arrangement([[0.50, 0, 0.48, 0.55], [0, 0.20, 0.80]], {primary: 1, overlaps: true}),
     diamond: arrangement([[0.32, 0, 0.36], [0, 0.32, 0.36], [0.64, 0.32, 0.36], [0.32, 0.64, 0.36]],
-        {overlaps: true, spin: true}),
+        {overlaps: true}),
     five: arrangement([
         [0, 0, 0.34], [0.66, 0, 0.34], [0, 0.66, 0.34], [0.66, 0.66, 0.34], [0.31, 0.31, 0.38],
-    ], {primary: 4, overlaps: true, spin: true}),
+    ], {primary: 4, overlaps: true}),
     carousel: arrangement([[0, 0.27, 0.46, 0.6], [0.54, 0.27, 0.46, 0.6], [0.19, 0.19, 0.62]],
-        {primary: 2, overlaps: true, spin: true}),
+        {primary: 2, overlaps: true}),
     smile: arrangement([[0, 0.30, 0.28], [0.24, 0.55, 0.28], [0.48, 0.55, 0.28], [0.72, 0.30, 0.28]],
         {overlaps: true}),
     crown: arrangement([[0.02, 0.08, 0.30], [0.35, 0, 0.30], [0.68, 0.08, 0.30], [0.21, 0.37, 0.58]],

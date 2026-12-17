@@ -405,7 +405,7 @@ export class TaskbarAppFolderModel extends EventEmitter {
     _folderIconAppearance(folder) {
         const appearance = this._getIconAppearance();
         const style = knownFolderStyle(folder.style);
-        const customIcon = typeof folder.icon === 'string' ? folder.icon : '';
+        const customIcon = folder.icon || appearance.customIcon;
         return {...appearance, ...style ? {style} : {}, customIcon};
     }
 

@@ -1828,22 +1828,19 @@
       <default>'grid'</default>
       <summary>Style of the application folder icon</summary>
     </key>
-    <key name="app-folder-icon-depth" type="s">
-      <choices>
-        <choice value="none"/>
-        <choice value="tilt"/>
-        <choice value="depth-stack"/>
-        <choice value="floating-shadows"/>
-        <choice value="bevel"/>
-      </choices>
-      <default>'none'</default>
-      <summary>Three-dimensional appearance of application folder icons</summary>
+    <key name="app-folder-icon-custom-icon" type="s">
+      <default>''</default>
+      <summary>Default image file for the custom application folder icon</summary>
     </key>
     <key name="app-folder-icon-hover-motion" type="s">
       <choices>
         <choice value="none"/>
         <choice value="spread"/>
         <choice value="spin"/>
+        <choice value="lift"/>
+        <choice value="shuffle"/>
+        <choice value="fan-out"/>
+        <choice value="pulse"/>
       </choices>
       <default>'none'</default>
       <summary>Movement of application folder icons on pointer hover</summary>

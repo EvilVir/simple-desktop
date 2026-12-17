@@ -10,6 +10,7 @@ import Gdk from 'gi://Gdk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {addFolderIconChooser} from './folderIconChooser.js';
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
 import {colorButton, comboRow, defaultSliderRow, selectChoice, sliderRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
@@ -101,6 +102,12 @@ export function optionRow(style, option, context) {
     case 'choice': {
         row = comboRow(title, option.choices, shown(), write);
         show = value => selectChoice(row, option.choices, value);
+        break;
+    }
+    case 'folder-icon-image': {
+        row = new Adw.ActionRow({title});
+        show = addFolderIconChooser(row, {browseLabel: _('Browse…'), write});
+        show(shown());
         break;
     }
     case 'int': {

@@ -81,6 +81,7 @@ src/overflow/applicationOverflowItemController.js
 src/overflow/trayOverflowController.js
 src/panel/showDesktopButtonController.js
 src/prefs/applicationFoldersDialog.js
+src/prefs/folderIconChooser.js
 src/prefs/applicationFoldersPreview.js
 src/prefs/choiceCards.js
 src/prefs/clockMenuLayoutGroup.js
@@ -117,6 +118,7 @@ src/taskbar/previewVolumePopover.js
 src/shared/elementStylePlaces.js
 src/prefs/styleEditorRows.js
 src/prefs/styleOptionRows.js
+src/shared/folderIconStyles.js
 src/shared/styleOptionPages/appButtons.js
 src/shared/styleOptionPages/appPopups.js
 src/shared/styleOptionPages/otherButtons.js

@@ -2,12 +2,12 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
-import Gio from 'gi://Gio';
 import GioUnix from 'gi://GioUnix';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {FOLDER_ICON_STYLE_CHOICES} from '../shared/folderIconStyles.js';
 import {
     decodePinnedFolder,
     encodePinnedFolder,
@@ -17,6 +17,7 @@ import {
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
 import {addApplicationFoldersPreview} from './applicationFoldersPreview.js';
+import {addFolderIconChooser} from './folderIconChooser.js';
 import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
     APP_ICON_HOVER_ANIMATION,
@@ -78,36 +79,6 @@ function updateFolder(settings, id, change) {
     });
     if (updated.some((value, index) => value !== values[index]))
         settings.set_strv(APP_FOLDERS_KEY, updated);
-}
-
-function iconStyleChoices() {
-    return [
-        {value: 'grid', label: _('Grid')},
-        {value: 'stack', label: _('Stack')},
-        {value: 'fan', label: _('Fan')},
-        {value: 'fan-pair', label: _('Fan (Two Icons)')},
-        {value: 'duo', label: _('Duo')},
-        {value: 'center', label: _('Center Stack')},
-        {value: 'lead', label: _('First Icon with Counter')},
-        {value: 'first', label: _('First Icon')},
-        {value: 'custom', label: _('Custom Icon')},
-        {value: 'row', label: _('Row')},
-        {value: 'column', label: _('Column')},
-        {value: 'triangle', label: _('Triangle')},
-        {value: 'inverted-triangle', label: _('Inverted Triangle')},
-        {value: 'main-strip', label: _('Main and Strip')},
-        {value: 'main-column', label: _('Main and Column')},
-        {value: 'corner-peek', label: _('Corner Peek')},
-        {value: 'diamond', label: _('Diamond')},
-        {value: 'five', label: _('Five')},
-        {value: 'carousel', label: _('Carousel')},
-        {value: 'smile', label: _('Smile')},
-        {value: 'crown', label: _('Crown')},
-        {value: 'pair-row', label: _('Pair Row')},
-        {value: 'pair-column', label: _('Pair Column')},
-        {value: 'split', label: _('Split')},
-        {value: 'mosaic', label: _('Mosaic')},
-    ];
 }
 
 function folderActionChoices() {
@@ -231,7 +202,7 @@ class FolderListGroup {
             subtitle: _('Overrides the arrangement of the Folder icons style'),
             choices: [
                 {value: '', label: _('Default')},
-                ...iconStyleChoices(),
+                ...FOLDER_ICON_STYLE_CHOICES.map(([value, label]) => ({value, label: _(label)})),
             ],
             getValue: () => folderStyle(this._settings, folder.id),
             setValue: value => this._setFolderStyle(folder.id, value),
@@ -284,8 +255,6 @@ class FolderListGroup {
             title: _('Custom Icon'),
             subtitle: _('Theme icon or image file shown by the Custom Icon style'),
         });
-        const preview = new Gtk.Image({pixel_size: 32, valign: Gtk.Align.CENTER});
-        iconRow.add_prefix(preview);
         const themeButton = new Gtk.Button({label: _('Theme Icon…'), valign: Gtk.Align.CENTER});
         themeButton.connect('clicked', () => {
             new SymbolicIconChooserDialog({
@@ -294,44 +263,13 @@ class FolderListGroup {
                 onChosen: name => this._setFolderIcon(folder.id, name),
             }).present();
         });
-        const fileButton = new Gtk.Button({label: _('Image…'), valign: Gtk.Align.CENTER});
-        fileButton.connect('clicked', () => {
-            const filter = new Gtk.FileFilter({name: _('Images')});
-            filter.add_pixbuf_formats();
-            const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
-            filters.append(filter);
-            const dialog = new Gtk.FileDialog({title: _('Choose an Image'), filters, default_filter: filter});
-            dialog.open(this._window, null, (source, result) => {
-                try {
-                    const path = source.open_finish(result)?.get_path();
-                    if (path)
-                        this._setFolderIcon(folder.id, path);
-                } catch {
-                    // Cancelled.
-                }
-            });
-        });
-        const clearButton = new Gtk.Button({
-            icon_name: 'edit-clear-symbolic',
-            tooltip_text: _('Remove the custom icon'),
-            valign: Gtk.Align.CENTER,
-        });
-        clearButton.add_css_class('flat');
-        clearButton.connect('clicked', () => this._setFolderIcon(folder.id, ''));
         iconRow.add_suffix(themeButton);
-        iconRow.add_suffix(fileButton);
-        iconRow.add_suffix(clearButton);
-
+        const showIcon = addFolderIconChooser(iconRow, {
+            browseLabel: _('Image…'),
+            write: icon => this._setFolderIcon(folder.id, icon),
+        });
         const sync = () => {
-            const icon = folderIcon(this._settings, folder.id);
-            if (!icon)
-                preview.gicon = null;
-            else if (icon.startsWith('/'))
-                preview.gicon = new Gio.FileIcon({file: Gio.File.new_for_path(icon)});
-            else
-                preview.icon_name = icon;
-            preview.visible = Boolean(icon);
-            clearButton.visible = Boolean(icon);
+            showIcon(folderIcon(this._settings, folder.id));
             const style = folderStyle(this._settings, folder.id) ||
                 this._settings.get_string('app-folder-icon-style');
             iconRow.visible = style === 'custom';

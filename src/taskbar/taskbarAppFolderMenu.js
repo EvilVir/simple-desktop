@@ -4,11 +4,13 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as ShellEntry from 'resource:///org/gnome/shell/ui/shellEntry.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {closePopupMenu} from '../popupMenuUtils.js';
+import {FOLDER_ICON_STYLE_CHOICES} from '../shared/folderIconStyles.js';
+import {closePopupMenu, extentsRect} from '../popupMenuUtils.js';
 import {FOLDER_FALLBACK} from '../shared/interactionActions.js';
 import {knownFolderFallback, knownFolderLayout, knownFolderStyle} from '../shared/pinnedItemFormat.js';
 import {PopupSeparatorNormalizer} from './popupSeparatorNormalizer.js';
@@ -17,21 +19,6 @@ import {
     killProcessIds,
     killProcesses,
 } from './taskbarWindowManagement.js';
-
-function iconStyleChoices() {
-    return [
-        {value: '', label: _('Default')},
-        {value: 'grid', label: _('Grid')},
-        {value: 'stack', label: _('Stack')},
-        {value: 'fan', label: _('Fan')},
-        {value: 'fan-pair', label: _('Fan (Two Icons)')},
-        {value: 'duo', label: _('Duo')},
-        {value: 'center', label: _('Center Stack')},
-        {value: 'lead', label: _('First Icon with Counter')},
-        {value: 'first', label: _('First Icon')},
-        {value: 'custom', label: _('Custom Icon')},
-    ];
-}
 
 function fallbackChoices() {
     return [
@@ -157,9 +144,10 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         parts.styleSubmenu =
             new PopupMenu.PopupSubMenuMenuItem(_('Icon Style'));
         menu.addMenuItem(parts.styleSubmenu);
-        parts.styleItems = iconStyleChoices().map(({value, label}) => ({
+        const styles = [['', _('Default')], ...FOLDER_ICON_STYLE_CHOICES];
+        parts.styleItems = styles.map(([value, label]) => ({
             value,
-            item: parts.styleSubmenu.menu.addAction(label, () => {
+            item: parts.styleSubmenu.menu.addAction(value ? _(label) : label, () => {
                 this._model.setFolderStyle(this._folderId, value);
             }),
         }));
@@ -194,6 +182,25 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         return parts;
     }
 
+    _fitMenuHeight() {
+        const monitor = Main.layoutManager.findIndexForActor(this.sourceActor);
+        const area = Main.layoutManager.getWorkAreaForMonitor(monitor);
+        const source = extentsRect(this.sourceActor);
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const theme = this.actor.get_theme_node();
+        const arrow = theme.get_length('-arrow-rise');
+        const gap = theme.get_length('-boxpointer-gap');
+        let height = area.height - 2 * arrow;
+        if (this._arrowSide === St.Side.TOP)
+            height = area.y + area.height - source.y2 - gap - arrow;
+        else if (this._arrowSide === St.Side.BOTTOM)
+            height = source.y1 - area.y - gap - arrow;
+        height -= this.actor.margin_top + this.actor.margin_bottom;
+        // Shell enables scrolling in an expanded submenu when the parent
+        // popup reaches its CSS height limit.
+        this.actor.set_style(`max-height: ${Math.max(1, Math.floor(height / scale))}px;`);
+    }
+
     open(animate) {
         const {renameItem, renameEntryItem, styleItems, fallbackItems, layoutItems} =
             this._folderParts;
@@ -203,9 +210,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         const style = knownFolderStyle(
             this._model.getFolder(this._folderId)?.style
         );
-        const hasIcon = Boolean(this._model.getFolder(this._folderId)?.icon);
         for (const {value, item} of styleItems) {
-            item.visible = value !== 'custom' || hasIcon;
             item.setOrnament(value === style
                 ? PopupMenu.Ornament.CHECK
                 : PopupMenu.Ornament.HIDDEN);
@@ -226,6 +231,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
                 ? PopupMenu.Ornament.CHECK
                 : PopupMenu.Ornament.HIDDEN);
         }
+        this._fitMenuHeight();
         super.open(animate);
         this._separators.normalize();
     }

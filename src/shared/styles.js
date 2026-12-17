@@ -82,6 +82,8 @@ const UNCARRIED_KEYS = new Set([
     'spotlight-displaced-input-source-keys',
     'themed-values-migrated',
     'style-options-migrated',
+    // Drop this retired option from older set snapshots as well.
+    'app-folder-icon-depth',
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 

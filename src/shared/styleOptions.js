@@ -39,7 +39,7 @@
 // bars (['taskbar'] or ['dock'] to show the option on one bar only).
 
 import {STYLE_GROUPS} from './styleGroupData.js';
-import {FOLDER_ICON_STYLE_CHOICES, PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
+import {PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
 import {PAGES as APP_POPUP_PAGES} from './styleOptionPages/appPopups.js';
 import {PAGES as OTHER_BUTTON_PAGES} from './styleOptionPages/otherButtons.js';
 import {PAGES as SHOW_DESKTOP_PAGES} from './styleOptionPages/showDesktop.js';
@@ -47,7 +47,7 @@ import {PAGES as START_MENU_PAGES} from './styleOptionPages/startMenu.js';
 import {PAGES as TASKBAR_PAGES} from './styleOptionPages/taskbar.js';
 import {PAGES as WINDOW_POPUP_PAGES} from './styleOptionPages/windowPopups.js';
 
-export {FOLDER_ICON_STYLE_CHOICES};
+export {FOLDER_ICON_STYLE_CHOICES} from './folderIconStyles.js';
 
 const PART_PAGES = Object.freeze({
     ...TASKBAR_PAGES,

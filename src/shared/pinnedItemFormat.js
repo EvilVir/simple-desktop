@@ -1,37 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {FOLDER_ICON_STYLE_CHOICES} from './folderIconStyles.js';
 import {FOLDER_FALLBACK} from './interactionActions.js';
 
 export const PINNED_FOLDER_PREFIX = 'simple-taskbar-folder:';
 
-export const APP_FOLDER_ICON_STYLES = Object.freeze([
-    'grid',
-    'stack',
-    'fan',
-    'fan-pair',
-    'duo',
-    'center',
-    'lead',
-    'first',
-    'custom',
-    'row',
-    'column',
-    'triangle',
-    'inverted-triangle',
-    'main-strip',
-    'main-column',
-    'corner-peek',
-    'diamond',
-    'five',
-    'carousel',
-    'smile',
-    'crown',
-    'pair-row',
-    'pair-column',
-    'split',
-    'mosaic',
-]);
+export const APP_FOLDER_ICON_STYLES = Object.freeze(FOLDER_ICON_STYLE_CHOICES.map(([value]) => value));
 
 // An unknown style, such as one written by another version, is ignored by
 // the readers rather than making the whole folder invalid.

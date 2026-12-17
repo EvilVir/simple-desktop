@@ -505,6 +505,20 @@ if (restyled.length)
         throw new Error('Option settings are carried by sets');
 }
 
+// Older style sets can have a Depth value either in a snapshot or in a style.
+{
+    const key = 'app-folder-icon-depth';
+    const id = 'appButtons-folderIcons-normal';
+    const converted = normalizeSet({
+        name: 'Old depth',
+        settings: {[key]: "'bevel'"},
+        styles: {[id]: {options: {[key]: 'tilt', 'app-folder-icon-style': 'row'}}},
+    });
+    if (key in converted.settings || key in converted.styles[id].options ||
+        converted.styles[id].options['app-folder-icon-style'] !== 'row')
+        throw new Error('Retired folder icon depth must be ignored');
+}
+
 // The stored value of an option moves into the set in use once, and the
 // stored setting goes back to its default.
 {

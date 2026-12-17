@@ -4,6 +4,7 @@
 // The option pages of the parts of the "Taskbar app, folder and Start menu
 // buttons" group (see styleOptions.js for the shape of a page).
 
+import {FOLDER_ICON_STYLE_CHOICES} from '../folderIconStyles.js';
 import {MAX_ICON_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
 import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
@@ -19,34 +20,6 @@ function validStartIcon(value) {
     return value === '' || value === 'theme:app-grid' ||
         (typeof value === 'string' && isBundledStartIcon(value));
 }
-
-export const FOLDER_ICON_STYLE_CHOICES = Object.freeze([
-    ['grid', N_('Grid')],
-    ['stack', N_('Stack')],
-    ['fan', N_('Fan')],
-    ['fan-pair', N_('Fan (Two Icons)')],
-    ['duo', N_('Duo')],
-    ['center', N_('Center Stack')],
-    ['lead', N_('First Icon with Counter')],
-    ['first', N_('First Icon')],
-    ['custom', N_('Custom Icon')],
-    ['row', N_('Row')],
-    ['column', N_('Column')],
-    ['triangle', N_('Triangle')],
-    ['inverted-triangle', N_('Inverted Triangle')],
-    ['main-strip', N_('Main and Strip')],
-    ['main-column', N_('Main and Column')],
-    ['corner-peek', N_('Corner Peek')],
-    ['diamond', N_('Diamond')],
-    ['five', N_('Five')],
-    ['carousel', N_('Carousel')],
-    ['smile', N_('Smile')],
-    ['crown', N_('Crown')],
-    ['pair-row', N_('Pair Row')],
-    ['pair-column', N_('Pair Column')],
-    ['split', N_('Split')],
-    ['mosaic', N_('Mosaic')],
-]);
 
 export const PAGES = {
     'appButtons-buttons': [
@@ -140,17 +113,17 @@ export const PAGES = {
             {title: N_('Arrangement'), options: [
                 {key: 'app-folder-icon-style', title: N_('Arrangement'), kind: 'choice',
                     choices: FOLDER_ICON_STYLE_CHOICES},
-                {key: 'app-folder-icon-depth', title: N_('Depth'), kind: 'choice', choices: [
-                    ['none', N_('None')],
-                    ['tilt', N_('Tilt')],
-                    ['depth-stack', N_('Depth stack')],
-                    ['floating-shadows', N_('Floating shadows')],
-                    ['bevel', N_('Bevel tile')],
-                ]},
+                {key: 'app-folder-icon-custom-icon', title: N_('Custom icon'), kind: 'folder-icon-image',
+                    visible: value => value('app-folder-icon-style') === 'custom',
+                    valid: value => typeof value === 'string' && (value === '' || value.startsWith('/'))},
                 {key: 'app-folder-icon-hover-motion', title: N_('Hover motion'), kind: 'choice', choices: [
                     ['none', N_('None')],
                     ['spread', N_('Spread')],
-                    ['spin', N_('Carousel spin')],
+                    ['spin', N_('Spin')],
+                    ['lift', N_('Lift')],
+                    ['shuffle', N_('Shuffle')],
+                    ['fan-out', N_('Fan out')],
+                    ['pulse', N_('Pulse')],
                 ]},
             ]},
         ]},
