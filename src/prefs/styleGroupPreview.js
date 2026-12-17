@@ -81,7 +81,7 @@ function themeLook(groupId, partId, state, light) {
     const plain = {fill: null, border: null, text};
     if (groupId === 'tooltips')
         return {...plain, fill: [0.12, 0.12, 0.13, 0.95], text: [0.96, 0.96, 0.96, 1]};
-    if (partId === 'popups') {
+    if (partId === 'popups' || partId === 'altTabPopups') {
         return {
             fill: {start: channels(surface.start), end: channels(surface.end), angle: 180, midpoint: 50},
             border: {color: channels(surface.border), width: 1},
@@ -93,6 +93,7 @@ function themeLook(groupId, partId, state, light) {
         return {...plain, fill: [...DEFAULT_PANEL_BACKGROUND[light ? 'light' : 'dark'].map(c => c / 255), 1]};
     case 'appPopups-titles':
     case 'windowPopups-titles':
+    case 'windowPopups-altTabTitles':
     case 'startMenu-headings':
         return {...plain, text: [...text.slice(0, 3), 0.7]};
     case 'startMenu-footer':
@@ -292,20 +293,36 @@ const SCENES = {
         ];
     },
 
+    // The hover previews: a preview popup above a taskbar icon. Alt-Tab:
+    // the grid of window cards.
     windowPopups(width, height, ctx) {
-        const {padding} = ctx.shape('windowPopups', 'popups', 'normal');
+        const altTab = ctx.variant === 'altTab';
+        const [popups, titles, cards] = altTab ? ['altTabPopups', 'altTabTitles', 'altTabCards']
+            : ['popups', 'titles', 'cards'];
+        const {padding} = ctx.shape('windowPopups', popups, 'normal');
         const states = ['normal', 'hover', 'pressed', 'attention'];
-        const popup = box(INSET, INSET, width - 2 * INSET, height - 2 * INSET);
+        const elements = [desktop(width, height)];
+        let popup = box(INSET, INSET, width - 2 * INSET, height - 2 * INSET);
+        if (!altTab) {
+            const icons = [0, 1, 2, 3].map(() => appButtonSize(ctx, 'normal'));
+            const {bar, rects} = barWith(width, height, icons, ctx, {gap: 6, bottom: 8});
+            const anchor = rects[1];
+            const popupWidth = Math.min(width - 2 * INSET, 4 * 96 + 3 * 8 + horizontal(padding));
+            const x = Math.min(Math.max(anchor.x + anchor.width / 2 - popupWidth / 2, INSET), width - INSET - popupWidth);
+            popup = box(x, INSET, popupWidth, bar.rect.y - 6 - INSET);
+            elements.push(bar, ...rects.map((rect, index) => element('appButton', null, null, rect,
+                {look: ['appButtons', 'buttons', index === 1 ? 'hover' : 'normal'], app: APPS[index]})));
+        }
+        elements.push(element('popup', popups, 'normal', popup));
         const content = insetRect(popup, padding);
         const cardWidth = Math.min((content.width - 3 * 8) / 4, 150);
         const start = content.x + (content.width - 4 * cardWidth - 3 * 8) / 2;
-        const titles = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
-        const elements = [desktop(width, height), element('popup', 'popups', 'normal', popup)];
+        const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
         states.forEach((state, index) => {
             const card = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
-            const inner = insetRect(card, ctx.shape('windowPopups', 'cards', state).padding);
-            elements.push(element('card', 'cards', state, card, {inner, app: APPS[index]}));
-            elements.push(element('title', 'titles', 'normal', box(inner.x, inner.y, inner.width, 18), {text: titles[index]}));
+            const inner = insetRect(card, ctx.shape('windowPopups', cards, state).padding);
+            elements.push(element('card', cards, state, card, {inner, app: APPS[index]}));
+            elements.push(element('title', titles, 'normal', box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
         });
         return elements;
     },
@@ -451,14 +468,17 @@ export class GroupPreview {
     // unstyled: {radius(placeId), padding(groupId, partId), margin()} give
     // the shape of a part without a style; selection() the part and state
     // being edited; bar() the bar it shows, 'taskbar' or 'dock';
+    // variant() the variant of the group it draws (group.variants);
     // onSelect(partId, state) picks them.
-    constructor({settings, setRef, group, unstyled, selection, bar = () => 'taskbar', onSelect}) {
+    constructor({settings, setRef, group, unstyled, selection, bar = () => 'taskbar', variant = () => null,
+        onSelect}) {
         this._settings = settings;
         this._setRef = setRef;
         this._group = group;
         this._unstyled = unstyled;
         this._selection = selection;
         this._bar = bar;
+        this._variant = variant;
         this._onSelect = onSelect;
         this._styles = null;
         this._hover = -1;
@@ -541,6 +561,7 @@ export class GroupPreview {
             shape: (...args) => this._shape(...args),
             option: (...args) => this._option(...args),
             bar: this._bar(),
+            variant: this._variant(),
             dockSpans: this._settings.get_boolean('dock-panel-mode'),
             selection: this._selection(),
         }) ?? [];

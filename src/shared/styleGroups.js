@@ -8,6 +8,7 @@ import {
     newStyle,
     normalizeStyle,
     parseLibrary,
+    SET_PARTS_REVISION,
     serializeLibrary,
     setAssignments,
     splitStyleRef,
@@ -15,9 +16,9 @@ import {
 } from './styles.js';
 import {stylePlace} from './stylePlaces.js';
 import {placeOptions} from './styleOptions.js';
-import {STYLE_GROUPS, STYLE_STATES, stateTitle} from './styleGroupData.js';
+import {STYLE_GROUPS, STYLE_STATES, stateTitle, variantParts} from './styleGroupData.js';
 
-export {STYLE_GROUPS, STYLE_STATES, stateTitle};
+export {STYLE_GROUPS, STYLE_STATES, stateTitle, variantParts};
 
 export function groupStyleId(groupId, partId, state) {
     return `${groupId}-${partId}-${state}`;
@@ -44,7 +45,7 @@ export function groupStyle(id) {
 const ICONLESS_PARTS = new Set([
     'taskbar-bar', 'otherButtons-showDesktop', 'tooltips-tooltips', 'appPopups-popups', 'appPopups-titles',
     'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'startMenu-footer',
-    'windowPopups-popups', 'windowPopups-titles',
+    'windowPopups-popups', 'windowPopups-titles', 'windowPopups-altTabPopups', 'windowPopups-altTabTitles',
 ]);
 
 // The fields of a style the places of a state draw with.
@@ -121,12 +122,15 @@ export function migrateStyleGroups(settings) {
     const stored = parseLibrary(text, {groups: false});
     const library = parseLibrary(text);
     const storedSets = [...Object.values(stored.sets), ...Object.values(stored.builtinSets)];
-    if (storedSets.some(set => !isGroupSet(set)))
+    if (storedSets.some(set => !isGroupSet(set) || set.partsRevision < SET_PARTS_REVISION))
         settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
 
-    const refs = Object.values(settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack())
-        .map(splitStyleRef).filter(Boolean);
-    if (refs.every(({styleId}) => groupStyle(styleId)))
+    // Each place must name a style that draws it: a place whose part was
+    // split off (styleGroupData.js:SPLIT_PARTS) still names the old part.
+    const assignments = Object.entries(settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack())
+        .map(([placeId, ref]) => [placeId, splitStyleRef(ref)]).filter(([, ref]) => ref);
+    const refs = assignments.map(([, ref]) => ref);
+    if (assignments.every(([placeId, {styleId}]) => groupStyle(styleId)?.places.includes(placeId)))
         return;
 
     const counts = new Map();

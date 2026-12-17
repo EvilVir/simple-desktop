@@ -20,8 +20,8 @@ import {
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {ALT_TAB_GRID_SPACING, gridSpacing, spacingStyle} from '../shared/popupSpacing.js';
-import {placeRadiusCss, radiusKeysOf, WINDOW_CARD_RADIUS_KEY, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
-import {readPadding, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
+import {ALT_TAB_CARD_RADIUS_KEY, ALT_TAB_TITLE_RADIUS_KEY, placeRadiusCss, radiusKeysOf} from '../shared/cornerRadius.js';
+import {ALT_TAB_TITLE_PADDING_KEY, readPadding} from '../shared/stylePadding.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
@@ -284,7 +284,7 @@ function listGeometry(windows, monitor, maxPreviewHeight, settings, light) {
     const columnSpacing = spacing.horizontal === null ? CARD_SPACING : spacing.horizontal * scale;
     const rowSpacing = spacing.vertical === null ? CARD_SPACING : spacing.vertical * scale;
     // The padding of the titles makes the header of each card taller.
-    const titlePadding = readPadding(settings, WINDOW_TITLE_PADDING_KEY);
+    const titlePadding = readPadding(settings, ALT_TAB_TITLE_PADDING_KEY);
     const headerHeight = CARD_HEADER_HEIGHT + (titlePadding ? titlePadding.top + titlePadding.bottom : 0);
     const availableWidth = Math.floor(
         monitor.width * POPUP_WIDTH_RATIO
@@ -477,8 +477,8 @@ class GridAltTabCard extends St.Button {
         syncStyleEffects(this, effects);
         syncContentShadows(this, {iconShadow: effects.iconShadow});
         syncTitleStyle(settings, this._title, 'altTabTitle', {
-            radiusKey: WINDOW_TITLE_RADIUS_KEY,
-            paddingKey: WINDOW_TITLE_PADDING_KEY,
+            radiusKey: ALT_TAB_TITLE_RADIUS_KEY,
+            paddingKey: ALT_TAB_TITLE_PADDING_KEY,
             fallbackText: surface ? surfaceTextCss(surface) : '',
             fallbackEffects: effects,
         });
@@ -586,11 +586,9 @@ const GridAltTabList = GObject.registerClass({
             for (const card of this.cards)
                 this._syncCardStyle(card);
         };
-        // The titles share the corners and padding of the preview titles.
-        connectElementStyles(settings, [...Object.values(ALT_TAB_ITEM_PLACES), 'altTabTitle', 'previewTitle'],
+        connectElementStyles(settings, [...Object.values(ALT_TAB_ITEM_PLACES), 'altTabTitle'],
             syncCardStyles, this);
-        // The cards share their corners with the window preview items.
-        for (const key of radiusKeysOf(WINDOW_CARD_RADIUS_KEY))
+        for (const key of radiusKeysOf(ALT_TAB_CARD_RADIUS_KEY))
             settings.connectObject(`changed::${key}`, syncCardStyles, this);
         const styleKeys = withThemedSiblings([
             ...Object.values(SURFACE_KEYS.gridAltTabHighlight),

@@ -118,6 +118,61 @@ if ('showDesktop-line-normal' in showDesktop.styles || showDesktopStyle?.border.
     styleFieldValue(showDesktopStyle, 'borderAlpha', '', {}) === '' ||
     showDesktop.elements.showDesktop !== 'otherButtons-showDesktop-normal')
     throw new Error(`The Show desktop line did not become a border: ${JSON.stringify(showDesktop)}`);
+// The Alt-Tab parts of Window popups were split from the hover preview
+// parts: a set stored before draws both kinds as it did, through styles of
+// their own, and the assignments follow.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {split: {
+    name: 'Split',
+    styles: {
+        'windowPopups-cards-hover': style('rgb(7,8,9)', 10),
+        'windowPopups-titles-normal': {radius: 5},
+        'windowPopups-popups-normal': {...style('rgb(3,3,3)', 0), options: {'grid-alt-tab-max-card-size': 200}},
+    },
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    previewHighlight: 'user:split/windowPopups-cards-hover',
+    gridAltTabHighlight: 'user:split/windowPopups-cards-hover',
+    previewTitle: 'user:split/windowPopups-titles-normal',
+    altTabTitle: 'user:split/windowPopups-titles-normal',
+    previewPopup: 'user:split/windowPopups-popups-normal',
+    gridAltTabPopup: 'user:split/windowPopups-popups-normal',
+}));
+const splitSettings = createRoutedSettings(main, legacy);
+const titleRadii = ['window-title-corner-radius', 'alt-tab-title-corner-radius'].map(key => splitSettings.get_int(key));
+splitSettings.destroy();
+const split = JSON.parse(main.get_string('style-library')).sets.split;
+const splitAssignments = main.get_value('style-assignments').deepUnpack();
+if (split.styles['windowPopups-altTabCards-hover']?.background.color !== 'rgb(7,8,9)' ||
+    split.styles['windowPopups-cards-hover']?.background.color !== 'rgb(7,8,9)' ||
+    splitAssignments.previewHighlight !== 'user:split/windowPopups-cards-hover' ||
+    splitAssignments.gridAltTabHighlight !== 'user:split/windowPopups-altTabCards-hover' ||
+    splitAssignments.altTabTitle !== 'user:split/windowPopups-altTabTitles-normal' ||
+    splitAssignments.gridAltTabPopup !== 'user:split/windowPopups-altTabPopups-normal' ||
+    split.styles['windowPopups-altTabPopups-normal'].options['grid-alt-tab-max-card-size'] !== 200 ||
+    'grid-alt-tab-max-card-size' in split.styles['windowPopups-popups-normal'].options ||
+    JSON.stringify(titleRadii) !== '[5,5]')
+    throw new Error(`Splitting the Alt-Tab parts gave ${JSON.stringify(split)} ${JSON.stringify(splitAssignments)} ${titleRadii}`);
+// A style cleared from an Alt-Tab part later stays cleared.
+delete split.styles['windowPopups-altTabCards-hover'];
+if (normalizeSet(split).styles['windowPopups-altTabCards-hover'])
+    throw new Error('A cleared Alt-Tab style came back from the hover previews');
+// Each kind then has corners of its own.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {split: {
+    name: 'Split', partsRevision: 1,
+    styles: {'windowPopups-cards-normal': {radius: 4}, 'windowPopups-altTabCards-normal': {radius: 9},
+        'windowPopups-altTabTitles-normal': {radius: 2}},
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}',
+    setAssignments('user:split', normalizeSet(JSON.parse(main.get_string('style-library')).sets.split))));
+const splitShapes = createRoutedSettings(main, legacy);
+const cardRadii = ['previewItemRest', 'previewHighlight', 'altTabItemRest', 'gridAltTabHighlight']
+    .map(id => placeRadius(splitShapes, id, 99));
+const titleKeys = ['window-title-corner-radius', 'alt-tab-title-corner-radius'].map(key => splitShapes.get_int(key));
+splitShapes.destroy();
+if (JSON.stringify(cardRadii) !== '[4,4,9,9]' || JSON.stringify(titleKeys) !== '[-1,2]')
+    throw new Error(`Alt-Tab and preview corners gave ${cardRadii} ${titleKeys}`);
+main.reset('style-library');
+main.reset('style-assignments');
 
 // A set that styles nothing is never the set in use, even on a desktop
 // with no styles, so editing a new set leaves the desktop alone.

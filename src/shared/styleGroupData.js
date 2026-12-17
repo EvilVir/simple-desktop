@@ -11,6 +11,19 @@
 
 const N_ = text => text;
 
+// The parts of a group shown for a variant (group.variants), or all of them.
+export function variantParts(group, variant) {
+    return group.parts.filter(part => !group.variants || part.variant === variant);
+}
+
+// Parts split from one part of the same group: a set stored before the
+// split keeps drawing both with the styles of the old part (styles.js).
+export const SPLIT_PARTS = Object.freeze([
+    ['windowPopups-popups', 'windowPopups-altTabPopups'],
+    ['windowPopups-titles', 'windowPopups-altTabTitles'],
+    ['windowPopups-cards', 'windowPopups-altTabCards'],
+]);
+
 export const STYLE_STATES = Object.freeze({
     normal: N_('Normal'),
     running: N_('Running'),
@@ -146,14 +159,27 @@ export const STYLE_GROUPS = Object.freeze([
         {id: 'headings', title: N_('Headings'), states: {normal: ['startMenuHeading']}},
         {id: 'footer', title: N_('Footer'), states: {normal: ['startMenuFooterBar']}},
     ]},
-    {id: 'windowPopups', title: N_('Window popups'), parts: [
-        {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup', 'gridAltTabPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {normal: ['previewTitle', 'altTabTitle']}},
-        {id: 'cards', title: N_('Window cards'), states: {
-            normal: ['previewItemRest', 'altTabItemRest'],
-            hover: ['previewHighlight', 'gridAltTabHighlight'],
-            pressed: ['previewItemPressed', 'altTabItemPressed'],
-            attention: ['previewItemAttention', 'altTabItemAttention'],
+    // The hover previews and the Alt-Tab switcher have parts of the same
+    // titles; the editor shows those of one variant at a time.
+    {id: 'windowPopups', title: N_('Window popups'), variants: [
+        ['hover', N_('Hover previews')],
+        ['altTab', N_('Alt-Tab')],
+    ], parts: [
+        {id: 'popups', variant: 'hover', title: N_('Popups'), states: {normal: ['previewPopup']}},
+        {id: 'titles', variant: 'hover', title: N_('Titles'), states: {normal: ['previewTitle']}},
+        {id: 'cards', variant: 'hover', title: N_('Window cards'), states: {
+            normal: ['previewItemRest'],
+            hover: ['previewHighlight'],
+            pressed: ['previewItemPressed'],
+            attention: ['previewItemAttention'],
+        }},
+        {id: 'altTabPopups', variant: 'altTab', title: N_('Popups'), states: {normal: ['gridAltTabPopup']}},
+        {id: 'altTabTitles', variant: 'altTab', title: N_('Titles'), states: {normal: ['altTabTitle']}},
+        {id: 'altTabCards', variant: 'altTab', title: N_('Window cards'), states: {
+            normal: ['altTabItemRest'],
+            hover: ['gridAltTabHighlight'],
+            pressed: ['altTabItemPressed'],
+            attention: ['altTabItemAttention'],
         }},
     ]},
     {id: 'volume', title: N_('Volume popover'), parts: []},

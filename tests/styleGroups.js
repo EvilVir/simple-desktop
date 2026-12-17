@@ -400,6 +400,48 @@ if (!find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGr
 navigation.pop();
 await wait(100);
 
+// Window popups edit the hover previews or the Alt-Tab switcher, picked
+// above the parts; the preview draws the picked kind, and an edit reaches
+// only that kind.
+activate('Window popups');
+await wait(100);
+const toggleNames = toggles => Array.from({length: toggles.get_n_toggles()}, (_, index) => toggles.get_toggle(index).name);
+const toggleGroupOf = name => find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+    widget.active_name === name);
+const variantToggles = toggleGroupOf('hover');
+const popupArea = find(navigation.visible_page, widget => widget._groupPreview);
+const previewParts = () => [...new Set(popupArea._groupPreview.elements(600, 170).map(entry => entry.part).filter(Boolean))]
+    .sort().join();
+if (toggleNames(variantToggles).join() !== 'hover,altTab' || toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,cards' ||
+    toggleGroupOf('popups').get_prev_sibling() !== variantToggles || previewParts() !== 'cards,popups,titles')
+    throw new Error(`The hover previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
+variantToggles.active_name = 'altTab';
+await wait(100);
+const altTabParts = toggleGroupOf('altTabPopups');
+if (!altTabParts || toggleNames(altTabParts).join() !== 'altTabPopups,altTabTitles,altTabCards' ||
+    toggleLabels(altTabParts).join() !== 'Popups,Titles,Window cards' || altTabParts.get_prev_sibling() !== variantToggles ||
+    previewParts() !== 'altTabCards,altTabPopups,altTabTitles')
+    throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
+const hoverPopupStyle = JSON.stringify(setStyles()['windowPopups-popups-normal']);
+const altTabPopupStyle = JSON.stringify(setStyles()['windowPopups-altTabPopups-normal']);
+const popupColour = find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
+popupColour.selected = popupColour.selected === 1 ? 2 : 1;
+await wait(400);
+if (JSON.stringify(setStyles()['windowPopups-popups-normal']) !== hoverPopupStyle ||
+    JSON.stringify(setStyles()['windowPopups-altTabPopups-normal']) === altTabPopupStyle ||
+    assigned().gridAltTabPopup !== 'builtin:midnight/windowPopups-altTabPopups-normal' ||
+    assigned().previewPopup !== 'builtin:midnight/windowPopups-popups-normal')
+    throw new Error(`The Alt-Tab popup edit reached ${JSON.stringify(assigned())}`);
+const altTabCard = popupArea._groupPreview.elements(popupArea.get_width(), popupArea.get_height())
+    .find(entry => entry.part === 'altTabCards' && entry.state === 'hover');
+popupArea._groupPreview.select(altTabCard.rect.x + altTabCard.rect.width / 2, altTabCard.rect.y + altTabCard.rect.height - 4,
+    popupArea.get_width(), popupArea.get_height());
+await wait(100);
+if (!toggleGroupOf('altTabCards') || !toggleGroupOf('hover') || toggleGroupOf('altTab') !== variantToggles)
+    throw new Error('A click on an Alt-Tab card did not pick the Alt-Tab card hover state');
+navigation.pop();
+await wait(100);
+
 // Each group page opens with a preview of the group. A click on an element
 // picks its part and state below, and every scene paints with the set and
 // with a loud style on every state.

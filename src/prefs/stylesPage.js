@@ -67,6 +67,7 @@ import {
     groupStyleId,
     isEmptyStyle,
     stateTitle,
+    variantParts,
 } from '../shared/styleGroups.js';
 import {readLibrary, setName} from './styleNames.js';
 import {GroupPreview} from './styleGroupPreview.js';
@@ -546,6 +547,8 @@ const UNSTYLED_RADIUS = {
     'folder-popup-title-corner-radius': 0,
     'window-title-corner-radius': 0,
     'window-card-corner-radius': 12,
+    'alt-tab-title-corner-radius': 0,
+    'alt-tab-card-corner-radius': 12,
     'tray-item-corner-radius': 6,
     'popup-corner-radius': 20,
     'app-folder-popup-corner-radius': 14,
@@ -927,7 +930,7 @@ function sectionList(title = null) {
 }
 
 // The page of one style group: a preview of the group, switchers of its
-// parts, of the states of the part and of the bar, then sections that
+// variant (group.variants), its parts, of the states of the part and of the bar, then sections that
 // unfold: the look of the state and the options of the part. An option
 // page that leads a state (page.lead) shows first while that state is
 // edited, and with gates its switch turns the look of the state on.
@@ -938,7 +941,8 @@ class GroupPage {
         this._connectSettings = connectSettings;
         this._setRef = setRef;
         this._group = group;
-        this._part = group.parts[0];
+        this._variant = group.variants?.[0][0] ?? null;
+        this._part = variantParts(group, this._variant)[0];
         this._state = partStates(this._part)[0];
         this._bar = settings.get_boolean('dock-mode') ? 'dock' : 'taskbar';
         // The styles being edited, by id, shared by the sections of a state.
@@ -955,17 +959,25 @@ class GroupPage {
         this._page.add(this._switchers);
         this._box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 12});
         this._switchers.add(this._box);
-        this._partSwitcher = null;
-        if (group.parts.length > 1) {
-            this._partSwitcher = toggleGroup(group.parts.map(part => [part.id, _(part.title)]), this._part.id,
-                id => {
-                    this._part = group.parts.find(part => part.id === id);
+        // A group with variants edits the parts of the one picked here,
+        // which the preview draws.
+        this._variantSwitcher = null;
+        if (group.variants) {
+            this._variantSwitcher = toggleGroup(group.variants.map(([id, title]) => [id, _(title)]), this._variant,
+                variant => {
+                    const index = variantParts(group, this._variant).indexOf(this._part);
+                    const parts = variantParts(group, variant);
+                    this._variant = variant;
+                    this._part = parts[index] ?? parts[0];
                     this._state = partStates(this._part)[0];
+                    this._showParts();
                     this._showStates();
                     this._showStyle();
                 });
-            this._box.append(this._partSwitcher);
+            this._box.append(this._variantSwitcher);
         }
+        this._partSwitcher = null;
+        this._showParts();
         this._stateSwitcher = null;
         this._barSwitcher = null;
         this._groups = [];
@@ -1002,6 +1014,7 @@ class GroupPage {
             },
             selection: () => ({part: this._part.id, state: this._state}),
             bar: () => this._bar,
+            variant: () => this._variant,
             onSelect,
         });
     }
@@ -1012,6 +1025,23 @@ class GroupPage {
             this._partSwitcher.active_name = partId;
         if (state !== this._state)
             this._stateSwitcher.active_name = state;
+    }
+
+    // The switcher of the parts of the variant, below that of the variant.
+    _showParts() {
+        if (this._partSwitcher)
+            this._box.remove(this._partSwitcher);
+        this._partSwitcher = null;
+        const parts = variantParts(this._group, this._variant);
+        if (parts.length < 2)
+            return;
+        this._partSwitcher = toggleGroup(parts.map(part => [part.id, _(part.title)]), this._part.id, id => {
+            this._part = parts.find(part => part.id === id);
+            this._state = partStates(this._part)[0];
+            this._showStates();
+            this._showStyle();
+        });
+        this._box.insert_child_after(this._partSwitcher, this._variantSwitcher);
     }
 
     _showStates() {
@@ -1034,7 +1064,7 @@ class GroupPage {
         });
         this._barSwitcher.visible = bars;
         this._box.append(this._barSwitcher);
-        this._switchers.visible = this._group.parts.length > 1 || states.length > 1 || bars;
+        this._switchers.visible = Boolean(this._variantSwitcher || this._partSwitcher) || states.length > 1 || bars;
     }
 
     // The shape a state draws until it has its own: that of the normal state,

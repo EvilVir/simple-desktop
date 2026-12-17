@@ -20,6 +20,8 @@ export const START_MENU_FOOTER_RADIUS_KEY = 'start-menu-footer-corner-radius';
 export const FOLDER_TITLE_RADIUS_KEY = 'folder-popup-title-corner-radius';
 export const WINDOW_TITLE_RADIUS_KEY = 'window-title-corner-radius';
 export const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
+export const ALT_TAB_TITLE_RADIUS_KEY = 'alt-tab-title-corner-radius';
+export const ALT_TAB_CARD_RADIUS_KEY = 'alt-tab-card-corner-radius';
 export const TRAY_ITEM_RADIUS_KEY = 'tray-item-corner-radius';
 // The taskbar and the dock share the radius of the Bar style; without one
 // each keeps its stored radius.
@@ -60,6 +62,8 @@ const NORMAL_RADIUS_KEYS = Object.freeze({
     folderPopupTitle: FOLDER_TITLE_RADIUS_KEY,
     previewTitle: WINDOW_TITLE_RADIUS_KEY,
     previewItemRest: WINDOW_CARD_RADIUS_KEY,
+    altTabTitle: ALT_TAB_TITLE_RADIUS_KEY,
+    altTabItemRest: ALT_TAB_CARD_RADIUS_KEY,
     trayItemRest: TRAY_ITEM_RADIUS_KEY,
     popups: POPUP_RADIUS_KEY,
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)

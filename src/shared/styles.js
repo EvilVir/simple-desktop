@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
+import {SPLIT_PARTS} from './styleGroupData.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
 import {isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
@@ -330,6 +331,22 @@ function moveShowDesktopStyle(styles) {
     };
 }
 
+// The parts of a set as they are now. A set read with an older revision
+// gives each part split off another (styleGroupData.js:SPLIT_PARTS) a copy
+// of the styles of that part, so it draws as before; the set then keeps the
+// revision, and a style later cleared from the new part stays cleared.
+export const SET_PARTS_REVISION = 1;
+
+function splitParts(styles) {
+    for (const [from, to] of SPLIT_PARTS) {
+        for (const id of Object.keys(styles).filter(styleId => styleId.startsWith(`${from}-`))) {
+            const target = `${to}${id.slice(from.length)}`;
+            if (!(target in styles))
+                styles[target] = normalizeStyle(JSON.parse(JSON.stringify(styles[id])));
+        }
+    }
+}
+
 // An option kept by a style that no longer holds it (its row moved to
 // another part or state) moves to the style that does.
 function relocateOptions(styles) {
@@ -355,8 +372,11 @@ export function normalizeSet(raw, {groups = true} = {}) {
 
         styles[id] = normalizeStyle(value);
     }
+    const revision = Number.isInteger(raw.partsRevision) ? raw.partsRevision : 0;
     if (groups) {
         moveShowDesktopStyle(styles);
+        if (revision < SET_PARTS_REVISION)
+            splitParts(styles);
         retireStyles(styles);
         relocateOptions(styles);
     }
@@ -373,6 +393,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
         order: [...new Set([...requestedOrder, ...order])],
         elements,
         settings: normalizeSettings(raw.settings, {keepOptions: !groups}),
+        partsRevision: groups ? SET_PARTS_REVISION : revision,
     };
     return groups ? toGroupSet(withSettingOptions(toGroupSet(set), raw.settings)) : set;
 }

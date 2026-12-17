@@ -833,6 +833,57 @@ done
 check 'return ext._settings.get_string("style-app-button-sample") === "";'
 toggle DisableExtension 2
 
+echo "Check that Alt-Tab cards and titles take corners apart from the hover previews"
+# The Alt-Tab grid needs a window.
+toggle EnableExtension 1
+gnome-text-editor >/dev/null 2>&1 &
+editor=$!
+for ((attempt=0; attempt<200; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '1')" ]] && break
+    sleep 0.1
+done
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {r: {name: "R", partsRevision: 1, styles: {
+        "windowPopups-cards-normal": {radius: 4},
+        "windowPopups-titles-normal": {radius: 3},
+        "windowPopups-altTabCards-normal": {radius: 22},
+        "windowPopups-altTabTitles-normal": {radius: 7},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        previewItemRest: "user:r/windowPopups-cards-normal",
+        previewTitle: "user:r/windowPopups-titles-normal",
+        altTabItemRest: "user:r/windowPopups-altTabCards-normal",
+        altTabTitle: "user:r/windowPopups-altTabTitles-normal",
+    }));
+    globalThis.altTabCorners = null;
+    const grid = ext._gridAltTabController;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
+        const monitor = Main.layoutManager.primaryMonitor;
+        const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 300,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        Main.uiGroup.add_child(popup);
+        popup.add_child(popup._switcherList);
+        const card = popup._switcherList.cards[0];
+        globalThis.altTabCorners = [card.get_theme_node().get_border_radius(0),
+            card._title.get_theme_node().get_border_radius(0),
+            settings.get_int("window-card-corner-radius"), settings.get_int("window-title-corner-radius")];
+        popup.destroy();
+    }).catch(error => {
+        globalThis.altTabCorners = String(error);
+    });
+    return true;'
+sleep 1
+check 'const corners = globalThis.altTabCorners;
+    delete globalThis.altTabCorners;
+    ext._settings.reset("style-library");
+    ext._settings.reset("style-assignments");
+    return JSON.stringify(corners) === "[22,7,4,3]" || corners;'
+kill "$editor"
+wait "$editor" || true
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \

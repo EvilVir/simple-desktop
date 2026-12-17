@@ -26,6 +26,8 @@ export const PAGES = {
                     settings => settings.get_boolean('window-preview-enhanced-style') ? 11 : 8),
             ]},
         ]},
+    ],
+    'windowPopups-altTabPopups': [
         {id: 'alt-tab', title: N_('Alt-Tab'), groups: [
             {title: N_('Alt-Tab'), options: [
                 {key: 'grid-alt-tab-max-card-size', title: N_('Alt-Tab preview size'), kind: 'popup-size',

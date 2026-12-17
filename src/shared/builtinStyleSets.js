@@ -116,6 +116,8 @@ const GROUP_LOOKS = {
     'appPopups-items-active': 'highlight',
     'windowPopups-popups-normal': 'popup',
     'windowPopups-cards-hover': 'highlight',
+    'windowPopups-altTabPopups-normal': 'popup',
+    'windowPopups-altTabCards-hover': 'highlight',
     'tooltips-tooltips-normal': 'popup',
     'appButtons-badges-normal': 'badge',
     'appButtons-indicators-running': 'iconColor',
