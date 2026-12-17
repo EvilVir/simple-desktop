@@ -542,6 +542,7 @@ const UNSTYLED_RADIUS = {
     'start-menu-button-corner-radius': 6,
     'start-menu-search-corner-radius': 7,
     'start-menu-heading-corner-radius': 0,
+    'start-menu-footer-corner-radius': 11,
     'folder-popup-title-corner-radius': 0,
     'window-title-corner-radius': 0,
     'window-card-corner-radius': 12,
@@ -574,6 +575,8 @@ function unstyledPadding(settings, groupId, partId) {
         const [along, across] = vertical ? [0, padding] : [padding, 0];
         return {top: across, right: along, bottom: across, left: along};
     }
+    if (groupId === 'startMenu' && partId === 'footer')
+        return {top: 11, right: 30, bottom: 11, left: 30};
     const padding = groupId === 'appPopups' && partId === 'trayItems' ? TRAY_ITEM_PADDING : DEFAULT_PADDING;
     return {top: padding, right: padding, bottom: padding, left: padding};
 }

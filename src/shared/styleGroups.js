@@ -43,7 +43,8 @@ export function groupStyle(id) {
 // there.
 const ICONLESS_PARTS = new Set([
     'taskbar-bar', 'otherButtons-showDesktop', 'tooltips-tooltips', 'appPopups-popups', 'appPopups-titles',
-    'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'windowPopups-popups', 'windowPopups-titles',
+    'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'startMenu-footer',
+    'windowPopups-popups', 'windowPopups-titles',
 ]);
 
 // The fields of a style the places of a state draw with.

@@ -445,20 +445,29 @@ for (const group of STYLE_GROUPS.filter(entry => entry.parts.length)) {
     cr.$dispose();
 
     const picks = preview.elements(width, height).filter(element => element.part);
-    const target = picks.at(-1);
-    const rect = target.hit ?? target.rect;
-    const [x, y] = [rect.x + rect.width / 2, rect.y + rect.height / 2];
-    const hit = preview.hitTest(x, y, width, height);
-    if (hit?.part !== target.part || hit?.state !== target.state)
-        throw new Error(`The ${group.title} preview hit ${JSON.stringify(hit)} for ${target.part} ${target.state}`);
-    preview.select(x, y, width, height);
-    await wait(100);
-    const active = all(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup)
-        .map(toggles => toggles.active_name);
-    if ((group.parts.length > 1 && !active.includes(target.part)) ||
-        (Object.keys(group.parts.find(part => part.id === target.part).states).length > 1 &&
-            !active.includes(target.state)))
-        throw new Error(`A click on the ${group.title} preview picked ${active}, not ${target.part} ${target.state}`);
+    const targets = [picks.at(-1)];
+    if (group.id === 'startMenu') {
+        const footer = picks.find(element => element.part === 'footer');
+        if (!footer)
+            throw new Error('The Start menu preview has no pickable footer');
+        if (footer !== targets[0])
+            targets.push(footer);
+    }
+    for (const target of targets) {
+        const rect = target.hit ?? target.rect;
+        const [x, y] = [rect.x + rect.width / 2, rect.y + rect.height / 2];
+        const hit = preview.hitTest(x, y, width, height);
+        if (hit?.part !== target.part || hit?.state !== target.state)
+            throw new Error(`The ${group.title} preview hit ${JSON.stringify(hit)} for ${target.part} ${target.state}`);
+        preview.select(x, y, width, height);
+        await wait(100);
+        const active = all(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup)
+            .map(toggles => toggles.active_name);
+        if ((group.parts.length > 1 && !active.includes(target.part)) ||
+            (Object.keys(group.parts.find(part => part.id === target.part).states).length > 1 &&
+                !active.includes(target.state)))
+            throw new Error(`A click on the ${group.title} preview picked ${active}, not ${target.part} ${target.state}`);
+    }
     navigation.pop();
     await wait(100);
 }

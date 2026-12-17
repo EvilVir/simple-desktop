@@ -32,6 +32,7 @@ import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 const START_MENU_BUTTONS = ['startMenuNav', 'startMenuFooter', 'startMenuCategory'];
 const SEARCH_PLACES = ['startMenuSearchRest', 'startMenuSearchHover', 'startMenuSearchFocused'];
 const HEADING_PLACE = 'startMenuHeading';
+const FOOTER_PLACE = 'startMenuFooterBar';
 // The dark stylesheet gives the search box its colors with priority.
 const SEARCH_PRIORITY = ' !important';
 
@@ -77,11 +78,13 @@ export class StartMenuItemStyles {
         const places = spotlight
             ? itemPlaces('spotlightResult', true)
             : [
+                FOOTER_PLACE,
                 ...START_MENU_BUTTONS.flatMap(prefix => itemPlaces(prefix, false)),
                 ...START_MENU_APPS.flatMap(prefix => itemPlaces(prefix, true)),
             ];
         connectElementStyles(settings, [...places, ...SEARCH_PLACES, HEADING_PLACE], () => this._queueStyleSync(), this);
         this._search = null;
+        this._footer = null;
         this._headings = new Set();
         // Spotlight results share the corners of the Start menu apps.
         if (spotlight) {
@@ -91,12 +94,12 @@ export class StartMenuItemStyles {
         this._tracker.connectObject('notify::focus-app', () => this._sync(), this);
     }
 
-    add(button, prefix, {app = null, surface = button} = {}) {
+    add(button, prefix, {app = null, surface = button, footerName = false} = {}) {
         if (this._spotlight && prefix !== 'spotlightResult')
             return;
 
         const appStates = this._spotlight || START_MENU_APPS.includes(prefix);
-        const item = {button, prefix, app, surface, appStates, labels: itemLabels(button)};
+        const item = {button, prefix, app, surface, appStates, footerName, labels: itemLabels(button)};
         this._items.set(button, item);
         button.connectObject(
             'notify::pressed', () => this._syncItem(item),
@@ -131,6 +134,17 @@ export class StartMenuItemStyles {
 
         this._search.base = style ?? '';
         this._syncSearch();
+    }
+
+    addFooter(actor) {
+        if (this._spotlight)
+            return;
+
+        this._footer = actor;
+        actor.connect('destroy', () => {
+            this._footer = null;
+        });
+        this._syncFooter();
     }
 
     addHeading(label) {
@@ -204,6 +218,7 @@ export class StartMenuItemStyles {
     _sync() {
         this._syncItems(this._items.values());
         this._syncSearch();
+        this._syncFooter();
         for (const label of this._headings)
             this._syncHeading(label);
     }
@@ -224,6 +239,25 @@ export class StartMenuItemStyles {
         setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, surface) +
             placeRadiusCss(this._settings, place) + placePaddingCss(this._settings, place) +
             textShadowCss(effects.textShadow));
+    }
+
+    _syncFooter() {
+        const actor = this._footer;
+        if (!actor)
+            return;
+
+        const surface = elementSurface(this._settings, FOOTER_PLACE);
+        if (!surface?.custom)
+            syncSurfaceGradient(actor, null);
+        const background = surface?.custom
+            ? paintSurfaceCss(actor, {...surface, border: null, text: null})
+            : '';
+        const border = surface?.border
+            ? `border: ${surface.borderWidth}px solid ${cssRgba(surface.border)}; `
+            : '';
+        syncStyleEffects(actor, elementEffects(this._settings, FOOTER_PLACE));
+        setItemStyle(actor, background + border + placeRadiusCss(this._settings, FOOTER_PLACE) +
+            placePaddingCss(this._settings, FOOTER_PLACE));
     }
 
     _syncHeading(label) {
@@ -290,7 +324,11 @@ export class StartMenuItemStyles {
         syncStyleEffects(item.surface, effects);
         syncContentShadows(item.button, {iconShadow: effects.iconShadow});
         const text = (surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow);
+        // The user button keeps its own text styles for each pointer state.
+        const footer = item.footerName ? elementSurface(this._settings, FOOTER_PLACE) : null;
+        const footerText = footer ? surfaceTextCss(footer) +
+            textShadowCss(elementEffects(this._settings, FOOTER_PLACE).textShadow) : '';
         for (const label of item.labels)
-            setItemStyle(label, text || null);
+            setItemStyle(label, footerText + text);
     }
 }

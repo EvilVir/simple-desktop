@@ -144,6 +144,7 @@ export const STYLE_GROUPS = Object.freeze([
             active: ['startMenuSearchFocused'],
         }},
         {id: 'headings', title: N_('Headings'), states: {normal: ['startMenuHeading']}},
+        {id: 'footer', title: N_('Footer'), states: {normal: ['startMenuFooterBar']}},
     ]},
     {id: 'windowPopups', title: N_('Window popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup', 'gridAltTabPopup']}},

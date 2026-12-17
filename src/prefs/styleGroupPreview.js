@@ -95,6 +95,8 @@ function themeLook(groupId, partId, state, light) {
     case 'windowPopups-titles':
     case 'startMenu-headings':
         return {...plain, text: [...text.slice(0, 3), 0.7]};
+    case 'startMenu-footer':
+        return {...plain, fill: light ? cairoColor('#e0e5ee') : [24 / 255, 24 / 255, 27 / 255, 0.98]};
     case 'startMenu-search':
         return {...plain, fill: tint(0.08), border: state === 'active'
             ? {color: accentColor(), width: 2} : {color: [...ink, 0.12], width: 1}};
@@ -258,10 +260,19 @@ const SCENES = {
         const appWidth = Math.min(40, (content.width - 5 * 4) / 6);
         const apps = appStates.map((state, index) => element('item', 'apps', state,
             box(content.x + index * (appWidth + 4), content.y + 44, appWidth, 38), {app: APPS[index]}));
-        const buttonWidth = Math.min(76, (content.width - 8) / 3);
-        const buttons = ['normal', 'hover', 'pressed'].map((state, index) => element('button', 'buttons', state,
-            box(content.x + index * (buttonWidth + 4), content.y + content.height - 22, buttonWidth, 22),
-            {content: index ? 'power' : 'label', text: _('All apps')}));
+        const footerPadding = ctx.shape('startMenu', 'footer', 'normal').padding;
+        const footerHeight = Math.min(22 + vertical(footerPadding), Math.max(22, content.height - 82));
+        const footer = box(content.x, content.y + content.height - footerHeight, content.width, footerHeight);
+        const footerContent = insetRect(footer, footerPadding);
+        const footerButtonWidth = Math.min(30, footerContent.width / 4);
+        const buttonStart = footerContent.x + footerContent.width - 2 * footerButtonWidth;
+        const buttons = [
+            element('button', 'buttons', 'normal', box(content.x + content.width - 62, content.y + 28, 62, 16),
+                {content: 'label', text: _('All apps')}),
+            ...['hover', 'pressed'].map((state, index) => element('button', 'buttons', state,
+                box(buttonStart + index * footerButtonWidth, footerContent.y, footerButtonWidth, footerContent.height),
+                {content: index ? 'power' : 'settings'})),
+        ];
         const spotlight = box(menu.x + menu.width + 16, INSET + 10, width - menu.x - menu.width - 16 - INSET, 100);
         const spotlightContent = insetRect(spotlight, padding);
         const results = ['normal', 'active'].map((state, index) => element('item', 'apps', state,
@@ -272,7 +283,9 @@ const SCENES = {
             element('popup', 'popups', 'normal', menu),
             element('search', 'search', 'normal', box(content.x, content.y, content.width, 24)),
             element('heading', 'headings', 'normal', box(content.x, content.y + 28, content.width, 14), {text: _('Pinned')}),
-            ...apps, ...buttons,
+            ...apps,
+            element('footer', 'footer', 'normal', footer, {text: _('User'), buttonStart}),
+            ...buttons,
             ...spotlight.width > 80 ? [element('popup', 'popups', 'normal', spotlight),
                 element('search', 'search', 'active', box(spotlightContent.x, spotlightContent.y, spotlightContent.width, 24)),
                 ...results] : [],
@@ -353,6 +366,21 @@ function paintGlyph(cr, kind, {x, y, width, height}, color) {
         cr.moveTo(cx, cy - 7);
         cr.lineTo(cx, cy - 1);
         cr.stroke();
+    } else if (kind === 'settings') {
+        cr.arc(cx, cy, 5, 0, 2 * Math.PI);
+        cr.stroke();
+        for (let i = 0; i < 8; i++) {
+            const angle = i * Math.PI / 4;
+            const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+            cr.moveTo(cx + 5 * dx, cy + 5 * dy);
+            cr.lineTo(cx + 7 * dx, cy + 7 * dy);
+        }
+        cr.stroke();
+    } else if (kind === 'user') {
+        cr.arc(cx, cy - 3, 3, 0, 2 * Math.PI);
+        cr.fill();
+        cr.arc(cx, cy + 6, 5, Math.PI, 2 * Math.PI);
+        cr.fill();
     } else if (kind === 'system') {
         cr.rectangle(cx - 16, cy - 3, 4, 6);
         cr.moveTo(cx - 12, cy - 3);
@@ -726,6 +754,13 @@ const PAINTERS = {
             paintLabel(cr, text ?? _('Applications'), inner, look);
         else
             paintGlyph(cr, content, inner, look.text);
+    },
+    footer(cr, {rect, text, buttonStart}, look) {
+        paintElement(cr, rect, look);
+        const inner = insetRect(rect, look.padding);
+        paintGlyph(cr, 'user', box(inner.x, inner.y, 14, inner.height), look.text);
+        paintLabel(cr, text, box(inner.x + 18, inner.y, Math.max(1, buttonStart - inner.x - 18), inner.height),
+            look, {align: 'start'});
     },
     popup(cr, {rect}, look) {
         paintElement(cr, rect, look);

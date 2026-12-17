@@ -90,7 +90,7 @@ export class StartMenuFooterController {
             child: userBox,
         });
         this._enableNavigation(userButton);
-        this._itemStyles.add(userButton, 'startMenuFooter');
+        this._itemStyles.add(userButton, 'startMenuFooter', {footerName: true});
         userButton.connect('clicked', () => {
             this._closeMenu();
             openSettingsPanel('system', ['users']);
@@ -120,6 +120,7 @@ export class StartMenuFooterController {
         this.actor.add_child(settingsButton);
         this.actor.add_child(powerButton);
         this._powerController.setButton(powerButton);
+        this._itemStyles.addFooter(this.actor);
     }
 
     _syncLocationButtons(notify = true) {

@@ -252,6 +252,47 @@ check 'const grid = ext._gridAltTabController;
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+echo "Check Start menu footer style"
+toggle EnableExtension 1
+check 'ext._settings.set_boolean("windows-start-menu-enabled", true);
+    return true;'
+sleep 0.5
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {footer: {name: "Footer", styles: {
+        "startMenu-footer-normal": {
+            background: {source: "custom", color: "rgb(24,80,100)"},
+            border: {source: "custom", color: "rgb(255,190,80)", width: 3},
+            radius: 16,
+            padding: {top: 14, right: 24, bottom: 14, left: 24},
+            text: {source: "custom", color: "rgb(255,230,110)"},
+            shadow: {color: "rgb(0,0,0)", transparency: 0, spread: 12, size: 2, offset: 4},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:footer/startMenu-footer-normal",
+    }));
+    return menu.isOpen;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const style = footer.actor.get_style() ?? "";
+    const text = footer._userNameLabel.get_style() ?? "";
+    return style.includes("24, 80, 100") && style.includes("255, 190, 80") &&
+        style.includes("border-radius: 16px") && style.includes("padding: 14px 24px 14px 24px") &&
+        text.includes("255, 230, 110") && Boolean(footer.actor.get_effect("simple-taskbar-style-effects"));'
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    ext._settings.reset("style-assignments");
+    ext._settings.reset("style-library");
+    menu.close();
+    return true;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    return !footer.actor.get_style() && !footer._userNameLabel.get_style() &&
+        !footer.actor.get_effect("simple-taskbar-style-effects");'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check that disabling takes back style shadows from shell actors"
 toggle EnableExtension 1
 check 'const fx = {color: "rgb(255,0,0)", transparency: 0, size: 6, offset: 2};

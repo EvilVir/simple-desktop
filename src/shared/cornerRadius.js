@@ -16,6 +16,7 @@ export const START_MENU_APP_RADIUS_KEY = 'start-menu-app-corner-radius';
 export const START_MENU_BUTTON_RADIUS_KEY = 'start-menu-button-corner-radius';
 export const START_MENU_SEARCH_RADIUS_KEY = 'start-menu-search-corner-radius';
 export const START_MENU_HEADING_RADIUS_KEY = 'start-menu-heading-corner-radius';
+export const START_MENU_FOOTER_RADIUS_KEY = 'start-menu-footer-corner-radius';
 export const FOLDER_TITLE_RADIUS_KEY = 'folder-popup-title-corner-radius';
 export const WINDOW_TITLE_RADIUS_KEY = 'window-title-corner-radius';
 export const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
@@ -55,6 +56,7 @@ const NORMAL_RADIUS_KEYS = Object.freeze({
     startMenuNavRest: START_MENU_BUTTON_RADIUS_KEY,
     startMenuSearchRest: START_MENU_SEARCH_RADIUS_KEY,
     startMenuHeading: START_MENU_HEADING_RADIUS_KEY,
+    startMenuFooterBar: START_MENU_FOOTER_RADIUS_KEY,
     folderPopupTitle: FOLDER_TITLE_RADIUS_KEY,
     previewTitle: WINDOW_TITLE_RADIUS_KEY,
     previewItemRest: WINDOW_CARD_RADIUS_KEY,
