@@ -9,7 +9,7 @@ export const POPUP_SPACING_KEYS = Object.freeze({
         vertical: 'app-folder-popup-spacing-vertical'}),
     tray: Object.freeze({padding: 'tray-overflow-menu-padding', spacing: 'tray-overflow-menu-spacing',
         vertical: 'tray-overflow-menu-spacing-vertical'}),
-    folderMenu: Object.freeze({padding: 'folder-menu-padding', spacing: 'folder-menu-spacing'}),
+    folderMenu: Object.freeze({padding: 'folder-menu-padding'}),
 });
 
 export const START_MENU_GRID_SPACING = Object.freeze({

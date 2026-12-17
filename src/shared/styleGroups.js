@@ -15,9 +15,9 @@ import {
 } from './styles.js';
 import {stylePlace} from './stylePlaces.js';
 import {placeOptions} from './styleOptions.js';
-import {STYLE_GROUPS, STYLE_STATES} from './styleGroupData.js';
+import {STYLE_GROUPS, STYLE_STATES, stateTitle} from './styleGroupData.js';
 
-export {STYLE_GROUPS, STYLE_STATES};
+export {STYLE_GROUPS, STYLE_STATES, stateTitle};
 
 export function groupStyleId(groupId, partId, state) {
     return `${groupId}-${partId}-${state}`;

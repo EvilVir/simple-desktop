@@ -21,6 +21,15 @@ export const STYLE_STATES = Object.freeze({
     touched: N_('Window touching'),
 });
 
+// The title of a state of a part: its own (part.stateTitles), else the
+// common one.
+export function stateTitle(part, state) {
+    return part.stateTitles?.[state] ?? STYLE_STATES[state];
+}
+
+// The active state of an application is its focus.
+const FOCUSED_APP = Object.freeze({active: N_('Focused app')});
+
 const appStates = (...prefixes) => ({
     normal: prefixes.map(prefix => `${prefix}RestIdle`),
     running: prefixes.map(prefix => `${prefix}RestRunning`),
@@ -64,7 +73,7 @@ export const STYLE_GROUPS = Object.freeze([
         }},
     ]},
     {id: 'appButtons', title: N_('Taskbar app, folder and Start menu buttons'), parts: [
-        {id: 'buttons', title: N_('Buttons'), states: joinStates(
+        {id: 'buttons', title: N_('Buttons'), stateTitles: FOCUSED_APP, states: joinStates(
             appStates('icon', 'topPanelIcon'),
             {
                 normal: ['startButtonRest', 'appLabels', 'defaultPanelAppLabels'],
@@ -77,7 +86,7 @@ export const STYLE_GROUPS = Object.freeze([
             })},
         {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
         {id: 'attention', title: N_('Attention'), states: {normal: ['attention']}},
-        {id: 'indicators', title: N_('Indicators'), states: {
+        {id: 'indicators', title: N_('Indicators'), stateTitles: FOCUSED_APP, states: {
             running: ['indicatorRunning'],
             active: ['indicatorFocused'],
         }},
@@ -96,7 +105,7 @@ export const STYLE_GROUPS = Object.freeze([
     {id: 'appPopups', title: N_('Folder, overflow and tray popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup', 'trayPopup']}},
         {id: 'titles', title: N_('Titles'), states: {normal: ['folderPopupTitle']}},
-        {id: 'items', title: N_('Items'), states: joinStates(
+        {id: 'items', title: N_('Items'), stateTitles: FOCUSED_APP, states: joinStates(
             appStates('folderItem'),
             {
                 normal: ['folderPopupIcon'],

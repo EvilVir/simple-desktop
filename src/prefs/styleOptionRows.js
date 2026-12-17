@@ -11,7 +11,7 @@ import Gdk from 'gi://Gdk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
-import {colorButton, comboRow, selectChoice, sliderRow} from './styleEditorRows.js';
+import {colorButton, comboRow, defaultSliderRow, selectChoice, sliderRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
 import {OPTION_ROW_KINDS as POPUP_KINDS} from './styleOptionKinds/popups.js';
 
@@ -110,50 +110,36 @@ export function optionRow(style, option, context) {
         adjustment = row.get_adjustment();
         break;
     }
-    case 'color':
-    case 'auto-int': {
-        const automatic = kind === 'color' ? '' : option.auto;
+    case 'color': {
+        const automatic = '';
         row = new Adw.ExpanderRow({title, show_enable_switch: true});
-        let custom;
-        if (kind === 'color') {
-            const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
-            custom = () => button.rgba.to_string();
-            const colorRow = new Adw.ActionRow({title: _('Color')});
-            colorRow.add_suffix(button);
-            colorRow.activatable_widget = button;
-            row.add_row(colorRow);
-            parts = [[colorRow, [key]]];
-            show = value => {
-                if (value) {
-                    const color = new Gdk.RGBA();
-                    color.parse(value);
-                    button.rgba = color;
-                }
-                row.enable_expansion = value !== automatic;
-            };
-        } else {
-            // A custom value starts from initialKey, as the row it replaces did.
-            const initial = () => option.initialKey ? shownOf(option.initialKey) : option.lower;
-            const slider = sliderRow(title, shown() === automatic ? initial() : shown(), write,
-                connectSettings, {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
-            custom = () => {
-                if (shown() === automatic) {
-                    syncing = true;
-                    slider.set_value(initial());
-                    syncing = false;
-                }
-                return Math.round(slider.get_value());
-            };
-            row.add_row(slider);
-            parts = [[slider, [key]]];
-            show = value => {
-                if (value !== automatic)
-                    slider.set_value(value);
-                row.enable_expansion = value !== automatic;
-            };
-        }
+        const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
+        const colorRow = new Adw.ActionRow({title: _('Color')});
+        colorRow.add_suffix(button);
+        colorRow.activatable_widget = button;
+        row.add_row(colorRow);
+        parts = [[colorRow, [key]]];
+        show = value => {
+            if (value) {
+                const color = new Gdk.RGBA();
+                color.parse(value);
+                button.rgba = color;
+            }
+            row.enable_expansion = value !== automatic;
+        };
         row.enable_expansion = shown() !== automatic;
-        row.connect('notify::enable-expansion', () => write(row.enable_expansion ? custom() : automatic));
+        row.connect('notify::enable-expansion',
+            () => write(row.enable_expansion ? button.rgba.to_string() : automatic));
+        break;
+    }
+    case 'auto-int': {
+        // The leftmost position is the automatic value.
+        const slider = defaultSliderRow(title, shown(), write, connectSettings, {
+            lower: option.lower, upper: option.upper, unit: option.unit, step: option.step,
+            fallback: option.auto, label: option.autoLabel ?? N_('Default'),
+        });
+        row = slider.row;
+        show = slider.show;
         break;
     }
     default: {

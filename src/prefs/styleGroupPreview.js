@@ -11,7 +11,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {drawRunningIndicatorMarks} from '../shared/runningIndicatorSettings.js';
 import {OPTION_KEYS} from '../shared/styleOptions.js';
-import {GROUP_STYLES, STYLE_STATES, groupStyleId} from '../shared/styleGroups.js';
+import {GROUP_STYLES, groupStyleId, stateTitle} from '../shared/styleGroups.js';
 import {STYLE_LIBRARY_KEY, librarySet, normalizeStyle} from '../shared/styles.js';
 import {THEME_SURFACE} from '../shared/surfaceStyle.js';
 import {DEFAULT_PANEL_BACKGROUND} from '../shared/styleUtils.js';
@@ -507,7 +507,7 @@ export class GroupPreview {
             if (!hit)
                 return false;
             const part = this._group.parts.find(entry => entry.id === hit.part);
-            tooltip.set_text(`${_(part.title)} · ${_(STYLE_STATES[hit.state])}`);
+            tooltip.set_text(`${_(part.title)} · ${_(stateTitle(part, hit.state))}`);
             return true;
         });
     }

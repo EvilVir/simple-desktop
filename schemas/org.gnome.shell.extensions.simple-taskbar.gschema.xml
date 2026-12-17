@@ -794,12 +794,6 @@
       <summary>Space between the edge of the folder menu and its items</summary>
       <description>-1 keeps the space of the theme</description>
     </key>
-    <key name="folder-menu-spacing" type="i">
-      <range min="-1" max="24"/>
-      <default>-1</default>
-      <summary>Space between the items of the folder menu</summary>
-      <description>-1 keeps the space of the theme</description>
-    </key>
     <key name="focused-app-visible" type="b">
       <default>false</default>
       <summary>Show the focused application in the panel</summary>

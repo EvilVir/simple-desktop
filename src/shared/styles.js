@@ -308,6 +308,22 @@ function retireStyles(styles) {
     }
 }
 
+// An option kept by a style that no longer holds it (its row moved to
+// another part or state) moves to the style that does.
+function relocateOptions(styles) {
+    for (const [id, style] of Object.entries(styles)) {
+        for (const [key, value] of Object.entries(style.options)) {
+            const owner = optionStyleId(key);
+            if (!owner || owner === id)
+                continue;
+            styles[owner] ??= newStyle('');
+            if (!(key in styles[owner].options))
+                styles[owner].options[key] = value;
+            delete style.options[key];
+        }
+    }
+}
+
 export function normalizeSet(raw, {groups = true} = {}) {
     raw = object(raw);
     const styles = {};
@@ -317,8 +333,10 @@ export function normalizeSet(raw, {groups = true} = {}) {
 
         styles[id] = normalizeStyle(value);
     }
-    if (groups)
+    if (groups) {
         retireStyles(styles);
+        relocateOptions(styles);
+    }
     const order = Object.keys(styles);
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];
     const elements = {};

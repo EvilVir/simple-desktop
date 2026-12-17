@@ -68,14 +68,14 @@ createRoutedSettings(main, legacy).destroy();
 if (main.get_string('style-library') !== before)
     throw new Error('A migrated library must stay as it is');
 
-// The Menu popups group is gone: its style leaves the sets, its folder menu
-// spacing moves to the folder popups, and the elements that used the style
+// The Menu popups group is gone: its style leaves the sets, an option it
+// kept moves to the style that holds it now, and the elements that used the style
 // take the styles of the set again.
 main.set_string('style-library', JSON.stringify({version: 2, sets: {mine: {
     name: 'Mine',
     styles: {
         'taskbar-bar-normal': style('rgb(1,2,3)', 20),
-        'menus-popups-normal': {...style('rgb(4,5,6)', 0), options: {'folder-menu-spacing': 7}},
+        'menus-popups-normal': {...style('rgb(4,5,6)', 0), options: {'tray-overflow-menu-spacing': 7}},
     },
 }}}));
 main.set_value('style-assignments', new GLib.Variant('a{ss}', {
@@ -86,9 +86,24 @@ createRoutedSettings(main, legacy).destroy();
 const retired = JSON.parse(main.get_string('style-library')).sets.mine;
 const retiredAssignments = main.get_value('style-assignments').deepUnpack();
 if ('menus-popups-normal' in retired.styles ||
-    retired.styles['appPopups-popups-normal']?.options['folder-menu-spacing'] !== 7 ||
+    retired.styles['appPopups-popups-normal']?.options['tray-overflow-menu-spacing'] !== 7 ||
     'popups' in retiredAssignments || retiredAssignments.taskbar !== 'user:mine/taskbar-bar-normal')
     throw new Error(`Retiring Menu popups gave ${JSON.stringify(retired)} ${JSON.stringify(retiredAssignments)}`);
+
+// An option whose row moved to another part or state moves to the style
+// that holds it now, unless that style has a value of its own.
+const relocated = normalizeSet({name: 'Moved', styles: {
+    'otherButtons-buttons-normal': {...newStyle(''), options: {'tray-overflow-menu-icon-size': 24}},
+    'appButtons-buttons-normal': {...newStyle(''), options: {'classic-highlight-appicon-hover': false,
+        'classic-focus-highlight': false, 'icon-size': 40}},
+    'appButtons-buttons-active': {...newStyle(''), options: {'classic-focus-highlight': true}},
+}});
+if (relocated.styles['appPopups-popups-normal']?.options['tray-overflow-menu-icon-size'] !== 24 ||
+    'tray-overflow-menu-icon-size' in (relocated.styles['otherButtons-buttons-normal']?.options ?? {}) ||
+    relocated.styles['appButtons-buttons-hover']?.options['classic-highlight-appicon-hover'] !== false ||
+    relocated.styles['appButtons-buttons-active'].options['classic-focus-highlight'] !== true ||
+    JSON.stringify(relocated.styles['appButtons-buttons-normal'].options) !== JSON.stringify({'icon-size': 40}))
+    throw new Error(`Moved options stayed or were lost: ${JSON.stringify(relocated.styles)}`);
 
 // A set that styles nothing is never the set in use, even on a desktop
 // with no styles, so editing a new set leaves the desktop alone.

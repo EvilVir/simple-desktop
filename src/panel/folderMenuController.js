@@ -69,8 +69,7 @@ export class FolderMenuController {
             getMonitorIndex: () => Main.layoutManager.findIndexForActor(this.actor),
             layoutKeys: Object.values(POPUP_SPACING_KEYS.folderMenu),
             layoutStyle: () =>
-                popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderMenu.padding, 'padding') +
-                popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderMenu.spacing, 'spacing'),
+                popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderMenu.padding, 'padding'),
         });
         this._styler.enable();
 

@@ -46,12 +46,10 @@ export const PAGES = {
             {title: N_('Tray menu'), options: [
                 spacingOption(POPUP_SPACING_KEYS.tray, N_('Spacing'),
                     N_('Space between the icons of the tray icon arrow menu'), 48, [16, 16]),
-            ]},
-        ]},
-        {id: 'folder-menu', title: N_('Folder menu'), groups: [
-            {title: N_('Folder menu'), options: [
-                spacingOption(POPUP_SPACING_KEYS.folderMenu, N_('Spacing'),
-                    N_('Space between the items of the folder menu'), 24, 0),
+                {key: 'tray-overflow-menu-icon-size', title: N_('Icon Size'), kind: 'popup-size',
+                    subtitle: N_('Size of the icons in the tray icon arrow menu'), lower: 0, upper: 64,
+                    defaultLabel: N_('Default'),
+                    valid: value => Number.isInteger(value) && value >= 0 && value <= 64},
             ]},
         ]},
     ],

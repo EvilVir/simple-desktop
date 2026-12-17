@@ -8,20 +8,21 @@ const N_ = text => text;
 
 export const PAGES = {
     'otherButtons-buttons': [
-        {id: 'spacing', title: N_('Spacing'), groups: [
+        // The spacing is part of the look of the buttons.
+        {id: 'spacing', title: N_('Spacing'), look: 'last', groups: [
             {title: N_('Spacing'), options: [
                 {key: 'tray-icon-spacing', title: N_('Between tray icons'), kind: 'popup-spacing',
-                    subtitle: N_('Space between neighbouring tray icons on the panel. Off keeps the space of the theme.'),
+                    subtitle: N_('Space between neighbouring tray icons on the panel. Default keeps the space of the theme.'),
                     upper: 48, initial: 0, valid: value => Number.isInteger(value) && value >= -1 && value <= 48},
-                {key: 'quick-settings-icon-spacing', title: N_('Quick Settings Icon Spacing'), kind: 'popup-auto-size',
-                    subtitle: N_('Space between the Quick Settings status icons'),
+                {key: 'quick-settings-icon-spacing', title: N_('Between Quick Settings icons'), kind: 'popup-auto-size',
+                    subtitle: N_('Space between the Quick Settings status icons. Default keeps the space of the theme.'),
                     upper: 20, initial: 4,
                     valid: value => Number.isInteger(value) && value >= -1 && value <= 20},
             ]},
         ]},
         {id: 'clock', title: N_('Clock'), groups: [
             {title: N_('Clock'), options: [
-                {key: 'clock-custom-alignment', title: N_('Text Alignment'), kind: 'clock-alignment',
+                {key: 'clock-custom-alignment', title: N_('Clock text alignment'), kind: 'clock-alignment',
                     subtitle: N_('How the lines of the custom clock line up'),
                     valid: value => ['left', 'center', 'right'].includes(value),
                     choices: [['left', N_('Left')], ['center', N_('Center')], ['right', N_('Right')]]},
@@ -29,17 +30,10 @@ export const PAGES = {
         ]},
         {id: 'focused-app', title: N_('Focused app'), groups: [
             {title: N_('Focused app'), options: [
-                {key: 'focused-app-max-width', title: N_('Maximum Width'), kind: 'popup-size',
+                {key: 'focused-app-max-width', title: N_('Focused app maximum width'), kind: 'popup-size',
                     subtitle: N_('Longer labels are shortened with an ellipsis'),
                     lower: 80, upper: 800, step: 10, curve: 2,
                     valid: value => Number.isInteger(value) && value >= 80 && value <= 800},
-            ]},
-        ]},
-        {id: 'tray-arrow', title: N_('Tray arrow'), groups: [
-            {title: N_('Tray arrow'), options: [
-                {key: 'tray-overflow-menu-icon-size', title: N_('Icon Size'), kind: 'popup-size',
-                    subtitle: N_('Size of the icons in the menu'), lower: 0, upper: 64, defaultLabel: N_('Default'),
-                    valid: value => Number.isInteger(value) && value >= 0 && value <= 64},
             ]},
         ]},
     ],

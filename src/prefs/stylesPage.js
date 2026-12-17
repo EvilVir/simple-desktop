@@ -53,8 +53,9 @@ import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js'
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_MARGIN} from '../shared/styleMargin.js';
-import {barOption, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
+import {barOption, barShows, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
+import {dockFloatingEnabled, floatingTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, MAX_SHADOW_SPREAD, normalizeEffect} from '../shared/styleEffects.js';
 import {
@@ -64,6 +65,7 @@ import {
     groupStyleFields,
     groupStyleId,
     isEmptyStyle,
+    stateTitle,
 } from '../shared/styleGroups.js';
 import {readLibrary, setName} from './styleNames.js';
 import {GroupPreview} from './styleGroupPreview.js';
@@ -362,7 +364,7 @@ const draws = (fields, ...names) => names.some(name => fields.has(name));
 // are shown. onEdit runs after each change. Returns a flush of the pending
 // save.
 function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
-    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption}) {
+    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption, marginShown = true}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -387,8 +389,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
     const addGroup = (title, options) => sink.group(title, options);
 
     const colorOptions = {sources, revert, queueSave};
-    if (want('background') && draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity',
-        'blurEnabled')) {
+    if (want('background') && draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity')) {
         const transparency = draws(fields, 'transparency', 'opacity', 'bgAlpha')
             ? revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
                 style.background.transparency = value;
@@ -417,10 +418,6 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             background.add(transparency);
         if (draws(fields, 'hasGradient'))
             background.add(gradientRow(style, {connectSettings, queueSave, revert, edit, sources}));
-        if (draws(fields, 'blurEnabled')) {
-            addGroup(null).add(blurRow(style, {connectSettings, queueSave, revert,
-                mode: draws(fields, 'blurMode')}));
-        }
     }
 
     if (want('border') && draws(fields, 'border', 'hasBorder', 'borderWidth')) {
@@ -456,6 +453,11 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             shadows.add(effectRow(style, 'iconShadow', _('Icon shadow'), '', {...options, offset: true}));
     }
 
+    if (want('blur') && draws(fields, 'blurEnabled')) {
+        addGroup(null).add(blurRow(style, {connectSettings, queueSave, revert,
+            mode: draws(fields, 'blurMode')}));
+    }
+
     if (want('shape') && draws(fields, 'radius', 'padding', 'margin')) {
         const shape = addGroup(_('Shape'));
         const options = {connectSettings, queueSave, revert, inherited};
@@ -463,7 +465,8 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             shape.add(radiusRow(style, options));
         if (draws(fields, 'padding'))
             shape.add(sidesRow(style, 'padding', options));
-        if (draws(fields, 'margin'))
+        // Margins are the space a floating bar keeps around it.
+        if (draws(fields, 'margin') && marginShown)
             shape.add(sidesRow(style, 'margin', options));
     }
 
@@ -656,7 +659,7 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
     };
     slider(_('Transparency'), 'transparency');
     if (field === 'shadow' || field === 'glow')
-        slider(_('Size'), 'size', {lower: 0, upper: MAX_SHADOW_SIZE, unit: 'px'});
+        slider(pgettext('shadow', 'Weight'), 'size', {lower: 0, upper: MAX_SHADOW_SIZE, unit: 'px'});
     slider(pgettext('shadow', 'Spread'), 'spread', {lower: 0, upper: MAX_SHADOW_SPREAD, unit: 'px'});
     if (offset) {
         slider(_('Offset'), 'offset', {lower: 0, upper: MAX_SHADOW_OFFSET, unit: 'px'});
@@ -885,13 +888,31 @@ function partStates(part) {
 // with the sections of addStyleSections it shows.
 const LOOK_PAGES = [
     {id: 'colours', title: N_('Colours'), sections: ['background', 'border'],
-        fields: ['bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity', 'blurEnabled', 'border',
-            'hasBorder', 'borderWidth']},
+        fields: ['bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity', 'border', 'hasBorder',
+            'borderWidth']},
     {id: 'shape', title: N_('Shape'), sections: ['shape'], fields: ['radius', 'padding', 'margin']},
     {id: 'text', title: N_('Text'), sections: ['text'],
         fields: ['text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow']},
-    {id: 'effects', title: N_('Effects'), sections: ['shadows'], fields: ['shadow', 'glow', 'iconShadow']},
+    {id: 'effects', title: N_('Effects'), sections: ['shadows', 'blur'],
+        fields: ['shadow', 'glow', 'iconShadow', 'blurEnabled']},
 ];
+
+// The settings that make the taskbar or the dock float
+// (panelModeSettings.js:floatingTaskbarEnabled, dockFloatingEnabled).
+const FLOATING_KEYS = ['taskbar-dynamic', 'taskbar-dynamic-floating', 'taskbar-floating', 'dock-panel-mode',
+    'dock-panel-mode-floating', 'dock-floating', 'windows-xp-theme-enabled', 'windows-10-theme-enabled',
+    'macos-dock-theme-enabled', 'default-gnome-panel'];
+
+// The title of the options of a group, where it is not Options.
+const OPTIONS_TITLES = {
+    otherButtons: N_('Items'),
+    appPopups: N_('Items'),
+    windowPopups: N_('Items'),
+};
+
+// Parts whose options show first, without a heading: what they draw is
+// switched on there.
+const OPTIONS_FIRST_PARTS = new Set(['appButtons-attention', 'appButtons-badges', 'appButtons-progress']);
 
 // A preferences group that shows while any of its rows does, with the
 // rows added through rowGroups.
@@ -946,7 +967,18 @@ class GroupPage {
         this._showStates();
         this._showStyle();
         this.navigation.connect('hidden', () => this._flush());
+        // The margins show while the bar floats.
+        const floats = () => this._barFloats();
+        let floating = floats();
+        const floatIds = FLOATING_KEYS.map(key => settings.connect(`changed::${key}`, () => {
+            if (floats() === floating)
+                return;
+            floating = floats();
+            if (this._group.id === 'taskbar')
+                this._showStyle();
+        }));
         whenGone(window, this.navigation, () => {
+            floatIds.forEach(handler => settings.disconnect(handler));
             this._flush();
             this._preview.destroy();
         });
@@ -981,7 +1013,7 @@ class GroupPage {
         for (const switcher of [this._stateSwitcher, this._barSwitcher].filter(Boolean))
             this._box.remove(switcher);
         const states = partStates(this._part);
-        this._stateSwitcher = toggleGroup(states.map(state => [state, _(STYLE_STATES[state])]), this._state,
+        this._stateSwitcher = toggleGroup(states.map(state => [state, _(stateTitle(this._part, state))]), this._state,
             state => {
                 this._state = state;
                 this._showStyle();
@@ -1080,10 +1112,16 @@ class GroupPage {
             style: this._style(id),
             original: originalStyle(this._setRef, id) ?? newStyle(''),
             fields: groupStyleFields(id),
+            marginShown: this._barFloats(),
             onChanged: () => this._save(id),
             onEdit: () => this._onEdit(),
             ...extra,
         }));
+    }
+
+    // Whether the bar the editor shows floats, so it keeps margins.
+    _barFloats() {
+        return this._bar === 'dock' ? dockFloatingEnabled(this._settings) : floatingTaskbarEnabled(this._settings);
     }
 
     // Writes the pending saves.
@@ -1139,25 +1177,66 @@ class GroupPage {
         const id = groupStyleId(this._group.id, this._part.id, this._state);
         const fields = groupStyleFields(id);
         const looks = LOOK_PAGES.filter(look => look.fields.some(field => fields.has(field)));
+        // A page of another state than the first one shows only while that
+        // state is edited.
+        const pages = optionPages.filter(page => !page.lead &&
+            (page.state === states[0] || page.state === this._state));
+        // A page with look shows in the Look list: first, last or in the
+        // section of that look; one whose look section is not shown stays
+        // among the options.
+        const lookShown = page => ['first', 'last'].includes(page.look) ||
+            looks.some(look => look.id === page.look);
+        const lookPages = where => pages.filter(page => page.look === where && lookShown(page));
+        const editPage = page => sink => this._editStyle(sink, page.state, {optionPage: page, bar: this._bar});
+        // A page of one option shows that option in place of a section.
+        const addPage = (list, page) => {
+            const shown = page.groups.flatMap(group => group.options).filter(option => barShows(option, this._bar));
+            if (shown.length === 1) {
+                editPage(page)({group: () => {
+                    const rows = [];
+                    return {rows, add: row => {
+                        rows.push(row);
+                        list.add(row);
+                    }};
+                }});
+                return;
+            }
+            const subtitle = states.length > 1 && page.state !== states[0]
+                ? _(stateTitle(this._part, page.state)) : '';
+            list.add(this._section(`options-${page.state}-${page.id}`, _(page.title), subtitle, editPage(page)));
+        };
         this._look = null;
-        if (looks.length) {
+        const addLook = () => {
+            if (!looks.length && !lookPages('first').length && !lookPages('last').length)
+                return;
             const list = sectionList(_('Look'));
+            lookPages('first').forEach(page => addPage(list, page));
             for (const look of looks) {
-                list.add(this._section(`look-${look.id}`, _(look.title), '',
-                    sink => this._editStyle(sink, this._state, {sections: look.sections})));
+                list.add(this._section(`look-${look.id}`, _(look.title), '', sink => {
+                    this._editStyle(sink, this._state, {sections: look.sections});
+                    // Options drawn with this look, such as the blur of the
+                    // dock, go in its section.
+                    lookPages(look.id).forEach(page => editPage(page)(sink));
+                }));
             }
+            lookPages('last').forEach(page => addPage(list, page));
             this._look = add(list.group);
-        }
-        const pages = optionPages.filter(page => !page.lead);
-        if (pages.length) {
-            const list = sectionList(_('Options'));
-            for (const page of pages) {
-                const subtitle = states.length > 1 && page.state !== states[0]
-                    ? _(STYLE_STATES[page.state]) : '';
-                list.add(this._section(`options-${page.state}-${page.id}`, _(page.title), subtitle,
-                    sink => this._editStyle(sink, page.state, {optionPage: page, bar: this._bar})));
-            }
+        };
+        const addOptions = () => {
+            const optionList = pages.filter(page => !page.look || !lookShown(page));
+            if (!optionList.length)
+                return;
+            const first = OPTIONS_FIRST_PARTS.has(`${this._group.id}-${this._part.id}`);
+            const list = sectionList(first ? null : _(OPTIONS_TITLES[this._group.id] ?? N_('Options')));
+            optionList.forEach(page => addPage(list, page));
             add(list.group);
+        };
+        if (OPTIONS_FIRST_PARTS.has(`${this._group.id}-${this._part.id}`)) {
+            addOptions();
+            addLook();
+        } else {
+            addLook();
+            addOptions();
         }
 
         // A built-in set goes back to its shipped look, any other to none.
@@ -1517,6 +1596,7 @@ function createSetsGroup(window, settings, connectSettings) {
                 row.add_suffix(new Gtk.Label({
                     label: _('In use'),
                     valign: Gtk.Align.CENTER,
+                    margin_end: 12,
                     css_classes: ['accent', 'heading'],
                 }));
             }

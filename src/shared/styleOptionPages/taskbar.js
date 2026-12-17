@@ -19,11 +19,14 @@ const WINDOWS_THAT_TOUCH = [
 
 export const PAGES = {
     'taskbar-bar': [
-        {id: 'theme', title: N_('Theme'), bars: true, groups: [
+        // The theme heads the look of the bar.
+        {id: 'theme', title: N_('Theme'), bars: true, look: 'first', groups: [
             {title: N_('Theme'), options: [
                 {key: 'panel-theme', followKey: 'panel-theme-follow-system', title: N_('Theme'), kind: 'theme',
                     dock: {key: 'dock-panel-theme', followKey: 'dock-panel-theme-follow-system'}},
             ]},
+        ]},
+        {id: 'blur', title: N_('Blur'), bars: true, look: 'effects', groups: [
             {title: N_('Blur'), options: [
                 {key: 'dock-panel-blur-enabled', title: N_('Blur Dock with Blur My Shell'), kind: 'bool',
                     bars: ['dock']},

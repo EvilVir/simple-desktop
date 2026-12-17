@@ -205,11 +205,12 @@ class FolderListGroup {
         });
 
         const removeButton = new Gtk.Button({
-            label: _('Remove Folder'),
-            tooltip_text: _('Ungroup the applications. They stay pinned.'),
+            icon_name: 'user-trash-symbolic',
+            tooltip_text: _('Remove the folder. Its applications stay pinned.'),
             valign: Gtk.Align.CENTER,
         });
-        removeButton.add_css_class('destructive-action');
+        removeButton.add_css_class('flat');
+        removeButton.update_property([Gtk.AccessibleProperty.LABEL], [_('Remove Folder')]);
         removeButton.connect('clicked', () => this._removeFolder(folder.id));
         row.add_suffix(removeButton);
 

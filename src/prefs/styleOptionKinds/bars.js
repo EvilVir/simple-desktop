@@ -13,6 +13,9 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {createSliderRow} from '../sliderRow.js';
 import {getStartIconDisplayName, StartIconChooserDialog} from '../startIconChooser.js';
 import {setButtonIcon} from '../preferencesWidgets.js';
+import {defaultSliderRow} from '../styleEditorRows.js';
+
+const N_ = text => text;
 
 // The folder of the extension: this file is src/prefs/styleOptionKinds/.
 const EXTENSION_PATH = Gio.File.new_for_uri(import.meta.url)
@@ -85,22 +88,18 @@ export const OPTION_ROW_KINDS = {
         };
     },
 
-    // A thickness that is automatic (followKey) or the custom value of the
-    // slider.
+    // A thickness that is automatic (followKey) at the leftmost position of
+    // the slider, else its value.
     'progress-thickness'(option, {title, shown, shownOf, writeAll, connectSettings}) {
-        const row = new Adw.ExpanderRow({title, show_enable_switch: true,
-            enable_expansion: !shownOf(option.followKey)});
-        const thickness = slider(option, _(option.sliderTitle), shown(),
-            value => writeAll({[option.key]: value}), connectSettings);
-        row.add_row(thickness.row);
-        row.connect('notify::enable-expansion', () => writeAll({[option.followKey]: !row.enable_expansion}));
+        const automatic = () => shownOf(option.followKey);
+        const slider = defaultSliderRow(title, automatic() ? -1 : shown(), value => writeAll(value < 0
+            ? {[option.followKey]: true}
+            : {[option.followKey]: false, [option.key]: value}), connectSettings,
+        {lower: option.lower, upper: option.upper, unit: 'px', label: N_('Automatic')});
+        slider.row.tooltip_text = option.subtitle ? _(option.subtitle) : '';
         return {
-            row,
-            show: value => {
-                thickness.set(value);
-                row.enable_expansion = !shownOf(option.followKey);
-            },
-            parts: [[thickness.row, [option.key]]],
+            row: slider.row,
+            show: value => slider.show(automatic() ? -1 : value),
         };
     },
 

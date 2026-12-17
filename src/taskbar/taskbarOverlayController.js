@@ -403,12 +403,13 @@ export class TaskbarOverlayController {
     _progressBarFillHeight(item, iconSize, folderScale) {
         const keys = this._progressBarKeys;
         const inFolder = Boolean(item._taskbarAppFolderId);
+        // A thickness of the folder popup wins; without one a folder app
+        // has the thickness of the taskbar.
         const folderThickness = inFolder ? this._settings.get_int(keys.folderThickness) : 0;
-        const allowAutomatic = !inFolder || this._settings.get_boolean(keys.folderAutomaticThickness);
-        if (!allowAutomatic || (!folderThickness && !this._settings.get_boolean(keys.automaticThickness))) {
-            return folderThickness
-                ? folderThickness / folderScale : this._settings.get_int(keys.thickness);
-        }
+        if (folderThickness)
+            return folderThickness / folderScale;
+        if (!this._settings.get_boolean(keys.automaticThickness))
+            return this._settings.get_int(keys.thickness);
 
         const scale = Math.min(1, folderScale);
         const height = Math.round(iconSize * scale * PROGRESS_BAR_FILL_HEIGHT_RATIO);

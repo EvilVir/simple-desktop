@@ -77,11 +77,6 @@ export const PAGES = {
             {title: N_('Highlight'), options: [
                 {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'), kind: 'choice',
                     choices: [['glass', N_('Glass')], ['classic', N_('Classic')]]},
-                {key: 'classic-highlight-appicon-hover', title: N_('Highlight Hovered Apps'),
-                    subtitle: N_('Highlight application icons under the pointer'), kind: 'bool'},
-                {key: 'classic-focus-highlight', title: N_('Highlight the Focused App'),
-                    subtitle: N_('Keep a highlight behind the application that owns the active window'),
-                    kind: 'bool'},
                 {key: 'panel-buttons-follow-app-highlight', title: N_('Match Application Highlight'),
                     subtitle: N_('Give the clock, Quick Settings and extension indicators the hover highlight style, size and corner radius of application icons'),
                     kind: 'bool'},
@@ -107,6 +102,20 @@ export const PAGES = {
                     title: N_('Custom Highlight Thickness'), kind: 'switch-int', lower: 8, upper: 176, unit: 'px'},
                 {key: 'taskbar-highlight-length', enabledKey: 'taskbar-highlight-length-enabled',
                     title: N_('Custom Highlight Length'), kind: 'switch-int', lower: 8, upper: 256, unit: 'px'},
+            ]},
+        ]},
+        // Whether the hover and focused app states show at all.
+        {id: 'hover-highlight', title: N_('Highlight'), state: 'hover', groups: [
+            {title: N_('Highlight'), options: [
+                {key: 'classic-highlight-appicon-hover', title: N_('Highlight Hovered Apps'),
+                    subtitle: N_('Highlight application icons under the pointer'), kind: 'bool'},
+            ]},
+        ]},
+        {id: 'focus-highlight', title: N_('Highlight'), state: 'active', groups: [
+            {title: N_('Highlight'), options: [
+                {key: 'classic-focus-highlight', title: N_('Highlight the Focused App'),
+                    subtitle: N_('Keep a highlight behind the application that owns the focused window'),
+                    kind: 'bool'},
             ]},
         ]},
         {id: 'labels', title: N_('Labels'), groups: [
@@ -279,19 +288,15 @@ export const PAGES = {
                 {key: 'show-progress-bars', title: N_('Show Progress Bars'),
                     subtitle: N_('Display file transfer and install progress on application icons'),
                     kind: 'switch', children: [
-                        // The custom thickness counts while automatic
-                        // thickness is off.
+                        // The leftmost position of the slider is the
+                        // automatic thickness.
                         sliderOption({key: 'progress-bar-thickness', followKey: 'progress-bar-automatic-thickness',
-                            kind: 'progress-thickness', title: N_('Thickness'),
-                            subtitle: N_('Scale the thickness with the icon size or choose it yourself'),
-                            sliderTitle: N_('Custom Thickness'), lower: 1, upper: 8}),
-                        {key: 'progress-bar-folder-automatic-thickness',
-                            title: N_('Automatic thickness in the folder popup'),
-                            subtitle: N_('Scale the thickness with the icon size in the folder popup when the taskbar does'),
-                            kind: 'bool'},
-                        // 0 is the thickness on the taskbar.
+                            kind: 'progress-thickness', title: N_('Thickness on the taskbar'),
+                            subtitle: N_('Automatic scales the thickness with the icon size'),
+                            lower: 1, upper: 8}),
+                        // 0 is the thickness of the taskbar.
                         {key: 'progress-bar-folder-thickness', title: N_('Thickness in the folder popup'),
-                            subtitle: N_('Off uses the thickness of the taskbar'),
+                            subtitle: N_('Default uses the thickness of the taskbar'),
                             kind: 'auto-int', auto: 0, lower: 1, upper: 8, unit: 'px'},
                     ]},
             ]},

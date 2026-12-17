@@ -172,11 +172,35 @@ if (toggled === lengthOwned || ('running-indicator-full-length' in indicatorOpti
     throw new Error(`The length switch did not keep and drop the indicator's own values: ${JSON.stringify(indicatorOptions())}`);
 navigation.pop();
 await wait(100);
-// The bar has margins; the app buttons have padding.
+// The bar has margins while it floats; the app buttons have padding.
+for (const [key, value] of [['taskbar-dynamic', false], ['windows-xp-theme-enabled', false],
+    ['taskbar-floating', false], ['dock-mode', false]])
+    settings.set_boolean(key, value);
 activate('Taskbar and dock');
 await wait(100);
-if (!find(section('Shape'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins'))
-    throw new Error('The bar offers no margins');
+const marginsRow = () => find(section('Shape'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins');
+if (marginsRow())
+    throw new Error('The bar offers margins while it does not float');
+settings.set_boolean('taskbar-floating', true);
+await wait(100);
+if (!marginsRow())
+    throw new Error('The floating bar offers no margins');
+// The theme heads the look, and the blur is an effect.
+const lookList = find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Look');
+const firstLookRow = find(lookList, widget => widget instanceof Adw.PreferencesRow);
+if (!(firstLookRow instanceof Adw.ComboRow) || firstLookRow.title !== 'Theme')
+    throw new Error(`The look starts with ${firstLookRow?.title}, not the theme`);
+if (find(section('Colours'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Blur') ||
+    !find(section('Effects'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Blur'))
+    throw new Error('The blur is not among the effects');
+// A spacing at its leftmost position keeps that of the theme.
+const groupSpacing = find(section('Spacing'), widget => widget.title === 'Between groups' && 'get_adjustment' in widget);
+groupSpacing.set_value(12);
+await wait(400);
+groupSpacing.set_value(groupSpacing.get_adjustment().get_lower());
+await wait(400);
+if (library().builtinSets.midnight?.styles['taskbar-bar-normal']?.options['panel-group-spacing'] !== -1)
+    throw new Error('The leftmost spacing is not the spacing of the theme');
 // A shadow falls at an angle.
 const effects = section('Effects');
 find(effects, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Shadow').enable_expansion = true;
@@ -196,7 +220,8 @@ const margins = find(section('Shape'), widget => widget instanceof Adw.ExpanderR
 find(margins, widget => widget instanceof Adw.SwitchRow && widget.title === 'Same on every side').active = false;
 const top = find(margins, widget => widget.title === 'Top' && 'get_adjustment' in widget);
 top.set_value(top.get_value() + 3);
-const barThickness = find(section('Size'), widget => widget.title === 'Thickness' && 'get_adjustment' in widget);
+// An option page of one option shows that option in place of a section.
+const barThickness = find(section('Thickness'), widget => widget.title === 'Thickness' && 'get_adjustment' in widget);
 barThickness.set_value(barThickness.get_value() + 4);
 await wait(400);
 for (const row of [angle, top, barThickness]) {
@@ -210,6 +235,8 @@ const reverted = barStyle();
 if (JSON.stringify(reverted?.margin ?? null) !== marginBefore || reverted?.shadow?.angle === 90 ||
     [top, angle, barThickness].some(row => revertOf(row).is_visible()))
     throw new Error(`A row revert did not put its value back: ${JSON.stringify(reverted)}`);
+settings.set_boolean('taskbar-floating', false);
+await wait(100);
 // The bar has no application icon to take a color from, and the theme
 // colour is the switch of the border.
 const borderColors = find(section('Colours'), widget => widget instanceof Adw.ComboRow &&
@@ -219,8 +246,6 @@ if (JSON.stringify(borderChoices) !== JSON.stringify(['Custom', 'Accent']))
     throw new Error(`The bar offers the border colours ${borderChoices}`);
 // Bar options keep a value for the taskbar and one for the dock, and the
 // preview draws the bar picked.
-section('Theme');
-await wait(100);
 const barPreview = () => find(navigation.visible_page, widget => widget._groupPreview)._groupPreview;
 const barWidth = () => barPreview().elements(600, 200).find(element => element.kind === 'bar').rect.width;
 const taskbarWidth = barWidth();
@@ -231,8 +256,8 @@ await wait(100);
 if (barWidth() >= taskbarWidth)
     throw new Error('The preview did not draw the dock');
 // A dock that does not span the screen has no thickness to set.
-if (find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Size')?.visible)
-    throw new Error('The dock shows an empty Size section');
+if (find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Thickness')?.visible)
+    throw new Error('The dock shows a thickness');
 find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Theme').selected = 1;
 await wait(400);
 const barOptions = library().builtinSets.midnight?.styles['taskbar-bar-normal']?.options;
@@ -263,12 +288,10 @@ activate('Folder, overflow and tray popups');
 await wait(100);
 const spacing = find(section('Folder popup'),
     widget => widget instanceof Adw.ExpanderRow && widget.title === 'Spacing');
-spacing.enable_expansion = true;
+if (spacing.show_enable_switch)
+    throw new Error('The grid spacing has a switch');
 spacing.expanded = true;
 await wait(100);
-const sameSpacing = find(spacing,
-    widget => widget instanceof Adw.SwitchRow && widget.title === 'Same in both directions');
-sameSpacing.active = false;
 const verticalSpacing = find(spacing, widget => widget.title === 'Vertical' && 'set_value' in widget);
 verticalSpacing.set_value(19);
 await wait(400);
@@ -299,7 +322,7 @@ const slider = (title, root = navigation.visible_page) =>
 const setStyles = () => library().builtinSets.midnight?.styles ?? {};
 activate('Taskbar and dock');
 await wait(100);
-find(section('Size'), widget => widget instanceof Adw.SwitchRow &&
+find(section('Thickness'), widget => widget instanceof Adw.SwitchRow &&
     widget.title === 'Match Thickness to Icon Size').active = false;
 await wait(100);
 const thickness = slider('Thickness');
@@ -333,6 +356,34 @@ section('Spacing');
 await wait(100);
 if (slider('Highlight Edge Gap')?.visible !== false)
     throw new Error('Highlight Edge Gap shows without the dynamic taskbar');
+// The highlight of hovered apps is an option of the Hover state, that of
+// the focused app one of the Focused app state.
+const switchRow = title => find(navigation.visible_page, widget => widget instanceof Adw.SwitchRow &&
+    widget.title === title && widget.is_visible());
+const stateToggles = find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+    widget.active_name === 'normal');
+if (switchRow('Highlight Hovered Apps') || switchRow('Highlight the Focused App'))
+    throw new Error('The Normal state offers the hover or focus highlight');
+stateToggles.active_name = 'hover';
+await wait(100);
+if (!switchRow('Highlight Hovered Apps') || switchRow('Highlight the Focused App'))
+    throw new Error('The Hover state does not offer only the hover highlight');
+stateToggles.active_name = 'active';
+await wait(100);
+if (switchRow('Highlight Hovered Apps') || !switchRow('Highlight the Focused App'))
+    throw new Error('The Focused app state does not offer only the focus highlight');
+const toggleLabels = toggles => Array.from({length: toggles.get_n_toggles()}, (_, index) => toggles.get_toggle(index).label);
+if (!toggleLabels(stateToggles).includes('Focused app'))
+    throw new Error(`The app button states are ${toggleLabels(stateToggles)}`);
+navigation.pop();
+await wait(100);
+
+// The other buttons call their options Items.
+activate('Taskbar other buttons');
+await wait(100);
+if (!find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Items') ||
+    find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Options'))
+    throw new Error('The other buttons do not call their options Items');
 navigation.pop();
 await wait(100);
 

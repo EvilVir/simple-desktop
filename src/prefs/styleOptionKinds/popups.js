@@ -14,8 +14,10 @@ import {createBlurMyShellState} from '../blurMyShellState.js';
 import {watchPanelLabels} from '../panelLabels.js';
 import {SettingsSignalTracker} from '../settingsSignalTracker.js';
 import {createSliderRow} from '../sliderRow.js';
-import {comboRow, selectChoice, sliderRow, toggleGroup} from '../styleEditorRows.js';
+import {comboRow, defaultSliderRow, selectChoice} from '../styleEditorRows.js';
 import {START_MENU_TRANSPARENCY_KEYS, startMenuTransparencyAvailability} from '../startMenuAppearanceGroup.js';
+
+const N_ = text => text;
 
 function watchMappedSettings(row, setup) {
     let tracker;
@@ -73,103 +75,39 @@ function sizeRow(option, {title, shown, write, connectSettings}) {
     return {row, show: value => row.set_value(value)};
 }
 
-function autoSizeRow(option, {title, shown, write}) {
-    const row = new Adw.ActionRow({title, tooltip_text: _(option.subtitle)});
-    const spin = Gtk.SpinButton.new_with_range(0, option.upper, 1);
-    spin.valign = Gtk.Align.CENTER;
-    let syncing = false;
-    const mode = toggleGroup([['default', _('Default')], ['custom', _('Custom')]],
-        shown() < 0 ? 'default' : 'custom', name => {
-            if (!syncing) {
-                spin.visible = name === 'custom';
-                write(spin.visible ? spin.get_value_as_int() : -1);
-            }
-        });
-    mode.valign = Gtk.Align.CENTER;
-    row.add_suffix(spin);
-    row.add_suffix(mode);
-    spin.set_value(option.initial);
-    const show = value => {
-        syncing = true;
-        const custom = value >= 0;
-        mode.active_name = custom ? 'custom' : 'default';
-        spin.visible = custom;
-        if (custom)
-            spin.set_value(value);
-        syncing = false;
-    };
-    show(shown());
-    spin.connect('value-changed', () => {
-        if (!syncing)
-            write(spin.get_value_as_int());
-    });
-    return {row, show};
+// The leftmost position keeps the default (-1).
+function autoSizeRow(option, {title, shown, write, connectSettings}) {
+    const slider = defaultSliderRow(title, shown(), write, connectSettings,
+        {lower: 0, upper: option.upper, unit: 'px'});
+    slider.row.tooltip_text = _(option.subtitle);
+    return {row: slider.row, show: slider.show};
 }
 
+// Spacing at its leftmost position keeps that of the theme (-1). A grid
+// has a vertical spacing too, whose leftmost position is the horizontal
+// spacing.
 function spacingRow(option, {title, shown, shownOf, write, writeAll, connectSettings}) {
     const verticalKey = option.relatedKeys?.[0]?.key;
-    const automatic = -1;
-    const row = new Adw.ExpanderRow({title, tooltip_text: _(option.subtitle), show_enable_switch: true});
     const sliderOptions = {lower: 0, upper: option.upper, unit: 'px'};
-    let syncing = false;
-    const horizontal = sliderRow(_('Spacing'), 0, value => {
-        if (!syncing)
-            write(value);
-    }, connectSettings, sliderOptions);
-    let same, vertical;
-    if (verticalKey) {
-        same = new Adw.SwitchRow({title: _('Same in both directions')});
-        vertical = sliderRow(_('Vertical'), 0, value => {
-            if (!syncing)
-                writeAll({[verticalKey]: value});
-        }, connectSettings, sliderOptions);
-        row.add_row(same);
+    if (!verticalKey) {
+        const slider = defaultSliderRow(title, shown(), write, connectSettings, sliderOptions);
+        slider.row.tooltip_text = _(option.subtitle);
+        requireValue(slider.row, option);
+        return {row: slider.row, show: slider.show};
     }
-    row.add_row(horizontal);
-    if (vertical)
-        row.add_row(vertical);
-
+    const row = new Adw.ExpanderRow({title, subtitle: _(option.subtitle)});
+    const horizontal = defaultSliderRow(_('Horizontal'), shown(), write, connectSettings, sliderOptions);
+    const vertical = defaultSliderRow(_('Vertical'), shownOf(verticalKey),
+        value => writeAll({[verticalKey]: value}), connectSettings,
+        {...sliderOptions, label: N_('Same as horizontal')});
+    row.add_row(horizontal.row);
+    row.add_row(vertical.row);
     const show = value => {
-        syncing = true;
-        const verticalValue = verticalKey ? shownOf(verticalKey) : automatic;
-        row.enable_expansion = value !== automatic || verticalValue !== automatic;
-        horizontal.set_value(Math.max(0, value));
-        if (same) {
-            same.active = verticalValue === automatic;
-            horizontal.title = same.active ? _('Spacing') : _('Horizontal');
-            vertical.visible = !same.active;
-            vertical.set_value(Math.max(0, verticalValue));
-        }
-        syncing = false;
+        horizontal.show(value);
+        vertical.show(shownOf(verticalKey));
     };
-    const save = values => {
-        writeAll(values);
-        show(shown());
-    };
-    same?.connect('notify::active', () => {
-        if (!syncing)
-            save({[verticalKey]: same.active ? automatic : horizontal.get_value()});
-    });
-    row.connect('notify::enable-expansion', () => {
-        if (syncing)
-            return;
-
-        let initial = option.initial;
-        if (typeof initial === 'function')
-            initial = initial(row.get_root()._settings);
-        const [h, v] = row.enable_expansion ? [initial].flat() : [automatic, automatic];
-        const values = {[option.key]: h};
-        if (verticalKey)
-            values[verticalKey] = h === v ? automatic : v;
-        save(values);
-    });
-
-    show(shown());
     requireValue(row, option);
-    const parts = [[horizontal, [option.key]]];
-    if (verticalKey)
-        parts.push([same, [verticalKey]], [vertical, [verticalKey]]);
-    return {row, show, parts};
+    return {row, show, parts: [[horizontal.row, [option.key]], [vertical.row, [verticalKey]]]};
 }
 
 function startMenuThemeRow(option, {title, shown, shownOf, write, writeAll}) {

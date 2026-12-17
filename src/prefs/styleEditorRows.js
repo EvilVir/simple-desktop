@@ -11,6 +11,8 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {createSliderRow} from './sliderRow.js';
 
+const N_ = text => text;
+
 export function comboRow(title, choices, selected, onSelected, subtitle = '') {
     const row = new Adw.ComboRow({
         title,
@@ -43,6 +45,40 @@ export function sliderRow(title, value, onChanged, connectSettings, {lower = 0, 
     row.set_value(value);
     row.get_adjustment().connect('value-changed', () => onChanged(Math.round(row.get_value())));
     return row;
+}
+
+const ATTACHED_UNITS = new Set(['%', '°']);
+
+// A slider whose leftmost position, one step below lower, means the
+// default and shows label instead of a number. The value written is
+// fallback at that position, else the number. Returns {row, show(value)}.
+export function defaultSliderRow(title, value, onChanged, connectSettings,
+    {lower = 0, upper = 100, unit = 'px', step = 1, curve = 1, fallback = -1, label = N_('Default')} = {}) {
+    const position = lower - step;
+    const format = number => {
+        if (number <= position)
+            return _(label);
+        const text = String(Math.round(number));
+        if (!unit)
+            return text;
+        return ATTACHED_UNITS.has(unit) ? `${text}${unit}` : `${text} ${unit}`;
+    };
+    const row = createSliderRow({title, subtitle: '', lower: position, upper, step, unit, curve, format},
+        connectSettings);
+    let syncing = false;
+    const show = number => {
+        syncing = true;
+        row.set_value(number === fallback || number < lower ? position : number);
+        syncing = false;
+    };
+    show(value);
+    row.get_adjustment().connect('value-changed', () => {
+        if (syncing)
+            return;
+        const number = Math.round(row.get_value());
+        onChanged(number <= position ? fallback : number);
+    });
+    return {row, show};
 }
 
 export function revertSlider(revert, row, current, original) {
