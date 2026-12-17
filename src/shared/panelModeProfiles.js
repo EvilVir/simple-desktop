@@ -7,7 +7,7 @@ import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHi
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
-import {STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styles.js';
+import {STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styles.js';
 import {
     setBoolean,
     setInteger,
@@ -236,6 +236,7 @@ const MODE_SETTING_KEYS = new Set([
     // Named styles and the style of each place are shared by every mode.
     STYLE_LIBRARY_KEY,
     STYLE_ASSIGNMENTS_KEY,
+    STYLE_APP_BUTTON_SAMPLE_KEY,
 ]);
 for (const key of DEFAULT_PANEL_WINDOW_SETTING_KEYS)
     MODE_SETTING_KEYS.add(defaultPanelWindowSettingKey(key));

@@ -30,6 +30,7 @@ import {
 export const STYLE_LIBRARY_KEY = 'style-library';
 // The set the preferences preview on the desktop (see styleSetState.js).
 export const STYLE_PREVIEW_KEY = 'style-preview';
+export const STYLE_APP_BUTTON_SAMPLE_KEY = 'style-app-button-sample';
 export const STYLE_ASSIGNMENTS_KEY = 'style-assignments';
 export const STYLE_SET_FORMAT = 'simple-taskbar-style-set';
 export const STYLE_SET_FORMAT_VERSION = 2;
@@ -58,6 +59,7 @@ export const FONT_WEIGHTS = Object.freeze([100, 200, 300, 400, 500, 600, 700, 80
 const UNCARRIED_KEYS = new Set([
     STYLE_LIBRARY_KEY,
     STYLE_PREVIEW_KEY,
+    STYLE_APP_BUTTON_SAMPLE_KEY,
     STYLE_ASSIGNMENTS_KEY,
     'start-menu-pinned-apps',
     'taskbar-app-folders',

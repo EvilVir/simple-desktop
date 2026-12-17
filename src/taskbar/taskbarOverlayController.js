@@ -149,6 +149,7 @@ export class TaskbarOverlayController {
     constructor({
         settings,
         overlayModel,
+        attentionModel,
         appButtons,
         getAppFolderMemberItems,
         getOrderedApplicationItems,
@@ -157,6 +158,7 @@ export class TaskbarOverlayController {
     }) {
         this._settings = settings;
         this._overlayModel = overlayModel;
+        this._attentionModel = attentionModel;
         this._appButtons = appButtons;
         this._getAppFolderMemberItems = getAppFolderMemberItems;
         this._getOrderedApplicationItems = getOrderedApplicationItems;
@@ -171,6 +173,7 @@ export class TaskbarOverlayController {
         this._overlayModel.connectObject(
             'changed', () => this.sync(), this
         );
+        this._attentionModel.connectObject('sample-changed', () => this.sync(), this);
         this._settings.connectObject(
             'changed::show-notification-badges',
             () => this._syncNotificationBadges(),
@@ -216,6 +219,8 @@ export class TaskbarOverlayController {
             syncStyleEffects(item._taskbarProgressBarTrack, {});
         }
         this._overlayModel.disconnectObject(this);
+        this._attentionModel.disconnectObject(this);
+        this._attentionModel = null;
         this._settings.disconnectObject(this);
         this._overlayModel = null;
         this._settings = null;
@@ -294,12 +299,13 @@ export class TaskbarOverlayController {
         if (!this._settings.get_boolean('show-notification-badges'))
             return;
 
+        const sampleAppId = this._attentionModel.sampleAppId('badges');
         const hiddenApps = new Set(
             this._settings.get_strv(NOTIFICATION_BADGE_HIDDEN_APPS_KEY)
         );
         for (const [appId, target] of this._overlayTargets()) {
             const app = target._taskbarApp;
-            const count = app._simpleTaskbarAppFolder
+            const count = appId === sampleAppId ? 3 : app._simpleTaskbarAppFolder
                 ? app.getMemberIds().reduce((total, memberId) =>
                     hiddenApps.has(memberId)
                         ? total
@@ -322,8 +328,9 @@ export class TaskbarOverlayController {
         if (!this._settings.get_boolean('show-progress-bars'))
             return;
 
+        const sampleAppId = this._attentionModel.sampleAppId('progress');
         for (const [appId, target] of this._overlayTargets()) {
-            const progress = this._overlayModel.getProgress(appId);
+            const progress = appId === sampleAppId ? 0.6 : this._overlayModel.getProgress(appId);
             if (progress < 0)
                 continue;
 

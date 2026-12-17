@@ -477,6 +477,11 @@
       <summary>Window attention mark extra effect</summary>
       <description>Effect drawn on top of the attention mark</description>
     </key>
+    <key name="window-attention-spark-color" type="s">
+      <default>''</default>
+      <summary>Attention spark color</summary>
+      <description>Empty uses the attention border color</description>
+    </key>
     <key name="window-attention-spark-size" type="i">
       <range min="1" max="20"/>
       <default>5</default>
@@ -2187,6 +2192,16 @@
       <default>{}</default>
       <summary>Style of each place</summary>
       <description>The named style each place uses; a place left out uses its default look</description>
+    </key>
+    <key name="style-app-button-sample" type="s">
+      <choices>
+        <choice value=""/>
+        <choice value="progress"/>
+        <choice value="badges"/>
+        <choice value="attention"/>
+      </choices>
+      <default>''</default>
+      <summary>App button sample shown while editing a style</summary>
     </key>
     <key name="style-preview" type="s">
       <default>''</default>

@@ -72,6 +72,7 @@ import {WindowsXpThemeController} from './src/panel/windowsXpThemeController.js'
 import {Windows10ThemeController} from './src/panel/windows10ThemeController.js';
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
 import {clearStyleEffects} from './src/shared/styleEffectPaint.js';
+import {STYLE_APP_BUTTON_SAMPLE_KEY} from './src/shared/styles.js';
 import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
     HIGHLIGHT_FADE_DURATION_KEY,
@@ -93,8 +94,10 @@ export default class SimpleTaskbarExtension extends Extension {
             syncFadeDuration);
         // A preview the preferences left behind when they were killed.
         const styleSettings = this.getSettings();
-        if (this._findPrefsWindow()?.title !== this.metadata.name)
+        if (this._findPrefsWindow()?.title !== this.metadata.name) {
             endPreview(styleSettings);
+            styleSettings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
+        }
         this._styleSetCapture = new StyleSetCapture(styleSettings);
         restoreOverlayKey(this._settings);
         restoreInputSourceShortcut(this._settings);
@@ -321,7 +324,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridPinnedApps.enable();
     }
 
-    disable() {
+    disable(rebuilding = false) {
         this._styleSetCapture.destroy();
         this._styleSetCapture = null;
         this._settings.disconnect(this._fadeDurationId);
@@ -413,6 +416,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appSystem = null;
         this._applicationSettings.destroy();
         this._applicationSettings = null;
+        if (!rebuilding)
+            this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;
@@ -425,7 +430,7 @@ export default class SimpleTaskbarExtension extends Extension {
 
         this._rebuildId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._rebuildId = 0;
-            this.disable();
+            this.disable(true);
             this.enable();
             resetPanelBlur();
             return GLib.SOURCE_REMOVE;

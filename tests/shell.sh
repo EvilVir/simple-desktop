@@ -723,6 +723,75 @@ result=$(shell_eval '(async () => {
 echo "$result"
 [[ $result == "(true, 'true')" ]]
 
+echo "Check live progress, badge and attention on the preferences icon"
+toggle EnableExtension 1
+gnome-extensions prefs "$UUID"
+for ((attempt=0; attempt<50; attempt++)); do
+    if [[ $(shell_eval "Main.extensionManager.lookup('$UUID').stateObj._core.taskbarController.getOrderedApplicationItems()
+        .some(item => item._taskbarApp?.get_id() === 'org.gnome.Shell.Extensions.desktop')") == "(true, 'true')" ]]; then
+        break
+    fi
+    sleep 0.1
+done
+sample_check() {
+    check "const prefs = ext._findPrefsWindow();
+        const app = prefs && ext._tracker.get_window_app(prefs);
+        const item = ext._core.taskbarController.getOrderedApplicationItems()
+            .find(item => app && item._taskbarApp === app);
+        if (!item)
+            return 'Preferences taskbar icon not found';
+        $1"
+}
+check 'const settings = ext._settings;
+    settings.set_boolean("show-progress-bars", true);
+    settings.set_boolean("show-notification-badges", true);
+    settings.set_boolean("window-attention-highlight-enabled", true);
+    settings.set_string("window-attention-highlight-effect", "border");
+    settings.set_string("style-app-button-sample", "progress");
+    return true;'
+sample_check 'return item._taskbarProgressBar.visible && item._taskbarProgress === 0.6;'
+check 'return ext._settings.set_string("style-app-button-sample", "badges");'
+sample_check 'return !item._taskbarProgressBar.visible && item._taskbarNotificationBadge.visible &&
+    item._taskbarNotificationBadgeLabel.text === "3";'
+check 'return ext._settings.set_string("style-app-button-sample", "attention");'
+sample_check 'return !item._taskbarNotificationBadge.visible && item._taskbarAttentionMark.visible;'
+check 'return ext._settings.set_string("window-attention-spark-color", "#ff2040");'
+sample_check 'const border = item._taskbarAttentionBorder;
+    return JSON.stringify(border._sparkColor) === "[255,32,64,1]" &&
+        JSON.stringify(border._color) !== "[255,32,64]";'
+check 'return ext._settings.set_string("style-app-button-sample", "");'
+sleep 0.3
+sample_check 'return !item._taskbarProgressBar.visible && !item._taskbarNotificationBadge.visible &&
+    !item._taskbarAttentionMark.visible;'
+check 'const {GLib} = imports.gi;
+    ext._overlayModel._handleLauncherUpdate("sample-test", new GLib.Variant("(sa{sv})", [
+        "application://org.gnome.Shell.Extensions.desktop",
+        {
+            "progress": new GLib.Variant("d", 0.25),
+            "progress-visible": new GLib.Variant("b", true),
+            "count": new GLib.Variant("x", 8),
+            "count-visible": new GLib.Variant("b", true),
+        },
+    ]));
+    return ext._settings.set_string("style-app-button-sample", "progress");'
+sample_check 'return item._taskbarProgress === 0.6 && item._taskbarNotificationBadgeLabel.text === "8";'
+check 'return ext._settings.set_string("style-app-button-sample", "badges");'
+sample_check 'return item._taskbarProgress === 0.25 && item._taskbarNotificationBadgeLabel.text === "3";'
+check 'return ext._settings.set_string("style-app-button-sample", "");'
+sample_check 'return item._taskbarProgress === 0.25 && item._taskbarNotificationBadgeLabel.text === "8";'
+check 'ext._overlayModel._removeLauncherSender("sample-test");
+    ext._settings.set_string("style-app-button-sample", "progress");
+    ext._findPrefsWindow().delete(global.get_current_time());
+    return true;'
+for ((attempt=0; attempt<50; attempt++)); do
+    if [[ $(shell_eval 'Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._settings.get_string("style-app-button-sample") === ""') == "(true, 'true')" ]]; then
+        break
+    fi
+    sleep 0.1
+done
+check 'return ext._settings.get_string("style-app-button-sample") === "";'
+toggle DisableExtension 2
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \

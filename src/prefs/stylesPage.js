@@ -15,6 +15,7 @@ import {
     FONT_WEIGHTS,
     MAX_BORDER_WIDTH,
     MAX_CORNER_RADIUS,
+    STYLE_APP_BUTTON_SAMPLE_KEY,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
@@ -929,6 +930,7 @@ function sectionList(title = null) {
 // edited, and with gates its switch turns the look of the state on.
 class GroupPage {
     constructor({window, settings, connectSettings, setRef, group}) {
+        this._stylesNavigation = window._stylesNavigation;
         this._settings = settings;
         this._connectSettings = connectSettings;
         this._setRef = setRef;
@@ -1147,6 +1149,10 @@ class GroupPage {
 
     _showStyle() {
         this._flush();
+        const part = this._part.id;
+        this.navigation._styleAppButtonSample = this._group.id === 'appButtons' &&
+            ['progress', 'badges', 'attention'].includes(part) ? part : '';
+        syncAppButtonSample(this._stylesNavigation, this._settings);
         this._styles.clear();
         // Rows built below can write a value at once (a clamped option).
         this._reset = null;
@@ -1637,6 +1643,13 @@ function syncPreview(navigation, settings) {
         startPreview(settings, ref, set);
 }
 
+function syncAppButtonSample(navigation, settings) {
+    const part = !navigation._styleClosing && navigation.get_mapped()
+        ? navigation.visible_page?._styleAppButtonSample ?? '' : '';
+    if (settings.get_string(STYLE_APP_BUTTON_SAMPLE_KEY) !== part)
+        settings.set_string(STYLE_APP_BUTTON_SAMPLE_KEY, part);
+}
+
 // The style sets, at the end of the Appearance page. Set pages open inside
 // that page.
 export function addStyleSets({window, settings, connectSettings, appearance}) {
@@ -1646,11 +1659,17 @@ export function addStyleSets({window, settings, connectSettings, appearance}) {
     endPreview(settings);
     const sync = () => syncPreview(navigation, settings);
     navigation.connect('notify::visible-page', sync);
+    const syncSample = () => syncAppButtonSample(navigation, settings);
+    navigation.connect('notify::visible-page', syncSample);
+    navigation.connect('map', syncSample);
+    navigation.connect('unmap', syncSample);
+    settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
     connectSettings(settings, `changed::${STYLE_PREVIEW_KEY}`, sync);
     connectSettings(settings, `changed::${STYLE_ASSIGNMENTS_KEY}`, sync);
     window.connect('close-request', () => {
         window._stylesNavigation = null;
         navigation._styleClosing = true;
+        syncSample();
         endPreview(settings);
     });
     const group = createSetsGroup(window, settings, connectSettings);

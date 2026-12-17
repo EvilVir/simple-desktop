@@ -177,6 +177,7 @@ export const PAGES = {
         ]},
         {id: 'spark', title: N_('Spark'), groups: [
             {title: N_('Spark'), options: [
+                {key: 'window-attention-spark-color', title: N_('Spark color'), kind: 'color'},
                 {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 20,
                     unit: 'px'},
                 {key: 'window-attention-spark-trail', title: N_('Trail length'), kind: 'int', lower: 0, upper: 100,

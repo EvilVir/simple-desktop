@@ -66,6 +66,19 @@ activate('Midnight Glass');
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');
 await wait(100);
+const selectPart = (from, to) => {
+    find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === from)
+        .active_name = to;
+};
+const sample = () => settings.get_string('style-app-button-sample');
+selectPart('buttons', 'progress');
+await wait(100);
+if (sample() !== 'progress')
+    throw new Error('Editing Progress did not start a desktop sample');
+selectPart('progress', 'buttons');
+await wait(100);
+if (sample())
+    throw new Error('Switching away from Progress did not clear the desktop sample');
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal')
     .active_name = 'pressed';
 await wait(100);
@@ -471,7 +484,17 @@ await wait(400);
 if (navigation.visible_page !== editing)
     throw new Error(`An edit closed the page: ${navigation.visible_page.title} shows`);
 
+navigation.pop();
+await wait(100);
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+selectPart('buttons', 'progress');
+await wait(100);
+if (sample() !== 'progress')
+    throw new Error('Editing Progress in a previewed set did not start a desktop sample');
 window.close();
 await wait(100);
+if (sample())
+    throw new Error('Closing preferences did not clear the desktop sample');
 if (!shows(midday) || settings.get_string('style-preview'))
     throw new Error('Closing the window did not end the preview');

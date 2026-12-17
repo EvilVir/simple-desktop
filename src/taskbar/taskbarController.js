@@ -258,6 +258,7 @@ export class TaskbarController {
         this._overlayController = new TaskbarOverlayController({
             settings: this._settings,
             overlayModel,
+            attentionModel,
             appButtons: this._appButtons,
             getAppFolderMemberItems: () => this._appFolderMemberItems,
             getOrderedApplicationItems: () => this.getOrderedApplicationItems(),

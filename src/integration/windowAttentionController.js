@@ -8,6 +8,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 
+import {STYLE_APP_BUTTON_SAMPLE_KEY} from '../shared/styles.js';
 import {
     WINDOW_ATTENTION_ACTION,
     WINDOW_ATTENTION_SETTING_KEYS,
@@ -46,6 +47,7 @@ export class WindowAttentionController extends EventEmitter {
         this._settings = settings;
         this._extensionName = extensionName;
         this._preview = new Set();
+        this._sample = {window: null, part: ''};
         this._previewTimers = {debounce: 0, hold: 0, timeout: 0};
         this._tracker = Shell.WindowTracker.get_default();
         this._marked = new Map();
@@ -76,13 +78,19 @@ export class WindowAttentionController extends EventEmitter {
             'notify::focus-window', () => this._onFocusChanged(),
             this
         );
+        this._settings.connectObject(
+            `changed::${STYLE_APP_BUTTON_SAMPLE_KEY}`, () => this._syncSample(), this
+        );
         this._syncAction();
+        this._syncSample();
     }
 
     destroy() {
         this._settings.disconnectObject(this);
         global.display.disconnectObject(this);
         this._restoreHandler();
+        this._sample.window?.disconnectObject(this._sample);
+        this._sample = null;
         for (const window of this._marked.keys())
             window.disconnectObject(this);
         for (const window of this._preview)
@@ -97,6 +105,28 @@ export class WindowAttentionController extends EventEmitter {
         this._createdAt = null;
         this._tracker = null;
         this._settings = null;
+    }
+
+    sampleWindow(part) {
+        return this._sample.part === part ? this._sample.window : null;
+    }
+
+    sampleAppId(part) {
+        const window = this.sampleWindow(part);
+        return window ? this.applicationOf(window)?.get_id() : null;
+    }
+
+    _syncSample() {
+        this._sample.window?.disconnectObject(this._sample);
+        this._sample.part = this._settings.get_string(STYLE_APP_BUTTON_SAMPLE_KEY);
+        this._sample.window = this._sample.part ? this._prefsWindows(true)[0] ?? null : null;
+        if (this._sample.window) {
+            this._sample.window.connectObject('unmanaged', () => {
+                this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
+            }, this._sample);
+            this._clearPreview();
+        }
+        this.emit('sample-changed');
     }
 
     get action() {
@@ -163,7 +193,7 @@ export class WindowAttentionController extends EventEmitter {
     // Any change restarts the preview with the latest values.
     _onSettingChanged() {
         this._clearPreview();
-        if (this.action !== WINDOW_ATTENTION_ACTION.MARK)
+        if (this._sample.window || this.action !== WINDOW_ATTENTION_ACTION.MARK)
             return;
 
         this._previewTimers.debounce = GLib.timeout_add(
@@ -180,7 +210,7 @@ export class WindowAttentionController extends EventEmitter {
     // org.gnome.Shell.Extensions. A dialog of the window stands for the window,
     // and a window the taskbar skips for the window it belongs to. The window
     // of another extension is taken only when none has the extension's name.
-    _prefsWindows() {
+    _prefsWindows(ownOnly = false) {
         const isPrefs = window =>
             window.get_gtk_application_id() === PREFS_APP_ID ||
             window.get_wm_class() === PREFS_APP_ID;
@@ -203,7 +233,7 @@ export class WindowAttentionController extends EventEmitter {
         const own = [...windows].filter(window =>
             this._extensionName &&
             window.get_title()?.includes(this._extensionName));
-        return own.length > 0 ? own : [...windows];
+        return ownOnly || own.length > 0 ? own : [...windows];
     }
 
     _startPreview() {

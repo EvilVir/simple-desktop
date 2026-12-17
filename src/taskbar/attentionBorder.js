@@ -132,13 +132,18 @@ class AttentionBorder extends St.DrawingArea {
     // It is redrawn only when the look changes, since the mark is synced
     // often while it stays the same.
     sync({radius, renderScale, scaleFactor, color, still, light, opacity,
-        borderWidth, sparkSize, sparkTrail, sparkGlow}) {
+        borderWidth, sparkColor, sparkSize, sparkTrail, sparkGlow}) {
+        const previousSparkColor = this._sparkColor;
+        const sparkColorChanged = sparkColor
+            ? sparkColor.some((value, index) => value !== previousSparkColor?.[index])
+            : Boolean(previousSparkColor);
         const changed = radius !== this._radius ||
             renderScale !== this._renderScale ||
             scaleFactor !== this._scaleFactor ||
             still !== this._still ||
             light !== this._light ||
             borderWidth !== this._borderWidth ||
+            sparkColorChanged ||
             sparkSize !== this._sparkSize ||
             sparkTrail !== this._sparkTrail ||
             sparkGlow !== this._sparkGlow ||
@@ -152,6 +157,7 @@ class AttentionBorder extends St.DrawingArea {
         this._light = light;
         this._opacity = opacity;
         this._borderWidth = borderWidth;
+        this._sparkColor = sparkColor;
         this._sparkSize = sparkSize;
         this._sparkTrail = sparkTrail;
         this._sparkGlow = sparkGlow;
@@ -263,13 +269,15 @@ class AttentionBorder extends St.DrawingArea {
         const travelled = elapsed / this._lapDuration * length;
         const trail = this._sparkTrail * length;
         const tail = Math.max(0, travelled - trail);
-        const strength = elapsed > this._lapDuration
+        const fade = elapsed > this._lapDuration
             ? Math.max(0, 1 - (elapsed - this._lapDuration) / FADE_DURATION)
             : 1;
+        const sparkColor = this._sparkColor?.slice(0, 3).map(value => value / 255) ?? color;
+        const strength = fade * (this._sparkColor?.[3] ?? 1);
         if (strength <= 0)
             return;
 
-        const [red, green, blue] = color;
+        const [red, green, blue] = sparkColor;
         const count = Math.ceil((travelled - tail) / scale);
         cr.setLineCap(Cairo.LineCap.BUTT);
         for (let index = 0; index < count; index++) {
@@ -287,8 +295,8 @@ class AttentionBorder extends St.DrawingArea {
         const coreColor = (100 - this._sparkGlow) / 100;
         // White only makes the spark shine against a dark theme.
         const core = this._light
-            ? color
-            : color.map(value => value * coreColor + 1 - coreColor);
+            ? sparkColor
+            : sparkColor.map(value => value * coreColor + 1 - coreColor);
         const spark = new Cairo.RadialGradient(x, y, 0, x, y, sparkRadius);
         spark.addColorStopRGBA(0, ...core, strength);
         spark.addColorStopRGBA(0.35, red, green, blue, 0.9 * strength);

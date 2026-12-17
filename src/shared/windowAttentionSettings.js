@@ -6,6 +6,7 @@ export const WINDOW_ATTENTION_SETTINGS = Object.freeze({
     highlightEnabled: 'window-attention-highlight-enabled',
     highlightEffect: 'window-attention-highlight-effect',
     highlightOpacity: 'window-attention-highlight-opacity',
+    sparkColor: 'window-attention-spark-color',
     sparkSize: 'window-attention-spark-size',
     sparkTrail: 'window-attention-spark-trail',
     borderWidth: 'window-attention-border-width',

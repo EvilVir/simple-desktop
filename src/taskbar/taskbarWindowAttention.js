@@ -22,6 +22,7 @@ import {
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/classicHighlightSettings.js';
 import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
+import {parseColor} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     WINDOW_ATTENTION_ANIMATION,
@@ -36,6 +37,7 @@ import {
 } from './taskbarIconStyles.js';
 
 const SPARK_SETTING_KEYS = new Set([
+    WINDOW_ATTENTION_SETTINGS.sparkColor,
     WINDOW_ATTENTION_SETTINGS.sparkSize,
     WINDOW_ATTENTION_SETTINGS.sparkTrail,
     WINDOW_ATTENTION_SETTINGS.borderWidth,
@@ -206,7 +208,11 @@ export class TaskbarWindowAttentionController {
     }
 
     enable() {
-        this._attentionModel.connectObject('changed', () => this.sync(), this);
+        this._attentionModel.connectObject(
+            'changed', () => this.sync(),
+            'sample-changed', () => this.sync(),
+            this
+        );
         for (const key of [...WINDOW_ATTENTION_SETTING_KEYS, 'panel-position']) {
             const sync = SPARK_SETTING_KEYS.has(key) ? () => this._syncHighlights() : () => this._restart();
             this._settings.connectObject(`changed::${key}`, sync, this);
@@ -261,16 +267,26 @@ export class TaskbarWindowAttentionController {
     }
 
     syncItem(item, windows = null) {
-        const marked = this._attentionModel.hasMarks()
-            ? this._attentionModel.markedWindows(windows ?? this._windowsForItem(item))
-            : [];
-        if (marked.length === 0) {
+        const sampleWindow = this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled)
+            ? this._attentionModel.sampleWindow('attention') : null;
+        const hasMarks = this._attentionModel.hasMarks();
+        if (sampleWindow || hasMarks)
+            windows ??= this._windowsForItem(item);
+        const sample = Boolean(sampleWindow && windows.includes(sampleWindow));
+        const marked = hasMarks ? this._attentionModel.markedWindows(windows) : [];
+        if (!sample && marked.length === 0) {
             this._clear(item);
             return;
         }
 
         const state = this._state(item);
-        state.preview = marked.every(window =>
+        if (sample !== state.sample) {
+            this._stopMotion(item, state);
+            state.plays = 0;
+            state.done = false;
+            state.sample = sample;
+        }
+        state.preview = !sample && marked.every(window =>
             this._attentionModel.isPreview(window));
         // The preview can be among real marks, like those of a folder with
         // the preferences and another application in it.
@@ -279,7 +295,7 @@ export class TaskbarWindowAttentionController {
         if (!state.hasPreview)
             state.previewReported = false;
         this._syncHighlight(item);
-        if (this._isInFront(marked)) {
+        if (!sample && this._isInFront(marked)) {
             this._stopMotion(item, state);
             // Nothing plays while the application of a real mark is in
             // front, the preview among the marks included.
@@ -322,6 +338,7 @@ export class TaskbarWindowAttentionController {
             jumping: false,
             plays: 0,
             done: false,
+            sample: false,
             preview: false,
             hasPreview: false,
             previewReported: false,
@@ -406,8 +423,14 @@ export class TaskbarWindowAttentionController {
     }
 
     _syncHighlights() {
-        for (const item of this._states.keys())
+        for (const [item, state] of this._states) {
             this._syncHighlight(item);
+            if (state.sample && state.done) {
+                state.plays = 0;
+                state.done = false;
+                this._startMotion(item, state);
+            }
+        }
     }
 
     // The application of a marked window is in front. For a folder that is
@@ -515,6 +538,7 @@ export class TaskbarWindowAttentionController {
                 light: theme !== HIGHLIGHT_THEME.DARK,
                 opacity,
                 borderWidth: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.borderWidth),
+                sparkColor: parseColor(this._settings.get_string(WINDOW_ATTENTION_SETTINGS.sparkColor)),
                 sparkSize: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkSize),
                 sparkTrail: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkTrail) / 100,
                 sparkGlow: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkGlow),
