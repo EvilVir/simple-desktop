@@ -1359,6 +1359,11 @@
       <default>false</default>
       <summary>Use enhanced styling for the window preview box</summary>
     </key>
+    <key name="window-preview-miniature-max-size" type="i">
+      <range min="0" max="500"/>
+      <default>0</default>
+      <summary>Maximum edge length of window preview miniatures</summary>
+    </key>
     <key name="window-preview-offset-enabled" type="b">
       <default>false</default>
       <summary>Measure the window preview distance from the icon</summary>

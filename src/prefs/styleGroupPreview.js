@@ -10,6 +10,7 @@ import Cairo from 'cairo';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {drawRunningIndicatorMarks} from '../shared/runningIndicatorSettings.js';
+import {WINDOW_MINIATURE_SIZE_KEY} from '../shared/styleOptionPages/windowPopups.js';
 import {OPTION_KEYS} from '../shared/styleOptions.js';
 import {GROUP_STYLES, groupStyleId, stateTitle} from '../shared/styleGroups.js';
 import {STYLE_LIBRARY_KEY, librarySet, normalizeStyle} from '../shared/styles.js';
@@ -299,19 +300,19 @@ const SCENES = {
     // The hover previews: a preview popup above a taskbar icon. Alt-Tab:
     // the grid of window cards.
     windowPopups(width, height, ctx) {
-        const altTab = ctx.group === 'altTab';
+        const hover = ctx.group === 'windowPopups';
         const [popups, titles, cards] = ['popups', 'titles', 'cards'];
-        const {padding} = ctx.shape(ctx.group, popups, 'normal');
+        const {padding, margin} = ctx.shape(ctx.group, popups, 'normal');
         const states = ['normal', 'hover', 'pressed', 'attention'];
         const elements = [desktop(width, height)];
         let popup = box(INSET, INSET, width - 2 * INSET, height - 2 * INSET);
-        if (!altTab) {
+        if (hover) {
             const icons = [0, 1, 2, 3].map(() => appButtonSize(ctx, 'normal'));
             const {bar, rects} = barWith(width, height, icons, ctx, {gap: 6, bottom: 8});
             const anchor = rects[1];
             const popupWidth = Math.min(width - 2 * INSET, 4 * 96 + 3 * 8 + horizontal(padding));
             const x = Math.min(Math.max(anchor.x + anchor.width / 2 - popupWidth / 2, INSET), width - INSET - popupWidth);
-            popup = box(x, INSET, popupWidth, bar.rect.y - 6 - INSET);
+            popup = insetRect(box(x, INSET, popupWidth, bar.rect.y - 6 - INSET), margin);
             elements.push(bar, ...rects.map((rect, index) => element('appButton', null, null, rect,
                 {look: ['appButtons', 'buttons', index === 1 ? 'hover' : 'normal'], app: APPS[index]})));
         }
@@ -320,11 +321,25 @@ const SCENES = {
         const cardWidth = Math.min((content.width - 3 * 8) / 4, 150);
         const start = content.x + (content.width - 4 * cardWidth - 3 * 8) / 2;
         const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
+        const miniature = hover ? ctx.shape(ctx.group, 'miniatures', 'normal') : null;
+        const size = hover ? ctx.option(ctx.group, 'miniatures', 'normal', WINDOW_MINIATURE_SIZE_KEY) : 0;
         states.forEach((state, index) => {
-            const card = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
-            const inner = insetRect(card, ctx.shape(ctx.group, cards, state).padding);
-            elements.push(element('card', cards, state, card, {inner, app: APPS[index]}));
+            const shape = ctx.shape(ctx.group, cards, state);
+            const slot = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
+            const card = hover ? insetRect(slot, shape.margin) : slot;
+            const inner = insetRect(card, shape.padding);
+            const app = APPS[index];
+            elements.push(element('card', cards, state, card, {inner, app, separateMiniature: hover}));
             elements.push(element('title', titles, 'normal', box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
+            if (miniature) {
+                const slot = insetRect(cardThumbnailRect(inner), miniature.margin);
+                const image = insetRect(slot, miniature.padding);
+                const scale = size ? Math.min(size / 260, 1) : 1;
+                const thumb = box(slot.x + image.width * (1 - scale) / 2, slot.y,
+                    slot.width - image.width * (1 - scale), slot.height - image.height * (1 - scale));
+                elements.push(element('miniature', 'miniatures', 'normal', thumb,
+                    {inner: insetRect(thumb, miniature.padding), app}));
+            }
         });
         return elements;
     },
@@ -686,6 +701,19 @@ export class GroupPreview {
     }
 }
 
+function cardThumbnailRect(inner) {
+    return box(inner.x, inner.y + 22, inner.width, Math.max(inner.height - 22, 10));
+}
+
+function paintThumbnail(cr, thumb, radius, app, look, {preview, light}) {
+    roundedRectangle(cr, thumb.x, thumb.y, thumb.width, thumb.height, radius);
+    cr.setSourceRGBA(...light ? [0.96, 0.96, 0.97] : [0.25, 0.25, 0.28], 1);
+    cr.fill();
+    const size = Math.min(ICON, thumb.height - 8);
+    if (size > 0)
+        paintIcon(cr, preview, app, look, {x: thumb.x + (thumb.width - size) / 2, y: thumb.y + (thumb.height - size) / 2, size});
+}
+
 function paintIcon(cr, preview, app, look, {x, y, size}) {
     paintIconShadow(cr, {x, y, size}, look.iconShadow);
     paintPreviewIcon(cr, preview._icon(cr, app, size), {x, y, size});
@@ -856,14 +884,14 @@ const PAINTERS = {
             cr.fill();
         }
     },
-    card(cr, {rect, inner, app}, look, {preview, light}) {
+    card(cr, {rect, inner, app, separateMiniature}, look, ctx) {
         paintElement(cr, rect, look);
-        const thumb = box(inner.x, inner.y + 22, inner.width, Math.max(inner.height - 22, 10));
-        roundedRectangle(cr, thumb.x, thumb.y, thumb.width, thumb.height, 4);
-        cr.setSourceRGBA(...light ? [0.96, 0.96, 0.97] : [0.25, 0.25, 0.28], 1);
-        cr.fill();
-        const size = Math.min(ICON, thumb.height - 8);
-        paintIcon(cr, preview, app, look, {x: thumb.x + (thumb.width - size) / 2, y: thumb.y + (thumb.height - size) / 2, size});
+        if (!separateMiniature)
+            paintThumbnail(cr, cardThumbnailRect(inner), 4, app, look, ctx);
+    },
+    miniature(cr, {rect, inner, app}, look, ctx) {
+        paintElement(cr, rect, {radius: look.radius, shadow: look.shadow});
+        paintThumbnail(cr, inner, look.radius, app, look, ctx);
     },
     // The Show desktop button: its background, and its border as the line
     // on its inner side.

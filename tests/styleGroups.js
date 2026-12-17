@@ -441,7 +441,8 @@ const previewParts = () => [...new Set(previewArea()._groupPreview.elements(600,
     .map(entry => entry.part).filter(Boolean))].sort().join();
 activate('Window previews');
 await wait(100);
-if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,cards' || previewParts() !== 'cards,popups,titles')
+if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,miniatures,cards' ||
+    previewParts() !== 'cards,miniatures,popups,titles')
     throw new Error(`The window previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
 // The distance from the icon is off at the leftmost position.
 const distance = slider('Custom preview distance');
@@ -454,6 +455,16 @@ distance.set_value(distance.get_adjustment().get_lower());
 await wait(400);
 if (previewOptions()['window-preview-offset-enabled'] !== false || !slider('Spacing'))
     throw new Error(`The preview distance at Off wrote ${JSON.stringify(previewOptions())}`);
+const preview = previewArea()._groupPreview;
+const miniature = preview.elements(600, 170).find(entry => entry.part === 'miniatures');
+preview.select(miniature.rect.x + miniature.rect.width / 2,
+    miniature.rect.y + miniature.rect.height / 2, 600, 170);
+await wait(100);
+const miniatureRow = title => find(navigation.visible_page, widget => widget.title === title);
+if (!toggleGroupOf('miniatures') || !miniatureRow('Maximum size') ||
+    !miniatureRow('Margins') || !miniatureRow('Padding') || !miniatureRow('Shadow') ||
+    miniatureRow('Text') || miniatureRow('Font'))
+    throw new Error('The window miniature editor did not show the expected controls');
 navigation.pop();
 await wait(100);
 activate('Alt-Tab');

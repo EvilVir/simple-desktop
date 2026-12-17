@@ -182,6 +182,8 @@ export const STYLE_GROUPS = Object.freeze([
     {id: 'windowPopups', title: N_('Window previews'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup']}},
         {id: 'titles', title: N_('Titles'), states: {normal: ['previewTitle']}},
+        {id: 'miniatures', title: N_('Window miniature'),
+            hiddenFields: ['themeTextTransparency'], states: {normal: ['previewMiniature']}},
         {id: 'cards', title: N_('Window cards'), states: {
             normal: ['previewItemRest'],
             hover: ['previewHighlight'],

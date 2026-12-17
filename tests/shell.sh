@@ -1093,7 +1093,6 @@ check 'let outlines = 0;
     return outlines === 0 || outlines;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
-echo "Check that Alt-Tab cards and titles take corners apart from the hover previews"
 # The Alt-Tab grid needs a window.
 toggle EnableExtension 1
 gnome-text-editor >/dev/null 2>&1 &
@@ -1102,6 +1101,78 @@ for ((attempt=0; attempt<200; attempt++)); do
     [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '1')" ]] && break
     sleep 0.1
 done
+echo "Check that a window hover preview draws its miniature style"
+result=$(shell_eval '(async () => {
+    const {Clutter, GLib} = imports.gi;
+    const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const library = settings.get_string("style-library");
+    const assignments = settings.get_value("style-assignments");
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {mini: {name: "Mini", styles: {
+        "windowPopups-miniatures-normal": {
+            margin: {top: 9, right: 7, bottom: 5, left: 3},
+            padding: {top: 8, right: 6, bottom: 4, left: 2},
+            shadow: {size: 3, spread: 5}, options: {"window-preview-miniature-max-size": 100},
+        },
+        "windowPopups-cards-normal": {margin: {top: 5, right: 8, bottom: 6, left: 3},
+            padding: {top: 2, right: 3, bottom: 4, left: 5}},
+        "windowPopups-popups-normal": {margin: {top: 4, right: 7, bottom: 10, left: 2},
+            padding: {top: 7, right: 9, bottom: 5, left: 3}},
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        previewMiniature: "user:mini/windowPopups-miniatures-normal",
+        previewItemRest: "user:mini/windowPopups-cards-normal",
+        previewPopup: "user:mini/windowPopups-popups-normal",
+    }));
+    const previews = ext._core.windowPreviews;
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const [oldX, oldY] = global.get_pointer();
+    const move = (x, y) => pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    try {
+        move(400, 400);
+        await wait(100);
+        Main.overview.hide();
+        for (let attempt = 0; Main.overview.visible && attempt < 20; attempt++)
+            await wait(80);
+        const item = ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?.get_n_windows());
+        const [x, y] = item.get_transformed_position();
+        const [width, height] = item.get_transformed_size();
+        move(x + width / 2, y + height / 2 - 60);
+        await wait(80);
+        move(x + width / 2, y + height / 2);
+        await wait(900);
+        const menu = item._taskbarButton._taskbarPreviewMenu;
+        if (!menu?.isOpen)
+            return "Hover did not open a preview";
+        const find = (actor, css) => actor.has_style_class_name?.(css) ? actor :
+            actor.get_children().map(child => find(child, css)).find(Boolean);
+        const thumbnail = find(menu.box, "simple-taskbar-preview-thumbnail");
+        const clone = thumbnail.get_first_child();
+        const host = thumbnail.get_parent();
+        const card = find(menu.box, "simple-taskbar-preview-item");
+        const result = [Math.max(...clone.get_size()), host.margin_top,
+            host.get_theme_node().get_vertical_padding(),
+            Boolean(host.get_effect("simple-taskbar-style-effects")) && !host.clip_to_allocation,
+            card.margin_right, card.get_theme_node().get_vertical_padding(),
+            menu.box.margin_bottom, menu.box.get_theme_node().get_vertical_padding()];
+        return JSON.stringify(result) === "[100,9,12,true,8,6,10,12]" || result;
+    } finally {
+        move(oldX, oldY);
+        previews.hide();
+        settings.set_value("style-assignments", assignments);
+        settings.set_string("style-library", library);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+echo "Check that Alt-Tab cards and titles take corners apart from the hover previews"
 check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {r: {name: "R", partsRevision: 1, styles: {
         "windowPopups-cards-normal": {radius: 4},

@@ -23,8 +23,13 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {placeRadiusCss, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
-import {placePaddingCss, readPadding, WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
+import {placeRadius, placeRadiusCss, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {
+    readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_MINIATURE_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
+} from '../shared/styleMargin.js';
+import {
+    placePaddingCss, readPadding, WINDOW_CARD_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY, WINDOW_TITLE_PADDING_KEY,
+} from '../shared/stylePadding.js';
 import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
     closePopupMenu,
@@ -36,7 +41,7 @@ import {
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightLook,
 } from '../shared/classicHighlightSettings.js';
-import {connectElementStyles} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
@@ -46,6 +51,7 @@ import {
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
+import {WINDOW_MINIATURE_SIZE_KEY} from '../shared/styleOptionPages/windowPopups.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -81,6 +87,8 @@ import {
 } from '../windowSwitching/windowThumbnailStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 
+const MINIATURE_PLACE = 'previewMiniature';
+const ENHANCED_THUMBNAIL_RADIUS = 12;
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
 const PREVIEW_CLOSE_RECHECK_INTERVAL = 50;
@@ -130,8 +138,11 @@ function keepScrollBarRoomWhileScrolling(scrollView) {
         if (!laterId)
             laterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, sync);
     };
+    // The scroll view disposes its adjustments before its destroy signal,
+    // so the adjustment itself owns each connection.
     for (const adjustment of [scrollView.hadjustment, scrollView.vadjustment]) {
-        adjustment.connectObject('notify::upper', queueSync, 'notify::page-size', queueSync, scrollView);
+        adjustment.connect('notify::upper', queueSync);
+        adjustment.connect('notify::page-size', queueSync);
     }
     scrollView.connect('destroy', () => {
         if (laterId)
@@ -272,10 +283,14 @@ export class WindowPreviewController {
             if (this._previewItem)
                 this._queueRefresh(this._previewItem._taskbarApp);
         }, this);
-        settings.connectObject(`changed::${ENHANCED_STYLE_KEY}`, () => {
+        const refreshPreviews = () => {
             if (this._previewItem)
                 this._queueRefresh(this._previewItem._taskbarApp);
-        }, this);
+        };
+        for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_SIZE_KEY, WINDOW_MINIATURE_MARGIN_KEY,
+            WINDOW_CARD_MARGIN_KEY])
+            settings.connectObject(`changed::${key}`, refreshPreviews, this);
+        connectElementStyles(settings, [MINIATURE_PLACE], refreshPreviews, this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_ENABLED_KEY}`, () => this.hide(), this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_KEY}`, () => {
             const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
@@ -285,6 +300,7 @@ export class WindowPreviewController {
         for (const key of withThemedSiblings([
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.preview),
             ...GLOBAL_POPUP_STYLE_KEYS,
+            WINDOW_POPUP_MARGIN_KEY,
         ]))
             settings.connectObject(`changed::${key}`, () => this._syncPreviewStyle(), this);
         connectPanelThemeChanged(settings, () => this._syncPreviewTheme(), this);
@@ -1173,6 +1189,9 @@ export class WindowPreviewController {
     // of its volume slider the same background. Returns the blur the style
     // asks for.
     _applyPreviewStyle(menu) {
+        // The visible box uses margin inside the BoxPointer's outer
+        // allocation, so the usual anchoring and screen-edge clamp apply.
+        const margin = styleMarginCss(this._settings, WINDOW_POPUP_MARGIN_KEY);
         const important = blurMyShellStylesPopups();
         const {style: surfaceStyle, blur, surface, shape} = resolvePopupStyle(
             this._settings,
@@ -1180,7 +1199,7 @@ export class WindowPreviewController {
             menu._taskbarPreviewLight,
             {actor: menu.box, important}
         );
-        const style = surfaceStyle || shape ? (surfaceStyle ?? '') + shape : null;
+        const style = (surfaceStyle ?? '') + shape + margin;
         if (style || menu._taskbarPreviewStyled) {
             menu.box.set_style(style
                 ? appendStyle(menu._taskbarPreviewBoxStyle, style)
@@ -1458,10 +1477,13 @@ export class WindowPreviewController {
         const scrollView = menuActor._taskbarPreviewScroll;
         if (!scrollView)
             return;
-        const room = [WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY].reduce((sum, key) => {
-            const padding = readPadding(this._settings, key);
-            return sum + (padding ? padding.top + padding.bottom : 0);
-        }, 0);
+        const extraHeight = sides => sides ? sides.top + sides.bottom : 0;
+        const padding = [WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY]
+            .reduce((sum, key) => sum + extraHeight(readPadding(this._settings, key)), 0);
+        const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY)) +
+            extraHeight(readMargin(this._settings, WINDOW_MINIATURE_MARGIN_KEY));
+        const size = this._settings.get_int(WINDOW_MINIATURE_SIZE_KEY);
+        const room = padding + margins + Math.max(0, size - PREVIEW_HEIGHT);
         const base = menuActor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
         scrollView.set_style(scrollView._taskbarBaseStyle + (room ? `max-height: ${base + room}px;` : ''));
     }
@@ -1543,6 +1565,24 @@ export class WindowPreviewController {
         this._mediaStrips = [];
     }
 
+    _miniatureSurface(thumbnail, radius, enhanced) {
+        const padding = placePaddingCss(this._settings, MINIATURE_PLACE);
+        const margin = styleMarginCss(this._settings, WINDOW_MINIATURE_MARGIN_KEY);
+        const effects = elementEffects(this._settings, MINIATURE_PLACE);
+        if (!padding && !margin && !effects.shadow)
+            return thumbnail;
+
+        // The clipped child draws the window. Its containing box draws the
+        // rounded shadow, which extends beyond the child's allocation.
+        const surface = new St.Bin({
+            child: thumbnail,
+            style: `border-radius: ${radius}px; ${padding}${margin}`,
+            x_align: enhanced ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL,
+        });
+        syncStyleEffects(surface, effects);
+        return surface;
+    }
+
     _createWindowPreview(window, app, enhanced, menuActor) {
         const source = window.get_compositor_private();
         if (!source)
@@ -1552,11 +1592,8 @@ export class WindowPreviewController {
         if (sourceWidth <= 0 || sourceHeight <= 0)
             return null;
 
-        const scale = Math.min(
-            1,
-            PREVIEW_WIDTH / sourceWidth,
-            PREVIEW_HEIGHT / sourceHeight
-        );
+        const size = this._settings.get_int(WINDOW_MINIATURE_SIZE_KEY);
+        const scale = Math.min(1, (size || PREVIEW_WIDTH) / sourceWidth, (size || PREVIEW_HEIGHT) / sourceHeight);
         const previewWidth = Math.max(1, Math.round(sourceWidth * scale));
         const previewHeight = Math.max(1, Math.round(sourceHeight * scale));
         const clone = new Clutter.Clone({
@@ -1576,10 +1613,12 @@ export class WindowPreviewController {
             clip_to_allocation: true,
         });
         thumbnail.add_child(clone);
-        if (enhanced) {
+        const radius = placeRadius(this._settings, MINIATURE_PLACE, enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0);
+        if (enhanced)
             thumbnail.x_align = Clutter.ActorAlign.CENTER;
-            clipPreviewThumbnail(thumbnail, previewWidth, previewHeight);
-        }
+        if (radius)
+            clipPreviewThumbnail(thumbnail, previewWidth, previewHeight, radius);
+        const miniature = this._miniatureSurface(thumbnail, radius, enhanced);
 
         const title = window.get_title() || _('Untitled Window');
         const label = new St.Label({
@@ -1600,7 +1639,7 @@ export class WindowPreviewController {
             label.y_align = Clutter.ActorAlign.CENTER;
         }
         content.add_child(label);
-        content.add_child(thumbnail);
+        content.add_child(miniature);
 
         const previewButton = new St.Button({
             style_class: 'simple-taskbar-preview-button',
@@ -1633,6 +1672,7 @@ export class WindowPreviewController {
             reactive: true,
             track_hover: true,
         });
+        const margin = styleMarginCss(this._settings, WINDOW_CARD_MARGIN_KEY);
         preview._taskbarPreviewWidth = previewWidth;
         preview.add_child(previewButton);
         const getLight = () => menuActor.has_style_class_name('simple-taskbar-preview-light');
@@ -1675,7 +1715,7 @@ export class WindowPreviewController {
                 {pressed, highlighted: preview.hover || focused}, 'previewHighlight');
             const radius = placeRadiusCss(this._settings, shapePlace);
             preview.set_style(fade + (itemStyle ?? '') + radius +
-                placePaddingCss(this._settings, shapePlace) || null);
+                placePaddingCss(this._settings, shapePlace) + margin || null);
             previewButton.set_style((focusStyle ?? '') + radius || null);
             const effects = thumbnailEffects(this._settings, PREVIEW_ITEM_PLACES, window, {
                 pressed, highlighted: preview.hover || focused,

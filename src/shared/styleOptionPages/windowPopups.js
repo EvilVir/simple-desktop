@@ -10,7 +10,18 @@ import {spacingOption} from './appPopups.js';
 const N_ = text => text;
 const GRID_ALT_TAB = {requires: ['grid-alt-tab-enabled', true, N_('Needs Grid Alt-Tab')]};
 
+export const WINDOW_MINIATURE_SIZE_KEY = 'window-preview-miniature-max-size';
+
 export const PAGES = {
+    'windowPopups-miniatures': [
+        {id: 'size', title: N_('Size'), look: 'first', groups: [
+            {title: N_('Size'), options: [
+                {key: WINDOW_MINIATURE_SIZE_KEY, title: N_('Maximum size'), kind: 'auto-int',
+                    subtitle: N_('Limit the longest edge while keeping each window’s shape'),
+                    auto: 0, lower: 60, upper: 500, step: 10, unit: 'px'},
+            ]},
+        ]},
+    ],
     'windowPopups-popups': [
         {id: 'previews', title: N_('Previews'), groups: [
             {title: N_('Previews'), options: [

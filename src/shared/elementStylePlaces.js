@@ -117,6 +117,7 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ['startMenuFooterBar', N_('Start menu footer')],
     ['folderPopupTitle', N_('Folder popup title')],
     ['previewTitle', N_('Window preview title')],
+    ['previewMiniature', N_('Window miniature')],
     ['altTabTitle', N_('Alt-Tab window title')],
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
@@ -141,6 +142,8 @@ const UNDRAWN_FIELDS = Object.freeze({
     startMenuFooterBar: ['iconShadow'],
     folderPopupTitle: ['iconShadow'],
     previewTitle: ['iconShadow'],
+    previewMiniature: Object.keys(ELEMENT_STYLE_FIELDS)
+        .filter(field => !['shadow', 'themeTextTransparency'].includes(field)),
     altTabTitle: ['iconShadow'],
 });
 

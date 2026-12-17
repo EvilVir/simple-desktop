@@ -583,6 +583,10 @@ function unstyledPadding(settings, groupId, partId) {
         const [along, across] = vertical ? [0, padding] : [padding, 0];
         return {top: across, right: along, bottom: across, left: along};
     }
+    if (groupId === 'windowPopups' && ['popups', 'cards', 'miniatures'].includes(partId)) {
+        const padding = partId === 'popups' && settings.get_boolean('window-preview-enhanced-style') ? 7 : 0;
+        return {top: padding, right: padding, bottom: padding, left: padding};
+    }
     if (groupId === 'startMenu' && partId === 'footer')
         return {top: 11, right: 30, bottom: 11, left: 30};
     const padding = groupId === 'appPopups' && partId === 'trayItems' ? TRAY_ITEM_PADDING : DEFAULT_PADDING;
@@ -593,6 +597,8 @@ function unstyledRadius(settings, placeId) {
     const key = partRadiusKey(placeId);
     // Each bar keeps its stored radius without a style
     // (cornerRadius.js:BAR_RADIUS_KEY).
+    if (key === 'window-miniature-corner-radius')
+        return settings.get_boolean('window-preview-enhanced-style') ? 12 : 0;
     if (key === 'bar-corner-radius')
         return settings.get_int(placeId.startsWith('dock') ? 'dock-corner-radius' : 'taskbar-corner-radius');
     return UNSTYLED_RADIUS[key] ?? settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
@@ -1004,7 +1010,7 @@ class GroupPage {
             unstyled: {
                 radius: placeId => unstyledRadius(settings, placeId),
                 padding: (groupId, partId) => unstyledPadding(settings, groupId, partId),
-                margin: () => barUnstyledMargin(settings),
+                margin: () => this._unstyledMargin(),
             },
             selection: () => ({part: this._part.id, state: this._state}),
             bar: () => this._bar,
@@ -1060,7 +1066,7 @@ class GroupPage {
         return {
             radius: normal?.radius ?? unstyledRadius(this._settings, place),
             padding: normal?.padding ?? unstyledPadding(this._settings, this._group.id, this._part.id),
-            margin: normal?.margin ?? barUnstyledMargin(this._settings),
+            margin: normal?.margin ?? this._unstyledMargin(),
             radiusLabel: label,
             paddingLabel: label,
             marginLabel: label,
@@ -1128,11 +1134,16 @@ class GroupPage {
             style: this._style(id),
             original: originalStyle(this._setRef, id) ?? newStyle(''),
             fields: groupStyleFields(id),
-            marginShown: this._barFloats(),
+            marginShown: this._group.id === 'windowPopups' || this._barFloats(),
             onChanged: () => this._save(id),
             onEdit: () => this._onEdit(),
             ...extra,
         }));
+    }
+
+    _unstyledMargin() {
+        return this._group.id === 'windowPopups' ? {top: 0, right: 0, bottom: 0, left: 0} :
+            barUnstyledMargin(this._settings);
     }
 
     // Whether the bar the editor shows floats, so it keeps margins.
