@@ -57,7 +57,12 @@ export const FONT_WEIGHTS = Object.freeze([100, 200, 300, 400, 500, 600, 700, 80
 // Settings a set does not carry: the user's own items and folders, what the
 // extension keeps for itself, the styles themselves, and the panel mode and
 // its axis, which change only through their profile transitions.
+// The folder popup's Highlight Items switch, retired: the item styles
+// decide the highlight (retireFolderHighlight).
+export const FOLDER_HIGHLIGHT_KEY = 'app-folder-popup-highlight-enabled';
+
 const UNCARRIED_KEYS = new Set([
+    FOLDER_HIGHLIGHT_KEY,
     STYLE_LIBRARY_KEY,
     STYLE_PREVIEW_KEY,
     STYLE_APP_BUTTON_SAMPLE_KEY,
@@ -370,6 +375,24 @@ function renameParts(styles, elements) {
     }
 }
 
+// The folder popup had a switch that hid the highlight of its items. A
+// set that turned it off draws the items' hover, pressed and focused states
+// with no colour instead, unless it styles them itself.
+export function hideFolderHighlights(styles) {
+    const none = {source: COLOR_SOURCE.CUSTOM, color: 'rgb(0,0,0)', transparency: 100};
+    for (const state of ['hover', 'pressed', 'active']) {
+        const id = `appPopups-items-${state}`;
+        if (!(id in styles))
+            styles[id] = normalizeStyle({background: none, border: none});
+    }
+}
+
+function retiredHighlightOff(raw) {
+    return Object.values(object(raw.styles)).some(style =>
+        object(object(style).options)[FOLDER_HIGHLIGHT_KEY] === false) ||
+        object(raw.settings)[FOLDER_HIGHLIGHT_KEY] === 'false';
+}
+
 // An option kept by a style that no longer holds it (its row moved to
 // another part or state) moves to the style that does.
 function relocateOptions(styles) {
@@ -401,6 +424,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
         moveShowDesktopStyle(styles);
         renameParts(styles, rawElements);
         splitParts(styles, revision);
+        if (retiredHighlightOff(raw))
+            hideFolderHighlights(styles);
         retireStyles(styles);
         relocateOptions(styles);
     }

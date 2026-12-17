@@ -12,9 +12,11 @@ import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {setInUse} from './stylePartMigration.js';
 import {OPTION_KEYS, THEME_LOCKED_KEYS, optionStyleId, validOptionValue} from './styleOptions.js';
 import {
+    FOLDER_HIGHLIGHT_KEY,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
+    hideFolderHighlights,
     librarySet,
     newStyle,
     parseLibrary,
@@ -27,6 +29,7 @@ import {
 export const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
 
 export function migrateStyleOptions(settings) {
+    migrateFolderHighlight(settings);
     const done = new Set(settings.get_strv(STYLE_OPTIONS_MIGRATED_KEY));
     // Under the Windows XP and macOS Dock themes their settings are the
     // theme's; they move once the theme is off.
@@ -46,28 +49,14 @@ export function migrateStyleOptions(settings) {
     }
 
     if (Object.keys(moved).length) {
-        let library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
-        let setRef = setInUse(settings);
-        if (!librarySet(library, setRef)) {
-            const created = addSet(library, {name: 'My look'});
-            library = created.library;
-            setRef = created.ref;
-        }
-        const set = librarySet(library, setRef);
-        const styles = {...set.styles};
-        for (const [key, value] of Object.entries(moved)) {
-            const id = optionStyleId(key);
-            const style = styles[id] ?? newStyle('');
-            if (!(key in style.options))
-                styles[id] = {...style, options: {...style.options, [key]: value}};
-        }
-        library = putSet(library, setRef, {...set, styles});
-        settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
-        // The places of the styles it added use them.
-        const assignments = {...settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack()};
-        for (const [place, ref] of Object.entries(setAssignments(setRef, librarySet(library, setRef))))
-            assignments[place] ??= ref;
-        writeAssignments(settings, assignments);
+        editSetInUse(settings, styles => {
+            for (const [key, value] of Object.entries(moved)) {
+                const id = optionStyleId(key);
+                const style = styles[id] ?? newStyle('');
+                if (!(key in style.options))
+                    styles[id] = {...style, options: {...style.options, [key]: value}};
+            }
+        });
     }
 
     for (const key of Object.keys(moved)) {
@@ -75,4 +64,36 @@ export function migrateStyleOptions(settings) {
             settings.reset(target);
     }
     settings.set_strv(STYLE_OPTIONS_MIGRATED_KEY, [...done, ...keys]);
+}
+
+// Changes the styles of the set in use (a new set when there is none), and
+// gives the places of the styles it added those styles.
+function editSetInUse(settings, change) {
+    let library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
+    let setRef = setInUse(settings);
+    if (!librarySet(library, setRef)) {
+        const created = addSet(library, {name: 'My look'});
+        library = created.library;
+        setRef = created.ref;
+    }
+    const set = librarySet(library, setRef);
+    const styles = {...set.styles};
+    change(styles);
+    library = putSet(library, setRef, {...set, styles});
+    settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
+    const assignments = {...settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack()};
+    for (const [place, ref] of Object.entries(setAssignments(setRef, librarySet(library, setRef))))
+        assignments[place] ??= ref;
+    writeAssignments(settings, assignments);
+}
+
+// A desktop that turned the retired Highlight Items switch off before it
+// moved into the styles gets item styles that draw no highlight.
+function migrateFolderHighlight(settings) {
+    const value = settings.get_user_value(FOLDER_HIGHLIGHT_KEY);
+    if (!value)
+        return;
+    if (!value.deepUnpack())
+        editSetInUse(settings, hideFolderHighlights);
+    settings.reset(FOLDER_HIGHLIGHT_KEY);
 }

@@ -1129,29 +1129,9 @@
     border-color: rgba(0, 0, 0, 0.12);
 }
 
-.simple-taskbar-app-folder-popup-highlight-hidden
-    .simple-taskbar-app-folder-popup-row:hover {
-    background-color: transparent;
-}
-
-.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
-    .simple-taskbar-app-item .simple-taskbar-app-glass,
-.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
-    .simple-taskbar-app-item:hover .simple-taskbar-app-glass,
-.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
-    .simple-taskbar-app-item.focused .simple-taskbar-app-glass,
-.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
-    .simple-taskbar-app-item.focused:hover .simple-taskbar-app-glass {
-    background-gradient-direction: none;
-    background-color: transparent;
-    border-color: transparent;
-}
-
 /* The attention mark keeps the hover highlight in a list row, which is the
- * highlight as a whole, and in a popup that hides its highlights. */
+ * highlight as a whole. */
 .simple-taskbar-app-folder-popup-row
-    .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass,
-.simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
     .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass {
     background-gradient-direction: vertical;
     background-gradient-start: rgba(255, 255, 255, 0.16);
@@ -1161,9 +1141,6 @@
 
 .simple-taskbar-app-folder-popup-light
     .simple-taskbar-app-folder-popup-row
-    .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass,
-.simple-taskbar-app-folder-popup-light
-    .simple-taskbar-app-folder-popup-content.simple-taskbar-app-folder-popup-highlight-hidden
     .simple-taskbar-attention-scope:hover .simple-taskbar-app-glass {
     background-gradient-direction: vertical;
     background-gradient-start: rgba(0, 0, 0, 0.09);

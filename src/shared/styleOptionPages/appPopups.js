@@ -53,12 +53,4 @@ export const PAGES = {
             ]},
         ]},
     ],
-    'appPopups-items': [
-        {id: 'folder-popup', title: N_('Folder popup'), groups: [
-            {title: N_('Folder popup'), options: [
-                {key: 'app-folder-popup-highlight-enabled', title: N_('Highlight Items'), kind: 'bool',
-                    subtitle: N_('Show the hover and focus highlight on apps in the popup')},
-            ]},
-        ]},
-    ],
 };

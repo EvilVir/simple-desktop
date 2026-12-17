@@ -2033,7 +2033,7 @@
     </key>
     <key name="app-folder-popup-highlight-enabled" type="b">
       <default>true</default>
-      <summary>Show the hover and focus highlight on applications in the folder popup</summary>
+      <summary>Retired: the folder popup item styles decide the highlight</summary>
     </key>
     <key name="app-folder-popup-gap" type="i">
       <range min="-48" max="48"/>

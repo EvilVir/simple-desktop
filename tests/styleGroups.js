@@ -83,7 +83,7 @@ find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && wid
     .active_name = 'pressed';
 await wait(100);
 // The look of a state unfolds below the preview.
-const colours = section('Colours');
+const colours = navigation.visible_page;
 await wait(100);
 // The switch of the background gives the state a colour of its own.
 const ownBackground = find(colours, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Background');
@@ -203,7 +203,7 @@ const lookList = find(navigation.visible_page, widget => widget instanceof Adw.P
 const firstLookRow = find(lookList, widget => widget instanceof Adw.PreferencesRow);
 if (!(firstLookRow instanceof Adw.ComboRow) || firstLookRow.title !== 'Theme')
     throw new Error(`The look starts with ${firstLookRow?.title}, not the theme`);
-if (find(section('Colours'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Blur') ||
+if (find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Colours') ||
     !find(section('Effects'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Blur'))
     throw new Error('The blur is not among the effects');
 // A spacing at its leftmost position keeps that of the theme.
@@ -252,7 +252,7 @@ settings.set_boolean('taskbar-floating', false);
 await wait(100);
 // The bar has no application icon to take a color from, and the theme
 // colour is the switch of the border.
-const borderColors = find(section('Colours'), widget => widget instanceof Adw.ComboRow &&
+const borderColors = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
     widget.title === 'Border Color').model;
 const borderChoices = Array.from({length: borderColors.get_n_items()}, (_, index) => borderColors.get_string(index));
 if (JSON.stringify(borderChoices) !== JSON.stringify(['Custom', 'Accent']))
@@ -475,7 +475,7 @@ if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Window c
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
 const hoverPopupStyle = JSON.stringify(setStyles()['windowPopups-popups-normal']);
 const altTabPopupStyle = JSON.stringify(setStyles()['altTab-popups-normal']);
-const popupColour = find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
+const popupColour = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
 popupColour.selected = popupColour.selected === 1 ? 2 : 1;
 await wait(400);
 if (JSON.stringify(setStyles()['windowPopups-popups-normal']) !== hoverPopupStyle ||
@@ -611,7 +611,7 @@ await wait(100);
 activate('Taskbar');
 await wait(100);
 const editing = navigation.visible_page;
-find(section('Colours'), widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color').selected = 1;
+find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color').selected = 1;
 await wait(400);
 if (navigation.visible_page !== editing)
     throw new Error(`An edit closed the page: ${navigation.visible_page.title} shows`);

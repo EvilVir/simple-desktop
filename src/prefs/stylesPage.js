@@ -443,7 +443,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
     }
 
     if (want('shadows') && draws(fields, 'shadow', 'glow', 'iconShadow')) {
-        const shadows = addGroup(_('Shadows'));
+        const shadows = addGroup(null);
         const options = {connectSettings, queueSave, revert};
         if (draws(fields, 'shadow')) {
             shadows.add(effectRow(style, 'shadow', _('Shadow'),
@@ -461,7 +461,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
     }
 
     if (want('shape') && draws(fields, 'radius', 'padding', 'margin')) {
-        const shape = addGroup(_('Shape'));
+        const shape = addGroup(null);
         const options = {connectSettings, queueSave, revert, inherited};
         if (draws(fields, 'radius'))
             shape.add(radiusRow(style, options));
@@ -901,11 +901,12 @@ function partStates(part) {
 }
 
 // The look a state draws, in sections of the group page that unfold: each
-// with the sections of addStyleSections it shows.
+// with the sections of addStyleSections it shows. An inline look puts its
+// rows, such as the switch row of the background, in the list itself.
 const LOOK_PAGES = [
-    {id: 'colours', title: N_('Colours'), sections: ['background', 'border'],
-        fields: ['bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity', 'border', 'hasBorder',
-            'borderWidth']},
+    {id: 'background', inline: true, sections: ['background'],
+        fields: ['bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity']},
+    {id: 'border', inline: true, sections: ['border'], fields: ['border', 'hasBorder', 'borderWidth']},
     {id: 'shape', title: N_('Shape'), sections: ['shape'], fields: ['radius', 'padding', 'margin']},
     {id: 'text', title: N_('Text'), sections: ['text'],
         fields: ['text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow']},
@@ -930,12 +931,15 @@ const OPTIONS_TITLES = {
 // switched on there.
 const OPTIONS_FIRST_PARTS = new Set(['appButtons-attention', 'appButtons-badges', 'appButtons-progress']);
 
-// A preferences group that shows while any of its rows does, with the
-// rows added through rowGroups.
+// A preferences group of rows that are each a card of their own, shown
+// while any of its rows is. groups takes the groups of a style editor
+// (styleEditorRows.js:rowGroups).
 function sectionList(title = null) {
     const group = new Adw.PreferencesGroup({title});
-    const list = rowGroups(group, row => group.add(row)).group('');
-    return {group, add: row => list.add(row)};
+    const list = separateList(group);
+    const groups = rowGroups(group, row => list.append(row));
+    const rows = groups.group('');
+    return {group, groups, add: row => rows.add(row)};
 }
 
 // The page of one style group: a preview of the group, switchers of its
@@ -1197,7 +1201,7 @@ class GroupPage {
         for (const page of leads) {
             const list = sectionList();
             add(list.group);
-            this._editStyle(rowGroups(list.group, row => list.group.add(row)), page.state,
+            this._editStyle(list.groups, page.state,
                 {optionPage: page, bar: this._bar});
             if (page.gates) {
                 const option = page.groups[0].options[0];
@@ -1243,6 +1247,11 @@ class GroupPage {
             const list = sectionList(_('Look'));
             lookPages('first').forEach(page => addPage(list, page));
             for (const look of looks) {
+                if (look.inline) {
+                    this._editStyle(list.groups, this._state, {sections: look.sections});
+                    lookPages(look.id).forEach(page => editPage(page)(list.groups));
+                    continue;
+                }
                 list.add(this._section(`look-${look.id}`, _(look.title), '', sink => {
                     this._editStyle(sink, this._state, {sections: look.sections});
                     // Options drawn with this look, such as the blur of the

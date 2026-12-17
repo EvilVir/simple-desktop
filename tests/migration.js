@@ -734,3 +734,44 @@ if (restyled.length)
     if (!groupStyleFields('appButtons-folderIcons-normal').has('transparency'))
         throw new Error('The folder icon editor lost its Transparency row');
 }
+
+// The retired Highlight Items switch: a set or desktop that turned it off
+// gets folder item styles that draw no highlight, and keeps its own ones.
+{
+    const none = s => s?.background.source === 'custom' && s.background.transparency === 100 &&
+        s.border.source === 'custom' && s.border.transparency === 100;
+    const own = {background: {source: 'custom', color: 'rgb(1,2,3)'}};
+    const fromOption = normalizeSet({name: 'Off', styles: {
+        'appPopups-items-normal': {options: {'app-folder-popup-highlight-enabled': false}},
+        'appPopups-items-pressed': own,
+    }});
+    const fromSettings = normalizeSet({name: 'Off', settings: {'app-folder-popup-highlight-enabled': 'false'}});
+    const kept = normalizeSet({name: 'On', settings: {'app-folder-popup-highlight-enabled': 'true'}});
+    const look = [
+        none(fromOption.styles['appPopups-items-hover']), none(fromOption.styles['appPopups-items-active']),
+        fromOption.styles['appPopups-items-pressed'].background.color,
+        none(fromSettings.styles['appPopups-items-pressed']),
+        'appPopups-items-hover' in kept.styles,
+        'app-folder-popup-highlight-enabled' in fromSettings.settings,
+        isCarriedKey('app-folder-popup-highlight-enabled'),
+    ];
+    if (JSON.stringify(look) !== JSON.stringify([true, true, 'rgb(1,2,3)', true, false, false, false]))
+        throw new Error(`Sets with the folder highlight off gave ${JSON.stringify(look)}`);
+
+    for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    main.set_boolean('app-folder-popup-highlight-enabled', false);
+    createRoutedSettings(main, legacy).destroy();
+    const library = JSON.parse(main.get_string('style-library'));
+    const set = Object.values(library.sets)[0];
+    const placed = main.get_value('style-assignments').deepUnpack();
+    const desktop = [
+        none(set?.styles['appPopups-items-hover']),
+        Object.entries(placed).some(([, ref]) => ref.endsWith('/appPopups-items-hover')),
+        main.get_user_value('app-folder-popup-highlight-enabled'),
+    ];
+    for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    if (JSON.stringify(desktop) !== JSON.stringify([true, true, null]))
+        throw new Error(`The folder highlight switch did not move into the styles: ${JSON.stringify(desktop)}`);
+}

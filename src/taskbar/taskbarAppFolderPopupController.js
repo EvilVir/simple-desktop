@@ -61,7 +61,6 @@ const POPUP_SETTING_KEYS = Object.freeze([
     'app-folder-popup-gap',
     'app-folder-popup-columns',
     'app-folder-popup-icon-size',
-    'app-folder-popup-highlight-enabled',
     FOLDER_HOVER_ANIMATION_TYPE_KEY,
     ...Object.values(FOLDER_HOVER_ANIMATION_SETTINGS),
     'app-folder-popup-show-app-names',
@@ -667,9 +666,6 @@ export class TaskbarAppFolderPopupController {
         surface.hoverType = this._settings.get_string(FOLDER_HOVER_ANIMATION_TYPE_KEY);
         surface.hoverProfile = hoverAnimationProfile(this._settings,
             FOLDER_HOVER_ANIMATION_SETTINGS, surface.hoverType);
-        surface.highlight = this._settings.get_boolean(
-            'app-folder-popup-highlight-enabled'
-        );
         surface.iconScale =
             this._settings.get_int('app-folder-popup-icon-size') / 100;
         surface.showAppNames = this._settings.get_boolean(
@@ -688,11 +684,6 @@ export class TaskbarAppFolderPopupController {
             x_expand: true,
             y_expand: true,
         });
-        if (!surface.highlight) {
-            surface.content.add_style_class_name(
-                'simple-taskbar-app-folder-popup-highlight-hidden'
-            );
-        }
         if (!surface.showAppNames) {
             surface.content.add_style_class_name(
                 'simple-taskbar-app-folder-popup-names-hidden'
@@ -868,8 +859,8 @@ export class TaskbarAppFolderPopupController {
         // label keeps its tooltip or preview. A list row is highlighted as a
         // whole, so its icon does not get a highlight of its own.
         item.track_hover = false;
-        item._taskbarHoverHighlightHidden = !grid || !surface.highlight;
-        item._taskbarFocusHighlightHidden = !surface.highlight;
+        item._taskbarHoverHighlightHidden = !grid;
+        item._taskbarFocusHighlightHidden = false;
         this._taskbarController.syncAppFolderMemberHighlight(item);
         cell.connect('notify::hover', () => {
             item._taskbarFolderCellPressed = pressed && cell.hover;

@@ -341,14 +341,13 @@ function drawPopup(cr, settings, popup, {x, y}, {light, folderName, appNames, lo
         drawText(cr, folderName, x + popup.padding + 8, y + popup.padding + POPUP.headerHeight / 2,
             popup.width - 2 * popup.padding - 16, {size: 11, color: palette.foreground, bold: true, center: popup.grid});
     }
-    const highlight = settings.get_boolean('app-folder-popup-highlight-enabled');
     const looks = hoverLooks(settings, popup, {x, y}, position);
     let pointer = null;
     for (const [index, cell] of popup.cells.entries()) {
         const hovered = index === HOVERED_MEMBER;
         const cellX = x + cell.x;
         const cellY = y + cell.y;
-        if (hovered && highlight)
+        if (hovered)
             fillRoundedRectangle(cr, cellX, cellY, cell.width, cell.height, POPUP.cellRadius, palette.foreground, light ? 0.07 : 0.1);
         const look = looks.get(index);
         const size = popup.icon * look.scale;
@@ -437,7 +436,7 @@ export function addApplicationFoldersPreview(page, settings, connectSettings, {d
         'app-folder-keep-icon-highlight', 'app-folder-popup-layout', 'app-folder-popup-columns',
         'app-folder-popup-icon-size', 'app-folder-popup-gap', POPUP_SPACING_KEYS.folderPopup.padding,
         POPUP_SPACING_KEYS.folderPopup.spacing, 'app-folder-popup-show-app-names', 'app-folder-popup-show-folder-name',
-        'app-folder-popup-highlight-enabled', FOLDER_HOVER_ANIMATION_TYPE_KEY,
+        FOLDER_HOVER_ANIMATION_TYPE_KEY,
         ...Object.values(FOLDER_HOVER_ANIMATION_SETTINGS),
     ]);
     const preview = addFeaturePreview(page, settings, connectSettings, {
