@@ -13,8 +13,11 @@ import {gettext as _, ngettext, pgettext} from 'resource:///org/gnome/Shell/Exte
 import {
     COLOR_SOURCE,
     FONT_WEIGHTS,
+    MAX_BLUR_RADIUS,
     MAX_BORDER_WIDTH,
     MAX_CORNER_RADIUS,
+    MAX_FONT_SIZE,
+    MIN_FONT_SIZE,
     STYLE_APP_BUTTON_SAMPLE_KEY,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
@@ -556,7 +559,8 @@ const UNSTYLED_RADIUS = {
     'folder-menu-corner-radius': 20,
     'start-menu-corner-radius': 12,
     'window-preview-corner-radius': 20,
-    'tooltip-corner-radius': MAX_CORNER_RADIUS,
+    // The theme draws tooltips as pills, which the slider shows at 40 px.
+    'tooltip-corner-radius': 40,
     'grid-alt-tab-popup-corner-radius': 12,
 };
 const DEFAULT_PADDING = 8;
@@ -799,7 +803,7 @@ function blurRow(style, {connectSettings, queueSave, revert, mode}) {
     blur.add_row(revertSlider(revert, sliderRow(_('Blur Radius'), style.blur.radius, value => {
         style.blur.radius = value;
         queueSave();
-    }, connectSettings, {lower: 1, upper: 100, unit: 'px'}), () => style.blur.radius, before => before.blur.radius));
+    }, connectSettings, {lower: 1, upper: MAX_BLUR_RADIUS, unit: 'px'}), () => style.blur.radius, before => before.blur.radius));
     if (!mode)
         return blur;
 
@@ -844,11 +848,11 @@ function addFontRows(group, style, queueSave, revert) {
         title: _('Font Size'),
         subtitle: _('0 keeps the size of the theme'),
         digits: 1,
-        adjustment: new Gtk.Adjustment({lower: 0, upper: 72, step_increment: 0.5,
+        adjustment: new Gtk.Adjustment({lower: 0, upper: MAX_FONT_SIZE, step_increment: 0.5,
             page_increment: 2, value: style.font.size ?? 0}),
     });
     size.connect('notify::value', () => {
-        style.font.size = size.value >= 4 ? size.value : null;
+        style.font.size = size.value >= MIN_FONT_SIZE ? size.value : null;
         queueSave();
     });
     revert(size, original => style.font.size !== original.font.size, original => {

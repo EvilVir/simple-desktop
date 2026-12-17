@@ -50,8 +50,14 @@ const COLOR_SOURCES = Object.values(COLOR_SOURCE);
 const GRADIENT_SOURCES = [COLOR_SOURCE.CUSTOM, COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT];
 const BLUR_MODES = ['static', 'dynamic'];
 
-export const MAX_BORDER_WIDTH = 10;
-export const MAX_CORNER_RADIUS = 40;
+// The ends of the Look sliders of the style editor (stylesPage.js) and of
+// the clamps that keep a stored value inside them. They are not bounds of
+// any page of the preferences outside Appearance.
+export const MAX_BORDER_WIDTH = 20;
+export const MAX_CORNER_RADIUS = 80;
+export const MAX_BLUR_RADIUS = 200;
+export const MIN_FONT_SIZE = 4;
+export const MAX_FONT_SIZE = 144;
 export const FONT_WEIGHTS = Object.freeze([100, 200, 300, 400, 500, 600, 700, 800, 900]);
 
 // Settings a set does not carry: the user's own items and folders, what the
@@ -191,7 +197,7 @@ export function normalizeStyle(raw) {
     };
     style.blur = {
         enabled: blur.enabled === true,
-        radius: integer(blur.radius, 1, 100, 30),
+        radius: integer(blur.radius, 1, MAX_BLUR_RADIUS, 30),
         mode: choice(blur.mode, BLUR_MODES, 'static'),
     };
     style.border = {
@@ -222,7 +228,7 @@ export function normalizeStyle(raw) {
     style.options = normalizeOptions(raw.options);
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,
-        size: typeof font.size === 'number' && font.size >= 4 && font.size <= 72 ? font.size : null,
+        size: typeof font.size === 'number' && font.size >= MIN_FONT_SIZE && font.size <= MAX_FONT_SIZE ? font.size : null,
         weight: FONT_WEIGHTS.includes(font.weight) ? font.weight : null,
         italic: font.italic === true,
     };

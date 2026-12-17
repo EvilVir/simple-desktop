@@ -8,7 +8,7 @@ import {paddingText, readSides} from './stylePadding.js';
 // the part has without a style. Only Normal sets margins so state changes
 // cannot move a bar or card under the pointer.
 
-export const MAX_MARGIN = 64;
+export const MAX_MARGIN = 128;
 
 export const WINDOW_POPUP_MARGIN_KEY = 'window-preview-style-margin';
 export const WINDOW_CARD_MARGIN_KEY = 'window-card-style-margin';

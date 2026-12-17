@@ -14,6 +14,7 @@ import {
     hoverAnimationProfile,
 } from '../shared/applicationAnimations.js';
 import {folderHoverTargets} from '../shared/folderHoverAnimation.js';
+import {folderIconContentExtent} from '../shared/folderIconStyles.js';
 import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {POPUP_SPACING_KEYS, popupLength} from '../shared/popupSpacing.js';
 import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
@@ -209,8 +210,8 @@ function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
     if (settings.get_boolean('app-folder-icon-reorder') && overlaps)
         apps.sort((first, second) => Number(second.running) - Number(first.running));
     const shown = apps.slice(0, layout.maxApps);
-    const padding = settings.get_int('app-folder-icon-padding') / 100;
-    const slots = fitSlots(layout.slots(shown.length), 1 - 2 * padding);
+    const extent = folderIconContentExtent(settings.get_int('app-folder-icon-padding'));
+    const slots = fitSlots(layout.slots(shown.length), extent);
     const cutout = overlaps && settings.get_boolean('app-folder-icon-cutout')
         ? settings.get_double('app-folder-icon-cutout-width') : 0;
     const opacity = settings.get_int('app-folder-icon-inactive-opacity') / 100;

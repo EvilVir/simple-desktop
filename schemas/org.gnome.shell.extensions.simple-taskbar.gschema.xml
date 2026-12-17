@@ -3,7 +3,7 @@
   <schema id="org.gnome.shell.extensions.simple-taskbar"
           path="/org/gnome/shell/extensions/simple-taskbar/">
     <key name="panel-height" type="i">
-      <range min="30" max="175"/>
+      <range min="15" max="350"/>
       <default>51</default>
       <summary>Taskbar height</summary>
     </key>
@@ -131,12 +131,12 @@
       <summary>Open the app grid instead of the window overview from the bottom hot edge</summary>
     </key>
     <key name="icon-size" type="i">
-      <range min="13" max="128"/>
+      <range min="6" max="256"/>
       <default>32</default>
       <summary>Application icon size</summary>
     </key>
     <key name="icon-spacing" type="i">
-      <range min="-5" max="16"/>
+      <range min="-5" max="32"/>
       <default>6</default>
       <summary>Space between application icons</summary>
     </key>
@@ -162,7 +162,7 @@
       <summary>Use a custom hover and focus effect size</summary>
     </key>
     <key name="taskbar-highlight-size" type="i">
-      <range min="8" max="176"/>
+      <range min="8" max="352"/>
       <default>32</default>
       <summary>Hover and focus effect size across the panel</summary>
     </key>
@@ -171,7 +171,7 @@
       <summary>Use a custom hover and focus effect length</summary>
     </key>
     <key name="taskbar-highlight-length" type="i">
-      <range min="8" max="256"/>
+      <range min="8" max="512"/>
       <default>48</default>
       <summary>Hover and focus effect length along the panel</summary>
     </key>
@@ -217,22 +217,22 @@
       <summary>Focused application highlight color for the glass style</summary>
     </key>
     <key name="classic-highlight-appicon-hover-opacity" type="i">
-      <range min="5" max="400"/>
+      <range min="5" max="800"/>
       <default>100</default>
       <summary>Hover highlight strength</summary>
     </key>
     <key name="classic-highlight-appicon-pressed-opacity" type="i">
-      <range min="5" max="400"/>
+      <range min="5" max="800"/>
       <default>100</default>
       <summary>Pressed highlight strength</summary>
     </key>
     <key name="classic-focus-highlight-opacity" type="i">
-      <range min="1" max="100"/>
+      <range min="1" max="200"/>
       <default>25</default>
       <summary>Focused application highlight opacity</summary>
     </key>
     <key name="glass-focus-highlight-opacity" type="i">
-      <range min="5" max="400"/>
+      <range min="5" max="800"/>
       <default>100</default>
       <summary>Glass focus highlight strength</summary>
       <description>Percentage of the normal Glass focus highlight strength</description>
@@ -277,16 +277,16 @@
       <description>Show unread notification counts on application icons</description>
     </key>
     <key name="notification-badge-size" type="i">
-      <range min="50" max="200"/>
+      <range min="50" max="400"/>
       <default>100</default>
       <summary>Notification badge size</summary>
       <description>Notification badge size as a percentage of its automatic size</description>
     </key>
     <key name="notification-badge-folder-size" type="i">
-      <range min="49" max="200"/>
+      <range min="49" max="400"/>
       <default>49</default>
       <summary>Folder popup notification badge size</summary>
-      <description>A percentage from 50 to 200 of the automatic badge size, or 49 to use the taskbar setting</description>
+      <description>A percentage from 50 to 400 of the automatic badge size, or 49 to use the taskbar setting</description>
     </key>
     <key name="notification-badge-hidden-apps" type="as">
       <default>[]</default>
@@ -424,7 +424,7 @@
       <description>A CSS color for the fill border, or an empty string to omit it</description>
     </key>
     <key name="progress-bar-corner-radius" type="i">
-      <range min="-1" max="20"/>
+      <range min="-1" max="40"/>
       <default>-1</default>
       <summary>Progress bar corner radius</summary>
       <description>Corner radius in pixels, or -1 to use the automatic rounded shape</description>
@@ -435,7 +435,7 @@
       <description>Derive the progress bar thickness from the application icon size</description>
     </key>
     <key name="progress-bar-thickness" type="i">
-      <range min="1" max="8"/>
+      <range min="1" max="16"/>
       <default>2</default>
       <summary>Progress bar thickness</summary>
       <description>Progress bar fill thickness in pixels</description>
@@ -446,7 +446,7 @@
       <description>Allow automatic fill thickness in folder popups</description>
     </key>
     <key name="progress-bar-folder-thickness" type="i">
-      <range min="0" max="8"/>
+      <range min="0" max="16"/>
       <default>0</default>
       <summary>Progress bar thickness in folder popups</summary>
       <description>Custom fill thickness in pixels, or 0 to inherit the taskbar thickness</description>
@@ -483,17 +483,17 @@
       <description>Empty uses the attention border color</description>
     </key>
     <key name="window-attention-spark-size" type="i">
-      <range min="1" max="20"/>
+      <range min="1" max="40"/>
       <default>5</default>
       <summary>Attention spark radius in pixels</summary>
     </key>
     <key name="window-attention-spark-trail" type="i">
-      <range min="0" max="100"/>
+      <range min="0" max="200"/>
       <default>40</default>
       <summary>Attention spark trail length as a percentage of one lap</summary>
     </key>
     <key name="window-attention-border-width" type="i">
-      <range min="1" max="8"/>
+      <range min="1" max="16"/>
       <default>2</default>
       <summary>Attention border width in pixels</summary>
     </key>
@@ -573,12 +573,12 @@
       <summary>Running application indicator position</summary>
     </key>
     <key name="running-indicator-size" type="i">
-      <range min="1" max="5"/>
+      <range min="1" max="10"/>
       <default>4</default>
       <summary>Running application indicator thickness</summary>
     </key>
     <key name="running-indicator-offset" type="i">
-      <range min="-30" max="30"/>
+      <range min="-60" max="60"/>
       <default>0</default>
       <summary>Running indicator offset</summary>
       <description>Moves running indicators across the application icon and highlight, in pixels: negative values move them up or left, positive values down or right</description>
@@ -596,7 +596,7 @@
       <summary>Add matching space opposite running indicators</summary>
     </key>
     <key name="running-indicator-reserve-size" type="i">
-      <range min="1" max="20"/>
+      <range min="1" max="40"/>
       <default>3</default>
       <summary>Running indicator reserve size</summary>
     </key>
@@ -643,12 +643,12 @@
       <summary>Windows that restore taskbar transparency</summary>
     </key>
     <key name="transparency-dynamic-distance" type="i">
-      <range min="0" max="200"/>
+      <range min="0" max="400"/>
       <default>20</default>
       <summary>Dynamic taskbar transparency trigger distance</summary>
     </key>
     <key name="transparency-dynamic-animation-time" type="i">
-      <range min="0" max="2000"/>
+      <range min="0" max="4000"/>
       <default>300</default>
       <summary>Taskbar transparency animation duration</summary>
     </key>
@@ -747,7 +747,7 @@
       <summary>Place the Show Desktop button on the left or right</summary>
     </key>
     <key name="show-desktop-button-width" type="i">
-      <range min="1" max="40"/>
+      <range min="1" max="80"/>
       <default>12</default>
       <summary>Show Desktop button width</summary>
       <description>Customize the Show Desktop button width in pixels</description>
@@ -822,7 +822,7 @@
       <summary>Text shown by the Focused Application item</summary>
     </key>
     <key name="focused-app-max-width" type="i">
-      <range min="80" max="800"/>
+      <range min="80" max="1600"/>
       <default>400</default>
       <summary>Maximum width of the Focused Application label in pixels</summary>
     </key>
@@ -831,7 +831,7 @@
       <summary>Panel item order within each position</summary>
     </key>
     <key name="panel-group-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between groups of panel items</summary>
       <description>-1 keeps the existing spacing</description>
@@ -941,7 +941,7 @@
       <summary>Padding inside both ends of the full-width taskbar</summary>
     </key>
     <key name="taskbar-highlight-edge-gap" type="i">
-      <range min="0" max="16"/>
+      <range min="0" max="32"/>
       <default>3</default>
       <summary>Space between the highlight and the edges of the dynamic taskbar</summary>
     </key>
@@ -1137,7 +1137,7 @@
       <description>Show a line between applications and locations</description>
     </key>
     <key name="locations-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between taskbar locations</summary>
       <description>-1 keeps the existing spacing</description>
@@ -1173,7 +1173,7 @@
       <summary>Hide window title labels when applications are not combined</summary>
     </key>
     <key name="group-apps-label-max-width" type="i">
-      <range min="30" max="1000"/>
+      <range min="30" max="2000"/>
       <default>160</default>
       <summary>Application title maximum width</summary>
       <description>Maximum width in pixels for window title labels on uncombined applications</description>
@@ -1498,13 +1498,13 @@
       <summary>Move the Start button with the application icon alignment</summary>
     </key>
     <key name="quick-settings-icon-spacing" type="i">
-      <range min="-1" max="20"/>
+      <range min="-1" max="40"/>
       <default>-1</default>
       <summary>Spacing between Quick Settings status icons</summary>
       <description>Use -1 for the GNOME default or 0 through 20 for an explicit pixel value; ignored while the Windows XP Theme is enabled</description>
     </key>
     <key name="other-button-icon-size" type="i">
-      <range min="0" max="64"/>
+      <range min="0" max="128"/>
       <default>0</default>
       <summary>Size of icons in other panel buttons</summary>
       <description>Size in pixels of system status icons, tray icons, the tray overflow arrow and other symbolic icons in panel buttons; 0 uses the theme size</description>
@@ -1813,13 +1813,13 @@
       <summary>Applications and folders pinned to the Eleven-style Start Menu</summary>
     </key>
     <key name="start-menu-grid-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between items in Start menu grid rows</summary>
       <description>-1 keeps the existing spacing</description>
     </key>
     <key name="start-menu-grid-spacing-vertical" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between rows of Start menu grids</summary>
       <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>
@@ -1877,7 +1877,7 @@
       <summary>Movement of application folder icons on pointer hover</summary>
     </key>
     <key name="app-folder-icon-padding" type="i">
-      <range min="0" max="30"/>
+      <range min="0" max="60"/>
       <default>8</default>
       <summary>Padding inside the application folder icon in percent of its size</summary>
     </key>
@@ -1886,7 +1886,7 @@
       <summary>Cut transparent outlines around overlapping application folder icons</summary>
     </key>
     <key name="app-folder-icon-cutout-width" type="d">
-      <range min="0.25" max="12.0"/>
+      <range min="0.25" max="24.0"/>
       <default>0.75</default>
       <summary>Width of the application folder icon outline in logical pixels</summary>
     </key>
@@ -2046,7 +2046,7 @@
       <summary>Retired: the folder popup item styles decide the highlight</summary>
     </key>
     <key name="app-folder-popup-gap" type="i">
-      <range min="-48" max="48"/>
+      <range min="-96" max="96"/>
       <default>8</default>
       <summary>Distance in pixels between the folder icon and its popup</summary>
     </key>
@@ -2057,24 +2057,24 @@
       <description>-1 keeps the space of the stylesheet</description>
     </key>
     <key name="app-folder-popup-spacing" type="i">
-      <range min="-1" max="40"/>
+      <range min="-1" max="80"/>
       <default>-1</default>
       <summary>Space between the applications of a folder popup</summary>
       <description>-1 keeps the space of the stylesheet</description>
     </key>
     <key name="app-folder-popup-spacing-vertical" type="i">
-      <range min="-1" max="40"/>
+      <range min="-1" max="80"/>
       <default>-1</default>
       <summary>Space between rows of a folder popup grid</summary>
       <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>
     </key>
     <key name="app-folder-popup-columns" type="i">
-      <range min="0" max="12"/>
+      <range min="0" max="24"/>
       <default>0</default>
       <summary>Number of columns in the grid folder popup, 0 for automatic</summary>
     </key>
     <key name="app-folder-popup-icon-size" type="i">
-      <range min="50" max="200"/>
+      <range min="50" max="400"/>
       <default>100</default>
       <summary>Size of the applications in the folder popup as a percentage of the panel icon size</summary>
     </key>
@@ -2180,13 +2180,13 @@
       <summary>Collect application tray icons behind a panel arrow</summary>
     </key>
     <key name="tray-icon-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between neighbouring tray icons on the panel</summary>
       <description>-1 keeps the existing spacing</description>
     </key>
     <key name="tray-overflow-menu-icon-size" type="i">
-      <range min="0" max="64"/>
+      <range min="0" max="128"/>
       <default>0</default>
       <summary>Size of the icons in the tray icon arrow menu</summary>
       <description>0 keeps the size each application gives its icon</description>
@@ -2198,13 +2198,13 @@
       <description>-1 keeps the space of the stylesheet</description>
     </key>
     <key name="tray-overflow-menu-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between the icons of the tray icon arrow menu</summary>
       <description>-1 keeps the space of the stylesheet</description>
     </key>
     <key name="tray-overflow-menu-spacing-vertical" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between rows of the tray icon arrow menu</summary>
       <description>-1 follows the horizontal spacing or keeps the existing spacing when both are automatic</description>

@@ -5,7 +5,7 @@
 // buttons" group (see styleOptions.js for the shape of a page).
 
 import {FOLDER_ICON_STYLE_CHOICES} from '../folderIconStyles.js';
-import {MAX_ICON_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
+import {MAX_HIGHLIGHT_LENGTH, MAX_HIGHLIGHT_SIZE, MAX_ICON_SIZE, MIN_HIGHLIGHT_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
 import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
@@ -37,11 +37,11 @@ export const PAGES = {
         ]},
         {id: 'spacing', title: N_('Spacing'), bars: true, groups: [
             {title: N_('Spacing'), options: [
-                {key: 'icon-spacing', title: N_('Icon Spacing'), kind: 'int', lower: 0, upper: 16, unit: 'px'},
+                {key: 'icon-spacing', title: N_('Icon Spacing'), kind: 'int', lower: 0, upper: 32, unit: 'px'},
                 // The gap counts on the dynamic taskbar and on the dock that
                 // does not span the screen.
                 {key: 'taskbar-highlight-edge-gap', title: N_('Highlight Edge Gap'), kind: 'int', lower: 0,
-                    upper: 16, unit: 'px',
+                    upper: 32, unit: 'px',
                     visible: value => value('taskbar-dynamic') && !value('default-gnome-panel'),
                     dock: {key: 'dock-highlight-edge-gap', visible: value => !value('dock-panel-mode')}},
             ]},
@@ -57,24 +57,24 @@ export const PAGES = {
             // How strongly a highlight without a color of the style shows.
             {title: N_('Classic'), visible: value => value('taskbar-highlight-style') === 'classic', options: [
                 sliderOption({key: 'classic-highlight-appicon-hover-opacity', title: N_('Hover Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
                 sliderOption({key: 'classic-highlight-appicon-pressed-opacity', title: N_('Pressed Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
                 sliderOption({key: 'classic-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 4, upper: 400, step: 4, scale: 4, unit: '%'}),
+                    subtitle: N_('100% is the normal highlight'), lower: 4, upper: 800, step: 4, scale: 4, unit: '%'}),
             ]},
             {title: N_('Glass'), visible: value => value('taskbar-highlight-style') === 'glass', options: [
                 sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 400, step: 5, unit: '%'}),
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
             ]},
             // The size of the highlight of the application buttons, the
             // same in each state.
             {title: N_('Highlight size'), options: [
                 {key: 'taskbar-highlight-size-follow-icon', title: N_('Fit Highlight to Icon'), kind: 'bool'},
                 {key: 'taskbar-highlight-size', enabledKey: 'taskbar-highlight-size-enabled',
-                    title: N_('Custom Highlight Thickness'), kind: 'switch-int', lower: 8, upper: 176, unit: 'px'},
+                    title: N_('Custom Highlight Thickness'), kind: 'switch-int', lower: MIN_HIGHLIGHT_SIZE, upper: MAX_HIGHLIGHT_SIZE, unit: 'px'},
                 {key: 'taskbar-highlight-length', enabledKey: 'taskbar-highlight-length-enabled',
-                    title: N_('Custom Highlight Length'), kind: 'switch-int', lower: 8, upper: 256, unit: 'px'},
+                    title: N_('Custom Highlight Length'), kind: 'switch-int', lower: MIN_HIGHLIGHT_SIZE, upper: MAX_HIGHLIGHT_LENGTH, unit: 'px'},
             ]},
         ]},
         // Whether the hover and focused app states show at all.
@@ -95,7 +95,7 @@ export const PAGES = {
             {title: N_('Labels'), options: [
                 sliderOption({key: 'group-apps-label-max-width', title: N_('Maximum Label Width'),
                     subtitle: N_('Maximum application title width in pixels'),
-                    lower: 30, upper: 1000, curve: 2, step: 10}),
+                    lower: 30, upper: 2000, curve: 2, step: 10}),
                 {key: 'group-apps-use-fixed-width', title: N_('Use Fixed Label Width'),
                     subtitle: N_('Use the maximum label width for every application'), kind: 'bool'},
             ]},
@@ -131,13 +131,13 @@ export const PAGES = {
             {title: N_('Folder icons'), options: [
                 {key: 'app-folder-icon-padding', title: N_('Padding'),
                     subtitle: N_('Space between the folder icon edge and the applications'),
-                    kind: 'int', lower: 0, upper: 30, unit: '%'},
+                    kind: 'int', lower: 0, upper: 60, unit: '%'},
                 {key: 'app-folder-icon-cutout', title: N_('Outline Overlapping Icons'),
                     subtitle: N_('Cut a transparent outline around front icons so the panel shows through'),
                     kind: 'switch', children: [
                         sliderOption({key: 'app-folder-icon-cutout-width', title: N_('Outline Width'),
                             subtitle: N_('Thickness of the transparent outline in pixels'),
-                            lower: 0.25, upper: 12, step: 0.25, digits: 2}),
+                            lower: 0.25, upper: 24, step: 0.25, digits: 2}),
                     ]},
                 {key: 'app-folder-icon-inactive-style', title: N_('Mark Inactive Apps'),
                     subtitle: N_('How applications that are not running look while another one in the folder is running'),
@@ -178,13 +178,13 @@ export const PAGES = {
         {id: 'spark', title: N_('Spark'), groups: [
             {title: N_('Spark'), options: [
                 {key: 'window-attention-spark-color', title: N_('Spark color'), kind: 'color'},
-                {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 20,
+                {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 40,
                     unit: 'px'},
-                {key: 'window-attention-spark-trail', title: N_('Trail length'), kind: 'int', lower: 0, upper: 100,
+                {key: 'window-attention-spark-trail', title: N_('Trail length'), kind: 'int', lower: 0, upper: 200,
                     unit: '%'},
                 {key: 'window-attention-spark-glow', title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100,
                     unit: '%'},
-                {key: 'window-attention-border-width', title: N_('Border width'), kind: 'int', lower: 1, upper: 8,
+                {key: 'window-attention-border-width', title: N_('Border width'), kind: 'int', lower: 1, upper: 16,
                     unit: 'px'},
             ]},
         ]},
@@ -208,8 +208,8 @@ export const PAGES = {
                     ['left', N_('Left')],
                     ['right', N_('Right')],
                 ]},
-                {key: 'running-indicator-size', title: N_('Size'), kind: 'int', lower: 1, upper: 5, unit: 'px'},
-                {key: 'running-indicator-offset', title: N_('Indicator Offset'), kind: 'int', lower: -30, upper: 30,
+                {key: 'running-indicator-size', title: N_('Size'), kind: 'int', lower: 1, upper: 10, unit: 'px'},
+                {key: 'running-indicator-offset', title: N_('Indicator Offset'), kind: 'int', lower: -60, upper: 60,
                     unit: 'px'},
             ]},
             {title: N_('Length and space'), options: [
@@ -227,7 +227,7 @@ export const PAGES = {
                         {key: 'running-indicator-reserve-symmetrical', title: N_('Symmetrical'),
                             subtitle: N_('Add the same reserve to the opposite side'), kind: 'bool'},
                         {key: 'running-indicator-reserve-size', title: N_('Reserve Size'),
-                            subtitle: N_('Reserve in pixels'), kind: 'int', lower: 1, upper: 20, unit: 'px'},
+                            subtitle: N_('Reserve in pixels'), kind: 'int', lower: 1, upper: 40, unit: 'px'},
                     ]},
             ]},
         ]},
@@ -239,7 +239,7 @@ export const PAGES = {
                     subtitle: N_('Display unread counts on application icons'), kind: 'switch', children: [
                         sliderOption({key: 'notification-badge-size', title: N_('Badge Size'),
                             subtitle: N_('Percentage of the automatic badge size'),
-                            lower: 50, upper: 200, step: 5, unit: '%'}),
+                            lower: 50, upper: 400, step: 5, unit: '%'}),
                         {key: 'notification-badge-position', title: N_('Badge Position'), kind: 'choice',
                             choices: [
                                 ['top-right', N_('Top Right')],
@@ -250,7 +250,7 @@ export const PAGES = {
                         // 49 is the size on the taskbar.
                         {key: 'notification-badge-folder-size', title: N_('Size in the folder popup'),
                             subtitle: N_('Off uses the badge size of the taskbar'),
-                            kind: 'auto-int', auto: 49, lower: 50, upper: 200, step: 5, unit: '%',
+                            kind: 'auto-int', auto: 49, lower: 50, upper: 400, step: 5, unit: '%',
                             initialKey: 'notification-badge-size'},
                     ]},
             ]},
@@ -267,11 +267,11 @@ export const PAGES = {
                         sliderOption({key: 'progress-bar-thickness', followKey: 'progress-bar-automatic-thickness',
                             kind: 'progress-thickness', title: N_('Thickness on the taskbar'),
                             subtitle: N_('Automatic scales the thickness with the icon size'),
-                            lower: 1, upper: 8}),
+                            lower: 1, upper: 16}),
                         // 0 is the thickness of the taskbar.
                         {key: 'progress-bar-folder-thickness', title: N_('Thickness in the folder popup'),
                             subtitle: N_('Default uses the thickness of the taskbar'),
-                            kind: 'auto-int', auto: 0, lower: 1, upper: 8, unit: 'px'},
+                            kind: 'auto-int', auto: 0, lower: 1, upper: 16, unit: 'px'},
                     ]},
             ]},
         ]},
@@ -281,7 +281,7 @@ export const PAGES = {
                 {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
                 {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
                 {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
-                    upper: 20, unit: 'px'},
+                    upper: 40, unit: 'px'},
             ]},
         ]},
     ],

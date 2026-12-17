@@ -463,6 +463,48 @@ if (JSON.stringify(barLook) !== JSON.stringify(['1 2 3 4', '5 6 7 8', true, '1 2
 if (storedStyle !== 'rounded')
     throw new Error(`Without a style the indicator style was ${storedStyle}`);
 
+// The Look sliders of the style editor go to twice their former ends, and the
+// values survive the set being read and the keys a style feeds; a value above
+// the new end is cut back to it (a radius, which has no end value to cut to,
+// returns to the theme's).
+const wide = {
+    border: {source: 'custom', color: 'rgb(1,2,3)', width: 15},
+    radius: 70,
+    padding: {top: 60, right: 61, bottom: 62, left: 63},
+    margin: {top: 120, right: 121, bottom: 122, left: 123},
+    shadow: {color: 'rgb(1,2,3)', transparency: 20, size: 60, spread: 61, offset: 30},
+    textShadow: {color: 'rgb(1,2,3)', transparency: 20, size: 79, spread: 80, offset: 40},
+    blur: {enabled: true, radius: 150, mode: 'static'},
+    font: {size: 100},
+};
+const widened = normalizeSet({name: 'Wide', styles: {'taskbar-bar-normal': wide}}).styles['taskbar-bar-normal'];
+const widenedLook = [widened.border.width, widened.radius, JSON.stringify(widened.padding), JSON.stringify(widened.margin),
+    widened.shadow.size, widened.shadow.spread, widened.shadow.offset, widened.textShadow.size, widened.textShadow.spread,
+    widened.textShadow.offset, widened.blur.radius, widened.font.size];
+if (JSON.stringify(widenedLook) !== JSON.stringify([15, 70, '{"top":60,"right":61,"bottom":62,"left":63}',
+    '{"top":120,"right":121,"bottom":122,"left":123}', 60, 61, 30, 79, 80, 40, 150, 100]))
+    throw new Error(`A style above the old ends of the sliders lost values: ${widenedLook}`);
+const over = normalizeSet({name: 'Over', styles: {'taskbar-bar-normal': {
+    ...wide, border: {...wide.border, width: 99}, radius: 81, padding: {top: 99, right: 99, bottom: 99, left: 99},
+    margin: {top: 999, right: 999, bottom: 999, left: 999}, shadow: {size: 99, spread: 99, offset: 99},
+    blur: {enabled: true, radius: 999}, font: {size: 145},
+}}}).styles['taskbar-bar-normal'];
+const overLook = [over.border.width, over.radius, over.padding.top, over.margin.top, over.shadow.size, over.shadow.spread,
+    over.shadow.offset, over.blur.radius, over.font.size];
+if (JSON.stringify(overLook) !== JSON.stringify([20, null, 80, 128, 80, 80, 40, 200, null]))
+    throw new Error(`A style above the new ends of the sliders was not cut back: ${overLook}`);
+main.set_string('style-library', JSON.stringify({version: 2, sets: {wide: {name: 'Wide', styles: {'tooltips-tooltips-normal': wide}}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {tooltipPopup: 'user:wide/tooltips-tooltips-normal'}));
+const wideKeys = createRoutedSettings(main, legacy);
+const wideKeyLook = [wideKeys.get_int('tooltip-border-width'), wideKeys.get_int('tooltip-corner-radius'),
+    wideKeys.get_string('tooltip-style-padding'), JSON.parse(wideKeys.get_string('tooltip-style-shadow')).size,
+    wideKeys.get_int('tooltip-blur-radius')];
+wideKeys.destroy();
+main.reset('style-library');
+main.reset('style-assignments');
+if (JSON.stringify(wideKeyLook) !== JSON.stringify([15, 70, '60 61 62 63', 60, 150]))
+    throw new Error(`A wide style fed the keys ${wideKeyLook}`);
+
 // Shadows work the same way: a popup takes them from keys of its own, an
 // element from its element keys.
 if (Object.keys(POPUP_EFFECT_KEYS).some(id => !stylePlace(id)))
@@ -610,6 +652,41 @@ if (restyled.length)
     if (isCarriedKey('app-folder-icon-style') || isCarriedKey('default-panel-window-running-indicator-style') ||
         !isCarriedKey('application-click-action'))
         throw new Error('Option settings are carried by sets');
+}
+
+// Appearance sizes survive set normalization and writes to their routed schemas.
+{
+    const cases = [
+        ['appButtons-buttons-normal', 'icon-size', 160, main],
+        ['appButtons-buttons-normal', 'icon-spacing', 24, main],
+        ['taskbar-bar-normal', 'panel-height', 210, main],
+        ['dock-bar-normal', 'dock-panel-height', 220, dock],
+        ['taskbar-bar-normal', 'panel-group-spacing', 72, main],
+    ];
+    const styles = {};
+    for (const [id, key, value] of cases) {
+        styles[id] ??= {options: {}};
+        styles[id].options[key] = value;
+    }
+    const normalized = normalizeSet({name: 'Wide options', styles});
+    for (const [id, key, value, settings] of cases) {
+        if (normalized.styles[id]?.options[key] !== value)
+            throw new Error(`Normalizing Appearance dropped ${key} = ${value}`);
+        if (!settings.set_int(key, value) || settings.get_int(key) !== value)
+            throw new Error(`The schema rejected ${key} = ${value}`);
+        settings.reset(key);
+    }
+    const compact = normalizeSet({name: 'Compact options', styles: {
+        'appButtons-buttons-normal': {options: {'icon-size': 8}},
+        'taskbar-bar-normal': {options: {'panel-height': 25}},
+    }});
+    const defaultPanel = main.get_child('default-panel');
+    if (compact.styles['appButtons-buttons-normal']?.options['icon-size'] !== 8 ||
+        compact.styles['taskbar-bar-normal']?.options['panel-height'] !== 25 ||
+        !defaultPanel.set_int('default-panel-window-icon-size', 8) ||
+        defaultPanel.get_int('default-panel-window-icon-size') !== 8)
+        throw new Error('Smaller Appearance sizes must survive normalization and the default-panel schema');
+    defaultPanel.reset('default-panel-window-icon-size');
 }
 
 // Older style sets can have a Depth value either in a snapshot or in a style.

@@ -29,7 +29,7 @@ export const PAGES = {
         {id: 'spacing', title: N_('Spacing'), groups: [
             {title: N_('Spacing'), options: [
                 spacingOption(START_MENU_GRID_SPACING, N_('Start menu grid'),
-                    N_('Space between the items of the Start menu grids'), 48, [5, 4],
+                    N_('Space between the items of the Start menu grids'), 96, [5, 4],
                     {requires: ['windows-start-menu-enabled', true, N_('Needs Eleven Start Menu')]}),
             ]},
         ]},

@@ -13,7 +13,7 @@ import {stateShapeKeys} from './styleStateKeys.js';
 // application buttons is the space around their icons, across the bar the
 // edge padding that sets the thickness of the bar (appButtonShape.js).
 
-export const MAX_PADDING = 40;
+export const MAX_PADDING = 80;
 
 export const SPOTLIGHT_PADDING_KEY = 'spotlight-style-padding';
 export const START_MENU_APP_PADDING_KEY = 'start-menu-app-style-padding';

@@ -7,7 +7,6 @@ import {
     HIGHLIGHT_SIZE_SETTINGS,
     TASKBAR_HIGHLIGHT_STYLE,
 } from './classicHighlightSettings.js';
-import {MAX_HIGHLIGHT_SIZE} from './panelSizing.js';
 import {
     setBoolean,
     setInteger,
@@ -28,7 +27,7 @@ const LOCKED_SETTINGS = [
     ['taskbar-highlight-style', 's', TASKBAR_HIGHLIGHT_STYLE.CLASSIC],
     [CLASSIC_HIGHLIGHT_SETTINGS.borderRadius, 'i', 0],
     [HIGHLIGHT_SIZE_SETTINGS.enabled, 'b', true],
-    [HIGHLIGHT_SIZE_SETTINGS.size, 'i', MAX_HIGHLIGHT_SIZE],
+    [HIGHLIGHT_SIZE_SETTINGS.size, 'i', 176],
     [HIGHLIGHT_LENGTH_SETTINGS.enabled, 'b', true],
     [HIGHLIGHT_LENGTH_SETTINGS.size, 'i', WINDOWS_10_BUTTON_LENGTH],
     ['running-indicator-style', 's', 'metro'],

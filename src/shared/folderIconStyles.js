@@ -30,3 +30,10 @@ export const FOLDER_ICON_STYLE_CHOICES = Object.freeze([
     ['split', N_('Split')],
     ['mosaic', N_('Mosaic')],
 ]);
+
+// Keep the original inset through 30%. Above that, increase the inset more
+// slowly so the icons retain room at the widest setting.
+export function folderIconContentExtent(padding) {
+    const inset = Math.min(30, padding) + Math.max(0, padding - 30) / 2;
+    return (100 - 2 * inset) / 100;
+}

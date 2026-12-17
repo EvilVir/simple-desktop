@@ -293,6 +293,43 @@ check 'const footer = ext._core.startButtonController._menuController.startMenu.
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+echo "Check Start menu footer style at the widened ends of the Look sliders"
+toggle EnableExtension 1
+check 'ext._settings.set_boolean("windows-start-menu-enabled", true);
+    return true;'
+sleep 0.5
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {wide: {name: "Wide", styles: {
+        "startMenu-footer-normal": {
+            background: {source: "custom", color: "rgb(24,80,100)"},
+            border: {source: "custom", color: "rgb(255,190,80)", width: 15},
+            radius: 70,
+            padding: {top: 60, right: 62, bottom: 60, left: 62},
+            shadow: {color: "rgb(0,0,0)", transparency: 0, spread: 70, size: 60, offset: 30},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:wide/startMenu-footer-normal",
+    }));
+    return menu.isOpen;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const St = imports.gi.St;
+    const node = footer.actor.get_theme_node();
+    const shadow = footer.actor.get_effect("simple-taskbar-style-effects")?._shadow;
+    const drawn = [node.get_border_width(St.Side.RIGHT), node.get_border_radius(0), node.get_padding(St.Side.TOP),
+        node.get_padding(St.Side.LEFT), shadow?.size, shadow?.spread, shadow?.offset];
+    return JSON.stringify(drawn) === "[15,70,60,62,60,70,30]" || JSON.stringify(drawn);'
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    ext._settings.reset("style-assignments");
+    ext._settings.reset("style-library");
+    menu.close();
+    return true;'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check that disabling takes back style shadows from shell actors"
 toggle EnableExtension 1
 check 'const fx = {color: "rgb(255,0,0)", transparency: 0, size: 6, offset: 2};

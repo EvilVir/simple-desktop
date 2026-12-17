@@ -134,7 +134,7 @@
       <summary>Maximum Dock length as a percentage of the monitor</summary>
     </key>
     <key name="dock-min-icon-size" type="i">
-      <range min="13" max="128"/>
+      <range min="6" max="256"/>
       <default>32</default>
       <summary>Minimum application icon size when space is limited</summary>
     </key>
@@ -175,24 +175,24 @@
       <summary>Padding inside both ends of the full-width Dock</summary>
     </key>
     <key name="dock-highlight-edge-gap" type="i">
-      <range min="0" max="16"/>
+      <range min="0" max="32"/>
       <default>3</default>
       <summary>Space between the highlight and the edges of the Dock</summary>
     </key>
     <key name="dock-panel-group-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between groups of Dock items</summary>
       <description>-1 keeps the existing spacing</description>
     </key>
     <key name="dock-locations-spacing" type="i">
-      <range min="-1" max="48"/>
+      <range min="-1" max="96"/>
       <default>-1</default>
       <summary>Space between Dock locations</summary>
       <description>-1 keeps the existing spacing</description>
     </key>
     <key name="dock-panel-height" type="i">
-      <range min="32" max="175"/>
+      <range min="15" max="350"/>
       <default>67</default>
       <summary>Full-width Dock thickness</summary>
     </key>
@@ -224,12 +224,12 @@
       <summary>Windows that restore Dock transparency</summary>
     </key>
     <key name="dock-transparency-dynamic-distance" type="i">
-      <range min="0" max="200"/>
+      <range min="0" max="400"/>
       <default>20</default>
       <summary>Dynamic Dock transparency trigger distance</summary>
     </key>
     <key name="dock-transparency-dynamic-animation-time" type="i">
-      <range min="0" max="2000"/>
+      <range min="0" max="4000"/>
       <default>300</default>
       <summary>Dock transparency animation duration</summary>
     </key>

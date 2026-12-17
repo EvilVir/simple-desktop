@@ -12,6 +12,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {folderIconContentExtent} from '../shared/folderIconStyles.js';
 import {readGradient} from '../shared/gradientAngle.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {parseColor} from '../shared/surfaceStyle.js';
@@ -614,7 +615,7 @@ export function appFolderIconAppearance(settings, light) {
         style: settings.get_string('app-folder-icon-style'),
         customIcon: settings.get_string('app-folder-icon-custom-icon'),
         hoverMotion: settings.get_string('app-folder-icon-hover-motion'),
-        padding: settings.get_int('app-folder-icon-padding') / 100,
+        padding: settings.get_int('app-folder-icon-padding'),
         cutout: settings.get_boolean('app-folder-icon-cutout'),
         cutoutWidth: settings.get_double('app-folder-icon-cutout-width'),
         inactiveStyle: settings.get_string('app-folder-icon-inactive-style'),
@@ -978,7 +979,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             return [];
 
         const base = layout.slots(count, masks);
-        const extent = 1 - 2 * this._appearance.padding;
+        const extent = folderIconContentExtent(this._appearance.padding);
         this._gapFraction = 0;
         if (!this._appearance.cutout || !layout.overlaps || count < 2)
             return fitSlots(base, masks, extent);

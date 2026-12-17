@@ -14,9 +14,9 @@
 import {POPUP_RADIUS_SCOPES} from './cornerRadius.js';
 
 export const EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'iconShadow', 'textShadow']);
-export const MAX_SHADOW_SIZE = 40;
-export const MAX_SHADOW_SPREAD = 40;
-export const MAX_SHADOW_OFFSET = 20;
+export const MAX_SHADOW_SIZE = 80;
+export const MAX_SHADOW_SPREAD = 80;
+export const MAX_SHADOW_OFFSET = 40;
 export const DEFAULT_SHADOW_ANGLE = 180;
 export const TEXT_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-text-shadow';
 export const ICON_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-icon-shadow';

@@ -13,19 +13,19 @@ export const PAGES = {
             {title: N_('Spacing'), options: [
                 {key: 'tray-icon-spacing', title: N_('Between tray icons'), kind: 'popup-spacing',
                     subtitle: N_('Space between neighbouring tray icons on the panel. Default keeps the space of the theme.'),
-                    upper: 48, initial: 0, valid: value => Number.isInteger(value) && value >= -1 && value <= 48},
+                    upper: 96, initial: 0, valid: value => Number.isInteger(value) && value >= -1 && value <= 96},
                 {key: 'quick-settings-icon-spacing', title: N_('Between Quick Settings icons'), kind: 'popup-auto-size',
                     subtitle: N_('Space between the Quick Settings status icons. Default keeps the space of the theme.'),
-                    upper: 20, initial: 4,
-                    valid: value => Number.isInteger(value) && value >= -1 && value <= 20},
+                    upper: 40, initial: 4,
+                    valid: value => Number.isInteger(value) && value >= -1 && value <= 40},
             ]},
         ]},
         {id: 'icon-size', title: N_('Icon size'), look: 'last', groups: [
             {title: N_('Icon size'), options: [
                 {key: 'other-button-icon-size', title: N_('Icon size'), kind: 'popup-size',
                     subtitle: N_('Size of the status, tray and other symbolic icons in these buttons'),
-                    lower: 0, upper: 64, defaultLabel: N_('Default'),
-                    valid: value => Number.isInteger(value) && value >= 0 && value <= 64},
+                    lower: 0, upper: 128, defaultLabel: N_('Default'),
+                    valid: value => Number.isInteger(value) && value >= 0 && value <= 128},
             ]},
         ]},
         {id: 'clock', title: N_('Clock'), groups: [
@@ -40,8 +40,8 @@ export const PAGES = {
             {title: N_('Focused app'), options: [
                 {key: 'focused-app-max-width', title: N_('Focused app maximum width'), kind: 'popup-size',
                     subtitle: N_('Longer labels are shortened with an ellipsis'),
-                    lower: 80, upper: 800, step: 10, curve: 2,
-                    valid: value => Number.isInteger(value) && value >= 80 && value <= 800},
+                    lower: 80, upper: 1600, step: 10, curve: 2,
+                    valid: value => Number.isInteger(value) && value >= 80 && value <= 1600},
             ]},
         ]},
     ],

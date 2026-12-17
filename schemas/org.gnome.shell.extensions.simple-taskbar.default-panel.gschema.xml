@@ -31,12 +31,12 @@
       <summary>Default panel windows: Application icon alignment</summary>
     </key>
     <key name="default-panel-window-icon-size" type="i">
-      <range min="13" max="128" />
+      <range min="6" max="256" />
       <default>16</default>
       <summary>Default panel windows: Application icon size</summary>
     </key>
     <key name="default-panel-window-icon-spacing" type="i">
-      <range min="-5" max="16" />
+      <range min="-5" max="32" />
       <default>6</default>
       <summary>Default panel windows: Space between application icons</summary>
     </key>
@@ -46,7 +46,7 @@
       <summary>Default panel windows: Space between application icons and the taskbar edges</summary>
     </key>
     <key name="default-panel-window-group-apps-label-max-width" type="i">
-      <range min="30" max="1000"/>
+      <range min="30" max="2000"/>
       <default>160</default>
       <summary>Default panel windows: Application title maximum width</summary>
       <description>Maximum width in pixels for window title labels on uncombined applications</description>
@@ -89,12 +89,12 @@
       <summary>Default panel windows: Running application indicator style</summary>
     </key>
     <key name="default-panel-window-running-indicator-size" type="i">
-      <range min="1" max="5" />
+      <range min="1" max="10" />
       <default>4</default>
       <summary>Default panel windows: Running application indicator thickness</summary>
     </key>
     <key name="default-panel-window-running-indicator-offset" type="i">
-      <range min="-30" max="30" />
+      <range min="-60" max="60" />
       <default>0</default>
       <summary>Default panel windows: Running indicator offset</summary>
     </key>
@@ -139,7 +139,7 @@
       <summary>Default panel windows: Add matching space opposite running indicators</summary>
     </key>
     <key name="default-panel-window-running-indicator-reserve-size" type="i">
-      <range min="1" max="20" />
+      <range min="1" max="40" />
       <default>3</default>
       <summary>Default panel windows: Running indicator reserve size</summary>
     </key>
@@ -160,7 +160,7 @@
       <summary>Default panel windows: Use a custom hover and focus effect size</summary>
     </key>
     <key name="default-panel-window-taskbar-highlight-size" type="i">
-      <range min="8" max="176" />
+      <range min="8" max="352" />
       <default>32</default>
       <summary>Default panel windows: Hover and focus effect size across the panel</summary>
     </key>
@@ -206,22 +206,22 @@
       <summary>Default panel windows: Focused application highlight color for the glass style</summary>
     </key>
     <key name="default-panel-window-classic-highlight-appicon-hover-opacity" type="i">
-      <range min="5" max="400" />
+      <range min="5" max="800" />
       <default>100</default>
       <summary>Default panel windows: Hover highlight strength</summary>
     </key>
     <key name="default-panel-window-classic-highlight-appicon-pressed-opacity" type="i">
-      <range min="5" max="400" />
+      <range min="5" max="800" />
       <default>100</default>
       <summary>Default panel windows: Pressed highlight strength</summary>
     </key>
     <key name="default-panel-window-classic-focus-highlight-opacity" type="i">
-      <range min="1" max="100" />
+      <range min="1" max="200" />
       <default>25</default>
       <summary>Default panel windows: Focused application highlight opacity</summary>
     </key>
     <key name="default-panel-window-glass-focus-highlight-opacity" type="i">
-      <range min="5" max="400"/>
+      <range min="5" max="800"/>
       <default>100</default>
       <summary>Glass focus highlight strength</summary>
       <description>Percentage of the normal Glass focus highlight strength</description>
@@ -311,16 +311,16 @@
       <description>Show unread notification counts on application icons</description>
     </key>
     <key name="default-panel-window-notification-badge-size" type="i">
-      <range min="50" max="200"/>
+      <range min="50" max="400"/>
       <default>100</default>
       <summary>Default panel windows: Notification badge size</summary>
       <description>Notification badge size as a percentage of its automatic size</description>
     </key>
     <key name="default-panel-window-notification-badge-folder-size" type="i">
-      <range min="49" max="200"/>
+      <range min="49" max="400"/>
       <default>49</default>
       <summary>Default panel windows: Folder popup notification badge size</summary>
-      <description>A percentage from 50 to 200 of the automatic badge size, or 49 to use the taskbar setting</description>
+      <description>A percentage from 50 to 400 of the automatic badge size, or 49 to use the taskbar setting</description>
     </key>
     <key name="default-panel-window-notification-badge-position" type="s">
       <choices>
@@ -453,7 +453,7 @@
       <description>A CSS color for the fill border, or an empty string to omit it</description>
     </key>
     <key name="default-panel-window-progress-bar-corner-radius" type="i">
-      <range min="-1" max="20"/>
+      <range min="-1" max="40"/>
       <default>-1</default>
       <summary>Default panel windows: Progress bar corner radius</summary>
       <description>Corner radius in pixels, or -1 to use the automatic rounded shape</description>
@@ -464,7 +464,7 @@
       <description>Derive the progress bar thickness from the application icon size</description>
     </key>
     <key name="default-panel-window-progress-bar-thickness" type="i">
-      <range min="1" max="8" />
+      <range min="1" max="16" />
       <default>2</default>
       <summary>Default panel windows: Progress bar thickness</summary>
       <description>Progress bar fill thickness in pixels</description>
@@ -475,7 +475,7 @@
       <description>Allow automatic fill thickness in folder popups</description>
     </key>
     <key name="default-panel-window-progress-bar-folder-thickness" type="i">
-      <range min="0" max="8"/>
+      <range min="0" max="16"/>
       <default>0</default>
       <summary>Default panel windows: Progress bar thickness in folder popups</summary>
       <description>Custom fill thickness in pixels, or 0 to inherit the taskbar thickness</description>
