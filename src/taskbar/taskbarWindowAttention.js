@@ -365,11 +365,15 @@ export class TaskbarWindowAttentionController {
 
     // The Attention option keys of an item: those of the style it draws. A
     // folder member's Attention style that sets only options has no look of
-    // its own, yet its options are the member's.
+    // its own: the options it sets are the member's, the others those of the
+    // application buttons.
     _keys(item, folderSurface = this._folderSurface(item)) {
-        const folder = Boolean(folderSurface) || Boolean(item._taskbarAppFolderId) &&
-            Object.values(ICON_ATTENTION_KEYS[1]).some(key => this._settings.styled?.(key));
-        return ICON_ATTENTION_KEYS[folder ? 1 : 0];
+        const [app, folder] = ICON_ATTENTION_KEYS;
+        if (folderSurface || !item._taskbarAppFolderId)
+            return folderSurface ? folder : app;
+
+        return Object.fromEntries(Object.entries(folder).map(([field, key]) =>
+            [field, this._settings.styled?.(key) ? key : app[field]]));
     }
 
     // The mark is the Attention style drawn on the icon: without a style, the

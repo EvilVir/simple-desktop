@@ -1012,6 +1012,8 @@ result=$(shell_eval '(async () => {
     settings.set_string("window-attention-action", "mark");
     settings.set_int("window-attention-repeat-count", 0);
     settings.set_int("window-attention-repeat-interval", 1);
+    // An option the folder style leaves out is that of the application buttons.
+    settings.set_int("window-attention-spark-trail", 77);
     // An Attention style of the folder items that sets only options, and an
     // Active style that only aligns the names and blurs below a translucent
     // fill.
@@ -1058,7 +1060,7 @@ result=$(shell_eval '(async () => {
         lapped = Boolean(control._states.get(member)?.lapping);
     }
     const border = member._taskbarAttentionBorder;
-    const attention = {lapped, width: border._borderWidth, size: border._sparkSize};
+    const attention = {lapped, width: border._borderWidth, size: border._sparkSize, trail: border._sparkTrail};
     // The focused look of a member, drawn from the Active style.
     other._taskbarFocused = true;
     taskbar._appearanceController.syncClassicHighlight(other);
@@ -1076,12 +1078,12 @@ result=$(shell_eval '(async () => {
     control._windowsForItem = getWindows;
     control.sync();
     for (const key of ["style-assignments", "style-library", "window-attention-action",
-        "window-attention-repeat-count", "window-attention-repeat-interval"])
+        "window-attention-repeat-count", "window-attention-repeat-interval", "window-attention-spark-trail"])
         settings.reset(key);
     await sleep(300);
     St.Settings.get().inhibit_animations();
     const result = JSON.stringify({attention, active});
-    return result === JSON.stringify({attention: {lapped: true, width: 7, size: 9},
+    return result === JSON.stringify({attention: {lapped: true, width: 7, size: 9, trail: 0.77},
         active: {align: true, blurMode: "static"}}) || result;
 })()')
 echo "$result"
