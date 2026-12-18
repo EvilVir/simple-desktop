@@ -237,6 +237,31 @@ export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape
     painter.sync(shadow, glow, shape);
 }
 
+function scaleStyleEffect(effect, scale) {
+    return effect && scale !== 1
+        ? {
+            ...effect,
+            size: effect.size * scale,
+            spread: effect.spread * scale,
+            offset: effect.offset * scale,
+        }
+        : effect;
+}
+
+// Mirrors the shadow and glow of an actor onto a clone copy, scaled with its zoom.
+export function mirrorStyleEffects(source, copy, scale = 1) {
+    const effect = source.get_effect(EFFECT_NAME);
+    if (!effect) {
+        syncStyleEffects(copy, {});
+        return;
+    }
+
+    syncStyleEffects(copy, {
+        shadow: scaleStyleEffect(effect._shadow, scale),
+        glow: scaleStyleEffect(effect._glow, scale),
+    });
+}
+
 // The icon and text shadows come from a stylesheet of their own, one class
 // for each pair of shadows in use, so the inline style of an actor, which
 // the shell and other code write, is left alone. The text shadow is

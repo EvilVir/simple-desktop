@@ -10,6 +10,7 @@ import St from 'gi://St';
 import {nodePaint} from '../shared/classicHighlightSettings.js';
 import {mirrorSurfaceGradient} from '../shared/gradientPaint.js';
 import {mirrorGlassMaterial} from '../shared/glassMaterialPaint.js';
+import {mirrorStyleEffects, syncStyleEffects} from '../shared/styleEffectPaint.js';
 
 const GRADIENT_DIRECTIONS = new Map([
     [St.GradientType.VERTICAL, 'vertical'],
@@ -20,8 +21,24 @@ const GRADIENT_DIRECTIONS = new Map([
 // St eases the transitions of a theme node the same way.
 const FADE_MODE = Clutter.AnimationMode.EASE_IN_OUT_QUAD;
 
+// Tracks active clone owners per notification badge so an outer hover or
+// attention clone takes precedence over a local click-animation overlay.
+const badgeOwners = new WeakMap();
+
 function cssColor([red, green, blue, alpha]) {
     return `rgba(${Math.round(red)}, ${Math.round(green)}, ${Math.round(blue)}, ${(alpha / 255).toFixed(3)})`;
+}
+
+function boxShadowCss(shadow, zoom, themeScale) {
+    if (!shadow)
+        return '';
+
+    const scale = zoom / themeScale;
+    const {color} = shadow;
+    return `box-shadow: ${shadow.inset ? 'inset ' : ''}` +
+        `${(shadow.xoffset * scale).toFixed(2)}px ${(shadow.yoffset * scale).toFixed(2)}px ` +
+        `${(shadow.blur * scale).toFixed(2)}px ${(shadow.spread * scale).toFixed(2)}px ` +
+        `${cssColor([color.red, color.green, color.blue, color.alpha])}; `;
 }
 
 // The look of a paint of a layer. Lengths are in stylesheet pixels.
@@ -68,18 +85,20 @@ function mixLooks(from, to, progress) {
     };
 }
 
-// A clone that shows an item enlarged scales the border of its highlight with
-// the item. The highlight layers are drawn instead by copies below the clone,
-// at the place and size the clone shows them, with the border at the width of
-// the layer and the corner radius scaled with the zoom. The copies sit on
-// whole pixels, so the border stays sharp while the clone moves.
+// A clone that shows an item enlarged scales the border of its highlight and
+// notification badge with the item. The highlight layers are drawn instead by
+// copies below the clone, and a bordered badge by a copy (with its label)
+// above the clone, at the place and size the clone shows them, with the border
+// at its configured width and the corner radius scaled with the zoom. The
+// copies sit on whole pixels, so the border stays sharp while the clone moves.
 export class TaskbarCloneHighlight {
-    constructor({clone, container, source, layers}) {
+    constructor({clone, container, source, layers = [], badge = null, deferToExisting = false}) {
         this._clone = clone;
         this._container = container;
         this._source = source;
         this._laterId = 0;
         this._copies = [];
+        this._badge = null;
         for (const layer of layers) {
             if (!layer || !source.contains(layer))
                 continue;
@@ -110,7 +129,9 @@ export class TaskbarCloneHighlight {
                 target: null, targetCss: null, shown: null, style: null, fade: null, start: null,
             });
         }
-        if (!this._copies.length)
+        if (badge && source.contains(badge))
+            this._initBadge(badge, clone, container, source, deferToExisting);
+        if (!this._copies.length && !this._badge)
             return;
 
         this._startFromPreviousLooks();
@@ -122,11 +143,76 @@ export class TaskbarCloneHighlight {
                 'notify::scale-y', () => this._queueSync(),
                 'notify::translation-x', () => this._queueSync(),
                 'notify::translation-y', () => this._queueSync(),
+                'notify::rotation-angle-z', () => this._queueSync(),
+                'notify::rotation-angle-y', () => this._queueSync(),
                 'notify::opacity', () => this._queueSync(),
                 this
             );
         }
         this._sync();
+    }
+
+    _initBadge(badge, clone, container, source, deferToExisting) {
+        const chain = [];
+        for (let actor = badge; actor && actor !== source; actor = actor.get_parent())
+            chain.push(actor);
+        const copy = new St.Widget({reactive: false, visible: false});
+        copy.set_pivot_point(0, 0);
+        if (clone.get_parent() === container)
+            container.insert_child_above(copy, clone);
+        else
+            container.add_child(copy);
+        const label = badge.child;
+        const labelClone = label
+            ? new Clutter.Clone({source: label, reactive: false, visible: false})
+            : null;
+        if (labelClone) {
+            labelClone.set_pivot_point(0, 0);
+            container.insert_child_above(labelClone, copy);
+            label.connectObject(
+                'notify::allocation', () => this._queueSync(),
+                'notify::translation-x', () => this._queueSync(),
+                'notify::translation-y', () => this._queueSync(),
+                'notify::scale-x', () => this._queueSync(),
+                'notify::scale-y', () => this._queueSync(),
+                this
+            );
+        }
+        badge.connectObject(
+            'style-changed', () => this._queueSync(),
+            'notify::allocation', () => this._queueSync(),
+            this
+        );
+        for (const actor of chain) {
+            actor.connectObject(
+                'notify::opacity', () => this._queueSync(),
+                'notify::visible', () => this._queueSync(),
+                'notify::scale-x', () => this._queueSync(),
+                'notify::scale-y', () => this._queueSync(),
+                'notify::translation-x', () => this._queueSync(),
+                'notify::translation-y', () => this._queueSync(),
+                'notify::rotation-angle-z', () => this._queueSync(),
+                'notify::rotation-angle-y', () => this._queueSync(),
+                this
+            );
+        }
+        const unlinkGradient = mirrorSurfaceGradient(badge, copy);
+        this._badge = {
+            layer: badge, label, chain, copy, labelClone, unlinkGradient,
+            style: null,
+        };
+        let owners = badgeOwners.get(badge);
+        if (!owners) {
+            owners = [];
+            badgeOwners.set(badge, owners);
+        }
+        const previousTop = owners.at(-1) ?? null;
+        if (deferToExisting)
+            owners.unshift(this);
+        else
+            owners.push(this);
+        if (previousTop && previousTop !== owners.at(-1))
+            previousTop._queueSync();
     }
 
     destroy() {
@@ -145,8 +231,34 @@ export class TaskbarCloneHighlight {
             copy.destroy();
         }
         this._copies = [];
-        this._clone.disconnectObject(this);
-        this._container.disconnectObject(this);
+        if (this._badge) {
+            const {layer, label, chain, copy, labelClone, unlinkGradient} = this._badge;
+            this._badge = null;
+            unlinkGradient();
+            syncStyleEffects(copy, {});
+            layer.disconnectObject(this);
+            label?.disconnectObject(this);
+            for (const actor of chain)
+                actor.disconnectObject(this);
+            labelClone?.destroy();
+            copy.destroy();
+            const owners = badgeOwners.get(layer);
+            if (owners) {
+                const index = owners.indexOf(this);
+                if (index >= 0)
+                    owners.splice(index, 1);
+                if (!owners.length) {
+                    badgeOwners.delete(layer);
+                    layer.set_opacity_override(-1);
+                } else {
+                    owners.at(-1)._queueSync();
+                }
+            } else {
+                layer.set_opacity_override(-1);
+            }
+        }
+        this._clone?.disconnectObject(this);
+        this._container?.disconnectObject(this);
         this._clone = null;
         this._container = null;
         this._source = null;
@@ -190,7 +302,7 @@ export class TaskbarCloneHighlight {
     }
 
     _sync() {
-        if (!this._container.get_stage())
+        if (!this._container?.get_stage())
             return;
 
         const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
@@ -229,6 +341,98 @@ export class TaskbarCloneHighlight {
             const zoom = rect.width / (width * layer.scale_x);
             this._syncCopyStyle(entry, layer.get_theme_node(), zoom, themeScale);
             mirrorGlassMaterial(layer, copy);
+        }
+        if (this._badge)
+            this._syncBadge(this._badge, themeScale, originX, originY, snap);
+    }
+
+    _syncBadge(entry, themeScale, originX, originY, snap) {
+        const {layer, label, chain, copy, labelClone} = entry;
+        if (badgeOwners.get(layer)?.at(-1) !== this) {
+            copy.visible = false;
+            if (labelClone)
+                labelClone.visible = false;
+            syncStyleEffects(copy, {});
+            return;
+        }
+
+        const [width, height] = layer.get_allocation_box().get_size();
+        const opacity = Math.round(chain.reduce(
+            (value, actor) => value * actor.opacity / 255,
+            this._clone.opacity
+        ));
+        const node = layer.get_stage() ? layer.get_theme_node() : null;
+        const hasBorder = Boolean(node && node.get_border_width(St.Side.TOP) > 0);
+        const box = hasBorder && width > 0 && height > 0 ? this._layerBox(layer, width, height) : null;
+        const shown = Boolean(hasBorder && opacity > 0 && box &&
+            box.width >= 0.5 && box.height >= 0.5 && chain.every(actor => actor.visible));
+        copy.visible = shown;
+        if (labelClone)
+            labelClone.visible = shown;
+        layer.set_opacity_override(shown ? 0 : -1);
+        if (!shown) {
+            syncStyleEffects(copy, {});
+            return;
+        }
+
+        const bin = layer.get_parent();
+        const restScaleX = bin?.scale_x > 0 ? bin.scale_x : 1;
+        const restScaleY = bin?.scale_y > 0 ? bin.scale_y : 1;
+        const rotated = Math.abs(box.angle) >= 0.01;
+        let snapDx = 0;
+        let snapDy = 0;
+        if (!rotated) {
+            const [x, snappedWidth] = snap(originX, box.x, box.width);
+            const [y, snappedHeight] = snap(originY, box.y, box.height);
+            copy.set_pivot_point(0, 0);
+            copy.rotation_angle_z = 0;
+            copy.set_position(x, y);
+            copy.set_scale(restScaleX, restScaleY);
+            copy.set_size(snappedWidth / restScaleX, snappedHeight / restScaleY);
+            snapDx = x + snappedWidth / 2 - box.centerX;
+            snapDy = y + snappedHeight / 2 - box.centerY;
+        } else {
+            const copyWidth = box.width / restScaleX;
+            const copyHeight = box.height / restScaleY;
+            copy.set_pivot_point(0.5, 0.5);
+            copy.set_scale(restScaleX, restScaleY);
+            copy.set_size(copyWidth, copyHeight);
+            copy.set_position(box.centerX - copyWidth / 2, box.centerY - copyHeight / 2);
+            copy.rotation_angle_z = box.angle;
+        }
+        copy.opacity = opacity;
+        const zoom = box.width / (width * restScaleX);
+        const look = nodeLook(node, themeScale);
+        const radius = Math.round(node.get_border_radius(St.Corner.TOPLEFT) / themeScale * zoom);
+        const style = `${lookCss(look)}${boxShadowCss(node.get_box_shadow(), zoom, themeScale)}border-radius: ${radius}px;`;
+        if (style !== entry.style) {
+            entry.style = style;
+            copy.set_style(style);
+        }
+        mirrorStyleEffects(layer, copy, zoom);
+        if (!labelClone || !label)
+            return;
+
+        const [labelWidth, labelHeight] = label.get_allocation_box().get_size();
+        if (labelWidth <= 0 || labelHeight <= 0) {
+            labelClone.visible = false;
+            return;
+        }
+        const labelBox = this._layerBox(label, labelWidth, labelHeight);
+        labelClone.opacity = opacity;
+        if (!rotated) {
+            labelClone.set_pivot_point(0, 0);
+            labelClone.rotation_angle_z = 0;
+            labelClone.set_position(labelBox.x + snapDx, labelBox.y + snapDy);
+            labelClone.set_size(labelBox.width, labelBox.height);
+        } else {
+            labelClone.set_pivot_point(0.5, 0.5);
+            labelClone.set_size(labelBox.width, labelBox.height);
+            labelClone.set_position(
+                labelBox.centerX - labelBox.width / 2,
+                labelBox.centerY - labelBox.height / 2
+            );
+            labelClone.rotation_angle_z = labelBox.angle;
         }
     }
 
@@ -288,6 +492,47 @@ export class TaskbarCloneHighlight {
         entry.fade.timeline.disconnectObject(this);
         entry.fade.timeline.stop();
         entry.fade = null;
+    }
+
+    _mapPoint(actor, x, y, scaleX, scaleY, relative) {
+        const point = actor.apply_relative_transform_to_point(
+            this._source, new Graphene.Point3D({x, y, z: 0}));
+        const scaled = new Graphene.Point3D({x: point.x * scaleX, y: point.y * scaleY, z: 0});
+        if (relative)
+            return this._clone.apply_relative_transform_to_point(this._container, scaled);
+
+        const stagePoint = this._clone.apply_transform_to_point(scaled);
+        const [, cx, cy] = this._container.transform_stage_point(stagePoint.x, stagePoint.y);
+        return {x: cx, y: cy};
+    }
+
+    // The oriented box of a descendant in container coordinates, keeping its
+    // true dimensions and angle when rotated.
+    _layerBox(actor, width, height) {
+        const [sourceWidth, sourceHeight] = this._source.get_size();
+        const [cloneWidth, cloneHeight] = this._clone.get_size();
+        const scaleX = sourceWidth > 0 ? cloneWidth / sourceWidth : 1;
+        const scaleY = sourceHeight > 0 ? cloneHeight / sourceHeight : 1;
+        const relative = this._container.contains(this._clone);
+        const origin = this._mapPoint(actor, 0, 0, scaleX, scaleY, relative);
+        const xEnd = this._mapPoint(actor, width, 0, scaleX, scaleY, relative);
+        const yEnd = this._mapPoint(actor, 0, height, scaleX, scaleY, relative);
+        const far = this._mapPoint(actor, width, height, scaleX, scaleY, relative);
+        const dx = xEnd.x - origin.x;
+        const dy = xEnd.y - origin.y;
+        const boxWidth = Math.hypot(dx, dy);
+        const boxHeight = Math.hypot(yEnd.x - origin.x, yEnd.y - origin.y);
+        const centerX = (origin.x + far.x) / 2;
+        const centerY = (origin.y + far.y) / 2;
+        return {
+            x: centerX - boxWidth / 2,
+            y: centerY - boxHeight / 2,
+            centerX,
+            centerY,
+            width: boxWidth,
+            height: boxHeight,
+            angle: Math.atan2(dy, dx) * 180 / Math.PI,
+        };
     }
 
     // The rect of the layer in the container, where the clone paints it. A

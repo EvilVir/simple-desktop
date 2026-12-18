@@ -383,17 +383,23 @@ export class TaskbarHoverAnimationCloneController {
         return item === this._popupItem ? this._lowHost : this._host;
     }
 
-    // The magnified clone of a slot would scale the border of its highlight,
-    // so the highlight is drawn beside the clone at the magnified size.
-    _createHighlight(item, clone, container, source) {
-        if (this._getAnimationType() !== APP_ICON_HOVER_ANIMATION.MAGNIFY)
+    // A scaled clone would scale the borders of its highlight and notification
+    // badge, so they are drawn beside the clone at the animated size.
+    _createHighlight(item, clone, container, source, includeLayers = true) {
+        const layers = includeLayers &&
+            this._getAnimationType() === APP_ICON_HOVER_ANIMATION.MAGNIFY
+            ? item._taskbarHighlightLayers ?? []
+            : [];
+        const badge = item._taskbarNotificationBadge ?? null;
+        if (!layers.length && (!badge || !source.contains(badge)))
             return null;
 
         return new TaskbarCloneHighlight({
             clone,
             container,
             source,
-            layers: item._taskbarHighlightLayers ?? [],
+            layers,
+            badge,
         });
     }
 
@@ -470,13 +476,14 @@ export class TaskbarHoverAnimationCloneController {
             reactive: false,
             pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
         });
-        const cloneContainer = new St.Bin({
-            child: clone,
+        const cloneContainer = new St.Widget({
+            layout_manager: new Clutter.FixedLayout(),
             width: geometry.width,
             height: geometry.height,
             clip_to_allocation: false,
             reactive: false,
         });
+        cloneContainer.add_child(clone);
         stretchActor.bind_property(
             stretchProperty,
             cloneContainer,
@@ -508,6 +515,7 @@ export class TaskbarHoverAnimationCloneController {
             stretchActor,
             stretchProperty,
             mirrors: [],
+            highlight: this._createHighlight(item, clone, cloneContainer, source, false),
         };
         this._attentionClones.set(item, entry);
         this._attachMirrors(item, entry, host);
@@ -526,6 +534,8 @@ export class TaskbarHoverAnimationCloneController {
         holdShapeRedraws();
         if (entry.sourceDestroyId)
             entry.source.disconnect(entry.sourceDestroyId);
+        entry.highlight?.destroy();
+        entry.highlight = null;
         this._detachMirrors(entry, restoreSource);
         this._showSource(entry.source, restoreSource);
         entry.cloneContainer.destroy();
