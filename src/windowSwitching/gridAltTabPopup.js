@@ -189,14 +189,35 @@ function cardChrome(settings) {
     };
 }
 
-function getWindowAspect(window) {
+// The part of a window actor that shows the window. Client-side decorations
+// draw their shadow in a margin around the frame, which the preview leaves
+// out, so its shape and shadow follow the window.
+function windowContent(window) {
     const source = window.get_compositor_private();
     if (!source)
-        return 16 / 9;
+        return null;
 
     const [width, height] = source.get_size();
     if (width <= 0 || height <= 0)
+        return null;
+
+    const content = {source, actorWidth: width, actorHeight: height, x: 0, y: 0, width, height};
+    const frame = window.get_frame_rect();
+    const buffer = window.get_buffer_rect();
+    const x = frame.x - buffer.x;
+    const y = frame.y - buffer.y;
+    if (frame.width > 0 && frame.height > 0 && x >= 0 && y >= 0 &&
+        x + frame.width <= width && y + frame.height <= height)
+        Object.assign(content, {x, y, width: frame.width, height: frame.height});
+    return content;
+}
+
+function getWindowAspect(window) {
+    const content = windowContent(window);
+    if (!content)
         return 16 / 9;
+
+    const {width, height} = content;
 
     return Math.max(
         MIN_WINDOW_ASPECT,
@@ -504,24 +525,21 @@ class GridAltTabCard extends St.Button {
             width: previewWidth,
             height: previewHeight,
         });
-        const source = window.get_compositor_private();
-        if (source) {
-            const [sourceWidth, sourceHeight] = source.get_size();
-            if (sourceWidth > 0 && sourceHeight > 0) {
-                const scale = Math.min(
-                    previewWidth / sourceWidth,
-                    previewHeight / sourceHeight
-                );
-                preview.add_child(new Clutter.Clone({
-                    source,
-                    width: Math.max(1, Math.round(sourceWidth * scale)),
-                    height: Math.max(1, Math.round(sourceHeight * scale)),
-                    x_align: Clutter.ActorAlign.CENTER,
-                    y_align: Clutter.ActorAlign.CENTER,
-                    x_expand: true,
-                    y_expand: true,
-                }));
-            }
+        const shown = windowContent(window);
+        if (shown) {
+            // The window part of the clone, cut out of it and centred in the
+            // preview; the miniature's corners and shadow take its shape.
+            this._window = new St.Widget({
+                style_class: 'simple-taskbar-grid-alt-tab-window',
+                clip_to_allocation: true,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+                x_expand: true,
+                y_expand: true,
+            });
+            this._window.add_child(new Clutter.Clone({source: shown.source}));
+            preview.add_child(this._window);
+            this._fitWindow(shown, previewWidth, previewHeight);
         }
         if (preview.get_n_children() === 0) {
             const fallbackIcon = app
@@ -582,17 +600,23 @@ class GridAltTabCard extends St.Button {
         this._setHeight(height);
         const previewWidth = width - chrome.width;
         this._preview.set_size(previewWidth, height);
-        const clone = this._preview.get_first_child();
-        const source = clone instanceof Clutter.Clone ? clone.get_source() : null;
-        if (!source)
-            return;
+        const content = this._window ? windowContent(this.window) : null;
+        if (content)
+            this._fitWindow(content, previewWidth, height);
+    }
 
-        const [sourceWidth, sourceHeight] = source.get_size();
-        if (sourceWidth > 0 && sourceHeight > 0) {
-            const scale = Math.min(previewWidth / sourceWidth, height / sourceHeight);
-            clone.set_size(Math.max(1, Math.round(sourceWidth * scale)),
-                Math.max(1, Math.round(sourceHeight * scale)));
-        }
+    // Scales the window into the preview and moves the clone so only the
+    // window shows through.
+    _fitWindow(content, previewWidth, previewHeight) {
+        const scale = Math.min(previewWidth / content.width, previewHeight / content.height);
+        this._window.set_size(Math.max(1, Math.round(content.width * scale)),
+            Math.max(1, Math.round(content.height * scale)));
+        this._window.get_first_child().set({
+            x: -Math.round(content.x * scale),
+            y: -Math.round(content.y * scale),
+            width: Math.max(1, Math.round(content.actorWidth * scale)),
+            height: Math.max(1, Math.round(content.actorHeight * scale)),
+        });
     }
 
     syncStyle(settings, selectedStyle, iconColors) {
@@ -629,23 +653,27 @@ class GridAltTabCard extends St.Button {
         this._syncMiniature(settings);
     }
 
-    // The padding, corners and shadow of the miniature. Without a style it
-    // adds nothing to the preview.
+    // The padding of the miniature, and the corners and shadow of the window
+    // in it (of the preview for a window shown by its icon). Without a style
+    // it adds nothing to the preview.
     _syncMiniature(settings) {
         const radius = placeRadius(settings, ALT_TAB_MINIATURE_PLACE, 0);
-        const style = (radius ? `border-radius: ${radius}px; ` : '') +
-            placePaddingCss(settings, ALT_TAB_MINIATURE_PLACE);
-        if ((this._miniature.get_style() || null) !== (style || null))
-            this._miniature.set_style(style || null);
-        syncStyleEffects(this._miniature, elementEffects(settings, ALT_TAB_MINIATURE_PLACE));
-        const [width, height] = this._preview.get_size();
+        const shape = this._window ?? this._preview;
+        const padding = placePaddingCss(settings, ALT_TAB_MINIATURE_PLACE);
+        if ((this._miniature.get_style() || null) !== (padding || null))
+            this._miniature.set_style(padding || null);
+        const corners = `border-radius: ${radius}px;`;
+        if (shape.get_style() !== corners)
+            shape.set_style(corners);
+        syncStyleEffects(this._miniature, elementEffects(settings, ALT_TAB_MINIATURE_PLACE), shape);
+        const [width, height] = shape.get_size();
         const clip = radius ? `${radius} ${width} ${height}` : null;
         if (clip === this._clip)
             return;
         this._clip = clip;
-        this._preview.remove_effect_by_name(MINIATURE_CLIP_EFFECT);
+        shape.remove_effect_by_name(MINIATURE_CLIP_EFFECT);
         if (radius)
-            clipPreviewThumbnail(this._preview, width, height, radius);
+            clipPreviewThumbnail(shape, width, height, radius);
     }
 
     destroy() {
@@ -655,6 +683,7 @@ class GridAltTabCard extends St.Button {
         this._icon = null;
         this._miniature = null;
         this._preview = null;
+        this._window = null;
         super.destroy();
     }
 });
