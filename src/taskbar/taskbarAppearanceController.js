@@ -617,11 +617,11 @@ export class TaskbarAppearanceController {
         const surface = item._taskbarApp?._simpleTaskbarLocation
             ? null : this.iconStateSurface(item, state.place);
         const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration);
-        // A focused item draws the highlight of its settings; the blur of
-        // its state style goes on the layer that draws that state.
-        const blurTarget = target ?? (state.focused && surface ? this._stateLayer(item) : null);
+        // The focused look comes from the highlight settings, which have no
+        // blur mode, so the blur of its style is that of its layers.
+        const focusedBlur = state.focused ? surface?.blur ?? null : null;
         for (const layer of item._taskbarHighlightLayers)
-            item._taskbarHighlightBlur.setTargetOverride(layer, layer === blurTarget ? surface.blur : null);
+            item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : focusedBlur);
         this._syncStateEffects(item, state.place);
         this._syncStateLabelStyle(item, (surface ? surfaceTextCss(surface) : '') +
             textShadowCss(item._taskbarStateEffects.textShadow));

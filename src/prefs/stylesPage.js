@@ -62,7 +62,8 @@ import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_MARGIN} from '../shared/styleMargin.js';
 import {barShows, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
-import {dockFloatingEnabled, floatingTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {dockFloatingEnabled, floatingTaskbarEnabled, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
+import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, MAX_SHADOW_SPREAD, normalizeEffect} from '../shared/styleEffects.js';
 import {
@@ -535,7 +536,8 @@ function withCopyPaste(widget, copyFields, acceptFields, doPaste) {
 // to rebuild the style UI. Returns a flush of the pending save.
 function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
     sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
-    marginShown = true, onPaste = null, inheritance = null, lookTitles = {}}) {
+    marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
+    onPaste = null, inheritance = null, lookTitles = {}}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -736,10 +738,11 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             markInherit(row, field);
             addGroup(null).add(row);
         };
-        if (want('cornerRadius') && draws(fields, 'radius'))
+        // A bar draws corners only while it floats or fits its contents.
+        if (want('cornerRadius') && draws(fields, 'radius') && radiusShown)
             shapeRow('radius', radiusRow(style, shapeOptions));
         if (want('padding') && draws(fields, 'padding'))
-            shapeRow('padding', sidesRow(style, 'padding', shapeOptions));
+            shapeRow('padding', sidesRow(style, 'padding', {...shapeOptions, shownSides: paddingSides}));
         // Margins are the space a floating bar keeps around it.
         if (want('margin') && draws(fields, 'margin') && marginShown)
             shapeRow('margin', sidesRow(style, 'margin', shapeOptions));
@@ -774,7 +777,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                 title: _('Font'),
                 subtitle: _('Parts left at Theme keep the font of the theme'),
             });
-            addFontRows(font, style, queueSave, revert);
+            addFontRows(font, style, queueSave, revert, fontSizeShown);
             if (forcePaste) {
                 withCopyPaste(font,
                     () => ({font: JSON.parse(JSON.stringify(style.font))}),
@@ -787,7 +790,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             text.add(font);
         }
         if (draws(fields, 'textAlign'))
-            addTextAlignRows(text, style, queueSave, revert).forEach(row => markInherit(row, 'textAlign'));
+            addTextAlignRows(text, style, fields, queueSave, revert, textAxes).forEach(row => markInherit(row, 'textAlign'));
         if (draws(fields, 'textShadow')) {
             const row = effectRow(style, 'textShadow', _('Text shadow'), '',
                 {connectSettings, queueSave, revert, offset: true});
@@ -1009,7 +1012,8 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
 
 // The padding or the margins of a state, inherited like its corners until
 // it has its own. While the sides are linked one slider sets all four.
-function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, forcePaste}) {
+// shownSides lists the sides an element pads, or null for all four.
+function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, forcePaste, shownSides = null}) {
     const SIDES = [
         ['top', pgettext('padding side', 'Top')],
         ['right', pgettext('padding side', 'Right')],
@@ -1045,7 +1049,7 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, 
         write();
     }, connectSettings, {lower: 0, upper, unit: 'px'});
     row.add_row(all);
-    const sides = SIDES.map(([side, sideTitle]) => {
+    const sides = SIDES.filter(([side]) => !shownSides || shownSides.includes(side)).map(([side, sideTitle]) => {
         const slider = sliderRow(sideTitle, value[side], size => {
             if (syncing)
                 return;
@@ -1143,7 +1147,7 @@ function blurRow(style, {connectSettings, queueSave, revert, mode}) {
     return blur;
 }
 
-function addFontRows(group, style, queueSave, revert) {
+function addFontRows(group, style, queueSave, revert, sizeShown = true) {
     const familyRow = new Adw.ActionRow({title: _('Font Family')});
     const familyLabel = () => style.font.family ?? _('Theme');
     const familyButton = new Gtk.Button({label: familyLabel(), valign: Gtk.Align.CENTER});
@@ -1169,21 +1173,23 @@ function addFontRows(group, style, queueSave, revert) {
     });
     group.add_row(familyRow);
 
-    const size = new Adw.SpinRow({
-        title: _('Font Size'),
-        subtitle: _('0 keeps the size of the theme'),
-        digits: 1,
-        adjustment: new Gtk.Adjustment({lower: 0, upper: MAX_FONT_SIZE, step_increment: 0.5,
-            page_increment: 2, value: style.font.size ?? 0}),
-    });
-    size.connect('notify::value', () => {
-        style.font.size = size.value >= MIN_FONT_SIZE ? size.value : null;
-        queueSave();
-    });
-    revert(size, original => style.font.size !== original.font.size, original => {
-        size.value = original.font.size ?? 0;
-    });
-    group.add_row(size);
+    if (sizeShown) {
+        const size = new Adw.SpinRow({
+            title: _('Font Size'),
+            subtitle: _('0 keeps the size of the theme'),
+            digits: 1,
+            adjustment: new Gtk.Adjustment({lower: 0, upper: MAX_FONT_SIZE, step_increment: 0.5,
+                page_increment: 2, value: style.font.size ?? 0}),
+        });
+        size.connect('notify::value', () => {
+            style.font.size = size.value >= MIN_FONT_SIZE ? size.value : null;
+            queueSave();
+        });
+        revert(size, original => style.font.size !== original.font.size, original => {
+            size.value = original.font.size ?? 0;
+        });
+        group.add_row(size);
+    }
 
     const weights = [[null, N_('Theme')], ...FONT_WEIGHTS.map(weight => [weight, WEIGHT_NAMES[weight]])];
     const weight = comboRow(_('Font Weight'), weights, style.font.weight, value => {
@@ -1212,18 +1218,22 @@ const TEXT_ALIGN_CHOICES = {
     textValign: [[null, N_('Default')], ['top', N_('Top')], ['center', N_('Center')], ['bottom', N_('Bottom')]],
 };
 
-function addTextAlignRows(group, style, queueSave, revert) {
+// fields holds the axes the part draws; axes lists the axes where the element
+// gives its text room, or null for both.
+function addTextAlignRows(group, style, fields, queueSave, revert, axes = null) {
     const titles = {textHalign: _('Horizontal alignment'), textValign: _('Vertical alignment')};
-    return Object.entries(TEXT_ALIGN_CHOICES).map(([field, choices]) => {
-        const row = comboRow(titles[field], choices, style[field], value => {
-            style[field] = value;
-            queueSave();
+    return Object.entries(TEXT_ALIGN_CHOICES)
+        .filter(([field]) => fields.has(field) && (!axes || axes.includes(field)))
+        .map(([field, choices]) => {
+            const row = comboRow(titles[field], choices, style[field], value => {
+                style[field] = value;
+                queueSave();
+            });
+            revert(row, original => style[field] !== original[field],
+                original => selectChoice(row, choices, original[field]));
+            group.add(row);
+            return row;
         });
-        revert(row, original => style[field] !== original[field],
-            original => selectChoice(row, choices, original[field]));
-        group.add(row);
-        return row;
-    });
 }
 
 // Writes a set of the library and keeps the elements on it while they use
@@ -1271,6 +1281,9 @@ const LOOK_PAGES = [
 const FLOATING_KEYS = ['taskbar-dynamic', 'taskbar-dynamic-floating', 'taskbar-floating', 'dock-panel-mode',
     'dock-panel-mode-floating', 'dock-floating', 'windows-xp-theme-enabled', 'windows-10-theme-enabled',
     'macos-dock-theme-enabled', 'default-gnome-panel'];
+// The settings that decide where the bar draws corners and which way the
+// taskbar runs (GroupPage._shapeShown).
+const SHAPE_KEYS = [...FLOATING_KEYS, 'panel-position'];
 
 // The title of the options of a group, where it is not Options.
 const OPTIONS_TITLES = {
@@ -1335,14 +1348,16 @@ class GroupPage {
         this._showStates();
         this._showStyle();
         this.navigation.connect('hidden', () => this._flush());
-        // The margins show while the bar floats.
-        const floats = () => this._barFloats();
-        let floating = floats();
-        const floatIds = FLOATING_KEYS.map(key => settings.connect(`changed::${key}`, () => {
-            if (floats() === floating)
+        // The margins show while the bar floats, the corners while it floats
+        // or fits its contents, and some rows only along or across the
+        // taskbar.
+        const shape = () => JSON.stringify([this._barFloats(), this._shapeShown()]);
+        let shown = shape();
+        const floatIds = SHAPE_KEYS.map(key => settings.connect(`changed::${key}`, () => {
+            if (shape() === shown)
                 return;
-            floating = floats();
-            if (this._group.mode)
+            shown = shape();
+            if (this._group.mode || this._part.textAlignAxes === 'across' || this._part.paddingSides === 'along')
                 this._showStyle();
         }));
         // A group of no bar of its own follows the panel mode.
@@ -1563,6 +1578,7 @@ class GroupPage {
             inheritance: this._inheritance(id),
             fields: groupStyleFields(id),
             marginShown: ['windowPopups', 'altTab'].includes(this._group.id) || this._barFloats(),
+            ...this._shapeShown(),
             // A part may name its Look rows after what they draw (styleGroupData.js).
             lookTitles: this._part.lookTitles ?? {},
             onChanged: () => this._save(id),
@@ -1580,6 +1596,24 @@ class GroupPage {
     // Whether the bar the editor shows floats, so it keeps margins.
     _barFloats() {
         return this._bar === 'dock' ? dockFloatingEnabled(this._settings) : floatingTaskbarEnabled(this._settings);
+    }
+
+    // The rows of the part that depend on the bars: the corners of the
+    // taskbar, drawn only while it floats or fits its contents
+    // (panelGeometry.js:floatingPanelCornerRadius; the Dock bar has no
+    // corner row), and the sides and text axes of the taskbar buttons,
+    // which every bar holding them shares (panel-position).
+    _shapeShown() {
+        const settings = this._settings;
+        const vertical = panelIsVertical(settings);
+        const axes = this._part.textAlignAxes;
+        return {
+            radiusShown: this._group.mode !== 'taskbar' || taskbarGeometryEnabled(settings),
+            paddingSides: this._part.paddingSides === 'along'
+                ? vertical ? ['top', 'bottom'] : ['left', 'right'] : null,
+            textAxes: axes === 'across' ? [vertical ? 'textHalign' : 'textValign'] : axes ?? null,
+            fontSizeShown: !this._part.fontSizeHidden,
+        };
     }
 
     // Writes the pending saves.

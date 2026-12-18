@@ -140,9 +140,10 @@ export function syncMiniatureBorder(settings, thumbnail, placeId, radius, domina
 // Styles a title label from the style of its own place. Without one it
 // keeps the text the card or popup around it gives, and its text shadow.
 // With shapePlace, a title with states takes the corners and padding of
-// that place's state (placeRadiusCss) instead of the two keys.
+// that place's state (placeRadiusCss) instead of the two keys. A minHeight
+// gives a vertically aligned title room to move in.
 export function syncTitleStyle(settings, label, placeId,
-    {radiusKey, paddingKey, shapePlace = null, fallbackText = '', fallbackEffects = NO_EFFECTS}) {
+    {radiusKey, paddingKey, shapePlace = null, fallbackText = '', fallbackEffects = NO_EFFECTS, minHeight = 0}) {
     const surface = elementSurface(settings, placeId);
     const effects = elementEffects(settings, placeId);
     syncStyleEffects(label, effects);
@@ -153,7 +154,8 @@ export function syncTitleStyle(settings, label, placeId,
         ? placeRadiusCss(settings, shapePlace) + placePaddingCss(settings, shapePlace)
         : radiusCss(settings, radiusKey) + stylePaddingCss(settings, paddingKey);
     const style = look + shape +
-        textShadowCss(effects.textShadow ?? fallbackEffects.textShadow);
+        textShadowCss(effects.textShadow ?? fallbackEffects.textShadow) +
+        (minHeight > 0 ? `min-height: ${minHeight}px; ` : '');
     if ((label.get_style() || null) !== (style || null))
         label.set_style(style || null);
 }

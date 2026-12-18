@@ -581,6 +581,116 @@ sleep 0.5
 check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
     return !footer.actor.get_style() && !footer._userNameLabel.get_style() &&
         !footer.actor.get_effect("simple-taskbar-style-effects");'
+echo "Check Start menu footer text shadow without a surface"
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fshadow: {name: "FooterShadow", styles: {
+        "startMenu-footer-normal": {
+            textShadow: {color: "rgb(246,30,173)", transparency: 12, size: 4, spread: 8, offset: 5, angle: 35},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fshadow/startMenu-footer-normal",
+    }));
+    return menu.isOpen;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const style = footer._userNameLabel.get_style() ?? "";
+    return style.includes("-simple-taskbar-text-shadow:") && style.includes("246, 30, 173") &&
+        Boolean(footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline"));'
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fshadow: {name: "FooterShadow", styles: {
+        "startMenu-footer-normal": {
+            textShadow: {color: "rgb(246,30,173)", transparency: 12, size: 4, spread: 8, offset: 5, angle: 35},
+        },
+        "startMenu-buttons-normal": {
+            textShadow: {color: "rgb(10,242,65)", transparency: 0, size: 0, spread: 4, offset: 2, angle: 180},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fshadow/startMenu-footer-normal",
+        startMenuFooterRest: "user:fshadow/startMenu-buttons-normal",
+    }));
+    return true;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const style = footer._userNameLabel.get_style() ?? "";
+    return style.includes("text-shadow:") && style.includes("10, 242, 65") &&
+        !style.includes("-simple-taskbar-text-shadow:") &&
+        !footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    ext._settings.reset("style-assignments");
+    ext._settings.reset("style-library");
+    menu.close();
+    return true;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    return !footer._userNameLabel.get_style() &&
+        !footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
+echo "Check Start menu footer horizontal text alignment"
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    return menu.isOpen;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    global.testFooterHalign = {baseX: footer._userNameLabel.get_transformed_position()[0]};
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fhalign: {name: "FooterHalign", styles: {
+        "startMenu-footer-normal": {textHalign: "right"},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fhalign/startMenu-footer-normal",
+    }));
+    return button.x_align === Clutter.ActorAlign.START;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    const rightX = footer._userNameLabel.get_transformed_position()[0];
+    global.testFooterHalign.rightX = rightX;
+    return button.x_align === Clutter.ActorAlign.END && rightX > global.testFooterHalign.baseX + 100;'
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fhalign: {name: "FooterHalign", styles: {
+        "startMenu-footer-normal": {textHalign: "center"},
+    }}}}));
+    return true;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    const centerX = footer._userNameLabel.get_transformed_position()[0];
+    return button.x_align === Clutter.ActorAlign.CENTER &&
+        centerX > global.testFooterHalign.baseX + 50 &&
+        centerX < global.testFooterHalign.rightX - 50;'
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fhalign: {name: "FooterHalign", styles: {
+        "startMenu-footer-normal": {textHalign: "right"},
+        "startMenu-buttons-normal": {textHalign: "left"},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fhalign/startMenu-footer-normal",
+        startMenuFooterRest: "user:fhalign/startMenu-buttons-normal",
+    }));
+    return true;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    const x = footer._userNameLabel.get_transformed_position()[0];
+    return button.x_align === Clutter.ActorAlign.START && Math.abs(x - global.testFooterHalign.baseX) <= 2;'
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    ext._settings.reset("style-assignments");
+    ext._settings.reset("style-library");
+    menu.close();
+    delete global.testFooterHalign;
+    return true;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    return footer.actor.get_first_child().x_align === Clutter.ActorAlign.START;'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
@@ -1060,6 +1170,101 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+echo "Check the folder item Attention options and the focused folder item alignment and blur"
+toggle EnableExtension 1
+result=$(shell_eval '(async () => {
+    const {Clutter, GLib, St} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    St.Settings.get().uninhibit_animations();
+    const apps = ["org.gnome.Calculator.desktop", "org.gnome.Settings.desktop", "org.gnome.Weather.desktop"];
+    global.settings.set_strv("favorite-apps", apps);
+    settings.set_string("window-attention-action", "mark");
+    settings.set_int("window-attention-repeat-count", 0);
+    settings.set_int("window-attention-repeat-interval", 1);
+    // An option the folder style leaves out is that of the application buttons.
+    settings.set_int("window-attention-spark-trail", 77);
+    // An Attention style of the folder items that sets only options, and an
+    // Active style that only aligns the names and blurs below a translucent
+    // fill.
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {att: {name: "Att", styles: {
+        "appPopups-items-attention": {options: {"folder-item-attention-spark-enabled": true,
+            "folder-item-attention-border-width": 7, "folder-item-attention-spark-size": 9}},
+        "appPopups-items-active": {textHalign: "right",
+            background: {source: "custom", color: "rgb(30,40,220)", transparency: 70},
+            blur: {enabled: true, radius: 9, mode: "static"}},
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        folderItemAttention: "user:att/appPopups-items-attention",
+        folderPopupHighlight: "user:att/appPopups-items-active",
+    }));
+    await sleep(500);
+    const taskbar = ext._core.taskbarController;
+    const control = taskbar._attentionController;
+    const model = control._attentionModel;
+    const getWindows = control._windowsForItem;
+    control._attentionModel = {
+        hasMarks: () => true, markedWindows: windows => windows, isPreview: () => false,
+        applicationOf: window => window.marked ? "marked" : null, sampleWindow: () => null,
+        previewFinished: () => {},
+    };
+    control._windowsForItem = () => [{marked: true}];
+    const folderModel = taskbar.getAppFolderModel();
+    const id = folderModel.createFolder(apps[0], apps[1]);
+    await sleep(600);
+    const folders = [];
+    const walk = actor => {
+        if (actor._taskbarApp?._simpleTaskbarAppFolder)
+            folders.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    taskbar.toggleAppFolderPopup(folders[0], folders[0]);
+    await sleep(400);
+    const [member, other] = taskbar._appFolderPopupController._surface.members.map(entry => entry.item);
+    member._taskbarIconStyleRunning = true;
+    control.syncItem(member);
+    let lapped = false;
+    for (let step = 0; step < 30 && !lapped; step++) {
+        await sleep(20);
+        lapped = Boolean(control._states.get(member)?.lapping);
+    }
+    const border = member._taskbarAttentionBorder;
+    const attention = {lapped, width: border._borderWidth, size: border._sparkSize, trail: border._sparkTrail};
+    // The focused look of a member, drawn from the Active style.
+    other._taskbarFocused = true;
+    taskbar._appearanceController.syncClassicHighlight(other);
+    await sleep(300);
+    const glass = other._taskbarGlass;
+    const active = {
+        align: other._taskbarFolderLabel?.x_align === Clutter.ActorAlign.END,
+        blurMode: other._taskbarHighlightBlur._overrides.get(glass)?.mode ?? null,
+    };
+    other._taskbarFocused = false;
+    taskbar.toggleAppFolderPopup(folders[0], folders[0]);
+    await sleep(300);
+    folderModel.removeFolder(id);
+    control._attentionModel = model;
+    control._windowsForItem = getWindows;
+    control.sync();
+    for (const key of ["style-assignments", "style-library", "window-attention-action",
+        "window-attention-repeat-count", "window-attention-repeat-interval", "window-attention-spark-trail"])
+        settings.reset(key);
+    await sleep(300);
+    St.Settings.get().inhibit_animations();
+    const result = JSON.stringify({attention, active});
+    return result === JSON.stringify({attention: {lapped: true, width: 7, size: 9, trail: 0.77},
+        active: {align: true, blurMode: "static"}}) || result;
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 # With a large hover zoom the enlarged member holds the hover, and the pointer
 # hands it straight to the neighbour it reaches. The leave of the old member
 # came after the enter of a member earlier in the grid and cancelled the
@@ -1413,6 +1618,55 @@ result=$(shell_eval '(async () => {
     settings.set_boolean("panel-autohide-enabled", autohide);
     await sleep(300);
     return (line === 0 && gap === 0 && width === 24 && shown === 0) || JSON.stringify({line, gap, width, shown});
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+# The padding of a Hover, Pressed or Desktop shown style widens the button in
+# that state, also in a set that leaves Normal without a style.
+echo "Check that the Show desktop button takes the padding of its state without a Normal style"
+toggle EnableExtension 1
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const autohide = settings.get_boolean("panel-autohide-enabled");
+    settings.set_boolean("panel-autohide-enabled", false);
+    settings.set_boolean("show-desktop-button-visible", true);
+    const padding = {top: 0, right: 4, bottom: 0, left: 4};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {sd: {name: "SD", styles: {
+        "otherButtons-showDesktop-hover": {padding},
+        "otherButtons-showDesktop-pressed": {padding},
+        "otherButtons-showDesktop-active": {padding},
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        showDesktopHover: "user:sd/otherButtons-showDesktop-hover",
+        showDesktopPressed: "user:sd/otherButtons-showDesktop-pressed",
+        showDesktopShown: "user:sd/otherButtons-showDesktop-active",
+    }));
+    await sleep(500);
+    const button = ext._showDesktopButtonController.actor;
+    const rest = button.width;
+    button.set_hover(true);
+    await sleep(300);
+    const hover = button.width;
+    button.set_hover(false);
+    button.checked = true;
+    await sleep(300);
+    const shown = button.width;
+    button.checked = false;
+    settings.reset("style-library");
+    settings.reset("style-assignments");
+    settings.reset("show-desktop-button-visible");
+    settings.set_boolean("panel-autohide-enabled", autohide);
+    await sleep(300);
+    return (hover === rest + 8 && shown === rest + 8) || JSON.stringify({rest, hover, shown});
 })()')
 echo "$result"
 [[ $result == "(true, 'true')" ]]
@@ -2364,6 +2618,78 @@ result=$(shell_eval '(async () => {
         popup.destroy();
         settings.set_string("style-library", library);
         settings.set_value("style-assignments", assignments);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+# As in Alt-Tab, a vertical alignment gives the preview title the height of
+# the preview icon (shown or not) to move in; without one the title keeps
+# its height. The alignment of a card reaches its title too.
+echo "Check all window preview title vertical alignments"
+result=$(shell_eval '(async () => {
+    const {GLib, St} = imports.gi;
+    const ext = Main.extensionManager.lookup("'"$UUID"'").stateObj;
+    const settings = ext._settings;
+    const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const find = (actor, test) => test(actor) ? actor :
+        actor.get_children().map(child => find(child, test)).find(Boolean);
+    const library = settings.get_string("style-library");
+    const assignments = settings.get_value("style-assignments");
+    const style = (part, styles) => {
+        settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles}}}));
+        settings.set_value("style-assignments", new GLib.Variant("a{ss}", Object.fromEntries(Object.keys(styles)
+            .map(id => [part[id], `user:a/${id}`]))));
+    };
+    const editor = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+    settings.set_boolean("window-preview-icon-visible", false);
+    settings.set_int("window-preview-icon-size", 48);
+    Main.overview.hide();
+    await wait(300);
+    try {
+        for (let attempt = 0; attempt < 10 && !editor._taskbarButton._taskbarPreviewMenu?.isOpen; attempt++) {
+            ext._core.windowPreviews.show(editor);
+            await wait(300);
+        }
+        const menu = editor._taskbarButton._taskbarPreviewMenu;
+        const label = find(menu.box, actor => actor.has_style_class_name?.("simple-taskbar-preview-title"));
+        label.text = "Hi";
+        await wait(100);
+        const plain = label.height;
+        const results = [plain];
+        const cases = [
+            ["windowPopups-titles-normal", "top", 0], ["windowPopups-titles-normal", "center", 0.5],
+            ["windowPopups-titles-normal", "bottom", 1], ["windowPopups-cards-normal", "bottom", 1],
+        ];
+        for (const [id, textValign, fraction] of cases) {
+            style({"windowPopups-titles-normal": "previewTitle", "windowPopups-cards-normal": "previewItemRest"},
+                {[id]: {textValign}});
+            await wait(150);
+            const text = label.clutter_text.get_allocation_box();
+            const node = label.get_theme_node();
+            const edge = side => node.get_padding(side) + node.get_border_width(side);
+            const top = edge(St.Side.TOP);
+            const free = label.height - top - edge(St.Side.BOTTOM) - text.get_height();
+            results.push([text.y1 - top, free]);
+            if (free < 20 || Math.abs(text.y1 - top - free * fraction) > 1)
+                return JSON.stringify(results);
+        }
+        style({"windowPopups-titles-normal": "previewTitle"}, {"windowPopups-titles-normal": {textHalign: "right"}});
+        await wait(150);
+        results.push(label.height);
+        if (label.height !== plain)
+            return JSON.stringify(results);
+        return true;
+    } finally {
+        ext._core.windowPreviews.hide();
+        settings.set_string("style-library", library);
+        settings.set_value("style-assignments", assignments);
+        settings.reset("window-preview-icon-visible");
+        settings.reset("window-preview-icon-size");
     }
 })()')
 echo "$result"
@@ -3839,6 +4165,259 @@ check 'const {Gio} = imports.gi;
     delete global.testBadgeBorder;
     return true;'
 sleep 0.5
+
+# The volume bubble of a preview media strip opens from its button, and a press
+# on its slider changes the volume and leaves it open. The bubble lies outside
+# the preview menu, so a folder popup whose member owns the preview took the
+# press for one outside and closed itself, the preview and the bubble.
+echo "Check that the preview volume slider takes a press"
+gnome-text-editor >/dev/null 2>&1 &
+editor=$!
+gjs -m tests/fixtures/mprisPlayer.js &
+player=$!
+for ((attempt=0; attempt<200; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '1')" ]] &&
+        gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+            --method org.freedesktop.DBus.NameHasOwner org.mpris.MediaPlayer2.SimpleTaskbarTest |
+            grep -q true && break
+    sleep 0.1
+done
+check 'const {Clutter, Gio} = imports.gi;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    global.testVolume = {hotCorners: desktop.get_boolean("enable-hot-corners"),
+        favorites: global.settings.get_strv("favorite-apps"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    desktop.set_boolean("enable-hot-corners", false);
+    Main.overview.hide();
+    const settings = ext._settings;
+    settings.set_boolean("window-preview-media-controls-enabled", true);
+    settings.set_int("show-window-previews-timeout", 100);
+    settings.set_string("animate-appicon-hover-animation-type", "none");
+    return true;'
+sleep 0.6
+
+# Opens the editor folder popup by a click, or by hovering its icon.
+volume_folder() {
+    check 'const apps = ["org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop"];
+        global.settings.set_strv("favorite-apps", apps);
+        global.testVolume.folder = ext._core.taskbarController.getAppFolderModel()
+            .createFolder(apps[0], apps[1]);
+        return true;'
+    sleep 0.8
+    check 'const {GLib} = imports.gi;
+        const state = global.testVolume;
+        const taskbar = ext._core.taskbarController;
+        const folder = taskbar.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?._simpleTaskbarAppFolder);
+        if (!folder)
+            return "no folder icon";
+        if ('"$1"') {
+            const [x, y] = folder.get_transformed_position();
+            const [width, height] = folder.get_transformed_size();
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 600, 300);
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+        } else {
+            taskbar.toggleAppFolderPopup(folder, folder);
+        }
+        return true;'
+    sleep 0.8
+    check 'const surface = ext._core.taskbarController._appFolderPopupController._surface;
+        if (!surface || Boolean(surface.hoverOpened) !== '"$1"')
+            return "folder popup: " + surface?.hoverOpened;
+        global.testVolume.member = surface.members.map(({item}) => item)
+            .find(item => item._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        return Boolean(global.testVolume.member) || "no editor member";'
+}
+
+# Opens the preview of the editor, its volume bubble, and presses on the slider.
+volume_press() {
+    result=$(shell_eval '(async () => {
+        const {GLib} = imports.gi;
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const state = global.testVolume;
+        const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        }));
+        // The first motions of a new virtual pointer can stop short.
+        const move = async (x, y) => {
+            for (let attempt = 0; attempt < 8; attempt++) {
+                state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+                await sleep(40);
+                const [px, py] = global.get_pointer();
+                if (Math.abs(px - x) < 2 && Math.abs(py - y) < 2)
+                    break;
+            }
+        };
+        const item = state.member ?? ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        if (!item)
+            return "editor item not found";
+        const [x, y] = item.get_transformed_position();
+        const [width, height] = item.get_transformed_size();
+        const menu = () => item._taskbarButton._taskbarPreviewMenu;
+        // A member is reached from the open folder popup, a bar item from above.
+        for (let tries = 0; tries < 3 && !menu()?.isOpen; tries++) {
+            if (!state.member)
+                await move(Math.round(x + width / 2), Math.round(y - 40));
+            await move(Math.round(x + width / 2), Math.round(y + height / 2));
+            for (let attempt = 0; attempt < 10 && !menu()?.isOpen; attempt++)
+                await sleep(100);
+        }
+        await sleep(300);
+        return menu()?.isOpen === true || "preview did not open";
+    })()')
+    echo "$result"
+    [[ $result == "(true, 'true')" ]]
+    check 'const {GLib} = imports.gi;
+        const state = global.testVolume;
+        const item = state.member ?? ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        const find = actor => actor.has_style_class_name?.("simple-taskbar-preview-media-volume-button")
+            ? actor : actor.get_children().map(find).find(Boolean);
+        const button = find(item._taskbarButton._taskbarPreviewMenu.box);
+        if (!button?.mapped)
+            return "no volume button";
+        const [x, y] = button.get_transformed_position();
+        const [width, height] = button.get_transformed_size();
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+        return true;'
+    sleep 0.3
+    check 'const {Clutter, GLib} = imports.gi;
+        const {pointer} = global.testVolume;
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        return true;'
+    sleep 0.3
+    # With the popup opened by hovering, the pointer rests on the part of the
+    # bubble beyond the preview box, past every leave delay.
+    if [[ ${1:-} == beyond ]]; then
+        check 'const {GLib} = imports.gi;
+            const state = global.testVolume;
+            const popover = ext._core.windowPreviews._volumeStrip?.volumePopover;
+            const box = state.member._taskbarButton._taskbarPreviewMenu.box.get_transformed_extents();
+            const bubble = popover?.get_transformed_extents();
+            if (!bubble)
+                return "the volume bubble did not open";
+            const x = bubble.get_x() + bubble.get_width() / 2;
+            const y = [bubble.get_y() + 2, bubble.get_y() + bubble.get_height() - 2]
+                .find(py => py < box.get_y() || py >= box.get_y() + box.get_height());
+            if (y === undefined)
+                return "no part of the bubble lies beyond the preview box";
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            return true;'
+        sleep 0.9
+        check 'const state = global.testVolume;
+            const previews = ext._core.windowPreviews;
+            const result = {popup: Boolean(ext._core.taskbarController._appFolderPopupController._surface),
+                preview: state.member._taskbarButton._taskbarPreviewMenu?.isOpen === true,
+                bubble: previews._volumeStrip?.volumePopover.visible === true,
+                lock: previews.isPointerInMemberPreview()};
+            return Object.values(result).every(Boolean) || JSON.stringify(result);'
+    fi
+    # The press lands on the far half of the slider from its value.
+    check 'const {GLib} = imports.gi;
+        const state = global.testVolume;
+        const popover = ext._core.windowPreviews._volumeStrip?.volumePopover;
+        if (!popover?.visible)
+            return "the volume bubble did not open";
+        const box = popover.slider.get_transformed_extents();
+        state.popover = popover;
+        state.before = popover.slider.value;
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), box.get_x() + box.get_width() / 2,
+            box.get_y() + box.get_height() * (state.before > 0.5 ? 0.8 : 0.2));
+        return true;'
+    # Long enough for a popup that closes after the pointer leaves it.
+    sleep 0.8
+    check 'const {Clutter, GLib} = imports.gi;
+        const state = global.testVolume;
+        if (!state.popover.visible)
+            return "the volume bubble closed under the pointer";
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        return true;'
+    sleep 0.3
+    check 'const {Clutter, GLib} = imports.gi;
+        const state = global.testVolume;
+        const open = state.popover.visible;
+        const value = state.popover.slider.value;
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        return (open && Math.abs(value - state.before) > 0.2) ||
+            JSON.stringify({open, value, before: state.before});'
+    sleep 0.3
+    check 'const state = global.testVolume;
+        const open = state.popover.visible;
+        ext._core.windowPreviews.hide();
+        delete state.popover;
+        return open || "the volume bubble closed after the release";'
+}
+
+volume_reset() {
+    check 'ext._core.taskbarController._appFolderPopupController.close(false);
+        return true;'
+    # The closed popup goes away in an idle, before its folder may.
+    sleep 0.3
+    check 'const state = global.testVolume;
+        if (state.folder)
+            ext._core.taskbarController.getAppFolderModel().removeFolder(state.folder);
+        global.settings.set_strv("favorite-apps", state.favorites);
+        ext._overlayModel._removeLauncherSender("volume-test");
+        for (const key of ["taskbar-highlight-style", "show-notification-badges",
+            "notification-badge-offset-x", "notification-badge-offset-y", "app-folder-hover-action",
+            "style-library", "style-assignments"])
+            ext._settings.reset(key);
+        delete state.folder;
+        delete state.member;
+        return true;'
+    sleep 0.5
+}
+
+echo "Bar item"
+volume_press
+volume_reset
+# Glass on the cards and a raised badge stack more actors in Main.uiGroup
+# above the preview; the bottom bar takes presses at the screen edge.
+echo "Member of a folder popup opened by a click, with Glass and a raised badge"
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    settings.set_string("taskbar-highlight-style", "liquid-glass");
+    settings.set_boolean("show-notification-badges", true);
+    settings.set_int("notification-badge-offset-x", 6);
+    settings.set_int("notification-badge-offset-y", -6);
+    ext._overlayModel._handleLauncherUpdate("volume-test", new GLib.Variant("(sa{sv})", [
+        "application://org.gnome.TextEditor.desktop",
+        {"count": new GLib.Variant("x", 5), "count-visible": new GLib.Variant("b", true)},
+    ]));
+    return true;'
+volume_folder false
+volume_press
+volume_reset
+echo "Member of a folder popup opened by hovering"
+# A small miniature makes the card shorter than the bubble, which then
+# reaches beyond the preview box.
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    settings.set_string("app-folder-hover-action", "open-popup");
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {mini: {name: "Mini", styles: {
+        "windowPopups-miniatures-normal": {options: {"window-preview-miniature-max-size": 40}}}}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        previewMiniature: "user:mini/windowPopups-miniatures-normal",
+        previewMiniatureHover: "user:mini/windowPopups-miniatures-normal",
+    }));
+    return true;'
+volume_folder true
+volume_press beyond
+volume_reset
+check 'const {Gio} = imports.gi;
+    for (const key of ["window-preview-media-controls-enabled", "show-window-previews-timeout",
+        "animate-appicon-hover-animation-type"])
+        ext._settings.reset(key);
+    new Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", global.testVolume.hotCorners);
+    delete global.testVolume;
+    return true;'
+kill "$player" "$editor"
+wait "$player" "$editor" 2>/dev/null || :
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 

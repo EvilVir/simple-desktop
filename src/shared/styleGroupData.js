@@ -126,7 +126,9 @@ export const STYLE_GROUPS = Object.freeze([
         }},
     ]},
     {id: 'dock', title: N_('Dock'), mode: 'dock', parts: [
-        {id: 'bar', title: N_('Bar'), states: {
+        // The Dock shows text only in its application labels, which set
+        // their own size (taskbarAppearanceController.js:_labelTextStyle).
+        {id: 'bar', title: N_('Bar'), fontSizeHidden: true, states: {
             normal: ['dock'],
             touched: ['dockTouched'],
         }},
@@ -153,15 +155,18 @@ export const STYLE_GROUPS = Object.freeze([
         {id: 'progress', title: N_('Progress'), states: {normal: ['progressBars']}},
     ]},
     {id: 'otherButtons', title: N_('Taskbar other buttons'), parts: [
-        {id: 'buttons', title: N_('Buttons'), states: joinStates(
+        // A button is as long as its label along the bar, so its text moves
+        // only across the bar (textAlignAxes, see stylesPage.js).
+        {id: 'buttons', title: N_('Buttons'), textAlignAxes: 'across', states: joinStates(
             pointerStates('menuButton', 'plainButton'),
             {active: openStates('menuButton')},
             scopeHighlightStates('clock', 'system', 'tray', 'folderMenu'))},
         // The line beside the button is its border; the active state shows
         // while the desktop is shown.
         {id: 'showDesktop', title: N_('Show desktop button'), stateTitles: {active: N_('Desktop shown')},
-            // The button has no text.
-            hiddenFields: ['text', 'hasText', 'themeTextTransparency', 'font'],
+            // The button has no text, and its padding widens it along the
+            // bar only.
+            hiddenFields: ['text', 'hasText', 'themeTextTransparency', 'font'], paddingSides: 'along',
             states: {
                 normal: ['showDesktop', 'showDesktopRest'],
                 hover: ['showDesktopHover'],
@@ -171,7 +176,9 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'appPopups', title: N_('Folder popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {normal: ['folderPopupTitle']}},
+        // The title is one line as tall as its text, with no room to move
+        // it up or down.
+        {id: 'titles', title: N_('Titles'), hiddenFields: ['textValign'], states: {normal: ['folderPopupTitle']}},
         {id: 'items', title: N_('Items'), stateTitles: FOCUSED_APP, states: joinStates(
             appStates('folderItem'),
             {
@@ -186,7 +193,9 @@ export const STYLE_GROUPS = Object.freeze([
         {id: 'popups', title: N_('Popups'), states: {normal: ['trayPopup', 'overflowPopup']}},
         // Tray items keep the look of the stylesheet while folder items
         // take a style, as in the original extension.
-        {id: 'trayItems', title: N_('Tray items'), states: joinStates(
+        // A tray item is as wide as its icon and label; a label lower than
+        // the icon has room only vertically.
+        {id: 'trayItems', title: N_('Tray items'), textAlignAxes: ['textValign'], states: joinStates(
             pointerStates('trayItem'),
             {active: openStates('trayItem')})},
     ]},
@@ -238,7 +247,9 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'volume', title: N_('Volume popover'), parts: []},
     {id: 'tooltips', title: N_('Tooltips'), parts: [
-        {id: 'tooltips', title: N_('Tooltips'), states: {normal: ['tooltipPopup']}},
+        // A tooltip is as high as its text; lines of different length
+        // (the Start menu title and description) align horizontally.
+        {id: 'tooltips', title: N_('Tooltips'), textAlignAxes: ['textHalign'], states: {normal: ['tooltipPopup']}},
     ]},
     {id: 'separators', title: N_('Separators'), parts: []},
 ]);

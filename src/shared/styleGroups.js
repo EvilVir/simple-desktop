@@ -73,6 +73,10 @@ export function groupStyleFields(id) {
         if (place?.overrides.length && !place.overrides.some(entry => entry.includes('dominantSource')))
             fields.add('noDominant');
     }
+    // Each axis of the text alignment has a row of its own, which a part
+    // can hide.
+    if (fields.has('textAlign'))
+        fields.add('textHalign').add('textValign');
     for (const field of entry?.part.hiddenFields ?? [])
         fields.delete(field);
     return fields;

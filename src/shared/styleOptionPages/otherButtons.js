@@ -13,7 +13,9 @@ export const PAGES = {
             {title: N_('Spacing'), options: [
                 {key: 'tray-icon-spacing', title: N_('Between tray icons'), kind: 'popup-spacing',
                     subtitle: N_('Space between neighbouring tray icons on the panel. Default keeps the space of the theme.'),
-                    upper: 96, initial: 0, valid: value => Number.isInteger(value) && value >= -1 && value <= 96},
+                    upper: 96, initial: 0, valid: value => Number.isInteger(value) && value >= -1 && value <= 96,
+                    // Tray overflow collects every tray icon behind its arrow.
+                    visible: value => !value('tray-overflow-enabled')},
                 {key: 'quick-settings-icon-spacing', title: N_('Between Quick Settings icons'), kind: 'popup-auto-size',
                     subtitle: N_('Space between the Quick Settings status icons. Default keeps the space of the theme.'),
                     upper: 40, initial: 4,
@@ -41,7 +43,8 @@ export const PAGES = {
                 {key: 'focused-app-max-width', title: N_('Focused app maximum width'), kind: 'popup-size',
                     subtitle: N_('Longer labels are shortened with an ellipsis'),
                     lower: 80, upper: 1600, step: 10, curve: 2,
-                    valid: value => Number.isInteger(value) && value >= 80 && value <= 1600},
+                    valid: value => Number.isInteger(value) && value >= 80 && value <= 1600,
+                    visible: value => value('focused-app-visible')},
             ]},
         ]},
     ],
