@@ -28,15 +28,6 @@ export const SPLIT_PARTS = Object.freeze([
     {from: 'appPopups-popups', to: 'trayPopups-popups', revision: 3},
 ]);
 
-// States added to a part: a set stored before (its partsRevision below the
-// revision) gives each new state a copy of the look of the state it comes
-// from, without corners and padding, which the new state inherits through
-// its shape keys (styles.js:splitStates). The Alt-Tab titles had one look
-// for every state of their card.
-export const SPLIT_STATES = Object.freeze([
-    {part: 'altTab-titles', from: 'normal', to: ['hover', 'pressed', 'attention'], revision: 4},
-]);
-
 // Parts that moved to another group under a new id.
 export const RENAMED_PARTS = Object.freeze([
     ['windowPopups-altTabPopups', 'altTab-popups'],

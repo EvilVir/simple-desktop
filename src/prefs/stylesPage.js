@@ -27,12 +27,14 @@ import {
     duplicateSet,
     exportSet,
     importSet,
+    inheritableValue,
     isBuiltinRef,
     isBuiltinSetChanged,
     isSetInUse,
     librarySet,
     listSets,
     newSet,
+    newStateStyle,
     newStyle,
     normalizeStyle,
     originalStyle,
@@ -42,6 +44,7 @@ import {
     serializeLibrary,
     setAssignments,
     setElementStyle,
+    setInheritableValue,
     splitStyleRef,
     writeAssignments,
 } from '../shared/styles.js';
@@ -72,6 +75,7 @@ import {
     groupShown,
     stateTitle,
 } from '../shared/styleGroups.js';
+import {effectiveStyle, parentState, parentStyleId} from '../shared/styleInheritance.js';
 import {readLibrary, setName} from './styleNames.js';
 import {GroupPreview} from './styleGroupPreview.js';
 import {colorButton, comboRow, revertSlider, rowGroups, selectChoice, sliderRow, toggleGroup} from './styleEditorRows.js';
@@ -299,8 +303,8 @@ function colorSourceChanged(field, original) {
 }
 
 // Gives each row a button that puts back the original value, shown while
-// the value differs from it.
-function revertButtons(original) {
+// the value differs from it. restored() runs after each restore.
+function revertButtons(original, restored = () => {}) {
     const syncs = [];
     const sync = () => syncs.forEach(update => update());
     const add = (row, changed, restore) => {
@@ -309,6 +313,7 @@ function revertButtons(original) {
 
         const button = iconButton('edit-undo-symbolic', _('Restore Default'), () => {
             restore(original);
+            restored();
             sync();
         });
         row.add_suffix(button);
@@ -501,15 +506,24 @@ function withCopyPaste(widget, copyFields, acceptFields, doPaste) {
 // to rebuild the style UI. Returns a flush of the pending save.
 function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
     sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
-    marginShown = true, onPaste = null}) {
+    marginShown = true, onPaste = null, inheritance = null}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
-    const reverts = revertButtons(original);
     const {queue, flush} = delayedSave(onChanged, 150);
+    const marks = [];
+    const syncMarks = () => marks.forEach(update => update());
+    // A field restored to the value the original inherits is inherited
+    // again.
+    const reverts = revertButtons(original, () => {
+        if (inheritance?.restore(original))
+            queueSave();
+    });
     const queueSave = () => {
         queue();
         reverts.sync();
+        inheritance?.update();
+        syncMarks();
         onEdit?.();
     };
     const revert = reverts.add;
@@ -517,9 +531,9 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
         change(part(style));
         queueSave();
     };
-    // Applies a paste: runs applyFn() on the style, saves immediately and
-    // rebuilds the Look UI.
-    const forcePaste = onPaste ? applyFn => {
+    // Runs applyFn() on the style, saves immediately and rebuilds the Look
+    // UI.
+    const applyNow = onPaste ? applyFn => {
         applyFn();
         flush();      // cancel any pending queued save
         onChanged();  // always save immediately after paste
@@ -527,6 +541,30 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
         onEdit?.();
         onPaste();
     } : null;
+    // Applies a paste; the pasted fields become the style's own.
+    const forcePaste = applyNow ? applyFn => applyNow(() => {
+        applyFn();
+        Object.keys(_styleClipboard?.fields ?? {}).forEach(field => inheritance?.own(field));
+    }) : null;
+    // Shows a row of a field the style inherits as such, and gives an own
+    // one a button that takes the field from the parent state again.
+    const markInherit = (row, field) => {
+        if (!inheritance || !applyNow)
+            return;
+        const label = new Gtk.Label({label: _('Inherited'), css_classes: ['dim-label'], valign: Gtk.Align.CENTER});
+        const reset = () => applyNow(() => inheritance.reset(field));
+        const button = iconButton('insert-link-symbolic', _('Reset to inherited'), reset);
+        row.add_suffix(label);
+        row.add_suffix(button);
+        const update = () => {
+            label.visible = inheritance.inherits(field);
+            button.visible = !label.visible;
+        };
+        marks.push(update);
+        update();
+        // For tests.
+        row._styleInherit = {field, inherited: () => inheritance.inherits(field), reset};
+    };
     if (optionPage) {
         addOptionPage(sink, optionPage,
             {style, bar, connectSettings, queueSave, revert, storedSettings, setValue, ownsKey, writeOption});
@@ -558,6 +596,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                 });
             background = addGroup(null, {row: fold.row});
             background.add(fold.colorRow);
+            markInherit(fold.row, 'background');
             if (forcePaste) {
                 withCopyPaste(fold.row,
                     () => ({background: JSON.parse(JSON.stringify(style.background))}),
@@ -568,6 +607,8 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             }
         } else {
             background = addGroup(null);
+            if (transparency)
+                markInherit(transparency, 'background');
         }
         if (transparency)
             background.add(transparency);
@@ -580,6 +621,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             edit(target => target.border), colorOptions);
         const border = addGroup(null, {row: fold.row});
         border.add(fold.colorRow);
+        markInherit(fold.row, 'border');
         if (draws(fields, 'borderWidth')) {
             border.add(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
                 style.border.width = value;
@@ -615,6 +657,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                     ['shadow'],
                     clipFields => forcePaste(() => { if ('shadow' in clipFields) style.shadow = clipFields.shadow; }));
             }
+            markInherit(row, 'shadow');
             shadows.add(row);
         }
         if (draws(fields, 'glow')) {
@@ -625,6 +668,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                     ['glow'],
                     clipFields => forcePaste(() => { if ('glow' in clipFields) style.glow = clipFields.glow; }));
             }
+            markInherit(row, 'glow');
             shadows.add(row);
         }
         if (draws(fields, 'iconShadow')) {
@@ -637,6 +681,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                         if ('iconShadow' in clipFields) style.iconShadow = clipFields.iconShadow;
                     }));
             }
+            markInherit(row, 'iconShadow');
             shadows.add(row);
         }
     }
@@ -652,18 +697,23 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                     if ('blur' in clipFields) mergeStyleField(style, 'blur', clipFields.blur);
                 }));
         }
+        markInherit(row, 'blur');
         addGroup(null).add(row);
     }
 
     if (draws(fields, 'radius', 'padding', 'margin')) {
         const shapeOptions = {connectSettings, queueSave, revert, inherited, forcePaste};
+        const shapeRow = (field, row) => {
+            markInherit(row, field);
+            addGroup(null).add(row);
+        };
         if (want('cornerRadius') && draws(fields, 'radius'))
-            addGroup(null).add(radiusRow(style, shapeOptions));
+            shapeRow('radius', radiusRow(style, shapeOptions));
         if (want('padding') && draws(fields, 'padding'))
-            addGroup(null).add(sidesRow(style, 'padding', shapeOptions));
+            shapeRow('padding', sidesRow(style, 'padding', shapeOptions));
         // Margins are the space a floating bar keeps around it.
         if (want('margin') && draws(fields, 'margin') && marginShown)
-            addGroup(null).add(sidesRow(style, 'margin', shapeOptions));
+            shapeRow('margin', sidesRow(style, 'margin', shapeOptions));
     }
 
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign')) {
@@ -672,6 +722,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             const fold = colorSwitchRow(_('Text Color'), _('Color'), style, target => target.text,
                 edit(target => target.text), colorOptions);
             addGroup(null, {row: fold.row}).add(fold.colorRow);
+            markInherit(fold.row, 'text');
             if (forcePaste) {
                 withCopyPaste(fold.row,
                     () => ({text: JSON.parse(JSON.stringify(style.text))}),
@@ -700,10 +751,11 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                         if ('font' in clipFields) mergeStyleField(style, 'font', clipFields.font);
                     }));
             }
+            markInherit(font, 'font');
             text.add(font);
         }
         if (draws(fields, 'textAlign'))
-            addTextAlignRows(text, style, queueSave, revert);
+            addTextAlignRows(text, style, queueSave, revert).forEach(row => markInherit(row, 'textAlign'));
         if (draws(fields, 'textShadow')) {
             const row = effectRow(style, 'textShadow', _('Text shadow'), '',
                 {connectSettings, queueSave, revert, offset: true});
@@ -715,6 +767,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                         if ('textShadow' in clipFields) style.textShadow = clipFields.textShadow;
                     }));
             }
+            markInherit(row, 'textShadow');
             text.add(row);
         }
     }
@@ -1132,7 +1185,7 @@ const TEXT_ALIGN_CHOICES = {
 
 function addTextAlignRows(group, style, queueSave, revert) {
     const titles = {textHalign: _('Horizontal alignment'), textValign: _('Vertical alignment')};
-    for (const [field, choices] of Object.entries(TEXT_ALIGN_CHOICES)) {
+    return Object.entries(TEXT_ALIGN_CHOICES).map(([field, choices]) => {
         const row = comboRow(titles[field], choices, style[field], value => {
             style[field] = value;
             queueSave();
@@ -1140,7 +1193,8 @@ function addTextAlignRows(group, style, queueSave, revert) {
         revert(row, original => style[field] !== original[field],
             original => selectChoice(row, choices, original[field]));
         group.add(row);
-    }
+        return row;
+    });
 }
 
 // Writes a set of the library and keeps the elements on it while they use
@@ -1231,6 +1285,8 @@ class GroupPage {
         this._bar = group.mode ?? currentBar(settings);
         // The styles being edited, by id, shared by the sections of a state.
         this._styles = new Map();
+        // The styles the states inherit from, by id.
+        this._parents = new Map();
         this._editors = [];
         // The sections left unfolded, kept while the page is rebuilt.
         this._expanded = new Set();
@@ -1347,17 +1403,84 @@ class GroupPage {
         };
     }
 
-    // The style of an id as it is being edited.
+    // The style of an id as it is being edited: a field it inherits holds
+    // the value of the state it inherits from.
     _style(id) {
         if (!this._styles.has(id)) {
             const stored = librarySet(readLibrary(this._settings), this._setRef)?.styles[id];
-            this._styles.set(id, normalizeStyle(stored ?? newStyle('')));
+            this._styles.set(id, this._withInherited(id, normalizeStyle(stored ?? newStateStyle(id))));
         }
         return this._styles.get(id);
     }
 
-    _save(id) {
+    // The style the state of an id inherits its fields from, as it draws,
+    // or null for a state that inherits from none.
+    _parentStyle(id) {
+        const parentId = parentStyleId(id);
+        if (!parentId)
+            return null;
+        if (!this._parents.has(parentId)) {
+            const styles = librarySet(readLibrary(this._settings), this._setRef)?.styles ?? {};
+            this._parents.set(parentId, effectiveStyle(styles, parentId) ?? newStyle(''));
+        }
+        return this._parents.get(parentId);
+    }
+
+    _withInherited(id, style) {
+        const parent = this._parentStyle(id);
+        for (const field of parent ? style.inherit ?? [] : [])
+            setInheritableValue(style, field, inheritableValue(parent, field));
+        return style;
+    }
+
+    // A field edited away from the value it inherits becomes the style's
+    // own.
+    _syncInherit(id) {
         const style = this._styles.get(id);
+        const parent = this._parentStyle(id);
+        if (!style?.inherit || !parent)
+            return;
+        style.inherit = style.inherit.filter(field =>
+            sameValue(inheritableValue(style, field), inheritableValue(parent, field)));
+        if (!style.inherit.length)
+            delete style.inherit;
+    }
+
+    // What the editor of a state that inherits from another needs to show
+    // and change which fields it inherits.
+    _inheritance(id) {
+        if (!parentStyleId(id))
+            return null;
+        const style = () => this._style(id);
+        return {
+            inherits: field => style().inherit?.includes(field) ?? false,
+            update: () => this._syncInherit(id),
+            reset: field => {
+                setInheritableValue(style(), field, inheritableValue(this._parentStyle(id), field));
+                style().inherit = [...new Set([...style().inherit ?? [], field])];
+            },
+            // Inherits again each field the original inherits and the style
+            // holds at the original's value; whether any did.
+            restore: original => {
+                const fields = (original.inherit ?? []).filter(field => !style().inherit?.includes(field) &&
+                    sameValue(inheritableValue(style(), field), inheritableValue(original, field)));
+                if (fields.length)
+                    style().inherit = [...style().inherit ?? [], ...fields];
+                return fields.length > 0;
+            },
+            own: field => {
+                if (!style().inherit)
+                    return;
+                style().inherit = style().inherit.filter(name => name !== field);
+                if (!style().inherit.length)
+                    delete style().inherit;
+            },
+        };
+    }
+
+    _save(id) {
+        this._syncInherit(id);
+        const style = normalizeStyle(this._styles.get(id));
         writeSet(this._settings, this._setRef, set => {
             if (isEmptyStyle(style))
                 delete set.styles[id];
@@ -1393,7 +1516,7 @@ class GroupPage {
                 return;
             }
             writeSet(this._settings, this._setRef, set => {
-                const other = normalizeStyle(set.styles[owner] ?? newStyle(''));
+                const other = normalizeStyle(set.styles[owner] ?? newStateStyle(owner));
                 other.options[key] = value;
                 set.styles[owner] = other;
             });
@@ -1406,7 +1529,9 @@ class GroupPage {
             writeOption,
             connectSettings: this._connectSettings,
             style: this._style(id),
-            original: originalStyle(this._setRef, id) ?? newStyle(''),
+            // A state that inherits goes back to the fields it inherits.
+            original: this._withInherited(id, originalStyle(this._setRef, id) ?? newStateStyle(id)),
+            inheritance: this._inheritance(id),
             fields: groupStyleFields(id),
             marginShown: this._group.id === 'windowPopups' || this._barFloats(),
             onChanged: () => this._save(id),
@@ -1456,6 +1581,7 @@ class GroupPage {
             ['progress', 'badges', 'attention'].includes(sample) ? sample : '';
         syncAppButtonSample(this._stylesNavigation, this._settings);
         this._styles.clear();
+        this._parents.clear();
         // Rows built below can write a value at once (a clamped option).
         this._reset = null;
         this._preview.redraw();
@@ -1467,6 +1593,13 @@ class GroupPage {
             this._groups.push(group);
             return group;
         };
+        // A state that inherits from another names it.
+        const parent = parentState(this._part.states, this._state);
+        if (parent) {
+            add(new Adw.PreferencesGroup({
+                description: _('Inherits from %s').replace('%s', _(stateTitle(this._part, parent))),
+            }));
+        }
         const states = partStates(this._part);
         const optionPages = partOptionPages(this._group.id, this._part.id);
         const leads = optionPages.filter(page => page.lead && page.state === this._state);
@@ -1573,8 +1706,10 @@ class GroupPage {
         if (!this._reset)
             return;
         const id = groupStyleId(this._group.id, this._part.id, this._state);
-        const original = normalizeStyle(originalStyle(this._setRef, id) ?? newStyle(''));
-        this._reset.visible = !sameValue({...this._style(id), name: ''}, {...original, name: ''});
+        const original = originalStyle(this._setRef, id);
+        const current = normalizeStyle(this._style(id));
+        this._reset.visible = original ? !sameValue({...current, name: ''}, {...original, name: ''})
+            : !isEmptyStyle(current);
     }
 }
 

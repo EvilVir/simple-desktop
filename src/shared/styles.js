@@ -6,7 +6,8 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
-import {RENAMED_PARTS, SPLIT_PARTS, SPLIT_STATES} from './styleGroupData.js';
+import {RENAMED_PARTS, SPLIT_PARTS} from './styleGroupData.js';
+import {parentStyleId} from './styleInheritance.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
 import {currentOptionValue, isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
@@ -160,6 +161,46 @@ export function newStyle(name = '') {
     };
 }
 
+// The fields a style of a state can take from the state it inherits from
+// (styleInheritance.js), one per row of the editor; an option key is one
+// too. A style lists those it takes in inherit, and holds the rest itself.
+export const INHERIT_FIELDS = Object.freeze(['background', 'blur', 'border', 'text', 'font', 'textAlign',
+    'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow']);
+const FIELD_PROPERTIES = Object.freeze({textAlign: ['textHalign', 'textValign']});
+
+// The value of an inherit field of a style: its properties, or an option.
+export function inheritableValue(style, field) {
+    if (isOptionKey(field))
+        return style.options[field];
+    const properties = FIELD_PROPERTIES[field];
+    return properties ? Object.fromEntries(properties.map(name => [name, style[name]])) : style[field];
+}
+
+// Gives a style a copy of the value of an inherit field; an option left
+// undefined is left out.
+export function setInheritableValue(style, field, value) {
+    const copy = value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+    if (isOptionKey(field)) {
+        if (copy === undefined)
+            delete style.options[field];
+        else
+            style.options[field] = copy;
+    } else if (FIELD_PROPERTIES[field]) {
+        for (const name of FIELD_PROPERTIES[field])
+            style[name] = copy[name];
+    } else {
+        style[field] = copy;
+    }
+}
+
+// The inherit list of a raw style: known fields in a fixed order, then
+// option keys.
+function inheritList(raw) {
+    const names = Array.isArray(raw) ? raw : [];
+    return [...INHERIT_FIELDS.filter(field => names.includes(field)),
+        ...[...new Set(names.filter(name => typeof name === 'string' && isOptionKey(name)))].sort()];
+}
+
 function color(value, fallback) {
     return typeof value === 'string' && parseColor(value) ? value : fallback;
 }
@@ -242,6 +283,23 @@ export function normalizeStyle(raw) {
     };
     style.textHalign = choice(raw.textHalign, TEXT_HALIGNS, null);
     style.textValign = choice(raw.textValign, TEXT_VALIGNS, null);
+    // An inherited field keeps the default value; the state it inherits
+    // from gives it.
+    const inherit = inheritList(raw.inherit);
+    const blank = newStyle('');
+    for (const field of inherit)
+        setInheritableValue(style, field, inheritableValue(blank, field));
+    if (inherit.length)
+        style.inherit = inherit;
+    return style;
+}
+
+// A new style of a state: one that inherits every field when the state
+// inherits from another.
+export function newStateStyle(styleId) {
+    const style = newStyle('');
+    if (parentStyleId(styleId))
+        style.inherit = [...INHERIT_FIELDS];
     return style;
 }
 
@@ -360,8 +418,10 @@ function moveShowDesktopStyle(styles) {
 // cleared.
 // Until this revision Window touching had a switch of its own.
 const TOUCHING_SWITCH_REVISION = 5;
+// Revision 4 gave the new Alt-Tab title states a copy of the Normal look,
+// which they now inherit (styleInheritance.js).
 export const SET_PARTS_REVISION = Math.max(TOUCHING_SWITCH_REVISION,
-    ...[...SPLIT_PARTS, ...SPLIT_STATES].map(split => split.revision));
+    ...SPLIT_PARTS.map(split => split.revision));
 
 // A bar now follows the windows that touch it whenever its Window touching
 // state has a style. A set that kept the retired switch off drew none, so it
@@ -408,24 +468,6 @@ function splitParts(styles, revision) {
     }
 }
 
-// New states of a part (styleGroupData.js:SPLIT_STATES) take the look of
-// the state they come from, so a set stored before keeps it in each; the
-// corners and padding still follow that state through the shape keys.
-function splitStates(styles, revision) {
-    for (const {part, from, to} of SPLIT_STATES.filter(split => split.revision > revision)) {
-        if (!styles[`${part}-${from}`])
-            continue;
-        const copy = normalizeStyle(JSON.parse(JSON.stringify(styles[`${part}-${from}`])));
-        copy.radius = null;
-        copy.padding = null;
-        copy.options = {};
-        if (isBlankStyle(copy))
-            continue;
-        for (const state of to)
-            styles[`${part}-${state}`] ??= normalizeStyle(JSON.parse(JSON.stringify(copy)));
-    }
-}
-
 const ALT_TAB_CARD_STATES = Object.freeze(['normal', 'hover', 'pressed', 'attention']);
 
 function isBlankStyle(style) {
@@ -469,8 +511,14 @@ function moveAltTabText(styles) {
             const id = `altTab-titles-${state}`;
             if (!shown || (styles[id] && has(styles[id])))
                 continue;
-            styles[id] ??= newStyle('');
+            // A new title state inherits the rest of its look.
+            styles[id] ??= newStateStyle(id);
             styles[id][field] = JSON.parse(JSON.stringify(shown[field]));
+            if (styles[id].inherit) {
+                styles[id].inherit = styles[id].inherit.filter(name => name !== field);
+                if (!styles[id].inherit.length)
+                    delete styles[id].inherit;
+            }
         }
     }
     for (const style of holders) {
@@ -624,7 +672,6 @@ export function normalizeSet(raw, {groups = true} = {}) {
         migrateAttentionValues(styles, key => retiredAttentionValue(raw, key));
         renameParts(styles, rawElements);
         splitParts(styles, revision);
-        splitStates(styles, revision);
         moveAltTabText(styles);
         if (retiredHighlightOff(raw))
             hideFolderHighlights(styles);
@@ -632,6 +679,11 @@ export function normalizeSet(raw, {groups = true} = {}) {
         relocateOptions(styles);
         if (revision < TOUCHING_SWITCH_REVISION)
             retireTouchingSwitch(raw, styles, rawElements);
+    }
+    // Only a state that inherits from another takes fields from it.
+    for (const [id, style] of Object.entries(styles)) {
+        if (style.inherit && !parentStyleId(id))
+            delete style.inherit;
     }
     const order = Object.keys(styles);
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];

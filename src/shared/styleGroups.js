@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {
+    INHERIT_FIELDS,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     librarySet,
@@ -72,9 +73,13 @@ export function groupStyleFields(id) {
     return fields;
 }
 
-// Whether a style looks like a new one, whatever its name.
+// Whether a style looks like a new one, whatever its name, or takes every
+// field from the state it inherits from and holds no option of its own.
 export function isEmptyStyle(style) {
-    return JSON.stringify({...normalizeStyle(style), name: ''}) === JSON.stringify(newStyle(''));
+    const {inherit, ...own} = normalizeStyle(style);
+    if (inherit)
+        return INHERIT_FIELDS.every(field => inherit.includes(field)) && !Object.keys(own.options).length;
+    return JSON.stringify({...own, name: ''}) === JSON.stringify(newStyle(''));
 }
 
 // The places each style of a group set draws.
@@ -130,8 +135,7 @@ export function migrateStyleGroups(settings) {
     const assignments = Object.entries(settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack())
         .map(([placeId, ref]) => [placeId, splitStyleRef(ref)]).filter(([, ref]) => ref);
     const refs = assignments.map(([, ref]) => ref);
-    // A set in use whose places grew (styleGroupData.js:SPLIT_STATES) draws
-    // them too.
+    // A set in use whose places grew (new states of a part) draws them too.
     const setRefs = new Set(refs.map(({setRef}) => setRef));
     const placed = new Set(assignments.map(([placeId]) => placeId));
     const grown = setRefs.size === 1 && Object.keys(librarySet(library, [...setRefs][0])?.elements ?? {})

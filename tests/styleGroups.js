@@ -85,17 +85,24 @@ await wait(100);
 // The look of a state unfolds below the preview.
 const colours = navigation.visible_page;
 await wait(100);
-// The switch of the background gives the state a colour of its own.
+// A state without a style shows the background it inherits from Hover;
+// turning its switch gives the state a background of its own.
+const {effectiveStyle} = await import('../src/shared/styleInheritance.js');
+const midnightHover = effectiveStyle(librarySet(library(), 'builtin:midnight').styles, 'appButtons-buttons-hover');
+const hoverBackgroundOn = midnightHover.background.source !== 'theme';
 const ownBackground = find(colours, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Background');
-if (!ownBackground?.show_enable_switch || ownBackground.enable_expansion)
-    throw new Error('The background of a state without a style has no switch, or it is on');
-ownBackground.enable_expansion = true;
+if (!ownBackground?.show_enable_switch || ownBackground.enable_expansion !== hoverBackgroundOn ||
+    !ownBackground._styleInherit?.inherited())
+    throw new Error('The background of a state without a style does not show the one it inherits');
+ownBackground.enable_expansion = !hoverBackgroundOn;
 await wait(400);
 const pressed = 'builtin:midnight/appButtons-buttons-pressed';
 if (assigned().iconPressedIdle !== pressed || assigned().highlightPressed !== pressed)
     throw new Error(`The edit did not reach the desktop: ${JSON.stringify(assigned())}`);
-if (library().builtinSets.midnight?.styles['appButtons-buttons-pressed']?.background.source !== 'custom')
-    throw new Error('The edit was not saved in the set');
+const pressedStyle = library().builtinSets.midnight?.styles['appButtons-buttons-pressed'];
+if ((pressedStyle?.background.source !== 'theme') === hoverBackgroundOn || pressedStyle.inherit?.includes('background') ||
+    !pressedStyle.inherit?.includes('border'))
+    throw new Error(`The edit was not saved in the set: ${JSON.stringify(pressedStyle)}`);
 // Applying the set left the window saving each edit: another settings
 // object, as the desktop has, reads it.
 const stored = new Gio.Settings({settings_schema: settings.mainSettings.settings_schema,
@@ -679,6 +686,64 @@ await wait(100);
 const pressedRadius = find(navigation.visible_page, widget => widget._styleRowCopyPaste && widget.title === 'Corner radius');
 if (!pressedRadius?._styleRowCopyPaste.canPaste())
     throw new Error('Paste is not available on Pressed corner radius after copying it from Hover');
+
+// Per-field inheritance: a state that inherits names its parent state; a
+// new Hover style takes every field from Running until a row is edited, and
+// the edited row can take it back.
+navigation.pop();
+navigation.pop();
+await wait(100);
+const {addSet} = await import('../src/shared/styles.js');
+const added = addSet(library(), {name: 'Inherit test', styles: {
+    'appButtons-buttons-normal': {background: {source: 'custom', color: 'rgb(255,0,0)', transparency: 0}},
+}});
+settings.set_string('style-library', serializeLibrary(added.library));
+await wait(100);
+activate('Inherit test');
+await wait(100);
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+const inheritNote = () => find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup &&
+    widget.description?.startsWith('Inherits from'));
+if (inheritNote())
+    throw new Error('The Normal state shows an inheritance note');
+const inheritStates = find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+    widget.active_name === 'normal');
+inheritStates.active_name = 'hover';
+await wait(100);
+if (inheritNote()?.description !== 'Inherits from Running')
+    throw new Error(`Hover shows the note ${inheritNote()?.description}`);
+const lookRow = title => find(navigation.visible_page, widget => widget._styleInherit && widget.title === title);
+const storedHover = () => librarySet(library(), added.ref).styles['appButtons-buttons-hover'];
+if (!lookRow('Border')?._styleInherit.inherited() || !lookRow('Background')._styleInherit.inherited() ||
+    !lookRow('Background').enable_expansion || storedHover())
+    throw new Error('A new Hover style does not show the look it inherits');
+lookRow('Border').enable_expansion = true;
+await wait(400);
+if (lookRow('Border')._styleInherit.inherited() || storedHover()?.inherit?.includes('border') ||
+    !storedHover()?.inherit?.includes('background') || storedHover().border.source === 'theme')
+    throw new Error(`Editing the Hover border did not make it its own: ${JSON.stringify(storedHover())}`);
+lookRow('Border')._styleInherit.reset();
+await wait(100);
+if (!lookRow('Border')?._styleInherit.inherited() || storedHover())
+    throw new Error(`Reset to inherited did not take the border back: ${JSON.stringify(storedHover())}`);
+// Restore Default of a row a new style inherits puts the inherited value
+// back, inherited.
+lookRow('Border').enable_expansion = true;
+await wait(400);
+revertOf(lookRow('Border')).emit('clicked');
+await wait(400);
+if (!lookRow('Border')?._styleInherit.inherited() || storedHover())
+    throw new Error(`Restore Default did not inherit the border again: ${JSON.stringify(storedHover())}`);
+navigation.pop();
+navigation.pop();
+await wait(100);
+settings.set_string('style-library', serializeLibrary(deleteSet(library(), added.ref)));
+await wait(100);
+activate('Midnight Glass');
+await wait(100);
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
 navigation.pop();
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');

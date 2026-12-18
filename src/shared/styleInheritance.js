@@ -2,7 +2,14 @@
 // Copyright (C) 2026 sultech
 
 import {STYLE_GROUPS} from './styleGroupData.js';
-import {libraryStyle} from './styles.js';
+import {
+    inheritableValue,
+    librarySet,
+    libraryStyle,
+    newStyle,
+    setInheritableValue,
+    splitStyleRef,
+} from './styles.js';
 
 // The state each state of a part inherits from: the pointer states follow
 // one another, and the lasting states branch off Running or Normal.
@@ -22,6 +29,47 @@ export function parentState(states, state) {
             return parent;
     }
     return null;
+}
+
+// Each state style of the style groups by id: the id prefix of its part,
+// its state and the states of its part.
+const STYLE_STATES = new Map(STYLE_GROUPS.flatMap(group => group.parts.flatMap(part =>
+    Object.keys(part.states).map(state =>
+        [`${group.id}-${part.id}-${state}`, {prefix: `${group.id}-${part.id}`, state, states: part.states}]))));
+
+// The style id of the state a state style inherits from, or null.
+export function parentStyleId(styleId) {
+    const info = STYLE_STATES.get(styleId);
+    const parent = info ? parentState(info.states, info.state) : null;
+    return parent ? `${info.prefix}-${parent}` : null;
+}
+
+// The style a state of a set draws, from the normalized styles of the set:
+// its own fields over the style of the state it inherits from, whose root
+// takes the fields of a new style. A state without a style draws that of
+// the nearest state it inherits from; null where none has one.
+export function effectiveStyle(styles, styleId) {
+    const own = styles[styleId] ?? null;
+    if (own && !own.inherit)
+        return own;
+    const parentId = parentStyleId(styleId);
+    const parent = parentId ? effectiveStyle(styles, parentId) : null;
+    if (!own)
+        return parent;
+    const style = {...own, options: {...own.options}};
+    delete style.inherit;
+    const base = parent ?? newStyle('');
+    for (const field of own.inherit)
+        setInheritableValue(style, field, inheritableValue(base, field));
+    return style;
+}
+
+// The style a reference of the library draws (effectiveStyle), or null
+// where it names no style.
+export function libraryEffectiveStyle(library, ref) {
+    const parts = splitStyleRef(ref);
+    const styles = parts ? librarySet(library, parts.setRef)?.styles : null;
+    return styles?.[parts.styleId] ? effectiveStyle(styles, parts.styleId) : null;
 }
 
 // Each place of the style groups, with the style id prefix of its part, its

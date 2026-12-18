@@ -3,7 +3,18 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
-import {captureSettings, isCarriedKey, isSetInUse, newStyle, normalizeSet, setAssignments} from '../src/shared/styles.js';
+import {
+    INHERIT_FIELDS,
+    captureSettings,
+    isCarriedKey,
+    isSetInUse,
+    newStyle,
+    normalizeSet,
+    normalizeStyle,
+    setAssignments,
+} from '../src/shared/styles.js';
+import {effectiveStyle} from '../src/shared/styleInheritance.js';
+import {elementStyleKey} from '../src/shared/elementStylePlaces.js';
 import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS, placeRadius} from '../src/shared/cornerRadius.js';
@@ -179,8 +190,9 @@ main.reset('style-library');
 main.reset('style-assignments');
 
 // The Alt-Tab switcher and its cards have no text any more: each title
-// state takes the text its title showed in that state of its card, and a
-// title look of a set stored before goes to every new title state.
+// state takes the text its title showed in that state of its card, and the
+// new title states inherit the rest of the title look (styleInheritance.js),
+// so a set stored before draws as it did.
 const text = color => ({source: 'custom', color, transparency: 0});
 const fromPopup = normalizeSet({name: 'P', partsRevision: 2, styles: {
     'altTab-popups-normal': {...style('rgb(9,9,9)', 0), text: text('rgb(1,2,3)')},
@@ -196,11 +208,12 @@ const fromCards = normalizeSet({name: 'C', partsRevision: 2, styles: {
     'altTab-cards-hover': {...style('rgb(5,5,5)', 0), text: text('rgb(0,0,200)')},
     'altTab-cards-pressed': {font: {size: 14}},
 }});
-const titleOf = state => fromCards.styles[`altTab-titles-${state}`];
+const titleOf = state => effectiveStyle(fromCards.styles, `altTab-titles-${state}`);
 // A title with a look of its own showed its own text, and the highlight
-// (hover) drew no text, so its text is dropped.
+// (hover) drew no text, so its text is dropped. The corners of the new
+// states follow Normal, as its shape keys made them before.
 if (titleOf('normal').text.source !== 'theme' || titleOf('hover')?.text.source !== 'theme' ||
-    titleOf('hover').background.color !== 'rgb(200,0,0)' || titleOf('hover').radius !== null ||
+    titleOf('hover').background.color !== 'rgb(200,0,0)' || titleOf('hover').radius !== 6 ||
     titleOf('pressed')?.background.color !== 'rgb(200,0,0)' || titleOf('pressed').font.size !== null ||
     titleOf('attention')?.background.color !== 'rgb(200,0,0)' ||
     'altTab-cards-normal' in fromCards.styles || fromCards.styles['altTab-cards-hover'].text.source !== 'theme' ||
@@ -226,11 +239,11 @@ const shadows = normalizeSet({name: 'S', partsRevision: 2, styles: {
 const titledShadow = normalizeSet({name: 'T', partsRevision: 2, styles: {
     'altTab-titles-normal': {radius: 3, textShadow: titleShadow('rgb(3,3,3)')},
 }});
-const shadowOf = (set, state) => set.styles[`altTab-titles-${state}`]?.textShadow?.color;
+const shadowOf = (set, state) => effectiveStyle(set.styles, `altTab-titles-${state}`)?.textShadow?.color;
 if (JSON.stringify(['normal', 'hover', 'pressed'].map(state => shadowOf(shadows, state))) !==
         '["rgb(1,1,1)","rgb(1,1,1)","rgb(2,2,2)"]' || shadows.styles['altTab-popups-normal'] ||
     JSON.stringify(['hover', 'attention'].map(state => shadowOf(titledShadow, state))) !== '["rgb(3,3,3)","rgb(3,3,3)"]' ||
-    titledShadow.styles['altTab-titles-hover'].radius !== null)
+    effectiveStyle(titledShadow.styles, 'altTab-titles-hover').radius !== 3)
     throw new Error(`The Alt-Tab text shadows did not move to the titles: ${JSON.stringify([shadows, titledShadow])}`);
 // Read again, a migrated set stays as it is, and a title state cleared
 // later stays cleared.
@@ -245,15 +258,80 @@ main.set_string('style-library', JSON.stringify({version: 2, sets: {t: {name: 'T
     'altTab-titles-normal': style('rgb(200,0,0)', 0),
 }}}}));
 main.set_value('style-assignments', new GLib.Variant('a{ss}', {altTabTitle: 'user:t/altTab-titles-normal'}));
+// The new states have no style of their own: they draw Normal's, which they
+// inherit.
 const titleStates = createRoutedSettings(main, legacy);
 const titleAssigned = ['altTabTitle', 'altTabTitleHover', 'altTabTitlePressed', 'altTabTitleAttention']
-    .map(placeId => elementStyleAssigned(titleStates, placeId));
+    .map(placeId => [elementStyleAssigned(titleStates, placeId),
+        titleStates.get_string(elementStyleKey(placeId, 'bg'))]);
 titleStates.destroy();
-if (main.get_value('style-assignments').deepUnpack().altTabTitleHover !== 'user:t/altTab-titles-hover' ||
-    titleAssigned.some(assigned => !assigned))
-    throw new Error(`The new Alt-Tab title states are not drawn: ${titleAssigned}`);
+if (titleAssigned.some(([assigned, bg]) => !assigned || bg !== 'rgb(200,0,0)'))
+    throw new Error(`The new Alt-Tab title states are not drawn: ${JSON.stringify(titleAssigned)}`);
 main.reset('style-library');
 main.reset('style-assignments');
+
+// Per-field inheritance (styleInheritance.js:effectiveStyle): a style takes
+// the fields it lists in inherit from the state it inherits from, and holds
+// the rest itself. A style without inherit keeps its own look.
+const paint = color => ({source: 'custom', color, transparency: 0});
+const line = color => ({source: 'custom', color, width: 2, transparency: 0});
+const fieldSet = normalizeSet({name: 'F', styles: {
+    'appButtons-buttons-normal': {background: paint('rgb(255,0,0)'), radius: 4, inherit: ['border']},
+    'appButtons-buttons-running': {background: paint('rgb(0,0,255)'), border: line('rgb(0,0,255)')},
+    'appButtons-buttons-hover': {inherit: ['border', 'nonsense'], background: paint('rgb(1,1,1)'),
+        border: line('rgb(9,9,9)')},
+    'appButtons-buttons-pressed': {background: paint('rgb(2,2,2)')},
+    'appButtons-buttons-attention': {inherit: [...INHERIT_FIELDS]},
+}});
+const fieldOf = state => effectiveStyle(fieldSet.styles, `appButtons-buttons-${state}`);
+const storedHover = fieldSet.styles['appButtons-buttons-hover'];
+if (JSON.stringify(storedHover.inherit) !== '["border"]' || storedHover.border.source !== 'theme' ||
+    fieldOf('hover').border.color !== 'rgb(0,0,255)' || fieldOf('hover').background.color !== 'rgb(1,1,1)' ||
+    'inherit' in fieldOf('hover') || fieldOf('hover').radius !== null ||
+    // A style without inherit keeps every field of its own.
+    fieldOf('pressed').border.source !== 'theme' || fieldOf('pressed').background.color !== 'rgb(2,2,2)' ||
+    // A Normal style never inherits.
+    'inherit' in fieldSet.styles['appButtons-buttons-normal'] || fieldOf('normal').border.source !== 'theme' ||
+    // A style that inherits every field and holds no option is dropped: the
+    // state inherits whole.
+    'appButtons-buttons-attention' in fieldSet.styles ||
+    fieldOf('attention').background.color !== 'rgb(0,0,255)')
+    throw new Error(`Per-field inheritance gave ${JSON.stringify(fieldSet.styles)}`);
+// Reset to inherited: a field listed again draws the parent's value.
+const resetHover = normalizeSet({...fieldSet, styles: {...fieldSet.styles,
+    'appButtons-buttons-hover': {...storedHover, inherit: ['background', 'border']}}});
+if (effectiveStyle(resetHover.styles, 'appButtons-buttons-hover').background.color !== 'rgb(0,0,255)' ||
+    resetHover.styles['appButtons-buttons-hover'].background.source !== 'theme')
+    throw new Error(`Resetting a field to inherited gave ${JSON.stringify(resetHover.styles)}`);
+// Options inherit per key; one listed is not held, others stay own.
+const optionStyles = {
+    'appButtons-buttons-normal': normalizeStyle({options: {'app-folder-popup-show-app-names': false}}),
+    'appButtons-buttons-hover': normalizeStyle({inherit: ['app-folder-popup-show-app-names'],
+        options: {'app-folder-popup-show-app-names': true, 'running-indicator-full-length': true}}),
+};
+const ownOptions = optionStyles['appButtons-buttons-hover'].options;
+const inheritedOptions = effectiveStyle(optionStyles, 'appButtons-buttons-hover')?.options;
+if ('app-folder-popup-show-app-names' in ownOptions ||
+    inheritedOptions?.['app-folder-popup-show-app-names'] !== false || inheritedOptions['running-indicator-full-length'] !== true)
+    throw new Error(`Option inheritance gave ${JSON.stringify([ownOptions, inheritedOptions])}`);
+// The desktop draws the effective style: Normal red, Running unstyled and a
+// Hover of its own border only give a hovered running button a red
+// background and a green border.
+const hoverSet = normalizeSet({name: 'H', styles: {
+    'appButtons-buttons-normal': {background: paint('rgb(255,0,0)')},
+    'appButtons-buttons-hover': {inherit: INHERIT_FIELDS.filter(field => field !== 'border'),
+        border: line('rgb(0,255,0)')},
+}});
+main.set_string('style-library', JSON.stringify({version: 2, sets: {h: hoverSet}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', setAssignments('user:h', hoverSet)));
+const hovered = createRoutedSettings(main, legacy);
+const hoverLook = ['bgSource', 'bg', 'borderSource', 'border', 'borderWidth']
+    .map(name => hovered[name === 'borderWidth' ? 'get_int' : 'get_string'](elementStyleKey('iconHoverRunning', name)));
+hovered.destroy();
+main.reset('style-library');
+main.reset('style-assignments');
+if (JSON.stringify(hoverLook) !== JSON.stringify(['custom', 'rgb(255,0,0)', 'custom', 'rgb(0,255,0)', 2]))
+    throw new Error(`A hovered button with an own border only drew ${hoverLook}`);
 // The switcher and its cards show no text fields; the icons and the
 // miniature only what they draw.
 const altTabFields = part => groupStyleFields(`altTab-${part}-normal`);
