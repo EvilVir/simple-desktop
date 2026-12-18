@@ -282,22 +282,16 @@ if (barOptions?.['dock-panel-theme'] !== 'light' || barOptions?.['dock-panel-the
     'panel-theme' in barOptions || 'dock-panel-theme' in taskbarBarOptions ||
     settings.get_string('dock-panel-theme') !== 'light')
     throw new Error(`The dock theme was not kept apart: ${JSON.stringify(barOptions)}`);
-// Window touching starts with the switch that turns its look on.
+// Window touching has no switch: its options lead the state and its look
+// is always open to edit.
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal')
     .active_name = 'touched';
 await wait(100);
-const dynamic = find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
-    widget.title === 'Dynamic Transparency');
 const look = find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Look');
-dynamic.enable_expansion = false;
-await wait(100);
-if (look.sensitive)
-    throw new Error('The Window touching look is on without Dynamic Transparency');
-dynamic.enable_expansion = true;
-await wait(100);
-if (!look.sensitive || find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
-    widget.title === 'Transparency'))
-    throw new Error('Dynamic Transparency does not lead the Window touching state');
+if (find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Dynamic Transparency') ||
+    !look?.sensitive || !find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
+        widget.title === 'Windows That Touch It'))
+    throw new Error('Window touching still has its switch or a closed look');
 navigation.pop();
 await wait(100);
 settings.set_boolean('dock-mode', false);

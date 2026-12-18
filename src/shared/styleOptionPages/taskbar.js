@@ -58,27 +58,24 @@ const BAR_PAGES = [
                     dock: {key: 'dock-locations-spacing'}},
             ]},
         ]},
-        // While a window touches the bar it takes the Window touching style:
-        // the switch leads that state and turns its look on.
-        {id: 'transparency', title: N_('Transparency'), state: 'touched', bars: true, lead: true, gates: true,
+        // While a window touches the bar it takes the Window touching style,
+        // whenever that state has a style of its own.
+        {id: 'transparency', title: N_('Transparency'), state: 'touched', bars: true, lead: true,
             groups: [
             {title: N_('Transparency'), options: [
-                {key: 'transparency-on-unmaximized', title: N_('Dynamic Transparency'), kind: 'switch',
-                    dock: {key: 'dock-transparency-on-unmaximized'}, children: [
-                        {key: 'transparency-dynamic-behavior', title: N_('Windows That Touch It'),
-                            kind: 'choice', choices: WINDOWS_THAT_TOUCH,
-                            dock: {key: 'dock-transparency-dynamic-behavior'}},
-                        // Maximized windows touch the bar whatever their distance.
-                        sliderOption({key: 'transparency-dynamic-distance', title: N_('Window Distance'),
-                            lower: 0, upper: 400,
-                            visible: value => value('transparency-dynamic-behavior') !== 'maximized-windows',
-                            dock: {key: 'dock-transparency-dynamic-distance',
-                                visible: value => value('dock-transparency-dynamic-behavior') !==
-                                    'maximized-windows'}}),
-                        sliderOption({key: 'transparency-dynamic-animation-time', title: N_('Animation Duration'),
-                            lower: 0, upper: 4000, curve: 2, step: 10, unit: 'ms',
-                            dock: {key: 'dock-transparency-dynamic-animation-time'}}),
-                    ]},
+                {key: 'transparency-dynamic-behavior', title: N_('Windows That Touch It'),
+                    kind: 'choice', choices: WINDOWS_THAT_TOUCH,
+                    dock: {key: 'dock-transparency-dynamic-behavior'}},
+                // Maximized windows touch the bar whatever their distance.
+                sliderOption({key: 'transparency-dynamic-distance', title: N_('Window Distance'),
+                    lower: 0, upper: 400,
+                    visible: value => value('transparency-dynamic-behavior') !== 'maximized-windows',
+                    dock: {key: 'dock-transparency-dynamic-distance',
+                        visible: value => value('dock-transparency-dynamic-behavior') !==
+                            'maximized-windows'}}),
+                sliderOption({key: 'transparency-dynamic-animation-time', title: N_('Animation Duration'),
+                    lower: 0, upper: 4000, curve: 2, step: 10, unit: 'ms',
+                    dock: {key: 'dock-transparency-dynamic-animation-time'}}),
             ]},
         ]},
 ];

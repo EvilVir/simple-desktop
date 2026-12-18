@@ -57,7 +57,7 @@ import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js'
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_PADDING} from '../shared/stylePadding.js';
 import {MAX_MARGIN} from '../shared/styleMargin.js';
-import {barOption, barShows, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
+import {barShows, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
 import {dockFloatingEnabled, floatingTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
@@ -1216,7 +1216,7 @@ function sectionList(title = null) {
 // parts and of the states of the part, then sections that
 // unfold: the look of the state and the options of the part. An option
 // page that leads a state (page.lead) shows first while that state is
-// edited, and with gates its switch turns the look of the state on.
+// edited.
 class GroupPage {
     constructor({window, settings, connectSettings, setRef, group}) {
         this._stylesNavigation = window._stylesNavigation;
@@ -1470,16 +1470,11 @@ class GroupPage {
         const states = partStates(this._part);
         const optionPages = partOptionPages(this._group.id, this._part.id);
         const leads = optionPages.filter(page => page.lead && page.state === this._state);
-        this._gateKey = null;
         for (const page of leads) {
             const list = sectionList();
             add(list.group);
             this._editStyle(list.groups, page.state,
                 {optionPage: page, bar: this._bar});
-            if (page.gates) {
-                const option = page.groups[0].options[0];
-                this._gateKey = barOption(option, this._bar).key;
-            }
         }
 
         const id = groupStyleId(this._group.id, this._part.id, this._state);
@@ -1513,7 +1508,6 @@ class GroupPage {
                 ? _(stateTitle(this._part, page.state)) : '';
             list.add(this._section(`options-${page.state}-${page.id}`, _(page.title), subtitle, editPage(page)));
         };
-        this._look = null;
         const addLook = () => {
             if (!looks.length && !lookPages('first').length && !lookPages('last').length)
                 return;
@@ -1533,7 +1527,7 @@ class GroupPage {
                 }));
             }
             lookPages('last').forEach(page => addPage(list, page));
-            this._look = add(list.group);
+            add(list.group);
         };
         const addOptions = () => {
             const optionList = pages.filter(page => !page.look || !lookShown(page));
@@ -1581,8 +1575,6 @@ class GroupPage {
         const id = groupStyleId(this._group.id, this._part.id, this._state);
         const original = normalizeStyle(originalStyle(this._setRef, id) ?? newStyle(''));
         this._reset.visible = !sameValue({...this._style(id), name: ''}, {...original, name: ''});
-        if (this._look)
-            this._look.sensitive = !this._gateKey || Boolean(this._value(this._gateKey));
     }
 }
 

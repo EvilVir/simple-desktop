@@ -271,7 +271,8 @@ if (['popups', 'cards'].some(part => ['text', 'font', 'hasText', 'textShadow'].s
 const barSplit = normalizeSet({name: 'Bars', partsRevision: 1, styles: {
     'taskbar-bar-normal': {...style('rgb(5,6,7)', 0), options: {'panel-group-spacing': 9, 'panel-height': 50,
         'dock-panel-height': 70}},
-    'taskbar-bar-touched': {radius: 6},
+    'taskbar-bar-touched': {radius: 6, options: {'transparency-on-unmaximized': true,
+        'dock-transparency-on-unmaximized': true}},
 }});
 const taskbarBar = barSplit.styles['taskbar-bar-normal'];
 const dockBar = barSplit.styles['dock-bar-normal'];
@@ -962,9 +963,10 @@ if (restyled.length)
     const unstyled = routedLook();
     main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {name: 'Bar', styles: {
         'taskbar-bar-normal': {options: {'panel-height': 52, 'dock-panel-height': 61}},
-        'taskbar-bar-touched': {radius: 3},
+        'taskbar-bar-touched': {radius: 3, options: {'transparency-on-unmaximized': true}},
     }}}}));
-    // The set was stored when its bar style drew the dock too.
+    // The set was stored when its bar style drew the dock too, and Window
+    // touching had a switch, here on.
     main.set_value('style-assignments', new GLib.Variant('a{ss}', {
         taskbar: 'user:bar/taskbar-bar-normal',
         taskbarTouched: 'user:bar/taskbar-bar-touched',
@@ -1219,4 +1221,56 @@ if (restyled.length)
         main.reset(key);
     if (JSON.stringify(desktop) !== JSON.stringify(['user:att/appButtons-buttons-attention', true, null, null, null]))
         throw new Error(`The retired attention settings did not move into the styles: ${JSON.stringify(desktop)}`);
+}
+
+// Window touching has no switch any more: a bar follows the windows that
+// touch it while its Window touching state has a style of its own. A set
+// from before that kept the switch off drops the style it never drew; an
+// old dock copy of the taskbar style drops too, as the dock's switch was off.
+{
+    const look = {background: {source: 'custom', color: 'rgb(10,20,30)', transparency: 40}};
+    const touched = (revision, options, extra = {}) => normalizeSet({name: 'T', partsRevision: revision, styles: {
+        'taskbar-bar-normal': look,
+        'taskbar-bar-touched': {...look, options},
+        ...extra,
+    }}).styles;
+    const off = touched(4, {'transparency-on-unmaximized': false});
+    const unset = touched(4, {});
+    const on = touched(4, {'transparency-on-unmaximized': true});
+    const current = touched(5, {});
+    const oldDock = touched(1, {'transparency-on-unmaximized': true});
+    const dockOn = touched(4, {'transparency-on-unmaximized': false},
+        {'dock-bar-touched': {...look, options: {'dock-transparency-on-unmaximized': true}}});
+    const fromSettings = normalizeSet({name: 'S', partsRevision: 4, styles: {'taskbar-bar-touched': look},
+        settings: {'transparency-on-unmaximized': 'true'}}).styles;
+    const kept = [
+        'taskbar-bar-touched' in off, 'taskbar-bar-touched' in unset, 'taskbar-bar-touched' in on,
+        'transparency-on-unmaximized' in (on['taskbar-bar-touched']?.options ?? {}),
+        'taskbar-bar-touched' in current, 'taskbar-bar-touched' in oldDock, 'dock-bar-touched' in oldDock,
+        'taskbar-bar-touched' in dockOn, 'dock-bar-touched' in dockOn, 'taskbar-bar-touched' in fromSettings,
+        'taskbar-bar-normal' in off,
+    ];
+    if (JSON.stringify(kept) !== JSON.stringify([false, false, true, false, true, true, false, false, true, true, true]))
+        throw new Error(`The retired Window touching switch gave ${JSON.stringify(kept)}`);
+
+    // The routed setting follows the Window touching style in use.
+    const routedTouching = styles => {
+        main.set_string('style-library', JSON.stringify({version: 2, sets: {t: {name: 'T', partsRevision: 5, styles}}}));
+        main.set_value('style-assignments', new GLib.Variant('a{ss}', setAssignments('user:t',
+            normalizeSet({name: 'T', partsRevision: 5, styles}))));
+        const routed = createRoutedSettings(main, legacy);
+        const values = [routed.get_boolean('transparency-on-unmaximized'),
+            routed.get_boolean('dock-transparency-on-unmaximized')];
+        routed.destroy();
+        return values;
+    };
+    const routedValues = [
+        ...routedTouching({'taskbar-bar-normal': look}),
+        ...routedTouching({'taskbar-bar-normal': look, 'taskbar-bar-touched': look}),
+        ...routedTouching({'dock-bar-touched': look}),
+    ];
+    for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    if (JSON.stringify(routedValues) !== JSON.stringify([false, false, true, false, false, true]))
+        throw new Error(`Window touching followed the windows as ${JSON.stringify(routedValues)}`);
 }

@@ -358,7 +358,39 @@ function moveShowDesktopStyle(styles) {
 // copy of the styles of that part, so it draws as before; the set then
 // keeps the revision, and a style later cleared from the new part stays
 // cleared.
-export const SET_PARTS_REVISION = Math.max(...[...SPLIT_PARTS, ...SPLIT_STATES].map(split => split.revision));
+// Until this revision Window touching had a switch of its own.
+const TOUCHING_SWITCH_REVISION = 5;
+export const SET_PARTS_REVISION = Math.max(TOUCHING_SWITCH_REVISION,
+    ...[...SPLIT_PARTS, ...SPLIT_STATES].map(split => split.revision));
+
+// A bar now follows the windows that touch it whenever its Window touching
+// state has a style. A set that kept the retired switch off drew none, so it
+// drops that style; an old dock copy of the taskbar style never had the
+// dock's switch on.
+const TOUCHING_SWITCHES = Object.freeze([
+    {id: 'taskbar-bar-touched', place: 'taskbarTouched', key: 'transparency-on-unmaximized'},
+    {id: 'dock-bar-touched', place: 'dockTouched', key: 'dock-transparency-on-unmaximized'},
+]);
+
+function retireTouchingSwitch(raw, styles, elements) {
+    const rawStyles = object(raw.styles);
+    const stored = key => {
+        try {
+            return GLib.Variant.parse(null, object(raw.settings)[key], null, null).deepUnpack();
+        } catch {
+            return false;
+        }
+    };
+    for (const {id, place, key} of TOUCHING_SWITCHES) {
+        // Before the dock split the taskbar bar styles held the dock's keys.
+        const option = [rawStyles[id], rawStyles[elements[place]], rawStyles['taskbar-bar-touched']]
+            .map(style => object(object(style).options)[key]).find(value => value !== undefined);
+        if ((option ?? stored(key)) === true)
+            continue;
+        delete styles[id];
+        delete elements[place];
+    }
+}
 
 function splitParts(styles, revision) {
     for (const {from, to, keys = {}} of SPLIT_PARTS.filter(split => split.revision > revision)) {
@@ -598,6 +630,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
             hideFolderHighlights(styles);
         retireStyles(styles);
         relocateOptions(styles);
+        if (revision < TOUCHING_SWITCH_REVISION)
+            retireTouchingSwitch(raw, styles, rawElements);
     }
     const order = Object.keys(styles);
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];

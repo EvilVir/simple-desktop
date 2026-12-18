@@ -40,7 +40,14 @@ function overriddenKeys(key) {
 const OVERRIDABLE_KEYS = new Set([
     ...STYLE_PLACES.flatMap(place => place.overrides.flatMap(([key]) => overriddenKeys(key))),
     ...OPTION_KEYS.flatMap(overriddenKeys),
+    ...Object.values(PANEL_TRANSPARENCY_KEYS).flatMap(keys => overriddenKeys(keys.dynamic)),
 ]);
+
+// A bar follows the windows that touch it while its Window touching state
+// has a style of its own; one it only inherits draws the same as Normal.
+function touching(assignments, keys) {
+    return Boolean(assignments[keys.touched]);
+}
 
 // The accent color of GNOME, where the system has one.
 function interfaceSettings() {
@@ -86,7 +93,6 @@ export class StyleKeyBackend {
             STYLE_LIBRARY_KEY,
             STYLE_ASSIGNMENTS_KEY,
             ...SETTING_OVERRIDE_LOCKS,
-            ...Object.values(PANEL_TRANSPARENCY_KEYS).map(keys => keys.dynamic),
         ];
         for (const key of watched)
             this._sourceIds.push(settings.connect(`changed::${key}`, () => this._update()));
@@ -161,7 +167,7 @@ export class StyleKeyBackend {
         }
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
             const transparency = panelTransparencyValues(keys, styleOf(keys.place), styleOf(keys.touched),
-                settings.get_boolean(keys.dynamic), {
+                touching(assignments, keys), {
                     enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
                     level: STYLE_KEY_DEFAULTS.get(keys.level)[1],
                     dynamicLevel: STYLE_KEY_DEFAULTS.get(keys.dynamicLevel)[1],
@@ -170,13 +176,13 @@ export class StyleKeyBackend {
             for (const [key, value] of Object.entries(transparency))
                 values.set(key, value);
         }
-        return [values, this._resolveOverrides(styleOf, context)];
+        return [values, this._resolveOverrides(styleOf, context, assignments)];
     }
 
     // The stored settings the styles in use override. The settings have no
     // control of their own, so one a style leaves to the theme draws its
     // default. A place locked by a theme draws what the theme stored.
-    _resolveOverrides(styleOf, context) {
+    _resolveOverrides(styleOf, context, assignments) {
         const overrides = new Map();
         const locked = SETTING_OVERRIDE_LOCKS.some(key => this._settings.get_boolean(key));
         const places = STYLE_PLACES.filter(place => place.overrides.length && !(place.locked && locked));
@@ -214,6 +220,10 @@ export class StyleKeyBackend {
                 for (const target of overriddenKeys(key))
                     overrides.set(target, options[key]);
             }
+        }
+        for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
+            for (const target of overriddenKeys(keys.dynamic))
+                overrides.set(target, touching(assignments, keys));
         }
         return overrides;
     }
