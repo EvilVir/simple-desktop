@@ -48,6 +48,8 @@ import {
 } from '../shared/styleOptionPages/windowPopups.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
+import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {parseTextAlign} from '../shared/textAlign.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
 import {
     cssRgba,
@@ -510,6 +512,8 @@ class GridAltTabCard extends St.Button {
             text: title,
             x_align: Clutter.ActorAlign.START,
             x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+            y_expand: true,
         });
         this._title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         this._title.clutter_text.single_line_mode = true;
@@ -529,7 +533,12 @@ class GridAltTabCard extends St.Button {
         });
         if (appIcon && !icon.overPreview)
             header.add_child(appIcon);
-        header.add_child(this._title);
+        this._titleBox = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+        });
+        this._titleBox.add_child(this._title);
+        header.add_child(this._titleBox);
 
         this._chrome = chrome;
         const previewWidth = width - chrome.width;
@@ -672,6 +681,9 @@ class GridAltTabCard extends St.Button {
         // no text any more.
         const titlePlace = ALT_TAB_TITLE_PLACES[cardState(this.window, state)];
         syncTitleStyle(settings, this._title, titlePlace, {shapePlace: titlePlace, fallbackEffects: effects});
+        // Give the label room to move even when the icon is smaller than the title.
+        const {valign} = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign')));
+        this._titleBox.set_style(valign ? `min-height: ${CARD_HEADER_HEIGHT}px;` : null);
         this._syncMiniature(settings);
     }
 

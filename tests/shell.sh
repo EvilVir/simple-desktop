@@ -1825,7 +1825,17 @@ result=$(shell_eval '(async () => {
             Boolean(host.get_effect("simple-taskbar-style-effects")) && !host.clip_to_allocation,
             card.margin_right, card.get_theme_node().get_vertical_padding(),
             menu.box.margin_bottom, menu.box.get_theme_node().get_vertical_padding()];
-        return JSON.stringify(result) === "[100,9,12,true,8,6,10,12]" || result;
+        if (JSON.stringify(result) !== "[100,9,12,true,8,6,10,12]")
+            return result;
+        // The surface that paints the shadow grows with padding. The same
+        // space in margins leaves its allocation at the thumbnail size.
+        host.set_style("margin: 0; padding: 8px;");
+        await wait(100);
+        const padded = host.width - thumbnail.width;
+        host.set_style("margin: 8px; padding: 0;");
+        await wait(100);
+        const margined = host.width - thumbnail.width;
+        return (padded === 16 && margined === 0) || [padded, margined];
     } finally {
         move(oldX, oldY);
         previews.hide();
@@ -2057,6 +2067,57 @@ check 'const {Clutter, Pango} = imports.gi;
         JSON.stringify(restored) === JSON.stringify(before), before.app.line === LEFT,
     ];
     return checks.every(Boolean) || JSON.stringify({checks, before, after, restored});'
+
+echo "Check all Alt-Tab title alignments against the title box"
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const ext = extension.stateObj;
+    const {GridAltTabPopup} = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+    const grid = ext._gridAltTabController;
+    const monitor = Main.layoutManager.primaryMonitor;
+    const settings = ext._settings;
+    const library = settings.get_string("style-library");
+    const assignments = settings.get_value("style-assignments");
+    const popup = new GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+        {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+    Main.uiGroup.add_child(popup);
+    popup.add_child(popup._switcherList);
+    popup.visible = true;
+    try {
+        const card = popup._switcherList.cards[0];
+        card._title.text = "Hi";
+        const results = [];
+        for (const [textHalign, textValign, fraction] of [
+            ["left", "top", 0], ["center", "center", 0.5], ["right", "bottom", 1],
+        ]) {
+            settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles: {
+                "altTab-titles-normal": {textHalign, textValign},
+            }}}}));
+            settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+                altTabTitle: "user:a/altTab-titles-normal",
+            }));
+            await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            }));
+            const label = card._title.get_allocation_box();
+            const box = card._title.get_parent();
+            const free = [box.width - label.get_width(), box.height - label.get_height()];
+            results.push([label.x1, label.y1, ...free]);
+            if (free.some(size => size <= 1) || [label.x1, label.y1].some((offset, axis) =>
+                Math.abs(offset - free[axis] * fraction) > 1))
+                return JSON.stringify(results);
+        }
+        return true;
+    } finally {
+        popup.destroy();
+        settings.set_string("style-library", library);
+        settings.set_value("style-assignments", assignments);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
 
 # Alt-Tab parts: the icon over the bottom centre of the miniature, the
 # padding of every part in the allocations (the grid sizes the card with
