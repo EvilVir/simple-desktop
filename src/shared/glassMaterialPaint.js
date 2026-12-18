@@ -372,7 +372,9 @@ function removeMaterial(layer) {
     layer.disconnectObject(material);
     material.effect.changed = null;
     material.held?.forEach(releaseCachingRedirect);
-    layer.remove_effect(material.effect);
+    // A destroyed actor already let go of its effects.
+    if (material.effect.get_actor() === layer)
+        layer.remove_effect(material.effect);
 }
 
 // Gives a highlight layer the Glass material, or takes it away with

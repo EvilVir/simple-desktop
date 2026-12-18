@@ -68,6 +68,7 @@ import {
     watchThumbnailPress,
 } from './windowThumbnailStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {connectHighlightMaterial, syncHighlightMaterial} from '../shared/highlightMaterial.js';
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {AttentionActorAnimation} from '../taskbar/attentionAnimation.js';
 
@@ -637,6 +638,7 @@ class GridAltTabCard extends St.Button {
             placeRadiusCss(settings, shapePlace) + placePaddingCss(settings, shapePlace) || null);
         const effects = thumbnailEffects(settings, ALT_TAB_ITEM_PLACES, this.window, state);
         syncStyleEffects(this, effects);
+        syncHighlightMaterial(this, settings, selected || this.hover || this.pointerPressed, surface);
         this._attentionAnimation ??= new AttentionActorAnimation(settings, this,
             ATTENTION_PLACE_KEYS.altTabItemAttention.animation);
         this._attentionAnimation.sync(thumbnailPlace(ALT_TAB_ITEM_PLACES, this.window,
@@ -788,6 +790,7 @@ const GridAltTabList = GObject.registerClass({
             ALT_TAB_ICON_PLACE, ALT_TAB_MINIATURE_PLACE], syncCardStyles, this);
         for (const key of [ALT_TAB_CARD_RADIUS_KEY, ALT_TAB_TITLE_RADIUS_KEY, ALT_TAB_MINIATURE_RADIUS_KEY].flatMap(radiusKeysOf))
             settings.connectObject(`changed::${key}`, syncCardStyles, this);
+        connectHighlightMaterial(settings, syncCardStyles, this);
         const styleKeys = withThemedSiblings([
             ...Object.values(SURFACE_KEYS.gridAltTabHighlight),
             ...GLOBAL_POPUP_STYLE_KEYS,

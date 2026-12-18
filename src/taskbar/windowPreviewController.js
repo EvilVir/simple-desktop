@@ -89,6 +89,7 @@ import {
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {AttentionActorAnimation} from './attentionAnimation.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {connectHighlightMaterial, syncHighlightMaterial} from '../shared/highlightMaterial.js';
 
 const MINIATURE_PLACE = 'previewMiniature';
 const ENHANCED_THUMBNAIL_RADIUS = 12;
@@ -314,6 +315,7 @@ export class WindowPreviewController {
         for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS)
             settings.connectObject(`changed::${key}`, syncHighlights, this);
         connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), 'previewTitle'], syncHighlights, this);
+        connectHighlightMaterial(settings, syncHighlights, this);
         this._syncMediaWatcher();
     }
 
@@ -1730,6 +1732,7 @@ export class WindowPreviewController {
             });
             syncStyleEffects(preview, effects);
             syncContentShadows(preview, {iconShadow: effects.iconShadow});
+            syncHighlightMaterial(preview, this._settings, preview.hover || focused || pressed, surface);
             syncTitleStyle(this._settings, label, 'previewTitle', {
                 radiusKey: WINDOW_TITLE_RADIUS_KEY,
                 paddingKey: WINDOW_TITLE_PADDING_KEY,

@@ -2177,6 +2177,181 @@ check 'const icon = globalThis.altTabIcon;
     ext._settings.reset("style-library");
     ext._settings.reset("style-assignments");
     return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
+# Glass is the material of every highlight of the bar in use: the other
+# panel buttons, tray items, Start menu items, window previews and Alt-Tab
+# cards show it while hovered; Classic draws them as None, and disable takes
+# it away. In dock mode they follow the dock's value.
+echo "Check that Glass draws its material under the highlights of the bar in use"
+check 'const {Clutter, GLib, St} = imports.gi;
+    const settings = ext._settings;
+    const tray = ext._trayOverflowController;
+    const indicator = new tray._button.constructor(0.5, "Glass tray indicator", true);
+    indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+    Main.panel.addToStatusArea("appindicator-glass-test", indicator);
+    settings.set_boolean("tray-overflow-enabled", true);
+    settings.set_string("taskbar-highlight-style", "liquid-glass");
+    const find = (actor, test) => test(actor) ? actor :
+        actor.get_children().map(child => find(child, test)).find(Boolean) ?? null;
+    const state = global.testGlassAll = {indicator, find};
+    state.editor = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+    state.names = ["panel", "tray", "start", "altTab"];
+    const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    state.menu = menu;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
+        const grid = ext._gridAltTabController;
+        const monitor = Main.layoutManager.primaryMonitor;
+        state.popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 1
+glass_targets='const state = global.testGlassAll;
+    const qs = Main.panel.statusArea.quickSettings;
+    const layer = ext._primaryPanelController._buttonPaddingController._highlightLayer;
+    const entry = layer._entries.get(qs);
+    const previewMenu = state.editor._taskbarButton._taskbarPreviewMenu;
+    const targets = {
+        panel: [qs, [entry?.glass, entry?.elementLayer]],
+        tray: [ext._trayOverflowController._stashed.get("appindicator-glass-test")?.cell],
+        start: [[...state.menu._itemStyles._items.values()].find(item => item.button.mapped)?.button],
+        preview: [previewMenu?.isOpen ? state.find(previewMenu.box, actor =>
+            actor.has_style_class_name?.("simple-taskbar-preview-item")) : null],
+        altTab: [state.popup?._switcherList.cards[0]],
+    };
+    targets.tray[1] = [targets.tray[0]];
+    targets.start[1] = [[...state.menu._itemStyles._items.values()].find(item => item.button === targets.start[0])?.surface];
+    targets.preview[1] = [targets.preview[0]];
+    targets.altTab[1] = [targets.altTab[0]];
+    const strength = name => {
+        const effects = (targets[name][1] ?? []).map(actor => actor?.get_effect("simple-taskbar-glass-material"))
+            .filter(Boolean);
+        return effects.length ? Math.max(...effects.map(effect => effect.strength)) : null;
+    };
+    const hover = value => state.names.forEach(name => targets[name][0]?.set_hover(value));
+    const names = state.names;'
+glass_phases() {
+check "$glass_targets
+    if (state.error || names.some(name => !targets[name][0]))
+        return JSON.stringify([state.error, names.filter(name => !targets[name][0]), Boolean(state.editor),
+            Main.overview.visible, Boolean(previewMenu), previewMenu?.isOpen, state.menu.isOpen]);
+    hover(true);
+    return true;"
+sleep 0.6
+check "$glass_targets
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    hover(false);
+    return names.every(name => result[name] === 1) || JSON.stringify(result);"
+sleep 0.6
+check "$glass_targets
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    ext._settings.set_string(\"taskbar-highlight-style\", \"classic\");
+    return names.every(name => result[name] === 0) || JSON.stringify(result);"
+sleep 0.4
+# Classic is a look of buttons: the other elements draw None.
+check "$glass_targets
+    hover(true);
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+    return names.every(name => result[name] === null) || JSON.stringify(result);"
+sleep 0.4
+check "$glass_targets
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    ext._settings.set_string(\"taskbar-highlight-style\", \"liquid-glass\");
+    return names.every(name => result[name] === null) || JSON.stringify(result);"
+sleep 0.6
+}
+glass_phases
+# A window preview menu closes the Start menu, so it is checked on its own.
+check 'const state = global.testGlassAll;
+    state.menu.close(false);
+    state.names = ["preview"];
+    return true;'
+sleep 0.5
+check 'const state = global.testGlassAll;
+    Main.overview.hide();
+    ext._core.windowPreviews.show(state.editor);
+    return true;'
+sleep 1
+glass_phases
+check 'const state = global.testGlassAll;
+    ext._core.windowPreviews.hide();
+    state.menu.open();
+    state.names = ["panel", "tray", "start", "altTab"];
+    return true;'
+sleep 1
+glass_count='const materials = [];
+    const walk = actor => {
+        if (actor.get_effect?.("simple-taskbar-glass-material"))
+            materials.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);'
+check "$glass_targets
+    hover(true);
+    return true;"
+sleep 0.6
+check "$glass_targets
+    $glass_count
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    return (names.every(name => result[name] === 1) && materials.length >= names.length) ||
+        JSON.stringify([result, materials.length]);"
+# Alt-Tab and the Start menu keep the popup open over the disable: the
+# extension takes every material away.
+toggle DisableExtension 2
+check "$glass_count
+    return materials.length === 0 || materials.length;"
+toggle EnableExtension 1
+check 'const state = global.testGlassAll;
+    for (const cleanup of [() => state.popup?.destroy(), () => state.indicator.destroy()]) {
+        try {
+            cleanup();
+        } catch {}
+    }
+    delete global.testGlassAll;
+    for (const key of ["tray-overflow-enabled", "taskbar-highlight-style"])
+        ext._settings.reset(key);
+    return true;'
+sleep 0.5
+# In dock mode the bar in use is the dock: Alt-Tab follows its value, not
+# the taskbar's.
+check 'ext._settings.set_string("dock-highlight-style", "liquid-glass");
+    ext._settings.set_boolean("dock-mode", true);
+    return true;'
+sleep 2
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testGlassDock = {};
+    import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
+        const grid = ext._gridAltTabController;
+        const monitor = Main.layoutManager.primaryMonitor;
+        state.popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        state.popup._switcherList.cards[0].set_hover(true);
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.6
+check 'const state = global.testGlassDock;
+    const card = state.popup?._switcherList.cards[0];
+    const dock = card?.get_effect("simple-taskbar-glass-material")?.strength;
+    ext._settings.set_string("dock-highlight-style", "none");
+    ext._settings.set_string("taskbar-highlight-style", "liquid-glass");
+    return dock === 1 || JSON.stringify([state.error, dock]);'
+sleep 0.3
+check 'const state = global.testGlassDock;
+    const card = state.popup._switcherList.cards[0];
+    const taskbar = card.get_effect("simple-taskbar-glass-material");
+    state.popup.destroy();
+    delete global.testGlassDock;
+    for (const key of ["dock-mode", "dock-highlight-style", "taskbar-highlight-style"])
+        ext._settings.reset(key);
+    return taskbar === null || taskbar.strength;'
+sleep 2
 kill "$editor"
 wait "$editor" || true
 toggle DisableExtension 2
