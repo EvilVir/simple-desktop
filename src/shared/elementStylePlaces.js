@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT} from './gradientAngle.js';
+import {closeButtonPlaces, windowPartPlaces} from './styleGroupData.js';
 
 // The places of element states that had no style of their own before the
 // element tree: each answers the same keys, element-<place>-<field>, with
@@ -83,6 +84,17 @@ function menuButtonPlaces(prefix, title) {
     ];
 }
 
+function windowCardPartPlaces(prefix, title) {
+    const {normal, hover, pressed, attention} = windowPartPlaces(prefix);
+    return [[normal, title], [hover, `${title}, ${POINTER_TITLES.Hover}`],
+        [pressed, `${title}, ${POINTER_TITLES.Pressed}`], [attention, `${title}, ${N_('attention')}`]];
+}
+
+function closeButtonStatePlaces(prefix, title) {
+    const {normal, hover} = closeButtonPlaces(prefix);
+    return [[normal, title], [hover, `${title}, ${POINTER_TITLES.Hover}`]];
+}
+
 // Every element state place: [id, title]. Titles are joined in English for
 // logs; the preferences show their own labels.
 export const ELEMENT_STATE_PLACES = Object.freeze([
@@ -118,14 +130,14 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ['startMenuHeading', N_('Start menu heading')],
     ['startMenuFooterBar', N_('Start menu footer')],
     ['folderPopupTitle', N_('Folder popup title')],
-    ['previewTitle', N_('Window preview title')],
-    ['previewMiniature', N_('Window miniature')],
-    ['altTabTitle', N_('Alt-Tab window title')],
-    ['altTabTitleHover', N_('Alt-Tab window title, hovered')],
-    ['altTabTitlePressed', N_('Alt-Tab window title, pressed')],
-    ['altTabTitleAttention', N_('Alt-Tab window title, attention')],
+    ...windowCardPartPlaces('previewTitle', N_('Window preview title')),
+    ['previewIcon', N_('Window preview icon')],
+    ...windowCardPartPlaces('previewMiniature', N_('Window miniature')),
+    ...windowCardPartPlaces('altTabTitle', N_('Alt-Tab window title')),
     ['altTabIcon', N_('Alt-Tab window icon')],
-    ['altTabMiniature', N_('Alt-Tab window miniature')],
+    ...windowCardPartPlaces('altTabMiniature', N_('Alt-Tab window miniature')),
+    ...closeButtonStatePlaces('preview', N_('Window preview close button')),
+    ...closeButtonStatePlaces('altTab', N_('Alt-Tab close button')),
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
 
@@ -138,6 +150,13 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
 // rest place.
 const SHOW_DESKTOP_UNDRAWN = ['iconShadow', 'textShadow', 'textAlign', 'hasBorder', 'border', 'borderSource',
     'borderTransparency'];
+const MINIATURE_UNDRAWN = Object.keys(ELEMENT_STYLE_FIELDS)
+    .filter(field => !['shadow', 'themeTextTransparency',
+        'hasBorder', 'border', 'borderSource', 'borderTransparency', 'borderWidth'].includes(field));
+// A close button draws its background, its border and the colour of its
+// icon (the text colour); it has no text, blur or shadows.
+const CLOSE_BUTTON_UNDRAWN = ['font', 'textAlign', 'blurEnabled', 'blurRadius', 'blurMode',
+    'shadow', 'glow', 'iconShadow', 'textShadow'];
 const UNDRAWN_FIELDS = Object.freeze({
     showDesktopRest: SHOW_DESKTOP_UNDRAWN,
     showDesktopHover: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
@@ -154,31 +173,29 @@ const UNDRAWN_FIELDS = Object.freeze({
     startMenuSearchFocused: ['textAlign'],
     startMenuFooterBar: ['iconShadow'],
     folderPopupTitle: ['iconShadow'],
-    previewTitle: ['iconShadow'],
-    previewMiniature: Object.keys(ELEMENT_STYLE_FIELDS)
-        .filter(field => !['shadow', 'themeTextTransparency'].includes(field)),
-    altTabTitle: ['iconShadow'],
-    altTabTitleHover: ['iconShadow'],
-    altTabTitlePressed: ['iconShadow'],
-    altTabTitleAttention: ['iconShadow'],
-    // The Alt-Tab icon draws only its shadow, the miniature only its
-    // shadow; their size and shape come from options and shape keys.
+    // The optional window icons draw only their own icon shadow.
+    previewIcon: Object.keys(ELEMENT_STYLE_FIELDS)
+        .filter(field => !['iconShadow', 'themeTextTransparency'].includes(field)),
     altTabIcon: Object.keys(ELEMENT_STYLE_FIELDS)
         .filter(field => !['iconShadow', 'themeTextTransparency'].includes(field)),
-    altTabMiniature: Object.keys(ELEMENT_STYLE_FIELDS)
-        .filter(field => !['shadow', 'themeTextTransparency'].includes(field)),
 });
 
 // The places whose renderer draws no blur behind them.
 const UNBLURRED_PREFIXES = Object.freeze([
     'startMenuNav', 'startMenuFooter', 'startMenuCategory', 'startMenuPinned', 'startMenuApp',
-    'spotlightResult', 'startMenuSearch', 'startMenuHeading', 'trayItem', 'altTabItem',
+    'spotlightResult', 'startMenuSearch', 'startMenuHeading', 'trayItem',
     'folderPopupTitle', 'previewTitle', 'altTabTitle', 'showDesktop',
 ]);
 const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius']);
 
 // Whether a place has a renderer for an element field.
 export function placeDrawsField(placeId, field) {
+    if (/^(preview|altTab)Miniature/.test(placeId))
+        return !MINIATURE_UNDRAWN.includes(field);
+    if (/^(preview|altTab)CloseButton/.test(placeId))
+        return !CLOSE_BUTTON_UNDRAWN.includes(field);
+    if (field === 'iconShadow' && /^(preview|altTab)Title/.test(placeId))
+        return false;
     if (BLUR_FIELDS.includes(field) && UNBLURRED_PREFIXES.some(prefix => placeId.startsWith(prefix)))
         return false;
     return !UNDRAWN_FIELDS[placeId]?.includes(field);

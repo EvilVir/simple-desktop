@@ -1552,10 +1552,82 @@
       <default>false</default>
       <summary>Use enhanced styling for the window preview box</summary>
     </key>
+    <key name="window-preview-close-button-visible" type="b">
+      <default>true</default>
+      <summary>Show the close button in window previews</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-visible" type="b">
+      <default>false</default>
+      <summary>Show a close button on Alt-Tab window cards</summary>
+    </key>
+    <key name="window-preview-close-button-position" type="s">
+      <choices>
+        <choice value="top-right"/>
+        <choice value="top-left"/>
+        <choice value="bottom-right"/>
+        <choice value="bottom-left"/>
+      </choices>
+      <default>'top-right'</default>
+      <summary>Corner of the close button in window previews</summary>
+    </key>
+    <key name="window-preview-close-button-offset-x" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Horizontal offset of the close button in window previews</summary>
+    </key>
+    <key name="window-preview-close-button-offset-y" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Vertical offset of the close button in window previews</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-position" type="s">
+      <choices>
+        <choice value="top-right"/>
+        <choice value="top-left"/>
+        <choice value="bottom-right"/>
+        <choice value="bottom-left"/>
+      </choices>
+      <default>'top-right'</default>
+      <summary>Corner of the close button in Alt-Tab</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-offset-x" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Horizontal offset of the close button in Alt-Tab</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-offset-y" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Vertical offset of the close button in Alt-Tab</summary>
+    </key>
     <key name="window-preview-miniature-max-height" type="i">
       <range min="0" max="1000"/>
       <default>0</default>
       <summary>Maximum height of window preview miniatures (0 = as the preview has it)</summary>
+    </key>
+    <key name="window-preview-icon-visible" type="b">
+      <default>false</default>
+      <summary>Show the application icon in window previews</summary>
+    </key>
+    <key name="window-preview-icon-size" type="i">
+      <range min="8" max="128"/>
+      <default>20</default>
+      <summary>Size of the application icon in window previews</summary>
+    </key>
+    <key name="window-preview-icon-position" type="s">
+      <choices><choice value="title"/><choice value="preview"/></choices>
+      <default>'title'</default>
+      <summary>Position of the icon in window previews</summary>
+    </key>
+    <key name="window-preview-icon-x-align" type="s">
+      <choices><choice value="start"/><choice value="center"/><choice value="end"/></choices>
+      <default>'center'</default>
+      <summary>Horizontal alignment of the icon over the window preview</summary>
+    </key>
+    <key name="window-preview-icon-y-align" type="s">
+      <choices><choice value="start"/><choice value="center"/><choice value="end"/></choices>
+      <default>'end'</default>
+      <summary>Vertical alignment of the icon over the window preview</summary>
     </key>
     <key name="window-preview-miniature-max-width" type="i">
       <range min="0" max="1000"/>
@@ -1627,6 +1699,10 @@
       <range min="60" max="1000"/>
       <default>250</default>
       <summary>Maximum Grid Alt-Tab card preview height</summary>
+    </key>
+    <key name="grid-alt-tab-enhanced-style" type="b">
+      <default>false</default>
+      <summary>Use a more spacious Alt-Tab preview box</summary>
     </key>
     <key name="grid-alt-tab-max-card-width" type="i">
       <range min="0" max="2000"/>

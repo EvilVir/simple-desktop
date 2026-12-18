@@ -535,7 +535,7 @@ function withCopyPaste(widget, copyFields, acceptFields, doPaste) {
 // to rebuild the style UI. Returns a flush of the pending save.
 function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
     sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
-    marginShown = true, onPaste = null, inheritance = null}) {
+    marginShown = true, onPaste = null, inheritance = null, lookTitles = {}}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -748,7 +748,8 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign')) {
         const text = addGroup(null);
         if (draws(fields, 'text', 'hasText')) {
-            const fold = colorSwitchRow(_('Text Color'), _('Color'), style, target => target.text,
+            const textTitle = lookTitles.textColor ? _(lookTitles.textColor) : _('Text Color');
+            const fold = colorSwitchRow(textTitle, _('Color'), style, target => target.text,
                 edit(target => target.text), colorOptions);
             addGroup(null, {row: fold.row}).add(fold.colorRow);
             markInherit(fold.row, 'text');
@@ -761,7 +762,9 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                     }));
             }
             // Text drawn in the theme colour fades too.
-            text.add(revertSlider(revert, sliderRow(_('Text Transparency'), style.text.transparency, value => {
+            const transparencyTitle = lookTitles.textTransparency
+                ? _(lookTitles.textTransparency) : _('Text Transparency');
+            text.add(revertSlider(revert, sliderRow(transparencyTitle, style.text.transparency, value => {
                 style.text.transparency = value;
                 queueSave();
             }, connectSettings), () => style.text.transparency, before => before.text.transparency));
@@ -1559,7 +1562,9 @@ class GroupPage {
             original: this._withInherited(id, originalStyle(this._setRef, id) ?? newStateStyle(id)),
             inheritance: this._inheritance(id),
             fields: groupStyleFields(id),
-            marginShown: this._group.id === 'windowPopups' || this._barFloats(),
+            marginShown: ['windowPopups', 'altTab'].includes(this._group.id) || this._barFloats(),
+            // A part may name its Look rows after what they draw (styleGroupData.js).
+            lookTitles: this._part.lookTitles ?? {},
             onChanged: () => this._save(id),
             onEdit: () => this._onEdit(),
             onPaste: () => { this._flush(); this._showStyle(); },
@@ -1568,7 +1573,7 @@ class GroupPage {
     }
 
     _unstyledMargin() {
-        return this._group.id === 'windowPopups' ? {top: 0, right: 0, bottom: 0, left: 0} :
+        return ['windowPopups', 'altTab'].includes(this._group.id) ? {top: 0, right: 0, bottom: 0, left: 0} :
             barUnstyledMargin(this._settings);
     }
 
@@ -1620,7 +1625,7 @@ class GroupPage {
             return group;
         };
         // A state that inherits from another names it.
-        const parent = parentState(this._part.states, this._state);
+        const parent = parentState(this._part, this._state);
         if (parent) {
             add(new Adw.PreferencesGroup({
                 description: _('Inherits from %s').replace('%s', _(stateTitle(this._part, parent))),
@@ -1678,7 +1683,7 @@ class GroupPage {
                     lookPages(look.id).forEach(page => editPage(page)(list.groups));
                     continue;
                 }
-                list.add(this._section(`look-${look.id}`, _(look.title), '', sink => {
+                list.add(this._section(`look-${look.id}`, _(this._part.lookTitles?.[look.id] ?? look.title), '', sink => {
                     this._editStyle(sink, this._state, {sections: look.sections});
                     // Options drawn with this look, such as the blur of the
                     // dock, go in its section.

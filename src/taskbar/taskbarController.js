@@ -265,6 +265,7 @@ export class TaskbarController {
             getBadgeOverlay: item => item._taskbarAppFolderId
                 ? item._taskbarAppFolderBadgeOverlay
                 : this._iconHoverAnimationController?.getCloneHost(),
+            getPreviewBadgeSibling: item => this._getPreviews?.()?.getBadgeSibling(item) ?? null,
             getIconSize: () => this._iconSize,
             appearanceController: this._appearanceController,
         });

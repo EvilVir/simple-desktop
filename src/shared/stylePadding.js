@@ -24,6 +24,7 @@ export const START_MENU_HEADING_PADDING_KEY = 'start-menu-heading-style-padding'
 export const START_MENU_FOOTER_PADDING_KEY = 'start-menu-footer-style-padding';
 export const FOLDER_TITLE_PADDING_KEY = 'folder-popup-title-style-padding';
 export const WINDOW_TITLE_PADDING_KEY = 'window-title-style-padding';
+export const WINDOW_PREVIEW_ICON_PADDING_KEY = 'window-preview-icon-style-padding';
 export const WINDOW_MINIATURE_PADDING_KEY = 'window-miniature-style-padding';
 export const WINDOW_CARD_PADDING_KEY = 'window-card-style-padding';
 export const ALT_TAB_TITLE_PADDING_KEY = 'alt-tab-title-style-padding';
@@ -55,6 +56,7 @@ const NORMAL_PADDING_KEYS = Object.freeze({
     startMenuFooterBar: START_MENU_FOOTER_PADDING_KEY,
     folderPopupTitle: FOLDER_TITLE_PADDING_KEY,
     previewTitle: WINDOW_TITLE_PADDING_KEY,
+    previewIcon: WINDOW_PREVIEW_ICON_PADDING_KEY,
     previewItemRest: WINDOW_CARD_PADDING_KEY,
     previewMiniature: WINDOW_MINIATURE_PADDING_KEY,
     altTabTitle: ALT_TAB_TITLE_PADDING_KEY,

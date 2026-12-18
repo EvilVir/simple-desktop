@@ -11,11 +11,10 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {drawRunningIndicatorMarks} from '../shared/runningIndicatorSettings.js';
 import {
-    ALT_TAB_ICON_POSITION_KEY,
-    ALT_TAB_ICON_SIZE_KEY,
-    ALT_TAB_ICON_VISIBLE_KEY,
-    ALT_TAB_ICON_X_ALIGN_KEY,
-    ALT_TAB_ICON_Y_ALIGN_KEY,
+    ALT_TAB_CLOSE_BUTTON_KEYS,
+    ALT_TAB_ICON_KEYS,
+    WINDOW_CLOSE_BUTTON_KEYS,
+    WINDOW_PREVIEW_ICON_KEYS,
     WINDOW_MINIATURE_HEIGHT_KEY,
     WINDOW_MINIATURE_WIDTH_KEY,
 } from '../shared/styleOptionPages/windowPopups.js';
@@ -124,6 +123,11 @@ function themeLook(groupId, partId, state, light) {
             : light ? '#555a60' : '#8d8d8d')};
     case 'appButtons-badges':
         return {...plain, fill: BADGE, text: [1, 1, 1, 1]};
+    // The close button of the preview stylesheet: dark, red while hovered.
+    case 'windowPopups-closeButtons':
+    case 'altTab-closeButtons':
+        return {...plain, fill: state === 'hover' ? [0.88, 0.22, 0.24, 0.92] : [0.08, 0.08, 0.09, 0.72],
+            text: [1, 1, 1, 1]};
     case 'appButtons-progress':
         return {...plain, fill: accentColor()};
     case 'appButtons-folderIcons':
@@ -356,30 +360,33 @@ const SCENES = {
         const cardWidth = Math.min((content.width - 3 * 8) / 4, 150);
         const start = content.x + (content.width - 4 * cardWidth - 3 * 8) / 2;
         const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
-        const miniature = ctx.shape(ctx.group, 'miniatures', 'normal');
         const limit = key => hover ? ctx.option(ctx.group, 'miniatures', 'normal', key) : 0;
         const [maxWidth, maxHeight] = [limit(WINDOW_MINIATURE_WIDTH_KEY), limit(WINDOW_MINIATURE_HEIGHT_KEY)];
         states.forEach((state, index) => {
+            const miniature = ctx.shape(ctx.group, 'miniatures', state);
             const shape = ctx.shape(ctx.group, cards, state);
             const slot = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
             const card = hover ? insetRect(slot, shape.margin) : slot;
             const inner = insetRect(card, shape.padding);
             const app = APPS[index];
-            if (!hover) {
-                elements.push(...altTabCard(ctx, state, card, inner, app, names[index], miniature));
+            const iconKeys = hover ? WINDOW_PREVIEW_ICON_KEYS : ALT_TAB_ICON_KEYS;
+            const close = closeButton(ctx, hover, card, state);
+            if (!hover || ctx.option(ctx.group, 'icons', 'normal', iconKeys.visible)) {
+                elements.push(...windowCard(ctx, state, card, inner, app, names[index], miniature, iconKeys), ...close);
                 return;
             }
             elements.push(element('card', cards, state, card, {inner, app, separateMiniature: hover}));
-            elements.push(element('title', titles, 'normal', box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
+            elements.push(element('title', titles, state, box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
             if (miniature) {
-                const slot = insetRect(cardThumbnailRect(inner), miniature.margin);
+                const slot = cardThumbnailRect(inner);
                 const image = insetRect(slot, miniature.padding);
                 const scale = Math.min(maxWidth ? maxWidth / 260 : 1, maxHeight ? maxHeight / 260 : 1, 1);
                 const thumb = box(slot.x + image.width * (1 - scale) / 2, slot.y,
                     slot.width - image.width * (1 - scale), slot.height - image.height * (1 - scale));
-                elements.push(element('miniature', 'miniatures', 'normal', thumb,
+                elements.push(element('miniature', 'miniatures', state, thumb,
                     {inner: insetRect(thumb, miniature.padding), app}));
             }
+            elements.push(...close);
         });
         return elements;
     },
@@ -407,17 +414,33 @@ const SCENES = {
     },
 };
 
-// An Alt-Tab card in a state: its title in the same state, its icon beside
+// The close button of a window card while shown, in the corner and at the
+// offsets (at half scale, as the cards are) of its options; the hovered card
+// shows the Hover look.
+function closeButton(ctx, hover, card, state) {
+    const keys = hover ? WINDOW_CLOSE_BUTTON_KEYS : ALT_TAB_CLOSE_BUTTON_KEYS;
+    const option = key => ctx.option(ctx.group, 'closeButtons', 'normal', key);
+    if (!option(keys.visible))
+        return [];
+    const size = 12;
+    const position = option(keys.position);
+    const x = position.endsWith('left') ? card.x + 3 : card.x + card.width - 3 - size;
+    const y = position.startsWith('bottom') ? card.y + card.height - 3 - size : card.y + 3;
+    return [element('closeButton', 'closeButtons', state === 'hover' ? 'hover' : 'normal',
+        box(x + option(keys.offsetX) / 2, y + option(keys.offsetY) / 2, size, size))];
+}
+
+// A window card in a state: its title in the same state, its icon beside
 // the title or over the miniature, and the miniature inside its padding.
-function altTabCard(ctx, state, card, inner, app, name, miniature) {
-    const option = key => ctx.option('altTab', 'icons', 'normal', key);
-    const iconPadding = ctx.shape('altTab', 'icons', 'normal').padding;
-    const shown = option(ALT_TAB_ICON_VISIBLE_KEY);
-    const over = option(ALT_TAB_ICON_POSITION_KEY) === 'preview';
-    const size = Math.min(option(ALT_TAB_ICON_SIZE_KEY), 48);
+function windowCard(ctx, state, card, inner, app, name, miniature, iconKeys) {
+    const option = key => ctx.option(ctx.group, 'icons', 'normal', key);
+    const iconPadding = ctx.shape(ctx.group, 'icons', 'normal').padding;
+    const shown = option(iconKeys.visible);
+    const over = option(iconKeys.position) === 'preview';
+    const size = Math.min(option(iconKeys.size), 48);
     const iconBox = size => ({width: size + horizontal(iconPadding), height: size + vertical(iconPadding)});
     const beside = shown && !over ? iconBox(size) : null;
-    const titlePadding = ctx.shape('altTab', 'titles', state).padding;
+    const titlePadding = ctx.shape(ctx.group, 'titles', state).padding;
     const header = Math.max(18 + vertical(titlePadding), beside?.height ?? 0);
     const titleX = inner.x + (beside ? beside.width + 4 : 0);
     const elements = [element('card', 'cards', state, card, {inner, app, separateMiniature: true}),
@@ -425,14 +448,14 @@ function altTabCard(ctx, state, card, inner, app, name, miniature) {
             inner.x + inner.width - titleX, 18 + vertical(titlePadding)), {text: name, padded: true})];
     const thumb = box(inner.x, inner.y + header + 4, inner.width, Math.max(inner.height - header - 4, 10));
     const image = insetRect(thumb, miniature.padding);
-    elements.push(element('miniature', 'miniatures', 'normal', thumb, {inner: image, app: shown && over ? null : app}));
+    elements.push(element('miniature', 'miniatures', state, thumb, {inner: image, app: shown && over ? null : app}));
     if (!shown)
         return elements;
     const place = {start: 0, center: 0.5, end: 1};
     const {width, height} = iconBox(size);
     const area = over ? image : box(inner.x, inner.y, width, header);
-    const x = over ? place[option(ALT_TAB_ICON_X_ALIGN_KEY)] ?? 0.5 : 0;
-    const y = over ? place[option(ALT_TAB_ICON_Y_ALIGN_KEY)] ?? 1 : 0.5;
+    const x = over ? place[option(iconKeys.horizontal)] ?? 0.5 : 0;
+    const y = over ? place[option(iconKeys.vertical)] ?? 1 : 0.5;
     const rect = box(area.x + (area.width - width) * x, area.y + (area.height - height) * y, width, height);
     elements.push(element('icon', 'icons', 'normal', rect, {inner: insetRect(rect, iconPadding), app, size}));
     return elements;
@@ -864,6 +887,19 @@ const PAINTERS = {
             focused: state === 'active',
         });
     },
+    closeButton(cr, {rect}, look) {
+        const border = look.border && {...look.border, width: Math.min(look.border.width, (rect.height - 1) / 2)};
+        paintElement(cr, rect, {...look, border, radius: look.radius ?? rect.height / 2});
+        const arm = rect.width / 5;
+        const [cx, cy] = [rect.x + rect.width / 2, rect.y + rect.height / 2];
+        cr.setSourceRGBA(...look.text);
+        cr.setLineWidth(1.2);
+        cr.moveTo(cx - arm, cy - arm);
+        cr.lineTo(cx + arm, cy + arm);
+        cr.moveTo(cx + arm, cy - arm);
+        cr.lineTo(cx - arm, cy + arm);
+        cr.stroke();
+    },
     badge(cr, {rect}, look) {
         const border = look.border && {...look.border, width: Math.min(look.border.width, (rect.height - 1) / 2)};
         paintElement(cr, rect, {...look, border, radius: look.radius ?? rect.height / 2});
@@ -989,6 +1025,7 @@ const PAINTERS = {
     miniature(cr, {rect, inner, app}, look, ctx) {
         paintElement(cr, rect, {radius: look.radius, shadow: look.shadow});
         paintThumbnail(cr, inner, look.radius, app, look, ctx);
+        paintElement(cr, inner, {radius: look.radius, border: look.border});
     },
     // The Show desktop button: its background, and its border as the line
     // on its inner side.

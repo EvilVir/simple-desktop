@@ -47,6 +47,7 @@ const ICONLESS_PARTS = new Set([
     'taskbar-bar', 'dock-bar', 'otherButtons-showDesktop', 'tooltips-tooltips', 'appPopups-popups',
     'appPopups-titles', 'trayPopups-popups', 'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'startMenu-footer',
     'windowPopups-popups', 'windowPopups-titles', 'altTab-popups', 'altTab-titles',
+    'windowPopups-closeButtons', 'altTab-closeButtons',
 ]);
 
 // The fields of a style the places of a state draw with.
