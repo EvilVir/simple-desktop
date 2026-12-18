@@ -418,6 +418,18 @@ await wait(400);
 const itemStyle = library().builtinSets.midnight?.styles['appPopups-items-normal'];
 if (itemStyle?.iconShadow?.size !== 5 || itemStyle?.textShadow?.size !== 4)
     throw new Error(`Icon and text shadow sizes were not saved: ${JSON.stringify(itemStyle)}`);
+// The folder title is one line as tall as its text: it aligns only
+// horizontally. The item names move both ways (the list layout gives them
+// room up and down).
+const alignRows = () => ['Horizontal alignment', 'Vertical alignment'].filter(title =>
+    find(section('Text'), widget => widget instanceof Adw.ComboRow && widget.title === title));
+if (JSON.stringify(alignRows()) !== JSON.stringify(['Horizontal alignment', 'Vertical alignment']))
+    throw new Error(`Folder popup items show the text alignment rows ${alignRows()}`);
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'items')
+    .active_name = 'titles';
+await wait(100);
+if (JSON.stringify(alignRows()) !== JSON.stringify(['Horizontal alignment']))
+    throw new Error(`Folder popup titles show the text alignment rows ${alignRows()}`);
 navigation.pop();
 await wait(100);
 

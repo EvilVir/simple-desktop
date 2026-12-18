@@ -787,7 +787,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             text.add(font);
         }
         if (draws(fields, 'textAlign'))
-            addTextAlignRows(text, style, queueSave, revert).forEach(row => markInherit(row, 'textAlign'));
+            addTextAlignRows(text, style, fields, queueSave, revert).forEach(row => markInherit(row, 'textAlign'));
         if (draws(fields, 'textShadow')) {
             const row = effectRow(style, 'textShadow', _('Text shadow'), '',
                 {connectSettings, queueSave, revert, offset: true});
@@ -1212,9 +1212,9 @@ const TEXT_ALIGN_CHOICES = {
     textValign: [[null, N_('Default')], ['top', N_('Top')], ['center', N_('Center')], ['bottom', N_('Bottom')]],
 };
 
-function addTextAlignRows(group, style, queueSave, revert) {
+function addTextAlignRows(group, style, fields, queueSave, revert) {
     const titles = {textHalign: _('Horizontal alignment'), textValign: _('Vertical alignment')};
-    return Object.entries(TEXT_ALIGN_CHOICES).map(([field, choices]) => {
+    return Object.entries(TEXT_ALIGN_CHOICES).filter(([field]) => fields.has(field)).map(([field, choices]) => {
         const row = comboRow(titles[field], choices, style[field], value => {
             style[field] = value;
             queueSave();
