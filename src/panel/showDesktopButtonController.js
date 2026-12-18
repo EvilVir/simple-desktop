@@ -3,6 +3,9 @@
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Graphene from 'gi://Graphene';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -37,6 +40,7 @@ function lightThemed(button) {
 
 export function showDesktopPanelCorner({
     settings,
+    padded = false,
     hasGeometry,
     button,
     panel,
@@ -66,6 +70,33 @@ export function showDesktopPanelCorner({
         radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
         border: themeNode.get_border_width(St.Side.TOP),
         thickness,
+        padded: padded ? panel : null,
+    };
+}
+
+// The corner the button rounds on a bar with padding: the curve of the bar
+// shrunk by the room between the button and the edges of the bar, so the
+// button follows it. The button is measured where it is drawn, shifted to
+// the edge of the bar included.
+function paddedCorner(corner, button, vertical) {
+    const panel = corner.padded;
+    const origin = button.apply_relative_transform_to_point(panel, new Graphene.Point3D({x: 0, y: 0}));
+    // The last allocation: after a style change the size reads the
+    // preferred size until the next allocation.
+    const box = button.get_allocation_box();
+    const [width, height] = [box.get_width(), box.get_height()];
+    const start = corner.edge === 'start';
+    const along = vertical
+        ? start ? origin.y : panel.height - origin.y - height
+        : start ? origin.x : panel.width - origin.x - width;
+    const across = vertical
+        ? Math.min(origin.x, panel.width - origin.x - width)
+        : Math.min(origin.y, panel.height - origin.y - height);
+    return {
+        edge: corner.edge,
+        radius: Math.max(0, Math.round(corner.radius - Math.max(along, across, corner.border))),
+        border: 0,
+        thickness: Math.round(vertical ? width : height),
     };
 }
 
@@ -79,6 +110,8 @@ export class ShowDesktopButtonController {
         this._button = null;
         this._visual = null;
         this._panelCorner = null;
+        this._paddedCorner = null;
+        this._cornerLaterId = 0;
         this._lineLight = false;
         this._lineLeft = false;
         this._createButton();
@@ -113,6 +146,10 @@ export class ShowDesktopButtonController {
 
     destroy() {
         this._settings.disconnectObject(this);
+        if (this._cornerLaterId) {
+            global.compositor.get_laters().remove(this._cornerLaterId);
+            this._cornerLaterId = 0;
+        }
         this._destroyButton();
         this._onReplaced = null;
         this._onClicked = null;
@@ -124,6 +161,34 @@ export class ShowDesktopButtonController {
     setPanelCorner(corner) {
         this._panelCorner = corner;
         this._syncStyle();
+    }
+
+    // The corner of the bar the button rounds, measured again on a bar with
+    // padding.
+    _corner() {
+        const corner = this._panelCorner;
+        if (!corner?.padded)
+            return corner;
+
+        this._paddedCorner = paddedCorner(corner, this._button, panelIsVertical(this._settings));
+        return this._paddedCorner;
+    }
+
+    // On a bar with padding the corner depends on where the button is, so a
+    // move of the button measures it again.
+    _queueCornerSync() {
+        if (!this._panelCorner?.padded || this._cornerLaterId)
+            return;
+
+        this._cornerLaterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+            this._cornerLaterId = 0;
+            if (this._button && this._panelCorner?.padded) {
+                const corner = paddedCorner(this._panelCorner, this._button, panelIsVertical(this._settings));
+                if (JSON.stringify(corner) !== JSON.stringify(this._paddedCorner))
+                    this._syncStyle();
+            }
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     replace(button) {
@@ -226,6 +291,9 @@ export class ShowDesktopButtonController {
             () => this._onHoverChanged(this._button.hover),
             'notify::pressed', () => this._syncStyle(),
             'notify::pseudo-class', () => this._syncStyle(),
+            'notify::allocation', () => this._queueCornerSync(),
+            'notify::translation-x', () => this._queueCornerSync(),
+            'notify::translation-y', () => this._queueCornerSync(),
             // A switch of the panel theme switches the custom line color.
             'style-changed',
             () => {
@@ -287,9 +355,10 @@ export class ShowDesktopButtonController {
             ? this._settings.get_int(elementStyleKey('showDesktopRest', 'borderWidth')) : 0;
         this._button.x_expand = vertical;
         this._button.y_expand = !vertical;
-        if (this._panelCorner) {
+        const corner = this._corner();
+        if (corner) {
             this._button.set_style(`${dimension} border-width: 0;${marginStyle}${fill || ' background-color: transparent;'}${fadeStyle}`);
-            this._syncCornerVisual(width, vertical, lineColor, surface, fade, lineWidth, effects);
+            this._syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects);
             return;
         }
 
@@ -353,8 +422,8 @@ export class ShowDesktopButtonController {
         return elementSurface(this._settings, this._elementPlace());
     }
 
-    _syncCornerVisual(width, vertical, lineColor, surface, fade, lineWidth, effects) {
-        const {edge, radius, border, thickness} = this._panelCorner;
+    _syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects) {
+        const {edge, radius, border, thickness} = corner;
         const cornerRadius = Math.max(0, Math.min(radius, thickness / 2) - border);
         const extent = thickness - border * 2;
         const start = edge === 'start';

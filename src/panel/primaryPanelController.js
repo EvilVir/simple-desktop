@@ -610,11 +610,9 @@ export class PrimaryPanelController {
     }
 
     _showDesktopPanelCorner() {
-        if (this._styledBar)
-            return null;
-
         return showDesktopPanelCorner({
             settings: this._settings,
+            padded: Boolean(this._styledBar),
             hasGeometry: Boolean(this._geometryController),
             button: this._showDesktopButton,
             panel: Main.panel,

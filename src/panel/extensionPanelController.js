@@ -962,8 +962,9 @@ export class ExtensionPanelController {
     }
 
     _syncShowDesktopPanelCorner() {
-        this._showDesktopButtonController?.setPanelCorner(this._styledBar ? null : showDesktopPanelCorner({
+        this._showDesktopButtonController?.setPanelCorner(showDesktopPanelCorner({
             settings: this._settings,
+            padded: this._styledBar,
             hasGeometry: Boolean(this._geometryController),
             button: this._showDesktopButton,
             panel: this.actor,
