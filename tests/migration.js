@@ -921,8 +921,8 @@ main.reset('style-assignments');
 if (JSON.stringify(searchLook) !== JSON.stringify([false, true, 6]))
     throw new Error(`The search box and headings gave ${searchLook}`);
 
-// Titles of popups and windows are parts of their own, text only.
-for (const id of ['appPopups-titles-normal', 'windowPopups-titles-normal']) {
+// Titles and Start menu headings are text only and have no icon.
+for (const id of ['appPopups-titles-normal', 'windowPopups-titles-normal', 'startMenu-headings-normal']) {
     const fields = groupStyleFields(id);
     if (!fields.has('text') || !fields.has('radius') || !fields.has('textShadow') || fields.has('iconShadow'))
         throw new Error(`${id} draws ${[...fields]}`);

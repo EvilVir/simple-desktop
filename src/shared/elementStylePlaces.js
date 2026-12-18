@@ -171,6 +171,7 @@ const UNDRAWN_FIELDS = Object.freeze({
     startMenuSearchRest: ['textAlign'],
     startMenuSearchHover: ['textAlign'],
     startMenuSearchFocused: ['textAlign'],
+    startMenuHeading: ['iconShadow'],
     startMenuFooterBar: ['iconShadow'],
     folderPopupTitle: ['iconShadow'],
     // The optional window icons draw only their own icon shadow.
