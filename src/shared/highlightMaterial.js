@@ -7,7 +7,7 @@
 // and shows only while the element is hovered, pressed, focused or open;
 // Classic is a look of buttons, so these elements draw None for it.
 
-import {BAR_HIGHLIGHT_STYLE_KEYS, glassMaterialEnabled} from './classicHighlightSettings.js';
+import {BAR_HIGHLIGHT_STYLE_KEYS, glassMaterialEnabled, glassRefractionWidth} from './classicHighlightSettings.js';
 import {syncGlassMaterial} from './glassMaterialPaint.js';
 
 // The keys whose changes switch the material.
@@ -21,6 +21,7 @@ export function syncHighlightMaterial(actor, settings, active, surface = null, c
         fade: true,
         blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
         content,
+        refractionWidth: glassRefractionWidth(settings),
     });
 }
 

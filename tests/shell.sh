@@ -2398,6 +2398,25 @@ check "$glass_targets
 sleep 0.6
 }
 glass_phases
+# The refraction width caps the band of every material of the bar: 28 by
+# default, which is the band of before (0.4 of the smaller side, 5 to 28).
+check "$glass_targets
+    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+        .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
+    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band,
+        effect._metrics(20).band, effect._metrics(5).band]);
+    ext._settings.set_int(\"taskbar-glass-refraction-width\", 6);
+    return (effects.length === names.length + 1 &&
+        bands.every(band => band.join() === [28, 28, 8, 5].join())) || JSON.stringify(bands);"
+sleep 0.4
+check "$glass_targets
+    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+        .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
+    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
+    ext._settings.reset(\"taskbar-glass-refraction-width\");
+    return (effects.length === names.length + 1 &&
+        bands.every(band => band.join() === [6, 6, 5].join())) || JSON.stringify(bands);"
+sleep 0.4
 # A window preview menu closes the Start menu, so it is checked on its own.
 check 'const state = global.testGlassAll;
     state.menu.close(false);

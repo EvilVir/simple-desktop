@@ -64,7 +64,7 @@ const PART_PAGES = Object.freeze({
 // over the options of a style.
 export const THEME_LOCKED_KEYS = new Set([
     'activities-button-position', 'animate-appicon-hover-animation-type', 'app-alignment',
-    'clock-position', 'combine-app-buttons-mode', 'dock-floating', 'dock-highlight-style', 'dock-panel-mode', 'dock-panel-theme',
+    'clock-position', 'combine-app-buttons-mode', 'dock-floating', 'dock-glass-refraction-width', 'dock-highlight-style', 'dock-panel-mode', 'dock-panel-theme',
     'dock-panel-theme-follow-system', 'dock-position', 'focused-app-visible', 'hide-app-labels',
     'icon-edge-padding', 'icon-size', 'icon-spacing', 'panel-button-padding', 'panel-height',
     'panel-height-follow-icon-size', 'panel-position', 'panel-theme', 'panel-theme-follow-system',

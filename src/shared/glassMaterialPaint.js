@@ -29,6 +29,9 @@ const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, S
 // Chromatic aberration: how much further the red and less far the blue bend.
 const DISPERSION = 0.35;
 const MAX_BLUR = 8;
+// The widest refraction band by default, in framebuffer pixels: the band
+// grows with the shape up to it.
+export const DEFAULT_REFRACTION_WIDTH = 28;
 const DECLARATIONS = `
     uniform vec2 glass_size;
     uniform vec2 glass_texture_size;
@@ -159,6 +162,7 @@ class GlassMaterialEffect extends Clutter.Effect {
     constructor() {
         super();
         this._blurRadius = 0;
+        this._refractionWidth = DEFAULT_REFRACTION_WIDTH;
         // How much of the material shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
@@ -186,6 +190,13 @@ class GlassMaterialEffect extends Clutter.Effect {
         if (radius === this._blurRadius)
             return;
         this._blurRadius = radius;
+        this.queue_repaint();
+    }
+
+    setRefractionWidth(width) {
+        if (width === this._refractionWidth)
+            return;
+        this._refractionWidth = width;
         this.queue_repaint();
     }
 
@@ -233,7 +244,7 @@ class GlassMaterialEffect extends Clutter.Effect {
         const blur = Math.min(this._blurRadius / 4, MAX_BLUR);
         return {
             bend,
-            band: Math.min(Math.max(side * 0.4, 5), 28),
+            band: Math.min(Math.max(side * 0.4, Math.min(5, this._refractionWidth)), this._refractionWidth),
             blur,
             margin: Math.ceil(bend * (1 + DISPERSION) + blur + 2),
         };
@@ -475,8 +486,11 @@ function removeMaterial(layer) {
 // hover, pressed, focused or open state) and fades with fade.
 // blurRadius is the blur of the style the layer draws, 0 for none.
 // content is the actor the rim of a layer with children goes before, when
-// it is not the first shown child.
-export function syncGlassMaterial(layer, enabled, {active = false, fade = false, blurRadius = 0, content = null} = {}) {
+// it is not the first shown child. refractionWidth caps the band at the
+// edge that bends (glassRefractionWidth of classicHighlightSettings.js).
+export function syncGlassMaterial(layer, enabled, {
+    active = false, fade = false, blurRadius = 0, content = null, refractionWidth = DEFAULT_REFRACTION_WIDTH,
+} = {}) {
     if (!enabled) {
         removeMaterial(layer);
         return;
@@ -501,6 +515,7 @@ export function syncGlassMaterial(layer, enabled, {active = false, fade = false,
     }
     syncRims(layer, material);
     material.effect.setBlur(blurRadius);
+    material.effect.setRefractionWidth(refractionWidth);
     material.effect.setActive(active, fade);
     syncHolds(layer, material);
 }
@@ -509,7 +524,11 @@ export function syncGlassMaterial(layer, enabled, {active = false, fade = false,
 // the material of the layer, in the same state.
 export function mirrorGlassMaterial(layer, copy) {
     const effect = materials.get(layer)?.effect;
-    syncGlassMaterial(copy, Boolean(effect), {active: effect?._target === 1, blurRadius: effect?._blurRadius ?? 0});
+    syncGlassMaterial(copy, Boolean(effect), {
+        active: effect?._target === 1,
+        blurRadius: effect?._blurRadius ?? 0,
+        refractionWidth: effect?._refractionWidth ?? DEFAULT_REFRACTION_WIDTH,
+    });
 }
 
 // Takes the material from every layer, when the extension is disabled.

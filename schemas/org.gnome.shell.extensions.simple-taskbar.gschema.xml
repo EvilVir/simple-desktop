@@ -155,6 +155,11 @@
       <default>'none'</default>
       <summary>Application hover and focus effect</summary>
     </key>
+    <key name="taskbar-glass-refraction-width" type="i">
+      <range min="1" max="32"/>
+      <default>28</default>
+      <summary>Widest band at the edge where Glass bends what is behind it, in framebuffer pixels</summary>
+    </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>
       <summary>Keep the hover and focus effect around the icon and running indicator</summary>
