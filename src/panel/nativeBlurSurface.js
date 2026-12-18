@@ -12,6 +12,7 @@ import * as Background from 'resource:///org/gnome/shell/ui/background.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {NativeBlurClipEffect} from './nativeBlurClipEffect.js';
+import {NativeBlurMaskEffect} from './nativeBlurMaskEffect.js';
 import {NativeBlurDamageEffect} from './nativeBlurDamageEffect.js';
 
 const MIRRORED_PROPERTIES = ['visible', 'opacity', 'translation-x', 'translation-y'];
@@ -197,9 +198,9 @@ export class NativeBlurSurface {
         setBlurRadius(this._blurEffect, Math.round(this._radius * scale * fade));
     }
 
-    // The static blur is cached, so its clip is kept out of every repaint by
-    // drawing the clipped wallpaper offscreen. The dynamic blur has to stay on
-    // the stage and its effect also watches for partial redraws.
+    // The static blur is masked offscreen, where the mask is cached with the
+    // blur. The dynamic blur has to stay on the stage, so its corners are cut
+    // with clips and its effect also watches for partial redraws.
     _syncCornerRadius() {
         if (!this._content)
             return;
@@ -211,14 +212,14 @@ export class NativeBlurSurface {
         if (!dynamic && Object.values(this._cornerRadii).every(radius => !radius)) {
             this._removeClipEffect();
         } else if (!this._clipEffect) {
-            this._clipEffect = new NativeBlurClipEffect(dynamic ? () => this._monitor : null);
+            this._clipEffect = dynamic
+                ? new NativeBlurClipEffect(() => this._monitor)
+                : new NativeBlurMaskEffect();
             this.actor.add_effect(this._clipEffect);
             if (dynamic) {
                 this._damageEffect = new NativeBlurDamageEffect(
                     () => this._clipEffect.redrawForSurfaceDamage());
                 this._target.add_effect(this._damageEffect);
-            } else {
-                this.actor.set_offscreen_redirect(Clutter.OffscreenRedirect.ALWAYS);
             }
         }
         this._syncGeometry(true);
@@ -234,7 +235,6 @@ export class NativeBlurSurface {
         }
         this.actor.remove_effect(this._clipEffect);
         this._clipEffect = null;
-        this.actor.set_offscreen_redirect(0);
     }
 
     _createBackdrop() {
