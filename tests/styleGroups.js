@@ -631,6 +631,28 @@ await wait(100);
     await wait(100);
 }
 
+// The spacing of tray icons shows only while they sit in the panel, not
+// behind the tray overflow arrow, and the width of the focused app only
+// while that button shows.
+{
+    const shownRow = title => find(navigation.visible_page, widget => widget instanceof Adw.PreferencesRow &&
+        widget.title === title)?.get_visible() ?? false;
+    const rows = ['Between tray icons', 'Focused app maximum width'];
+    for (const [overflow, focused] of [[true, false], [false, true]]) {
+        settings.set_boolean('tray-overflow-enabled', overflow);
+        settings.set_boolean('focused-app-visible', focused);
+        activate('Taskbar other buttons');
+        await wait(100);
+        const shown = rows.map(shownRow);
+        if (JSON.stringify(shown) !== JSON.stringify([!overflow, focused]))
+            throw new Error(`With tray overflow ${overflow} and the focused app ${focused} the rows ${rows} show ${shown}`);
+        navigation.pop();
+        await wait(100);
+    }
+    settings.reset('tray-overflow-enabled');
+    settings.reset('focused-app-visible');
+}
+
 // The window previews and the Alt-Tab switcher are groups of their own:
 // each preview draws its kind, and an edit reaches only that kind.
 const toggleNames = toggles => Array.from({length: toggles.get_n_toggles()}, (_, index) => toggles.get_toggle(index).name);
