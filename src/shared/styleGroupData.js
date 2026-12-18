@@ -96,7 +96,27 @@ function joinStates(...parts) {
 const startMenuApps = appStates('startMenuPinned', 'startMenuApp', 'spotlightResult');
 const startMenuAppPrefixes = ['startMenuPinned', 'startMenuApp', 'spotlightResult'];
 
-const ALT_TAB_TEXT_FIELDS = Object.freeze(['text', 'hasText', 'themeTextTransparency', 'font', 'textShadow']);
+export function windowPartPlaces(prefix) {
+    return {normal: prefix, hover: `${prefix}Hover`, pressed: `${prefix}Pressed`, attention: `${prefix}Attention`};
+}
+
+// The close button on a window card: its own colour, icon colour and
+// border while at rest and while hovered.
+export function closeButtonPlaces(prefix) {
+    return {normal: `${prefix}CloseButton`, hover: `${prefix}CloseButtonHover`};
+}
+
+function closeButtonPart(prefix) {
+    // The text colour of the style colours the icon, so its rows say so.
+    return {id: 'closeButtons', title: N_('Close buttons'), inheritFromNormal: true,
+        lookTitles: {text: N_('Icon'), textColor: N_('Icon colour'), textTransparency: N_('Icon transparency')},
+        states: Object.fromEntries(Object.entries(closeButtonPlaces(prefix)).map(([state, place]) => [state, [place]]))};
+}
+
+function windowCardPart(id, title, prefix, hiddenFields = []) {
+    return {id, title, hiddenFields, inheritFromNormal: true,
+        states: Object.fromEntries(Object.entries(windowPartPlaces(prefix)).map(([state, place]) => [state, [place]]))};
+}
 
 export const STYLE_GROUPS = Object.freeze([
     {id: 'taskbar', title: N_('Taskbar'), mode: 'taskbar', parts: [
@@ -190,37 +210,31 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'windowPopups', title: N_('Window previews'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {normal: ['previewTitle']}},
-        {id: 'miniatures', title: N_('Window miniature'),
-            hiddenFields: ['themeTextTransparency'], states: {normal: ['previewMiniature']}},
+        windowCardPart('titles', N_('Titles'), 'previewTitle'),
+        {id: 'icons', title: N_('Icons'), hiddenFields: ['themeTextTransparency'],
+            states: {normal: ['previewIcon']}},
+        windowCardPart('miniatures', N_('Window miniature'), 'previewMiniature', ['themeTextTransparency']),
         {id: 'cards', title: N_('Window cards'), states: {
             normal: ['previewItemRest'],
             hover: ['previewHighlight'],
             pressed: ['previewItemPressed'],
             attention: ['previewItemAttention'],
         }},
+        closeButtonPart('preview'),
     ]},
     {id: 'altTab', title: N_('Alt-Tab'), parts: [
-        // The switcher and its cards show no text of their own: the titles
-        // have it, in the state of their card (styles.js:moveAltTabText).
-        {id: 'popups', title: N_('Popups'), hiddenFields: ALT_TAB_TEXT_FIELDS,
-            states: {normal: ['gridAltTabPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {
-            normal: ['altTabTitle'],
-            hover: ['altTabTitleHover'],
-            pressed: ['altTabTitlePressed'],
-            attention: ['altTabTitleAttention'],
-        }},
+        {id: 'popups', title: N_('Popups'), states: {normal: ['gridAltTabPopup']}},
+        windowCardPart('titles', N_('Titles'), 'altTabTitle'),
         {id: 'icons', title: N_('Icons'), hiddenFields: ['themeTextTransparency'],
             states: {normal: ['altTabIcon']}},
-        {id: 'miniatures', title: N_('Window miniature'), hiddenFields: ['themeTextTransparency'],
-            states: {normal: ['altTabMiniature']}},
-        {id: 'cards', title: N_('Window cards'), hiddenFields: ALT_TAB_TEXT_FIELDS, states: {
+        windowCardPart('miniatures', N_('Window miniature'), 'altTabMiniature', ['themeTextTransparency']),
+        {id: 'cards', title: N_('Window cards'), states: {
             normal: ['altTabItemRest'],
             hover: ['gridAltTabHighlight'],
             pressed: ['altTabItemPressed'],
             attention: ['altTabItemAttention'],
         }},
+        closeButtonPart('altTab'),
     ]},
     {id: 'volume', title: N_('Volume popover'), parts: []},
     {id: 'tooltips', title: N_('Tooltips'), parts: [

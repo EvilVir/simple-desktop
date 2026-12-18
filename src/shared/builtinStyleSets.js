@@ -13,7 +13,7 @@
 const N_ = text => text;
 
 // The parts revision the styles below are written in (styles.js).
-const PARTS_REVISION = 5;
+const PARTS_REVISION = 7;
 
 // The settings the sets carry besides their styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.

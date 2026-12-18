@@ -551,7 +551,7 @@ export function placeHasDirection(place) {
 // Places whose Background off keeps the theme surface: bars, popups and
 // their containers, titles, and content whose background is the element
 // itself (indicators, badges, progress bars, folder tiles, the search box).
-const THEME_SURFACE_PLACES = /Popup$|^popups$|^(taskbar|dock)(Touched)?$|Title$|^previewMiniature$|^indicator|^notificationBadges$|^progressBars$|^startMenu(FooterBar|Heading|Search)|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
+const THEME_SURFACE_PLACES = /Popup$|^popups$|^(taskbar|dock)(Touched)?$|Title(?:Hover|Pressed|Attention)?$|^(preview|altTab)Miniature|^indicator|^notificationBadges$|^progressBars$|^startMenu(FooterBar|Heading|Search)|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
 
 // The style a place draws. In a state the user styled, Background off draws
 // no background rather than the theme's, so the theme look shows only in a

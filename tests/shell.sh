@@ -1778,17 +1778,28 @@ result=$(shell_eval '(async () => {
     const assignments = settings.get_value("style-assignments");
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {mini: {name: "Mini", styles: {
         "windowPopups-miniatures-normal": {
-            margin: {top: 9, right: 7, bottom: 5, left: 3},
             padding: {top: 8, right: 6, bottom: 4, left: 2},
+            border: {source: "custom", color: "rgb(16, 200, 80)", transparency: 40, width: 3},
             shadow: {size: 3, spread: 5}, options: {"window-preview-miniature-max-size": 100},
         },
+        "windowPopups-miniatures-hover": {inherit: ["shadow", "padding"],
+            border: {source: "custom", color: "rgb(240, 32, 96)", width: 4}},
+        "windowPopups-titles-hover": {text: {source: "custom", color: "rgb(240, 32, 96)"}},
         "windowPopups-cards-normal": {margin: {top: 5, right: 8, bottom: 6, left: 3},
             padding: {top: 2, right: 3, bottom: 4, left: 5}},
         "windowPopups-popups-normal": {margin: {top: 4, right: 7, bottom: 10, left: 2},
             padding: {top: 7, right: 9, bottom: 5, left: 3}},
+        "windowPopups-closeButtons-normal": {background: {source: "custom", color: "rgb(200,10,20)"},
+            text: {source: "custom", color: "rgb(10,220,30)"},
+            options: {"window-preview-close-button-position": "bottom-left",
+                "window-preview-close-button-offset-x": 4, "window-preview-close-button-offset-y": -3}},
     }}}}));
     settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        previewCloseButton: "user:mini/windowPopups-closeButtons-normal",
+        previewCloseButtonHover: "user:mini/windowPopups-closeButtons-normal",
         previewMiniature: "user:mini/windowPopups-miniatures-normal",
+        previewMiniatureHover: "user:mini/windowPopups-miniatures-hover",
+        previewTitleHover: "user:mini/windowPopups-titles-hover",
         previewItemRest: "user:mini/windowPopups-cards-normal",
         previewPopup: "user:mini/windowPopups-popups-normal",
     }));
@@ -1825,7 +1836,41 @@ result=$(shell_eval '(async () => {
             Boolean(host.get_effect("simple-taskbar-style-effects")) && !host.clip_to_allocation,
             card.margin_right, card.get_theme_node().get_vertical_padding(),
             menu.box.margin_bottom, menu.box.get_theme_node().get_vertical_padding()];
-        return JSON.stringify(result) === "[100,9,12,true,8,6,10,12]" || result;
+        // The miniature has no margins: only its padding surrounds the clone.
+        if (JSON.stringify(result) !== "[100,0,12,true,8,6,10,12]")
+            return result;
+        const border = thumbnail.get_last_child();
+        const node = border.get_theme_node();
+        const side = imports.gi.St.Side.TOP;
+        if (node.get_border_width(side) !== 3 || node.get_border_color(side).to_string() !== "#10c85099" ||
+            border.width !== thumbnail.width || border.height !== thumbnail.height)
+            return "Miniature border does not cover the thumbnail at the configured width and transparency";
+        // The padding surrounds the clone inside the surface that paints the shadow.
+        if (host.width - thumbnail.width !== 8)
+            return `Miniature padding: ${host.width - thumbnail.width}`;
+        const [cardX, cardY] = card.get_transformed_position();
+        const [cardWidth, cardHeight] = card.get_transformed_size();
+        move(cardX + cardWidth / 2, cardY + cardHeight / 2);
+        await wait(250);
+        const label = find(menu.box, "simple-taskbar-preview-title");
+        const hovered = thumbnail.get_last_child().get_theme_node();
+        // The close button takes the colours, corner and offsets of its style.
+        const close = find(menu.box, "simple-taskbar-preview-close");
+        const closeBin = close?.get_parent();
+        const [closeX, closeY] = close?.get_transformed_position() ?? [];
+        const preview = closeBin?.get_parent();
+        const [previewX, previewY] = preview?.get_transformed_position() ?? [];
+        const [previewWidth, previewHeight] = preview?.get_transformed_size() ?? [];
+        const closeLook = close && [close.get_theme_node().get_background_color().to_string(),
+            close.child.get_theme_node().get_foreground_color().to_string(),
+            closeBin.translation_x, closeBin.translation_y,
+            closeX < previewX + previewWidth / 2, closeY > previewY + previewHeight / 2];
+        if (JSON.stringify(closeLook) !== JSON.stringify(["#c80a14ff", "#0adc1eff", 4, -3, true, true]))
+            return `Close button: ${JSON.stringify(closeLook)}`;
+        return (card.hover && label.get_theme_node().get_foreground_color().to_string() === "#f02060ff" &&
+            hovered.get_border_width(side) === 4 && hovered.get_border_color(side).to_string() === "#f02060ff" &&
+            host.get_theme_node().get_vertical_padding() === 12 &&
+            Boolean(host.get_effect("simple-taskbar-style-effects"))) || "Miniature or title did not use Hover";
     } finally {
         move(oldX, oldY);
         previews.hide();
@@ -1876,14 +1921,14 @@ check 'const corners = globalThis.altTabCorners;
     return JSON.stringify(corners) === "[22,7,4,3]" || corners;'
 
 # Alt-Tab previews take a height below the old 120 px floor and a width
-# limit from the popup style.
+# limit from the miniature style.
 echo "Check the Alt-Tab preview height and width limits"
 check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {s: {name: "S", partsRevision: 2, styles: {
-        "altTab-popups-normal": {options: {"grid-alt-tab-max-card-width": 80}},
+        "altTab-miniatures-normal": {options: {"grid-alt-tab-max-card-width": 80}},
     }}}}));
     settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
-        gridAltTabPopup: "user:s/altTab-popups-normal",
+        altTabMiniature: "user:s/altTab-miniatures-normal",
     }));
     globalThis.altTabSizes = null;
     const grid = ext._gridAltTabController;
@@ -2058,6 +2103,57 @@ check 'const {Clutter, Pango} = imports.gi;
     ];
     return checks.every(Boolean) || JSON.stringify({checks, before, after, restored});'
 
+echo "Check all Alt-Tab title alignments against the title box"
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const ext = extension.stateObj;
+    const {GridAltTabPopup} = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+    const grid = ext._gridAltTabController;
+    const monitor = Main.layoutManager.primaryMonitor;
+    const settings = ext._settings;
+    const library = settings.get_string("style-library");
+    const assignments = settings.get_value("style-assignments");
+    const popup = new GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+        {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+    Main.uiGroup.add_child(popup);
+    popup.add_child(popup._switcherList);
+    popup.visible = true;
+    try {
+        const card = popup._switcherList.cards[0];
+        card._title.text = "Hi";
+        const results = [];
+        for (const [textHalign, textValign, fraction] of [
+            ["left", "top", 0], ["center", "center", 0.5], ["right", "bottom", 1],
+        ]) {
+            settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles: {
+                "altTab-titles-normal": {textHalign, textValign},
+            }}}}));
+            settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+                altTabTitle: "user:a/altTab-titles-normal",
+            }));
+            await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            }));
+            const label = card._title.get_allocation_box();
+            const box = card._title.get_parent();
+            const free = [box.width - label.get_width(), box.height - label.get_height()];
+            results.push([label.x1, label.y1, ...free]);
+            if (free.some(size => size <= 1) || [label.x1, label.y1].some((offset, axis) =>
+                Math.abs(offset - free[axis] * fraction) > 1))
+                return JSON.stringify(results);
+        }
+        return true;
+    } finally {
+        popup.destroy();
+        settings.set_string("style-library", library);
+        settings.set_value("style-assignments", assignments);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
 # Alt-Tab parts: the icon over the bottom centre of the miniature, the
 # padding of every part in the allocations (the grid sizes the card with
 # its largest state), and the title of each card state.
@@ -2068,7 +2164,9 @@ check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 4, styles: {
         "altTab-popups-normal": {padding: pad(30)},
         "altTab-cards-normal": {padding: {top: 20, right: 30, bottom: 20, left: 30}},
-        "altTab-cards-hover": {padding: pad(24)},
+        "altTab-cards-hover": {padding: pad(24), background: {source: "custom", color: "rgb(16, 24, 48)", transparency: 40},
+            blur: {enabled: true, radius: 12},
+            shadow: {spread: 5}, glow: {spread: 4}, iconShadow: {spread: 3}, textShadow: {spread: 2}},
         "altTab-titles-normal": {text: text("rgb(255,0,0)"), padding: pad(4)},
         "altTab-titles-hover": {text: text("rgb(0,255,0)")},
         "altTab-titles-pressed": {text: text("rgb(0,0,255)")},
@@ -2077,13 +2175,15 @@ check 'const settings = ext._settings;
             "grid-alt-tab-icon-position": "preview", "grid-alt-tab-icon-x-align": "center",
             "grid-alt-tab-icon-y-align": "end"}},
         "altTab-miniatures-normal": {padding: pad(6), radius: 16},
+        "altTab-miniatures-hover": {inherit: ["padding", "radius"],
+            border: {source: "custom", color: "rgb(240, 32, 96)", width: 4}},
     }}}}));
     settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", Object.fromEntries([
         ["gridAltTabPopup", "popups-normal"], ["altTabItemRest", "cards-normal"],
         ["gridAltTabHighlight", "cards-hover"], ["altTabTitle", "titles-normal"],
         ["altTabTitleHover", "titles-hover"], ["altTabTitlePressed", "titles-pressed"],
         ["altTabTitleAttention", "titles-attention"], ["altTabIcon", "icons-normal"],
-        ["altTabMiniature", "miniatures-normal"],
+        ["altTabMiniature", "miniatures-normal"], ["altTabMiniatureHover", "miniatures-hover"],
     ].map(([placeId, id]) => [placeId, `user:a/altTab-${id}`]))));
     globalThis.altTabParts = null;
     const grid = ext._gridAltTabController;
@@ -2101,7 +2201,17 @@ check 'const settings = ext._settings;
     });
     return true;'
 sleep 1
-check 'const {popup} = globalThis.altTabParts;
+check 'globalThis.altTabParts.popup._switcherList.highlight(0);
+    return true;'
+sleep 0.3
+check 'const list = globalThis.altTabParts.popup._switcherList;
+    const card = list.cards[0];
+    const surface = card._blur._surfaces.get(card);
+    list.highlight(-1);
+    return surface?.actor.get_parent() === card.get_parent();'
+sleep 0.3
+check 'return (async () => {
+    const {popup} = globalThis.altTabParts;
     const list = popup._switcherList;
     const card = list.cards[0];
     const box = actor => {
@@ -2133,10 +2243,22 @@ check 'const {popup} = globalThis.altTabParts;
     result.push(Math.abs(card._window.height - frame.height * scale) <= 1,
         Math.abs(clone.x + (frame.x - buffer.x) * scale) <= 1 && Math.abs(clone.y + (frame.y - buffer.y) * scale) <= 1);
     list.highlight(0);
-    result.push(padding(card), card.height === cardBox.height, color());
+    // Adding the Hover miniature border queues an allocation. Compare the
+    // card after that allocation, when the border is actually visible.
+    await new Promise(resolve => imports.gi.GLib.timeout_add(imports.gi.GLib.PRIORITY_DEFAULT, 150, () => {
+        resolve();
+        return imports.gi.GLib.SOURCE_REMOVE;
+    }));
+    result.push(padding(card), card.height === cardBox.height || [cardBox.height, card.height], color());
+    const hoverEffect = card.get_effect("simple-taskbar-style-effects");
+    const [iconShadow] = card._icon.get_theme_node().lookup_shadow("icon-shadow", false);
+    result.push(Boolean(hoverEffect?._shadow && hoverEffect?._glow), iconShadow,
+        card._title.get_style().includes("text-shadow:"));
+    result.push(card._window.get_last_child().get_theme_node().get_border_width(imports.gi.St.Side.TOP) === 4,
+        padding(card._miniature) === 6);
     card.pointerPressed = true;
     sync();
-    result.push(color());
+    result.push(color(), card._window._miniatureBorder === null);
     card.pointerPressed = false;
     list.highlight(-1);
     card.remove_style_pseudo_class("selected");
@@ -2149,8 +2271,9 @@ check 'const {popup} = globalThis.altTabParts;
     popup.destroy();
     delete globalThis.altTabParts;
     const expected = [30, 20, 30, 4, 6, 16, true, 32, 8, true, true, true, true, true, "#ff0000ff",
-        true, true, 24, true, "#00ff00ff", "#0000ffff", "#ffff00ff"];
-    return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);'
+        true, true, 24, true, "#00ff00ff", true, true, true, true, true, "#0000ffff", true, "#ffff00ff"];
+    return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);
+})()'
 # Hidden, the icon is not made at all.
 check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 4, styles: {
@@ -2177,6 +2300,112 @@ check 'const icon = globalThis.altTabIcon;
     ext._settings.reset("style-library");
     ext._settings.reset("style-assignments");
     return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
+
+echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
+gnome-text-editor --new-window >/dev/null 2>&1 &
+for ((attempt=0; attempt<100; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '2')" ]] && break
+    sleep 0.1
+done
+result=$(shell_eval '(async () => {
+    const {Clutter, GLib} = imports.gi;
+    const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const ext = extension.stateObj;
+    const {GridAltTabPopup} = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+    const monitor = Main.layoutManager.primaryMonitor;
+    const grid = ext._gridAltTabController;
+    const settings = ext._settings;
+    const library = settings.get_string("style-library");
+    const assignments = settings.get_value("style-assignments");
+    const popup = new GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+        {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+    Main.uiGroup.add_child(popup);
+    popup.add_child(popup._switcherList);
+    popup.visible = true;
+    const list = popup._switcherList;
+    const [target, remaining] = list.cards;
+    const targetWindow = target.window;
+    try {
+        if (list.cards.length !== 2 || target._closeButton || remaining._closeButton)
+            return "The switcher did not start with two windows and the close button off";
+        const options = {"grid-alt-tab-close-button-visible": true};
+        const useStyle = async style => {
+            settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles: {
+                "altTab-closeButtons-normal": style,
+            }}}}));
+            settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+                altTabCloseButton: "user:a/altTab-closeButtons-normal",
+                altTabCloseButtonHover: "user:a/altTab-closeButtons-normal",
+            }));
+            await wait(150);
+        };
+        await useStyle({options});
+        // The miniature border covers the whole window of the card.
+        settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles: {
+            "altTab-closeButtons-normal": {options},
+            "altTab-miniatures-normal": {border: {source: "custom", color: "rgb(16,200,80)", width: 3}},
+        }}}}));
+        settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+            altTabCloseButton: "user:a/altTab-closeButtons-normal",
+            altTabMiniature: "user:a/altTab-miniatures-normal",
+        }));
+        await wait(150);
+        const shape = target._window ?? target._preview;
+        const border = shape._miniatureBorder;
+        if (!border || border.width !== shape.width || border.height !== shape.height || shape.width < 20)
+            return `The Alt-Tab miniature border does not cover the window: ${border?.width}x${border?.height} of ${shape.width}x${shape.height}`;
+        await useStyle({options});
+        const close = target._closeButton;
+        if (!close?.mapped || !remaining._closeButton?.mapped)
+            return "The style did not add close buttons to both cards";
+        // Only the switch: the theme look in the top right corner.
+        const slotOf = button => {
+            const [x, y] = button.get_parent().get_transformed_position();
+            const [w, h] = button.get_parent().get_transformed_size();
+            const [bx, by] = button.get_transformed_position();
+            return {left: bx < x + w / 2, top: by < y + h / 2};
+        };
+        if (close.get_style() || close.translation_x || close.translation_y ||
+            JSON.stringify(slotOf(close)) !== JSON.stringify({left: false, top: true}))
+            return `The unstyled close button moved or changed: ${close.get_style()}`;
+        await useStyle({options: {...options, "grid-alt-tab-close-button-position": "bottom-left",
+            "grid-alt-tab-close-button-offset-x": 5, "grid-alt-tab-close-button-offset-y": -7},
+        background: {source: "custom", color: "rgb(200,10,20)"},
+        text: {source: "custom", color: "rgb(10,220,30)"},
+        border: {source: "custom", color: "rgb(0,0,255)", width: 2}});
+        const look = [close.get_theme_node().get_background_color().to_string(),
+            close.child.get_theme_node().get_foreground_color().to_string(),
+            close.get_style().includes("inset 0 0 0 2px"), close.translation_x, close.translation_y,
+            JSON.stringify(slotOf(close))];
+        if (JSON.stringify(look) !== JSON.stringify(["#c80a14ff", "#0adc1eff", true, 5, -7,
+            JSON.stringify({left: true, top: false})]))
+            return `The styled close button: ${JSON.stringify(look)}`;
+        const pointer = global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const [x, y] = close.get_transformed_position();
+        const [w, h] = close.get_transformed_size();
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w / 2, y + h / 2);
+        await wait(100);
+        pointer.notify_button(GLib.get_monotonic_time(), 1, Clutter.ButtonState.PRESSED);
+        pointer.notify_button(GLib.get_monotonic_time(), 1, Clutter.ButtonState.RELEASED);
+        for (let attempt = 0; list.cards.length > 1 && attempt < 15; attempt++)
+            await wait(75);
+        const windows = global.display.get_tab_list(0, null);
+        return (popup.mapped && list.cards.length === 1 && list.cards[0] === remaining &&
+            !windows.includes(targetWindow) && windows.includes(remaining.window)) ||
+            "The close button did not update the open switcher";
+    } finally {
+        popup.destroy();
+        settings.set_string("style-library", library);
+        settings.set_value("style-assignments", assignments);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
 kill "$editor"
 wait "$editor" || true
 toggle DisableExtension 2

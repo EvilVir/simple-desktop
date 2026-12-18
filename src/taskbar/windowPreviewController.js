@@ -23,12 +23,13 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {placeRadius, placeRadiusCss, WINDOW_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
+import {placeRadius, placeRadiusCss} from '../shared/cornerRadius.js';
 import {
-    readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_MINIATURE_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
+    readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
 } from '../shared/styleMargin.js';
 import {
-    placePaddingCss, readPadding, WINDOW_CARD_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY, WINDOW_TITLE_PADDING_KEY,
+    paddingKeysOf, placePaddingCss, readPadding, WINDOW_CARD_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY,
+    WINDOW_TITLE_PADDING_KEY,
 } from '../shared/stylePadding.js';
 import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {
@@ -37,11 +38,11 @@ import {
     openPopupMenu,
 } from '../popupMenuUtils.js';
 import {
-    HIGHLIGHT_BLUR_SETTINGS,
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightLook,
 } from '../shared/classicHighlightSettings.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
+import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
@@ -51,7 +52,9 @@ import {
     popupStyleOverrideKeys,
 } from '../shared/popupStyleSettings.js';
 import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
-import {WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY} from '../shared/styleOptionPages/windowPopups.js';
+import {
+    WINDOW_CLOSE_BUTTON_KEYS, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, WINDOW_PREVIEW_ICON_KEYS,
+} from '../shared/styleOptionPages/windowPopups.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -77,20 +80,32 @@ import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
+    alignCloseButton,
+    closeButtonCorner,
     stateFadeCss,
+    syncMiniatureBorder,
     syncTitleStyle,
     thumbnailEffects,
+    thumbnailIcon,
     thumbnailPlace,
     thumbnailShapePlace,
+    thumbnailState,
     thumbnailSurface,
     thumbnailSurfaceCss,
+    watchCloseButtonStyle,
     watchThumbnailPress,
 } from '../windowSwitching/windowThumbnailStyle.js';
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {AttentionActorAnimation} from './attentionAnimation.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {readStyleEffects, STYLE_EFFECT_KEYS} from '../shared/styleEffects.js';
 
-const MINIATURE_PLACE = 'previewMiniature';
+const PREVIEW_TITLE_PLACES = windowPartPlaces('previewTitle');
+const PREVIEW_ICON_PLACE = 'previewIcon';
+const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.previewHighlight;
+const PREVIEW_MINIATURE_PLACES = windowPartPlaces('previewMiniature');
+const PREVIEW_CLOSE_BUTTON_PLACES = closeButtonPlaces('preview');
+const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
 const ENHANCED_THUMBNAIL_RADIUS = 12;
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
@@ -155,8 +170,9 @@ function keepScrollBarRoomWhileScrolling(scrollView) {
 }
 
 // The close button of the enhanced style is in the close layer of the box, at
-// its origin. It sits inside the top right corner of the highlight of its
-// preview, CLOSE_BUTTON_INSET pixels from its top and right edges.
+// its origin. It sits inside the chosen corner of the highlight of its
+// preview (top right unless a style moves it), CLOSE_BUTTON_INSET pixels
+// from both edges, then moved by the offsets of the style.
 const CLOSE_BUTTON_INSET = 6;
 
 // The rectangle of an actor in the coordinates of one of its ancestors. The
@@ -169,31 +185,15 @@ function rectIn(actor, ancestor) {
     return {x1: start.x, y1: start.y, x2: end.x, y2: end.y};
 }
 
-function placeCloseButtonInHighlight(bin, preview) {
+function placeCloseButtonInHighlight(bin, preview, corner) {
     const layer = bin.get_parent();
     const body = layer.get_parent();
     const previewRect = rectIn(preview, body);
     const layerRect = rectIn(layer, body);
-    bin.translation_x = previewRect.x2 - CLOSE_BUTTON_INSET - bin.width - layerRect.x1;
-    bin.translation_y = previewRect.y1 + CLOSE_BUTTON_INSET - layerRect.y1;
-}
-
-class PreviewItemBlurSettings extends PreviewHighlightBlurSettings {
-    blur = null;
-
-    get_boolean(key) {
-        if (key === HIGHLIGHT_BLUR_SETTINGS.enabled && this.blur)
-            return this.blur.enabled;
-
-        return super.get_boolean(key);
-    }
-
-    get_int(key) {
-        if (key === HIGHLIGHT_BLUR_SETTINGS.radius && this.blur)
-            return this.blur.radius;
-
-        return super.get_int(key);
-    }
+    const x = corner.left ? previewRect.x1 + CLOSE_BUTTON_INSET : previewRect.x2 - CLOSE_BUTTON_INSET - bin.width;
+    const y = corner.bottom ? previewRect.y2 - CLOSE_BUTTON_INSET - bin.height : previewRect.y1 + CLOSE_BUTTON_INSET;
+    bin.translation_x = x - layerRect.x1 + corner.offsetX;
+    bin.translation_y = y - layerRect.y1 + corner.offsetY;
 }
 
 export class WindowPreviewController {
@@ -290,10 +290,9 @@ export class WindowPreviewController {
             if (this._previewItem)
                 this._queueRefresh(this._previewItem._taskbarApp);
         };
-        for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, WINDOW_MINIATURE_MARGIN_KEY,
-            WINDOW_CARD_MARGIN_KEY])
+        for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY,
+            WINDOW_CARD_MARGIN_KEY, ...Object.values(WINDOW_CLOSE_BUTTON_KEYS), ...Object.values(WINDOW_PREVIEW_ICON_KEYS)])
             settings.connectObject(`changed::${key}`, refreshPreviews, this);
-        connectElementStyles(settings, [MINIATURE_PLACE], refreshPreviews, this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_ENABLED_KEY}`, () => this.hide(), this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_KEY}`, () => {
             const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
@@ -310,10 +309,14 @@ export class WindowPreviewController {
         const syncHighlights = () => {
             for (const syncHighlight of this._previewHighlights)
                 syncHighlight();
+            const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+            if (menu)
+                this._syncScrollHeight(menu.actor);
         };
-        for (const key of PREVIEW_HIGHLIGHT_STYLE_KEYS)
+        for (const key of [...PREVIEW_HIGHLIGHT_STYLE_KEYS, ...Object.values(HOVER_EFFECT_KEYS)])
             settings.connectObject(`changed::${key}`, syncHighlights, this);
-        connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), 'previewTitle'], syncHighlights, this);
+        connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), ...Object.values(PREVIEW_TITLE_PLACES),
+            ...Object.values(PREVIEW_MINIATURE_PLACES), PREVIEW_ICON_PLACE], syncHighlights, this);
         this._syncMediaWatcher();
     }
 
@@ -1506,9 +1509,9 @@ export class WindowPreviewController {
             return;
         const extraHeight = sides => sides ? sides.top + sides.bottom : 0;
         const padding = [WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY]
-            .reduce((sum, key) => sum + extraHeight(readPadding(this._settings, key)), 0);
-        const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY)) +
-            extraHeight(readMargin(this._settings, WINDOW_MINIATURE_MARGIN_KEY));
+            .reduce((sum, key) => sum + Math.max(...paddingKeysOf(key)
+                .map(stateKey => extraHeight(readPadding(this._settings, stateKey)))), 0);
+        const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY));
         const size = this._settings.get_int(WINDOW_MINIATURE_HEIGHT_KEY);
         const room = padding + margins + Math.max(0, size - PREVIEW_HEIGHT);
         const base = menuActor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
@@ -1592,22 +1595,19 @@ export class WindowPreviewController {
         this._mediaStrips = [];
     }
 
-    _miniatureSurface(thumbnail, radius, enhanced) {
-        const padding = placePaddingCss(this._settings, MINIATURE_PLACE);
-        const margin = styleMarginCss(this._settings, WINDOW_MINIATURE_MARGIN_KEY);
-        const effects = elementEffects(this._settings, MINIATURE_PLACE);
-        if (!padding && !margin && !effects.shadow)
-            return thumbnail;
+    _syncMiniatureStyle(miniature, thumbnail, place, enhanced, dominant) {
+        const padding = placePaddingCss(this._settings, place);
+        const radius = placeRadius(this._settings, place, enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0);
+        miniature.set_style(`border-radius: ${radius}px; ${padding}`);
+        syncStyleEffects(miniature, elementEffects(this._settings, place));
+        syncMiniatureBorder(this._settings, thumbnail, place, radius, dominant);
+        if (thumbnail._miniatureRadius === radius)
+            return;
 
-        // The clipped child draws the window. Its containing box draws the
-        // rounded shadow, which extends beyond the child's allocation.
-        const surface = new St.Bin({
-            child: thumbnail,
-            style: `border-radius: ${radius}px; ${padding}${margin}`,
-            x_align: enhanced ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL,
-        });
-        syncStyleEffects(surface, effects);
-        return surface;
+        thumbnail._miniatureRadius = radius;
+        thumbnail.remove_effect_by_name(MINIATURE_CLIP_EFFECT);
+        if (radius)
+            clipPreviewThumbnail(thumbnail, thumbnail.width, thumbnail.height, radius);
     }
 
     _createWindowPreview(window, app, enhanced, menuActor) {
@@ -1641,12 +1641,13 @@ export class WindowPreviewController {
             clip_to_allocation: true,
         });
         thumbnail.add_child(clone);
-        const radius = placeRadius(this._settings, MINIATURE_PLACE, enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0);
         if (enhanced)
             thumbnail.x_align = Clutter.ActorAlign.CENTER;
-        if (radius)
-            clipPreviewThumbnail(thumbnail, previewWidth, previewHeight, radius);
-        const miniature = this._miniatureSurface(thumbnail, radius, enhanced);
+        // Keep the shadow outside the clip and keep the same actors across states.
+        const miniature = new St.Bin({
+            child: thumbnail,
+            x_align: enhanced ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.FILL,
+        });
 
         const title = window.get_title() || _('Untitled Window');
         const label = new St.Label({
@@ -1666,7 +1667,18 @@ export class WindowPreviewController {
             label.x_align = Clutter.ActorAlign.FILL;
             label.y_align = Clutter.ActorAlign.CENTER;
         }
-        content.add_child(label);
+        const icon = thumbnailIcon(this._settings, WINDOW_PREVIEW_ICON_KEYS, app);
+        if (icon?.overPreview) {
+            thumbnail.add_child(icon.actor);
+            content.add_child(label);
+        } else if (icon) {
+            const header = new St.BoxLayout();
+            header.add_child(icon.actor);
+            header.add_child(label);
+            content.add_child(header);
+        } else {
+            content.add_child(label);
+        }
         content.add_child(miniature);
 
         const previewButton = new St.Button({
@@ -1704,11 +1716,11 @@ export class WindowPreviewController {
         preview._taskbarPreviewWidth = previewWidth;
         preview.add_child(previewButton);
         const getLight = () => menuActor.has_style_class_name('simple-taskbar-preview-light');
-        const itemBlurSettings = new PreviewItemBlurSettings(this._settings, getLight);
-        const itemBlur = new HighlightBlur({settings: itemBlurSettings, targets: [preview]});
+        const blurSettings = new PreviewHighlightBlurSettings(this._settings, getLight);
+        const itemBlur = new HighlightBlur({settings: blurSettings, targets: [preview]});
         itemBlur.enable();
         new HighlightBlur({
-            settings: new PreviewHighlightBlurSettings(this._settings, getLight),
+            settings: blurSettings,
             targets: [previewButton],
         }).enable();
 
@@ -1721,6 +1733,8 @@ export class WindowPreviewController {
         const attentionAnimation = new AttentionActorAnimation(this._settings, preview,
             ATTENTION_PLACE_KEYS.previewItemAttention.animation);
         const syncHighlight = () => {
+            const state = {pressed, highlighted: preview.hover || focused};
+            const stateName = thumbnailState(window, state);
             attentionAnimation.sync(thumbnailPlace(PREVIEW_ITEM_PLACES, window,
                 {pressed, highlighted: preview.hover || focused}) === PREVIEW_ITEM_PLACES.attention);
             const light = getLight();
@@ -1735,13 +1749,7 @@ export class WindowPreviewController {
             const clear = {style: 'background-color: transparent;'};
             const itemStyle = thumbnailSurfaceCss(preview, surface, focusLook && preview.hover ? clear : hoverLook);
             const focusStyle = highlightCss(previewButton, surface?.custom && focused ? clear : focusLook) || null;
-            const blur = surface?.custom ? surface.blur : null;
-            if (blur?.enabled !== itemBlurSettings.blur?.enabled ||
-                blur?.radius !== itemBlurSettings.blur?.radius) {
-                itemBlurSettings.blur = blur;
-                // A blur-only edit does not emit a style change on the item.
-                itemBlur._queueSync();
-            }
+            itemBlur.setTargetOverride(preview, surface?.custom ? surface.blur : null);
             const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
             const shapePlace = thumbnailShapePlace(PREVIEW_ITEM_PLACES, window,
                 {pressed, highlighted: preview.hover || focused}, 'previewHighlight');
@@ -1749,17 +1757,21 @@ export class WindowPreviewController {
             preview.set_style(fade + (itemStyle ?? '') + radius +
                 placePaddingCss(this._settings, shapePlace) + margin || null);
             previewButton.set_style((focusStyle ?? '') + radius || null);
-            const effects = thumbnailEffects(this._settings, PREVIEW_ITEM_PLACES, window, {
-                pressed, highlighted: preview.hover || focused,
-            });
+            const effects = stateName === 'hover' ? readStyleEffects(this._settings, HOVER_EFFECT_KEYS)
+                : thumbnailEffects(this._settings, PREVIEW_ITEM_PLACES, window, state);
             syncStyleEffects(preview, effects);
-            syncContentShadows(preview, {iconShadow: effects.iconShadow});
-            syncTitleStyle(this._settings, label, 'previewTitle', {
-                radiusKey: WINDOW_TITLE_RADIUS_KEY,
-                paddingKey: WINDOW_TITLE_PADDING_KEY,
+            syncContentShadows(preview, {
+                iconShadow: elementEffects(this._settings, PREVIEW_ICON_PLACE).iconShadow ?? effects.iconShadow,
+            });
+            icon?.actor.set_style(placePaddingCss(this._settings, PREVIEW_ICON_PLACE) || null);
+            const titlePlace = PREVIEW_TITLE_PLACES[stateName];
+            syncTitleStyle(this._settings, label, titlePlace, {
+                shapePlace: titlePlace,
                 fallbackText: surface ? surfaceTextCss(surface) : '',
                 fallbackEffects: effects,
             });
+            this._syncMiniatureStyle(miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName], enhanced,
+                () => app ? this._iconColors.getColor(app) : null);
         };
         previewButton.connect('key-focus-in', () => {
             focused = true;
@@ -1791,7 +1803,8 @@ export class WindowPreviewController {
             }
         });
 
-        if (window.can_close()) {
+        if (this._settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible) && window.can_close()) {
+            const corner = closeButtonCorner(this._settings, WINDOW_CLOSE_BUTTON_KEYS);
             const closeButton = new St.Button({
                 style_class: enhanced
                     ? 'window-close simple-taskbar-preview-close-enhanced'
@@ -1808,12 +1821,14 @@ export class WindowPreviewController {
             const closeButtonBin = new St.Widget({
                 layout_manager: new Clutter.BinLayout(),
                 opacity: closeLayer ? 255 : 0,
-                x_align: Clutter.ActorAlign.END,
-                y_align: Clutter.ActorAlign.START,
                 x_expand: !closeLayer,
                 y_expand: !closeLayer,
             });
             closeButtonBin.add_child(closeButton);
+            watchCloseButtonStyle(this._settings, closeButton, PREVIEW_CLOSE_BUTTON_PLACES);
+            // The highlight layer places the enhanced button itself.
+            if (!closeLayer)
+                alignCloseButton(closeButtonBin, corner);
             closeButton.connect('clicked', () => {
                 window.delete(global.get_current_time());
             });
@@ -1828,12 +1843,14 @@ export class WindowPreviewController {
                     if (!closeButtonBin.has_allocation())
                         return;
 
-                    const right = rectIn(preview, closeLayer.get_parent()).x2;
-                    closeButtonBin.visible = right > view.x1 + 1 && right < view.x2 + 1;
+                    const rect = rectIn(preview, closeLayer.get_parent());
+                    closeButtonBin.visible = corner.left
+                        ? rect.x1 > view.x1 - 1 && rect.x1 < view.x2 - 1
+                        : rect.x2 > view.x1 + 1 && rect.x2 < view.x2 + 1;
                     if (!closeButtonBin.visible)
                         return;
 
-                    placeCloseButtonInHighlight(closeButtonBin, preview);
+                    placeCloseButtonInHighlight(closeButtonBin, preview, corner);
                 };
                 closeButtonSyncs.add(syncCloseButton);
                 closeButtonBin.connect('notify::allocation', menuActor._taskbarPreviewQueueCloseSync);

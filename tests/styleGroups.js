@@ -3,11 +3,76 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
+import {GROUP_STYLES, groupStyleFields, STYLE_GROUPS} from '../src/shared/styleGroups.js';
+import {optionKeys, partOptionPages} from '../src/shared/styleOptions.js';
 
 Gio.resources_register(Gio.Resource.load(
     '/usr/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource'));
 const {ExtensionPreferences} = await import('resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js');
 const {default: Preferences} = await import('../prefs.js');
+
+const equivalentOptionKeys = new Map([
+    ['grid-alt-tab-max-card-size', 'window-preview-miniature-max-height'],
+    ['grid-alt-tab-max-card-width', 'window-preview-miniature-max-width'],
+    ['grid-alt-tab-icon-visible', 'window-preview-icon-visible'],
+    ['grid-alt-tab-icon-size', 'window-preview-icon-size'],
+    ['grid-alt-tab-icon-position', 'window-preview-icon-position'],
+    ['grid-alt-tab-icon-x-align', 'window-preview-icon-x-align'],
+    ['grid-alt-tab-icon-y-align', 'window-preview-icon-y-align'],
+    ['grid-alt-tab-spacing', 'window-preview-spacing'],
+    ['grid-alt-tab-enhanced-style', 'window-preview-enhanced-style'],
+    ['alt-tab-attention-animation', 'window-preview-attention-animation'],
+    ['grid-alt-tab-close-button-visible', 'window-preview-close-button-visible'],
+    ['grid-alt-tab-close-button-position', 'window-preview-close-button-position'],
+    ['grid-alt-tab-close-button-offset-x', 'window-preview-close-button-offset-x'],
+    ['grid-alt-tab-close-button-offset-y', 'window-preview-close-button-offset-y'],
+]);
+const popupOnlyKeys = new Set([
+    // The preview popup opens next to a taskbar icon. The switcher is
+    // centered on the monitor and has no anchor from which to offset it.
+    'window-preview-offset', 'window-preview-offset-enabled',
+    // Window previews occupy a single row. The switcher wraps into rows.
+    'grid-alt-tab-spacing-vertical',
+]);
+function windowEditorContents(groupId) {
+    return GROUP_STYLES.filter(({group}) => group.id === groupId).map(({id, part, state}) => ({
+        part: part.id,
+        title: part.title,
+        state,
+        look: [...groupStyleFields(id)].sort(),
+        options: partOptionPages(groupId, part.id).filter(page => page.state === state)
+            .flatMap(page => page.groups.flatMap(group => group.options.flatMap(option => optionKeys(option)
+                .filter(key => !popupOnlyKeys.has(key))
+                .map(key => [page.id, group.title, option.title, equivalentOptionKeys.get(key) ?? key])))),
+    }));
+}
+const previewContents = windowEditorContents('windowPopups');
+const altTabContents = windowEditorContents('altTab');
+const differences = previewContents.flatMap((entry, index) => JSON.stringify(entry) === JSON.stringify(altTabContents[index])
+    ? [] : [[entry, altTabContents[index]]]);
+if (previewContents.length !== altTabContents.length || differences.length)
+    throw new Error(`The Window previews and Alt-Tab editors differ: ${JSON.stringify(differences)}`);
+
+// The close buttons are laid out like the badges: a Look of colour, icon
+// (text) colour and border, and options for the switch, corner and offsets.
+// They draw no font, alignment, blur or shadow, so none of those rows show.
+for (const groupId of ['windowPopups', 'altTab']) {
+    const prefix = groupId === 'altTab' ? 'grid-alt-tab' : 'window-preview';
+    for (const state of ['normal', 'hover']) {
+        const look = groupStyleFields(`${groupId}-closeButtons-${state}`);
+        const missing = ['bg', 'transparency', 'hasBorder', 'border', 'borderTransparency', 'borderWidth', 'text']
+            .filter(field => !look.has(field));
+        const dead = ['font', 'textAlign', 'textShadow', 'shadow', 'glow', 'iconShadow', 'blurEnabled']
+            .filter(field => look.has(field));
+        if (missing.length || dead.length)
+            throw new Error(`${groupId} close buttons ${state}: missing ${missing}, undrawn ${dead}`);
+    }
+    const keys = partOptionPages(groupId, 'closeButtons').flatMap(page =>
+        page.groups.flatMap(group => group.options.flatMap(optionKeys)));
+    const wanted = ['visible', 'position', 'offset-x', 'offset-y'].map(name => `${prefix}-close-button-${name}`);
+    if (JSON.stringify(keys) !== JSON.stringify(wanted))
+        throw new Error(`${groupId} close button options: ${JSON.stringify(keys)}`);
+}
 
 function find(widget, matches) {
     if (matches(widget))
@@ -476,10 +541,34 @@ const toggleGroupOf = name => find(navigation.visible_page, widget => widget ins
 const previewArea = () => find(navigation.visible_page, widget => widget._groupPreview);
 const previewParts = () => [...new Set(previewArea()._groupPreview.elements(600, 170)
     .map(entry => entry.part).filter(Boolean))].sort().join();
+// The text colour of a close button colours its icon: its Look rows say
+// Icon in both states, and nothing says Text.
+async function checkCloseButtonTitles(groupTitle) {
+    toggleGroupOf('popups').active_name = 'closeButtons';
+    await wait(100);
+    for (const state of ['normal', 'hover']) {
+        toggleGroupOf('normal').active_name = state;
+        await wait(100);
+        const section = find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
+            widget.title === 'Icon');
+        if (section)
+            section.expanded = true;
+        await wait(100);
+        const titled = title => find(navigation.visible_page, widget => widget.title === title);
+        if (!section || !titled('Icon colour') || !titled('Icon transparency') ||
+            titled('Text Color') || titled('Text Transparency') || titled('Text'))
+            throw new Error(`${groupTitle} close buttons ${state} do not name the icon colour rows`);
+        toggleGroupOf(state).active_name = 'normal';
+        await wait(100);
+    }
+    toggleGroupOf('closeButtons').active_name = 'popups';
+    await wait(100);
+}
 activate('Window previews');
 await wait(100);
-if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,miniatures,cards' ||
-    previewParts() !== 'cards,miniatures,popups,titles')
+await checkCloseButtonTitles('Window previews');
+if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,icons,miniatures,cards,closeButtons' ||
+    previewParts() !== 'cards,closeButtons,miniatures,popups,titles')
     throw new Error(`The window previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
 // The distance from the icon is off at the leftmost position.
 const distance = slider('Custom preview distance');
@@ -499,28 +588,26 @@ preview.select(miniature.rect.x + miniature.rect.width / 2,
 await wait(100);
 const miniatureRow = title => find(navigation.visible_page, widget => widget.title === title);
 if (!toggleGroupOf('miniatures') || !miniatureRow('Maximum height') || !miniatureRow('Maximum width') ||
-    !miniatureRow('Margins') || !miniatureRow('Padding') || !miniatureRow('Shadow') ||
+    miniatureRow('Margins') || !miniatureRow('Padding') || !miniatureRow('Shadow') ||
+    !miniatureRow('Border') || !miniatureRow('Border Color') || !miniatureRow('Border Width') ||
+    !miniatureRow('Border Transparency') ||
     miniatureRow('Text') || miniatureRow('Font'))
     throw new Error('The window miniature editor did not show the expected controls');
 navigation.pop();
 await wait(100);
 activate('Alt-Tab');
 await wait(100);
+await checkCloseButtonTitles('Alt-Tab');
 const altTabParts = toggleGroupOf('popups');
-if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards' ||
+if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards,Close buttons' ||
     previewParts() !== 'cards,icons,miniatures,popups,titles')
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
-// Preview size and the grid spacing are lists of their own, not an Alt-Tab
-// section.
+// The grid uses the same placement of the size and spacing controls as
+// Window previews while retaining its size keys and lower height limit.
 const altTabRow = title => find(navigation.visible_page, widget => widget.title === title);
-const sizeSection = altTabRow('Preview size');
-if (!(sizeSection instanceof Adw.ExpanderRow) || !find(sizeSection, widget => widget.title === 'Maximum height') ||
-    !find(sizeSection, widget => widget.title === 'Maximum width') || !altTabRow('Alt-Tab grid') ||
+if (!altTabRow('Spacing') || altTabRow('Maximum height') ||
     find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Alt-Tab'))
-    throw new Error('The Alt-Tab options are not split into Preview size and Alt-Tab grid');
-const heightSlider = find(sizeSection, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
-if (heightSlider?.get_adjustment().get_lower() !== 60)
-    throw new Error(`The Alt-Tab preview height starts at ${heightSlider?.get_adjustment().get_lower()}`);
+    throw new Error('Alt-Tab Spacing is missing from Popups or still shows the size controls');
 const hoverPopupStyle = JSON.stringify(setStyles()['windowPopups-popups-normal']);
 const altTabPopupStyle = JSON.stringify(setStyles()['altTab-popups-normal']);
 const popupColour = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
@@ -539,6 +626,11 @@ popupArea._groupPreview.select(altTabCard.rect.x + altTabCard.rect.width / 2, al
 await wait(100);
 if (!toggleGroupOf('cards') || !toggleGroupOf('hover'))
     throw new Error('A click on an Alt-Tab card did not pick the card hover state');
+altTabParts.active_name = 'miniatures';
+await wait(100);
+const heightSlider = find(navigation.visible_page, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
+if (heightSlider?.get_adjustment().get_lower() !== 60 || !altTabRow('Maximum width'))
+    throw new Error(`The Alt-Tab miniature height starts at ${heightSlider?.get_adjustment().get_lower()}`);
 navigation.pop();
 await wait(100);
 
@@ -575,7 +667,6 @@ await wait(100);
 // picks its part and state below, and every scene paints with the set and
 // with a loud style on every state.
 const {default: Cairo} = await import('cairo');
-const {GROUP_STYLES, STYLE_GROUPS} = await import('../src/shared/styleGroups.js');
 const {normalizeStyle} = await import('../src/shared/styles.js');
 const all = (widget, matches, found = []) => {
     if (matches(widget))

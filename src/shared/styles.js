@@ -418,10 +418,52 @@ function moveShowDesktopStyle(styles) {
 // cleared.
 // Until this revision Window touching had a switch of its own.
 const TOUCHING_SWITCH_REVISION = 5;
+const WINDOW_POPUP_PARITY_REVISION = 6;
+// Until this revision a window miniature had margins as well as padding.
+const MINIATURE_MARGIN_REVISION = 7;
 // Revision 4 gave the new Alt-Tab title states a copy of the Normal look,
 // which they now inherit (styleInheritance.js).
-export const SET_PARTS_REVISION = Math.max(TOUCHING_SWITCH_REVISION,
+export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION,
     ...SPLIT_PARTS.map(split => split.revision));
+
+// The window miniature has no margins any more: the margin of each state
+// (its own, or the one it inherited) goes into its padding, side by side,
+// so the window keeps its place. A state that inherits both from Normal
+// keeps inheriting the new Normal padding.
+const SIDES = ['top', 'right', 'bottom', 'left'];
+
+function moveMiniatureMargins(styles) {
+    for (const group of ['windowPopups', 'altTab']) {
+        const prefix = `${group}-miniatures-`;
+        const ids = Object.keys(styles).filter(id => id.startsWith(prefix));
+        const normalId = `${prefix}normal`;
+        const inherits = (id, field) => id !== normalId && Boolean(styles[id].inherit?.includes(field));
+        const before = Object.fromEntries(ids.map(id => [id, {
+            margin: styles[id].margin, padding: styles[id].padding,
+        }]));
+        const normal = before[normalId] ?? {margin: null, padding: null};
+        const margin = id => inherits(id, 'margin') ? normal.margin : before[id].margin;
+        for (const id of ids) {
+            const style = styles[id];
+            const added = margin(id);
+            const sameAsNormal = JSON.stringify(added) === JSON.stringify(normal.margin);
+            if (inherits(id, 'padding') && sameAsNormal) {
+                // Normal's new padding already holds this margin.
+            } else if (added) {
+                const padding = inherits(id, 'padding') ? normal.padding : before[id].padding;
+                style.padding = Object.fromEntries(SIDES.map(side =>
+                    [side, Math.min((padding?.[side] ?? 0) + added[side], MAX_PADDING)]));
+                if (style.inherit)
+                    style.inherit = style.inherit.filter(field => field !== 'padding');
+            }
+            style.margin = null;
+            if (style.inherit)
+                style.inherit = style.inherit.filter(field => field !== 'margin');
+            if (style.inherit && !style.inherit.length)
+                delete style.inherit;
+        }
+    }
+}
 
 // A bar now follows the windows that touch it whenever its Window touching
 // state has a style. A set that kept the retired switch off drew none, so it
@@ -498,6 +540,7 @@ function textSources(field, state, {title, titled, card, popup}) {
 function moveAltTabText(styles) {
     const popup = styles['altTab-popups-normal'];
     const card = state => styles[`altTab-cards-${state}`];
+    const hover = card('hover');
     const holders = [popup, ...ALT_TAB_CARD_STATES.map(card)].filter(Boolean);
     if (!holders.some(style => Object.values(TEXT_LOOK).some(has => has(style))))
         return;
@@ -524,7 +567,8 @@ function moveAltTabText(styles) {
     for (const style of holders) {
         style.text = newStyle('').text;
         style.font = newStyle('').font;
-        style.textShadow = null;
+        if (style !== hover)
+            style.textShadow = null;
     }
 }
 
@@ -672,7 +716,10 @@ export function normalizeSet(raw, {groups = true} = {}) {
         migrateAttentionValues(styles, key => retiredAttentionValue(raw, key));
         renameParts(styles, rawElements);
         splitParts(styles, revision);
-        moveAltTabText(styles);
+        if (revision < WINDOW_POPUP_PARITY_REVISION)
+            moveAltTabText(styles);
+        if (revision < MINIATURE_MARGIN_REVISION)
+            moveMiniatureMargins(styles);
         if (retiredHighlightOff(raw))
             hideFolderHighlights(styles);
         retireStyles(styles);
