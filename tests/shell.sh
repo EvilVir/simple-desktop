@@ -3777,6 +3777,32 @@ volume_press() {
         pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
         return true;'
     sleep 0.3
+    # With the popup opened by hovering, the pointer rests on the part of the
+    # bubble beyond the preview box, past every leave delay.
+    if [[ ${1:-} == beyond ]]; then
+        check 'const {GLib} = imports.gi;
+            const state = global.testVolume;
+            const popover = ext._core.windowPreviews._volumeStrip?.volumePopover;
+            const box = state.member._taskbarButton._taskbarPreviewMenu.box.get_transformed_extents();
+            const bubble = popover?.get_transformed_extents();
+            if (!bubble)
+                return "the volume bubble did not open";
+            const x = bubble.get_x() + bubble.get_width() / 2;
+            const y = [bubble.get_y() + 2, bubble.get_y() + bubble.get_height() - 2]
+                .find(py => py < box.get_y() || py >= box.get_y() + box.get_height());
+            if (y === undefined)
+                return "no part of the bubble lies beyond the preview box";
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            return true;'
+        sleep 0.9
+        check 'const state = global.testVolume;
+            const previews = ext._core.windowPreviews;
+            const result = {popup: Boolean(ext._core.taskbarController._appFolderPopupController._surface),
+                preview: state.member._taskbarButton._taskbarPreviewMenu?.isOpen === true,
+                bubble: previews._volumeStrip?.volumePopover.visible === true,
+                lock: previews.isPointerInMemberPreview()};
+            return Object.values(result).every(Boolean) || JSON.stringify(result);'
+    fi
     # The press lands on the far half of the slider from its value.
     check 'const {GLib} = imports.gi;
         const state = global.testVolume;
@@ -3824,7 +3850,8 @@ volume_reset() {
         global.settings.set_strv("favorite-apps", state.favorites);
         ext._overlayModel._removeLauncherSender("volume-test");
         for (const key of ["taskbar-highlight-style", "show-notification-badges",
-            "notification-badge-offset-x", "notification-badge-offset-y", "app-folder-hover-action"])
+            "notification-badge-offset-x", "notification-badge-offset-y", "app-folder-hover-action",
+            "style-library", "style-assignments"])
             ext._settings.reset(key);
         delete state.folder;
         delete state.member;
@@ -3853,10 +3880,20 @@ volume_folder false
 volume_press
 volume_reset
 echo "Member of a folder popup opened by hovering"
-check 'ext._settings.set_string("app-folder-hover-action", "open-popup");
+# A small miniature makes the card shorter than the bubble, which then
+# reaches beyond the preview box.
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    settings.set_string("app-folder-hover-action", "open-popup");
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {mini: {name: "Mini", styles: {
+        "windowPopups-miniatures-normal": {options: {"window-preview-miniature-max-size": 40}}}}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        previewMiniature: "user:mini/windowPopups-miniatures-normal",
+        previewMiniatureHover: "user:mini/windowPopups-miniatures-normal",
+    }));
     return true;'
 volume_folder true
-volume_press
+volume_press beyond
 volume_reset
 check 'const {Gio} = imports.gi;
     for (const key of ["window-preview-media-controls-enabled", "show-window-previews-timeout",

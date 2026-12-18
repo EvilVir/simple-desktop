@@ -1314,12 +1314,23 @@ export class WindowPreviewController {
         return this._volumeStrip?.volumePopover.contains(actor) === true;
     }
 
-    // The pointer is inside the open preview of a member of a folder popup.
+    // The pointer is inside the open preview of a member of a folder popup,
+    // or on its volume bubble, which can reach beyond the box.
     isPointerInMemberPreview() {
         const item = this._previewItem;
         const menu = item?._taskbarButton._taskbarPreviewMenu;
         return Boolean(item?._taskbarAppFolderPopupActor && menu &&
-            this._pointerIsInsideBox(menu));
+            (this._pointerIsInsideBox(menu) || this._pointerIsOnVolumePopover()));
+    }
+
+    _pointerIsOnVolumePopover() {
+        const popover = this._volumeStrip?.volumePopover;
+        if (!popover?.visible)
+            return false;
+
+        const [x, y] = global.get_pointer();
+        const {x1, y1, x2, y2} = extentsRect(popover);
+        return x >= x1 && x < x2 && y >= y1 && y < y2;
     }
 
     _pointerIsInsideBox(menu) {
