@@ -770,6 +770,8 @@ const UNSTYLED_RADIUS = {
     'window-card-corner-radius': 12,
     'alt-tab-title-corner-radius': 0,
     'alt-tab-card-corner-radius': 12,
+    // The stylesheet rounds the preview box, but nothing clips the window.
+    'alt-tab-miniature-corner-radius': 0,
     'tray-item-corner-radius': 6,
     'popup-corner-radius': 20,
     'app-folder-popup-corner-radius': 14,
@@ -809,6 +811,11 @@ function unstyledPadding(settings, groupId, partId) {
     }
     if (groupId === 'windowPopups' && ['popups', 'cards', 'miniatures'].includes(partId)) {
         const padding = partId === 'popups' && settings.get_boolean('window-preview-enhanced-style') ? 7 : 0;
+        return {top: padding, right: padding, bottom: padding, left: padding};
+    }
+    // The stylesheet pads the Alt-Tab switcher and its cards by 10 px.
+    if (groupId === 'altTab') {
+        const padding = ['popups', 'cards'].includes(partId) ? 10 : 0;
         return {top: padding, right: padding, bottom: padding, left: padding};
     }
     if (groupId === 'startMenu' && partId === 'footer')

@@ -28,6 +28,15 @@ export const SPLIT_PARTS = Object.freeze([
     {from: 'appPopups-popups', to: 'trayPopups-popups', revision: 3},
 ]);
 
+// States added to a part: a set stored before (its partsRevision below the
+// revision) gives each new state a copy of the look of the state it comes
+// from, without corners and padding, which the new state inherits through
+// its shape keys (styles.js:splitStates). The Alt-Tab titles had one look
+// for every state of their card.
+export const SPLIT_STATES = Object.freeze([
+    {part: 'altTab-titles', from: 'normal', to: ['hover', 'pressed', 'attention'], revision: 4},
+]);
+
 // Parts that moved to another group under a new id.
 export const RENAMED_PARTS = Object.freeze([
     ['windowPopups-altTabPopups', 'altTab-popups'],
@@ -95,6 +104,8 @@ function joinStates(...parts) {
 
 const startMenuApps = appStates('startMenuPinned', 'startMenuApp', 'spotlightResult');
 const startMenuAppPrefixes = ['startMenuPinned', 'startMenuApp', 'spotlightResult'];
+
+const ALT_TAB_TEXT_FIELDS = Object.freeze(['text', 'hasText', 'themeTextTransparency', 'font', 'textShadow']);
 
 export const STYLE_GROUPS = Object.freeze([
     {id: 'taskbar', title: N_('Taskbar'), mode: 'taskbar', parts: [
@@ -199,9 +210,21 @@ export const STYLE_GROUPS = Object.freeze([
         }},
     ]},
     {id: 'altTab', title: N_('Alt-Tab'), parts: [
-        {id: 'popups', title: N_('Popups'), states: {normal: ['gridAltTabPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {normal: ['altTabTitle']}},
-        {id: 'cards', title: N_('Window cards'), states: {
+        // The switcher and its cards show no text of their own: the titles
+        // have it, in the state of their card (styles.js:moveAltTabText).
+        {id: 'popups', title: N_('Popups'), hiddenFields: ALT_TAB_TEXT_FIELDS,
+            states: {normal: ['gridAltTabPopup']}},
+        {id: 'titles', title: N_('Titles'), states: {
+            normal: ['altTabTitle'],
+            hover: ['altTabTitleHover'],
+            pressed: ['altTabTitlePressed'],
+            attention: ['altTabTitleAttention'],
+        }},
+        {id: 'icons', title: N_('Icons'), hiddenFields: ['themeTextTransparency'],
+            states: {normal: ['altTabIcon']}},
+        {id: 'miniatures', title: N_('Window miniature'), hiddenFields: ['themeTextTransparency'],
+            states: {normal: ['altTabMiniature']}},
+        {id: 'cards', title: N_('Window cards'), hiddenFields: ALT_TAB_TEXT_FIELDS, states: {
             normal: ['altTabItemRest'],
             hover: ['gridAltTabHighlight'],
             pressed: ['altTabItemPressed'],

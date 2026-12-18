@@ -178,6 +178,93 @@ if (JSON.stringify(cardRadii) !== '[4,4,9,9]' || JSON.stringify(titleKeys) !== '
 main.reset('style-library');
 main.reset('style-assignments');
 
+// The Alt-Tab switcher and its cards have no text any more: each title
+// state takes the text its title showed in that state of its card, and a
+// title look of a set stored before goes to every new title state.
+const text = color => ({source: 'custom', color, transparency: 0});
+const fromPopup = normalizeSet({name: 'P', partsRevision: 2, styles: {
+    'altTab-popups-normal': {...style('rgb(9,9,9)', 0), text: text('rgb(1,2,3)')},
+}});
+if (fromPopup.styles['altTab-titles-normal']?.text.color !== 'rgb(1,2,3)' ||
+    fromPopup.styles['altTab-titles-hover']?.text.color !== 'rgb(1,2,3)' ||
+    fromPopup.styles['altTab-popups-normal'].text.source !== 'theme' ||
+    fromPopup.styles['altTab-popups-normal'].background.color !== 'rgb(9,9,9)')
+    throw new Error(`The Alt-Tab popup text did not move to the titles: ${JSON.stringify(fromPopup.styles)}`);
+const fromCards = normalizeSet({name: 'C', partsRevision: 2, styles: {
+    'altTab-titles-normal': {...style('rgb(200,0,0)', 0), radius: 6},
+    'altTab-cards-normal': {text: text('rgb(0,200,0)')},
+    'altTab-cards-hover': {...style('rgb(5,5,5)', 0), text: text('rgb(0,0,200)')},
+    'altTab-cards-pressed': {font: {size: 14}},
+}});
+const titleOf = state => fromCards.styles[`altTab-titles-${state}`];
+// A title with a look of its own showed its own text, and the highlight
+// (hover) drew no text, so its text is dropped.
+if (titleOf('normal').text.source !== 'theme' || titleOf('hover')?.text.source !== 'theme' ||
+    titleOf('hover').background.color !== 'rgb(200,0,0)' || titleOf('hover').radius !== null ||
+    titleOf('pressed')?.background.color !== 'rgb(200,0,0)' || titleOf('pressed').font.size !== null ||
+    titleOf('attention')?.background.color !== 'rgb(200,0,0)' ||
+    'altTab-cards-normal' in fromCards.styles || fromCards.styles['altTab-cards-hover'].text.source !== 'theme' ||
+    'altTab-cards-pressed' in fromCards.styles)
+    throw new Error(`The Alt-Tab card text did not move to the title states: ${JSON.stringify(fromCards.styles)}`);
+const untitled = normalizeSet({name: 'U', partsRevision: 2, styles: {
+    'altTab-cards-pressed': {text: text('rgb(0,200,0)'), font: {size: 14}},
+    'altTab-cards-attention': {...style('rgb(5,5,5)', 0), text: text('rgb(7,7,7)')},
+    'altTab-cards-hover': {...style('rgb(6,6,6)', 0), text: text('rgb(8,8,8)')},
+}});
+if (untitled.styles['altTab-titles-pressed']?.text.color !== 'rgb(0,200,0)' ||
+    untitled.styles['altTab-titles-pressed'].font.size !== 14 ||
+    untitled.styles['altTab-titles-attention']?.text.color !== 'rgb(7,7,7)' ||
+    'altTab-titles-normal' in untitled.styles || 'altTab-titles-hover' in untitled.styles)
+    throw new Error(`An unstyled Alt-Tab title did not take the card text: ${JSON.stringify(untitled.styles)}`);
+// Text shadows: the title's own, else the card state's (not under the
+// highlight), else the switcher's.
+const titleShadow = color => ({color, transparency: 0, size: 1, spread: 2, offset: 0, angle: 180});
+const shadows = normalizeSet({name: 'S', partsRevision: 2, styles: {
+    'altTab-popups-normal': {textShadow: titleShadow('rgb(1,1,1)')},
+    'altTab-cards-pressed': {textShadow: titleShadow('rgb(2,2,2)')},
+}});
+const titledShadow = normalizeSet({name: 'T', partsRevision: 2, styles: {
+    'altTab-titles-normal': {radius: 3, textShadow: titleShadow('rgb(3,3,3)')},
+}});
+const shadowOf = (set, state) => set.styles[`altTab-titles-${state}`]?.textShadow?.color;
+if (JSON.stringify(['normal', 'hover', 'pressed'].map(state => shadowOf(shadows, state))) !==
+        '["rgb(1,1,1)","rgb(1,1,1)","rgb(2,2,2)"]' || shadows.styles['altTab-popups-normal'] ||
+    JSON.stringify(['hover', 'attention'].map(state => shadowOf(titledShadow, state))) !== '["rgb(3,3,3)","rgb(3,3,3)"]' ||
+    titledShadow.styles['altTab-titles-hover'].radius !== null)
+    throw new Error(`The Alt-Tab text shadows did not move to the titles: ${JSON.stringify([shadows, titledShadow])}`);
+// Read again, a migrated set stays as it is, and a title state cleared
+// later stays cleared.
+if (JSON.stringify(normalizeSet(fromCards)) !== JSON.stringify(fromCards))
+    throw new Error('Reading a migrated Alt-Tab set again changed it');
+const cleared = JSON.parse(JSON.stringify(fromCards));
+delete cleared.styles['altTab-titles-hover'];
+if (normalizeSet(cleared).styles['altTab-titles-hover'])
+    throw new Error('A cleared Alt-Tab title state came back');
+// The set in use draws the new title states on the desktop.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {t: {name: 'T', partsRevision: 2, styles: {
+    'altTab-titles-normal': style('rgb(200,0,0)', 0),
+}}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {altTabTitle: 'user:t/altTab-titles-normal'}));
+const titleStates = createRoutedSettings(main, legacy);
+const titleAssigned = ['altTabTitle', 'altTabTitleHover', 'altTabTitlePressed', 'altTabTitleAttention']
+    .map(placeId => elementStyleAssigned(titleStates, placeId));
+titleStates.destroy();
+if (main.get_value('style-assignments').deepUnpack().altTabTitleHover !== 'user:t/altTab-titles-hover' ||
+    titleAssigned.some(assigned => !assigned))
+    throw new Error(`The new Alt-Tab title states are not drawn: ${titleAssigned}`);
+main.reset('style-library');
+main.reset('style-assignments');
+// The switcher and its cards show no text fields; the icons and the
+// miniature only what they draw.
+const altTabFields = part => groupStyleFields(`altTab-${part}-normal`);
+if (['popups', 'cards'].some(part => ['text', 'font', 'hasText', 'textShadow'].some(field => altTabFields(part).has(field))) ||
+    !groupStyleFields('altTab-titles-hover').has('text') ||
+    !altTabFields('icons').has('iconShadow') || !altTabFields('icons').has('padding') ||
+    altTabFields('icons').has('shadow') || altTabFields('icons').has('bgSource') ||
+    !['shadow', 'radius', 'padding'].every(field => altTabFields('miniatures').has(field)) ||
+    altTabFields('miniatures').has('iconShadow') || !altTabFields('cards').has('padding'))
+    throw new Error(`The Alt-Tab parts show the wrong fields: ${[...altTabFields('icons')]} ${[...altTabFields('miniatures')]}`);
+
 // The dock was split from the taskbar into a group of its own: a set stored
 // before gives the dock a copy of the bar's look, the dock's options move
 // to it, and options the dock now keeps under keys of its own follow.

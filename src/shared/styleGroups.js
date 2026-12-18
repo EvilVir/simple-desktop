@@ -130,7 +130,13 @@ export function migrateStyleGroups(settings) {
     const assignments = Object.entries(settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack())
         .map(([placeId, ref]) => [placeId, splitStyleRef(ref)]).filter(([, ref]) => ref);
     const refs = assignments.map(([, ref]) => ref);
-    if (assignments.every(([placeId, {styleId}]) => groupStyle(styleId)?.places.includes(placeId)))
+    // A set in use whose places grew (styleGroupData.js:SPLIT_STATES) draws
+    // them too.
+    const setRefs = new Set(refs.map(({setRef}) => setRef));
+    const placed = new Set(assignments.map(([placeId]) => placeId));
+    const grown = setRefs.size === 1 && Object.keys(librarySet(library, [...setRefs][0])?.elements ?? {})
+        .some(placeId => !placed.has(placeId));
+    if (!grown && assignments.every(([placeId, {styleId}]) => groupStyle(styleId)?.places.includes(placeId)))
         return;
 
     const counts = new Map();

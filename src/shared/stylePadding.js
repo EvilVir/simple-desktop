@@ -7,8 +7,9 @@ import {stateShapeKeys} from './styleStateKeys.js';
 // The padding of a style part is a style key of the place of its normal
 // state (see stylePlaces.js), like its corner radius. The key holds the four
 // sides as "top right bottom left" in pixels; an empty string keeps the
-// padding the part has without a style. The Alt-Tab cards have none: the
-// grid layout sizes them (gridAltTabPopup.js). The padding of the taskbar bar is
+// padding the part has without a style. The Alt-Tab grid layout sizes its
+// cards with the largest padding of their states (gridAltTabPopup.js). The
+// padding of the taskbar bar is
 // the space inside its ends and edges (barShape.js); the padding of the
 // application buttons is the space around their icons, across the bar the
 // edge padding that sets the thickness of the bar (appButtonShape.js).
@@ -26,6 +27,9 @@ export const WINDOW_TITLE_PADDING_KEY = 'window-title-style-padding';
 export const WINDOW_MINIATURE_PADDING_KEY = 'window-miniature-style-padding';
 export const WINDOW_CARD_PADDING_KEY = 'window-card-style-padding';
 export const ALT_TAB_TITLE_PADDING_KEY = 'alt-tab-title-style-padding';
+export const ALT_TAB_CARD_PADDING_KEY = 'alt-tab-card-style-padding';
+export const ALT_TAB_ICON_PADDING_KEY = 'alt-tab-icon-style-padding';
+export const ALT_TAB_MINIATURE_PADDING_KEY = 'alt-tab-miniature-style-padding';
 export const TRAY_ITEM_PADDING_KEY = 'tray-item-style-padding';
 export const SHOW_DESKTOP_PADDING_KEY = 'show-desktop-style-padding';
 export const BAR_PADDING_KEY = 'bar-style-padding';
@@ -54,6 +58,9 @@ const NORMAL_PADDING_KEYS = Object.freeze({
     previewItemRest: WINDOW_CARD_PADDING_KEY,
     previewMiniature: WINDOW_MINIATURE_PADDING_KEY,
     altTabTitle: ALT_TAB_TITLE_PADDING_KEY,
+    altTabItemRest: ALT_TAB_CARD_PADDING_KEY,
+    altTabIcon: ALT_TAB_ICON_PADDING_KEY,
+    altTabMiniature: ALT_TAB_MINIATURE_PADDING_KEY,
     trayItemRest: TRAY_ITEM_PADDING_KEY,
     showDesktopRest: SHOW_DESKTOP_PADDING_KEY,
     taskbar: BAR_PADDING_KEY,

@@ -1844,6 +1844,118 @@ check 'const {Clutter, Pango} = imports.gi;
         JSON.stringify(restored) === JSON.stringify(before), before.app.line === LEFT,
     ];
     return checks.every(Boolean) || JSON.stringify({checks, before, after, restored});'
+
+# Alt-Tab parts: the icon over the bottom centre of the miniature, the
+# padding of every part in the allocations (the grid sizes the card with
+# its largest state), and the title of each card state.
+echo "Check the Alt-Tab icon, paddings and title states"
+check 'const settings = ext._settings;
+    const pad = n => ({top: n, right: n, bottom: n, left: n});
+    const text = color => ({source: "custom", color, transparency: 0});
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 4, styles: {
+        "altTab-popups-normal": {padding: pad(30)},
+        "altTab-cards-normal": {padding: {top: 20, right: 30, bottom: 20, left: 30}},
+        "altTab-cards-hover": {padding: pad(24)},
+        "altTab-titles-normal": {text: text("rgb(255,0,0)"), padding: pad(4)},
+        "altTab-titles-hover": {text: text("rgb(0,255,0)")},
+        "altTab-titles-pressed": {text: text("rgb(0,0,255)")},
+        "altTab-titles-attention": {text: text("rgb(255,255,0)")},
+        "altTab-icons-normal": {padding: pad(8), options: {"grid-alt-tab-icon-size": 32,
+            "grid-alt-tab-icon-position": "preview", "grid-alt-tab-icon-x-align": "center",
+            "grid-alt-tab-icon-y-align": "end"}},
+        "altTab-miniatures-normal": {padding: pad(6), radius: 16},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", Object.fromEntries([
+        ["gridAltTabPopup", "popups-normal"], ["altTabItemRest", "cards-normal"],
+        ["gridAltTabHighlight", "cards-hover"], ["altTabTitle", "titles-normal"],
+        ["altTabTitleHover", "titles-hover"], ["altTabTitlePressed", "titles-pressed"],
+        ["altTabTitleAttention", "titles-attention"], ["altTabIcon", "icons-normal"],
+        ["altTabMiniature", "miniatures-normal"],
+    ].map(([placeId, id]) => [placeId, `user:a/altTab-${id}`]))));
+    globalThis.altTabParts = null;
+    const grid = ext._gridAltTabController;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
+        const monitor = Main.layoutManager.primaryMonitor;
+        const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        Main.uiGroup.add_child(popup);
+        popup.add_child(popup._switcherList);
+        popup.visible = true;
+        globalThis.altTabParts = {popup};
+    }).catch(error => {
+        globalThis.altTabParts = String(error);
+    });
+    return true;'
+sleep 1
+check 'const {popup} = globalThis.altTabParts;
+    const list = popup._switcherList;
+    const card = list.cards[0];
+    const box = actor => {
+        const [x, y] = actor.get_transformed_position();
+        return {x: Math.round(x), y: Math.round(y), width: actor.width, height: actor.height};
+    };
+    const padding = actor => actor.get_theme_node().get_padding(imports.gi.St.Side.TOP);
+    const color = () => card._title.get_theme_node().get_foreground_color().to_string();
+    const sync = () => list._syncCardStyle(card);
+    const [cardBox, miniature, icon] = [box(card), box(card._miniature), box(card._icon)];
+    const result = [padding(list), padding(card), card.get_theme_node().get_padding(imports.gi.St.Side.LEFT),
+        padding(card._title), padding(card._miniature), card._miniature.get_theme_node().get_border_radius(0),
+        Boolean(card._preview.get_effect("simple-taskbar-preview-round-clip")),
+        card._icon.icon_size, padding(card._icon), card._icon.get_parent() === card._miniature,
+        // Centred at the bottom inside the miniature padding.
+        Math.abs(icon.x + icon.width / 2 - (miniature.x + miniature.width / 2)) <= 1,
+        icon.y + icon.height === miniature.y + miniature.height - 6,
+        // The card holds the preview, the largest card padding and the
+        // miniature padding, and nothing reaches out of it.
+        card.width === card._preview.width + 4 + 60 + 12,
+        miniature.y + miniature.height <= cardBox.y + cardBox.height &&
+            miniature.x + miniature.width <= cardBox.x + cardBox.width, color()];
+    list.highlight(0);
+    result.push(padding(card), card.height === cardBox.height, color());
+    card.pointerPressed = true;
+    sync();
+    result.push(color());
+    card.pointerPressed = false;
+    list.highlight(-1);
+    card.remove_style_pseudo_class("selected");
+    const window = card.window;
+    card.window = new Proxy(window, {get: (target, key) => key === "demands_attention" ? true
+        : typeof target[key] === "function" ? target[key].bind(target) : target[key]});
+    sync();
+    result.push(color());
+    card.window = window;
+    popup.destroy();
+    delete globalThis.altTabParts;
+    const expected = [30, 20, 30, 4, 6, 16, true, 32, 8, true, true, true, true, true, "#ff0000ff",
+        24, true, "#00ff00ff", "#0000ffff", "#ffff00ff"];
+    return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);'
+# Hidden, the icon is not made at all.
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 4, styles: {
+        "altTab-icons-normal": {options: {"grid-alt-tab-icon-visible": false}},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {altTabIcon: "user:a/altTab-icons-normal"}));
+    globalThis.altTabIcon = null;
+    const grid = ext._gridAltTabController;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
+        const monitor = Main.layoutManager.primaryMonitor;
+        const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        const card = popup._switcherList.cards[0];
+        globalThis.altTabIcon = [card._icon, card._title.get_parent().get_n_children()];
+        popup.destroy();
+    }).catch(error => {
+        globalThis.altTabIcon = String(error);
+    });
+    return true;'
+sleep 1
+check 'const icon = globalThis.altTabIcon;
+    delete globalThis.altTabIcon;
+    ext._settings.reset("style-library");
+    ext._settings.reset("style-assignments");
+    return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
 kill "$editor"
 wait "$editor" || true
 toggle DisableExtension 2

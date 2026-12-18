@@ -15,6 +15,14 @@ export const WINDOW_MINIATURE_HEIGHT_KEY = 'window-preview-miniature-max-height'
 export const WINDOW_MINIATURE_WIDTH_KEY = 'window-preview-miniature-max-width';
 export const ALT_TAB_MAX_HEIGHT_KEY = 'grid-alt-tab-max-card-size';
 export const ALT_TAB_MAX_WIDTH_KEY = 'grid-alt-tab-max-card-width';
+export const ALT_TAB_ICON_VISIBLE_KEY = 'grid-alt-tab-icon-visible';
+export const ALT_TAB_ICON_SIZE_KEY = 'grid-alt-tab-icon-size';
+export const ALT_TAB_ICON_POSITION_KEY = 'grid-alt-tab-icon-position';
+export const ALT_TAB_ICON_X_ALIGN_KEY = 'grid-alt-tab-icon-x-align';
+export const ALT_TAB_ICON_Y_ALIGN_KEY = 'grid-alt-tab-icon-y-align';
+
+const iconShown = value => value(ALT_TAB_ICON_VISIBLE_KEY);
+const iconOverPreview = value => iconShown(value) && value(ALT_TAB_ICON_POSITION_KEY) === 'preview';
 
 // A size whose leftmost position (0) leaves it as the popup has it.
 const maxSize = (key, title, subtitle, lower, upper, extra = {}) => ({
@@ -45,6 +53,29 @@ export const PAGES = {
                 spacingOption(POPUP_SPACING_KEYS.preview, N_('Spacing'),
                     N_('Space between the window previews'), 80,
                     settings => settings.get_boolean('window-preview-enhanced-style') ? 11 : 8),
+            ]},
+        ]},
+    ],
+    'altTab-icons': [
+        {id: 'icon', title: N_('Icon'), look: 'first', groups: [
+            {title: N_('Icon'), options: [
+                {key: ALT_TAB_ICON_VISIBLE_KEY, title: N_('Show icon'), kind: 'bool', ...GRID_ALT_TAB},
+                {key: ALT_TAB_ICON_SIZE_KEY, title: N_('Size'), kind: 'int', lower: 8, upper: 128, unit: 'px',
+                    ...GRID_ALT_TAB, visible: iconShown},
+                {key: ALT_TAB_ICON_POSITION_KEY, title: N_('Position'), kind: 'choice', choices: [
+                    ['title', N_('Beside the title')],
+                    ['preview', N_('Over the preview')],
+                ], ...GRID_ALT_TAB, visible: iconShown},
+                {key: ALT_TAB_ICON_X_ALIGN_KEY, title: N_('Horizontal'), kind: 'choice', choices: [
+                    ['start', N_('Left')],
+                    ['center', N_('Center')],
+                    ['end', N_('Right')],
+                ], ...GRID_ALT_TAB, visible: iconOverPreview},
+                {key: ALT_TAB_ICON_Y_ALIGN_KEY, title: N_('Vertical'), kind: 'choice', choices: [
+                    ['start', N_('Top')],
+                    ['center', N_('Center')],
+                    ['end', N_('Bottom')],
+                ], ...GRID_ALT_TAB, visible: iconOverPreview},
             ]},
         ]},
     ],

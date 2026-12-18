@@ -60,7 +60,11 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
 
     const get = name => field(settings, placeId, name);
     const opacity = 1 - get('transparency') / 100;
-    const sourceColor = (source, value) => source === 'dominant' && dominant ? dominant : color(value);
+    // dominant may be a function: the icon colour is looked up only for a
+    // style that uses it.
+    let dominantValue = typeof dominant === 'function' ? undefined : dominant;
+    const dominantColor = () => (dominantValue === undefined ? (dominantValue = dominant() ?? null) : dominantValue);
+    const sourceColor = (source, value) => source === 'dominant' && dominantColor() ? dominantColor() : color(value);
     const custom = get('bgSource') !== 'theme';
     const gradient = custom && get('hasGradient');
     const angle = get('angle');

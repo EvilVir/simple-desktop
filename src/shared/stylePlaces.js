@@ -574,7 +574,7 @@ export function drawnPlaceStyle(placeId, style) {
 // swapped for a gradient that runs from the bottom or the right.
 // A style that only gives its place corners, padding, margins, shadows or
 // options leaves the place its look otherwise, as if it had no style.
-function isShapeOnlyStyle(style) {
+export function isShapeOnlyStyle(style) {
     const {background, border, text, blur, font, radius, padding, margin, options, textHalign, textValign} = style;
     if ((radius === null || radius === undefined) && !padding && !margin &&
         !EFFECT_FIELDS.some(field => style[field]) && !Object.keys(options ?? {}).length)

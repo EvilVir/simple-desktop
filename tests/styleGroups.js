@@ -486,8 +486,8 @@ await wait(100);
 activate('Alt-Tab');
 await wait(100);
 const altTabParts = toggleGroupOf('popups');
-if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Window cards' ||
-    previewParts() !== 'cards,popups,titles')
+if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards' ||
+    previewParts() !== 'cards,icons,miniatures,popups,titles')
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
 // Preview size and the grid spacing are lists of their own, not an Alt-Tab
 // section.

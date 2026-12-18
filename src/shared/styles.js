@@ -6,12 +6,12 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {toGroupSet} from './styleGroups.js';
-import {RENAMED_PARTS, SPLIT_PARTS} from './styleGroupData.js';
+import {RENAMED_PARTS, SPLIT_PARTS, SPLIT_STATES} from './styleGroupData.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
 import {currentOptionValue, isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
-import {STYLE_PLACE_IDS} from './stylePlaces.js';
+import {STYLE_PLACE_IDS, isShapeOnlyStyle} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
 import {ATTENTION_PLACE_KEYS, RETIRED_ANIMATION_MOTIONS, RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
@@ -358,7 +358,7 @@ function moveShowDesktopStyle(styles) {
 // copy of the styles of that part, so it draws as before; the set then
 // keeps the revision, and a style later cleared from the new part stays
 // cleared.
-export const SET_PARTS_REVISION = Math.max(...SPLIT_PARTS.map(split => split.revision));
+export const SET_PARTS_REVISION = Math.max(...[...SPLIT_PARTS, ...SPLIT_STATES].map(split => split.revision));
 
 function splitParts(styles, revision) {
     for (const {from, to, keys = {}} of SPLIT_PARTS.filter(split => split.revision > revision)) {
@@ -373,6 +373,78 @@ function splitParts(styles, revision) {
             }
             styles[target] = copy;
         }
+    }
+}
+
+// New states of a part (styleGroupData.js:SPLIT_STATES) take the look of
+// the state they come from, so a set stored before keeps it in each; the
+// corners and padding still follow that state through the shape keys.
+function splitStates(styles, revision) {
+    for (const {part, from, to} of SPLIT_STATES.filter(split => split.revision > revision)) {
+        if (!styles[`${part}-${from}`])
+            continue;
+        const copy = normalizeStyle(JSON.parse(JSON.stringify(styles[`${part}-${from}`])));
+        copy.radius = null;
+        copy.padding = null;
+        copy.options = {};
+        if (isBlankStyle(copy))
+            continue;
+        for (const state of to)
+            styles[`${part}-${state}`] ??= normalizeStyle(JSON.parse(JSON.stringify(copy)));
+    }
+}
+
+const ALT_TAB_CARD_STATES = Object.freeze(['normal', 'hover', 'pressed', 'attention']);
+
+function isBlankStyle(style) {
+    return JSON.stringify({...style, name: ''}) === JSON.stringify(newStyle(''));
+}
+
+// The text look of a style: its text colour and transparency, its font and
+// its text shadow.
+const TEXT_LOOK = Object.freeze({
+    text: style => style.text.source !== COLOR_SOURCE.THEME || style.text.transparency !== 0,
+    font: style => Boolean(style.font.family || style.font.size || style.font.weight || style.font.italic),
+    textShadow: style => Boolean(style.textShadow),
+});
+
+// The styles a title took a text field from in a state of its card, first
+// first. The highlighted card (hover) drew no text of its own. A text
+// shadow came from the title, else the card, else the switcher.
+function textSources(field, state, {title, titled, card, popup}) {
+    const own = state !== 'hover' ? card : null;
+    return field === 'textShadow' ? [title, own, popup] : [titled ? title : null, titled ? null : own, popup];
+}
+
+// The Alt-Tab switcher and its cards gave their text to the window titles.
+// Each title state takes the text its title showed before in that state of
+// the card; the switcher and the cards then keep none. Before, a title
+// showed its own text colour and font; a title with no look of its own
+// those of the card state; else those of the switcher.
+function moveAltTabText(styles) {
+    const popup = styles['altTab-popups-normal'];
+    const card = state => styles[`altTab-cards-${state}`];
+    const holders = [popup, ...ALT_TAB_CARD_STATES.map(card)].filter(Boolean);
+    if (!holders.some(style => Object.values(TEXT_LOOK).some(has => has(style))))
+        return;
+
+    const title = styles['altTab-titles-normal'];
+    const titled = title && !isBlankStyle(title) && !isShapeOnlyStyle(title);
+    for (const state of ALT_TAB_CARD_STATES) {
+        for (const [field, has] of Object.entries(TEXT_LOOK)) {
+            const shown = textSources(field, state, {title, titled, card: card(state), popup})
+                .find(style => style && has(style));
+            const id = `altTab-titles-${state}`;
+            if (!shown || (styles[id] && has(styles[id])))
+                continue;
+            styles[id] ??= newStyle('');
+            styles[id][field] = JSON.parse(JSON.stringify(shown[field]));
+        }
+    }
+    for (const style of holders) {
+        style.text = newStyle('').text;
+        style.font = newStyle('').font;
+        style.textShadow = null;
     }
 }
 
@@ -520,6 +592,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
         migrateAttentionValues(styles, key => retiredAttentionValue(raw, key));
         renameParts(styles, rawElements);
         splitParts(styles, revision);
+        splitStates(styles, revision);
+        moveAltTabText(styles);
         if (retiredHighlightOff(raw))
             hideFolderHighlights(styles);
         retireStyles(styles);

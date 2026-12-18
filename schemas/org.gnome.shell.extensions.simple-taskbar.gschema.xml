@@ -1623,6 +1623,41 @@
       <default>0</default>
       <summary>Maximum Grid Alt-Tab card preview width (0 = no limit)</summary>
     </key>
+    <key name="grid-alt-tab-icon-visible" type="b">
+      <default>true</default>
+      <summary>Show the application icon on Grid Alt-Tab cards</summary>
+    </key>
+    <key name="grid-alt-tab-icon-size" type="i">
+      <range min="8" max="128"/>
+      <default>20</default>
+      <summary>Size of the application icon on Grid Alt-Tab cards</summary>
+    </key>
+    <key name="grid-alt-tab-icon-position" type="s">
+      <choices>
+        <choice value="title"/>
+        <choice value="preview"/>
+      </choices>
+      <default>'title'</default>
+      <summary>Where the Grid Alt-Tab card shows its icon: beside the title or over the preview</summary>
+    </key>
+    <key name="grid-alt-tab-icon-x-align" type="s">
+      <choices>
+        <choice value="start"/>
+        <choice value="center"/>
+        <choice value="end"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Horizontal place of the Grid Alt-Tab icon over the preview</summary>
+    </key>
+    <key name="grid-alt-tab-icon-y-align" type="s">
+      <choices>
+        <choice value="start"/>
+        <choice value="center"/>
+        <choice value="end"/>
+      </choices>
+      <default>'end'</default>
+      <summary>Vertical place of the Grid Alt-Tab icon over the preview</summary>
+    </key>
     <key name="grid-alt-tab-spacing" type="i">
       <range min="-1" max="96"/>
       <default>-1</default>

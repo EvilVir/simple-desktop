@@ -121,6 +121,11 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ['previewTitle', N_('Window preview title')],
     ['previewMiniature', N_('Window miniature')],
     ['altTabTitle', N_('Alt-Tab window title')],
+    ['altTabTitleHover', N_('Alt-Tab window title, hovered')],
+    ['altTabTitlePressed', N_('Alt-Tab window title, pressed')],
+    ['altTabTitleAttention', N_('Alt-Tab window title, attention')],
+    ['altTabIcon', N_('Alt-Tab window icon')],
+    ['altTabMiniature', N_('Alt-Tab window miniature')],
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
 
@@ -153,6 +158,15 @@ const UNDRAWN_FIELDS = Object.freeze({
     previewMiniature: Object.keys(ELEMENT_STYLE_FIELDS)
         .filter(field => !['shadow', 'themeTextTransparency'].includes(field)),
     altTabTitle: ['iconShadow'],
+    altTabTitleHover: ['iconShadow'],
+    altTabTitlePressed: ['iconShadow'],
+    altTabTitleAttention: ['iconShadow'],
+    // The Alt-Tab icon draws only its shadow, the miniature only its
+    // shadow; their size and shape come from options and shape keys.
+    altTabIcon: Object.keys(ELEMENT_STYLE_FIELDS)
+        .filter(field => !['iconShadow', 'themeTextTransparency'].includes(field)),
+    altTabMiniature: Object.keys(ELEMENT_STYLE_FIELDS)
+        .filter(field => !['shadow', 'themeTextTransparency'].includes(field)),
 });
 
 // The places whose renderer draws no blur behind them.

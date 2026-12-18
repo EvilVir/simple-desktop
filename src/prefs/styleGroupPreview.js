@@ -10,7 +10,15 @@ import Cairo from 'cairo';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {drawRunningIndicatorMarks} from '../shared/runningIndicatorSettings.js';
-import {WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY} from '../shared/styleOptionPages/windowPopups.js';
+import {
+    ALT_TAB_ICON_POSITION_KEY,
+    ALT_TAB_ICON_SIZE_KEY,
+    ALT_TAB_ICON_VISIBLE_KEY,
+    ALT_TAB_ICON_X_ALIGN_KEY,
+    ALT_TAB_ICON_Y_ALIGN_KEY,
+    WINDOW_MINIATURE_HEIGHT_KEY,
+    WINDOW_MINIATURE_WIDTH_KEY,
+} from '../shared/styleOptionPages/windowPopups.js';
 import {OPTION_KEYS} from '../shared/styleOptions.js';
 import {GROUP_STYLES, groupStyleId, stateTitle} from '../shared/styleGroups.js';
 import {STYLE_LIBRARY_KEY, librarySet, normalizeStyle} from '../shared/styles.js';
@@ -349,7 +357,7 @@ const SCENES = {
         const cardWidth = Math.min((content.width - 3 * 8) / 4, 150);
         const start = content.x + (content.width - 4 * cardWidth - 3 * 8) / 2;
         const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
-        const miniature = hover ? ctx.shape(ctx.group, 'miniatures', 'normal') : null;
+        const miniature = ctx.shape(ctx.group, 'miniatures', 'normal');
         const limit = key => hover ? ctx.option(ctx.group, 'miniatures', 'normal', key) : 0;
         const [maxWidth, maxHeight] = [limit(WINDOW_MINIATURE_WIDTH_KEY), limit(WINDOW_MINIATURE_HEIGHT_KEY)];
         states.forEach((state, index) => {
@@ -358,6 +366,10 @@ const SCENES = {
             const card = hover ? insetRect(slot, shape.margin) : slot;
             const inner = insetRect(card, shape.padding);
             const app = APPS[index];
+            if (!hover) {
+                elements.push(...altTabCard(ctx, state, card, inner, app, names[index], miniature));
+                return;
+            }
             elements.push(element('card', cards, state, card, {inner, app, separateMiniature: hover}));
             elements.push(element('title', titles, 'normal', box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
             if (miniature) {
@@ -395,6 +407,37 @@ const SCENES = {
             element('tooltip', 'tooltips', 'normal', tip, {text: _('Files')})];
     },
 };
+
+// An Alt-Tab card in a state: its title in the same state, its icon beside
+// the title or over the miniature, and the miniature inside its padding.
+function altTabCard(ctx, state, card, inner, app, name, miniature) {
+    const option = key => ctx.option('altTab', 'icons', 'normal', key);
+    const iconPadding = ctx.shape('altTab', 'icons', 'normal').padding;
+    const shown = option(ALT_TAB_ICON_VISIBLE_KEY);
+    const over = option(ALT_TAB_ICON_POSITION_KEY) === 'preview';
+    const size = Math.min(option(ALT_TAB_ICON_SIZE_KEY), 48);
+    const iconBox = size => ({width: size + horizontal(iconPadding), height: size + vertical(iconPadding)});
+    const beside = shown && !over ? iconBox(size) : null;
+    const titlePadding = ctx.shape('altTab', 'titles', state).padding;
+    const header = Math.max(18 + vertical(titlePadding), beside?.height ?? 0);
+    const titleX = inner.x + (beside ? beside.width + 4 : 0);
+    const elements = [element('card', 'cards', state, card, {inner, app, separateMiniature: true}),
+        element('title', 'titles', state, box(titleX, inner.y + (header - 18 - vertical(titlePadding)) / 2,
+            inner.x + inner.width - titleX, 18 + vertical(titlePadding)), {text: name, padded: true})];
+    const thumb = box(inner.x, inner.y + header + 4, inner.width, Math.max(inner.height - header - 4, 10));
+    const image = insetRect(thumb, miniature.padding);
+    elements.push(element('miniature', 'miniatures', 'normal', thumb, {inner: image, app: shown && over ? null : app}));
+    if (!shown)
+        return elements;
+    const place = {start: 0, center: 0.5, end: 1};
+    const {width, height} = iconBox(size);
+    const area = over ? image : box(inner.x, inner.y, width, header);
+    const x = over ? place[option(ALT_TAB_ICON_X_ALIGN_KEY)] ?? 0.5 : 0;
+    const y = over ? place[option(ALT_TAB_ICON_Y_ALIGN_KEY)] ?? 1 : 0.5;
+    const rect = box(area.x + (area.width - width) * x, area.y + (area.height - height) * y, width, height);
+    elements.push(element('icon', 'icons', 'normal', rect, {inner: insetRect(rect, iconPadding), app, size}));
+    return elements;
+}
 
 // The pickable element on a point, the last on top; its index or -1.
 export function hitIndex(elements, x, y) {
@@ -753,7 +796,8 @@ function paintThumbnail(cr, thumb, radius, app, look, {preview, light}) {
     cr.setSourceRGBA(...light ? [0.96, 0.96, 0.97] : [0.25, 0.25, 0.28], 1);
     cr.fill();
     const size = Math.min(ICON, thumb.height - 8);
-    if (size > 0)
+    // Without an app the icon of the Alt-Tab card is over the miniature.
+    if (size > 0 && app)
         paintIcon(cr, preview, app, look, {x: thumb.x + (thumb.width - size) / 2, y: thumb.y + (thumb.height - size) / 2, size});
 }
 
@@ -894,9 +938,13 @@ const PAINTERS = {
             paintLabel(cr, text, box(row.x + 10, row.y, row.width - 20, row.height), look, {align: 'start'});
         });
     },
-    title(cr, {rect, text}, look) {
+    title(cr, {rect, text, padded}, look) {
         paintElement(cr, rect, look);
-        paintLabel(cr, text, insetRect(rect, {top: 0, bottom: 0, left: 6, right: 6}), look, {bold: true, align: 'start'});
+        paintLabel(cr, text, insetRect(rect, padded ? look.padding : {top: 0, bottom: 0, left: 6, right: 6}), look,
+            {bold: true, align: 'start'});
+    },
+    icon(cr, {inner, app, size}, look, {preview}) {
+        paintIcon(cr, preview, app, look, {x: inner.x, y: inner.y, size});
     },
     heading(cr, item, look) {
         PAINTERS.title(cr, item, look);
