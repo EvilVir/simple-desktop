@@ -1465,6 +1465,55 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# The padding of a Hover, Pressed or Desktop shown style widens the button in
+# that state, also in a set that leaves Normal without a style.
+echo "Check that the Show desktop button takes the padding of its state without a Normal style"
+toggle EnableExtension 1
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const autohide = settings.get_boolean("panel-autohide-enabled");
+    settings.set_boolean("panel-autohide-enabled", false);
+    settings.set_boolean("show-desktop-button-visible", true);
+    const padding = {top: 0, right: 4, bottom: 0, left: 4};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {sd: {name: "SD", styles: {
+        "otherButtons-showDesktop-hover": {padding},
+        "otherButtons-showDesktop-pressed": {padding},
+        "otherButtons-showDesktop-active": {padding},
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        showDesktopHover: "user:sd/otherButtons-showDesktop-hover",
+        showDesktopPressed: "user:sd/otherButtons-showDesktop-pressed",
+        showDesktopShown: "user:sd/otherButtons-showDesktop-active",
+    }));
+    await sleep(500);
+    const button = ext._showDesktopButtonController.actor;
+    const rest = button.width;
+    button.set_hover(true);
+    await sleep(300);
+    const hover = button.width;
+    button.set_hover(false);
+    button.checked = true;
+    await sleep(300);
+    const shown = button.width;
+    button.checked = false;
+    settings.reset("style-library");
+    settings.reset("style-assignments");
+    settings.reset("show-desktop-button-visible");
+    settings.set_boolean("panel-autohide-enabled", autohide);
+    await sleep(300);
+    return (hover === rest + 8 && shown === rest + 8) || JSON.stringify({rest, hover, shown});
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 # At the end of a floating bar with padding, the button follows the curve of
 # the bar: its corners on the bar's side take the bar radius less the
 # padding (12 - 4), at the full height of the button.

@@ -352,10 +352,11 @@ export class ShowDesktopButtonController {
         this._syncIcon(Boolean(own || effects.shadow || effects.glow) || fade, Boolean(this._panelCorner));
         const fill = surface?.custom ? CLEAR_BUTTON_FILL : '';
         const fadeStyle = panelButtonFadeStyle(fade);
-        // A styled button takes the padding of its state along the bar, and
-        // the margin of its style instead of the gap of the stylesheet.
+        // A styled button takes the padding of its state along the bar, also
+        // where only that state has a style, and the margin of its Normal
+        // style instead of the gap of the stylesheet.
         const styled = elementStyleAssigned(this._settings, 'showDesktopRest');
-        const padding = styled ? placePadding(this._settings, ownPlace) : null;
+        const padding = styled || own ? placePadding(this._settings, ownPlace) : null;
         const width = this._settings.get_int('show-desktop-button-width') +
             (padding ? vertical ? padding.top + padding.bottom : padding.left + padding.right : 0);
         const dimension = vertical
