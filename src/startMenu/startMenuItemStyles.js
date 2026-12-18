@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
@@ -24,6 +25,7 @@ import {
 } from '../shared/stylePadding.js';
 import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {cssRgba, parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {parseTextAlign} from '../shared/textAlign.js';
 import {AttentionActorAnimation} from '../taskbar/attentionAnimation.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
@@ -364,6 +366,15 @@ export class StartMenuItemStyles {
         const text = surfaceTextCss({text: this._text(surface)}) + textShadowCss(effects.textShadow);
         // The user button keeps its own text styles for each pointer state.
         const footer = item.footerName ? elementSurface(this._settings, FOOTER_PLACE) : null;
+        if (item.footerName) {
+            const halign = parseTextAlign(surface?.text?.align).halign ??
+                parseTextAlign(footer?.text?.align).halign;
+            item.button.x_align = halign === 'center'
+                ? Clutter.ActorAlign.CENTER
+                : halign === 'right'
+                    ? Clutter.ActorAlign.END
+                    : Clutter.ActorAlign.START;
+        }
         const footerShadow = item.footerName && !effects.textShadow
             ? textShadowCss(elementEffects(this._settings, FOOTER_PLACE).textShadow)
             : '';
