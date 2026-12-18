@@ -5,6 +5,7 @@
 
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
+import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -12,6 +13,31 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {createSliderRow} from './sliderRow.js';
 
 const N_ = text => text;
+
+// An unfolding row with a switch of its own instead of the built-in one,
+// which Adw.ExpanderRow puts right of every suffix. Its suffixes go after
+// this switch (appendSuffixes), so the inherit and revert buttons sit right
+// of it.
+// _enableSwitch tells it from a section without a switch.
+export function switchFoldRow({enable_expansion = false, ...props} = {}) {
+    const row = new Adw.ExpanderRow({...props, enable_expansion});
+    const toggle = new Gtk.Switch({valign: Gtk.Align.CENTER, active: enable_expansion});
+    toggle.update_property([Gtk.AccessibleProperty.LABEL], [props.title ?? '']);
+    toggle.bind_property('active', row, 'enable-expansion',
+        GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE);
+    appendSuffixes(row, toggle);
+    row._enableSwitch = toggle;
+    return row;
+}
+
+// Puts first as the first suffix of an Adw.ExpanderRow and the suffixes
+// added later after it, in the order they are added.
+export function appendSuffixes(row, first) {
+    const suffixes = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+    suffixes.append(first);
+    row.add_suffix(suffixes);
+    row.add_suffix = widget => suffixes.append(widget);
+}
 
 export function comboRow(title, choices, selected, onSelected, subtitle = '') {
     const row = new Adw.ComboRow({

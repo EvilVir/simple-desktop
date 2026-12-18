@@ -12,7 +12,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {addFolderIconChooser} from './folderIconChooser.js';
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
-import {colorButton, comboRow, defaultSliderRow, selectChoice, sliderRow} from './styleEditorRows.js';
+import {colorButton, comboRow, defaultSliderRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
 import {OPTION_ROW_KINDS as POPUP_KINDS} from './styleOptionKinds/popups.js';
 
@@ -68,7 +68,7 @@ export function optionRow(style, option, context) {
         break;
     }
     case 'switch': {
-        row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: shown()});
+        row = switchFoldRow({title, enable_expansion: shown()});
         children = (option.children ?? []).filter(child => barShows(child, context.bar ?? 'taskbar'))
             .map(child => optionRow(style, barOption(child, context.bar ?? 'taskbar'), context));
         children.forEach(child => row.add_row(child));
@@ -79,7 +79,7 @@ export function optionRow(style, option, context) {
         break;
     }
     case 'switch-int': {
-        row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: shownOf(enabledKey)});
+        row = switchFoldRow({title, enable_expansion: shownOf(enabledKey)});
         const slider = sliderRow(title, shown(), write, connectSettings,
             {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
         row.add_row(slider);
@@ -119,7 +119,7 @@ export function optionRow(style, option, context) {
     }
     case 'color': {
         const automatic = '';
-        row = new Adw.ExpanderRow({title, show_enable_switch: true});
+        row = switchFoldRow({title});
         const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
         const colorRow = new Adw.ActionRow({title: _('Color')});
         colorRow.add_suffix(button);
@@ -223,7 +223,7 @@ function optionSettings(value, setOption, isDock) {
 // has its own values of them, from the values shown; off, it has none.
 function ownValuesRow(title, keys, style, {value, written, queueSave, revert, onRefresh}) {
     const owned = options => keys.some(key => key in (options ?? {}));
-    const row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: owned(style.options)});
+    const row = switchFoldRow({title, enable_expansion: owned(style.options)});
     let syncing = false;
     const resync = () => keys.forEach(key => written.get(key)?.forEach(show => show()));
     row.connect('notify::enable-expansion', () => {

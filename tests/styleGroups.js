@@ -58,7 +58,7 @@ const activate = title => find(navigation.visible_page,
 // Unfolds a section of a group page.
 const section = title => {
     const row = find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === title &&
-        !widget.show_enable_switch);
+        !widget._enableSwitch);
     row.expanded = true;
     return row;
 };
@@ -91,7 +91,7 @@ const {effectiveStyle} = await import('../src/shared/styleInheritance.js');
 const midnightNormal = effectiveStyle(librarySet(library(), 'builtin:midnight').styles, 'appButtons-buttons-normal');
 const hoverBackgroundOn = midnightNormal.background.source !== 'theme';
 const ownBackground = find(colours, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Background');
-if (!ownBackground?.show_enable_switch || ownBackground.enable_expansion !== hoverBackgroundOn ||
+if (!ownBackground?._enableSwitch || ownBackground.enable_expansion !== hoverBackgroundOn ||
     !ownBackground._styleInherit?.inherited())
     throw new Error('The background of a state without a style does not show the one it inherits');
 ownBackground.enable_expansion = !hoverBackgroundOn;
@@ -176,7 +176,7 @@ if (indicators?.options['running-indicator-style'] !== 'dashes' ||
 // style's own values; off, they are as without a style.
 const shape = section('Shape and position');
 const fold = title => find(shape, widget => widget instanceof Adw.ExpanderRow && widget.title === title &&
-    widget.show_enable_switch);
+    widget._enableSwitch);
 const ownShape = fold('Shape and position');
 const ownLength = fold('Length and space');
 if (!ownShape?.enable_expansion || !ownLength)
@@ -198,7 +198,7 @@ for (const [key, value] of [['taskbar-dynamic', false], ['windows-xp-theme-enabl
     settings.set_boolean(key, value);
 activate('Taskbar');
 await wait(100);
-const marginsRow = () => find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins' && !widget.show_enable_switch);
+const marginsRow = () => find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins' && !widget._enableSwitch);
 if (marginsRow())
     throw new Error('The bar offers margins while it does not float');
 settings.set_boolean('taskbar-floating', true);
@@ -310,13 +310,13 @@ await wait(100);
 // The folder popups show only their own options; the tray menu has a
 // group of its own.
 const optionCard = title => find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
-    widget.title === title && !widget.show_enable_switch);
+    widget.title === title && !widget._enableSwitch);
 if (optionCard('Tray menu') || find(navigation.visible_page,
     widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'popups')?.get_toggle_by_name?.('trayItems'))
     throw new Error('The folder popups show the tray menu');
 const spacing = find(section('Folder popup'),
     widget => widget instanceof Adw.ExpanderRow && widget.title === 'Spacing');
-if (spacing.show_enable_switch)
+if (spacing._enableSwitch)
     throw new Error('The grid spacing has a switch');
 spacing.expanded = true;
 await wait(100);
@@ -454,6 +454,17 @@ await wait(100);
 if (!find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Items') ||
     find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Options'))
     throw new Error('The other buttons do not call their options Items');
+// The clock text alignment applies to every clock style, so its row is
+// always editable.
+for (const clockStyle of ['gnome', 'windows', 'custom']) {
+    settings.set_string('clock-style', clockStyle);
+    await wait(100);
+    const alignment = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
+        widget.title === 'Clock text alignment');
+    if (!alignment?.get_visible() || !alignment.is_sensitive())
+        throw new Error(`The clock text alignment is not editable with the ${clockStyle} clock`);
+}
+settings.reset('clock-style');
 navigation.pop();
 await wait(100);
 
@@ -744,7 +755,56 @@ revertOf(lookRow('Border')).emit('clicked');
 await wait(400);
 if (!lookRow('Border')?._styleInherit.inherited() || storedHover())
     throw new Error(`Restore Default did not inherit the border again: ${JSON.stringify(storedHover())}`);
+// In every group, part and state, the inherit and revert buttons sit right
+// of the controls of their row: after one, a row shows only more of them
+// and the unfolding arrow.
 navigation.pop();
+await wait(100);
+const ROW_BUTTONS = ['Restore Default', 'Reset to inherited'];
+const trailing = widget => (widget instanceof Gtk.Button && ROW_BUTTONS.includes(widget.tooltip_text)) ||
+    (widget instanceof Gtk.Label && widget.label === 'Inherited') || widget instanceof Gtk.Image;
+const misplaced = [];
+const checkButtonOrder = where => {
+    for (const button of all(navigation.visible_page, widget => widget instanceof Gtk.Button &&
+        ROW_BUTTONS.includes(widget.tooltip_text))) {
+        for (let node = button; node && !(node instanceof Adw.PreferencesRow); node = node.get_parent()) {
+            for (let next = node.get_next_sibling(); next; next = next.get_next_sibling()) {
+                if (!next.get_visible() || trailing(next))
+                    continue;
+                let row = button.get_parent();
+                while (row && !(row instanceof Adw.PreferencesRow && row.title))
+                    row = row.get_parent();
+                misplaced.push(`${where} ${row?.title}: ${button.tooltip_text} before ${next.constructor.name}`);
+            }
+        }
+    }
+};
+for (const group of STYLE_GROUPS.filter(entry => entry.parts.length)) {
+    activate(group.title);
+    await wait(10);
+    for (const part of group.parts) {
+        const partToggles = group.parts.length > 1 ? find(navigation.visible_page, widget =>
+            widget instanceof Adw.ToggleGroup && toggleNames(widget).includes(part.id)) : null;
+        if (partToggles) {
+            partToggles.active_name = part.id;
+            await wait(10);
+        }
+        const states = Object.keys(part.states);
+        for (const state of states) {
+            const stateToggles = states.length > 1 ? find(navigation.visible_page, widget =>
+                widget instanceof Adw.ToggleGroup && toggleNames(widget).join() === states.join()) : null;
+            if (stateToggles) {
+                stateToggles.active_name = state;
+                await wait(10);
+            }
+            checkButtonOrder(`${group.id}-${part.id}-${state}`);
+        }
+    }
+    navigation.pop();
+    await wait(10);
+}
+if (misplaced.length)
+    throw new Error(`Row buttons left of a control:\n${[...new Set(misplaced)].join('\n')}`);
 navigation.pop();
 await wait(100);
 settings.set_string('style-library', serializeLibrary(deleteSet(library(), added.ref)));

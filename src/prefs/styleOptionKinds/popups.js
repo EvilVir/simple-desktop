@@ -8,13 +8,13 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {customClockEnabled, START_BUTTON_LOCATION_KEY, usesPanelName} from '../../shared/panelModeSettings.js';
+import {START_BUTTON_LOCATION_KEY, usesPanelName} from '../../shared/panelModeSettings.js';
 import {startButtonInDock} from '../../shared/startButtonLocation.js';
 import {createBlurMyShellState} from '../blurMyShellState.js';
 import {watchPanelLabels} from '../panelLabels.js';
 import {SettingsSignalTracker} from '../settingsSignalTracker.js';
 import {createSliderRow} from '../sliderRow.js';
-import {comboRow, defaultSliderRow, selectChoice} from '../styleEditorRows.js';
+import {appendSuffixes, comboRow, defaultSliderRow, selectChoice} from '../styleEditorRows.js';
 import {START_MENU_TRANSPARENCY_KEYS, startMenuTransparencyAvailability} from '../startMenuAppearanceGroup.js';
 
 const N_ = text => text;
@@ -46,17 +46,11 @@ function requireValue(row, option) {
     });
 }
 
+// The clock text alignment applies to every clock style, so it is always
+// editable.
 function clockAlignmentRow(option, {title, shown, write}) {
     const row = comboRow(title, option.choices, shown(), write);
     row.tooltip_text = _(option.subtitle);
-    watchMappedSettings(row, (settings, connectSettings) => {
-        const sync = () => {
-            row.sensitive = customClockEnabled(settings);
-        };
-        watchPanelLabels(settings, connectSettings, sync);
-        for (const key of ['clock-style', 'default-panel-clock-style'])
-            connectSettings(settings, `changed::${key}`, sync);
-    });
     return {row, show: value => selectChoice(row, option.choices, value)};
 }
 
@@ -126,7 +120,7 @@ function startMenuThemeRow(option, {title, shown, shownOf, write, writeAll}) {
     const row = new Adw.ExpanderRow({title, tooltip_text: _(option.subtitle)});
     const match = new Gtk.Switch({valign: Gtk.Align.CENTER});
     match.update_property([Gtk.AccessibleProperty.LABEL], [title]);
-    row.add_suffix(match);
+    appendSuffixes(row, match);
     const theme = comboRow(_(option.themeTitle), option.choices, shownOf(themeKey),
         value => writeAll({[themeKey]: value}));
     theme.tooltip_text = _(option.themeSubtitle);

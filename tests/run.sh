@@ -21,7 +21,9 @@ dest="$HOME/.local/share/gnome-shell/extensions/$UUID"
 python3 -m zipfile -e "$HOME/$UUID.shell-extension.zip" "$dest"
 glib-compile-schemas --strict "$dest/schemas"
 log="$HOME/shell.log"
-if ! bash "$session" bash tests/shell.sh 2>"$log"; then
+# The whole Shell suite runs in one session; the helper's default limit
+# (135 s) is shorter than the suite.
+if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-300} bash "$session" bash tests/shell.sh 2>"$log"; then
     tail -60 "$log" >&2
     exit 1
 fi

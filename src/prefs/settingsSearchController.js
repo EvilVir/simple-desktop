@@ -185,7 +185,7 @@ export class SettingsSearchController {
             if ((parent instanceof Adw.PreferencesRow || parent instanceof Adw.PreferencesGroup) &&
                 !parent.visible)
                 return false;
-            if (parent instanceof Adw.ExpanderRow && parent.show_enable_switch && !parent.enable_expansion)
+            if (parent instanceof Adw.ExpanderRow && (parent.show_enable_switch || parent._enableSwitch) && !parent.enable_expansion)
                 return false;
         }
         return true;
@@ -272,7 +272,7 @@ export class SettingsSearchController {
     _switchedOffExpander(widget) {
         let expander = null;
         for (let parent = widget.get_parent(); parent; parent = parent.get_parent()) {
-            if (parent instanceof Adw.ExpanderRow && parent.show_enable_switch && !parent.enable_expansion)
+            if (parent instanceof Adw.ExpanderRow && (parent.show_enable_switch || parent._enableSwitch) && !parent.enable_expansion)
                 expander = parent;
         }
         return expander;

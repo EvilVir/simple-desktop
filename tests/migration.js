@@ -13,7 +13,7 @@ import {
     normalizeStyle,
     setAssignments,
 } from '../src/shared/styles.js';
-import {effectiveStyle} from '../src/shared/styleInheritance.js';
+import {effectiveStyle, parentStyleId} from '../src/shared/styleInheritance.js';
 import {elementStyleKey} from '../src/shared/elementStylePlaces.js';
 import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
@@ -297,6 +297,18 @@ if (JSON.stringify(storedHover.inherit) !== '["border"]' || storedHover.border.s
     'appButtons-buttons-attention' in fieldSet.styles ||
     fieldOf('attention').background.color !== 'rgb(0,0,255)')
     throw new Error(`Per-field inheritance gave ${JSON.stringify(fieldSet.styles)}`);
+// A part without Running, such as the menu buttons, has Active (a menu
+// held open) follow Pressed; the app buttons keep Active under Running.
+const menuSet = normalizeSet({name: 'M', styles: {
+    'otherButtons-buttons-normal': {background: paint('rgb(1,1,1)')},
+    'otherButtons-buttons-pressed': {background: paint('rgb(3,3,3)'), blur: {enabled: true}},
+    'otherButtons-buttons-active': {inherit: ['background', 'blur'], radius: 2},
+}});
+const activeMenu = effectiveStyle(menuSet.styles, 'otherButtons-buttons-active');
+if (parentStyleId('otherButtons-buttons-active') !== 'otherButtons-buttons-pressed' ||
+    parentStyleId('appButtons-buttons-active') !== 'appButtons-buttons-running' ||
+    activeMenu?.background.color !== 'rgb(3,3,3)' || !activeMenu.blur.enabled || activeMenu.radius !== 2)
+    throw new Error(`An open menu button inherits ${JSON.stringify(activeMenu)}`);
 // Reset to inherited: a field listed again draws the parent's value.
 const resetHover = normalizeSet({...fieldSet, styles: {...fieldSet.styles,
     'appButtons-buttons-hover': {...storedHover, inherit: ['background', 'border']}}});

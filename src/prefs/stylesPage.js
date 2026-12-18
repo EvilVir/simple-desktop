@@ -78,7 +78,16 @@ import {
 import {effectiveStyle, parentState, parentStyleId} from '../shared/styleInheritance.js';
 import {readLibrary, setName} from './styleNames.js';
 import {GroupPreview} from './styleGroupPreview.js';
-import {colorButton, comboRow, revertSlider, rowGroups, selectChoice, sliderRow, toggleGroup} from './styleEditorRows.js';
+import {
+    colorButton,
+    comboRow,
+    revertSlider,
+    rowGroups,
+    selectChoice,
+    sliderRow,
+    switchFoldRow,
+    toggleGroup,
+} from './styleEditorRows.js';
 import {addOptionPage} from './styleOptionRows.js';
 
 const N_ = text => text;
@@ -264,7 +273,7 @@ function colorSwitchRow(title, colorTitle, style, pick, update,
     const field = () => pick(style);
     const own = sources.filter(([source]) => source !== THEME);
     let lastSource = field().source !== THEME ? field().source : COLOR_SOURCE.CUSTOM;
-    const row = new Adw.ExpanderRow({title, show_enable_switch: true, enable_expansion: field().source !== THEME});
+    const row = switchFoldRow({title, enable_expansion: field().source !== THEME});
     const color = colorSourceRows({add: () => {}}, colorTitle, own, {...field(), source: lastSource}, colorTitle,
         change => update(target => {
             change(target);
@@ -553,7 +562,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             return;
         const label = new Gtk.Label({label: _('Inherited'), css_classes: ['dim-label'], valign: Gtk.Align.CENTER});
         const reset = () => applyNow(() => inheritance.reset(field));
-        const button = iconButton('insert-link-symbolic', _('Reset to inherited'), reset);
+        const button = iconButton('go-up-symbolic', _('Reset to inherited'), reset);
         row.add_suffix(label);
         row.add_suffix(button);
         const update = () => {
@@ -775,9 +784,8 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
 }
 
 function gradientRow(style, {connectSettings, queueSave, revert, edit, sources}) {
-    const gradient = new Adw.ExpanderRow({
+    const gradient = switchFoldRow({
         title: _('Gradient'),
-        show_enable_switch: true,
         enable_expansion: style.background.gradient.enabled,
     });
     gradient.connect('notify::enable-expansion', () => {
@@ -927,10 +935,9 @@ function radiusRow(style, {connectSettings, queueSave, revert, inherited, forceP
 // and, for a shadow cast downwards, offset. The size is a solid outline
 // along the edge and the spread is the blur that fades it.
 function effectRow(style, field, title, subtitle, {connectSettings, queueSave, revert, offset = false}) {
-    const row = new Adw.ExpanderRow({
+    const row = switchFoldRow({
         title,
         subtitle,
-        show_enable_switch: true,
         enable_expansion: style[field] !== null,
     });
     const value = {...normalizeEffect(style[field] ?? {})};
@@ -1083,10 +1090,9 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, 
 }
 
 function blurRow(style, {connectSettings, queueSave, revert, mode}) {
-    const blur = new Adw.ExpanderRow({
+    const blur = switchFoldRow({
         title: _('Blur'),
         subtitle: _('Blurs what is behind a transparent background'),
-        show_enable_switch: true,
         enable_expansion: style.blur.enabled,
     });
     blur.connect('notify::enable-expansion', () => {

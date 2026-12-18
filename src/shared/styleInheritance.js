@@ -22,8 +22,12 @@ export const STATE_PARENTS = Object.freeze({
     touched: 'normal',
 });
 
-// The nearest state of a part the state inherits from, or null.
+// The nearest state of a part the state inherits from, or null. In a part
+// without Running, such as menu buttons, Active is a menu held open, so it
+// follows Pressed.
 export function parentState(states, state) {
+    if (state === 'active' && !('running' in states) && 'pressed' in states)
+        return 'pressed';
     for (let parent = STATE_PARENTS[state]; parent; parent = STATE_PARENTS[parent]) {
         if (parent in states)
             return parent;
