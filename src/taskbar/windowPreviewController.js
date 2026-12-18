@@ -1732,7 +1732,8 @@ export class WindowPreviewController {
             });
             syncStyleEffects(preview, effects);
             syncContentShadows(preview, {iconShadow: effects.iconShadow});
-            syncHighlightMaterial(preview, this._settings, preview.hover || focused || pressed, surface);
+            // The rim goes after the focus look of the button too.
+            syncHighlightMaterial(preview, this._settings, preview.hover || focused || pressed, surface, content);
             syncTitleStyle(this._settings, label, 'previewTitle', {
                 radiusKey: WINDOW_TITLE_RADIUS_KEY,
                 paddingKey: WINDOW_TITLE_PADDING_KEY,

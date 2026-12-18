@@ -13,11 +13,14 @@ import {syncGlassMaterial} from './glassMaterialPaint.js';
 // The keys whose changes switch the material.
 export const HIGHLIGHT_MATERIAL_KEYS = Object.freeze([...BAR_HIGHLIGHT_STYLE_KEYS, 'windows-xp-theme-enabled']);
 
-export function syncHighlightMaterial(actor, settings, active, surface = null) {
+// The rim goes before content, or before the first shown child of actor,
+// so it never paints over icons or labels.
+export function syncHighlightMaterial(actor, settings, active, surface = null, content = null) {
     syncGlassMaterial(actor, glassMaterialEnabled(settings), {
         active,
         fade: true,
         blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+        content,
     });
 }
 

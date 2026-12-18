@@ -2346,6 +2346,22 @@ glass_targets='const state = global.testGlassAll;
             .filter(Boolean);
         return effects.length ? Math.max(...effects.map(effect => effect.strength)) : null;
     };
+    // Nothing of the material paints over content: a layer with children
+    // has the rim drawn before a content actor inside it, the bent copy
+    // always paints before the layer.
+    const rimBelowContent = name => (targets[name][1] ?? []).every(actor => {
+        const effect = actor?.get_effect("simple-taskbar-glass-material");
+        if (!effect)
+            return true;
+        if (actor.get_n_children() === 0)
+            return effect.rimOwner === actor;
+        // An element in a closed popup does not paint: its content
+        // carries the rim instead.
+        const owner = actor.mapped ? effect.rimOwner
+            : [effect.content, ...actor.get_children()].find(child => child?.visible);
+        return Boolean(owner) && owner !== actor && actor.contains(owner) &&
+            Boolean(owner.get_effect("simple-taskbar-glass-rim"));
+    });
     const hover = value => state.names.forEach(name => targets[name][0]?.set_hover(value));
     const names = state.names;'
 glass_phases() {
@@ -2358,8 +2374,10 @@ check "$glass_targets
 sleep 0.6
 check "$glass_targets
     const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    const below = names.filter(rimBelowContent);
     hover(false);
-    return names.every(name => result[name] === 1) || JSON.stringify(result);"
+    return (names.every(name => result[name] === 1) && below.length === names.length) ||
+        JSON.stringify([result, below]);"
 sleep 0.6
 check "$glass_targets
     const result = Object.fromEntries(names.map(name => [name, strength(name)]));
@@ -2392,6 +2410,57 @@ check 'const state = global.testGlassAll;
     return true;'
 sleep 1
 glass_phases
+# The rim leaves every pixel of the close button, which overlaps the edge of
+# the hovered card, as the card draws it without the rim. (The material
+# under the card shows through the translucent button, as glass does.)
+check "$glass_targets
+    hover(true);
+    return true;"
+sleep 0.8
+close_box=$(shell_eval "(() => {
+    const ext = Main.extensionManager.lookup('$UUID').stateObj;
+    $glass_targets
+    const close = state.find(targets.preview[0], actor => actor.mapped &&
+        (actor.has_style_class_name?.('simple-taskbar-preview-close') ||
+            actor.has_style_class_name?.('simple-taskbar-preview-close-enhanced')));
+    if (!close || strength('preview') !== 1 || !rimBelowContent('preview'))
+        return 'none';
+    const [x, y] = close.get_transformed_position();
+    const [width, height] = close.get_transformed_size();
+    return [x, y, width, height].map(Math.round).join(' ');
+})()")
+[[ $close_box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "No close button: $close_box" >&2; exit 1; }
+close_box=${BASH_REMATCH[1]}
+screenshot glass-close-rim >/dev/null
+check "$glass_targets
+    const effect = targets.preview[1][0].get_effect(\"simple-taskbar-glass-material\");
+    effect.rimOwner.remove_effect_by_name(\"simple-taskbar-glass-rim\");
+    targets.preview[0].queue_redraw();
+    return true;"
+sleep 0.5
+check "$glass_targets
+    return targets.preview[1][0].get_effect(\"simple-taskbar-glass-material\").rimOwner === null;"
+screenshot glass-close-no-rim >/dev/null
+python3 -I - "$OUT_DIR/glass-close-rim.png" "$OUT_DIR/glass-close-no-rim.png" $close_box <<'PY' || exit 1
+import sys
+from PIL import Image
+rim, plain = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
+x, y, width, height = map(int, sys.argv[3:])
+changed = [(px, py) for px in range(x, x + width) for py in range(y, y + height)
+           if max(abs(a - b) for a, b in zip(rim.getpixel((px, py)), plain.getpixel((px, py)))) > 2]
+if changed:
+    sys.exit(f'The Glass rim changed {len(changed)} close button pixels, first {changed[:5]}')
+PY
+# None and Glass again give the card its rim back.
+check "$glass_targets
+    hover(false);
+    ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+    return true;"
+sleep 0.4
+check "$glass_targets
+    ext._settings.set_string(\"taskbar-highlight-style\", \"liquid-glass\");
+    return true;"
+sleep 0.4
 check 'const state = global.testGlassAll;
     ext._core.windowPreviews.hide();
     state.menu.open();
