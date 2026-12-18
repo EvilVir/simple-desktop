@@ -70,6 +70,8 @@ import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncGlassMaterial} from '../shared/glassMaterialPaint.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
+import {PADDING_KEYS, readPadding} from '../shared/stylePadding.js';
 import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 
 const APP_LABEL_SPACING = 8;
@@ -151,6 +153,10 @@ export class TaskbarAppearanceController {
             return null;
         if (item._taskbarApp?._simpleTaskbarLocation)
             return NORMAL_APP_BUTTON_PLACE;
+        // While its mark shows, the Attention style shapes the button if it
+        // has a padding of its own.
+        if (item._taskbarAttentionShown && readPadding(this._settings, PADDING_KEYS[ATTENTION_PLACE]))
+            return ATTENTION_PLACE;
         return iconStylePlace(item, this._settings).place;
     }
 
@@ -1084,6 +1090,16 @@ export class TaskbarAppearanceController {
         item._taskbarLabel.visible = hasLabel;
         if (window)
             item._taskbarButton.accessible_name = `${text}, ${_('running')}`;
+    }
+
+    // The attention mark shows or hides: the button takes or leaves the
+    // padding of the Attention style.
+    syncAttentionShown(item, shown) {
+        if (Boolean(item._taskbarAttentionShown) === shown)
+            return;
+
+        item._taskbarAttentionShown = shown;
+        this.syncClassicHighlight(item);
     }
 
     syncAttentionLabelStyle(item, surface) {

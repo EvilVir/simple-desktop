@@ -157,6 +157,7 @@ export class TaskbarWindowAttentionController {
         if (this._laidOutLaterId)
             global.compositor.get_laters().remove(this._laidOutLaterId);
         this._laidOut = null;
+        const items = [...this._states.keys()];
         for (const [item, state] of this._states) {
             item.disconnectObject(this);
             this._stopMotion(item, state);
@@ -164,6 +165,8 @@ export class TaskbarWindowAttentionController {
         }
         this._states.clear();
         this._states = null;
+        for (const item of items)
+            this._appearanceController.syncAttentionShown(item, false);
         this._attentionModel = null;
         this._settings = null;
         this._getItems = null;
@@ -305,6 +308,9 @@ export class TaskbarWindowAttentionController {
         this._stopMotion(item, state);
         this._hideHighlight(item);
         this._states.delete(item);
+        // Once the state is gone, so that the new geometry of the button
+        // does not draw the mark again.
+        this._appearanceController.syncAttentionShown(item, false);
     }
 
     _hideHighlight(item, fade = true) {
@@ -383,10 +389,11 @@ export class TaskbarWindowAttentionController {
             this._hideHighlight(item);
             return;
         }
-        this._appearanceController.syncAttentionLabelStyle(item, folderSurface);
         const place = folderSurface ? FOLDER_ITEM_ATTENTION : ATTENTION_PLACE;
         const surface = folderSurface ??
             this._appearanceController.iconStateSurface(item, ATTENTION_PLACE);
+        this._appearanceController.syncAttentionLabelStyle(item, surface);
+        this._appearanceController.syncAttentionShown(item, true);
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(mark, effects);
         // A halo past the item is clipped by the panel unless drawn above it.
