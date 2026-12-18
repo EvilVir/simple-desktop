@@ -12,6 +12,8 @@ import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurfa
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {SHOW_DESKTOP_MARGIN_KEY, readMargin} from '../shared/styleMargin.js';
+import {placePadding} from '../shared/stylePadding.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 import {
@@ -92,7 +94,7 @@ export class ShowDesktopButtonController {
             () => this._syncStyle(),
             'changed::show-desktop-button-width',
             () => this._syncStyle(),
-            'changed::show-desktop-button-invisible',
+            `changed::${SHOW_DESKTOP_MARGIN_KEY}`,
             () => this._syncStyle(),
             this
         );
@@ -261,27 +263,32 @@ export class ShowDesktopButtonController {
         this._syncIcon(Boolean(own || effects.shadow || effects.glow) || fade, Boolean(this._panelCorner));
         const fill = surface?.custom ? CLEAR_BUTTON_FILL : '';
         const fadeStyle = panelButtonFadeStyle(fade);
-        const width = this._settings.get_int('show-desktop-button-width');
+        // A styled button takes the padding of its state along the bar, and
+        // the margin of its style instead of the gap of the stylesheet.
+        const styled = elementStyleAssigned(this._settings, 'showDesktopRest');
+        const padding = styled ? placePadding(this._settings, ownPlace) : null;
+        const width = this._settings.get_int('show-desktop-button-width') +
+            (padding ? vertical ? padding.top + padding.bottom : padding.left + padding.right : 0);
         const dimension = vertical
             ? `height: ${width}px; min-height: ${width}px;`
             : `width: ${width}px; min-width: ${width}px;`;
+        const margin = readMargin(this._settings, SHOW_DESKTOP_MARGIN_KEY) ?? {top: 0, right: 0, bottom: 0, left: 0};
+        const marginStyle = styled
+            ? ` margin: ${margin.top}px ${margin.right}px ${margin.bottom}px ${margin.left}px;` : '';
         const customLineColor = this._settings.get_boolean(
             themedKey('show-desktop-button-custom-line-color-enabled', light)
         );
-        const lineColor = this._settings.get_boolean(
-            'show-desktop-button-invisible'
-        )
-            ? 'transparent'
-            : customLineColor
-                ? this._settings.get_string(themedKey('show-desktop-button-custom-line-color', light))
-                : null;
-        // A style with a line gives it its width.
-        const lineWidth = customLineColor && elementStyleAssigned(this._settings, 'showDesktopRest')
-            ? this._settings.get_int(elementStyleKey('showDesktopRest', 'borderWidth')) : 1;
+        const lineColor = customLineColor
+            ? this._settings.get_string(themedKey('show-desktop-button-custom-line-color', light))
+            : null;
+        // A style with a line gives it its width; a style with Border off
+        // draws none.
+        const lineWidth = !styled ? 1 : customLineColor
+            ? this._settings.get_int(elementStyleKey('showDesktopRest', 'borderWidth')) : 0;
         this._button.x_expand = vertical;
         this._button.y_expand = !vertical;
         if (this._panelCorner) {
-            this._button.set_style(`${dimension} border-width: 0;${fill || ' background-color: transparent;'}${fadeStyle}`);
+            this._button.set_style(`${dimension} border-width: 0;${marginStyle}${fill || ' background-color: transparent;'}${fadeStyle}`);
             this._syncCornerVisual(width, vertical, lineColor, surface, fade, lineWidth, effects);
             return;
         }
@@ -291,7 +298,7 @@ export class ShowDesktopButtonController {
         const side = vertical ? left ? 'bottom' : 'top' : left ? 'right' : 'left';
         const lineStyle = lineWidth !== 1 ? ` border-${side}-width: ${lineWidth}px;` : '';
         this._button.set_style(dimension + (lineColor ? ` border-color: ${lineColor};` : '') + lineStyle +
-            fill + fadeStyle);
+            marginStyle + fill + fadeStyle);
         this._syncElementLayer(surface, 'border-radius: 0;', fade, effects);
     }
 

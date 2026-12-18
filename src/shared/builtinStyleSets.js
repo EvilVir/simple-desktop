@@ -77,7 +77,6 @@ const GLASS_SETTINGS = Object.freeze({
     'running-indicator-style': "'dots'",
     'scroll-icon-action': "'cycle-windows'",
     'shift-middle-click-action': "'kill-process'",
-    'show-desktop-button-invisible': 'true',
     'show-desktop-button-width': '1',
     'show-desktop-peek': 'true',
     'show-desktop-peek-delay': '250',

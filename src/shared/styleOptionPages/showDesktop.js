@@ -12,8 +12,6 @@ export const PAGES = {
             {title: N_('Button'), options: [
                 {key: 'show-desktop-button-width', title: N_('Button Width'), kind: 'int', lower: 1, upper: 80, unit: 'px',
                     subtitle: N_('Width in pixels; height is used when the taskbar or Dock is vertical')},
-                {key: 'show-desktop-button-invisible', title: N_('Invisible Button'), kind: 'bool',
-                    subtitle: N_('Leave the button undrawn while it stays clickable and still highlights on hover')},
             ]},
         ]},
     ],

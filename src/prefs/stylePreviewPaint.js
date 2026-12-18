@@ -99,6 +99,9 @@ export function resolveLook(style, theme, shape, dominant = null) {
     const themeText = style.text.source === COLOR_SOURCE.THEME;
     return {
         ...look,
+        // A styled element draws no line of the theme (the Show desktop
+        // button): its border is the line.
+        line: null,
         fill: resolveFill(style.background, theme, dominant),
         border: resolveBorder(style.border, theme, dominant),
         text: themeText ? theme.text :

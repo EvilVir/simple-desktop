@@ -15,6 +15,7 @@ export const WINDOW_CARD_MARGIN_KEY = 'window-card-style-margin';
 export const WINDOW_MINIATURE_MARGIN_KEY = 'window-miniature-style-margin';
 
 export const BAR_MARGIN_KEY = 'bar-style-margin';
+export const SHOW_DESKTOP_MARGIN_KEY = 'show-desktop-style-margin';
 
 // The margin key of each place that feeds one.
 export const MARGIN_KEYS = Object.freeze({
@@ -22,6 +23,7 @@ export const MARGIN_KEYS = Object.freeze({
     previewPopup: WINDOW_POPUP_MARGIN_KEY,
     previewItemRest: WINDOW_CARD_MARGIN_KEY,
     previewMiniature: WINDOW_MINIATURE_MARGIN_KEY,
+    showDesktopRest: SHOW_DESKTOP_MARGIN_KEY,
 });
 
 export const marginText = paddingText;

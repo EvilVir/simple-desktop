@@ -27,6 +27,7 @@ export const WINDOW_MINIATURE_PADDING_KEY = 'window-miniature-style-padding';
 export const WINDOW_CARD_PADDING_KEY = 'window-card-style-padding';
 export const ALT_TAB_TITLE_PADDING_KEY = 'alt-tab-title-style-padding';
 export const TRAY_ITEM_PADDING_KEY = 'tray-item-style-padding';
+export const SHOW_DESKTOP_PADDING_KEY = 'show-desktop-style-padding';
 export const BAR_PADDING_KEY = 'bar-style-padding';
 export const APP_BUTTON_PADDING_KEY = 'app-button-style-padding';
 export const OTHER_BUTTON_PADDING_KEY = 'other-button-style-padding';
@@ -54,6 +55,7 @@ const NORMAL_PADDING_KEYS = Object.freeze({
     previewMiniature: WINDOW_MINIATURE_PADDING_KEY,
     altTabTitle: ALT_TAB_TITLE_PADDING_KEY,
     trayItemRest: TRAY_ITEM_PADDING_KEY,
+    showDesktopRest: SHOW_DESKTOP_PADDING_KEY,
     taskbar: BAR_PADDING_KEY,
     iconRestIdle: APP_BUTTON_PADDING_KEY,
     menuButtonRest: OTHER_BUTTON_PADDING_KEY,

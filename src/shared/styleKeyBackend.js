@@ -5,6 +5,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
+import {inheritedStyleRefs} from './styleInheritance.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
 import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from './styleOptions.js';
 import {
@@ -19,6 +20,7 @@ import {
     SETTING_OVERRIDE_LOCKS,
     STYLE_PLACES,
     accentColor,
+    drawnPlaceStyle,
     panelTransparencyValues,
     placeHasDirection,
     styleFieldValue,
@@ -147,10 +149,14 @@ export class StyleKeyBackend {
         const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
         const assignments = parseAssignments(library,
             settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack());
-        const styleOf = id => libraryStyle(library, assignments[id]);
+        // A state without a style of its own draws the style of the state
+        // it inherits from (styleInheritance.js).
+        const inherited = inheritedStyleRefs(library, assignments);
+        const styleOf = id => libraryStyle(library, assignments[id] ?? inherited[id]);
         const context = {accent: accentColor(this._interface?.get_string('accent-color'))};
         for (const place of STYLE_PLACES) {
-            const style = styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null);
+            const style = drawnPlaceStyle(place.id,
+                styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null));
             const placeContext = {...context, axis: placeHasDirection(place)};
             for (const [key, field] of place.entries)
                 values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], placeContext));
@@ -183,7 +189,8 @@ export class StyleKeyBackend {
             }
         }
         for (const place of places) {
-            const style = styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null);
+            const style = drawnPlaceStyle(place.id,
+                styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null));
             if (!style)
                 continue;
 

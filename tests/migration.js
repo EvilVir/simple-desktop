@@ -349,7 +349,9 @@ if (!kept)
     throw new Error('The macOS Dock theme must keep its indicator colors');
 
 // A part's corner radius is a key of its normal state, -1 while unset, and
-// every other state has a key of its own that falls back to it.
+// every other state has a key of its own. A state without a style takes the
+// style of the state it inherits from (styleInheritance.js): Pressed takes
+// Hover's.
 if (Object.keys(CORNER_RADIUS_KEYS).some(id => !stylePlace(id)))
     throw new Error('Every corner radius key needs a place');
 if (!['normal', 'hover', 'pressed'].every(state => groupStyleFields(`appButtons-buttons-${state}`).has('radius')) ||
@@ -368,7 +370,7 @@ main.set_value('style-assignments', new GLib.Variant('a{ss}', {
 const stated = createRoutedSettings(main, legacy);
 const stateRadii = ['iconRestRunning', 'iconHoverRunning', 'iconPressedIdle'].map(id => placeRadius(stated, id, 99));
 stated.destroy();
-if (JSON.stringify(stateRadii) !== '[3,11,3]')
+if (JSON.stringify(stateRadii) !== '[3,11,11]')
     throw new Error(`State corners gave ${stateRadii}`);
 main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
     name: 'Round',
@@ -383,8 +385,10 @@ rounded.destroy();
 if (radii[0] !== 3 || radii[1] !== -1)
     throw new Error(`Corner radius keys gave ${radii}`);
 
-// A style that only gives corners leaves its place unstyled otherwise, so a
-// popup keeps the look of its stylesheet.
+// A style that only gives corners leaves a popup unstyled otherwise, so it
+// keeps the look of its stylesheet. A button state with such a style is
+// styled: its Background off draws no background (stylePlaces.js:
+// drawnPlaceStyle).
 main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
     name: 'Round',
     styles: {'appPopups-popups-normal': {radius: 5}, 'appButtons-buttons-normal': {radius: 4}},
@@ -403,7 +407,7 @@ const popupLook = [
 cornered.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(popupLook) !== JSON.stringify([false, 5, false, 4]))
+if (JSON.stringify(popupLook) !== JSON.stringify([false, 5, true, 4]))
     throw new Error(`A style of corners only gave ${popupLook}`);
 
 // Padding works the same way, with the four sides in one key.
@@ -506,7 +510,8 @@ if (JSON.stringify(wideKeyLook) !== JSON.stringify([15, 70, '60 61 62 63', 60, 1
     throw new Error(`A wide style fed the keys ${wideKeyLook}`);
 
 // Shadows work the same way: a popup takes them from keys of its own, an
-// element from its element keys.
+// element from its element keys. A button state with shadows only is styled
+// (stylePlaces.js:drawnPlaceStyle), the tooltip popup is not.
 if (Object.keys(POPUP_EFFECT_KEYS).some(id => !stylePlace(id)))
     throw new Error('Every popup shadow key needs a place');
 const shadow = {color: 'rgb(1,2,3)', transparency: 20, size: 6, offset: 2};
@@ -536,7 +541,7 @@ const shadedLook = [
 shaded.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', false, '1,2,3,0.8', 2, null]))
+if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', true, '1,2,3,0.8', 2, null]))
     throw new Error(`A style of shadows only gave ${shadedLook}`);
 
 // A shadow has a solid outline (size) and a blur (spread); icons and text

@@ -10,10 +10,17 @@ export function itemSurfaceCss(actor, surface) {
     if (!surface)
         return thumbnailSurfaceCss(actor, null);
 
-    const background = thumbnailSurfaceCss(actor, surface.custom ? surface : null);
-    const border = !surface.custom && surface.border
+    // Background off clears the theme background and keeps the real border.
+    const clear = surface.custom && !surface.gradient && !surface.blur.enabled &&
+        Math.max(surface.start[3], surface.end[3]) === 0;
+    const background = clear
+        ? thumbnailSurfaceCss(actor, null) + 'background-color: transparent; '
+        : thumbnailSurfaceCss(actor, surface.custom ? surface : null);
+    let border = (!surface.custom || clear) && surface.border
         ? `border: ${surface.borderWidth}px solid ${cssRgba(surface.border)}; `
         : '';
+    if (clear && !surface.border)
+        border = 'border-color: transparent; ';
     return background + border + surfaceTextCss(surface);
 }
 

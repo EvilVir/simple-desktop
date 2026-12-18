@@ -541,6 +541,24 @@ export function placeHasDirection(place) {
     return place.entries.some(([, field]) => field === 'direction');
 }
 
+// Places whose Background off keeps the theme surface: bars, popups and
+// their containers, titles, and content whose background is the element
+// itself (indicators, badges, progress bars, folder tiles, the search box).
+const THEME_SURFACE_PLACES = /Popup$|^popups$|^(taskbar|dock)(Touched)?$|Title$|^previewMiniature$|^indicator|^notificationBadges$|^progressBars$|^startMenu(FooterBar|Heading|Search)|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
+
+// The style a place draws. In a state the user styled, Background off draws
+// no background rather than the theme's, so the theme look shows only in a
+// state without a style. Border off already draws none.
+export function drawnPlaceStyle(placeId, style) {
+    if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId))
+        return style;
+    return {
+        ...style,
+        background: {...style.background, source: 'custom', color: 'rgb(0,0,0)', transparency: 100,
+            gradient: {...style.background.gradient, enabled: false}},
+    };
+}
+
 // The value of a field of a style, or the default when the style leaves it
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors

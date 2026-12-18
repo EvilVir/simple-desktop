@@ -767,11 +767,6 @@
       <default>500</default>
       <summary>Delay before peeking at the desktop</summary>
     </key>
-    <key name="show-desktop-button-invisible" type="b">
-      <default>false</default>
-      <summary>Hide the Show Desktop button separator</summary>
-      <description>Leave the Show Desktop button undrawn while it stays clickable and still highlights on hover</description>
-    </key>
     <key name="windows-xp-show-desktop-position" type="i">
       <default>0</default>
       <summary>Position of Show Desktop among XP pinned applications</summary>

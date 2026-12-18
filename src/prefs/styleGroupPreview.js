@@ -14,6 +14,9 @@ import {WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY} from '../shared
 import {OPTION_KEYS} from '../shared/styleOptions.js';
 import {GROUP_STYLES, groupStyleId, stateTitle} from '../shared/styleGroups.js';
 import {STYLE_LIBRARY_KEY, librarySet, normalizeStyle} from '../shared/styles.js';
+import {parentState} from '../shared/styleInheritance.js';
+import {STYLE_GROUPS} from '../shared/styleGroupData.js';
+import {drawnPlaceStyle} from '../shared/stylePlaces.js';
 import {THEME_SURFACE} from '../shared/surfaceStyle.js';
 import {DEFAULT_PANEL_BACKGROUND} from '../shared/styleUtils.js';
 import {usesLightAppearance} from './barAppearancePreview.js';
@@ -605,18 +608,32 @@ export class GroupPreview {
         return hit;
     }
 
+    // The style a state draws, as the Shell draws it: its own, else that of
+    // the state it inherits from, with Background off drawing nothing in a
+    // styled state (styleInheritance.js, stylePlaces.js:drawnPlaceStyle).
     _style(groupId, partId, state) {
+        const stored = this._storedStyle(groupId, partId, state);
+        return stored ? drawnPlaceStyle(this._places.get(groupStyleId(groupId, partId, state)) ?? '', stored) : null;
+    }
+
+    _storedStyle(groupId, partId, state) {
         this._styles ??= librarySet(readLibrary(this._settings), this._setRef)?.styles ?? {};
-        const stored = this._styles[groupStyleId(groupId, partId, state)];
-        return stored ? normalizeStyle(stored) : null;
+        const states = STYLE_GROUPS.find(group => group.id === groupId)?.parts
+            .find(part => part.id === partId)?.states ?? {};
+        for (let shown = state; shown; shown = parentState(states, shown)) {
+            const stored = this._styles[groupStyleId(groupId, partId, shown)];
+            if (stored)
+                return normalizeStyle(stored);
+        }
+        return null;
     }
 
     // The corners, padding and margins of a state, inherited as the editor
     // shows them: those of the state, of the normal state, or without a
     // style.
     _shape(groupId, partId, state) {
-        const own = this._style(groupId, partId, state);
-        const normal = state === 'normal' ? null : this._style(groupId, partId, 'normal');
+        const own = this._storedStyle(groupId, partId, state);
+        const normal = state === 'normal' ? null : this._storedStyle(groupId, partId, 'normal');
         const pick = field => own?.[field] ?? normal?.[field] ?? null;
         return {
             radius: pick('radius') ?? this._unstyled.radius(this._places.get(groupStyleId(groupId, partId, state))),
@@ -626,7 +643,7 @@ export class GroupPreview {
     }
 
     _option(groupId, partId, state, key) {
-        return this._style(groupId, partId, state)?.options[key] ?? this._settings.get_value(key).deepUnpack();
+        return this._storedStyle(groupId, partId, state)?.options[key] ?? this._settings.get_value(key).deepUnpack();
     }
 
     _light() {
