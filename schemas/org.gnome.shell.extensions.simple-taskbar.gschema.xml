@@ -940,6 +940,11 @@
       <summary>Show Desktop button width</summary>
       <description>Customize the Show Desktop button width in pixels</description>
     </key>
+    <key name="show-desktop-button-extend-to-corner" type="b">
+      <default>false</default>
+      <summary>Extend the Show Desktop button to the screen corner</summary>
+      <description>Hovering or clicking anywhere between the Show Desktop button and the nearest screen corner acts on the button; the button looks the same</description>
+    </key>
     <key name="show-desktop-cancel-on-restore" type="b">
       <default>true</default>
       <summary>Cancel Show Desktop when a window is restored</summary>

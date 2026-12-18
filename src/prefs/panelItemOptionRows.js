@@ -271,6 +271,12 @@ export function addFocusedAppOptionRows(rows, settings, connectSettings) {
 
 export function addShowDesktopOptionRows(rows, settings, connectSettings) {
     addCardSwitch(rows, settings, {
+        key: 'show-desktop-button-extend-to-corner',
+        title: _('Extend to corner'),
+        tooltip: _('Hovering or clicking between the button and the nearest screen corner acts on the button'),
+        iconName: 'view-fullscreen-symbolic',
+    });
+    addCardSwitch(rows, settings, {
         key: 'show-desktop-cancel-on-restore',
         title: _('Cancel When a Window Is Restored'),
         tooltip: _('The next click hides visible windows instead of restoring the others'),

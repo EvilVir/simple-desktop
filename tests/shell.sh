@@ -1404,6 +1404,120 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# Extend to corner: the pointer hovers and clicks the Show desktop button
+# anywhere between it and the nearest screen corner, while the button keeps
+# its size; in each orientation of the bar, floating too.
+echo "Check that the Show desktop button extends to the nearest corner"
+toggle EnableExtension 1
+check 'const {Clutter} = imports.gi;
+    const settings = ext._settings;
+    global.testCorner = {autohide: settings.get_boolean("panel-autohide-enabled"), from: global.get_pointer(),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    settings.set_boolean("panel-autohide-enabled", false);
+    settings.set_boolean("show-desktop-button-visible", true);
+    return true;'
+for position in bottom left top right; do
+    # Each axis keeps its own settings: floating is switched off again
+    # before the bar leaves the axis.
+    check 'ext._settings.set_string("panel-position", "'"$position"'");
+        ext._settings.set_boolean("taskbar-floating", true);
+        return true;'
+    sleep 1
+    result=$(shell_eval '(async () => {
+        const {Clutter, GLib} = imports.gi;
+        const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        }));
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const settings = ext._settings;
+        const {pointer} = global.testCorner;
+        const move = async (x, y) => {
+            // The first motions of a new virtual pointer reach no actor.
+            for (let i = 0; i < 2; i++) {
+                pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+                await sleep(60);
+            }
+        };
+        const click = async () => {
+            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+            await sleep(50);
+            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+            await sleep(200);
+        };
+        const find = actor => actor.has_style_class_name?.("simple-taskbar-show-desktop") && actor.mapped ? actor
+            : actor.get_children().map(find).find(Boolean) ?? null;
+        const box = actor => {
+            const [x, y] = actor.get_transformed_position().map(Math.round);
+            const [w, h] = actor.get_transformed_size().map(Math.round);
+            return [x, y, x + w, y + h];
+        };
+        const areas = () => (ext._showDesktopButtonController._cornerArea?.area.currentReaches() ?? [])
+            .map(({x, y, width, height}) => [x, y, x + width, y + height]);
+        const button = find(Main.layoutManager.uiGroup);
+        // The bar moved to another edge: wait until the button rests.
+        let size = box(button);
+        for (let wait = 0; wait < 20; wait++) {
+            await sleep(100);
+            const now = box(button);
+            if (JSON.stringify(now) === JSON.stringify(size))
+                break;
+            size = now;
+        }
+        settings.set_boolean("show-desktop-button-extend-to-corner", true);
+        const monitor = Main.layoutManager.findMonitorForActor(button);
+        const corner = [size[0] + size[2] > 2 * monitor.x + monitor.width ? monitor.x + monitor.width - 1 : monitor.x,
+            size[1] + size[3] > 2 * monitor.y + monitor.height ? monitor.y + monitor.height - 1 : monitor.y];
+        // The corner is covered by the area, or by the button itself where it
+        // reaches the corner already.
+        const covered = rects => [...rects, size].some(([x1, y1, x2, y2]) =>
+            corner[0] >= x1 && corner[0] < x2 && corner[1] >= y1 && corner[1] < y2);
+        // A bar that moved to another edge may still be settling.
+        for (let wait = 0; wait < 20 && !covered(areas()); wait++)
+            await sleep(100);
+        const [b, rects] = [box(button), areas()];
+        const covers = covered(rects);
+        const overlaps = rects.some(([x1, y1, x2, y2]) => x1 < b[2] && x2 > b[0] && y1 < b[3] && y2 > b[1]);
+        let clicks = 0;
+        const id = button.connect("clicked", () => clicks++);
+        await move(monitor.x + monitor.width / 2, monitor.y + monitor.height / 2);
+        await move(...corner);
+        await sleep(200);
+        const hovered = button.hover;
+        await click();
+        await click();
+        await move(monitor.x + monitor.width / 2, monitor.y + monitor.height / 2);
+        await sleep(200);
+        const left = !button.hover;
+        button.disconnect(id);
+        settings.set_boolean("show-desktop-button-extend-to-corner", false);
+        settings.set_boolean("taskbar-floating", false);
+        await sleep(300);
+        const result = {same: JSON.stringify(size) === JSON.stringify(b), covers, overlaps, hovered,
+            clicks, left, gone: areas().length === 0, tracks: button.track_hover};
+        if (!covers)
+            result.geometry = {size, b, rects, corner};
+        const expected = {same: true, covers: true, overlaps: false, hovered: true, clicks: 2, left: true,
+            gone: true, tracks: true};
+        return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);
+    })()')
+    echo "$position $result"
+    [[ $result == "(true, 'true')" ]]
+done
+check 'const settings = ext._settings;
+    for (const key of ["panel-position", "taskbar-floating", "show-desktop-button-visible"])
+        settings.reset(key);
+    settings.set_boolean("panel-autohide-enabled", global.testCorner.autohide);
+    // The pointer goes back, away from the popups of later checks.
+    const [x, y] = global.testCorner.from;
+    global.testCorner.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), x, y);
+    delete global.testCorner;
+    return true;'
+sleep 0.5
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 # St disposes every theme node when the theme changes. A highlight layer that
 # kept its node warned on each later restyle, which run.sh fails on.
 echo "Check that highlight layers restyle after a theme change"
