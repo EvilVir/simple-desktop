@@ -132,7 +132,7 @@ export class PrimaryPanelController {
                 Main.panel._centerBox,
                 Main.panel._rightBox,
             ],
-            () => this._panelHeight,
+            () => this._contentHeight,
             () => this._buttonPaddingController.effectivePadding()
         );
         this._geometryController = taskbarGeometryEnabled(settings)
@@ -237,7 +237,7 @@ export class PrimaryPanelController {
         this._activitiesController = new PanelActivitiesController(
             this._settings,
             Main.panel.statusArea.activities,
-            () => this._panelHeight
+            () => this._contentHeight
         );
         this._activitiesController.enable();
         this._clockController = new PanelClockController(
@@ -487,7 +487,7 @@ export class PrimaryPanelController {
         this._magnifyController.sync();
         this._verticalItemsController.sync();
         this._stateController.syncDateMenuVerticalAlignment(
-            this._panelHeight
+            this._contentHeight
         );
         if (state && state.animateEdgeGap)
             this._autoHideController.syncPosition(true);
@@ -643,7 +643,7 @@ export class PrimaryPanelController {
             monitor,
             geometryController: this._geometryController,
             layoutUpdater: this._panelLayoutUpdater,
-            panelThickness: this._panelHeight,
+            panelThickness: this._contentHeight,
             centered: this.appsAreCentered(),
         });
     }

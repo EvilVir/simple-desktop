@@ -295,7 +295,7 @@ export class ExtensionPanelController {
         this._verticalItemsController = new PanelVerticalItemsController(
             settings,
             [this._leftBox, this._centerBox, this._rightBox],
-            () => this._panelHeight,
+            () => this._contentHeight,
             () => this._effectiveButtonPadding()
         );
         if (isDock) {
@@ -348,7 +348,7 @@ export class ExtensionPanelController {
             this._activitiesController = new PanelActivitiesController(
                 this._settings,
                 activities,
-                () => this._panelHeight
+                () => this._contentHeight
             );
             this._activitiesController.enable();
             this._clockController = new PanelClockController(
@@ -1018,7 +1018,7 @@ export class ExtensionPanelController {
             monitor: this._monitor,
             geometryController: this._geometryController,
             layoutUpdater: this._panelLayoutUpdater,
-            panelThickness: this._panelHeight,
+            panelThickness: this._contentHeight,
             centered: this._appsAreCentered(),
         });
     }
@@ -1037,7 +1037,7 @@ export class ExtensionPanelController {
         if (this._clockController)
             this._clockController.sync();
         if (this._dateMenuAlignment)
-            this._dateMenuAlignment.sync(this._panelHeight);
+            this._dateMenuAlignment.sync(this._contentHeight);
     }
 
     _syncPanelHeight(updateTaskbarWidth = true) {
@@ -1051,7 +1051,7 @@ export class ExtensionPanelController {
     _beforeIconSizeApply(iconSize) {
         if (this._settings.isDock) {
             this._settings.setRuntimeIconSize(iconSize);
-            this._panelHeight = this._settings.get_int('panel-height');
+            this._contentHeight = this._panelHeight = this._settings.get_int('panel-height');
             return;
         }
 

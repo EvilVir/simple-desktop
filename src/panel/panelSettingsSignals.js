@@ -139,7 +139,10 @@ export function connectPanelSizingSignals({
     };
     if (!isDock) {
         uncorrectedReactions['dock-min-icon-size'] = updateWidth;
-        uncorrectedReactions['panel-height-follow-icon-size'] = syncPanelHeight;
+        uncorrectedReactions['panel-height-follow-icon-size'] = () => {
+            applyPanelHeight();
+            afterPanelHeight();
+        };
         uncorrectedReactions['taskbar-highlight-edge-gap'] = syncPanelHeight;
     }
     for (const [key, reaction] of Object.entries(uncorrectedReactions))
