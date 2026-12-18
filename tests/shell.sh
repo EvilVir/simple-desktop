@@ -1783,6 +1783,9 @@ result=$(shell_eval '(async () => {
             border: {source: "custom", color: "rgb(16, 200, 80)", transparency: 40, width: 3},
             shadow: {size: 3, spread: 5}, options: {"window-preview-miniature-max-size": 100},
         },
+        "windowPopups-miniatures-hover": {inherit: ["shadow", "padding"],
+            border: {source: "custom", color: "rgb(240, 32, 96)", width: 4}},
+        "windowPopups-titles-hover": {text: {source: "custom", color: "rgb(240, 32, 96)"}},
         "windowPopups-cards-normal": {margin: {top: 5, right: 8, bottom: 6, left: 3},
             padding: {top: 2, right: 3, bottom: 4, left: 5}},
         "windowPopups-popups-normal": {margin: {top: 4, right: 7, bottom: 10, left: 2},
@@ -1790,6 +1793,8 @@ result=$(shell_eval '(async () => {
     }}}}));
     settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
         previewMiniature: "user:mini/windowPopups-miniatures-normal",
+        previewMiniatureHover: "user:mini/windowPopups-miniatures-hover",
+        previewTitleHover: "user:mini/windowPopups-titles-hover",
         previewItemRest: "user:mini/windowPopups-cards-normal",
         previewPopup: "user:mini/windowPopups-popups-normal",
     }));
@@ -1842,7 +1847,18 @@ result=$(shell_eval '(async () => {
         host.set_style("margin: 8px; padding: 0;");
         await wait(100);
         const margined = host.width - thumbnail.width;
-        return (padded === 16 && margined === 0) || [padded, margined];
+        if (padded !== 16 || margined !== 0)
+            return [padded, margined];
+        const [cardX, cardY] = card.get_transformed_position();
+        const [cardWidth, cardHeight] = card.get_transformed_size();
+        move(cardX + cardWidth / 2, cardY + cardHeight / 2);
+        await wait(250);
+        const label = find(menu.box, "simple-taskbar-preview-title");
+        const hovered = thumbnail.get_last_child().get_theme_node();
+        return (card.hover && label.get_theme_node().get_foreground_color().to_string() === "#f02060ff" &&
+            hovered.get_border_width(side) === 4 && hovered.get_border_color(side).to_string() === "#f02060ff" &&
+            host.get_theme_node().get_vertical_padding() === 12 &&
+            Boolean(host.get_effect("simple-taskbar-style-effects"))) || "Miniature or title did not use Hover";
     } finally {
         move(oldX, oldY);
         previews.hide();
@@ -2147,13 +2163,15 @@ check 'const settings = ext._settings;
             "grid-alt-tab-icon-position": "preview", "grid-alt-tab-icon-x-align": "center",
             "grid-alt-tab-icon-y-align": "end"}},
         "altTab-miniatures-normal": {padding: pad(6), radius: 16},
+        "altTab-miniatures-hover": {inherit: ["padding", "radius"],
+            border: {source: "custom", color: "rgb(240, 32, 96)", width: 4}},
     }}}}));
     settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", Object.fromEntries([
         ["gridAltTabPopup", "popups-normal"], ["altTabItemRest", "cards-normal"],
         ["gridAltTabHighlight", "cards-hover"], ["altTabTitle", "titles-normal"],
         ["altTabTitleHover", "titles-hover"], ["altTabTitlePressed", "titles-pressed"],
         ["altTabTitleAttention", "titles-attention"], ["altTabIcon", "icons-normal"],
-        ["altTabMiniature", "miniatures-normal"],
+        ["altTabMiniature", "miniatures-normal"], ["altTabMiniatureHover", "miniatures-hover"],
     ].map(([placeId, id]) => [placeId, `user:a/altTab-${id}`]))));
     globalThis.altTabParts = null;
     const grid = ext._gridAltTabController;
@@ -2180,7 +2198,8 @@ check 'const list = globalThis.altTabParts.popup._switcherList;
     list.highlight(-1);
     return surface?.actor.get_parent() === card.get_parent();'
 sleep 0.3
-check 'const {popup} = globalThis.altTabParts;
+check 'return (async () => {
+    const {popup} = globalThis.altTabParts;
     const list = popup._switcherList;
     const card = list.cards[0];
     const box = actor => {
@@ -2212,14 +2231,22 @@ check 'const {popup} = globalThis.altTabParts;
     result.push(Math.abs(card._window.height - frame.height * scale) <= 1,
         Math.abs(clone.x + (frame.x - buffer.x) * scale) <= 1 && Math.abs(clone.y + (frame.y - buffer.y) * scale) <= 1);
     list.highlight(0);
-    result.push(padding(card), card.height === cardBox.height, color());
+    // Adding the Hover miniature border queues an allocation. Compare the
+    // card after that allocation, when the border is actually visible.
+    await new Promise(resolve => imports.gi.GLib.timeout_add(imports.gi.GLib.PRIORITY_DEFAULT, 150, () => {
+        resolve();
+        return imports.gi.GLib.SOURCE_REMOVE;
+    }));
+    result.push(padding(card), card.height === cardBox.height || [cardBox.height, card.height], color());
     const hoverEffect = card.get_effect("simple-taskbar-style-effects");
     const [iconShadow] = card._icon.get_theme_node().lookup_shadow("icon-shadow", false);
     result.push(Boolean(hoverEffect?._shadow && hoverEffect?._glow), iconShadow,
         card._title.get_style().includes("text-shadow:"));
+    result.push(card._window.get_last_child().get_theme_node().get_border_width(imports.gi.St.Side.TOP) === 4,
+        padding(card._miniature) === 6);
     card.pointerPressed = true;
     sync();
-    result.push(color());
+    result.push(color(), card._window._miniatureBorder === null);
     card.pointerPressed = false;
     list.highlight(-1);
     card.remove_style_pseudo_class("selected");
@@ -2232,8 +2259,9 @@ check 'const {popup} = globalThis.altTabParts;
     popup.destroy();
     delete globalThis.altTabParts;
     const expected = [30, 20, 30, 4, 6, 16, true, 32, 8, true, true, true, true, true, "#ff0000ff",
-        true, true, 24, true, "#00ff00ff", true, true, true, "#0000ffff", "#ffff00ff"];
-    return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);'
+        true, true, 24, true, "#00ff00ff", true, true, true, true, true, "#0000ffff", true, "#ffff00ff"];
+    return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);
+})()'
 # Hidden, the icon is not made at all.
 check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 4, styles: {

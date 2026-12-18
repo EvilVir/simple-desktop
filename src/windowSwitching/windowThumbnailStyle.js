@@ -21,12 +21,25 @@ export function stateFadeCss(settings, placeIds) {
 
 // The place of the state a window card shows, or null while the highlight
 // of the switcher draws it.
-export function thumbnailPlace(places, window, {pressed, highlighted}) {
-    if (!pressed && highlighted)
+export function thumbnailPlace(places, window, state) {
+    switch (thumbnailState(window, state)) {
+    case 'normal':
+        return places.rest;
+    case 'hover':
         return null;
+    case 'pressed':
+        return places.pressed;
+    case 'attention':
+        return places.attention;
+    }
+}
 
-    return pressed ? places.pressed :
-        (window.demands_attention || window.urgent ? places.attention : places.rest);
+export function thumbnailState(window, {pressed, highlighted}) {
+    if (pressed)
+        return 'pressed';
+    if (highlighted)
+        return 'hover';
+    return window.demands_attention || window.urgent ? 'attention' : 'normal';
 }
 
 // The place whose corners and padding a window card shows: a highlighted

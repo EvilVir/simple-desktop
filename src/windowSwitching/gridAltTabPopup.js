@@ -50,6 +50,7 @@ import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {parseTextAlign} from '../shared/textAlign.js';
+import {windowPartPlaces} from '../shared/styleGroupData.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
 import {
     cssRgba,
@@ -67,6 +68,7 @@ import {
     thumbnailEffects,
     thumbnailPlace,
     thumbnailShapePlace,
+    thumbnailState,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
@@ -95,14 +97,9 @@ const ALT_TAB_ITEM_PLACES = {
 // Every state of a card, the hover state drawn by the highlight.
 const ALT_TAB_CARD_PLACES = [...Object.values(ALT_TAB_ITEM_PLACES), 'gridAltTabHighlight'];
 // The title of each state of its card.
-const ALT_TAB_TITLE_PLACES = {
-    normal: 'altTabTitle',
-    hover: 'altTabTitleHover',
-    pressed: 'altTabTitlePressed',
-    attention: 'altTabTitleAttention',
-};
+const ALT_TAB_TITLE_PLACES = windowPartPlaces('altTabTitle');
 const ALT_TAB_ICON_PLACE = 'altTabIcon';
-const ALT_TAB_MINIATURE_PLACE = 'altTabMiniature';
+const ALT_TAB_MINIATURE_PLACES = windowPartPlaces('altTabMiniature');
 const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.gridAltTabHighlight;
 const HOVER_BLUR_KEYS = {
     enabled: 'grid-alt-tab-highlight-blur-enabled',
@@ -150,16 +147,6 @@ function selectedCardLook(settings, light) {
     };
 }
 
-// The state of a card: pressed, highlighted (hover), attention or normal,
-// in the order windowThumbnailStyle.js:thumbnailPlace picks its place.
-function cardState(window, {pressed, highlighted}) {
-    if (pressed)
-        return 'pressed';
-    if (highlighted)
-        return 'hover';
-    return window.demands_attention || window.urgent ? 'attention' : 'normal';
-}
-
 // The icon of a card, from the options of the Icons part.
 function cardIcon(settings) {
     return {
@@ -191,7 +178,7 @@ function largestPadding(settings, places, unstyled = 0) {
 function cardChrome(settings) {
     const card = largestPadding(settings, ALT_TAB_CARD_PLACES, CARD_STYLE_PADDING);
     const title = largestPadding(settings, Object.values(ALT_TAB_TITLE_PLACES));
-    const miniature = largestPadding(settings, [ALT_TAB_MINIATURE_PLACE]);
+    const miniature = largestPadding(settings, Object.values(ALT_TAB_MINIATURE_PLACES));
     const icon = cardIcon(settings);
     const besideTitle = icon.visible && !icon.overPreview
         ? icon.size + largestPadding(settings, [ALT_TAB_ICON_PLACE]).height : 0;
@@ -649,7 +636,8 @@ class GridAltTabCard extends St.Button {
     syncStyle(settings, selectedStyle, iconColors) {
         const selected = this.has_style_pseudo_class('selected');
         const state = {pressed: this.pointerPressed, highlighted: selected || this.hover};
-        const hovered = cardState(this.window, state) === 'hover';
+        const stateName = thumbnailState(this.window, state);
+        const hovered = stateName === 'hover';
         const fallback = hovered ? selectedStyle : null;
         const surface = thumbnailSurface(settings, ALT_TAB_ITEM_PLACES, this.window, {
             pressed: this.pointerPressed,
@@ -680,12 +668,12 @@ class GridAltTabCard extends St.Button {
         this._icon?.set_style(placePaddingCss(settings, ALT_TAB_ICON_PLACE) || null);
         // The title of the card's state; the cards and the switcher give it
         // no text any more.
-        const titlePlace = ALT_TAB_TITLE_PLACES[cardState(this.window, state)];
+        const titlePlace = ALT_TAB_TITLE_PLACES[stateName];
         syncTitleStyle(settings, this._title, titlePlace, {shapePlace: titlePlace, fallbackEffects: effects});
         // Give the label room to move even when the icon is smaller than the title.
         const {valign} = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign')));
         this._titleBox.set_style(valign ? `min-height: ${CARD_HEADER_HEIGHT}px;` : null);
-        this._syncMiniature(settings, () => {
+        this._syncMiniature(settings, ALT_TAB_MINIATURE_PLACES[stateName], () => {
             const app = Shell.WindowTracker.get_default().get_window_app(this.window);
             return app ? iconColors.getColor(app) : null;
         });
@@ -694,17 +682,17 @@ class GridAltTabCard extends St.Button {
     // The padding of the miniature, and the corners and shadow of the window
     // in it (of the preview for a window shown by its icon). Without a style
     // it adds nothing to the preview.
-    _syncMiniature(settings, dominant) {
-        const radius = placeRadius(settings, ALT_TAB_MINIATURE_PLACE, 0);
+    _syncMiniature(settings, place, dominant) {
+        const radius = placeRadius(settings, place, 0);
         const shape = this._window ?? this._preview;
-        const padding = placePaddingCss(settings, ALT_TAB_MINIATURE_PLACE);
+        const padding = placePaddingCss(settings, place);
         if ((this._miniature.get_style() || null) !== (padding || null))
             this._miniature.set_style(padding || null);
         const corners = `border-radius: ${radius}px;`;
         if (shape.get_style() !== corners)
             shape.set_style(corners);
-        syncStyleEffects(this._miniature, elementEffects(settings, ALT_TAB_MINIATURE_PLACE), shape);
-        syncMiniatureBorder(settings, shape, ALT_TAB_MINIATURE_PLACE, radius, dominant);
+        syncStyleEffects(this._miniature, elementEffects(settings, place), shape);
+        syncMiniatureBorder(settings, shape, place, radius, dominant);
         const [width, height] = shape.get_size();
         const clip = radius ? `${radius} ${width} ${height}` : null;
         if (clip === this._clip)
@@ -827,7 +815,7 @@ const GridAltTabList = GObject.registerClass({
                 this._syncCardStyle(card);
         };
         connectElementStyles(settings, [...Object.values(ALT_TAB_ITEM_PLACES), ...Object.values(ALT_TAB_TITLE_PLACES),
-            ALT_TAB_ICON_PLACE, ALT_TAB_MINIATURE_PLACE], syncCardStyles, this);
+            ALT_TAB_ICON_PLACE, ...Object.values(ALT_TAB_MINIATURE_PLACES)], syncCardStyles, this);
         for (const key of [ALT_TAB_CARD_RADIUS_KEY, ALT_TAB_TITLE_RADIUS_KEY, ALT_TAB_MINIATURE_RADIUS_KEY].flatMap(radiusKeysOf))
             settings.connectObject(`changed::${key}`, syncCardStyles, this);
         const styleKeys = withThemedSiblings([
@@ -847,8 +835,8 @@ const GridAltTabList = GObject.registerClass({
         }
         // The spacing and the paddings size the grid.
         const layoutKeys = [...Object.values(ALT_TAB_GRID_SPACING),
-            ...[ALT_TAB_CARD_PADDING_KEY, ALT_TAB_TITLE_PADDING_KEY].flatMap(paddingKeysOf),
-            ALT_TAB_ICON_PADDING_KEY, ALT_TAB_MINIATURE_PADDING_KEY];
+            ...[ALT_TAB_CARD_PADDING_KEY, ALT_TAB_TITLE_PADDING_KEY, ALT_TAB_MINIATURE_PADDING_KEY].flatMap(paddingKeysOf),
+            ALT_TAB_ICON_PADDING_KEY];
         for (const key of layoutKeys) {
             settings.connectObject(`changed::${key}`, () => {
                 const next = listGeometry(this.windows, monitor, maxPreviewHeight, settings, light);

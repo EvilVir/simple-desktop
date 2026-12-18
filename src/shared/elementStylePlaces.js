@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT} from './gradientAngle.js';
+import {windowPartPlaces} from './styleGroupData.js';
 
 // The places of element states that had no style of their own before the
 // element tree: each answers the same keys, element-<place>-<field>, with
@@ -83,6 +84,12 @@ function menuButtonPlaces(prefix, title) {
     ];
 }
 
+function windowCardPartPlaces(prefix, title) {
+    const {normal, hover, pressed, attention} = windowPartPlaces(prefix);
+    return [[normal, title], [hover, `${title}, ${POINTER_TITLES.Hover}`],
+        [pressed, `${title}, ${POINTER_TITLES.Pressed}`], [attention, `${title}, ${N_('attention')}`]];
+}
+
 // Every element state place: [id, title]. Titles are joined in English for
 // logs; the preferences show their own labels.
 export const ELEMENT_STATE_PLACES = Object.freeze([
@@ -118,14 +125,11 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ['startMenuHeading', N_('Start menu heading')],
     ['startMenuFooterBar', N_('Start menu footer')],
     ['folderPopupTitle', N_('Folder popup title')],
-    ['previewTitle', N_('Window preview title')],
-    ['previewMiniature', N_('Window miniature')],
-    ['altTabTitle', N_('Alt-Tab window title')],
-    ['altTabTitleHover', N_('Alt-Tab window title, hovered')],
-    ['altTabTitlePressed', N_('Alt-Tab window title, pressed')],
-    ['altTabTitleAttention', N_('Alt-Tab window title, attention')],
+    ...windowCardPartPlaces('previewTitle', N_('Window preview title')),
+    ...windowCardPartPlaces('previewMiniature', N_('Window miniature')),
+    ...windowCardPartPlaces('altTabTitle', N_('Alt-Tab window title')),
     ['altTabIcon', N_('Alt-Tab window icon')],
-    ['altTabMiniature', N_('Alt-Tab window miniature')],
+    ...windowCardPartPlaces('altTabMiniature', N_('Alt-Tab window miniature')),
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
 
@@ -157,16 +161,9 @@ const UNDRAWN_FIELDS = Object.freeze({
     startMenuSearchFocused: ['textAlign'],
     startMenuFooterBar: ['iconShadow'],
     folderPopupTitle: ['iconShadow'],
-    previewTitle: ['iconShadow'],
-    previewMiniature: MINIATURE_UNDRAWN,
-    altTabTitle: ['iconShadow'],
-    altTabTitleHover: ['iconShadow'],
-    altTabTitlePressed: ['iconShadow'],
-    altTabTitleAttention: ['iconShadow'],
     // The Alt-Tab icon draws only its shadow.
     altTabIcon: Object.keys(ELEMENT_STYLE_FIELDS)
         .filter(field => !['iconShadow', 'themeTextTransparency'].includes(field)),
-    altTabMiniature: MINIATURE_UNDRAWN,
 });
 
 // The places whose renderer draws no blur behind them.
@@ -179,6 +176,10 @@ const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius']);
 
 // Whether a place has a renderer for an element field.
 export function placeDrawsField(placeId, field) {
+    if (/^(preview|altTab)Miniature/.test(placeId))
+        return !MINIATURE_UNDRAWN.includes(field);
+    if (field === 'iconShadow' && /^(preview|altTab)Title/.test(placeId))
+        return false;
     if (BLUR_FIELDS.includes(field) && UNBLURRED_PREFIXES.some(prefix => placeId.startsWith(prefix)))
         return false;
     return !UNDRAWN_FIELDS[placeId]?.includes(field);

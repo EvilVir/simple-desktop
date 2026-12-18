@@ -356,10 +356,10 @@ const SCENES = {
         const cardWidth = Math.min((content.width - 3 * 8) / 4, 150);
         const start = content.x + (content.width - 4 * cardWidth - 3 * 8) / 2;
         const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
-        const miniature = ctx.shape(ctx.group, 'miniatures', 'normal');
         const limit = key => hover ? ctx.option(ctx.group, 'miniatures', 'normal', key) : 0;
         const [maxWidth, maxHeight] = [limit(WINDOW_MINIATURE_WIDTH_KEY), limit(WINDOW_MINIATURE_HEIGHT_KEY)];
         states.forEach((state, index) => {
+            const miniature = ctx.shape(ctx.group, 'miniatures', state);
             const shape = ctx.shape(ctx.group, cards, state);
             const slot = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
             const card = hover ? insetRect(slot, shape.margin) : slot;
@@ -370,14 +370,14 @@ const SCENES = {
                 return;
             }
             elements.push(element('card', cards, state, card, {inner, app, separateMiniature: hover}));
-            elements.push(element('title', titles, 'normal', box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
+            elements.push(element('title', titles, state, box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
             if (miniature) {
                 const slot = insetRect(cardThumbnailRect(inner), miniature.margin);
                 const image = insetRect(slot, miniature.padding);
                 const scale = Math.min(maxWidth ? maxWidth / 260 : 1, maxHeight ? maxHeight / 260 : 1, 1);
                 const thumb = box(slot.x + image.width * (1 - scale) / 2, slot.y,
                     slot.width - image.width * (1 - scale), slot.height - image.height * (1 - scale));
-                elements.push(element('miniature', 'miniatures', 'normal', thumb,
+                elements.push(element('miniature', 'miniatures', state, thumb,
                     {inner: insetRect(thumb, miniature.padding), app}));
             }
         });
@@ -425,7 +425,7 @@ function altTabCard(ctx, state, card, inner, app, name, miniature) {
             inner.x + inner.width - titleX, 18 + vertical(titlePadding)), {text: name, padded: true})];
     const thumb = box(inner.x, inner.y + header + 4, inner.width, Math.max(inner.height - header - 4, 10));
     const image = insetRect(thumb, miniature.padding);
-    elements.push(element('miniature', 'miniatures', 'normal', thumb, {inner: image, app: shown && over ? null : app}));
+    elements.push(element('miniature', 'miniatures', state, thumb, {inner: image, app: shown && over ? null : app}));
     if (!shown)
         return elements;
     const place = {start: 0, center: 0.5, end: 1};

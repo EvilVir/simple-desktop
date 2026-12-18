@@ -98,6 +98,15 @@ const startMenuAppPrefixes = ['startMenuPinned', 'startMenuApp', 'spotlightResul
 
 const ALT_TAB_TEXT_FIELDS = Object.freeze(['text', 'hasText', 'themeTextTransparency', 'font', 'textShadow']);
 
+export function windowPartPlaces(prefix) {
+    return {normal: prefix, hover: `${prefix}Hover`, pressed: `${prefix}Pressed`, attention: `${prefix}Attention`};
+}
+
+function windowCardPart(id, title, prefix, hiddenFields = []) {
+    return {id, title, hiddenFields, inheritFromNormal: true,
+        states: Object.fromEntries(Object.entries(windowPartPlaces(prefix)).map(([state, place]) => [state, [place]]))};
+}
+
 export const STYLE_GROUPS = Object.freeze([
     {id: 'taskbar', title: N_('Taskbar'), mode: 'taskbar', parts: [
         {id: 'bar', title: N_('Bar'), states: {
@@ -190,9 +199,8 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'windowPopups', title: N_('Window previews'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['previewPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {normal: ['previewTitle']}},
-        {id: 'miniatures', title: N_('Window miniature'),
-            hiddenFields: ['themeTextTransparency'], states: {normal: ['previewMiniature']}},
+        windowCardPart('titles', N_('Titles'), 'previewTitle'),
+        windowCardPart('miniatures', N_('Window miniature'), 'previewMiniature', ['themeTextTransparency']),
         {id: 'cards', title: N_('Window cards'), states: {
             normal: ['previewItemRest'],
             hover: ['previewHighlight'],
@@ -205,16 +213,10 @@ export const STYLE_GROUPS = Object.freeze([
         // have it, in the state of their card (styles.js:moveAltTabText).
         {id: 'popups', title: N_('Popups'), hiddenFields: ALT_TAB_TEXT_FIELDS,
             states: {normal: ['gridAltTabPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {
-            normal: ['altTabTitle'],
-            hover: ['altTabTitleHover'],
-            pressed: ['altTabTitlePressed'],
-            attention: ['altTabTitleAttention'],
-        }},
+        windowCardPart('titles', N_('Titles'), 'altTabTitle'),
         {id: 'icons', title: N_('Icons'), hiddenFields: ['themeTextTransparency'],
             states: {normal: ['altTabIcon']}},
-        {id: 'miniatures', title: N_('Window miniature'), hiddenFields: ['themeTextTransparency'],
-            states: {normal: ['altTabMiniature']}},
+        windowCardPart('miniatures', N_('Window miniature'), 'altTabMiniature', ['themeTextTransparency']),
         {id: 'cards', title: N_('Window cards'),
             hiddenFields: ALT_TAB_TEXT_FIELDS.filter(field => field !== 'textShadow'), states: {
             normal: ['altTabItemRest'],

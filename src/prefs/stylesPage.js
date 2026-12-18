@@ -1620,7 +1620,7 @@ class GroupPage {
             return group;
         };
         // A state that inherits from another names it.
-        const parent = parentState(this._part.states, this._state);
+        const parent = parentState(this._part, this._state);
         if (parent) {
             add(new Adw.PreferencesGroup({
                 description: _('Inherits from %s').replace('%s', _(stateTitle(this._part, parent))),

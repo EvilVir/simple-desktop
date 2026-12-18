@@ -344,6 +344,21 @@ main.reset('style-library');
 main.reset('style-assignments');
 if (JSON.stringify(hoverLook) !== JSON.stringify(['custom', 'rgb(255,0,0)', 'custom', 'rgb(0,255,0)', 2]))
     throw new Error(`A hovered button with an own border only drew ${hoverLook}`);
+for (const group of ['windowPopups', 'altTab']) {
+    for (const part of ['titles', 'miniatures']) {
+        const prefix = `${group}-${part}`;
+        const looks = normalizeSet({name: 'States', styles: {
+            [`${prefix}-normal`]: {radius: 6},
+            [`${prefix}-hover`]: {radius: 14},
+            [`${prefix}-pressed`]: {shadow: {spread: 4}, inherit: ['radius']},
+        }}).styles;
+        if (effectiveStyle(looks, `${prefix}-hover`).radius !== 14 ||
+            effectiveStyle(looks, `${prefix}-pressed`).radius !== 6 ||
+            effectiveStyle(looks, `${prefix}-attention`).radius !== 6)
+            throw new Error(`${prefix} does not inherit from Normal independently`);
+    }
+}
+
 // The titles own the text, but a card can supply a shadow to its title.
 // The icons and miniature show only the fields they draw.
 const altTabFields = part => groupStyleFields(`altTab-${part}-normal`);
