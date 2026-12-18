@@ -423,7 +423,24 @@ const WINDOW_POPUP_PARITY_REVISION = 6;
 const MINIATURE_MARGIN_REVISION = 7;
 // Revision 4 gave the new Alt-Tab title states a copy of the Normal look,
 // which they now inherit (styleInheritance.js).
-export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION,
+// Until this revision the Hover and Focus Effect of the taskbar drew the
+// dock too.
+const DOCK_EFFECT_REVISION = 8;
+
+// A set stored while the dock drew the taskbar's Hover and Focus Effect
+// gives the dock that value, once: a dock value cleared later stays
+// cleared.
+function copyDockEffect(set, revision) {
+    const [from, to] = ['taskbar-highlight-style', 'dock-highlight-style'];
+    const value = set.styles[optionStyleId(from)]?.options[from];
+    const id = optionStyleId(to);
+    if (revision >= DOCK_EFFECT_REVISION || value === undefined || to in (set.styles[id]?.options ?? {}))
+        return set;
+    const style = set.styles[id] ?? newStyle('');
+    return {...set, styles: {...set.styles, [id]: {...style, options: {...style.options, [to]: value}}}};
+}
+
+export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, DOCK_EFFECT_REVISION,
     ...SPLIT_PARTS.map(split => split.revision));
 
 // The window miniature has no margins any more: the margin of each state
@@ -747,7 +764,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
         settings: normalizeSettings(raw.settings, {keepOptions: !groups}),
         partsRevision: groups ? SET_PARTS_REVISION : revision,
     };
-    return groups ? toGroupSet(withSettingOptions(toGroupSet(set), raw.settings)) : set;
+    return groups ? toGroupSet(copyDockEffect(withSettingOptions(toGroupSet(set), raw.settings), revision)) : set;
 }
 
 export function newSet(name) {

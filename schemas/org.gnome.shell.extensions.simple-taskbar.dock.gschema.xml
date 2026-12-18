@@ -179,6 +179,20 @@
       <default>3</default>
       <summary>Space between the highlight and the edges of the Dock</summary>
     </key>
+    <key name="dock-highlight-style" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="liquid-glass"/>
+        <choice value="classic"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Dock hover and focus effect</summary>
+    </key>
+    <key name="dock-glass-refraction-width" type="i">
+      <range min="1" max="32"/>
+      <default>28</default>
+      <summary>Widest band at the edge where Glass of the Dock bends what is behind it, in framebuffer pixels</summary>
+    </key>
     <key name="dock-panel-group-spacing" type="i">
       <range min="-1" max="96"/>
       <default>-1</default>

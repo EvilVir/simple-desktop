@@ -468,6 +468,25 @@ await wait(400);
 const thinIcon = setStyles()['appButtons-buttons-normal']?.options['icon-size'];
 if (thinIcon !== MIN_ICON_SIZE)
     throw new Error(`The thinnest bar left icons of ${thinIcon} px`);
+// The refraction width is an option of Glass only, 1 to 32 px, 28 by
+// default.
+section('Hover and Focus Effect');
+await wait(100);
+const effectRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
+    widget.title === 'Hover and Focus Effect');
+const effectBefore = effectRow.selected;
+effectRow.selected = 0;
+await wait(400);
+if (slider('Refraction width')?.visible !== false)
+    throw new Error('Refraction width shows without Glass');
+effectRow.selected = 1;
+await wait(400);
+const refraction = slider('Refraction width')?.get_adjustment();
+if (!slider('Refraction width')?.visible || refraction.get_lower() !== 1 || refraction.get_upper() !== 32 ||
+    refraction.get_value() !== 28)
+    throw new Error(`Refraction width with Glass: ${slider('Refraction width')?.visible} ${refraction?.get_lower()} ${refraction?.get_upper()} ${refraction?.get_value()}`);
+effectRow.selected = effectBefore;
+await wait(400);
 navigation.pop();
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');

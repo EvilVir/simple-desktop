@@ -980,11 +980,14 @@ export class StartButtonController {
         // on the layer that draws them.
         const glass = !classic && !windowsXpTheme &&
             this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.GLASS;
-        syncGlassMaterial(this._hover, glass && showLegacy, {active, fade});
+        // The settings of the bar route the width to the dock's key.
+        const refractionWidth = this._settings.get_int('taskbar-glass-refraction-width');
+        syncGlassMaterial(this._hover, glass && showLegacy, {active, fade, refractionWidth});
         syncGlassMaterial(this._elementLayer, glass && !showLegacy, {
             active: hovered || pressed,
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+            refractionWidth,
         });
         if (windowsXpTheme)
             return;

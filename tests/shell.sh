@@ -1404,6 +1404,120 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# Extend to corner: the pointer hovers and clicks the Show desktop button
+# anywhere between it and the nearest screen corner, while the button keeps
+# its size; in each orientation of the bar, floating too.
+echo "Check that the Show desktop button extends to the nearest corner"
+toggle EnableExtension 1
+check 'const {Clutter} = imports.gi;
+    const settings = ext._settings;
+    global.testCorner = {autohide: settings.get_boolean("panel-autohide-enabled"), from: global.get_pointer(),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    settings.set_boolean("panel-autohide-enabled", false);
+    settings.set_boolean("show-desktop-button-visible", true);
+    return true;'
+for position in bottom left top right; do
+    # Each axis keeps its own settings: floating is switched off again
+    # before the bar leaves the axis.
+    check 'ext._settings.set_string("panel-position", "'"$position"'");
+        ext._settings.set_boolean("taskbar-floating", true);
+        return true;'
+    sleep 1
+    result=$(shell_eval '(async () => {
+        const {Clutter, GLib} = imports.gi;
+        const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        }));
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const settings = ext._settings;
+        const {pointer} = global.testCorner;
+        const move = async (x, y) => {
+            // The first motions of a new virtual pointer reach no actor.
+            for (let i = 0; i < 2; i++) {
+                pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+                await sleep(60);
+            }
+        };
+        const click = async () => {
+            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+            await sleep(50);
+            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+            await sleep(200);
+        };
+        const find = actor => actor.has_style_class_name?.("simple-taskbar-show-desktop") && actor.mapped ? actor
+            : actor.get_children().map(find).find(Boolean) ?? null;
+        const box = actor => {
+            const [x, y] = actor.get_transformed_position().map(Math.round);
+            const [w, h] = actor.get_transformed_size().map(Math.round);
+            return [x, y, x + w, y + h];
+        };
+        const areas = () => (ext._showDesktopButtonController._cornerArea?.area.currentReaches() ?? [])
+            .map(({x, y, width, height}) => [x, y, x + width, y + height]);
+        const button = find(Main.layoutManager.uiGroup);
+        // The bar moved to another edge: wait until the button rests.
+        let size = box(button);
+        for (let wait = 0; wait < 20; wait++) {
+            await sleep(100);
+            const now = box(button);
+            if (JSON.stringify(now) === JSON.stringify(size))
+                break;
+            size = now;
+        }
+        settings.set_boolean("show-desktop-button-extend-to-corner", true);
+        const monitor = Main.layoutManager.findMonitorForActor(button);
+        const corner = [size[0] + size[2] > 2 * monitor.x + monitor.width ? monitor.x + monitor.width - 1 : monitor.x,
+            size[1] + size[3] > 2 * monitor.y + monitor.height ? monitor.y + monitor.height - 1 : monitor.y];
+        // The corner is covered by the area, or by the button itself where it
+        // reaches the corner already.
+        const covered = rects => [...rects, size].some(([x1, y1, x2, y2]) =>
+            corner[0] >= x1 && corner[0] < x2 && corner[1] >= y1 && corner[1] < y2);
+        // A bar that moved to another edge may still be settling.
+        for (let wait = 0; wait < 20 && !covered(areas()); wait++)
+            await sleep(100);
+        const [b, rects] = [box(button), areas()];
+        const covers = covered(rects);
+        const overlaps = rects.some(([x1, y1, x2, y2]) => x1 < b[2] && x2 > b[0] && y1 < b[3] && y2 > b[1]);
+        let clicks = 0;
+        const id = button.connect("clicked", () => clicks++);
+        await move(monitor.x + monitor.width / 2, monitor.y + monitor.height / 2);
+        await move(...corner);
+        await sleep(200);
+        const hovered = button.hover;
+        await click();
+        await click();
+        await move(monitor.x + monitor.width / 2, monitor.y + monitor.height / 2);
+        await sleep(200);
+        const left = !button.hover;
+        button.disconnect(id);
+        settings.set_boolean("show-desktop-button-extend-to-corner", false);
+        settings.set_boolean("taskbar-floating", false);
+        await sleep(300);
+        const result = {same: JSON.stringify(size) === JSON.stringify(b), covers, overlaps, hovered,
+            clicks, left, gone: areas().length === 0, tracks: button.track_hover};
+        if (!covers)
+            result.geometry = {size, b, rects, corner};
+        const expected = {same: true, covers: true, overlaps: false, hovered: true, clicks: 2, left: true,
+            gone: true, tracks: true};
+        return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);
+    })()')
+    echo "$position $result"
+    [[ $result == "(true, 'true')" ]]
+done
+check 'const settings = ext._settings;
+    for (const key of ["panel-position", "taskbar-floating", "show-desktop-button-visible"])
+        settings.reset(key);
+    settings.set_boolean("panel-autohide-enabled", global.testCorner.autohide);
+    // The pointer goes back, away from the popups of later checks.
+    const [x, y] = global.testCorner.from;
+    global.testCorner.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), x, y);
+    delete global.testCorner;
+    return true;'
+sleep 0.5
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 # St disposes every theme node when the theme changes. A highlight layer that
 # kept its node warned on each later restyle, which run.sh fails on.
 echo "Check that highlight layers restyle after a theme change"
@@ -2300,6 +2414,270 @@ check 'const icon = globalThis.altTabIcon;
     ext._settings.reset("style-library");
     ext._settings.reset("style-assignments");
     return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
+# Glass is the material of every highlight of the bar in use: the other
+# panel buttons, tray items, Start menu items, window previews and Alt-Tab
+# cards show it while hovered; Classic draws them as None, and disable takes
+# it away. In dock mode they follow the dock's value.
+echo "Check that Glass draws its material under the highlights of the bar in use"
+check 'const {Clutter, GLib, St} = imports.gi;
+    const settings = ext._settings;
+    const tray = ext._trayOverflowController;
+    const indicator = new tray._button.constructor(0.5, "Glass tray indicator", true);
+    indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+    Main.panel.addToStatusArea("appindicator-glass-test", indicator);
+    settings.set_boolean("tray-overflow-enabled", true);
+    settings.set_string("taskbar-highlight-style", "liquid-glass");
+    const find = (actor, test) => test(actor) ? actor :
+        actor.get_children().map(child => find(child, test)).find(Boolean) ?? null;
+    const state = global.testGlassAll = {indicator, find};
+    state.editor = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+    state.names = ["panel", "tray", "start", "altTab"];
+    const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    state.menu = menu;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
+        const grid = ext._gridAltTabController;
+        const monitor = Main.layoutManager.primaryMonitor;
+        state.popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 1
+glass_targets='const state = global.testGlassAll;
+    const qs = Main.panel.statusArea.quickSettings;
+    const layer = ext._primaryPanelController._buttonPaddingController._highlightLayer;
+    const entry = layer._entries.get(qs);
+    const previewMenu = state.editor._taskbarButton._taskbarPreviewMenu;
+    const targets = {
+        panel: [qs, [entry?.glass, entry?.elementLayer]],
+        tray: [ext._trayOverflowController._stashed.get("appindicator-glass-test")?.cell],
+        start: [[...state.menu._itemStyles._items.values()].find(item => item.button.mapped)?.button],
+        preview: [previewMenu?.isOpen ? state.find(previewMenu.box, actor =>
+            actor.has_style_class_name?.("simple-taskbar-preview-item")) : null],
+        altTab: [state.popup?._switcherList.cards[0]],
+    };
+    targets.tray[1] = [targets.tray[0]];
+    targets.start[1] = [[...state.menu._itemStyles._items.values()].find(item => item.button === targets.start[0])?.surface];
+    targets.preview[1] = [targets.preview[0]];
+    targets.altTab[1] = [targets.altTab[0]];
+    const strength = name => {
+        const effects = (targets[name][1] ?? []).map(actor => actor?.get_effect("simple-taskbar-glass-material"))
+            .filter(Boolean);
+        return effects.length ? Math.max(...effects.map(effect => effect.strength)) : null;
+    };
+    // Nothing of the material paints over content: a layer with children
+    // has the rim drawn before a content actor inside it, the bent copy
+    // always paints before the layer.
+    const rimBelowContent = name => (targets[name][1] ?? []).every(actor => {
+        const effect = actor?.get_effect("simple-taskbar-glass-material");
+        if (!effect)
+            return true;
+        if (actor.get_n_children() === 0)
+            return effect.rimOwner === actor;
+        // An element in a closed popup does not paint: its content
+        // carries the rim instead.
+        const owner = actor.mapped ? effect.rimOwner
+            : [effect.content, ...actor.get_children()].find(child => child?.visible);
+        return Boolean(owner) && owner !== actor && actor.contains(owner) &&
+            Boolean(owner.get_effect("simple-taskbar-glass-rim"));
+    });
+    const hover = value => state.names.forEach(name => targets[name][0]?.set_hover(value));
+    const names = state.names;'
+glass_phases() {
+check "$glass_targets
+    if (state.error || names.some(name => !targets[name][0]))
+        return JSON.stringify([state.error, names.filter(name => !targets[name][0]), Boolean(state.editor),
+            Main.overview.visible, Boolean(previewMenu), previewMenu?.isOpen, state.menu.isOpen]);
+    hover(true);
+    return true;"
+sleep 0.6
+check "$glass_targets
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    const below = names.filter(rimBelowContent);
+    hover(false);
+    return (names.every(name => result[name] === 1) && below.length === names.length) ||
+        JSON.stringify([result, below]);"
+sleep 0.6
+check "$glass_targets
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    ext._settings.set_string(\"taskbar-highlight-style\", \"classic\");
+    return names.every(name => result[name] === 0) || JSON.stringify(result);"
+sleep 0.4
+# Classic is a look of buttons: the other elements draw None.
+check "$glass_targets
+    hover(true);
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+    return names.every(name => result[name] === null) || JSON.stringify(result);"
+sleep 0.4
+check "$glass_targets
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    ext._settings.set_string(\"taskbar-highlight-style\", \"liquid-glass\");
+    return names.every(name => result[name] === null) || JSON.stringify(result);"
+sleep 0.6
+}
+glass_phases
+# The refraction width caps the band of every material of the bar: 28 by
+# default, which is the band of before (0.4 of the smaller side, 5 to 28).
+check "$glass_targets
+    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+        .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
+    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band,
+        effect._metrics(20).band, effect._metrics(5).band]);
+    ext._settings.set_int(\"taskbar-glass-refraction-width\", 6);
+    return (effects.length === names.length + 1 &&
+        bands.every(band => band.join() === [28, 28, 8, 5].join())) || JSON.stringify(bands);"
+sleep 0.4
+check "$glass_targets
+    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+        .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
+    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
+    ext._settings.reset(\"taskbar-glass-refraction-width\");
+    return (effects.length === names.length + 1 &&
+        bands.every(band => band.join() === [6, 6, 5].join())) || JSON.stringify(bands);"
+sleep 0.4
+# A window preview menu closes the Start menu, so it is checked on its own.
+check 'const state = global.testGlassAll;
+    state.menu.close(false);
+    state.names = ["preview"];
+    return true;'
+sleep 0.5
+check 'const state = global.testGlassAll;
+    Main.overview.hide();
+    ext._core.windowPreviews.show(state.editor);
+    return true;'
+sleep 1
+glass_phases
+# The rim leaves every pixel of the close button, which overlaps the edge of
+# the hovered card, as the card draws it without the rim. (The material
+# under the card shows through the translucent button, as glass does.)
+check "$glass_targets
+    hover(true);
+    return true;"
+sleep 0.8
+close_box=$(shell_eval "(() => {
+    const ext = Main.extensionManager.lookup('$UUID').stateObj;
+    $glass_targets
+    // The enhanced button sits in a layer of its own over the previews.
+    const close = state.find(previewMenu.actor, actor => actor.mapped &&
+        (actor.has_style_class_name?.('simple-taskbar-preview-close') ||
+            actor.has_style_class_name?.('simple-taskbar-preview-close-enhanced')));
+    if (!close || strength('preview') !== 1 || !rimBelowContent('preview'))
+        return 'none';
+    const [x, y] = close.get_transformed_position();
+    const [width, height] = close.get_transformed_size();
+    return [x, y, width, height].map(Math.round).join(' ');
+})()")
+[[ $close_box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "No close button: $close_box" >&2; exit 1; }
+close_box=${BASH_REMATCH[1]}
+screenshot glass-close-rim >/dev/null
+check "$glass_targets
+    const effect = targets.preview[1][0].get_effect(\"simple-taskbar-glass-material\");
+    effect.rimOwner.remove_effect_by_name(\"simple-taskbar-glass-rim\");
+    targets.preview[0].queue_redraw();
+    return true;"
+sleep 0.5
+check "$glass_targets
+    return targets.preview[1][0].get_effect(\"simple-taskbar-glass-material\").rimOwner === null;"
+screenshot glass-close-no-rim >/dev/null
+python3 -I - "$OUT_DIR/glass-close-rim.png" "$OUT_DIR/glass-close-no-rim.png" $close_box <<'PY' || exit 1
+import sys
+from PIL import Image
+rim, plain = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
+x, y, width, height = map(int, sys.argv[3:])
+changed = [(px, py) for px in range(x, x + width) for py in range(y, y + height)
+           if max(abs(a - b) for a, b in zip(rim.getpixel((px, py)), plain.getpixel((px, py)))) > 2]
+if changed:
+    sys.exit(f'The Glass rim changed {len(changed)} close button pixels, first {changed[:5]}')
+PY
+# None and Glass again give the card its rim back.
+check "$glass_targets
+    hover(false);
+    ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+    return true;"
+sleep 0.4
+check "$glass_targets
+    ext._settings.set_string(\"taskbar-highlight-style\", \"liquid-glass\");
+    return true;"
+sleep 0.4
+check 'const state = global.testGlassAll;
+    ext._core.windowPreviews.hide();
+    state.menu.open();
+    state.names = ["panel", "tray", "start", "altTab"];
+    return true;'
+sleep 1
+glass_count='const materials = [];
+    const walk = actor => {
+        if (actor.get_effect?.("simple-taskbar-glass-material"))
+            materials.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);'
+check "$glass_targets
+    hover(true);
+    return true;"
+sleep 0.6
+check "$glass_targets
+    $glass_count
+    const result = Object.fromEntries(names.map(name => [name, strength(name)]));
+    return (names.every(name => result[name] === 1) && materials.length >= names.length) ||
+        JSON.stringify([result, materials.length]);"
+# Alt-Tab and the Start menu keep the popup open over the disable: the
+# extension takes every material away.
+toggle DisableExtension 2
+check "$glass_count
+    return materials.length === 0 || materials.length;"
+toggle EnableExtension 1
+check 'const state = global.testGlassAll;
+    for (const cleanup of [() => state.popup?.destroy(), () => state.indicator.destroy()]) {
+        try {
+            cleanup();
+        } catch {}
+    }
+    delete global.testGlassAll;
+    for (const key of ["tray-overflow-enabled", "taskbar-highlight-style"])
+        ext._settings.reset(key);
+    return true;'
+sleep 0.5
+# In dock mode the bar in use is the dock: Alt-Tab follows its value, not
+# the taskbar's.
+check 'ext._settings.set_string("dock-highlight-style", "liquid-glass");
+    ext._settings.set_boolean("dock-mode", true);
+    return true;'
+sleep 2
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testGlassDock = {};
+    import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
+        const grid = ext._gridAltTabController;
+        const monitor = Main.layoutManager.primaryMonitor;
+        state.popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        state.popup._switcherList.cards[0].set_hover(true);
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.6
+check 'const state = global.testGlassDock;
+    const card = state.popup?._switcherList.cards[0];
+    const dock = card?.get_effect("simple-taskbar-glass-material")?.strength;
+    ext._settings.set_string("dock-highlight-style", "none");
+    ext._settings.set_string("taskbar-highlight-style", "liquid-glass");
+    return dock === 1 || JSON.stringify([state.error, dock]);'
+sleep 0.3
+check 'const state = global.testGlassDock;
+    const card = state.popup._switcherList.cards[0];
+    const taskbar = card.get_effect("simple-taskbar-glass-material");
+    state.popup.destroy();
+    delete global.testGlassDock;
+    for (const key of ["dock-mode", "dock-highlight-style", "taskbar-highlight-style"])
+        ext._settings.reset(key);
+    return taskbar === null || taskbar.strength;'
+sleep 2
 
 echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
 gnome-text-editor --new-window >/dev/null 2>&1 &
@@ -2805,6 +3183,184 @@ echo "$result"
 kill "$editor"
 wait "$editor" || true
 toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+# The items of a bar take hover and clicks from the screen edge: a pointer
+# pushed against the edge beyond an app button, the Start button, a tray
+# item or the clock reaches that item, for a bar on each edge, while the
+# items keep their size. A floating bar does not.
+echo "Check that bar items take hover and clicks from the screen edge"
+toggle EnableExtension 1
+check 'const {Clutter, Gio, GLib, St} = imports.gi;
+    const settings = ext._settings;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const state = global.testEdge = {hotCorners: desktop.get_boolean("enable-hot-corners"),
+        favorites: global.settings.get_strv("favorite-apps")};
+    desktop.set_boolean("enable-hot-corners", false);
+    global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop"]);
+    settings.set_boolean("panel-autohide-enabled", false);
+    settings.set_boolean("tray-overflow-enabled", false);
+    const pad = {top: 8, right: 8, bottom: 8, left: 8};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {edge: {name: "Edge", partsRevision: 6,
+        styles: {"taskbar-bar-normal": {padding: pad}}}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {taskbar: "user:edge/taskbar-bar-normal"}));
+    const tray = ext._trayOverflowController;
+    state.indicator = new tray._button.constructor(0.5, "Edge tray indicator", true);
+    state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+    Main.panel.addToStatusArea("appindicator-edge-test", state.indicator);
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    state.from = global.get_pointer();
+    return true;'
+sleep 1
+edge_targets='const state = global.testEdge;
+    const {Clutter, GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const targets = {
+        app: ext._core.taskbarController.getItems().find(item => item.mapped)?._taskbarButton,
+        start: ext._core.startButtonController.actor,
+        tray: state.indicator,
+        clock: Main.panel.statusArea.dateMenu,
+    };
+    const rect = actor => {
+        const [x, y] = actor.get_transformed_position().map(Math.round);
+        const [w, h] = actor.get_transformed_size().map(Math.round);
+        return [x, y, x + w, y + h];
+    };
+    const monitor = Main.layoutManager.primaryMonitor;
+    const position = ext._settings.get_string("panel-position");
+    // The point on the screen edge beyond the middle of an actor.
+    const edgePoint = actor => {
+        const [x1, y1, x2, y2] = rect(actor);
+        const [cx, cy] = [Math.floor((x1 + x2) / 2), Math.floor((y1 + y2) / 2)];
+        return {bottom: [cx, monitor.y + monitor.height - 1], top: [cx, monitor.y],
+            left: [monitor.x, cy], right: [monitor.x + monitor.width - 1, cy]}[position];
+    };
+    const move = async point => {
+        // The first motions of a new virtual pointer reach no actor.
+        for (let i = 0; i < 2; i++) {
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...point);
+            await sleep(60);
+        }
+    };
+    const press = async () => {
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(40);
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(300);
+    };
+    const away = () => move([monitor.x + monitor.width / 2, monitor.y + monitor.height / 2]);
+    const reaches = () => ext._primaryPanelController._edgeReach.area.currentReaches();'
+edge_check() {
+    local result
+    result=$(shell_eval "(async () => {
+        $edge_targets
+        $1
+    })()") || { echo "$result" >&2; exit 1; }
+    echo "$result"
+    [[ $result == "(true, 'true')" ]] || { echo "Failed: edge $2" >&2; exit 1; }
+}
+for position in bottom top left right; do
+    check 'ext._settings.set_string("panel-position", "'"$position"'");
+        return true;'
+    sleep 1.2
+    # Each axis keeps its own settings: the tray item stays on the bar.
+    check 'ext._settings.set_boolean("tray-overflow-enabled", false);
+        ext._settings.set_boolean("taskbar-floating", false);
+        return true;'
+    sleep 0.5
+    # Hover and pick from the edge, with the items unchanged.
+    edge_check 'const result = {};
+        // The bar moved to another edge: wait until its items rest.
+        const shown = () => JSON.stringify(Object.values(targets).map(actor => actor?.mapped ? rect(actor) : null));
+        let last = shown();
+        for (let wait = 0; wait < 20; wait++) {
+            await sleep(100);
+            if (shown() === last)
+                break;
+            last = shown();
+        }
+        for (const [name, actor] of Object.entries(targets)) {
+            if (!actor?.mapped) {
+                const chain = [];
+                for (let parent = actor; parent; parent = parent.get_parent())
+                    chain.push(`${parent.constructor.name}:${parent.visible ? "v" : "h"}${parent.mapped ? "m" : ""}`);
+                result[name] = `missing ${chain.join(" ")}`;
+                continue;
+            }
+            const before = JSON.stringify(rect(actor));
+            const point = edgePoint(actor);
+            const inside = JSON.parse(before);
+            const gap = point[0] < inside[0] || point[0] >= inside[2] || point[1] < inside[1] || point[1] >= inside[3];
+            await move(point);
+            await sleep(120);
+            const picked = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, ...point) === actor;
+            result[name] = {gap, picked, hover: actor.hover, same: JSON.stringify(rect(actor)) === before};
+            await away();
+        }
+        const boxes = Object.values(targets).filter(actor => actor?.mapped).map(rect);
+        const overlaps = reaches().some(({x, y, width, height}) => boxes.some(([x1, y1, x2, y2]) =>
+            x < x2 && x + width > x1 && y < y2 && y + height > y1));
+        const expected = {gap: true, picked: true, hover: true, same: true};
+        return (!overlaps && Object.values(result).every(value => JSON.stringify(value) === JSON.stringify(expected))) ||
+            JSON.stringify({overlaps, result});' "$position hover"
+    # A press at the edge opens the Start menu and the clock menu.
+    edge_check 'const result = {};
+        const menus = {start: () => ext._core.startButtonController._menuController.startMenu,
+            clock: () => Main.panel.statusArea.dateMenu.menu};
+        for (const name of ["start", "clock"]) {
+            await move(edgePoint(targets[name]));
+            await press();
+            const menu = menus[name]();
+            result[name] = Boolean(menu?.isOpen);
+            menu?.close?.(false);
+            await sleep(200);
+            await away();
+        }
+        return (result.start && result.clock) || JSON.stringify(result);' "$position press"
+done
+# A floating bar keeps its items to themselves.
+check 'ext._settings.set_string("panel-position", "bottom");
+    ext._settings.set_boolean("taskbar-floating", true);
+    return true;'
+sleep 1.2
+edge_check 'const result = {};
+    for (const [name, actor] of Object.entries(targets)) {
+        const point = edgePoint(actor);
+        await move(point);
+        await sleep(120);
+        result[name] = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, ...point) === actor || actor.hover;
+        await away();
+    }
+    return (Object.values(result).every(value => value === false) && reaches().length === 0) ||
+        JSON.stringify([result, reaches().length]);' "floating"
+check 'const {Gio} = imports.gi;
+    const state = global.testEdge;
+    const settings = ext._settings;
+    state.indicator.destroy();
+    for (const key of ["panel-position", "taskbar-floating", "panel-autohide-enabled", "tray-overflow-enabled",
+        "style-library", "style-assignments"])
+        settings.reset(key);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", state.hotCorners);
+    // The pointer goes back, away from the popups of later checks.
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.from[0], state.from[1]);
+    delete global.testEdge;
+    return true;'
+sleep 1
+toggle DisableExtension 2
+check 'let areas = 0;
+    const walk = actor => {
+        if (actor.name === "simple-taskbar-edge-reach")
+            areas++;
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    return areas === 0 || areas;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
 echo "Check typing, saving and leaving the Set Name entry"

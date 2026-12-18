@@ -27,6 +27,23 @@ const BAR_PAGES = [
                     dock: {key: 'dock-panel-theme', followKey: 'dock-panel-theme-follow-system'}},
             ]},
         ]},
+        // The effect of every highlight of the bar: its buttons, window
+        // previews and tray items, and of Alt-Tab and the Start menu while
+        // the bar is in use.
+        {id: 'effect', title: N_('Hover and Focus Effect'), bars: true, look: 'first', groups: [
+            {title: N_('Hover and Focus Effect'), options: [
+                {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'),
+                    subtitle: N_('Glass bends what is behind the highlight at its edge'), kind: 'choice',
+                    choices: [['none', N_('None')], ['liquid-glass', N_('Glass')], ['classic', N_('Classic')]],
+                    dock: {key: 'dock-highlight-style'}},
+                {key: 'taskbar-glass-refraction-width', title: N_('Refraction width'),
+                    subtitle: N_('The widest band at the edge that bends what is behind'),
+                    kind: 'int', lower: 1, upper: 32, unit: 'px',
+                    visible: value => value('taskbar-highlight-style') === 'liquid-glass',
+                    dock: {key: 'dock-glass-refraction-width',
+                        visible: value => value('dock-highlight-style') === 'liquid-glass'}},
+            ]},
+        ]},
         {id: 'blur', title: N_('Blur'), bars: true, look: 'effects', groups: [
             {title: N_('Blur'), options: [
                 {key: 'dock-panel-blur-enabled', title: N_('Blur Dock with Blur My Shell'), kind: 'bool',

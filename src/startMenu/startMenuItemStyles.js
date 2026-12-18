@@ -30,6 +30,7 @@ import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from './menuItemStyle.js';
 import {PASSIVE_SEARCH_CLASS} from './startMenuSearchView.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
+import {connectHighlightMaterial, syncHighlightMaterial} from '../shared/highlightMaterial.js';
 
 const START_MENU_BUTTONS = ['startMenuNav', 'startMenuFooter', 'startMenuCategory'];
 const SEARCH_PLACES = ['startMenuSearchRest', 'startMenuSearchHover', 'startMenuSearchFocused'];
@@ -88,6 +89,7 @@ export class StartMenuItemStyles {
         this._scrollPlaces = [...scrollItems, HEADING_PLACE];
         this._onShadowRoomChanged = onShadowRoomChanged;
         connectElementStyles(settings, [...places, ...SEARCH_PLACES, HEADING_PLACE], () => this._queueStyleSync(), this);
+        connectHighlightMaterial(settings, () => this._queueStyleSync(), this);
         this._search = null;
         this._footer = null;
         this._headings = new Set();
@@ -354,6 +356,11 @@ export class StartMenuItemStyles {
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(item.surface, effects);
         syncContentShadows(item.button, {iconShadow: effects.iconShadow});
+        // The Glass material of the bar in use shows below the hovered,
+        // pressed and focused looks.
+        const button = item.button;
+        syncHighlightMaterial(item.surface, this._settings, button.hover || button.pressed ||
+            ['active', 'focus'].some(name => button.has_style_pseudo_class(name)), surface);
         const text = surfaceTextCss({text: this._text(surface)}) + textShadowCss(effects.textShadow);
         // The user button keeps its own text styles for each pointer state.
         const footer = item.footerName ? elementSurface(this._settings, FOOTER_PLACE) : null;

@@ -17,3 +17,10 @@ export function barOption(option, bar) {
 export function barShows(option, bar) {
     return !option.bars || option.bars.includes(bar);
 }
+
+// The Hover and Focus Effect of the bar in use, read with the value of an
+// option (styleOptionRows.js:addOptionPage): the buttons of both bars share
+// their highlight options, the effect is the bar's own.
+export function barHighlightStyle(value) {
+    return value(value('dock-mode') ? 'dock-highlight-style' : 'taskbar-highlight-style');
+}

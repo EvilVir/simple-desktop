@@ -98,6 +98,7 @@ import {
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {AttentionActorAnimation} from './attentionAnimation.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {connectHighlightMaterial, syncHighlightMaterial} from '../shared/highlightMaterial.js';
 import {readStyleEffects, STYLE_EFFECT_KEYS} from '../shared/styleEffects.js';
 
 const PREVIEW_TITLE_PLACES = windowPartPlaces('previewTitle');
@@ -317,6 +318,7 @@ export class WindowPreviewController {
             settings.connectObject(`changed::${key}`, syncHighlights, this);
         connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), ...Object.values(PREVIEW_TITLE_PLACES),
             ...Object.values(PREVIEW_MINIATURE_PLACES), PREVIEW_ICON_PLACE], syncHighlights, this);
+        connectHighlightMaterial(settings, syncHighlights, this);
         this._syncMediaWatcher();
     }
 
@@ -1763,6 +1765,8 @@ export class WindowPreviewController {
             syncContentShadows(preview, {
                 iconShadow: elementEffects(this._settings, PREVIEW_ICON_PLACE).iconShadow ?? effects.iconShadow,
             });
+            // The rim goes after the focus look of the button too.
+            syncHighlightMaterial(preview, this._settings, preview.hover || focused || pressed, surface, content);
             icon?.actor.set_style(placePaddingCss(this._settings, PREVIEW_ICON_PLACE) || null);
             const titlePlace = PREVIEW_TITLE_PLACES[stateName];
             syncTitleStyle(this._settings, label, titlePlace, {

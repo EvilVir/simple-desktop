@@ -13,7 +13,7 @@
 const N_ = text => text;
 
 // The parts revision the styles below are written in (styles.js).
-const PARTS_REVISION = 7;
+const PARTS_REVISION = 8;
 
 // The settings the sets carry besides their styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.
@@ -110,6 +110,7 @@ const MIDNIGHT_STYLES = {
             'panel-height': 45,
             'panel-height-follow-icon-size': true,
             'panel-theme-follow-system': false,
+            'taskbar-highlight-style': 'liquid-glass',
         },
         shadow: {
             color: 'rgb(0,0,0)',
@@ -134,6 +135,9 @@ const MIDNIGHT_STYLES = {
             source: 'accent',
             width: 0,
         },
+        options: {
+            'dock-highlight-style': 'liquid-glass',
+        },
     },
     'appButtons-buttons-normal': {
         padding: {
@@ -149,7 +153,6 @@ const MIDNIGHT_STYLES = {
             'icon-spacing': 8,
             'show-start-button-separator': true,
             'glass-focus-highlight-opacity': 100,
-            'taskbar-highlight-style': 'liquid-glass',
         },
     },
     'appButtons-buttons-hover': {
@@ -611,6 +614,7 @@ const MIDDAY_STYLES = {
             'panel-height': 45,
             'panel-height-follow-icon-size': true,
             'panel-theme-follow-system': false,
+            'taskbar-highlight-style': 'liquid-glass',
             'panel-theme': 'light',
         },
         shadow: {
@@ -638,6 +642,7 @@ const MIDDAY_STYLES = {
             width: 0,
         },
         options: {
+            'dock-highlight-style': 'liquid-glass',
             'dock-panel-theme': 'light',
             'dock-panel-theme-follow-system': false,
         },
@@ -656,7 +661,6 @@ const MIDDAY_STYLES = {
             'icon-spacing': 8,
             'show-start-button-separator': true,
             'glass-focus-highlight-opacity': 100,
-            'taskbar-highlight-style': 'liquid-glass',
         },
     },
     'appButtons-buttons-hover': {

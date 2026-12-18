@@ -27,6 +27,7 @@ import {
     pointerState,
     syncButtonStateLayer,
 } from './panelButtonStateStyle.js';
+import {ShowDesktopCornerArea} from './showDesktopCornerArea.js';
 
 const CLEAR_BUTTON_FILL = ' background-color: transparent; background-gradient-direction: none; box-shadow: none;';
 
@@ -112,6 +113,7 @@ export class ShowDesktopButtonController {
         this._panelCorner = null;
         this._paddedCorner = null;
         this._cornerLaterId = 0;
+        this._cornerArea = null;
         this._lineLight = false;
         this._lineLeft = false;
         this._createButton();
@@ -129,8 +131,11 @@ export class ShowDesktopButtonController {
             () => this._syncStyle(),
             `changed::${SHOW_DESKTOP_MARGIN_KEY}`,
             () => this._syncStyle(),
+            'changed::show-desktop-button-extend-to-corner',
+            () => this._syncCornerArea(),
             this
         );
+        this._syncCornerArea();
         for (const key of withThemedSiblings([
             'show-desktop-button-custom-line-color-enabled',
             'show-desktop-button-custom-line-color',
@@ -146,6 +151,8 @@ export class ShowDesktopButtonController {
 
     destroy() {
         this._settings.disconnectObject(this);
+        this._cornerArea?.destroy();
+        this._cornerArea = null;
         if (this._cornerLaterId) {
             global.compositor.get_laters().remove(this._cornerLaterId);
             this._cornerLaterId = 0;
@@ -156,6 +163,19 @@ export class ShowDesktopButtonController {
         this._onHoverChanged = null;
         this._extensionDir = null;
         this._settings = null;
+    }
+
+    // Extend to corner: the pointer acts on the button between it and the
+    // nearest screen corner too, while the button keeps its look.
+    _syncCornerArea() {
+        const extend = this._settings.get_boolean('show-desktop-button-extend-to-corner');
+        if (extend && !this._cornerArea) {
+            this._cornerArea = new ShowDesktopCornerArea();
+            this._cornerArea.attach(this._button);
+        } else if (!extend && this._cornerArea) {
+            this._cornerArea.destroy();
+            this._cornerArea = null;
+        }
     }
 
     setPanelCorner(corner) {
@@ -196,6 +216,7 @@ export class ShowDesktopButtonController {
         const oldButton = button;
         this._destroyButton();
         this._createButton();
+        this._cornerArea?.attach(this._button);
         this._button.checked = checked;
         this._onReplaced(this._button, oldButton);
         this._onHoverChanged(this._button.hover);
@@ -457,6 +478,7 @@ export class ShowDesktopButtonController {
     }
 
     _destroyButton() {
+        this._cornerArea?.detach();
         if (this._button.hover)
             this._onHoverChanged(false);
         this._button.disconnectObject(this);

@@ -36,6 +36,32 @@ export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
     LEGACY_GLASS: 'glass',
 });
 
+// The keys that pick the Hover and Focus Effect of the bar in use and the
+// refraction width of its Glass.
+export const BAR_HIGHLIGHT_STYLE_KEYS = Object.freeze(['taskbar-highlight-style', 'dock-highlight-style', 'dock-mode',
+    'taskbar-glass-refraction-width', 'dock-glass-refraction-width']);
+
+// The Hover and Focus Effect of the bar in use: the dock's while the dock
+// mode is on. An element of one bar reads the key through that bar's
+// settings (dockPanelSettings.js routes it to the dock key).
+export function barHighlightStyle(settings) {
+    return settings.get_string(settings.get_boolean('dock-mode') ? 'dock-highlight-style' : 'taskbar-highlight-style');
+}
+
+// Whether the Glass material of glassMaterialPaint.js draws under the
+// highlights of the bar in use.
+export function glassMaterialEnabled(settings) {
+    return barHighlightStyle(settings) === TASKBAR_HIGHLIGHT_STYLE.GLASS &&
+        !settings.get_boolean('windows-xp-theme-enabled');
+}
+
+// The widest band at the edge where the Glass material of the bar in use
+// bends what is behind it, in framebuffer pixels.
+export function glassRefractionWidth(settings) {
+    return settings.get_int(settings.get_boolean('dock-mode')
+        ? 'dock-glass-refraction-width' : 'taskbar-glass-refraction-width');
+}
+
 export const HIGHLIGHT_SIZE_SETTINGS = Object.freeze({
     followIcon: 'taskbar-highlight-size-follow-icon',
     enabled: 'taskbar-highlight-size-enabled',
@@ -685,6 +711,7 @@ export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
 
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'taskbar-highlight-style',
+    'taskbar-glass-refraction-width',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
     ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
     ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),

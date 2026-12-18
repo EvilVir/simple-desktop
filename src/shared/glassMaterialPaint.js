@@ -19,13 +19,19 @@ import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 // a thick lens, its colours split there, blurred with the blur of the
 // style. The layer's own look (the background and border of its style, or
 // the theme's) paints over it, and a specular rim lit from the top left
-// goes on top.
+// goes on top. A layer with children (an element that draws its highlight
+// itself) has the rim drawn just before its content instead
+// (GlassRimEffect), so it never paints over icons or labels.
 
 const EFFECT_NAME = 'simple-taskbar-glass-material';
+const RIM_EFFECT_NAME = 'simple-taskbar-glass-rim';
 const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
 // Chromatic aberration: how much further the red and less far the blue bend.
 const DISPERSION = 0.35;
 const MAX_BLUR = 8;
+// The widest refraction band by default, in framebuffer pixels: the band
+// grows with the shape up to it.
+export const DEFAULT_REFRACTION_WIDTH = 28;
 const DECLARATIONS = `
     uniform vec2 glass_size;
     uniform vec2 glass_texture_size;
@@ -156,6 +162,7 @@ class GlassMaterialEffect extends Clutter.Effect {
     constructor() {
         super();
         this._blurRadius = 0;
+        this._refractionWidth = DEFAULT_REFRACTION_WIDTH;
         // How much of the material shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
@@ -164,12 +171,32 @@ class GlassMaterialEffect extends Clutter.Effect {
         this._texture = null;
         this._repairId = 0;
         this._extents = new Mtk.Rectangle();
+        // The actor before whose content the rim of a layer with children
+        // goes, when it is not its first shown child.
+        this.content = null;
+        // Where the last paint drew the rim: the layer, the actor the rim
+        // went before, or null.
+        this.rimOwner = null;
+        this._pendingRim = null;
+    }
+
+    _contentActor(actor) {
+        const owner = this.content?.visible ? this.content
+            : actor.get_children().find(child => child.visible) ?? null;
+        return owner?.get_effect(RIM_EFFECT_NAME) ? owner : null;
     }
 
     setBlur(radius) {
         if (radius === this._blurRadius)
             return;
         this._blurRadius = radius;
+        this.queue_repaint();
+    }
+
+    setRefractionWidth(width) {
+        if (width === this._refractionWidth)
+            return;
+        this._refractionWidth = width;
         this.queue_repaint();
     }
 
@@ -217,7 +244,7 @@ class GlassMaterialEffect extends Clutter.Effect {
         const blur = Math.min(this._blurRadius / 4, MAX_BLUR);
         return {
             bend,
-            band: Math.min(Math.max(side * 0.4, 5), 28),
+            band: Math.min(Math.max(side * 0.4, Math.min(5, this._refractionWidth)), this._refractionWidth),
             blur,
             margin: Math.ceil(bend * (1 + DISPERSION) + blur + 2),
         };
@@ -276,6 +303,7 @@ class GlassMaterialEffect extends Clutter.Effect {
         const actor = this.get_actor();
         const [width, height] = actor.get_size();
         const framebuffer = paintContext.get_framebuffer();
+        this._pendingRim = null;
         const start = framebufferPoint(framebuffer, 0, 0);
         const end = framebufferPoint(framebuffer, width, height);
         const scale = width > 0 ? (end[0] - start[0]) / width : 0;
@@ -323,7 +351,19 @@ class GlassMaterialEffect extends Clutter.Effect {
         materialNode.add_texture_rectangle(box, 0, 0, 1, 1);
         node.add_child(materialNode);
 
+        // A layer with content: the rim goes after its look and before
+        // the content, as on the childless layers below the content.
+        const content = actor.get_n_children() > 0 ? this._contentActor(actor) : null;
+        if (actor.get_n_children() > 0) {
+            // The children paint after this returns, when the nodes do.
+            this._pendingRim = content ? {layer: actor, owner: content, values} : null;
+            this.rimOwner = null;
+            super.vfunc_paint_node(node, paintContext, flags);
+            return;
+        }
+
         super.vfunc_paint_node(node, paintContext, flags);
+        this.rimOwner = actor;
 
         const rim = template('rim', RIM_FRAGMENT, false).copy();
         uniforms(rim, values);
@@ -334,6 +374,8 @@ class GlassMaterialEffect extends Clutter.Effect {
 
     vfunc_set_actor(actor) {
         super.vfunc_set_actor(actor);
+        if (!actor)
+            this._pendingRim = null;
         if (!actor && this._repairId) {
             GLib.source_remove(this._repairId);
             this._repairId = 0;
@@ -342,6 +384,67 @@ class GlassMaterialEffect extends Clutter.Effect {
             this._timeline?.stop();
             this._timeline = null;
         }
+    }
+}
+
+// Draws the rim of a material on a layer with content, in the shape of the
+// layer, before the actor it is on (the content) paints.
+class GlassRimEffect extends Clutter.Effect {
+    static {
+        GObject.registerClass(this);
+    }
+
+    constructor(material) {
+        super();
+        this._material = material;
+    }
+
+    vfunc_paint_node(node, paintContext, flags) {
+        const pending = this._material._pendingRim;
+        const actor = this.get_actor();
+        if (pending?.owner === actor) {
+            const corners = [[0, 0], [...pending.layer.get_size()]].map(([x, y]) => {
+                const point = pending.layer.apply_transform_to_point(new Graphene.Point3D({x, y, z: 0}));
+                const [, localX, localY] = actor.transform_stage_point(point.x, point.y);
+                return [localX, localY];
+            });
+            const rim = template('rim', RIM_FRAGMENT, false).copy();
+            uniforms(rim, pending.values);
+            const rimNode = Clutter.PipelineNode.new(rim);
+            rimNode.add_texture_rectangle(new Clutter.ActorBox({
+                x1: corners[0][0], y1: corners[0][1], x2: corners[1][0], y2: corners[1][1],
+            }), 0, 0, 1, 1);
+            node.add_child(rimNode);
+            this._material.rimOwner = actor;
+        }
+        super.vfunc_paint_node(node, paintContext, flags);
+    }
+}
+
+// Gives the children of a layer, or the content actor of its material,
+// the effect that draws the rim before them.
+function syncRims(layer, material, enabled = true) {
+    const content = material.effect.content;
+    const wanted = new Set(!enabled ? [] : content ? [content] : layer.get_children());
+    for (const [actor, effect] of material.rims) {
+        if (wanted.has(actor))
+            continue;
+        material.rims.delete(actor);
+        actor.disconnectObject(effect);
+        if (effect.get_actor() === actor)
+            actor.remove_effect(effect);
+    }
+    for (const actor of wanted) {
+        if (material.rims.has(actor))
+            continue;
+        const effect = new GlassRimEffect(material.effect);
+        material.rims.set(actor, effect);
+        actor.add_effect_with_name(RIM_EFFECT_NAME, effect);
+        actor.connectObject('destroy', () => {
+            material.rims.delete(actor);
+            if (material.effect.content === actor)
+                material.effect.content = null;
+        }, effect);
     }
 }
 
@@ -372,21 +475,29 @@ function removeMaterial(layer) {
     layer.disconnectObject(material);
     material.effect.changed = null;
     material.held?.forEach(releaseCachingRedirect);
-    layer.remove_effect(material.effect);
+    syncRims(layer, material, false);
+    // A destroyed actor already let go of its effects.
+    if (material.effect.get_actor() === layer)
+        layer.remove_effect(material.effect);
 }
 
 // Gives a highlight layer the Glass material, or takes it away with
 // enabled false. The material shows while active (the highlight is in a
 // hover, pressed, focused or open state) and fades with fade.
 // blurRadius is the blur of the style the layer draws, 0 for none.
-export function syncGlassMaterial(layer, enabled, {active = false, fade = false, blurRadius = 0} = {}) {
+// content is the actor the rim of a layer with children goes before, when
+// it is not the first shown child. refractionWidth caps the band at the
+// edge that bends (glassRefractionWidth of classicHighlightSettings.js).
+export function syncGlassMaterial(layer, enabled, {
+    active = false, fade = false, blurRadius = 0, content = null, refractionWidth = DEFAULT_REFRACTION_WIDTH,
+} = {}) {
     if (!enabled) {
         removeMaterial(layer);
         return;
     }
     let material = materials.get(layer);
     if (!material) {
-        material = {effect: new GlassMaterialEffect(), held: null};
+        material = {effect: new GlassMaterialEffect(), held: null, rims: new Map()};
         material.effect.changed = () => syncHolds(layer, material);
         materials.set(layer, material);
         layer.add_effect_with_name(EFFECT_NAME, material.effect);
@@ -394,9 +505,17 @@ export function syncGlassMaterial(layer, enabled, {active = false, fade = false,
             'notify::mapped', () => syncHolds(layer, material),
             'notify::opacity', () => syncHolds(layer, material),
             'destroy', () => removeMaterial(layer),
+            'child-added', () => syncRims(layer, material),
+            'child-removed', () => syncRims(layer, material),
             material);
     }
+    if (material.effect.content !== content) {
+        material.effect.content = content;
+        material.effect.queue_repaint();
+    }
+    syncRims(layer, material);
     material.effect.setBlur(blurRadius);
+    material.effect.setRefractionWidth(refractionWidth);
     material.effect.setActive(active, fade);
     syncHolds(layer, material);
 }
@@ -405,7 +524,11 @@ export function syncGlassMaterial(layer, enabled, {active = false, fade = false,
 // the material of the layer, in the same state.
 export function mirrorGlassMaterial(layer, copy) {
     const effect = materials.get(layer)?.effect;
-    syncGlassMaterial(copy, Boolean(effect), {active: effect?._target === 1, blurRadius: effect?._blurRadius ?? 0});
+    syncGlassMaterial(copy, Boolean(effect), {
+        active: effect?._target === 1,
+        blurRadius: effect?._blurRadius ?? 0,
+        refractionWidth: effect?._refractionWidth ?? DEFAULT_REFRACTION_WIDTH,
+    });
 }
 
 // Takes the material from every layer, when the extension is disabled.

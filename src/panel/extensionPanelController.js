@@ -58,6 +58,7 @@ import {PanelGeometryController, syncPanelGeometryController} from './panelGeome
 import {
     dockFloatingEnabled,
     dynamicTaskbarEnabled,
+    floatingTaskbarEnabled,
     panelApplicationAlignment,
     panelStartButtonPosition,
     taskbarGeometryEnabled,
@@ -86,6 +87,7 @@ import {taskbarPanelHeight} from '../shared/panelSizing.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
 import {PanelOverviewVisibilityController} from './panelOverviewVisibilityController.js';
 import {ShowDesktopButtonController, showDesktopPanelCorner} from './showDesktopButtonController.js';
+import {BarEdgeReach} from './barEdgeReach.js';
 import {
     SECONDARY_PANEL_ITEM_KEYS,
     secondaryPanelItemHidden,
@@ -323,6 +325,12 @@ export class ExtensionPanelController {
 
     enable() {
         this._menuManager = new PopupMenu.PopupMenuManager(this.actor);
+        this._edgeReach = new BarEdgeReach({
+            bar: this.actor,
+            settings: this._settings,
+            floating: () => this._settings.isDock
+                ? dockFloatingEnabled(this._settings) : floatingTaskbarEnabled(this._settings),
+        });
         this._folderMenuController.enable(this._menuManager);
         this._focusedAppController.enable(this._menuManager);
         this._hoverRepair.enable();
@@ -467,6 +475,8 @@ export class ExtensionPanelController {
     }
 
     destroy() {
+        this._edgeReach?.destroy();
+        this._edgeReach = null;
         this._core.taskbarController.disableHoverAnimations();
         if (this._themeSyncLaterId) {
             global.compositor.get_laters().remove(this._themeSyncLaterId);

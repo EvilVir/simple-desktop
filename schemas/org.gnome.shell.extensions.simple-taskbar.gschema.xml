@@ -155,6 +155,11 @@
       <default>'none'</default>
       <summary>Application hover and focus effect</summary>
     </key>
+    <key name="taskbar-glass-refraction-width" type="i">
+      <range min="1" max="32"/>
+      <default>28</default>
+      <summary>Widest band at the edge where Glass bends what is behind it, in framebuffer pixels</summary>
+    </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>
       <summary>Keep the hover and focus effect around the icon and running indicator</summary>
@@ -939,6 +944,11 @@
       <default>12</default>
       <summary>Show Desktop button width</summary>
       <description>Customize the Show Desktop button width in pixels</description>
+    </key>
+    <key name="show-desktop-button-extend-to-corner" type="b">
+      <default>false</default>
+      <summary>Extend the Show Desktop button to the screen corner</summary>
+      <description>Hovering or clicking anywhere between the Show Desktop button and the nearest screen corner acts on the button; the button looks the same</description>
     </key>
     <key name="show-desktop-cancel-on-restore" type="b">
       <default>true</default>
