@@ -344,10 +344,13 @@ main.reset('style-library');
 main.reset('style-assignments');
 if (JSON.stringify(hoverLook) !== JSON.stringify(['custom', 'rgb(255,0,0)', 'custom', 'rgb(0,255,0)', 2]))
     throw new Error(`A hovered button with an own border only drew ${hoverLook}`);
-// The switcher and its cards show no text fields; the icons and the
-// miniature only what they draw.
+// The titles own the text, but a card can supply a shadow to its title.
+// The icons and miniature show only the fields they draw.
 const altTabFields = part => groupStyleFields(`altTab-${part}-normal`);
-if (['popups', 'cards'].some(part => ['text', 'font', 'hasText', 'textShadow'].some(field => altTabFields(part).has(field))) ||
+const altTabHoverFields = groupStyleFields('altTab-cards-hover');
+if (['popups', 'cards'].some(part => ['text', 'font', 'hasText'].some(field => altTabFields(part).has(field))) ||
+    altTabFields('popups').has('textShadow') || !altTabFields('cards').has('textShadow') ||
+    !['shadow', 'glow', 'iconShadow', 'textShadow', 'blurEnabled'].every(field => altTabHoverFields.has(field)) ||
     !groupStyleFields('altTab-titles-hover').has('text') ||
     !altTabFields('icons').has('iconShadow') || !altTabFields('icons').has('padding') ||
     altTabFields('icons').has('shadow') || altTabFields('icons').has('bgSource') ||

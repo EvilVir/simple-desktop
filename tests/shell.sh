@@ -2068,7 +2068,9 @@ check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 4, styles: {
         "altTab-popups-normal": {padding: pad(30)},
         "altTab-cards-normal": {padding: {top: 20, right: 30, bottom: 20, left: 30}},
-        "altTab-cards-hover": {padding: pad(24)},
+        "altTab-cards-hover": {padding: pad(24), background: {source: "custom", color: "rgb(16, 24, 48)", transparency: 40},
+            blur: {enabled: true, radius: 12},
+            shadow: {spread: 5}, glow: {spread: 4}, iconShadow: {spread: 3}, textShadow: {spread: 2}},
         "altTab-titles-normal": {text: text("rgb(255,0,0)"), padding: pad(4)},
         "altTab-titles-hover": {text: text("rgb(0,255,0)")},
         "altTab-titles-pressed": {text: text("rgb(0,0,255)")},
@@ -2101,6 +2103,15 @@ check 'const settings = ext._settings;
     });
     return true;'
 sleep 1
+check 'globalThis.altTabParts.popup._switcherList.highlight(0);
+    return true;'
+sleep 0.3
+check 'const list = globalThis.altTabParts.popup._switcherList;
+    const card = list.cards[0];
+    const surface = card._blur._surfaces.get(card);
+    list.highlight(-1);
+    return surface?.actor.get_parent() === card.get_parent();'
+sleep 0.3
 check 'const {popup} = globalThis.altTabParts;
     const list = popup._switcherList;
     const card = list.cards[0];
@@ -2134,6 +2145,10 @@ check 'const {popup} = globalThis.altTabParts;
         Math.abs(clone.x + (frame.x - buffer.x) * scale) <= 1 && Math.abs(clone.y + (frame.y - buffer.y) * scale) <= 1);
     list.highlight(0);
     result.push(padding(card), card.height === cardBox.height, color());
+    const hoverEffect = card.get_effect("simple-taskbar-style-effects");
+    const [iconShadow] = card._icon.get_theme_node().lookup_shadow("icon-shadow", false);
+    result.push(Boolean(hoverEffect?._shadow && hoverEffect?._glow), iconShadow,
+        card._title.get_style().includes("text-shadow:"));
     card.pointerPressed = true;
     sync();
     result.push(color());
@@ -2149,7 +2164,7 @@ check 'const {popup} = globalThis.altTabParts;
     popup.destroy();
     delete globalThis.altTabParts;
     const expected = [30, 20, 30, 4, 6, 16, true, 32, 8, true, true, true, true, true, "#ff0000ff",
-        true, true, 24, true, "#00ff00ff", "#0000ffff", "#ffff00ff"];
+        true, true, 24, true, "#00ff00ff", true, true, true, "#0000ffff", "#ffff00ff"];
     return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);'
 # Hidden, the icon is not made at all.
 check 'const settings = ext._settings;

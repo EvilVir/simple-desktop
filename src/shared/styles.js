@@ -498,6 +498,7 @@ function textSources(field, state, {title, titled, card, popup}) {
 function moveAltTabText(styles) {
     const popup = styles['altTab-popups-normal'];
     const card = state => styles[`altTab-cards-${state}`];
+    const hover = card('hover');
     const holders = [popup, ...ALT_TAB_CARD_STATES.map(card)].filter(Boolean);
     if (!holders.some(style => Object.values(TEXT_LOOK).some(has => has(style))))
         return;
@@ -524,7 +525,8 @@ function moveAltTabText(styles) {
     for (const style of holders) {
         style.text = newStyle('').text;
         style.font = newStyle('').font;
-        style.textShadow = null;
+        if (style !== hover)
+            style.textShadow = null;
     }
 }
 

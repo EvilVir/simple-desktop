@@ -55,6 +55,8 @@ export const PROGRESS_EFFECT_KEYS = Object.freeze({shadow: 'progress-style-shado
 // The effect keys of each place with keys of its own, by field.
 export const STYLE_EFFECT_KEYS = Object.freeze({
     ...POPUP_EFFECT_KEYS,
+    gridAltTabHighlight: Object.freeze(Object.fromEntries(EFFECT_FIELDS.map(field =>
+        [field, popupEffectKey('grid-alt-tab-highlight', field)]))),
     taskbar: BAR_EFFECT_KEYS,
     taskbarTouched: BAR_TOUCHED_EFFECT_KEYS,
     notificationBadges: BADGE_EFFECT_KEYS,

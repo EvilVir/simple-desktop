@@ -215,7 +215,8 @@ export const STYLE_GROUPS = Object.freeze([
             states: {normal: ['altTabIcon']}},
         {id: 'miniatures', title: N_('Window miniature'), hiddenFields: ['themeTextTransparency'],
             states: {normal: ['altTabMiniature']}},
-        {id: 'cards', title: N_('Window cards'), hiddenFields: ALT_TAB_TEXT_FIELDS, states: {
+        {id: 'cards', title: N_('Window cards'),
+            hiddenFields: ALT_TAB_TEXT_FIELDS.filter(field => field !== 'textShadow'), states: {
             normal: ['altTabItemRest'],
             hover: ['gridAltTabHighlight'],
             pressed: ['altTabItemPressed'],
