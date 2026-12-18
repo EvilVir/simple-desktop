@@ -1305,7 +1305,13 @@ export class WindowPreviewController {
         const top = item._taskbarButton._taskbarPreviewMenu?._taskbarPreviewTop;
         return item.contains(actor) || menuActor?.contains(actor) === true ||
             (top && actor === top) ||
-            this._volumeStrip?.volumePopover.contains(actor) === true;
+            this.volumePopoverContains(actor);
+    }
+
+    // The volume bubble of a media strip lies outside the preview menu, in
+    // Main.uiGroup.
+    volumePopoverContains(actor) {
+        return this._volumeStrip?.volumePopover.contains(actor) === true;
     }
 
     // The pointer is inside the open preview of a member of a folder popup.

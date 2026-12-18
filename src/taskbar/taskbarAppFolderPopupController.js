@@ -644,7 +644,9 @@ export class TaskbarAppFolderPopupController {
 
         const contains = actor => actor &&
             (actor === target || actor.contains(target));
-        if (contains(surface.wrapper) || isOnItem(surface.sourceItem, target))
+        // The volume bubble of a member preview opens outside its menu.
+        if (contains(surface.wrapper) || isOnItem(surface.sourceItem, target) ||
+            this._getPreviewController().volumePopoverContains(target))
             return true;
 
         for (const {item} of surface.members) {

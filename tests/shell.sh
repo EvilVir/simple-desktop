@@ -3652,6 +3652,222 @@ check 'const {Gio} = imports.gi;
     delete global.testBadgeBorder;
     return true;'
 sleep 0.5
+
+# The volume bubble of a preview media strip opens from its button, and a press
+# on its slider changes the volume and leaves it open. The bubble lies outside
+# the preview menu, so a folder popup whose member owns the preview took the
+# press for one outside and closed itself, the preview and the bubble.
+echo "Check that the preview volume slider takes a press"
+gnome-text-editor >/dev/null 2>&1 &
+editor=$!
+gjs -m tests/fixtures/mprisPlayer.js &
+player=$!
+for ((attempt=0; attempt<200; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '1')" ]] &&
+        gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+            --method org.freedesktop.DBus.NameHasOwner org.mpris.MediaPlayer2.SimpleTaskbarTest |
+            grep -q true && break
+    sleep 0.1
+done
+check 'const {Clutter, Gio} = imports.gi;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    global.testVolume = {hotCorners: desktop.get_boolean("enable-hot-corners"),
+        favorites: global.settings.get_strv("favorite-apps"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    desktop.set_boolean("enable-hot-corners", false);
+    Main.overview.hide();
+    const settings = ext._settings;
+    settings.set_boolean("window-preview-media-controls-enabled", true);
+    settings.set_int("show-window-previews-timeout", 100);
+    settings.set_string("animate-appicon-hover-animation-type", "none");
+    return true;'
+sleep 0.6
+
+# Opens the editor folder popup by a click, or by hovering its icon.
+volume_folder() {
+    check 'const apps = ["org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop"];
+        global.settings.set_strv("favorite-apps", apps);
+        global.testVolume.folder = ext._core.taskbarController.getAppFolderModel()
+            .createFolder(apps[0], apps[1]);
+        return true;'
+    sleep 0.8
+    check 'const {GLib} = imports.gi;
+        const state = global.testVolume;
+        const taskbar = ext._core.taskbarController;
+        const folder = taskbar.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?._simpleTaskbarAppFolder);
+        if (!folder)
+            return "no folder icon";
+        if ('"$1"') {
+            const [x, y] = folder.get_transformed_position();
+            const [width, height] = folder.get_transformed_size();
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 600, 300);
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+        } else {
+            taskbar.toggleAppFolderPopup(folder, folder);
+        }
+        return true;'
+    sleep 0.8
+    check 'const surface = ext._core.taskbarController._appFolderPopupController._surface;
+        if (!surface || Boolean(surface.hoverOpened) !== '"$1"')
+            return "folder popup: " + surface?.hoverOpened;
+        global.testVolume.member = surface.members.map(({item}) => item)
+            .find(item => item._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        return Boolean(global.testVolume.member) || "no editor member";'
+}
+
+# Opens the preview of the editor, its volume bubble, and presses on the slider.
+volume_press() {
+    result=$(shell_eval '(async () => {
+        const {GLib} = imports.gi;
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const state = global.testVolume;
+        const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        }));
+        // The first motions of a new virtual pointer can stop short.
+        const move = async (x, y) => {
+            for (let attempt = 0; attempt < 8; attempt++) {
+                state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+                await sleep(40);
+                const [px, py] = global.get_pointer();
+                if (Math.abs(px - x) < 2 && Math.abs(py - y) < 2)
+                    break;
+            }
+        };
+        const item = state.member ?? ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        if (!item)
+            return "editor item not found";
+        const [x, y] = item.get_transformed_position();
+        const [width, height] = item.get_transformed_size();
+        const menu = () => item._taskbarButton._taskbarPreviewMenu;
+        // A member is reached from the open folder popup, a bar item from above.
+        for (let tries = 0; tries < 3 && !menu()?.isOpen; tries++) {
+            if (!state.member)
+                await move(Math.round(x + width / 2), Math.round(y - 40));
+            await move(Math.round(x + width / 2), Math.round(y + height / 2));
+            for (let attempt = 0; attempt < 10 && !menu()?.isOpen; attempt++)
+                await sleep(100);
+        }
+        await sleep(300);
+        return menu()?.isOpen === true || "preview did not open";
+    })()')
+    echo "$result"
+    [[ $result == "(true, 'true')" ]]
+    check 'const {GLib} = imports.gi;
+        const state = global.testVolume;
+        const item = state.member ?? ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        const find = actor => actor.has_style_class_name?.("simple-taskbar-preview-media-volume-button")
+            ? actor : actor.get_children().map(find).find(Boolean);
+        const button = find(item._taskbarButton._taskbarPreviewMenu.box);
+        if (!button?.mapped)
+            return "no volume button";
+        const [x, y] = button.get_transformed_position();
+        const [width, height] = button.get_transformed_size();
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+        return true;'
+    sleep 0.3
+    check 'const {Clutter, GLib} = imports.gi;
+        const {pointer} = global.testVolume;
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        return true;'
+    sleep 0.3
+    # The press lands on the far half of the slider from its value.
+    check 'const {GLib} = imports.gi;
+        const state = global.testVolume;
+        const popover = ext._core.windowPreviews._volumeStrip?.volumePopover;
+        if (!popover?.visible)
+            return "the volume bubble did not open";
+        const box = popover.slider.get_transformed_extents();
+        state.popover = popover;
+        state.before = popover.slider.value;
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), box.get_x() + box.get_width() / 2,
+            box.get_y() + box.get_height() * (state.before > 0.5 ? 0.8 : 0.2));
+        return true;'
+    # Long enough for a popup that closes after the pointer leaves it.
+    sleep 0.8
+    check 'const {Clutter, GLib} = imports.gi;
+        const state = global.testVolume;
+        if (!state.popover.visible)
+            return "the volume bubble closed under the pointer";
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        return true;'
+    sleep 0.3
+    check 'const {Clutter, GLib} = imports.gi;
+        const state = global.testVolume;
+        const open = state.popover.visible;
+        const value = state.popover.slider.value;
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        return (open && Math.abs(value - state.before) > 0.2) ||
+            JSON.stringify({open, value, before: state.before});'
+    sleep 0.3
+    check 'const state = global.testVolume;
+        const open = state.popover.visible;
+        ext._core.windowPreviews.hide();
+        delete state.popover;
+        return open || "the volume bubble closed after the release";'
+}
+
+volume_reset() {
+    check 'ext._core.taskbarController._appFolderPopupController.close(false);
+        return true;'
+    # The closed popup goes away in an idle, before its folder may.
+    sleep 0.3
+    check 'const state = global.testVolume;
+        if (state.folder)
+            ext._core.taskbarController.getAppFolderModel().removeFolder(state.folder);
+        global.settings.set_strv("favorite-apps", state.favorites);
+        ext._overlayModel._removeLauncherSender("volume-test");
+        for (const key of ["taskbar-highlight-style", "show-notification-badges",
+            "notification-badge-offset-x", "notification-badge-offset-y", "app-folder-hover-action"])
+            ext._settings.reset(key);
+        delete state.folder;
+        delete state.member;
+        return true;'
+    sleep 0.5
+}
+
+echo "Bar item"
+volume_press
+volume_reset
+# Glass on the cards and a raised badge stack more actors in Main.uiGroup
+# above the preview; the bottom bar takes presses at the screen edge.
+echo "Member of a folder popup opened by a click, with Glass and a raised badge"
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    settings.set_string("taskbar-highlight-style", "liquid-glass");
+    settings.set_boolean("show-notification-badges", true);
+    settings.set_int("notification-badge-offset-x", 6);
+    settings.set_int("notification-badge-offset-y", -6);
+    ext._overlayModel._handleLauncherUpdate("volume-test", new GLib.Variant("(sa{sv})", [
+        "application://org.gnome.TextEditor.desktop",
+        {"count": new GLib.Variant("x", 5), "count-visible": new GLib.Variant("b", true)},
+    ]));
+    return true;'
+volume_folder false
+volume_press
+volume_reset
+echo "Member of a folder popup opened by hovering"
+check 'ext._settings.set_string("app-folder-hover-action", "open-popup");
+    return true;'
+volume_folder true
+volume_press
+volume_reset
+check 'const {Gio} = imports.gi;
+    for (const key of ["window-preview-media-controls-enabled", "show-window-previews-timeout",
+        "animate-appicon-hover-animation-type"])
+        ext._settings.reset(key);
+    new Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", global.testVolume.hotCorners);
+    delete global.testVolume;
+    return true;'
+kill "$player" "$editor"
+wait "$player" "$editor" 2>/dev/null || :
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
