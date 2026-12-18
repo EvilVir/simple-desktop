@@ -552,6 +552,85 @@ settings.reset('clock-style');
 navigation.pop();
 await wait(100);
 
+// A row shows only where its element gives it room (stylesPage.js:
+// GroupPage._shapeShown). The other buttons are as long as their labels
+// along the taskbar, so their text aligns across it, and the Show desktop
+// button pads along it; both follow the taskbar position while the editor
+// is open. Tray items align their text vertically, tooltips horizontally,
+// the Dock shows no text of its own size, and the taskbar draws corners
+// only while it floats or fits its contents.
+{
+    const titled = title => find(navigation.visible_page, widget => widget instanceof Adw.PreferencesRow &&
+        widget.title === title);
+    const shows = (titles, wanted, where) => {
+        const shown = titles.filter(title => titled(title));
+        if (JSON.stringify(shown) !== JSON.stringify(wanted))
+            throw new Error(`${where} shows ${JSON.stringify(shown)}, expected ${JSON.stringify(wanted)}`);
+    };
+    const align = ['Horizontal alignment', 'Vertical alignment'];
+    const sides = ['Top', 'Right', 'Bottom', 'Left'];
+    const toPart = (from, to) => {
+        selectPart(from, to);
+        return wait(100);
+    };
+    for (const [key, value] of [['taskbar-dynamic', false], ['taskbar-floating', false], ['dock-mode', false],
+        ['default-gnome-panel', false], ['windows-xp-theme-enabled', false]])
+        settings.set_boolean(key, value);
+    settings.set_string('panel-position', 'bottom');
+    await wait(100);
+    activate('Taskbar other buttons');
+    await wait(100);
+    section('Text');
+    shows(align, ['Vertical alignment'], 'Other buttons on a horizontal taskbar');
+    settings.set_string('panel-position', 'left');
+    await wait(100);
+    section('Text');
+    shows(align, ['Horizontal alignment'], 'Other buttons on a vertical taskbar');
+    await toPart('buttons', 'showDesktop');
+    section('Padding');
+    shows(sides, ['Top', 'Bottom'], 'The Show desktop padding on a vertical taskbar');
+    settings.set_string('panel-position', 'bottom');
+    await wait(100);
+    section('Padding');
+    shows(sides, ['Right', 'Left'], 'The Show desktop padding on a horizontal taskbar');
+    navigation.pop();
+    await wait(100);
+    activate('Overflow and tray popups');
+    await wait(100);
+    await toPart('popups', 'trayItems');
+    section('Text');
+    shows(align, ['Vertical alignment'], 'Tray items');
+    navigation.pop();
+    await wait(100);
+    activate('Tooltips');
+    await wait(100);
+    section('Text');
+    shows(align, ['Horizontal alignment'], 'Tooltips');
+    navigation.pop();
+    await wait(100);
+    activate('Taskbar');
+    await wait(100);
+    section('Text');
+    shows(['Font Size', 'Corner radius'], ['Font Size'], 'A taskbar that does not float');
+    settings.set_boolean('taskbar-floating', true);
+    await wait(100);
+    shows(['Corner radius'], ['Corner radius'], 'A floating taskbar');
+    settings.set_boolean('taskbar-floating', false);
+    navigation.pop();
+    await wait(100);
+    settings.set_boolean('dock-mode', true);
+    await wait(100);
+    activate('Dock');
+    await wait(100);
+    section('Text');
+    shows(['Font Family', 'Font Size'], ['Font Family'], 'The Dock');
+    navigation.pop();
+    await wait(100);
+    for (const key of ['dock-mode', 'panel-position'])
+        settings.reset(key);
+    await wait(100);
+}
+
 // The window previews and the Alt-Tab switcher are groups of their own:
 // each preview draws its kind, and an edit reaches only that kind.
 const toggleNames = toggles => Array.from({length: toggles.get_n_toggles()}, (_, index) => toggles.get_toggle(index).name);
