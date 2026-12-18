@@ -41,7 +41,8 @@ import {
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightLook,
 } from '../shared/classicHighlightSettings.js';
-import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
+import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
@@ -57,6 +58,7 @@ import {
 } from '../shared/styleOptionPages/windowPopups.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
+import {parseTextAlign} from '../shared/textAlign.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     connectPanelThemeChanged,
@@ -1520,6 +1522,15 @@ export class WindowPreviewController {
         return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.spacing, 'spacing') || null;
     }
 
+    // As in Alt-Tab, a vertically aligned title gets the height of the
+    // preview icon, shown or not, to move in. The title takes the alignment
+    // of its own style, else that of its card (syncTitleStyle).
+    _titleAlignHeight(titlePlace, cardSurface) {
+        const titleSurface = elementSurface(this._settings, titlePlace);
+        const align = titleSurface ? titleSurface.text.align : cardSurface?.text.align;
+        return parseTextAlign(align).valign ? this._settings.get_int(WINDOW_PREVIEW_ICON_KEYS.size) : 0;
+    }
+
     // The padding of the window cards and of their titles adds to their
     // height, so the scroll view of the box grows by it before it scrolls.
     _syncScrollHeight(menuActor) {
@@ -1532,7 +1543,10 @@ export class WindowPreviewController {
                 .map(stateKey => extraHeight(readPadding(this._settings, stateKey)))), 0);
         const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY));
         const size = this._settings.get_int(WINDOW_MINIATURE_HEIGHT_KEY);
-        const room = padding + margins + Math.max(0, size - PREVIEW_HEIGHT);
+        const aligned = [...Object.values(PREVIEW_TITLE_PLACES), ...Object.values(PREVIEW_ITEM_PLACES)]
+            .some(place => parseTextAlign(this._settings.get_string(elementStyleKey(place, 'textAlign'))).valign);
+        const titleRoom = aligned ? this._settings.get_int(WINDOW_PREVIEW_ICON_KEYS.size) : 0;
+        const room = padding + margins + titleRoom + Math.max(0, size - PREVIEW_HEIGHT);
         const base = menuActor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
         scrollView.set_style(scrollView._taskbarBaseStyle + (room ? `max-height: ${base + room}px;` : ''));
     }
@@ -1790,6 +1804,7 @@ export class WindowPreviewController {
                 shapePlace: titlePlace,
                 fallbackText: surface ? surfaceTextCss(surface) : '',
                 fallbackEffects: effects,
+                minHeight: this._titleAlignHeight(titlePlace, surface),
             });
             this._syncMiniatureStyle(miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName], enhanced,
                 () => app ? this._iconColors.getColor(app) : null);
