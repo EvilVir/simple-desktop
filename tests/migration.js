@@ -1224,7 +1224,8 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     ];
     if (JSON.stringify(desktop) !== JSON.stringify([null, null, 'none', 'none']))
         throw new Error(`The highlight effect settings gave ${JSON.stringify(desktop)}`);
-    const effect = raw => normalizeSet(raw).styles['appButtons-buttons-normal']?.options['taskbar-highlight-style'];
+    const effect = raw => normalizeSet(raw).styles[optionStyleId('taskbar-highlight-style')]
+        ?.options['taskbar-highlight-style'];
     const values = [
         effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'glass'}}}}),
         effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'liquid-glass'}}}}),
@@ -1238,6 +1239,37 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     for (const key of ['taskbar-highlight-style', 'style-library', 'style-assignments', 'style-options-migrated'])
         main.reset(key);
     twin.reset('default-panel-window-taskbar-highlight-style');
+}
+
+// The Hover and Focus Effect moved from the app buttons to the bars, and
+// the dock has a value of its own: a set stored before gives the dock the
+// value the taskbar had, from a style or from the settings it carries,
+// once; a dock value cleared later stays cleared, and a dock value of its
+// own is kept.
+{
+    const options = (set, key) => set.styles[optionStyleId(key)]?.options ?? {};
+    const both = raw => {
+        const set = normalizeSet(raw);
+        return [options(set, 'taskbar-highlight-style')['taskbar-highlight-style'],
+            options(set, 'dock-highlight-style')['dock-highlight-style']];
+    };
+    const stored = both({partsRevision: 5, styles: {'appButtons-buttons-normal': {
+        options: {'taskbar-highlight-style': 'liquid-glass'}}}});
+    const carried = both({partsRevision: 5, settings: {'taskbar-highlight-style': "'classic'"}});
+    const own = both({partsRevision: 5, styles: {
+        'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'liquid-glass'}},
+        'dock-bar-normal': {options: {'dock-highlight-style': 'classic'}}}});
+    const copied = normalizeSet({partsRevision: 5, styles: {'appButtons-buttons-normal': {
+        options: {'taskbar-highlight-style': 'liquid-glass'}}}});
+    delete options(copied, 'dock-highlight-style')['dock-highlight-style'];
+    const cleared = both(JSON.parse(JSON.stringify(copied)));
+    const results = {stored, carried, own, cleared,
+        owners: [optionStyleId('taskbar-highlight-style'), optionStyleId('dock-highlight-style')]};
+    const expected = {stored: ['liquid-glass', 'liquid-glass'], carried: ['classic', 'classic'],
+        own: ['liquid-glass', 'classic'], cleared: ['liquid-glass', null],
+        owners: ['taskbar-bar-normal', 'dock-bar-normal']};
+    if (JSON.stringify(results) !== JSON.stringify(expected))
+        throw new Error(`Moving the Hover and Focus Effect to the bars gave ${JSON.stringify(results)}`);
 }
 
 // Attention: the part of the application buttons became a state of their

@@ -420,8 +420,24 @@ function moveShowDesktopStyle(styles) {
 const TOUCHING_SWITCH_REVISION = 5;
 // Revision 4 gave the new Alt-Tab title states a copy of the Normal look,
 // which they now inherit (styleInheritance.js).
-export const SET_PARTS_REVISION = Math.max(TOUCHING_SWITCH_REVISION,
+// Until this revision the Hover and Focus Effect of the taskbar drew the
+// dock too.
+const DOCK_EFFECT_REVISION = 6;
+export const SET_PARTS_REVISION = Math.max(TOUCHING_SWITCH_REVISION, DOCK_EFFECT_REVISION,
     ...SPLIT_PARTS.map(split => split.revision));
+
+// A set stored while the dock drew the taskbar's Hover and Focus Effect
+// gives the dock that value, once: a dock value cleared later stays
+// cleared.
+function copyDockEffect(set, revision) {
+    const [from, to] = ['taskbar-highlight-style', 'dock-highlight-style'];
+    const value = set.styles[optionStyleId(from)]?.options[from];
+    const id = optionStyleId(to);
+    if (revision >= DOCK_EFFECT_REVISION || value === undefined || to in (set.styles[id]?.options ?? {}))
+        return set;
+    const style = set.styles[id] ?? newStyle('');
+    return {...set, styles: {...set.styles, [id]: {...style, options: {...style.options, [to]: value}}}};
+}
 
 // A bar now follows the windows that touch it whenever its Window touching
 // state has a style. A set that kept the retired switch off drew none, so it
@@ -700,7 +716,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
         settings: normalizeSettings(raw.settings, {keepOptions: !groups}),
         partsRevision: groups ? SET_PARTS_REVISION : revision,
     };
-    return groups ? toGroupSet(withSettingOptions(toGroupSet(set), raw.settings)) : set;
+    return groups ? toGroupSet(copyDockEffect(withSettingOptions(toGroupSet(set), raw.settings), revision)) : set;
 }
 
 export function newSet(name) {

@@ -7,6 +7,7 @@
 import {FOLDER_ICON_STYLE_CHOICES} from '../folderIconStyles.js';
 import {MAX_HIGHLIGHT_LENGTH, MAX_HIGHLIGHT_SIZE, MAX_ICON_SIZE, MIN_HIGHLIGHT_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
 import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
+import {barHighlightStyle} from '../styleOptionBars.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
 import {attentionPage} from './attention.js';
@@ -47,18 +48,9 @@ export const PAGES = {
                     dock: {key: 'dock-highlight-edge-gap', visible: value => !value('dock-panel-mode')}},
             ]},
         ]},
-        // First in the Look list of every state; it also draws the folder
-        // icons and the items of folder popups.
-        {id: 'effect', title: N_('Hover and Focus Effect'), look: 'first', groups: [
-            {title: N_('Hover and Focus Effect'), options: [
-                {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'),
-                    subtitle: N_('Glass bends what is behind the highlight at its edge'), kind: 'choice',
-                    choices: [['none', N_('None')], ['liquid-glass', N_('Glass')], ['classic', N_('Classic')]]},
-            ]},
-        ]},
         {id: 'highlight', title: N_('Highlight'), groups: [
             // How strongly a highlight without a color of the style shows.
-            {title: N_('Classic'), visible: value => value('taskbar-highlight-style') === 'classic', options: [
+            {title: N_('Classic'), visible: value => barHighlightStyle(value) === 'classic', options: [
                 sliderOption({key: 'classic-highlight-appicon-hover-opacity', title: N_('Hover Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
                 sliderOption({key: 'classic-highlight-appicon-pressed-opacity', title: N_('Pressed Highlight Strength'),
@@ -66,7 +58,7 @@ export const PAGES = {
                 sliderOption({key: 'classic-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 4, upper: 800, step: 4, scale: 4, unit: '%'}),
             ]},
-            {title: N_('Focus highlight'), visible: value => value('taskbar-highlight-style') !== 'classic', options: [
+            {title: N_('Focus highlight'), visible: value => barHighlightStyle(value) !== 'classic', options: [
                 sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
             ]},
