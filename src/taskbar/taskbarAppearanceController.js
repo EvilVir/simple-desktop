@@ -617,8 +617,11 @@ export class TaskbarAppearanceController {
         const surface = item._taskbarApp?._simpleTaskbarLocation
             ? null : this.iconStateSurface(item, state.place);
         const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration);
+        // A focused item draws the highlight of its settings; the blur of
+        // its state style goes on the layer that draws that state.
+        const blurTarget = target ?? (state.focused && surface ? this._stateLayer(item) : null);
         for (const layer of item._taskbarHighlightLayers)
-            item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : null);
+            item._taskbarHighlightBlur.setTargetOverride(layer, layer === blurTarget ? surface.blur : null);
         this._syncStateEffects(item, state.place);
         this._syncStateLabelStyle(item, (surface ? surfaceTextCss(surface) : '') +
             textShadowCss(item._taskbarStateEffects.textShadow));
@@ -636,17 +639,22 @@ export class TaskbarAppearanceController {
             ? NO_EFFECTS
             : elementEffects(this._settings, place);
         item._taskbarStateEffects = effects;
-        const classic = this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC &&
-            !this._settings.get_boolean('windows-xp-theme-enabled');
-        const target = classic
-            ? item._taskbarFocused && !item._taskbarHoverHighlightHidden &&
-                !(item.hover || item._taskbarButton.pressed) ? item._taskbarClassicFocus : item._taskbarClassicHover
-            : item._taskbarGlass;
+        const target = this._stateLayer(item);
         // The host of the layers paints them in the shape of the layer of the
         // state, so they show also while that layer is faded out at rest.
         syncStyleEffects(item._taskbarGlassHost, effects, target);
         if (item._taskbarIcon)
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
+    }
+
+    // The highlight layer that draws the state of the item.
+    _stateLayer(item) {
+        const classic = this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC &&
+            !this._settings.get_boolean('windows-xp-theme-enabled');
+        if (!classic)
+            return item._taskbarGlass;
+        return item._taskbarFocused && !item._taskbarHoverHighlightHidden &&
+            !(item.hover || item._taskbarButton.pressed) ? item._taskbarClassicFocus : item._taskbarClassicHover;
     }
 
     _syncHighlightLayers(item, surface, stateFadeDuration) {
