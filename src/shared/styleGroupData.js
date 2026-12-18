@@ -176,7 +176,9 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'appPopups', title: N_('Folder popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup']}},
-        {id: 'titles', title: N_('Titles'), states: {normal: ['folderPopupTitle']}},
+        // The title is one line as tall as its text, with no room to move
+        // it up or down.
+        {id: 'titles', title: N_('Titles'), hiddenFields: ['textValign'], states: {normal: ['folderPopupTitle']}},
         {id: 'items', title: N_('Items'), stateTitles: FOCUSED_APP, states: joinStates(
             appStates('folderItem'),
             {

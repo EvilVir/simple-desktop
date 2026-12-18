@@ -790,7 +790,7 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
             text.add(font);
         }
         if (draws(fields, 'textAlign'))
-            addTextAlignRows(text, style, queueSave, revert, textAxes).forEach(row => markInherit(row, 'textAlign'));
+            addTextAlignRows(text, style, fields, queueSave, revert, textAxes).forEach(row => markInherit(row, 'textAlign'));
         if (draws(fields, 'textShadow')) {
             const row = effectRow(style, 'textShadow', _('Text shadow'), '',
                 {connectSettings, queueSave, revert, offset: true});
@@ -1218,20 +1218,22 @@ const TEXT_ALIGN_CHOICES = {
     textValign: [[null, N_('Default')], ['top', N_('Top')], ['center', N_('Center')], ['bottom', N_('Bottom')]],
 };
 
-// axes lists the fields of the axes where the element gives its text room,
-// or null for both.
-function addTextAlignRows(group, style, queueSave, revert, axes = null) {
+// fields holds the axes the part draws; axes lists the axes where the element
+// gives its text room, or null for both.
+function addTextAlignRows(group, style, fields, queueSave, revert, axes = null) {
     const titles = {textHalign: _('Horizontal alignment'), textValign: _('Vertical alignment')};
-    return Object.entries(TEXT_ALIGN_CHOICES).filter(([field]) => !axes || axes.includes(field)).map(([field, choices]) => {
-        const row = comboRow(titles[field], choices, style[field], value => {
-            style[field] = value;
-            queueSave();
+    return Object.entries(TEXT_ALIGN_CHOICES)
+        .filter(([field]) => fields.has(field) && (!axes || axes.includes(field)))
+        .map(([field, choices]) => {
+            const row = comboRow(titles[field], choices, style[field], value => {
+                style[field] = value;
+                queueSave();
+            });
+            revert(row, original => style[field] !== original[field],
+                original => selectChoice(row, choices, original[field]));
+            group.add(row);
+            return row;
         });
-        revert(row, original => style[field] !== original[field],
-            original => selectChoice(row, choices, original[field]));
-        group.add(row);
-        return row;
-    });
 }
 
 // Writes a set of the library and keeps the elements on it while they use
