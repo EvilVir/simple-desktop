@@ -1106,6 +1106,70 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# While its mark shows, an app button takes the text colour and the padding
+# of the Attention style, and gives them back when the mark goes.
+echo "Check that the Attention style colours the label and pads the button"
+toggle EnableExtension 1
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const favorites = global.settings.get_strv("favorite-apps");
+    const apps = ["org.gnome.Calculator.desktop", "org.gnome.Weather.desktop"];
+    global.settings.set_strv("favorite-apps", apps);
+    settings.set_string("window-attention-action", "mark");
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {att: {name: "Att", styles: {
+        "appButtons-buttons-attention": {
+            text: {source: "custom", color: "rgb(200,10,10)"},
+            padding: {top: 9, right: 9, bottom: 9, left: 9},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        attention: "user:att/appButtons-buttons-attention",
+    }));
+    await sleep(500);
+    const taskbar = ext._core.taskbarController;
+    const control = taskbar._attentionController;
+    const model = control._attentionModel;
+    const getWindows = control._windowsForItem;
+    const item = taskbar.getOrderedApplicationItems().find(entry => entry._taskbarApp?.get_id() === apps[1]);
+    const look = () => ({
+        red: (item._taskbarLabel.get_style() ?? "").includes("200, 10, 10"),
+        width: item._taskbarGlass.width,
+        icon: item._taskbarAppliedIconSize,
+    });
+    const rest = look();
+    control._attentionModel = {
+        hasMarks: () => true, markedWindows: windows => windows, isPreview: () => false,
+        applicationOf: window => window.marked ? "marked" : null, sampleWindow: () => null,
+        previewFinished: () => {},
+    };
+    control._windowsForItem = () => [{marked: true}];
+    control.syncItem(item);
+    await sleep(300);
+    const marked = {...look(), markWidth: item._taskbarAttentionMark.width};
+    control._attentionModel = model;
+    control._windowsForItem = getWindows;
+    control.sync();
+    await sleep(300);
+    const after = look();
+    for (const key of ["style-assignments", "style-library", "window-attention-action"])
+        settings.reset(key);
+    global.settings.set_strv("favorite-apps", favorites);
+    const ok = !rest.red && marked.red && !after.red &&
+        (marked.width !== rest.width || marked.icon !== rest.icon) && marked.markWidth === marked.width &&
+        after.width === rest.width && after.icon === rest.icon;
+    return ok || JSON.stringify({rest, marked, after});
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check the folder item Attention options and the focused folder item alignment and blur"
 toggle EnableExtension 1
 result=$(shell_eval '(async () => {
@@ -2471,6 +2535,43 @@ check 'const {Clutter, Pango} = imports.gi;
     ];
     return checks.every(Boolean) || JSON.stringify({checks, before, after, restored});'
 
+# The highlight places of a focused button keep their alignment in an element
+# field; an Active style alone must still align the label of that button.
+echo "Check that an Active style alone aligns the label of the focused button"
+result=$(shell_eval '(async () => {
+    const {GLib, Pango} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    settings.set_string("combine-app-buttons-mode", "never");
+    settings.set_boolean("hide-app-labels", false);
+    settings.set_boolean("group-apps-use-fixed-width", true);
+    const editor = () => ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+    await sleep(500);
+    const window = editor()?._taskbarApp.get_windows()[0];
+    if (!window)
+        return "no editor window";
+    Main.activateWindow(window);
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles: {
+        "appButtons-buttons-active": {textHalign: "right"},
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {highlight: "user:a/appButtons-buttons-active"}));
+    await sleep(600);
+    const item = editor();
+    const result = {focused: item._taskbarFocused, right: item._taskbarLabel.clutter_text.line_alignment === Pango.Alignment.RIGHT};
+    for (const key of ["style-assignments", "style-library", "combine-app-buttons-mode", "hide-app-labels",
+        "group-apps-use-fixed-width"])
+        settings.reset(key);
+    await sleep(300);
+    return result.focused && result.right || JSON.stringify(result);
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
 echo "Check all Alt-Tab title alignments against the title box"
 result=$(shell_eval '(async () => {
     const {GLib} = imports.gi;
@@ -3503,6 +3604,92 @@ result=$(shell_eval '(async () => {
             settings.reset(key);
         desktop.set_boolean("enable-hot-corners", hotCorners);
     }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+# A focused button draws the highlight of the settings, and the blur of its
+# state style (Active, or Pressed while focused) goes on the layer that draws
+# that state, mode included.
+echo "Check that a focused button takes the blur of its state style"
+result=$(shell_eval '(async () => {
+    const {Clutter, GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const taskbar = ext._core.taskbarController;
+    const window = global.display.get_tab_list(0, null)[0];
+    Main.activateWindow(window);
+    const fill = {source: "custom", color: "rgb(35,120,190)", transparency: 70};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {blur: {name: "Blur", styles: {
+        "appButtons-buttons-active": {background: fill, blur: {enabled: true, radius: 11, mode: "static"}},
+        "appButtons-buttons-pressed": {background: fill, blur: {enabled: true, radius: 23, mode: "static"}},
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        highlight: "user:blur/appButtons-buttons-active",
+        highlightPressed: "user:blur/appButtons-buttons-pressed",
+    }));
+    await sleep(400);
+    const item = taskbar._appItems().find(actor => actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+    if (!item?._taskbarFocused)
+        return "the editor button is not focused";
+    const blur = () => {
+        const options = item._taskbarHighlightBlur._overrides.get(item._taskbarGlass);
+        return options ? `${options.enabled} ${options.radius} ${options.mode}` : null;
+    };
+    const active = blur();
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const [x, y] = item._taskbarButton.get_transformed_position();
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + 10, y + 10);
+    await sleep(150);
+    pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+    await sleep(250);
+    const pressed = item._taskbarButton.pressed && blur();
+    pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
+    await sleep(250);
+    Main.activateWindow(window);
+    for (const key of ["style-library", "style-assignments"])
+        settings.reset(key);
+    await sleep(200);
+    const result = JSON.stringify({active, pressed});
+    return result === JSON.stringify({active: "true 11 static", pressed: "true 23 static"}) || result;
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+# At shutdown the Shell destroys the actors of the bar from C while the
+# extension stays enabled; the focus changes of the closing windows must not
+# sync a destroyed app button (its label is disposed).
+echo "Check that a focus change skips an app button destroyed outside the taskbar"
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const taskbar = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.taskbarController;
+    const isEditor = actor => actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop";
+    const window = global.display.get_tab_list(0, null)[0];
+    Main.activateWindow(window);
+    await sleep(200);
+    const item = taskbar._appItems().find(isEditor);
+    if (!item)
+        return "no editor item";
+    item.destroy();
+    window.minimize();
+    await sleep(300);
+    const tracked = taskbar._appItems().includes(item);
+    window.unminimize();
+    Main.activateWindow(window);
+    taskbar._queueRedisplay();
+    await sleep(500);
+    const restored = taskbar._appItems().some(isEditor);
+    return !tracked && restored || JSON.stringify({tracked, restored});
 })()')
 echo "$result"
 [[ $result == "(true, 'true')" ]]

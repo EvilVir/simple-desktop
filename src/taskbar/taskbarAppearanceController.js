@@ -70,6 +70,8 @@ import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncGlassMaterial} from '../shared/glassMaterialPaint.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
+import {PADDING_KEYS, readPadding} from '../shared/stylePadding.js';
 import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 
 const APP_LABEL_SPACING = 8;
@@ -151,6 +153,10 @@ export class TaskbarAppearanceController {
             return null;
         if (item._taskbarApp?._simpleTaskbarLocation)
             return NORMAL_APP_BUTTON_PLACE;
+        // While its mark shows, the Attention style shapes the button if it
+        // has a padding of its own.
+        if (item._taskbarAttentionShown && readPadding(this._settings, PADDING_KEYS[ATTENTION_PLACE]))
+            return ATTENTION_PLACE;
         return iconStylePlace(item, this._settings).place;
     }
 
@@ -633,17 +639,22 @@ export class TaskbarAppearanceController {
             ? NO_EFFECTS
             : elementEffects(this._settings, place);
         item._taskbarStateEffects = effects;
-        const classic = this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC &&
-            !this._settings.get_boolean('windows-xp-theme-enabled');
-        const target = classic
-            ? item._taskbarFocused && !item._taskbarHoverHighlightHidden &&
-                !(item.hover || item._taskbarButton.pressed) ? item._taskbarClassicFocus : item._taskbarClassicHover
-            : item._taskbarGlass;
+        const target = this._stateLayer(item);
         // The host of the layers paints them in the shape of the layer of the
         // state, so they show also while that layer is faded out at rest.
         syncStyleEffects(item._taskbarGlassHost, effects, target);
         if (item._taskbarIcon)
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
+    }
+
+    // The highlight layer that draws the state of the item.
+    _stateLayer(item) {
+        const classic = this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.CLASSIC &&
+            !this._settings.get_boolean('windows-xp-theme-enabled');
+        if (!classic)
+            return item._taskbarGlass;
+        return item._taskbarFocused && !item._taskbarHoverHighlightHidden &&
+            !(item.hover || item._taskbarButton.pressed) ? item._taskbarClassicFocus : item._taskbarClassicHover;
     }
 
     _syncHighlightLayers(item, surface, stateFadeDuration) {
@@ -1087,6 +1098,16 @@ export class TaskbarAppearanceController {
         item._taskbarLabel.visible = hasLabel;
         if (window)
             item._taskbarButton.accessible_name = `${text}, ${_('running')}`;
+    }
+
+    // The attention mark shows or hides: the button takes or leaves the
+    // padding of the Attention style.
+    syncAttentionShown(item, shown) {
+        if (Boolean(item._taskbarAttentionShown) === shown)
+            return;
+
+        item._taskbarAttentionShown = shown;
+        this.syncClassicHighlight(item);
     }
 
     syncAttentionLabelStyle(item, surface) {

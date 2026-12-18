@@ -2125,7 +2125,7 @@ export class TaskbarController {
         isPinnedPrimary = false,
         highlightSettings = undefined
     ) {
-        return this._appItemFactory.create(
+        const item = this._appItemFactory.create(
             app,
             window,
             isLauncher,
@@ -2133,6 +2133,19 @@ export class TaskbarController {
             isPinnedPrimary,
             highlightSettings
         );
+        // At shutdown the Shell destroys the actors of the bar from C while
+        // the extension stays enabled, and the windows that close then change
+        // the focus. A destroyed item leaves the items that are synced.
+        item.connect('destroy', () => this._forgetDestroyedItem(item));
+        return item;
+    }
+
+    _forgetDestroyedItem(item) {
+        this._appFolderMemberItems?.delete(item);
+        for (const [key, value] of this._appButtons ?? []) {
+            if (value === item)
+                this._appButtons.delete(key);
+        }
     }
 
     _initializeItemAppearance(item) {
