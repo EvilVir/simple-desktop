@@ -585,6 +585,11 @@ export class PanelButtonPaddingController {
         }
     }
 
+    // The bar padding across the bar, [start, end], of the last barGeometry.
+    get crossPadding() {
+        return [...this._crossPadding];
+    }
+
     barGeometry(height) {
         const padding = barPadding(this._settings, this._touched);
         const vertical = panelIsVertical(this._settings);

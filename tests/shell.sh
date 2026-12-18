@@ -165,7 +165,16 @@ check 'const settings = ext._settings;
         return {height: panel.height, icon: item._taskbarAppliedIconSize,
             bounds: actors.map(rect), clips: buttons._panelBoxes.map(box => box.has_clip ? box.get_clip() : null),
             start: rect(startButtonController.actor), desktop: rect(ext._showDesktopButton),
-            clock: rect(Main.panel.statusArea.dateMenu), highlights: highlights.length};
+            clock: rect(Main.panel.statusArea.dateMenu), highlights: highlights.length,
+            viewport: viewportClip()};
+    };
+    // The taskbar clips along the bar only: what its buttons draw into the
+    // bar padding, such as a running indicator, shows.
+    const viewportClip = () => {
+        const viewport = ext._core.taskbarViewport;
+        const clip = viewport.has_clip ? viewport.get_clip().map(Math.round) : null;
+        return {clip: clip && [clip[1], clip[3] - Math.round(viewport.height)],
+            allocation: viewport.clip_to_allocation, view: viewport.child.clip_to_view};
     };
     global.setBarPadding = n => {
         const library = JSON.parse(settings.get_string("style-library"));
@@ -220,7 +229,10 @@ check 'const zero = global.zeroBarPadding;
         Math.min(...touched.bounds.map(([x]) => x)) === 9 &&
         touched.desktop[2] === zero.desktop[2] - 7 && touched.clock[2] === touched.desktop[0] &&
         equalHeightFixed.height === followZero.height && fits(equalHeightFixed, 6) &&
-        equalHeightFollowing.height === follow.height && fits(equalHeightFollowing, 6);
+        equalHeightFollowing.height === follow.height && fits(equalHeightFollowing, 6) &&
+        JSON.stringify(zero.viewport) === JSON.stringify({clip: null, allocation: true, view: true}) &&
+        JSON.stringify(fixed.viewport) === JSON.stringify({clip: [-6, 12], allocation: false, view: false}) &&
+        JSON.stringify(touched.viewport) === JSON.stringify({clip: [-2, 7], allocation: false, view: false});
     const numbers = JSON.stringify({zero, fixed, followZero, follow, touched, equalHeightFixed, equalHeightFollowing});
     log("Taskbar padding measurements: " + numbers);
     global.settings.set_strv("favorite-apps", global.barPaddingSaved);

@@ -50,6 +50,10 @@ const ICONLESS_PARTS = new Set([
 ]);
 
 // The fields of a style the places of a state draw with.
+// Fields a place draws under another name than the editor row that sets
+// them: the bar draws its padding around its content (barPadding).
+const EDITOR_FIELDS = Object.freeze({barPadding: 'padding'});
+
 export function groupStyleFields(id) {
     const fields = new Set();
     const entry = groupStyle(id);
@@ -58,7 +62,7 @@ export function groupStyleFields(id) {
     for (const placeId of groupStyle(id)?.places ?? []) {
         const place = stylePlace(placeId);
         for (const [, field] of place?.entries ?? [])
-            fields.add(field.replace(/^(element|own):/, ''));
+            fields.add(EDITOR_FIELDS[field] ?? field.replace(/^(element|own):/, ''));
         for (const [, field, condition] of place?.overrides ?? [])
             fields.add(field).add(condition);
         if (placeOptions(placeId))

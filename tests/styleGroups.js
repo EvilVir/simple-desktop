@@ -659,6 +659,10 @@ await wait(100);
 activate('Taskbar');
 await wait(100);
 const editing = navigation.visible_page;
+// The bar draws its padding around its content (barPadding), set by the
+// Padding row like every other part.
+if (!find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Padding'))
+    throw new Error('The Taskbar page has no Padding row');
 find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color').selected = 1;
 await wait(400);
 if (navigation.visible_page !== editing)

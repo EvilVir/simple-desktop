@@ -1031,7 +1031,7 @@ export class ExtensionPanelController {
         this._panelHeight = height;
         this._contentHeight = contentHeight;
         this._styledBar = styled;
-        this._core.setPanelContentHeight(contentHeight, styled);
+        this._core.setPanelContentHeight(contentHeight, styled, this._buttonPaddingController?.crossPadding);
         this._buttonPaddingController?.syncPanelHeight();
         if (this._activitiesController)
             this._activitiesController.sync();

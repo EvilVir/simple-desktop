@@ -377,7 +377,7 @@ export class PrimaryPanelController {
         this._panelHeight = height;
         this._contentHeight = contentHeight;
         this._styledBar = styled;
-        this._core.setPanelContentHeight(contentHeight, styled);
+        this._core.setPanelContentHeight(contentHeight, styled, this._buttonPaddingController.crossPadding);
         this._onPanelHeightChanged(height);
         this._buttonPaddingController.syncPanelHeight();
         this._activitiesController.sync();

@@ -16,6 +16,42 @@ class TaskbarViewport extends St.ScrollView {
     constructor(params = {}) {
         super(params);
         this._clamp = new MaximumSizeClamp();
+        this._crossOverflow = null;
+    }
+
+    // The padding of a bar around the taskbar: what the buttons draw into it,
+    // such as a running indicator moved past the button by its offset, shows
+    // instead of being clipped at the taskbar. Along the bar it still clips,
+    // so the overflow scrolls. vertical() tells which way the bar runs.
+    setCrossOverflow(start, end, vertical) {
+        this._crossOverflow = start > 0 || end > 0 ? {start, end, vertical} : null;
+        this._syncClip();
+    }
+
+    _syncClip() {
+        const overflow = this._crossOverflow;
+        const content = this.child;
+        if (content instanceof St.Viewport)
+            content.clip_to_view = !overflow;
+        if (!overflow) {
+            if (this.has_clip)
+                this.remove_clip();
+            this.clip_to_allocation = true;
+            return;
+        }
+        this.clip_to_allocation = false;
+        const [width, height] = this.get_allocation_box().get_size();
+        const {start, end, vertical} = overflow;
+        if (vertical())
+            this.set_clip(-start, 0, width + start + end, height);
+        else
+            this.set_clip(0, -start, width, height + start + end);
+    }
+
+    vfunc_allocate(box) {
+        super.vfunc_allocate(box);
+        if (this._crossOverflow)
+            this._syncClip();
     }
 
     setMaximumSize(size, vertical) {
