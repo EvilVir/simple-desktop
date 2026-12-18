@@ -10,8 +10,9 @@ import St from 'gi://St';
 import {STYLE_PLACES} from './stylePlaces.js';
 import {alignFraction, parseTextAlign, TEXT_HALIGN_PROPERTY, TEXT_VALIGN_PROPERTY} from './textAlign.js';
 
+// Highlight places keep the field as an element field ('element:textAlign').
 const ALIGN_KEYS = [...new Set(STYLE_PLACES.flatMap(place =>
-    place.entries.filter(([, field]) => field === 'textAlign').map(([key]) => key)))];
+    place.entries.filter(([, field]) => ['textAlign', 'element:textAlign'].includes(field)).map(([key]) => key)))];
 
 const ACTOR_ALIGN = new Map([
     [0, Clutter.ActorAlign.START],
