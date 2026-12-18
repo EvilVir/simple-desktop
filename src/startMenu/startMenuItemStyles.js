@@ -364,8 +364,10 @@ export class StartMenuItemStyles {
         const text = surfaceTextCss({text: this._text(surface)}) + textShadowCss(effects.textShadow);
         // The user button keeps its own text styles for each pointer state.
         const footer = item.footerName ? elementSurface(this._settings, FOOTER_PLACE) : null;
-        const footerText = footer ? surfaceTextCss(footer) +
-            textShadowCss(elementEffects(this._settings, FOOTER_PLACE).textShadow) : '';
+        const footerShadow = item.footerName && !effects.textShadow
+            ? textShadowCss(elementEffects(this._settings, FOOTER_PLACE).textShadow)
+            : '';
+        const footerText = (footer ? surfaceTextCss(footer) : '') + footerShadow;
         for (const label of item.labels)
             setItemStyle(label, footerText + text);
     }
