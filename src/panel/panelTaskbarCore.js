@@ -197,6 +197,11 @@ export class PanelTaskbarCore {
         this.windowPreviews.hideTooltip(false);
     }
 
+    setPanelContentHeight(height, styled) {
+        this.taskbarController.setPanelHeight(height, styled);
+        this.startButtonController.setPanelContentHeight(height, styled);
+    }
+
     applyAppearance() {
         this.startButtonController.applyAppearance(
             this.iconSizer.iconSize,

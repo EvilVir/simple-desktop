@@ -51,6 +51,7 @@ import {
     syncButtonStateLayer,
 } from './panelButtonStateStyle.js';
 
+const STYLED_BUTTON_CLASS = 'simple-taskbar-styled-panel-button';
 const HOVER_PSEUDO_CLASSES = ['hover', 'focus'];
 const OPEN_PSEUDO_CLASSES = ['active', 'checked'];
 const HIDE_LEGACY_BORDER = 'border-color: transparent;';
@@ -269,6 +270,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._entries.delete(button);
         this._pointerTracker.forget(button);
         this._clearHide(entry);
+        setStyleClass(button, STYLED_BUTTON_CLASS, false);
         this._syncButtonText(entry, null);
         syncContentShadows(entry.target, NO_EFFECTS);
         for (const source of entry.chain)
@@ -324,11 +326,14 @@ class PanelButtonHighlightLayer extends St.Widget {
             const mainStart = (vertical ? y : x) + leadingGap;
             const mainEnd = (vertical ? y + height : x + width) - trailingGap;
             const boxThickness = vertical ? panelBox.get_width() : panelBox.get_height();
-            const crossStart = (vertical ? panelBox.x1 : panelBox.y1) +
-                Math.max(0, Math.floor((boxThickness - visualHeight) / 2)) + glassStart;
+            const styled = entry.button.has_style_class_name(STYLED_BUTTON_CLASS);
+            const crossExtent = styled ? boxThickness : Math.min(boxThickness, glassExtent);
+            const crossStart = (vertical ? panelBox.x1 : panelBox.y1) + (styled ? 0
+                : Math.min(boxThickness - crossExtent,
+                    Math.max(0, Math.floor((boxThickness - visualHeight) / 2)) + glassStart));
             const itemBox = vertical
-                ? Clutter.ActorBox.new(crossStart, mainStart, crossStart + glassExtent, mainEnd)
-                : Clutter.ActorBox.new(mainStart, crossStart, mainEnd, crossStart + glassExtent);
+                ? Clutter.ActorBox.new(crossStart, mainStart, crossStart + crossExtent, mainEnd)
+                : Clutter.ActorBox.new(mainStart, crossStart, mainEnd, crossStart + crossExtent);
             entry.item.allocate(itemBox);
             this._syncTranslation(entry);
         }
@@ -358,6 +363,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         // elementFade: fade animation between states (requires both).
         const followHighlight = panelButtonsFollowAppHighlight(this._settings);
         const elementAssigned = menu ? this._hasMenuElementStyles : this._hasPlainElementStyles;
+        setStyleClass(button, STYLED_BUTTON_CLASS, elementAssigned);
         const elementFade = elementAssigned && followHighlight;
         const fade = elementFade || highlightFades(settings, theme);
         const place = this._elementPlace(button, {pressed, hovered, open, menu, enabled: elementFade});

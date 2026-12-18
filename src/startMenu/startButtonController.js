@@ -391,13 +391,21 @@ export class StartButtonController {
         return pressed ? 'highlightPressed' : hovered ? 'highlightHover' : 'startButtonRest';
     }
 
+    setPanelContentHeight(height, styled) {
+        if (this._panelContentHeight === height && this._fullCrossHighlight === styled)
+            return;
+        this._panelContentHeight = height;
+        this._fullCrossHighlight = styled;
+        this.applyAppearance(this._iconSize, this._settings.get_int('start-button-padding'));
+    }
+
     _buttonMetrics(iconSize = this._iconSize) {
         const windowsXpTheme = this._settings.get_boolean('windows-xp-theme-enabled');
         const floatingDock = this._settings.isDock &&
             !this._settings.get_boolean('dock-panel-mode');
         const visualPanelHeight = taskbarVisualPanelHeight(
             this._settings,
-            taskbarPanelHeight(this._settings, iconSize),
+            this._fullCrossHighlight ? this._panelContentHeight : taskbarPanelHeight(this._settings, iconSize),
             iconSize,
             floatingDock
         );
@@ -437,12 +445,9 @@ export class StartButtonController {
         const glassWidth = windowsXpTheme
             ? this._windowsXpStartButton.width
             : taskbarIconButtonWidth(buttonIconSize, alongPadding);
-        const glassHeight = taskbarGlassHeight(
-            this._settings,
-            visualPanelHeight,
-            windowsXpTheme,
-            iconSize
-        );
+        const glassHeight = this._fullCrossHighlight && !windowsXpTheme
+            ? visualPanelHeight
+            : taskbarGlassHeight(this._settings, visualPanelHeight, windowsXpTheme, iconSize);
         const iconSpacing = windowsXpTheme
             ? 0
             : Math.max(this._settings.get_int('icon-spacing'), 0);

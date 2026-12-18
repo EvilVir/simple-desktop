@@ -9,12 +9,12 @@ const PANEL_ITEM_GAP = 8;
 const barCrossPadding = new WeakMap();
 const clippedContent = new WeakSet();
 
-export function setBarCrossPadding(box, start, end) {
+export function setBarCrossPadding(box, start, end, clipOversize = false) {
     const previous = barCrossPadding.get(box);
     if ((previous?.start ?? 0) === start && (previous?.end ?? 0) === end)
         return;
     if (start || end)
-        barCrossPadding.set(box, {start, end});
+        barCrossPadding.set(box, {start, end, clipOversize});
     else {
         barCrossPadding.delete(box);
         if (clippedContent.delete(box))
@@ -38,9 +38,10 @@ export function allocateBarContent(actor, box, vertical) {
     const length = vertical ? box.get_height() : box.get_width();
     const start = Math.min(padding.start, crossSize);
     const available = Math.max(0, crossSize - start - padding.end);
-    const [minimum] = vertical ? actor.get_preferred_width(length) : actor.get_preferred_height(length);
-    // Let St allocate at its normal minimum and clip to the padded area if
-    // a fixed-size item cannot fit in the reduced cross-axis space.
+    // The dock still sizes its content independently of bar padding.
+    const [minimum] = padding.clipOversize
+        ? vertical ? actor.get_preferred_width(length) : actor.get_preferred_height(length)
+        : [0];
     const extent = Math.max(available, minimum);
     const childBox = new Clutter.ActorBox({x1: box.x1, x2: box.x2, y1: box.y1, y2: box.y2});
     if (vertical) {

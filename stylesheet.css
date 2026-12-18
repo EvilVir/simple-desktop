@@ -517,6 +517,11 @@
     -minimum-hpadding: 3px;
 }
 
+#panel .panel-button.simple-taskbar-styled-panel-button,
+#panel .panel-button.simple-taskbar-styled-panel-button.clock-display .clock {
+    border-width: 0;
+}
+
 .simple-taskbar-panel-button-hover-inset-3 .panel-button,
 .simple-taskbar-windows-xp-theme.simple-taskbar-panel-button-hover-inset-3 .simple-taskbar-start,
 .simple-taskbar-panel-button-hover-inset-3 .panel-button.clock-display .clock {

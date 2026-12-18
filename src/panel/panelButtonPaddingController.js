@@ -8,13 +8,14 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {MINIMUM_HOVER_INSET, panelButtonHoverInset} from '../shared/panelSizing.js';
+import {MINIMUM_HOVER_INSET, panelButtonHoverInset, taskbarHeightFollowsIcons} from '../shared/panelSizing.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {barPadding, barSides} from '../shared/barShape.js';
 import {BAR_PADDING_KEY, OTHER_BUTTON_PADDING_KEY, paddingKeysOf, placePadding} from '../shared/stylePadding.js';
 import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
 import {floatingPanelEndGaps} from './panelGeometry.js';
+import {clampPaddingPair} from '../shared/appButtonShape.js';
 import {setBarCrossPadding} from './panelLayout.js';
 import {PanelButtonCornerRadiusController} from './panelButtonCornerRadiusController.js';
 import {PanelButtonHighlightLayer} from './panelButtonHighlightLayer.js';
@@ -69,7 +70,7 @@ function panelEdgeSides(box, vertical) {
         : ['left', 'right'];
 }
 
-export function syncPanelSidePadding(boxes, startButtonController, settings, touched, padding, applyPadding) {
+export function syncPanelSidePadding(boxes, startButtonController, settings, touched, padding, applyPadding, crossPadding = null) {
     const [startBox, , endBox] = boxes;
     const vertical = panelIsVertical(settings);
     const [startSide, endSide] = panelEdgeSides(startBox, vertical);
@@ -78,8 +79,15 @@ export function syncPanelSidePadding(boxes, startButtonController, settings, tou
     const endPadding = styled?.[endSide] ?? padding;
     const {edge, inner} = barSides(panelPosition(settings));
     const [crossStart, crossEnd] = edge === 'top' || edge === 'left' ? [edge, inner] : [inner, edge];
+    const [start, end] = crossPadding ?? [styled?.[crossStart] ?? 0, styled?.[crossEnd] ?? 0];
     for (const box of boxes)
-        setBarCrossPadding(box, styled?.[crossStart] ?? 0, styled?.[crossEnd] ?? 0);
+        setBarCrossPadding(box, start, end, crossPadding === null);
+    if (styled && crossPadding) {
+        startButtonController.setEdgePadding(null, 0);
+        applyPadding(startBox, startSide, null, startPadding);
+        applyPadding(endBox, endSide, null, endPadding);
+        return;
+    }
     const visibleChildren = box => box.get_children().filter(child => child.visible);
     const startItem = visibleChildren(startBox)[0];
     const endItem = visibleChildren(endBox).at(-1);
@@ -101,13 +109,16 @@ export class PanelButtonPaddingController {
         getPanelHeight,
         getPanelEdgeGap,
         startButtonController,
-        getIconSize
+        getIconSize,
+        onBarPaddingChanged
     ) {
         this._settings = settings;
         this._panelActor = panelActor;
         this._panelBoxes = panelBoxes;
         this._getQuickSettingsIndicators = getQuickSettingsIndicators;
         this._getPanelHeight = getPanelHeight;
+        this._onBarPaddingChanged = onBarPaddingChanged;
+        this._crossPadding = [0, 0];
         this._getPanelEdgeGap = getPanelEdgeGap;
         this._startButtonController = startButtonController;
         this._styledActors = new Map();
@@ -135,7 +146,7 @@ export class PanelButtonPaddingController {
 
     enable() {
         for (const key of paddingKeysOf(BAR_PADDING_KEY))
-            this._settings.connectObject(`changed::${key}`, () => this.syncEdgePadding(), this);
+            this._settings.connectObject(`changed::${key}`, () => this._onBarPaddingChanged(), this);
         for (const key of paddingKeysOf(OTHER_BUTTON_PADDING_KEY))
             this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
         this._settings.connectObject(
@@ -216,6 +227,7 @@ export class PanelButtonPaddingController {
         this._panelActor = null;
         this._getQuickSettingsIndicators = null;
         this._getPanelHeight = null;
+        this._onBarPaddingChanged = null;
         this._getPanelEdgeGap = null;
         this._startButtonController = null;
         this._settings = null;
@@ -573,6 +585,22 @@ export class PanelButtonPaddingController {
         }
     }
 
+    barGeometry(height) {
+        const padding = barPadding(this._settings, this._touched);
+        const vertical = panelIsVertical(this._settings);
+        const pair = vertical
+            ? [padding?.left ?? 0, padding?.right ?? 0]
+            : [padding?.top ?? 0, padding?.bottom ?? 0];
+        const grows = taskbarHeightFollowsIcons(this._settings);
+        this._crossPadding = grows ? pair : clampPaddingPair(...pair, height - 1);
+        const [start, end] = this._crossPadding;
+        return {
+            height: grows ? height + start + end : height,
+            contentHeight: grows ? height : height - start - end,
+            styled: padding !== null,
+        };
+    }
+
     syncPanelHeight() {
         this._syncHoverInset();
         this._cornerRadiusController.sync();
@@ -584,12 +612,12 @@ export class PanelButtonPaddingController {
             floatingPanelEndGaps(this._settings)?.some(Boolean);
         const sidePadding = this._settings.get_int(floating ? 'taskbar-side-padding' : 'taskbar-full-width-side-padding');
         syncPanelSidePadding(this._panelBoxes, this._startButtonController, this._settings, this._touched, sidePadding,
-            (box, side, item, padding) => this._setEdgePadding(box, side, item, padding));
+            (box, side, item, padding) => this._setEdgePadding(box, side, item, padding), this._crossPadding);
     }
 
     setTouched(touched) {
         this._touched = touched;
-        this.syncEdgePadding();
+        this._onBarPaddingChanged();
     }
 
     _setEdgePadding(box, side, edgeItem, sidePadding) {

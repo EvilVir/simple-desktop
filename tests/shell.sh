@@ -82,6 +82,144 @@ check 'const backend = ext._settings._styleKeys;
     backend._emit("changed::test", "test");
     return count === 3;'
 
+echo "Check taskbar bar padding around every button"
+check 'const settings = ext._settings;
+    global.barPaddingSaved = global.settings.get_strv("favorite-apps");
+    global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop"]);
+    settings.set_boolean("panel-height-follow-icon-size", false);
+    settings.set_int("icon-edge-padding", 3);
+    settings.set_int("icon-size", 42);
+    settings.set_int("panel-height", 48);
+    settings.set_boolean("show-desktop-button-visible", true);
+    return true;'
+sleep 1
+if [[ -n ${BAR_PADDING_SCREENSHOTS:-} ]]; then
+    screenshot unstyled-rest
+    for target in app clock system start; do
+        shell_eval "(async () => {
+            const {Clutter, GLib} = imports.gi;
+            const {startButtonController, taskbarController} =
+                Main.extensionManager.lookup('$UUID').stateObj._core;
+            const actors = {app: taskbarController.getItems()[0], clock: Main.panel.statusArea.dateMenu,
+                system: Main.panel.statusArea.quickSettings, start: startButtonController.actor};
+            const actor = actors['$target'];
+            const [x, y] = actor.get_transformed_position();
+            const [w, h] = actor.get_transformed_size();
+            global.barPaddingPointer ??= global.stage.context.get_backend().get_default_seat()
+                .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+            for (let i = 0; i < 4; i++) {
+                global.barPaddingPointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w / 2 + i, y + h / 2);
+                await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 80, () => {
+                    resolve(); return GLib.SOURCE_REMOVE;
+                }));
+            }
+            return true;
+        })()"
+        sleep 0.4
+        screenshot "unstyled-$target"
+    done
+    shell_eval '(global.barPaddingPointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 600, 300),
+        delete global.barPaddingPointer, true)'
+fi
+check 'const settings = ext._settings;
+    const background = {source: "custom", color: "rgb(80,120,190)", transparency: 0};
+    const pad = n => ({top: n, right: 0, bottom: n, left: 0});
+    const styles = {
+        "taskbar-bar-normal": {padding: pad(0)},
+        "taskbar-bar-touched": {padding: {top: 2, right: 7, bottom: 5, left: 9}},
+        "appButtons-buttons-normal": {background, padding: pad(0)},
+        "otherButtons-buttons-normal": {background},
+        "otherButtons-showDesktop-normal": {background},
+    };
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {bar: {name: "Bar", partsRevision: 5, styles}}}));
+    const assignments = {};
+    for (const [part, places] of Object.entries({
+        "taskbar-bar-normal": ["taskbar"],
+        "taskbar-bar-touched": ["taskbarTouched"],
+        "appButtons-buttons-normal": ["iconRestIdle", "iconRestRunning", "startButtonRest"],
+        "otherButtons-buttons-normal": ["menuButtonRest", "plainButtonRest"],
+        "otherButtons-showDesktop-normal": ["showDesktop", "showDesktopRest"],
+    })) {
+        for (const place of places)
+            assignments[place] = "user:bar/" + part;
+    }
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", assignments));
+    settings.set_int("icon-size", 42);
+    global.measureBarPadding = () => {
+        const {taskbarController, startButtonController} = ext._core;
+        const buttons = ext._primaryPanelController._buttonPaddingController;
+        const item = taskbarController.getItems()[0];
+        const panel = Main.panel;
+        const [, py] = panel.get_transformed_position();
+        const rect = actor => {
+            const [x, y] = actor.get_transformed_position().map(Math.round);
+            const [w, h] = actor.get_transformed_size().map(Math.round);
+            return [x, y - py, x + w, y - py + h];
+        };
+        const highlights = [...buttons._highlightLayer._entries.values()]
+            .filter(entry => entry.item.mapped).map(entry => entry.item);
+        const actors = [item, item._taskbarGlassHost, startButtonController.actor,
+            startButtonController._highlightHost, ext._showDesktopButton,
+            ...buttons._panelBoxes.flatMap(box => box.get_children().filter(actor => actor.mapped)),
+            ...highlights];
+        return {height: panel.height, icon: item._taskbarAppliedIconSize,
+            bounds: actors.map(rect), clips: buttons._panelBoxes.map(box => box.has_clip ? box.get_clip() : null),
+            start: rect(startButtonController.actor), desktop: rect(ext._showDesktopButton),
+            clock: rect(Main.panel.statusArea.dateMenu), highlights: highlights.length};
+    };
+    global.setBarPadding = n => {
+        const library = JSON.parse(settings.get_string("style-library"));
+        library.sets.bar.styles["taskbar-bar-normal"].padding = pad(n);
+        settings.set_string("style-library", JSON.stringify(library));
+    };
+    return true;'
+sleep 0.5
+[[ -z ${BAR_PADDING_SCREENSHOTS:-} ]] || screenshot styled-zero
+check 'global.zeroBarPadding = global.measureBarPadding(); return true;'
+check 'global.setBarPadding(6); return true;'
+sleep 0.5
+[[ -z ${BAR_PADDING_SCREENSHOTS:-} ]] || screenshot styled-fixed
+check 'global.fixedBarPadding = global.measureBarPadding();
+    ext._settings.set_boolean("panel-height-follow-icon-size", true);
+    global.setBarPadding(0);
+    return true;'
+sleep 0.5
+check 'global.followZeroBarPadding = global.measureBarPadding();
+    global.setBarPadding(6);
+    return true;'
+sleep 0.5
+[[ -z ${BAR_PADDING_SCREENSHOTS:-} ]] || screenshot styled-follow
+check 'global.followBarPadding = global.measureBarPadding();
+    ext._primaryPanelController._buttonPaddingController.setTouched(true);
+    return true;'
+sleep 0.5
+check 'const zero = global.zeroBarPadding;
+    const fixed = global.fixedBarPadding;
+    const followZero = global.followZeroBarPadding;
+    const follow = global.followBarPadding;
+    const touched = global.measureBarPadding();
+    const fits = (m, padding, bottomPadding = padding) => m.highlights >= 2 && !m.clips.some(Boolean) &&
+        m.bounds.every(([, top, , bottom]) => top === padding && bottom === m.height - bottomPadding);
+    const valid = zero.height === 48 && fixed.height === 48 && fits(zero, 0) && fits(fixed, 6) &&
+        fixed.icon < zero.icon && follow.height === followZero.height + 12 &&
+        follow.icon === followZero.icon && fits(follow, 6) &&
+        Math.min(...zero.bounds.map(([x]) => x)) === 0 && zero.clock[2] === zero.desktop[0] &&
+        touched.height === followZero.height + 7 && fits(touched, 2, 5) &&
+        Math.min(...touched.bounds.map(([x]) => x)) === 9 &&
+        touched.desktop[2] === zero.desktop[2] - 7 && touched.clock[2] === touched.desktop[0];
+    const numbers = JSON.stringify({zero, fixed, followZero, follow, touched});
+    log("Taskbar padding measurements: " + numbers);
+    ext._primaryPanelController._buttonPaddingController.setTouched(false);
+    global.settings.set_strv("favorite-apps", global.barPaddingSaved);
+    for (const key of ["panel-height-follow-icon-size", "panel-height", "icon-size", "icon-edge-padding",
+        "show-desktop-button-visible", "style-library", "style-assignments"])
+        ext._settings.reset(key);
+    for (const key of ["barPaddingSaved", "zeroBarPadding", "fixedBarPadding",
+        "followZeroBarPadding", "followBarPadding", "setBarPadding", "measureBarPadding"])
+        delete global[key];
+    return valid || numbers;'
+sleep 0.5
+
 echo "Check popup dismissal and pending tray hides"
 sleep 0.5
 check 'const menu = ext._core.startButtonController._menuController.startMenu;

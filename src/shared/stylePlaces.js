@@ -258,7 +258,7 @@ function place(id, title, entries,
     if (CORNER_RADIUS_KEYS[id])
         entries = [...entries, [CORNER_RADIUS_KEYS[id], 'radius']];
     if (PADDING_KEYS[id])
-        entries = [...entries, [PADDING_KEYS[id], 'padding']];
+        entries = [...entries, [PADDING_KEYS[id], id === 'taskbar' ? 'barPadding' : 'padding']];
     if (MARGIN_KEYS[id])
         entries = [...entries, [MARGIN_KEYS[id], 'margin']];
     if (STYLE_EFFECT_KEYS[id])
@@ -701,6 +701,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.blur.mode;
     case 'radius':
         return style.radius ?? fallback;
+    case 'barPadding':
+        return style.padding ? paddingText(style.padding) : '0 0 0 0';
     case 'padding':
         return style.padding ? paddingText(style.padding) : fallback;
     case 'margin':

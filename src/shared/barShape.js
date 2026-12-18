@@ -74,7 +74,8 @@ export function barUnstyledMargin(settings) {
 // The padding the bar draws in a state: its style, else none (null) so the
 // renderer keeps the padding it has without a style.
 export function barPadding(settings, touched = false) {
-    return placePadding(settings, touched ? 'taskbarTouched' : 'taskbar');
+    return placePadding(settings, touched ? 'taskbarTouched' : 'taskbar') ??
+        (touched && !settings.isDock ? sides({}) : null);
 }
 
 // The margins the bar keeps: its style, else null.

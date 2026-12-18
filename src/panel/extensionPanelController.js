@@ -139,7 +139,7 @@ export class ExtensionPanelController {
             ? settings.getConfiguredIconSize()
             : settings.get_int('icon-size');
         const iconSize = panelTaskbarIconSize(settings, configuredIconSize);
-        this._panelHeight = taskbarPanelHeight(settings, iconSize);
+        this._basePanelHeight = this._contentHeight = this._panelHeight = taskbarPanelHeight(settings, iconSize);
 
         this._panelBox = new St.Widget({
             name: isDock ? DOCK_BOX_NAME : 'panelBox',
@@ -266,10 +266,14 @@ export class ExtensionPanelController {
                 this.actor,
                 [this._leftBox, this._centerBox, this._rightBox],
                 () => this._quickSettingsIndicatorsController._indicators,
-                () => this._panelHeight,
+                () => this._contentHeight,
                 () => this._geometryController ? this._geometryController.getPanelEdgeGap() : 0,
                 this._core.startButtonController,
-                () => this._core.iconSizer.iconSize
+                () => this._core.iconSizer.iconSize,
+                () => {
+                    this._applyPanelHeight();
+                    this._position();
+                }
             );
         this._autoHideController = null;
         this._overviewVisibilityController =
@@ -350,7 +354,7 @@ export class ExtensionPanelController {
             this._clockController = new PanelClockController(
                 this._settings,
                 dateMenu,
-                () => this._panelHeight
+                () => this._contentHeight
             );
             this._clockController.enable();
             this._dateMenuLayoutController = new DateMenuLayoutController({
@@ -399,6 +403,8 @@ export class ExtensionPanelController {
                 this
             );
         }
+        if (this._buttonPaddingController?.barGeometry(this._basePanelHeight).styled)
+            this._applyPanelHeight();
         this._position();
         this._applyLayout();
         this.syncTheme();
@@ -956,7 +962,7 @@ export class ExtensionPanelController {
     }
 
     _syncShowDesktopPanelCorner() {
-        this._showDesktopButtonController?.setPanelCorner(showDesktopPanelCorner({
+        this._showDesktopButtonController?.setPanelCorner(this._styledBar ? null : showDesktopPanelCorner({
             settings: this._settings,
             hasGeometry: Boolean(this._geometryController),
             button: this._showDesktopButton,
@@ -1018,10 +1024,14 @@ export class ExtensionPanelController {
     }
 
     _applyPanelHeight() {
-        this._panelHeight = taskbarPanelHeight(this._settings, this._core.iconSizer.iconSize);
-        this._core.taskbarController.setPanelHeight(this._panelHeight);
-        if (this._buttonPaddingController)
-            this._buttonPaddingController.syncPanelHeight();
+        this._basePanelHeight = taskbarPanelHeight(this._settings, this._core.iconSizer.iconSize);
+        const {height, contentHeight, styled} = this._buttonPaddingController?.barGeometry(this._basePanelHeight)
+            ?? {height: this._basePanelHeight, contentHeight: this._basePanelHeight, styled: false};
+        this._panelHeight = height;
+        this._contentHeight = contentHeight;
+        this._styledBar = styled;
+        this._core.setPanelContentHeight(contentHeight, styled);
+        this._buttonPaddingController?.syncPanelHeight();
         if (this._activitiesController)
             this._activitiesController.sync();
         if (this._clockController)
@@ -1031,7 +1041,7 @@ export class ExtensionPanelController {
     }
 
     _syncPanelHeight(updateTaskbarWidth = true) {
-        if (taskbarPanelHeight(this._settings, this._core.iconSizer.iconSize) === this._panelHeight)
+        if (taskbarPanelHeight(this._settings, this._core.iconSizer.iconSize) === this._basePanelHeight)
             return;
 
         this._applyPanelHeight();

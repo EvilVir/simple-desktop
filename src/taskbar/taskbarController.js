@@ -1293,8 +1293,9 @@ export class TaskbarController {
         this.syncButtonStates();
     }
 
-    setPanelHeight(panelHeight) {
+    setPanelHeight(panelHeight, styled = false) {
         this._panelHeight = panelHeight;
+        this._appearanceController.fullCrossHighlight = styled;
         for (const item of this._appItems()) {
             item._taskbarButtonContent.set_height(
                 this._buttonContentHeight()

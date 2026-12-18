@@ -280,11 +280,13 @@ export function panelHeightForIconSize(settings, iconSize, dock = Boolean(settin
     return iconSize + iconEdgeReserve(settings, dock);
 }
 
+export function taskbarHeightFollowsIcons(settings) {
+    return !settings.isDock && !settings.get_boolean('default-gnome-panel') &&
+        (settings.get_boolean('panel-height-follow-icon-size') || dynamicTaskbarEnabled(settings));
+}
+
 export function taskbarPanelHeight(settings, iconSize) {
-    if (settings.isDock ||
-        settings.get_boolean('default-gnome-panel') ||
-        !settings.get_boolean('panel-height-follow-icon-size') &&
-        !dynamicTaskbarEnabled(settings))
+    if (!taskbarHeightFollowsIcons(settings))
         return settings.get_int('panel-height');
 
     return panelHeightForIconSize(settings, iconSize) + highlightEdgeGap(settings) * 2;

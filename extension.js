@@ -239,6 +239,7 @@ export default class SimpleTaskbarExtension extends Extension {
             isTaskbarAdaptive: () =>
                 panelApplicationsEnabled(this._settings) &&
                 this._core.iconSizer.isShrunk,
+            onPanelHeightChanged: height => this._overviewIntegration.setPanelHeight(height),
             queueOverviewRelayout: () =>
                 this._overviewIntegration.queueRelayout(),
             isAutoHideBlocked: () => this._core.isInteractionBlocked(true),
@@ -562,8 +563,6 @@ export default class SimpleTaskbarExtension extends Extension {
 
     _applyPanelHeight() {
         this._panelHeight = taskbarPanelHeight(this._settings, this._core.iconSizer.iconSize);
-        this._core.taskbarController.setPanelHeight(this._panelHeight);
-        this._overviewIntegration.setPanelHeight(this._panelHeight);
         this._primaryPanelController.setPanelHeight(this._panelHeight);
     }
 

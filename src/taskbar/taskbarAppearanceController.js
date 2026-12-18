@@ -128,7 +128,9 @@ export class TaskbarAppearanceController {
     visualPanelHeight(iconSize = this._getIconSize()) {
         const panelHeight = iconSize === this._getIconSize()
             ? this._getPanelHeight()
-            : taskbarPanelHeight(this._settings, iconSize);
+            : taskbarPanelHeight(this._settings, iconSize) + (this.fullCrossHighlight
+                ? this._getPanelHeight() - taskbarPanelHeight(this._settings, this._getIconSize())
+                : 0);
         return taskbarVisualPanelHeight(
             this._settings,
             panelHeight,
@@ -414,6 +416,9 @@ export class TaskbarAppearanceController {
     }
 
     glassHeight(panelHeight = this.visualPanelHeight()) {
+        if (this.fullCrossHighlight && !this._settings.get_boolean('windows-xp-theme-enabled'))
+            return panelHeight;
+
         return taskbarGlassHeight(
             this._settings,
             panelHeight,

@@ -79,10 +79,12 @@ export class PrimaryPanelController {
         onAppAlignmentChanged,
         isTaskbarAdaptive,
         queueOverviewRelayout,
+        onPanelHeightChanged,
         isAutoHideBlocked,
     }) {
         this._settings = settings;
-        this._panelHeight = panelHeight;
+        this._basePanelHeight = this._contentHeight = this._panelHeight = panelHeight;
+        this._onPanelHeightChanged = onPanelHeightChanged;
         this._core = core;
         this._startButton = core.startButtonController.panelActor;
         this._taskbarBin = core.taskbarBin;
@@ -193,10 +195,11 @@ export class PrimaryPanelController {
                 Main.panel._rightBox,
             ],
             () => Main.panel.statusArea.quickSettings._indicators,
-            () => this._panelHeight,
+            () => this._contentHeight,
             () => this.getPanelEdgeGap(),
             core.startButtonController,
-            () => core.iconSizer.iconSize
+            () => core.iconSizer.iconSize,
+            () => this.setPanelHeight(this._basePanelHeight)
         );
     }
 
@@ -240,7 +243,7 @@ export class PrimaryPanelController {
         this._clockController = new PanelClockController(
             this._settings,
             Main.panel.statusArea.dateMenu,
-            () => this._panelHeight
+            () => this._contentHeight
         );
         this._clockController.enable();
         this._dateMenuLayoutController = new DateMenuLayoutController({
@@ -264,6 +267,8 @@ export class PrimaryPanelController {
         this._themeController.syncEdgeClass();
         this._themeController.syncBorder();
         this._buttonPaddingController.enable();
+        if (this._buttonPaddingController.barGeometry(this._basePanelHeight).styled)
+            this.setPanelHeight(this._basePanelHeight);
         this._themeController.applyTheme();
         this.applyLayout();
         this._stateController.removeDateMenuIndicatorPadding();
@@ -359,6 +364,7 @@ export class PrimaryPanelController {
         this._onAppAlignmentChanged = null;
         this._isTaskbarAdaptive = null;
         this._queueOverviewRelayout = null;
+        this._onPanelHeightChanged = null;
         this._isAutoHideBlocked = null;
         this._settings = null;
         this._notificationAreaController = null;
@@ -366,7 +372,13 @@ export class PrimaryPanelController {
     }
 
     setPanelHeight(panelHeight) {
-        this._panelHeight = panelHeight;
+        this._basePanelHeight = panelHeight;
+        const {height, contentHeight, styled} = this._buttonPaddingController.barGeometry(panelHeight);
+        this._panelHeight = height;
+        this._contentHeight = contentHeight;
+        this._styledBar = styled;
+        this._core.setPanelContentHeight(contentHeight, styled);
+        this._onPanelHeightChanged(height);
         this._buttonPaddingController.syncPanelHeight();
         this._activitiesController.sync();
         this.position();
@@ -598,6 +610,9 @@ export class PrimaryPanelController {
     }
 
     _showDesktopPanelCorner() {
+        if (this._styledBar)
+            return null;
+
         return showDesktopPanelCorner({
             settings: this._settings,
             hasGeometry: Boolean(this._geometryController),
