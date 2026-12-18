@@ -32,6 +32,9 @@ const MAX_BLUR = 8;
 // The widest refraction band by default, in framebuffer pixels: the band
 // grows with the shape up to it.
 export const DEFAULT_REFRACTION_WIDTH = 28;
+// The band takes this share of the smaller side at the default width.
+const BAND_SHARE = 0.4;
+const MAX_BAND_SHARE = 0.5;
 const DECLARATIONS = `
     uniform vec2 glass_size;
     uniform vec2 glass_texture_size;
@@ -239,12 +242,16 @@ class GlassMaterialEffect extends Clutter.Effect {
     }
 
     // In framebuffer pixels, from the smaller side of the shape.
+    // The refraction width scales the share of the smaller side the band
+    // takes (0.4 at the default 28, at most half the side) and caps it.
     _metrics(side) {
         const bend = Math.min(Math.max(side * 0.28, 3), 18);
         const blur = Math.min(this._blurRadius / 4, MAX_BLUR);
+        const width = this._refractionWidth;
+        const share = Math.min(BAND_SHARE * width / DEFAULT_REFRACTION_WIDTH, MAX_BAND_SHARE);
         return {
             bend,
-            band: Math.min(Math.max(side * 0.4, Math.min(5, this._refractionWidth)), this._refractionWidth),
+            band: Math.min(Math.max(side * share, Math.min(5, width)), width),
             blur,
             margin: Math.ceil(bend * (1 + DISPERSION) + blur + 2),
         };

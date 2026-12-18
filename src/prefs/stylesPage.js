@@ -48,6 +48,7 @@ import {
     splitStyleRef,
     writeAssignments,
 } from '../shared/styles.js';
+import {decodePinnedFolder, knownFolderLayout, pinnedFolderIsValid} from '../shared/pinnedItemFormat.js';
 import {
     STYLE_PREVIEW_KEY,
     dropPreview,
@@ -1283,7 +1284,7 @@ const FLOATING_KEYS = ['taskbar-dynamic', 'taskbar-dynamic-floating', 'taskbar-f
     'macos-dock-theme-enabled', 'default-gnome-panel'];
 // The settings that decide where the bar draws corners and which way the
 // taskbar runs (GroupPage._shapeShown).
-const SHAPE_KEYS = [...FLOATING_KEYS, 'panel-position'];
+const SHAPE_KEYS = [...FLOATING_KEYS, 'panel-position', 'app-folder-popup-layout', 'taskbar-app-folders'];
 
 // The title of the options of a group, where it is not Options.
 const OPTIONS_TITLES = {
@@ -1357,7 +1358,8 @@ class GroupPage {
             if (shape() === shown)
                 return;
             shown = shape();
-            if (this._group.mode || this._part.textAlignAxes === 'across' || this._part.paddingSides === 'along')
+            if (this._group.mode || ['across', 'folderLayout'].includes(this._part.textAlignAxes) ||
+                this._part.paddingSides === 'along')
                 this._showStyle();
         }));
         // A group of no bar of its own follows the panel mode.
@@ -1602,7 +1604,9 @@ class GroupPage {
     // taskbar, drawn only while it floats or fits its contents
     // (panelGeometry.js:floatingPanelCornerRadius; the Dock bar has no
     // corner row), and the sides and text axes of the taskbar buttons,
-    // which every bar holding them shares (panel-position).
+    // which every bar holding them shares (panel-position), and the text
+    // axes of folder popup items, which only the list layout gives room
+    // vertically.
     _shapeShown() {
         const settings = this._settings;
         const vertical = panelIsVertical(settings);
@@ -1611,9 +1615,21 @@ class GroupPage {
             radiusShown: this._group.mode !== 'taskbar' || taskbarGeometryEnabled(settings),
             paddingSides: this._part.paddingSides === 'along'
                 ? vertical ? ['top', 'bottom'] : ['left', 'right'] : null,
-            textAxes: axes === 'across' ? [vertical ? 'textHalign' : 'textValign'] : axes ?? null,
+            textAxes: axes === 'across' ? [vertical ? 'textHalign' : 'textValign']
+                : axes === 'folderLayout' ? this._folderListShown() ? null : ['textHalign']
+                    : axes ?? null,
             fontSizeShown: !this._part.fontSizeHidden,
         };
+    }
+
+    // Whether a folder popup of the set shows the list layout: the layout
+    // option of the edited set, or a folder that overrides it.
+    _folderListShown() {
+        if (this._value('app-folder-popup-layout') === 'list')
+            return true;
+        return this._settings.get_strv('taskbar-app-folders')
+            .filter(pinnedFolderIsValid)
+            .some(value => knownFolderLayout(decodePinnedFolder(value).layout) === 'list');
     }
 
     // Writes the pending saves.

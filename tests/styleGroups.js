@@ -426,12 +426,12 @@ const itemStyle = library().builtinSets.midnight?.styles['appPopups-items-normal
 if (itemStyle?.iconShadow?.size !== 5 || itemStyle?.textShadow?.size !== 4)
     throw new Error(`Icon and text shadow sizes were not saved: ${JSON.stringify(itemStyle)}`);
 // The folder title is one line as tall as its text: it aligns only
-// horizontally. The item names move both ways (the list layout gives them
-// room up and down).
+// horizontally. So do the item names in the default grid layout; the list
+// layout gives them room up and down (checked with the other layout rows).
 const alignRows = () => ['Horizontal alignment', 'Vertical alignment'].filter(title =>
     find(section('Text'), widget => widget instanceof Adw.ComboRow && widget.title === title));
-if (JSON.stringify(alignRows()) !== JSON.stringify(['Horizontal alignment', 'Vertical alignment']))
-    throw new Error(`Folder popup items show the text alignment rows ${alignRows()}`);
+if (JSON.stringify(alignRows()) !== JSON.stringify(['Horizontal alignment']))
+    throw new Error(`Folder popup items in the grid layout show the text alignment rows ${alignRows()}`);
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'items')
     .active_name = 'titles';
 await wait(100);
@@ -487,7 +487,7 @@ await wait(400);
 const thinIcon = setStyles()['appButtons-buttons-normal']?.options['icon-size'];
 if (thinIcon !== MIN_ICON_SIZE)
     throw new Error(`The thinnest bar left icons of ${thinIcon} px`);
-// The refraction width is an option of Glass only, 1 to 32 px, 28 by
+// The refraction width is an option of Glass only, 1 to 35 px, 28 by
 // default.
 section('Hover and Focus Effect');
 await wait(100);
@@ -501,7 +501,7 @@ if (slider('Refraction width')?.visible !== false)
 effectRow.selected = 1;
 await wait(400);
 const refraction = slider('Refraction width')?.get_adjustment();
-if (!slider('Refraction width')?.visible || refraction.get_lower() !== 1 || refraction.get_upper() !== 32 ||
+if (!slider('Refraction width')?.visible || refraction.get_lower() !== 1 || refraction.get_upper() !== 35 ||
     refraction.get_value() !== 28)
     throw new Error(`Refraction width with Glass: ${slider('Refraction width')?.visible} ${refraction?.get_lower()} ${refraction?.get_upper()} ${refraction?.get_value()}`);
 effectRow.selected = effectBefore;
@@ -576,8 +576,9 @@ await wait(100);
 // along the taskbar, so their text aligns across it, and the Show desktop
 // button pads along it; both follow the taskbar position while the editor
 // is open. Tray items align their text vertically, tooltips horizontally,
-// the Dock shows no text of its own size, and the taskbar draws corners
-// only while it floats or fits its contents.
+// the Dock shows no text of its own size, the taskbar draws corners
+// only while it floats or fits its contents, and folder popup items align
+// their text vertically only in the list layout.
 {
     const titled = title => find(navigation.visible_page, widget => widget instanceof Adw.PreferencesRow &&
         widget.title === title);
@@ -619,6 +620,28 @@ await wait(100);
     await toPart('popups', 'trayItems');
     section('Text');
     shows(align, ['Vertical alignment'], 'Tray items');
+    navigation.pop();
+    await wait(100);
+    // The layout is an option of the edited set, chosen on the Popups part.
+    activate('Folder popups');
+    await wait(100);
+    const layoutRow = () => find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
+        widget.title === 'Layout');
+    const layoutBefore = layoutRow().selected;
+    layoutRow().selected = 0;
+    await wait(400);
+    await toPart('popups', 'items');
+    section('Text');
+    shows(align, ['Horizontal alignment'], 'Folder popup items in the grid layout');
+    await toPart('items', 'popups');
+    layoutRow().selected = 1;
+    await wait(400);
+    await toPart('popups', 'items');
+    section('Text');
+    shows(align, align, 'Folder popup items in the list layout');
+    await toPart('items', 'popups');
+    layoutRow().selected = layoutBefore;
+    await wait(400);
     navigation.pop();
     await wait(100);
     activate('Tooltips');

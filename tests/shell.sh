@@ -2948,8 +2948,9 @@ check "$glass_targets
 sleep 0.6
 }
 glass_phases
-# The refraction width caps the band of every material of the bar: 28 by
+# The refraction width sets the band of every material of the bar: 28 by
 # default, which is the band of before (0.4 of the smaller side, 5 to 28).
+# Wider values also widen the band of small shapes, up to half the side.
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
@@ -2964,8 +2965,16 @@ check "$glass_targets
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
     ext._settings.reset(\"taskbar-glass-refraction-width\");
-    return (effects.length === names.length + 1 &&
-        bands.every(band => band.join() === [6, 6, 5].join())) || JSON.stringify(bands);"
+    const effect = effects[0];
+    const saved = effect._refractionWidth;
+    const button = [20, 28, 32, 35].map(width => {
+        effect._refractionWidth = width;
+        return Math.round(effect._metrics(48).band * 10) / 10;
+    });
+    effect._refractionWidth = saved;
+    const rising = button.every((band, i) => i === 0 || band > button[i - 1]);
+    return (effects.length === names.length + 1 && rising && button[1] === 19.2 && button[3] === 24 &&
+        bands.every(band => band.join() === [6, 6, 5].join())) || JSON.stringify({bands, button});"
 sleep 0.4
 # A window preview menu closes the Start menu, so it is checked on its own.
 check 'const state = global.testGlassAll;

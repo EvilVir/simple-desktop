@@ -179,7 +179,9 @@ export const STYLE_GROUPS = Object.freeze([
         // The title is one line as tall as its text, with no room to move
         // it up or down.
         {id: 'titles', title: N_('Titles'), hiddenFields: ['textValign'], states: {normal: ['folderPopupTitle']}},
-        {id: 'items', title: N_('Items'), stateTitles: FOCUSED_APP, states: joinStates(
+        // A grid cell is one line of name under the icon, with no room to
+        // move it up or down; the list gives it the height of the icon.
+        {id: 'items', title: N_('Items'), stateTitles: FOCUSED_APP, textAlignAxes: 'folderLayout', states: joinStates(
             appStates('folderItem'),
             {
                 normal: ['folderPopupIcon'],
