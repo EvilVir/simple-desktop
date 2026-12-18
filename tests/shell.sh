@@ -3180,6 +3180,38 @@ result=$(shell_eval '(async () => {
 })()')
 echo "$result"
 [[ $result == "(true, 'true')" ]]
+
+# At shutdown the Shell destroys the actors of the bar from C while the
+# extension stays enabled; the focus changes of the closing windows must not
+# sync a destroyed app button (its label is disposed).
+echo "Check that a focus change skips an app button destroyed outside the taskbar"
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const taskbar = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.taskbarController;
+    const isEditor = actor => actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop";
+    const window = global.display.get_tab_list(0, null)[0];
+    Main.activateWindow(window);
+    await sleep(200);
+    const item = taskbar._appItems().find(isEditor);
+    if (!item)
+        return "no editor item";
+    item.destroy();
+    window.minimize();
+    await sleep(300);
+    const tracked = taskbar._appItems().includes(item);
+    window.unminimize();
+    Main.activateWindow(window);
+    taskbar._queueRedisplay();
+    await sleep(500);
+    const restored = taskbar._appItems().some(isEditor);
+    return !tracked && restored || JSON.stringify({tracked, restored});
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
 kill "$editor"
 wait "$editor" || true
 toggle DisableExtension 2
