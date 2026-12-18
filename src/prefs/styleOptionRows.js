@@ -38,16 +38,12 @@ export function optionRow(style, option, context) {
     const title = _(option.title);
     let syncing = false;
     let row;
-    const subtitle = () => keys.some(name => name in style.options)
-        ? option.subtitle ? _(option.subtitle) : ''
-        : _('As without a style');
     // The keys of an option are kept together.
     const writeAll = values => {
         if (syncing)
             return;
         for (const name of keys)
             style.options[name] = values[name] ?? shownOf(name);
-        row.subtitle = subtitle();
         queueSave();
         option.fit?.(context.view?.(context.bar), Object.keys(values));
     };
@@ -157,14 +153,13 @@ export function optionRow(style, option, context) {
             build(option, {title, shown, shownOf, write, writeAll, connectSettings}));
     }
     }
-    row.subtitle = subtitle();
+    row.subtitle = option.subtitle ? _(option.subtitle) : '';
     context.track?.(row, option.visible);
     // Shows the value again after another option changed it.
     const resync = () => {
         syncing = true;
         show(shown());
         syncing = false;
-        row.subtitle = subtitle();
     };
     for (const name of keys)
         context.onWritten?.(name, resync);
@@ -196,7 +191,6 @@ export function optionRow(style, option, context) {
         syncing = true;
         show(shown());
         syncing = false;
-        row.subtitle = subtitle();
         queueSave();
     };
     revert(row, changed(keys), restore(keys));

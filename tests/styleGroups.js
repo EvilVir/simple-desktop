@@ -794,6 +794,8 @@ const ROW_BUTTONS = ['Restore Default', 'Reset to inherited'];
 const trailing = widget => (widget instanceof Gtk.Button && ROW_BUTTONS.includes(widget.tooltip_text)) ||
     (widget instanceof Gtk.Label && widget.label === 'Inherited') || widget instanceof Gtk.Image;
 const misplaced = [];
+// No row says "As without a style": a row left to its default shows no label.
+const unstyledLabels = [];
 const checkButtonOrder = where => {
     for (const button of all(navigation.visible_page, widget => widget instanceof Gtk.Button &&
         ROW_BUTTONS.includes(widget.tooltip_text))) {
@@ -828,6 +830,9 @@ for (const group of STYLE_GROUPS.filter(entry => entry.parts.length)) {
                 await wait(10);
             }
             checkButtonOrder(`${group.id}-${part.id}-${state}`);
+            for (const row of all(navigation.visible_page, widget => widget instanceof Adw.PreferencesRow &&
+                widget.subtitle === 'As without a style'))
+                unstyledLabels.push(`${group.id}-${part.id}-${state} ${row.title}`);
         }
     }
     navigation.pop();
@@ -835,6 +840,8 @@ for (const group of STYLE_GROUPS.filter(entry => entry.parts.length)) {
 }
 if (misplaced.length)
     throw new Error(`Row buttons left of a control:\n${[...new Set(misplaced)].join('\n')}`);
+if (unstyledLabels.length)
+    throw new Error(`Rows still say As without a style:\n${unstyledLabels.slice(0, 20).join('\n')}`);
 navigation.pop();
 await wait(100);
 settings.set_string('style-library', serializeLibrary(deleteSet(library(), added.ref)));

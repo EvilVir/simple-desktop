@@ -1417,7 +1417,7 @@ class GroupPage {
         const stored = id === normalId ? null
             : librarySet(readLibrary(this._settings), this._setRef)?.styles[normalId];
         const normal = stored ? normalizeStyle(stored) : null;
-        const label = id === normalId ? _('As without a style') : _('Same as Normal');
+        const label = id === normalId ? '' : _('Same as Normal');
         const place = GROUP_STYLES.find(entry => entry.id === id)?.places[0];
         return {
             radius: normal?.radius ?? unstyledRadius(this._settings, place),
