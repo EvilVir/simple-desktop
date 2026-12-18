@@ -107,7 +107,9 @@ export function closeButtonPlaces(prefix) {
 }
 
 function closeButtonPart(prefix) {
+    // The text colour of the style colours the icon, so its rows say so.
     return {id: 'closeButtons', title: N_('Close buttons'), inheritFromNormal: true,
+        lookTitles: {text: N_('Icon'), textColor: N_('Icon colour'), textTransparency: N_('Icon transparency')},
         states: Object.fromEntries(Object.entries(closeButtonPlaces(prefix)).map(([state, place]) => [state, [place]]))};
 }
 

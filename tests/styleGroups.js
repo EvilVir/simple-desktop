@@ -541,8 +541,32 @@ const toggleGroupOf = name => find(navigation.visible_page, widget => widget ins
 const previewArea = () => find(navigation.visible_page, widget => widget._groupPreview);
 const previewParts = () => [...new Set(previewArea()._groupPreview.elements(600, 170)
     .map(entry => entry.part).filter(Boolean))].sort().join();
+// The text colour of a close button colours its icon: its Look rows say
+// Icon in both states, and nothing says Text.
+async function checkCloseButtonTitles(groupTitle) {
+    toggleGroupOf('popups').active_name = 'closeButtons';
+    await wait(100);
+    for (const state of ['normal', 'hover']) {
+        toggleGroupOf('normal').active_name = state;
+        await wait(100);
+        const section = find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
+            widget.title === 'Icon');
+        if (section)
+            section.expanded = true;
+        await wait(100);
+        const titled = title => find(navigation.visible_page, widget => widget.title === title);
+        if (!section || !titled('Icon colour') || !titled('Icon transparency') ||
+            titled('Text Color') || titled('Text Transparency') || titled('Text'))
+            throw new Error(`${groupTitle} close buttons ${state} do not name the icon colour rows`);
+        toggleGroupOf(state).active_name = 'normal';
+        await wait(100);
+    }
+    toggleGroupOf('closeButtons').active_name = 'popups';
+    await wait(100);
+}
 activate('Window previews');
 await wait(100);
+await checkCloseButtonTitles('Window previews');
 if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,icons,miniatures,cards,closeButtons' ||
     previewParts() !== 'cards,closeButtons,miniatures,popups,titles')
     throw new Error(`The window previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
@@ -573,6 +597,7 @@ navigation.pop();
 await wait(100);
 activate('Alt-Tab');
 await wait(100);
+await checkCloseButtonTitles('Alt-Tab');
 const altTabParts = toggleGroupOf('popups');
 if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards,Close buttons' ||
     previewParts() !== 'cards,icons,miniatures,popups,titles')
