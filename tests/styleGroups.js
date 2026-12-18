@@ -711,6 +711,32 @@ const pressedRadius = find(navigation.visible_page, widget => widget._styleRowCo
 if (!pressedRadius?._styleRowCopyPaste.canPaste())
     throw new Error('Paste is not available on Pressed corner radius after copying it from Hover');
 
+// The copy/paste menu opens on a row's own body, never over a control in it:
+// a long press on a slider must not open it.
+const menuRows = [];
+find(navigation.visible_page, widget => {
+    if (widget._contextMenuAt)
+        menuRows.push(widget);
+    return false;
+});
+const controlTypes = [Gtk.Range, Gtk.SpinButton, Gtk.Entry, Gtk.Switch, Gtk.Button, Gtk.CheckButton, Gtk.DropDown];
+const menuOverControls = [], menuControls = [];
+for (const row of menuRows) {
+    find(row, widget => {
+        if (widget !== row && controlTypes.some(type => widget instanceof type)) {
+            menuControls.push(widget);
+            if (row._contextMenuAt(widget))
+                menuOverControls.push(`${row.title}: ${widget.constructor.name}`);
+        }
+        return false;
+    });
+    const title = find(row, widget => widget instanceof Gtk.Label && widget.label === row.title);
+    if (!title || !row._contextMenuAt(title))
+        menuOverControls.push(`${row.title}: title refuses the menu`);
+}
+if (!menuRows.length || !menuControls.some(widget => widget instanceof Gtk.Range) || menuOverControls.length)
+    throw new Error(`Row context menu over controls (${menuRows.length} rows, ${menuControls.length} controls):\n${menuOverControls.join('\n')}`);
+
 // Per-field inheritance: a state that inherits names its parent state; a
 // new Hover style takes every field from Running until a row is edited, and
 // the edited row can take it back.

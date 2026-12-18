@@ -432,8 +432,24 @@ function mergeStyleField(style, field, value) {
     }
 }
 
+// The widgets whose presses belong to themselves: input controls, and the
+// revealed content of an expander row (its own rows).
+const ROW_INPUTS = [Gtk.Range, Gtk.SpinButton, Gtk.Entry, Gtk.Text, Gtk.Switch, Gtk.Button,
+    Gtk.CheckButton, Gtk.DropDown, Gtk.MenuButton, Gtk.Revealer].filter(Boolean);
+
+// Whether target is the row's own body rather than a control in it, so the
+// row's context menu may open there. A press on no child counts as the body.
+function onRowBody(widget, target) {
+    for (let current = target; current && current !== widget; current = current.get_parent()) {
+        if (ROW_INPUTS.some(type => current instanceof type))
+            return false;
+    }
+    return true;
+}
+
 // Attaches a right-click, long-press and Menu key handler to widget that
 // shows a Gtk.PopoverMenu. getMenuItems() returns [{id, label, enabled, action}].
+// It opens only on the row's own body, never over a control inside it.
 function attachContextMenu(widget, getMenuItems) {
     const showMenu = (x, y) => {
         const items = getMenuItems();
@@ -461,25 +477,29 @@ function attachContextMenu(widget, getMenuItems) {
     };
     // Store for programmatic access in tests.
     widget._showContextMenu = () => showMenu(null, null);
+    widget._contextMenuAt = target => onRowBody(widget, target);
 
-    const click = new Gtk.GestureClick({button: 3});
-    click.connect('pressed', (gesture, _n, x, y) => {
+    const pressed = (gesture, x, y) => {
+        if (!onRowBody(widget, widget.pick(x, y, Gtk.PickFlags.DEFAULT))) {
+            gesture.set_state(Gtk.EventSequenceState.DENIED);
+            return;
+        }
         gesture.set_state(Gtk.EventSequenceState.CLAIMED);
         showMenu(x, y);
-    });
+    };
+    const click = new Gtk.GestureClick({button: 3});
+    click.connect('pressed', (gesture, _n, x, y) => pressed(gesture, x, y));
     widget.add_controller(click);
 
     const longPress = new Gtk.GestureLongPress();
-    longPress.connect('pressed', (gesture, x, y) => {
-        gesture.set_state(Gtk.EventSequenceState.CLAIMED);
-        showMenu(x, y);
-    });
+    longPress.connect('pressed', pressed);
     widget.add_controller(longPress);
 
     const key = new Gtk.EventControllerKey();
     key.connect('key-pressed', (_ctrl, keyval, _keycode, state) => {
-        if (keyval === Gdk.KEY_Menu ||
-            (keyval === Gdk.KEY_F10 && (state & Gdk.ModifierType.SHIFT_MASK))) {
+        if ((keyval === Gdk.KEY_Menu ||
+            (keyval === Gdk.KEY_F10 && (state & Gdk.ModifierType.SHIFT_MASK))) &&
+            onRowBody(widget, widget.get_root()?.get_focus() ?? widget)) {
             showMenu(null, null);
             return true;
         }
