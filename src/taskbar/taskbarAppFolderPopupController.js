@@ -1589,13 +1589,14 @@ export class TaskbarAppFolderPopupController {
         surface.raised.set(item, entry);
         followIconClickTarget(item, clone);
         this._syncRaisedEntry(surface, entry);
-        // The hover zoom would scale the border of the highlight with the
-        // member, so the highlight is drawn beside the clone.
+        // The hover zoom would scale the borders of the highlight and badge
+        // with the member, so they are drawn beside the clone.
         entry.highlight = new TaskbarCloneHighlight({
             clone,
             container,
             source: slot,
             layers: item._taskbarHighlightLayers ?? [],
+            badge: item._taskbarNotificationBadge ?? null,
         });
         registerHighlightClone(slot, {clone, cloneContainer: container});
         holdShapeRedraws();

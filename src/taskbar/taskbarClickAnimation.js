@@ -7,6 +7,7 @@ import St from 'gi://St';
 import {
     APPLICATION_CLICK_ANIMATION,
 } from '../shared/applicationAnimations.js';
+import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 
 const EFFECT_FRAMES = {
     [APPLICATION_CLICK_ANIMATION.BOUNCE]: [
@@ -369,17 +370,59 @@ export function clickAnimationFrames(effect) {
     return frames ? [...frames, RESTORE_FRAME] : null;
 }
 
-function restore(actor, clearStyle) {
+const clickBadges = new WeakMap();
+
+function clearClickBadge(item) {
+    const state = clickBadges.get(item);
+    if (!state)
+        return;
+
+    clickBadges.delete(item);
+    state.actor.disconnectObject(state);
+    state.highlight.destroy();
+    state.overlay.destroy();
+}
+
+function attachClickBadge(item, actor) {
+    clearClickBadge(item);
+    const badge = item._taskbarNotificationBadge;
+    const container = item._taskbarIconContainer;
+    if (!badge || !container || !actor.contains(badge))
+        return;
+
+    const overlay = new St.Widget({
+        layout_manager: new Clutter.FixedLayout(),
+        x_expand: true,
+        y_expand: true,
+        clip_to_allocation: false,
+        reactive: false,
+    });
+    container.add_child(overlay);
+    const highlight = new TaskbarCloneHighlight({
+        clone: actor,
+        container: overlay,
+        source: actor,
+        layers: [],
+        badge,
+        deferToExisting: true,
+    });
+    const state = {actor, overlay, highlight};
+    clickBadges.set(item, state);
+    actor.connectObject('destroy', () => clearClickBadge(item), state);
+}
+
+function restore(actor, clearStyle, onDone) {
     actor.ease({
         ...RESTORE_FRAME,
-        onComplete: () => {
+        onStopped: () => {
             if (clearStyle)
                 actor.set_style(null);
+            onDone();
         },
     });
 }
 
-function animateFrames(actor, frames, clearStyle) {
+function animateFrames(actor, frames, clearStyle, onDone) {
     let index = 0;
     const next = () => {
         const frame = frames[index++];
@@ -388,9 +431,18 @@ function animateFrames(actor, frames, clearStyle) {
             ...properties,
             duration,
             mode,
-            onComplete: index < frames.length
-                ? next
-                : () => restore(actor, clearStyle),
+            onStopped: finished => {
+                if (!finished) {
+                    if (clearStyle)
+                        actor.set_style(null);
+                    onDone();
+                    return;
+                }
+                if (index < frames.length)
+                    next();
+                else
+                    restore(actor, clearStyle, onDone);
+            },
         });
     };
     next();
@@ -410,6 +462,7 @@ export function animateTaskbarIconClick(item, effect) {
     if (!canAnimate(actor) || effect === APPLICATION_CLICK_ANIMATION.NONE)
         return;
 
+    clearClickBadge(item);
     actor.remove_all_transitions();
     actor.set_pivot_point(0.5, 0.5);
     actor.set_style(null);
@@ -418,10 +471,16 @@ export function animateTaskbarIconClick(item, effect) {
     if (effect === APPLICATION_CLICK_ANIMATION.GLOW)
         actor.set_style(GLOW_STYLE);
 
+    attachClickBadge(item, actor);
+    const state = clickBadges.get(item);
     animateFrames(
         actor,
         EFFECT_FRAMES[effect],
-        effect === APPLICATION_CLICK_ANIMATION.GLOW
+        effect === APPLICATION_CLICK_ANIMATION.GLOW,
+        () => {
+            if (clickBadges.get(item) === state)
+                clearClickBadge(item);
+        }
     );
 }
 

@@ -3363,6 +3363,298 @@ check 'let areas = 0;
     return areas === 0 || areas;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# The notification badge border keeps its configured on-screen width while
+# icons scale during taskbar hover (Magnify, Simple), folder popup hover,
+# attention and click animations, while the badge itself still scales.
+echo "Check that the notification badge border does not scale during animations"
+toggle EnableExtension 1
+check 'const {Clutter, Gio, GLib, Graphene, St} = imports.gi;
+    const settings = ext._settings;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    global.testBadgeBorder = {
+        hotCorners: desktop.get_boolean("enable-hot-corners"),
+        favorites: global.settings.get_strv("favorite-apps"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE),
+        folderId: null,
+        measure(item, entry = null) {
+            const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+            const badge = item._taskbarNotificationBadge;
+            const label = item._taskbarNotificationBadgeLabel;
+            const container = entry?.cloneContainer ?? entry?.container ?? null;
+            if (badge.get_opacity_override() === 0) {
+                let candidates = [];
+                if (container && entry?.clone) {
+                    const kids = container.get_children();
+                    const idx = kids.indexOf(entry.clone);
+                    candidates = idx >= 0 ? kids.slice(idx + 1) : kids;
+                } else {
+                    const walk = a => {
+                        for (const c of a.get_children()) {
+                            if (c === item._taskbarIconClickTarget)
+                                continue;
+                            candidates.push(c);
+                            walk(c);
+                        }
+                    };
+                    walk(item._taskbarIconContainer);
+                }
+                const copy = candidates.find(a =>
+                    a instanceof St.Widget && a.mapped && a.visible && a.opacity > 0 &&
+                    a.get_theme_node().get_border_width(St.Side.TOP) > 0
+                );
+                const labelClone = candidates.find(a =>
+                    a instanceof Clutter.Clone && a.source === label &&
+                    a.mapped && a.visible && a.opacity > 0
+                );
+                if (!copy)
+                    return {error: "badge hidden without visible border copy"};
+                const borderCss = copy.get_theme_node().get_border_width(St.Side.TOP) / themeScale;
+                const [rawW] = copy.get_size();
+                const [stageW] = copy.get_transformed_size();
+                return {
+                    actor: "copy",
+                    borderWidth: borderCss * (stageW / rawW),
+                    stageWidth: stageW,
+                    hasLabel: Boolean(labelClone),
+                };
+            }
+            const borderCss = badge.get_theme_node().get_border_width(St.Side.TOP) / themeScale;
+            const [rawW] = badge.get_size();
+            let stageW;
+            if (entry?.clone && entry.source?.contains(badge)) {
+                const [srcW, srcH] = entry.source.get_size();
+                const [cloneW, cloneH] = entry.clone.get_size();
+                const sx = srcW > 0 ? cloneW / srcW : 1;
+                const sy = srcH > 0 ? cloneH / srcH : 1;
+                const map = (x, y) => {
+                    const p = badge.apply_relative_transform_to_point(
+                        entry.source, new Graphene.Point3D({x, y, z: 0}));
+                    return entry.clone.apply_transform_to_point(
+                        new Graphene.Point3D({x: p.x * sx, y: p.y * sy, z: 0}));
+                };
+                const p0 = map(0, 0);
+                const p1 = map(rawW, 0);
+                stageW = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+            } else {
+                [stageW] = badge.get_transformed_size();
+            }
+            return {
+                actor: "badge",
+                borderWidth: borderCss * (stageW / rawW),
+                stageWidth: stageW,
+                hasLabel: Boolean(label.mapped && label.visible),
+            };
+        },
+    };
+    desktop.set_boolean("enable-hot-corners", false);
+    Main.overview.hide();
+    global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop"]);
+    settings.set_string("combine-app-buttons-mode", "always");
+    settings.set_string("animate-appicon-hover-animation-type", "magnify");
+    settings.set_value("animate-appicon-hover-animation-zoom",
+        new GLib.Variant("a{sd}", {simple: 2.0, ripple: 2.0, magnify: 2.0}));
+    settings.set_boolean("show-notification-badges", true);
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {badgeborder: {
+        name: "Badge border test",
+        styles: {
+            "appButtons-badges-normal": {
+                background: {source: "custom", color: "rgb(224,27,36)", transparency: 0},
+                border: {source: "custom", color: "rgb(0,255,0)", width: 2, transparency: 0},
+                text: {source: "custom", color: "rgb(255,255,255)"},
+            },
+        },
+    }}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        notificationBadges: "user:badgeborder/appButtons-badges-normal",
+    }));
+    ext._overlayModel._handleLauncherUpdate("badge-border-test", new GLib.Variant("(sa{sv})", [
+        "application://org.gnome.Calculator.desktop",
+        {"count": new GLib.Variant("x", 5), "count-visible": new GLib.Variant("b", true)},
+    ]));
+    return true;'
+sleep 0.5
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve(); return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const state = global.testBadgeBorder;
+    const move = async (x, y) => {
+        for (let i = 0; i < 6; i++) {
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            await sleep(40);
+        }
+    };
+    const item = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(a => a.mapped && a._taskbarApp?.get_id() === "org.gnome.Calculator.desktop");
+    if (!item)
+        return "calculator item not found";
+    await move(600, 300);
+    await sleep(250);
+    const rest = state.measure(item, null);
+    state.restWidth = rest.stageWidth;
+    if (Math.abs(rest.borderWidth - 2) > 0.5)
+        return "rest border mismatch: " + JSON.stringify(rest);
+
+    // 1. Taskbar hover Magnify
+    const [ix, iy] = item.get_transformed_position();
+    const [iw, ih] = item.get_transformed_size();
+    await move(Math.round(ix + iw / 2), Math.round(iy + ih / 2));
+    await sleep(500);
+    const hoverCtrl = ext._core.taskbarController._iconHoverAnimationController;
+    const magEntry = hoverCtrl._cloneController.get(item);
+    if (!magEntry || magEntry.clone.scale_x < 1.8)
+        return "magnify did not scale: " + JSON.stringify(magEntry?.clone?.scale_x);
+    const mag = state.measure(item, magEntry);
+    await move(600, 300);
+    await sleep(400);
+    const afterMagOverride = item._taskbarNotificationBadge.get_opacity_override();
+
+    // 2. Taskbar hover Simple
+    ext._settings.set_string("animate-appicon-hover-animation-type", "simple");
+    await sleep(250);
+    const [sx, sy] = item.get_transformed_position();
+    const [sw, sh] = item.get_transformed_size();
+    await move(Math.round(sx + sw / 2), Math.round(sy + sh / 2));
+    await sleep(450);
+    const simpleEntry = hoverCtrl._cloneController.get(item);
+    if (!simpleEntry || simpleEntry.clone.scale_x < 1.8)
+        return "simple hover did not scale: " + JSON.stringify(simpleEntry?.clone?.scale_x);
+    const simple = state.measure(item, simpleEntry);
+    await move(600, 300);
+    await sleep(350);
+
+    const ok = Math.abs(mag.borderWidth - 2) <= 0.5 && mag.stageWidth >= rest.stageWidth * 1.7 &&
+        mag.hasLabel && afterMagOverride === -1 &&
+        Math.abs(simple.borderWidth - 2) <= 0.5 && simple.stageWidth >= rest.stageWidth * 1.7 &&
+        simple.hasLabel;
+    return ok || JSON.stringify({rest, mag, afterMagOverride, simple});
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve(); return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const state = global.testBadgeBorder;
+    const taskbar = ext._core.taskbarController;
+    const hoverCtrl = taskbar._iconHoverAnimationController;
+    const move = async (x, y) => {
+        for (let i = 0; i < 6; i++) {
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            await sleep(40);
+        }
+    };
+
+    // 3. Click animation at rest (hover = none)
+    settings.set_string("animate-appicon-hover-animation-type", "none");
+    settings.set_string("application-click-animation", "enlarge");
+    await sleep(250);
+    const item = taskbar.getOrderedApplicationItems()
+        .find(a => a.mapped && a._taskbarApp?.get_id() === "org.gnome.Calculator.desktop");
+    if (!item)
+        return "calculator item not found for click";
+    const clickTarget = item._taskbarIconClickTarget;
+    const stSettings = imports.gi.St.Settings.get();
+    const wasInhibited = !stSettings.enable_animations;
+    if (wasInhibited)
+        stSettings.uninhibit_animations();
+    let clickScale = 1;
+    let click = null;
+    try {
+        taskbar._animateClick(item);
+        for (let step = 0; step < 12; step++) {
+            await sleep(20);
+            if (clickTarget.scale_x > clickScale) {
+                clickScale = clickTarget.scale_x;
+                click = state.measure(item, null);
+            }
+        }
+        await sleep(350);
+    } finally {
+        if (wasInhibited)
+            stSettings.inhibit_animations();
+    }
+    const afterClickOverride = item._taskbarNotificationBadge.get_opacity_override();
+
+    // 4. Attention clone on taskbar with scaled iconClickTarget
+    hoverCtrl.setAttentionPlaying(item, true);
+    clickTarget.set_scale(2.0, 2.0);
+    await sleep(120);
+    const attEntry = hoverCtrl._cloneController._attentionClones.get(item);
+    const att = attEntry ? state.measure(item, attEntry) : {error: "no attention clone"};
+    clickTarget.set_scale(1, 1);
+    hoverCtrl.setAttentionPlaying(item, false);
+    await sleep(100);
+    const afterAttOverride = item._taskbarNotificationBadge.get_opacity_override();
+
+    // 5. Folder popup member hover Magnify
+    settings.set_string("app-folder-popup-appicon-hover-animation-type", "magnify");
+    settings.set_value("app-folder-popup-appicon-hover-animation-zoom",
+        new GLib.Variant("a{sd}", {simple: 2.0, ripple: 2.0, magnify: 2.0}));
+    const model = taskbar.getAppFolderModel();
+    const popup = taskbar._appFolderPopupController;
+    state.folderId = model.createFolder("org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop");
+    await sleep(400);
+    const folder = taskbar.getOrderedApplicationItems()
+        .find(a => a._taskbarApp?._simpleTaskbarAppFolder);
+    if (!folder)
+        return "folder item not found";
+    taskbar.toggleAppFolderPopup(folder, folder);
+    await sleep(450);
+    const surface = popup._surface;
+    const member = surface?.members.find(e => e.item._taskbarApp?.get_id() === "org.gnome.Calculator.desktop");
+    if (!member)
+        return "folder member not found";
+    const folderRest = state.measure(member.item, null);
+    const [mx, my] = member.item._taskbarSlot.get_transformed_position();
+    const [mw, mh] = member.item._taskbarSlot.get_transformed_size();
+    await move(Math.round(mx + mw / 2), Math.round(my + mh / 2));
+    await sleep(450);
+    const raised = surface.raised.get(member.item);
+    if (!raised || raised.clone.scale_x < 1.8)
+        return "folder magnify did not scale: " + JSON.stringify(raised?.clone?.scale_x);
+    const folderMag = state.measure(member.item, raised);
+    popup.close(false);
+    await sleep(250);
+
+    const ok = clickScale >= 1.15 && Math.abs(click.borderWidth - 2) <= 0.5 &&
+        click.stageWidth >= state.restWidth * 1.15 && click.hasLabel && afterClickOverride === -1 &&
+        Math.abs(att.borderWidth - 2) <= 0.5 && att.stageWidth >= state.restWidth * 1.7 &&
+        att.hasLabel && afterAttOverride === -1 &&
+        Math.abs(folderMag.borderWidth - 2) <= 0.5 &&
+        folderMag.stageWidth >= folderRest.stageWidth * 1.7 && folderMag.hasLabel;
+    return ok || JSON.stringify({clickScale, click, afterClickOverride, att, afterAttOverride, folderRest, folderMag});
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+check 'const {Gio} = imports.gi;
+    const settings = ext._settings;
+    const state = global.testBadgeBorder;
+    ext._core.taskbarController._appFolderPopupController.close(false);
+    if (state.folderId)
+        ext._core.taskbarController.getAppFolderModel().removeFolder(state.folderId);
+    ext._overlayModel._removeLauncherSender("badge-border-test");
+    for (const key of ["combine-app-buttons-mode", "animate-appicon-hover-animation-type",
+        "animate-appicon-hover-animation-zoom", "show-notification-badges",
+        "application-click-animation", "app-folder-popup-appicon-hover-animation-type",
+        "app-folder-popup-appicon-hover-animation-zoom", "style-library", "style-assignments"])
+        settings.reset(key);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testBadgeBorder;
+    return true;'
+sleep 0.5
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
