@@ -22,6 +22,10 @@ const equivalentOptionKeys = new Map([
     ['grid-alt-tab-spacing', 'window-preview-spacing'],
     ['grid-alt-tab-enhanced-style', 'window-preview-enhanced-style'],
     ['alt-tab-attention-animation', 'window-preview-attention-animation'],
+    ['grid-alt-tab-close-button-visible', 'window-preview-close-button-visible'],
+    ['grid-alt-tab-close-button-position', 'window-preview-close-button-position'],
+    ['grid-alt-tab-close-button-offset-x', 'window-preview-close-button-offset-x'],
+    ['grid-alt-tab-close-button-offset-y', 'window-preview-close-button-offset-y'],
 ]);
 const popupOnlyKeys = new Set([
     // The preview popup opens next to a taskbar icon. The switcher is
@@ -48,6 +52,27 @@ const differences = previewContents.flatMap((entry, index) => JSON.stringify(ent
     ? [] : [[entry, altTabContents[index]]]);
 if (previewContents.length !== altTabContents.length || differences.length)
     throw new Error(`The Window previews and Alt-Tab editors differ: ${JSON.stringify(differences)}`);
+
+// The close buttons are laid out like the badges: a Look of colour, icon
+// (text) colour and border, and options for the switch, corner and offsets.
+// They draw no font, alignment, blur or shadow, so none of those rows show.
+for (const groupId of ['windowPopups', 'altTab']) {
+    const prefix = groupId === 'altTab' ? 'grid-alt-tab' : 'window-preview';
+    for (const state of ['normal', 'hover']) {
+        const look = groupStyleFields(`${groupId}-closeButtons-${state}`);
+        const missing = ['bg', 'transparency', 'hasBorder', 'border', 'borderTransparency', 'borderWidth', 'text']
+            .filter(field => !look.has(field));
+        const dead = ['font', 'textAlign', 'textShadow', 'shadow', 'glow', 'iconShadow', 'blurEnabled']
+            .filter(field => look.has(field));
+        if (missing.length || dead.length)
+            throw new Error(`${groupId} close buttons ${state}: missing ${missing}, undrawn ${dead}`);
+    }
+    const keys = partOptionPages(groupId, 'closeButtons').flatMap(page =>
+        page.groups.flatMap(group => group.options.flatMap(optionKeys)));
+    const wanted = ['visible', 'position', 'offset-x', 'offset-y'].map(name => `${prefix}-close-button-${name}`);
+    if (JSON.stringify(keys) !== JSON.stringify(wanted))
+        throw new Error(`${groupId} close button options: ${JSON.stringify(keys)}`);
+}
 
 function find(widget, matches) {
     if (matches(widget))
@@ -518,8 +543,8 @@ const previewParts = () => [...new Set(previewArea()._groupPreview.elements(600,
     .map(entry => entry.part).filter(Boolean))].sort().join();
 activate('Window previews');
 await wait(100);
-if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,icons,miniatures,cards' ||
-    previewParts() !== 'cards,miniatures,popups,titles')
+if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,icons,miniatures,cards,closeButtons' ||
+    previewParts() !== 'cards,closeButtons,miniatures,popups,titles')
     throw new Error(`The window previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
 // The distance from the icon is off at the leftmost position.
 const distance = slider('Custom preview distance');
@@ -549,7 +574,7 @@ await wait(100);
 activate('Alt-Tab');
 await wait(100);
 const altTabParts = toggleGroupOf('popups');
-if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards' ||
+if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards,Close buttons' ||
     previewParts() !== 'cards,icons,miniatures,popups,titles')
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
 // The grid uses the same placement of the size and spacing controls as

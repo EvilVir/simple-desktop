@@ -109,7 +109,8 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         text: {
             color: get('hasText') ? color(get('text')) : null,
             themeTransparency: get('themeTextTransparency'),
-            font: get('font'),
+            // A place that draws no text, such as a close button, has no font key.
+            font: placeDrawsField(placeId, 'font') ? get('font') : '',
             align: placeDrawsField(placeId, 'textAlign') ? get('textAlign') : '',
         },
     };

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT} from './gradientAngle.js';
-import {windowPartPlaces} from './styleGroupData.js';
+import {closeButtonPlaces, windowPartPlaces} from './styleGroupData.js';
 
 // The places of element states that had no style of their own before the
 // element tree: each answers the same keys, element-<place>-<field>, with
@@ -90,6 +90,11 @@ function windowCardPartPlaces(prefix, title) {
         [pressed, `${title}, ${POINTER_TITLES.Pressed}`], [attention, `${title}, ${N_('attention')}`]];
 }
 
+function closeButtonStatePlaces(prefix, title) {
+    const {normal, hover} = closeButtonPlaces(prefix);
+    return [[normal, title], [hover, `${title}, ${POINTER_TITLES.Hover}`]];
+}
+
 // Every element state place: [id, title]. Titles are joined in English for
 // logs; the preferences show their own labels.
 export const ELEMENT_STATE_PLACES = Object.freeze([
@@ -131,6 +136,8 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ...windowCardPartPlaces('altTabTitle', N_('Alt-Tab window title')),
     ['altTabIcon', N_('Alt-Tab window icon')],
     ...windowCardPartPlaces('altTabMiniature', N_('Alt-Tab window miniature')),
+    ...closeButtonStatePlaces('preview', N_('Window preview close button')),
+    ...closeButtonStatePlaces('altTab', N_('Alt-Tab close button')),
     ...appStatePlaces('spotlightResult', N_('Spotlight result')),
 ]);
 
@@ -146,6 +153,10 @@ const SHOW_DESKTOP_UNDRAWN = ['iconShadow', 'textShadow', 'textAlign', 'hasBorde
 const MINIATURE_UNDRAWN = Object.keys(ELEMENT_STYLE_FIELDS)
     .filter(field => !['shadow', 'themeTextTransparency',
         'hasBorder', 'border', 'borderSource', 'borderTransparency', 'borderWidth'].includes(field));
+// A close button draws its background, its border and the colour of its
+// icon (the text colour); it has no text, blur or shadows.
+const CLOSE_BUTTON_UNDRAWN = ['font', 'textAlign', 'blurEnabled', 'blurRadius', 'blurMode',
+    'shadow', 'glow', 'iconShadow', 'textShadow'];
 const UNDRAWN_FIELDS = Object.freeze({
     showDesktopRest: SHOW_DESKTOP_UNDRAWN,
     showDesktopHover: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
@@ -181,6 +192,8 @@ const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius']);
 export function placeDrawsField(placeId, field) {
     if (/^(preview|altTab)Miniature/.test(placeId))
         return !MINIATURE_UNDRAWN.includes(field);
+    if (/^(preview|altTab)CloseButton/.test(placeId))
+        return !CLOSE_BUTTON_UNDRAWN.includes(field);
     if (field === 'iconShadow' && /^(preview|altTab)Title/.test(placeId))
         return false;
     if (BLUR_FIELDS.includes(field) && UNBLURRED_PREFIXES.some(prefix => placeId.startsWith(prefix)))

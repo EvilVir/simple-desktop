@@ -39,6 +39,7 @@ import {
     placePaddingCss,
 } from '../shared/stylePadding.js';
 import {
+    ALT_TAB_CLOSE_BUTTON_KEYS,
     ALT_TAB_ENHANCED_KEY,
     ALT_TAB_ICON_POSITION_KEY,
     ALT_TAB_ICON_SIZE_KEY,
@@ -54,7 +55,7 @@ import {
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {parseTextAlign} from '../shared/textAlign.js';
-import {windowPartPlaces} from '../shared/styleGroupData.js';
+import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
 import {
     cssRgba,
@@ -67,6 +68,8 @@ import {
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {clipPreviewThumbnail} from '../taskbar/previewThumbnailClip.js';
 import {
+    alignCloseButton,
+    closeButtonCorner,
     stateFadeCss,
     syncMiniatureBorder,
     syncTitleStyle,
@@ -76,6 +79,7 @@ import {
     thumbnailState,
     thumbnailSurface,
     thumbnailSurfaceCss,
+    watchCloseButtonStyle,
     watchThumbnailPress,
 } from './windowThumbnailStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
@@ -105,6 +109,7 @@ const ALT_TAB_CARD_PLACES = [...Object.values(ALT_TAB_ITEM_PLACES), 'gridAltTabH
 const ALT_TAB_TITLE_PLACES = windowPartPlaces('altTabTitle');
 const ALT_TAB_ICON_PLACE = 'altTabIcon';
 const ALT_TAB_MINIATURE_PLACES = windowPartPlaces('altTabMiniature');
+const ALT_TAB_CLOSE_BUTTON_PLACES = closeButtonPlaces('altTab');
 const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.gridAltTabHighlight;
 const HOVER_BLUR_KEYS = {
     enabled: 'grid-alt-tab-highlight-blur-enabled',
@@ -800,6 +805,7 @@ const GridAltTabList = GObject.registerClass({
             const slot = new St.Widget({layout_manager: new Clutter.BinLayout()});
             slot.set_style(styleMarginCss(settings, ALT_TAB_CARD_MARGIN_KEY) || null);
             slot.add_child(card);
+            this._syncCloseButton(card);
             card.connectObject(
                 'clicked',
                 () => this.emit(
@@ -855,6 +861,12 @@ const GridAltTabList = GObject.registerClass({
                     this._syncCardStyle(card);
             }, this);
         }
+        for (const key of Object.values(ALT_TAB_CLOSE_BUTTON_KEYS)) {
+            settings.connectObject(`changed::${key}`, () => {
+                for (const card of this.cards)
+                    this._syncCloseButton(card);
+            }, this);
+        }
         // The spacing and the paddings size the grid.
         const layoutKeys = [...Object.values(ALT_TAB_GRID_SPACING),
             ...[ALT_TAB_CARD_PADDING_KEY, ALT_TAB_TITLE_PADDING_KEY, ALT_TAB_MINIATURE_PADDING_KEY].flatMap(paddingKeysOf),
@@ -899,6 +911,38 @@ const GridAltTabList = GObject.registerClass({
 
     _syncCardStyle(card) {
         card.syncStyle(this._settings, this._selectedCardStyle, this._iconColors);
+    }
+
+    // The close button sits over the card in its slot, in the corner of
+    // the Close buttons style, and closes only its window: the switcher
+    // stays open and drops the card when the window is unmanaged.
+    _syncCloseButton(card) {
+        const settings = this._settings;
+        if (!settings.get_boolean(ALT_TAB_CLOSE_BUTTON_KEYS.visible) || !card.window.can_close()) {
+            card._closeButton?.destroy();
+            card._closeButton = null;
+            return;
+        }
+        if (!card._closeButton) {
+            const close = new St.Button({
+                style_class: 'window-close simple-taskbar-grid-alt-tab-close',
+                accessible_name: _('Close Window'),
+                track_hover: true,
+                // BinLayout aligns only a child that expands, and the slot
+                // keeps its own expand set so the row lays out as before.
+                x_expand: true,
+                y_expand: true,
+                child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}),
+            });
+            close.connect('clicked', () => card.window.delete(global.get_current_time()));
+            watchCloseButtonStyle(settings, close, ALT_TAB_CLOSE_BUTTON_PLACES);
+            card._closeButton = close;
+            const slot = card.get_parent();
+            slot.x_expand = false;
+            slot.y_expand = false;
+            slot.add_child(close);
+        }
+        alignCloseButton(card._closeButton, closeButtonCorner(settings, ALT_TAB_CLOSE_BUTTON_KEYS));
     }
 
     highlight(index) {

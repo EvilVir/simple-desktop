@@ -6,7 +6,9 @@ import St from 'gi://St';
 
 import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
 import {placeRadiusCss, radiusCss} from '../shared/cornerRadius.js';
-import {elementBorder, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {
+    connectElementStyles, elementBorder, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS,
+} from '../shared/elementStyle.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {placePaddingCss, stylePaddingCss} from '../shared/stylePadding.js';
@@ -122,6 +124,12 @@ export function syncMiniatureBorder(settings, thumbnail, placeId, radius, domina
             x_expand: true,
             y_expand: true,
         });
+        // The Alt-Tab window lays its children out at their own size, so the
+        // border takes the size of the thumbnail from a constraint.
+        thumbnail._miniatureBorder.add_constraint(new Clutter.BindConstraint({
+            source: thumbnail,
+            coordinate: Clutter.BindCoordinate.SIZE,
+        }));
         thumbnail.add_child(thumbnail._miniatureBorder);
     }
     const style = `border: ${border.width}px solid ${cssRgba(border.color)}; border-radius: ${radius}px;`;
@@ -148,4 +156,51 @@ export function syncTitleStyle(settings, label, placeId,
         textShadowCss(effects.textShadow ?? fallbackEffects.textShadow);
     if ((label.get_style() || null) !== (style || null))
         label.set_style(style || null);
+}
+
+// The corner of a window card the close button sits in, and its offsets
+// from there in pixels (positive moves right and down, as the badge's).
+export function closeButtonCorner(settings, keys) {
+    const position = settings.get_string(keys.position);
+    return {
+        left: position.endsWith('-left'),
+        bottom: position.startsWith('bottom-'),
+        offsetX: settings.get_int(keys.offsetX),
+        offsetY: settings.get_int(keys.offsetY),
+    };
+}
+
+// Aligns a close button (or the bin holding it) in its corner of the card
+// it is laid out in, moved by the offsets.
+export function alignCloseButton(actor, corner) {
+    actor.x_align = corner.left ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
+    actor.y_align = corner.bottom ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
+    actor.translation_x = corner.offsetX;
+    actor.translation_y = corner.offsetY;
+}
+
+// Styles a close button from the place of its state: the background and
+// border of the style, and its text colour on the icon. Without a style
+// the button keeps the theme look, hover included.
+export function syncCloseButtonStyle(settings, button, places) {
+    const place = button.hover ? places.hover : places.normal;
+    const surface = elementSurface(settings, place);
+    const style = surface ? thumbnailSurfaceCss(button, surface) + surfaceTextCss({text: {color: surface.text.color}}) : '';
+    if ((button.get_style() || null) !== (style || null))
+        button.set_style(style || null);
+    // St draws the theme colour of a symbolic icon without the text
+    // transparency of labels (themeTextOpacity.js), so the icon fades here.
+    const transparency = surface && !surface.text.color ? surface.text.themeTransparency : 0;
+    if (button.child)
+        button.child.opacity = Math.round(255 * (1 - transparency / 100));
+}
+
+// Restyles a close button when its hover changes or one of its places does.
+export function watchCloseButtonStyle(settings, button, places) {
+    const sync = () => syncCloseButtonStyle(settings, button, places);
+    button.connect('notify::hover', sync);
+    connectElementStyles(settings, Object.values(places), sync, button);
+    // The routed settings do not follow the destruction of an owner.
+    button.connect('destroy', () => settings.disconnectObject(button));
+    sync();
 }

@@ -42,7 +42,7 @@ import {
     previewHighlightLook,
 } from '../shared/classicHighlightSettings.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
-import {windowPartPlaces} from '../shared/styleGroupData.js';
+import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
@@ -53,7 +53,7 @@ import {
 } from '../shared/popupStyleSettings.js';
 import {POPUP_SPACING_KEYS, popupLengthStyle} from '../shared/popupSpacing.js';
 import {
-    WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, WINDOW_PREVIEW_ICON_KEYS,
+    WINDOW_CLOSE_BUTTON_KEYS, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, WINDOW_PREVIEW_ICON_KEYS,
 } from '../shared/styleOptionPages/windowPopups.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
@@ -80,6 +80,8 @@ import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
+    alignCloseButton,
+    closeButtonCorner,
     stateFadeCss,
     syncMiniatureBorder,
     syncTitleStyle,
@@ -90,6 +92,7 @@ import {
     thumbnailState,
     thumbnailSurface,
     thumbnailSurfaceCss,
+    watchCloseButtonStyle,
     watchThumbnailPress,
 } from '../windowSwitching/windowThumbnailStyle.js';
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
@@ -101,6 +104,7 @@ const PREVIEW_TITLE_PLACES = windowPartPlaces('previewTitle');
 const PREVIEW_ICON_PLACE = 'previewIcon';
 const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.previewHighlight;
 const PREVIEW_MINIATURE_PLACES = windowPartPlaces('previewMiniature');
+const PREVIEW_CLOSE_BUTTON_PLACES = closeButtonPlaces('preview');
 const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
 const ENHANCED_THUMBNAIL_RADIUS = 12;
 const PREVIEW_WIDTH = 260;
@@ -166,8 +170,9 @@ function keepScrollBarRoomWhileScrolling(scrollView) {
 }
 
 // The close button of the enhanced style is in the close layer of the box, at
-// its origin. It sits inside the top right corner of the highlight of its
-// preview, CLOSE_BUTTON_INSET pixels from its top and right edges.
+// its origin. It sits inside the chosen corner of the highlight of its
+// preview (top right unless a style moves it), CLOSE_BUTTON_INSET pixels
+// from both edges, then moved by the offsets of the style.
 const CLOSE_BUTTON_INSET = 6;
 
 // The rectangle of an actor in the coordinates of one of its ancestors. The
@@ -180,13 +185,15 @@ function rectIn(actor, ancestor) {
     return {x1: start.x, y1: start.y, x2: end.x, y2: end.y};
 }
 
-function placeCloseButtonInHighlight(bin, preview) {
+function placeCloseButtonInHighlight(bin, preview, corner) {
     const layer = bin.get_parent();
     const body = layer.get_parent();
     const previewRect = rectIn(preview, body);
     const layerRect = rectIn(layer, body);
-    bin.translation_x = previewRect.x2 - CLOSE_BUTTON_INSET - bin.width - layerRect.x1;
-    bin.translation_y = previewRect.y1 + CLOSE_BUTTON_INSET - layerRect.y1;
+    const x = corner.left ? previewRect.x1 + CLOSE_BUTTON_INSET : previewRect.x2 - CLOSE_BUTTON_INSET - bin.width;
+    const y = corner.bottom ? previewRect.y2 - CLOSE_BUTTON_INSET - bin.height : previewRect.y1 + CLOSE_BUTTON_INSET;
+    bin.translation_x = x - layerRect.x1 + corner.offsetX;
+    bin.translation_y = y - layerRect.y1 + corner.offsetY;
 }
 
 export class WindowPreviewController {
@@ -284,7 +291,7 @@ export class WindowPreviewController {
                 this._queueRefresh(this._previewItem._taskbarApp);
         };
         for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, WINDOW_MINIATURE_MARGIN_KEY,
-            WINDOW_CARD_MARGIN_KEY, ...Object.values(WINDOW_PREVIEW_ICON_KEYS)])
+            WINDOW_CARD_MARGIN_KEY, ...Object.values(WINDOW_CLOSE_BUTTON_KEYS), ...Object.values(WINDOW_PREVIEW_ICON_KEYS)])
             settings.connectObject(`changed::${key}`, refreshPreviews, this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_ENABLED_KEY}`, () => this.hide(), this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_KEY}`, () => {
@@ -1774,7 +1781,8 @@ export class WindowPreviewController {
             }
         });
 
-        if (window.can_close()) {
+        if (this._settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible) && window.can_close()) {
+            const corner = closeButtonCorner(this._settings, WINDOW_CLOSE_BUTTON_KEYS);
             const closeButton = new St.Button({
                 style_class: enhanced
                     ? 'window-close simple-taskbar-preview-close-enhanced'
@@ -1791,12 +1799,14 @@ export class WindowPreviewController {
             const closeButtonBin = new St.Widget({
                 layout_manager: new Clutter.BinLayout(),
                 opacity: closeLayer ? 255 : 0,
-                x_align: Clutter.ActorAlign.END,
-                y_align: Clutter.ActorAlign.START,
                 x_expand: !closeLayer,
                 y_expand: !closeLayer,
             });
             closeButtonBin.add_child(closeButton);
+            watchCloseButtonStyle(this._settings, closeButton, PREVIEW_CLOSE_BUTTON_PLACES);
+            // The highlight layer places the enhanced button itself.
+            if (!closeLayer)
+                alignCloseButton(closeButtonBin, corner);
             closeButton.connect('clicked', () => {
                 window.delete(global.get_current_time());
             });
@@ -1811,12 +1821,14 @@ export class WindowPreviewController {
                     if (!closeButtonBin.has_allocation())
                         return;
 
-                    const right = rectIn(preview, closeLayer.get_parent()).x2;
-                    closeButtonBin.visible = right > view.x1 + 1 && right < view.x2 + 1;
+                    const rect = rectIn(preview, closeLayer.get_parent());
+                    closeButtonBin.visible = corner.left
+                        ? rect.x1 > view.x1 - 1 && rect.x1 < view.x2 - 1
+                        : rect.x2 > view.x1 + 1 && rect.x2 < view.x2 + 1;
                     if (!closeButtonBin.visible)
                         return;
 
-                    placeCloseButtonInHighlight(closeButtonBin, preview);
+                    placeCloseButtonInHighlight(closeButtonBin, preview, corner);
                 };
                 closeButtonSyncs.add(syncCloseButton);
                 closeButtonBin.connect('notify::allocation', menuActor._taskbarPreviewQueueCloseSync);

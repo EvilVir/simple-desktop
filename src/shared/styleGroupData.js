@@ -100,6 +100,17 @@ export function windowPartPlaces(prefix) {
     return {normal: prefix, hover: `${prefix}Hover`, pressed: `${prefix}Pressed`, attention: `${prefix}Attention`};
 }
 
+// The close button on a window card: its own colour, icon colour and
+// border while at rest and while hovered.
+export function closeButtonPlaces(prefix) {
+    return {normal: `${prefix}CloseButton`, hover: `${prefix}CloseButtonHover`};
+}
+
+function closeButtonPart(prefix) {
+    return {id: 'closeButtons', title: N_('Close buttons'), inheritFromNormal: true,
+        states: Object.fromEntries(Object.entries(closeButtonPlaces(prefix)).map(([state, place]) => [state, [place]]))};
+}
+
 function windowCardPart(id, title, prefix, hiddenFields = []) {
     return {id, title, hiddenFields, inheritFromNormal: true,
         states: Object.fromEntries(Object.entries(windowPartPlaces(prefix)).map(([state, place]) => [state, [place]]))};
@@ -207,6 +218,7 @@ export const STYLE_GROUPS = Object.freeze([
             pressed: ['previewItemPressed'],
             attention: ['previewItemAttention'],
         }},
+        closeButtonPart('preview'),
     ]},
     {id: 'altTab', title: N_('Alt-Tab'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['gridAltTabPopup']}},
@@ -220,6 +232,7 @@ export const STYLE_GROUPS = Object.freeze([
             pressed: ['altTabItemPressed'],
             attention: ['altTabItemAttention'],
         }},
+        closeButtonPart('altTab'),
     ]},
     {id: 'volume', title: N_('Volume popover'), parts: []},
     {id: 'tooltips', title: N_('Tooltips'), parts: [

@@ -1542,6 +1542,54 @@
       <default>false</default>
       <summary>Use enhanced styling for the window preview box</summary>
     </key>
+    <key name="window-preview-close-button-visible" type="b">
+      <default>true</default>
+      <summary>Show the close button in window previews</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-visible" type="b">
+      <default>false</default>
+      <summary>Show a close button on Alt-Tab window cards</summary>
+    </key>
+    <key name="window-preview-close-button-position" type="s">
+      <choices>
+        <choice value="top-right"/>
+        <choice value="top-left"/>
+        <choice value="bottom-right"/>
+        <choice value="bottom-left"/>
+      </choices>
+      <default>'top-right'</default>
+      <summary>Corner of the close button in window previews</summary>
+    </key>
+    <key name="window-preview-close-button-offset-x" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Horizontal offset of the close button in window previews</summary>
+    </key>
+    <key name="window-preview-close-button-offset-y" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Vertical offset of the close button in window previews</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-position" type="s">
+      <choices>
+        <choice value="top-right"/>
+        <choice value="top-left"/>
+        <choice value="bottom-right"/>
+        <choice value="bottom-left"/>
+      </choices>
+      <default>'top-right'</default>
+      <summary>Corner of the close button in Alt-Tab</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-offset-x" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Horizontal offset of the close button in Alt-Tab</summary>
+    </key>
+    <key name="grid-alt-tab-close-button-offset-y" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Vertical offset of the close button in Alt-Tab</summary>
+    </key>
     <key name="window-preview-miniature-max-height" type="i">
       <range min="0" max="1000"/>
       <default>0</default>

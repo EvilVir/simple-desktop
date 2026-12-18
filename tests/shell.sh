@@ -1790,8 +1790,14 @@ result=$(shell_eval '(async () => {
             padding: {top: 2, right: 3, bottom: 4, left: 5}},
         "windowPopups-popups-normal": {margin: {top: 4, right: 7, bottom: 10, left: 2},
             padding: {top: 7, right: 9, bottom: 5, left: 3}},
+        "windowPopups-closeButtons-normal": {background: {source: "custom", color: "rgb(200,10,20)"},
+            text: {source: "custom", color: "rgb(10,220,30)"},
+            options: {"window-preview-close-button-position": "bottom-left",
+                "window-preview-close-button-offset-x": 4, "window-preview-close-button-offset-y": -3}},
     }}}}));
     settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        previewCloseButton: "user:mini/windowPopups-closeButtons-normal",
+        previewCloseButtonHover: "user:mini/windowPopups-closeButtons-normal",
         previewMiniature: "user:mini/windowPopups-miniatures-normal",
         previewMiniatureHover: "user:mini/windowPopups-miniatures-hover",
         previewTitleHover: "user:mini/windowPopups-titles-hover",
@@ -1855,6 +1861,19 @@ result=$(shell_eval '(async () => {
         await wait(250);
         const label = find(menu.box, "simple-taskbar-preview-title");
         const hovered = thumbnail.get_last_child().get_theme_node();
+        // The close button takes the colours, corner and offsets of its style.
+        const close = find(menu.box, "simple-taskbar-preview-close");
+        const closeBin = close?.get_parent();
+        const [closeX, closeY] = close?.get_transformed_position() ?? [];
+        const preview = closeBin?.get_parent();
+        const [previewX, previewY] = preview?.get_transformed_position() ?? [];
+        const [previewWidth, previewHeight] = preview?.get_transformed_size() ?? [];
+        const closeLook = close && [close.get_theme_node().get_background_color().to_string(),
+            close.child.get_theme_node().get_foreground_color().to_string(),
+            closeBin.translation_x, closeBin.translation_y,
+            closeX < previewX + previewWidth / 2, closeY > previewY + previewHeight / 2];
+        if (JSON.stringify(closeLook) !== JSON.stringify(["#c80a14ff", "#0adc1eff", 4, -3, true, true]))
+            return `Close button: ${JSON.stringify(closeLook)}`;
         return (card.hover && label.get_theme_node().get_foreground_color().to_string() === "#f02060ff" &&
             hovered.get_border_width(side) === 4 && hovered.get_border_color(side).to_string() === "#f02060ff" &&
             host.get_theme_node().get_vertical_padding() === 12 &&
@@ -2288,6 +2307,112 @@ check 'const icon = globalThis.altTabIcon;
     ext._settings.reset("style-library");
     ext._settings.reset("style-assignments");
     return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
+
+echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
+gnome-text-editor --new-window >/dev/null 2>&1 &
+for ((attempt=0; attempt<100; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '2')" ]] && break
+    sleep 0.1
+done
+result=$(shell_eval '(async () => {
+    const {Clutter, GLib} = imports.gi;
+    const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const ext = extension.stateObj;
+    const {GridAltTabPopup} = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+    const monitor = Main.layoutManager.primaryMonitor;
+    const grid = ext._gridAltTabController;
+    const settings = ext._settings;
+    const library = settings.get_string("style-library");
+    const assignments = settings.get_value("style-assignments");
+    const popup = new GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+        {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+    Main.uiGroup.add_child(popup);
+    popup.add_child(popup._switcherList);
+    popup.visible = true;
+    const list = popup._switcherList;
+    const [target, remaining] = list.cards;
+    const targetWindow = target.window;
+    try {
+        if (list.cards.length !== 2 || target._closeButton || remaining._closeButton)
+            return "The switcher did not start with two windows and the close button off";
+        const options = {"grid-alt-tab-close-button-visible": true};
+        const useStyle = async style => {
+            settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles: {
+                "altTab-closeButtons-normal": style,
+            }}}}));
+            settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+                altTabCloseButton: "user:a/altTab-closeButtons-normal",
+                altTabCloseButtonHover: "user:a/altTab-closeButtons-normal",
+            }));
+            await wait(150);
+        };
+        await useStyle({options});
+        // The miniature border covers the whole window of the card.
+        settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", styles: {
+            "altTab-closeButtons-normal": {options},
+            "altTab-miniatures-normal": {border: {source: "custom", color: "rgb(16,200,80)", width: 3}},
+        }}}}));
+        settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+            altTabCloseButton: "user:a/altTab-closeButtons-normal",
+            altTabMiniature: "user:a/altTab-miniatures-normal",
+        }));
+        await wait(150);
+        const shape = target._window ?? target._preview;
+        const border = shape._miniatureBorder;
+        if (!border || border.width !== shape.width || border.height !== shape.height || shape.width < 20)
+            return `The Alt-Tab miniature border does not cover the window: ${border?.width}x${border?.height} of ${shape.width}x${shape.height}`;
+        await useStyle({options});
+        const close = target._closeButton;
+        if (!close?.mapped || !remaining._closeButton?.mapped)
+            return "The style did not add close buttons to both cards";
+        // Only the switch: the theme look in the top right corner.
+        const slotOf = button => {
+            const [x, y] = button.get_parent().get_transformed_position();
+            const [w, h] = button.get_parent().get_transformed_size();
+            const [bx, by] = button.get_transformed_position();
+            return {left: bx < x + w / 2, top: by < y + h / 2};
+        };
+        if (close.get_style() || close.translation_x || close.translation_y ||
+            JSON.stringify(slotOf(close)) !== JSON.stringify({left: false, top: true}))
+            return `The unstyled close button moved or changed: ${close.get_style()}`;
+        await useStyle({options: {...options, "grid-alt-tab-close-button-position": "bottom-left",
+            "grid-alt-tab-close-button-offset-x": 5, "grid-alt-tab-close-button-offset-y": -7},
+        background: {source: "custom", color: "rgb(200,10,20)"},
+        text: {source: "custom", color: "rgb(10,220,30)"},
+        border: {source: "custom", color: "rgb(0,0,255)", width: 2}});
+        const look = [close.get_theme_node().get_background_color().to_string(),
+            close.child.get_theme_node().get_foreground_color().to_string(),
+            close.get_style().includes("inset 0 0 0 2px"), close.translation_x, close.translation_y,
+            JSON.stringify(slotOf(close))];
+        if (JSON.stringify(look) !== JSON.stringify(["#c80a14ff", "#0adc1eff", true, 5, -7,
+            JSON.stringify({left: true, top: false})]))
+            return `The styled close button: ${JSON.stringify(look)}`;
+        const pointer = global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const [x, y] = close.get_transformed_position();
+        const [w, h] = close.get_transformed_size();
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w / 2, y + h / 2);
+        await wait(100);
+        pointer.notify_button(GLib.get_monotonic_time(), 1, Clutter.ButtonState.PRESSED);
+        pointer.notify_button(GLib.get_monotonic_time(), 1, Clutter.ButtonState.RELEASED);
+        for (let attempt = 0; list.cards.length > 1 && attempt < 15; attempt++)
+            await wait(75);
+        const windows = global.display.get_tab_list(0, null);
+        return (popup.mapped && list.cards.length === 1 && list.cards[0] === remaining &&
+            !windows.includes(targetWindow) && windows.includes(remaining.window)) ||
+            "The close button did not update the open switcher";
+    } finally {
+        popup.destroy();
+        settings.set_string("style-library", library);
+        settings.set_value("style-assignments", assignments);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
 kill "$editor"
 wait "$editor" || true
 toggle DisableExtension 2
