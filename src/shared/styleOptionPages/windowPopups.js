@@ -15,14 +15,20 @@ export const WINDOW_MINIATURE_HEIGHT_KEY = 'window-preview-miniature-max-height'
 export const WINDOW_MINIATURE_WIDTH_KEY = 'window-preview-miniature-max-width';
 export const ALT_TAB_MAX_HEIGHT_KEY = 'grid-alt-tab-max-card-size';
 export const ALT_TAB_MAX_WIDTH_KEY = 'grid-alt-tab-max-card-width';
+export const ALT_TAB_ENHANCED_KEY = 'grid-alt-tab-enhanced-style';
 export const ALT_TAB_ICON_VISIBLE_KEY = 'grid-alt-tab-icon-visible';
 export const ALT_TAB_ICON_SIZE_KEY = 'grid-alt-tab-icon-size';
 export const ALT_TAB_ICON_POSITION_KEY = 'grid-alt-tab-icon-position';
 export const ALT_TAB_ICON_X_ALIGN_KEY = 'grid-alt-tab-icon-x-align';
 export const ALT_TAB_ICON_Y_ALIGN_KEY = 'grid-alt-tab-icon-y-align';
-
-const iconShown = value => value(ALT_TAB_ICON_VISIBLE_KEY);
-const iconOverPreview = value => iconShown(value) && value(ALT_TAB_ICON_POSITION_KEY) === 'preview';
+export const ALT_TAB_ICON_KEYS = Object.freeze({
+    visible: ALT_TAB_ICON_VISIBLE_KEY, size: ALT_TAB_ICON_SIZE_KEY, position: ALT_TAB_ICON_POSITION_KEY,
+    horizontal: ALT_TAB_ICON_X_ALIGN_KEY, vertical: ALT_TAB_ICON_Y_ALIGN_KEY,
+});
+export const WINDOW_PREVIEW_ICON_KEYS = Object.freeze({
+    visible: 'window-preview-icon-visible', size: 'window-preview-icon-size', position: 'window-preview-icon-position',
+    horizontal: 'window-preview-icon-x-align', vertical: 'window-preview-icon-y-align',
+});
 
 // A size whose leftmost position (0) leaves it as the popup has it.
 const maxSize = (key, title, subtitle, lower, upper, extra = {}) => ({
@@ -30,17 +36,40 @@ const maxSize = (key, title, subtitle, lower, upper, extra = {}) => ({
     valid: value => Number.isInteger(value) && value >= lower && value <= upper, ...extra,
 });
 
-export const PAGES = {
-    'windowPopups-miniatures': [
-        {id: 'size', title: N_('Size'), look: 'first', groups: [
-            {title: N_('Size'), options: [
-                maxSize(WINDOW_MINIATURE_HEIGHT_KEY, N_('Maximum height'),
-                    N_('Largest miniature height; each window keeps its shape'), 0, 1000),
-                maxSize(WINDOW_MINIATURE_WIDTH_KEY, N_('Maximum width'),
-                    N_('Largest miniature width; each window keeps its shape'), 0, 1000),
-            ]},
+function sizePage(height, width, minimumHeight, maximumWidth, extra = {}) {
+    return {id: 'size', title: N_('Size'), look: 'first', groups: [
+        {title: N_('Size'), options: [
+            maxSize(height, N_('Maximum height'),
+                N_('Largest miniature height; each window keeps its shape'), minimumHeight, 1000, extra),
+            maxSize(width, N_('Maximum width'),
+                N_('Largest miniature width; each window keeps its shape'), 0, maximumWidth, extra),
         ]},
-    ],
+    ]};
+}
+
+function iconPage({visible, size, position, horizontal, vertical}, extra = {}) {
+    const iconShown = value => value(visible);
+    const iconOverPreview = value => iconShown(value) && value(position) === 'preview';
+    const align = (key, title, start, end) => ({key, title, kind: 'choice',
+        choices: [['start', start], ['center', N_('Center')], ['end', end]],
+        ...extra, visible: iconOverPreview});
+    return {id: 'icon', title: N_('Icon'), look: 'first', groups: [
+        {title: N_('Icon'), options: [
+            {key: visible, title: N_('Show icon'), kind: 'bool', ...extra},
+            {key: size, title: N_('Size'), kind: 'int', lower: 8, upper: 128, unit: 'px',
+                ...extra, visible: iconShown},
+            {key: position, title: N_('Position'), kind: 'choice', choices: [
+                ['title', N_('Beside the title')], ['preview', N_('Over the preview')],
+            ], ...extra, visible: iconShown},
+            align(horizontal, N_('Horizontal'), N_('Left'), N_('Right')),
+            align(vertical, N_('Vertical'), N_('Top'), N_('Bottom')),
+        ]},
+    ]};
+}
+
+export const PAGES = {
+    'windowPopups-miniatures': [sizePage(WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, 0, 1000)],
+    'altTab-miniatures': [sizePage(ALT_TAB_MAX_HEIGHT_KEY, ALT_TAB_MAX_WIDTH_KEY, 60, 2000, GRID_ALT_TAB)],
     'windowPopups-popups': [
         {id: 'previews', title: N_('Previews'), groups: [
             {title: N_('Previews'), options: [
@@ -56,43 +85,14 @@ export const PAGES = {
             ]},
         ]},
     ],
-    'altTab-icons': [
-        {id: 'icon', title: N_('Icon'), look: 'first', groups: [
-            {title: N_('Icon'), options: [
-                {key: ALT_TAB_ICON_VISIBLE_KEY, title: N_('Show icon'), kind: 'bool', ...GRID_ALT_TAB},
-                {key: ALT_TAB_ICON_SIZE_KEY, title: N_('Size'), kind: 'int', lower: 8, upper: 128, unit: 'px',
-                    ...GRID_ALT_TAB, visible: iconShown},
-                {key: ALT_TAB_ICON_POSITION_KEY, title: N_('Position'), kind: 'choice', choices: [
-                    ['title', N_('Beside the title')],
-                    ['preview', N_('Over the preview')],
-                ], ...GRID_ALT_TAB, visible: iconShown},
-                {key: ALT_TAB_ICON_X_ALIGN_KEY, title: N_('Horizontal'), kind: 'choice', choices: [
-                    ['start', N_('Left')],
-                    ['center', N_('Center')],
-                    ['end', N_('Right')],
-                ], ...GRID_ALT_TAB, visible: iconOverPreview},
-                {key: ALT_TAB_ICON_Y_ALIGN_KEY, title: N_('Vertical'), kind: 'choice', choices: [
-                    ['start', N_('Top')],
-                    ['center', N_('Center')],
-                    ['end', N_('Bottom')],
-                ], ...GRID_ALT_TAB, visible: iconOverPreview},
-            ]},
-        ]},
-    ],
+    'altTab-icons': [iconPage(ALT_TAB_ICON_KEYS, GRID_ALT_TAB)],
+    'windowPopups-icons': [iconPage(WINDOW_PREVIEW_ICON_KEYS)],
     'altTab-popups': [
-        {id: 'preview-size', title: N_('Preview size'), groups: [
-            {title: N_('Preview size'), options: [
-                {key: ALT_TAB_MAX_HEIGHT_KEY, title: N_('Maximum height'), kind: 'popup-size',
-                    subtitle: N_('Largest preview height in pixels; widths follow each window’s shape'),
-                    lower: 60, upper: 1000, step: 10, ...GRID_ALT_TAB,
-                    valid: value => Number.isInteger(value) && value >= 60 && value <= 1000},
-                maxSize(ALT_TAB_MAX_WIDTH_KEY, N_('Maximum width'),
-                    N_('Largest preview width in pixels; each window keeps its shape'), 0, 2000, GRID_ALT_TAB),
-            ]},
-        ]},
-        {id: 'grid', title: N_('Alt-Tab grid'), groups: [
-            {title: N_('Alt-Tab grid'), options: [
-                spacingOption(ALT_TAB_GRID_SPACING, N_('Alt-Tab grid'),
+        {id: 'previews', title: N_('Previews'), groups: [
+            {title: N_('Previews'), options: [
+                {key: ALT_TAB_ENHANCED_KEY, title: N_('Enhanced'), kind: 'bool',
+                    subtitle: N_('Use a more spacious style for the preview box'), ...GRID_ALT_TAB},
+                spacingOption(ALT_TAB_GRID_SPACING, N_('Spacing'),
                     N_('Space between the window cards of the Alt-Tab grid'), 96, [12, 12], GRID_ALT_TAB),
             ]},
         ]},

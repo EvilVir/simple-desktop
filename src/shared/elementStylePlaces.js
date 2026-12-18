@@ -126,6 +126,7 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
     ['startMenuFooterBar', N_('Start menu footer')],
     ['folderPopupTitle', N_('Folder popup title')],
     ...windowCardPartPlaces('previewTitle', N_('Window preview title')),
+    ['previewIcon', N_('Window preview icon')],
     ...windowCardPartPlaces('previewMiniature', N_('Window miniature')),
     ...windowCardPartPlaces('altTabTitle', N_('Alt-Tab window title')),
     ['altTabIcon', N_('Alt-Tab window icon')],
@@ -161,7 +162,9 @@ const UNDRAWN_FIELDS = Object.freeze({
     startMenuSearchFocused: ['textAlign'],
     startMenuFooterBar: ['iconShadow'],
     folderPopupTitle: ['iconShadow'],
-    // The Alt-Tab icon draws only its shadow.
+    // The optional window icons draw only their own icon shadow.
+    previewIcon: Object.keys(ELEMENT_STYLE_FIELDS)
+        .filter(field => !['iconShadow', 'themeTextTransparency'].includes(field)),
     altTabIcon: Object.keys(ELEMENT_STYLE_FIELDS)
         .filter(field => !['iconShadow', 'themeTextTransparency'].includes(field)),
 });
@@ -169,7 +172,7 @@ const UNDRAWN_FIELDS = Object.freeze({
 // The places whose renderer draws no blur behind them.
 const UNBLURRED_PREFIXES = Object.freeze([
     'startMenuNav', 'startMenuFooter', 'startMenuCategory', 'startMenuPinned', 'startMenuApp',
-    'spotlightResult', 'startMenuSearch', 'startMenuHeading', 'trayItem', 'altTabItem',
+    'spotlightResult', 'startMenuSearch', 'startMenuHeading', 'trayItem',
     'folderPopupTitle', 'previewTitle', 'altTabTitle', 'showDesktop',
 ]);
 const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius']);

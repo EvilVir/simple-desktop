@@ -35,6 +35,10 @@ export function popupEffectKey(scope, field) {
     return `${scope ?? GLOBAL_POPUP_EFFECT_PREFIX}-style-${kebab(field)}`;
 }
 
+function cardEffects(scope) {
+    return Object.freeze(Object.fromEntries(EFFECT_FIELDS.map(field => [field, popupEffectKey(scope, field)])));
+}
+
 // The effect keys of each popup place, by field.
 export const POPUP_EFFECT_KEYS = Object.freeze(Object.fromEntries(
     [...Object.entries(POPUP_RADIUS_SCOPES), ['popups', null]].map(([placeId, scope]) =>
@@ -55,8 +59,8 @@ export const PROGRESS_EFFECT_KEYS = Object.freeze({shadow: 'progress-style-shado
 // The effect keys of each place with keys of its own, by field.
 export const STYLE_EFFECT_KEYS = Object.freeze({
     ...POPUP_EFFECT_KEYS,
-    gridAltTabHighlight: Object.freeze(Object.fromEntries(EFFECT_FIELDS.map(field =>
-        [field, popupEffectKey('grid-alt-tab-highlight', field)]))),
+    previewHighlight: cardEffects('window-preview-highlight'),
+    gridAltTabHighlight: cardEffects('grid-alt-tab-highlight'),
     taskbar: BAR_EFFECT_KEYS,
     taskbarTouched: BAR_TOUCHED_EFFECT_KEYS,
     notificationBadges: BADGE_EFFECT_KEYS,
@@ -111,6 +115,10 @@ export function readEffect(text) {
         offset: effect.offset,
         angle: effect.angle,
     };
+}
+
+export function readStyleEffects(settings, keys) {
+    return Object.fromEntries(Object.entries(keys).map(([field, key]) => [field, readEffect(settings.get_string(key))]));
 }
 
 // Compass angles start at up. Positive screen coordinates go right and down.

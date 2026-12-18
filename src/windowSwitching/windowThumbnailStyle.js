@@ -13,6 +13,27 @@ import {placePaddingCss, stylePaddingCss} from '../shared/stylePadding.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
 
+const ICON_ALIGN = {start: Clutter.ActorAlign.START, center: Clutter.ActorAlign.CENTER, end: Clutter.ActorAlign.END};
+
+export function thumbnailIcon(settings, keys, app) {
+    if (!settings.get_boolean(keys.visible))
+        return null;
+
+    const size = settings.get_int(keys.size);
+    const actor = app ? app.create_icon_texture(size)
+        : new St.Icon({icon_name: 'application-x-executable-symbolic', icon_size: size});
+    if (settings.get_string(keys.position) !== 'preview')
+        return {actor, overPreview: false};
+
+    actor.set({
+        x_align: ICON_ALIGN[settings.get_string(keys.horizontal)] ?? Clutter.ActorAlign.CENTER,
+        y_align: ICON_ALIGN[settings.get_string(keys.vertical)] ?? Clutter.ActorAlign.END,
+        x_expand: true,
+        y_expand: true,
+    });
+    return {actor, overPreview: true};
+}
+
 // While any state of an item has a style, every change between its states
 // fades, also into and out of the states that keep the theme look.
 export function stateFadeCss(settings, placeIds) {

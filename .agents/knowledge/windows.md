@@ -34,3 +34,4 @@ Last verified: 2026-12-13
 - `src/taskbar/windowPreviewController.js:_syncMiniatureStyle` puts margin outside the painted miniature surface and padding inside it. `tests/shell.sh` compares the surface allocation with eight pixels of margin or padding.
 - `src/windowSwitching/windowThumbnailStyle.js:syncMiniatureBorder` paints the miniature border above the clipped window clone, within the thumbnail allocation. Window previews and Alt-Tab share the renderer.
 - `src/shared/styleGroupData.js:windowCardPart` gives miniature and title parts the four card states, each inheriting Normal directly. `src/windowSwitching/windowThumbnailStyle.js:thumbnailState` picks the same state for both parts as for the card.
+- `tests/styleGroups.js:windowEditorContents` enforces the same parts, states, Look fields and equivalent option keys for both switchers. Preview distance is specific to the taskbar anchor and row spacing to the Alt-Tab grid.

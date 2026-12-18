@@ -1559,7 +1559,7 @@ class GroupPage {
             original: this._withInherited(id, originalStyle(this._setRef, id) ?? newStateStyle(id)),
             inheritance: this._inheritance(id),
             fields: groupStyleFields(id),
-            marginShown: this._group.id === 'windowPopups' || this._barFloats(),
+            marginShown: ['windowPopups', 'altTab'].includes(this._group.id) || this._barFloats(),
             onChanged: () => this._save(id),
             onEdit: () => this._onEdit(),
             onPaste: () => { this._flush(); this._showStyle(); },
@@ -1568,7 +1568,7 @@ class GroupPage {
     }
 
     _unstyledMargin() {
-        return this._group.id === 'windowPopups' ? {top: 0, right: 0, bottom: 0, left: 0} :
+        return ['windowPopups', 'altTab'].includes(this._group.id) ? {top: 0, right: 0, bottom: 0, left: 0} :
             barUnstyledMargin(this._settings);
     }
 

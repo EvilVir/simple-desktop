@@ -3,11 +3,51 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
+import {GROUP_STYLES, groupStyleFields, STYLE_GROUPS} from '../src/shared/styleGroups.js';
+import {optionKeys, partOptionPages} from '../src/shared/styleOptions.js';
 
 Gio.resources_register(Gio.Resource.load(
     '/usr/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource'));
 const {ExtensionPreferences} = await import('resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js');
 const {default: Preferences} = await import('../prefs.js');
+
+const equivalentOptionKeys = new Map([
+    ['grid-alt-tab-max-card-size', 'window-preview-miniature-max-height'],
+    ['grid-alt-tab-max-card-width', 'window-preview-miniature-max-width'],
+    ['grid-alt-tab-icon-visible', 'window-preview-icon-visible'],
+    ['grid-alt-tab-icon-size', 'window-preview-icon-size'],
+    ['grid-alt-tab-icon-position', 'window-preview-icon-position'],
+    ['grid-alt-tab-icon-x-align', 'window-preview-icon-x-align'],
+    ['grid-alt-tab-icon-y-align', 'window-preview-icon-y-align'],
+    ['grid-alt-tab-spacing', 'window-preview-spacing'],
+    ['grid-alt-tab-enhanced-style', 'window-preview-enhanced-style'],
+    ['alt-tab-attention-animation', 'window-preview-attention-animation'],
+]);
+const popupOnlyKeys = new Set([
+    // The preview popup opens next to a taskbar icon. The switcher is
+    // centered on the monitor and has no anchor from which to offset it.
+    'window-preview-offset', 'window-preview-offset-enabled',
+    // Window previews occupy a single row. The switcher wraps into rows.
+    'grid-alt-tab-spacing-vertical',
+]);
+function windowEditorContents(groupId) {
+    return GROUP_STYLES.filter(({group}) => group.id === groupId).map(({id, part, state}) => ({
+        part: part.id,
+        title: part.title,
+        state,
+        look: [...groupStyleFields(id)].sort(),
+        options: partOptionPages(groupId, part.id).filter(page => page.state === state)
+            .flatMap(page => page.groups.flatMap(group => group.options.flatMap(option => optionKeys(option)
+                .filter(key => !popupOnlyKeys.has(key))
+                .map(key => [page.id, group.title, option.title, equivalentOptionKeys.get(key) ?? key])))),
+    }));
+}
+const previewContents = windowEditorContents('windowPopups');
+const altTabContents = windowEditorContents('altTab');
+const differences = previewContents.flatMap((entry, index) => JSON.stringify(entry) === JSON.stringify(altTabContents[index])
+    ? [] : [[entry, altTabContents[index]]]);
+if (previewContents.length !== altTabContents.length || differences.length)
+    throw new Error(`The Window previews and Alt-Tab editors differ: ${JSON.stringify(differences)}`);
 
 function find(widget, matches) {
     if (matches(widget))
@@ -478,7 +518,7 @@ const previewParts = () => [...new Set(previewArea()._groupPreview.elements(600,
     .map(entry => entry.part).filter(Boolean))].sort().join();
 activate('Window previews');
 await wait(100);
-if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,miniatures,cards' ||
+if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,icons,miniatures,cards' ||
     previewParts() !== 'cards,miniatures,popups,titles')
     throw new Error(`The window previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
 // The distance from the icon is off at the leftmost position.
@@ -512,17 +552,12 @@ const altTabParts = toggleGroupOf('popups');
 if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards' ||
     previewParts() !== 'cards,icons,miniatures,popups,titles')
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
-// Preview size and the grid spacing are lists of their own, not an Alt-Tab
-// section.
+// The grid uses the same placement of the size and spacing controls as
+// Window previews while retaining its size keys and lower height limit.
 const altTabRow = title => find(navigation.visible_page, widget => widget.title === title);
-const sizeSection = altTabRow('Preview size');
-if (!(sizeSection instanceof Adw.ExpanderRow) || !find(sizeSection, widget => widget.title === 'Maximum height') ||
-    !find(sizeSection, widget => widget.title === 'Maximum width') || !altTabRow('Alt-Tab grid') ||
+if (!altTabRow('Spacing') || altTabRow('Maximum height') ||
     find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Alt-Tab'))
-    throw new Error('The Alt-Tab options are not split into Preview size and Alt-Tab grid');
-const heightSlider = find(sizeSection, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
-if (heightSlider?.get_adjustment().get_lower() !== 60)
-    throw new Error(`The Alt-Tab preview height starts at ${heightSlider?.get_adjustment().get_lower()}`);
+    throw new Error('Alt-Tab Spacing is missing from Popups or still shows the size controls');
 const hoverPopupStyle = JSON.stringify(setStyles()['windowPopups-popups-normal']);
 const altTabPopupStyle = JSON.stringify(setStyles()['altTab-popups-normal']);
 const popupColour = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Background Color');
@@ -541,6 +576,11 @@ popupArea._groupPreview.select(altTabCard.rect.x + altTabCard.rect.width / 2, al
 await wait(100);
 if (!toggleGroupOf('cards') || !toggleGroupOf('hover'))
     throw new Error('A click on an Alt-Tab card did not pick the card hover state');
+altTabParts.active_name = 'miniatures';
+await wait(100);
+const heightSlider = find(navigation.visible_page, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
+if (heightSlider?.get_adjustment().get_lower() !== 60 || !altTabRow('Maximum width'))
+    throw new Error(`The Alt-Tab miniature height starts at ${heightSlider?.get_adjustment().get_lower()}`);
 navigation.pop();
 await wait(100);
 
@@ -577,7 +617,6 @@ await wait(100);
 // picks its part and state below, and every scene paints with the set and
 // with a loud style on every state.
 const {default: Cairo} = await import('cairo');
-const {GROUP_STYLES, STYLE_GROUPS} = await import('../src/shared/styleGroups.js');
 const {normalizeStyle} = await import('../src/shared/styles.js');
 const all = (widget, matches, found = []) => {
     if (matches(widget))

@@ -418,9 +418,10 @@ function moveShowDesktopStyle(styles) {
 // cleared.
 // Until this revision Window touching had a switch of its own.
 const TOUCHING_SWITCH_REVISION = 5;
+const WINDOW_POPUP_PARITY_REVISION = 6;
 // Revision 4 gave the new Alt-Tab title states a copy of the Normal look,
 // which they now inherit (styleInheritance.js).
-export const SET_PARTS_REVISION = Math.max(TOUCHING_SWITCH_REVISION,
+export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION,
     ...SPLIT_PARTS.map(split => split.revision));
 
 // A bar now follows the windows that touch it whenever its Window touching
@@ -674,7 +675,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
         migrateAttentionValues(styles, key => retiredAttentionValue(raw, key));
         renameParts(styles, rawElements);
         splitParts(styles, revision);
-        moveAltTabText(styles);
+        if (revision < WINDOW_POPUP_PARITY_REVISION)
+            moveAltTabText(styles);
         if (retiredHighlightOff(raw))
             hideFolderHighlights(styles);
         retireStyles(styles);

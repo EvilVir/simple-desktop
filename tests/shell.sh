@@ -1909,14 +1909,14 @@ check 'const corners = globalThis.altTabCorners;
     return JSON.stringify(corners) === "[22,7,4,3]" || corners;'
 
 # Alt-Tab previews take a height below the old 120 px floor and a width
-# limit from the popup style.
+# limit from the miniature style.
 echo "Check the Alt-Tab preview height and width limits"
 check 'const settings = ext._settings;
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {s: {name: "S", partsRevision: 2, styles: {
-        "altTab-popups-normal": {options: {"grid-alt-tab-max-card-width": 80}},
+        "altTab-miniatures-normal": {options: {"grid-alt-tab-max-card-width": 80}},
     }}}}));
     settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
-        gridAltTabPopup: "user:s/altTab-popups-normal",
+        altTabMiniature: "user:s/altTab-miniatures-normal",
     }));
     globalThis.altTabSizes = null;
     const grid = ext._gridAltTabController;

@@ -11,11 +11,8 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {drawRunningIndicatorMarks} from '../shared/runningIndicatorSettings.js';
 import {
-    ALT_TAB_ICON_POSITION_KEY,
-    ALT_TAB_ICON_SIZE_KEY,
-    ALT_TAB_ICON_VISIBLE_KEY,
-    ALT_TAB_ICON_X_ALIGN_KEY,
-    ALT_TAB_ICON_Y_ALIGN_KEY,
+    ALT_TAB_ICON_KEYS,
+    WINDOW_PREVIEW_ICON_KEYS,
     WINDOW_MINIATURE_HEIGHT_KEY,
     WINDOW_MINIATURE_WIDTH_KEY,
 } from '../shared/styleOptionPages/windowPopups.js';
@@ -365,8 +362,9 @@ const SCENES = {
             const card = hover ? insetRect(slot, shape.margin) : slot;
             const inner = insetRect(card, shape.padding);
             const app = APPS[index];
-            if (!hover) {
-                elements.push(...altTabCard(ctx, state, card, inner, app, names[index], miniature));
+            const iconKeys = hover ? WINDOW_PREVIEW_ICON_KEYS : ALT_TAB_ICON_KEYS;
+            if (!hover || ctx.option(ctx.group, 'icons', 'normal', iconKeys.visible)) {
+                elements.push(...windowCard(ctx, state, card, inner, app, names[index], miniature, iconKeys));
                 return;
             }
             elements.push(element('card', cards, state, card, {inner, app, separateMiniature: hover}));
@@ -407,17 +405,17 @@ const SCENES = {
     },
 };
 
-// An Alt-Tab card in a state: its title in the same state, its icon beside
+// A window card in a state: its title in the same state, its icon beside
 // the title or over the miniature, and the miniature inside its padding.
-function altTabCard(ctx, state, card, inner, app, name, miniature) {
-    const option = key => ctx.option('altTab', 'icons', 'normal', key);
-    const iconPadding = ctx.shape('altTab', 'icons', 'normal').padding;
-    const shown = option(ALT_TAB_ICON_VISIBLE_KEY);
-    const over = option(ALT_TAB_ICON_POSITION_KEY) === 'preview';
-    const size = Math.min(option(ALT_TAB_ICON_SIZE_KEY), 48);
+function windowCard(ctx, state, card, inner, app, name, miniature, iconKeys) {
+    const option = key => ctx.option(ctx.group, 'icons', 'normal', key);
+    const iconPadding = ctx.shape(ctx.group, 'icons', 'normal').padding;
+    const shown = option(iconKeys.visible);
+    const over = option(iconKeys.position) === 'preview';
+    const size = Math.min(option(iconKeys.size), 48);
     const iconBox = size => ({width: size + horizontal(iconPadding), height: size + vertical(iconPadding)});
     const beside = shown && !over ? iconBox(size) : null;
-    const titlePadding = ctx.shape('altTab', 'titles', state).padding;
+    const titlePadding = ctx.shape(ctx.group, 'titles', state).padding;
     const header = Math.max(18 + vertical(titlePadding), beside?.height ?? 0);
     const titleX = inner.x + (beside ? beside.width + 4 : 0);
     const elements = [element('card', 'cards', state, card, {inner, app, separateMiniature: true}),
@@ -431,8 +429,8 @@ function altTabCard(ctx, state, card, inner, app, name, miniature) {
     const place = {start: 0, center: 0.5, end: 1};
     const {width, height} = iconBox(size);
     const area = over ? image : box(inner.x, inner.y, width, header);
-    const x = over ? place[option(ALT_TAB_ICON_X_ALIGN_KEY)] ?? 0.5 : 0;
-    const y = over ? place[option(ALT_TAB_ICON_Y_ALIGN_KEY)] ?? 1 : 0.5;
+    const x = over ? place[option(iconKeys.horizontal)] ?? 0.5 : 0;
+    const y = over ? place[option(iconKeys.vertical)] ?? 1 : 0.5;
     const rect = box(area.x + (area.width - width) * x, area.y + (area.height - height) * y, width, height);
     elements.push(element('icon', 'icons', 'normal', rect, {inner: insetRect(rect, iconPadding), app, size}));
     return elements;

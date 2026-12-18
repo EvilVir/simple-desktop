@@ -162,7 +162,8 @@ if (split.styles['altTab-cards-hover']?.background.color !== 'rgb(7,8,9)' ||
     splitAssignments.gridAltTabHighlight !== 'user:split/altTab-cards-hover' ||
     splitAssignments.altTabTitle !== 'user:split/altTab-titles-normal' ||
     splitAssignments.gridAltTabPopup !== 'user:split/altTab-popups-normal' ||
-    split.styles['altTab-popups-normal'].options['grid-alt-tab-max-card-size'] !== 200 ||
+    split.styles['altTab-miniatures-normal'].options['grid-alt-tab-max-card-size'] !== 200 ||
+    'grid-alt-tab-max-card-size' in split.styles['altTab-popups-normal'].options ||
     'grid-alt-tab-max-card-size' in split.styles['windowPopups-popups-normal'].options ||
     JSON.stringify(titleRadii) !== '[5,5]')
     throw new Error(`Splitting the Alt-Tab parts gave ${JSON.stringify(split)} ${JSON.stringify(splitAssignments)} ${titleRadii}`);
@@ -359,12 +360,12 @@ for (const group of ['windowPopups', 'altTab']) {
     }
 }
 
-// The titles own the text, but a card can supply a shadow to its title.
+// The card and popup can supply text to their titles.
 // The icons and miniature show only the fields they draw.
 const altTabFields = part => groupStyleFields(`altTab-${part}-normal`);
 const altTabHoverFields = groupStyleFields('altTab-cards-hover');
-if (['popups', 'cards'].some(part => ['text', 'font', 'hasText'].some(field => altTabFields(part).has(field))) ||
-    altTabFields('popups').has('textShadow') || !altTabFields('cards').has('textShadow') ||
+if (['popups', 'cards'].some(part => !['text', 'font', 'hasText', 'textShadow']
+    .every(field => altTabFields(part).has(field))) ||
     !['shadow', 'glow', 'iconShadow', 'textShadow', 'blurEnabled'].every(field => altTabHoverFields.has(field)) ||
     !groupStyleFields('altTab-titles-hover').has('text') ||
     !altTabFields('icons').has('iconShadow') || !altTabFields('icons').has('padding') ||
@@ -1175,7 +1176,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         'windowPopups-miniatures-normal': {options: {'window-preview-miniature-max-size': 140}},
         'altTab-popups-normal': {options: {'grid-alt-tab-max-card-size': 60, 'grid-alt-tab-max-card-width': 90}},
     }});
-    const options = [sized.styles['windowPopups-miniatures-normal'].options, sized.styles['altTab-popups-normal'].options];
+    const options = [sized.styles['windowPopups-miniatures-normal'].options, sized.styles['altTab-miniatures-normal'].options];
     if (JSON.stringify(options) !== JSON.stringify([
         {'window-preview-miniature-max-height': 140, 'window-preview-miniature-max-width': 140},
         {'grid-alt-tab-max-card-size': 60, 'grid-alt-tab-max-card-width': 90}]))
