@@ -20,6 +20,12 @@ done
 dest="$HOME/.local/share/gnome-shell/extensions/$UUID"
 python3 -m zipfile -e "$HOME/$UUID.shell-extension.zip" "$dest"
 glib-compile-schemas --strict "$dest/schemas"
+# Forty plain apps give the app grid scroll test a folder and a grid past one page.
+apps="$HOME/.local/share/applications"
+mkdir -p "$apps"
+for i in $(seq -w 1 40); do
+    printf '[Desktop Entry]\nType=Application\nName=Test App %s\nExec=true\nIcon=application-x-executable\n' "$i" >"$apps/simple-taskbar-test-$i.desktop"
+done
 log="$HOME/shell.log"
 # The whole Shell suite runs in one session; the helper's default limit
 # (135 s) is shorter than the suite.

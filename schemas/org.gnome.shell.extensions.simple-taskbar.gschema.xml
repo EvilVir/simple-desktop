@@ -1851,6 +1851,11 @@
       <summary>Show app folders in the GNOME app grid</summary>
       <description>When disabled, apps from folders appear as normal icons; the folders themselves are kept</description>
     </key>
+    <key name="app-grid-horizontal-scroll" type="b">
+      <default>false</default>
+      <summary>Turn app grid pages with horizontal scrolling</summary>
+      <description>The thumb wheel or tilt wheel of a mouse turns the pages of the app grid and of its folders</description>
+    </key>
     <key name="app-grid-close-on-empty-click" type="b">
       <default>false</default>
       <summary>Close the app grid on a click in empty space</summary>

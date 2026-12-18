@@ -121,6 +121,12 @@ export function addAppGridGroup(page, settings, connectSettings) {
     }, connectSettings);
     emptyClickRow.tooltip_text = _('Return to the desktop when a click in the app grid lands on no app, folder or button');
     card.add(addIcon(emptyClickRow, 'window-close-symbolic'));
+    const horizontalScrollRow = createSwitchRow(settings, {
+        key: 'app-grid-horizontal-scroll',
+        title: _('Turn pages with horizontal scrolling'),
+    }, connectSettings);
+    horizontalScrollRow.tooltip_text = _('The thumb wheel or tilt wheel of a mouse turns the pages of the app grid and of its folders');
+    card.add(addIcon(horizontalScrollRow, 'object-flip-horizontal-symbolic'));
     const shellSettings = new Gio.Settings({schema_id: 'org.gnome.shell'});
     const syncRows = () => {
         const available = !extensionEnabled(shellSettings, V_SHELL_UUID);

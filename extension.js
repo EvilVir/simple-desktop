@@ -62,6 +62,7 @@ import {OverviewIntegration} from './src/integration/overviewIntegration.js';
 import {AppGridLayout} from './src/integration/appGridLayout.js';
 import {AppGridPinnedApps} from './src/integration/appGridPinnedApps.js';
 import {AppGridEmptyClick} from './src/integration/appGridEmptyClick.js';
+import {AppGridHorizontalScroll} from './src/integration/appGridHorizontalScroll.js';
 import {hidePanelBlur, resetPanelBlur} from './src/integration/blurMyShellRuntime.js';
 import {
     clearInterruptedProfileTransition,
@@ -157,6 +158,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridLayout = new AppGridLayout(this._settings);
         this._appGridPinnedApps = new AppGridPinnedApps(this._settings);
         this._appGridEmptyClick = new AppGridEmptyClick(this._settings);
+        this._appGridHorizontalScroll = new AppGridHorizontalScroll(this._settings);
         this._showDesktopState = new ShowDesktopState();
         this._core = new PanelTaskbarCore({
             extensionDir: this.dir,
@@ -330,6 +332,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridLayout.enable();
         this._appGridPinnedApps.enable();
         this._appGridEmptyClick.enable();
+        this._appGridHorizontalScroll.enable();
     }
 
     disable(rebuilding = false) {
@@ -352,6 +355,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._showDesktopPeekController = null;
         this._appGridEmptyClick.destroy();
         this._appGridEmptyClick = null;
+        this._appGridHorizontalScroll.destroy();
+        this._appGridHorizontalScroll = null;
         this._appGridPinnedApps.destroy();
         this._appGridPinnedApps = null;
         this._appGridLayout.destroy();

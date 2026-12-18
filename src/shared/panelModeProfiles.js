@@ -228,6 +228,7 @@ const MODE_SETTING_KEYS = new Set([
     'app-grid-sort-alphabetically',
     'app-grid-folders-enabled',
     'app-grid-close-on-empty-click',
+    'app-grid-horizontal-scroll',
     'nautilus-places-enabled',
     'super-e-file-manager-enabled',
     'super-e-file-manager-hotkey',
