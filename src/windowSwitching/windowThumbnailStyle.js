@@ -2,10 +2,11 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import St from 'gi://St';
 
 import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
 import {placeRadiusCss, radiusCss} from '../shared/cornerRadius.js';
-import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {elementBorder, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {placePaddingCss, stylePaddingCss} from '../shared/stylePadding.js';
@@ -70,6 +71,28 @@ export function watchThumbnailPress(button, onChanged, owner) {
         onChanged(button.pressed &&
             Clutter.get_current_event()?.type() === Clutter.EventType.BUTTON_PRESS);
     }, owner);
+}
+
+// Draw above the clone so the border is visible even at zero padding.
+// The border stays inside the clipped image and leaves its allocation alone.
+export function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
+    const border = elementBorder(settings, placeId, dominant);
+    if (!border) {
+        thumbnail._miniatureBorder?.destroy();
+        thumbnail._miniatureBorder = null;
+        return;
+    }
+
+    if (!thumbnail._miniatureBorder) {
+        thumbnail._miniatureBorder = new St.Widget({
+            x_expand: true,
+            y_expand: true,
+        });
+        thumbnail.add_child(thumbnail._miniatureBorder);
+    }
+    const style = `border: ${border.width}px solid ${cssRgba(border.color)}; border-radius: ${radius}px;`;
+    if (thumbnail._miniatureBorder.get_style() !== style)
+        thumbnail._miniatureBorder.set_style(style);
 }
 
 // Styles a title label from the style of its own place. Without one it

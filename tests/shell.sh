@@ -1780,6 +1780,7 @@ result=$(shell_eval '(async () => {
         "windowPopups-miniatures-normal": {
             margin: {top: 9, right: 7, bottom: 5, left: 3},
             padding: {top: 8, right: 6, bottom: 4, left: 2},
+            border: {source: "custom", color: "rgb(16, 200, 80)", transparency: 40, width: 3},
             shadow: {size: 3, spread: 5}, options: {"window-preview-miniature-max-size": 100},
         },
         "windowPopups-cards-normal": {margin: {top: 5, right: 8, bottom: 6, left: 3},
@@ -1827,6 +1828,12 @@ result=$(shell_eval '(async () => {
             menu.box.margin_bottom, menu.box.get_theme_node().get_vertical_padding()];
         if (JSON.stringify(result) !== "[100,9,12,true,8,6,10,12]")
             return result;
+        const border = thumbnail.get_last_child();
+        const node = border.get_theme_node();
+        const side = imports.gi.St.Side.TOP;
+        if (node.get_border_width(side) !== 3 || node.get_border_color(side).to_string() !== "#10c85099" ||
+            border.width !== thumbnail.width || border.height !== thumbnail.height)
+            return "Miniature border does not cover the thumbnail at the configured width and transparency";
         // The surface that paints the shadow grows with padding. The same
         // space in margins leaves its allocation at the thumbnail size.
         host.set_style("margin: 0; padding: 8px;");

@@ -32,3 +32,4 @@ Last verified: 2026-12-13
 - `src/windowSwitching/gridAltTabPopup.js:GridAltTabCard.syncStyle` applies the highlight's effects to the selected or hovered card and fills in its title's text shadow. Each grid slot keeps the card blur behind the card without adding a child to the grid row's layout.
 - `src/windowSwitching/gridAltTabPopup.js:GridAltTabCard.syncStyle` reserves vertical room in the title box when a style aligns the label. `tests/shell.sh` measures its position on both axes against the free space in that box.
 - `src/taskbar/windowPreviewController.js:_miniatureSurface` puts margin outside the painted miniature surface and padding inside it. `tests/shell.sh` compares the surface allocation with eight pixels of margin or padding.
+- `src/windowSwitching/windowThumbnailStyle.js:syncMiniatureBorder` paints the miniature border above the clipped window clone, within the thumbnail allocation. Window previews and Alt-Tab share the renderer.

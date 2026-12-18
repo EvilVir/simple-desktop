@@ -78,6 +78,7 @@ import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
     stateFadeCss,
+    syncMiniatureBorder,
     syncTitleStyle,
     thumbnailEffects,
     thumbnailPlace,
@@ -1622,6 +1623,8 @@ export class WindowPreviewController {
             thumbnail.x_align = Clutter.ActorAlign.CENTER;
         if (radius)
             clipPreviewThumbnail(thumbnail, previewWidth, previewHeight, radius);
+        syncMiniatureBorder(this._settings, thumbnail, MINIATURE_PLACE, radius,
+            () => app ? this._iconColors.getColor(app) : null);
         const miniature = this._miniatureSurface(thumbnail, radius, enhanced);
 
         const title = window.get_title() || _('Untitled Window');

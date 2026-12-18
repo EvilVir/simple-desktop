@@ -138,6 +138,9 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
 // rest place.
 const SHOW_DESKTOP_UNDRAWN = ['iconShadow', 'textShadow', 'textAlign', 'hasBorder', 'border', 'borderSource',
     'borderTransparency'];
+const MINIATURE_UNDRAWN = Object.keys(ELEMENT_STYLE_FIELDS)
+    .filter(field => !['shadow', 'themeTextTransparency',
+        'hasBorder', 'border', 'borderSource', 'borderTransparency', 'borderWidth'].includes(field));
 const UNDRAWN_FIELDS = Object.freeze({
     showDesktopRest: SHOW_DESKTOP_UNDRAWN,
     showDesktopHover: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
@@ -155,18 +158,15 @@ const UNDRAWN_FIELDS = Object.freeze({
     startMenuFooterBar: ['iconShadow'],
     folderPopupTitle: ['iconShadow'],
     previewTitle: ['iconShadow'],
-    previewMiniature: Object.keys(ELEMENT_STYLE_FIELDS)
-        .filter(field => !['shadow', 'themeTextTransparency'].includes(field)),
+    previewMiniature: MINIATURE_UNDRAWN,
     altTabTitle: ['iconShadow'],
     altTabTitleHover: ['iconShadow'],
     altTabTitlePressed: ['iconShadow'],
     altTabTitleAttention: ['iconShadow'],
-    // The Alt-Tab icon draws only its shadow, the miniature only its
-    // shadow; their size and shape come from options and shape keys.
+    // The Alt-Tab icon draws only its shadow.
     altTabIcon: Object.keys(ELEMENT_STYLE_FIELDS)
         .filter(field => !['iconShadow', 'themeTextTransparency'].includes(field)),
-    altTabMiniature: Object.keys(ELEMENT_STYLE_FIELDS)
-        .filter(field => !['shadow', 'themeTextTransparency'].includes(field)),
+    altTabMiniature: MINIATURE_UNDRAWN,
 });
 
 // The places whose renderer draws no blur behind them.

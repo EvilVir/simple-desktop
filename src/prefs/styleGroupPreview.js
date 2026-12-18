@@ -989,6 +989,7 @@ const PAINTERS = {
     miniature(cr, {rect, inner, app}, look, ctx) {
         paintElement(cr, rect, {radius: look.radius, shadow: look.shadow});
         paintThumbnail(cr, inner, look.radius, app, look, ctx);
+        paintElement(cr, inner, {radius: look.radius, border: look.border});
     },
     // The Show desktop button: its background, and its border as the line
     // on its inner side.

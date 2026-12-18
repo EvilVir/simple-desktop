@@ -500,6 +500,8 @@ await wait(100);
 const miniatureRow = title => find(navigation.visible_page, widget => widget.title === title);
 if (!toggleGroupOf('miniatures') || !miniatureRow('Maximum height') || !miniatureRow('Maximum width') ||
     !miniatureRow('Margins') || !miniatureRow('Padding') || !miniatureRow('Shadow') ||
+    !miniatureRow('Border') || !miniatureRow('Border Color') || !miniatureRow('Border Width') ||
+    !miniatureRow('Border Transparency') ||
     miniatureRow('Text') || miniatureRow('Font'))
     throw new Error('The window miniature editor did not show the expected controls');
 navigation.pop();

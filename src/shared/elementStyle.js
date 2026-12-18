@@ -49,6 +49,15 @@ function color(text) {
     return parseColor(text) ?? [0, 0, 0, 1];
 }
 
+export function elementBorder(settings, placeId, dominant = () => null) {
+    const get = name => field(settings, placeId, name);
+    if (!placeDrawsField(placeId, 'hasBorder') || !get('hasBorder'))
+        return null;
+
+    const base = (get('borderSource') === 'dominant' ? dominant() : null) ?? color(get('border'));
+    return {color: withAlpha(base, 1 - get('borderTransparency') / 100), width: get('borderWidth')};
+}
+
 // The surface of a place, shaped like resolveSurface() of surfaceStyle.js so
 // surfaceCss() draws it, with the gradient angle and mid point besides the
 // nearest direction of the theme engine. The dominant color, an [r, g, b, a]
@@ -78,9 +87,7 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
             [start, end] = [end, start];
     }
     // A place that draws no border has no border keys.
-    const border = placeDrawsField(placeId, 'hasBorder') && get('hasBorder')
-        ? withAlpha(sourceColor(get('borderSource'), get('border')), 1 - get('borderTransparency') / 100)
-        : null;
+    const border = elementBorder(settings, placeId, dominantColor);
     const translucent = custom && Math.min(start[3], end[3]) < 1;
     return {
         custom,
@@ -90,8 +97,8 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         // The gradient as the style has it, for a renderer that draws any
         // angle; start and end above are already in the theme engine order.
         gradient: gradient ? {angle, midpoint: get('midpoint')} : null,
-        border,
-        borderWidth: border ? get('borderWidth') : 0,
+        border: border?.color ?? null,
+        borderWidth: border?.width ?? 0,
         translucent,
         // A place whose renderer draws no blur has no blur keys.
         blur: placeDrawsField(placeId, 'blurEnabled') ? {

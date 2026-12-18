@@ -62,6 +62,7 @@ import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {clipPreviewThumbnail} from '../taskbar/previewThumbnailClip.js';
 import {
     stateFadeCss,
+    syncMiniatureBorder,
     syncTitleStyle,
     thumbnailEffects,
     thumbnailPlace,
@@ -684,13 +685,16 @@ class GridAltTabCard extends St.Button {
         // Give the label room to move even when the icon is smaller than the title.
         const {valign} = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign')));
         this._titleBox.set_style(valign ? `min-height: ${CARD_HEADER_HEIGHT}px;` : null);
-        this._syncMiniature(settings);
+        this._syncMiniature(settings, () => {
+            const app = Shell.WindowTracker.get_default().get_window_app(this.window);
+            return app ? iconColors.getColor(app) : null;
+        });
     }
 
     // The padding of the miniature, and the corners and shadow of the window
     // in it (of the preview for a window shown by its icon). Without a style
     // it adds nothing to the preview.
-    _syncMiniature(settings) {
+    _syncMiniature(settings, dominant) {
         const radius = placeRadius(settings, ALT_TAB_MINIATURE_PLACE, 0);
         const shape = this._window ?? this._preview;
         const padding = placePaddingCss(settings, ALT_TAB_MINIATURE_PLACE);
@@ -700,6 +704,7 @@ class GridAltTabCard extends St.Button {
         if (shape.get_style() !== corners)
             shape.set_style(corners);
         syncStyleEffects(this._miniature, elementEffects(settings, ALT_TAB_MINIATURE_PLACE), shape);
+        syncMiniatureBorder(settings, shape, ALT_TAB_MINIATURE_PLACE, radius, dominant);
         const [width, height] = shape.get_size();
         const clip = radius ? `${radius} ${width} ${height}` : null;
         if (clip === this._clip)
