@@ -753,13 +753,11 @@ export class TaskbarAppFolderPopupController {
                 this._memberIconRect(surface, item);
             item._taskbarAppFolderTopSource = () => {
                 const entry = surface.raised.get(item);
-                // The jump of the icon stays below the preview, which is the
-                // only copy of the member drawn while it plays.
-                if (entry?.jumping)
+                // The raised clone already shows the icon in the overlay; a
+                // separate top clone would duplicate it.
+                if (entry)
                     return null;
 
-                // Only the icon is drawn above the preview; its highlight
-                // stays below, as for a taskbar icon.
                 const source = item._taskbarIconContainer;
                 return surface === this._surface && source?.get_stage() ? source : null;
             };

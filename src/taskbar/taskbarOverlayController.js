@@ -159,6 +159,7 @@ export class TaskbarOverlayController {
         getOrderedApplicationItems,
         getIconSize,
         getBadgeOverlay,
+        getPreviewBadgeSibling = null,
         appearanceController,
     }) {
         this._settings = settings;
@@ -169,6 +170,7 @@ export class TaskbarOverlayController {
         this._getOrderedApplicationItems = getOrderedApplicationItems;
         this._getIconSize = getIconSize;
         this._getBadgeOverlay = getBadgeOverlay;
+        this._getPreviewBadgeSibling = getPreviewBadgeSibling;
         this._raisedBadges = new Map();
         this._badgeUpdateId = 0;
         this._appearanceController = appearanceController;
@@ -238,6 +240,8 @@ export class TaskbarOverlayController {
         this._getAppFolderMemberItems = null;
         this._getOrderedApplicationItems = null;
         this._getIconSize = null;
+        this._getBadgeOverlay = null;
+        this._getPreviewBadgeSibling = null;
         this._appearanceController = null;
     }
 
@@ -660,7 +664,8 @@ export class TaskbarOverlayController {
         const badge = item._taskbarNotificationBadge;
         const bin = item._taskbarNotificationBadgeBin;
         const anchor = item._taskbarIconContainer;
-        const overlay = this._getBadgeOverlay(item);
+        const previewSibling = this._getPreviewBadgeSibling?.(item) ?? null;
+        const overlay = previewSibling?.get_parent() ?? this._getBadgeOverlay(item);
         const hasSource = badge.mapped && badge.has_allocation() && overlay?.mapped &&
             bin.get_parent()?.get_paint_opacity() > 0;
         // A hover or attention clone already carries the badge when it
@@ -673,6 +678,12 @@ export class TaskbarOverlayController {
         if (clone.get_parent() !== overlay) {
             clone.get_parent()?.remove_child(clone);
             overlay.add_child(clone);
+            if (previewSibling)
+                overlay.set_child_above_sibling(clone, previewSibling);
+        } else if (previewSibling && clone.get_previous_sibling() !== previewSibling) {
+            const siblings = overlay.get_children();
+            if (siblings.indexOf(clone) <= siblings.indexOf(previewSibling))
+                overlay.set_child_above_sibling(clone, previewSibling);
         }
         const rect = badge.get_transformed_extents();
         const [, x, y] = overlay.transform_stage_point(rect.get_x(), rect.get_y());

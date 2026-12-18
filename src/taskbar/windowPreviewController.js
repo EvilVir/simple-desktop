@@ -591,6 +591,7 @@ export class WindowPreviewController {
         menu.box.add_style_class_name(
             'simple-taskbar-preview-popup-content'
         );
+        menu._taskbarPreviewItem = item;
         menu._taskbarPreviewLight = light;
         menu._taskbarPreviewBoxStyle = menu.box.get_style();
         const padding = popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.padding, 'padding');
@@ -907,6 +908,7 @@ export class WindowPreviewController {
         this._stopClosingTopClone(menu);
         const anchor = menu._taskbarPreviewAnchor;
         const top = menu._taskbarPreviewTop;
+        menu._taskbarPreviewItem = null;
         menu._taskbarPreviewAnchor = null;
         menu._taskbarPreviewTop = null;
         menu._taskbarPreviewBlur?.destroy();
@@ -1378,6 +1380,28 @@ export class WindowPreviewController {
             this.scheduleTooltip(item);
         else
             this.hideTooltip();
+    }
+
+    getBadgeSibling(item) {
+        let menu = item._taskbarButton?._taskbarPreviewMenu;
+        if (!menu && this._closingPreviewMenus) {
+            for (const closing of this._closingPreviewMenus) {
+                if (closing._taskbarPreviewItem === item) {
+                    menu = closing;
+                    break;
+                }
+            }
+        }
+        if (!menu)
+            return null;
+
+        const top = menu._taskbarPreviewTop;
+        if (top?.mapped && top.get_parent() === Main.uiGroup)
+            return top;
+
+        return menu.actor?.mapped && menu.actor.get_parent() === Main.uiGroup
+            ? menu.actor
+            : null;
     }
 
     raiseOverlays() {

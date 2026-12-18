@@ -2362,6 +2362,222 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# A raised notification badge on a taskbar button stays visible above its open
+# window preview (and top icon copy) while the pointer is inside the preview,
+# and returns to the clone host when the preview closes.
+echo "Check that a taskbar badge stays visible above an open window preview"
+toggle EnableExtension 1
+gnome-text-editor >/dev/null 2>&1 &
+editor=$!
+for ((attempt=0; attempt<200; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '1')" ]] && break
+    sleep 0.1
+done
+result=$(shell_eval '(async () => {
+    const {Clutter, Gio, GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const hotCorners = desktop.get_boolean("enable-hot-corners");
+    desktop.set_boolean("enable-hot-corners", false);
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const move = async (x, y) => {
+        for (let attempt = 0; attempt < 8; attempt++) {
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            await sleep(40);
+            const [px, py] = global.get_pointer();
+            if (Math.abs(px - x) < 2 && Math.abs(py - y) < 2)
+                break;
+        }
+    };
+    try {
+        Main.overview.hide();
+        await sleep(250);
+        settings.set_boolean("show-notification-badges", true);
+        settings.set_int("notification-badge-offset-x", 6);
+        settings.set_int("notification-badge-offset-y", -6);
+        settings.set_boolean("window-preview-offset-enabled", true);
+        settings.set_int("window-preview-offset", -16);
+        settings.set_int("show-window-previews-timeout", 150);
+        settings.set_string("animate-appicon-hover-animation-type", "none");
+        ext._overlayModel._handleLauncherUpdate("badge-preview-test", new GLib.Variant("(sa{sv})", [
+            "application://org.gnome.TextEditor.desktop",
+            {
+                "count": new GLib.Variant("x", 5),
+                "count-visible": new GLib.Variant("b", true),
+            },
+        ]));
+        await sleep(300);
+        await move(600, 300);
+        await move(620, 300);
+        const item = ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        if (!item)
+            return "editor item not found";
+        const [ix, iy] = item.get_transformed_position();
+        const [iw, ih] = item.get_transformed_size();
+        await move(Math.round(ix + iw / 2), Math.round(iy + ih / 2));
+        await sleep(450);
+        const menu = item._taskbarButton._taskbarPreviewMenu;
+        if (!menu?.isOpen || !menu.box.mapped)
+            return "preview did not open";
+        const [bx, by] = menu.box.get_transformed_position();
+        const [bw, bh] = menu.box.get_transformed_size();
+        await move(Math.round(bx + bw / 2), Math.round(by + bh / 2));
+        await sleep(350);
+        const raised = ext._core.taskbarController._overlayController._raisedBadges.get(item);
+        const top = menu._taskbarPreviewTop;
+        const ui = Main.uiGroup.get_children();
+        const menuIdx = ui.indexOf(menu.actor);
+        const topIdx = top ? ui.indexOf(top) : -1;
+        const raisedIdx = raised ? ui.indexOf(raised) : -1;
+        const state = {
+            open: Boolean(menu.isOpen),
+            mapped: Boolean(raised?.mapped),
+            visible: Boolean(raised?.visible),
+            opaque: Boolean(raised && raised.opacity > 0),
+            inUiGroup: raised?.get_parent() === Main.uiGroup,
+            aboveMenu: raisedIdx > menuIdx && menuIdx >= 0,
+            aboveTop: topIdx < 0 || raisedIdx > topIdx,
+        };
+        ext._core.windowPreviews.hide();
+        await move(600, 300);
+        await sleep(250);
+        const host = ext._core.taskbarController._iconHoverAnimationController.getCloneHost();
+        state.returned = raised?.get_parent() === host;
+        const expected = {open: true, mapped: true, visible: true, opaque: true,
+            inUiGroup: true, aboveMenu: true, aboveTop: true, returned: true};
+        return JSON.stringify(state) === JSON.stringify(expected) || JSON.stringify({state, menuIdx, topIdx, raisedIdx});
+    } finally {
+        ext._core.windowPreviews.hide();
+        ext._overlayModel._removeLauncherSender("badge-preview-test");
+        for (const key of ["show-notification-badges", "notification-badge-offset-x",
+            "notification-badge-offset-y", "window-preview-offset-enabled",
+            "window-preview-offset", "show-window-previews-timeout",
+            "animate-appicon-hover-animation-type"])
+            settings.reset(key);
+        desktop.set_boolean("enable-hot-corners", hotCorners);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+# A magnified folder popup member already renders through its raised clone;
+# opening its window preview must not create a second visible top-source copy.
+echo "Check that a magnified folder member icon is not duplicated while its preview is open"
+result=$(shell_eval '(async () => {
+    const {Clutter, Gio, GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const hotCorners = desktop.get_boolean("enable-hot-corners");
+    const favorites = global.settings.get_strv("favorite-apps");
+    desktop.set_boolean("enable-hot-corners", false);
+    const taskbar = ext._core.taskbarController;
+    const model = taskbar.getAppFolderModel();
+    const popup = taskbar._appFolderPopupController;
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const move = async (x, y) => {
+        for (let attempt = 0; attempt < 8; attempt++) {
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            await sleep(40);
+            const [px, py] = global.get_pointer();
+            if (Math.abs(px - x) < 2 && Math.abs(py - y) < 2)
+                break;
+        }
+    };
+    let folderId = null;
+    try {
+        Main.overview.hide();
+        await sleep(200);
+        settings.set_string("app-folder-popup-appicon-hover-animation-type", "magnify");
+        settings.set_boolean("window-preview-offset-enabled", true);
+        settings.set_int("window-preview-offset", -16);
+        settings.set_int("show-window-previews-timeout", 150);
+        const apps = ["org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop"];
+        global.settings.set_strv("favorite-apps", apps);
+        await sleep(400);
+        folderId = model.createFolder(apps[0], apps[1]);
+        await sleep(500);
+        const folders = [];
+        const walk = actor => {
+            if (actor._taskbarApp?._simpleTaskbarAppFolder)
+                folders.push(actor);
+            actor.get_children().forEach(walk);
+        };
+        walk(global.stage);
+        if (!folders.length)
+            return "no folder item";
+        taskbar.toggleAppFolderPopup(folders[0], folders[0]);
+        await sleep(450);
+        const surface = popup._surface;
+        const member = surface?.members.find(entry => entry.item._taskbarApp?.get_id() === apps[0]);
+        if (!member)
+            return "editor member not found";
+        await move(600, 300);
+        await move(620, 300);
+        const [mx, my] = member.item._taskbarSlot.get_transformed_position();
+        const [mw, mh] = member.item._taskbarSlot.get_transformed_size();
+        await move(Math.round(mx + mw / 2), Math.round(my + mh / 2));
+        await sleep(500);
+        const menu = member.item._taskbarButton._taskbarPreviewMenu;
+        if (!menu?.isOpen)
+            return "folder member preview did not open";
+        const countDrawers = () => {
+            const raised = surface.raised.get(member.item);
+            const top = menu._taskbarPreviewTop;
+            const raisedClone = Boolean(raised?.clone?.mapped && raised.clone.visible && raised.clone.opacity > 0);
+            const slotVisible = Boolean(member.item._taskbarSlot.mapped &&
+                member.item._taskbarSlot.visible && member.item._taskbarSlot.opacity > 0);
+            const topCopy = Boolean(top?.mapped && top.visible && top.opacity > 0);
+            return {
+                raisedClone,
+                slotVisible,
+                topCopy,
+                count: [raisedClone, slotVisible, topCopy].filter(Boolean).length,
+            };
+        };
+        const onMember = countDrawers();
+        const [bx, by] = menu.box.get_transformed_position();
+        const [bw, bh] = menu.box.get_transformed_size();
+        await move(Math.round(bx + bw / 2), Math.round(by + bh / 2));
+        await sleep(300);
+        const onPreview = countDrawers();
+        const expected = {raisedClone: true, slotVisible: false, topCopy: false, count: 1};
+        const ok = JSON.stringify(onMember) === JSON.stringify(expected) &&
+            JSON.stringify(onPreview) === JSON.stringify(expected);
+        return ok || JSON.stringify({onMember, onPreview});
+    } finally {
+        ext._core.windowPreviews.hide();
+        popup.close(false);
+        await sleep(250);
+        if (folderId)
+            model.removeFolder(folderId);
+        global.settings.set_strv("favorite-apps", favorites);
+        for (const key of ["app-folder-popup-appicon-hover-animation-type",
+            "window-preview-offset-enabled", "window-preview-offset",
+            "show-window-previews-timeout"])
+            settings.reset(key);
+        desktop.set_boolean("enable-hot-corners", hotCorners);
+    }
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+kill "$editor"
+wait "$editor" || true
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
