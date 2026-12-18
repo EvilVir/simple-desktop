@@ -2651,6 +2651,184 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# The items of a bar take hover and clicks from the screen edge: a pointer
+# pushed against the edge beyond an app button, the Start button, a tray
+# item or the clock reaches that item, for a bar on each edge, while the
+# items keep their size. A floating bar does not.
+echo "Check that bar items take hover and clicks from the screen edge"
+toggle EnableExtension 1
+check 'const {Clutter, Gio, GLib, St} = imports.gi;
+    const settings = ext._settings;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const state = global.testEdge = {hotCorners: desktop.get_boolean("enable-hot-corners"),
+        favorites: global.settings.get_strv("favorite-apps")};
+    desktop.set_boolean("enable-hot-corners", false);
+    global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop"]);
+    settings.set_boolean("panel-autohide-enabled", false);
+    settings.set_boolean("tray-overflow-enabled", false);
+    const pad = {top: 8, right: 8, bottom: 8, left: 8};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {edge: {name: "Edge", partsRevision: 6,
+        styles: {"taskbar-bar-normal": {padding: pad}}}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {taskbar: "user:edge/taskbar-bar-normal"}));
+    const tray = ext._trayOverflowController;
+    state.indicator = new tray._button.constructor(0.5, "Edge tray indicator", true);
+    state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+    Main.panel.addToStatusArea("appindicator-edge-test", state.indicator);
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    state.from = global.get_pointer();
+    return true;'
+sleep 1
+edge_targets='const state = global.testEdge;
+    const {Clutter, GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const targets = {
+        app: ext._core.taskbarController.getItems().find(item => item.mapped)?._taskbarButton,
+        start: ext._core.startButtonController.actor,
+        tray: state.indicator,
+        clock: Main.panel.statusArea.dateMenu,
+    };
+    const rect = actor => {
+        const [x, y] = actor.get_transformed_position().map(Math.round);
+        const [w, h] = actor.get_transformed_size().map(Math.round);
+        return [x, y, x + w, y + h];
+    };
+    const monitor = Main.layoutManager.primaryMonitor;
+    const position = ext._settings.get_string("panel-position");
+    // The point on the screen edge beyond the middle of an actor.
+    const edgePoint = actor => {
+        const [x1, y1, x2, y2] = rect(actor);
+        const [cx, cy] = [Math.floor((x1 + x2) / 2), Math.floor((y1 + y2) / 2)];
+        return {bottom: [cx, monitor.y + monitor.height - 1], top: [cx, monitor.y],
+            left: [monitor.x, cy], right: [monitor.x + monitor.width - 1, cy]}[position];
+    };
+    const move = async point => {
+        // The first motions of a new virtual pointer reach no actor.
+        for (let i = 0; i < 2; i++) {
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...point);
+            await sleep(60);
+        }
+    };
+    const press = async () => {
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(40);
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(300);
+    };
+    const away = () => move([monitor.x + monitor.width / 2, monitor.y + monitor.height / 2]);
+    const reaches = () => ext._primaryPanelController._edgeReach.area.currentReaches();'
+edge_check() {
+    local result
+    result=$(shell_eval "(async () => {
+        $edge_targets
+        $1
+    })()") || { echo "$result" >&2; exit 1; }
+    echo "$result"
+    [[ $result == "(true, 'true')" ]] || { echo "Failed: edge $2" >&2; exit 1; }
+}
+for position in bottom top left right; do
+    check 'ext._settings.set_string("panel-position", "'"$position"'");
+        return true;'
+    sleep 1.2
+    # Each axis keeps its own settings: the tray item stays on the bar.
+    check 'ext._settings.set_boolean("tray-overflow-enabled", false);
+        ext._settings.set_boolean("taskbar-floating", false);
+        return true;'
+    sleep 0.5
+    # Hover and pick from the edge, with the items unchanged.
+    edge_check 'const result = {};
+        // The bar moved to another edge: wait until its items rest.
+        const shown = () => JSON.stringify(Object.values(targets).map(actor => actor?.mapped ? rect(actor) : null));
+        let last = shown();
+        for (let wait = 0; wait < 20; wait++) {
+            await sleep(100);
+            if (shown() === last)
+                break;
+            last = shown();
+        }
+        for (const [name, actor] of Object.entries(targets)) {
+            if (!actor?.mapped) {
+                const chain = [];
+                for (let parent = actor; parent; parent = parent.get_parent())
+                    chain.push(`${parent.constructor.name}:${parent.visible ? "v" : "h"}${parent.mapped ? "m" : ""}`);
+                result[name] = `missing ${chain.join(" ")}`;
+                continue;
+            }
+            const before = JSON.stringify(rect(actor));
+            const point = edgePoint(actor);
+            const inside = JSON.parse(before);
+            const gap = point[0] < inside[0] || point[0] >= inside[2] || point[1] < inside[1] || point[1] >= inside[3];
+            await move(point);
+            await sleep(120);
+            const picked = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, ...point) === actor;
+            result[name] = {gap, picked, hover: actor.hover, same: JSON.stringify(rect(actor)) === before};
+            await away();
+        }
+        const boxes = Object.values(targets).filter(actor => actor?.mapped).map(rect);
+        const overlaps = reaches().some(({x, y, width, height}) => boxes.some(([x1, y1, x2, y2]) =>
+            x < x2 && x + width > x1 && y < y2 && y + height > y1));
+        const expected = {gap: true, picked: true, hover: true, same: true};
+        return (!overlaps && Object.values(result).every(value => JSON.stringify(value) === JSON.stringify(expected))) ||
+            JSON.stringify({overlaps, result});' "$position hover"
+    # A press at the edge opens the Start menu and the clock menu.
+    edge_check 'const result = {};
+        const menus = {start: () => ext._core.startButtonController._menuController.startMenu,
+            clock: () => Main.panel.statusArea.dateMenu.menu};
+        for (const name of ["start", "clock"]) {
+            await move(edgePoint(targets[name]));
+            await press();
+            const menu = menus[name]();
+            result[name] = Boolean(menu?.isOpen);
+            menu?.close?.(false);
+            await sleep(200);
+            await away();
+        }
+        return (result.start && result.clock) || JSON.stringify(result);' "$position press"
+done
+# A floating bar keeps its items to themselves.
+check 'ext._settings.set_string("panel-position", "bottom");
+    ext._settings.set_boolean("taskbar-floating", true);
+    return true;'
+sleep 1.2
+edge_check 'const result = {};
+    for (const [name, actor] of Object.entries(targets)) {
+        const point = edgePoint(actor);
+        await move(point);
+        await sleep(120);
+        result[name] = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, ...point) === actor || actor.hover;
+        await away();
+    }
+    return (Object.values(result).every(value => value === false) && reaches().length === 0) ||
+        JSON.stringify([result, reaches().length]);' "floating"
+check 'const {Gio} = imports.gi;
+    const state = global.testEdge;
+    const settings = ext._settings;
+    state.indicator.destroy();
+    for (const key of ["panel-position", "taskbar-floating", "panel-autohide-enabled", "tray-overflow-enabled",
+        "style-library", "style-assignments"])
+        settings.reset(key);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", state.hotCorners);
+    // The pointer goes back, away from the popups of later checks.
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.from[0], state.from[1]);
+    delete global.testEdge;
+    return true;'
+sleep 1
+toggle DisableExtension 2
+check 'let areas = 0;
+    const walk = actor => {
+        if (actor.name === "simple-taskbar-edge-reach")
+            areas++;
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    return areas === 0 || areas;'
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \

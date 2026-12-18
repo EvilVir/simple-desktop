@@ -32,9 +32,11 @@ import {DynamicPanelBoxLayout} from './dynamicPanelBoxLayout.js';
 import {PanelGeometryController, syncPanelGeometryController} from './panelGeometryController.js';
 import {
     dynamicTaskbarEnabled,
+    floatingTaskbarEnabled,
     taskbarGeometryEnabled,
     panelApplicationAlignment,
 } from '../shared/panelModeSettings.js';
+import {BarEdgeReach} from './barEdgeReach.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     QuickSettingsIndicatorsController,
@@ -205,6 +207,11 @@ export class PrimaryPanelController {
 
     enable() {
         Main.layoutManager.panelBox.clip_to_allocation = true;
+        this._edgeReach = new BarEdgeReach({
+            bar: Main.panel,
+            settings: this._settings,
+            floating: () => floatingTaskbarEnabled(this._settings),
+        });
         this._verticalPanelCompatibilityController.enable();
         this._stateController = new PrimaryPanelStateController({
             settings: this._settings,
@@ -284,6 +291,8 @@ export class PrimaryPanelController {
 
     destroy() {
         const restoringUnlockPanel = Main.sessionMode.isLocked;
+        this._edgeReach?.destroy();
+        this._edgeReach = null;
         if (this._layoutRepairId) {
             global.compositor.get_laters().remove(this._layoutRepairId);
             this._layoutRepairId = 0;
