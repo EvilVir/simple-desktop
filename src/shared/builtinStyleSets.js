@@ -1,48 +1,44 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The sets that come with the extension: Midnight Glass in the dark panel
-// theme and Midday Glass in the light one. Each is plain data, read through
-// normalizeSet() of styles.js like a set of the user. Their styles are the
-// states of the style groups, see styleGroups.js.
+// The sets that come with the extension: Midnight Glass and Midnight Glass
+// Boxes in the dark panel theme and Midday Glass in the light one. Each is
+// plain data, read through normalizeSet() of styles.js like a set of the
+// user. Midnight Glass is the user's own tuned set; Midday Glass is the same
+// set with pure black and pure white swapped in every field that is on.
+// Regenerate them from a saved set instead of editing the values by hand.
+// Fields a style leaves out take the values of a new style.
 
 // Names are translated where they are shown.
 const N_ = text => text;
 
-// The settings the sets carry besides their styles: every carried key whose
-// value differs from its default, as a printed GVariant. Keys left out return
-// to their defaults when a set is applied.
+// The parts revision the styles below are written in (styles.js).
+const PARTS_REVISION = 5;
+
+// The settings the sets carry besides their styles, as printed GVariants.
+// Keys left out return to their defaults when a set is applied.
 const GLASS_SETTINGS = Object.freeze({
     'animate-appicon-hover-animation-travel': "{'simple': 0.29999999999999999, 'ripple': 0.40000000000000002, 'magnify': 0.40000000000000002}",
     'animate-appicon-hover-animation-type': "'magnify'",
     'animate-appicon-hover-animation-zoom': "{'simple': 1.0, 'ripple': 1.25, 'magnify': 2.25}",
     'app-folder-hover-action': "'open-popup'",
     'app-folder-hover-duration': '200',
-    'app-folder-icon-cutout': 'true',
-    'app-folder-icon-cutout-width': '1.0',
-    'app-folder-icon-padding': '0',
-    'app-folder-icon-reorder': 'true',
-    'app-folder-icon-style': "'fan'",
     'app-folder-left-click-action': "'window-action'",
     'app-folder-middle-click-action': "'kill-processes'",
     'app-folder-popup-animation': "'fade'",
-    'app-folder-popup-appicon-hover-animation-travel': "{'simple': 0.5, 'ripple': 0.40000000000000002, 'magnify': 0.0}",
-    'app-folder-popup-appicon-hover-animation-zoom': "{'simple': 2.0, 'ripple': 1.25, 'magnify': 1.6000000000000001}",
-    'app-folder-popup-columns': '3',
-    'app-folder-popup-gap': '-12',
-    'app-folder-popup-show-app-names': 'false',
-    'app-folder-popup-show-folder-name': 'false',
+    'app-folder-popup-appicon-hover-animation-extent': "{'ripple': 4, 'magnify': 2}",
+    'app-folder-popup-appicon-hover-animation-travel': "{'simple': 0.5, 'ripple': 0.40000000000000002, 'magnify': 0.40000000000000002}",
+    'app-folder-popup-appicon-hover-animation-type': "'magnify'",
+    'app-folder-popup-appicon-hover-animation-zoom': "{'simple': 2.0, 'ripple': 1.25, 'magnify': 2.25}",
+    'app-grid-close-on-empty-click': 'true',
     'app-grid-pinned-apps-mode': "'folders'",
     'app-menu-app-details-enabled': 'false',
     'app-menu-kill-process-enabled': 'true',
     'app-menu-window-management-enabled': 'true',
     'application-click-action': "'toggle-windows'",
     'application-click-animation': "'jump'",
-    'classic-highlight-appicon-hover-opacity': '95',
-    'classic-highlight-appicon-pressed-opacity': '140',
     'clear-notifications-on-focus': 'true',
     'clock-style': "'gnome'",
-    'dock-min-icon-size': '24',
     'grid-alt-tab-isolate-monitors': 'true',
     'grid-alt-tab-isolate-workspaces': 'true',
     'grid-alt-tab-show-on-primary-monitor': 'true',
@@ -58,348 +54,1056 @@ const GLASS_SETTINGS = Object.freeze({
     'hide-system-menu-secondary-monitors': 'true',
     'highlight-transition-duration': '250',
     'icon-edge-padding': '8',
-    'icon-spacing': '8',
     'isolate-monitors': 'true',
     'isolate-workspaces': 'true',
     'middle-click-action': "'kill-process'",
-    'notification-badge-size': '150',
     'panel-button-padding': '8',
-    'panel-height': '45',
-    'panel-height-follow-icon-size': 'true',
     'panel-item-order': "['left-box', 'center-box', 'folder-menu', 'start-button', 'activities', 'focused-app', 'applications', 'tray-overflow', 'right-box', 'system-menu', 'clock', 'show-desktop']",
     'panel-show-in-app-grid': 'false',
     'panel-show-in-overview': 'false',
-    'panel-theme-follow-system': 'false',
     'peek-mode-opacity': '0',
-    'quick-settings-icon-spacing': '0',
-    'running-indicator-offset': '2',
-    'running-indicator-size': '5',
-    'running-indicator-style': "'dots'",
     'scroll-icon-action': "'cycle-windows'",
     'shift-middle-click-action': "'kill-process'",
-    'show-desktop-button-width': '1',
     'show-desktop-peek': 'true',
     'show-desktop-peek-delay': '250',
     'show-pinned-app-separator': 'true',
-    'show-progress-bars': 'true',
-    'show-start-button-separator': 'true',
+    'super-e-file-manager-enabled': 'false',
     'taskbar-full-width-side-padding': '8',
-    'tray-overflow-menu-icon-size': '24',
     'tray-overflow-menu-padding': '14',
     'window-attention-action': "'mark'",
     'window-attention-animate-highlight': 'false',
     'window-attention-animation-distance': '24',
     'window-attention-animation-zoom': '150',
-    'window-attention-highlight-effect': "'border'",
-    'window-preview-enhanced-style': 'true',
     'window-preview-media-controls-enabled': 'true',
-    'window-preview-offset': '-16',
-    'window-preview-offset-enabled': 'true',
     'windows-start-menu-enabled': 'false',
 });
 
-// The style of each state of a part, by the name of its look below. A state
-// left out keeps the look of the original extension.
-const GROUP_LOOKS = {
-    'taskbar-bar-normal': 'panel',
-    'dock-bar-normal': 'panel',
-    'appButtons-buttons-hover': 'hover',
-    'appButtons-buttons-active': 'highlight',
-    'appButtons-folderIcons-normal': 'clear',
-    'appButtons-attention-normal': 'attention',
-    'otherButtons-buttons-hover': 'hover',
-    'otherButtons-buttons-pressed': 'hover',
-    'otherButtons-showDesktop-normal': 'clear',
-    'appPopups-popups-normal': 'popup',
-    'appPopups-items-hover': 'hover',
-    'appPopups-items-pressed': 'hover',
-    'appPopups-items-active': 'highlight',
-    'windowPopups-popups-normal': 'popup',
-    'windowPopups-cards-hover': 'highlight',
-    'altTab-popups-normal': 'popup',
-    'altTab-cards-hover': 'highlight',
-    'tooltips-tooltips-normal': 'popup',
-    'appButtons-badges-normal': 'badge',
-    'appButtons-indicators-running': 'iconColor',
-    'appButtons-indicators-active': 'iconColor',
-};
-
-// The red badge of GNOME, darkening downwards, with bold text.
-const BADGE_LOOK = {
-    name: N_('Badge'),
-    background: {
-        source: 'custom',
-        color: 'rgb(224,27,36)',
-        transparency: 0,
-        gradient: {
-            enabled: true,
-            source: 'custom',
-            color: 'rgb(122,0,16)',
-            angle: 180,
-            midpoint: 50,
-        },
-    },
-    blur: {enabled: false, radius: 30, mode: 'static'},
-    border: {source: 'theme', color: 'rgb(255,255,255)', width: 1, transparency: 0},
-    text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-    font: {family: 'Sans', size: null, weight: 700, italic: false},
-};
-
-// Running indicators in the color of each icon.
-const ICON_COLOR_LOOK = {
-    name: N_('Icon color'),
-    background: {source: 'dominant', color: 'rgb(255,255,255)', transparency: 0},
-};
-
-// The looks both sets share.
-const SHARED_LOOKS = {badge: BADGE_LOOK, iconColor: ICON_COLOR_LOOK};
-
-function groupStyles(looks) {
-    return Object.fromEntries(Object.entries(GROUP_LOOKS).map(([id, look]) =>
-        [id, SHARED_LOOKS[look] ?? looks[look]]));
-}
-
-const MIDNIGHT_LOOKS = {
-    panel: {
+const MIDNIGHT_STYLES = {
+    'taskbar-bar-normal': {
         name: N_('Panel'),
         background: {
             source: 'custom',
-            color: 'rgb(0,0,0)',
             transparency: 25,
-            gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
-        text: {source: 'theme', color: 'rgb(192,97,203)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'accent',
+            width: 0,
+        },
+        padding: {
+            top: 4,
+            right: 0,
+            bottom: 4,
+            left: 16,
+        },
+        options: {
+            'panel-height': 45,
+            'panel-height-follow-icon-size': true,
+            'panel-theme-follow-system': false,
+        },
     },
-    popup: {
-        name: N_('Popup'),
+    'appButtons-buttons-hover': {
+        name: N_('Hovered Highlight'),
         background: {
             source: 'custom',
-            color: 'rgb(0,0,0)',
-            transparency: 65,
-            gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
+            transparency: 85,
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
     },
-    highlight: {
+    'appButtons-buttons-active': {
         name: N_('Highlight'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 90,
-            gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 95},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
-    },
-    hover: {
-        name: N_('Hovered Highlight'),
-        background: {
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
             source: 'custom',
-            color: 'rgb(0,0,0)',
-            transparency: 85,
-            gradient: {enabled: false, source: 'custom', color: 'rgb(0,0,0)', angle: 180, midpoint: 50},
+            transparency: 95,
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
     },
-    clear: {
+    'appButtons-folderIcons-normal': {
         name: N_('Clear'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 100,
+        },
+        border: {
+            source: 'custom',
+            transparency: 100,
+        },
+        options: {
+            'app-folder-icon-cutout': true,
+            'app-folder-icon-cutout-width': 1,
+            'app-folder-icon-padding': 0,
+            'app-folder-icon-reorder': true,
+            'app-folder-icon-style': 'fan',
+        },
+    },
+    'otherButtons-buttons-hover': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 85,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'otherButtons-buttons-pressed': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 75,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'appPopups-popups-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+        options: {
+            'app-folder-popup-columns': 3,
+            'app-folder-popup-gap': -12,
+            'app-folder-popup-show-app-names': false,
+            'app-folder-popup-show-folder-name': false,
+        },
+    },
+    'appPopups-items-hover': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 85,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'appPopups-items-pressed': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 85,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'appPopups-items-active': {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 95,
+        },
+    },
+    'windowPopups-popups-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+        options: {
+            'window-preview-enhanced-style': true,
+            'window-preview-offset': -16,
+            'window-preview-offset-enabled': true,
+            'window-preview-spacing': 33,
+        },
+    },
+    'windowPopups-cards-hover': {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 95,
+        },
+    },
+    'tooltips-tooltips-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+        radius: 12,
+    },
+    'appButtons-badges-normal': {
+        name: N_('Badge'),
+        background: {
+            source: 'custom',
+            color: 'rgb(224,27,36)',
             gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
+                enabled: true,
+                color: 'rgb(122,0,16)',
             },
         },
-        blur: {enabled: false, radius: 30, mode: 'static'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        border: {
+            source: 'custom',
+        },
+        font: {
+            family: 'Sans',
+            weight: 700,
+        },
+        options: {
+            'notification-badge-size': 150,
+        },
     },
-    attention: {
+    'appButtons-indicators-running': {
+        name: N_('Icon color'),
+        background: {
+            source: 'dominant',
+            color: 'rgb(255,255,255)',
+        },
+        options: {
+            'running-indicator-offset': 2,
+            'running-indicator-size': 5,
+            'running-indicator-style': 'dots',
+        },
+    },
+    'appButtons-indicators-active': {
+        name: N_('Icon color'),
+        background: {
+            source: 'dominant',
+            color: 'rgb(255,255,255)',
+        },
+    },
+    'appButtons-buttons-normal': {
+        options: {
+            'classic-highlight-appicon-hover-opacity': 95,
+            'classic-highlight-appicon-pressed-opacity': 140,
+            'dock-min-icon-size': 24,
+            'icon-spacing': 8,
+            'show-start-button-separator': true,
+            'glass-focus-highlight-opacity': 100,
+            'taskbar-highlight-style': 'none',
+        },
+    },
+    'otherButtons-buttons-normal': {
+        options: {
+            'quick-settings-icon-spacing': -1,
+        },
+    },
+    'appButtons-progress-normal': {
+        options: {
+            'show-progress-bars': true,
+            'progress-bar-fill-border-color': '',
+        },
+    },
+    'otherButtons-showDesktop-normal': {
+        name: N_('Clear'),
+        border: {
+            source: 'custom',
+            transparency: 100,
+        },
+        options: {
+            'show-desktop-button-width': 16,
+        },
+    },
+    'altTab-popups-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'altTab-cards-hover': {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'dock-bar-normal': {
+        name: N_('Panel'),
+        background: {
+            source: 'custom',
+            transparency: 25,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'accent',
+            width: 0,
+        },
+    },
+    'otherButtons-showDesktop-hover': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 90,
+        },
+    },
+    'otherButtons-showDesktop-pressed': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 85,
+        },
+    },
+    'otherButtons-showDesktop-active': {
+        background: {
+            source: 'custom',
+            transparency: 100,
+        },
+    },
+    'appButtons-buttons-pressed': {
+        background: {
+            source: 'custom',
+            transparency: 70,
+        },
+    },
+    'otherButtons-buttons-active': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'appButtons-buttons-attention': {
         name: N_('Attention'),
         background: {
             source: 'dominant',
             color: 'rgb(255,255,255)',
             transparency: 70,
-            gradient: {
-                enabled: false,
-                source: 'dominant',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency: 80},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'dominant',
+            transparency: 80,
+        },
+        options: {
+            'window-attention-spark-color': '',
+        },
+        glow: {
+            color: 'rgb(255,255,255)',
+            transparency: 40,
+            size: 1,
+            spread: 12,
+            offset: 0,
+            angle: 180,
+        },
+    },
+    'trayPopups-trayItems-normal': {
+        padding: {
+            top: 8,
+            right: 8,
+            bottom: 8,
+            left: 8,
+        },
+    },
+    'trayPopups-trayItems-hover': {
+        background: {
+            source: 'custom',
+            transparency: 74,
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'trayPopups-trayItems-active': {},
+    'trayPopups-trayItems-pressed': {
+        background: {
+            source: 'custom',
+            transparency: 75,
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'trayPopups-popups-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
+        options: {
+            'tray-overflow-menu-icon-size': 16,
+            'tray-overflow-menu-spacing': 2,
+            'tray-overflow-menu-spacing-vertical': -1,
+        },
+    },
+    'altTab-titles-normal': {
+        font: {
+            weight: 200,
+        },
+    },
+    'altTab-titles-hover': {
+        font: {
+            weight: 200,
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+    },
+    'altTab-titles-pressed': {
+        font: {
+            weight: 200,
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+    },
+    'altTab-titles-attention': {
+        font: {
+            weight: 200,
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
 };
 
-const MIDNIGHT = {
-    name: N_('Midnight Glass'),
-    styles: groupStyles(MIDNIGHT_LOOKS),
-    settings: GLASS_SETTINGS,
-};
-
-const MIDDAY_LOOKS = {
-    panel: {
+const MIDDAY_STYLES = {
+    'taskbar-bar-normal': {
         name: N_('Panel'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 75,
-            gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
+            transparency: 25,
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'accent', color: 'rgb(255,255,255)', width: 0, transparency: 0},
-        text: {source: 'custom', color: 'rgb(0,0,0)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'accent',
+            width: 0,
+        },
+        padding: {
+            top: 4,
+            right: 0,
+            bottom: 4,
+            left: 16,
+        },
+        options: {
+            'panel-height': 45,
+            'panel-height-follow-icon-size': true,
+            'panel-theme-follow-system': false,
+            'panel-theme': 'light',
+        },
     },
-    popup: {
+    'appButtons-buttons-hover': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 85,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'appButtons-buttons-active': {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 95,
+        },
+    },
+    'appButtons-folderIcons-normal': {
+        name: N_('Clear'),
+        background: {
+            source: 'custom',
+            transparency: 100,
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 100,
+        },
+        options: {
+            'app-folder-icon-cutout': true,
+            'app-folder-icon-cutout-width': 1,
+            'app-folder-icon-padding': 0,
+            'app-folder-icon-reorder': true,
+            'app-folder-icon-style': 'fan',
+        },
+    },
+    'otherButtons-buttons-hover': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 85,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'otherButtons-buttons-pressed': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 75,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'appPopups-popups-normal': {
         name: N_('Popup'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 65,
-            gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 85},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
-    },
-    highlight: {
-        name: N_('Highlight'),
-        background: {
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
             source: 'custom',
-            color: 'rgb(255,255,255)',
-            transparency: 70,
-            gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
+            color: 'rgb(0,0,0)',
+            transparency: 85,
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 75},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        options: {
+            'app-folder-popup-columns': 3,
+            'app-folder-popup-gap': -12,
+            'app-folder-popup-show-app-names': false,
+            'app-folder-popup-show-folder-name': false,
+        },
     },
-    hover: {
+    'appPopups-items-hover': {
         name: N_('Hovered Highlight'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 70,
+            transparency: 85,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'appPopups-items-pressed': {
+        name: N_('Hovered Highlight'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 85,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'appPopups-items-active': {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 95,
+        },
+    },
+    'windowPopups-popups-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+        options: {
+            'window-preview-enhanced-style': true,
+            'window-preview-offset': -16,
+            'window-preview-offset-enabled': true,
+            'window-preview-spacing': 33,
+        },
+    },
+    'windowPopups-cards-hover': {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 95,
+        },
+    },
+    'tooltips-tooltips-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+        radius: 12,
+    },
+    'appButtons-badges-normal': {
+        name: N_('Badge'),
+        background: {
+            source: 'custom',
+            color: 'rgb(224,27,36)',
             gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
+                enabled: true,
+                color: 'rgb(122,0,16)',
             },
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 60},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+        },
+        font: {
+            family: 'Sans',
+            weight: 700,
+        },
+        options: {
+            'notification-badge-size': 150,
+        },
     },
-    clear: {
+    'appButtons-indicators-running': {
+        name: N_('Icon color'),
+        background: {
+            source: 'dominant',
+            color: 'rgb(255,255,255)',
+        },
+        options: {
+            'running-indicator-offset': 2,
+            'running-indicator-size': 5,
+            'running-indicator-style': 'dots',
+        },
+    },
+    'appButtons-indicators-active': {
+        name: N_('Icon color'),
+        background: {
+            source: 'dominant',
+            color: 'rgb(255,255,255)',
+        },
+    },
+    'appButtons-buttons-normal': {
+        options: {
+            'classic-highlight-appicon-hover-opacity': 95,
+            'classic-highlight-appicon-pressed-opacity': 140,
+            'dock-min-icon-size': 24,
+            'icon-spacing': 8,
+            'show-start-button-separator': true,
+            'glass-focus-highlight-opacity': 100,
+            'taskbar-highlight-style': 'none',
+        },
+    },
+    'otherButtons-buttons-normal': {
+        options: {
+            'quick-settings-icon-spacing': -1,
+        },
+    },
+    'appButtons-progress-normal': {
+        options: {
+            'show-progress-bars': true,
+            'progress-bar-fill-border-color': '',
+        },
+    },
+    'otherButtons-showDesktop-normal': {
         name: N_('Clear'),
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 100,
+        },
+        options: {
+            'show-desktop-button-width': 16,
+        },
+    },
+    'altTab-popups-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'altTab-cards-hover': {
+        name: N_('Highlight'),
+        background: {
+            source: 'custom',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'dock-bar-normal': {
+        name: N_('Panel'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 25,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'accent',
+            width: 0,
+        },
+        options: {
+            'dock-panel-theme': 'light',
+            'dock-panel-theme-follow-system': false,
+        },
+    },
+    'otherButtons-showDesktop-hover': {
+        background: {
+            source: 'custom',
+            transparency: 90,
+        },
+    },
+    'otherButtons-showDesktop-pressed': {
+        background: {
+            source: 'custom',
+            transparency: 85,
+        },
+    },
+    'otherButtons-showDesktop-active': {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 100,
-            gradient: {
-                enabled: false,
-                source: 'custom',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
         },
-        blur: {enabled: false, radius: 30, mode: 'static'},
-        border: {source: 'custom', color: 'rgb(255,255,255)', width: 1, transparency: 100},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
     },
-    attention: {
+    'appButtons-buttons-pressed': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 70,
+        },
+    },
+    'otherButtons-buttons-active': {
+        background: {
+            source: 'custom',
+            transparency: 90,
+        },
+        blur: {
+            enabled: true,
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'appButtons-buttons-attention': {
         name: N_('Attention'),
         background: {
             source: 'dominant',
-            color: 'rgb(97,53,131)',
-            transparency: 0,
-            gradient: {
-                enabled: false,
-                source: 'dominant',
-                color: 'rgb(255,255,255)',
-                angle: 180,
-                midpoint: 50,
-            },
+            color: 'rgb(255,255,255)',
+            transparency: 70,
         },
-        blur: {enabled: true, radius: 30, mode: 'dynamic'},
-        border: {source: 'theme', color: 'rgb(255,255,255)', width: 1, transparency: 80},
-        text: {source: 'theme', color: 'rgb(255,255,255)', transparency: 0},
-        font: {family: null, size: null, weight: null, italic: false},
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'dominant',
+            transparency: 80,
+        },
+        options: {
+            'window-attention-spark-color': '',
+        },
+        glow: {
+            color: 'rgb(0,0,0)',
+            transparency: 40,
+            size: 1,
+            spread: 12,
+            offset: 0,
+            angle: 180,
+        },
     },
+    'trayPopups-trayItems-normal': {
+        padding: {
+            top: 8,
+            right: 8,
+            bottom: 8,
+            left: 8,
+        },
+    },
+    'trayPopups-trayItems-hover': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 74,
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'trayPopups-trayItems-active': {},
+    'trayPopups-trayItems-pressed': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 75,
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+    },
+    'trayPopups-popups-normal': {
+        name: N_('Popup'),
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 65,
+        },
+        blur: {
+            enabled: true,
+            mode: 'dynamic',
+        },
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+        options: {
+            'tray-overflow-menu-icon-size': 16,
+            'tray-overflow-menu-spacing': 2,
+            'tray-overflow-menu-spacing-vertical': -1,
+        },
+    },
+    'altTab-titles-normal': {
+        font: {
+            weight: 200,
+        },
+    },
+    'altTab-titles-hover': {
+        font: {
+            weight: 200,
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+    },
+    'altTab-titles-pressed': {
+        font: {
+            weight: 200,
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+    },
+    'altTab-titles-attention': {
+        font: {
+            weight: 200,
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+    },
+};
+
+const MIDNIGHT = {
+    name: N_('Midnight Glass'),
+    partsRevision: PARTS_REVISION,
+    styles: MIDNIGHT_STYLES,
+    settings: GLASS_SETTINGS,
+};
+
+const MIDNIGHT_BOXES = {
+    ...MIDNIGHT,
+    name: N_('Midnight Glass Boxes'),
 };
 
 const MIDDAY = {
     name: N_('Midday Glass'),
-    styles: groupStyles(MIDDAY_LOOKS),
-    settings: {...GLASS_SETTINGS, 'panel-theme': "'light'"},
+    partsRevision: PARTS_REVISION,
+    styles: MIDDAY_STYLES,
+    settings: GLASS_SETTINGS,
 };
 
 export const BUILTIN_SETS = Object.freeze({
     midnight: MIDNIGHT,
+    midnightBoxes: MIDNIGHT_BOXES,
     midday: MIDDAY,
 });

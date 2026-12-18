@@ -45,8 +45,8 @@ const {applySet, librarySet, parseLibrary} = await import('../src/shared/styles.
 const library = () => parseLibrary(settings.get_string('style-library'));
 applySet(settings, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
 const assigned = () => settings.get_value('style-assignments').deepUnpack();
-if (assigned().iconPressedIdle)
-    throw new Error('Midnight Glass should leave pressed app buttons alone');
+if (assigned().iconRestRunning)
+    throw new Error('Midnight Glass should leave running app buttons alone');
 
 // Edit a state the set in use has no style for yet.
 const navigation = window._stylesNavigation;
@@ -80,26 +80,26 @@ await wait(100);
 if (sample())
     throw new Error('Switching away from Progress did not clear the desktop sample');
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal')
-    .active_name = 'pressed';
+    .active_name = 'running';
 await wait(100);
 // The look of a state unfolds below the preview.
 const colours = navigation.visible_page;
 await wait(100);
-// A state without a style shows the background it inherits from Hover;
+// A state without a style shows the background it inherits from Normal;
 // turning its switch gives the state a background of its own.
 const {effectiveStyle} = await import('../src/shared/styleInheritance.js');
-const midnightHover = effectiveStyle(librarySet(library(), 'builtin:midnight').styles, 'appButtons-buttons-hover');
-const hoverBackgroundOn = midnightHover.background.source !== 'theme';
+const midnightNormal = effectiveStyle(librarySet(library(), 'builtin:midnight').styles, 'appButtons-buttons-normal');
+const hoverBackgroundOn = midnightNormal.background.source !== 'theme';
 const ownBackground = find(colours, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Background');
 if (!ownBackground?.show_enable_switch || ownBackground.enable_expansion !== hoverBackgroundOn ||
     !ownBackground._styleInherit?.inherited())
     throw new Error('The background of a state without a style does not show the one it inherits');
 ownBackground.enable_expansion = !hoverBackgroundOn;
 await wait(400);
-const pressed = 'builtin:midnight/appButtons-buttons-pressed';
-if (assigned().iconPressedIdle !== pressed || assigned().highlightPressed !== pressed)
+const pressed = 'builtin:midnight/appButtons-buttons-running';
+if (assigned().iconRestRunning !== pressed || assigned().topPanelIconRestRunning !== pressed)
     throw new Error(`The edit did not reach the desktop: ${JSON.stringify(assigned())}`);
-const pressedStyle = library().builtinSets.midnight?.styles['appButtons-buttons-pressed'];
+const pressedStyle = library().builtinSets.midnight?.styles['appButtons-buttons-running'];
 if ((pressedStyle?.background.source !== 'theme') === hoverBackgroundOn || pressedStyle.inherit?.includes('background') ||
     !pressedStyle.inherit?.includes('border'))
     throw new Error(`The edit was not saved in the set: ${JSON.stringify(pressedStyle)}`);
@@ -115,7 +115,7 @@ if (settings.mainSettings.has_unapplied ||
 find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
     widget.title === 'Restore original').emit('activated');
 await wait(100);
-if (assigned().iconPressedIdle || library().builtinSets.midnight)
+if (assigned().iconRestRunning || library().builtinSets.midnight)
     throw new Error('Restore original did not give the state its shipped look back');
 if (find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
     widget.title === 'Restore original').is_visible())
@@ -357,7 +357,16 @@ navigation.pop();
 await wait(100);
 
 // The overflow and tray popups show the tray menu options, not those of
-// the folder popup.
+// the folder popup. Midnight Glass styles the tray items; without those
+// styles the items show the padding the menu draws them with.
+{
+    const {putSet, serializeLibrary} = await import('../src/shared/styles.js');
+    const midnightSet = librarySet(library(), 'builtin:midnight');
+    const styles = Object.fromEntries(Object.entries(midnightSet.styles)
+        .filter(([id]) => !id.startsWith('trayPopups-trayItems-')));
+    settings.set_string('style-library', serializeLibrary(putSet(library(), 'builtin:midnight', {...midnightSet, styles})));
+    await wait(100);
+}
 activate('Overflow and tray popups');
 await wait(100);
 if (!optionCard('Tray menu') || optionCard('Folder popup'))

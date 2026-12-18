@@ -473,8 +473,9 @@ indicators = indicatorKeys();
 if (indicators.custom || indicators.match !== main.get_boolean('match-icon-color') || indicators.focused !== '#60aef7')
     throw new Error(`Without a style the stored indicator colors must stay: ${JSON.stringify(indicators)}`);
 
-// The badge part of Midnight Glass draws the badges, here and on the GNOME
-// top panel, and a progress bar style replaces the indicator color.
+// The badge part of Midnight Glass (with its border) draws the badges, here
+// and on the GNOME top panel, and a progress bar style replaces the
+// indicator color.
 main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {
     name: 'Bars',
     styles: {'appButtons-progress-normal': {background: {source: 'custom', color: 'rgb(1,2,3)', transparency: 50}}},
@@ -497,7 +498,7 @@ const badge = {
 };
 overlay.destroy();
 if (badge.color !== 'rgb(224,27,36)' || !badge.gradient || badge.gradientColor !== 'rgb(122,0,16)' ||
-    badge.font !== 'Sans Bold' || badge.fontSize || badge.border || badge.text !== '#ffffff' ||
+    badge.font !== 'Sans Bold' || badge.fontSize || !badge.border || badge.text !== '#ffffff' ||
     badge.follow || badge.progress !== 'rgba(1,2,3,0.5)')
     throw new Error(`The badge and progress styles gave ${JSON.stringify(badge)}`);
 
@@ -869,12 +870,29 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error(`${id} lost its blur`);
 }
 
-// Midnight Glass leaves the open Start button and the tray items to the look
-// they had in the original extension.
-const midnightPlaces = Object.keys(setAssignments('builtin:midnight', normalizeSet(BUILTIN_SETS.midnight)));
-const restyled = midnightPlaces.filter(place => /^(startButtonOpen|trayItem)/.test(place));
-if (restyled.length)
-    throw new Error(`Midnight Glass styles ${restyled}`);
+// The built-in sets: Midnight Glass Boxes is a copy of Midnight Glass, and
+// Midday Glass draws the same places with pure black and white swapped.
+// Their styles keep no colour in a field that is off.
+{
+    const midnightSet = normalizeSet(BUILTIN_SETS.midnight);
+    const places = ref => JSON.stringify(Object.keys(setAssignments(ref, normalizeSet(BUILTIN_SETS[ref.split(':')[1]]))).sort());
+    const midnightBar = midnightSet.styles['taskbar-bar-normal'];
+    const middayBar = normalizeSet(BUILTIN_SETS.midday).styles['taskbar-bar-normal'];
+    const fresh = newStyle('');
+    const offColours = Object.values(midnightSet.styles).filter(style =>
+        (style.background.source === 'theme' && style.background.color !== fresh.background.color) ||
+        (style.border.source === 'theme' && style.border.color !== fresh.border.color) ||
+        (style.text.source === 'theme' && style.text.color !== fresh.text.color));
+    const built = [
+        JSON.stringify(BUILTIN_SETS.midnightBoxes.styles) === JSON.stringify(BUILTIN_SETS.midnight.styles),
+        BUILTIN_SETS.midnightBoxes.name, places('builtin:midday') === places('builtin:midnight'),
+        midnightBar.background.color, middayBar.background.color, middayBar.options['panel-theme'],
+        offColours.length,
+    ];
+    if (JSON.stringify(built) !== JSON.stringify([true, 'Midnight Glass Boxes', true, 'rgb(0,0,0)',
+        'rgb(255,255,255)', 'light', 0]))
+        throw new Error(`The built-in sets gave ${JSON.stringify(built)}`);
+}
 
 // The set in use keeps every setting the desktop gets, also while another
 // set is previewed, and ending the preview puts the styles in use back.
@@ -1258,11 +1276,15 @@ if (restyled.length)
     if (JSON.stringify(otherLook) !== JSON.stringify([100, 100, null, 100, 'rgb(200,10,10)', null, 0]))
         throw new Error(`The retired attention mark gave ${JSON.stringify(otherLook)}`);
 
-    // The built-in Midnight Glass sets drew the border effect: their icons
-    // run the spark.
-    const midnight = normalizeSet(BUILTIN_SETS.midnight);
+    // The built-in Midnight Glass sets before the rework drew the border
+    // effect: their icons run the spark.
+    const midnight = normalizeSet({name: 'Midnight Glass', styles: {'appButtons-attention-normal': {
+        name: 'Attention', background: {source: 'dominant', transparency: 70},
+        blur: {enabled: true, radius: 30, mode: 'dynamic'},
+        border: {source: 'dominant', width: 1, transparency: 80},
+    }}, settings: {'window-attention-action': "'mark'", 'window-attention-highlight-effect': "'border'"}});
     if (midnight.styles['appButtons-buttons-attention']?.options['window-attention-spark-enabled'] !== true ||
-        setAssignments('builtin:midnight', midnight).folderItemAttention)
+        setAssignments('user:midnight', midnight).folderItemAttention)
         throw new Error('The built-in border effect did not become the spark of the application buttons alone');
 
     // Each place keeps keys of its own.
