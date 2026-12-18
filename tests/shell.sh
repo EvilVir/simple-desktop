@@ -581,6 +581,116 @@ sleep 0.5
 check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
     return !footer.actor.get_style() && !footer._userNameLabel.get_style() &&
         !footer.actor.get_effect("simple-taskbar-style-effects");'
+echo "Check Start menu footer text shadow without a surface"
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fshadow: {name: "FooterShadow", styles: {
+        "startMenu-footer-normal": {
+            textShadow: {color: "rgb(246,30,173)", transparency: 12, size: 4, spread: 8, offset: 5, angle: 35},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fshadow/startMenu-footer-normal",
+    }));
+    return menu.isOpen;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const style = footer._userNameLabel.get_style() ?? "";
+    return style.includes("-simple-taskbar-text-shadow:") && style.includes("246, 30, 173") &&
+        Boolean(footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline"));'
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fshadow: {name: "FooterShadow", styles: {
+        "startMenu-footer-normal": {
+            textShadow: {color: "rgb(246,30,173)", transparency: 12, size: 4, spread: 8, offset: 5, angle: 35},
+        },
+        "startMenu-buttons-normal": {
+            textShadow: {color: "rgb(10,242,65)", transparency: 0, size: 0, spread: 4, offset: 2, angle: 180},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fshadow/startMenu-footer-normal",
+        startMenuFooterRest: "user:fshadow/startMenu-buttons-normal",
+    }));
+    return true;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const style = footer._userNameLabel.get_style() ?? "";
+    return style.includes("text-shadow:") && style.includes("10, 242, 65") &&
+        !style.includes("-simple-taskbar-text-shadow:") &&
+        !footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    ext._settings.reset("style-assignments");
+    ext._settings.reset("style-library");
+    menu.close();
+    return true;'
+sleep 0.5
+check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    return !footer._userNameLabel.get_style() &&
+        !footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
+echo "Check Start menu footer horizontal text alignment"
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    menu.open();
+    return menu.isOpen;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    global.testFooterHalign = {baseX: footer._userNameLabel.get_transformed_position()[0]};
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fhalign: {name: "FooterHalign", styles: {
+        "startMenu-footer-normal": {textHalign: "right"},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fhalign/startMenu-footer-normal",
+    }));
+    return button.x_align === Clutter.ActorAlign.START;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    const rightX = footer._userNameLabel.get_transformed_position()[0];
+    global.testFooterHalign.rightX = rightX;
+    return button.x_align === Clutter.ActorAlign.END && rightX > global.testFooterHalign.baseX + 100;'
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fhalign: {name: "FooterHalign", styles: {
+        "startMenu-footer-normal": {textHalign: "center"},
+    }}}}));
+    return true;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    const centerX = footer._userNameLabel.get_transformed_position()[0];
+    return button.x_align === Clutter.ActorAlign.CENTER &&
+        centerX > global.testFooterHalign.baseX + 50 &&
+        centerX < global.testFooterHalign.rightX - 50;'
+check 'const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {fhalign: {name: "FooterHalign", styles: {
+        "startMenu-footer-normal": {textHalign: "right"},
+        "startMenu-buttons-normal": {textHalign: "left"},
+    }}}}));
+    settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
+        startMenuFooterBar: "user:fhalign/startMenu-footer-normal",
+        startMenuFooterRest: "user:fhalign/startMenu-buttons-normal",
+    }));
+    return true;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    const button = footer.actor.get_first_child();
+    const x = footer._userNameLabel.get_transformed_position()[0];
+    return button.x_align === Clutter.ActorAlign.START && Math.abs(x - global.testFooterHalign.baseX) <= 2;'
+check 'const menu = ext._core.startButtonController._menuController.startMenu;
+    ext._settings.reset("style-assignments");
+    ext._settings.reset("style-library");
+    menu.close();
+    delete global.testFooterHalign;
+    return true;'
+sleep 0.5
+check 'const Clutter = imports.gi.Clutter;
+    const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    return footer.actor.get_first_child().x_align === Clutter.ActorAlign.START;'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 

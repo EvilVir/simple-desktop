@@ -74,6 +74,13 @@ for (const groupId of ['windowPopups', 'altTab']) {
         throw new Error(`${groupId} close button options: ${JSON.stringify(keys)}`);
 }
 
+// Start menu headings are text-only labels with no icon, so they offer no Icon shadow.
+{
+    const look = groupStyleFields('startMenu-headings-normal');
+    if (!look.has('textShadow') || look.has('iconShadow'))
+        throw new Error(`Start menu headings look fields: ${[...look]}`);
+}
+
 function find(widget, matches) {
     if (matches(widget))
         return widget;
@@ -940,6 +947,10 @@ for (const group of STYLE_GROUPS.filter(entry => entry.parts.length)) {
                 await wait(10);
             }
             checkButtonOrder(`${group.id}-${part.id}-${state}`);
+            if (`${group.id}-${part.id}-${state}` === 'startMenu-headings-normal' &&
+                find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
+                    widget.title === 'Icon shadow'))
+                throw new Error('Start menu headings showed an Icon shadow row');
             for (const row of all(navigation.visible_page, widget => widget instanceof Adw.PreferencesRow &&
                 widget.subtitle === 'As without a style'))
                 unstyledLabels.push(`${group.id}-${part.id}-${state} ${row.title}`);
