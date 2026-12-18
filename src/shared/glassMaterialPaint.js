@@ -32,9 +32,10 @@ const MAX_BLUR = 8;
 // The widest refraction band by default, in framebuffer pixels: the band
 // grows with the shape up to it.
 export const DEFAULT_REFRACTION_WIDTH = 28;
-// The band takes this share of the smaller side at the default width.
+// The band takes this share of the smaller side at the default width, and
+// a share in proportion at other widths: past half the side it bends the
+// whole surface, as a dome lens does.
 const BAND_SHARE = 0.4;
-const MAX_BAND_SHARE = 0.5;
 const DECLARATIONS = `
     uniform vec2 glass_size;
     uniform vec2 glass_texture_size;
@@ -243,12 +244,12 @@ class GlassMaterialEffect extends Clutter.Effect {
 
     // In framebuffer pixels, from the smaller side of the shape.
     // The refraction width scales the share of the smaller side the band
-    // takes (0.4 at the default 28, at most half the side) and caps it.
+    // takes (0.4 at the default 28) and caps it.
     _metrics(side) {
         const bend = Math.min(Math.max(side * 0.28, 3), 18);
         const blur = Math.min(this._blurRadius / 4, MAX_BLUR);
         const width = this._refractionWidth;
-        const share = Math.min(BAND_SHARE * width / DEFAULT_REFRACTION_WIDTH, MAX_BAND_SHARE);
+        const share = BAND_SHARE * width / DEFAULT_REFRACTION_WIDTH;
         return {
             bend,
             band: Math.min(Math.max(side * share, Math.min(5, width)), width),
@@ -504,7 +505,7 @@ export function syncGlassMaterial(layer, enabled, {
     }
     let material = materials.get(layer);
     if (!material) {
-        material = {effect: new GlassMaterialEffect(), held: null, rims: new Map()};
+        material = {effect: new GlassMaterialEffect(), held: null, rims: new Map(), mirrors: new Set()};
         material.effect.changed = () => syncHolds(layer, material);
         materials.set(layer, material);
         layer.add_effect_with_name(EFFECT_NAME, material.effect);
@@ -525,17 +526,31 @@ export function syncGlassMaterial(layer, enabled, {
     material.effect.setRefractionWidth(refractionWidth);
     material.effect.setActive(active, fade);
     syncHolds(layer, material);
+    // The copies that draw the layer elsewhere take its new values now:
+    // they sync only when the layer moves or restyles.
+    for (const copy of material.mirrors) {
+        const mirrored = materials.get(copy)?.effect;
+        if (!mirrored) {
+            material.mirrors.delete(copy);
+            continue;
+        }
+        mirrored.setBlur(blurRadius);
+        mirrored.setRefractionWidth(refractionWidth);
+    }
 }
 
 // Gives a copy that draws a layer in its place (taskbarCloneHighlight.js)
 // the material of the layer, in the same state.
 export function mirrorGlassMaterial(layer, copy) {
-    const effect = materials.get(layer)?.effect;
+    const material = materials.get(layer);
+    const effect = material?.effect;
     syncGlassMaterial(copy, Boolean(effect), {
         active: effect?._target === 1,
         blurRadius: effect?._blurRadius ?? 0,
         refractionWidth: effect?._refractionWidth ?? DEFAULT_REFRACTION_WIDTH,
     });
+    if (effect)
+        material.mirrors.add(copy);
 }
 
 // Takes the material from every layer, when the extension is disabled.

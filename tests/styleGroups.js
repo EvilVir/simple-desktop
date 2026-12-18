@@ -487,7 +487,7 @@ await wait(400);
 const thinIcon = setStyles()['appButtons-buttons-normal']?.options['icon-size'];
 if (thinIcon !== MIN_ICON_SIZE)
     throw new Error(`The thinnest bar left icons of ${thinIcon} px`);
-// The refraction width is an option of Glass only, 1 to 35 px, 28 by
+// The refraction width is an option of Glass only, 4 to 96 px, 28 by
 // default.
 section('Hover and Focus Effect');
 await wait(100);
@@ -501,7 +501,7 @@ if (slider('Refraction width')?.visible !== false)
 effectRow.selected = 1;
 await wait(400);
 const refraction = slider('Refraction width')?.get_adjustment();
-if (!slider('Refraction width')?.visible || refraction.get_lower() !== 1 || refraction.get_upper() !== 35 ||
+if (!slider('Refraction width')?.visible || refraction.get_lower() !== 4 || refraction.get_upper() !== 96 ||
     refraction.get_value() !== 28)
     throw new Error(`Refraction width with Glass: ${slider('Refraction width')?.visible} ${refraction?.get_lower()} ${refraction?.get_upper()} ${refraction?.get_value()}`);
 effectRow.selected = effectBefore;

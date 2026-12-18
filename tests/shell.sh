@@ -2950,7 +2950,8 @@ sleep 0.6
 glass_phases
 # The refraction width sets the band of every material of the bar: 28 by
 # default, which is the band of before (0.4 of the smaller side, 5 to 28).
-# Wider values also widen the band of small shapes, up to half the side.
+# Wider values keep widening the band of small shapes, past half the side
+# (a dome lens) up to 96.
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
@@ -2967,15 +2968,41 @@ check "$glass_targets
     ext._settings.reset(\"taskbar-glass-refraction-width\");
     const effect = effects[0];
     const saved = effect._refractionWidth;
-    const button = [20, 28, 32, 35].map(width => {
+    const button = [4, 20, 28, 35, 48, 64, 96].map(width => {
         effect._refractionWidth = width;
         return Math.round(effect._metrics(48).band * 10) / 10;
     });
     effect._refractionWidth = saved;
     const rising = button.every((band, i) => i === 0 || band > button[i - 1]);
-    return (effects.length === names.length + 1 && rising && button[1] === 19.2 && button[3] === 24 &&
-        bands.every(band => band.join() === [6, 6, 5].join())) || JSON.stringify({bands, button});"
+    return (effects.length === names.length + 1 && rising && button[0] === 4 && button[2] === 19.2 &&
+        button[6] === 65.8 && bands.every(band => band.join() === [6, 6, 5].join())) ||
+        JSON.stringify({bands, button});"
 sleep 0.4
+# A copy that draws a layer in its place (the hover zoom of an app button)
+# takes the new width of the layer at once, not at its next move.
+check 'const {St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testGlassMirror = {};
+    import(extension.dir.get_child("src/shared/glassMaterialPaint.js").get_uri()).then(module => {
+        const layer = new St.Widget();
+        const copy = new St.Widget();
+        module.syncGlassMaterial(layer, true, {refractionWidth: 28, blurRadius: 4});
+        module.mirrorGlassMaterial(layer, copy);
+        module.syncGlassMaterial(layer, true, {refractionWidth: 60, blurRadius: 8});
+        const effect = copy.get_effect("simple-taskbar-glass-material");
+        state.result = [effect?._refractionWidth, effect?._blurRadius];
+        module.syncGlassMaterial(copy, false);
+        module.syncGlassMaterial(layer, false);
+        layer.destroy();
+        copy.destroy();
+    }).catch(error => {
+        state.result = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const result = JSON.stringify(global.testGlassMirror.result);
+    delete global.testGlassMirror;
+    return result === "[60,8]" || result;'
 # A window preview menu closes the Start menu, so it is checked on its own.
 check 'const state = global.testGlassAll;
     state.menu.close(false);

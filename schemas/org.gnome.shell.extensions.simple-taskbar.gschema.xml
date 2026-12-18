@@ -156,7 +156,7 @@
       <summary>Application hover and focus effect</summary>
     </key>
     <key name="taskbar-glass-refraction-width" type="i">
-      <range min="1" max="35"/>
+      <range min="4" max="96"/>
       <default>28</default>
       <summary>Width of the band at the edge where Glass bends what is behind it, in framebuffer pixels; 28 draws the original band</summary>
     </key>

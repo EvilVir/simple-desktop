@@ -38,7 +38,7 @@ const BAR_PAGES = [
                     dock: {key: 'dock-highlight-style'}},
                 {key: 'taskbar-glass-refraction-width', title: N_('Refraction width'),
                     subtitle: N_('Width of the band at the edge that bends what is behind'),
-                    kind: 'int', lower: 1, upper: 35, unit: 'px',
+                    kind: 'int', lower: 4, upper: 96, unit: 'px',
                     visible: value => value('taskbar-highlight-style') === 'liquid-glass',
                     dock: {key: 'dock-glass-refraction-width',
                         visible: value => value('dock-highlight-style') === 'liquid-glass'}},
