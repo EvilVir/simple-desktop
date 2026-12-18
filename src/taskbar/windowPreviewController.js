@@ -25,7 +25,7 @@ import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {placeRadius, placeRadiusCss} from '../shared/cornerRadius.js';
 import {
-    readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_MINIATURE_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
+    readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
 } from '../shared/styleMargin.js';
 import {
     paddingKeysOf, placePaddingCss, readPadding, WINDOW_CARD_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY,
@@ -290,7 +290,7 @@ export class WindowPreviewController {
             if (this._previewItem)
                 this._queueRefresh(this._previewItem._taskbarApp);
         };
-        for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY, WINDOW_MINIATURE_MARGIN_KEY,
+        for (const key of [ENHANCED_STYLE_KEY, WINDOW_MINIATURE_HEIGHT_KEY, WINDOW_MINIATURE_WIDTH_KEY,
             WINDOW_CARD_MARGIN_KEY, ...Object.values(WINDOW_CLOSE_BUTTON_KEYS), ...Object.values(WINDOW_PREVIEW_ICON_KEYS)])
             settings.connectObject(`changed::${key}`, refreshPreviews, this);
         settings.connectObject(`changed::${PREVIEW_OFFSET_ENABLED_KEY}`, () => this.hide(), this);
@@ -1487,8 +1487,7 @@ export class WindowPreviewController {
         const padding = [WINDOW_CARD_PADDING_KEY, WINDOW_TITLE_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY]
             .reduce((sum, key) => sum + Math.max(...paddingKeysOf(key)
                 .map(stateKey => extraHeight(readPadding(this._settings, stateKey)))), 0);
-        const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY)) +
-            extraHeight(readMargin(this._settings, WINDOW_MINIATURE_MARGIN_KEY));
+        const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY));
         const size = this._settings.get_int(WINDOW_MINIATURE_HEIGHT_KEY);
         const room = padding + margins + Math.max(0, size - PREVIEW_HEIGHT);
         const base = menuActor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
@@ -1574,9 +1573,8 @@ export class WindowPreviewController {
 
     _syncMiniatureStyle(miniature, thumbnail, place, enhanced, dominant) {
         const padding = placePaddingCss(this._settings, place);
-        const margin = styleMarginCss(this._settings, WINDOW_MINIATURE_MARGIN_KEY);
         const radius = placeRadius(this._settings, place, enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0);
-        miniature.set_style(`border-radius: ${radius}px; ${padding}${margin}`);
+        miniature.set_style(`border-radius: ${radius}px; ${padding}`);
         syncStyleEffects(miniature, elementEffects(this._settings, place));
         syncMiniatureBorder(this._settings, thumbnail, place, radius, dominant);
         if (thumbnail._miniatureRadius === radius)

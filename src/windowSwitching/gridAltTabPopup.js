@@ -50,7 +50,7 @@ import {
 } from '../shared/styleOptionPages/windowPopups.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
-    ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_MINIATURE_MARGIN_KEY, ALT_TAB_POPUP_MARGIN_KEY, readMargin, styleMarginCss,
+    ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_POPUP_MARGIN_KEY, readMargin, styleMarginCss,
 } from '../shared/styleMargin.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
@@ -198,15 +198,14 @@ function cardChrome(settings) {
     const title = largestPadding(settings, Object.values(ALT_TAB_TITLE_PLACES));
     const miniature = largestPadding(settings, Object.values(ALT_TAB_MINIATURE_PLACES));
     const cardMargin = marginSize(settings, ALT_TAB_CARD_MARGIN_KEY);
-    const miniatureMargin = marginSize(settings, ALT_TAB_MINIATURE_MARGIN_KEY);
     const icon = cardIcon(settings);
     const besideTitle = icon.visible && !icon.overPreview
         ? icon.size + largestPadding(settings, [ALT_TAB_ICON_PLACE]).height : 0;
     const header = CARD_HEADER_HEIGHT + Math.max(title.height, besideTitle - HEADER_ICON_SIZE);
     const border = CARD_PADDING - 2 * CARD_STYLE_PADDING;
     return {
-        width: border + card.width + miniature.width + cardMargin.width + miniatureMargin.width,
-        height: border + card.height + miniature.height + header + cardMargin.height + miniatureMargin.height,
+        width: border + card.width + miniature.width + cardMargin.width,
+        height: border + card.height + miniature.height + header + cardMargin.height,
         cardMargin,
         // The width of the preview inside the miniature padding.
         miniatureWidth: miniature.width,
@@ -710,7 +709,7 @@ class GridAltTabCard extends St.Button {
         const radius = placeRadius(settings, place,
             settings.get_boolean(ALT_TAB_ENHANCED_KEY) ? ENHANCED_MINIATURE_RADIUS : 0);
         const shape = this._window ?? this._preview;
-        const boxStyle = placePaddingCss(settings, place) + styleMarginCss(settings, ALT_TAB_MINIATURE_MARGIN_KEY);
+        const boxStyle = placePaddingCss(settings, place);
         if ((this._miniature.get_style() || null) !== (boxStyle || null))
             this._miniature.set_style(boxStyle || null);
         const corners = `border-radius: ${radius}px;`;
@@ -870,7 +869,7 @@ const GridAltTabList = GObject.registerClass({
         // The spacing and the paddings size the grid.
         const layoutKeys = [...Object.values(ALT_TAB_GRID_SPACING),
             ...[ALT_TAB_CARD_PADDING_KEY, ALT_TAB_TITLE_PADDING_KEY, ALT_TAB_MINIATURE_PADDING_KEY].flatMap(paddingKeysOf),
-            ALT_TAB_ICON_PADDING_KEY, ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_MINIATURE_MARGIN_KEY, ALT_TAB_ENHANCED_KEY];
+            ALT_TAB_ICON_PADDING_KEY, ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_ENHANCED_KEY];
         for (const key of layoutKeys) {
             settings.connectObject(`changed::${key}`, () => {
                 if (key === ALT_TAB_ENHANCED_KEY)

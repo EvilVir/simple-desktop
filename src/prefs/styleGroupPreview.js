@@ -378,7 +378,7 @@ const SCENES = {
             elements.push(element('card', cards, state, card, {inner, app, separateMiniature: hover}));
             elements.push(element('title', titles, state, box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
             if (miniature) {
-                const slot = insetRect(cardThumbnailRect(inner), miniature.margin);
+                const slot = cardThumbnailRect(inner);
                 const image = insetRect(slot, miniature.padding);
                 const scale = Math.min(maxWidth ? maxWidth / 260 : 1, maxHeight ? maxHeight / 260 : 1, 1);
                 const thumb = box(slot.x + image.width * (1 - scale) / 2, slot.y,

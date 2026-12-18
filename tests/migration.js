@@ -250,6 +250,43 @@ if (JSON.stringify(['normal', 'hover', 'pressed'].map(state => shadowOf(shadows,
 // later stays cleared.
 if (JSON.stringify(normalizeSet(fromCards)) !== JSON.stringify(fromCards))
     throw new Error('Reading a migrated Alt-Tab set again changed it');
+// A window miniature margin moves into its padding, side by side, in both
+// groups and every state; a Hover that inherits both keeps inheriting the
+// new Normal padding, one with its own padding adds Normal's margin.
+const sides = (top, right, bottom, left) => ({top, right, bottom, left});
+const margins = normalizeSet({name: 'Margins', partsRevision: 6, styles: {
+    'windowPopups-miniatures-normal': {margin: sides(6, 4, 6, 4), padding: sides(2, 2, 2, 2)},
+    'windowPopups-miniatures-hover': {inherit: ['margin', 'padding'], shadow: {size: 3, spread: 5}},
+    'altTab-miniatures-normal': {margin: sides(6, 4, 6, 4), padding: sides(2, 2, 2, 2)},
+    'altTab-miniatures-hover': {inherit: ['margin'], padding: sides(1, 1, 1, 1)},
+    'altTab-miniatures-pressed': {margin: sides(1, 2, 3, 4)},
+}});
+const movedMargin = id => JSON.stringify([margins.styles[id].padding, margins.styles[id].margin,
+    margins.styles[id].inherit ?? []]);
+const expected = {
+    'windowPopups-miniatures-normal': [sides(8, 6, 8, 6), null, []],
+    'windowPopups-miniatures-hover': [null, null, ['padding']],
+    'altTab-miniatures-normal': [sides(8, 6, 8, 6), null, []],
+    'altTab-miniatures-hover': [sides(7, 5, 7, 5), null, []],
+    'altTab-miniatures-pressed': [sides(1, 2, 3, 4), null, []],
+};
+for (const [id, want] of Object.entries(expected)) {
+    if (movedMargin(id) !== JSON.stringify(want))
+        throw new Error(`The miniature margin of ${id} did not move into its padding: ${movedMargin(id)}`);
+}
+if (JSON.stringify(effectiveStyle(margins.styles, 'windowPopups-miniatures-hover').padding) !==
+    JSON.stringify(sides(8, 6, 8, 6)))
+    throw new Error('A Hover miniature that inherits padding lost the moved margin');
+const plainMiniature = {name: 'Plain', partsRevision: 6, styles: {
+    'altTab-miniatures-normal': {padding: sides(2, 3, 4, 5)},
+}};
+if (JSON.stringify(normalizeSet(plainMiniature).styles['altTab-miniatures-normal']) !==
+    JSON.stringify(normalizeSet({...plainMiniature, partsRevision: 7}).styles['altTab-miniatures-normal']) ||
+    JSON.stringify(normalizeSet(plainMiniature).styles['altTab-miniatures-normal'].padding) !==
+    JSON.stringify(sides(2, 3, 4, 5)))
+    throw new Error('A miniature without margins changed');
+if (JSON.stringify(normalizeSet(margins)) !== JSON.stringify(margins))
+    throw new Error('Reading a set with moved miniature margins again changed it');
 const cleared = JSON.parse(JSON.stringify(fromCards));
 delete cleared.styles['altTab-titles-hover'];
 if (normalizeSet(cleared).styles['altTab-titles-hover'])
