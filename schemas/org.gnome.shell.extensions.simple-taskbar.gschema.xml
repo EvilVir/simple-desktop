@@ -41,8 +41,8 @@
     </key>
     <key name="panel-buttons-follow-app-highlight" type="b">
       <default>true</default>
-      <summary>Match panel item highlights to application icons</summary>
-      <description>Give the clock, Quick Settings and extension indicators the hover highlight style, size and corner radius of application icons</description>
+      <summary>Retired: match panel item highlights to application icons</summary>
+      <description>No longer read; kept so its stored value can be reset</description>
     </key>
     <key name="panel-autohide-enabled" type="b">
       <default>false</default>
@@ -147,10 +147,12 @@
     </key>
     <key name="taskbar-highlight-style" type="s">
       <choices>
-        <choice value="glass"/>
+        <choice value="none"/>
+        <choice value="liquid-glass"/>
         <choice value="classic"/>
+        <choice value="glass"/>
       </choices>
-      <default>'glass'</default>
+      <default>'none'</default>
       <summary>Application hover and focus effect</summary>
     </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
@@ -306,6 +308,16 @@
       <summary>Notification badge position</summary>
       <description>Corner or edge centre of the application icon where the notification badge is shown</description>
     </key>
+    <key name="notification-badge-offset-x" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Notification badge X offset</summary>
+    </key>
+    <key name="notification-badge-offset-y" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Notification badge Y offset</summary>
+    </key>
     <key name="notification-badge-color" type="s">
       <default>'#e01b24'</default>
       <summary>Notification badge background color</summary>
@@ -367,6 +379,16 @@
       <summary>Notification badge border color</summary>
       <description>Color of the border around notification badges</description>
     </key>
+    <key name="notification-badge-border-width" type="i">
+      <range min="0" max="20"/>
+      <default>1</default>
+      <summary>Notification badge border width</summary>
+    </key>
+    <key name="notification-badge-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Notification badge border transparency</summary>
+    </key>
     <key name="notification-badge-text-color" type="s">
       <default>'#ffffff'</default>
       <summary>Notification badge text color</summary>
@@ -418,10 +440,30 @@
       <summary>Progress bar track border color</summary>
       <description>A CSS color for the track border, or an empty string to use the stylesheet</description>
     </key>
+    <key name="progress-bar-track-border-width" type="i">
+      <range min="0" max="16"/>
+      <default>1</default>
+      <summary>Progress bar track border width</summary>
+    </key>
+    <key name="progress-bar-track-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Progress bar track border transparency</summary>
+    </key>
     <key name="progress-bar-fill-border-color" type="s">
       <default>''</default>
       <summary>Progress bar fill border color</summary>
       <description>A CSS color for the fill border, or an empty string to omit it</description>
+    </key>
+    <key name="progress-bar-fill-border-width" type="i">
+      <range min="0" max="16"/>
+      <default>1</default>
+      <summary>Progress bar fill border width</summary>
+    </key>
+    <key name="progress-bar-fill-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Progress bar fill border transparency</summary>
     </key>
     <key name="progress-bar-corner-radius" type="i">
       <range min="-1" max="40"/>
@@ -463,8 +505,8 @@
     </key>
     <key name="window-attention-highlight-enabled" type="b">
       <default>true</default>
-      <summary>Mark icons of windows that want attention</summary>
-      <description>Draw a mark on the application icon until its window is focused</description>
+      <summary>Retired: mark icons of windows that want attention</summary>
+      <description>Read once to move it into the Attention styles; the Attention style draws the mark now</description>
     </key>
     <key name="window-attention-highlight-effect" type="s">
       <choices>
@@ -474,8 +516,8 @@
         <choice value="border"/>
       </choices>
       <default>'none'</default>
-      <summary>Window attention mark extra effect</summary>
-      <description>Effect drawn on top of the attention mark</description>
+      <summary>Retired: window attention mark extra effect</summary>
+      <description>Read once to move it into the Attention styles: border is the spark, glow a glow effect</description>
     </key>
     <key name="window-attention-spark-color" type="s">
       <default>''</default>
@@ -511,7 +553,8 @@
         <choice value="wiggle"/>
       </choices>
       <default>'bounce'</default>
-      <summary>Window attention animation</summary>
+      <summary>Retired: window attention animation</summary>
+      <description>Read once to move it into the animation of the Attention styles</description>
     </key>
     <key name="window-attention-animate-highlight" type="b">
       <default>true</default>
@@ -547,6 +590,151 @@
       <default>115</default>
       <summary>Window attention animation zoom</summary>
       <description>How large the icon gets at the peak of the animation, as a percentage of its size</description>
+    </key>
+    <key name="app-attention-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="gnome-zoom-out"/>
+        <choice value="bounce"/>
+        <choice value="jump"/>
+        <choice value="heartbeat"/>
+        <choice value="squish"/>
+        <choice value="jelly"/>
+        <choice value="spin"/>
+        <choice value="spin_3d"/>
+        <choice value="flip"/>
+        <choice value="roll"/>
+        <choice value="hop"/>
+        <choice value="squeeze"/>
+        <choice value="shake"/>
+        <choice value="wiggle"/>
+      </choices>
+      <default>'hop'</default>
+      <summary>Attention animation of taskbar application icons</summary>
+      <description>Repeats while a window wants attention, timed by the window attention settings</description>
+    </key>
+    <key name="window-attention-spark-enabled" type="b">
+      <default>false</default>
+      <summary>Attention spark of taskbar application icons</summary>
+      <description>Draw a border around the attention mark with a spark that runs around it each time the animation plays</description>
+    </key>
+    <key name="folder-item-attention-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="gnome-zoom-out"/>
+        <choice value="bounce"/>
+        <choice value="jump"/>
+        <choice value="heartbeat"/>
+        <choice value="squish"/>
+        <choice value="jelly"/>
+        <choice value="spin"/>
+        <choice value="spin_3d"/>
+        <choice value="flip"/>
+        <choice value="roll"/>
+        <choice value="hop"/>
+        <choice value="squeeze"/>
+        <choice value="shake"/>
+        <choice value="wiggle"/>
+      </choices>
+      <default>'hop'</default>
+      <summary>Attention animation of folder popup applications</summary>
+      <description>Repeats while a window wants attention, timed by the window attention settings</description>
+    </key>
+    <key name="folder-item-attention-spark-enabled" type="b">
+      <default>false</default>
+      <summary>Attention spark of folder popup applications</summary>
+      <description>Draw a border around the attention mark with a spark that runs around it each time the animation plays</description>
+    </key>
+    <key name="folder-item-attention-spark-color" type="s">
+      <default>''</default>
+      <summary>Attention spark color of folder popup applications</summary>
+      <description>Empty uses the attention border color</description>
+    </key>
+    <key name="folder-item-attention-spark-size" type="i">
+      <range min="1" max="40"/>
+      <default>5</default>
+      <summary>Attention spark radius of folder popup applications in pixels</summary>
+    </key>
+    <key name="folder-item-attention-spark-trail" type="i">
+      <range min="0" max="200"/>
+      <default>40</default>
+      <summary>Attention spark trail length of folder popup applications as a percentage of one lap</summary>
+    </key>
+    <key name="folder-item-attention-border-width" type="i">
+      <range min="1" max="16"/>
+      <default>2</default>
+      <summary>Attention border width of folder popup applications in pixels</summary>
+    </key>
+    <key name="folder-item-attention-spark-glow" type="i">
+      <range min="0" max="100"/>
+      <default>70</default>
+      <summary>Percentage of white in the attention spark core of folder popup applications on dark themes</summary>
+    </key>
+    <key name="start-menu-attention-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="gnome-zoom-out"/>
+        <choice value="bounce"/>
+        <choice value="jump"/>
+        <choice value="heartbeat"/>
+        <choice value="squish"/>
+        <choice value="jelly"/>
+        <choice value="spin"/>
+        <choice value="spin_3d"/>
+        <choice value="flip"/>
+        <choice value="roll"/>
+        <choice value="hop"/>
+        <choice value="squeeze"/>
+        <choice value="shake"/>
+        <choice value="wiggle"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Attention animation of Start menu applications</summary>
+      <description>Repeats while a window wants attention, timed by the window attention settings</description>
+    </key>
+    <key name="window-preview-attention-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="gnome-zoom-out"/>
+        <choice value="bounce"/>
+        <choice value="jump"/>
+        <choice value="heartbeat"/>
+        <choice value="squish"/>
+        <choice value="jelly"/>
+        <choice value="spin"/>
+        <choice value="spin_3d"/>
+        <choice value="flip"/>
+        <choice value="roll"/>
+        <choice value="hop"/>
+        <choice value="squeeze"/>
+        <choice value="shake"/>
+        <choice value="wiggle"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Attention animation of window preview cards</summary>
+      <description>Repeats while a window wants attention, timed by the window attention settings</description>
+    </key>
+    <key name="alt-tab-attention-animation" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="gnome-zoom-out"/>
+        <choice value="bounce"/>
+        <choice value="jump"/>
+        <choice value="heartbeat"/>
+        <choice value="squish"/>
+        <choice value="jelly"/>
+        <choice value="spin"/>
+        <choice value="spin_3d"/>
+        <choice value="flip"/>
+        <choice value="roll"/>
+        <choice value="hop"/>
+        <choice value="squeeze"/>
+        <choice value="shake"/>
+        <choice value="wiggle"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Attention animation of Alt-Tab window cards</summary>
+      <description>Repeats while a window wants attention, timed by the window attention settings</description>
     </key>
     <key name="running-indicator-style" type="s">
       <choices>
@@ -1559,7 +1747,7 @@
         <choice value="right"/>
       </choices>
       <default>'center'</default>
-      <summary>Alignment of the lines of the custom clock</summary>
+      <summary>Alignment of the clock text</summary>
     </key>
     <key name="clock-custom-font-enabled" type="b">
       <default>false</default>

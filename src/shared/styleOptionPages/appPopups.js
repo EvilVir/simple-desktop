@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The option pages of the "Folder, overflow and tray popups" group (see styleOptions.js for the shape of
-// a page).
+// The option pages of the "Folder popups" and "Overflow and tray popups"
+// groups (see styleOptions.js for the shape of a page).
 
 import {POPUP_SPACING_KEYS} from '../popupSpacing.js';
+import {attentionPage} from './attention.js';
 
 const N_ = text => text;
 
@@ -42,6 +43,8 @@ export const PAGES = {
                     N_('Space between the applications of a folder popup'), 80, [2, 2]),
             ]},
         ]},
+    ],
+    'trayPopups-popups': [
         {id: 'tray-menu', title: N_('Tray menu'), groups: [
             {title: N_('Tray menu'), options: [
                 spacingOption(POPUP_SPACING_KEYS.tray, N_('Spacing'),
@@ -53,4 +56,5 @@ export const PAGES = {
             ]},
         ]},
     ],
+    'appPopups-items': [attentionPage('folderItemAttention')],
 };

@@ -7,8 +7,6 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {
     WINDOW_ATTENTION_ACTION,
-    WINDOW_ATTENTION_ANIMATION,
-    WINDOW_ATTENTION_HIGHLIGHT_EFFECT,
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
 import {addComboRow} from './preferencesWidgets.js';
@@ -38,89 +36,73 @@ function addAnimationSlider(rows, settings, connectSettings, {tooltip, iconName,
 }
 
 function addAnimationRows(rows, settings, connectSettings) {
+    // The animation itself is chosen in the Attention style of each element.
     const animation = new Adw.ExpanderRow({
         title: _('Animation'),
-        tooltip_text: _('Move the icon to catch your eye'),
+        tooltip_text: `${_('Timing and size of the animation the Attention styles pick')}\n${_(
+            'Animations are skipped when animations are turned off in GNOME')}`,
     });
     rows.add(addIcon(animation, 'media-playback-start-symbolic'));
     const animationRows = expanderRows(animation);
-    const kind = addComboRow(animationRows, settings, {
-        key: WINDOW_ATTENTION_SETTINGS.animation,
-        title: _('Animation'),
-        choices: [
-            {value: WINDOW_ATTENTION_ANIMATION.NONE, label: _('None')},
-            {value: WINDOW_ATTENTION_ANIMATION.BOUNCE, label: _('Bounce')},
-            {value: WINDOW_ATTENTION_ANIMATION.SQUEEZE, label: _('Squeeze')},
-            {value: WINDOW_ATTENTION_ANIMATION.SHAKE, label: _('Shake')},
-            {value: WINDOW_ATTENTION_ANIMATION.WIGGLE, label: _('Wiggle')},
-        ],
-    }, connectSettings);
-    kind.tooltip_text = _('Animations are skipped when animations are turned off in GNOME');
-    addIcon(kind, 'media-playback-start-symbolic');
-    const timingRows = [
-        addAnimationSlider(animationRows, settings, connectSettings, {
-            key: WINDOW_ATTENTION_SETTINGS.repeatCount,
-            unit: '',
-            title: _('Repeat'),
-            tooltip: _('How many times the animation plays'),
-            iconName: 'media-playlist-repeat-symbolic',
-            lower: 0,
-            upper: 10,
-            format: value => value === 0 ? _('Until Focused') : `${value}`,
-        }),
-        addAnimationSlider(animationRows, settings, connectSettings, {
-            key: WINDOW_ATTENTION_SETTINGS.repeatInterval,
-            unit: 's',
-            title: _('Interval Between Repeats'),
-            tooltip: _('Seconds between two plays of the animation'),
-            iconName: 'preferences-system-time-symbolic',
-            lower: 1,
-            upper: 30,
-        }),
-        addAnimationSlider(animationRows, settings, connectSettings, {
-            key: WINDOW_ATTENTION_SETTINGS.animationSpeed,
-            unit: '%',
-            title: _('Animation Speed'),
-            tooltip: _('Percentage of the normal speed'),
-            iconName: 'media-seek-forward-symbolic',
-            lower: 50,
-            upper: 200,
-            step: 5,
-        }),
-    ];
-    const motionRows = [
-        addCardSwitch(animationRows, settings, {
-            key: WINDOW_ATTENTION_SETTINGS.animateHighlight,
-            title: _('Animate with Icon Highlight'),
-            tooltip: _('The highlight behind the icon, and the mark, move and zoom with it'),
-            iconName: 'insert-link-symbolic',
-        }),
-        addAnimationSlider(animationRows, settings, connectSettings, {
-            key: WINDOW_ATTENTION_SETTINGS.animationDistance,
-            unit: 'px',
-            title: _('Distance'),
-            tooltip: _('How far the icon moves at the peak of the animation'),
-            iconName: 'go-up-symbolic',
-            lower: 0,
-            upper: 64,
-        }),
-        addAnimationSlider(animationRows, settings, connectSettings, {
-            key: WINDOW_ATTENTION_SETTINGS.animationZoom,
-            unit: '%',
-            title: _('Zoom'),
-            tooltip: _('How large the icon gets at the peak, 100% keeps its size'),
-            iconName: 'zoom-in-symbolic',
-            lower: 100,
-            upper: 200,
-            step: 5,
-        }),
-    ];
-    return {animation, timingRows, motionRows};
+    addAnimationSlider(animationRows, settings, connectSettings, {
+        key: WINDOW_ATTENTION_SETTINGS.repeatCount,
+        unit: '',
+        title: _('Repeat'),
+        tooltip: _('How many times the animation plays'),
+        iconName: 'media-playlist-repeat-symbolic',
+        lower: 0,
+        upper: 10,
+        format: value => value === 0 ? _('Until Focused') : `${value}`,
+    });
+    addAnimationSlider(animationRows, settings, connectSettings, {
+        key: WINDOW_ATTENTION_SETTINGS.repeatInterval,
+        unit: 's',
+        title: _('Interval Between Repeats'),
+        tooltip: _('Seconds between two plays of the animation'),
+        iconName: 'preferences-system-time-symbolic',
+        lower: 1,
+        upper: 30,
+    });
+    addAnimationSlider(animationRows, settings, connectSettings, {
+        key: WINDOW_ATTENTION_SETTINGS.animationSpeed,
+        unit: '%',
+        title: _('Animation Speed'),
+        tooltip: _('Percentage of the normal speed'),
+        iconName: 'media-seek-forward-symbolic',
+        lower: 50,
+        upper: 200,
+        step: 5,
+    });
+    addCardSwitch(animationRows, settings, {
+        key: WINDOW_ATTENTION_SETTINGS.animateHighlight,
+        title: _('Animate with Icon Highlight'),
+        tooltip: _('The highlight behind the icon, and the mark, move and zoom with it'),
+        iconName: 'insert-link-symbolic',
+    });
+    addAnimationSlider(animationRows, settings, connectSettings, {
+        key: WINDOW_ATTENTION_SETTINGS.animationDistance,
+        unit: 'px',
+        title: _('Distance'),
+        tooltip: _('How far the icon moves at the peak of Hop, Squeeze, Shake and Wiggle'),
+        iconName: 'go-up-symbolic',
+        lower: 0,
+        upper: 64,
+    });
+    addAnimationSlider(animationRows, settings, connectSettings, {
+        key: WINDOW_ATTENTION_SETTINGS.animationZoom,
+        unit: '%',
+        title: _('Zoom'),
+        tooltip: _('How large the icon gets at the peak of Hop, Squeeze, Shake and Wiggle, 100% keeps its size'),
+        iconName: 'zoom-in-symbolic',
+        lower: 100,
+        upper: 200,
+        step: 5,
+    });
 }
 
 // The Window Attention section: what happens when a window asks for
-// attention, with the animation of its taskbar icon. The mark is in the
-// Attention options of the style.
+// attention, with the timing of its animation. The mark and the animation
+// are in the Attention styles.
 export function addWindowAttentionRows(card, settings, connectSettings) {
     const expander = new Adw.ExpanderRow({
         title: _('Window Attention'),
@@ -131,30 +113,8 @@ export function addWindowAttentionRows(card, settings, connectSettings) {
     card.add(addIcon(expander, 'preferences-system-notifications-symbolic'));
     const rows = expanderRows(expander);
     addActionRow(rows, settings, connectSettings);
-    const {animation, timingRows, motionRows} = addAnimationRows(rows, settings, connectSettings);
-
-    const syncSensitivity = () => {
-        const marking = settings.get_string(WINDOW_ATTENTION_SETTINGS.action) ===
-            WINDOW_ATTENTION_ACTION.MARK;
-        animation.sensitive = marking;
-        const animated = settings.get_string(WINDOW_ATTENTION_SETTINGS.animation) !==
-            WINDOW_ATTENTION_ANIMATION.NONE;
-        // The spark of the border runs on the schedule of the animation.
-        const lapping = settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled) &&
-            settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
-                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
-        for (const row of timingRows)
-            row.sensitive = animated || lapping;
-        for (const row of motionRows)
-            row.sensitive = animated;
-    };
-    for (const key of [
-        WINDOW_ATTENTION_SETTINGS.action,
-        WINDOW_ATTENTION_SETTINGS.animation,
-        WINDOW_ATTENTION_SETTINGS.highlightEnabled,
-        WINDOW_ATTENTION_SETTINGS.highlightEffect,
-    ])
-        connectSettings(settings, `changed::${key}`, syncSensitivity);
-    syncSensitivity();
+    // The timing also serves the Attention styles of window cards and Start
+    // menu applications, which show whatever the action.
+    addAnimationRows(rows, settings, connectSettings);
     return expander;
 }

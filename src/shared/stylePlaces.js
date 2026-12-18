@@ -6,7 +6,7 @@ import {MENU_ITEM_STYLE_SCOPES} from './menuItemStyleScopes.js';
 import {TOUCHED_PREFIX} from './panelTouchedKeys.js';
 import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
 import {plainStyleEntries} from './plainStyle.js';
-import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES} from './popupStyleSettings.js';
+import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES, TEXT_ALIGN_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
@@ -14,6 +14,7 @@ import {PADDING_KEYS, paddingText} from './stylePadding.js';
 import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {MARGIN_KEYS, marginText} from './styleMargin.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
+import {textAlignText} from './textAlign.js';
 
 // The places that take a style, and the setting keys each one draws with.
 // The keys are not stored: their values come from the style the place uses
@@ -213,14 +214,15 @@ function appLabelEntries(prefix) {
         [`${prefix}group-apps-label-font-size`, 'none'],
         [`${prefix}group-apps-label-font-weight`, 'none'],
         ...textEntries(`${prefix}group-apps-label-`),
+        [`${prefix}group-apps-label-text-align`, 'textAlign'],
     ];
 }
 
 export const ATTENTION_PLACE = 'attention';
 
-// The mark of a window that asks for attention: its background fills the
-// mark and its border colors the extra effect. A mark with the background of
-// the theme is the highlight of the icon, at the opacity of the style.
+// The mark of a window that asks for attention: the Attention style drawn on
+// the icon, whose border also colors the spark. A mark with the background
+// of the theme is the highlight of the icon, at the opacity of the style.
 function attentionEntries() {
     return [
         ['window-attention-highlight-opacity', 'opacity'],
@@ -295,6 +297,7 @@ const POPUP_TITLES = {
     clock: N_('Clock Menu'),
     system: N_('System Menu'),
     tray: N_('Tray Icon Menu'),
+    overflow: N_('Application Overflow Popup'),
     folderMenu: N_('Folder Menu'),
     startMenu: N_('Start Menu'),
     preview: N_('Window Preview Box'),
@@ -381,7 +384,9 @@ export const STYLE_PLACES = Object.freeze([
     place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries('window-preview-highlight-')),
     place('gridAltTabHighlight', N_('Alt-Tab Switcher Highlight'), previewHighlightEntries('grid-alt-tab-highlight-')),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
-        place(popupPlaceId(scope), POPUP_TITLES[scope], popupScopeEntries(prefix), {
+        place(popupPlaceId(scope), POPUP_TITLES[scope], [...popupScopeEntries(prefix),
+            // A tooltip is its text; other popups hold labels of their own.
+            ...TEXT_ALIGN_SCOPES.includes(scope) ? [[`${prefix}-text-align`, 'textAlign']] : []], {
             inherits: SYSTEM_POPUP_SCOPES.includes(scope) ? PLACE_DEFAULT.SYSTEM : PLACE_DEFAULT.POPUPS,
         })),
     ...Object.entries(HIGHLIGHT_STYLE_SCOPES).flatMap(([scope, prefix]) => [
@@ -441,8 +446,10 @@ function badgeOverrides() {
         [key('gradient-midpoint'), 'midpoint', 'hasGradient'],
         [key('blur-enabled'), 'blurEnabled', 'assigned'],
         [key('blur-radius'), 'blurRadius', 'blurEnabled'],
-        [key('border-enabled'), 'hasBorderColor', 'assigned'],
-        [key('border-color'), 'border', 'hasBorderColor'],
+        [key('border-enabled'), 'hasBorder', 'assigned'],
+        [key('border-color'), 'border', 'hasBorder'],
+        [key('border-width'), 'borderWidth', 'hasBorder'],
+        [key('border-transparency'), 'borderTransparency', 'hasBorder'],
         [key('text-color'), 'text', 'hasText'],
         [key('custom-font-enabled'), 'hasFontFace', 'hasFontFace'],
         [key('font'), 'fontFace', 'hasFontFace'],
@@ -548,9 +555,11 @@ const THEME_SURFACE_PLACES = /Popup$|^popups$|^(taskbar|dock)(Touched)?$|Title$|
 
 // The style a place draws. In a state the user styled, Background off draws
 // no background rather than the theme's, so the theme look shows only in a
-// state without a style. Border off already draws none.
+// state without a style. Border off already draws none. A style that holds
+// only options (an animation, a spark) leaves the look untouched.
 export function drawnPlaceStyle(placeId, style) {
-    if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId))
+    if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId) ||
+        isOptionsOnlyStyle(style))
         return style;
     return {
         ...style,
@@ -566,7 +575,7 @@ export function drawnPlaceStyle(placeId, style) {
 // A style that only gives its place corners, padding, margins, shadows or
 // options leaves the place its look otherwise, as if it had no style.
 function isShapeOnlyStyle(style) {
-    const {background, border, text, blur, font, radius, padding, margin, options} = style;
+    const {background, border, text, blur, font, radius, padding, margin, options, textHalign, textValign} = style;
     if ((radius === null || radius === undefined) && !padding && !margin &&
         !EFFECT_FIELDS.some(field => style[field]) && !Object.keys(options ?? {}).length)
         return false;
@@ -575,7 +584,13 @@ function isShapeOnlyStyle(style) {
         border.source === 'theme' &&
         text.source === 'theme' && !text.transparency &&
         !blur?.enabled &&
-        !font?.family && !font?.size && !font?.weight && !font?.italic;
+        !font?.family && !font?.size && !font?.weight && !font?.italic &&
+        !textHalign && !textValign;
+}
+
+function isOptionsOnlyStyle(style) {
+    return (style.radius === null || style.radius === undefined) && !style.padding && !style.margin &&
+        !EFFECT_FIELDS.some(field => style[field]) && isShapeOnlyStyle(style);
 }
 
 // What an own: field takes while its colour is left at Theme, where the
@@ -668,6 +683,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
             : fallback;
     case 'font':
         return fontDescription(style.font) || fallback;
+    case 'textAlign':
+        return textAlignText(style.textHalign, style.textValign) || fallback;
     case 'hasFontFace':
         return Boolean(style.font.family || style.font.weight || style.font.italic);
     case 'fontFace':

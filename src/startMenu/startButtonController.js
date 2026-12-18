@@ -35,6 +35,7 @@ import {
 } from '../panel/panelButtonStateStyle.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {syncGlassMaterial} from '../shared/glassMaterialPaint.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -970,6 +971,16 @@ export class StartButtonController {
         const active = showLegacy && hoverEnabled && (hovered || pressed);
         const idleGlassOpacity = !elementFade && !hovered && !pressed ? 255 : 0;
         setHighlightLayerOpacity(this._hover, active ? activeOpacity : idleGlassOpacity, fade);
+        // The Glass material shows below the hover, pressed and open looks,
+        // on the layer that draws them.
+        const glass = !classic && !windowsXpTheme &&
+            this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.GLASS;
+        syncGlassMaterial(this._hover, glass && showLegacy, {active, fade});
+        syncGlassMaterial(this._elementLayer, glass && !showLegacy, {
+            active: hovered || pressed,
+            fade,
+            blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+        });
         if (windowsXpTheme)
             return;
 

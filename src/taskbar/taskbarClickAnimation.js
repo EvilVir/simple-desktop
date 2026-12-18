@@ -349,18 +349,29 @@ function canAnimate(actor) {
 }
 
 const RESTORE_DURATION = 200;
+// The last step of every click animation: back to rest.
+const RESTORE_FRAME = Object.freeze({
+    scale_x: 1,
+    scale_y: 1,
+    opacity: 255,
+    translation_x: 0,
+    translation_y: 0,
+    rotation_angle_z: 0,
+    rotation_angle_y: 0,
+    duration: RESTORE_DURATION,
+    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+});
+
+// The frames of a click animation with the step back to rest, for the
+// attention animation to play; null for one without frames.
+export function clickAnimationFrames(effect) {
+    const frames = EFFECT_FRAMES[effect];
+    return frames ? [...frames, RESTORE_FRAME] : null;
+}
 
 function restore(actor, clearStyle) {
     actor.ease({
-        scale_x: 1,
-        scale_y: 1,
-        opacity: 255,
-        translation_x: 0,
-        translation_y: 0,
-        rotation_angle_z: 0,
-        rotation_angle_y: 0,
-        duration: RESTORE_DURATION,
-        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        ...RESTORE_FRAME,
         onComplete: () => {
             if (clearStyle)
                 actor.set_style(null);

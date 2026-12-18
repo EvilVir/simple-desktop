@@ -31,7 +31,7 @@ export const PAGES = {
         {id: 'clock', title: N_('Clock'), groups: [
             {title: N_('Clock'), options: [
                 {key: 'clock-custom-alignment', title: N_('Clock text alignment'), kind: 'clock-alignment',
-                    subtitle: N_('How the lines of the custom clock line up'),
+                    subtitle: N_('How the clock text lines up within its button'),
                     valid: value => ['left', 'center', 'right'].includes(value),
                     choices: [['left', N_('Left')], ['center', N_('Center')], ['right', N_('Right')]]},
             ]},

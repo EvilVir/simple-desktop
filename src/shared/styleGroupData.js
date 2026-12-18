@@ -23,6 +23,9 @@ export const SPLIT_PARTS = Object.freeze([
         'panel-group-spacing': 'dock-panel-group-spacing',
         'locations-spacing': 'dock-locations-spacing',
     }},
+    // The tray menu left the folder popups for a group of its own, with the
+    // overflow popup.
+    {from: 'appPopups-popups', to: 'trayPopups-popups', revision: 3},
 ]);
 
 // Parts that moved to another group under a new id.
@@ -30,6 +33,7 @@ export const RENAMED_PARTS = Object.freeze([
     ['windowPopups-altTabPopups', 'altTab-popups'],
     ['windowPopups-altTabTitles', 'altTab-titles'],
     ['windowPopups-altTabCards', 'altTab-cards'],
+    ['appPopups-trayItems', 'trayPopups-trayItems'],
 ]);
 
 // The groups shown in one bar mode only (group.mode): the taskbar and the
@@ -116,9 +120,9 @@ export const STYLE_GROUPS = Object.freeze([
                 // The open Start button keeps the look of its highlight, as
                 // the original extension drew it.
                 active: ['highlight', 'defaultPanelHighlight'],
+                attention: ['attention'],
             })},
         {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
-        {id: 'attention', title: N_('Attention'), states: {normal: ['attention']}},
         {id: 'indicators', title: N_('Indicators'), stateTitles: FOCUSED_APP, states: {
             running: ['indicatorRunning'],
             active: ['indicatorFocused'],
@@ -143,8 +147,8 @@ export const STYLE_GROUPS = Object.freeze([
                 active: ['showDesktopShown'],
             }},
     ]},
-    {id: 'appPopups', title: N_('Folder, overflow and tray popups'), parts: [
-        {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup', 'trayPopup']}},
+    {id: 'appPopups', title: N_('Folder popups'), parts: [
+        {id: 'popups', title: N_('Popups'), states: {normal: ['folderPopupPopup']}},
         {id: 'titles', title: N_('Titles'), states: {normal: ['folderPopupTitle']}},
         {id: 'items', title: N_('Items'), stateTitles: FOCUSED_APP, states: joinStates(
             appStates('folderItem'),
@@ -155,6 +159,9 @@ export const STYLE_GROUPS = Object.freeze([
                 active: ['folderPopupHighlight'],
                 attention: ['folderItemAttention'],
             })},
+    ]},
+    {id: 'trayPopups', title: N_('Overflow and tray popups'), parts: [
+        {id: 'popups', title: N_('Popups'), states: {normal: ['trayPopup', 'overflowPopup']}},
         // Tray items keep the look of the stylesheet while folder items
         // take a style, as in the original extension.
         {id: 'trayItems', title: N_('Tray items'), states: joinStates(

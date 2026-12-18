@@ -262,6 +262,9 @@ export class TaskbarController {
             appButtons: this._appButtons,
             getAppFolderMemberItems: () => this._appFolderMemberItems,
             getOrderedApplicationItems: () => this.getOrderedApplicationItems(),
+            getBadgeOverlay: item => item._taskbarAppFolderId
+                ? item._taskbarAppFolderBadgeOverlay
+                : this._iconHoverAnimationController?.getCloneHost(),
             getIconSize: () => this._iconSize,
             appearanceController: this._appearanceController,
         });
@@ -987,6 +990,7 @@ export class TaskbarController {
             'group-apps-label-font-size',
             'group-apps-label-font-weight',
             'group-apps-label-font',
+            'group-apps-label-text-align',
             'group-apps-label-theme-text-transparency',
             'group-apps-label-text-color-enabled',
             'group-apps-label-text-color-enabled-light',

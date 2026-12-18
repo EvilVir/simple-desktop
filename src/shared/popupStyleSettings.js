@@ -10,6 +10,7 @@ export const POPUP_STYLE_SCOPES = Object.freeze({
     clock: 'clock-menu',
     system: 'system-menu',
     tray: 'tray-overflow',
+    overflow: 'app-overflow-popup',
     folderMenu: 'folder-menu',
     startMenu: 'start-menu',
     preview: 'window-preview',
@@ -20,6 +21,11 @@ export const POPUP_STYLE_SCOPES = Object.freeze({
 // Popups of GNOME Shell itself, which keep the system look unless they have a
 // style of their own.
 export const SYSTEM_POPUP_SCOPES = Object.freeze(['clock', 'system']);
+// The popups whose text is the popup itself, so a style aligns it
+// (textAlign.js); the labels of other popups take their own parts.
+export const TEXT_ALIGN_SCOPES = Object.freeze(['tooltip']);
+const TEXT_ALIGN_PREFIXES = new Set(TEXT_ALIGN_SCOPES.map(scope => POPUP_STYLE_SCOPES[scope]));
+
 export const SYSTEM_POPUP_PREFIXES = new Set(SYSTEM_POPUP_SCOPES.map(scope => POPUP_STYLE_SCOPES[scope]));
 
 export const POPUP_STYLE_FIELDS = Object.freeze([
@@ -48,6 +54,7 @@ export function popupStyleOverrideKeys(scope) {
     return [
         `${scope}-style-override`,
         ...POPUP_STYLE_FIELDS.map(field => `${scope}-${field}`),
+        ...TEXT_ALIGN_PREFIXES.has(scope) ? [`${scope}-text-align`] : [],
         ...popupShapeKeys(scope),
     ];
 }
@@ -81,6 +88,7 @@ export function popupScopeSurfaceKeys(scope) {
         text: `${scope}-text-color`,
         themeTextTransparency: `${scope}-theme-text-transparency`,
         font: `${scope}-font`,
+        textAlign: TEXT_ALIGN_PREFIXES.has(scope) ? `${scope}-text-align` : null,
     });
 }
 

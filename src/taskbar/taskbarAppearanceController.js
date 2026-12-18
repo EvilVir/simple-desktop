@@ -64,9 +64,11 @@ import {themedKey} from '../shared/themedKeys.js';
 import {folderPopupCellStyle, folderPopupCellSurface} from '../shared/folderPopupCellStyle.js';
 import {APP_BUTTON_RADIUS_KEY, placeRadius, styledRadius} from '../shared/cornerRadius.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {textAlignCss} from '../shared/textAlign.js';
 import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {syncGlassMaterial} from '../shared/glassMaterialPaint.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 
@@ -661,6 +663,18 @@ export class TaskbarAppearanceController {
         item._taskbarGlassBorder.visible = !enabled && !surface?.custom;
         item._taskbarClassicHover.visible = enabled;
         item._taskbarClassicFocus.visible = enabled;
+        // The Glass material shows below the hover, pressed and focused
+        // looks.
+        const glassActive = !item._taskbarHoverHighlightHidden &&
+            (item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed) ||
+            item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
+            settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
+        syncGlassMaterial(item._taskbarGlass, !enabled && !windowsXpTheme &&
+            this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.GLASS, {
+            active: glassActive,
+            fade,
+            blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+        });
         const renderScale = item._taskbarClassicRenderScale ?? 1;
         const radius = this.highlightCornerRadius(item) * renderScale;
         const radiusStyle = `border-radius: ${radius}px;`;
@@ -1103,6 +1117,7 @@ export class TaskbarAppearanceController {
         const light = customPanelColorLight(this._settings);
         const custom = this._settings.get_boolean(themedKey('group-apps-label-text-color-enabled', light));
         style += themeTextTransparencyCss(this._settings.get_int('group-apps-label-theme-text-transparency'), custom);
+        style += textAlignCss(this._settings.get_string('group-apps-label-text-align'));
         if (custom) {
             const color = settingsColor(this._settings, themedKey('group-apps-label-text-color', light));
             if (color)

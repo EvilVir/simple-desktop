@@ -4,6 +4,7 @@
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import Pango from 'gi://Pango';
+import St from 'gi://St';
 
 import {gradientAxis} from '../shared/gradientAngle.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
@@ -46,7 +47,7 @@ const BADGE_SLOT_WIDTH_FACTOR = 2;
 const PROGRESS_BAR_FILL_HEIGHT_RATIO = 0.05;
 const PROGRESS_BAR_MINIMUM_FILL_HEIGHT = 1;
 const PROGRESS_BAR_MAXIMUM_FILL_HEIGHT = 3;
-const PROGRESS_BAR_BORDER_WIDTH = 1;
+const LEGACY_PROGRESS_FILL_BORDER_WIDTH = 1;
 const PROGRESS_BAR_BOTTOM_GAP_RATIO = 0.08;
 const PROGRESS_BAR_MINIMUM_BOTTOM_GAP = 1;
 const PROGRESS_BAR_SIDE_GAP_RATIO = 0.2;
@@ -122,7 +123,10 @@ function badgeAppearanceStyle(actor, settings, renderScale, hasStyleShadow = fal
     const gradient = gradientEnabled
         ? overlayColor(settings.get_string(keys.gradientColor), opacity)
         : '';
-    const border = settings.get_boolean(keys.borderEnabled) ? overlayColor(settings.get_string(keys.borderColor)) : '';
+    const borderWidth = settings.get_int(keys.borderWidth);
+    const border = settings.get_boolean(keys.borderEnabled) && borderWidth > 0
+        ? overlayColor(settings.get_string(keys.borderColor), 1 - settings.get_int(keys.borderTransparency) / 100)
+        : '';
     const text = overlayColor(textColor);
     let style = `background-color: ${color};`;
     if (gradient) {
@@ -139,7 +143,7 @@ function badgeAppearanceStyle(actor, settings, renderScale, hasStyleShadow = fal
         syncSurfaceGradient(actor, null);
     }
     if (border)
-        style += `border: ${renderScale}px solid ${border};`;
+        style += `border: ${borderWidth * renderScale}px solid ${border};`;
     if (text)
         style += `color: ${text};`;
     return style + shadow;
@@ -154,6 +158,7 @@ export class TaskbarOverlayController {
         getAppFolderMemberItems,
         getOrderedApplicationItems,
         getIconSize,
+        getBadgeOverlay,
         appearanceController,
     }) {
         this._settings = settings;
@@ -163,6 +168,9 @@ export class TaskbarOverlayController {
         this._getAppFolderMemberItems = getAppFolderMemberItems;
         this._getOrderedApplicationItems = getOrderedApplicationItems;
         this._getIconSize = getIconSize;
+        this._getBadgeOverlay = getBadgeOverlay;
+        this._raisedBadges = new Map();
+        this._badgeUpdateId = 0;
         this._appearanceController = appearanceController;
         this._progressBarKeys = Object.fromEntries(
             Object.entries(PROGRESS_BAR_SETTINGS).map(([name, key]) => [name, this._overlaySettingKey(key)])
@@ -214,6 +222,8 @@ export class TaskbarOverlayController {
     }
 
     destroy() {
+        for (const item of this._raisedBadges.keys())
+            this._removeRaisedBadge(item);
         for (const item of this._items()) {
             syncStyleEffects(item._taskbarNotificationBadge, {});
             syncStyleEffects(item._taskbarProgressBarTrack, {});
@@ -296,8 +306,11 @@ export class TaskbarOverlayController {
         for (const item of this._items())
             item._taskbarNotificationBadge.hide();
 
-        if (!this._settings.get_boolean('show-notification-badges'))
+        if (!this._settings.get_boolean('show-notification-badges')) {
+            for (const item of this._raisedBadges.keys())
+                this._removeRaisedBadge(item);
             return;
+        }
 
         const sampleAppId = this._attentionModel.sampleAppId('badges');
         const hiddenApps = new Set(
@@ -316,8 +329,13 @@ export class TaskbarOverlayController {
 
             target._taskbarNotificationBadgeLabel.text =
                 this._notificationBadgeText(count, target);
-            this.syncNotificationBadgeGeometry(target);
             target._taskbarNotificationBadge.show();
+            this.syncNotificationBadgeGeometry(target);
+        }
+
+        for (const item of this._raisedBadges.keys()) {
+            if (!item._taskbarNotificationBadge.visible)
+                this._removeRaisedBadge(item);
         }
     }
 
@@ -348,17 +366,25 @@ export class TaskbarOverlayController {
         const folderScale = item._taskbarAppFolderId
             ? this._settings.get_int('app-folder-popup-icon-size') / 100 : 1;
         const scale = Math.min(1, folderScale);
-        const borderWidth = PROGRESS_BAR_BORDER_WIDTH / scale;
+        const trackBorderWidth = this._settings.get_int(keys.trackBorderWidth) / scale;
+        const requestedFillBorder = this._settings.get_int(keys.fillBorderWidth);
+        const trackTransparency = this._settings.get_int(keys.trackBorderTransparency);
+        const fillBorder = overlayColor(this._settings.get_string(keys.fillBorderColor),
+            1 - this._settings.get_int(keys.fillBorderTransparency) / 100);
         const bottomGap = Math.max(
             PROGRESS_BAR_MINIMUM_BOTTOM_GAP,
             Math.round(iconSize * scale * PROGRESS_BAR_BOTTOM_GAP_RATIO)
         ) / scale;
         const sideGap = Math.round(iconSize * scale * PROGRESS_BAR_SIDE_GAP_RATIO) / scale;
         const width = Math.max(1, iconSize - sideGap * 2);
-        const fillHeight = Math.min(
-            this._progressBarFillHeight(item, iconSize, folderScale),
+        const borderWidth = Math.max(0, Math.min(trackBorderWidth,
+            (width - 1) / 2, (iconSize - bottomGap - 1) / 2));
+        const minimumFillHeight = fillBorder && requestedFillBorder > LEGACY_PROGRESS_FILL_BORDER_WIDTH
+            ? requestedFillBorder * 2 / scale : 0;
+        const fillHeight = Math.max(1, Math.min(
+            Math.max(this._progressBarFillHeight(item, iconSize, folderScale), minimumFillHeight),
             iconSize - bottomGap - borderWidth * 2
-        );
+        ));
         const height = fillHeight + borderWidth * 2;
         const cornerRadius = this._settings.get_int(keys.cornerRadius);
         const radius = cornerRadius < 0 ? Math.floor(height / 2) : cornerRadius / folderScale;
@@ -368,8 +394,9 @@ export class TaskbarOverlayController {
             ? this._appearanceController.indicatorColor(item)
             : this._settings.get_string(keys.color);
         const trackColor = overlayColor(this._settings.get_string(keys.trackColor));
-        const trackBorder = overlayColor(this._settings.get_string(keys.trackBorderColor));
-        const fillBorder = overlayColor(this._settings.get_string(keys.fillBorderColor));
+        const trackBorderColor = this._settings.get_string(keys.trackBorderColor);
+        const trackBorder = overlayColor(trackBorderColor || (trackTransparency ? 'rgba(0,0,0,0.85)' : ''),
+            1 - trackTransparency / 100);
         item._taskbarProgressBarTrack.set_position(
             sideGap,
             iconSize - height - bottomGap
@@ -394,7 +421,7 @@ export class TaskbarOverlayController {
         );
         const innerWidth = width - borderWidth * 2;
         const fillWidth = Math.min(innerWidth, Math.round(item._taskbarProgress * innerWidth * scale) / scale);
-        const fillBorderWidth = Math.min(borderWidth, fillWidth / 2, fillHeight / 2);
+        const fillBorderWidth = Math.min(requestedFillBorder / scale, fillWidth / 2, fillHeight / 2);
         item._taskbarProgressBarFill.set_size(
             fillWidth * renderScale,
             fillHeight * renderScale
@@ -578,11 +605,96 @@ export class TaskbarOverlayController {
         badgeBin.set_position(slotX, bottom ? iconSize - slotHeight : 0);
         badgeBin.set_pivot_point(pivotX, bottom ? 1 : 0);
         badgeBin.set_scale(1 / renderScale, 1 / renderScale);
+        // The popup scales the item as a whole. Offsets use the same pixels
+        // in the popup and on the bar at rest.
+        const folderScale = item._taskbarAppFolderId
+            ? this._settings.get_int('app-folder-popup-icon-size') / 100 : 1;
+        const x = this._settings.get_int(keys.offsetX);
+        const y = this._settings.get_int(keys.offsetY);
         badgeBin.translation_x = offsetX +
-            this._appearanceController.launcherIconOffset(item);
-        badgeBin.translation_y = bottom ? cornerOffset : -cornerOffset;
+            this._appearanceController.launcherIconOffset(item) + x / folderScale;
+        badgeBin.translation_y = (bottom ? cornerOffset : -cornerOffset) + y / folderScale;
+        this._syncRaisedBadge(item, x !== 0 || y !== 0);
         // A count of the same width as the last one does not lay the badge
         // out again, so the new digits are centred here.
         item._taskbarNotificationBadge.centerText();
+    }
+
+    _syncRaisedBadge(item, wanted) {
+        if (!wanted || !item._taskbarNotificationBadge.visible) {
+            this._removeRaisedBadge(item);
+            return;
+        }
+
+        const source = item._taskbarNotificationBadge;
+        if (this._raisedBadges.has(item))
+            return;
+
+        const clone = new Clutter.Clone({source, visible: false, reactive: false});
+        this._raisedBadges.set(item, clone);
+        clone.connect('destroy', () => this._removeRaisedBadge(item, false));
+        source.connectObject('destroy', () => this._removeRaisedBadge(item), this);
+        this._badgeUpdateId ||= global.stage.connect('before-update', () => {
+            for (const [target, clone] of this._raisedBadges)
+                this._positionRaisedBadge(target, clone);
+        });
+    }
+
+    _removeRaisedBadge(item, destroyClone = true) {
+        const clone = this._raisedBadges.get(item);
+        if (!clone)
+            return;
+
+        this._raisedBadges.delete(item);
+        item._taskbarNotificationBadge.disconnectObject(this);
+        item._taskbarNotificationBadgeBin.opacity = 255;
+        if (destroyClone)
+            clone.destroy();
+        if (!this._raisedBadges.size) {
+            global.stage.disconnect(this._badgeUpdateId);
+            this._badgeUpdateId = 0;
+        }
+    }
+
+    _positionRaisedBadge(item, clone) {
+        const badge = item._taskbarNotificationBadge;
+        const bin = item._taskbarNotificationBadgeBin;
+        const anchor = item._taskbarIconContainer;
+        const overlay = this._getBadgeOverlay(item);
+        const hasSource = badge.mapped && badge.has_allocation() && overlay?.mapped &&
+            bin.get_parent()?.get_paint_opacity() > 0;
+        // A hover or attention clone already carries the badge when it
+        // hides the source. Keep that badge on the animated icon.
+        bin.opacity = hasSource ? 0 : 255;
+        clone.visible = Boolean(hasSource && this._badgeAnchorVisible(anchor));
+        if (!clone.visible)
+            return;
+
+        if (clone.get_parent() !== overlay) {
+            clone.get_parent()?.remove_child(clone);
+            overlay.add_child(clone);
+        }
+        const rect = badge.get_transformed_extents();
+        const [, x, y] = overlay.transform_stage_point(rect.get_x(), rect.get_y());
+        const [, right, bottom] = overlay.transform_stage_point(
+            rect.get_x() + rect.get_width(), rect.get_y() + rect.get_height());
+        clone.set_position(x, y);
+        clone.set_size(right - x, bottom - y);
+    }
+
+    _badgeAnchorVisible(anchor) {
+        const icon = anchor.get_transformed_extents();
+        for (let actor = anchor.get_parent(); actor; actor = actor.get_parent()) {
+            if (!(actor instanceof St.ScrollView))
+                continue;
+
+            const clip = actor.get_transformed_extents();
+            if (icon.get_x() >= clip.get_x() + clip.get_width() ||
+                icon.get_x() + icon.get_width() <= clip.get_x() ||
+                icon.get_y() >= clip.get_y() + clip.get_height() ||
+                icon.get_y() + icon.get_height() <= clip.get_y())
+                return false;
+        }
+        return true;
     }
 }

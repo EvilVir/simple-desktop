@@ -78,6 +78,7 @@ export class PanelClockController {
         this._appliedFontStyle = '';
         this._originalForceSeconds = null;
         this._formatted = false;
+        this._laidOut = false;
         this._vertical = null;
         this._clockAfterUpdateId = 0;
     }
@@ -132,24 +133,23 @@ export class PanelClockController {
         this._syncForceSeconds();
         this._syncFont();
         const clockLayout = this._chooseClockLayout();
-        if (!clockLayout) {
-            if (this._formatted)
-                this._restoreClockText();
-            return;
-        }
-
+        const alignment = this._settings.get_string('clock-custom-alignment');
         const clockDisplay = this._dateMenu._clockDisplay;
         const clockText = clockDisplay.clutter_text;
         if (!this._formatted) {
+            if (!clockLayout && alignment === 'center')
+                return;
+
             this._originalUseMarkup = clockText.get_use_markup();
             this._originalLabelXExpand = clockDisplay.x_expand;
             this._originalTextXAlign = clockText.x_align;
             this._originalClipToAllocation = clockDisplay.clip_to_allocation;
+        } else if (!clockLayout && alignment === 'center') {
+            this._restoreClockText();
+            return;
         }
+
         this._formatted = true;
-        const alignment = clockLayout.custom === true
-            ? this._settings.get_string('clock-custom-alignment')
-            : 'center';
         for (const [value, className] of Object.entries(CLOCK_ALIGNMENT_CLASSES)) {
             if (value === alignment)
                 clockDisplay.add_style_class_name(className);
@@ -157,7 +157,7 @@ export class PanelClockController {
                 clockDisplay.remove_style_class_name(className);
         }
         const vertical = panelIsVertical(this._settings);
-        if (vertical) {
+        if (vertical || alignment !== 'center') {
             clockDisplay.x_expand = true;
             clockText.x_align = CLOCK_TEXT_X_ALIGNS[
                 clockText.get_text_direction() === Clutter.TextDirection.RTL
@@ -171,11 +171,16 @@ export class PanelClockController {
         // Custom text has no fitted layouts, so keep tall text inside a
         // horizontal panel.
         clockDisplay.clip_to_allocation =
-            clockLayout.custom === true && !vertical ||
+            clockLayout?.custom === true && !vertical ||
             this._originalClipToAllocation;
         clockDisplay.add_style_class_name(CLOCK_LAYOUT_CLASS);
-        clockDisplay.clutter_text.set_text(clockLayoutMarkup(clockLayout));
-        clockDisplay.clutter_text.set_use_markup(true);
+        if (clockLayout) {
+            clockText.set_text(clockLayoutMarkup(clockLayout));
+            clockText.set_use_markup(true);
+        } else if (this._laidOut) {
+            this._restoreNativeText();
+        }
+        this._laidOut = Boolean(clockLayout);
     }
 
     _syncForceSeconds() {
@@ -413,8 +418,15 @@ export class PanelClockController {
         clockDisplay.x_expand = this._originalLabelXExpand;
         clockDisplay.clutter_text.x_align = this._originalTextXAlign;
         clockDisplay.clip_to_allocation = this._originalClipToAllocation;
-        clockDisplay.clutter_text.set_use_markup(this._originalUseMarkup);
-        clockDisplay.clutter_text.set_text(this._dateMenu._clock.clock);
+        if (this._laidOut)
+            this._restoreNativeText();
         this._formatted = false;
+        this._laidOut = false;
+    }
+
+    _restoreNativeText() {
+        const clockText = this._dateMenu._clockDisplay.clutter_text;
+        clockText.set_use_markup(this._originalUseMarkup);
+        clockText.set_text(this._dateMenu._clock.clock);
     }
 }

@@ -9,6 +9,7 @@ import {panelUsesLightTheme} from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 
 const LIGHT_MENU_CLASS = 'simple-taskbar-application-overflow-light';
 const DARK_MENU_CLASS = 'simple-taskbar-application-overflow-dark';
@@ -58,9 +59,9 @@ export class ApplicationOverflowThemeController {
             return;
         }
 
-        // The overflow has no style of its own to override the global one.
+        // Without a style of its own the overflow follows the global one.
         const popupBlurEnabled = Boolean(getPopupBlur());
-        const popupStyle = resolvePopupStyle(this._settings, null, light, {actor: this._menu.box, important: true});
+        const popupStyle = resolvePopupStyle(this._settings, POPUP_STYLE_SCOPES.overflow, light, {actor: this._menu.box, important: true});
         this._blur.sync(popupBlurEnabled ? null : popupStyle.blur);
         this._partShape = popupStyle.shape;
         const corners = popupStyle.shape

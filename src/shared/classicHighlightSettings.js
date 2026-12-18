@@ -25,9 +25,15 @@ import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
 import {highlightFadeCss} from './highlightFadeDuration.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
 
+// None draws the look of the state as it is (and the glass gradient of the
+// theme without a style); Glass adds the Liquid Glass material of
+// glassMaterialPaint.js over it. Before Glass became a material, 'glass'
+// named what None draws now, so a stored 'glass' reads as None.
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
-    GLASS: 'glass',
+    NONE: 'none',
+    GLASS: 'liquid-glass',
     CLASSIC: 'classic',
+    LEGACY_GLASS: 'glass',
 });
 
 export const HIGHLIGHT_SIZE_SETTINGS = Object.freeze({

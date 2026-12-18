@@ -3,6 +3,7 @@
 
 import {isAxisGradient, readGradient} from './gradientAngle.js';
 import {fontDescriptionStyle} from './fontStyle.js';
+import {textAlignCss} from './textAlign.js';
 import {gradientBackgroundStyle} from './gradientStyle.js';
 import {DEFAULT_PANEL_BACKGROUND} from './styleUtils.js';
 import {themedKey} from './themedKeys.js';
@@ -242,6 +243,7 @@ export function resolveSurface(settings, surfaceKeys, {
             color: textColor,
             themeTransparency: keys.themeTextTransparency ? settings.get_int(keys.themeTextTransparency) : 0,
             font: keys.font ? settings.get_string(keys.font) : '',
+            align: keys.textAlign ? settings.get_string(keys.textAlign) : '',
         },
     };
 }
@@ -286,5 +288,7 @@ export function surfaceTextCss(surface, {priority = ''} = {}) {
         style += `color: ${cssRgba(color)}${priority}; `;
     if (surface.text?.font)
         style += `${fontDescriptionStyle(surface.text.font)} `;
+    if (surface.text?.align)
+        style += textAlignCss(surface.text.align);
     return style;
 }

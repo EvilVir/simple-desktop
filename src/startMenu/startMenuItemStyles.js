@@ -24,7 +24,9 @@ import {
 } from '../shared/stylePadding.js';
 import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {cssRgba, parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {AttentionActorAnimation} from '../taskbar/attentionAnimation.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
+import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from './menuItemStyle.js';
 import {PASSIVE_SEARCH_CLASS} from './startMenuSearchView.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
@@ -241,7 +243,7 @@ export class StartMenuItemStyles {
 
     _text(surface) {
         const text = surface?.text;
-        return text?.color || text?.themeTransparency ? text : {...this._popupText, font: text?.font};
+        return text?.color || text?.themeTransparency ? text : {...this._popupText, font: text?.font, align: text?.align};
     }
 
     _syncSearch() {
@@ -326,6 +328,12 @@ export class StartMenuItemStyles {
 
     _syncItem(item) {
         const place = this._place(item);
+        // A player only for the items that ever wanted attention.
+        const attention = place === `${item.prefix}Attention`;
+        if (attention)
+            item.attentionAnimation ??= new AttentionActorAnimation(this._settings, item.button,
+                ATTENTION_PLACE_KEYS.startMenuPinnedAttention.animation);
+        item.attentionAnimation?.sync(attention);
         let dominant = null;
         if (item.app && elementStyleAssigned(this._settings, place) &&
             ['bgSource', 'gradientSource'].some(field =>

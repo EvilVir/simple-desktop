@@ -10,6 +10,7 @@ import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from '../shared/styles.js';
 import {
+    ATTENTION_PLACE_KEYS,
     WINDOW_ATTENTION_ACTION,
     WINDOW_ATTENTION_SETTING_KEYS,
     WINDOW_ATTENTION_SETTINGS,
@@ -62,7 +63,9 @@ export class WindowAttentionController extends EventEmitter {
             () => this._syncAction(),
             this
         );
-        for (const key of WINDOW_ATTENTION_SETTING_KEYS) {
+        // Changes preview on the taskbar icon of the preferences, the
+        // animation of its Attention style included.
+        for (const key of [...WINDOW_ATTENTION_SETTING_KEYS, ...Object.values(ATTENTION_PLACE_KEYS.attention)]) {
             this._settings.connectObject(
                 `changed::${key}`, () => this._onSettingChanged(), this
             );

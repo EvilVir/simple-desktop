@@ -10,7 +10,8 @@
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {setInUse} from './stylePartMigration.js';
-import {OPTION_KEYS, THEME_LOCKED_KEYS, optionStyleId, validOptionValue} from './styleOptions.js';
+import {RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
+import {OPTION_KEYS, THEME_LOCKED_KEYS, currentOptionValue, optionStyleId, validOptionValue} from './styleOptions.js';
 import {
     FOLDER_HIGHLIGHT_KEY,
     STYLE_ASSIGNMENTS_KEY,
@@ -18,6 +19,7 @@ import {
     addSet,
     hideFolderHighlights,
     librarySet,
+    migrateAttentionValues,
     newStyle,
     parseLibrary,
     putSet,
@@ -28,8 +30,22 @@ import {
 
 export const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
 
+// The retired Match Application Highlight switch: the other buttons of the
+// panel follow the application highlight as by its default
+// (panelButtonStateStyle.js:panelButtonsFollowAppHighlight).
+export const RETIRED_FOLLOW_HIGHLIGHT_KEYS = Object.freeze([
+    'panel-buttons-follow-app-highlight',
+    'default-panel-buttons-follow-app-highlight',
+]);
+
 export function migrateStyleOptions(settings) {
     migrateFolderHighlight(settings);
+    for (const key of RETIRED_FOLLOW_HIGHLIGHT_KEYS) {
+        if (settings.get_user_value(key))
+            settings.reset(key);
+    }
+    renameStoredValues(settings);
+    migrateRetiredAttention(settings);
     const done = new Set(settings.get_strv(STYLE_OPTIONS_MIGRATED_KEY));
     // Under the Windows XP and macOS Dock themes their settings are the
     // theme's; they move once the theme is off.
@@ -87,6 +103,17 @@ function editSetInUse(settings, change) {
     writeAssignments(settings, assignments);
 }
 
+// A stored value with a new name (styleOptions.js:currentOptionValue) gets
+// it, here the Glass effect of before, which is None now (the default).
+function renameStoredValues(settings) {
+    for (const key of ['taskbar-highlight-style', defaultPanelWindowSettingKey('taskbar-highlight-style')]) {
+        const value = settings.get_user_value(key)?.deepUnpack();
+        if (typeof value !== 'string' || currentOptionValue('taskbar-highlight-style', value) === value)
+            continue;
+        settings.set_string(key, currentOptionValue('taskbar-highlight-style', value));
+    }
+}
+
 // A desktop that turned the retired Highlight Items switch off before it
 // moved into the styles gets item styles that draw no highlight.
 function migrateFolderHighlight(settings) {
@@ -96,4 +123,24 @@ function migrateFolderHighlight(settings) {
     if (!value.deepUnpack())
         editSetInUse(settings, hideFolderHighlights);
     settings.reset(FOLDER_HIGHLIGHT_KEY);
+}
+
+// A desktop that kept the retired Mark the Icon settings or the animation of
+// every icon gets them in the Attention styles of the set in use.
+function migrateRetiredAttention(settings) {
+    const values = {};
+    for (const key of Object.values(RETIRED_ATTENTION_SETTINGS)) {
+        const value = settings.get_user_value(key);
+        if (value)
+            values[key] = value.deepUnpack();
+    }
+    const keys = Object.keys(values);
+    if (!keys.length)
+        return;
+    const probe = {};
+    migrateAttentionValues(probe, key => values[key]);
+    if (Object.keys(probe).length)
+        editSetInUse(settings, styles => migrateAttentionValues(styles, key => values[key]));
+    for (const key of keys)
+        settings.reset(key);
 }

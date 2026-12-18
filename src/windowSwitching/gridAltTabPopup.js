@@ -39,12 +39,15 @@ import {
     stateFadeCss,
     syncTitleStyle,
     thumbnailEffects,
+    thumbnailPlace,
     thumbnailShapePlace,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
 } from './windowThumbnailStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
+import {AttentionActorAnimation} from '../taskbar/attentionAnimation.js';
 
 const CARD_MIN_WIDTH = 150;
 const CARD_SPACING = 12;
@@ -484,6 +487,10 @@ class GridAltTabCard extends St.Button {
         });
         syncStyleEffects(this, effects);
         syncContentShadows(this, {iconShadow: effects.iconShadow});
+        this._attentionAnimation ??= new AttentionActorAnimation(settings, this,
+            ATTENTION_PLACE_KEYS.altTabItemAttention.animation);
+        this._attentionAnimation.sync(thumbnailPlace(ALT_TAB_ITEM_PLACES, this.window,
+            {pressed: this.pointerPressed, highlighted: selected || this.hover}) === ALT_TAB_ITEM_PLACES.attention);
         syncTitleStyle(settings, this._title, 'altTabTitle', {
             radiusKey: ALT_TAB_TITLE_RADIUS_KEY,
             paddingKey: ALT_TAB_TITLE_PADDING_KEY,

@@ -180,12 +180,6 @@ export class TaskbarAppItemFactory {
             reactive: false,
         });
         attentionMark.set_pivot_point(0, 0);
-        const attentionLine = new St.Widget({
-            style_class: 'simple-taskbar-attention-line',
-            visible: false,
-            reactive: false,
-        });
-        attentionLine.set_pivot_point(0, 0);
         const attentionBorder = new AttentionBorder({
             style_class: 'simple-taskbar-attention-border',
             visible: false,
@@ -211,7 +205,6 @@ export class TaskbarAppItemFactory {
         }));
         attentionMotion.add_style_pseudo_class('hover');
         attentionMotion.add_child(attentionMark);
-        attentionMotion.add_child(attentionLine);
         attentionMotion.add_child(attentionBorder);
         attentionHost.add_child(attentionMotion);
         const highlightBlur = new HighlightBlur({
@@ -417,7 +410,6 @@ export class TaskbarAppItemFactory {
             _taskbarAttentionMark: attentionMark,
             _taskbarAttentionHost: attentionHost,
             _taskbarAttentionMotion: attentionMotion,
-            _taskbarAttentionLine: attentionLine,
             _taskbarAttentionBorder: attentionBorder,
             _taskbarIndicatorMotion: indicatorMotion,
             _taskbarIndicator: indicator,

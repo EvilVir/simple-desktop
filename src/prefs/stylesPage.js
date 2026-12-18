@@ -363,13 +363,145 @@ function delayedSave(save, delay) {
 // Whether a state draws any of these fields.
 const draws = (fields, ...names) => names.some(name => fields.has(name));
 
+// Module-level clipboard for the style copy/paste feature.
+let _styleClipboard = null;
+
+// Copies fields to both the internal clipboard and the system clipboard.
+function copyStyleData(widget, fields) {
+    _styleClipboard = {fields};
+    try {
+        const text = JSON.stringify({type: 'simple-taskbar-style', fields});
+        widget.get_clipboard().set_content(Gdk.ContentProvider.new_for_value(text));
+    } catch (error) {
+        logError(error);
+    }
+}
+
+// Returns the internal clipboard if it has at least one field matching fieldNames.
+function getCompatibleClipboard(fieldNames) {
+    if (!_styleClipboard?.fields) return null;
+    if (!fieldNames.some(name => name in _styleClipboard.fields)) return null;
+    return _styleClipboard;
+}
+
+// Merges clipboard fields into the style in-place, only for sub-fields
+// that are present in the pasted value.
+function mergeStyleField(style, field, value) {
+    if (field === 'radius') {
+        style.radius = Number.isInteger(value) || value === null ? value : style.radius;
+    } else if (field === 'padding' || field === 'margin') {
+        if (value === null) {
+            style[field] = null;
+        } else if (value && typeof value === 'object') {
+            style[field] = {
+                top: Number.isInteger(value.top) ? value.top : (style[field]?.top ?? 0),
+                right: Number.isInteger(value.right) ? value.right : (style[field]?.right ?? 0),
+                bottom: Number.isInteger(value.bottom) ? value.bottom : (style[field]?.bottom ?? 0),
+                left: Number.isInteger(value.left) ? value.left : (style[field]?.left ?? 0),
+            };
+        }
+    } else if (['background', 'border', 'blur', 'text', 'font'].includes(field)) {
+        if (value && typeof value === 'object') {
+            for (const [key, val] of Object.entries(value)) {
+                if (!(key in style[field])) continue;
+                if (key === 'gradient' && style.background?.gradient && val && typeof val === 'object') {
+                    for (const [gk, gv] of Object.entries(val)) {
+                        if (gk in style.background.gradient) style.background.gradient[gk] = gv;
+                    }
+                } else {
+                    style[field][key] = val;
+                }
+            }
+        }
+    } else if (['shadow', 'glow', 'iconShadow', 'textShadow'].includes(field)) {
+        style[field] = value;
+    }
+}
+
+// Attaches a right-click, long-press and Menu key handler to widget that
+// shows a Gtk.PopoverMenu. getMenuItems() returns [{id, label, enabled, action}].
+function attachContextMenu(widget, getMenuItems) {
+    const showMenu = (x, y) => {
+        const items = getMenuItems();
+        if (!items.length) return;
+        const group = new Gio.SimpleActionGroup();
+        const menu = new Gio.Menu();
+        for (const {id, label, enabled = true, action} of items) {
+            const a = new Gio.SimpleAction({name: id, enabled});
+            a.connect('activate', action);
+            group.add_action(a);
+            menu.append(label, `ctx.${id}`);
+        }
+        const popover = Gtk.PopoverMenu.new_from_model(menu);
+        popover.set_parent(widget);
+        widget.insert_action_group('ctx', group);
+        if (x !== null && x !== undefined) {
+            popover.set_pointing_to(
+                new Gdk.Rectangle({x: Math.round(x), y: Math.round(y), width: 1, height: 1}));
+        }
+        popover.popup();
+        popover.connect('closed', () => {
+            popover.unparent();
+            widget.insert_action_group('ctx', null);
+        });
+    };
+    // Store for programmatic access in tests.
+    widget._showContextMenu = () => showMenu(null, null);
+
+    const click = new Gtk.GestureClick({button: 3});
+    click.connect('pressed', (gesture, _n, x, y) => {
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED);
+        showMenu(x, y);
+    });
+    widget.add_controller(click);
+
+    const longPress = new Gtk.GestureLongPress();
+    longPress.connect('pressed', (gesture, x, y) => {
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED);
+        showMenu(x, y);
+    });
+    widget.add_controller(longPress);
+
+    const key = new Gtk.EventControllerKey();
+    key.connect('key-pressed', (_ctrl, keyval, _keycode, state) => {
+        if (keyval === Gdk.KEY_Menu ||
+            (keyval === Gdk.KEY_F10 && (state & Gdk.ModifierType.SHIFT_MASK))) {
+            showMenu(null, null);
+            return true;
+        }
+        return false;
+    });
+    widget.add_controller(key);
+}
+
+// Attaches copy/paste context menu to widget. copyFields() returns the
+// fields to copy; acceptFields is an array of field names for compatibility
+// check; doPaste(clipFields) applies the clipboard fields.
+// Also sets widget._styleRowCopyPaste = {copy, paste, canPaste} for tests.
+function withCopyPaste(widget, copyFields, acceptFields, doPaste) {
+    const canPaste = () => !!getCompatibleClipboard(acceptFields);
+    attachContextMenu(widget, () => [
+        {id: 'copy', label: _('Copy'), action: () => copyStyleData(widget, copyFields())},
+        {id: 'paste', label: _('Paste'), enabled: canPaste(), action: () => {
+            const clip = getCompatibleClipboard(acceptFields);
+            if (clip) doPaste(clip.fields);
+        }},
+    ]);
+    widget._styleRowCopyPaste = {
+        copy: () => copyStyleData(widget, copyFields()),
+        paste: () => { const clip = getCompatibleClipboard(acceptFields); if (clip) doPaste(clip.fields); },
+        canPaste,
+    };
+}
+
 // The controls of the style of one state, in the groups of sink
 // (styleEditorRows.js:rowGroups): the given sections of its look, or the
 // rows of an option page. Only the fields the places of the state draw with
-// are shown. onEdit runs after each change. Returns a flush of the pending
-// save.
+// are shown. onEdit runs after each change. onPaste is called after a paste
+// to rebuild the style UI. Returns a flush of the pending save.
 function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
-    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption, marginShown = true}) {
+    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
+    marginShown = true, onPaste = null}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -385,6 +517,16 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
         change(part(style));
         queueSave();
     };
+    // Applies a paste: runs applyFn() on the style, saves immediately and
+    // rebuilds the Look UI.
+    const forcePaste = onPaste ? applyFn => {
+        applyFn();
+        flush();      // cancel any pending queued save
+        onChanged();  // always save immediately after paste
+        reverts.sync();
+        onEdit?.();
+        onPaste();
+    } : null;
     if (optionPage) {
         addOptionPage(sink, optionPage,
             {style, bar, connectSettings, queueSave, revert, storedSettings, setValue, ownsKey, writeOption});
@@ -416,6 +558,14 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                 });
             background = addGroup(null, {row: fold.row});
             background.add(fold.colorRow);
+            if (forcePaste) {
+                withCopyPaste(fold.row,
+                    () => ({background: JSON.parse(JSON.stringify(style.background))}),
+                    ['background'],
+                    clipFields => forcePaste(() => {
+                        if ('background' in clipFields) mergeStyleField(style, 'background', clipFields.background);
+                    }));
+            }
         } else {
             background = addGroup(null);
         }
@@ -443,44 +593,93 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                 queueSave();
             }, connectSettings), () => style.border.transparency, before => before.border.transparency));
         }
+        if (forcePaste) {
+            withCopyPaste(fold.row,
+                () => ({border: JSON.parse(JSON.stringify(style.border))}),
+                ['border'],
+                clipFields => forcePaste(() => {
+                    if ('border' in clipFields) mergeStyleField(style, 'border', clipFields.border);
+                }));
+        }
     }
 
     if (want('shadows') && draws(fields, 'shadow', 'glow', 'iconShadow')) {
         const shadows = addGroup(null);
-        const options = {connectSettings, queueSave, revert};
+        const effOpts = {connectSettings, queueSave, revert};
         if (draws(fields, 'shadow')) {
-            shadows.add(effectRow(style, 'shadow', _('Shadow'),
-                _('Drawn outside the background of each state'), {...options, offset: true}));
+            const row = effectRow(style, 'shadow', _('Shadow'),
+                _('Drawn outside the background of each state'), {...effOpts, offset: true});
+            if (forcePaste) {
+                withCopyPaste(row,
+                    () => ({shadow: style.shadow}),
+                    ['shadow'],
+                    clipFields => forcePaste(() => { if ('shadow' in clipFields) style.shadow = clipFields.shadow; }));
+            }
+            shadows.add(row);
         }
-        if (draws(fields, 'glow'))
-            shadows.add(effectRow(style, 'glow', _('Glow'), _('Drawn inside the edge of each state'), options));
-        if (draws(fields, 'iconShadow'))
-            shadows.add(effectRow(style, 'iconShadow', _('Icon shadow'), '', {...options, offset: true}));
+        if (draws(fields, 'glow')) {
+            const row = effectRow(style, 'glow', _('Glow'), _('Drawn inside the edge of each state'), effOpts);
+            if (forcePaste) {
+                withCopyPaste(row,
+                    () => ({glow: style.glow}),
+                    ['glow'],
+                    clipFields => forcePaste(() => { if ('glow' in clipFields) style.glow = clipFields.glow; }));
+            }
+            shadows.add(row);
+        }
+        if (draws(fields, 'iconShadow')) {
+            const row = effectRow(style, 'iconShadow', _('Icon shadow'), '', {...effOpts, offset: true});
+            if (forcePaste) {
+                withCopyPaste(row,
+                    () => ({iconShadow: style.iconShadow}),
+                    ['iconShadow'],
+                    clipFields => forcePaste(() => {
+                        if ('iconShadow' in clipFields) style.iconShadow = clipFields.iconShadow;
+                    }));
+            }
+            shadows.add(row);
+        }
     }
 
     if (want('blur') && draws(fields, 'blurEnabled')) {
-        addGroup(null).add(blurRow(style, {connectSettings, queueSave, revert,
-            mode: draws(fields, 'blurMode')}));
+        const row = blurRow(style, {connectSettings, queueSave, revert,
+            mode: draws(fields, 'blurMode')});
+        if (forcePaste) {
+            withCopyPaste(row,
+                () => ({blur: JSON.parse(JSON.stringify(style.blur))}),
+                ['blur'],
+                clipFields => forcePaste(() => {
+                    if ('blur' in clipFields) mergeStyleField(style, 'blur', clipFields.blur);
+                }));
+        }
+        addGroup(null).add(row);
     }
 
-    if (want('shape') && draws(fields, 'radius', 'padding', 'margin')) {
-        const shape = addGroup(null);
-        const options = {connectSettings, queueSave, revert, inherited};
-        if (draws(fields, 'radius'))
-            shape.add(radiusRow(style, options));
-        if (draws(fields, 'padding'))
-            shape.add(sidesRow(style, 'padding', options));
+    if (draws(fields, 'radius', 'padding', 'margin')) {
+        const shapeOptions = {connectSettings, queueSave, revert, inherited, forcePaste};
+        if (want('cornerRadius') && draws(fields, 'radius'))
+            addGroup(null).add(radiusRow(style, shapeOptions));
+        if (want('padding') && draws(fields, 'padding'))
+            addGroup(null).add(sidesRow(style, 'padding', shapeOptions));
         // Margins are the space a floating bar keeps around it.
-        if (draws(fields, 'margin') && marginShown)
-            shape.add(sidesRow(style, 'margin', options));
+        if (want('margin') && draws(fields, 'margin') && marginShown)
+            addGroup(null).add(sidesRow(style, 'margin', shapeOptions));
     }
 
-    if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow')) {
+    if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign')) {
         const text = addGroup(null);
         if (draws(fields, 'text', 'hasText')) {
             const fold = colorSwitchRow(_('Text Color'), _('Color'), style, target => target.text,
                 edit(target => target.text), colorOptions);
             addGroup(null, {row: fold.row}).add(fold.colorRow);
+            if (forcePaste) {
+                withCopyPaste(fold.row,
+                    () => ({text: JSON.parse(JSON.stringify(style.text))}),
+                    ['text'],
+                    clipFields => forcePaste(() => {
+                        if ('text' in clipFields) mergeStyleField(style, 'text', clipFields.text);
+                    }));
+            }
             // Text drawn in the theme colour fades too.
             text.add(revertSlider(revert, sliderRow(_('Text Transparency'), style.text.transparency, value => {
                 style.text.transparency = value;
@@ -493,11 +692,30 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
                 subtitle: _('Parts left at Theme keep the font of the theme'),
             });
             addFontRows(font, style, queueSave, revert);
+            if (forcePaste) {
+                withCopyPaste(font,
+                    () => ({font: JSON.parse(JSON.stringify(style.font))}),
+                    ['font'],
+                    clipFields => forcePaste(() => {
+                        if ('font' in clipFields) mergeStyleField(style, 'font', clipFields.font);
+                    }));
+            }
             text.add(font);
         }
+        if (draws(fields, 'textAlign'))
+            addTextAlignRows(text, style, queueSave, revert);
         if (draws(fields, 'textShadow')) {
-            text.add(effectRow(style, 'textShadow', _('Text shadow'), '',
-                {connectSettings, queueSave, revert, offset: true}));
+            const row = effectRow(style, 'textShadow', _('Text shadow'), '',
+                {connectSettings, queueSave, revert, offset: true});
+            if (forcePaste) {
+                withCopyPaste(row,
+                    () => ({textShadow: style.textShadow}),
+                    ['textShadow'],
+                    clipFields => forcePaste(() => {
+                        if ('textShadow' in clipFields) style.textShadow = clipFields.textShadow;
+                    }));
+            }
+            text.add(row);
         }
     }
     return {flush};
@@ -556,6 +774,8 @@ const UNSTYLED_RADIUS = {
     'popup-corner-radius': 20,
     'app-folder-popup-corner-radius': 14,
     'tray-overflow-corner-radius': 8,
+    // stylesheet.css: .simple-taskbar-application-overflow-menu .popup-menu-content.
+    'app-overflow-popup-corner-radius': 8,
     'folder-menu-corner-radius': 20,
     'start-menu-corner-radius': 12,
     'window-preview-corner-radius': 20,
@@ -593,7 +813,7 @@ function unstyledPadding(settings, groupId, partId) {
     }
     if (groupId === 'startMenu' && partId === 'footer')
         return {top: 11, right: 30, bottom: 11, left: 30};
-    const padding = groupId === 'appPopups' && partId === 'trayItems' ? TRAY_ITEM_PADDING : DEFAULT_PADDING;
+    const padding = groupId === 'trayPopups' && partId === 'trayItems' ? TRAY_ITEM_PADDING : DEFAULT_PADDING;
     return {top: padding, right: padding, bottom: padding, left: padding};
 }
 
@@ -611,7 +831,7 @@ function unstyledRadius(settings, placeId) {
 // The corners of a state. Until the state has corners of its own it draws
 // those it inherits, which the slider shows: the corners of the normal
 // state, or for the normal state the corners the part has without a style.
-function radiusRow(style, {connectSettings, queueSave, revert, inherited}) {
+function radiusRow(style, {connectSettings, queueSave, revert, inherited, forcePaste}) {
     let syncing = false;
     const row = sliderRow(_('Corner radius'), style.radius ?? inherited.radius, radius => {
         if (syncing)
@@ -632,6 +852,14 @@ function radiusRow(style, {connectSettings, queueSave, revert, inherited}) {
         queueSave();
     });
     syncSubtitle();
+    if (forcePaste) {
+        withCopyPaste(row,
+            () => ({radius: style.radius}),
+            ['radius'],
+            clipFields => forcePaste(() => {
+                if ('radius' in clipFields) mergeStyleField(style, 'radius', clipFields.radius);
+            }));
+    }
     return row;
 }
 
@@ -691,7 +919,7 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
 
 // The padding or the margins of a state, inherited like its corners until
 // it has its own. While the sides are linked one slider sets all four.
-function sidesRow(style, field, {connectSettings, queueSave, revert, inherited}) {
+function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, forcePaste}) {
     const SIDES = [
         ['top', pgettext('padding side', 'Top')],
         ['right', pgettext('padding side', 'Right')],
@@ -783,6 +1011,14 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited})
     }
     syncSliders();
     syncSubtitle();
+    if (forcePaste) {
+        withCopyPaste(row,
+            () => ({[field]: style[field]}),
+            [field],
+            clipFields => forcePaste(() => {
+                if (field in clipFields) mergeStyleField(style, field, clipFields[field]);
+            }));
+    }
     return row;
 }
 
@@ -880,6 +1116,26 @@ function addFontRows(group, style, queueSave, revert) {
     group.add_row(italic);
 }
 
+// Where the text sits in its element (textAlign.js); Default keeps the
+// alignment the element gives it.
+const TEXT_ALIGN_CHOICES = {
+    textHalign: [[null, N_('Default')], ['left', N_('Left')], ['center', N_('Center')], ['right', N_('Right')]],
+    textValign: [[null, N_('Default')], ['top', N_('Top')], ['center', N_('Center')], ['bottom', N_('Bottom')]],
+};
+
+function addTextAlignRows(group, style, queueSave, revert) {
+    const titles = {textHalign: _('Horizontal alignment'), textValign: _('Vertical alignment')};
+    for (const [field, choices] of Object.entries(TEXT_ALIGN_CHOICES)) {
+        const row = comboRow(titles[field], choices, style[field], value => {
+            style[field] = value;
+            queueSave();
+        });
+        revert(row, original => style[field] !== original[field],
+            original => selectChoice(row, choices, original[field]));
+        group.add(row);
+    }
+}
+
 // Writes a set of the library and keeps the elements on it while they use
 // it, so the desktop shows each change at once.
 function writeSet(settings, setRef, change) {
@@ -911,9 +1167,11 @@ const LOOK_PAGES = [
     {id: 'background', inline: true, sections: ['background'],
         fields: ['bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity']},
     {id: 'border', inline: true, sections: ['border'], fields: ['border', 'hasBorder', 'borderWidth']},
-    {id: 'shape', title: N_('Shape'), sections: ['shape'], fields: ['radius', 'padding', 'margin']},
+    {id: 'cornerRadius', inline: true, sections: ['cornerRadius'], fields: ['radius']},
+    {id: 'padding', inline: true, sections: ['padding'], fields: ['padding']},
+    {id: 'margin', inline: true, sections: ['margin'], fields: ['margin']},
     {id: 'text', title: N_('Text'), sections: ['text'],
-        fields: ['text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow']},
+        fields: ['text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign']},
     {id: 'effects', title: N_('Effects'), sections: ['shadows', 'blur'],
         fields: ['shadow', 'glow', 'iconShadow', 'blurEnabled']},
 ];
@@ -928,12 +1186,13 @@ const FLOATING_KEYS = ['taskbar-dynamic', 'taskbar-dynamic-floating', 'taskbar-f
 const OPTIONS_TITLES = {
     otherButtons: N_('Items'),
     appPopups: N_('Items'),
+    trayPopups: N_('Items'),
     windowPopups: N_('Items'),
 };
 
 // Parts whose options show first, without a heading: what they draw is
 // switched on there.
-const OPTIONS_FIRST_PARTS = new Set(['appButtons-attention', 'appButtons-badges', 'appButtons-progress']);
+const OPTIONS_FIRST_PARTS = new Set(['appButtons-badges', 'appButtons-progress']);
 
 // A preferences group of rows that are each a card of their own, shown
 // while any of its rows is. groups takes the groups of a style editor
@@ -1145,6 +1404,7 @@ class GroupPage {
             marginShown: this._group.id === 'windowPopups' || this._barFloats(),
             onChanged: () => this._save(id),
             onEdit: () => this._onEdit(),
+            onPaste: () => { this._flush(); this._showStyle(); },
             ...extra,
         }));
     }
@@ -1183,8 +1443,10 @@ class GroupPage {
     _showStyle() {
         this._flush();
         const part = this._part.id;
+        // The Attention state of the buttons samples the attention mark.
+        const sample = part === 'buttons' && this._state === 'attention' ? 'attention' : part;
         this.navigation._styleAppButtonSample = this._group.id === 'appButtons' &&
-            ['progress', 'badges', 'attention'].includes(part) ? part : '';
+            ['progress', 'badges', 'attention'].includes(sample) ? sample : '';
         syncAppButtonSample(this._stylesNavigation, this._settings);
         this._styles.clear();
         // Rows built below can write a value at once (a clamped option).

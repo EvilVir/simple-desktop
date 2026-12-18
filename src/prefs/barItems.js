@@ -19,7 +19,7 @@ const TEXT_RATIO = 0.6;
 const TEXT_MIN_SIZE = 10;
 const SYSTEM_MENU_DESIGN_SIZE = 20;
 const SEPARATOR_ATTRIBUTES = 'size="small" line_height="0.5"';
-const CUSTOM_CLOCK_ALIGNMENTS = {
+const CLOCK_ALIGNMENTS = {
     left: Pango.Alignment.LEFT,
     center: Pango.Alignment.CENTER,
     right: Pango.Alignment.RIGHT,
@@ -121,12 +121,10 @@ function barItemGlyphs(cr, {icon: appIcon, symbol, thickness, appSpacing}, {colo
         const chosen = text.clockLayout(vertical);
         if (!chosen)
             return plainTextLayout(cr, symbol, text.font, text.clock);
-        if (chosen.parts)
-            return verticalClockLayout(cr, symbol, text.font, chosen);
-        const layout = plainTextLayout(cr, symbol, text.font, chosen.lines.join('\n'));
-        // The custom clock lines up its lines as chosen; the others centre.
-        if (chosen.custom)
-            layout.set_alignment(CUSTOM_CLOCK_ALIGNMENTS[chosen.alignment] ?? Pango.Alignment.CENTER);
+        const layout = chosen.parts
+            ? verticalClockLayout(cr, symbol, text.font, chosen)
+            : plainTextLayout(cr, symbol, text.font, chosen.lines.join('\n'));
+        layout.set_alignment(CLOCK_ALIGNMENTS[text.clockAlignment]);
         return layout;
     };
 
@@ -135,7 +133,13 @@ function barItemGlyphs(cr, {icon: appIcon, symbol, thickness, appSpacing}, {colo
             return glyph(symbol * 2.1, x => fill(x, -symbol * 0.2, symbol * 2.1, symbol * 0.4, symbol * 0.2));
         const layout = clockLayout();
         const [width, height] = layout.get_pixel_size();
-        return upright(vertical ? height : width, () => paintCenteredText(cr, layout, color));
+        return upright(vertical ? height : width, () => {
+            if (vertical) {
+                const space = Math.max(0, symbol - width) / 2;
+                cr.translate({left: -space, center: 0, right: space}[text.clockAlignment], 0);
+            }
+            paintCenteredText(cr, layout, color);
+        });
     };
 
     const focusedApp = () => {

@@ -31,9 +31,7 @@ const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
 // A stored setting a style overrides, for the panel and the GNOME top panel.
 // Settings the default GNOME panel keeps a twin of under a name of its own
 // (panelModeSettings.js:defaultPanelTwinKey); a style sets both.
-const DEFAULT_PANEL_TWINS = Object.freeze({
-    'panel-buttons-follow-app-highlight': 'default-panel-buttons-follow-app-highlight',
-});
+const DEFAULT_PANEL_TWINS = Object.freeze({});
 
 function overriddenKeys(key) {
     return [...new Set([key, defaultPanelWindowSettingKey(key), DEFAULT_PANEL_TWINS[key] ?? key])];

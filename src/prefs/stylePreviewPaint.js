@@ -10,6 +10,7 @@ import Cairo from 'cairo';
 import {COLOR_SOURCE} from '../shared/styles.js';
 import {shadowOffset} from '../shared/styleEffects.js';
 import {parseColor} from '../shared/surfaceStyle.js';
+import {alignFraction} from '../shared/textAlign.js';
 import {roundedRectangle} from './choiceCards.js';
 
 // Paints one element of a style preview from a style: its fill, border,
@@ -108,6 +109,8 @@ export function resolveLook(style, theme, shape, dominant = null) {
             fade(sourceColor(style.text.source, style.text.color, theme.text, dominant), style.text.transparency),
         themeTextTransparency: themeText ? style.text.transparency : 0,
         font: style.font,
+        textHalign: style.textHalign,
+        textValign: style.textValign,
         shadow: style.shadow,
         glow: style.glow,
         iconShadow: style.iconShadow,
@@ -235,14 +238,17 @@ function fontDescription(font, size, bold) {
 }
 
 // A label centered in rect (or starting at its left with align 'start'),
-// clipped to it, in the text color, font and text shadow of the look.
+// clipped to it, in the text color, font and text shadow of the look. The
+// text alignment of the look moves it within rect.
 export function paintLabel(cr, text, rect, look, {size = DEFAULT_FONT_SIZE, bold = false, align = 'center'} = {}) {
     const layout = PangoCairo.create_layout(cr);
     layout.set_text(text, -1);
     layout.set_font_description(fontDescription(look.font, size, bold));
     const [, logical] = layout.get_pixel_extents();
-    const x = align === 'center' ? rect.x + (rect.width - logical.width) / 2 : rect.x;
-    const y = rect.y + (rect.height - logical.height) / 2;
+    const xFraction = alignFraction(look.textHalign) ?? (align === 'center' ? 0.5 : 0);
+    const yFraction = alignFraction(look.textValign) ?? 0.5;
+    const x = rect.x + (rect.width - logical.width) * xFraction;
+    const y = rect.y + (rect.height - logical.height) * yFraction;
     cr.save();
     cr.rectangle(rect.x - 4, rect.y - 4, rect.width + 8, rect.height + 8);
     cr.clip();

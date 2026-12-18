@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
@@ -13,7 +12,7 @@ import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {HIGHLIGHT_FADE_DURATION} from '../shared/highlightFadeDuration.js';
-import {hoverRenderScale} from '../shared/applicationAnimations.js';
+import {APPLICATION_CLICK_ANIMATION, hoverRenderScale} from '../shared/applicationAnimations.js';
 import {
     HIGHLIGHT_THEME,
     highlightFadeStyle,
@@ -21,35 +20,31 @@ import {
     setHighlightLayerStyle,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/classicHighlightSettings.js';
+import {placeRadius} from '../shared/cornerRadius.js';
 import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
-    WINDOW_ATTENTION_ANIMATION,
-    WINDOW_ATTENTION_HIGHLIGHT_EFFECT,
+    ATTENTION_PLACE_KEYS,
+    SPARK_FIELDS,
     WINDOW_ATTENTION_SETTING_KEYS,
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
 import {hideAttentionLayer, showAttentionLayer} from './attentionBorder.js';
+import {LAUNCH_ZOOM_DURATION, attentionDuration, attentionFrames} from './attentionAnimation.js';
+import {animatePinnedLaunch} from './taskbarItemLifecycle.js';
 import {taskbarFocusWindow} from './taskbarItemWindows.js';
 import {
     FOLDER_ITEM_ATTENTION, NO_ATTENTION_BLUR, iconStateStylesAssigned, iconSurfaceCss,
 } from './taskbarIconStyles.js';
 
-const SPARK_SETTING_KEYS = new Set([
-    WINDOW_ATTENTION_SETTINGS.sparkColor,
-    WINDOW_ATTENTION_SETTINGS.sparkSize,
-    WINDOW_ATTENTION_SETTINGS.sparkTrail,
-    WINDOW_ATTENTION_SETTINGS.borderWidth,
-    WINDOW_ATTENTION_SETTINGS.sparkGlow,
-]);
+// The Attention option keys of the application icons and of the folder
+// popup applications.
+const ICON_ATTENTION_KEYS = [ATTENTION_PLACE, FOLDER_ITEM_ATTENTION].map(place => ATTENTION_PLACE_KEYS[place]);
+// The look of the spark changes without restarting the animation.
+const SPARK_SETTING_KEYS = new Set(ICON_ATTENTION_KEYS.flatMap(keys =>
+    SPARK_FIELDS.filter(field => field !== 'spark').map(field => keys[field])));
 
-// The base durations are played this much faster at the speed shown as 100%.
-const SPEED_REFERENCE = 1.125;
-const GLOW_BLUR = 12;
-const GLOW_SPREAD = 1;
-const LINE_THICKNESS = 3;
-const LINE_LENGTH_RATIO = 0.7;
 // The spark of the border runs one lap in this many milliseconds, before the
 // speed is applied.
 const BORDER_LAP_DURATION = 1125;
@@ -57,99 +52,15 @@ const BORDER_LAP_DURATION = 1125;
 // seconds apart.
 const PREVIEW_PLAYS = 2;
 const PREVIEW_MAX_INTERVAL = 2;
-const MIN_FRAME_DURATION = 20;
 const MOTION_PROPERTIES = [
     'scale_x',
     'scale_y',
     'translation_x',
     'translation_y',
     'rotation_angle_z',
+    'rotation_angle_y',
 ];
 const RETRY_DELAY = 250;
-const OPPOSITE_EDGE = {
-    top: 'bottom',
-    bottom: 'top',
-    left: 'right',
-    right: 'left',
-};
-
-// Every effect ends back at rest. Distance is how far the icon travels at the
-// peak and zoom how large it gets there (1 keeps the size); "away" is the
-// direction from the screen edge the panel sits on, "along" the panel.
-// - Bounce: jumps distance away and is zoom large at the top.
-// - Squeeze: squashes to zoom wide, then stretches to zoom tall while lifting
-//   distance away; the other axis follows at 1 / zoom.
-// - Shake: swings distance along the panel to either side, zoom large while
-//   it shakes.
-// - Wiggle: the tip swings distance to either side, which sets the angle from
-//   half the icon size (at most 45 degrees), and the icon is zoom large while
-//   it wiggles.
-// The second, smaller beat of an effect uses a fraction of both amounts.
-function attentionFrames(effect, iconSize, position, distance, zoom) {
-    const vertical = position === 'left' || position === 'right';
-    const away = position === 'top' || position === 'left' ? 1 : -1;
-    const moveAway = amount => vertical
-        ? {translation_x: away * amount}
-        : {translation_y: away * amount};
-    const moveAlong = amount => vertical
-        ? {translation_y: amount}
-        : {translation_x: amount};
-    const grow = amount => ({scale_x: amount, scale_y: amount});
-    const part = fraction => 1 + (zoom - 1) * fraction;
-    const out = Clutter.AnimationMode.EASE_OUT_QUAD;
-    const into = Clutter.AnimationMode.EASE_IN_QUAD;
-    const smooth = Clutter.AnimationMode.EASE_IN_OUT_QUAD;
-    switch (effect) {
-    case WINDOW_ATTENTION_ANIMATION.BOUNCE:
-        return [
-            {...moveAway(distance), ...grow(zoom), duration: 200, mode: out},
-            {...moveAway(0), ...grow(1), duration: 180, mode: into},
-            {...moveAway(distance * 0.45), ...grow(part(0.45)), duration: 130, mode: out},
-            {...moveAway(0), ...grow(1), duration: 120, mode: into},
-        ];
-    case WINDOW_ATTENTION_ANIMATION.SQUEEZE:
-        return [
-            {scale_x: zoom, scale_y: 1 / zoom, duration: 130, mode: out},
-            {
-                ...moveAway(distance),
-                scale_x: 1 / zoom,
-                scale_y: zoom,
-                duration: 150,
-                mode: smooth,
-            },
-            {
-                ...moveAway(distance * 0.4),
-                scale_x: part(0.45),
-                scale_y: 1 / part(0.45),
-                duration: 120,
-                mode: smooth,
-            },
-            {...moveAway(0), ...grow(1), duration: 120, mode: out},
-        ];
-    case WINDOW_ATTENTION_ANIMATION.SHAKE:
-        return [
-            {...moveAlong(distance), ...grow(zoom), duration: 50, mode: smooth},
-            {...moveAlong(-distance), duration: 100, mode: smooth},
-            {...moveAlong(distance), duration: 100, mode: smooth},
-            {...moveAlong(-distance), duration: 100, mode: smooth},
-            {...moveAlong(0), ...grow(1), duration: 50, mode: smooth},
-        ];
-    case WINDOW_ATTENTION_ANIMATION.WIGGLE: {
-        const angle = Math.min(
-            45,
-            Math.atan2(distance, iconSize / 2) * 180 / Math.PI
-        );
-        return [
-            {rotation_angle_z: -angle, ...grow(zoom), duration: 70, mode: smooth},
-            {rotation_angle_z: angle, duration: 140, mode: smooth},
-            {rotation_angle_z: -angle * 0.7, duration: 120, mode: smooth},
-            {rotation_angle_z: angle * 0.55, duration: 110, mode: smooth},
-            {rotation_angle_z: 0, ...grow(1), duration: 80, mode: out},
-        ];
-    }
-    }
-    return [];
-}
 
 function restActor(actor) {
     actor.set_pivot_point(0.5, 0.5);
@@ -158,6 +69,7 @@ function restActor(actor) {
     actor.translation_x = 0;
     actor.translation_y = 0;
     actor.rotation_angle_z = 0;
+    actor.rotation_angle_y = 0;
 }
 
 // The mark and the running indicators move with the icon, so they are
@@ -213,7 +125,8 @@ export class TaskbarWindowAttentionController {
             'sample-changed', () => this.sync(),
             this
         );
-        for (const key of [...WINDOW_ATTENTION_SETTING_KEYS, 'panel-position']) {
+        for (const key of [...WINDOW_ATTENTION_SETTING_KEYS, 'panel-position',
+            ...ICON_ATTENTION_KEYS.flatMap(keys => Object.values(keys))]) {
             const sync = SPARK_SETTING_KEYS.has(key) ? () => this._syncHighlights() : () => this._restart();
             this._settings.connectObject(`changed::${key}`, sync, this);
         }
@@ -267,8 +180,7 @@ export class TaskbarWindowAttentionController {
     }
 
     syncItem(item, windows = null) {
-        const sampleWindow = this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled)
-            ? this._attentionModel.sampleWindow('attention') : null;
+        const sampleWindow = this._attentionModel.sampleWindow('attention');
         const hasMarks = this._attentionModel.hasMarks();
         if (sampleWindow || hasMarks)
             windows ??= this._windowsForItem(item);
@@ -399,21 +311,18 @@ export class TaskbarWindowAttentionController {
         this._appearanceController.syncAttentionLabelStyle(item, null);
         const mark = item._taskbarAttentionMark;
         hideAttentionLayer(mark, fade, () => item._taskbarHighlightBlur.setTargetOverride(mark, NO_ATTENTION_BLUR));
-        hideAttentionLayer(item._taskbarAttentionLine, fade);
         hideAttentionLayer(item._taskbarAttentionBorder, fade);
         this._syncOverlay(item);
     }
 
     // The scroll view of the taskbar and the panel clip a halo drawn past the
-    // item, so a mark with a glow is drawn above the panel, like the icon is
-    // while it jumps, for as long as the mark is shown.
+    // item, so a mark with a glow or shadow is drawn above the panel, like the
+    // icon is while it moves, for as long as the mark is shown.
     _syncOverlay(item) {
         const state = this._states?.get(item);
-        const wanted = Boolean(state) && (state.playing || (
-            item._taskbarAttentionMark.visible &&
-            !item._taskbarAttentionMark._taskbarAttentionFadingOut &&
-            this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
-                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW));
+        const mark = item._taskbarAttentionMark;
+        const wanted = Boolean(state) && (state.playing || (item._taskbarAttentionHalo &&
+            mark.visible && !mark._taskbarAttentionFadingOut));
         if (!state || (wanted === state.overlay && state.playing === state.jumping))
             return;
 
@@ -447,45 +356,54 @@ export class TaskbarWindowAttentionController {
             this._attentionModel.applicationOf(window) === focusedApp);
     }
 
-    // The mark is the highlight of the chosen highlight style drawn on the
-    // icon, tinted with the attention color, with an optional effect on top.
+    // The Attention style of a folder member of its own, or null while it
+    // draws that of the application buttons.
+    _folderSurface(item) {
+        return item._taskbarAppFolderId
+            ? this._appearanceController.iconStateSurface(item, FOLDER_ITEM_ATTENTION) : null;
+    }
+
+    // The Attention option keys of an item: those of the style it draws.
+    _keys(item, folderSurface = this._folderSurface(item)) {
+        return ICON_ATTENTION_KEYS[folderSurface ? 1 : 0];
+    }
+
+    // The mark is the Attention style drawn on the icon: without a style, the
+    // highlight of the chosen highlight style. With the spark on, the border
+    // is drawn by the spark's layer.
     _syncHighlight(item) {
         // Off the stage, the item has no theme to take the colors from.
         if (!item.get_stage())
             return;
 
         const mark = item._taskbarAttentionMark;
-        const line = item._taskbarAttentionLine;
         const border = item._taskbarAttentionBorder;
-        if (!this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled)) {
-            this._hideHighlight(item);
-            return;
-        }
-        const folderSurface = item._taskbarAppFolderId
-            ? this._appearanceController.iconStateSurface(item, FOLDER_ITEM_ATTENTION) : null;
+        const folderSurface = this._folderSurface(item);
         if (folderSurface && (!item._taskbarIconStyleRunning || item._taskbarFocused)) {
             this._hideHighlight(item);
             return;
         }
         this._appearanceController.syncAttentionLabelStyle(item, folderSurface);
-        // The background of the style fills the mark, and its border colors
-        // the extra effect.
+        const place = folderSurface ? FOLDER_ITEM_ATTENTION : ATTENTION_PLACE;
         const surface = folderSurface ??
             this._appearanceController.iconStateSurface(item, ATTENTION_PLACE);
-        syncStyleEffects(mark, elementEffects(this._settings, folderSurface ? FOLDER_ITEM_ATTENTION : ATTENTION_PLACE));
+        const effects = elementEffects(this._settings, place);
+        syncStyleEffects(mark, effects);
+        // A halo past the item is clipped by the panel unless drawn above it.
+        item._taskbarAttentionHalo = Boolean(effects.shadow || effects.glow);
 
+        const keys = this._keys(item, folderSurface);
+        const spark = this._settings.get_boolean(keys.spark);
         const theme = highlightTheme(item);
         const fade = iconStateStylesAssigned(item, this._settings);
-        const effect = this._settings.get_string(
-            WINDOW_ATTENTION_SETTINGS.highlightEffect
-        );
-        // Glow, line and border take the color of the border of the style or,
-        // without one, the color of the running indicator of the icon.
-        const [red, green, blue, alpha = 1] = surface?.border ??
+        // The spark takes the color of the border of the style or, without
+        // one, the color of the running indicator of the icon.
+        const [red, green, blue] = surface?.border ??
             this._appearanceController.resolvedIndicatorColor(item);
-        const rgba = opacity => `rgba(${red}, ${green}, ${blue}, ${opacity * alpha})`;
         const renderScale = hoverRenderScale(this._settings);
         const glass = this._appearanceController.glassRect(item);
+        const radius = placeRadius(this._settings, place,
+            this._appearanceController.highlightCornerRadius(item) ?? 0);
         const look = this._appearanceController.highlightLook(
             null,
             item.has_style_class_name('focused'),
@@ -495,20 +413,15 @@ export class TaskbarWindowAttentionController {
             `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`
         );
         let style = highlightCss(mark, look) || 'background-color: rgba(255, 255, 255, 0.35);';
-        // The border effect draws the border of the style itself.
-        const drawn = surface && effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER
+        const drawn = surface && spark
             ? {...surface, border: null, borderWidth: 0}
             : surface;
         if (drawn?.custom)
-            style = `border-radius: ${(this._appearanceController.highlightCornerRadius(item) ?? 0) * renderScale}px;` +
+            style = `border-radius: ${radius * renderScale}px;` +
                 (drawn.border ? '' : 'border-width: 0;');
         if (drawn)
             style += iconSurfaceCss(drawn, renderScale,
                 drawn.custom && syncSurfaceGradient(mark, drawn));
-        if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.GLOW) {
-            style += `box-shadow: 0 0 ${GLOW_BLUR * renderScale}px ` +
-                `${GLOW_SPREAD * renderScale}px ${rgba(0.6)};`;
-        }
         mark.set_position(glass.x, glass.y);
         mark.set_size(glass.width * renderScale, glass.height * renderScale);
         mark.set_scale(1 / renderScale, 1 / renderScale);
@@ -521,60 +434,32 @@ export class TaskbarWindowAttentionController {
         showAttentionLayer(mark, opacity);
         this._syncOverlay(item);
 
-        if (effect === WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER) {
-            // The spark is shown only while it runs its lap, and the border
-            // stands still while animations are off.
-            border.set_position(glass.x, glass.y);
-            border.set_size(glass.width * renderScale, glass.height * renderScale);
-            border.set_scale(1 / renderScale, 1 / renderScale);
-            // St scales the lengths in the style of the mark by the theme
-            // scale factor, so the border does the same.
-            border.sync({
-                radius: this._appearanceController.highlightCornerRadius(item) ?? 0,
-                renderScale,
-                scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
-                color: [red, green, blue],
-                still: !St.Settings.get().enable_animations,
-                light: theme !== HIGHLIGHT_THEME.DARK,
-                opacity,
-                borderWidth: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.borderWidth),
-                sparkColor: parseColor(this._settings.get_string(WINDOW_ATTENTION_SETTINGS.sparkColor)),
-                sparkSize: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkSize),
-                sparkTrail: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkTrail) / 100,
-                sparkGlow: this._settings.get_int(WINDOW_ATTENTION_SETTINGS.sparkGlow),
-            });
-        } else {
+        if (!spark) {
             hideAttentionLayer(border);
-        }
-
-        if (effect !== WINDOW_ATTENTION_HIGHLIGHT_EFFECT.LINE) {
-            hideAttentionLayer(line);
             return;
         }
 
-        // The line sits on the edge opposite to the running indicators.
-        const edge = OPPOSITE_EDGE[this._appearanceController.indicatorPosition()] ??
-            'top';
-        const horizontal = edge === 'top' || edge === 'bottom';
-        const length = Math.round(
-            (horizontal ? glass.width : glass.height) * LINE_LENGTH_RATIO
-        );
-        const [width, height] = horizontal
-            ? [length, LINE_THICKNESS]
-            : [LINE_THICKNESS, length];
-        line.set_position(
-            horizontal
-                ? glass.x + Math.round((glass.width - length) / 2)
-                : glass.x + (edge === 'right' ? glass.width - LINE_THICKNESS : 0),
-            horizontal
-                ? glass.y + (edge === 'bottom' ? glass.height - LINE_THICKNESS : 0)
-                : glass.y + Math.round((glass.height - length) / 2)
-        );
-        line.set_size(width, height);
-        line.set_style(
-            `background-color: ${rgba(1)};border-radius: ${LINE_THICKNESS / 2}px;`
-        );
-        showAttentionLayer(line, opacity);
+        // The spark is shown only while it runs its lap, and the border
+        // stands still while animations are off.
+        border.set_position(glass.x, glass.y);
+        border.set_size(glass.width * renderScale, glass.height * renderScale);
+        border.set_scale(1 / renderScale, 1 / renderScale);
+        // St scales the lengths in the style of the mark by the theme
+        // scale factor, so the border does the same.
+        border.sync({
+            radius,
+            renderScale,
+            scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
+            color: [red, green, blue],
+            still: !St.Settings.get().enable_animations,
+            light: theme !== HIGHLIGHT_THEME.DARK,
+            opacity,
+            borderWidth: this._settings.get_int(keys.borderWidth),
+            sparkColor: parseColor(this._settings.get_string(keys.sparkColor)),
+            sparkSize: this._settings.get_int(keys.sparkSize),
+            sparkTrail: this._settings.get_int(keys.sparkTrail) / 100,
+            sparkGlow: this._settings.get_int(keys.sparkGlow),
+        });
     }
 
     _startMotion(item, state) {
@@ -600,14 +485,13 @@ export class TaskbarWindowAttentionController {
 
     _play(item, state) {
         state.timeoutId = 0;
-        const effect = this._settings.get_string(WINDOW_ATTENTION_SETTINGS.animation);
+        const keys = this._keys(item);
+        const effect = this._settings.get_string(keys.animation);
+        const none = effect === APPLICATION_CLICK_ANIMATION.NONE;
         // The spark of the border runs a lap each time, with or without an
         // animation of the icon.
-        const lap =
-            this._settings.get_boolean(WINDOW_ATTENTION_SETTINGS.highlightEnabled) &&
-            this._settings.get_string(WINDOW_ATTENTION_SETTINGS.highlightEffect) ===
-                WINDOW_ATTENTION_HIGHLIGHT_EFFECT.BORDER;
-        if ((effect === WINDOW_ATTENTION_ANIMATION.NONE && !lap) ||
+        const lap = this._settings.get_boolean(keys.spark);
+        if ((none && !lap) ||
             !St.Settings.get().enable_animations) {
             this._finish(state, false);
             return;
@@ -622,7 +506,7 @@ export class TaskbarWindowAttentionController {
 
         const speed = this._settings.get_int(WINDOW_ATTENTION_SETTINGS.animationSpeed);
         // The play ends once both the icon and the spark came to rest.
-        let parts = lap && effect !== WINDOW_ATTENTION_ANIMATION.NONE ? 2 : 1;
+        let parts = lap && !none ? 2 : 1;
         const partDone = () => {
             if (--parts === 0 && this._states?.has(item))
                 this._finishPlay(item, state);
@@ -630,15 +514,26 @@ export class TaskbarWindowAttentionController {
         if (lap) {
             state.lapping = true;
             item._taskbarAttentionBorder.playLap(
-                Math.round(BORDER_LAP_DURATION * 100 / (speed * SPEED_REFERENCE)),
+                attentionDuration(BORDER_LAP_DURATION, speed),
                 () => {
                     state.lapping = false;
                     partDone();
                 }
             );
         }
-        if (effect === WINDOW_ATTENTION_ANIMATION.NONE)
+        if (none)
             return;
+
+        if (effect === APPLICATION_CLICK_ANIMATION.GNOME_ZOOM_OUT) {
+            // GNOME's zoom plays on a copy of the icon, at its own speed.
+            animatePinnedLaunch(item);
+            state.timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LAUNCH_ZOOM_DURATION, () => {
+                state.timeoutId = 0;
+                partDone();
+                return GLib.SOURCE_REMOVE;
+            });
+            return;
+        }
 
         const frames = attentionFrames(
             effect,
@@ -685,10 +580,7 @@ export class TaskbarWindowAttentionController {
             }
 
             const {duration, mode, ...properties} = frames[index++];
-            const frameDuration = Math.max(
-                MIN_FRAME_DURATION,
-                Math.round(duration * 100 / (speed * SPEED_REFERENCE))
-            );
+            const frameDuration = attentionDuration(duration, speed);
             actor.ease({
                 ...properties,
                 duration: frameDuration,

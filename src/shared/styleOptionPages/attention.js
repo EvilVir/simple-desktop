@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+// The Attention page of a part with an Attention state (see styleOptions.js
+// for the shape of a page): the animation that repeats while a window wants
+// attention, and on icons the spark that runs around the mark.
+
+import {ATTENTION_ANIMATION_CHOICES, ATTENTION_PLACE_KEYS} from '../windowAttentionSettings.js';
+
+const N_ = text => text;
+
+function sparkOption(keys) {
+    return {key: keys.spark, title: N_('Spark'),
+        subtitle: N_('A spark runs around the border each time the animation plays'), kind: 'switch', children: [
+            {key: keys.sparkColor, title: N_('Spark color'), kind: 'color'},
+            {key: keys.sparkSize, title: N_('Spark size'), kind: 'int', lower: 1, upper: 40, unit: 'px'},
+            {key: keys.sparkTrail, title: N_('Trail length'), kind: 'int', lower: 0, upper: 200, unit: '%'},
+            {key: keys.sparkGlow, title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100, unit: '%'},
+            {key: keys.borderWidth, title: N_('Border width'), kind: 'int', lower: 1, upper: 16, unit: 'px'},
+        ]};
+}
+
+// The page of the place whose style holds the options.
+export function attentionPage(placeId) {
+    const keys = ATTENTION_PLACE_KEYS[placeId];
+    return {id: 'attention', title: N_('Attention'), state: 'attention', groups: [
+        {title: N_('Attention'), options: [
+            {key: keys.animation, title: N_('Animation'),
+                subtitle: N_('Plays while the window wants attention, timed in Window Attention'),
+                kind: 'choice', choices: ATTENTION_ANIMATION_CHOICES},
+            ...keys.spark ? [sparkOption(keys)] : [],
+        ]},
+    ]};
+}

@@ -49,6 +49,7 @@ import {gridSpacing, POPUP_SPACING_KEYS, popupLengthStyle, spacingStyle} from '.
 import {appendStyle} from '../shared/styleUtils.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 import {
+    APP_ICON_HOVER_ANIMATION,
     FOLDER_HOVER_ANIMATION_SETTINGS,
     FOLDER_HOVER_ANIMATION_TYPE_KEY,
     hoverAnimationProfile,
@@ -186,6 +187,7 @@ export class TaskbarAppFolderPopupController {
             content: null,
             overlay: null,
             raised: new Map(),
+            hoverLaterId: 0,
             heldMember: null,
             raisedPress: null,
             blur: null,
@@ -292,6 +294,8 @@ export class TaskbarAppFolderPopupController {
         this._clearRebuild();
         this._clearFollow();
         this._clearRaisedSync();
+        if (surface.hoverLaterId)
+            global.compositor.get_laters().remove(surface.hoverLaterId);
         if (!this._reopening)
             this._taskbarController.clearHoverAnimationPopupLock();
         // A popup that closes after the pointer moved on must not take the
@@ -742,6 +746,7 @@ export class TaskbarAppFolderPopupController {
             item.show(false);
             this._scaleMemberIcon(surface, item);
             item._taskbarAppFolderPopupActor = () => surface.wrapper;
+            item._taskbarAppFolderBadgeOverlay = surface.overlay;
             item._taskbarAppFolderAttachCopy = clone =>
                 this._attachMemberCopy(surface, item, clone);
             item._taskbarAppFolderIconRect = () =>
@@ -774,7 +779,18 @@ export class TaskbarAppFolderPopupController {
         }
         this._taskbarController.syncAppFolderMemberOverlays();
         this._layoutCells(surface, list);
+        const queueRaisedSync = () => this._queueRaisedSync(surface);
+        for (const actor of [surface.content, surface.scrollView, list])
+            actor.connect('notify::allocation', queueRaisedSync);
+        for (const adjustment of [surface.scrollView.hadjustment, surface.scrollView.vadjustment])
+            adjustment.connectObject('notify::value', queueRaisedSync, surface.wrapper);
+        for (const {item, cell} of surface.members) {
+            for (let actor = item._taskbarSlot; actor && actor !== cell; actor = actor.get_parent())
+                actor.connect('notify::allocation', queueRaisedSync);
+            cell.connect('notify::allocation', queueRaisedSync);
+        }
         surface.wrapper.connectObject('notify::allocation', () => {
+            queueRaisedSync();
             const box = surface.wrapper.allocation;
             const size = `${Math.round(box.get_width())}x` +
                 `${Math.round(box.get_height())}`;
@@ -918,6 +934,7 @@ export class TaskbarAppFolderPopupController {
                     style_class: 'simple-taskbar-app-folder-popup-grid-row',
                     style,
                 });
+                row.connect('notify::allocation', () => this._queueRaisedSync(surface));
                 list.add_child(row);
             }
             row.add_child(cell);
@@ -1390,7 +1407,28 @@ export class TaskbarAppFolderPopupController {
             .sort((a, b) => a.hovered - b.hovered);
         for (const {item, hovered} of changes)
             item.hover = hovered;
-        this._syncHoverAnimation(surface);
+        if (surface.hoverType === APP_ICON_HOVER_ANIMATION.MAGNIFY ||
+            surface.hoverType === APP_ICON_HOVER_ANIMATION.RIPPLE)
+            this._queueHoverAnimation(surface);
+        else
+            this._syncHoverAnimation(surface);
+    }
+
+    // A pointer event can also change the hover of two cells. Apply the last
+    // target once before painting instead of restarting the whole grid for each.
+    _queueHoverAnimation(surface) {
+        if (surface.hoverLaterId || surface !== this._surface)
+            return;
+
+        surface.hoverLaterId = global.compositor.get_laters().add(
+            Meta.LaterType.BEFORE_REDRAW,
+            () => {
+                surface.hoverLaterId = 0;
+                if (!surface.clickCloseId)
+                    this._syncHoverAnimation(surface);
+                return GLib.SOURCE_REMOVE;
+            }
+        );
     }
 
     // The member under the pointer, or the one whose preview the pointer is
@@ -1552,7 +1590,7 @@ export class TaskbarAppFolderPopupController {
         slot.opacity = 0;
         surface.raised.set(item, entry);
         followIconClickTarget(item, clone);
-        this._syncRaised(surface);
+        this._syncRaisedEntry(surface, entry);
         // The hover zoom would scale the border of the highlight with the
         // member, so the highlight is drawn beside the clone.
         entry.highlight = new TaskbarCloneHighlight({
@@ -1563,7 +1601,6 @@ export class TaskbarAppFolderPopupController {
         });
         registerHighlightClone(slot, {clone, cloneContainer: container});
         holdShapeRedraws();
-        this._queueRaisedSync();
         return entry;
     }
 
@@ -1602,48 +1639,46 @@ export class TaskbarAppFolderPopupController {
     }
 
     _syncRaised(surface) {
+        for (const entry of surface.raised.values())
+            this._syncRaisedEntry(surface, entry);
+    }
+
+    _syncRaisedEntry(surface, {slot, container}) {
         const wrapper = surface.wrapper;
-        for (const {slot, container} of surface.raised.values()) {
-            const [x, y] = slot.get_transformed_position();
-            const [width, height] = slot.get_transformed_size();
-            const [, left, top] = wrapper.transform_stage_point(x, y);
-            const [, right, bottom] =
-                wrapper.transform_stage_point(x + width, y + height);
-            container.set_position(
-                (left + right - container.width) / 2,
-                (top + bottom - container.height) / 2
-            );
-            container.set_scale(
-                (right - left) / container.width,
-                (bottom - top) / container.height
-            );
-            // A clone added after the frame's layout pass is painted before it
-            // is allocated, at the overlay's origin. Allocating it here puts
-            // it on its slot in its very first frame.
-            if (!container.get_allocation_box().get_width()) {
-                const box = new Clutter.ActorBox();
-                box.set_origin(container.x, container.y);
-                box.set_size(container.width, container.height);
-                container.allocate(box);
-            }
+        const [x, y] = slot.get_transformed_position();
+        const [width, height] = slot.get_transformed_size();
+        const [, left, top] = wrapper.transform_stage_point(x, y);
+        const [, right, bottom] =
+            wrapper.transform_stage_point(x + width, y + height);
+        container.set_position(
+            (left + right - container.width) / 2,
+            (top + bottom - container.height) / 2
+        );
+        container.set_scale(
+            (right - left) / container.width,
+            (bottom - top) / container.height
+        );
+        // A clone added after the frame's layout pass is painted before it
+        // is allocated, at the overlay's origin. Allocating it here puts
+        // it on its slot in its very first frame.
+        if (!container.get_allocation_box().get_width()) {
+            const box = new Clutter.ActorBox();
+            box.set_origin(container.x, container.y);
+            box.set_size(container.width, container.height);
+            container.allocate(box);
         }
     }
 
-    _queueRaisedSync() {
-        if (this._raisedLaterId)
+    _queueRaisedSync(surface) {
+        if (this._raisedLaterId || surface !== this._surface || !surface.raised.size)
             return;
 
         this._raisedLaterId = global.compositor.get_laters().add(
             Meta.LaterType.BEFORE_REDRAW,
             () => {
-                const surface = this._surface;
-                if (!surface || surface.raised.size === 0) {
-                    this._raisedLaterId = 0;
-                    return GLib.SOURCE_REMOVE;
-                }
-
+                this._raisedLaterId = 0;
                 this._syncRaised(surface);
-                return GLib.SOURCE_CONTINUE;
+                return GLib.SOURCE_REMOVE;
             }
         );
     }

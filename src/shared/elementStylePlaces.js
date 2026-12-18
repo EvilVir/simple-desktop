@@ -30,6 +30,8 @@ export const ELEMENT_STYLE_FIELDS = Object.freeze({
     text: ['s', 'rgb(255,255,255)'],
     themeTextTransparency: ['i', 0],
     font: ['s', ''],
+    // Where the text sits (textAlign.js), '' as the element draws it.
+    textAlign: ['s', ''],
     blurEnabled: ['b', false],
     blurRadius: ['i', 30],
     blurMode: ['s', 'static'],
@@ -129,16 +131,22 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
 // of the Show desktop button is the line beside it, which only the normal
 // state draws (stylePlaces.js:showDesktopEntries), with the width of its
 // rest place.
-const SHOW_DESKTOP_UNDRAWN = ['iconShadow', 'textShadow', 'hasBorder', 'border', 'borderSource',
+const SHOW_DESKTOP_UNDRAWN = ['iconShadow', 'textShadow', 'textAlign', 'hasBorder', 'border', 'borderSource',
     'borderTransparency'];
 const UNDRAWN_FIELDS = Object.freeze({
     showDesktopRest: SHOW_DESKTOP_UNDRAWN,
     showDesktopHover: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
     showDesktopPressed: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
     showDesktopShown: [...SHOW_DESKTOP_UNDRAWN, 'borderWidth'],
-    attention: ['iconShadow', 'textShadow'],
+    attention: ['iconShadow', 'textShadow', 'textAlign'],
     folderItemAttention: ['iconShadow', 'textShadow'],
-    spotlightPopup: ['iconShadow'],
+    // The Spotlight holds its results, which align their own text.
+    spotlightPopup: ['iconShadow', 'textAlign'],
+    // St.Entry places its text and hint itself, so the search box has no
+    // text alignment.
+    startMenuSearchRest: ['textAlign'],
+    startMenuSearchHover: ['textAlign'],
+    startMenuSearchFocused: ['textAlign'],
     startMenuFooterBar: ['iconShadow'],
     folderPopupTitle: ['iconShadow'],
     previewTitle: ['iconShadow'],

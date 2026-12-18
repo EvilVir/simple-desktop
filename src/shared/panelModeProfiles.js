@@ -27,7 +27,7 @@ import {
     withThemedProfileValues,
     withThemedSiblings,
 } from './themedKeys.js';
-import {WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
+import {RETIRED_ATTENTION_SETTINGS, WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
 export const PANEL_MODE_DEFAULT = 'default-panel';
@@ -188,6 +188,7 @@ const MODE_SETTING_KEYS = new Set([
     'notification-badge-hidden-apps',
     // One display-wide hook serves every panel, so these are not per mode.
     ...WINDOW_ATTENTION_SETTING_KEYS,
+    ...Object.values(RETIRED_ATTENTION_SETTINGS),
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',

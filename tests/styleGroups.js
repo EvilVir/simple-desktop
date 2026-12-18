@@ -191,7 +191,7 @@ for (const [key, value] of [['taskbar-dynamic', false], ['windows-xp-theme-enabl
     settings.set_boolean(key, value);
 activate('Taskbar');
 await wait(100);
-const marginsRow = () => find(section('Shape'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins');
+const marginsRow = () => find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins' && !widget.show_enable_switch);
 if (marginsRow())
     throw new Error('The bar offers margins while it does not float');
 settings.set_boolean('taskbar-floating', true);
@@ -229,7 +229,7 @@ const revertOf = row => find(row, widget => widget instanceof Gtk.Button &&
     widget.tooltip_text === 'Restore Default');
 const barStyle = () => library().builtinSets.midnight?.styles['taskbar-bar-normal'];
 const marginBefore = JSON.stringify(barStyle()?.margin ?? null);
-const margins = find(section('Shape'), widget => widget instanceof Adw.ExpanderRow && widget.title === 'Margins');
+const margins = section('Margins');
 find(margins, widget => widget instanceof Adw.SwitchRow && widget.title === 'Same on every side').active = false;
 const top = find(margins, widget => widget.title === 'Top' && 'get_adjustment' in widget);
 top.set_value(top.get_value() + 3);
@@ -304,8 +304,15 @@ settings.set_boolean('dock-mode', false);
 await wait(100);
 
 // A spacing row saves both axes and updates the routed settings.
-activate('Folder, overflow and tray popups');
+activate('Folder popups');
 await wait(100);
+// The folder popups show only their own options; the tray menu has a
+// group of its own.
+const optionCard = title => find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
+    widget.title === title && !widget.show_enable_switch);
+if (optionCard('Tray menu') || find(navigation.visible_page,
+    widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'popups')?.get_toggle_by_name?.('trayItems'))
+    throw new Error('The folder popups show the tray menu');
 const spacing = find(section('Folder popup'),
     widget => widget instanceof Adw.ExpanderRow && widget.title === 'Spacing');
 if (spacing.show_enable_switch)
@@ -321,15 +328,8 @@ if (!Number.isInteger(folderOptions?.['app-folder-popup-spacing']) ||
     folderOptions['app-folder-popup-spacing-vertical'] !== 19 ||
     settings.get_int('app-folder-popup-spacing-vertical') !== 19)
     throw new Error(`The grid spacing was not saved and routed: ${JSON.stringify(folderOptions)}`);
-// Unstyled tray items show the padding the menu draws them with.
-find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'popups')
-    .active_name = 'trayItems';
-await wait(100);
-const trayPadding = find(section('Shape'), widget => widget.title === 'Padding' && 'get_adjustment' in widget);
-if (trayPadding?.get_value() !== 2)
-    throw new Error(`Tray items without a style show a padding of ${trayPadding?.get_value()}`);
 // Icon shadow and Text shadow offer a Weight slider alongside Spread.
-find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'trayItems')
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'popups')
     .active_name = 'items';
 await wait(100);
 const itemEffects = section('Effects');
@@ -352,6 +352,22 @@ await wait(400);
 const itemStyle = library().builtinSets.midnight?.styles['appPopups-items-normal'];
 if (itemStyle?.iconShadow?.size !== 5 || itemStyle?.textShadow?.size !== 4)
     throw new Error(`Icon and text shadow sizes were not saved: ${JSON.stringify(itemStyle)}`);
+navigation.pop();
+await wait(100);
+
+// The overflow and tray popups show the tray menu options, not those of
+// the folder popup.
+activate('Overflow and tray popups');
+await wait(100);
+if (!optionCard('Tray menu') || optionCard('Folder popup'))
+    throw new Error('The overflow and tray popups show the wrong options');
+// Unstyled tray items show the padding the menu draws them with.
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'popups')
+    .active_name = 'trayItems';
+await wait(100);
+const trayPadding = find(section('Padding'), widget => widget.title === 'Padding' && 'get_adjustment' in widget);
+if (trayPadding?.get_value() !== 2)
+    throw new Error(`Tray items without a style show a padding of ${trayPadding?.get_value()}`);
 navigation.pop();
 await wait(100);
 
@@ -627,6 +643,48 @@ await wait(400);
 if (navigation.visible_page !== editing)
     throw new Error(`An edit closed the page: ${navigation.visible_page.title} shows`);
 
+// Copy/paste: copy Background from Hover into Pressed, verify stored style.
+navigation.pop();
+await wait(100);
+applySet(settings, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
+await wait(100);
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+const cpStateToggles = find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal');
+cpStateToggles.active_name = 'hover';
+await wait(100);
+// Give Hover a background colour to copy.
+const hoverBg = find(navigation.visible_page, widget => widget.title === 'Background' && widget._styleRowCopyPaste);
+if (!hoverBg)
+    throw new Error('Hover background has no copy/paste handle');
+hoverBg.enable_expansion = true;
+await wait(400);
+hoverBg._styleRowCopyPaste.copy();
+cpStateToggles.active_name = 'pressed';
+await wait(100);
+const pressedBg = find(navigation.visible_page, widget => widget.title === 'Background' && widget._styleRowCopyPaste);
+if (!pressedBg)
+    throw new Error('Pressed background has no copy/paste handle');
+if (!pressedBg._styleRowCopyPaste.canPaste())
+    throw new Error('Paste is not available on Pressed background after copying Hover background');
+pressedBg._styleRowCopyPaste.paste();
+await wait(400);
+const pressedStyleCp = library().builtinSets.midnight?.styles['appButtons-buttons-pressed'];
+if (!pressedStyleCp || pressedStyleCp.background.source !== 'custom')
+    throw new Error(`Pasting Hover background into Pressed did not apply: ${JSON.stringify(pressedStyleCp?.background)}`);
+// Copy/paste: copy corner radius from Hover into Pressed; a Background
+// copy is not compatible with the radius field.
+cpStateToggles.active_name = 'hover';
+await wait(100);
+const hoverRadius = find(navigation.visible_page, widget => widget._styleRowCopyPaste && widget.title === 'Corner radius');
+if (!hoverRadius)
+    throw new Error('Hover corner radius has no copy/paste handle');
+hoverRadius._styleRowCopyPaste.copy();
+cpStateToggles.active_name = 'pressed';
+await wait(100);
+const pressedRadius = find(navigation.visible_page, widget => widget._styleRowCopyPaste && widget.title === 'Corner radius');
+if (!pressedRadius?._styleRowCopyPaste.canPaste())
+    throw new Error('Paste is not available on Pressed corner radius after copying it from Hover');
 navigation.pop();
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');

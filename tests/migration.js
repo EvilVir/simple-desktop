@@ -12,6 +12,8 @@ import {styleFieldValue, stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
 import {POPUP_EFFECT_KEYS, iconShadowCss, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
+import {optionStyleId} from '../src/shared/styleOptions.js';
+import {ATTENTION_PLACE_KEYS, RETIRED_ATTENTION_SETTINGS} from '../src/shared/windowAttentionSettings.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
 const main = new Gio.Settings({schema_id: schema});
@@ -87,7 +89,7 @@ createRoutedSettings(main, legacy).destroy();
 const retired = JSON.parse(main.get_string('style-library')).sets.mine;
 const retiredAssignments = main.get_value('style-assignments').deepUnpack();
 if ('menus-popups-normal' in retired.styles ||
-    retired.styles['appPopups-popups-normal']?.options['tray-overflow-menu-spacing'] !== 7 ||
+    retired.styles['trayPopups-popups-normal']?.options['tray-overflow-menu-spacing'] !== 7 ||
     'popups' in retiredAssignments || retiredAssignments.taskbar !== 'user:mine/taskbar-bar-normal')
     throw new Error(`Retiring Menu popups gave ${JSON.stringify(retired)} ${JSON.stringify(retiredAssignments)}`);
 
@@ -99,7 +101,7 @@ const relocated = normalizeSet({name: 'Moved', styles: {
         'classic-focus-highlight': false, 'icon-size': 40}},
     'appButtons-buttons-active': {...newStyle(''), options: {'classic-focus-highlight': true}},
 }});
-if (relocated.styles['appPopups-popups-normal']?.options['tray-overflow-menu-icon-size'] !== 24 ||
+if (relocated.styles['trayPopups-popups-normal']?.options['tray-overflow-menu-icon-size'] !== 24 ||
     'tray-overflow-menu-icon-size' in (relocated.styles['otherButtons-buttons-normal']?.options ?? {}) ||
     relocated.styles['appButtons-buttons-hover']?.options['classic-highlight-appicon-hover'] !== false ||
     relocated.styles['appButtons-buttons-active'].options['classic-focus-highlight'] !== true ||
@@ -197,6 +199,56 @@ delete barSplit.styles['dock-bar-touched'];
 if (normalizeSet(barSplit).styles['dock-bar-touched'])
     throw new Error('A cleared dock style came back from the taskbar');
 
+// The tray menu left the folder popups for a group of its own, with the
+// overflow popup: a set stored before gives both groups the popup style,
+// each keeps its own options, the tray items move, and the overflow popup
+// takes the popup look through keys of its own.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {popups: {
+    name: 'Popups', partsRevision: 2,
+    styles: {
+        'appPopups-popups-normal': {...style('rgb(200,10,20)', 0), radius: 7,
+            options: {'app-folder-popup-gap': 12, 'tray-overflow-menu-icon-size': 30}},
+        'appPopups-titles-normal': {radius: 3},
+        'appPopups-trayItems-hover': style('rgb(1,2,3)', 0),
+    },
+}}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', {
+    folderPopupPopup: 'user:popups/appPopups-popups-normal',
+    trayPopup: 'user:popups/appPopups-popups-normal',
+    trayItemHover: 'user:popups/appPopups-trayItems-hover',
+}));
+const popupSettings = createRoutedSettings(main, legacy);
+const popupKeys = ['app-folder-popup', 'tray-overflow', 'app-overflow-popup'].map(scope => [
+    popupSettings.get_boolean(`${scope}-style-override`), popupSettings.get_string(`${scope}-color`),
+    popupSettings.get_int(`${scope}-corner-radius`)]);
+popupSettings.destroy();
+const popupSplit = JSON.parse(main.get_string('style-library')).sets.popups;
+const popupAssignments = main.get_value('style-assignments').deepUnpack();
+const folderPopup = popupSplit.styles['appPopups-popups-normal'];
+const trayPopup = popupSplit.styles['trayPopups-popups-normal'];
+if (trayPopup?.background.color !== 'rgb(200,10,20)' || trayPopup.radius !== 7 ||
+    folderPopup?.background.color !== 'rgb(200,10,20)' ||
+    trayPopup.options['tray-overflow-menu-icon-size'] !== 30 || 'app-folder-popup-gap' in trayPopup.options ||
+    folderPopup.options['app-folder-popup-gap'] !== 12 || 'tray-overflow-menu-icon-size' in folderPopup.options ||
+    'appPopups-trayItems-hover' in popupSplit.styles ||
+    popupSplit.styles['trayPopups-trayItems-hover']?.background.color !== 'rgb(1,2,3)' ||
+    'trayPopups-titles-normal' in popupSplit.styles ||
+    popupAssignments.folderPopupPopup !== 'user:popups/appPopups-popups-normal' ||
+    popupAssignments.trayPopup !== 'user:popups/trayPopups-popups-normal' ||
+    popupAssignments.overflowPopup !== 'user:popups/trayPopups-popups-normal' ||
+    popupAssignments.trayItemHover !== 'user:popups/trayPopups-trayItems-hover' ||
+    JSON.stringify(popupKeys) !== JSON.stringify(Array(3).fill([true, 'rgb(200,10,20)', 7])))
+    throw new Error(`Splitting the tray popups gave ${JSON.stringify(popupSplit)} ` +
+        `${JSON.stringify(popupAssignments)} ${JSON.stringify(popupKeys)}`);
+// A tray popup style cleared later stays cleared, and the folder popup
+// keeps its own.
+delete popupSplit.styles['trayPopups-popups-normal'];
+const popupCleared = normalizeSet(popupSplit);
+if (popupCleared.styles['trayPopups-popups-normal'] || !popupCleared.styles['appPopups-popups-normal'])
+    throw new Error('A cleared tray popup style came back from the folder popup');
+main.reset('style-library');
+main.reset('style-assignments');
+
 // A set that styles nothing is never the set in use, even on a desktop
 // with no styles, so editing a new set leaves the desktop alone.
 if (isSetInUse('user:empty', normalizeSet({name: 'Empty'}), {}))
@@ -282,6 +334,49 @@ if (badge.color !== 'rgb(224,27,36)' || !badge.gradient || badge.gradientColor !
     badge.font !== 'Sans Bold' || badge.fontSize || badge.border || badge.text !== '#ffffff' ||
     badge.follow || badge.progress !== 'rgba(1,2,3,0.5)')
     throw new Error(`The badge and progress styles gave ${JSON.stringify(badge)}`);
+
+const badgeOptions = {'notification-badge-offset-x': 64, 'notification-badge-offset-y': -64};
+const progressOptions = {
+    'progress-bar-track-border-color': 'rgb(12,34,56)',
+    'progress-bar-fill-border-color': 'rgb(255,255,255)',
+    'progress-bar-track-border-width': 2, 'progress-bar-track-border-transparency': 25,
+    'progress-bar-fill-border-width': 3, 'progress-bar-fill-border-transparency': 75,
+};
+const styledOverlays = (badgeValues, progressValues) => ({
+    name: 'Overlay controls',
+    styles: {
+        'appButtons-badges-normal': {
+            border: {source: 'custom', color: '#ffffff', width: 3, transparency: 50},
+            options: badgeValues,
+        },
+        'appButtons-progress-normal': {options: progressValues},
+    },
+});
+const overlaySet = normalizeSet(styledOverlays(badgeOptions, progressOptions));
+const invalidOverlays = normalizeSet(styledOverlays({
+    'notification-badge-offset-x': 65, 'notification-badge-offset-y': -65,
+}, {
+    'progress-bar-track-border-width': -1, 'progress-bar-track-border-transparency': 101,
+    'progress-bar-fill-border-width': 17, 'progress-bar-fill-border-transparency': -1,
+}));
+for (const part of ['badges', 'progress']) {
+    if (Object.keys(invalidOverlays.styles[`appButtons-${part}-normal`]?.options ?? {}).length)
+        throw new Error(`Out-of-range ${part} options survived normalization`);
+}
+main.set_string('style-library', JSON.stringify({version: 2, sets: {overlaySet}}));
+main.set_value('style-assignments', new GLib.Variant('a{ss}', setAssignments('user:overlaySet', overlaySet)));
+const styledOverlaySettings = createRoutedSettings(main, legacy);
+for (const prefix of ['', 'default-panel-window-']) {
+    for (const [key, expected] of Object.entries({
+        ...badgeOptions, ...progressOptions,
+        'notification-badge-border-width': 3, 'notification-badge-border-transparency': 50,
+    })) {
+        const actual = styledOverlaySettings.get_value(prefix + key).deepUnpack();
+        if (actual !== expected)
+            throw new Error(`Wrong style value for ${prefix}${key}: ${actual}`);
+    }
+}
+styledOverlaySettings.destroy();
 
 // Saving the look or switching panel modes stores the stored values, never
 // what a style overrides them with.
@@ -599,7 +694,7 @@ for (const id of ['appPopups-titles-normal', 'windowPopups-titles-normal']) {
 
 // Only parts whose renderer draws a blur offer one.
 for (const id of ['startMenu-search-normal', 'startMenu-headings-normal', 'startMenu-apps-hover',
-    'appPopups-titles-normal', 'windowPopups-titles-normal', 'appPopups-trayItems-hover']) {
+    'appPopups-titles-normal', 'windowPopups-titles-normal', 'trayPopups-trayItems-hover']) {
     if (groupStyleFields(id).has('blurEnabled'))
         throw new Error(`${id} offers a blur it does not draw`);
 }
@@ -874,4 +969,167 @@ if (restyled.length)
     main.set_int('window-preview-miniature-max-width', 1000);
     main.reset('grid-alt-tab-max-card-size');
     main.reset('window-preview-miniature-max-width');
+}
+
+// Text alignment is part of a style: it survives the set being read, an
+// unknown value reads as Default, a style that only aligns text is a style,
+// and the keys reach the text places only (not containers, the search box
+// or the Show desktop button).
+{
+    const aligned = normalizeSet({name: 'Aligned', partsRevision: 2, styles: {
+        'tooltips-tooltips-normal': {textHalign: 'right', textValign: 'bottom'},
+        'startMenu-apps-normal': {textHalign: 'center', textValign: 'sideways'},
+    }}).styles;
+    const read = [aligned['tooltips-tooltips-normal'].textHalign, aligned['tooltips-tooltips-normal'].textValign,
+        aligned['startMenu-apps-normal'].textHalign, aligned['startMenu-apps-normal'].textValign,
+        newStyle('').textHalign, newStyle('').textValign];
+    if (JSON.stringify(read) !== JSON.stringify(['right', 'bottom', 'center', null, null, null]))
+        throw new Error(`Text alignment did not survive normalizeSet: ${read}`);
+    if (!styleFieldValue(aligned['tooltips-tooltips-normal'], 'assigned', false) ||
+        styleFieldValue(aligned['startMenu-apps-normal'], 'textAlign', '') !== 'center -')
+        throw new Error('An aligned style must count as a style and feed its alignment');
+    const shown = id => groupStyleFields(id).has('textAlign');
+    const rows = ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 'startMenu-apps-normal',
+        'startMenu-headings-normal', 'appPopups-titles-normal', 'altTab-titles-normal', 'windowPopups-titles-normal',
+        'otherButtons-buttons-normal', 'startMenu-popups-normal', 'appPopups-popups-normal', 'taskbar-bar-normal',
+        'startMenu-search-normal', 'otherButtons-showDesktop-normal', 'appButtons-badges-normal'].map(shown);
+    if (JSON.stringify(rows) !== JSON.stringify([true, true, true, true, true, true, true, true,
+        false, false, false, false, false, false]))
+        throw new Error(`Text alignment rows show in the wrong parts: ${rows}`);
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {a: {name: 'A', styles: {
+        'tooltips-tooltips-normal': {textHalign: 'right', textValign: 'bottom'},
+    }}}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', {tooltipPopup: 'user:a/tooltips-tooltips-normal'}));
+    const alignKeys = createRoutedSettings(main, legacy);
+    const alignKey = alignKeys.get_string('tooltip-text-align');
+    alignKeys.destroy();
+    main.reset('style-library');
+    main.reset('style-assignments');
+    if (alignKey !== 'right bottom')
+        throw new Error(`The tooltip alignment key read ${alignKey}`);
+}
+
+// The retired Match Application Highlight switch is reset. The Glass effect
+// of before draws what None draws now: a stored 'glass' becomes 'none' on
+// the desktop and in the sets, and the new Glass ('liquid-glass') stays.
+{
+    const twin = main.get_child('default-panel');
+    main.set_boolean('panel-buttons-follow-app-highlight', false);
+    twin.set_boolean('default-panel-buttons-follow-app-highlight', true);
+    main.set_string('taskbar-highlight-style', 'glass');
+    twin.set_string('default-panel-window-taskbar-highlight-style', 'glass');
+    createRoutedSettings(main, legacy).destroy();
+    const desktop = [
+        main.get_user_value('panel-buttons-follow-app-highlight'),
+        twin.get_user_value('default-panel-buttons-follow-app-highlight'),
+        main.get_string('taskbar-highlight-style'),
+        twin.get_string('default-panel-window-taskbar-highlight-style'),
+    ];
+    if (JSON.stringify(desktop) !== JSON.stringify([null, null, 'none', 'none']))
+        throw new Error(`The highlight effect settings gave ${JSON.stringify(desktop)}`);
+    const effect = raw => normalizeSet(raw).styles['appButtons-buttons-normal']?.options['taskbar-highlight-style'];
+    const values = [
+        effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'glass'}}}}),
+        effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'liquid-glass'}}}}),
+        effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'classic'}}}}),
+        effect({settings: {'taskbar-highlight-style': "'glass'"}}),
+        effect(JSON.parse(JSON.stringify(normalizeSet({styles: {'appButtons-buttons-normal': {
+            options: {'taskbar-highlight-style': 'liquid-glass'}}}})))),
+    ];
+    if (JSON.stringify(values) !== JSON.stringify(['none', 'liquid-glass', 'classic', 'none', 'liquid-glass']))
+        throw new Error(`The highlight effect options gave ${JSON.stringify(values)}`);
+    for (const key of ['taskbar-highlight-style', 'style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    twin.reset('default-panel-window-taskbar-highlight-style');
+}
+
+// Attention: the part of the application buttons became a state of their
+// Buttons part, the retired Mark the Icon settings and the animation of
+// every icon moved into the Attention styles, and each place keeps its own
+// animation and spark keys.
+{
+    const own = {background: {source: 'custom', color: 'rgb(4,5,6)', transparency: 0},
+        border: {source: 'custom', color: 'rgb(200,10,10)', transparency: 0, width: 2}};
+    const moved = normalizeSet({name: 'Moved', elements: {attention: 'appButtons-attention-normal'}, styles: {
+        'appButtons-attention-normal': {...own, options: {
+            'window-attention-highlight-effect': 'border', 'window-attention-spark-size': 9}},
+        'appPopups-items-attention': {background: {source: 'custom', color: 'rgb(7,7,7)'}},
+    }, settings: {'window-attention-animation': "'wiggle'"}});
+    const app = moved.styles['appButtons-buttons-attention'];
+    const folder = moved.styles['appPopups-items-attention'];
+    const movedLook = [
+        'appButtons-attention-normal' in moved.styles, app?.background.color, moved.elements.attention,
+        app?.options['window-attention-spark-size'], app?.options['window-attention-spark-enabled'],
+        app?.options['app-attention-animation'], folder?.options['folder-item-attention-spark-enabled'],
+        folder?.options['folder-item-attention-animation'],
+        'window-attention-animation' in moved.settings, isCarriedKey('window-attention-highlight-effect'),
+    ];
+    if (JSON.stringify(movedLook) !== JSON.stringify([false, 'rgb(4,5,6)', 'appButtons-buttons-attention', 9, true,
+        'wiggle', true, 'wiggle', false, false]))
+        throw new Error(`Moving the Attention style gave ${JSON.stringify(movedLook)}`);
+
+    // A mark that was off draws nothing; a glow is a glow of the style; the
+    // line has no counterpart; the default animation leaves the styles alone.
+    // Folder items without a style of their own keep drawing that of the
+    // application buttons, so they get none.
+    const off = normalizeSet({name: 'Off', styles: {'appButtons-attention-normal': {...own,
+        options: {'window-attention-highlight-enabled': false, 'window-attention-highlight-effect': 'border'}},
+    'appPopups-items-attention': own}});
+    const glow = normalizeSet({name: 'Glow', styles: {'appButtons-attention-normal': {...own,
+        options: {'window-attention-highlight-effect': 'glow'}}}});
+    const line = normalizeSet({name: 'Line', settings: {'window-attention-highlight-effect': "'line'",
+        'window-attention-animation': "'bounce'"}});
+    const offStyle = off.styles['appButtons-buttons-attention'];
+    const otherLook = [
+        offStyle.background.transparency, offStyle.border.transparency,
+        offStyle.options['window-attention-spark-enabled'] ?? null,
+        off.styles['appPopups-items-attention']?.background.transparency,
+        glow.styles['appButtons-buttons-attention'].glow?.color,
+        glow.styles['appPopups-items-attention'] ?? null,
+        Object.keys(line.styles).filter(id => id.includes('attention')).length,
+    ];
+    if (JSON.stringify(otherLook) !== JSON.stringify([100, 100, null, 100, 'rgb(200,10,10)', null, 0]))
+        throw new Error(`The retired attention mark gave ${JSON.stringify(otherLook)}`);
+
+    // The built-in Midnight Glass sets drew the border effect: their icons
+    // run the spark.
+    const midnight = normalizeSet(BUILTIN_SETS.midnight);
+    if (midnight.styles['appButtons-buttons-attention']?.options['window-attention-spark-enabled'] !== true ||
+        setAssignments('builtin:midnight', midnight).folderItemAttention)
+        throw new Error('The built-in border effect did not become the spark of the application buttons alone');
+
+    // Each place keeps keys of its own.
+    const keys = Object.values(ATTENTION_PLACE_KEYS).flatMap(placeKeys => Object.values(placeKeys));
+    if (new Set(keys).size !== keys.length || keys.some(key => optionStyleId(key) === null))
+        throw new Error(`The Attention keys are shared or not options: ${keys.join(', ')}`);
+    const owners = ['app-attention-animation', 'folder-item-attention-spark-color', 'start-menu-attention-animation',
+        'window-preview-attention-animation', 'alt-tab-attention-animation'].map(optionStyleId);
+    if (JSON.stringify(owners) !== JSON.stringify(['appButtons-buttons-attention', 'appPopups-items-attention',
+        'startMenu-apps-attention', 'windowPopups-cards-attention', 'altTab-cards-attention']))
+        throw new Error(`The Attention options live in ${owners.join(', ')}`);
+
+    // A stored assignment of the old style follows it, and a desktop that
+    // kept the retired settings moves them into the set in use.
+    for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {att: {name: 'Att',
+        styles: {'appButtons-attention-normal': own}}}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', {attention: 'user:att/appButtons-attention-normal'}));
+    main.set_boolean('window-attention-highlight-enabled', true);
+    main.set_string('window-attention-highlight-effect', 'border');
+    main.set_string('window-attention-animation', 'shake');
+    createRoutedSettings(main, legacy).destroy();
+    const library = JSON.parse(main.get_string('style-library'));
+    const placed = main.get_value('style-assignments').deepUnpack();
+    const stored = Object.values(library.sets).map(set => set.styles['appButtons-buttons-attention']?.options ?? {});
+    const desktop = [
+        placed.attention,
+        stored.some(options => options['window-attention-spark-enabled'] === true &&
+            options['app-attention-animation'] === 'shake'),
+        ...Object.values(RETIRED_ATTENTION_SETTINGS).map(key => main.get_user_value(key)),
+    ];
+    for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    if (JSON.stringify(desktop) !== JSON.stringify(['user:att/appButtons-buttons-attention', true, null, null, null]))
+        throw new Error(`The retired attention settings did not move into the styles: ${JSON.stringify(desktop)}`);
 }

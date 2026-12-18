@@ -40,6 +40,7 @@ import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PANEL_BUTTON_RADIUS_KEY, placeRadius, radiusKeysOf} from '../shared/cornerRadius.js';
 import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
+import {alignLabel, labelAlign} from '../shared/labelTextAlign.js';
 import {
     MENU_BUTTON_ELEMENT_PLACES,
     PanelButtonPointerTracker,
@@ -438,7 +439,7 @@ class PanelButtonHighlightLayer extends St.Widget {
 
     _syncButtonText(entry, text) {
         const labels = entry.styledLabels;
-        const styled = Boolean(text?.color || text?.font || text?.themeTransparency);
+        const styled = Boolean(text?.color || text?.font || text?.themeTransparency || text?.align);
         if (!styled && !labels.size)
             return;
 
@@ -502,6 +503,9 @@ class PanelButtonHighlightLayer extends St.Widget {
             actor.set_font_description(label.get_stage() ? label.get_theme_node().get_font() : state.font);
             state.font = null;
         }
+        // The style places the label in its button; the clock keeps its own
+        // line alignment (clock-text-align).
+        alignLabel(label, state, text?.align ? labelAlign(text.align) : null, {lines: false});
     }
 
     // A highlight that fades stays shown until it has faded out.

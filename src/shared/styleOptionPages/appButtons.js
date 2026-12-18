@@ -9,6 +9,7 @@ import {MAX_HIGHLIGHT_LENGTH, MAX_HIGHLIGHT_SIZE, MAX_ICON_SIZE, MIN_HIGHLIGHT_S
 import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
+import {attentionPage} from './attention.js';
 import {sliderOption} from './sliderOption.js';
 import {fitIconSize, iconSizeRange, minimumIconSizeRange, minimumIconSizeShown} from './sizeRules.js';
 
@@ -46,14 +47,16 @@ export const PAGES = {
                     dock: {key: 'dock-highlight-edge-gap', visible: value => !value('dock-panel-mode')}},
             ]},
         ]},
-        {id: 'highlight', title: N_('Highlight'), groups: [
-            {title: N_('Highlight'), options: [
-                {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'), kind: 'choice',
-                    choices: [['glass', N_('Glass')], ['classic', N_('Classic')]]},
-                {key: 'panel-buttons-follow-app-highlight', title: N_('Match Application Highlight'),
-                    subtitle: N_('Give the clock, Quick Settings and extension indicators the hover highlight style, size and corner radius of application icons'),
-                    kind: 'bool'},
+        // First in the Look list of every state; it also draws the folder
+        // icons and the items of folder popups.
+        {id: 'effect', title: N_('Hover and Focus Effect'), look: 'first', groups: [
+            {title: N_('Hover and Focus Effect'), options: [
+                {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'),
+                    subtitle: N_('Glass bends what is behind the highlight at its edge'), kind: 'choice',
+                    choices: [['none', N_('None')], ['liquid-glass', N_('Glass')], ['classic', N_('Classic')]]},
             ]},
+        ]},
+        {id: 'highlight', title: N_('Highlight'), groups: [
             // How strongly a highlight without a color of the style shows.
             {title: N_('Classic'), visible: value => value('taskbar-highlight-style') === 'classic', options: [
                 sliderOption({key: 'classic-highlight-appicon-hover-opacity', title: N_('Hover Highlight Strength'),
@@ -63,7 +66,7 @@ export const PAGES = {
                 sliderOption({key: 'classic-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 4, upper: 800, step: 4, scale: 4, unit: '%'}),
             ]},
-            {title: N_('Glass'), visible: value => value('taskbar-highlight-style') === 'glass', options: [
+            {title: N_('Focus highlight'), visible: value => value('taskbar-highlight-style') !== 'classic', options: [
                 sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
             ]},
@@ -107,6 +110,7 @@ export const PAGES = {
                     subtitle: N_('Show a line between the Start button and applications'), kind: 'bool'},
             ]},
         ]},
+        attentionPage('attention'),
     ],
     'appButtons-folderIcons': [
         {id: 'arrangement', title: N_('Arrangement'), groups: [
@@ -157,35 +161,6 @@ export const PAGES = {
                     visible: value => appFolderStyleOverlaps(value('app-folder-icon-style'))},
                 {key: 'app-folder-keep-icon-highlight', title: N_('Keep Folder Highlighted'),
                     subtitle: N_('Keep the folder icon highlighted while its popup is open'), kind: 'bool'},
-            ]},
-        ]},
-    ],
-    'appButtons-attention': [
-        {id: 'mark', title: N_('Mark the Icon'), groups: [
-            {title: N_('Mark the Icon'), options: [
-                {key: 'window-attention-highlight-enabled', title: N_('Mark the Icon'),
-                    subtitle: N_('Mark the icon until its window is focused'), kind: 'switch', children: [
-                        {key: 'window-attention-highlight-effect', title: N_('Extra Effect'),
-                            subtitle: N_('Drawn on top of the mark'), kind: 'choice', choices: [
-                                ['none', N_('None')],
-                                ['glow', N_('Glow')],
-                                ['line', N_('Line')],
-                                ['border', N_('Border')],
-                            ]},
-                    ]},
-            ]},
-        ]},
-        {id: 'spark', title: N_('Spark'), groups: [
-            {title: N_('Spark'), options: [
-                {key: 'window-attention-spark-color', title: N_('Spark color'), kind: 'color'},
-                {key: 'window-attention-spark-size', title: N_('Spark size'), kind: 'int', lower: 1, upper: 40,
-                    unit: 'px'},
-                {key: 'window-attention-spark-trail', title: N_('Trail length'), kind: 'int', lower: 0, upper: 200,
-                    unit: '%'},
-                {key: 'window-attention-spark-glow', title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100,
-                    unit: '%'},
-                {key: 'window-attention-border-width', title: N_('Border width'), kind: 'int', lower: 1, upper: 16,
-                    unit: 'px'},
             ]},
         ]},
     ],
@@ -247,6 +222,10 @@ export const PAGES = {
                                 ['bottom-right', N_('Bottom Right')],
                                 ['bottom-left', N_('Bottom Left')],
                             ]},
+                        sliderOption({key: 'notification-badge-offset-x', title: N_('X offset'),
+                            lower: -64, upper: 64}),
+                        sliderOption({key: 'notification-badge-offset-y', title: N_('Y offset'),
+                            lower: -64, upper: 64}),
                         // 49 is the size on the taskbar.
                         {key: 'notification-badge-folder-size', title: N_('Size in the folder popup'),
                             subtitle: N_('Off uses the badge size of the taskbar'),
@@ -279,7 +258,15 @@ export const PAGES = {
             {title: N_('Track and borders'), options: [
                 {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},
                 {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
+                sliderOption({key: 'progress-bar-track-border-width', title: N_('Track border width'),
+                    lower: 0, upper: 16}),
+                sliderOption({key: 'progress-bar-track-border-transparency', title: N_('Track border transparency'),
+                    lower: 0, upper: 100, unit: '%'}),
                 {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
+                sliderOption({key: 'progress-bar-fill-border-width', title: N_('Fill border width'),
+                    lower: 0, upper: 16}),
+                sliderOption({key: 'progress-bar-fill-border-transparency', title: N_('Fill border transparency'),
+                    lower: 0, upper: 100, unit: '%'}),
                 {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
                     upper: 40, unit: 'px'},
             ]},

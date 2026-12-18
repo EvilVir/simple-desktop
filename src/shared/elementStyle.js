@@ -99,6 +99,7 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
             color: get('hasText') ? color(get('text')) : null,
             themeTransparency: get('themeTextTransparency'),
             font: get('font'),
+            align: placeDrawsField(placeId, 'textAlign') ? get('textAlign') : '',
         },
     };
 }

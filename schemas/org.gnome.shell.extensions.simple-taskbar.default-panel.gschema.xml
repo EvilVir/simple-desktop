@@ -10,8 +10,8 @@
     </key>
     <key name="default-panel-buttons-follow-app-highlight" type="b">
       <default>false</default>
-      <summary>Default panel: Match panel item highlights to application icons</summary>
-      <description>Give the clock, Quick Settings and extension indicators the hover highlight style, size and corner radius of application icons</description>
+      <summary>Retired: default panel: match panel item highlights to application icons</summary>
+      <description>No longer read; kept so its stored value can be reset</description>
     </key>
     <key name="default-panel-clock-style" type="s">
       <choices>
@@ -145,10 +145,12 @@
     </key>
     <key name="default-panel-window-taskbar-highlight-style" type="s">
       <choices>
-        <choice value="glass" />
+        <choice value="none" />
+        <choice value="liquid-glass" />
         <choice value="classic" />
+        <choice value="glass" />
       </choices>
-      <default>'glass'</default>
+      <default>'none'</default>
       <summary>Default panel windows: Application hover and focus effect</summary>
     </key>
     <key name="default-panel-window-taskbar-highlight-size-follow-icon" type="b">
@@ -335,6 +337,16 @@
       <summary>Default panel windows: Notification badge position</summary>
       <description>Corner or edge centre of the application icon where the notification badge is shown</description>
     </key>
+    <key name="default-panel-window-notification-badge-offset-x" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Notification badge X offset</summary>
+    </key>
+    <key name="default-panel-window-notification-badge-offset-y" type="i">
+      <range min="-64" max="64"/>
+      <default>0</default>
+      <summary>Notification badge Y offset</summary>
+    </key>
     <key name="default-panel-window-notification-badge-color" type="s">
       <default>'#e01b24'</default>
       <summary>Notification badge background color</summary>
@@ -396,6 +408,16 @@
       <summary>Notification badge border color</summary>
       <description>Color of the border around notification badges</description>
     </key>
+    <key name="default-panel-window-notification-badge-border-width" type="i">
+      <range min="0" max="20"/>
+      <default>1</default>
+      <summary>Notification badge border width</summary>
+    </key>
+    <key name="default-panel-window-notification-badge-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Notification badge border transparency</summary>
+    </key>
     <key name="default-panel-window-notification-badge-text-color" type="s">
       <default>'#ffffff'</default>
       <summary>Notification badge text color</summary>
@@ -447,10 +469,30 @@
       <summary>Default panel windows: Progress bar track border color</summary>
       <description>A CSS color for the track border, or an empty string to use the stylesheet</description>
     </key>
+    <key name="default-panel-window-progress-bar-track-border-width" type="i">
+      <range min="0" max="16"/>
+      <default>1</default>
+      <summary>Progress bar track border width</summary>
+    </key>
+    <key name="default-panel-window-progress-bar-track-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Progress bar track border transparency</summary>
+    </key>
     <key name="default-panel-window-progress-bar-fill-border-color" type="s">
       <default>''</default>
       <summary>Default panel windows: Progress bar fill border color</summary>
       <description>A CSS color for the fill border, or an empty string to omit it</description>
+    </key>
+    <key name="default-panel-window-progress-bar-fill-border-width" type="i">
+      <range min="0" max="16"/>
+      <default>1</default>
+      <summary>Progress bar fill border width</summary>
+    </key>
+    <key name="default-panel-window-progress-bar-fill-border-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Progress bar fill border transparency</summary>
     </key>
     <key name="default-panel-window-progress-bar-corner-radius" type="i">
       <range min="-1" max="40"/>

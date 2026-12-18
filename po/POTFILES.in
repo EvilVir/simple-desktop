@@ -101,6 +101,7 @@ src/shared/builtinStyleSets.js
 src/shared/stylePlaces.js
 src/shared/styleGroups.js
 src/shared/styleGroupData.js
+src/shared/windowAttentionSettings.js
 src/shared/styleOptions.js
 src/startMenu/startButtonMenuController.js
 src/startMenu/startMenuPinnedViewController.js
@@ -121,6 +122,7 @@ src/prefs/styleOptionRows.js
 src/shared/folderIconStyles.js
 src/shared/styleOptionPages/appButtons.js
 src/shared/styleOptionPages/appPopups.js
+src/shared/styleOptionPages/attention.js
 src/shared/styleOptionPages/otherButtons.js
 src/shared/styleOptionPages/showDesktop.js
 src/shared/styleOptionPages/startMenu.js

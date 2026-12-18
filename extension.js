@@ -13,6 +13,7 @@ import {panelApplicationsEnabled} from './src/shared/panelApplicationVisibility.
 import {taskbarPanelHeight} from './src/shared/panelSizing.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 import {ThemeTextOpacity} from './src/shared/themeTextOpacity.js';
+import {LabelTextAlign} from './src/shared/labelTextAlign.js';
 
 import {ExtensionConflictController} from './src/integration/extensionConflictController.js';
 import {FolderMenuController} from './src/panel/folderMenuController.js';
@@ -73,6 +74,7 @@ import {WindowsXpThemeController} from './src/panel/windowsXpThemeController.js'
 import {Windows10ThemeController} from './src/panel/windows10ThemeController.js';
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
 import {clearStyleEffects, watchContentShadowOutlines} from './src/shared/styleEffectPaint.js';
+import {clearGlassMaterials} from './src/shared/glassMaterialPaint.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from './src/shared/styles.js';
 import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
@@ -219,6 +221,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._folderMenuController = new FolderMenuController(this._settings);
         this._folderMenuController.enable();
         this._themeTextOpacity = new ThemeTextOpacity(this._settings);
+        this._labelTextAlign = new LabelTextAlign(this._settings);
         this._panelTextStylesheet = new PanelTextStylesheet(this._settings, this.uuid);
         this._shellMenuItemStylesheet = new ShellMenuItemStylesheet(this._settings, this.uuid);
         this._trayOverflowController = new TrayOverflowController(
@@ -390,6 +393,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._folderMenuController.destroy();
         this._themeTextOpacity.destroy();
         this._themeTextOpacity = null;
+        this._labelTextAlign.destroy();
+        this._labelTextAlign = null;
         this._panelTextStylesheet.destroy();
         this._panelTextStylesheet = null;
         this._shellMenuItemStylesheet.destroy();
@@ -425,6 +430,7 @@ export default class SimpleTaskbarExtension extends Extension {
         if (!rebuilding)
             this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         clearStyleEffects();
+        clearGlassMaterials();
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;

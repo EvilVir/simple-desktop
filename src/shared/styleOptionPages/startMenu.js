@@ -5,6 +5,7 @@
 // a page).
 
 import {START_MENU_GRID_SPACING} from '../popupSpacing.js';
+import {attentionPage} from './attention.js';
 import {spacingOption} from './appPopups.js';
 
 const N_ = text => text;
@@ -34,4 +35,5 @@ export const PAGES = {
             ]},
         ]},
     ],
+    'startMenu-apps': [attentionPage('startMenuPinnedAttention')],
 };

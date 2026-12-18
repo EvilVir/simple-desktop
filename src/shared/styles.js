@@ -9,10 +9,12 @@ import {toGroupSet} from './styleGroups.js';
 import {RENAMED_PARTS, SPLIT_PARTS} from './styleGroupData.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
-import {isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
+import {currentOptionValue, isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {STYLE_PLACE_IDS} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
+import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
+import {ATTENTION_PLACE_KEYS, RETIRED_ANIMATION_MOTIONS, RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
 import {
     DEFAULT_GRADIENT_ANGLE,
     DEFAULT_GRADIENT_MIDPOINT,
@@ -96,6 +98,8 @@ const UNCARRIED_KEYS = new Set([
     'spotlight-displaced-input-source-keys',
     'themed-values-migrated',
     'style-options-migrated',
+    // Read only to move them into the Attention styles.
+    ...Object.values(RETIRED_ATTENTION_SETTINGS),
     // Drop this retired option from older set snapshots as well.
     'app-folder-icon-depth',
 ]);
@@ -134,6 +138,10 @@ export function newStyle(name = '') {
         },
         text: {source: COLOR_SOURCE.THEME, color: 'rgb(255,255,255)', transparency: 0},
         font: {family: null, size: null, weight: null, italic: false},
+        // Where the text sits in its element (textAlign.js); null keeps
+        // the alignment of the element.
+        textHalign: null,
+        textValign: null,
         // The corner radius in pixels; null keeps the corners of the place.
         radius: null,
         // The padding of each side in pixels; null keeps the padding of the
@@ -232,6 +240,8 @@ export function normalizeStyle(raw) {
         weight: FONT_WEIGHTS.includes(font.weight) ? font.weight : null,
         italic: font.italic === true,
     };
+    style.textHalign = choice(raw.textHalign, TEXT_HALIGNS, null);
+    style.textValign = choice(raw.textValign, TEXT_VALIGNS, null);
     return style;
 }
 
@@ -296,6 +306,7 @@ function withSettingOptions(set, rawSettings) {
         } catch {
             continue;
         }
+        value = currentOptionValue(key, value);
         const style = styles[id] ?? newStyle('');
         if (key in style.options || !validOptionValue(key, value))
             continue;
@@ -381,6 +392,83 @@ function renameParts(styles, elements) {
     }
 }
 
+// The Attention of the application buttons was a part of its own; it is a
+// state of the Buttons part now.
+const OLD_ATTENTION_STYLE = 'appButtons-attention-normal';
+const ATTENTION_STYLE = 'appButtons-buttons-attention';
+
+function moveAttentionStyle(styles, elements) {
+    if (!(OLD_ATTENTION_STYLE in styles))
+        return;
+    styles[ATTENTION_STYLE] ??= styles[OLD_ATTENTION_STYLE];
+    delete styles[OLD_ATTENTION_STYLE];
+    for (const [elementId, styleId] of Object.entries(elements)) {
+        if (styleId === OLD_ATTENTION_STYLE)
+            elements[elementId] = ATTENTION_STYLE;
+    }
+}
+
+// The Attention styles of the icons, with their option keys.
+const ICON_ATTENTION_STYLES = Object.freeze({
+    [ATTENTION_STYLE]: ATTENTION_PLACE_KEYS.attention,
+    'appPopups-items-attention': ATTENTION_PLACE_KEYS.folderItemAttention,
+});
+// The animation an icon plays when its style picks none.
+const DEFAULT_ICON_ANIMATION = RETIRED_ANIMATION_MOTIONS.bounce;
+
+// The retired Mark the Icon switch, its extra effect and the animation of
+// every icon (windowAttentionSettings.js:RETIRED_ATTENTION_SETTINGS), given
+// by value(key), move into the Attention styles of the icons: a mark that
+// was off draws nothing, the border effect is the spark, the glow a glow
+// effect of the style, and the animation that of the style. The line effect
+// has no counterpart and is dropped. Folder items without an Attention style
+// of their own draw and play that of the application buttons, so they get
+// none here.
+export function migrateAttentionValues(styles, value) {
+    const enabled = value(RETIRED_ATTENTION_SETTINGS.highlightEnabled);
+    const effect = value(RETIRED_ATTENTION_SETTINGS.highlightEffect);
+    const animation = RETIRED_ANIMATION_MOTIONS[value(RETIRED_ATTENTION_SETTINGS.animation)];
+    const none = {source: COLOR_SOURCE.CUSTOM, color: 'rgb(0,0,0)', transparency: 100};
+    for (const [id, keys] of Object.entries(ICON_ATTENTION_STYLES)) {
+        const options = {};
+        if (animation && animation !== DEFAULT_ICON_ANIMATION)
+            options[keys.animation] = animation;
+        if (enabled !== false && effect === 'border')
+            options[keys.spark] = true;
+        const glow = enabled !== false && effect === 'glow';
+        if ((!Object.keys(options).length && !glow && enabled !== false) ||
+            (id !== ATTENTION_STYLE && !(id in styles)))
+            continue;
+        let style = styles[id] ?? newStyle('');
+        if (enabled === false)
+            style = {...normalizeStyle({background: none, border: none}), options: style.options};
+        if (glow && !style.glow) {
+            // It had the color of the border, else of the running indicator.
+            const color = style.border.source === COLOR_SOURCE.CUSTOM ? style.border.color : 'rgb(255,255,255)';
+            style = {...style, glow: normalizeEffect({color, transparency: 40, size: 1, spread: 12})};
+        }
+        styles[id] = {...style, options: {...options, ...style.options}};
+    }
+}
+
+// A retired Attention setting kept in a style's options or among the
+// settings of a set.
+function retiredAttentionValue(raw, key) {
+    for (const style of Object.values(object(raw.styles))) {
+        const value = object(object(style).options)[key];
+        if (value !== undefined)
+            return value;
+    }
+    const text = object(raw.settings)[key];
+    if (typeof text !== 'string')
+        return undefined;
+    try {
+        return GLib.Variant.parse(null, text, null, null).deepUnpack();
+    } catch {
+        return undefined;
+    }
+}
+
 // The folder popup had a switch that hid the highlight of its items. A
 // set that turned it off draws the items' hover, pressed and focused states
 // with no colour instead, unless it styles them itself.
@@ -428,6 +516,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
     const rawElements = {...object(raw.elements)};
     if (groups) {
         moveShowDesktopStyle(styles);
+        moveAttentionStyle(styles, rawElements);
+        migrateAttentionValues(styles, key => retiredAttentionValue(raw, key));
         renameParts(styles, rawElements);
         splitParts(styles, revision);
         if (retiredHighlightOff(raw))

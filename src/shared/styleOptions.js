@@ -206,11 +206,23 @@ const SPLIT_OPTIONS = Object.freeze({
     'window-preview-miniature-max-size': ['window-preview-miniature-max-height', 'window-preview-miniature-max-width'],
 });
 
+// Values that were renamed: 'glass' named the effect that is None now
+// (classicHighlightSettings.js:TASKBAR_HIGHLIGHT_STYLE).
+const RENAMED_VALUES = Object.freeze({
+    'taskbar-highlight-style': {glass: 'none'},
+});
+
+export function currentOptionValue(key, value) {
+    return RENAMED_VALUES[key]?.[value] ?? value;
+}
+
 // A copy of the options of a style holding only known, valid values.
 export function normalizeOptions(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         return {};
     raw = {...raw};
+    for (const key of Object.keys(RENAMED_VALUES).filter(renamed => renamed in raw))
+        raw[key] = currentOptionValue(key, raw[key]);
     for (const [from, keys] of Object.entries(SPLIT_OPTIONS)) {
         if (!(from in raw))
             continue;

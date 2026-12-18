@@ -140,6 +140,133 @@ check 'ext._settings.set_boolean("tray-overflow-enabled", true);
     return ok;'
 toggle DisableExtension 2
 
+echo "Check panel and overflow tray hit areas"
+toggle EnableExtension 1
+check 'const {Clutter, GLib, St} = imports.gi;
+    const tray = ext._trayOverflowController;
+    const settings = ext._settings;
+    settings.set_boolean("tray-overflow-enabled", false);
+    settings.set_int("panel-button-padding", 18);
+    const indicator = new tray._button.constructor(0.5, "Test tray indicator", true);
+    const icon = new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"});
+    indicator.add_child(icon);
+    Main.panel.addToStatusArea("appindicator-hit-test", indicator);
+    const state = global.testTrayHit = {indicator, icon, clicks: 0};
+    indicator.connect("button-press-event", () => { state.clicks++; return Clutter.EVENT_STOP; });
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    state.move = (actor, offset = null) => {
+        const [x, y] = actor.get_transformed_position();
+        const [, height] = actor.get_transformed_size();
+        const [iconX] = icon.get_transformed_position();
+        const point = [Math.floor(offset === null ? (x + iconX) / 2 : x + offset),
+            Math.floor(y + height / 2)];
+        if (point[0] <= x || point[0] >= iconX)
+            throw new Error("No left padding to exercise");
+        for (let step = 0; step < 3; step++)
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...point);
+    };
+    state.click = () => {
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+    };
+    return true;'
+sleep 0.4
+check 'const state = global.testTrayHit;
+    state.move(state.indicator);
+    return true;'
+sleep 0.2
+check 'const state = global.testTrayHit;
+    state.click();
+    return state.indicator.hover;'
+sleep 0.2
+check 'const settings = ext._settings;
+    const {GLib} = imports.gi;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {tray: {name: "Tray", styles: {
+        "trayPopups-trayItems-normal": {
+            border: {source: "custom", color: "rgb(255,190,80)", width: 3},
+            padding: {top: 12, right: 12, bottom: 12, left: 12},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        trayItemRest: "user:tray/trayPopups-trayItems-normal",
+    }));
+    settings.set_boolean("tray-overflow-enabled", true);
+    return global.testTrayHit.clicks === 1;'
+sleep 0.5
+check 'const tray = ext._trayOverflowController;
+    tray._toggleMenuFrom(tray._button);
+    return tray._menu.isOpen;'
+sleep 0.4
+check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
+    const {St} = imports.gi;
+    const node = cell.get_theme_node();
+    global.testTrayHit.move(cell);
+    return node.get_padding(St.Side.LEFT) === 12 && node.get_border_width(St.Side.LEFT) === 3;'
+sleep 0.2
+check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
+    global.testTrayHit.click();
+    return cell.has_style_pseudo_class("hover");'
+sleep 0.5
+check 'const state = global.testTrayHit;
+    const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
+    state.move(cell, 1);
+    return state.clicks === 2;'
+sleep 0.2
+check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
+    global.testTrayHit.click();
+    return cell.has_style_pseudo_class("hover");'
+sleep 0.2
+check 'const state = global.testTrayHit;
+    const clicked = state.clicks === 3;
+    const settings = ext._settings;
+    settings.set_boolean("tray-overflow-enabled", false);
+    state.indicator.destroy();
+    delete global.testTrayHit;
+    settings.reset("panel-button-padding");
+    settings.reset("tray-overflow-enabled");
+    settings.reset("style-assignments");
+    settings.reset("style-library");
+    return clicked;'
+toggle DisableExtension 2
+
+echo "Check clock alignment in horizontal and vertical panels"
+toggle EnableExtension 1
+check 'ext._settings.set_int("panel-height", 100);
+    ext._settings.set_string("clock-style", "windows");
+    return true;'
+for position in bottom left; do
+    check "ext._settings.set_string('panel-position', '$position'); return true;"
+    sleep 0.6
+    for alignment in left center right; do
+        check "ext._settings.set_string('clock-custom-alignment', '$alignment'); return true;"
+        sleep 0.2
+        check "const {Clutter, Pango} = imports.gi;
+            const clock = Main.panel.statusArea.dateMenu._clockDisplay.clutter_text;
+            const alignment = '$alignment';
+            const expected = Pango.Alignment[alignment.toUpperCase()];
+            const actorAlignment = {left: Clutter.ActorAlign.START, center: Clutter.ActorAlign.CENTER,
+                right: Clutter.ActorAlign.END}[alignment];
+            return clock.text.includes(String.fromCharCode(10)) && clock.get_layout().get_alignment() === expected &&
+                ('$position' !== 'left' || clock.x_align === actorAlignment) ||
+                [clock.text, clock.get_layout().get_alignment(), clock.x_align];"
+    done
+done
+check 'ext._settings.set_string("panel-position", "bottom");
+    ext._settings.set_string("clock-style", "gnome");
+    ext._settings.set_string("clock-custom-alignment", "right");
+    return true;'
+sleep 0.6
+check 'const dateMenu = Main.panel.statusArea.dateMenu;
+    const clock = dateMenu._clockDisplay.clutter_text;
+    const {Clutter, Pango} = imports.gi;
+    return clock.text === dateMenu._clock.clock && clock.x_align === Clutter.ActorAlign.END &&
+        clock.get_layout().get_alignment() === Pango.Alignment.RIGHT;'
+check 'for (const key of ["panel-position", "panel-height", "clock-style", "clock-custom-alignment"])
+        ext._settings.reset(key);
+    return true;'
+toggle DisableExtension 2
+
 echo "Check per-app window scans and pressure barrier lifetime"
 toggle EnableExtension 1
 check 'Main.overview.hide();
@@ -385,11 +512,10 @@ check 'return Main.panel.offscreen_redirect === global.originalPanelRedirect;'
 check 'return Main.panel.statusArea.dateMenu._clockDisplay.clutter_text.opacity === 255;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
-echo "Check other button padding, shadow and icon size with followAppHighlight off"
+echo "Check other button padding, shadow and icon size"
 toggle EnableExtension 1
 check 'const fx = {color: "rgb(255,0,0)", transparency: 0, size: 2, spread: 4, offset: 0, angle: 180};
     const settings = ext._settings;
-    settings.set_boolean("panel-buttons-follow-app-highlight", false);
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {t: {name: "T", styles: {
         "otherButtons-buttons-normal": {textShadow: fx, iconShadow: fx, shadow: fx,
             padding: {top: 5, right: 25, bottom: 5, left: 25}}
@@ -433,6 +559,49 @@ check 'const icons = [];
     return (sizes.length > 0 && sizes.every(size => size === 24)) || JSON.stringify(sizes);'
 check 'for (const key of ["panel-buttons-follow-app-highlight", "style-library", "style-assignments", "other-button-icon-size"])
         ext._settings.reset(key);
+    return true;'
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+echo "Check that the Glass effect draws its material while hovered and None and disable take it away"
+toggle EnableExtension 1
+check 'global.glassRedirect = Main.panel.offscreen_redirect;
+    ext._settings.set_string("taskbar-highlight-style", "liquid-glass");
+    ext._core.startButtonController.actor.set_hover(true);
+    return true;'
+sleep 0.5
+glass_materials='const materials = [];
+    const walk = actor => {
+        const effect = actor.get_effect?.("simple-taskbar-glass-material");
+        if (effect)
+            materials.push(effect);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);'
+# The backdrop is read below the panel, so its caching redirect is held.
+check 'const {ALWAYS, ON_IDLE} = imports.gi.Clutter.OffscreenRedirect;
+    const effect = ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material");
+    return (effect?.strength === 1 && !(Main.panel.offscreen_redirect & (ALWAYS | ON_IDLE))) ||
+        JSON.stringify([effect?.strength, Main.panel.offscreen_redirect]);'
+check 'ext._core.startButtonController.actor.set_hover(false);
+    return true;'
+sleep 0.5
+check 'return ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material")?.strength === 0 &&
+    Main.panel.offscreen_redirect === global.glassRedirect;'
+check 'ext._settings.set_string("taskbar-highlight-style", "none");
+    return true;'
+sleep 0.5
+check "$glass_materials
+    return materials.length === 0 || materials.length;"
+check 'ext._settings.set_string("taskbar-highlight-style", "liquid-glass");
+    ext._core.startButtonController.actor.set_hover(true);
+    return true;'
+sleep 0.5
+toggle DisableExtension 2
+check "$glass_materials
+    return (materials.length === 0 && Main.panel.offscreen_redirect === global.glassRedirect) || materials.length;"
+toggle EnableExtension 1
+check 'ext._settings.reset("taskbar-highlight-style");
     return true;'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
@@ -484,6 +653,8 @@ result=$(shell_eval '(async () => {
     }
     await sleep(300);
     const zoom = +surface.raised.get(member)?.clone.scale_x.toFixed(2);
+    // A settled clone stays raised without keeping a redraw callback alive.
+    const raisedIdle = popup._raisedLaterId === 0;
     pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
     await sleep(30);
     pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
@@ -507,9 +678,154 @@ result=$(shell_eval '(async () => {
     await sleep(500);
     model.removeFolder(id);
     St.Settings.get().inhibit_animations();
-    const result = JSON.stringify({animations, zoom, jumping, grabbed, closed});
-    return result === JSON.stringify({animations: true, zoom: 1.2, jumping: true, grabbed: false, closed: true}) ||
+    const result = JSON.stringify({animations, zoom, raisedIdle, jumping, grabbed, closed});
+    return result === JSON.stringify({animations: true, zoom: 1.2, raisedIdle: true, jumping: true, grabbed: false, closed: true}) ||
         result;
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+# The Attention style of an icon is its mark and picks its animation: every
+# click animation and the old motions play on application buttons, the spark
+# runs around the mark in the border color of the style, and a folder popup
+# member plays the animation of the folder items' Attention style. Window
+# cards and Start menu apps play through the same player.
+echo "Check the Attention animations, spark and mark on app buttons and folder items"
+toggle EnableExtension 1
+result=$(shell_eval '(async () => {
+    const {Clutter, GLib, St} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    St.Settings.get().uninhibit_animations();
+    const apps = ["org.gnome.Calculator.desktop", "org.gnome.Settings.desktop", "org.gnome.Weather.desktop"];
+    global.settings.set_strv("favorite-apps", apps);
+    settings.set_string("window-attention-action", "mark");
+    settings.set_int("window-attention-repeat-count", 0);
+    settings.set_int("window-attention-repeat-interval", 1);
+    await sleep(500);
+    const taskbar = ext._core.taskbarController;
+    const control = taskbar._attentionController;
+    const model = control._attentionModel;
+    const getWindows = control._windowsForItem;
+    // Every item has one marked window, of an application not in front.
+    control._attentionModel = {
+        hasMarks: () => true, markedWindows: windows => windows, isPreview: () => false,
+        applicationOf: window => window.marked ? "marked" : null, sampleWindow: () => null,
+        previewFinished: () => {},
+    };
+    control._windowsForItem = () => [{marked: true}];
+    const moved = actor => Math.abs(actor.scale_x - 1) > 0.01 || Math.abs(actor.scale_y - 1) > 0.01 ||
+        Math.abs(actor.translation_x) > 0.5 || Math.abs(actor.translation_y) > 0.5 ||
+        Math.abs(actor.rotation_angle_z) > 0.5 || Math.abs(actor.rotation_angle_y) > 0.5;
+    const zoomed = source => Main.uiGroup.get_children().some(child =>
+        child instanceof Clutter.Clone && child.source === source);
+    const plays = async (target, test) => {
+        for (let step = 0; step < 30; step++) {
+            await sleep(20);
+            if (test(target))
+                return true;
+        }
+        return false;
+    };
+    const item = taskbar.getOrderedApplicationItems().find(entry => entry._taskbarApp?.get_id() === apps[2]);
+    control.syncItem(item);
+    const still = [];
+    for (const value of ["gnome-zoom-out", "bounce", "jump", "heartbeat", "squish", "jelly", "spin", "spin_3d",
+        "flip", "roll", "hop", "squeeze", "shake", "wiggle"]) {
+        settings.set_string("app-attention-animation", value);
+        const test = value === "gnome-zoom-out" ? entry => zoomed(entry._taskbarIconContainer)
+            : entry => moved(entry._taskbarIconClickTarget);
+        if (!await plays(item, test))
+            still.push(value);
+    }
+    settings.set_string("app-attention-animation", "none");
+    await sleep(300);
+    const none = !await plays(item, entry => moved(entry._taskbarIconClickTarget));
+
+    // The style draws the mark; with the spark its border runs the spark.
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {att: {name: "Att", styles: {
+        "appButtons-buttons-attention": {
+            background: {source: "custom", color: "rgb(10,200,30)"},
+            border: {source: "custom", color: "rgb(200,10,10)", width: 2},
+            options: {"window-attention-spark-enabled": true},
+        },
+        "appPopups-items-attention": {
+            background: {source: "custom", color: "rgb(30,40,220)"},
+            options: {"folder-item-attention-animation": "spin", "folder-item-attention-spark-enabled": true},
+        },
+    }}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        attention: "user:att/appButtons-buttons-attention",
+        folderItemAttention: "user:att/appPopups-items-attention",
+    }));
+    await sleep(400);
+    control.syncItem(item);
+    const lapped = await plays(item, entry => control._states.get(entry)?.lapping &&
+        entry._taskbarAttentionBorder.visible);
+    const mark = item._taskbarAttentionMark;
+    const markStyle = mark.get_style() ?? "";
+    const app = {
+        mark: mark.visible && markStyle.includes("10, 200, 30") && !markStyle.includes("200, 10, 10"),
+        spark: lapped && JSON.stringify(item._taskbarAttentionBorder._color) === "[200,10,10]",
+    };
+
+    // A folder popup member plays the animation of the folder items.
+    const folderModel = taskbar.getAppFolderModel();
+    const id = folderModel.createFolder(apps[0], apps[1]);
+    await sleep(800);
+    const folders = [];
+    const walk = actor => {
+        if (actor._taskbarApp?._simpleTaskbarAppFolder)
+            folders.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    taskbar.toggleAppFolderPopup(folders[0], folders[0]);
+    await sleep(500);
+    // A member in front shows no mark.
+    const member = taskbar._appFolderPopupController._surface.members.map(entry => entry.item)
+        .find(entry => !entry._taskbarFocused);
+    member._taskbarIconStyleRunning = true;
+    control.syncItem(member);
+    const memberStyle = member._taskbarAttentionMark.get_style() ?? "";
+    const folder = {
+        spin: await plays(member, entry => Math.abs(entry._taskbarIconClickTarget.rotation_angle_z) > 0.5),
+        spark: await plays(member, entry => control._states.get(entry)?.lapping),
+        mark: member._taskbarAttentionMark.visible && memberStyle.includes("30, 40, 220"),
+    };
+    taskbar.toggleAppFolderPopup(folders[0], folders[0]);
+    await sleep(300);
+    folderModel.removeFolder(id);
+
+    const {AttentionActorAnimation} = await import(
+        `file://${Main.extensionManager.lookup("simple-taskbar@sultech").path}/src/taskbar/attentionAnimation.js`);
+    const card = new St.Widget({width: 80, height: 60});
+    Main.uiGroup.add_child(card);
+    settings.set_string("alt-tab-attention-animation", "jelly");
+    const player = new AttentionActorAnimation(settings, card, "alt-tab-attention-animation");
+    player.sync(true);
+    const cardPlays = await plays(card, moved);
+    player.sync(false);
+    const cardRests = !moved(card);
+    card.destroy();
+
+    control._attentionModel = model;
+    control._windowsForItem = getWindows;
+    control.sync();
+    for (const key of ["style-assignments", "style-library", "window-attention-action", "app-attention-animation",
+        "alt-tab-attention-animation", "window-attention-repeat-count", "window-attention-repeat-interval"])
+        settings.reset(key);
+    await sleep(300);
+    St.Settings.get().inhibit_animations();
+    const result = JSON.stringify({still, none, app, folder, cardPlays, cardRests});
+    return result === JSON.stringify({still: [], none: true, app: {mark: true, spark: true},
+        folder: {spin: true, spark: true, mark: true}, cardPlays: true, cardRests: true}) || result;
 })()')
 echo "$result"
 [[ $result == "(true, 'true')" ]]
@@ -927,8 +1243,7 @@ sample_check() {
 check 'const settings = ext._settings;
     settings.set_boolean("show-progress-bars", true);
     settings.set_boolean("show-notification-badges", true);
-    settings.set_boolean("window-attention-highlight-enabled", true);
-    settings.set_string("window-attention-highlight-effect", "border");
+    settings.set_boolean("window-attention-spark-enabled", true);
     settings.set_string("style-app-button-sample", "progress");
     return true;'
 sample_check 'return item._taskbarProgressBar.visible && item._taskbarProgress === 0.6;'
@@ -961,6 +1276,55 @@ check 'return ext._settings.set_string("style-app-button-sample", "badges");'
 sample_check 'return item._taskbarProgress === 0.25 && item._taskbarNotificationBadgeLabel.text === "3";'
 check 'return ext._settings.set_string("style-app-button-sample", "");'
 sample_check 'return item._taskbarProgress === 0.25 && item._taskbarNotificationBadgeLabel.text === "8";'
+echo "Check live badge offsets and overlay borders"
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {overlays: {
+        name: "Overlay test",
+        styles: {
+            "appButtons-badges-normal": {
+                border: {source: "custom", color: "rgb(255,255,255)", width: 3, transparency: 50},
+            },
+            "appButtons-progress-normal": {options: {
+                "progress-bar-track-border-width": 2, "progress-bar-track-border-transparency": 25,
+                "progress-bar-fill-border-width": 3, "progress-bar-fill-border-transparency": 75,
+                "progress-bar-track-border-color": "rgb(0,0,0)",
+                "progress-bar-fill-border-color": "rgb(255,255,255)",
+            }},
+        },
+    }}}));
+    settings.set_string("style-app-button-sample", "progress");
+    return settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        notificationBadges: "user:overlays/appButtons-badges-normal",
+        progressBars: "user:overlays/appButtons-progress-normal",
+    }));'
+sample_check 'global.badgeOrigin = [item._taskbarNotificationBadgeBin.translation_x,
+    item._taskbarNotificationBadgeBin.translation_y];
+    const badge = item._taskbarNotificationBadge;
+    const track = item._taskbarProgressBarTrack;
+    const fill = item._taskbarProgressBarFill;
+    return badge.style.includes("0.500)") && track.style.includes("0.750)") && fill.style.includes("0.250)") &&
+        badge.style.includes(`border: ${3 / item._taskbarNotificationBadgeBin.scale_x}px`) &&
+        track.style.includes(`border-width: ${2 / track.scale_x}px`) &&
+        fill.style.includes(`border: ${3 / track.scale_x}px`) ||
+        JSON.stringify([badge.style, track.style, fill.style]);'
+for x in 20 -20; do
+    check "const lib = JSON.parse(ext._settings.get_string('style-library'));
+        lib.sets.overlays.styles['appButtons-badges-normal'].options = {
+            'notification-badge-offset-x': $x, 'notification-badge-offset-y': $((-x)),
+        };
+        return ext._settings.set_string('style-library', JSON.stringify(lib));"
+    sleep 0.3
+    sample_check "const bin = item._taskbarNotificationBadgeBin;
+        const clone = ext._core.taskbarController._overlayController._raisedBadges.get(item);
+        return bin.translation_x === global.badgeOrigin[0] + $x &&
+            bin.translation_y === global.badgeOrigin[1] - $x && clone?.mapped && bin.opacity === 0;"
+done
+check 'const {GLib} = imports.gi;
+    for (const key of ["style-app-button-sample", "style-library"])
+        ext._settings.reset(key);
+    delete global.badgeOrigin;
+    return ext._settings.set_value("style-assignments", new GLib.Variant("a{ss}", {}));'
 check 'ext._overlayModel._removeLauncherSender("sample-test");
     ext._settings.set_string("style-app-button-sample", "progress");
     ext._findPrefsWindow().delete(global.get_current_time());
@@ -1333,6 +1697,153 @@ check 'const sizes = globalThis.altTabSizes;
     ext._settings.reset("style-library");
     ext._settings.reset("style-assignments");
     return JSON.stringify(sizes) === "[80,60,true,true]" || sizes;'
+# A style's text alignment moves the text within the room its element gives
+# it: app labels (fixed width, in the button's height), a tooltip, Start menu
+# items, window preview and Alt-Tab titles; button widths stay.
+echo "Check text alignment of app labels, a tooltip, Start menu items and titles"
+# Each step is an eval of its own, under the D-Bus timeout.
+align_wait() {
+    for ((attempt=0; attempt<150; attempt++)); do
+        [[ $(shell_eval "Boolean(globalThis.$1)") == "(true, 'true')" ]] && return
+        sleep 0.1
+    done
+}
+check 'const {GLib, St} = imports.gi;
+    const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const settings = ext._settings;
+    settings.set_string("combine-app-buttons-mode", "never");
+    settings.set_boolean("hide-app-labels", false);
+    settings.set_boolean("group-apps-use-fixed-width", true);
+    settings.set_boolean("windows-start-menu-enabled", true);
+    const find = (actor, test) => test(actor) ? actor :
+        actor.get_children().map(child => find(child, test)).find(Boolean);
+    const offset = actor => {
+        const [x, y] = actor.get_transformed_position();
+        const [px, py] = actor.get_parent().get_transformed_position();
+        return [Math.round(x - px), Math.round(y - py)];
+    };
+    const menu = ext._core.startButtonController._menuController.startMenu;
+    const tooltips = ext._core.windowPreviews._tooltipController;
+    const measure = async () => {
+        const label = find(global.stage, actor => actor.has_style_class_name?.("simple-taskbar-app-label") &&
+            actor.mapped);
+        const button = label.get_parent();
+        const app = {y: offset(label)[1], bottom: offset(label)[1] + label.height === button.height,
+            line: label.clutter_text.line_alignment,
+            widths: ext._core.taskbarController.getOrderedApplicationItems().map(item => item.width)};
+        const item = ext._core.taskbarController.getOrderedApplicationItems().find(actor => actor.mapped);
+        tooltips._showTooltip(item);
+        await wait(200);
+        const tip = tooltips._appTooltip;
+        const tooltip = [tip.clutter_text.line_alignment, tip.clutter_text.y_align];
+        tooltips.hide(false);
+        menu.open();
+        menu._showAllApps();
+        await wait(500);
+        const category = find(menu._menu.actor, actor => actor instanceof St.Label && actor.mapped &&
+            actor.text === "All");
+        const appLabel = find(menu._menu.actor, actor => actor instanceof St.Label && actor.mapped &&
+            actor.text === "Calculator");
+        const start = {category: offset(category)[0], app: offset(appLabel)[1],
+            appLine: appLabel.clutter_text.line_alignment};
+        menu.close(false);
+        await wait(300);
+        Main.overview.hide();
+        const editor = ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+        ext._core.windowPreviews.show(editor);
+        await wait(800);
+        const windowTitle = editor._taskbarApp.get_windows()[0].get_title();
+        const previewMenu = editor._taskbarButton._taskbarPreviewMenu;
+        const title = previewMenu?.isOpen ? find(previewMenu.box, actor => actor instanceof St.Label &&
+            actor.text === windowTitle) : null;
+        const preview = title?.clutter_text.line_alignment ?? "no preview title";
+        ext._core.windowPreviews.hide();
+        await wait(300);
+        const grid = ext._gridAltTabController;
+        const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
+        const module = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+        const monitor = Main.layoutManager.primaryMonitor;
+        const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 300,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        Main.uiGroup.add_child(popup);
+        if (!popup._switcherList.get_parent())
+            popup.add_child(popup._switcherList);
+        popup.visible = true;
+        await wait(300);
+        const altTab = offset(popup._switcherList.cards[0]._title)[0];
+        popup.destroy();
+        return {app, tooltip, start, preview, altTab};
+    };
+    globalThis.alignMeasure = measure;
+    return true;'
+sleep 0.6
+check 'globalThis.alignMeasure().then(value => {
+        globalThis.alignBefore = value;
+    }, error => {
+        globalThis.alignBefore = String(error);
+    });
+    return true;'
+align_wait alignBefore
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    const aligned = {textHalign: "right", textValign: "bottom"};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 2, styles: {
+        "appButtons-buttons-normal": aligned, "tooltips-tooltips-normal": aligned,
+        "startMenu-apps-normal": aligned, "startMenu-buttons-normal": aligned,
+        "windowPopups-titles-normal": aligned, "altTab-titles-normal": aligned,
+    }}}}));
+    const style = id => `user:a/${id}`;
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        appLabels: style("appButtons-buttons-normal"),
+        iconRestRunning: style("appButtons-buttons-normal"),
+        tooltipPopup: style("tooltips-tooltips-normal"),
+        startMenuAppRestIdle: style("startMenu-apps-normal"),
+        startMenuAppRestRunning: style("startMenu-apps-normal"),
+        startMenuCategoryRest: style("startMenu-buttons-normal"),
+        previewTitle: style("windowPopups-titles-normal"),
+        altTabTitle: style("altTab-titles-normal"),
+    }));
+    return Boolean(globalThis.alignBefore);'
+sleep 0.6
+check 'globalThis.alignMeasure().then(value => {
+        globalThis.alignAfter = value;
+    }, error => {
+        globalThis.alignAfter = String(error);
+    });
+    return true;'
+align_wait alignAfter
+check 'ext._settings.reset("style-assignments");
+    ext._settings.reset("style-library");
+    return true;'
+sleep 0.6
+check 'globalThis.alignMeasure().then(value => {
+        globalThis.alignRestored = value;
+    }, error => {
+        globalThis.alignRestored = String(error);
+    });
+    return true;'
+align_wait alignRestored
+check 'const {Clutter, Pango} = imports.gi;
+    const {alignBefore: before, alignAfter: after, alignRestored: restored} = globalThis;
+    ext._core.startButtonController._menuController.startMenu.close(false);
+    ["combine-app-buttons-mode", "hide-app-labels", "group-apps-use-fixed-width", "windows-start-menu-enabled"]
+        .forEach(key => ext._settings.reset(key));
+    for (const name of ["alignMeasure", "alignBefore", "alignAfter", "alignRestored"])
+        delete globalThis[name];
+    const {RIGHT, LEFT} = Pango.Alignment;
+    const checks = [
+        after.app.y > before.app.y, after.app.bottom, after.app.line === RIGHT,
+        JSON.stringify(after.app.widths) === JSON.stringify(before.app.widths),
+        after.tooltip[0] === RIGHT, after.tooltip[1] === Clutter.ActorAlign.END,
+        after.start.category > before.start.category, after.start.app > before.start.app,
+        after.start.appLine === RIGHT, after.preview === RIGHT, after.altTab > before.altTab,
+        JSON.stringify(restored) === JSON.stringify(before), before.app.line === LEFT,
+    ];
+    return checks.every(Boolean) || JSON.stringify({checks, before, after, restored});'
 kill "$editor"
 wait "$editor" || true
 toggle DisableExtension 2

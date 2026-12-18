@@ -44,8 +44,6 @@ export class PanelButtonCornerRadiusController {
             'changed::default-panel-button-corner-radius', () => this.sync(),
             'changed::default-gnome-panel', () => this.sync(),
             'changed::windows-xp-theme-enabled', () => this.sync(),
-            'changed::panel-buttons-follow-app-highlight', () => this.sync(),
-            'changed::default-panel-buttons-follow-app-highlight', () => this.sync(),
             'changed::subtle-screen-indicators', () => this.sync(),
             this
         );

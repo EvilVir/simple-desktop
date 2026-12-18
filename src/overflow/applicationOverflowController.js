@@ -14,7 +14,12 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {panelApplicationsEnabled} from '../shared/panelApplicationVisibility.js';
 import {PANEL_BUTTON_PADDING_KEYS, dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
-import {GLOBAL_POPUP_STYLE_KEYS} from '../shared/popupStyleSettings.js';
+import {
+    GLOBAL_POPUP_STYLE_KEYS,
+    POPUP_STYLE_SCOPES,
+    popupStyleOverrideKeys,
+} from '../shared/popupStyleSettings.js';
+import {withThemedSiblings} from '../shared/themedKeys.js';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {panelArrowSide, syncPanelMenuPosition} from '../panel/panelMenuPositioner.js';
@@ -264,7 +269,8 @@ export class ApplicationOverflowController {
         this._settings.connectObject('changed::transparency-level', () => {
             this._themeController.sync();
         }, this);
-        for (const key of GLOBAL_POPUP_STYLE_KEYS) {
+        for (const key of withThemedSiblings([...GLOBAL_POPUP_STYLE_KEYS,
+            ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.overflow)])) {
             this._settings.connectObject(`changed::${key}`, () => {
                 this._themeController.sync();
             }, this);

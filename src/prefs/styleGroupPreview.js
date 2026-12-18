@@ -19,6 +19,7 @@ import {STYLE_GROUPS} from '../shared/styleGroupData.js';
 import {drawnPlaceStyle} from '../shared/stylePlaces.js';
 import {THEME_SURFACE} from '../shared/surfaceStyle.js';
 import {DEFAULT_PANEL_BACKGROUND} from '../shared/styleUtils.js';
+import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {usesLightAppearance} from './barAppearancePreview.js';
 import {roundedRectangle} from './choiceCards.js';
 import {createPreviewArea} from './featurePreview.js';
@@ -93,6 +94,9 @@ function themeLook(groupId, partId, state, light) {
             text,
         };
     }
+    // The attention mark of an application button draws over the button.
+    if (groupId === 'appButtons' && state === 'attention')
+        return {...plain, border: {color: ATTENTION, width: 2}};
     switch (`${groupId}-${partId}`) {
     case 'taskbar-bar':
     case 'dock-bar':
@@ -115,8 +119,6 @@ function themeLook(groupId, partId, state, light) {
         return {...plain, fill: BADGE, text: [1, 1, 1, 1]};
     case 'appButtons-progress':
         return {...plain, fill: accentColor()};
-    case 'appButtons-attention':
-        return {...plain, border: {color: ATTENTION, width: 2}};
     case 'appButtons-folderIcons':
         return {...plain, fill: tint(0.1)};
     case 'otherButtons-showDesktop':
@@ -201,13 +203,22 @@ const SCENES = {
             element('appButton', 'buttons', state, rects[index], {app: APPS[index]}));
         const folder = element('folder', 'folderIcons', 'normal', rects[5]);
         const attentionBase = element('appButton', null, null, rects[6], {look: ['appButtons', 'buttons', 'running'], app: APPS[5]});
-        const attention = element('attention', 'attention', 'normal', rects[6]);
+        const attention = element('attention', 'buttons', 'attention', rects[6]);
         const indicators = ['running', 'active'].map(state => {
             const rect = indicatorRect(rects[states.indexOf(state)], ctx, state);
             return element('indicator', 'indicators', state, rect, {hit: grow(rect, 4), count: state === 'running' ? 2 : 1});
         });
         const normal = rects[0];
-        const badge = element('badge', 'badges', 'normal', box(normal.x + normal.width - 12, normal.y - 5, 17, 17));
+        const badgeOption = key => ctx.option('appButtons', 'badges', 'normal', `notification-badge-${key}`);
+        const position = badgeOption('position');
+        const badgeX = position.endsWith('left') ? normal.x - 5
+            : position.endsWith('center') ? normal.x + (normal.width - 17) / 2 : normal.x + normal.width - 12;
+        const badgeY = position.startsWith('bottom') ? normal.y + normal.height - 12 : normal.y - 5;
+        const offsetScale = ICON / 48;
+        const badge = element('badge', 'badges', 'normal', box(
+            badgeX + badgeOption('offset-x') * offsetScale,
+            badgeY + badgeOption('offset-y') * offsetScale,
+            17, 17));
         const hover = rects[2];
         const progress = element('progress', 'progress', 'normal', box(hover.x + 4, hover.y + hover.height - 9, hover.width - 8, 5));
         progress.hit = grow(progress.rect, 3);
@@ -251,13 +262,27 @@ const SCENES = {
         const items = states.map((state, index) => element('item', 'items', state,
             box(content.x + (index % columns) * (cell + 4), content.y + 24 + Math.floor(index / columns) * (cell + 4), cell, cell),
             {app: APPS[index], label: true}));
+        return [desktop(width, height), element('popup', 'popups', 'normal', popup), title, ...items];
+    },
+
+    // The tray icon arrow menu and the application overflow popup, whose
+    // items are taskbar buttons.
+    trayPopups(width, height, ctx) {
+        const {padding} = ctx.shape('trayPopups', 'popups', 'normal');
         const trayStates = ['normal', 'hover', 'pressed', 'active'];
-        const trayPopup = box(popup.x + popup.width + 16, INSET, 2 * 36 + 4 + horizontal(padding), 2 * 36 + 4 + vertical(padding));
+        const trayPopup = box(INSET, INSET, 2 * 36 + 4 + horizontal(padding), 2 * 36 + 4 + vertical(padding));
         const trayContent = insetRect(trayPopup, padding);
         const tray = trayStates.map((state, index) => element('trayItem', 'trayItems', state,
             box(trayContent.x + (index % 2) * 40, trayContent.y + Math.floor(index / 2) * 40, 36, 36), {glyph: index}));
-        return [desktop(width, height), element('popup', 'popups', 'normal', popup), title, ...items,
-            element('popup', 'popups', 'normal', trayPopup), ...tray];
+        const app = 40;
+        const overflow = box(trayPopup.x + trayPopup.width + 16, INSET,
+            3 * app + 2 * 4 + horizontal(padding), app + vertical(padding));
+        const overflowContent = insetRect(overflow, padding);
+        const apps = [0, 1, 2].map(index => element('appButton', null, null,
+            box(overflowContent.x + index * (app + 4), overflowContent.y, app, app),
+            {look: ['appButtons', 'buttons', 'running'], app: APPS[index + 3]}));
+        return [desktop(width, height), element('popup', 'popups', 'normal', trayPopup), ...tray,
+            element('popup', 'popups', 'normal', overflow), ...apps];
     },
 
     startMenu(width, height, ctx) {
@@ -777,12 +802,17 @@ const PAINTERS = {
         });
     },
     attention(cr, {rect}, look, {preview}) {
-        const option = key => preview._option('appButtons', 'attention', 'normal', key);
-        const width = option('window-attention-border-width');
+        const keys = ATTENTION_PLACE_KEYS.attention;
+        const option = key => preview._option('appButtons', 'buttons', 'attention', key);
+        if (!option(keys.spark)) {
+            paintElement(cr, rect, look);
+            return;
+        }
+        const width = option(keys.borderWidth);
         const color = look.border?.color ?? (Array.isArray(look.fill) ? look.fill : ATTENTION);
         paintElement(cr, rect, {...look, fill: null, border: {color, width}});
-        const spark = option('window-attention-spark-size');
-        const glow = option('window-attention-spark-glow') / 100;
+        const spark = option(keys.sparkSize);
+        const glow = option(keys.sparkGlow) / 100;
         cr.setSourceRGBA(...color.slice(0, 3), 0.35 * glow);
         cr.arc(rect.x + rect.width * 0.7, rect.y + width / 2, spark * 1.6, 0, 2 * Math.PI);
         cr.fill();
@@ -799,26 +829,35 @@ const PAINTERS = {
         });
     },
     badge(cr, {rect}, look) {
-        paintElement(cr, rect, {...look, radius: look.radius === null ? rect.height / 2 : Math.min(look.radius, rect.height / 2)});
+        const border = look.border && {...look.border, width: Math.min(look.border.width, (rect.height - 1) / 2)};
+        paintElement(cr, rect, {...look, border, radius: look.radius ?? rect.height / 2});
         paintLabel(cr, '3', rect, look, {size: 7, bold: true});
     },
     progress(cr, {rect}, look, {preview}) {
-        const option = key => preview._option('appButtons', 'progress', 'normal', key);
-        const corner = option('progress-bar-corner-radius');
-        const radius = corner < 0 ? rect.height / 2 : corner;
-        const outline = (color, area) => {
-            if (!color)
-                return;
-            cr.setLineWidth(1);
-            cr.setSourceRGBA(...color);
-            roundedRectangle(cr, area.x + 0.5, area.y + 0.5, area.width - 1, area.height - 1, radius);
-            cr.stroke();
+        const option = key => preview._option('appButtons', 'progress', 'normal', `progress-bar-${key}`);
+        const corner = option('corner-radius');
+        const border = (part, area, fallback = null) => {
+            const color = cairoColor(option(`${part}-border-color`), fallback);
+            const width = Math.min(option(`${part}-border-width`), (area.width - 1) / 2, (area.height - 1) / 2);
+            if (!color || width <= 0)
+                return null;
+
+            const opacity = 1 - option(`${part}-border-transparency`) / 100;
+            return {color: [...color.slice(0, 3), color[3] * opacity], width};
         };
-        paintElement(cr, rect, {...look, radius, fill: cairoColor(option('progress-bar-track-color'), [...look.text.slice(0, 3), 0.25]), border: null});
-        const fill = box(rect.x, rect.y, rect.width * 0.6, rect.height);
-        paintElement(cr, fill, {...look, radius, shadow: null, glow: null});
-        outline(cairoColor(option('progress-bar-track-border-color')), rect);
-        outline(cairoColor(option('progress-bar-fill-border-color')), fill);
+        const trackWidth = option('track-border-width');
+        const showThemeBorder = trackWidth !== 1 || option('track-border-transparency') !== 0;
+        const fillBorderWidth = option('fill-border-color') ? option('fill-border-width') : 0;
+        const extraHeight = Math.max(0, trackWidth * 2 + fillBorderWidth * 2 + 1 - rect.height);
+        const track = box(rect.x, rect.y - extraHeight, rect.width, rect.height + extraHeight);
+        const radius = corner < 0 ? track.height / 2 : corner;
+        const trackLook = border('track', track, showThemeBorder ? [0, 0, 0, 0.85] : null);
+        const inset = trackLook?.width ?? 0;
+        paintElement(cr, track, {...look, radius, border: trackLook,
+            fill: cairoColor(option('track-color'), [...look.text.slice(0, 3), 0.25])});
+        const fill = box(track.x + inset, track.y + inset, (track.width - inset * 2) * 0.6, track.height - inset * 2);
+        paintElement(cr, fill, {...look, radius: Math.max(0, radius - inset),
+            shadow: null, glow: null, border: border('fill', fill)});
     },
     button(cr, {rect, content, text}, look) {
         paintElement(cr, rect, look);

@@ -5,6 +5,7 @@
 // a page).
 
 import {ALT_TAB_GRID_SPACING, POPUP_SPACING_KEYS} from '../popupSpacing.js';
+import {attentionPage} from './attention.js';
 import {spacingOption} from './appPopups.js';
 
 const N_ = text => text;
@@ -65,4 +66,6 @@ export const PAGES = {
             ]},
         ]},
     ],
+    'windowPopups-cards': [attentionPage('previewItemAttention')],
+    'altTab-cards': [attentionPage('altTabItemAttention')],
 };

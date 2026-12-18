@@ -36,6 +36,7 @@ export const POPUP_RADIUS_KEY = 'popup-corner-radius';
 export const POPUP_RADIUS_SCOPES = Object.freeze({
     folderPopupPopup: 'app-folder-popup',
     trayPopup: 'tray-overflow',
+    overflowPopup: 'app-overflow-popup',
     folderMenuPopup: 'folder-menu',
     startMenuPopup: 'start-menu',
     previewPopup: 'window-preview',

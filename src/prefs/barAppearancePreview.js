@@ -176,17 +176,13 @@ export function createBarPreviewTheme(settings, connectSettings, {dock, blurActi
         return {
             font: gtkSettings.gtk_font_name,
             clock: gnomeClockText(desktopSettings, now),
+            clockAlignment: settings.get_string('clock-custom-alignment'),
             clockLayout: vertical => {
                 // The custom clock shows its own lines as they are, like
                 // the panel clock does.
                 const customLines = customClockEnabled(settings) ? customClockLines(settings, now) : null;
-                if (customLines) {
-                    return {
-                        lines: customLines,
-                        custom: true,
-                        alignment: settings.get_string('clock-custom-alignment'),
-                    };
-                }
+                if (customLines)
+                    return {lines: customLines};
                 const windows = windowsClockEnabled(settings);
                 if (!windows && !vertical)
                     return null;

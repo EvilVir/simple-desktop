@@ -80,11 +80,14 @@ import {
     stateFadeCss,
     syncTitleStyle,
     thumbnailEffects,
+    thumbnailPlace,
     thumbnailShapePlace,
     thumbnailSurface,
     thumbnailSurfaceCss,
     watchThumbnailPress,
 } from '../windowSwitching/windowThumbnailStyle.js';
+import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
+import {AttentionActorAnimation} from './attentionAnimation.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 
 const MINIATURE_PLACE = 'previewMiniature';
@@ -1691,7 +1694,11 @@ export class WindowPreviewController {
         // so two gradients of different widths never meet at an edge.
         let focused = false;
         let pressed = false;
+        const attentionAnimation = new AttentionActorAnimation(this._settings, preview,
+            ATTENTION_PLACE_KEYS.previewItemAttention.animation);
         const syncHighlight = () => {
+            attentionAnimation.sync(thumbnailPlace(PREVIEW_ITEM_PLACES, window,
+                {pressed, highlighted: preview.hover || focused}) === PREVIEW_ITEM_PLACES.attention);
             const light = getLight();
             const focusLook = focused ? previewHighlightLook(this._settings, 'focus', light) : null;
             const hoverLook = preview.hover && !focusLook

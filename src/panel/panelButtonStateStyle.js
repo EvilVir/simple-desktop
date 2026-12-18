@@ -5,15 +5,12 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
-import {panelButtonsFollowAppHighlightKey} from '../shared/panelModeSettings.js';
 import {cssRgba} from '../shared/surfaceStyle.js';
 import {setHighlightLayerStyle} from '../shared/classicHighlightSettings.js';
 import {setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 
 export const PANEL_BUTTON_FOLLOW_KEYS = [
-    'panel-buttons-follow-app-highlight',
-    'default-panel-buttons-follow-app-highlight',
     'default-gnome-panel',
     'windows-xp-theme-enabled',
 ];
@@ -24,8 +21,12 @@ export const MENU_BUTTON_ELEMENT_PLACES = [
     'menuButtonOpenRest', 'menuButtonOpenHover', 'menuButtonOpenPressed',
 ];
 
+// The other buttons of the extension's panel take the hover highlight of
+// the application icons, as the retired Match Application Highlight switch
+// did by default; the GNOME top panel keeps the theme's hover. A style of
+// the other buttons wins over it.
 export function panelButtonsFollowAppHighlight(settings) {
-    return settings.get_boolean(panelButtonsFollowAppHighlightKey(settings)) &&
+    return !settings.get_boolean('default-gnome-panel') &&
         !settings.get_boolean('windows-xp-theme-enabled');
 }
 

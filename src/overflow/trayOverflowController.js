@@ -724,7 +724,8 @@ export class TrayOverflowController {
 
     _syncItemStyle(entry) {
         const {cell, indicator, labelStyles} = entry;
-        const pointer = pointerState(indicator, this._pressedItem?.entry === entry);
+        const pressed = this._pressedItem?.entry === entry;
+        const pointer = cell.hover && !pressed ? 'Hover' : pointerState(indicator, pressed);
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
         setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface) +
@@ -808,7 +809,7 @@ export class TrayOverflowController {
             return Clutter.EVENT_PROPAGATE;
 
         const sameIndicator = target &&
-            (entry.indicator === target || entry.indicator.contains(target));
+            entry.cell.contains(target);
         if (type === Clutter.EventType.BUTTON_PRESS && sameIndicator &&
             (event.get_button() === Clutter.BUTTON_PRIMARY ||
              event.get_button() === Clutter.BUTTON_SECONDARY))
@@ -907,6 +908,8 @@ export class TrayOverflowController {
         const cell = new St.Bin({
             style_class: 'simple-taskbar-tray-overflow-cell',
             child: container,
+            reactive: true,
+            track_hover: true,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -927,6 +930,20 @@ export class TrayOverflowController {
         this._stashed.set(role, entry);
         this._queueRelayout();
 
+        cell.connect('notify::hover', () => this._syncItemStyle(entry));
+        // The cell draws the frame, while the app indicator owns activation.
+        // Events picked inside the indicator already take their normal path.
+        const forwardFrameEvent = (_cell, event) => {
+            if (global.stage.get_event_actor(event) !== cell)
+                return Clutter.EVENT_PROPAGATE;
+
+            return indicator.event(event, true) || indicator.event(event, false);
+        };
+        cell.connect('button-press-event', forwardFrameEvent);
+        cell.connect('button-release-event', forwardFrameEvent);
+        cell.connect('touch-event', forwardFrameEvent);
+        cell.connect('scroll-event', forwardFrameEvent);
+
         indicator.connectObject(
             'captured-event',
             (_indicator, event) =>
@@ -943,10 +960,7 @@ export class TrayOverflowController {
             'notify::visible',
             () => this._queueRelayout(),
             'notify::hover',
-            () => {
-                setStylePseudoClass(cell, 'hover', indicator.hover);
-                this._syncItemStyle(entry);
-            },
+            () => this._syncItemStyle(entry),
             'notify::pseudo-class',
             () => this._syncItemStyle(entry),
             'notify::mapped',
