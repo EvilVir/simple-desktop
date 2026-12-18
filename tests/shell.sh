@@ -996,10 +996,10 @@ echo "$result"
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
-echo "Check the options of an Attention style of the folder items without a look"
+echo "Check the folder item Attention options and the focused folder item alignment and blur"
 toggle EnableExtension 1
 result=$(shell_eval '(async () => {
-    const {GLib, St} = imports.gi;
+    const {Clutter, GLib, St} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         resolve();
         return GLib.SOURCE_REMOVE;
@@ -1012,13 +1012,19 @@ result=$(shell_eval '(async () => {
     settings.set_string("window-attention-action", "mark");
     settings.set_int("window-attention-repeat-count", 0);
     settings.set_int("window-attention-repeat-interval", 1);
-    // An Attention style of the folder items that sets only options.
+    // An Attention style of the folder items that sets only options, and an
+    // Active style that only aligns the names and blurs below a translucent
+    // fill.
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {att: {name: "Att", styles: {
         "appPopups-items-attention": {options: {"folder-item-attention-spark-enabled": true,
             "folder-item-attention-border-width": 7, "folder-item-attention-spark-size": 9}},
+        "appPopups-items-active": {textHalign: "right",
+            background: {source: "custom", color: "rgb(30,40,220)", transparency: 70},
+            blur: {enabled: true, radius: 9, mode: "static"}},
     }}}}));
     settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
         folderItemAttention: "user:att/appPopups-items-attention",
+        folderPopupHighlight: "user:att/appPopups-items-active",
     }));
     await sleep(500);
     const taskbar = ext._core.taskbarController;
@@ -1043,7 +1049,7 @@ result=$(shell_eval '(async () => {
     walk(global.stage);
     taskbar.toggleAppFolderPopup(folders[0], folders[0]);
     await sleep(400);
-    const [member] = taskbar._appFolderPopupController._surface.members.map(entry => entry.item);
+    const [member, other] = taskbar._appFolderPopupController._surface.members.map(entry => entry.item);
     member._taskbarIconStyleRunning = true;
     control.syncItem(member);
     let lapped = false;
@@ -1053,6 +1059,16 @@ result=$(shell_eval '(async () => {
     }
     const border = member._taskbarAttentionBorder;
     const attention = {lapped, width: border._borderWidth, size: border._sparkSize};
+    // The focused look of a member, drawn from the Active style.
+    other._taskbarFocused = true;
+    taskbar._appearanceController.syncClassicHighlight(other);
+    await sleep(300);
+    const glass = other._taskbarGlass;
+    const active = {
+        align: other._taskbarFolderLabel?.x_align === Clutter.ActorAlign.END,
+        blurMode: other._taskbarHighlightBlur._overrides.get(glass)?.mode ?? null,
+    };
+    other._taskbarFocused = false;
     taskbar.toggleAppFolderPopup(folders[0], folders[0]);
     await sleep(300);
     folderModel.removeFolder(id);
@@ -1064,8 +1080,9 @@ result=$(shell_eval '(async () => {
         settings.reset(key);
     await sleep(300);
     St.Settings.get().inhibit_animations();
-    const result = JSON.stringify({attention});
-    return result === JSON.stringify({attention: {lapped: true, width: 7, size: 9}}) || result;
+    const result = JSON.stringify({attention, active});
+    return result === JSON.stringify({attention: {lapped: true, width: 7, size: 9},
+        active: {align: true, blurMode: "static"}}) || result;
 })()')
 echo "$result"
 [[ $result == "(true, 'true')" ]]
