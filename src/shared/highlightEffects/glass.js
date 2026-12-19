@@ -94,6 +94,7 @@ export default Object.freeze({
     id: 'liquid-glass',
     name: 'glass',
     title: N_('Glass'),
+    description: N_('Glass bends what is behind the highlight at its edge'),
     options: Object.freeze([
         // Caps the band at the edge that bends, in framebuffer pixels.
         Object.freeze({name: 'refractionWidth', key: 'taskbar-glass-refraction-width',

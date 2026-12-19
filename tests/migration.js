@@ -1272,6 +1272,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
 {
     const {HIGHLIGHT_EFFECTS, effectDefaults, effectOptionValues, highlightEffect} =
         await import('../src/shared/highlightEffects/index.js');
+    const NONE_DESCRIPTION = 'Draws the style as it is';
     const {PAGES} = await import('../src/shared/styleOptionPages/taskbar.js');
     const {BAR_HIGHLIGHT_STYLE_KEYS, TASKBAR_HIGHLIGHT_SETTING_KEYS} =
         await import('../src/shared/classicHighlightSettings.js');
@@ -1285,6 +1286,15 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
             JSON.stringify(combo.choices.map(([id]) => id)) !==
                 JSON.stringify(['none', ...HIGHLIGHT_EFFECTS.map(effect => effect.id)]))
             problems.push(`${bar} combo ${JSON.stringify(combo.choices)}`);
+        // The subtitle follows the chosen value: the chosen effect's
+        // description, None's line for None and a value no effect has.
+        const subtitle = id => typeof combo.subtitle === 'function'
+            ? combo.subtitle(asked => (asked === styleKey ? id : 'liquid-glass')) : combo.subtitle;
+        const subtitles = [['none', NONE_DESCRIPTION], ['no-such-effect', NONE_DESCRIPTION],
+            ...HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect.description])];
+        if (HIGHLIGHT_EFFECTS.some(effect => typeof effect.description !== 'string' || !effect.description) ||
+            subtitles.some(([id, text]) => subtitle(id) !== text))
+            problems.push(`${bar} subtitles ${JSON.stringify(subtitles.map(([id]) => subtitle(id)))}`);
         const expected = HIGHLIGHT_EFFECTS.flatMap(effect => effect.options.map(option =>
             [effect, option, bar === 'dock' ? option.dockKey : option.key]));
         if (rows.length !== expected.length)

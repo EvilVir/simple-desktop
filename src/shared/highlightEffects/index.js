@@ -14,6 +14,9 @@
 //   name      a short name for the Clutter effects
 //             (simple-taskbar-<name>-material and -rim)
 //   title     the combo label (N_)
+//   description
+//             the combo subtitle while the effect is chosen (N_, sentence
+//             case)
 //   options   [{name, key, dockKey, title, subtitle, kind ('int', 'bool',
 //             'choice' with choices, 'color'), lower, upper, unit,
 //             default}]: name is the field of `options` the paint gets, key
@@ -57,6 +60,20 @@ export const HIGHLIGHT_EFFECT_CHOICES = Object.freeze([
     [NO_HIGHLIGHT_EFFECT, N_('None')],
     ...HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect.title]),
 ]);
+
+const NONE_DESCRIPTION = N_('Draws the style as it is');
+
+// The description of the effect a stored value names; None's for None and
+// for any value no effect has.
+export function effectDescription(id) {
+    return highlightEffect(id)?.description ?? NONE_DESCRIPTION;
+}
+
+// The subtitle of the combo of styleKey: the description of the chosen
+// effect (styleOptionRows.js shows a subtitle function of the values).
+export function effectSubtitle(styleKey) {
+    return value => effectDescription(value(styleKey));
+}
 
 // The setting keys of the options of every effect, on the taskbar and on
 // the dock.
