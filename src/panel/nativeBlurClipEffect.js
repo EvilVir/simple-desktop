@@ -39,6 +39,12 @@ function tangentExtent(halfWidth, halfHeight, radius, angle) {
 // framebuffer around them (partialRedrawRepair.js).
 const repairedEffects = new Set();
 let holdUntil = 0;
+// How many paints drew a shape from a partial redraw (for tests).
+let partialRedraws = 0;
+
+export function partialShapeRedraws() {
+    return partialRedraws;
+}
 
 // A frame that is not a consequence of a repair redraws every shape in
 // full, so no shape is ever drawn from a part of the stale frame around it.
@@ -56,6 +62,16 @@ function expandDamage() {
 export function holdShapeRedraws() {
     holdUntil = GLib.get_monotonic_time() + HOLD_TIME;
     repairAll();
+}
+
+// Damage of actors that change over the shapes without being a part of them
+// (the hover clone hosts). Such a host also holds actors a repair redraws (a
+// blur shape of a clone's highlight, the copy of a surface effect), so in a
+// frame a repair caused its damage counts only when its caller saw it change
+// (moved), or the repair would hold itself forever.
+export function holdShapeRedrawsForDamage(moved = false) {
+    if (moved || !isOwnFrame())
+        holdShapeRedraws();
 }
 
 export class NativeBlurClipEffect extends Clutter.Effect {
@@ -146,6 +162,7 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     _repairPartialRedraw(actor, paintContext) {
         const now = GLib.get_monotonic_time();
         if (now >= this._repairUntil && this._isPartialRedraw(actor, paintContext)) {
+            partialRedraws++;
             this._repairTime = now - this._repairUntil < REPAIR_RETRIGGER_TIME
                 ? Math.min(this._repairTime * 2, REPAIR_TIME_MAX)
                 : REPAIR_TIME;

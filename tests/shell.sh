@@ -6422,6 +6422,74 @@ check "$glass_materials
     return (global.display.focus_window && materials.some(effect => effect.strength === 1)) ||
         JSON.stringify([String(global.display.focus_window), materials.map(effect => effect.strength)]);"
 still_frames "focused window, pointer away"
+# Magnify sweeps over the bar keep the blur shapes redrawn in full in every
+# frame: no shape is drawn from a partial redraw (the frame before shows in
+# the blur as jumping lines).
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testStill;
+    import(extension.dir.get_child("src/panel/nativeBlurClipEffect.js").get_uri()).then(module => {
+        state.clip = module;
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const {GLib} = imports.gi;
+    const state = global.testStill;
+    if (!state.clip)
+        return String(state.error);
+    const items = ext._core.taskbarController.getOrderedApplicationItems().filter(item => item.mapped);
+    const [left, top] = items[0].get_transformed_position();
+    const [last] = items[items.length - 1].get_transformed_position();
+    const [width, height] = items[items.length - 1].get_transformed_size();
+    const y = top + height / 2;
+    const from = left + 1;
+    const to = last + width - 1;
+    state.partial = state.clip.partialShapeRedraws();
+    state.sweep = {done: false, steps: 0};
+    const step = (index, total, start, end) => new Promise(resolve => {
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), start + (end - start) * index / total, y);
+        state.sweep.steps++;
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        });
+    });
+    (async () => {
+        for (const [start, end] of [[from, to], [to, from]]) {
+            for (let index = 0; index <= 90; index++)
+                await step(index, 90, start, end);
+        }
+        state.sweep.done = true;
+    })();
+    return items.length >= 2 || items.length;'
+for ((attempt=0; attempt<150; attempt++)); do
+    [[ $(shell_eval 'global.testStill.sweep.done') == "(true, 'true')" ]] && break
+    sleep 0.1
+done
+sleep 0.6
+check 'const state = global.testStill;
+    const partial = state.clip.partialShapeRedraws() - state.partial;
+    return (state.sweep.done && state.sweep.steps === 182 && partial === 0) ||
+        JSON.stringify([state.sweep, partial]);'
+# The pointer resting on an app button keeps its Magnify clone, whose host
+# holds the blur of the clone's highlight: the repair of that blur used to
+# count as a change of the clones and hold the repairs forever.
+check 'const {GLib} = imports.gi;
+    const state = global.testStill;
+    const item = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped)[0];
+    const [x, y] = item.get_transformed_position();
+    const [width, height] = item.get_transformed_size();
+    state.item = item;
+    for (let i = 0; i < 4; i++)
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2 + i, y + height / 2);
+    return true;'
+sleep 2.5
+check 'const {pointer, item} = global.testStill;
+    const [x, y] = global.get_pointer();
+    const [left, top] = item.get_transformed_position();
+    return (item.hover && x >= left && y >= top) || JSON.stringify([item.hover, x, y, left, top]);'
+still_frames "pointer resting on an app button"
 check 'const state = global.testStill;
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
     const settings = ext._settings;
