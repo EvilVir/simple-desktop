@@ -4,6 +4,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 import {GROUP_STYLES, groupStyleFields, STYLE_GROUPS} from '../src/shared/styleGroups.js';
+import {HIGHLIGHT_EFFECT_CHOICES} from '../src/shared/highlightEffects/index.js';
 import {optionKeys, partOptionPages} from '../src/shared/styleOptions.js';
 
 Gio.resources_register(Gio.Resource.load(
@@ -494,10 +495,10 @@ await wait(100);
 const effectRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
     widget.title === 'Hover and Focus Effect');
 const effectBefore = effectRow.selected;
-// Classic is retired: the effects are None and Glass.
+// Classic is retired: the combo offers None and every registered effect.
 const effectChoices = Array.from({length: effectRow.model.get_n_items()}, (_unused, i) =>
     effectRow.model.get_string?.(i) ?? effectRow.model.get_item(i)?.string);
-if (JSON.stringify(effectChoices) !== JSON.stringify(['None', 'Glass']))
+if (JSON.stringify(effectChoices) !== JSON.stringify(HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title)))
     throw new Error(`The Hover and Focus Effect offers ${JSON.stringify(effectChoices)}`);
 effectRow.selected = 0;
 await wait(400);
@@ -519,6 +520,19 @@ const chroma = slider('Chromatic aberration')?.get_adjustment();
 if (!slider('Chromatic aberration')?.visible || chroma.get_lower() !== 0 || chroma.get_upper() !== 100 ||
     chroma.get_value() !== 50)
     throw new Error(`Chromatic aberration with Glass: ${slider('Chromatic aberration')?.visible} ${chroma?.get_lower()} ${chroma?.get_upper()} ${chroma?.get_value()}`);
+// Mica options show only while Mica is chosen.
+const micaIndex = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'mica');
+effectRow.selected = micaIndex;
+await wait(400);
+if (effectRow.subtitle !== 'Mica tints the highlight with the blurred desktop wallpaper' ||
+    slider('Refraction width')?.visible !== false || slider('Chromatic aberration')?.visible !== false)
+    throw new Error(`Mica selection state wrong: subtitle=${effectRow.subtitle}`);
+const micaTint = slider('Tint strength')?.get_adjustment();
+const micaBlur = slider('Wallpaper blur')?.get_adjustment();
+if (!slider('Tint strength')?.visible || micaTint.get_lower() !== 0 || micaTint.get_upper() !== 100 ||
+    micaTint.get_value() !== 50 || !slider('Wallpaper blur')?.visible || micaBlur.get_lower() !== 0 ||
+    micaBlur.get_upper() !== 48 || micaBlur.get_value() !== 24)
+    throw new Error(`Mica sliders wrong: tint=${micaTint?.get_value()} blur=${micaBlur?.get_value()}`);
 effectRow.selected = effectBefore;
 await wait(400);
 navigation.pop();

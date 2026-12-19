@@ -151,6 +151,7 @@
         <choice value="liquid-glass"/>
         <choice value="classic"/>
         <choice value="glass"/>
+        <choice value="mica"/>
       </choices>
       <default>'none'</default>
       <summary>Application hover and focus effect</summary>
@@ -164,6 +165,16 @@
       <range min="0" max="100"/>
       <default>50</default>
       <summary>How far Glass splits the colors at its edge, in percent; 0 splits none</summary>
+    </key>
+    <key name="taskbar-mica-tint-strength" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How strongly Mica tints the highlight with the desktop wallpaper, in percent</summary>
+    </key>
+    <key name="taskbar-mica-wallpaper-blur" type="i">
+      <range min="0" max="48"/>
+      <default>24</default>
+      <summary>Blur radius of the desktop wallpaper behind Mica, in framebuffer pixels</summary>
     </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>
