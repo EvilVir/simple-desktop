@@ -132,6 +132,7 @@ src/shared/highlightEffects/glass.js
 src/shared/highlightEffects/frosted.js
 src/shared/highlightEffects/mica.js
 src/shared/highlightEffects/acrylic.js
+src/shared/highlightEffects/reveal.js
 src/shared/styleOptionPages/windowPopups.js
 src/prefs/styleOptionKinds/bars.js
 src/prefs/styleOptionKinds/popups.js

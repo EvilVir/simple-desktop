@@ -152,6 +152,7 @@
         <choice value="classic" />
         <choice value="glass" />
         <choice value="mica" />
+        <choice value="reveal" />
       </choices>
       <default>'none'</default>
       <summary>Default panel windows: Application hover and focus effect</summary>

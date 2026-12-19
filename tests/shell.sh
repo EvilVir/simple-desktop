@@ -3531,6 +3531,165 @@ if not all(checks):
     sys.exit(f'The pointer and wallpaper effect drew {checks}: {[left.getpixel(p) for p in ((237, 190), (317, 190), (210, 220), (150, 120))]}')
 PY
 
+# Reveal light follows the pointer: the brightest point of a shown
+# highlight is next to the pointer wherever it moves, a highlight at rest
+# within reach lights its edge while one out of reach draws nothing, and
+# nothing redraws while the pointer stands still.
+echo "Check that Reveal light follows the pointer and lights neighbours within reach"
+check 'const {Clutter, Gio, GLib, St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testReveal = {};
+    const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
+    interfaceSettings.set_boolean("enable-hot-corners", false);
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    state.move(700, 360);
+    state.cover = new St.Widget({x: 0, y: 0, width: 800, height: 300, style: "background-color: rgb(40,40,40);"});
+    state.layers = [[100, 200], [310, 120], [600, 120]].map(([x, width]) => {
+        const layer = new St.Widget({x, y: 100, width, height: 60, style: "border-radius: 12px;"});
+        state.cover.add_child(layer);
+        return layer;
+    });
+    Main.layoutManager.uiGroup.add_child(state.cover);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
+        state.paint = paint;
+        state.definition = effects.highlightEffect("reveal");
+        state.layers.forEach((layer, index) =>
+            paint.syncHighlightEffect(layer, {definition: state.definition}, {active: index === 0}));
+        state.effects = state.layers.map(layer => paint.highlightEffectOn(layer));
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testReveal;
+    state.move(120, 130);
+    return (!state.error && state.effects[0].strength === 1) || JSON.stringify([state.error]);'
+sleep 0.5
+screenshot reveal-left >/dev/null
+check 'const state = global.testReveal;
+    state.move(280, 130);
+    return true;'
+sleep 0.5
+screenshot reveal-right >/dev/null
+# The pointer stands still: nothing redraws (a screenshot paints the stage).
+check 'const state = global.testReveal;
+    state.paints = state.effects.map(effect => effect.paints);
+    const near = state.effects.map(effect => effect.near);
+    return JSON.stringify(near) === "[true,true,false]" || JSON.stringify(near);'
+sleep 1
+check 'const state = global.testReveal;
+    const paints = state.effects.map((effect, index) => effect.paints - state.paints[index]);
+    state.layers.forEach(layer => state.paint.syncHighlightEffect(layer, null));
+    state.cover.destroy();
+    state.move(700, 360);
+    new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testReveal;
+    return JSON.stringify(paints) === "[0,0,0]" || JSON.stringify(paints);'
+# The shown layer is at 100,100, 200 by 60; at rest one 10 px to its right
+# (within reach of the pointer at 280,130) and one at 600 (out of reach),
+# on rgb(40,40,40). The cursor sprite below and right of the pointer is
+# left out.
+python3 -I - "$OUT_DIR/reveal-left.png" "$OUT_DIR/reveal-right.png" <<'PY' || exit 1
+import sys
+from PIL import Image
+left, right = (Image.open(path).convert('L') for path in sys.argv[1:3])
+def brightest(image, pointer):
+    px, py = pointer
+    return max(((image.getpixel((x, y)), x, y) for x in range(100, 300) for y in range(100, 160)
+                if not (px - 2 <= x <= px + 32 and py - 2 <= y <= py + 40)))
+def edge(image, x0, width):
+    ring = [(x, y) for x in range(x0, x0 + width) for y in (100, 101, 158, 159)] + \
+        [(x, y) for y in range(100, 160) for x in (x0, x0 + 1, x0 + width - 2, x0 + width - 1)]
+    return max(image.getpixel(point) for point in ring)
+spots = [brightest(left, (120, 130)), brightest(right, (280, 130))]
+near, far = edge(right, 310, 120), edge(right, 600, 120)
+print(f'Brightest {spots}, edge within reach {near}, out of reach {far}')
+problems = [f'brightest {spot} not at the pointer {pointer}' for spot, pointer in zip(spots, ((120, 130), (280, 130)))
+            if spot[0] < 70 or abs(spot[1] - pointer[0]) > 24 or abs(spot[2] - pointer[1]) > 32]
+if near < 55 or far > 42:
+    problems.append(f'edge within reach {near}, out of reach {far}')
+if problems:
+    sys.exit('Reveal light: ' + '; '.join(problems))
+PY
+
+# The other panel buttons hide their highlight at rest, so a neighbour of
+# the pointer could not light its edge. An effect with a pointer reach
+# (Reveal light) keeps it shown at rest: the edge of the Quick Settings
+# button lights up with the pointer beside it, while None and Glass still
+# hide the button at rest.
+echo "Check that Reveal light lights the edge of a panel button beside the pointer"
+check 'const {Clutter, Gio, GLib} = imports.gi;
+    const state = global.testRevealPanel = {};
+    const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
+    interfaceSettings.set_boolean("enable-hot-corners", false);
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const qs = Main.panel.statusArea.quickSettings;
+    state.entry = ext._primaryPanelController._buttonPaddingController._highlightLayer._entries.get(qs);
+    const [x, y] = qs.get_transformed_position();
+    const [width, height] = qs.get_transformed_size();
+    state.point = [x - 10, y + height / 2];
+    state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...state.point);
+    state.shown = {};
+    return Boolean(state.entry);'
+for effect in none liquid-glass reveal; do
+    check 'const state = global.testRevealPanel;
+        ext._settings.set_string("taskbar-highlight-style", "'"$effect"'");
+        return true;'
+    sleep 0.6
+    # The base sees the pointer near only once it moves.
+    check 'const state = global.testRevealPanel;
+        state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.point[0], state.point[1] + 1);
+        state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), ...state.point);
+        return true;'
+    sleep 0.6
+    check 'const state = global.testRevealPanel;
+        state.shown["'"$effect"'"] = [state.entry.item.visible, Boolean(state.entry.button.hover),
+            state.entry.glass.get_effect("simple-taskbar-reveal-material")?.near ?? null];
+        // The glass layer of the button, which may sit inside its box.
+        const [x, y] = state.entry.glass.get_transformed_position();
+        const [width, height] = state.entry.glass.get_transformed_size();
+        state.rect = state.entry.item.visible ? [x, y, width, height].map(Math.round).join(" ") : state.rect;
+        return true;'
+    screenshot "reveal-panel-$effect" >/dev/null
+done
+shell_eval '(() => {
+    const {entry} = global.testRevealPanel;
+    const effect = entry.glass.get_effect("simple-taskbar-reveal-material");
+    return JSON.stringify({opacity: [entry.item.opacity, entry.glass.opacity], mapped: entry.glass.mapped,
+        paints: effect?.paints, strength: effect?.strength, near: effect?.near, rect: global.testRevealPanel.rect});
+})()'
+panel_rect=$(shell_eval 'global.testRevealPanel.rect')
+[[ $panel_rect =~ ([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+) ]] || { echo "No Quick Settings button: $panel_rect" >&2; exit 1; }
+panel_rect=${BASH_REMATCH[1]}
+check 'const state = global.testRevealPanel;
+    const shown = JSON.stringify(state.shown);
+    ext._settings.reset("taskbar-highlight-style");
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 600, 360);
+    new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testRevealPanel;
+    return shown === JSON.stringify({none: [false, false, null], "liquid-glass": [false, false, null],
+        reveal: [true, false, true]}) || shown;'
+python3 -I - "$OUT_DIR"/reveal-panel-{none,reveal}.png $panel_rect <<'PY' || exit 1
+import sys
+from PIL import Image, ImageChops
+none, reveal = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
+x, y, width, height = map(int, sys.argv[3:])
+box = (x, y, x + width, y + height)
+difference = ImageChops.difference(none.crop(box), reveal.crop(box))
+lit = max(high for _, high in difference.getextrema())
+print(f'Reveal light lights the edge of Quick Settings at rest by {lit} in {difference.getbbox()} of {box}')
+if lit < 24:
+    sys.exit(f'Reveal light lit the edge of Quick Settings at rest by {lit} in {box}')
+PY
+
 # Every registered Hover and Focus Effect (highlightEffects/index.js; a new
 # one needs no change here): it can be chosen, it paints under the
 # highlight of each place kind while hovered (with its rim, if any, before

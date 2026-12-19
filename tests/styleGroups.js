@@ -498,7 +498,7 @@ const effectBefore = effectRow.selected;
 // Classic is retired: the effects are None and the registered ones, in registry order.
 const effectChoices = Array.from({length: effectRow.model.get_n_items()}, (_unused, i) =>
     effectRow.model.get_string?.(i) ?? effectRow.model.get_item(i)?.string);
-if (JSON.stringify(effectChoices) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic']))
+if (JSON.stringify(effectChoices) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light']))
     throw new Error(`The Hover and Focus Effect offers ${JSON.stringify(effectChoices)}`);
 effectRow.selected = 0;
 await wait(400);
@@ -533,6 +533,19 @@ if (!slider('Tint strength')?.visible || micaTint.get_lower() !== 0 || micaTint.
     micaTint.get_value() !== 50 || !slider('Wallpaper blur')?.visible || micaBlur.get_lower() !== 0 ||
     micaBlur.get_upper() !== 48 || micaBlur.get_value() !== 24)
     throw new Error(`Mica sliders wrong: tint=${micaTint?.get_value()} blur=${micaBlur?.get_value()}`);
+// Reveal light shows its own options, and not those of Glass.
+if (slider('Light strength')?.visible !== false)
+    throw new Error('Light strength shows without Reveal light');
+effectRow.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'reveal');
+await wait(400);
+const revealRows = ['Light strength', 'Light size', 'Border glow'].map(title => {
+    const adjustment = slider(title)?.get_adjustment();
+    return [slider(title)?.visible, adjustment?.get_lower(), adjustment?.get_upper(), adjustment?.get_value()];
+});
+if (JSON.stringify(revealRows) !== JSON.stringify([[true, 0, 100, 50], [true, 16, 96, 56], [true, 0, 100, 60]]) ||
+    slider('Refraction width')?.visible !== false ||
+    effectRow.subtitle !== 'A light follows the pointer inside the highlight and along its edge')
+    throw new Error(`Reveal light options: ${JSON.stringify(revealRows)} ${effectRow.subtitle}`);
 effectRow.selected = effectBefore;
 await wait(400);
 navigation.pop();

@@ -187,6 +187,7 @@
         <choice value="acrylic"/>
         <choice value="classic"/>
         <choice value="mica"/>
+        <choice value="reveal"/>
       </choices>
       <default>'none'</default>
       <summary>Dock hover and focus effect</summary>
@@ -240,6 +241,21 @@
       <range min="0" max="100"/>
       <default>30</default>
       <summary>Strength of the grain of Acrylic of the Dock, in percent; 0 draws none</summary>
+    </key>
+    <key name="dock-reveal-light-strength" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How bright the Reveal light of the Dock is inside the highlight, in percent</summary>
+    </key>
+    <key name="dock-reveal-light-size" type="i">
+      <range min="16" max="96"/>
+      <default>56</default>
+      <summary>Radius of the Reveal light of the Dock around the pointer, in pixels</summary>
+    </key>
+    <key name="dock-reveal-border-glow" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How bright the Reveal light of the Dock lights the edges near the pointer, in percent</summary>
     </key>
     <key name="dock-panel-group-spacing" type="i">
       <range min="-1" max="96"/>

@@ -359,6 +359,9 @@ class PanelButtonHighlightLayer extends St.Widget {
         // looks, on the layer that draws them.
         const effect = barHighlightEffect(settings);
         const materialActive = Boolean(effect) && (hovered || pressed || focusShown);
+        // An effect that paints at rest near the pointer (Reveal light)
+        // needs the item shown at rest; its layer then draws nothing else.
+        const effectReaches = Boolean(effect?.definition.needs?.pointer?.reach);
         this._syncButtonText(entry, surface?.text);
         // The shadow and glow take the shape of the layer that draws the
         // state, and show also while it is faded out.
@@ -367,7 +370,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         // Keep both renderers available so an inherited look can fade
         // into a state style and back again.
         this._setItemShown(entry, button.mapped &&
-            (hoverShown || focusShown || elementShown || effectShown || materialActive), fade);
+            (hoverShown || focusShown || elementShown || effectShown || materialActive || effectReaches), fade);
         syncButtonStateLayer(elementLayer, highlightBlur, surface, radiusStyle, {fade});
         syncHighlightEffect(glass, showLegacy ? effect : null, {active: materialActive, fade});
         syncHighlightEffect(elementLayer, showLegacy ? null : effect, {
