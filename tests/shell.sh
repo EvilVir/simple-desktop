@@ -3523,6 +3523,38 @@ for effect in $effect_ids; do
         state.layer.destroy();
         St.Settings.get().inhibit_animations();
         return JSON.stringify(result) === "[0,false,false]" || JSON.stringify(result);'
+    # A copy that draws a layer in its place (the hover zoom) takes the
+    # effect and, at once, every new option value of the layer.
+    check 'const {St} = imports.gi;
+        const state = global.testEffects;
+        const {paint} = state;
+        const definition = state.effects.highlightEffect("'"$effect"'");
+        const other = option => {
+            switch (option.kind) {
+            case "int":
+                return option.default === option.upper ? option.lower : option.upper;
+            case "bool":
+                return !option.default;
+            case "choice":
+                return option.choices.find(([value]) => value !== option.default)[0];
+            default:
+                return option.default === "#123456" ? "#654321" : "#123456";
+            }
+        };
+        const changed = Object.fromEntries(definition.options.map(option => [option.name, other(option)]));
+        const layer = new St.Widget();
+        const copy = new St.Widget();
+        paint.syncHighlightEffect(layer, {definition}, {active: true, blurRadius: 4});
+        paint.mirrorHighlightEffect(layer, copy);
+        paint.syncHighlightEffect(layer, {definition, options: changed}, {active: true, blurRadius: 8});
+        const effect = paint.highlightEffectOn(copy);
+        const result = [effect?.definition.id, effect?._blurRadius, effect?.strength,
+            JSON.stringify(effect?.options) === JSON.stringify({...state.effects.effectDefaults(definition), ...changed})];
+        paint.syncHighlightEffect(copy, null);
+        paint.syncHighlightEffect(layer, null);
+        layer.destroy();
+        copy.destroy();
+        return JSON.stringify(result) === JSON.stringify([definition.id, 8, 1, true]) || JSON.stringify(result);'
 done
 # A window preview menu closes the Start menu, so it is checked on its own,
 # with the Start button.
