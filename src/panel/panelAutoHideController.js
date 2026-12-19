@@ -75,7 +75,7 @@ export class PanelAutoHideController {
             positionActor,
             getActorData: () => this._trackedActorData,
             getMonitor,
-            pointerIsInsidePanel: () => this._pointerIsInsidePanel(),
+            pointerIsInsidePanel: point => this._pointerIsInsidePanel(point),
             isBlocked,
             onVisibilityChanged: () => this._syncUnredirect(),
         });
@@ -252,8 +252,10 @@ export class PanelAutoHideController {
             return;
         }
 
-        if (this._fullscreenRevealController.visibilityHeld)
+        if (this._fullscreenRevealController.visibilityHeld) {
+            this._fullscreenRevealController.syncWatch();
             return;
+        }
         if (this._dodgeEnabled && this._dodgeActive) {
             if (!this._hidden)
                 this._hideAfterMenuClose();
@@ -767,12 +769,12 @@ export class PanelAutoHideController {
         );
     }
 
-    _pointerIsInsidePanel() {
+    _pointerIsInsidePanel(point = null) {
         const monitor = this._getMonitor();
         if (!monitor || this._hidden)
             return false;
 
-        const [x, y] = global.get_pointer();
+        const [x, y] = point ?? global.get_pointer();
         const geometry = this._geometry(monitor);
         const reserve = this._getOutwardReserve();
         if (reserve > 0) {

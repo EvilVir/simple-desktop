@@ -31,9 +31,15 @@ export class TaskbarTooltipController {
         this._tooltipItemDestroyId = 0;
         this._tooltipTimeoutId = 0;
         this._tooltipCloseId = 0;
+        this._cursorTracker = global.backend.get_cursor_tracker();
+        this._cursorChangedId = 0;
         connectTooltipStyles(settings, () => {
             if (this._appTooltip?.visible)
                 this._syncLook();
+        }, this);
+        settings.connectObject('changed::animate-appicon-hover-animation-type', () => {
+            if (this._cursorChangedId)
+                this._syncCloseTimer();
         }, this);
     }
 
@@ -48,6 +54,7 @@ export class TaskbarTooltipController {
         this._tooltipBlur = null;
         this._appTooltip?.destroy();
         this._appTooltip = null;
+        this._cursorTracker = null;
         this._settings = null;
         this._getItemAtPointer = null;
         this._getHoverAnimationOutwardReserve = null;
@@ -70,6 +77,7 @@ export class TaskbarTooltipController {
     }
 
     schedule(item) {
+        this._stopCloseWatch();
         this._clearTimeout('_tooltipCloseId');
         if (this._tooltipItem === item &&
             (this._tooltipTimeoutId || this._appTooltip?.visible))
@@ -92,6 +100,7 @@ export class TaskbarTooltipController {
     }
 
     hide(animate = true) {
+        this._stopCloseWatch();
         this._clearTimeout('_tooltipTimeoutId');
         this._clearTimeout('_tooltipCloseId');
         this._hide(animate);
@@ -104,6 +113,38 @@ export class TaskbarTooltipController {
             this.hide();
             return;
         }
+        this._startCloseWatch();
+        this._syncCloseTimer();
+    }
+
+    _startCloseWatch() {
+        if (this._cursorChangedId)
+            return;
+
+        this._cursorChangedId = this._cursorTracker.connect(
+            'position-invalidated',
+            () => this._syncCloseTimer()
+        );
+    }
+
+    _stopCloseWatch() {
+        if (!this._cursorChangedId)
+            return;
+
+        this._cursorTracker.disconnect(this._cursorChangedId);
+        this._cursorChangedId = 0;
+    }
+
+    _syncCloseTimer() {
+        if (!this._tooltipItem || !this._appTooltip?.visible) {
+            this._stopCloseWatch();
+            return;
+        }
+        if (this._isPointerInMagnifyBounds() &&
+            this._getItemAtPointer() === this._tooltipItem) {
+            this._clearTimeout('_tooltipCloseId');
+            return;
+        }
         if (this._tooltipCloseId)
             return;
 
@@ -111,14 +152,11 @@ export class TaskbarTooltipController {
             GLib.PRIORITY_DEFAULT,
             APP_TOOLTIP_CLOSE_DELAY,
             () => {
+                this._tooltipCloseId = 0;
                 if (!this._isPointerInMagnifyBounds() ||
-                    this._getItemAtPointer() !== this._tooltipItem) {
-                    this._tooltipCloseId = 0;
+                    this._getItemAtPointer() !== this._tooltipItem)
                     this.hide();
-                    return GLib.SOURCE_REMOVE;
-                }
-
-                return GLib.SOURCE_CONTINUE;
+                return GLib.SOURCE_REMOVE;
             }
         );
     }

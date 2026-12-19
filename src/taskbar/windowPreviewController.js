@@ -1383,6 +1383,8 @@ export class WindowPreviewController {
 
         if (actor?._taskbarPreviewItem?.mapped)
             return actor._taskbarPreviewItem;
+        if (actor?._taskbarHoverCloneItem?.mapped)
+            return actor._taskbarHoverCloneItem;
 
         for (const item of this._getTaskbarItems()) {
             if (item.mapped && item.contains(actor))
