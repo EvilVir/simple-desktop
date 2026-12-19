@@ -44,7 +44,15 @@ echo "Check allocation owners after disable"
 for ((i=0; i<${CYCLES:-3}; i++)); do
     toggle EnableExtension 1
     check 'const refs = global.testOwners ??= [];
-        refs.push(new WeakRef(ext._primaryPanelController), new WeakRef(ext._overviewIntegration));
+        const trayButton = ext._trayOverflowController._button;
+        if (!trayButton || !trayButton._clickGesture)
+            return false;
+        refs.push(
+            new WeakRef(ext._primaryPanelController),
+            new WeakRef(ext._overviewIntegration),
+            new WeakRef(trayButton),
+            new WeakRef(trayButton._clickGesture)
+        );
         return true;'
     if ((i == 0)); then
         check 'ext._queueRebuild(); return true;'

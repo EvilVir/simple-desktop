@@ -268,6 +268,9 @@ export class TrayOverflowController {
 
         if (this._button) {
             delete Main.panel.statusArea[TRAY_OVERFLOW_ROLE];
+            this._button.menu?.disconnectObject?.(Main.panel);
+            if (this._button.menu)
+                Main.panel.menuManager?.removeMenu?.(this._button.menu);
             this._button.destroy();
         }
         for (const button of [...this._secondaryButtons.keys()])
