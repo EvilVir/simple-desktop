@@ -537,7 +537,7 @@ await wait(100);
     // Classic is retired: the effects are None and the registered ones, in
     // registry order.
     if (JSON.stringify(titles) !== JSON.stringify(HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title)) ||
-        JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light']))
+        JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light', 'Emboss']))
         throw new Error(`The Surface effect offers ${JSON.stringify(titles)}`);
     const hoverStyle = () => library().builtinSets.midnight?.styles['appButtons-buttons-hover'];
     dropDown.selected = 0;

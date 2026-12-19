@@ -48,6 +48,7 @@ import GLASS from './glass.js';
 import MICA from './mica.js';
 import ACRYLIC from './acrylic.js';
 import REVEAL from './reveal.js';
+import EMBOSS from './emboss.js';
 
 const N_ = text => text;
 
@@ -59,6 +60,7 @@ export const HIGHLIGHT_EFFECTS = Object.freeze([
     MICA,
     ACRYLIC,
     REVEAL,
+    EMBOSS,
 ]);
 
 const BY_ID = new Map(HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect]));
