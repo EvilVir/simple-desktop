@@ -3720,6 +3720,267 @@ result=$(shell_eval '(async () => {
 echo "$result"
 [[ $result == "(true, 'true')" ]]
 
+# Raising the hovered folder popup member re-registered its highlight clone,
+# which rebuilt its highlight blur each time the pointer crossed into another
+# member. Steps stay under the 8 s limit of Shell Eval.
+FOLDER_SMOOTH_PRELUDE='const {Clutter, Gio, GLib, St} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const taskbar = ext._core.taskbarController;
+    const popup = taskbar._appFolderPopupController;
+    const state = globalThis.testFolderSmooth ??= {};
+    state.pointer ??= global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const centre = actor => {
+        const [x, y] = actor.get_transformed_position();
+        const [width, height] = actor.get_transformed_size();
+        return [x + width / 2, y + height / 2];
+    };
+    const move = async (x, y) => {
+        for (let attempt = 0; attempt < 8; attempt++) {
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            await sleep(40);
+            const [px, py] = global.get_pointer();
+            if (Math.abs(px - x) < 2 && Math.abs(py - y) < 2)
+                break;
+        }
+    };'
+folder_smooth_step() {
+    local result
+    result=$(shell_eval "(async () => { $FOLDER_SMOOTH_PRELUDE
+        $1
+    })()") || { echo "$result" >&2; exit 1; }
+    echo "$result"
+    [[ $result == "(true, 'true')" ]] || { echo "Failed: folder magnify smoothness" >&2; exit 1; }
+}
+# A row of members (or bar items), swept left to right at one pitch per
+# 300 ms with a motion every 7 ms, as a mouse sends them, recording each
+# frame the scale of every member in the row and its current target.
+folder_smooth_sweep() {
+    folder_smooth_step "const kind = \"$1\";
+        let row;
+        if (kind === \"folder\") {
+            const folder = taskbar.getOrderedApplicationItems()
+                .find(item => item._taskbarApp?._simpleTaskbarAppFolder);
+            if (!popup._surface)
+                taskbar.toggleAppFolderPopup(folder, folder);
+            await sleep(500);
+            const surface = popup._surface;
+            if (!surface)
+                return \"folder popup did not open\";
+            const members = surface.members.map(({item}) => ({item, at: centre(item._taskbarSlot)}));
+            const top = Math.min(...members.map(member => member.at[1]));
+            row = members.filter(member => Math.abs(member.at[1] - top) < 2);
+            state.look = item => {
+                const entry = popup._surface?.raised.get(item);
+                return entry ? entry.clone.scale_x : 1;
+            };
+            state.target = item => state.targets?.get(item)?.scale ?? 1;
+        } else {
+            popup.close(false);
+            await sleep(300);
+            row = taskbar.getOrderedApplicationItems()
+                .filter(item => item.mapped && !item._taskbarApp?._simpleTaskbarAppFolder)
+                .map(item => ({item, at: centre(item._taskbarSlot ?? item)}));
+            const clones = taskbar._iconHoverAnimationController._cloneController;
+            state.look = item => clones.get(item)?.clone?.scale_x ?? 1;
+            state.target = () => null;
+        }
+        row.sort((a, b) => a.at[0] - b.at[0]);
+        if (row.length < 3)
+            return \"too few items in the row: \" + row.length;
+        const pitch = row[1].at[0] - row[0].at[0];
+        const from = row[0].at[0] - pitch / 2;
+        const to = row.at(-1).at[0] + pitch / 2;
+        const y = Math.round(row[0].at[1]);
+        await move(Math.round(from), y);
+        await sleep(400);
+        const duration = (to - from) / pitch * 300;
+        const frames = [];
+        const start = GLib.get_monotonic_time();
+        let sweeping = true;
+        state.reregistered = 0;
+        const paintId = global.stage.connect(\"after-paint\", () => {
+            state.targets = kind === \"folder\" && popup._surface
+                ? popup._hoverTargets(popup._surface) : null;
+            frames.push({
+                time: (GLib.get_monotonic_time() - start) / 1000,
+                x: global.get_pointer()[0],
+                sweeping,
+                looks: row.map(({item}) => state.look(item)),
+                targets: row.map(({item}) => state.target(item)),
+            });
+        });
+        GLib.timeout_add(GLib.PRIORITY_HIGH, 7, () => {
+            const progress = Math.min((GLib.get_monotonic_time() - start) / 1000 / duration, 1);
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), from + (to - from) * progress, y);
+            sweeping = progress < 1;
+            return sweeping ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE;
+        });
+        await sleep(duration + 500);
+        global.stage.disconnect(paintId);
+        (state.sweeps[kind] ??= []).push({frames, reregistered: state.reregistered});
+        return true;"
+}
+
+echo "Check that a folder popup member keeps its highlight clone when hovered again"
+folder_smooth_step 'const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    state.hotCorners = desktop.get_boolean("enable-hot-corners");
+    desktop.set_boolean("enable-hot-corners", false);
+    state.favorites = global.settings.get_strv("favorite-apps");
+    state.start = global.get_pointer().slice(0, 2);
+    state.inhibited = !St.Settings.get().enable_animations;
+    if (state.inhibited)
+        St.Settings.get().uninhibit_animations();
+    state.sweeps = {};
+    Main.overview.hide();
+    // The settings of the report: Magnify in the popup and on the taskbar.
+    const setType = (key, value) => {
+        const values = settings.get_value(key).deepUnpack();
+        values.magnify = value;
+        settings.set_value(key, new GLib.Variant(settings.get_value(key).get_type_string(), values));
+    };
+    settings.set_string("app-folder-popup-appicon-hover-animation-type", "magnify");
+    settings.set_string("animate-appicon-hover-animation-type", "magnify");
+    setType("app-folder-popup-appicon-hover-animation-zoom", 2.25);
+    setType("app-folder-popup-appicon-hover-animation-travel", 0.4);
+    setType("app-folder-popup-appicon-hover-animation-extent", 4);
+    setType("app-folder-popup-appicon-hover-animation-duration", 163);
+    setType("animate-appicon-hover-animation-zoom", 2.25);
+    setType("animate-appicon-hover-animation-travel", 0.4);
+    const apps = [];
+    for (let index = 1; index <= 16; index++)
+        apps.push("simple-taskbar-test-" + String(index).padStart(2, "0") + ".desktop");
+    global.settings.set_strv("favorite-apps", apps);
+    await sleep(400);
+    const model = taskbar.getAppFolderModel();
+    state.folderId = model.createFolder(apps[0], apps[1]);
+    for (const app of apps.slice(2, 12))
+        model.addApp(state.folderId, app);
+    // A member raised again on hover must keep its highlight clone (and
+    // with it the highlight blur), not register it again.
+    const path = Main.extensionManager.lookup("simple-taskbar@sultech").path;
+    state.registry = await import("file://" + path + "/src/panel/highlightCloneRegistry.js");
+    const removed = new Set();
+    state.registry.connectHighlightCloneChanged(state, (source, gone) => {
+        if (gone)
+            removed.add(source);
+        else if (removed.delete(source))
+            state.reregistered++;
+    });
+    global.stage.connectObject("after-paint", () => removed.clear(), state);
+    await sleep(500);
+    return true;'
+for kind in folder bar folder bar folder bar; do
+    folder_smooth_sweep "$kind"
+done
+folder_smooth_step '// The velocity of the scale per frame: how much it changes from frame to
+    // frame, against how far it goes (0 for an even motion).
+    const roughness = frames => {
+        const values = [];
+        for (let index = 0; index < frames[0].looks.length; index++) {
+            const speeds = [];
+            for (let frame = 1; frame < frames.length; frame++) {
+                speeds.push((frames[frame].looks[index] - frames[frame - 1].looks[index]) /
+                    Math.max(frames[frame].time - frames[frame - 1].time, 1));
+            }
+            const travel = speeds.reduce((sum, speed) => sum + Math.abs(speed), 0);
+            let change = 0;
+            for (let frame = 1; frame < speeds.length; frame++)
+                change += Math.abs(speeds[frame] - speeds[frame - 1]);
+            if (travel > 0)
+                values.push(change / travel);
+        }
+        return values.sort((a, b) => a - b)[values.length >> 1];
+    };
+    const median = values => [...values].sort((a, b) => a - b)[values.length >> 1];
+    // A frame in which the pointer moved and a member is short of its
+    // target, but it did not move at all.
+    const stuck = frames => {
+        let count = 0;
+        for (let frame = 1; frame < frames.length; frame++) {
+            const [before, now] = [frames[frame - 1], frames[frame]];
+            if (!now.sweeping || now.x === before.x)
+                continue;
+            now.looks.forEach((look, index) => {
+                if (Math.abs(now.targets[index] - look) > 0.02 && look === before.looks[index])
+                    count++;
+            });
+        }
+        return count;
+    };
+    const gaps = frames => Math.max(...frames.slice(1).map((frame, index) => frame.time - frames[index].time));
+    const folder = state.sweeps.folder;
+    const bar = state.sweeps.bar;
+    const result = {
+        folderRoughness: median(folder.map(sweep => roughness(sweep.frames))),
+        barRoughness: median(bar.map(sweep => roughness(sweep.frames))),
+        stuck: folder.map(sweep => stuck(sweep.frames)),
+        reregistered: folder.map(sweep => sweep.reregistered),
+        folderMaxGap: folder.map(sweep => Math.round(gaps(sweep.frames))),
+        barMaxGap: bar.map(sweep => Math.round(gaps(sweep.frames))),
+    };
+    state.result = result;
+    const ok = result.reregistered.every(count => count === 0);
+    return ok || JSON.stringify(result);'
+shell_eval 'JSON.stringify(globalThis.testFolderSmooth.result)'
+echo "Check that folder popup Magnify comes to rest on its targets"
+folder_smooth_step 'const folder = taskbar.getOrderedApplicationItems()
+        .find(item => item._taskbarApp?._simpleTaskbarAppFolder);
+    taskbar.toggleAppFolderPopup(folder, folder);
+    await sleep(500);
+    const surface = popup._surface;
+    if (!surface)
+        return "folder popup did not open";
+    // Between two members of the first row, a little below their centres.
+    const [a, b] = surface.members.slice(0, 2).map(({item}) => centre(item._taskbarSlot));
+    await move(Math.round((a[0] * 2 + b[0]) / 3), Math.round(a[1] + 5));
+    await sleep(1200);
+    const targets = popup._hoverTargets(surface);
+    const off = [];
+    for (const {item} of surface.members) {
+        const target = targets.get(item);
+        const entry = surface.raised.get(item);
+        const look = entry
+            ? [entry.clone.scale_x, entry.clone.translation_x, entry.clone.translation_y]
+            : [1, 0, 0];
+        const want = [target.scale, target.translationX, target.translationY];
+        const label = item._taskbarFolderLabel;
+        if (label) {
+            look.push(label.translation_x, label.translation_y);
+            want.push(target.pushX, target.pushY);
+        }
+        if (look.some((value, index) => Math.abs(value - want[index]) > 1e-3))
+            off.push({look, want});
+    }
+    return off.length === 0 && surface.raised.size > 0 || JSON.stringify({raised: surface.raised.size, off});'
+folder_smooth_step 'popup.close(false);
+    await sleep(300);
+    state.registry.disconnectHighlightCloneChanged(state);
+    global.stage.disconnectObject(state);
+    taskbar.getAppFolderModel().removeFolder(state.folderId);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    for (const key of ["app-folder-popup-appicon-hover-animation-type",
+        "animate-appicon-hover-animation-type",
+        "app-folder-popup-appicon-hover-animation-zoom",
+        "app-folder-popup-appicon-hover-animation-travel",
+        "app-folder-popup-appicon-hover-animation-extent",
+        "app-folder-popup-appicon-hover-animation-duration",
+        "animate-appicon-hover-animation-zoom",
+        "animate-appicon-hover-animation-travel"])
+        settings.reset(key);
+    if (state.inhibited)
+        St.Settings.get().inhibit_animations();
+    new Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", state.hotCorners);
+    await move(...state.start);
+    delete globalThis.testFolderSmooth;
+    return true;'
+
 # A focused button draws the highlight of the settings, and the blur of its
 # state style (Active, or Pressed while focused) goes on the layer that draws
 # that state, mode included.

@@ -1505,15 +1505,9 @@ export class TaskbarAppFolderPopupController {
 
         // A member that is still shrinking from an earlier hover is drawn after
         // the ones raised before it, which would cover the one hovered again.
-        if (hovered && !entry.hovered) {
-            surface.overlay.set_child_above_sibling(entry.container, null);
-            // The highlight blur is recreated below the container it follows.
-            unregisterHighlightClone(entry.slot);
-            registerHighlightClone(entry.slot, {
-                clone: entry.clone,
-                cloneContainer: entry.container,
-            });
-        }
+        // Its group holds the highlight blur below it, so both move up.
+        if (hovered && !entry.hovered)
+            surface.overlay.set_child_above_sibling(entry.group, null);
         entry.hovered = hovered;
         entry.moved = moved;
         const actor = entry.clone;
@@ -1579,11 +1573,17 @@ export class TaskbarAppFolderPopupController {
         });
         container.set_pivot_point(0.5, 0.5);
         container.add_child(clone);
-        surface.overlay.add_child(container);
+        // The highlight blur is drawn below the container, in the same group,
+        // so raising the group above its neighbours keeps it there without
+        // creating the blur again.
+        const group = new Clutter.Actor({reactive: false});
+        group.add_child(container);
+        surface.overlay.add_child(group);
         entry = {
             slot,
             clone,
             container,
+            group,
             hovered: true,
             opacity: slot.opacity,
         };
@@ -1636,7 +1636,7 @@ export class TaskbarAppFolderPopupController {
         holdShapeRedraws();
         entry.highlight.destroy();
         entry.slot.opacity = entry.opacity;
-        entry.container.destroy();
+        entry.group.destroy();
     }
 
     _syncRaised(surface) {
