@@ -105,16 +105,51 @@ function framebufferPoint(framebuffer, x, y) {
     ];
 }
 
+// The pipeline the layer nodes that draw into a texture take; they draw
+// nothing with it.
+let layerPipeline = null;
+
+function framebufferPipeline() {
+    layerPipeline ??= Cogl.Pipeline.new(cogl());
+    return layerPipeline;
+}
+
+function newOffscreen(width, height) {
+    const texture = Cogl.Texture2D.new_with_size(cogl(), width, height);
+    const framebuffer = Cogl.Offscreen.new_with_texture(texture);
+    framebuffer.allocate();
+    return {texture, framebuffer, width, height};
+}
+
 // A texture to draw into, kept while its size stays.
 function offscreen(current, width, height, projected = false) {
     if (current?.width === width && current?.height === height)
         return current;
-    const texture = Cogl.Texture2D.new_with_size(cogl(), width, height);
-    const framebuffer = Cogl.Offscreen.new_with_texture(texture);
-    framebuffer.allocate();
+    const target = newOffscreen(width, height);
     if (projected)
-        framebuffer.orthographic(0, 0, width, height, -1, 100);
-    return {texture, framebuffer, pipeline: Cogl.Pipeline.new(cogl()), width, height};
+        target.framebuffer.orthographic(0, 0, width, height, -1, 100);
+    return target;
+}
+
+// The backdrop copy changes size in every frame of a zoom, so its texture
+// grows in steps with room to spare and is kept while the copy fits; the
+// copy takes its top left corner (effect_texture_bounds).
+const BACKDROP_STEP = 32;
+const BACKDROP_ROOM = 1.25;
+// How many backdrop textures were made (for tests).
+let backdropTextures = 0;
+
+export function backdropTextureCount() {
+    return backdropTextures;
+}
+
+function backdropOffscreen(current, width, height) {
+    if (current && current.width >= width && current.height >= height)
+        return current;
+    const size = (needed, kept = 0) =>
+        Math.ceil(Math.max(needed * BACKDROP_ROOM, kept) / BACKDROP_STEP) * BACKDROP_STEP;
+    backdropTextures++;
+    return newOffscreen(size(width, current?.width), size(height, current?.height));
 }
 
 class HighlightEffect extends Clutter.Effect {
@@ -239,6 +274,9 @@ class HighlightEffect extends Clutter.Effect {
             followPointer(this, Boolean(actor?.mapped) && (shown || this.reach > 0));
         if (!shown && this.near)
             this.near = false;
+        // A hidden effect lets its backdrop copy go.
+        if (!shown)
+            this._texture = null;
         const wallpaper = Boolean(this.needs.wallpaper) && shown;
         if (wallpaper !== this._usesWallpaper) {
             this._usesWallpaper = wallpaper;
@@ -343,13 +381,14 @@ class HighlightEffect extends Clutter.Effect {
         this._repairPartialRedraw(actor, paintContext, margin / scale);
         const x = Math.floor(start[0]) - margin;
         const y = Math.floor(start[1]) - margin;
-        const copy = this._texture = offscreen(this._texture,
-            Math.ceil(end[0]) + margin - x, Math.ceil(end[1]) + margin - y);
+        const width = Math.ceil(end[0]) + margin - x;
+        const height = Math.ceil(end[1]) + margin - y;
+        const copy = this._texture = backdropOffscreen(this._texture, width, height);
         const left = Math.max(x, 0);
         const top = Math.max(y, 0);
-        const right = Math.min(x + copy.width, framebuffer.get_width());
-        const bottom = Math.min(y + copy.height, framebuffer.get_height());
-        const layer = Clutter.LayerNode.new_to_framebuffer(copy.framebuffer, copy.pipeline);
+        const right = Math.min(x + width, framebuffer.get_width());
+        const bottom = Math.min(y + height, framebuffer.get_height());
+        const layer = Clutter.LayerNode.new_to_framebuffer(copy.framebuffer, framebufferPipeline());
         node.add_child(layer);
         if (right > left && bottom > top) {
             const blit = Clutter.BlitNode.new(framebuffer);
@@ -357,6 +396,9 @@ class HighlightEffect extends Clutter.Effect {
             layer.add_child(blit);
         }
         values.effect_texture_size = [copy.width / scale, copy.height / scale];
+        // The centres of the outer texels of the copy, as a texture of its
+        // own size clamped to its edges would read them.
+        values.effect_texture_bounds = [0.5 / scale, 0.5 / scale, (width - 0.5) / scale, (height - 0.5) / scale];
         values.effect_origin = [(start[0] - x) / scale, (start[1] - y) / scale];
         return copy.texture;
     }
@@ -373,7 +415,7 @@ class HighlightEffect extends Clutter.Effect {
             Math.max(Math.ceil((width + 2 * margin) * scale), 1),
             Math.max(Math.ceil((height + 2 * margin) * scale), 1), true);
         target.framebuffer.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
-        const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, target.pipeline);
+        const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, framebufferPipeline());
         if (!addWallpaperNodes(layer, target.framebuffer, rect, target.width, target.height))
             return null;
         node.add_child(layer);
@@ -668,5 +710,6 @@ export function clearHighlightEffects() {
     for (const layer of [...materials.keys()])
         removeMaterial(layer);
     templates.clear();
+    layerPipeline = null;
     clearSources();
 }

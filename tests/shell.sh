@@ -6490,6 +6490,43 @@ check 'const {pointer, item} = global.testStill;
     const [left, top] = item.get_transformed_position();
     return (item.hover && x >= left && y >= top) || JSON.stringify([item.hover, x, y, left, top]);'
 still_frames "pointer resting on an app button"
+# The Glass backdrop copy changes size in every frame of a Magnify zoom.
+# Its texture grows in steps and is kept while the copy fits, instead of a
+# new texture and framebuffer in each frame (about 10 per hover before).
+check 'const {GLib} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testStill;
+    const items = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped);
+    const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    state.hovers = {done: false, count: 0};
+    import(extension.dir.get_child("src/shared/highlightEffectPaint.js").get_uri()).then(async paint => {
+        state.textures = paint.backdropTextureCount();
+        for (let hover = 0; hover < 50; hover++) {
+            const item = items[hover % items.length];
+            const [x, y] = item.get_transformed_position();
+            const [width, height] = item.get_transformed_size();
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+            await wait(350);
+            state.hovers.count++;
+        }
+        state.textures = paint.backdropTextureCount() - state.textures;
+        state.hovers.done = true;
+    }).catch(error => {
+        state.error = String(error);
+        state.hovers.done = true;
+    });
+    return items.length >= 2 || items.length;'
+for ((attempt=0; attempt<600; attempt++)); do
+    [[ $(shell_eval 'global.testStill.hovers.done') == "(true, 'true')" ]] && break
+    sleep 0.1
+done
+echo "Backdrop textures made in 50 hovers: $(shell_eval 'global.testStill.textures')"
+check 'const state = global.testStill;
+    return (!state.error && state.hovers.count === 50 && state.textures <= 100) ||
+        JSON.stringify([state.error, state.hovers.count, state.textures]);'
 check 'const state = global.testStill;
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
     const settings = ext._settings;
