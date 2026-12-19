@@ -537,7 +537,7 @@ await wait(100);
     // Classic is retired: the effects are None and the registered ones, in
     // registry order.
     if (JSON.stringify(titles) !== JSON.stringify(HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title)) ||
-        JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light']))
+        JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light', 'Iridescent']))
         throw new Error(`The Surface effect offers ${JSON.stringify(titles)}`);
     const hoverStyle = () => library().builtinSets.midnight?.styles['appButtons-buttons-hover'];
     dropDown.selected = 0;
@@ -590,6 +590,16 @@ await wait(100);
         row.subtitle !== 'A light follows the pointer inside the highlight and along its edge' ||
         hoverStyle()?.highlightEffect?.id !== 'reveal')
         throw new Error(`Reveal light shows ${JSON.stringify(revealRows)} ${row.subtitle}`);
+    // Iridescent: a strength of 0 to 100 %, 40 by default, and a hue spread
+    // of 25 to 300 %, 100 by default.
+    dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'iridescent');
+    await wait(400);
+    const iridescentRows = optionRows().map(option => [option.title, option.get_adjustment().get_lower(),
+        option.get_adjustment().get_upper(), option.get_adjustment().get_value()]);
+    if (JSON.stringify(iridescentRows) !== JSON.stringify([['Strength', 0, 100, 40], ['Hue spread', 25, 300, 100]]) ||
+        row.subtitle !== 'A rainbow sheen like a soap bubble shifts its colours with the pointer' ||
+        hoverStyle()?.highlightEffect?.id !== 'iridescent')
+        throw new Error(`Iridescent shows ${JSON.stringify(iridescentRows)} ${row.subtitle}`);
     find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
         widget.title === 'Restore original').emit('activated');
     await wait(100);
