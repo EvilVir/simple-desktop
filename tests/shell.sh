@@ -3246,12 +3246,13 @@ PY
 # Acrylic lays a fine grain over the blurred backdrop that shows also over
 # an even one, and stays the same from frame to frame (no shimmer): at the
 # default the inside of the shape varies, after a repaint every pixel is
-# the same, and at Grain 0 it is even.
+# the same, and at Grain 0 it is even. Luminosity draws the colour of a
+# dark blue backdrop toward grey and keeps its brightness.
 echo "Check that Acrylic grain shows over an even backdrop and stays the same between frames"
 check 'const {St} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const state = global.testAcrylicGrain = {};
-    state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #303030;"});
+    state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #183060;"});
     state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
     state.backdrop.add_child(state.layer);
     Main.layoutManager.uiGroup.add_child(state.backdrop);
@@ -3304,6 +3305,13 @@ changed = sum(a != b for a, b in zip(first, second))
 print(f'Grain spread {default:.2f} at the default, {flat:.2f} at 0; {changed} pixels changed between frames')
 if default < 1.5 or flat > 0.3 or changed:
     sys.exit(f'Acrylic grain spread {default:.2f} at the default and {flat:.2f} at 0, {changed} pixels changed')
+# The backdrop #183060: brightness 46.4, blue 72 over red.
+luma = lambda pixel: 0.2126 * pixel[0] + 0.7152 * pixel[1] + 0.0722 * pixel[2]
+brightness = statistics.fmean(map(luma, none))
+tint = statistics.fmean(pixel[2] - pixel[0] for pixel in none)
+print(f'Luminosity keeps brightness {brightness:.1f} of 46.4, blue over red {tint:.1f} of 72')
+if abs(brightness - 46.4) > 2 or not 10 < tint < 50:
+    sys.exit(f'Acrylic luminosity drew brightness {brightness:.1f} and blue over red {tint:.1f}')
 PY
 
 # The base gives an effect that asks for them the pointer, a clock and the

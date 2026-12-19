@@ -207,7 +207,7 @@
     <key name="dock-acrylic-luminosity" type="i">
       <range min="0" max="100"/>
       <default>60</default>
-      <summary>How far Acrylic of the Dock draws what is behind it toward grey of its brightness and that brightness toward the middle, in percent</summary>
+      <summary>How far Acrylic of the Dock draws the colors of what is behind it toward grey of the same brightness, in percent</summary>
     </key>
     <key name="dock-acrylic-grain" type="i">
       <range min="0" max="100"/>

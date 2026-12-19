@@ -5,11 +5,11 @@
 // look of a highlight layer. The base (highlightEffectPaint.js) copies the
 // backdrop below the layer, with the margin of metrics around it; Acrylic
 // draws it back through the rounded shape of the layer blurred strongly,
-// its colour drawn toward grey of its own brightness and that brightness
-// toward the middle (the luminosity layer of Fluent), so busy content reads
-// calm, and a fine grain over it that stays the same from frame to frame.
-// The layer's own look paints over it and tints it, as the colour layer of
-// Fluent does over the luminosity layer.
+// its colour drawn toward grey of the same brightness (the luminosity layer
+// of Fluent), so busy content reads calm, and a fine grain over it that
+// stays the same from frame to frame. The layer's own look paints over it
+// and tints it, as the colour layer of Fluent does over the luminosity
+// layer.
 
 const N_ = text => text;
 
@@ -21,8 +21,6 @@ const DEFAULT_LUMINOSITY = 60;
 // at 100 %.
 const MAX_GRAIN = 0.08;
 const DEFAULT_GRAIN = 30;
-// How far, at 100 % luminosity, the brightness moves toward the middle.
-const CALM = 0.35;
 
 const DECLARATIONS = `
     uniform float acrylic_blur;
@@ -60,8 +58,7 @@ const MATERIAL = `
     float inside = 1.0 - smoothstep(-aa, aa, edge);
     vec3 color = acrylic_blurred(point);
     float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-    float calm = mix(luma, 0.5, ${CALM.toFixed(2)} * acrylic_luminosity);
-    color = mix(color, vec3(luma), acrylic_luminosity) + vec3(calm - luma);
+    color = mix(color, vec3(luma), acrylic_luminosity);
     color += vec3(acrylic_grain * (acrylic_hash(floor(point * effect_scale)) - 0.5) * 2.0);
     float alpha = inside * effect_opacity;
     cogl_color_out = vec4(clamp(color, 0.0, 1.0) * alpha, alpha);
@@ -79,7 +76,7 @@ export default Object.freeze({
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_BLUR_STRENGTH}),
         Object.freeze({name: 'luminosity', key: 'taskbar-acrylic-luminosity',
             dockKey: 'dock-acrylic-luminosity', title: N_('Luminosity'),
-            subtitle: N_('How far what is behind loses its colors and contrast'),
+            subtitle: N_('How far what is behind loses its colors, keeping its brightness'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_LUMINOSITY}),
         Object.freeze({name: 'grain', key: 'taskbar-acrylic-grain',
             dockKey: 'dock-acrylic-grain', title: N_('Grain'),
