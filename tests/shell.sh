@@ -4326,6 +4326,87 @@ if strong_px[2] < default_px[2] + 30 or strong_px[0] > default_px[0] - 30:
     sys.exit(f'Mica tintStrength=100 did not strengthen the wallpaper tint: default={default_px} strong={strong_px}')
 PY
 
+# Aurora rotates a conic colour gradient around the border using the base
+# clock, adds a soft inner glow controlled by Glow, and stops scheduling
+# frames once no Aurora layer is visible.
+echo "Check that Aurora rotates its border colors over time and stops its clock when hidden"
+check 'const {St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testAurora = {};
+    state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #141418;"});
+    state.layer = new St.Widget({x: 50, y: 30, width: 140, height: 80, style: "border-radius: 14px;"});
+    state.backdrop.add_child(state.layer);
+    Main.layoutManager.uiGroup.add_child(state.backdrop);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
+        state.module = module;
+        state.definition = effects.highlightEffect("aurora");
+        module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testAurora;
+    const effect = state.layer.get_effect("simple-taskbar-aurora-material");
+    return (!state.error && effect?.strength === 1 && effect.clockRunning &&
+        effect.options.speed === 30 && effect.options.borderWidth === 2 && effect.options.glow === 50) ||
+        JSON.stringify([state.error, effect?.strength, effect?.clockRunning, effect?.options]);'
+screenshot aurora-t1 >/dev/null
+sleep 1.0
+screenshot aurora-t2 >/dev/null
+check 'const state = global.testAurora;
+    const effect = state.layer.get_effect("simple-taskbar-aurora-material");
+    state.layer.hide();
+    state.paintsAfterHide = effect.paints;
+    return !effect.clockRunning;'
+sleep 0.4
+check 'const state = global.testAurora;
+    const effect = state.layer.get_effect("simple-taskbar-aurora-material");
+    const stopped = !effect.clockRunning && effect.paints === state.paintsAfterHide;
+    state.layer.show();
+    state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {glow: 0}},
+        {active: true});
+    return (stopped && effect.clockRunning) ||
+        JSON.stringify([stopped, effect.clockRunning, effect.paints, state.paintsAfterHide]);'
+sleep 0.4
+screenshot aurora-glow0 >/dev/null
+check 'const state = global.testAurora;
+    state.module.syncHighlightEffect(state.layer, null);
+    const gone = state.module.highlightEffectOn(state.layer) === null;
+    state.backdrop.destroy();
+    delete global.testAurora;
+    return gone;'
+# Backdrop sits at 80,80 (240x140); layer sits at 130,110 (140x80).
+python3 -I - "$OUT_DIR/aurora-t1.png" "$OUT_DIR/aurora-t2.png" "$OUT_DIR/aurora-glow0.png" <<'PY' || exit 1
+import sys
+from PIL import Image
+t1, t2, glow0 = (Image.open(path).convert('RGB') for path in sys.argv[1:4])
+outside = t1.getpixel((100, 100))
+points = [(200, 111), (200, 188), (131, 150), (268, 150)]
+c1 = [t1.getpixel(p) for p in points]
+c2 = [t2.getpixel(p) for p in points]
+def max_diff(a, b):
+    return max(abs(x - y) for x, y in zip(a, b))
+ring_spread = max(max_diff(a, b) for i, a in enumerate(c1) for b in c1[i + 1:])
+time_shift = max(max_diff(a, b) for a, b in zip(c1, c2))
+border_lift = min(max_diff(p, outside) for p in c1)
+inner_default = t1.getpixel((200, 117))
+inner_glow0 = glow0.getpixel((200, 117))
+glow_delta = max_diff(inner_default, inner_glow0)
+print(f'Aurora border lift={border_lift} ring_spread={ring_spread} time_shift={time_shift} glow_delta={glow_delta} t1={c1} t2={c2}')
+if max_diff(outside, (20, 20, 24)) > 4:
+    sys.exit(f'Aurora backdrop was not #141418: {outside}')
+if border_lift < 50:
+    sys.exit(f'Aurora border did not light up above dark backdrop: lift={border_lift} c1={c1}')
+if ring_spread < 35:
+    sys.exit(f'Aurora border did not vary in color around the perimeter: ring_spread={ring_spread} c1={c1}')
+if time_shift < 25:
+    sys.exit(f'Aurora border color did not rotate over time: time_shift={time_shift} t1={c1} t2={c2}')
+if glow_delta < 12 or max_diff(inner_glow0, outside) > 4:
+    sys.exit(f'Aurora glow check failed: inner_default={inner_default} inner_glow0={inner_glow0} outside={outside}')
+PY
+
 echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
 gnome-text-editor --new-window >/dev/null 2>&1 &
 for ((attempt=0; attempt<100; attempt++)); do
