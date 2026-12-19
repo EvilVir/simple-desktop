@@ -6,6 +6,7 @@ import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {fragmentSnippet} from './fragmentSnippets.js';
 import {gradientAxis} from './gradientAngle.js';
 import {setUniforms} from './pipelineUniforms.js';
 import {needsGradientPaint, surfaceCss, withAlpha} from './surfaceStyle.js';
@@ -58,7 +59,7 @@ function createPipeline() {
     // A texture layer keeps the normalized coordinates in the rectangle.
     result.set_layer_texture(0, Cogl.Texture2D.new_from_data(
         context, 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255])));
-    result.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, DECLARATIONS, FRAGMENT));
+    result.add_snippet(fragmentSnippet(DECLARATIONS, FRAGMENT));
     return result;
 }
 

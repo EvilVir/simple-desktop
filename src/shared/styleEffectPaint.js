@@ -10,6 +10,7 @@ import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {fragmentSnippet} from './fragmentSnippets.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {setUniforms} from './pipelineUniforms.js';
 import {
@@ -78,7 +79,7 @@ function createPipeline() {
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
     pipeline.set_layer_texture(0, Cogl.Texture2D.new_from_data(
         context, 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255])));
-    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, DECLARATIONS, FRAGMENT));
+    pipeline.add_snippet(fragmentSnippet(DECLARATIONS, FRAGMENT));
     return pipeline;
 }
 
@@ -402,7 +403,7 @@ function createContentPipeline() {
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
     pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
     pipeline.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
-    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, CONTENT_DECLARATIONS, CONTENT_FRAGMENT));
+    pipeline.add_snippet(fragmentSnippet(CONTENT_DECLARATIONS, CONTENT_FRAGMENT));
     return pipeline;
 }
 

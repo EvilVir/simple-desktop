@@ -9,6 +9,7 @@ import Graphene from 'gi://Graphene';
 import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 
+import {fragmentSnippet} from './fragmentSnippets.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
 import {WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
 import {effectDefaults} from './highlightEffects/index.js';
@@ -70,8 +71,7 @@ function template(definition, pass) {
     if (needs.wallpaper)
         linearLayer(pipeline, WALLPAPER_LAYER);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
-    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT,
-        effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
+    pipeline.add_snippet(fragmentSnippet(effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
     templates.set(name, pipeline);
     return pipeline;
 }

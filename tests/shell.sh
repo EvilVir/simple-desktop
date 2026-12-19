@@ -6624,10 +6624,20 @@ toggle EnableExtension 1
 gnome-text-editor >/dev/null 2>&1 &
 editor=$!
 wait_for_drawn_window
-check 'const {Clutter, Gio, GLib} = imports.gi;
+check 'const {Clutter, Cogl, Gio, GLib} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    // The GLSL snippets made from here on, by source (see the check of
+    // enabling again at the end).
+    const snippetNew = Cogl.Snippet.new;
+    const snippets = new Map();
+    Cogl.Snippet.new = (hook, declarations, source) => {
+        const key = `${declarations}${source}`;
+        snippets.set(key, (snippets.get(key) ?? 0) + 1);
+        return snippetNew.call(Cogl.Snippet, hook, declarations, source);
+    };
     const state = global.testStill = {desktop, hotCorners: desktop.get_boolean("enable-hot-corners"),
+        snippetNew, snippets,
         blink: desktop.get_boolean("cursor-blink"),
         pointer: global.stage.context.get_backend().get_default_seat()
             .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
@@ -6816,6 +6826,28 @@ still_frames "pointer away, blur surfaces parked"
 sleep 8
 check "$parked_surfaces
     return parked.length === 0 || parked.length;"
+# Cogl finds a program by its snippet objects: effects made again after
+# the extension was disabled and enabled (at each screen unlock) with new
+# snippets of the same GLSL compiled it again, and each time counted as one
+# more program (Cogl warned of over 50 programs in the suite).
+toggle DisableExtension 2
+toggle EnableExtension 1
+sleep 1
+check 'const {GLib} = imports.gi;
+    const item = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped)[0];
+    const [x, y] = item.get_transformed_position();
+    const [width, height] = item.get_transformed_size();
+    global.testStill.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+    return true;'
+sleep 1
+check "$glass_materials
+    const {Cogl, GLib} = imports.gi;
+    const state = global.testStill;
+    state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
+    Cogl.Snippet.new = state.snippetNew;
+    const counts = [...state.snippets.values()];
+    return (materials.some(effect => effect.paints > 0) && counts.every(count => count === 1)) ||
+        JSON.stringify([materials.map(effect => effect.paints), counts]);"
 check 'const state = global.testStill;
     const settings = ext._settings;
     for (const key of state.styles.carriedKeys(settings)) {
