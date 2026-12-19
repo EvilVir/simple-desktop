@@ -3385,6 +3385,50 @@ if default < 60 or none > 4:
     sys.exit(f'Chromatic aberration split the rim by {default} at the default and {none} at 0')
 PY
 
+# A flat, opaque surface makes the inner bevel and its reversal measurable.
+echo "Check that Emboss reverses its inner lighting for the pressed look"
+check 'const {St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testEmboss = {};
+    state.layer = new St.Widget({x: 140, y: 126, width: 120, height: 48,
+        style: "background-color: #606060; border-radius: 12px;"});
+    Main.layoutManager.uiGroup.add_child(state.layer);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
+        const definition = effects.highlightEffect("emboss");
+        state.show = inset => paint.syncHighlightEffect(state.layer,
+            definition ? {definition, options: {inset}} : null, {active: true});
+        state.show(false);
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.4
+check 'return Boolean(global.testEmboss.show) || global.testEmboss.error;'
+screenshot emboss-raised >/dev/null
+check 'global.testEmboss.show(true); return true;'
+screenshot emboss-inset >/dev/null
+check 'global.testEmboss.layer.destroy(); delete global.testEmboss; return true;'
+python3 -I - "$OUT_DIR/emboss-raised.png" "$OUT_DIR/emboss-inset.png" <<'PY' || exit 1
+import sys
+from PIL import Image
+
+def samples(path):
+    with Image.open(path) as image:
+        image = image.convert('RGB')
+        return [image.getpixel(point)[0] for point in
+                [(200, 128), (142, 150), (200, 150), (257, 150), (200, 171)]]
+
+raised, inset = map(samples, sys.argv[1:])
+top, left, center, right, bottom = raised
+if min(top, left) - center < 10 or center - max(right, bottom) < 10:
+    sys.exit(f'Emboss raised bevel top/left/center/right/bottom: {raised}')
+top, left, center, right, bottom = inset
+if center - max(top, left) < 10 or min(right, bottom) - center < 10:
+    sys.exit(f'Emboss inset bevel top/left/center/right/bottom: {inset}')
+print(f'PASS Emboss inner bevel reverses: raised {raised}, inset {inset}')
+PY
+
 # Acrylic lays a fine grain over the blurred backdrop that shows also over
 # an even one, and stays the same from frame to frame (no shimmer): at the
 # default the inside of the shape varies, after a repaint every pixel is
