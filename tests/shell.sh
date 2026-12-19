@@ -6744,7 +6744,9 @@ still_frames "pointer resting on an app button"
 # The blur surface of a highlight is parked when the highlight hides and
 # shown again by its next hover, through the new clone (a new surface with
 # its actors, effects and about 25 signal connections in every hover before).
-check 'const {GLib} = imports.gi;
+# The effects keep a pipeline for each pass instead of copying one in every
+# paint (about 45 copies per hover before).
+check 'const {Cogl, GLib} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const state = global.testStill;
     const items = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped);
@@ -6765,6 +6767,12 @@ check 'const {GLib} = imports.gi;
             state.surfaces++;
             return enable.call(this);
         };
+        const copy = Cogl.Pipeline.prototype.copy;
+        state.copies = 0;
+        Cogl.Pipeline.prototype.copy = function () {
+            state.copies++;
+            return copy.call(this);
+        };
         for (let hover = 0; hover < 50; hover++) {
             const item = items[hover % items.length];
             const [x, y] = item.get_transformed_position();
@@ -6775,6 +6783,7 @@ check 'const {GLib} = imports.gi;
         }
         state.textures = paint.backdropTextureCount() - state.textures;
         prototype.enable = enable;
+        Cogl.Pipeline.prototype.copy = copy;
         state.hovers.done = true;
     }).catch(error => {
         state.error = String(error);
@@ -6787,9 +6796,11 @@ for ((attempt=0; attempt<600; attempt++)); do
 done
 echo "Backdrop textures made in 50 hovers: $(shell_eval 'global.testStill.textures')"
 echo "Blur surfaces made in 50 hovers: $(shell_eval 'global.testStill.surfaces')"
+echo "Pipelines copied in 50 hovers: $(shell_eval 'global.testStill.copies')"
 check 'const state = global.testStill;
-    return (!state.error && state.hovers.count === 50 && state.textures <= 100 && state.surfaces <= 8) ||
-        JSON.stringify([state.error, state.hovers.count, state.textures, state.surfaces]);'
+    return (!state.error && state.hovers.count === 50 && state.textures <= 100 && state.surfaces <= 8 &&
+        state.copies <= 250) ||
+        JSON.stringify([state.error, state.hovers.count, state.textures, state.surfaces, state.copies]);'
 # A parked surface is out of the stage and holds no repairs, so the stage
 # stays still, and it goes after 10 s unused.
 parked_surfaces='const parked = ext._core.taskbarController.getOrderedApplicationItems()
