@@ -6759,6 +6759,89 @@ check 'const state = global.testStill;
     return true;'
 kill "$editor"
 wait "$editor" 2>/dev/null || :
+
+echo "Check that app grid pinned apps redisplays only when the filter changes the grid"
+check 'const {Shell} = imports.gi;
+    const appDisplay = Main.overview._overview.controls._appDisplay;
+    if (!appDisplay._appInfoList)
+        appDisplay._redisplay();
+    const appInfo = Shell.AppSystem.get_default().get_installed().find(info =>
+        info.should_show() &&
+        (!appDisplay._parentalControlsManager || appDisplay._parentalControlsManager.shouldShowApp(info))
+    );
+    if (!appInfo)
+        return "No installed visible app";
+    const appId = appInfo.get_id();
+    const savedFavorites = global.settings.get_strv("favorite-apps");
+    const savedMode = ext._settings.get_string("app-grid-pinned-apps-mode");
+    const savedFolders = ext._settings.get_strv("taskbar-app-folders");
+    const origRedisplay = appDisplay._redisplay.bind(appDisplay);
+    const state = global.testPinnedGrid = {
+        appId,
+        savedFavorites,
+        savedMode,
+        savedFolders,
+        origRedisplay,
+        redisplays: 0,
+        shownInGrid: id => appDisplay._items.has(id) ||
+            (appDisplay._folderIcons ?? []).some(icon => icon.getAppIds().includes(id)),
+    };
+    appDisplay._redisplay = function (...args) {
+        state.redisplays++;
+        return origRedisplay(...args);
+    };
+    ext._settings.set_strv("taskbar-app-folders", []);
+    ext._settings.set_string("app-grid-pinned-apps-mode", "folders");
+    global.settings.set_strv("favorite-apps", [appId]);
+    state.redisplays = 0;
+    return !state.shownInGrid(appId) || "Pinned app already shown in empty folders mode";'
+for ((i=0; i<3; i++)); do
+    toggle DisableExtension 2
+    toggle EnableExtension 1
+done
+check 'const state = global.testPinnedGrid;
+    return (state.redisplays === 0 && !state.shownInGrid(state.appId)) ||
+        JSON.stringify([state.redisplays, state.shownInGrid(state.appId)]);'
+check 'const state = global.testPinnedGrid;
+    ext._settings.set_string("app-grid-pinned-apps-mode", "always");
+    const afterAlways = [state.redisplays, state.shownInGrid(state.appId)];
+    state.beforeRebuild = state.redisplays;
+    state.prevController = ext._appGridPinnedApps;
+    ext._queueRebuild();
+    return (afterAlways[0] === 1 && afterAlways[1]) || JSON.stringify(afterAlways);'
+sleep 0.5
+check 'const state = global.testPinnedGrid;
+    const rebuilt = ext._appGridPinnedApps && ext._appGridPinnedApps !== state.prevController;
+    const afterRebuild = [rebuilt, state.redisplays - state.beforeRebuild, state.shownInGrid(state.appId)];
+    ext._settings.set_string("app-grid-pinned-apps-mode", "never");
+    const afterNever = [state.redisplays - state.beforeRebuild, state.shownInGrid(state.appId)];
+    const folder = "simple-taskbar-folder:" + JSON.stringify({id: "f6-test", name: "Test", apps: [state.appId]});
+    ext._settings.set_strv("taskbar-app-folders", [folder]);
+    ext._settings.set_string("app-grid-pinned-apps-mode", "folders");
+    const afterFolderOn = state.shownInGrid(state.appId);
+    ext._settings.set_strv("taskbar-app-folders", []);
+    const afterFolderOff = state.shownInGrid(state.appId);
+    ext._settings.set_string("app-grid-pinned-apps-mode", "always");
+    const beforeDisable = state.shownInGrid(state.appId);
+    return (afterRebuild[0] && afterRebuild[1] === 0 && afterRebuild[2] &&
+        afterNever[0] === 1 && !afterNever[1] && afterFolderOn && !afterFolderOff && beforeDisable) ||
+        JSON.stringify({afterRebuild, afterNever, afterFolderOn, afterFolderOff, beforeDisable});'
+toggle DisableExtension 2
+shell_eval '(() => {
+    const state = global.testPinnedGrid;
+    return !state.shownInGrid(state.appId);
+})()' | grep -Fx "(true, 'true')"
+toggle EnableExtension 1
+check 'const state = global.testPinnedGrid;
+    const restoredOnEnable = state.shownInGrid(state.appId);
+    const appDisplay = Main.overview._overview.controls._appDisplay;
+    appDisplay._redisplay = state.origRedisplay;
+    ext._settings.set_string("app-grid-pinned-apps-mode", state.savedMode);
+    ext._settings.set_strv("taskbar-app-folders", state.savedFolders);
+    global.settings.set_strv("favorite-apps", state.savedFavorites);
+    delete global.testPinnedGrid;
+    return restoredOnEnable || "Pinned app not restored on re-enable";'
+
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
