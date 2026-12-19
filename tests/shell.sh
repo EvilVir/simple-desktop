@@ -2207,14 +2207,23 @@ check 'let outlines = 0;
     return outlines === 0 || outlines;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
-# The Alt-Tab grid needs a window.
+# The Alt-Tab grid and the hover preview need a window. A Wayland window joins
+# the tab list before its first frame, and a preview skips a window whose
+# actor has no size yet, so wait until it has drawn.
+wait_for_drawn_window() {
+    for ((attempt=0; attempt<200; attempt++)); do
+        [[ $(shell_eval 'global.display.get_tab_list(0, null).filter(window => !window.is_hidden() &&
+            window.get_compositor_private()?.get_size().every(size => size > 0)).length') == "(true, '1')" ]] &&
+            return
+        sleep 0.1
+    done
+    echo "The test window did not draw within 20 s" >&2
+    exit 1
+}
 toggle EnableExtension 1
 gnome-text-editor >/dev/null 2>&1 &
 editor=$!
-for ((attempt=0; attempt<200; attempt++)); do
-    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '1')" ]] && break
-    sleep 0.1
-done
+wait_for_drawn_window
 echo "Check that a window hover preview draws its miniature style"
 result=$(shell_eval '(async () => {
     const {Clutter, GLib} = imports.gi;
