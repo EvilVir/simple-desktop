@@ -5,7 +5,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {dockBlurStylesDock} from './integration/blurMyShellRuntime.js';
+import {blurMyShellTintsWithPipelines, dockBlurStylesDock} from './integration/blurMyShellRuntime.js';
 import {panelNativeBlurEnabled} from './panel/panelNativeBlurController.js';
 import {
     BLUR_MY_SHELL_DOCK_DARK,
@@ -50,7 +50,7 @@ export function panelUsesLightTheme(settings) {
         );
 
     const blurStyle = !panelNativeBlurEnabled(settings) && dockBlurStylesDock(settings)
-        ? blurMyShellDockStyle()
+        ? blurMyShellDockStyle(blurMyShellTintsWithPipelines())
         : null;
     if (blurStyle === BLUR_MY_SHELL_DOCK_LIGHT)
         return true;
