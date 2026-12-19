@@ -55,6 +55,14 @@ import {
     hoverAnimationProfile,
 } from '../shared/applicationAnimations.js';
 import {folderHoverTargets} from '../shared/folderHoverAnimation.js';
+import {
+    applySmoothedProperties,
+    MAGNIFY_EPSILON,
+    TaskbarHoverAnimationSmoothing,
+} from './taskbarHoverAnimationUtils.js';
+
+// The timeline only paces the frames; it repeats until Magnify settles.
+const HOVER_FRAMES_DURATION = 1000;
 
 const POPUP_SETTING_KEYS = Object.freeze([
     'icon-size',
@@ -188,6 +196,11 @@ export class TaskbarAppFolderPopupController {
             overlay: null,
             raised: new Map(),
             hoverLaterId: 0,
+            hoverFrames: null,
+            hoverSmoothing: null,
+            hoverPending: false,
+            hoverTargets: null,
+            hoverHovered: null,
             heldMember: null,
             raisedPress: null,
             blur: null,
@@ -296,6 +309,7 @@ export class TaskbarAppFolderPopupController {
         this._clearRaisedSync();
         if (surface.hoverLaterId)
             global.compositor.get_laters().remove(surface.hoverLaterId);
+        this._stopHoverFrames(surface);
         if (!this._reopening)
             this._taskbarController.clearHoverAnimationPopupLock();
         // A popup that closes after the pointer moved on must not take the
@@ -1417,6 +1431,10 @@ export class TaskbarAppFolderPopupController {
     // A pointer event can also change the hover of two cells. Apply the last
     // target once before painting instead of restarting the whole grid for each.
     _queueHoverAnimation(surface) {
+        if (this._followsFrames(surface)) {
+            this._startHoverFrames(surface);
+            return;
+        }
         if (surface.hoverLaterId || surface !== this._surface)
             return;
 
@@ -1487,17 +1505,111 @@ export class TaskbarAppFolderPopupController {
     _syncHoverAnimation(surface) {
         if (!surface.hoverType || surface.hoverType === 'none')
             return;
+        if (this._followsFrames(surface)) {
+            this._startHoverFrames(surface);
+            return;
+        }
 
         const hovered = this._hoveredMember(surface);
         for (const [item, target] of this._hoverTargets(surface))
             this._animateMember(surface, item, target, item === hovered);
     }
 
-    _animateMember(surface, item, target, hovered) {
-        const moved = target.level > 0 || target.translationX || target.translationY;
+    // Magnify follows the pointer from the frame clock, as on the taskbar:
+    // every frame moves each member part of the way to its target. Restarting
+    // an ease on each motion event made the speed jump from frame to frame.
+    _followsFrames(surface) {
+        return surface.hoverType === APP_ICON_HOVER_ANIMATION.MAGNIFY &&
+            surface.hoverProfile.duration > 0 && St.Settings.get().enable_animations;
+    }
+
+    _startHoverFrames(surface) {
+        if (surface !== this._surface || surface.clickCloseId || !surface.wrapper)
+            return;
+
+        surface.hoverPending = true;
+        if (surface.hoverFrames?.is_playing())
+            return;
+
+        if (!surface.hoverFrames) {
+            surface.hoverFrames = new Clutter.Timeline({
+                actor: surface.wrapper,
+                duration: HOVER_FRAMES_DURATION,
+                repeat_count: -1,
+            });
+            surface.hoverFrames.connect('new-frame', () => this._onHoverFrame(surface));
+            surface.hoverSmoothing = new TaskbarHoverAnimationSmoothing();
+        }
+        // The first frame moves by the time since now, not by nothing.
+        surface.hoverSmoothing.beginPass(surface.hoverProfile.duration);
+        surface.hoverFrames.start();
+    }
+
+    _stopHoverFrames(surface) {
+        if (!surface.hoverFrames?.is_playing())
+            return;
+
+        surface.hoverFrames.stop();
+        surface.hoverSmoothing.reset();
+    }
+
+    _destroyHoverFrames(surface) {
+        this._stopHoverFrames(surface);
+        surface.hoverFrames?.run_dispose();
+        surface.hoverFrames = null;
+        surface.hoverSmoothing = null;
+        surface.hoverTargets = null;
+        surface.hoverHovered = null;
+    }
+
+    _onHoverFrame(surface) {
+        if (surface !== this._surface || !surface.wrapper || !this._followsFrames(surface)) {
+            this._stopHoverFrames(surface);
+            return;
+        }
+
+        surface.hoverPending = false;
+        surface.hoverSmoothing.beginPass(surface.hoverProfile.duration);
+        const factor = surface.hoverSmoothing.getFactor();
+        // A clicked member holds the popup with the looks frozen: the members
+        // only finish moving to the targets they had.
+        if (!surface.clickCloseId) {
+            surface.hoverHovered = this._hoveredMember(surface);
+            surface.hoverTargets = this._hoverTargets(surface);
+        }
+        const hovered = surface.hoverHovered;
+        let settled = true;
+        for (const [item, target] of surface.hoverTargets ?? []) {
+            if (!this._stepMember(surface, item, target, item === hovered, factor))
+                settled = false;
+        }
+        if (settled && !surface.hoverPending)
+            this._stopHoverFrames(surface);
+    }
+
+    // Moves a member part of the way to its target; true once it is there.
+    _stepMember(surface, item, target, hovered, factor) {
+        const entry = this._memberEntry(surface, item, target, hovered);
+        if (!entry)
+            return true;
+
+        let settled = applySmoothedProperties(entry.clone, this._memberLook(target),
+            factor, MAGNIFY_EPSILON);
+        const label = item._taskbarFolderLabel;
+        if (label && !applySmoothedProperties(label, this._memberPush(target),
+            factor, MAGNIFY_EPSILON))
+            settled = false;
+        if (settled)
+            this._lowerMember(surface, item, entry);
+        return settled;
+    }
+
+    // The raised entry of a member the target moves, or that still is raised.
+    _memberEntry(surface, item, target, hovered) {
+        const moved = Boolean(target.level > 0 || target.translationX || target.translationY);
         let entry = surface.raised.get(item);
         if (!entry && !moved)
-            return;
+            return null;
         if (!entry) {
             entry = this._raiseMember(surface, item);
             entry.hovered = false;
@@ -1510,22 +1622,38 @@ export class TaskbarAppFolderPopupController {
             surface.overlay.set_child_above_sibling(entry.group, null);
         entry.hovered = hovered;
         entry.moved = moved;
-        const actor = entry.clone;
-        const look = {
+        return entry;
+    }
+
+    _memberLook(target) {
+        return {
             scale_x: target.scale,
             scale_y: target.scale,
             translation_x: target.translationX,
             translation_y: target.translationY,
             rotation_angle_z: target.rotation,
         };
+    }
+
+    // The name stays below its icon as magnify pushes it aside.
+    _memberPush(target) {
+        return {translation_x: target.pushX, translation_y: target.pushY};
+    }
+
+    _animateMember(surface, item, target, hovered) {
+        const entry = this._memberEntry(surface, item, target, hovered);
+        if (!entry)
+            return;
+
+        const actor = entry.clone;
+        const look = this._memberLook(target);
         if (entry.look && Object.keys(look).every(name =>
             Math.abs(entry.look[name] - look[name]) < 0.01))
             return;
 
         entry.look = look;
-        // The name stays below its icon as magnify pushes it aside.
         const label = item._taskbarFolderLabel;
-        const push = {translation_x: target.pushX, translation_y: target.pushY};
+        const push = this._memberPush(target);
         for (const property of Object.keys(look))
             actor.remove_transition(property.replaceAll('_', '-'));
         label?.remove_all_transitions();
@@ -2035,6 +2163,7 @@ export class TaskbarAppFolderPopupController {
             this._abortMemberDrag(surface);
 
         surface.destroyed = true;
+        this._destroyHoverFrames(surface);
         this._destroyIconTop(surface);
         for (const entry of surface.raised.values()) {
             unregisterHighlightClone(entry.slot);

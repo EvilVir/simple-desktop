@@ -3720,9 +3720,12 @@ result=$(shell_eval '(async () => {
 echo "$result"
 [[ $result == "(true, 'true')" ]]
 
-# Raising the hovered folder popup member re-registered its highlight clone,
-# which rebuilt its highlight blur each time the pointer crossed into another
-# member. Steps stay under the 8 s limit of Shell Eval.
+# Folder popup Magnify follows the pointer from the frame clock like the
+# taskbar's. Restarting a 163 ms ease on every motion froze a member while the
+# pointer swept across it (each new ease starts with a frame that does not
+# move), and raising the hovered member re-registered its highlight clone,
+# which rebuilt its highlight blur on every crossing. Steps stay under the
+# 8 s limit of Shell Eval.
 FOLDER_SMOOTH_PRELUDE='const {Clutter, Gio, GLib, St} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         resolve();
@@ -3827,7 +3830,7 @@ folder_smooth_sweep() {
         return true;"
 }
 
-echo "Check that a folder popup member keeps its highlight clone when hovered again"
+echo "Check that folder popup Magnify moves smoothly every frame like the taskbar's"
 folder_smooth_step 'const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
     state.hotCorners = desktop.get_boolean("enable-hot-corners");
     desktop.set_boolean("enable-hot-corners", false);
@@ -3925,7 +3928,10 @@ folder_smooth_step '// The velocity of the scale per frame: how much it changes 
         barMaxGap: bar.map(sweep => Math.round(gaps(sweep.frames))),
     };
     state.result = result;
-    const ok = result.reregistered.every(count => count === 0);
+    // The bar varies by about a third between runs in the container.
+    const ok = result.stuck.every(count => count === 0) &&
+        result.reregistered.every(count => count === 0) &&
+        result.folderRoughness <= result.barRoughness * 1.5;
     return ok || JSON.stringify(result);'
 shell_eval 'JSON.stringify(globalThis.testFolderSmooth.result)'
 echo "Check that folder popup Magnify comes to rest on its targets"
