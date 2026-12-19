@@ -1668,16 +1668,46 @@ result=$(shell_eval '(async () => {
         showDesktopPressed: "user:sd/otherButtons-showDesktop-pressed",
         showDesktopShown: "user:sd/otherButtons-showDesktop-active",
     }));
+    // The button takes a new width at the next layout. Under load that can
+    // come after any fixed wait (the rest width was once read as 17 for 12),
+    // so read it once the button has an up-to-date allocation that held over
+    // two painted frames.
+    const painted = () => new Promise(resolve => {
+        let timeoutId = 0;
+        const paintId = global.stage.connect("after-paint", () => {
+            global.stage.disconnect(paintId);
+            GLib.source_remove(timeoutId);
+            resolve();
+        });
+        timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+            global.stage.disconnect(paintId);
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        });
+        global.stage.queue_redraw();
+    });
+    const settledWidth = async button => {
+        const deadline = GLib.get_monotonic_time() + 2000000;
+        let last = null;
+        while (GLib.get_monotonic_time() < deadline) {
+            await painted();
+            const width = button.has_allocation() ? button.width : null;
+            if (width !== null && width === last)
+                return width;
+            last = width;
+        }
+        return `unsettled ${last}`;
+    };
     await sleep(500);
     const button = ext._showDesktopButtonController.actor;
-    const rest = button.width;
+    const rest = await settledWidth(button);
     button.set_hover(true);
     await sleep(300);
-    const hover = button.width;
+    const hover = await settledWidth(button);
     button.set_hover(false);
     button.checked = true;
     await sleep(300);
-    const shown = button.width;
+    const shown = await settledWidth(button);
     button.checked = false;
     settings.reset("style-library");
     settings.reset("style-assignments");
@@ -2207,14 +2237,23 @@ check 'let outlines = 0;
     return outlines === 0 || outlines;'
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
-# The Alt-Tab grid needs a window.
+# The Alt-Tab grid and the hover preview need a window. A Wayland window joins
+# the tab list before its first frame, and a preview skips a window whose
+# actor has no size yet, so wait until it has drawn.
+wait_for_drawn_window() {
+    for ((attempt=0; attempt<200; attempt++)); do
+        [[ $(shell_eval 'global.display.get_tab_list(0, null).filter(window => !window.is_hidden() &&
+            window.get_compositor_private()?.get_size().every(size => size > 0)).length') == "(true, '1')" ]] &&
+            return
+        sleep 0.1
+    done
+    echo "The test window did not draw within 20 s" >&2
+    exit 1
+}
 toggle EnableExtension 1
 gnome-text-editor >/dev/null 2>&1 &
 editor=$!
-for ((attempt=0; attempt<200; attempt++)); do
-    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '1')" ]] && break
-    sleep 0.1
-done
+wait_for_drawn_window
 echo "Check that a window hover preview draws its miniature style"
 result=$(shell_eval '(async () => {
     const {Clutter, GLib} = imports.gi;
