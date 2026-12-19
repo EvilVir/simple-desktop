@@ -2935,6 +2935,17 @@ check "$glass_targets
     ext._settings.set_string(\"taskbar-highlight-style\", \"classic\");
     return names.every(name => result[name] === 0) || JSON.stringify(result);"
 sleep 0.4
+# A leftover Classic value has no drawing of its own any more: the app
+# buttons, the Start button and the other panel buttons keep their None
+# layers, and no Classic layer is left.
+check "$glass_targets
+    const start = ext._core.startButtonController;
+    const layers = [state.editor._taskbarGlassHost, start._highlightHost, entry.item]
+        .flatMap(host => host.get_children());
+    const result = [state.editor._taskbarGlass.visible, start._hover.visible, entry.glass.visible,
+        layers.some(layer => [\"simple-taskbar-classic-hover\", \"simple-taskbar-classic-focus\",
+            \"simple-taskbar-start-classic-hover\"].some(name => layer.has_style_class_name?.(name)))];
+    return JSON.stringify(result) === JSON.stringify([true, true, true, false]) || JSON.stringify(result);"
 # A leftover Classic value draws the other elements as None.
 check "$glass_targets
     hover(true);

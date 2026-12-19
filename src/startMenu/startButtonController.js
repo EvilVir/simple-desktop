@@ -55,7 +55,6 @@ import {
     HIGHLIGHT_SIZE_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
-    customClassicHighlight,
     customGlassHighlight,
     customHighlightShown,
     highlightFades,
@@ -88,7 +87,6 @@ import {
 import {REFLOW_ANIMATION_TIME} from '../taskbar/reflowAnimation.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
 import {startButtonGIcon} from '../shared/startIcons.js';
-import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     applyIconRenderScale,
@@ -182,11 +180,6 @@ export class StartButtonController {
             style_class: 'simple-taskbar-start-hover',
             reactive: false,
         });
-        this._classicHover = new St.Widget({
-            style_class: 'simple-taskbar-start-classic-hover',
-            reactive: false,
-            visible: false,
-        });
         this._elementLayer = new St.Widget({reactive: false, opacity: 0});
         this._highlightRenderScale = 1;
         this._highlightTheme = null;
@@ -197,7 +190,6 @@ export class StartButtonController {
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._highlightHost.add_child(this._hover);
-        this._highlightHost.add_child(this._classicHover);
         this._highlightHost.add_child(this._elementLayer);
         this._content.add_child(this._highlightHost);
         this._content.add_child(this._icon);
@@ -212,7 +204,7 @@ export class StartButtonController {
                 : this._contentContainer,
         });
         // The hover animation redraws these when it magnifies the button.
-        this.actor._taskbarHighlightLayers = [this._hover, this._classicHover, this._elementLayer];
+        this.actor._taskbarHighlightLayers = [this._hover, this._elementLayer];
         const {separator, line} = createTaskbarSeparator();
         this._separator = separator;
         this._separator.visible = false;
@@ -283,7 +275,7 @@ export class StartButtonController {
         this._highlightSettings ??= new HighlightScopeSettings(this._settings, HIGHLIGHT_STYLE_SCOPES.startButton);
         this._highlightBlur = new HighlightBlur({
             settings: this._highlightSettings,
-            targets: [this._hover, this._classicHover, this._elementLayer],
+            targets: [this._hover, this._elementLayer],
         });
         this._highlightBlur.enable();
         this._pointerTracker = new PanelButtonPointerTracker(
@@ -338,7 +330,6 @@ export class StartButtonController {
         this._separatorLine = null;
         this._separatorVertical = null;
         this._hover = null;
-        this._classicHover = null;
         this._elementLayer = null;
         this._highlightTheme = null;
         this._highlightHost = null;
@@ -492,7 +483,7 @@ export class StartButtonController {
         const highlightHeight = vertical ? glassMainExtent : glassCrossExtent;
         this._highlightRenderScale = hoverRenderScale(this._settings);
         this._highlightHost.set_size(highlightWidth, highlightHeight);
-        for (const layer of [this._hover, this._classicHover, this._elementLayer]) {
+        for (const layer of [this._hover, this._elementLayer]) {
             layer.set_position(0, 0);
             layer.set_size(
                 highlightWidth * this._highlightRenderScale,
@@ -895,17 +886,10 @@ export class StartButtonController {
         }
         this._highlightSettings ??= new HighlightScopeSettings(this._settings, HIGHLIGHT_STYLE_SCOPES.startButton);
         const highlightSettings = this._highlightSettings;
-        const classic = this._settings.get_string(
-            'taskbar-highlight-style'
-        ) === TASKBAR_HIGHLIGHT_STYLE.CLASSIC;
         const windowsXpTheme = this._settings.get_boolean(
             'windows-xp-theme-enabled'
         );
-        const enabled = classic && !windowsXpTheme;
-        this._hover.visible = !classic && !windowsXpTheme;
-        this._classicHover.visible = enabled;
-        if (windowsXpTheme)
-            setHighlightLayerOpacity(this._classicHover, 0, false);
+        this._hover.visible = !windowsXpTheme;
         const pressed = this.actor.pressed || this.actor.checked;
         const open = this.actor.checked && !this.actor.pressed;
         const opacityKey = pressed
@@ -933,28 +917,16 @@ export class StartButtonController {
         // The shadow and glow take the shape of the layer that draws the
         // state, and show also while it is faded out.
         const effects = place && !windowsXpTheme ? elementEffects(this._settings, place) : NO_EFFECTS;
-        const effectLayer = surface?.custom ? this._elementLayer : classic ? this._classicHover : this._hover;
+        const effectLayer = surface?.custom ? this._elementLayer : this._hover;
         syncStyleEffects(this._highlightHost, effects, effectLayer);
         syncContentShadows(this._icon, effects);
 
         const showLegacy = !surface?.custom;
         const borderOverride = surface?.border ? 'border-color: transparent;' : '';
-        const classicHighlight = customClassicHighlight(
-            highlightSettings,
-            pressed && !open ? 'pressed' : 'hover',
-            null,
-            {strength, theme, renderScale: this._highlightRenderScale}
-        );
-        setHighlightLayerStyle(
-            this._classicHover,
-            `${highlightCss(this._classicHover, classicHighlight)}border-radius: ${radius}px;${borderOverride}${fadeStyle}`,
-            classicHighlight.opaque
-        );
-        setStylePseudoClass(this._classicHover, 'active', pressed);
         const hoverEnabled = this._settings.get_boolean(
             CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled
         );
-        const glassHighlight = classic ? null : customGlassHighlight(highlightSettings, {
+        const glassHighlight = customGlassHighlight(highlightSettings, {
             hovered,
             focused: false,
             pressed,
@@ -968,17 +940,17 @@ export class StartButtonController {
             this._hover,
             `border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;` +
             highlightCss(this._hover, glassHighlight) + borderOverride + fadeStyle,
-            glassHighlight?.opaque
+            glassHighlight.opaque
         );
         const custom = customHighlightShown(highlightSettings, null, theme);
         const activeOpacity = highlightLayerOpacity(highlightSettings, opacityKey,
-            custom || (classic ? classicHighlight : glassHighlight).exact);
+            custom || glassHighlight.exact);
         const active = showLegacy && hoverEnabled && (hovered || pressed);
         const idleGlassOpacity = !elementFade && !hovered && !pressed ? 255 : 0;
         setHighlightLayerOpacity(this._hover, active ? activeOpacity : idleGlassOpacity, fade);
         // The Glass material shows below the hover, pressed and open looks,
         // on the layer that draws them.
-        const glass = !classic && !windowsXpTheme &&
+        const glass = !windowsXpTheme &&
             this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.GLASS;
         // The settings of the bar route the width to the dock's key.
         const refractionWidth = this._settings.get_int('taskbar-glass-refraction-width');
@@ -991,10 +963,6 @@ export class StartButtonController {
             refractionWidth,
             chromaticAberration,
         });
-        if (windowsXpTheme)
-            return;
-
-        setHighlightLayerOpacity(this._classicHover, active && classic ? activeOpacity : 0, fade);
     }
 
     // The place of the state the Start button shows. The two closed
