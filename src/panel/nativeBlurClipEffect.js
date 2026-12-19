@@ -7,6 +7,16 @@ import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import Mtk from 'gi://Mtk';
 
+import {
+    addBeforeUpdateHook,
+    isOwnFrame,
+    joinRepairs,
+    lastRepairTime,
+    leaveRepairs,
+    removeBeforeUpdateHook,
+    repairAll,
+} from '../shared/partialRedrawRepair.js';
+
 const CORNER_CLIP_STEPS = 3;
 const CORNER_CLIP_ANGLE = 90 / (CORNER_CLIP_STEPS + 1);
 const CORNER_CLIP_INSET = 0.5;
@@ -25,23 +35,19 @@ function tangentExtent(halfWidth, halfHeight, radius, angle) {
         radius;
 }
 
-// A repair redraw of one shape is a partial redraw of every other shape it
-// overlaps, so the shapes are repaired together.
+// The shapes are repaired together with the other effects that read the
+// framebuffer around them (partialRedrawRepair.js).
 const repairedEffects = new Set();
-const frameCounter = {};
-let frame = 0;
-let ownRedrawFrame = -1;
 let holdUntil = 0;
-let ownRedrawTime = 0;
 
-// A frame that is not a consequence of a redraw of the shapes redraws every
-// shape in full, so no shape is ever drawn from a part of the stale frame
-// around it. The damage that the redraws of the shapes cause around the
-// shapes is not a change that needs another one, or they would never stop.
+// A frame that is not a consequence of a repair redraws every shape in
+// full, so no shape is ever drawn from a part of the stale frame around it.
+// The damage that the repairs cause around the shapes is not a change that
+// needs another one, or they would never stop.
 function expandDamage() {
     const now = GLib.get_monotonic_time();
-    if (frame > ownRedrawFrame || now < holdUntil || now - ownRedrawTime > OWN_FRAME_TIME)
-        redrawShapes();
+    if (!isOwnFrame() || now < holdUntil || now - lastRepairTime() > OWN_FRAME_TIME)
+        repairAll();
 }
 
 // Damage that does not come from the shapes, such as that of an animation
@@ -49,14 +55,7 @@ function expandDamage() {
 // moment, so the frame after a redraw is not left to redraw them in part.
 export function holdShapeRedraws() {
     holdUntil = GLib.get_monotonic_time() + HOLD_TIME;
-    redrawShapes();
-}
-
-function redrawShapes() {
-    ownRedrawFrame = frame + 1;
-    ownRedrawTime = GLib.get_monotonic_time();
-    for (const effect of repairedEffects)
-        effect.get_actor()?.queue_redraw();
+    repairAll();
 }
 
 export class NativeBlurClipEffect extends Clutter.Effect {
@@ -82,11 +81,11 @@ export class NativeBlurClipEffect extends Clutter.Effect {
     // painted and redraw the whole shape for as long as they go on, so they
     // need no timed repair.
     redrawForSurfaceDamage() {
-        if (frame <= ownRedrawFrame)
+        if (isOwnFrame())
             return;
 
         this._repairUntil = 0;
-        redrawShapes();
+        repairAll();
     }
 
     vfunc_set_actor(actor) {
@@ -96,15 +95,14 @@ export class NativeBlurClipEffect extends Clutter.Effect {
 
         if (actor) {
             if (!repairedEffects.size)
-                global.stage.connectObject(
-                    'before-update', expandDamage,
-                    'after-update', () => frame++,
-                    frameCounter);
+                addBeforeUpdateHook(expandDamage);
             repairedEffects.add(this);
+            joinRepairs(this);
         } else {
             repairedEffects.delete(this);
+            leaveRepairs(this);
             if (!repairedEffects.size)
-                global.stage.disconnectObject(frameCounter);
+                removeBeforeUpdateHook(expandDamage);
         }
     }
 
@@ -154,7 +152,7 @@ export class NativeBlurClipEffect extends Clutter.Effect {
             this._repairUntil = now + this._repairTime;
         }
         if (now < this._repairUntil)
-            redrawShapes();
+            repairAll();
     }
 
     _isPartialRedraw(actor, paintContext) {
