@@ -129,6 +129,7 @@ src/shared/styleOptionPages/startMenu.js
 src/shared/styleOptionPages/taskbar.js
 src/shared/highlightEffects/index.js
 src/shared/highlightEffects/glass.js
+src/shared/highlightEffects/frosted.js
 src/shared/styleOptionPages/windowPopups.js
 src/prefs/styleOptionKinds/bars.js
 src/prefs/styleOptionKinds/popups.js

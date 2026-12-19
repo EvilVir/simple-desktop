@@ -183,6 +183,7 @@
       <choices>
         <choice value="none"/>
         <choice value="liquid-glass"/>
+        <choice value="frosted"/>
         <choice value="classic"/>
       </choices>
       <default>'none'</default>
@@ -197,6 +198,21 @@
       <range min="0" max="100"/>
       <default>50</default>
       <summary>How far Glass of the Dock splits the colors at its edge, in percent; 0 splits none</summary>
+    </key>
+    <key name="dock-frosted-ripple-size" type="i">
+      <range min="4" max="32"/>
+      <default>12</default>
+      <summary>Size of the pebbles in the Frosted highlight texture of the Dock, in pixels</summary>
+    </key>
+    <key name="dock-frosted-distortion" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How strongly Frosted of the Dock bends what is behind the highlight, in percent; 0 bends none</summary>
+    </key>
+    <key name="dock-frosted-blur" type="i">
+      <range min="0" max="8"/>
+      <default>3</default>
+      <summary>Blur radius of the Frosted highlight effect of the Dock, in pixels; 0 draws sharp ripples</summary>
     </key>
     <key name="dock-panel-group-spacing" type="i">
       <range min="-1" max="96"/>
