@@ -6807,6 +6807,8 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
         return !(d.some(value => value < 0) && d.some(value => value > 0));
     };
     state.sleep = sleep;
+    state.move = move;
+    state.rect = rect;
     state.owner = () => previews()._previewItem?._taskbarApp?.get_id() ?? null;
     state.item = id => ext._core.taskbarController.getOrderedApplicationItems()
         .find(actor => actor.mapped && actor._taskbarApp?.get_id() === id);
@@ -6818,15 +6820,21 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
         const editor = state.item("org.gnome.TextEditor.desktop");
         const r = rect(editor);
         move([Math.round(centre(r, "x")), Math.round(centre(r, "y"))]);
-        await sleep(700);
-        const menu = editor._taskbarButton._taskbarPreviewMenu;
-        return previews()._previewItem === editor && menu?.isOpen && menu.box.mapped ? editor : null;
+        const shown = () => previews()._previewItem === editor &&
+            editor._taskbarButton._taskbarPreviewMenu?.isOpen &&
+            editor._taskbarButton._taskbarPreviewMenu.box.mapped;
+        for (let waited = 0; !shown() && waited < 2000; waited += 50)
+            await sleep(50);
+        // The box stops growing once its open animation ends.
+        await sleep(400);
+        return shown() ? editor : null;
     };
     // S lies on the editor next to the neighbour and T inside the box. When
     // heading, the line from S to T crosses the neighbour at C; otherwise C
-    // lies on the neighbour level with S.
-    state.path = (editor, neighbour, heading) => {
-        const e = rect(editor), n = rect(neighbour);
+    // lies on the neighbour level with S. `areas` gives the actors that take
+    // the hover of folder popup members, their cells.
+    state.path = (editor, neighbour, heading, areas = {}) => {
+        const e = rect(areas.editor ?? editor), n = rect(areas.neighbour ?? neighbour);
         const box = rect(editor._taskbarButton._taskbarPreviewMenu.box);
         const vertical = Math.abs(centre(n, "y") - centre(e, "y")) > Math.abs(centre(n, "x") - centre(e, "x"));
         const [a, c] = vertical ? ["y", "x"] : ["x", "y"];
@@ -6839,11 +6847,12 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
         const sAlong = (u > 0 ? e[a + "2"] : e[a + "1"]) - u * 3;
         const crossAlong = near + u * 5;
         // Far enough along that the line is still on the neighbour at C,
-        // a quarter of its width towards the box.
+        // a quarter of its width towards the box, within the box.
         const tAcross = edge + v * 12;
         const reach = Math.abs(crossAlong - sAlong) * Math.abs(tAcross - centre(e, c)) /
             ((n[c + "2"] - n[c + "1"]) / 4);
-        const tAlong = sAlong + u * Math.max(Math.abs(crossAlong - sAlong) + 10, reach);
+        const tAlong = Math.min(box[a + "2"] - 8, Math.max(box[a + "1"] + 8,
+            sAlong + u * Math.max(Math.abs(crossAlong - sAlong) + 10, reach)));
         const s = at(sAlong, centre(e, c));
         const t = at(tAlong, tAcross);
         const cross = at(crossAlong, centre(e, c) + (heading
@@ -6873,12 +6882,13 @@ heading_eval() {
         if (!editor)
             return "The editor preview did not open";
         const neighbour = state.item("'"$2"'");
+        const areas = {};
         '"$3"'
     })()')
     echo "$1: $result"
     [[ $result == "(true, 'true')" ]] || { echo "Failed: $1" >&2; exit 1; }
 }
-heading_across='const {s, cross, t, box, valid} = state.path(editor, neighbour, true);
+heading_across='const {s, cross, t, box, valid} = state.path(editor, neighbour, true, areas);
         if (!valid)
             return `The path ${s} ${cross} ${t} does not cross the neighbour towards the box ${box}`;
         const owners = [];
@@ -6905,6 +6915,50 @@ heading_eval "Heading for a preview at a custom distance" org.gnome.Calculator.d
 check 'ext._settings.reset("window-preview-offset-enabled");
     ext._settings.reset("window-preview-offset");
     return true;'
+# The previews of folder popup members follow the same corridor.
+result=$(shell_eval '(async () => {
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const state = global.testHeading;
+    const taskbar = ext._core.taskbarController;
+    const model = taskbar.getAppFolderModel();
+    ext._core.windowPreviews.hide();
+    ext._settings.set_string("app-folder-popup-appicon-hover-animation-type", "none");
+    state.folder = model.createFolder("org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop");
+    await state.sleep(800);
+    const folders = [];
+    const walk = actor => {
+        if (actor._taskbarApp?._simpleTaskbarAppFolder)
+            folders.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    taskbar.toggleAppFolderPopup(folders[0], folders[0]);
+    await state.sleep(500);
+    const members = taskbar._appFolderPopupController._surface.members;
+    const member = id => members.find(({item}) => item._taskbarApp?.get_id() === id);
+    const {item: editor, cell: editorCell} = member("org.gnome.TextEditor.desktop");
+    const {item: neighbour, cell: neighbourCell} = member("org.gnome.Calculator.desktop");
+    const areas = {editor: editorCell, neighbour: neighbourCell};
+    const r = state.rect(editorCell);
+    state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2) + 1]);
+    await state.sleep(40);
+    state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2)]);
+    await state.sleep(700);
+    if (state.owner() !== "org.gnome.TextEditor.desktop" || !editor._taskbarButton._taskbarPreviewMenu?.box.mapped)
+        return `The preview of the editor member did not open: ${state.owner()}`;
+    '"$heading_across"'
+})()')
+echo "Heading for the preview of a folder popup member: $result"
+[[ $result == "(true, 'true')" ]] || { echo "Failed: Heading for the preview of a folder popup member" >&2; exit 1; }
+check 'const state = global.testHeading;
+    ext._core.windowPreviews.hide();
+    ext._core.taskbarController._appFolderPopupController.close(false);
+    return true;'
+sleep 0.3
+check 'ext._core.taskbarController.getAppFolderModel().removeFolder(global.testHeading.folder);
+    ext._settings.reset("app-folder-popup-appicon-hover-animation-type");
+    return true;'
+sleep 0.8
 heading_eval "Resting on the neighbour after heading for the preview" org.gnome.Calculator.desktop \
     'const {s, cross} = state.path(editor, neighbour, true);
         const owners = [];
