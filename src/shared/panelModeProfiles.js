@@ -27,7 +27,7 @@ import {
     withThemedProfileValues,
     withThemedSiblings,
 } from './themedKeys.js';
-import {RETIRED_STRENGTH_KEYS} from './styleOptions.js';
+import {RETIRED_HIGHLIGHT_KEYS} from './styleOptions.js';
 import {RETIRED_ATTENTION_SETTINGS, WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
@@ -193,7 +193,7 @@ const MODE_SETTING_KEYS = new Set([
     // One display-wide hook serves every panel, so these are not per mode.
     ...WINDOW_ATTENTION_SETTING_KEYS,
     ...Object.values(RETIRED_ATTENTION_SETTINGS),
-    ...RETIRED_STRENGTH_KEYS,
+    ...RETIRED_HIGHLIGHT_KEYS,
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
@@ -320,9 +320,6 @@ const DOCK_AXIS_PROFILE_VERSION = 2;
 // These joined the dock axis profiles in version 2. An older profile does
 // not hold them, so they keep their current value.
 const DOCK_AXIS_VERSION_2_KEYS = new Set([
-    'classic-highlight-appicon-hover-background-color',
-    'classic-highlight-appicon-pressed-background-color',
-    'classic-focus-highlight-color',
     'window-preview-offset-enabled',
 ]);
 

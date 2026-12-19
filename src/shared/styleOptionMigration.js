@@ -13,7 +13,7 @@ import {setInUse} from './stylePartMigration.js';
 import {RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
 import {
     OPTION_KEYS,
-    RETIRED_STRENGTH_KEYS,
+    RETIRED_HIGHLIGHT_KEYS,
     THEME_LOCKED_KEYS,
     currentOptionValue,
     optionStyleId,
@@ -47,7 +47,7 @@ export const RETIRED_FOLLOW_HIGHLIGHT_KEYS = Object.freeze([
 
 export function migrateStyleOptions(settings) {
     migrateFolderHighlight(settings);
-    for (const key of [...RETIRED_FOLLOW_HIGHLIGHT_KEYS, ...RETIRED_STRENGTH_KEYS]) {
+    for (const key of [...RETIRED_FOLLOW_HIGHLIGHT_KEYS, ...RETIRED_HIGHLIGHT_KEYS]) {
         if (settings.get_user_value(key))
             settings.reset(key);
     }

@@ -11,7 +11,7 @@ import {parentStyleId} from './styleInheritance.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
 import {
-    RETIRED_STRENGTH_KEYS,
+    RETIRED_HIGHLIGHT_KEYS,
     currentOptionValue,
     isOptionKey,
     normalizeOptions,
@@ -111,7 +111,7 @@ const UNCARRIED_KEYS = new Set([
     // Drop this retired option from older set snapshots as well.
     'app-folder-icon-depth',
     // Read only to reset them (styleOptionMigration.js).
-    ...RETIRED_STRENGTH_KEYS,
+    ...RETIRED_HIGHLIGHT_KEYS,
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 

@@ -172,11 +172,11 @@
     </key>
     <key name="default-panel-window-classic-highlight-appicon-hover-background-color" type="s">
       <default>'rgba(238, 238, 236, 0.1)'</default>
-      <summary>Default panel windows: Hover highlight color</summary>
+      <summary>Default panel windows: Hover highlight color (retired, reset on start)</summary>
     </key>
     <key name="default-panel-window-classic-highlight-appicon-pressed-background-color" type="s">
       <default>'rgba(238, 238, 236, 0.18)'</default>
-      <summary>Default panel windows: Pressed highlight color</summary>
+      <summary>Default panel windows: Pressed highlight color (retired, reset on start)</summary>
     </key>
     <key name="default-panel-window-classic-highlight-appicon-hover-border-radius" type="i">
       <range min="0" max="10" />
@@ -193,7 +193,7 @@
     </key>
     <key name="default-panel-window-classic-focus-highlight-color" type="s">
       <default>'#EEEEEE'</default>
-      <summary>Default panel windows: Focused application highlight color</summary>
+      <summary>Default panel windows: Focused application highlight color (retired, reset on start)</summary>
     </key>
     <key name="default-panel-window-glass-highlight-hover-color" type="s">
       <default>'rgba(255, 255, 255, 0.16)'</default>

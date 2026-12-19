@@ -92,12 +92,9 @@ export const HIGHLIGHT_LENGTH_SETTING_KEYS = Object.freeze(
 
 export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     hoverEnabled: 'classic-highlight-appicon-hover',
-    hoverColor: 'classic-highlight-appicon-hover-background-color',
-    pressedColor: 'classic-highlight-appicon-pressed-background-color',
     borderRadius: 'classic-highlight-appicon-hover-border-radius',
     focusEnabled: 'classic-focus-highlight',
     focusDominant: 'classic-focus-highlight-dominant',
-    focusColor: 'classic-focus-highlight-color',
 });
 
 export const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({

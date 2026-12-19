@@ -206,17 +206,20 @@ const SPLIT_OPTIONS = Object.freeze({
 });
 
 // The highlight strengths of the retired Classic effect, hover and pressed
-// (None drew with them too), the Classic focus opacity and the Focus
-// Highlight Strength, with their default-panel twins. The transparency of
-// the styles replaced them (user decisions 2026-12-19), so highlights draw
-// at 100 %. The schemas keep them
+// (None drew with them too), the Classic focus opacity, the Focus Highlight
+// Strength and the Classic hover, pressed and focus colours, with their
+// default-panel twins. The transparency and colours of the styles replaced
+// them (user decisions 2026-12-19), so highlights draw at 100 %. The schemas keep them
 // only so that styleOptionMigration.js can reset a stored value; sets drop
 // them (styles.js:UNCARRIED_KEYS, normalizeOptions keeps known options only).
-export const RETIRED_STRENGTH_KEYS = Object.freeze([
+export const RETIRED_HIGHLIGHT_KEYS = Object.freeze([
     'classic-highlight-appicon-hover-opacity',
     'classic-highlight-appicon-pressed-opacity',
     'classic-focus-highlight-opacity',
     'glass-focus-highlight-opacity',
+    'classic-highlight-appicon-hover-background-color',
+    'classic-highlight-appicon-pressed-background-color',
+    'classic-focus-highlight-color',
 ].flatMap(key => [key, `default-panel-window-${key}`]));
 
 // Values that were renamed: 'glass' named the effect that is None now, and
