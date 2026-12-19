@@ -18,6 +18,7 @@ import {
     getBlurMyShellSettings,
 } from '../shared/blurMyShellUtils.js';
 import {
+    blurMyShellTintsWithPipelines,
     getPanelBlur,
     panelBlurIsActive,
     refreshPanelBlurVisibility,
@@ -47,6 +48,7 @@ const BLUR_MY_SHELL_PANEL_KEYS = [
     'override-background-dynamically',
     'override-background-dynamically-mode',
     'style-panel',
+    'contrast-panel',
     'gradient-panel',
     'corner-radius',
     'rounded-corners',
@@ -193,10 +195,8 @@ export class PrimaryPanelThemeController {
             ? floatingPanelCornerRadius(this._settings, monitor,
                 dynamicTransparencyStyle(this._settings, dynamic, monitor, getGeometry).touched)
             : 0;
-        const savedStyle = this._oldPanelStyle ?? '';
-        const baseStyle = floating
-            ? savedStyle.replace(/border-radius\s*:[^;]+;?/g, '').replace(/^[\s;]+|[\s;]+$/g, '')
-            : savedStyle.trim();
+        const baseStyle = (this._oldPanelStyle ?? '')
+            .replace(/border-radius\s*:[^;]+;?/g, '').replace(/^[\s;]+|[\s;]+$/g, '');
         if (floating)
             Main.panel.add_style_class_name('simple-taskbar-floating');
         else
@@ -315,7 +315,7 @@ export class PrimaryPanelThemeController {
             !panelBlurIsActive(Main.panel))
             return null;
 
-        return blurMyShellPanelStyle();
+        return blurMyShellPanelStyle(blurMyShellTintsWithPipelines());
     }
 
     _usesLightTheme() {

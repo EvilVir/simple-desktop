@@ -9,10 +9,10 @@ import {barRadius} from '../shared/cornerRadius.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {
     BLUR_MY_SHELL_DOCK_STYLES,
-    BLUR_MY_SHELL_DOCK_TRANSPARENT,
-    blurMyShellDockStyle,
+    blurMyShellTintsDock,
 } from '../shared/blurMyShellUtils.js';
 import {
+    blurMyShellTintsWithPipelines,
     dockBlurIsActive,
     panelBlurIsActive,
     syncPanelBlurCornerRadius,
@@ -22,7 +22,6 @@ import {
     panelBorderStyle,
     panelBorderWidth,
     syncDynamicPanelSurface,
-    syncPanelSurfaceEffects,
 } from '../panel/panelBackgroundStyle.js';
 import {
     BLUR_MY_SHELL_PANEL_CLASSES,
@@ -313,18 +312,11 @@ export class DockController {
                 ...borderEnabled ? [] : ['simple-taskbar-border-disabled'],
             ],
         });
-        if (this._settings.get_boolean('windows-xp-theme-enabled')) {
-            syncPanelSurfaceEffects(this._actor, this._settings);
-            this._actor.set_style(Main.panel.get_style());
-            return;
-        }
-
         const blurActive = dockBlurActive || panelBlurActive;
         syncPanelBlurClasses(
             this._actor,
             blurActive,
-            light && (!dockBlurActive ||
-                blurMyShellDockStyle() === BLUR_MY_SHELL_DOCK_TRANSPARENT),
+            light && (!dockBlurActive || !blurMyShellTintsDock(blurMyShellTintsWithPipelines())),
             dockBlurActive ? true : undefined
         );
         syncPanelBlurCornerRadius(this._actor, cornerRadius);
