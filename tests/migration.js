@@ -1263,6 +1263,66 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error(`The tooltip alignment key read ${alignKey}`);
 }
 
+// The Hover and Focus Effects come from their registry
+// (src/shared/highlightEffects/index.js): the combo lists None and each
+// effect, each option has a row on the taskbar and dock pages shown only
+// while its effect is chosen, keys in both schemas with the module's
+// default, and a place in every key list that re-syncs or carries it. A
+// stored value no effect has reads as None.
+{
+    const {HIGHLIGHT_EFFECTS, effectDefaults, effectOptionValues, highlightEffect} =
+        await import('../src/shared/highlightEffects/index.js');
+    const {PAGES} = await import('../src/shared/styleOptionPages/taskbar.js');
+    const {BAR_HIGHLIGHT_STYLE_KEYS, TASKBAR_HIGHLIGHT_SETTING_KEYS} =
+        await import('../src/shared/classicHighlightSettings.js');
+    const {THEME_LOCKED_KEYS, validOptionValue} = await import('../src/shared/styleOptions.js');
+    const problems = [];
+    const page = bar => PAGES[`${bar}-bar`].find(candidate => candidate.id === 'effect').groups[0].options;
+    for (const bar of ['taskbar', 'dock']) {
+        const [combo, ...rows] = page(bar);
+        const styleKey = `${bar}-highlight-style`;
+        if (combo.key !== styleKey ||
+            JSON.stringify(combo.choices.map(([id]) => id)) !==
+                JSON.stringify(['none', ...HIGHLIGHT_EFFECTS.map(effect => effect.id)]))
+            problems.push(`${bar} combo ${JSON.stringify(combo.choices)}`);
+        const expected = HIGHLIGHT_EFFECTS.flatMap(effect => effect.options.map(option =>
+            [effect, option, bar === 'dock' ? option.dockKey : option.key]));
+        if (rows.length !== expected.length)
+            problems.push(`${bar} has ${rows.length} option rows`);
+        for (const [effect, option, key] of expected) {
+            const row = rows.find(candidate => candidate.key === key);
+            const shows = id => row?.visible(asked => (asked === styleKey ? id : null));
+            if (!row || row.title !== option.title || row.kind !== option.kind ||
+                !shows(effect.id) || shows('none') ||
+                HIGHLIGHT_EFFECTS.some(other => other !== effect && shows(other.id)))
+                problems.push(`${bar} row ${key}`);
+        }
+    }
+    const dockSchema = main.get_child('dock');
+    for (const effect of HIGHLIGHT_EFFECTS) {
+        if (highlightEffect(effect.id) !== effect)
+            problems.push(`lookup ${effect.id}`);
+        const defaults = effectDefaults(effect);
+        const stored = [effectOptionValues(effect, main), effectOptionValues(effect, dockSchema, true)];
+        if (stored.some(values => JSON.stringify(values) !== JSON.stringify(defaults)))
+            problems.push(`${effect.id} defaults ${JSON.stringify(stored)} for ${JSON.stringify(defaults)}`);
+        for (const option of effect.options) {
+            const lists = [BAR_HIGHLIGHT_STYLE_KEYS.includes(option.key), BAR_HIGHLIGHT_STYLE_KEYS.includes(option.dockKey),
+                TASKBAR_HIGHLIGHT_SETTING_KEYS.includes(option.key), THEME_LOCKED_KEYS.has(option.dockKey),
+                validOptionValue(option.key, option.default), validOptionValue(option.dockKey, option.default)];
+            if (lists.some(listed => !listed))
+                problems.push(`${option.key} lists ${JSON.stringify(lists)}`);
+        }
+    }
+    const unknown = normalizeSet({styles: {'appButtons-buttons-normal': {
+        options: {'taskbar-highlight-style': 'no-such-effect'}}}}).styles[optionStyleId('taskbar-highlight-style')]
+        ?.options['taskbar-highlight-style'];
+    if (highlightEffect('none') !== null || highlightEffect('no-such-effect') !== null || unknown !== undefined)
+        problems.push(`unknown value ${unknown}`);
+    if (problems.length)
+        throw new Error(`The Hover and Focus Effect registry: ${problems.join('; ')}`);
+}
+
 // The retired Match Application Highlight switch is reset. The Glass effect
 // of before draws what None draws now: a stored 'glass' becomes 'none' on
 // the desktop and in the sets, and the new Glass ('liquid-glass') stays.

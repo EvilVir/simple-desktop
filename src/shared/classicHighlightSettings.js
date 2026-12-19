@@ -20,6 +20,7 @@ import {
     highlightStateKey,
     highlightStateKeys,
 } from './highlightStyleScopes.js';
+import {EFFECT_OPTION_KEY_PAIRS, TASKBAR_EFFECT_OPTION_KEYS} from './highlightEffects/index.js';
 import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, radiusKeysOf} from './cornerRadius.js';
 import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
 import {highlightFadeCss} from './highlightFadeDuration.js';
@@ -38,10 +39,9 @@ export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
 });
 
 // The keys that pick the Hover and Focus Effect of the bar in use and the
-// refraction width and chromatic aberration of its Glass.
+// options of every effect (highlightEffects/index.js).
 export const BAR_HIGHLIGHT_STYLE_KEYS = Object.freeze(['taskbar-highlight-style', 'dock-highlight-style', 'dock-mode',
-    'taskbar-glass-refraction-width', 'dock-glass-refraction-width',
-    'taskbar-glass-chromatic-aberration', 'dock-glass-chromatic-aberration']);
+    ...EFFECT_OPTION_KEY_PAIRS.flat()]);
 
 // The Hover and Focus Effect of the bar in use: the dock's while the dock
 // mode is on. An element of one bar reads the key through that bar's
@@ -548,8 +548,7 @@ export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
 
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'taskbar-highlight-style',
-    'taskbar-glass-refraction-width',
-    'taskbar-glass-chromatic-aberration',
+    ...TASKBAR_EFFECT_OPTION_KEYS,
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
     ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
     ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),
