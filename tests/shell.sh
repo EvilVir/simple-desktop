@@ -857,6 +857,24 @@ check 'const {ALWAYS, ON_IDLE} = imports.gi.Clutter.OffscreenRedirect;
     const effect = ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material");
     return (effect?.strength === 1 && !(Main.panel.offscreen_redirect & (ALWAYS | ON_IDLE))) ||
         JSON.stringify([effect?.strength, Main.panel.offscreen_redirect]);'
+# Glass draws through the base every Hover and Focus Effect shares: the
+# layer's effect is the base's, drawing the Glass module of the registry.
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testGlassBase = {};
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
+        const layer = ext._core.startButtonController._hover;
+        const effect = paint.highlightEffectOn(layer);
+        state.result = (effect?.definition === effects.highlightEffect("liquid-glass") &&
+            effect === layer.get_effect("simple-taskbar-glass-material")) || String(effect?.definition?.id);
+    }).catch(error => {
+        state.result = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const result = global.testGlassBase.result;
+    delete global.testGlassBase;
+    return result === true || String(result);'
 check 'ext._core.startButtonController.actor.set_hover(false);
     return true;'
 sleep 0.5
@@ -2967,7 +2985,7 @@ glass_phases
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band,
+    const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band,
         effect._metrics(20).band, effect._metrics(5).band]);
     ext._settings.set_int(\"taskbar-glass-refraction-width\", 6);
     return (effects.length === names.length + 1 &&
@@ -2976,15 +2994,15 @@ sleep 0.4
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
+    const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
     ext._settings.reset(\"taskbar-glass-refraction-width\");
     const effect = effects[0];
-    const saved = effect._refractionWidth;
+    const saved = effect.options;
     const button = [4, 20, 28, 35, 48, 64, 96].map(width => {
-        effect._refractionWidth = width;
+        effect.options = {...saved, refractionWidth: width};
         return Math.round(effect._metrics(48).band * 10) / 10;
     });
-    effect._refractionWidth = saved;
+    effect.options = saved;
     const rising = button.every((band, i) => i === 0 || band > button[i - 1]);
     return (effects.length === names.length + 1 && rising && button[0] === 4 && button[2] === 19.2 &&
         button[6] === 65.8 && bands.every(band => band.join() === [6, 6, 5].join())) ||
@@ -2995,14 +3013,14 @@ sleep 0.4
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const values = effects.map(effect => effect._chroma);
+    const values = effects.map(effect => effect.options.chromaticAberration);
     ext._settings.set_int(\"taskbar-glass-chromatic-aberration\", 0);
     return (effects.length === names.length + 1 && values.every(value => value === 50)) || JSON.stringify(values);"
 sleep 0.4
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const values = effects.map(effect => [effect._chroma, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
+    const values = effects.map(effect => [effect.options.chromaticAberration, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
     ext._settings.reset(\"taskbar-glass-chromatic-aberration\");
     return (effects.length === names.length + 1 && values.every(value => value.join() === [0, 0, 0].join())) ||
         JSON.stringify(values);"
@@ -3012,16 +3030,19 @@ sleep 0.4
 check 'const {St} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const state = global.testGlassMirror = {};
-    import(extension.dir.get_child("src/shared/glassMaterialPaint.js").get_uri()).then(module => {
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
         const layer = new St.Widget();
         const copy = new St.Widget();
-        module.syncGlassMaterial(layer, true, {refractionWidth: 28, blurRadius: 4});
-        module.mirrorGlassMaterial(layer, copy);
-        module.syncGlassMaterial(layer, true, {refractionWidth: 60, blurRadius: 8, chromaticAberration: 20});
+        const definition = effects.highlightEffect("liquid-glass");
+        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 28}}, {blurRadius: 4});
+        module.mirrorHighlightEffect(layer, copy);
+        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 60, chromaticAberration: 20}},
+            {blurRadius: 8});
         const effect = copy.get_effect("simple-taskbar-glass-material");
-        state.result = [effect?._refractionWidth, effect?._blurRadius, effect?._chroma];
-        module.syncGlassMaterial(copy, false);
-        module.syncGlassMaterial(layer, false);
+        state.result = [effect?.options.refractionWidth, effect?._blurRadius, effect?.options.chromaticAberration];
+        module.syncHighlightEffect(copy, null);
+        module.syncHighlightEffect(layer, null);
         layer.destroy();
         copy.destroy();
     }).catch(error => {
@@ -3182,9 +3203,11 @@ check 'const {St} = imports.gi;
     state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
     state.backdrop.add_child(state.layer);
     Main.layoutManager.uiGroup.add_child(state.backdrop);
-    import(extension.dir.get_child("src/shared/glassMaterialPaint.js").get_uri()).then(module => {
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
         state.module = module;
-        module.syncGlassMaterial(state.layer, true, {active: true});
+        state.definition = effects.highlightEffect("liquid-glass");
+        module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
     }).catch(error => {
         state.error = String(error);
     });
@@ -3192,15 +3215,17 @@ check 'const {St} = imports.gi;
 sleep 0.5
 check 'const state = global.testGlassChroma;
     const effect = state.layer.get_effect("simple-taskbar-glass-material");
-    return (!state.error && effect?.strength === 1 && effect._chroma === 50) || JSON.stringify([state.error, effect?._chroma]);'
+    return (!state.error && effect?.strength === 1 && effect.options.chromaticAberration === 50) ||
+        JSON.stringify([state.error, effect?.options.chromaticAberration]);'
 screenshot glass-chroma-default >/dev/null
 check 'const state = global.testGlassChroma;
-    state.module.syncGlassMaterial(state.layer, true, {active: true, chromaticAberration: 0});
+    state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {chromaticAberration: 0}},
+        {active: true});
     return true;'
 sleep 0.4
 screenshot glass-chroma-none >/dev/null
 check 'const state = global.testGlassChroma;
-    state.module.syncGlassMaterial(state.layer, false);
+    state.module.syncHighlightEffect(state.layer, null);
     state.backdrop.destroy();
     delete global.testGlassChroma;
     return true;'

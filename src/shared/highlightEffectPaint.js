@@ -1,0 +1,500 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Graphene from 'gi://Graphene';
+import Mtk from 'gi://Mtk';
+import St from 'gi://St';
+
+import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
+import {effectGlsl} from './highlightEffectGlsl.js';
+import {effectDefaults} from './highlightEffects/index.js';
+import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
+
+// Draws the Hover and Focus Effect of a highlight layer
+// (highlightEffects/index.js) below the layer's own look: the base part
+// every effect shares. Each paint it may copy the framebuffer below the
+// layer, with a margin around it, into a texture (the backdrop), and draws
+// the effect's material through it in the rounded shape of the layer; the
+// look of the layer (the background and border of its style, or the
+// theme's) paints over it, and the effect's rim pass goes on top. A layer
+// with children (an element that draws its highlight itself) has the rim
+// drawn just before its content instead (HighlightRimEffect), so it never
+// paints over icons or labels.
+
+const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
+const NO_NEEDS = Object.freeze({});
+
+const templates = new Map();
+
+function cogl() {
+    return (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
+}
+
+function whiteTexture() {
+    return Cogl.Texture2D.new_from_data(
+        cogl(), 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255]));
+}
+
+function linearLayer(pipeline, layer) {
+    pipeline.set_layer_filters(layer, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
+    pipeline.set_layer_wrap_mode(layer, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
+}
+
+// The pipeline of a pass ('material' or 'rim') of an effect: the backdrop
+// copy (material with needs.backdrop) or a white texture on layer 0.
+function template(definition, pass) {
+    const name = `${definition.name}:${pass}`;
+    if (templates.has(name))
+        return templates.get(name);
+    const needs = definition.needs ?? NO_NEEDS;
+    const pipeline = Cogl.Pipeline.new(cogl());
+    if (pass === 'material' && needs.backdrop)
+        linearLayer(pipeline, 0);
+    else
+        pipeline.set_layer_texture(0, whiteTexture());
+    pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
+    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT,
+        effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
+    templates.set(name, pipeline);
+    return pipeline;
+}
+
+function uniforms(pipeline, values) {
+    for (const [name, value] of Object.entries(values))
+        pipeline.set_uniform_float(pipeline.get_uniform_location(name), value.length, 1, value);
+}
+
+function passNode(definition, pass, values, box, textures) {
+    const pipeline = template(definition, pass).copy();
+    for (const [layer, texture] of textures)
+        pipeline.set_layer_texture(layer, texture);
+    uniforms(pipeline, values);
+    const node = Clutter.PipelineNode.new(pipeline);
+    node.add_texture_rectangle(box, 0, 0, 1, 1);
+    return node;
+}
+
+// A point of the actor in the pixels of the framebuffer it paints into,
+// from the top left, also inside an offscreen buffer or through a clone.
+function framebufferPoint(framebuffer, x, y) {
+    let point = new Graphene.Vec4();
+    point.init(x, y, 0, 1);
+    point = framebuffer.get_modelview_matrix().transform_vec4(point);
+    point = framebuffer.get_projection_matrix().transform_vec4(point);
+    const w = point.get_w();
+    const [viewX, viewY, viewWidth, viewHeight] = framebuffer.get_viewport4fv();
+    return [
+        viewX + (point.get_x() / w + 1) / 2 * viewWidth,
+        viewY + (1 - point.get_y() / w) / 2 * viewHeight,
+    ];
+}
+
+// A texture to draw into, kept while its size stays.
+function offscreen(current, width, height) {
+    if (current?.width === width && current?.height === height)
+        return current;
+    const texture = Cogl.Texture2D.new_with_size(cogl(), width, height);
+    const framebuffer = Cogl.Offscreen.new_with_texture(texture);
+    framebuffer.allocate();
+    return {texture, framebuffer, pipeline: Cogl.Pipeline.new(cogl()), width, height};
+}
+
+class HighlightEffect extends Clutter.Effect {
+    static {
+        GObject.registerClass(this);
+    }
+
+    constructor(definition) {
+        super();
+        this.definition = definition;
+        this.needs = definition.needs ?? NO_NEEDS;
+        // The values of the effect's options, by name.
+        this.options = effectDefaults(definition);
+        this._blurRadius = 0;
+        // How much of the effect shows: 1 while the highlight is in a
+        // hover, pressed or focused state, fading to 0 when it leaves it.
+        this.strength = 0;
+        this._timeline = null;
+        this._scale = 1;
+        this._texture = null;
+        this._repairId = 0;
+        this._extents = new Mtk.Rectangle();
+        // The actor before whose content the rim of a layer with children
+        // goes, when it is not its first shown child.
+        this.content = null;
+        // Where the last paint drew the rim: the layer, the actor the rim
+        // went before, or null.
+        this.rimOwner = null;
+        this._pendingRim = null;
+    }
+
+    get rimEffectName() {
+        return `simple-taskbar-${this.definition.name}-rim`;
+    }
+
+    _contentActor(actor) {
+        const owner = this.content?.visible ? this.content
+            : actor.get_children().find(child => child.visible) ?? null;
+        return owner?.get_effect(this.rimEffectName) ? owner : null;
+    }
+
+    setBlur(radius) {
+        if (radius === this._blurRadius)
+            return;
+        this._blurRadius = radius;
+        this.queue_repaint();
+    }
+
+    setOptions(options) {
+        if (Object.keys(options).every(name => this.options[name] === options[name]))
+            return;
+        this.options = {...options};
+        this.queue_repaint();
+    }
+
+    setActive(active, fade) {
+        const target = active ? 1 : 0;
+        if (this._target === target)
+            return;
+        this._target = target;
+        this._timeline?.stop();
+        this._timeline = null;
+        const actor = this.get_actor();
+        if (!fade || !actor?.mapped || !St.Settings.get().enable_animations || !HIGHLIGHT_FADE_DURATION) {
+            this.strength = target;
+            this.queue_repaint();
+            this.changed?.();
+            return;
+        }
+        const from = this.strength;
+        const timeline = new Clutter.Timeline({actor, duration: HIGHLIGHT_FADE_DURATION});
+        timeline.connect('new-frame', () => {
+            const progress = timeline.get_progress();
+            this.strength = from + (target - from) * progress;
+            this.queue_repaint();
+        });
+        timeline.connect('completed', () => {
+            if (this._timeline !== timeline)
+                return;
+            this._timeline = null;
+            this.strength = target;
+            this.queue_repaint();
+            this.changed?.();
+        });
+        this._timeline = timeline;
+        this.changed?.();
+        timeline.start();
+    }
+
+    get busy() {
+        return this.strength > 0 || Boolean(this._timeline);
+    }
+
+    // In framebuffer pixels, from the smaller side of the shape.
+    _metrics(side) {
+        return this.definition.metrics?.({side, blurRadius: this._blurRadius, options: this.options}) ??
+            {margin: 0};
+    }
+
+    // The copy reaches past the shape by the margin, so damage there
+    // redraws the layer.
+    vfunc_modify_paint_volume(volume) {
+        if (!this.busy)
+            return true;
+        const [width, height] = this.get_actor().get_size();
+        const margin = this._metrics(Math.min(width, height) * this._scale).margin / this._scale;
+        const origin = volume.get_origin();
+        origin.x -= margin;
+        origin.y -= margin;
+        volume.set_origin(origin);
+        volume.set_width(volume.get_width() + 2 * margin);
+        volume.set_height(volume.get_height() + 2 * margin);
+        return true;
+    }
+
+    // The framebuffer outside the redraw clip still holds the effect of
+    // the last frame, which a copy must not read back, so a frame that
+    // redraws a part of the copied area is followed by a redraw of all of it.
+    _repairPartialRedraw(actor, paintContext, margin) {
+        const clip = paintContext.get_redraw_clip();
+        if (!clip || this._repairId)
+            return;
+        const [x, y] = actor.get_transformed_position();
+        const [width, height] = actor.get_transformed_size();
+        const rect = this._extents;
+        rect.x = Math.floor(x - margin);
+        rect.y = Math.floor(y - margin);
+        rect.width = Math.ceil(width + 2 * margin);
+        rect.height = Math.ceil(height + 2 * margin);
+        if (clip.contains_rectangle(rect) !== Mtk.RegionOverlap.PART)
+            return;
+        this._repairId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
+            this._repairId = 0;
+            this.get_actor()?.queue_redraw();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Copies the framebuffer below the layer and the margin into a texture.
+    _addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale, values) {
+        this._repairPartialRedraw(actor, paintContext, margin / scale);
+        const x = Math.floor(start[0]) - margin;
+        const y = Math.floor(start[1]) - margin;
+        const copy = this._texture = offscreen(this._texture,
+            Math.ceil(end[0]) + margin - x, Math.ceil(end[1]) + margin - y);
+        const left = Math.max(x, 0);
+        const top = Math.max(y, 0);
+        const right = Math.min(x + copy.width, framebuffer.get_width());
+        const bottom = Math.min(y + copy.height, framebuffer.get_height());
+        const layer = Clutter.LayerNode.new_to_framebuffer(copy.framebuffer, copy.pipeline);
+        node.add_child(layer);
+        if (right > left && bottom > top) {
+            const blit = Clutter.BlitNode.new(framebuffer);
+            blit.add_blit_rectangle(left, top, left - x, top - y, right - left, bottom - top);
+            layer.add_child(blit);
+        }
+        values.effect_texture_size = [copy.width / scale, copy.height / scale];
+        values.effect_origin = [(start[0] - x) / scale, (start[1] - y) / scale];
+        return copy.texture;
+    }
+
+    vfunc_paint_node(node, paintContext, flags) {
+        const actor = this.get_actor();
+        const [width, height] = actor.get_size();
+        const framebuffer = paintContext.get_framebuffer();
+        this._pendingRim = null;
+        const start = framebufferPoint(framebuffer, 0, 0);
+        const end = framebufferPoint(framebuffer, width, height);
+        const scale = width > 0 ? (end[0] - start[0]) / width : 0;
+        if (!(this.strength > 0) || !(scale > 0) || !(height > 0)) {
+            super.vfunc_paint_node(node, paintContext, flags);
+            return;
+        }
+        this._scale = scale;
+        const {definition, needs} = this;
+        const metrics = this._metrics(Math.min(width, height) * scale);
+        const margin = metrics.margin ?? 0;
+        const opacity = actor.get_paint_opacity() / 255;
+        const theme = actor.get_theme_node();
+        const values = {
+            effect_size: [width, height],
+            effect_radii: CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
+            effect_opacity: [opacity * this.strength],
+            effect_strength: [this.strength],
+            effect_paint_opacity: [opacity],
+            effect_scale: [scale],
+            ...definition.uniforms?.({metrics, scale, options: this.options, blurRadius: this._blurRadius}),
+        };
+        const textures = [];
+        if (needs.backdrop)
+            textures.push([0, this._addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale, values)]);
+
+        const box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
+        node.add_child(passNode(definition, 'material', values, box, textures));
+
+        // A layer with content: the rim goes after its look and before
+        // the content, as on the childless layers below the content.
+        if (actor.get_n_children() > 0) {
+            const content = definition.rim ? this._contentActor(actor) : null;
+            // The children paint after this returns, when the nodes do.
+            this._pendingRim = content ? {layer: actor, owner: content, values} : null;
+            this.rimOwner = null;
+            super.vfunc_paint_node(node, paintContext, flags);
+            return;
+        }
+
+        super.vfunc_paint_node(node, paintContext, flags);
+        if (!definition.rim)
+            return;
+        this.rimOwner = actor;
+        node.add_child(passNode(definition, 'rim', values, box, []));
+    }
+
+    vfunc_set_actor(actor) {
+        super.vfunc_set_actor(actor);
+        if (actor)
+            return;
+        this._pendingRim = null;
+        if (this._repairId) {
+            GLib.source_remove(this._repairId);
+            this._repairId = 0;
+        }
+        this._timeline?.stop();
+        this._timeline = null;
+    }
+}
+
+// Draws the rim of an effect on a layer with content, in the shape of the
+// layer, before the actor it is on (the content) paints.
+class HighlightRimEffect extends Clutter.Effect {
+    static {
+        GObject.registerClass(this);
+    }
+
+    constructor(material) {
+        super();
+        this._material = material;
+    }
+
+    vfunc_paint_node(node, paintContext, flags) {
+        const pending = this._material._pendingRim;
+        const actor = this.get_actor();
+        if (pending?.owner === actor) {
+            const corners = [[0, 0], [...pending.layer.get_size()]].map(([x, y]) => {
+                const point = pending.layer.apply_transform_to_point(new Graphene.Point3D({x, y, z: 0}));
+                const [, localX, localY] = actor.transform_stage_point(point.x, point.y);
+                return [localX, localY];
+            });
+            node.add_child(passNode(this._material.definition, 'rim', pending.values, new Clutter.ActorBox({
+                x1: corners[0][0], y1: corners[0][1], x2: corners[1][0], y2: corners[1][1],
+            }), []));
+            this._material.rimOwner = actor;
+        }
+        super.vfunc_paint_node(node, paintContext, flags);
+    }
+}
+
+// Gives the children of a layer, or the content actor of its effect, the
+// effect that draws the rim before them.
+function syncRims(layer, material, enabled = true) {
+    const content = material.effect.content;
+    const wanted = new Set(!enabled || !material.effect.definition.rim ? []
+        : content ? [content] : layer.get_children());
+    for (const [actor, effect] of material.rims) {
+        if (wanted.has(actor))
+            continue;
+        material.rims.delete(actor);
+        actor.disconnectObject(effect);
+        if (effect.get_actor() === actor)
+            actor.remove_effect(effect);
+    }
+    for (const actor of wanted) {
+        if (material.rims.has(actor))
+            continue;
+        const effect = new HighlightRimEffect(material.effect);
+        material.rims.set(actor, effect);
+        actor.add_effect_with_name(material.effect.rimEffectName, effect);
+        actor.connectObject('destroy', () => {
+            material.rims.delete(actor);
+            if (material.effect.content === actor)
+                material.effect.content = null;
+        }, effect);
+    }
+}
+
+// Each layer with an effect: the effect, the ancestors whose caching
+// redirect it holds while it shows (an effect with a backdrop only: the
+// framebuffer below an actor painted into a cached offscreen buffer holds
+// nothing of the backdrop), its rim effects and the copies that mirror it.
+const materials = new Map();
+
+function syncShown(layer, material) {
+    const {effect} = material;
+    const hold = layer.mapped && layer.opacity > 0 && effect.busy && Boolean(effect.needs.backdrop);
+    if (hold && !material.held) {
+        material.held = [];
+        for (let actor = layer.get_parent(); actor; actor = actor.get_parent()) {
+            if (holdCachingRedirect(actor))
+                material.held.push(actor);
+        }
+    } else if (!hold && material.held) {
+        material.held.forEach(releaseCachingRedirect);
+        material.held = null;
+    }
+}
+
+function removeMaterial(layer) {
+    const material = materials.get(layer);
+    if (!material)
+        return;
+    materials.delete(layer);
+    layer.disconnectObject(material);
+    material.effect.changed = null;
+    material.held?.forEach(releaseCachingRedirect);
+    syncRims(layer, material, false);
+    // A destroyed actor already let go of its effects.
+    if (material.effect.get_actor() === layer)
+        layer.remove_effect(material.effect);
+}
+
+// Gives a highlight layer a Hover and Focus Effect, or takes it away with
+// chosen null. chosen is {definition, options}: a module of
+// highlightEffects/index.js and the values of its options by name
+// (classicHighlightSettings.js:barHighlightEffect reads them). The effect
+// shows while active (the highlight is in a hover, pressed, focused or open
+// state) and fades with fade. blurRadius is the blur of the style the layer
+// draws, 0 for none. content is the actor the rim of a layer with children
+// goes before, when it is not the first shown child.
+export function syncHighlightEffect(layer, chosen, {active = false, fade = false, blurRadius = 0, content = null} = {}) {
+    let material = materials.get(layer);
+    if (material && material.effect.definition !== chosen?.definition) {
+        removeMaterial(layer);
+        material = null;
+    }
+    if (!chosen)
+        return;
+    const {definition} = chosen;
+    if (!material) {
+        material = {effect: new HighlightEffect(definition), held: null, rims: new Map(), mirrors: new Set()};
+        material.effect.changed = () => syncShown(layer, material);
+        materials.set(layer, material);
+        layer.add_effect_with_name(`simple-taskbar-${definition.name}-material`, material.effect);
+        layer.connectObject(
+            'notify::mapped', () => syncShown(layer, material),
+            'notify::opacity', () => syncShown(layer, material),
+            'destroy', () => removeMaterial(layer),
+            'child-added', () => syncRims(layer, material),
+            'child-removed', () => syncRims(layer, material),
+            material);
+    }
+    if (material.effect.content !== content) {
+        material.effect.content = content;
+        material.effect.queue_repaint();
+    }
+    const options = {...effectDefaults(definition), ...chosen.options};
+    syncRims(layer, material);
+    material.effect.setBlur(blurRadius);
+    material.effect.setOptions(options);
+    material.effect.setActive(active, fade);
+    syncShown(layer, material);
+    // The copies that draw the layer elsewhere take its new values now:
+    // they sync only when the layer moves or restyles.
+    for (const copy of material.mirrors) {
+        const mirrored = materials.get(copy)?.effect;
+        if (mirrored?.definition !== definition) {
+            material.mirrors.delete(copy);
+            continue;
+        }
+        mirrored.setBlur(blurRadius);
+        mirrored.setOptions(options);
+    }
+}
+
+// Gives a copy that draws a layer in its place (taskbarCloneHighlight.js)
+// the effect of the layer, in the same state.
+export function mirrorHighlightEffect(layer, copy) {
+    const material = materials.get(layer);
+    const effect = material?.effect;
+    syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options} : null, {
+        active: effect?._target === 1,
+        blurRadius: effect?._blurRadius ?? 0,
+    });
+    if (effect)
+        material.mirrors.add(copy);
+}
+
+// The effect drawing on a layer, or null.
+export function highlightEffectOn(layer) {
+    return materials.get(layer)?.effect ?? null;
+}
+
+// Takes the effects from every layer, when the extension is disabled.
+export function clearHighlightEffects() {
+    for (const layer of [...materials.keys()])
+        removeMaterial(layer);
+    templates.clear();
+}

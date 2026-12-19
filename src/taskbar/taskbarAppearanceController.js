@@ -14,7 +14,7 @@ import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_THEME,
-    TASKBAR_HIGHLIGHT_STYLE,
+    chosenHighlightEffect,
     customGlassHighlight,
     highlightFadeStyle,
     highlightFades,
@@ -63,7 +63,7 @@ import {textAlignCss} from '../shared/textAlign.js';
 import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
-import {syncGlassMaterial} from '../shared/glassMaterialPaint.js';
+import {syncHighlightEffect} from '../shared/highlightEffectPaint.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
 import {PADDING_KEYS, readPadding} from '../shared/stylePadding.js';
@@ -635,20 +635,17 @@ export class TaskbarAppearanceController {
         }
         item._taskbarGlassTexture.visible = !surface?.custom;
         item._taskbarGlassBorder.visible = !surface?.custom;
-        // The Glass material shows below the hover, pressed and focused
-        // looks.
+        // The Hover and Focus Effect shows below the hover, pressed and
+        // focused looks.
         const glassActive = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed) ||
             item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
             settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
-        syncGlassMaterial(item._taskbarGlass, !windowsXpTheme &&
-            this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.GLASS, {
+        // The settings of the bar route the effect's keys to the dock's.
+        syncHighlightEffect(item._taskbarGlass, windowsXpTheme ? null : chosenHighlightEffect(this._settings), {
             active: glassActive,
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
-            // The settings of the bar route these to the dock's keys.
-            refractionWidth: this._settings.get_int('taskbar-glass-refraction-width'),
-            chromaticAberration: this._settings.get_int('taskbar-glass-chromatic-aberration'),
         });
         const renderScale = item._taskbarClassicRenderScale ?? 1;
         const radius = this.highlightCornerRadius(item) * renderScale;

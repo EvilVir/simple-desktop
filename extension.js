@@ -75,7 +75,7 @@ import {WindowsXpThemeController} from './src/panel/windowsXpThemeController.js'
 import {Windows10ThemeController} from './src/panel/windows10ThemeController.js';
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
 import {clearStyleEffects, watchContentShadowOutlines} from './src/shared/styleEffectPaint.js';
-import {clearGlassMaterials} from './src/shared/glassMaterialPaint.js';
+import {clearHighlightEffects} from './src/shared/highlightEffectPaint.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from './src/shared/styles.js';
 import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
@@ -436,7 +436,7 @@ export default class SimpleTaskbarExtension extends Extension {
         if (!rebuilding)
             this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         clearStyleEffects();
-        clearGlassMaterials();
+        clearHighlightEffects();
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;

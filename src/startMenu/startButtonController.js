@@ -35,7 +35,7 @@ import {
 } from '../panel/panelButtonStateStyle.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
-import {syncGlassMaterial} from '../shared/glassMaterialPaint.js';
+import {syncHighlightEffect} from '../shared/highlightEffectPaint.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -54,7 +54,7 @@ import {
     HIGHLIGHT_LENGTH_SETTING_KEYS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
-    TASKBAR_HIGHLIGHT_STYLE,
+    chosenHighlightEffect,
     customGlassHighlight,
     highlightFades,
     highlightTheme,
@@ -938,20 +938,15 @@ export class StartButtonController {
         const active = showLegacy && hoverEnabled && (hovered || pressed);
         const idleGlassOpacity = !elementFade && !hovered && !pressed ? 255 : 0;
         setHighlightLayerOpacity(this._hover, active ? 255 : idleGlassOpacity, fade);
-        // The Glass material shows below the hover, pressed and open looks,
-        // on the layer that draws them.
-        const glass = !windowsXpTheme &&
-            this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.GLASS;
-        // The settings of the bar route the width to the dock's key.
-        const refractionWidth = this._settings.get_int('taskbar-glass-refraction-width');
-        const chromaticAberration = this._settings.get_int('taskbar-glass-chromatic-aberration');
-        syncGlassMaterial(this._hover, glass && showLegacy, {active, fade, refractionWidth, chromaticAberration});
-        syncGlassMaterial(this._elementLayer, glass && !showLegacy, {
+        // The Hover and Focus Effect shows below the hover, pressed and open
+        // looks, on the layer that draws them. The settings of the bar route
+        // its keys to the dock's.
+        const effect = windowsXpTheme ? null : chosenHighlightEffect(this._settings);
+        syncHighlightEffect(this._hover, showLegacy ? effect : null, {active, fade});
+        syncHighlightEffect(this._elementLayer, showLegacy ? null : effect, {
             active: hovered || pressed,
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
-            refractionWidth,
-            chromaticAberration,
         });
     }
 
