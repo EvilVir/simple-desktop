@@ -495,10 +495,10 @@ await wait(100);
 const effectRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
     widget.title === 'Hover and Focus Effect');
 const effectBefore = effectRow.selected;
-// Classic is retired: the combo offers None and every registered effect.
+// Classic is retired: the effects are None and the registered ones, in registry order.
 const effectChoices = Array.from({length: effectRow.model.get_n_items()}, (_unused, i) =>
     effectRow.model.get_string?.(i) ?? effectRow.model.get_item(i)?.string);
-if (JSON.stringify(effectChoices) !== JSON.stringify(HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title)) || effectChoices.includes('Classic'))
+if (JSON.stringify(effectChoices) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic']))
     throw new Error(`The Hover and Focus Effect offers ${JSON.stringify(effectChoices)}`);
 effectRow.selected = 0;
 await wait(400);

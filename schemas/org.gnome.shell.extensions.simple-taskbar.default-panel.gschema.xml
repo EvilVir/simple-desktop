@@ -148,6 +148,7 @@
         <choice value="none" />
         <choice value="liquid-glass" />
         <choice value="frosted" />
+        <choice value="acrylic" />
         <choice value="classic" />
         <choice value="glass" />
         <choice value="mica" />

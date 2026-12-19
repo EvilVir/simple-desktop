@@ -150,6 +150,7 @@
         <choice value="none"/>
         <choice value="liquid-glass"/>
         <choice value="frosted"/>
+        <choice value="acrylic"/>
         <choice value="classic"/>
         <choice value="glass"/>
         <choice value="mica"/>
@@ -191,6 +192,21 @@
       <range min="0" max="48"/>
       <default>24</default>
       <summary>Blur radius of the desktop wallpaper behind Mica, in framebuffer pixels</summary>
+    </key>
+    <key name="taskbar-acrylic-blur-strength" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How strongly Acrylic blurs what is behind it, in percent; 0 blurs nothing</summary>
+    </key>
+    <key name="taskbar-acrylic-luminosity" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How far Acrylic draws the colors of what is behind it toward grey of the same brightness, in percent</summary>
+    </key>
+    <key name="taskbar-acrylic-grain" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Strength of the grain of Acrylic, in percent; 0 draws none</summary>
     </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>

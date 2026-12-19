@@ -40,6 +40,7 @@
 import FROSTED from './frosted.js';
 import GLASS from './glass.js';
 import MICA from './mica.js';
+import ACRYLIC from './acrylic.js';
 
 const N_ = text => text;
 
@@ -49,6 +50,7 @@ export const HIGHLIGHT_EFFECTS = Object.freeze([
     GLASS,
     FROSTED,
     MICA,
+    ACRYLIC,
 ]);
 
 const BY_ID = new Map(HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect]));
