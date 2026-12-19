@@ -50,6 +50,7 @@ import ACRYLIC from './acrylic.js';
 import REVEAL from './reveal.js';
 import EMBOSS from './emboss.js';
 import AURORA from './aurora.js';
+import IRIDESCENT from './iridescent.js';
 
 const N_ = text => text;
 
@@ -63,6 +64,7 @@ export const HIGHLIGHT_EFFECTS = Object.freeze([
     REVEAL,
     EMBOSS,
     AURORA,
+    IRIDESCENT,
 ]);
 
 const BY_ID = new Map(HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect]));

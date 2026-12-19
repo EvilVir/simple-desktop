@@ -3781,6 +3781,90 @@ if lit < 24:
     sys.exit(f'Reveal light lit the edge of Quick Settings at rest by {lit} in {box}')
 PY
 
+# Iridescent lays a rainbow over the highlight whose hues follow the
+# pointer: the shown highlight holds several distinct hues, the hue of a
+# fixed pixel changes when the pointer moves across it, and nothing
+# redraws while the pointer stands still.
+echo "Check that Iridescent shifts its rainbow hues with the pointer"
+check 'const {Clutter, Gio, GLib, St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testIridescent = {};
+    const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
+    interfaceSettings.set_boolean("enable-hot-corners", false);
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    state.move(700, 360);
+    state.cover = new St.Widget({x: 0, y: 0, width: 800, height: 300, style: "background-color: rgb(40,40,40);"});
+    state.layer = new St.Widget({x: 100, y: 100, width: 240, height: 60, style: "border-radius: 12px;"});
+    state.cover.add_child(state.layer);
+    Main.layoutManager.uiGroup.add_child(state.cover);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
+        state.paint = paint;
+        const definition = effects.highlightEffect("iridescent");
+        paint.syncHighlightEffect(state.layer,
+            {definition, options: {...effects.effectDefaults(definition), strength: 100}}, {active: true});
+        state.effect = paint.highlightEffectOn(state.layer);
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testIridescent;
+    state.move(120, 130);
+    return (!state.error && state.effect.strength === 1 && state.effect.options.strength === 100) ||
+        JSON.stringify([state.error, state.effect?.strength]);'
+sleep 0.5
+screenshot iridescent-left >/dev/null
+check 'const state = global.testIridescent;
+    state.move(320, 130);
+    return true;'
+sleep 0.5
+screenshot iridescent-right >/dev/null
+# The pointer stands still: nothing redraws (a screenshot paints the stage).
+check 'const state = global.testIridescent;
+    state.paints = state.effect.paints;
+    return true;'
+sleep 1
+check 'const state = global.testIridescent;
+    const paints = state.effect.paints - state.paints;
+    state.paint.syncHighlightEffect(state.layer, null);
+    state.cover.destroy();
+    state.move(700, 360);
+    new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testIridescent;
+    return paints === 0 || String(paints);'
+# The layer is at 100,100, 240 by 60, on rgb(40,40,40). The cursor sprite
+# below and right of each pointer (120,130 and 320,130) is left out; the
+# fixed pixels are above it, in the middle of the top half.
+python3 -I - "$OUT_DIR/iridescent-left.png" "$OUT_DIR/iridescent-right.png" <<'PY' || exit 1
+import colorsys, sys
+from PIL import Image
+left, right = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
+def hsv(pixel):
+    return colorsys.rgb_to_hsv(*(channel / 255 for channel in pixel))
+def cursor(x, y):
+    return any(px - 2 <= x <= px + 32 and py - 2 <= y <= py + 40 for px, py in ((120, 130), (320, 130)))
+inside = [(x, y) for x in range(106, 334) for y in range(106, 154) if not cursor(x, y)]
+buckets = {}
+for point in inside:
+    h, s, v = hsv(left.getpixel(point))
+    if s > 0.15:
+        buckets[int(h * 6) % 6] = buckets.get(int(h * 6) % 6, 0) + 1
+hues = sorted(bucket for bucket, count in buckets.items() if count >= 40)
+def turn(a, b):
+    d = abs(a - b) % 1
+    return min(d, 1 - d) * 360
+fixed = [(x, 112) for x in range(200, 241, 10)]
+shifts = [turn(hsv(left.getpixel(point))[0], hsv(right.getpixel(point))[0]) for point in fixed]
+print(f'Iridescent hues {hues} ({buckets}), fixed pixels turn by {[round(s) for s in shifts]} degrees')
+if len(hues) < 3 or min(shifts) < 30:
+    sys.exit(f'Iridescent showed hues {hues} and turned the fixed pixels by {shifts}')
+PY
+
 # Every registered surface effect (highlightEffects/index.js; a new one
 # needs no change here): it can be chosen, it paints under the highlight of
 # each element that draws one while hovered (and not under the tray and
