@@ -97,13 +97,11 @@ export default Object.freeze({
     description: N_('Glass bends what is behind the highlight at its edge'),
     options: Object.freeze([
         // Caps the band at the edge that bends, in framebuffer pixels.
-        Object.freeze({name: 'refractionWidth', key: 'taskbar-glass-refraction-width',
-            dockKey: 'dock-glass-refraction-width', title: N_('Refraction width'),
+        Object.freeze({name: 'refractionWidth', title: N_('Refraction width'),
             subtitle: N_('Width of the band at the edge that bends what is behind'),
             kind: 'int', lower: 4, upper: 96, unit: 'px', default: DEFAULT_REFRACTION_WIDTH}),
         // How far the colours split at the edge, in percent.
-        Object.freeze({name: 'chromaticAberration', key: 'taskbar-glass-chromatic-aberration',
-            dockKey: 'dock-glass-chromatic-aberration', title: N_('Chromatic aberration'),
+        Object.freeze({name: 'chromaticAberration', title: N_('Chromatic aberration'),
             subtitle: N_('How far the colors split at the edge'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_CHROMATIC_ABERRATION}),
     ]),

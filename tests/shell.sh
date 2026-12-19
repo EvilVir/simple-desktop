@@ -898,10 +898,40 @@ check 'for (const key of ["panel-buttons-follow-app-highlight", "style-library",
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# The surface effect is a field of the styles (surfaceEffectPlaces.js).
+# global.effectSet(settings, {styleId: effect}) uses a set whose styles draw
+# only those effects (null for None), over the theme look;
+# global.surfaceEffect(settings, id, styleIds, options) gives the same
+# effect to each style (by default the states that drew the Hover and Focus
+# Effect of before).
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testEffectHelper = {};
+    Promise.all(["src/shared/styles.js", "src/shared/legacyHighlightEffect.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([styles, legacy]) => {
+        global.effectSet = (settings, effects) => {
+            const raw = Object.fromEntries(Object.entries(effects).filter(([, effect]) => effect)
+                .map(([id, effect]) => [id, {highlightEffect: effect}]));
+            const set = styles.normalizeSet({name: "FX", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
+            settings.set_string("style-library", JSON.stringify({version: 2, sets: {fx: set}}));
+            settings.set_value("style-assignments",
+                new imports.gi.GLib.Variant("a{ss}", styles.setAssignments("user:fx", set)));
+        };
+        global.surfaceEffect = (settings, id, ids = legacy.LEGACY_EFFECT_STATES, options = {}) =>
+            global.effectSet(settings, Object.fromEntries(ids.map(styleId => [styleId, id && {id, options}])));
+        state.done = true;
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const state = global.testEffectHelper;
+    delete global.testEffectHelper;
+    return state.done === true || String(state.error);'
+
 echo "Check that the Glass effect draws its material while hovered and None and disable take it away"
 toggle EnableExtension 1
 check 'global.glassRedirect = Main.panel.offscreen_redirect;
-    ext._settings.set_string("taskbar-highlight-style", "liquid-glass");
+    global.surfaceEffect(ext._settings, "liquid-glass");
     ext._core.startButtonController.actor.set_hover(true);
     return true;'
 sleep 0.5
@@ -939,14 +969,15 @@ check 'const result = global.testGlassBase.result;
 check 'ext._core.startButtonController.actor.set_hover(false);
     return true;'
 sleep 0.5
-check 'return ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material")?.strength === 0 &&
+# The Normal state has no effect: the material fades out and is taken away.
+check 'return !ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material") &&
     Main.panel.offscreen_redirect === global.glassRedirect;'
-check 'ext._settings.set_string("taskbar-highlight-style", "none");
+check 'global.surfaceEffect(ext._settings, null);
     return true;'
 sleep 0.5
 check "$glass_materials
     return materials.length === 0 || materials.length;"
-check 'ext._settings.set_string("taskbar-highlight-style", "liquid-glass");
+check 'global.surfaceEffect(ext._settings, "liquid-glass");
     ext._core.startButtonController.actor.set_hover(true);
     return true;'
 sleep 0.5
@@ -954,7 +985,8 @@ toggle DisableExtension 2
 check "$glass_materials
     return (materials.length === 0 && Main.panel.offscreen_redirect === global.glassRedirect) || materials.length;"
 toggle EnableExtension 1
-check 'ext._settings.reset("taskbar-highlight-style");
+check 'for (const key of ["style-library", "style-assignments"])
+        ext._settings.reset(key);
     return true;'
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
@@ -2959,11 +2991,10 @@ check 'const icon = globalThis.altTabIcon;
     ext._settings.reset("style-library");
     ext._settings.reset("style-assignments");
     return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
-# Glass is the material of every highlight of the bar in use: the other
-# panel buttons, tray items, Start menu items, window previews and Alt-Tab
-# cards show it while hovered; a leftover Classic value (retired, migrated
-# to None at start) draws them as None, and disable takes
-# it away. In dock mode they follow the dock's value.
+# Glass is the material of the states of the elements that choose it: the
+# other panel buttons, window previews and Alt-Tab cards show it while
+# hovered, the tray items and Start menu items draw no effect, None takes
+# it away, and so does disable. In dock mode the elements keep their own.
 echo "Check that Glass draws its material under the highlights of the bar in use"
 check 'const {Clutter, GLib, St} = imports.gi;
     const settings = ext._settings;
@@ -2972,13 +3003,14 @@ check 'const {Clutter, GLib, St} = imports.gi;
     indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea("appindicator-glass-test", indicator);
     settings.set_boolean("tray-overflow-enabled", true);
-    settings.set_string("taskbar-highlight-style", "liquid-glass");
+    global.surfaceEffect(settings, "liquid-glass");
     const find = (actor, test) => test(actor) ? actor :
         actor.get_children().map(child => find(child, test)).find(Boolean) ?? null;
     const state = global.testGlassAll = {indicator, find};
     state.editor = ext._core.taskbarController.getOrderedApplicationItems()
         .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
-    state.names = ["panel", "tray", "start", "altTab"];
+    state.names = ["panel", "altTab"];
+    state.without = ["tray", "start"];
     const menu = ext._core.startButtonController._menuController.startMenu;
     menu.open();
     state.menu = menu;
@@ -3031,8 +3063,11 @@ glass_targets='const state = global.testGlassAll;
         return Boolean(owner) && owner !== actor && actor.contains(owner) &&
             Boolean(owner.get_effect("simple-taskbar-glass-rim"));
     });
-    const hover = value => state.names.forEach(name => targets[name][0]?.set_hover(value));
-    const names = state.names;'
+    const hover = value => [...state.names, ...state.without].forEach(name => targets[name][0]?.set_hover(value));
+    const names = state.names;
+    // The places that draw no effect.
+    const stray = () => state.without.filter(name => (targets[name][1] ?? [])
+        .some(actor => actor?.get_effect("simple-taskbar-glass-material")));'
 glass_phases() {
 check "$glass_targets
     if (state.error || names.some(name => !targets[name][0]))
@@ -3044,18 +3079,19 @@ sleep 0.6
 check "$glass_targets
     const result = Object.fromEntries(names.map(name => [name, strength(name)]));
     const below = names.filter(rimBelowContent);
+    const drawn = stray();
     hover(false);
-    return (names.every(name => result[name] === 1) && below.length === names.length) ||
-        JSON.stringify([result, below]);"
+    return (names.every(name => result[name] === 1) && below.length === names.length && !drawn.length) ||
+        JSON.stringify([result, below, drawn]);"
 sleep 0.6
 check "$glass_targets
     const result = Object.fromEntries(names.map(name => [name, strength(name)]));
-    ext._settings.set_string(\"taskbar-highlight-style\", \"classic\");
-    return names.every(name => result[name] === 0) || JSON.stringify(result);"
+    global.surfaceEffect(ext._settings, null);
+    // Unhovered, the Normal state has no effect: faded out and taken away.
+    return names.every(name => result[name] === null) || JSON.stringify(result);"
 sleep 0.4
-# A leftover Classic value has no drawing of its own any more: the app
-# buttons, the Start button and the other panel buttons keep their None
-# layers, and no Classic layer is left.
+# With None the app buttons, the Start button and the other panel buttons
+# keep their layers, and no Classic layer is left.
 check "$glass_targets
     const start = ext._core.startButtonController;
     const layers = [state.editor._taskbarGlassHost, start._highlightHost, entry.item]
@@ -3064,20 +3100,24 @@ check "$glass_targets
         layers.some(layer => [\"simple-taskbar-classic-hover\", \"simple-taskbar-classic-focus\",
             \"simple-taskbar-start-classic-hover\"].some(name => layer.has_style_class_name?.(name)))];
     return JSON.stringify(result) === JSON.stringify([true, true, true, false]) || JSON.stringify(result);"
-# A leftover Classic value draws the other elements as None.
+# None draws the other elements without the material.
 check "$glass_targets
     hover(true);
     const result = Object.fromEntries(names.map(name => [name, strength(name)]));
-    ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+    global.surfaceEffect(ext._settings, null);
     return names.every(name => result[name] === null) || JSON.stringify(result);"
 sleep 0.4
 check "$glass_targets
     const result = Object.fromEntries(names.map(name => [name, strength(name)]));
-    ext._settings.set_string(\"taskbar-highlight-style\", \"liquid-glass\");
+    global.surfaceEffect(ext._settings, \"liquid-glass\");
     return names.every(name => result[name] === null) || JSON.stringify(result);"
 sleep 0.6
 }
 glass_phases
+# The editor button draws the material of its Hover state too.
+check 'global.testGlassAll.editor.set_hover(true);
+    return true;'
+sleep 0.4
 # The refraction width sets the band of every material of the bar: 28 by
 # default, which is the band of before (0.4 of the smaller side, 5 to 28).
 # Wider values keep widening the band of small shapes, past half the side
@@ -3087,7 +3127,7 @@ check "$glass_targets
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band,
         effect._metrics(20).band, effect._metrics(5).band]);
-    ext._settings.set_int(\"taskbar-glass-refraction-width\", 6);
+    global.surfaceEffect(ext._settings, \"liquid-glass\", undefined, {refractionWidth: 6});
     return (effects.length === names.length + 1 &&
         bands.every(band => band.join() === [28, 28, 8, 5].join())) || JSON.stringify(bands);"
 sleep 0.4
@@ -3095,7 +3135,7 @@ check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
-    ext._settings.reset(\"taskbar-glass-refraction-width\");
+    global.surfaceEffect(ext._settings, \"liquid-glass\");
     const effect = effects[0];
     const saved = effect.options;
     const button = [4, 20, 28, 35, 48, 64, 96].map(width => {
@@ -3114,14 +3154,15 @@ check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const values = effects.map(effect => effect.options.chromaticAberration);
-    ext._settings.set_int(\"taskbar-glass-chromatic-aberration\", 0);
+    global.surfaceEffect(ext._settings, \"liquid-glass\", undefined, {chromaticAberration: 0});
     return (effects.length === names.length + 1 && values.every(value => value === 50)) || JSON.stringify(values);"
 sleep 0.4
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const values = effects.map(effect => [effect.options.chromaticAberration, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
-    ext._settings.reset(\"taskbar-glass-chromatic-aberration\");
+    global.surfaceEffect(ext._settings, \"liquid-glass\");
+    state.editor.set_hover(false);
     return (effects.length === names.length + 1 && values.every(value => value.join() === [0, 0, 0].join())) ||
         JSON.stringify(values);"
 sleep 0.4
@@ -3157,6 +3198,7 @@ check 'const result = JSON.stringify(global.testGlassMirror.result);
 check 'const state = global.testGlassAll;
     state.menu.close(false);
     state.names = ["preview"];
+    state.without = [];
     return true;'
 sleep 0.5
 check 'const state = global.testGlassAll;
@@ -3210,17 +3252,18 @@ PY
 # None and Glass again give the card its rim back.
 check "$glass_targets
     hover(false);
-    ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+    global.surfaceEffect(ext._settings, null);
     return true;"
 sleep 0.4
 check "$glass_targets
-    ext._settings.set_string(\"taskbar-highlight-style\", \"liquid-glass\");
+    global.surfaceEffect(ext._settings, \"liquid-glass\");
     return true;"
 sleep 0.4
 check 'const state = global.testGlassAll;
     ext._core.windowPreviews.hide();
     state.menu.open();
-    state.names = ["panel", "tray", "start", "altTab"];
+    state.names = ["panel", "altTab"];
+    state.without = ["tray", "start"];
     return true;'
 sleep 1
 glass_count='const materials = [];
@@ -3252,13 +3295,13 @@ check 'const state = global.testGlassAll;
         } catch {}
     }
     delete global.testGlassAll;
-    for (const key of ["tray-overflow-enabled", "taskbar-highlight-style"])
+    for (const key of ["tray-overflow-enabled", "style-library", "style-assignments"])
         ext._settings.reset(key);
     return true;'
 sleep 0.5
-# In dock mode the bar in use is the dock: Alt-Tab follows its value, not
-# the taskbar's.
-check 'ext._settings.set_string("dock-highlight-style", "liquid-glass");
+# In dock mode the elements keep the effect of their own styles: an Alt-Tab
+# card draws the Glass of its Hover style, and None takes it away.
+check 'global.surfaceEffect(ext._settings, "liquid-glass", ["altTab-cards-hover"]);
     ext._settings.set_boolean("dock-mode", true);
     return true;'
 sleep 2
@@ -3278,18 +3321,17 @@ sleep 0.6
 check 'const state = global.testGlassDock;
     const card = state.popup?._switcherList.cards[0];
     const dock = card?.get_effect("simple-taskbar-glass-material")?.strength;
-    ext._settings.set_string("dock-highlight-style", "none");
-    ext._settings.set_string("taskbar-highlight-style", "liquid-glass");
+    global.surfaceEffect(ext._settings, null);
     return dock === 1 || JSON.stringify([state.error, dock]);'
-sleep 0.3
+sleep 0.6
 check 'const state = global.testGlassDock;
     const card = state.popup._switcherList.cards[0];
-    const taskbar = card.get_effect("simple-taskbar-glass-material");
+    const none = card.get_effect("simple-taskbar-glass-material");
     state.popup.destroy();
     delete global.testGlassDock;
-    for (const key of ["dock-mode", "dock-highlight-style", "taskbar-highlight-style"])
+    for (const key of ["dock-mode", "style-library", "style-assignments"])
         ext._settings.reset(key);
-    return taskbar === null || taskbar.strength;'
+    return none === null || none.strength;'
 sleep 2
 
 # Chromatic aberration splits the colours of the rim also over an even
@@ -3638,9 +3680,13 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
     state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...state.point);
     state.shown = {};
     return Boolean(state.entry);'
+# The effect is on the Hover state only: the button at rest draws none of
+# its own (surfaceEffectPlaces.js:stateSurfaceEffect).
 for effect in none liquid-glass reveal; do
     check 'const state = global.testRevealPanel;
-        ext._settings.set_string("taskbar-highlight-style", "'"$effect"'");
+        const effect = "'"$effect"'";
+        global.surfaceEffect(ext._settings, effect === "none" ? null : effect,
+            ["otherButtons-buttons-hover"]);
         return true;'
     sleep 0.6
     # The base sees the pointer near only once it moves.
@@ -3670,7 +3716,8 @@ panel_rect=$(shell_eval 'global.testRevealPanel.rect')
 panel_rect=${BASH_REMATCH[1]}
 check 'const state = global.testRevealPanel;
     const shown = JSON.stringify(state.shown);
-    ext._settings.reset("taskbar-highlight-style");
+    ext._settings.reset("style-library");
+    ext._settings.reset("style-assignments");
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 600, 360);
     new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
         .set_boolean("enable-hot-corners", state.hotCorners);
@@ -3690,9 +3737,10 @@ if lit < 24:
     sys.exit(f'Reveal light lit the edge of Quick Settings at rest by {lit} in {box}')
 PY
 
-# Every registered Hover and Focus Effect (highlightEffects/index.js; a new
-# one needs no change here): it can be chosen, it paints under the
-# highlight of each place kind while hovered (with its rim, if any, before
+# Every registered surface effect (highlightEffects/index.js; a new one
+# needs no change here): it can be chosen, it paints under the highlight of
+# each element that draws one while hovered (and not under the tray and
+# Start menu items) (with its rim, if any, before
 # the content), it fades and stops its clock when it leaves, and choosing
 # None again takes it away and draws the hovered app button as before.
 check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
@@ -3746,7 +3794,9 @@ check 'const {St} = imports.gi;
         {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
     // The open Start menu keeps the Start button in its open state, so it
     // is checked with the previews.
-    state.names = ["app", "panel", "tray", "startItem", "altTab"];
+    state.names = ["app", "panel", "altTab"];
+    // The tray items and Start menu items draw no effect.
+    state.without = ["tray", "startItem"];
     return true;'
 sleep 1
 effect_targets='const state = global.testEffects;
@@ -3772,7 +3822,7 @@ effect_targets='const state = global.testEffects;
     const names = state.names;
     const effectsOf = name => targets[name][1].filter(Boolean).map(actor => paint.highlightEffectOn(actor))
         .filter(Boolean);
-    const hover = value => names.forEach(name => targets[name][0]?.set_hover(value));
+    const hover = value => [...names, ...state.without].forEach(name => targets[name][0]?.set_hover(value));
     // The rim pass of an effect that has one paints before the content of
     // a layer with children, on the layer itself otherwise.
     const rimBelowContent = effect => {
@@ -3791,9 +3841,9 @@ effect_phases() {
     check "$effect_targets
         if (names.some(name => !targets[name][0]))
             return JSON.stringify(names.filter(name => !targets[name][0]));
-        ext._settings.set_string(\"taskbar-highlight-style\", \"$effect\");
+        global.surfaceEffect(ext._settings, \"$effect\");
         hover(true);
-        return ext._settings.get_string(\"taskbar-highlight-style\") === \"$effect\";"
+        return true;"
     sleep 0.6
     # Shown under the highlight of each place, painted while mapped.
     check "$effect_targets
@@ -3803,13 +3853,14 @@ effect_phases() {
                 effects[0].strength !== 1 || !rimBelowContent(effects[0]) ||
                 !(effects[0].paints > 0 || !effects[0].get_actor().mapped);
         });
+        wrong.push(...state.without.filter(name => targets[name][0] && effectsOf(name).length));
         hover(false);
         return wrong.length === 0 || JSON.stringify(wrong.map(name => [name, effectsOf(name).map(effect =>
             [effect.definition.id, effect.strength, effect.paints, effect.get_actor().mapped])]));"
     sleep 0.6
     check "$effect_targets
         const left = names.filter(name => effectsOf(name).some(effect => effect.strength !== 0 || effect.clockRunning));
-        ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+        global.surfaceEffect(ext._settings, null);
         return left.length === 0 || JSON.stringify(left);"
     sleep 0.4
     check "$effect_targets
@@ -3895,6 +3946,7 @@ check 'const state = global.testEffects;
     Main.overview.hide();
     ext._core.windowPreviews.show(state.editor);
     state.names = ["preview", "startButton"];
+    state.without = [];
     return true;'
 sleep 1
 for effect in $effect_ids; do
@@ -3904,8 +3956,8 @@ done
 check 'const state = global.testEffects;
     ext._core.windowPreviews.hide();
     state.indicator.destroy();
-    ext._settings.reset("tray-overflow-enabled");
-    ext._settings.reset("taskbar-highlight-style");
+    for (const key of ["tray-overflow-enabled", "style-library", "style-assignments"])
+        ext._settings.reset(key);
     state.editor.set_hover(true);
     return true;'
 sleep 0.6
@@ -3924,6 +3976,172 @@ largest = max(high for _, high in difference.getextrema())
 if largest > 0:
     sys.exit(f'None drew the hovered app button differently after the effects: {largest} at {difference.getbbox()}')
 PY
+
+# Each state of an element draws the effect of its own style: Glass on the
+# Hover state alone paints while the focused app button is hovered and not
+# while it is only focused, and Glass on the Focused state alone the other
+# way round.
+echo "Check that each state of an app button draws its own surface effect"
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings;
+    const window = global.display.get_tab_list(0, null)[0];
+    if (!window)
+        return "no window to focus";
+    Main.activateWindow(window);
+    let item = null;
+    for (let wait = 0; wait < 20 && !item; wait++) {
+        await sleep(100);
+        item = ext._core.taskbarController.getOrderedApplicationItems()
+            .find(actor => actor.mapped && actor._taskbarFocused);
+    }
+    if (!item)
+        return "no focused app button";
+    const strength = () => item._taskbarGlass.get_effect("simple-taskbar-glass-material")?.strength ?? 0;
+    const look = async state => {
+        global.surfaceEffect(settings, "liquid-glass", [state]);
+        await sleep(500);
+        const focused = strength();
+        item.set_hover(true);
+        await sleep(500);
+        const hovered = strength();
+        item.set_hover(false);
+        return [focused, hovered];
+    };
+    const result = {hover: await look("appButtons-buttons-hover"), active: await look("appButtons-buttons-active")};
+    for (const key of ["style-library", "style-assignments"])
+        settings.reset(key);
+    return JSON.stringify(result) === JSON.stringify({hover: [0, 1], active: [1, 0]}) || JSON.stringify(result);
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
+# The surfaces draw the effect of their style under their whole background,
+# each only its own: Glass on one of the bar, the Start menu, Alt-Tab, the
+# folder popup and the tray menu shows on that surface alone, and on the
+# shown bar and Start menu it paints.
+echo "Check that each surface draws its own surface effect"
+# An auto-hidden bar is off the screen and paints nothing, so the bar stays
+# shown here.
+check 'const {St} = imports.gi;
+    const state = global.testSurfaces = {};
+    state.autohide = ext._settings.get_boolean("panel-autohide-enabled");
+    ext._settings.set_boolean("panel-autohide-enabled", false);
+    const tray = ext._trayOverflowController;
+    state.indicator = new tray._button.constructor(0.5, "Surface tray indicator", true);
+    state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+    Main.panel.addToStatusArea("appindicator-surface-test", state.indicator);
+    ext._settings.set_boolean("tray-overflow-enabled", true);
+    state.favorites = global.settings.get_strv("favorite-apps");
+    const apps = ["org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop"];
+    global.settings.set_strv("favorite-apps", apps);
+    state.folder = ext._core.taskbarController.getAppFolderModel().createFolder(apps[0], apps[1]);
+    return true;'
+sleep 0.8
+surface_check() {
+    local style=$1
+    result=$(shell_eval '(async () => {
+        try {
+            const {GLib} = imports.gi;
+            const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            }));
+            const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+            const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
+            const paint = await import(extension.dir.get_child("src/shared/highlightEffectPaint.js").get_uri());
+            const altTab = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+            const settings = ext._settings;
+            global.surfaceEffect(settings, "liquid-glass", ["'"$style"'"]);
+            await sleep(400);
+            const effectsIn = root => {
+                const found = [];
+                const walk = actor => {
+                    const effect = paint.highlightEffectOn(actor);
+                    if (effect?.strength === 1)
+                        found.push(effect);
+                    actor.get_children().forEach(walk);
+                };
+                walk(root);
+                return found;
+            };
+            const drawn = {};
+            // A shown surface paints its effect on its next frame.
+            const painted = async effects => {
+                const before = effects.map(effect => effect.paints);
+                effects.forEach(effect => effect.get_actor().queue_redraw());
+                for (let wait = 0; wait < 10; wait++) {
+                    await sleep(100);
+                    if (effects.some((effect, i) => effect.paints > before[i]))
+                        return true;
+                }
+                return false;
+            };
+            const bar = paint.highlightEffectOn(Main.panel);
+            drawn.bar = bar?.strength === 1 && bar.definition.id === "liquid-glass" && await painted([bar]);
+            const menu = ext._core.startButtonController._menuController.startMenu;
+            menu.open();
+            await sleep(400);
+            const inMenu = effectsIn(menu._menu.actor);
+            drawn.startMenu = inMenu.length > 0 && await painted(inMenu);
+            menu.close(false);
+            const grid = ext._gridAltTabController;
+            const monitor = Main.layoutManager.primaryMonitor;
+            const popup = new altTab.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+                {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+            await sleep(200);
+            drawn.altTab = effectsIn(popup._switcherList).length > 0;
+            popup.destroy();
+            const taskbar = ext._core.taskbarController;
+            const folder = taskbar.getOrderedApplicationItems()
+                .find(actor => actor.mapped && actor._taskbarApp?._simpleTaskbarAppFolder);
+            taskbar.toggleAppFolderPopup(folder, folder);
+            await sleep(500);
+            const surface = taskbar._appFolderPopupController._surface;
+            drawn.folder = Boolean(surface) && effectsIn(surface.content).length > 0;
+            taskbar.toggleAppFolderPopup(folder, folder);
+            const tray = ext._trayOverflowController;
+            tray._toggleMenuFrom(tray._button);
+            await sleep(400);
+            drawn.tray = tray._menu.isOpen && effectsIn(tray._menu.actor).length > 0;
+            tray._menu.close();
+            await sleep(300);
+            // A closed popup paints nothing.
+            const closed = effectsIn(menu._menu.actor).concat(effectsIn(tray._menu.actor))
+                .filter(effect => effect.get_actor().mapped);
+            const result = JSON.stringify([Object.keys(drawn).filter(name => drawn[name]), closed.length]);
+            const where = effectsIn(global.stage).map(effect => {
+                const actor = effect.get_actor();
+                return [actor.constructor.name, actor.style_class, actor.mapped];
+            });
+            return result === JSON.stringify([["'"$2"'"], 0]) || JSON.stringify({result, where,
+                bar: [bar?.strength, bar?.paints, Main.panel.get_transformed_position()]});
+        } catch (error) {
+            return `${error}\n${error.stack}`;
+        }
+    })()') || :
+    [[ $result == "(true, 'true')" ]] || { echo "Glass on $style drew $result" >&2; exit 1; }
+}
+surface_check taskbar-bar-normal bar
+surface_check startMenu-popups-normal startMenu
+surface_check altTab-popups-normal altTab
+surface_check appPopups-popups-normal folder
+surface_check trayPopups-popups-normal tray
+check 'const state = global.testSurfaces;
+    ext._core.taskbarController.getAppFolderModel().removeFolder(state.folder);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    state.indicator.destroy();
+    ext._settings.set_boolean("panel-autohide-enabled", state.autohide);
+    delete global.testSurfaces;
+    for (const key of ["tray-overflow-enabled", "style-library", "style-assignments"])
+        ext._settings.reset(key);
+    return true;'
+sleep 0.5
 
 # Frosted ripples a straight high-contrast edge behind the highlight using a
 # stable procedural normal map: wavy at the default Distortion, straight at 0,
@@ -6041,7 +6259,7 @@ volume_reset() {
             ext._core.taskbarController.getAppFolderModel().removeFolder(state.folder);
         global.settings.set_strv("favorite-apps", state.favorites);
         ext._overlayModel._removeLauncherSender("volume-test");
-        for (const key of ["taskbar-highlight-style", "show-notification-badges",
+        for (const key of ["show-notification-badges",
             "notification-badge-offset-x", "notification-badge-offset-y", "app-folder-hover-action",
             "style-library", "style-assignments"])
             ext._settings.reset(key);
@@ -6059,7 +6277,7 @@ volume_reset
 echo "Member of a folder popup opened by a click, with Glass and a raised badge"
 check 'const {GLib} = imports.gi;
     const settings = ext._settings;
-    settings.set_string("taskbar-highlight-style", "liquid-glass");
+    global.surfaceEffect(settings, "liquid-glass");
     settings.set_boolean("show-notification-badges", true);
     settings.set_int("notification-badge-offset-x", 6);
     settings.set_int("notification-badge-offset-y", -6);

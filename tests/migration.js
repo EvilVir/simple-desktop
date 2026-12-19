@@ -1263,143 +1263,112 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error(`The tooltip alignment key read ${alignKey}`);
 }
 
-// The Hover and Focus Effects come from their registry
-// (src/shared/highlightEffects/index.js): the combo lists None and each
-// effect, each option has a row on the taskbar and dock pages shown only
-// while its effect is chosen, keys in both schemas with the module's
-// default, and a place in every key list that re-syncs or carries it. A
-// stored value no effect has reads as None.
+// The surface effects come from their registry
+// (src/shared/highlightEffects/index.js): each module declares its options
+// once, with no settings key of its own; a stored effect keeps only known,
+// valid options (clamped to their range, the default for the rest), an id
+// no effect has reads as None, and the text of a style key round-trips.
+// Every place of surfaceEffectPlaces.js has a style key, with '' (None) as
+// its default.
 {
-    const {HIGHLIGHT_EFFECTS, effectDefaults, effectOptionValues, highlightEffect} =
-        await import('../src/shared/highlightEffects/index.js');
-    const NONE_DESCRIPTION = 'Draws the style as it is';
-    const {PAGES} = await import('../src/shared/styleOptionPages/taskbar.js');
-    const {BAR_HIGHLIGHT_STYLE_KEYS, TASKBAR_HIGHLIGHT_SETTING_KEYS} =
-        await import('../src/shared/classicHighlightSettings.js');
-    const {THEME_LOCKED_KEYS, validOptionValue} = await import('../src/shared/styleOptions.js');
+    const {HIGHLIGHT_EFFECTS, effectDefaults, highlightEffect, highlightEffectText, normalizeHighlightEffect,
+        readHighlightEffect} = await import('../src/shared/highlightEffects/index.js');
+    const {SURFACE_EFFECT_KEYS} = await import('../src/shared/surfaceEffectPlaces.js');
+    const {STYLE_KEY_DEFAULTS} = await import('../src/shared/styleKeyDefaults.js');
     const problems = [];
-    const page = bar => PAGES[`${bar}-bar`].find(candidate => candidate.id === 'effect').groups[0].options;
-    for (const bar of ['taskbar', 'dock']) {
-        const [combo, ...rows] = page(bar);
-        const styleKey = `${bar}-highlight-style`;
-        if (combo.key !== styleKey ||
-            JSON.stringify(combo.choices.map(([id]) => id)) !==
-                JSON.stringify(['none', ...HIGHLIGHT_EFFECTS.map(effect => effect.id)]))
-            problems.push(`${bar} combo ${JSON.stringify(combo.choices)}`);
-        // The subtitle follows the chosen value: the chosen effect's
-        // description, None's line for None and a value no effect has.
-        const subtitle = id => typeof combo.subtitle === 'function'
-            ? combo.subtitle(asked => (asked === styleKey ? id : 'liquid-glass')) : combo.subtitle;
-        const subtitles = [['none', NONE_DESCRIPTION], ['no-such-effect', NONE_DESCRIPTION],
-            ...HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect.description])];
-        if (HIGHLIGHT_EFFECTS.some(effect => typeof effect.description !== 'string' || !effect.description) ||
-            subtitles.some(([id, text]) => subtitle(id) !== text))
-            problems.push(`${bar} subtitles ${JSON.stringify(subtitles.map(([id]) => subtitle(id)))}`);
-        const expected = HIGHLIGHT_EFFECTS.flatMap(effect => effect.options.map(option =>
-            [effect, option, bar === 'dock' ? option.dockKey : option.key]));
-        if (rows.length !== expected.length)
-            problems.push(`${bar} has ${rows.length} option rows`);
-        for (const [effect, option, key] of expected) {
-            const row = rows.find(candidate => candidate.key === key);
-            const shows = id => row?.visible(asked => (asked === styleKey ? id : null));
-            if (!row || row.title !== option.title || row.kind !== option.kind ||
-                !shows(effect.id) || shows('none') ||
-                HIGHLIGHT_EFFECTS.some(other => other !== effect && shows(other.id)))
-                problems.push(`${bar} row ${key}`);
-        }
-    }
-    const dockSchema = main.get_child('dock');
     for (const effect of HIGHLIGHT_EFFECTS) {
         if (highlightEffect(effect.id) !== effect)
             problems.push(`lookup ${effect.id}`);
-        const defaults = effectDefaults(effect);
-        const stored = [effectOptionValues(effect, main), effectOptionValues(effect, dockSchema, true)];
-        if (stored.some(values => JSON.stringify(values) !== JSON.stringify(defaults)))
-            problems.push(`${effect.id} defaults ${JSON.stringify(stored)} for ${JSON.stringify(defaults)}`);
-        for (const option of effect.options) {
-            const lists = [BAR_HIGHLIGHT_STYLE_KEYS.includes(option.key), BAR_HIGHLIGHT_STYLE_KEYS.includes(option.dockKey),
-                TASKBAR_HIGHLIGHT_SETTING_KEYS.includes(option.key), THEME_LOCKED_KEYS.has(option.dockKey),
-                validOptionValue(option.key, option.default), validOptionValue(option.dockKey, option.default)];
-            if (lists.some(listed => !listed))
-                problems.push(`${option.key} lists ${JSON.stringify(lists)}`);
-        }
+        if (effect.options.some(option => 'key' in option || 'dockKey' in option))
+            problems.push(`${effect.id} declares keys`);
+        const normal = normalizeHighlightEffect({id: effect.id});
+        if (JSON.stringify(normal) !== JSON.stringify({id: effect.id, options: effectDefaults(effect)}))
+            problems.push(`${effect.id} defaults ${JSON.stringify(normal)}`);
+        const outOfRange = Object.fromEntries(effect.options.filter(option => option.kind === 'int')
+            .map(option => [option.name, option.upper + 1000]));
+        const clamped = normalizeHighlightEffect({id: effect.id, options: {...outOfRange, noSuchOption: 1}});
+        if ('noSuchOption' in clamped.options || effect.options.some(option =>
+            option.kind === 'int' && clamped.options[option.name] !== option.upper))
+            problems.push(`${effect.id} clamps to ${JSON.stringify(clamped)}`);
+        const read = readHighlightEffect(highlightEffectText(clamped));
+        if (read?.definition !== effect || JSON.stringify(read.options) !== JSON.stringify(clamped.options))
+            problems.push(`${effect.id} reads back ${JSON.stringify(read?.options)}`);
     }
-    const unknown = normalizeSet({styles: {'appButtons-buttons-normal': {
-        options: {'taskbar-highlight-style': 'no-such-effect'}}}}).styles[optionStyleId('taskbar-highlight-style')]
-        ?.options['taskbar-highlight-style'];
-    if (highlightEffect('none') !== null || highlightEffect('no-such-effect') !== null || unknown !== undefined)
-        problems.push(`unknown value ${unknown}`);
+    for (const value of [null, 'liquid-glass', {id: 'none'}, {id: 'no-such-effect'}, {id: 'glass'}]) {
+        if (normalizeHighlightEffect(value) !== null || highlightEffectText(value) !== '')
+            problems.push(`value ${JSON.stringify(value)}`);
+    }
+    if (readHighlightEffect('') !== null || readHighlightEffect('{bad') !== null)
+        problems.push('unreadable text');
+    for (const [place, key] of Object.entries(SURFACE_EFFECT_KEYS)) {
+        if (JSON.stringify(STYLE_KEY_DEFAULTS.get(key)) !== JSON.stringify(['s', '']))
+            problems.push(`${place} key ${key}`);
+        if (!stylePlace(place)?.entries.some(([placeKey, field]) => placeKey === key && field === 'highlightEffect'))
+            problems.push(`${place} place`);
+    }
     if (problems.length)
-        throw new Error(`The Hover and Focus Effect registry: ${problems.join('; ')}`);
+        throw new Error(`The surface effect registry: ${problems.join('; ')}`);
 }
 
-// The retired Match Application Highlight switch is reset. The Glass effect
-// of before draws what None draws now: a stored 'glass' becomes 'none' on
-// the desktop and in the sets, and the new Glass ('liquid-glass') stays.
+// The retired Match Application Highlight switch is reset. The Hover and
+// Focus Effect of the taskbar and the dock (with the options of its effect)
+// moves to the states that drew it, in the set in use: the bar in use
+// first. A Glass of before ('glass') and Classic drew what None draws, so
+// they give no effect. Every retired key is reset.
 {
+    const {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES} = await import('../src/shared/legacyHighlightEffect.js');
+    const {librarySet, parseLibrary} = await import('../src/shared/styles.js');
+    const {setInUse} = await import('../src/shared/stylePartMigration.js');
     const twin = main.get_child('default-panel');
+    const owner = key => key.startsWith('dock-') ? dock : key.startsWith('default-panel-') ? twin : main;
+    const reset = () => {
+        for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+            main.reset(key);
+        dock.reset('dock-mode');
+    };
+    const migrate = (values, dockMode = false) => {
+        for (const [key, value] of Object.entries(values))
+            owner(key).set_value(key, new GLib.Variant(typeof value === 'number' ? 'i' : 's', value));
+        dock.set_boolean('dock-mode', dockMode);
+        const routed = createRoutedSettings(main, legacy);
+        const set = librarySet(parseLibrary(main.get_string('style-library')), setInUse(routed));
+        routed.destroy();
+        const stored = LEGACY_EFFECT_SETTING_KEYS.filter(key => owner(key).settings_schema.has_key(key) &&
+            owner(key).get_user_value(key));
+        const effects = Object.fromEntries(Object.entries(set?.styles ?? {})
+            .filter(([, style]) => style.highlightEffect)
+            .map(([id, style]) => [id, JSON.stringify(style.highlightEffect)]));
+        reset();
+        return {stored, effects};
+    };
     main.set_boolean('panel-buttons-follow-app-highlight', false);
     twin.set_boolean('default-panel-buttons-follow-app-highlight', true);
-    main.set_string('taskbar-highlight-style', 'glass');
-    twin.set_string('default-panel-window-taskbar-highlight-style', 'glass');
-    createRoutedSettings(main, legacy).destroy();
-    const desktop = [
-        main.get_user_value('panel-buttons-follow-app-highlight'),
-        twin.get_user_value('default-panel-buttons-follow-app-highlight'),
-        main.get_string('taskbar-highlight-style'),
-        twin.get_string('default-panel-window-taskbar-highlight-style'),
-    ];
-    if (JSON.stringify(desktop) !== JSON.stringify([null, null, 'none', 'none']))
-        throw new Error(`The highlight effect settings gave ${JSON.stringify(desktop)}`);
-    const effect = raw => normalizeSet(raw).styles[optionStyleId('taskbar-highlight-style')]
-        ?.options['taskbar-highlight-style'];
-    const values = [
-        effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'glass'}}}}),
-        effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'liquid-glass'}}}}),
-        effect({styles: {'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'classic'}}}}),
-        effect({settings: {'taskbar-highlight-style': "'glass'"}}),
-        effect(JSON.parse(JSON.stringify(normalizeSet({styles: {'appButtons-buttons-normal': {
-            options: {'taskbar-highlight-style': 'liquid-glass'}}}})))),
-    ];
-    if (JSON.stringify(values) !== JSON.stringify(['none', 'liquid-glass', 'none', 'none', 'liquid-glass']))
-        throw new Error(`The highlight effect options gave ${JSON.stringify(values)}`);
-    for (const key of ['taskbar-highlight-style', 'style-library', 'style-assignments', 'style-options-migrated'])
-        main.reset(key);
-    twin.reset('default-panel-window-taskbar-highlight-style');
-}
-
-// Classic is retired: a stored 'classic' becomes 'none' on the desktop (the
-// taskbar, its default-panel twin and the dock) and in the sets, as an
-// option of a style or a setting a set carries, for the taskbar and the dock.
-{
-    const twin = main.get_child('default-panel');
-    main.set_string('taskbar-highlight-style', 'classic');
-    twin.set_string('default-panel-window-taskbar-highlight-style', 'classic');
-    dock.set_string('dock-highlight-style', 'classic');
-    createRoutedSettings(main, legacy).destroy();
-    const desktop = [
-        main.get_string('taskbar-highlight-style'),
-        twin.get_string('default-panel-window-taskbar-highlight-style'),
-        dock.get_string('dock-highlight-style'),
-    ];
-    if (JSON.stringify(desktop) !== JSON.stringify(['none', 'none', 'none']))
-        throw new Error(`A stored Classic effect gave ${JSON.stringify(desktop)}`);
-    const effect = (raw, key) => normalizeSet(raw).styles[optionStyleId(key)]?.options[key];
-    const partsRevision = SET_PARTS_REVISION;
-    const values = [
-        effect({partsRevision, styles: {'taskbar-bar-normal': {options: {'taskbar-highlight-style': 'classic'}}}},
-            'taskbar-highlight-style'),
-        effect({partsRevision, styles: {'dock-bar-normal': {options: {'dock-highlight-style': 'classic'}}}},
-            'dock-highlight-style'),
-        effect({partsRevision, settings: {'taskbar-highlight-style': "'classic'"}}, 'taskbar-highlight-style'),
-        effect({partsRevision, settings: {'dock-highlight-style': "'classic'"}}, 'dock-highlight-style'),
-    ];
-    if (JSON.stringify(values) !== JSON.stringify(['none', 'none', 'none', 'none']))
-        throw new Error(`A Classic effect in a set gave ${JSON.stringify(values)}`);
-    for (const key of ['taskbar-highlight-style', 'style-library', 'style-assignments', 'style-options-migrated'])
-        main.reset(key);
-    twin.reset('default-panel-window-taskbar-highlight-style');
-    dock.reset('dock-highlight-style');
+    const glass = migrate({'taskbar-highlight-style': 'liquid-glass', 'taskbar-glass-refraction-width': 40,
+        'taskbar-glass-chromatic-aberration': 10, 'dock-highlight-style': 'frosted', 'dock-frosted-blur': 5,
+        'default-panel-window-taskbar-highlight-style': 'liquid-glass'});
+    const switches = [main.get_user_value('panel-buttons-follow-app-highlight'),
+        twin.get_user_value('default-panel-buttons-follow-app-highlight')];
+    const docked = migrate({'taskbar-highlight-style': 'liquid-glass', 'dock-highlight-style': 'frosted',
+        'dock-frosted-blur': 5}, true);
+    const old = migrate({'taskbar-highlight-style': 'glass', 'dock-highlight-style': 'classic',
+        'taskbar-glass-refraction-width': 40});
+    const glassEffect = JSON.stringify({id: 'liquid-glass', options: {refractionWidth: 40, chromaticAberration: 10}});
+    const problems = [];
+    if (switches.some(Boolean))
+        problems.push(`switches ${switches}`);
+    if (Object.keys(glass.effects).sort().join() !== [...LEGACY_EFFECT_STATES].sort().join() ||
+        Object.values(glass.effects).some(effect => effect !== glassEffect))
+        problems.push(`glass ${JSON.stringify(glass.effects)}`);
+    if (Object.keys(docked.effects).length !== LEGACY_EFFECT_STATES.length ||
+        Object.values(docked.effects).some(effect => JSON.parse(effect).id !== 'frosted' ||
+            JSON.parse(effect).options.blur !== 5))
+        problems.push(`dock in use ${JSON.stringify(docked.effects)}`);
+    if (Object.keys(old.effects).length)
+        problems.push(`old glass ${JSON.stringify(old.effects)}`);
+    if ([glass, docked, old].some(result => result.stored.length))
+        problems.push(`kept ${JSON.stringify([glass.stored, docked.stored, old.stored])}`);
+    if (problems.length)
+        throw new Error(`Moving the Hover and Focus Effect off the desktop: ${problems.join('; ')}`);
 }
 
 // The hover, pressed and focus highlight strengths, the Classic focus
@@ -1449,58 +1418,65 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         main.reset(key);
 }
 
-// The Hover and Focus Effect moved from the app buttons to the bars, and
-// the dock has a value of its own: a set stored before gives the dock the
-// value the taskbar had, from a style or from the settings it carries,
-// once; a dock value cleared later stays cleared, and a dock value of its
-// own is kept.
+// A set stored before the surface effect gives the states that drew its
+// Hover and Focus Effect that effect, with its options, from an option of
+// a style (on the bar, or on the app buttons before revision 8) or a
+// setting it carried, once; a state with a style keeps its look, a state
+// without one inherits every other field, and a style that inherited every
+// field inherits the effect too (or is dropped as empty). The taskbar value comes first, then the
+// dock's. Glass of before, Classic and an unknown id give none, and a set
+// of the current revision is not changed.
 {
-    const options = (set, key) => set.styles[optionStyleId(key)]?.options ?? {};
-    const both = raw => {
-        const set = normalizeSet(raw);
-        return [options(set, 'taskbar-highlight-style')['taskbar-highlight-style'],
-            options(set, 'dock-highlight-style')['dock-highlight-style']];
-    };
-    const stored = both({partsRevision: 5, styles: {'appButtons-buttons-normal': {
-        options: {'taskbar-highlight-style': 'liquid-glass'}}}});
-    const carried = both({partsRevision: 5, settings: {'taskbar-highlight-style': "'classic'"}});
-    const own = both({partsRevision: 5, styles: {
-        'appButtons-buttons-normal': {options: {'taskbar-highlight-style': 'liquid-glass'}},
-        'dock-bar-normal': {options: {'dock-highlight-style': 'classic'}}}});
-    const copied = normalizeSet({partsRevision: 5, styles: {'appButtons-buttons-normal': {
-        options: {'taskbar-highlight-style': 'liquid-glass'}}}});
-    delete options(copied, 'dock-highlight-style')['dock-highlight-style'];
-    const cleared = both(JSON.parse(JSON.stringify(copied)));
-    const results = {stored, carried, own, cleared,
-        owners: [optionStyleId('taskbar-highlight-style'), optionStyleId('dock-highlight-style')]};
-    // A retired Classic, carried or the dock's own, arrives as None.
-    const expected = {stored: ['liquid-glass', 'liquid-glass'], carried: ['none', 'none'],
-        own: ['liquid-glass', 'none'], cleared: ['liquid-glass', null],
-        owners: ['taskbar-bar-normal', 'dock-bar-normal']};
-    if (JSON.stringify(results) !== JSON.stringify(expected))
-        throw new Error(`Moving the Hover and Focus Effect to the bars gave ${JSON.stringify(results)}`);
-    // Revisions 6 and 7 (the window popup parity and the miniature margins)
-    // came before the dock had its own value: those sets get the copy too,
-    // and exactly once; a set of the current revision never does.
-    const once = revision => {
-        const raw = {partsRevision: revision, styles: {'appButtons-buttons-normal': {
-            options: {'taskbar-highlight-style': 'liquid-glass'}}}};
-        const first = normalizeSet(raw);
-        const again = JSON.parse(JSON.stringify(first));
-        delete options(again, 'dock-highlight-style')['dock-highlight-style'];
-        const second = normalizeSet(again);
-        return [options(first, 'dock-highlight-style')['dock-highlight-style'] ?? null, first.partsRevision,
-            options(second, 'dock-highlight-style')['dock-highlight-style'] ?? null];
-    };
-    const revisions = Object.fromEntries([5, 6, 7, SET_PARTS_REVISION].map(revision => [revision, once(revision)]));
-    const expectedRevisions = {
-        5: ['liquid-glass', SET_PARTS_REVISION, null],
-        6: ['liquid-glass', SET_PARTS_REVISION, null],
-        7: ['liquid-glass', SET_PARTS_REVISION, null],
-        [SET_PARTS_REVISION]: [null, SET_PARTS_REVISION, null],
-    };
-    if (SET_PARTS_REVISION < 8 || JSON.stringify(revisions) !== JSON.stringify(expectedRevisions))
-        throw new Error(`The dock effect copy by revision gave ${JSON.stringify(revisions)}`);
+    const {LEGACY_EFFECT_STATES} = await import('../src/shared/legacyHighlightEffect.js');
+    const effects = set => Object.fromEntries(Object.entries(set.styles)
+        .filter(([, style]) => style.highlightEffect)
+        .map(([id, style]) => [id, style.highlightEffect]));
+    const ids = set => Object.keys(effects(set)).sort().join();
+    const states = [...LEGACY_EFFECT_STATES].sort().join();
+    const problems = [];
+    const onBar = normalizeSet({partsRevision: 8, styles: {
+        'taskbar-bar-normal': {options: {'taskbar-highlight-style': 'liquid-glass',
+            'taskbar-glass-refraction-width': 40}},
+        'appButtons-buttons-hover': {background: {source: 'custom', color: 'rgb(1,2,3)', transparency: 0}},
+        'appButtons-buttons-attention': {inherit: INHERIT_FIELDS.filter(field => field !== 'highlightEffect')},
+    }});
+    const glass = {id: 'liquid-glass', options: {refractionWidth: 40, chromaticAberration: 50}};
+    if (ids(onBar) !== states || Object.values(effects(onBar)).some(effect =>
+        JSON.stringify(effect) !== JSON.stringify(glass)))
+        problems.push(`bar ${JSON.stringify(effects(onBar))}`);
+    if (onBar.styles['appButtons-buttons-hover'].background.color !== 'rgb(1,2,3)' ||
+        onBar.styles['appButtons-buttons-hover'].inherit?.length ||
+        JSON.stringify(onBar.styles['appButtons-buttons-pressed'].inherit) !==
+            JSON.stringify(INHERIT_FIELDS.filter(field => field !== 'highlightEffect')) ||
+        !(onBar.styles['appButtons-buttons-attention']?.inherit.includes('highlightEffect') ?? true))
+        problems.push(`looks ${JSON.stringify(onBar.styles)}`);
+    if (JSON.stringify(Object.values(onBar.styles).flatMap(style => Object.keys(style.options ?? {}))
+        .filter(key => key.includes('highlight-style') || key.includes('-glass-'))) !== '[]')
+        problems.push('kept the retired options');
+    const again = normalizeSet(JSON.parse(JSON.stringify(onBar)));
+    if (JSON.stringify(again.styles) !== JSON.stringify(onBar.styles))
+        problems.push('not stable');
+    const older = normalizeSet({partsRevision: 5, styles: {'appButtons-buttons-normal': {
+        options: {'taskbar-highlight-style': 'frosted'}}}});
+    const carried = normalizeSet({partsRevision: 8, settings: {'taskbar-highlight-style': "'none'",
+        'dock-highlight-style': "'frosted'", 'dock-frosted-blur': '5'}});
+    if (ids(older) !== states || Object.values(effects(older)).some(effect => effect.id !== 'frosted'))
+        problems.push(`older ${JSON.stringify(effects(older))}`);
+    if (ids(carried) !== states || Object.values(effects(carried)).some(effect =>
+        effect.id !== 'frosted' || effect.options.blur !== 5))
+        problems.push(`carried ${JSON.stringify(effects(carried))}`);
+    for (const value of ['glass', 'classic', 'no-such-effect']) {
+        const none = normalizeSet({partsRevision: 8, styles: {'taskbar-bar-normal': {
+            options: {'taskbar-highlight-style': value}}}});
+        if (ids(none))
+            problems.push(`${value} ${ids(none)}`);
+    }
+    const current = normalizeSet({partsRevision: SET_PARTS_REVISION, settings: {
+        'taskbar-highlight-style': "'liquid-glass'"}});
+    if (ids(current) || isCarriedKey('taskbar-highlight-style') || isCarriedKey('dock-frosted-blur'))
+        problems.push(`current ${ids(current)}`);
+    if (problems.length)
+        throw new Error(`Moving the Hover and Focus Effect into the sets: ${problems.join('; ')}`);
 }
 
 // Attention: the part of the application buttons became a state of their

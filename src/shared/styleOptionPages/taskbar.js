@@ -5,7 +5,6 @@
 // for the shape of a page). Both come from one list: an option's `dock`
 // gives the dock its own keys, and `bars` names the bars that show it.
 
-import {HIGHLIGHT_EFFECT_CHOICES, effectOptionRows, effectSubtitle} from '../highlightEffects/index.js';
 import {MAX_PANEL_HEIGHT, MIN_PANEL_HEIGHT} from '../panelSizing.js';
 import {barOption, barShows} from '../styleOptionBars.js';
 import {sliderOption} from './sliderOption.js';
@@ -26,20 +25,6 @@ const BAR_PAGES = [
             {title: N_('Theme'), options: [
                 {key: 'panel-theme', followKey: 'panel-theme-follow-system', title: N_('Theme'), kind: 'theme',
                     dock: {key: 'dock-panel-theme', followKey: 'dock-panel-theme-follow-system'}},
-            ]},
-        ]},
-        // The effect of every highlight of the bar: its buttons, window
-        // previews and tray items, and of Alt-Tab and the Start menu while
-        // the bar is in use.
-        {id: 'effect', title: N_('Hover and Focus Effect'), bars: true, look: 'first', groups: [
-            {title: N_('Hover and Focus Effect'), options: [
-                // The subtitle describes the chosen effect.
-                {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'),
-                    subtitle: effectSubtitle('taskbar-highlight-style'), kind: 'choice',
-                    choices: HIGHLIGHT_EFFECT_CHOICES,
-                    dock: {key: 'dock-highlight-style', subtitle: effectSubtitle('dock-highlight-style')}},
-                // The options of each effect, shown while it is chosen.
-                ...effectOptionRows(),
             ]},
         ]},
         {id: 'blur', title: N_('Blur'), bars: true, look: 'effects', groups: [

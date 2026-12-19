@@ -20,52 +20,11 @@ import {
     highlightStateKey,
     highlightStateKeys,
 } from './highlightStyleScopes.js';
-import {
-    EFFECT_OPTION_KEY_PAIRS,
-    TASKBAR_EFFECT_OPTION_KEYS,
-    effectOptionValues,
-    highlightEffect,
-} from './highlightEffects/index.js';
+import {surfaceEffectKeys} from './surfaceEffectPlaces.js';
 import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, radiusKeysOf} from './cornerRadius.js';
 import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
 import {highlightFadeCss} from './highlightFadeDuration.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
-
-// None draws the look of the state as it is (and the glass gradient of the
-// theme without a style); the effects of highlightEffects/index.js (Glass,
-// 'liquid-glass', and others) draw under it. Before Glass became a
-// material, 'glass' named what None draws now, so a stored 'glass' reads as
-// None. Classic is retired: it is no choice any more and a stored 'classic'
-// reads as None (styleOptions.js:currentOptionValue,
-// styleOptionMigration.js).
-export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
-    NONE: 'none',
-    LEGACY_GLASS: 'glass',
-});
-
-// The keys that pick the Hover and Focus Effect of the bar in use and the
-// options of every effect (highlightEffects/index.js).
-export const BAR_HIGHLIGHT_STYLE_KEYS = Object.freeze(['taskbar-highlight-style', 'dock-highlight-style', 'dock-mode',
-    ...EFFECT_OPTION_KEY_PAIRS.flat()]);
-
-// The Hover and Focus Effect the taskbar keys of settings pick, or the dock
-// keys with dock, as highlightEffectPaint.js:syncHighlightEffect takes it:
-// the effect module and the values of its options, or null for None (also
-// for a value no effect has). An element of one bar reads the taskbar keys
-// through that bar's settings (dockPanelSettings.js routes them to the dock
-// keys). The Windows XP theme draws no effect.
-export function chosenHighlightEffect(settings, dock = false) {
-    const definition = highlightEffect(settings.get_string(dock ? 'dock-highlight-style' : 'taskbar-highlight-style'));
-    if (!definition || settings.get_boolean('windows-xp-theme-enabled'))
-        return null;
-    return {definition, options: effectOptionValues(definition, settings, dock)};
-}
-
-// The Hover and Focus Effect of the bar in use: the dock's while the dock
-// mode is on.
-export function barHighlightEffect(settings) {
-    return chosenHighlightEffect(settings, settings.get_boolean('dock-mode'));
-}
 
 export const HIGHLIGHT_SIZE_SETTINGS = Object.freeze({
     followIcon: 'taskbar-highlight-size-follow-icon',
@@ -543,8 +502,10 @@ export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
 ));
 
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
-    'taskbar-highlight-style',
-    ...TASKBAR_EFFECT_OPTION_KEYS,
+    // The surface effects of the application, folder and Start buttons
+    // and of the folder items.
+    ...surfaceEffectKeys('appButtons'),
+    ...surfaceEffectKeys('folderItems'),
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
     ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
     ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),

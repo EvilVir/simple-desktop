@@ -22,8 +22,8 @@ import {
 } from './highlightEffectSources.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 
-// Draws the Hover and Focus Effect of a highlight layer
-// (highlightEffects/index.js) below the layer's own look: the base part
+// Draws the surface effect of a layer (a highlight layer, an element, a bar
+// or a popup; highlightEffects/index.js) below its own look: the base part
 // every effect shares. Each paint it may copy the framebuffer below the
 // layer, with a margin around it, into a texture (the backdrop), and draws
 // the effect's material through it in the rounded shape of the layer; the
@@ -506,12 +506,20 @@ const materials = new Map();
 
 function syncShown(layer, material) {
     const {effect} = material;
+    // A state without an effect lets the effect of the state before fade
+    // out, and then takes it away (syncStateEffect).
+    if (material.release && !effect.busy && !effect.near) {
+        removeMaterial(layer);
+        return;
+    }
     const shown = layer.mapped && layer.opacity > 0 && effect.painting;
     effect.syncSources(layer, shown);
     const hold = shown && Boolean(effect.needs.backdrop);
     if (hold && !material.held) {
         material.held = [];
-        for (let actor = layer.get_parent(); actor; actor = actor.get_parent()) {
+        // The layer itself too: a surface (a floating bar, a popup) may
+        // cache its own paint.
+        for (let actor = layer; actor; actor = actor.get_parent()) {
             if (holdCachingRedirect(actor))
                 material.held.push(actor);
         }
@@ -536,10 +544,10 @@ function removeMaterial(layer) {
         layer.remove_effect(material.effect);
 }
 
-// Gives a highlight layer a Hover and Focus Effect, or takes it away with
+// Gives a highlight layer a surface effect, or takes it away at once with
 // chosen null. chosen is {definition, options}: a module of
 // highlightEffects/index.js and the values of its options by name
-// (classicHighlightSettings.js:barHighlightEffect reads them). The effect
+// (surfaceEffectPlaces.js:placeSurfaceEffect reads them). The effect
 // shows while active (the highlight is in a hover, pressed, focused or open
 // state) and fades with fade. blurRadius is the blur of the style the layer
 // draws, 0 for none. content is the actor the rim of a layer with children
@@ -570,6 +578,7 @@ export function syncHighlightEffect(layer, chosen, {active = false, fade = false
         material.effect.content = content;
         material.effect.queue_repaint();
     }
+    material.release = false;
     const options = {...effectDefaults(definition), ...chosen.options};
     syncRims(layer, material);
     material.effect.setBlur(blurRadius);
@@ -587,6 +596,25 @@ export function syncHighlightEffect(layer, chosen, {active = false, fade = false
         mirrored.setBlur(blurRadius);
         mirrored.setOptions(options);
     }
+}
+
+// Gives a layer the effect of the state its element is in
+// (surfaceEffectPlaces.js:placeSurfaceEffect), shown at once or fading in
+// with fade. A state without one (chosen null) lets the effect of the state
+// before fade out and then takes it away. chosen.rest (an effect that
+// paints near the pointer at rest, surfaceEffectPlaces.js:stateSurfaceEffect)
+// stays at strength 0 for that.
+export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, content = null} = {}) {
+    if (chosen) {
+        syncHighlightEffect(layer, chosen, {active: !chosen.rest, fade, blurRadius, content});
+        return;
+    }
+    const material = materials.get(layer);
+    if (!material)
+        return;
+    material.release = true;
+    material.effect.setActive(false, fade);
+    syncShown(layer, material);
 }
 
 // Gives a copy that draws a layer in its place (taskbarCloneHighlight.js)

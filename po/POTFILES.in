@@ -93,6 +93,7 @@ src/prefs/startMenuKeybindingsGroup.js
 src/prefs/styleGroupPreview.js
 src/prefs/styleNames.js
 src/prefs/stylesPage.js
+src/prefs/surfaceEffectRow.js
 src/prefs/symbolicIconChooser.js
 src/prefs/systemMenuControlsGroups.js
 src/prefs/systemMenuOptionRows.js

@@ -91,6 +91,7 @@ import {
     toggleGroup,
 } from './styleEditorRows.js';
 import {addOptionPage} from './styleOptionRows.js';
+import {surfaceEffectRow} from './surfaceEffectRow.js';
 
 const N_ = text => text;
 
@@ -604,6 +605,21 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
     }
     const want = section => !sections || sections.includes(section);
     const addGroup = (title, options) => sink.group(title, options);
+
+    if (want('surfaceEffect') && draws(fields, 'highlightEffect')) {
+        const row = surfaceEffectRow(style, {connectSettings, queueSave, revert});
+        markInherit(row, 'highlightEffect');
+        if (forcePaste) {
+            withCopyPaste(row,
+                () => ({highlightEffect: JSON.parse(JSON.stringify(style.highlightEffect))}),
+                ['highlightEffect'],
+                clipFields => forcePaste(() => {
+                    if ('highlightEffect' in clipFields)
+                        style.highlightEffect = clipFields.highlightEffect;
+                }));
+        }
+        addGroup(null).add(row);
+    }
 
     const colorOptions = {sources, revert, queueSave};
     if (want('background') && draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity')) {
@@ -1265,6 +1281,7 @@ function partStates(part) {
 // with the sections of addStyleSections it shows. An inline look puts its
 // rows, such as the switch row of the background, in the list itself.
 const LOOK_PAGES = [
+    {id: 'surfaceEffect', inline: true, sections: ['surfaceEffect'], fields: ['highlightEffect']},
     {id: 'background', inline: true, sections: ['background'],
         fields: ['bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity']},
     {id: 'border', inline: true, sections: ['border'], fields: ['border', 'hasBorder', 'borderWidth']},

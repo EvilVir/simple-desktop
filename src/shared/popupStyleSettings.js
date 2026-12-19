@@ -4,6 +4,7 @@
 import {POPUP_RADIUS_KEY, popupRadiusKey} from './cornerRadius.js';
 import {POPUP_PADDING_KEY, popupPaddingKey} from './stylePadding.js';
 import {POPUP_EFFECT_FIELDS, popupEffectKey} from './styleEffects.js';
+import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
 
 export const POPUP_STYLE_SCOPES = Object.freeze({
     folderPopup: 'app-folder-popup',
@@ -66,8 +67,14 @@ export function popupShapeKeys(scope) {
         return [];
     const effectKeys = scope => POPUP_EFFECT_FIELDS.map(field => popupEffectKey(scope, field));
     return [popupRadiusKey(scope), popupPaddingKey(scope), POPUP_RADIUS_KEY, POPUP_PADDING_KEY,
-        ...(popupRadiusKey(scope) ? effectKeys(scope) : []), ...effectKeys(null)].filter(Boolean);
+        ...(popupRadiusKey(scope) ? effectKeys(scope) : []), ...effectKeys(null),
+        SURFACE_EFFECT_KEYS[POPUP_SCOPE_PLACES[scope]]].filter(Boolean);
 }
+
+// The style place of each popup scope (stylePlaces.js:popupPlaceId), by
+// the prefix of its keys.
+export const POPUP_SCOPE_PLACES = Object.freeze(Object.fromEntries(
+    Object.entries(POPUP_STYLE_SCOPES).map(([name, prefix]) => [prefix, `${name}Popup`])));
 
 export function popupScopeSurfaceKeys(scope) {
     return Object.freeze({

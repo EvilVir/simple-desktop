@@ -14,7 +14,6 @@ import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_THEME,
-    chosenHighlightEffect,
     customGlassHighlight,
     highlightFadeStyle,
     highlightFades,
@@ -63,7 +62,8 @@ import {textAlignCss} from '../shared/textAlign.js';
 import {elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
-import {syncHighlightEffect} from '../shared/highlightEffectPaint.js';
+import {syncStateEffect} from '../shared/highlightEffectPaint.js';
+import {stateSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
 import {PADDING_KEYS, readPadding} from '../shared/stylePadding.js';
@@ -587,7 +587,7 @@ export class TaskbarAppearanceController {
         const stateFadeDuration = iconStateStylesAssigned(item, this._settings) ? HIGHLIGHT_FADE_DURATION : 0;
         const surface = item._taskbarApp?._simpleTaskbarLocation
             ? null : this.iconStateSurface(item, state.place);
-        const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration);
+        const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration, state.place);
         // The focused look comes from the highlight settings, which have no
         // blur mode, so the blur of its style is that of its layers.
         const focusedBlur = state.focused ? surface?.blur ?? null : null;
@@ -617,7 +617,7 @@ export class TaskbarAppearanceController {
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
     }
 
-    _syncHighlightLayers(item, surface, stateFadeDuration) {
+    _syncHighlightLayers(item, surface, stateFadeDuration, place) {
         const windowsXpTheme = this._settings.get_boolean(
             'windows-xp-theme-enabled'
         );
@@ -635,18 +635,18 @@ export class TaskbarAppearanceController {
         }
         item._taskbarGlassTexture.visible = !surface?.custom;
         item._taskbarGlassBorder.visible = !surface?.custom;
-        // The Hover and Focus Effect shows below the hover, pressed and
-        // focused looks.
-        const glassActive = !item._taskbarHoverHighlightHidden &&
-            (item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed) ||
-            item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
-            settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
-        // The settings of the bar route the effect's keys to the dock's.
-        syncHighlightEffect(item._taskbarGlass, windowsXpTheme ? null : chosenHighlightEffect(this._settings), {
-            active: glassActive,
-            fade,
-            blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
-        });
+        // The surface effect of the state shows below its look, unless the
+        // hover or the focus highlight is hidden; the Windows XP theme
+        // draws none.
+        const pointed = item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed;
+        const hidden = pointed ? item._taskbarHoverHighlightHidden
+            : item._taskbarFocused && (item._taskbarFocusHighlightHidden ||
+                !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
+        syncStateEffect(item._taskbarGlass,
+            windowsXpTheme || hidden ? null : stateSurfaceEffect(this._settings, place), {
+                fade,
+                blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+            });
         const renderScale = item._taskbarClassicRenderScale ?? 1;
         const radius = this.highlightCornerRadius(item) * renderScale;
         const radiusStyle = `border-radius: ${radius}px;`;

@@ -1064,7 +1064,6 @@ export class TaskbarController {
             }
         }, this);
         for (const key of [
-            'taskbar-highlight-style',
             CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
             ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
             ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),
@@ -1074,16 +1073,11 @@ export class TaskbarController {
                     this._updateIndicatorGeometry(item);
             }, this);
         }
-        for (const key of [
-            'taskbar-highlight-style',
-            CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
-        ]) {
-            this._settings.connectObject(
-                `changed::${key}`,
-                () => this.syncButtonStates(false, true),
-                this
-            );
-        }
+        this._settings.connectObject(
+            `changed::${CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled}`,
+            () => this.syncButtonStates(false, true),
+            this
+        );
         this._settings.connectObject(
             'changed::windows-xp-theme-enabled',
             () => this.applyAppearance(),

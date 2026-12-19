@@ -1,30 +1,26 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The Hover and Focus Effect (highlightEffectPaint.js) of highlights that
-// draw their own style on the element: tray items, window previews, Alt-Tab
-// cards and Start menu items. It follows the effect of the bar in use and
-// shows only while the element is hovered, pressed, focused or open; with a
-// leftover Classic value these elements draw None.
+// The surface effect (highlightEffectPaint.js) of elements that draw their
+// own style on themselves: the window preview cards and the Alt-Tab cards.
+// Each state of a card draws the effect of its own style
+// (surfaceEffectPlaces.js).
 
-import {BAR_HIGHLIGHT_STYLE_KEYS, barHighlightEffect} from './classicHighlightSettings.js';
-import {syncHighlightEffect} from './highlightEffectPaint.js';
-
-// The keys whose changes switch the effect or its options.
-export const HIGHLIGHT_MATERIAL_KEYS = Object.freeze([...BAR_HIGHLIGHT_STYLE_KEYS, 'windows-xp-theme-enabled']);
+import {syncStateEffect} from './highlightEffectPaint.js';
+import {stateSurfaceEffect, surfaceEffectKeys} from './surfaceEffectPlaces.js';
 
 // The rim goes before content, or before the first shown child of actor,
 // so it never paints over icons or labels.
-export function syncHighlightMaterial(actor, settings, active, surface = null, content = null) {
-    syncHighlightEffect(actor, barHighlightEffect(settings), {
-        active,
+export function syncHighlightMaterial(actor, settings, placeId, surface = null, content = null) {
+    syncStateEffect(actor, stateSurfaceEffect(settings, placeId), {
         fade: true,
         blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
         content,
     });
 }
 
-export function connectHighlightMaterial(settings, callback, owner) {
-    for (const key of HIGHLIGHT_MATERIAL_KEYS)
+// Calls back when the effect of a place of the group changes.
+export function connectHighlightMaterial(settings, group, callback, owner) {
+    for (const key of [...surfaceEffectKeys(group), 'windows-10-theme-enabled'])
         settings.connectObject(`changed::${key}`, callback, owner);
 }

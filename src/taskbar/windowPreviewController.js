@@ -320,7 +320,7 @@ export class WindowPreviewController {
             settings.connectObject(`changed::${key}`, syncHighlights, this);
         connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), ...Object.values(PREVIEW_TITLE_PLACES),
             ...Object.values(PREVIEW_MINIATURE_PLACES), PREVIEW_ICON_PLACE], syncHighlights, this);
-        connectHighlightMaterial(settings, syncHighlights, this);
+        connectHighlightMaterial(settings, 'previewCards', syncHighlights, this);
         this._syncMediaWatcher();
     }
 
@@ -1797,7 +1797,7 @@ export class WindowPreviewController {
                 iconShadow: elementEffects(this._settings, PREVIEW_ICON_PLACE).iconShadow ?? effects.iconShadow,
             });
             // The rim goes after the focus look of the button too.
-            syncHighlightMaterial(preview, this._settings, preview.hover || focused || pressed, surface, content);
+            syncHighlightMaterial(preview, this._settings, shapePlace, surface, content);
             icon?.actor.set_style(placePaddingCss(this._settings, PREVIEW_ICON_PLACE) || null);
             const titlePlace = PREVIEW_TITLE_PLACES[stateName];
             syncTitleStyle(this._settings, label, titlePlace, {

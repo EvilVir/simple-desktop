@@ -40,7 +40,9 @@ function windowEditorContents(groupId) {
         part: part.id,
         title: part.title,
         state,
-        look: [...groupStyleFields(id)].sort(),
+        // The Alt-Tab popup draws a surface effect and the preview popup
+        // does not (the list of places below checks both).
+        look: [...groupStyleFields(id)].filter(field => !(part.id === 'popups' && field === 'highlightEffect')).sort(),
         options: partOptionPages(groupId, part.id).filter(page => page.state === state)
             .flatMap(page => page.groups.flatMap(group => group.options.flatMap(option => optionKeys(option)
                 .filter(key => !popupOnlyKeys.has(key))
@@ -80,6 +82,28 @@ for (const groupId of ['windowPopups', 'altTab']) {
     const look = groupStyleFields('startMenu-headings-normal');
     if (!look.has('textShadow') || look.has('iconShadow'))
         throw new Error(`Start menu headings look fields: ${[...look]}`);
+}
+
+// The Surface effect is a field of exactly these styles: the bars and the
+// popups of Alt-Tab, the Start menu (and Spotlight), the folders and the
+// tray, and every state of the app buttons, the other buttons, the folder
+// items, the window preview cards and the Alt-Tab cards.
+{
+    const effectStyles = GROUP_STYLES.filter(({id}) => groupStyleFields(id).has('highlightEffect')).map(({id}) => id);
+    const states = (part, ids) => ids.map(state => `${part}-${state}`);
+    const expected = [
+        'taskbar-bar-normal', 'dock-bar-normal',
+        ...states('appButtons-buttons', ['normal', 'running', 'hover', 'pressed', 'active', 'attention']),
+        ...states('otherButtons-buttons', ['normal', 'hover', 'pressed', 'active']),
+        'appPopups-popups-normal',
+        ...states('appPopups-items', ['normal', 'running', 'hover', 'pressed', 'active', 'attention']),
+        'trayPopups-popups-normal', 'startMenu-popups-normal',
+        ...states('windowPopups-cards', ['normal', 'hover', 'pressed', 'attention']),
+        'altTab-popups-normal',
+        ...states('altTab-cards', ['normal', 'hover', 'pressed', 'attention']),
+    ];
+    if (JSON.stringify([...effectStyles].sort()) !== JSON.stringify([...expected].sort()))
+        throw new Error(`The Surface effect is a field of ${JSON.stringify(effectStyles)}`);
 }
 
 function find(widget, matches) {
@@ -488,66 +512,98 @@ await wait(400);
 const thinIcon = setStyles()['appButtons-buttons-normal']?.options['icon-size'];
 if (thinIcon !== MIN_ICON_SIZE)
     throw new Error(`The thinnest bar left icons of ${thinIcon} px`);
-// The refraction width is an option of Glass only, 4 to 96 px, 28 by
-// default.
-section('Hover and Focus Effect');
+// The Hover and Focus Effect of the bar is gone: the effect is a row of
+// the look of the places that draw one (the bar among them).
+const surfaceRow = () => find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
+    widget._surfaceEffect);
+if (find(navigation.visible_page, widget => widget.title === 'Hover and Focus Effect') || !surfaceRow())
+    throw new Error('The bar still offers the Hover and Focus Effect, or offers no Surface effect');
+navigation.pop();
 await wait(100);
-const effectRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
-    widget.title === 'Hover and Focus Effect');
-const effectBefore = effectRow.selected;
-// Classic is retired: the effects are None and the registered ones, in registry order.
-const effectChoices = Array.from({length: effectRow.model.get_n_items()}, (_unused, i) =>
-    effectRow.model.get_string?.(i) ?? effectRow.model.get_item(i)?.string);
-if (JSON.stringify(effectChoices) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light']))
-    throw new Error(`The Hover and Focus Effect offers ${JSON.stringify(effectChoices)}`);
-effectRow.selected = 0;
-await wait(400);
-if (slider('Refraction width')?.visible !== false || slider('Chromatic aberration')?.visible !== false)
-    throw new Error('Refraction width or Chromatic aberration shows without Glass');
-// The subtitle describes the chosen effect.
-const noneSubtitle = effectRow.subtitle;
-effectRow.selected = 1;
-await wait(400);
-if (noneSubtitle !== 'Draws the style as it is' ||
-    effectRow.subtitle !== 'Glass bends what is behind the highlight at its edge')
-    throw new Error(`The Hover and Focus Effect subtitles are ${JSON.stringify([noneSubtitle, effectRow.subtitle])}`);
-const refraction = slider('Refraction width')?.get_adjustment();
-if (!slider('Refraction width')?.visible || refraction.get_lower() !== 4 || refraction.get_upper() !== 96 ||
-    refraction.get_value() !== 28)
-    throw new Error(`Refraction width with Glass: ${slider('Refraction width')?.visible} ${refraction?.get_lower()} ${refraction?.get_upper()} ${refraction?.get_value()}`);
-// Chromatic aberration, also Glass only: 0 to 100 %, 50 by default.
-const chroma = slider('Chromatic aberration')?.get_adjustment();
-if (!slider('Chromatic aberration')?.visible || chroma.get_lower() !== 0 || chroma.get_upper() !== 100 ||
-    chroma.get_value() !== 50)
-    throw new Error(`Chromatic aberration with Glass: ${slider('Chromatic aberration')?.visible} ${chroma?.get_lower()} ${chroma?.get_upper()} ${chroma?.get_value()}`);
-// Mica options show only while Mica is chosen.
-const micaIndex = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'mica');
-effectRow.selected = micaIndex;
-await wait(400);
-if (effectRow.subtitle !== 'Mica tints the highlight with the blurred desktop wallpaper' ||
-    slider('Refraction width')?.visible !== false || slider('Chromatic aberration')?.visible !== false)
-    throw new Error(`Mica selection state wrong: subtitle=${effectRow.subtitle}`);
-const micaTint = slider('Tint strength')?.get_adjustment();
-const micaBlur = slider('Wallpaper blur')?.get_adjustment();
-if (!slider('Tint strength')?.visible || micaTint.get_lower() !== 0 || micaTint.get_upper() !== 100 ||
-    micaTint.get_value() !== 50 || !slider('Wallpaper blur')?.visible || micaBlur.get_lower() !== 0 ||
-    micaBlur.get_upper() !== 48 || micaBlur.get_value() !== 24)
-    throw new Error(`Mica sliders wrong: tint=${micaTint?.get_value()} blur=${micaBlur?.get_value()}`);
-// Reveal light shows its own options, and not those of Glass.
-if (slider('Light strength')?.visible !== false)
-    throw new Error('Light strength shows without Reveal light');
-effectRow.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'reveal');
-await wait(400);
-const revealRows = ['Light strength', 'Light size', 'Border glow'].map(title => {
-    const adjustment = slider(title)?.get_adjustment();
-    return [slider(title)?.visible, adjustment?.get_lower(), adjustment?.get_upper(), adjustment?.get_value()];
-});
-if (JSON.stringify(revealRows) !== JSON.stringify([[true, 0, 100, 50], [true, 16, 96, 56], [true, 0, 100, 60]]) ||
-    slider('Refraction width')?.visible !== false ||
-    effectRow.subtitle !== 'A light follows the pointer inside the highlight and along its edge')
-    throw new Error(`Reveal light options: ${JSON.stringify(revealRows)} ${effectRow.subtitle}`);
-effectRow.selected = effectBefore;
-await wait(400);
+// Each state chooses its own effect: the row offers None and every
+// registered effect, shows the options of the chosen one only (Glass: a
+// refraction width of 4 to 96 px, 28 by default, and a chromatic
+// aberration of 0 to 100 %, 50 by default), and saves the effect in the
+// style of the state, which the desktop reads from the key of its places.
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal')
+    .active_name = 'hover';
+await wait(100);
+{
+    const row = surfaceRow();
+    const {dropDown, optionRows} = row._surfaceEffect;
+    const titles = Array.from({length: dropDown.model.get_n_items()}, (_unused, i) => dropDown.model.get_string(i));
+    // Classic is retired: the effects are None and the registered ones, in
+    // registry order.
+    if (JSON.stringify(titles) !== JSON.stringify(HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title)) ||
+        JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light']))
+        throw new Error(`The Surface effect offers ${JSON.stringify(titles)}`);
+    const hoverStyle = () => library().builtinSets.midnight?.styles['appButtons-buttons-hover'];
+    dropDown.selected = 0;
+    await wait(400);
+    if (optionRows().length || row.enable_expansion || row.subtitle !== 'Draws the style as it is' ||
+        hoverStyle()?.highlightEffect || settings.get_string('icon-hover-idle-surface-effect'))
+        throw new Error(`None left ${optionRows().length} option rows, the field ${JSON.stringify(hoverStyle()?.highlightEffect)}`);
+    dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'liquid-glass');
+    await wait(400);
+    const glassRow = title => optionRows().find(option => option.title === title)?.get_adjustment();
+    const [refraction, chroma] = [glassRow('Refraction width'), glassRow('Chromatic aberration')];
+    if (optionRows().length !== 2 || !row.enable_expansion ||
+        row.subtitle !== 'Glass bends what is behind the highlight at its edge' ||
+        refraction?.get_lower() !== 4 || refraction.get_upper() !== 96 || refraction.get_value() !== 28 ||
+        chroma?.get_lower() !== 0 || chroma.get_upper() !== 100 || chroma.get_value() !== 50)
+        throw new Error(`Glass shows ${optionRows().map(option => option.title)}`);
+    refraction.set_value(40);
+    await wait(400);
+    const saved = JSON.stringify({id: 'liquid-glass', options: {refractionWidth: 40, chromaticAberration: 50}});
+    if (JSON.stringify(hoverStyle()?.highlightEffect) !== saved ||
+        settings.get_string('icon-hover-idle-surface-effect') !== saved ||
+        settings.get_string('icon-rest-idle-surface-effect') === saved)
+        throw new Error(`Glass on hover saved ${JSON.stringify(hoverStyle()?.highlightEffect)}, the desktop reads ${settings.get_string('icon-hover-idle-surface-effect')}`);
+    // Another effect shows its own options only.
+    const frosted = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'frosted');
+    dropDown.selected = frosted;
+    await wait(400);
+    if (optionRows().some(option => ['Refraction width', 'Chromatic aberration'].includes(option.title)) ||
+        hoverStyle()?.highlightEffect?.id !== 'frosted')
+        throw new Error(`Frosted shows ${optionRows().map(option => option.title)}`);
+    // Mica: a tint strength of 0 to 100 %, 50 by default, and a wallpaper
+    // blur of 0 to 48 px, 24 by default.
+    dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'mica');
+    await wait(400);
+    const micaRow = title => optionRows().find(option => option.title === title)?.get_adjustment();
+    const [micaTint, micaBlur] = [micaRow('Tint strength'), micaRow('Wallpaper blur')];
+    if (row.subtitle !== 'Mica tints the highlight with the blurred desktop wallpaper' || optionRows().length !== 2 ||
+        micaTint?.get_lower() !== 0 || micaTint.get_upper() !== 100 || micaTint.get_value() !== 50 ||
+        micaBlur?.get_lower() !== 0 || micaBlur.get_upper() !== 48 || micaBlur.get_value() !== 24)
+        throw new Error(`Mica shows ${optionRows().map(option => option.title)}`);
+    // Reveal light: a light strength of 0 to 100 %, 50 by default, a light
+    // size of 16 to 96 px, 56 by default, and a border glow of 0 to 100 %,
+    // 60 by default.
+    dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'reveal');
+    await wait(400);
+    const revealRows = optionRows().map(option => [option.title, option.get_adjustment().get_lower(),
+        option.get_adjustment().get_upper(), option.get_adjustment().get_value()]);
+    if (JSON.stringify(revealRows) !== JSON.stringify([['Light strength', 0, 100, 50], ['Light size', 16, 96, 56],
+        ['Border glow', 0, 100, 60]]) ||
+        row.subtitle !== 'A light follows the pointer inside the highlight and along its edge' ||
+        hoverStyle()?.highlightEffect?.id !== 'reveal')
+        throw new Error(`Reveal light shows ${JSON.stringify(revealRows)} ${row.subtitle}`);
+    find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
+        widget.title === 'Restore original').emit('activated');
+    await wait(100);
+}
+navigation.pop();
+await wait(100);
+// The Start menu items draw no effect, so their look has no row.
+activate('Start menu and Spotlight popups');
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'popups')
+    .active_name = 'buttons';
+await wait(100);
+if (surfaceRow())
+    throw new Error('The Start menu items offer a Surface effect');
 navigation.pop();
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');

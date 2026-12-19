@@ -37,7 +37,6 @@
 // Optional fields: dock ({key, enabledKey, followKey} on a page with bars),
 // bars (['taskbar'] or ['dock'] to show the option on one bar only).
 
-import {DOCK_EFFECT_OPTION_KEYS} from './highlightEffects/index.js';
 import {STYLE_GROUPS} from './styleGroupData.js';
 import {barOption, barShows} from './styleOptionBars.js';
 import {PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
@@ -65,14 +64,14 @@ const PART_PAGES = Object.freeze({
 // over the options of a style.
 export const THEME_LOCKED_KEYS = new Set([
     'activities-button-position', 'animate-appicon-hover-animation-type', 'app-alignment',
-    'clock-position', 'combine-app-buttons-mode', 'dock-floating', 'dock-highlight-style', 'dock-panel-mode', 'dock-panel-theme',
+    'clock-position', 'combine-app-buttons-mode', 'dock-floating', 'dock-panel-mode', 'dock-panel-theme',
     'dock-panel-theme-follow-system', 'dock-position', 'focused-app-visible', 'hide-app-labels',
     'icon-edge-padding', 'icon-size', 'icon-spacing', 'panel-button-padding', 'panel-height',
     'panel-height-follow-icon-size', 'panel-position', 'panel-theme', 'panel-theme-follow-system',
     'running-indicator-position', 'running-indicator-size', 'running-indicator-style',
     'show-desktop-button-position', 'show-location-separator', 'show-pinned-app-separator',
     'show-start-button-separator', 'start-button-custom-icon', 'start-button-padding', 'start-button-position',
-    'start-menu-follow-panel-transparency', 'taskbar-highlight-style', ...DOCK_EFFECT_OPTION_KEYS,
+    'start-menu-follow-panel-transparency',
 ]);
 
 export {barOption, barShows};
@@ -223,25 +222,11 @@ export const RETIRED_HIGHLIGHT_KEYS = Object.freeze([
     'classic-focus-highlight-color',
 ].flatMap(key => [key, `default-panel-window-${key}`]));
 
-// Values that were renamed: 'glass' named the effect that is None now, and
-// the retired Classic effect is None too
-// (classicHighlightSettings.js:TASKBAR_HIGHLIGHT_STYLE).
-const RENAMED_VALUES = Object.freeze({
-    'taskbar-highlight-style': {glass: 'none', classic: 'none'},
-    'dock-highlight-style': {classic: 'none'},
-});
-
-export function currentOptionValue(key, value) {
-    return RENAMED_VALUES[key]?.[value] ?? value;
-}
-
 // A copy of the options of a style holding only known, valid values.
 export function normalizeOptions(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
         return {};
     raw = {...raw};
-    for (const key of Object.keys(RENAMED_VALUES).filter(renamed => renamed in raw))
-        raw[key] = currentOptionValue(key, raw[key]);
     for (const [from, keys] of Object.entries(SPLIT_OPTIONS)) {
         if (!(from in raw))
             continue;

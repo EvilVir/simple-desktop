@@ -7,8 +7,11 @@ import {plainStyleCss} from '../shared/plainStyle.js';
 import {NO_EFFECTS} from '../shared/elementStyle.js';
 import {popupEffectKey, readEffect, textShadowCss} from '../shared/styleEffects.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {syncStateEffect} from '../shared/highlightEffectPaint.js';
+import {placeSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {
+    POPUP_SCOPE_PLACES,
     SYSTEM_POPUP_PREFIXES,
     popupScopeSurfaceKeys,
     popupStyleSurfaceKeys,
@@ -95,11 +98,28 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
     };
 }
 
+// The surface effect of a popup place (surfaceEffectPlaces.js) under the
+// whole background of the actor that draws it, or none for a place without
+// one. blur is the blur of the popup's style, which the effect's copy of
+// the backdrop takes.
+export function syncPopupSurfaceEffect(actor, settings, placeId, blur = null) {
+    syncStateEffect(actor, placeId ? placeSurfaceEffect(settings, placeId) : null,
+        {blurRadius: blur?.enabled ? blur.radius : 0});
+}
+
 // A null scope follows only the global style. Without an override or a
 // global style for the scheme the style is null, so the popup keeps its
 // built-in look. The shape is CSS apart from the style, which the popup
-// appends last to whatever look it takes.
-export function resolvePopupStyle(settings, scope, light, {actor = null, important = false, keepThemeBackground = false} = {}) {
+// appends last to whatever look it takes. The actor also gets the surface
+// effect of the scope's place.
+export function resolvePopupStyle(settings, scope, light, options = {}) {
+    const resolved = resolvePopupLook(settings, scope, light, options);
+    if (options.actor)
+        syncPopupSurfaceEffect(options.actor, settings, POPUP_SCOPE_PLACES[scope], resolved.surface?.blur);
+    return resolved;
+}
+
+function resolvePopupLook(settings, scope, light, {actor = null, important = false, keepThemeBackground = false} = {}) {
     const shape = popupShapeCss(settings, scope, important, actor);
     const keys = popupStyleSurfaceKeys(settings, scope, light);
     if (!keys) {
