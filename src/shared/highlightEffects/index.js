@@ -38,6 +38,7 @@
 //             optional; the effect's own uniform values
 
 import GLASS from './glass.js';
+import ACRYLIC from './acrylic.js';
 
 const N_ = text => text;
 
@@ -45,6 +46,7 @@ export const NO_HIGHLIGHT_EFFECT = 'none';
 
 export const HIGHLIGHT_EFFECTS = Object.freeze([
     GLASS,
+    ACRYLIC,
 ]);
 
 const BY_ID = new Map(HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect]));

@@ -149,6 +149,7 @@
       <choices>
         <choice value="none"/>
         <choice value="liquid-glass"/>
+        <choice value="acrylic"/>
         <choice value="classic"/>
         <choice value="glass"/>
       </choices>
@@ -164,6 +165,21 @@
       <range min="0" max="100"/>
       <default>50</default>
       <summary>How far Glass splits the colors at its edge, in percent; 0 splits none</summary>
+    </key>
+    <key name="taskbar-acrylic-blur-strength" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How strongly Acrylic blurs what is behind it, in percent; 0 blurs nothing</summary>
+    </key>
+    <key name="taskbar-acrylic-luminosity" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How far Acrylic draws what is behind it toward grey of its brightness and that brightness toward the middle, in percent</summary>
+    </key>
+    <key name="taskbar-acrylic-grain" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Strength of the grain of Acrylic, in percent; 0 draws none</summary>
     </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>

@@ -183,6 +183,7 @@
       <choices>
         <choice value="none"/>
         <choice value="liquid-glass"/>
+        <choice value="acrylic"/>
         <choice value="classic"/>
       </choices>
       <default>'none'</default>
@@ -197,6 +198,21 @@
       <range min="0" max="100"/>
       <default>50</default>
       <summary>How far Glass of the Dock splits the colors at its edge, in percent; 0 splits none</summary>
+    </key>
+    <key name="dock-acrylic-blur-strength" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How strongly Acrylic of the Dock blurs what is behind it, in percent; 0 blurs nothing</summary>
+    </key>
+    <key name="dock-acrylic-luminosity" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How far Acrylic of the Dock draws what is behind it toward grey of its brightness and that brightness toward the middle, in percent</summary>
+    </key>
+    <key name="dock-acrylic-grain" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Strength of the grain of Acrylic of the Dock, in percent; 0 draws none</summary>
     </key>
     <key name="dock-panel-group-spacing" type="i">
       <range min="-1" max="96"/>
