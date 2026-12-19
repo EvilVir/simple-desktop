@@ -9,7 +9,7 @@ import St from 'gi://St';
 
 import {nodePaint} from '../shared/classicHighlightSettings.js';
 import {mirrorSurfaceGradient} from '../shared/gradientPaint.js';
-import {mirrorGlassMaterial} from '../shared/glassMaterialPaint.js';
+import {mirrorHighlightEffect} from '../shared/highlightEffectPaint.js';
 import {mirrorStyleEffects, syncStyleEffects} from '../shared/styleEffectPaint.js';
 
 const GRADIENT_DIRECTIONS = new Map([
@@ -340,7 +340,7 @@ export class TaskbarCloneHighlight {
             copy.set_size(snappedWidth / layer.scale_x, snappedHeight / layer.scale_y);
             const zoom = rect.width / (width * layer.scale_x);
             this._syncCopyStyle(entry, layer.get_theme_node(), zoom, themeScale);
-            mirrorGlassMaterial(layer, copy);
+            mirrorHighlightEffect(layer, copy);
         }
         if (this._badge)
             this._syncBadge(this._badge, themeScale, originX, originY, snap);

@@ -37,6 +37,7 @@
 // Optional fields: dock ({key, enabledKey, followKey} on a page with bars),
 // bars (['taskbar'] or ['dock'] to show the option on one bar only).
 
+import {DOCK_EFFECT_OPTION_KEYS} from './highlightEffects/index.js';
 import {STYLE_GROUPS} from './styleGroupData.js';
 import {barOption, barShows} from './styleOptionBars.js';
 import {PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
@@ -64,14 +65,14 @@ const PART_PAGES = Object.freeze({
 // over the options of a style.
 export const THEME_LOCKED_KEYS = new Set([
     'activities-button-position', 'animate-appicon-hover-animation-type', 'app-alignment',
-    'clock-position', 'combine-app-buttons-mode', 'dock-floating', 'dock-glass-chromatic-aberration', 'dock-glass-refraction-width', 'dock-highlight-style', 'dock-panel-mode', 'dock-panel-theme',
+    'clock-position', 'combine-app-buttons-mode', 'dock-floating', 'dock-highlight-style', 'dock-panel-mode', 'dock-panel-theme',
     'dock-panel-theme-follow-system', 'dock-position', 'focused-app-visible', 'hide-app-labels',
     'icon-edge-padding', 'icon-size', 'icon-spacing', 'panel-button-padding', 'panel-height',
     'panel-height-follow-icon-size', 'panel-position', 'panel-theme', 'panel-theme-follow-system',
     'running-indicator-position', 'running-indicator-size', 'running-indicator-style',
     'show-desktop-button-position', 'show-location-separator', 'show-pinned-app-separator',
     'show-start-button-separator', 'start-button-custom-icon', 'start-button-padding', 'start-button-position',
-    'start-menu-follow-panel-transparency', 'taskbar-highlight-style',
+    'start-menu-follow-panel-transparency', 'taskbar-highlight-style', ...DOCK_EFFECT_OPTION_KEYS,
 ]);
 
 export {barOption, barShows};

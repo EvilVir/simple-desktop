@@ -6,6 +6,7 @@ import {
     dockPanelModeHeight,
 } from '../shared/panelSizing.js';
 import {AUTO_HIDE_SETTINGS, DOCK_AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
+import {EFFECT_OPTION_KEY_PAIRS} from '../shared/highlightEffects/index.js';
 import {CachedSettings} from '../shared/remappedSettings.js';
 import {PANEL_LOOK_KEYS, touchedKey} from '../shared/panelTouchedKeys.js';
 import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
@@ -68,8 +69,7 @@ const DOCK_SETTING_KEYS = new Map([
     ['taskbar-full-width-side-padding', 'dock-full-width-side-padding'],
     ['taskbar-highlight-edge-gap', 'dock-highlight-edge-gap'],
     ['taskbar-highlight-style', 'dock-highlight-style'],
-    ['taskbar-glass-refraction-width', 'dock-glass-refraction-width'],
-    ['taskbar-glass-chromatic-aberration', 'dock-glass-chromatic-aberration'],
+    ...EFFECT_OPTION_KEY_PAIRS,
     ['panel-group-spacing', 'dock-panel-group-spacing'],
     ['locations-spacing', 'dock-locations-spacing'],
     ['multi-monitor-panels', 'dock-multi-monitor-panels'],

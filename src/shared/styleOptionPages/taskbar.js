@@ -5,6 +5,7 @@
 // for the shape of a page). Both come from one list: an option's `dock`
 // gives the dock its own keys, and `bars` names the bars that show it.
 
+import {HIGHLIGHT_EFFECT_CHOICES, effectOptionRows, effectSubtitle} from '../highlightEffects/index.js';
 import {MAX_PANEL_HEIGHT, MIN_PANEL_HEIGHT} from '../panelSizing.js';
 import {barOption, barShows} from '../styleOptionBars.js';
 import {sliderOption} from './sliderOption.js';
@@ -32,22 +33,13 @@ const BAR_PAGES = [
         // the bar is in use.
         {id: 'effect', title: N_('Hover and Focus Effect'), bars: true, look: 'first', groups: [
             {title: N_('Hover and Focus Effect'), options: [
+                // The subtitle describes the chosen effect.
                 {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'),
-                    subtitle: N_('Glass bends what is behind the highlight at its edge'), kind: 'choice',
-                    choices: [['none', N_('None')], ['liquid-glass', N_('Glass')]],
-                    dock: {key: 'dock-highlight-style'}},
-                {key: 'taskbar-glass-refraction-width', title: N_('Refraction width'),
-                    subtitle: N_('Width of the band at the edge that bends what is behind'),
-                    kind: 'int', lower: 4, upper: 96, unit: 'px',
-                    visible: value => value('taskbar-highlight-style') === 'liquid-glass',
-                    dock: {key: 'dock-glass-refraction-width',
-                        visible: value => value('dock-highlight-style') === 'liquid-glass'}},
-                {key: 'taskbar-glass-chromatic-aberration', title: N_('Chromatic aberration'),
-                    subtitle: N_('How far the colors split at the edge'),
-                    kind: 'int', lower: 0, upper: 100, unit: '%',
-                    visible: value => value('taskbar-highlight-style') === 'liquid-glass',
-                    dock: {key: 'dock-glass-chromatic-aberration',
-                        visible: value => value('dock-highlight-style') === 'liquid-glass'}},
+                    subtitle: effectSubtitle('taskbar-highlight-style'), kind: 'choice',
+                    choices: HIGHLIGHT_EFFECT_CHOICES,
+                    dock: {key: 'dock-highlight-style', subtitle: effectSubtitle('dock-highlight-style')}},
+                // The options of each effect, shown while it is chosen.
+                ...effectOptionRows(),
             ]},
         ]},
         {id: 'blur', title: N_('Blur'), bars: true, look: 'effects', groups: [

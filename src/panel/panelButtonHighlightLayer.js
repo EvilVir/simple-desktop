@@ -15,9 +15,7 @@ import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
     BAR_HIGHLIGHT_STYLE_KEYS,
-    glassMaterialEnabled,
-    glassChromaticAberration,
-    glassRefractionWidth,
+    barHighlightEffect,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     HIGHLIGHT_SCOPE_SETTING_KEYS,
     HIGHLIGHT_STATE_SETTING_KEYS,
@@ -26,7 +24,7 @@ import {
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
-import {syncGlassMaterial} from '../shared/glassMaterialPaint.js';
+import {syncHighlightEffect} from '../shared/highlightEffectPaint.js';
 import {HighlightBlur} from './highlightBlur.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
@@ -357,10 +355,10 @@ class PanelButtonHighlightLayer extends St.Widget {
         const surface = elementAssigned ? elementSurface(this._settings, place) : null;
         const elementShown = Boolean(surface?.custom || surface?.border);
         const showLegacy = !surface?.custom;
-        // The Glass material shows below the hover, pressed and open looks,
-        // on the layer that draws them.
-        const material = glassMaterialEnabled(settings);
-        const materialActive = material && (hovered || pressed || focusShown);
+        // The Hover and Focus Effect shows below the hover, pressed and open
+        // looks, on the layer that draws them.
+        const effect = barHighlightEffect(settings);
+        const materialActive = Boolean(effect) && (hovered || pressed || focusShown);
         this._syncButtonText(entry, surface?.text);
         // The shadow and glow take the shape of the layer that draws the
         // state, and show also while it is faded out.
@@ -371,17 +369,11 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._setItemShown(entry, button.mapped &&
             (hoverShown || focusShown || elementShown || effectShown || materialActive), fade);
         syncButtonStateLayer(elementLayer, highlightBlur, surface, radiusStyle, {fade});
-        const refractionWidth = glassRefractionWidth(settings);
-        const chromaticAberration = glassChromaticAberration(settings);
-        syncGlassMaterial(glass, material && showLegacy, {
-            active: materialActive, fade, refractionWidth, chromaticAberration,
-        });
-        syncGlassMaterial(elementLayer, material && !showLegacy, {
+        syncHighlightEffect(glass, showLegacy ? effect : null, {active: materialActive, fade});
+        syncHighlightEffect(elementLayer, showLegacy ? null : effect, {
             active: materialActive,
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
-            refractionWidth,
-            chromaticAberration,
         });
         const effectLayer = surface?.custom ? elementLayer : glass;
         syncStyleEffects(item, effects, effectLayer);
@@ -405,9 +397,9 @@ class PanelButtonHighlightLayer extends St.Widget {
         // Glass hover only shown when followHighlight is on; when tracking for
         // element effects only, suppress the glass to avoid unexpected hover fx.
         const showGlass = followHighlight && showLegacy && (!elementFade || hoverShown || focusShown);
-        if (!showGlass && material && showLegacy) {
+        if (!showGlass && effect && showLegacy) {
             // Without the look of its own the layer only carries the
-            // material, which fades by itself.
+            // effect, which fades by itself.
             setHighlightLayerStyle(glass, radiusStyle + highlightCss(glass, null) + fadeStyle +
                 'background-color: transparent; background-image: none; border-color: transparent; box-shadow: none;');
             setHighlightLayerOpacity(glass, 255, false);

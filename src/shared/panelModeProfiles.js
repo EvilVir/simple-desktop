@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 
 import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHideSettings.js';
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
+import {DOCK_EFFECT_OPTION_KEYS} from './highlightEffects/index.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styles.js';
@@ -138,8 +139,7 @@ const MODE_SETTING_KEYS = new Set([
     'dock-full-width-side-padding',
     'dock-highlight-edge-gap',
     'dock-highlight-style',
-    'dock-glass-refraction-width',
-    'dock-glass-chromatic-aberration',
+    ...DOCK_EFFECT_OPTION_KEYS,
     'dock-panel-group-spacing',
     'dock-locations-spacing',
     'dock-transparency-enabled',

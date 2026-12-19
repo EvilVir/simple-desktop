@@ -503,8 +503,13 @@ effectRow.selected = 0;
 await wait(400);
 if (slider('Refraction width')?.visible !== false || slider('Chromatic aberration')?.visible !== false)
     throw new Error('Refraction width or Chromatic aberration shows without Glass');
+// The subtitle describes the chosen effect.
+const noneSubtitle = effectRow.subtitle;
 effectRow.selected = 1;
 await wait(400);
+if (noneSubtitle !== 'Draws the style as it is' ||
+    effectRow.subtitle !== 'Glass bends what is behind the highlight at its edge')
+    throw new Error(`The Hover and Focus Effect subtitles are ${JSON.stringify([noneSubtitle, effectRow.subtitle])}`);
 const refraction = slider('Refraction width')?.get_adjustment();
 if (!slider('Refraction width')?.visible || refraction.get_lower() !== 4 || refraction.get_upper() !== 96 ||
     refraction.get_value() !== 28)

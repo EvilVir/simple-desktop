@@ -153,7 +153,18 @@ export function optionRow(style, option, context) {
             build(option, {title, shown, shownOf, write, writeAll, connectSettings}));
     }
     }
-    row.subtitle = option.subtitle ? _(option.subtitle) : '';
+    // A subtitle function of the values follows them (the Hover and Focus
+    // Effect describes the chosen effect).
+    if (typeof option.subtitle === 'function') {
+        const subtitle = () => {
+            const text = option.subtitle(context.value);
+            row.subtitle = text ? _(text) : '';
+        };
+        subtitle();
+        context.onRefresh?.(subtitle);
+    } else {
+        row.subtitle = option.subtitle ? _(option.subtitle) : '';
+    }
     context.track?.(row, option.visible);
     // Shows the value again after another option changed it.
     const resync = () => {

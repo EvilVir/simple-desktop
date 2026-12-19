@@ -857,6 +857,24 @@ check 'const {ALWAYS, ON_IDLE} = imports.gi.Clutter.OffscreenRedirect;
     const effect = ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material");
     return (effect?.strength === 1 && !(Main.panel.offscreen_redirect & (ALWAYS | ON_IDLE))) ||
         JSON.stringify([effect?.strength, Main.panel.offscreen_redirect]);'
+# Glass draws through the base every Hover and Focus Effect shares: the
+# layer's effect is the base's, drawing the Glass module of the registry.
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testGlassBase = {};
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
+        const layer = ext._core.startButtonController._hover;
+        const effect = paint.highlightEffectOn(layer);
+        state.result = (effect?.definition === effects.highlightEffect("liquid-glass") &&
+            effect === layer.get_effect("simple-taskbar-glass-material")) || String(effect?.definition?.id);
+    }).catch(error => {
+        state.result = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const result = global.testGlassBase.result;
+    delete global.testGlassBase;
+    return result === true || String(result);'
 check 'ext._core.startButtonController.actor.set_hover(false);
     return true;'
 sleep 0.5
@@ -2967,7 +2985,7 @@ glass_phases
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band,
+    const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band,
         effect._metrics(20).band, effect._metrics(5).band]);
     ext._settings.set_int(\"taskbar-glass-refraction-width\", 6);
     return (effects.length === names.length + 1 &&
@@ -2976,15 +2994,15 @@ sleep 0.4
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const bands = effects.map(effect => [effect._refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
+    const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
     ext._settings.reset(\"taskbar-glass-refraction-width\");
     const effect = effects[0];
-    const saved = effect._refractionWidth;
+    const saved = effect.options;
     const button = [4, 20, 28, 35, 48, 64, 96].map(width => {
-        effect._refractionWidth = width;
+        effect.options = {...saved, refractionWidth: width};
         return Math.round(effect._metrics(48).band * 10) / 10;
     });
-    effect._refractionWidth = saved;
+    effect.options = saved;
     const rising = button.every((band, i) => i === 0 || band > button[i - 1]);
     return (effects.length === names.length + 1 && rising && button[0] === 4 && button[2] === 19.2 &&
         button[6] === 65.8 && bands.every(band => band.join() === [6, 6, 5].join())) ||
@@ -2995,14 +3013,14 @@ sleep 0.4
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const values = effects.map(effect => effect._chroma);
+    const values = effects.map(effect => effect.options.chromaticAberration);
     ext._settings.set_int(\"taskbar-glass-chromatic-aberration\", 0);
     return (effects.length === names.length + 1 && values.every(value => value === 50)) || JSON.stringify(values);"
 sleep 0.4
 check "$glass_targets
     const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-    const values = effects.map(effect => [effect._chroma, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
+    const values = effects.map(effect => [effect.options.chromaticAberration, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
     ext._settings.reset(\"taskbar-glass-chromatic-aberration\");
     return (effects.length === names.length + 1 && values.every(value => value.join() === [0, 0, 0].join())) ||
         JSON.stringify(values);"
@@ -3012,16 +3030,19 @@ sleep 0.4
 check 'const {St} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const state = global.testGlassMirror = {};
-    import(extension.dir.get_child("src/shared/glassMaterialPaint.js").get_uri()).then(module => {
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
         const layer = new St.Widget();
         const copy = new St.Widget();
-        module.syncGlassMaterial(layer, true, {refractionWidth: 28, blurRadius: 4});
-        module.mirrorGlassMaterial(layer, copy);
-        module.syncGlassMaterial(layer, true, {refractionWidth: 60, blurRadius: 8, chromaticAberration: 20});
+        const definition = effects.highlightEffect("liquid-glass");
+        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 28}}, {blurRadius: 4});
+        module.mirrorHighlightEffect(layer, copy);
+        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 60, chromaticAberration: 20}},
+            {blurRadius: 8});
         const effect = copy.get_effect("simple-taskbar-glass-material");
-        state.result = [effect?._refractionWidth, effect?._blurRadius, effect?._chroma];
-        module.syncGlassMaterial(copy, false);
-        module.syncGlassMaterial(layer, false);
+        state.result = [effect?.options.refractionWidth, effect?._blurRadius, effect?.options.chromaticAberration];
+        module.syncHighlightEffect(copy, null);
+        module.syncHighlightEffect(layer, null);
         layer.destroy();
         copy.destroy();
     }).catch(error => {
@@ -3182,9 +3203,11 @@ check 'const {St} = imports.gi;
     state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
     state.backdrop.add_child(state.layer);
     Main.layoutManager.uiGroup.add_child(state.backdrop);
-    import(extension.dir.get_child("src/shared/glassMaterialPaint.js").get_uri()).then(module => {
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
         state.module = module;
-        module.syncGlassMaterial(state.layer, true, {active: true});
+        state.definition = effects.highlightEffect("liquid-glass");
+        module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
     }).catch(error => {
         state.error = String(error);
     });
@@ -3192,15 +3215,17 @@ check 'const {St} = imports.gi;
 sleep 0.5
 check 'const state = global.testGlassChroma;
     const effect = state.layer.get_effect("simple-taskbar-glass-material");
-    return (!state.error && effect?.strength === 1 && effect._chroma === 50) || JSON.stringify([state.error, effect?._chroma]);'
+    return (!state.error && effect?.strength === 1 && effect.options.chromaticAberration === 50) ||
+        JSON.stringify([state.error, effect?.options.chromaticAberration]);'
 screenshot glass-chroma-default >/dev/null
 check 'const state = global.testGlassChroma;
-    state.module.syncGlassMaterial(state.layer, true, {active: true, chromaticAberration: 0});
+    state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {chromaticAberration: 0}},
+        {active: true});
     return true;'
 sleep 0.4
 screenshot glass-chroma-none >/dev/null
 check 'const state = global.testGlassChroma;
-    state.module.syncGlassMaterial(state.layer, false);
+    state.module.syncHighlightEffect(state.layer, null);
     state.backdrop.destroy();
     delete global.testGlassChroma;
     return true;'
@@ -3216,6 +3241,358 @@ default, none = map(split, sys.argv[1:3])
 print(f'Rim red and blue apart by {default} at the default, {none} at 0')
 if default < 60 or none > 4:
     sys.exit(f'Chromatic aberration split the rim by {default} at the default and {none} at 0')
+PY
+
+# The base gives an effect that asks for them the pointer, a clock and the
+# desktop background (a synthetic effect here, as no registered effect asks
+# for them yet): the pointer in layer pixels, redrawn on each move and
+# followed near the layer at rest within its reach; a clock that runs only
+# while the effect shows; and the wallpaper, not what covers it, below the
+# layer.
+echo "Check the pointer, clock and wallpaper a Hover and Focus Effect can ask for"
+check 'const {Clutter, Gio, GLib, St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testEffectSources = {};
+    const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
+    interfaceSettings.set_boolean("enable-hot-corners", false);
+    const background = state.backgroundSettings = new Gio.Settings({schema_id: "org.gnome.desktop.background"});
+    state.background = ["picture-uri", "picture-uri-dark", "primary-color", "color-shading-type", "picture-options"]
+        .map(key => [key, background.get_value(key)]);
+    background.set_string("picture-uri", "");
+    background.set_string("picture-uri-dark", "");
+    background.set_string("primary-color", "#336699");
+    background.set_string("color-shading-type", "solid");
+    background.set_string("picture-options", "none");
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    state.move(600, 360);
+    state.cover = new St.Widget({x: 0, y: 0, width: 640, height: 400, style: "background-color: rgb(255,0,0);"});
+    state.layer = new St.Widget({x: 200, y: 150, width: 160, height: 80});
+    state.cover.add_child(state.layer);
+    Main.layoutManager.uiGroup.add_child(state.cover);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffectSources.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, sources]) => {
+        state.paint = paint;
+        state.sources = sources;
+        // White within 6 px of the pointer, the wallpaper elsewhere.
+        state.definition = {id: "test-sources", name: "test-sources", title: "", options: [],
+            needs: {pointer: {reach: 40}, clock: true, wallpaper: true},
+            material: `
+                vec2 point = cogl_tex_coord0_in.st * effect_size;
+                float spot = 1.0 - step(6.0, length(point - effect_pointer));
+                vec3 color = mix(effect_wallpaper(point), vec3(1.0), spot);
+                cogl_color_out = vec4(color * effect_opacity, effect_opacity);`};
+        paint.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
+        state.effect = paint.highlightEffectOn(state.layer);
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testEffectSources;
+    state.move(240, 190);
+    return (!state.error && state.effect?.clockRunning && state.sources.pointerFollowed() &&
+        state.sources.wallpaperCount() === 1) || JSON.stringify([state.error, state.effect?.clockRunning]);'
+sleep 0.5
+screenshot effect-sources-left >/dev/null
+check 'const state = global.testEffectSources;
+    state.move(320, 190);
+    state.paints = state.effect.paints;
+    return true;'
+sleep 0.5
+screenshot effect-sources-right >/dev/null
+# The clock redraws the effect each frame while it shows, and stops when the
+# layer hides or the effect leaves.
+check 'const state = global.testEffectSources;
+    const paints = state.effect.paints - state.paints;
+    state.layer.hide();
+    return (paints > 5 && !state.effect.clockRunning) || JSON.stringify([paints, state.effect.clockRunning]);'
+check 'const state = global.testEffectSources;
+    state.layer.show();
+    const running = state.effect.clockRunning;
+    state.move(600, 360);
+    state.paint.syncHighlightEffect(state.layer, {definition: state.definition}, {active: false});
+    return (running && !state.effect.clockRunning && state.effect.strength === 0) ||
+        JSON.stringify([running, state.effect.clockRunning]);'
+sleep 0.3
+# At rest it paints only while the pointer is within its reach.
+check 'const state = global.testEffectSources;
+    const far = [state.effect.near, state.effect.clockRunning];
+    state.paints = state.effect.paints;
+    state.move(180, 190);
+    return JSON.stringify(far) === "[false,false]" || JSON.stringify(far);'
+sleep 0.3
+check 'const state = global.testEffectSources;
+    const near = [state.effect.near, state.effect.paints > state.paints];
+    state.move(600, 360);
+    return JSON.stringify(near) === "[true,true]" || JSON.stringify(near);'
+sleep 0.3
+check 'const state = global.testEffectSources;
+    const near = state.effect.near;
+    state.paint.syncHighlightEffect(state.layer, null);
+    const left = [near, state.paint.highlightEffectOn(state.layer), state.sources.pointerFollowed(),
+        state.sources.wallpaperCount()];
+    state.cover.destroy();
+    for (const [key, value] of state.background)
+        state.backgroundSettings.set_value(key, value);
+    new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testEffectSources;
+    return JSON.stringify(left) === "[false,null,false,0]" || JSON.stringify(left);'
+# The layer is at 200,150 on a red cover: a white spot where the pointer
+# was (left of the pointer, clear of the cursor), the wallpaper (#336699)
+# elsewhere in it, red outside.
+python3 -I - "$OUT_DIR/effect-sources-left.png" "$OUT_DIR/effect-sources-right.png" <<'PY' || exit 1
+import sys
+from PIL import Image
+left, right = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
+def near(pixel, color, tolerance=6):
+    return max(abs(a - b) for a, b in zip(pixel, color)) <= tolerance
+white, wallpaper, red = (255, 255, 255), (51, 102, 153), (255, 0, 0)
+checks = [
+    near(left.getpixel((237, 190)), white), near(left.getpixel((317, 190)), wallpaper),
+    near(right.getpixel((317, 190)), white), near(right.getpixel((237, 190)), wallpaper),
+    near(left.getpixel((210, 220)), wallpaper), near(left.getpixel((150, 120)), red),
+]
+if not all(checks):
+    sys.exit(f'The pointer and wallpaper effect drew {checks}: {[left.getpixel(p) for p in ((237, 190), (317, 190), (210, 220), (150, 120))]}')
+PY
+
+# Every registered Hover and Focus Effect (highlightEffects/index.js; a new
+# one needs no change here): it can be chosen, it paints under the
+# highlight of each place kind while hovered (with its rim, if any, before
+# the content), it fades and stops its clock when it leaves, and choosing
+# None again takes it away and draws the hovered app button as before.
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testEffects = {};
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js",
+        "src/windowSwitching/gridAltTabPopup.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects, altTab]) => {
+        state.paint = paint;
+        state.effects = effects;
+        state.altTab = altTab;
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.3
+effect_ids=$(shell_eval '(() => {
+    const state = global.testEffects;
+    return state.error ?? state.effects.HIGHLIGHT_EFFECTS.map(effect => effect.id).join(" ");
+})()')
+[[ $effect_ids =~ ^\(true,\ \'\"([a-z0-9\ -]+)\"\'\)$ ]] || { echo "No effects: $effect_ids" >&2; exit 1; }
+effect_ids=${BASH_REMATCH[1]}
+check 'const state = global.testEffects;
+    state.find = (actor, test) => test(actor) ? actor :
+        actor.get_children().map(child => state.find(child, test)).find(Boolean) ?? null;
+    state.editor = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
+    state.editor.set_hover(true);
+    const [x, y] = state.editor.get_transformed_position();
+    const [width, height] = state.editor.get_transformed_size();
+    state.rect = [x, y, width, height].map(Math.round).join(" ");
+    return true;'
+sleep 0.6
+none_rect=$(shell_eval 'global.testEffects.rect')
+[[ $none_rect =~ ([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+) ]] || { echo "No app button: $none_rect" >&2; exit 1; }
+none_rect=${BASH_REMATCH[1]}
+screenshot effect-none-before >/dev/null
+check 'const {St} = imports.gi;
+    const settings = ext._settings;
+    const state = global.testEffects;
+    state.editor.set_hover(false);
+    const tray = ext._trayOverflowController;
+    state.indicator = new tray._button.constructor(0.5, "Effect tray indicator", true);
+    state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+    Main.panel.addToStatusArea("appindicator-effect-test", state.indicator);
+    settings.set_boolean("tray-overflow-enabled", true);
+    state.menu = ext._core.startButtonController._menuController.startMenu;
+    state.menu.open();
+    const grid = ext._gridAltTabController;
+    const monitor = Main.layoutManager.primaryMonitor;
+    state.popup = new state.altTab.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+        {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+    // The open Start menu keeps the Start button in its open state, so it
+    // is checked with the previews.
+    state.names = ["app", "panel", "tray", "startItem", "altTab"];
+    return true;'
+sleep 1
+effect_targets='const state = global.testEffects;
+    const {paint} = state;
+    const qs = Main.panel.statusArea.quickSettings;
+    const entry = ext._primaryPanelController._buttonPaddingController._highlightLayer._entries.get(qs);
+    const start = ext._core.startButtonController;
+    const startItem = [...state.menu._itemStyles._items.values()].find(item => item.button.mapped);
+    const cell = ext._trayOverflowController._stashed.get("appindicator-effect-test")?.cell;
+    const card = state.popup?._switcherList.cards[0];
+    const previewMenu = state.editor._taskbarButton._taskbarPreviewMenu;
+    const preview = previewMenu?.isOpen ? state.find(previewMenu.box, actor =>
+        actor.has_style_class_name?.("simple-taskbar-preview-item")) : null;
+    const targets = {
+        app: [state.editor, [state.editor._taskbarGlass]],
+        startButton: [start.actor, [start._hover, start._elementLayer]],
+        panel: [qs, [entry?.glass, entry?.elementLayer]],
+        tray: [cell, [cell]],
+        startItem: [startItem?.button, [startItem?.surface]],
+        altTab: [card, [card]],
+        preview: [preview, [preview]],
+    };
+    const names = state.names;
+    const effectsOf = name => targets[name][1].filter(Boolean).map(actor => paint.highlightEffectOn(actor))
+        .filter(Boolean);
+    const hover = value => names.forEach(name => targets[name][0]?.set_hover(value));
+    // The rim pass of an effect that has one paints before the content of
+    // a layer with children, on the layer itself otherwise.
+    const rimBelowContent = effect => {
+        const actor = effect.get_actor();
+        if (!effect.definition.rim)
+            return effect.rimOwner === null;
+        if (actor.get_n_children() === 0)
+            return effect.rimOwner === actor;
+        const owner = actor.mapped ? effect.rimOwner
+            : [effect.content, ...actor.get_children()].find(child => child?.visible);
+        return Boolean(owner) && owner !== actor && actor.contains(owner) &&
+            Boolean(owner.get_effect(effect.rimEffectName));
+    };'
+effect_phases() {
+    local effect=$1
+    check "$effect_targets
+        if (names.some(name => !targets[name][0]))
+            return JSON.stringify(names.filter(name => !targets[name][0]));
+        ext._settings.set_string(\"taskbar-highlight-style\", \"$effect\");
+        hover(true);
+        return ext._settings.get_string(\"taskbar-highlight-style\") === \"$effect\";"
+    sleep 0.6
+    # Shown under the highlight of each place, painted while mapped.
+    check "$effect_targets
+        const wrong = names.filter(name => {
+            const effects = effectsOf(name);
+            return effects.length !== 1 || effects[0].definition.id !== \"$effect\" ||
+                effects[0].strength !== 1 || !rimBelowContent(effects[0]) ||
+                !(effects[0].paints > 0 || !effects[0].get_actor().mapped);
+        });
+        hover(false);
+        return wrong.length === 0 || JSON.stringify(wrong.map(name => [name, effectsOf(name).map(effect =>
+            [effect.definition.id, effect.strength, effect.paints, effect.get_actor().mapped])]));"
+    sleep 0.6
+    check "$effect_targets
+        const left = names.filter(name => effectsOf(name).some(effect => effect.strength !== 0 || effect.clockRunning));
+        ext._settings.set_string(\"taskbar-highlight-style\", \"none\");
+        return left.length === 0 || JSON.stringify(left);"
+    sleep 0.4
+    check "$effect_targets
+        const left = names.filter(name => effectsOf(name).length > 0);
+        return left.length === 0 || JSON.stringify(left);"
+}
+for effect in $effect_ids; do
+    echo "Check the Hover and Focus Effect $effect on every place kind"
+    effect_phases "$effect"
+    # It fades in and out, and its clock runs only while it shows on a
+    # mapped layer.
+    check 'const {St} = imports.gi;
+        const state = global.testEffects;
+        const definition = state.effects.highlightEffect("'"$effect"'");
+        St.Settings.get().uninhibit_animations();
+        state.layer = new St.Widget({x: 40, y: 200, width: 120, height: 48, style: "border-radius: 12px;"});
+        Main.layoutManager.uiGroup.add_child(state.layer);
+        state.paint.syncHighlightEffect(state.layer, {definition}, {active: true, fade: true});
+        const effect = state.paint.highlightEffectOn(state.layer);
+        const fadeIn = [effect.strength < 1, Boolean(effect._timeline)];
+        state.definition = definition;
+        return JSON.stringify(fadeIn) === "[true,true]" || JSON.stringify(fadeIn);'
+    sleep 0.6
+    check 'const state = global.testEffects;
+        const effect = state.paint.highlightEffectOn(state.layer);
+        const clock = Boolean(state.definition.needs?.clock);
+        const shown = [effect.strength, effect.clockRunning === clock];
+        state.layer.hide();
+        const hidden = !effect.clockRunning;
+        state.layer.show();
+        state.paint.syncHighlightEffect(state.layer, {definition: state.definition}, {active: false, fade: true});
+        const fadeOut = [effect.strength, Boolean(effect._timeline)];
+        return JSON.stringify([shown, hidden, fadeOut]) === "[[1,true],true,[1,true]]" ||
+            JSON.stringify([shown, hidden, fadeOut]);'
+    sleep 0.6
+    check 'const {St} = imports.gi;
+        const state = global.testEffects;
+        const effect = state.paint.highlightEffectOn(state.layer);
+        const result = [effect.strength, effect.busy, effect.clockRunning];
+        state.paint.syncHighlightEffect(state.layer, null);
+        state.layer.destroy();
+        St.Settings.get().inhibit_animations();
+        return JSON.stringify(result) === "[0,false,false]" || JSON.stringify(result);'
+    # A copy that draws a layer in its place (the hover zoom) takes the
+    # effect and, at once, every new option value of the layer.
+    check 'const {St} = imports.gi;
+        const state = global.testEffects;
+        const {paint} = state;
+        const definition = state.effects.highlightEffect("'"$effect"'");
+        const other = option => {
+            switch (option.kind) {
+            case "int":
+                return option.default === option.upper ? option.lower : option.upper;
+            case "bool":
+                return !option.default;
+            case "choice":
+                return option.choices.find(([value]) => value !== option.default)[0];
+            default:
+                return option.default === "#123456" ? "#654321" : "#123456";
+            }
+        };
+        const changed = Object.fromEntries(definition.options.map(option => [option.name, other(option)]));
+        const layer = new St.Widget();
+        const copy = new St.Widget();
+        paint.syncHighlightEffect(layer, {definition}, {active: true, blurRadius: 4});
+        paint.mirrorHighlightEffect(layer, copy);
+        paint.syncHighlightEffect(layer, {definition, options: changed}, {active: true, blurRadius: 8});
+        const effect = paint.highlightEffectOn(copy);
+        const result = [effect?.definition.id, effect?._blurRadius, effect?.strength,
+            JSON.stringify(effect?.options) === JSON.stringify({...state.effects.effectDefaults(definition), ...changed})];
+        paint.syncHighlightEffect(copy, null);
+        paint.syncHighlightEffect(layer, null);
+        layer.destroy();
+        copy.destroy();
+        return JSON.stringify(result) === JSON.stringify([definition.id, 8, 1, true]) || JSON.stringify(result);'
+done
+# A window preview menu closes the Start menu, so it is checked on its own,
+# with the Start button.
+check 'const state = global.testEffects;
+    state.menu.close(false);
+    state.popup.destroy();
+    state.popup = null;
+    Main.overview.hide();
+    ext._core.windowPreviews.show(state.editor);
+    state.names = ["preview", "startButton"];
+    return true;'
+sleep 1
+for effect in $effect_ids; do
+    echo "Check the Hover and Focus Effect $effect on window previews"
+    effect_phases "$effect"
+done
+check 'const state = global.testEffects;
+    ext._core.windowPreviews.hide();
+    state.indicator.destroy();
+    ext._settings.reset("tray-overflow-enabled");
+    ext._settings.reset("taskbar-highlight-style");
+    state.editor.set_hover(true);
+    return true;'
+sleep 0.6
+screenshot effect-none-after >/dev/null
+check 'global.testEffects.editor.set_hover(false);
+    delete global.testEffects;
+    return true;'
+python3 -I - "$OUT_DIR/effect-none-before.png" "$OUT_DIR/effect-none-after.png" $none_rect <<'PY' || exit 1
+import sys
+from PIL import Image, ImageChops
+before, after = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
+x, y, width, height = map(int, sys.argv[3:])
+box = (x - 8, y - 8, x + width + 8, y + height + 8)
+difference = ImageChops.difference(before.crop(box), after.crop(box))
+largest = max(high for _, high in difference.getextrema())
+if largest > 0:
+    sys.exit(f'None drew the hovered app button differently after the effects: {largest} at {difference.getbbox()}')
 PY
 
 echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
