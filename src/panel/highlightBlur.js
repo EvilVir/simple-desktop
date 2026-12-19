@@ -196,8 +196,10 @@ export class HighlightBlur {
         }
         for (const [target, surface] of this._surfaces) {
             const options = this._visibleOptions(target, fallback, xpTheme);
-            if (!options)
+            if (!options) {
+                this._stopWaiting(target);
                 continue;
+            }
 
             const applied = this._appliedOptions.get(target);
             if (!surface) {
@@ -251,6 +253,16 @@ export class HighlightBlur {
             }
             this._queueSync();
         });
+    }
+
+    // A target that no longer wants a blur, such as one collapsed to no
+    // width, stops waiting, and the last one takes the stage handler along.
+    _stopWaiting(target) {
+        if (!this._waiting.delete(target) || this._waiting.size || !this._afterUpdateId)
+            return;
+
+        global.stage.disconnect(this._afterUpdateId);
+        this._afterUpdateId = 0;
     }
 
     _destroySurface(target, surface, targetsDestroyed = false) {

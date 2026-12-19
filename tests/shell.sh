@@ -82,6 +82,45 @@ check 'const backend = ext._settings._styleKeys;
     backend._emit("changed::test", "test");
     return count === 3;'
 
+# A highlight that waits for a width (it is shown, but laid out anew) and
+# loses its blur meanwhile, as an item collapsed into the overflow does,
+# stops waiting: the stage handler goes with the last waiting highlight
+# instead of running on every stage update until the blur is destroyed.
+echo "Check that a highlight losing its blur while it waits for a width leaves no stage handler"
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    global.testWaiting = {};
+    import(extension.dir.get_child("src/panel/highlightBlur.js").get_uri()).then(module => {
+        const target = new imports.gi.St.Widget({width: 40, height: 40,
+            style: "background-color: rgba(255, 0, 0, 0.5);"});
+        Main.uiGroup.add_child(target);
+        const blur = new module.HighlightBlur({settings: ext._settings, targets: [target]});
+        blur.setTargetOverride(target, {enabled: false, radius: 8, mode: "dynamic"});
+        blur.enable();
+        Object.assign(global.testWaiting, {target, blur});
+    }).catch(error => {
+        global.testWaiting.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const {target, blur, error} = global.testWaiting;
+    if (error)
+        return error;
+    target.width = 0;
+    blur.setTargetOverride(target, {enabled: true, radius: 8, mode: "dynamic"});
+    blur._sync();
+    const waited = blur._waiting.has(target) && blur._afterUpdateId !== 0;
+    blur.setTargetOverride(target, {enabled: false, radius: 8, mode: "dynamic"});
+    blur._sync();
+    global.testWaiting.waited = waited;
+    return waited || "the highlight did not wait";'
+sleep 0.3
+check 'const {target, blur, waited} = global.testWaiting;
+    const result = [waited, blur._waiting.size, blur._afterUpdateId, target.width];
+    blur.destroy();
+    target.destroy();
+    delete global.testWaiting;
+    return (waited && result[1] === 0 && result[2] === 0) || JSON.stringify(result);'
+
 echo "Check taskbar bar padding around every button"
 check 'const settings = ext._settings;
     global.barPaddingSaved = global.settings.get_strv("favorite-apps");
