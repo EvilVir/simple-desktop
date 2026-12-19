@@ -3723,10 +3723,11 @@ echo "$result"
 # A focused button draws the highlight of the settings, and the blur of its
 # state style (Active, or Pressed while focused) goes on the layer that draws
 # that state, mode included.
-# The hover and pressed highlight strengths are retired: a value still
-# stored under their keys no longer scales the highlight, which draws at
-# 100 % (layer opacity 255, no inline stock colours of a strength above 100).
-echo "Check that a stored hover highlight strength no longer scales the highlight"
+# The hover, pressed and focus highlight strengths are retired: a value
+# still stored under their keys no longer scales the highlight, which draws
+# at 100 % (layer opacity 255, no inline stock colours of a strength above
+# 100).
+echo "Check that a stored hover or focus highlight strength no longer scales the highlight"
 result=$(shell_eval '(async () => {
     const {GLib} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -3749,9 +3750,29 @@ result=$(shell_eval '(async () => {
         await sleep(100);
         return shown;
     };
-    const result = JSON.stringify([await look(50), await look(300)]);
+    const hovered = [await look(50), await look(300)];
     settings.reset("classic-highlight-appicon-hover-opacity");
-    return result === JSON.stringify([[255, false], [255, false]]) || result;
+    const window = global.display.get_tab_list(0, null)[0];
+    if (!window)
+        return "no window to focus";
+    Main.activateWindow(window);
+    await sleep(300);
+    const focused = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarFocused);
+    if (!focused)
+        return "no focused app button";
+    const focusLook = async strength => {
+        settings.set_int("glass-focus-highlight-opacity", strength);
+        ext._core.taskbarController._appearanceController.syncClassicHighlight(focused);
+        await sleep(100);
+        return [focused._taskbarGlass.opacity,
+            /background-gradient-start/.test(focused._taskbarGlass.get_style() ?? "")];
+    };
+    const focus = [await focusLook(50), await focusLook(300)];
+    settings.reset("glass-focus-highlight-opacity");
+    const result = JSON.stringify({hovered, focus});
+    return result === JSON.stringify({hovered: [[255, false], [255, false]],
+        focus: [[255, false], [255, false]]}) || result;
 })()')
 echo "$result"
 [[ $result == "(true, 'true')" ]]

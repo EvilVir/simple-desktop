@@ -255,7 +255,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   Horizontal Flip, Roll, Zoom Out & Fade, Squeeze, Glow, Dim, Tada, Swing, Shake, Nudge
   Up/Down/Left/Right, Pulse Larger, Pulse Smaller and GNOME Launch Zoom
 - **Hover and focus effect** — *None* or *Glass*, with highlight border radius and custom
-  border, focused-application highlight, adjustable focus strength, transparency, blur, and an
+  border, focused-application highlight, transparency, blur, and an
   option to take the colour from the icon itself
 - **Highlight dimensions** — adjustable size and length, plus configurable space beside running indicators
 - **Window minimize effect** — GNOME's default or **Magic Lamp**

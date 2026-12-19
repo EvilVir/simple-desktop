@@ -16,10 +16,8 @@ import {
     HIGHLIGHT_THEME,
     TASKBAR_HIGHLIGHT_STYLE,
     customGlassHighlight,
-    customHighlightShown,
     highlightFadeStyle,
     highlightFades,
-    highlightLayerOpacity,
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
@@ -553,9 +551,6 @@ export class TaskbarAppearanceController {
         const focusShown = item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
             settings.get_boolean(keys.focusEnabled);
         const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
-        // Only the focus highlight has a strength; hover and pressed draw at
-        // 100 %.
-        const strengthKey = focusShown && !pressed ? keys.glassFocusOpacity : null;
         const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
         const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
         const dominant = this._highlightDominant(item, settings, pressed, hovered);
@@ -563,7 +558,6 @@ export class TaskbarAppearanceController {
             hovered: hovered && (hoverEnabled || focusShown),
             focused: focusShown,
             pressed: pressed && (hoverEnabled || focusShown),
-            strength: strengthKey ? settings.get_int(strengthKey) : 100,
             theme,
             tintOpacity: 0.1,
             useCustom: !useDominant,
@@ -572,11 +566,7 @@ export class TaskbarAppearanceController {
             renderScale: item._taskbarClassicRenderScale ?? 1,
         }, tint);
         setHighlightLayerStyle(item._taskbarGlass, geometryStyle + highlightCss(item._taskbarGlass, highlight), highlight.opaque);
-        const custom = !useDominant && customHighlightShown(settings, null, theme) ||
-            highlight.exact || highlight.dominant;
-        const opacity = (hovered || pressed) && !hoverEnabled && !focusShown
-            ? 0
-            : strengthKey ? highlightLayerOpacity(settings, strengthKey, custom) : 255;
+        const opacity = (hovered || pressed) && !hoverEnabled && !focusShown ? 0 : 255;
         setHighlightLayerOpacity(item._taskbarGlass, opacity, highlightFades(settings, theme, stateFadeDuration));
         return opacity;
     }

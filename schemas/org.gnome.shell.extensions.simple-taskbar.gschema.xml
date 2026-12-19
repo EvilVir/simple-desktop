@@ -246,7 +246,7 @@
     <key name="glass-focus-highlight-opacity" type="i">
       <range min="5" max="800"/>
       <default>100</default>
-      <summary>Glass focus highlight strength</summary>
+      <summary>Glass focus highlight strength (retired, reset on start)</summary>
       <description>Percentage of the normal Glass focus highlight strength</description>
     </key>
     <key name="animate-appicon-hover-animation-type" type="s">

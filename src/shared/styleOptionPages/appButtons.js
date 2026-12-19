@@ -48,12 +48,6 @@ export const PAGES = {
             ]},
         ]},
         {id: 'highlight', title: N_('Highlight'), groups: [
-            // How strongly the focus highlight without a color of the style
-            // shows.
-            {title: N_('Focus highlight'), options: [
-                sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
-            ]},
             // The size of the highlight of the application buttons, the
             // same in each state.
             {title: N_('Highlight size'), options: [

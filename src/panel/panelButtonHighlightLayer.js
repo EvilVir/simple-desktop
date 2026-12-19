@@ -22,9 +22,7 @@ import {
     HIGHLIGHT_SCOPE_SETTING_KEYS,
     HIGHLIGHT_STATE_SETTING_KEYS,
     customGlassHighlight,
-    customHighlightShown,
     highlightFades,
-    highlightLayerOpacity,
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
@@ -70,7 +68,6 @@ const WATCHED_KEYS = [
     ...radiusKeysOf(PANEL_BUTTON_RADIUS_KEY),
     CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.focusColor,
-    CLASSIC_HIGHLIGHT_SETTINGS.glassFocusOpacity,
     ...withThemedSiblings(HIGHLIGHT_APPEARANCE_SETTING_KEYS),
     ...HIGHLIGHT_STATE_SETTING_KEYS,
     ...HIGHLIGHT_SCOPE_SETTING_KEYS,
@@ -348,7 +345,6 @@ class PanelButtonHighlightLayer extends St.Widget {
         const hoverShown = hoverEnabled && (hovered || pressed);
         const focusShown = open && settings.get_boolean(keys.focusEnabled);
         const theme = highlightTheme(item);
-        const custom = customHighlightShown(settings, null, theme);
         const menu = buttonHasMenu(button, entry.scope);
         // followHighlight: app-icon-style hover highlights on these panel buttons.
         // elementAssigned: a custom element style is set for this button type.
@@ -398,14 +394,10 @@ class PanelButtonHighlightLayer extends St.Widget {
         const fadeStyle = panelButtonFadeStyle(elementFade);
         setStylePseudoClass(item, 'hover', hovered && (hoverEnabled || focusShown));
         setStyleClass(item, 'simple-taskbar-panel-button-open', focusShown || (pressed && hoverEnabled));
-        // Only the open (focus) look has a strength; hover and pressed draw
-        // at 100 %.
-        const strengthKey = focusShown && !(pressed && hoverEnabled) ? keys.glassFocusOpacity : null;
         const highlight = customGlassHighlight(settings, {
             hovered: hovered && (hoverEnabled || focusShown),
             focused: focusShown,
             pressed: pressed && hoverEnabled,
-            strength: strengthKey ? settings.get_int(strengthKey) : 100,
             theme,
             panelButton: true,
             // A menu opens on press, so its button shows the pressed
@@ -424,9 +416,7 @@ class PanelButtonHighlightLayer extends St.Widget {
             setHighlightLayerOpacity(glass, 255, false);
             return;
         }
-        setHighlightLayerOpacity(glass, showGlass
-            ? strengthKey ? highlightLayerOpacity(settings, strengthKey, custom || highlight.exact) : 255
-            : 0, fade);
+        setHighlightLayerOpacity(glass, showGlass ? 255 : 0, fade);
     }
 
     _elementPlace(button, {pressed, hovered, open, menu, enabled}) {

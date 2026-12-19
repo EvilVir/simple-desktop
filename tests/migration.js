@@ -1332,8 +1332,8 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     dock.reset('dock-highlight-style');
 }
 
-// The hover and pressed highlight strengths and the Classic focus opacity
-// are retired (highlights draw at 100 %): a stored value is reset on the
+// The hover, pressed and focus highlight strengths and the Classic focus
+// opacity are retired (highlights draw at 100 %): a stored value is reset on the
 // desktop, on its default-panel twin and when it comes from the legacy
 // schema, and a set drops them, as options of a style or as settings it
 // carries. The built-in sets hold none.
@@ -1342,6 +1342,8 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     main.set_int('classic-highlight-appicon-hover-opacity', 95);
     main.set_int('classic-highlight-appicon-pressed-opacity', 140);
     main.set_int('classic-focus-highlight-opacity', 50);
+    main.set_int('glass-focus-highlight-opacity', 300);
+    twin.set_int('default-panel-window-glass-focus-highlight-opacity', 150);
     twin.set_int('default-panel-window-classic-highlight-appicon-hover-opacity', 60);
     twin.set_int('default-panel-window-classic-highlight-appicon-pressed-opacity', 200);
     legacy.set_int('default-panel-window-classic-focus-highlight-opacity', 30);
@@ -1351,10 +1353,11 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     ...legacy.get_user_value('default-panel-window-classic-focus-highlight-opacity') ? ['legacy'] : []];
     const set = normalizeSet({partsRevision: SET_PARTS_REVISION,
         styles: {'appButtons-buttons-normal': {options: {'classic-highlight-appicon-hover-opacity': 95,
-            'classic-highlight-appicon-pressed-opacity': 140, 'icon-spacing': 8}}},
+            'classic-highlight-appicon-pressed-opacity': 140, 'glass-focus-highlight-opacity': 200,
+            'icon-spacing': 8}}},
         settings: {'classic-highlight-appicon-hover-opacity': '95',
             'default-panel-window-classic-highlight-appicon-pressed-opacity': '140',
-            'classic-focus-highlight-opacity': '50'}});
+            'classic-focus-highlight-opacity': '50', 'glass-focus-highlight-opacity': '250'}});
     const result = {
         stored,
         kept: [...Object.keys(set.styles['appButtons-buttons-normal'].options), ...Object.keys(set.settings)],

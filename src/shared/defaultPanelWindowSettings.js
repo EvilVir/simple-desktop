@@ -65,7 +65,6 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'highlight-border-width',
     'highlight-color-source',
     'highlight-gradient-color-source',
-    'glass-focus-highlight-opacity',
     ...highlightStateKeys('highlight-'),
     'animate-appicon-hover-animation-type',
     'animate-appicon-hover-animation-duration',

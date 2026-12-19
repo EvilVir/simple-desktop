@@ -150,7 +150,6 @@ const MIDNIGHT_STYLES = {
             'dock-min-icon-size': 24,
             'icon-spacing': 8,
             'show-start-button-separator': true,
-            'glass-focus-highlight-opacity': 100,
         },
     },
     'appButtons-buttons-hover': {
@@ -656,7 +655,6 @@ const MIDDAY_STYLES = {
             'dock-min-icon-size': 24,
             'icon-spacing': 8,
             'show-start-button-separator': true,
-            'glass-focus-highlight-opacity': 100,
         },
     },
     'appButtons-buttons-hover': {

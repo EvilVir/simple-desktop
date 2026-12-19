@@ -415,7 +415,6 @@ export class TaskbarAppItemFactory {
             this._syncClassicHighlight(item);
         });
         // A panel theme switch or a move into a folder popup changes the
-        // stock palette that a strength above 100% draws inline, and the
         // values of the custom colors.
         item.connect('style-changed', () => {
             if (item._taskbarHighlightTheme !== highlightTheme(item)) {
