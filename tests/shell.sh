@@ -3595,6 +3595,75 @@ if largest > 0:
     sys.exit(f'None drew the hovered app button differently after the effects: {largest} at {difference.getbbox()}')
 PY
 
+# Frosted ripples a straight high-contrast edge behind the highlight using a
+# stable procedural normal map: wavy at the default Distortion, straight at 0,
+# and pixel-identical between frames.
+echo "Check that Frosted ripples a straight edge stably and flattens at Distortion 0"
+check 'const {St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testFrostedEdge = {};
+    state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #101010;"});
+    state.rightHalf = new St.Widget({x: 120, y: 0, width: 120, height: 140, style: "background-color: #f0f0f0;"});
+    state.layer = new St.Widget({x: 50, y: 30, width: 140, height: 80, style: "border-radius: 12px;"});
+    state.backdrop.add_child(state.rightHalf);
+    state.backdrop.add_child(state.layer);
+    Main.layoutManager.uiGroup.add_child(state.backdrop);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
+        state.module = module;
+        state.definition = effects.highlightEffect("frosted");
+        module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testFrostedEdge;
+    const effect = state.layer.get_effect("simple-taskbar-frosted-material");
+    return (!state.error && effect?.strength === 1 && effect.options.distortion === 50) ||
+        JSON.stringify([state.error, effect?.options]);'
+screenshot frosted-edge-default-1 >/dev/null
+check 'global.testFrostedEdge.layer.queue_redraw(); return true;'
+sleep 0.3
+screenshot frosted-edge-default-2 >/dev/null
+check 'const state = global.testFrostedEdge;
+    state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {distortion: 0}},
+        {active: true});
+    return true;'
+sleep 0.4
+screenshot frosted-edge-flat >/dev/null
+check 'const state = global.testFrostedEdge;
+    state.module.syncHighlightEffect(state.layer, null);
+    state.backdrop.destroy();
+    delete global.testFrostedEdge;
+    return true;'
+python3 -I - "$OUT_DIR/frosted-edge-default-1.png" "$OUT_DIR/frosted-edge-default-2.png" "$OUT_DIR/frosted-edge-flat.png" <<'PY' || exit 1
+import sys
+from PIL import Image, ImageChops
+first, second, flat = (Image.open(path).convert('RGB') for path in sys.argv[1:4])
+def edge_cols(image):
+    cols = []
+    for y in range(120, 180):
+        for x in range(170, 230):
+            l0 = sum(image.getpixel((x, y))) / 3.0
+            l1 = sum(image.getpixel((x + 1, y))) / 3.0
+            if l0 < 128.0 <= l1:
+                cols.append(x + (128.0 - l0) / max(l1 - l0, 1e-6))
+                break
+    return cols
+default_cols = edge_cols(first)
+flat_cols = edge_cols(flat)
+if len(default_cols) != 60 or len(flat_cols) != 60:
+    sys.exit(f'Frosted edge missing rows: default={len(default_cols)}, flat={len(flat_cols)}')
+default_spread = max(default_cols) - min(default_cols)
+flat_spread = max(flat_cols) - min(flat_cols)
+box = (130, 110, 270, 190)
+frame_diff = max(high for _, high in ImageChops.difference(first.crop(box), second.crop(box)).getextrema())
+print(f'Frosted edge spread {default_spread:.2f} px at default, {flat_spread:.2f} px at Distortion 0, frame diff {frame_diff}')
+if default_spread <= 4.0 or flat_spread > 0.5 or frame_diff > 0:
+    sys.exit(f'Frosted signature check failed: default={default_spread:.2f}, flat={flat_spread:.2f}, frame_diff={frame_diff}')
+PY
+
 echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
 gnome-text-editor --new-window >/dev/null 2>&1 &
 for ((attempt=0; attempt<100; attempt++)); do
