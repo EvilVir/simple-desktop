@@ -6942,6 +6942,88 @@ done
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# A Wayland window joins the tab list before it draws, with a 0×0 actor that
+# gives no preview. Hovering its icon then opened nothing until the pointer
+# entered again; the preview now opens once the window draws
+# (src/taskbar/windowPreviewController.js:_waitForFirstDraw).
+echo "Check that hovering the icon of a window that has not drawn opens its preview once it draws"
+toggle EnableExtension 1
+release="$HOME/undrawn-window-release"
+rm -f "$release"
+gjs -m tests/fixtures/undrawnWindow.js "$release" &
+undrawn=$!
+for ((attempt=0; ; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).some(window =>
+        imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id() === "simple-taskbar-test-01.desktop")') == "(true, 'true')" ]] && break
+    ((attempt < 100)) || { echo "The undrawn test window did not appear" >&2; exit 1; }
+    sleep 0.1
+done
+result=$(shell_eval '(async () => {
+    const {Clutter, Gio, GLib} = imports.gi;
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const state = global.testUndrawn = {desktop, hotCorners: desktop.get_boolean("enable-hot-corners"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    desktop.set_boolean("enable-hot-corners", false);
+    ext._settings.set_int("show-window-previews-timeout", 100);
+    ext._settings.set_string("animate-appicon-hover-animation-type", "none");
+    Main.overview.hide();
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    move(640, 360);
+    await sleep(80);
+    move(640, 361);
+    await sleep(300);
+    const item = state.item = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "simple-taskbar-test-01.desktop");
+    if (!item)
+        return "The icon of the undrawn window is missing";
+    const [x, y] = item.get_transformed_position();
+    const [width, height] = item.get_transformed_size();
+    move(Math.round(x + width / 2), Math.round(y + height / 2));
+    await sleep(600);
+    const window = global.display.get_tab_list(0, null).find(candidate =>
+        imports.gi.Shell.WindowTracker.get_default().get_window_app(candidate)?.get_id() === "simple-taskbar-test-01.desktop");
+    const undrawn = window.get_compositor_private()?.get_size().some(size => size <= 0) ?? true;
+    return (item.hover && undrawn && !ext._core.windowPreviews._previewItem) ||
+        JSON.stringify({hover: item.hover, undrawn, owner: Boolean(ext._core.windowPreviews._previewItem)});
+})()')
+echo "Hovered before the window drew: $result"
+[[ $result == "(true, 'true')" ]] || { echo "Failed: the undrawn window was not hovered as expected" >&2; exit 1; }
+touch "$release"
+for ((attempt=0; ; attempt++)); do
+    result=$(shell_eval '(() => {
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const item = global.testUndrawn.item;
+        const menu = item._taskbarButton._taskbarPreviewMenu;
+        return ext._core.windowPreviews._previewItem === item && Boolean(menu?.isOpen);
+    })()')
+    [[ $result == "(true, 'true')" ]] && break
+    ((attempt < 40)) || { echo "Failed: no preview opened after the window drew: $result" >&2; exit 1; }
+    sleep 0.1
+done
+check 'const state = global.testUndrawn;
+    ext._core.windowPreviews.hide();
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);
+    for (const key of ["show-window-previews-timeout", "animate-appicon-hover-animation-type"])
+        ext._settings.reset(key);
+    state.desktop.set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testUndrawn;
+    return true;'
+kill "$undrawn"
+wait "$undrawn" 2>/dev/null || :
+rm -f "$release"
+for ((attempt=0; attempt<100; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '0')" ]] && break
+    sleep 0.1
+done
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \

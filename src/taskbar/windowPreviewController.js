@@ -255,6 +255,7 @@ export class WindowPreviewController {
         this._previewSwitchStart = 0;
         this._pointerTrail = [];
         this._pointerTrailId = 0;
+        this._drawWait = null;
         this._previewRefreshId = 0;
         this._refreshDeferred = false;
         this._anchorLaterId = 0;
@@ -416,6 +417,8 @@ export class WindowPreviewController {
             this._clearTimeout('_previewOpenId');
         if (this._previewSwitchItem === item)
             this._clearSwitch();
+        if (this._drawWait?.item === item)
+            this._clearDrawWait();
         if (this._previewHoverItem === item)
             this._previewHoverItem = null;
         if (this._tooltipController.item === item)
@@ -481,6 +484,7 @@ export class WindowPreviewController {
 
     scheduleClose(delay = this._settings.get_int('leave-timeout')) {
         this._clearTimeout('_previewOpenId');
+        this._clearDrawWait();
         if (!this._previewItem || this._previewCloseId)
             return;
         this._previewCloseId = GLib.timeout_add(
@@ -649,6 +653,49 @@ export class WindowPreviewController {
 
     _pointerIsOnItem(item) {
         return item.hover || this._taskbarItemAtPointer() === item;
+    }
+
+    // A window joins the tab list before it draws, and its 0×0 actor gives
+    // no preview. Show the previews once it draws, if the pointer is still on
+    // the icon and nothing else opened meanwhile.
+    _waitForFirstDraw(item, windows) {
+        this._clearDrawWait();
+        const undrawn = windows.filter(window =>
+            !window.get_compositor_private()?.get_size().every(size => size > 0));
+        if (undrawn.length === 0)
+            return;
+
+        const wait = {item, windows: undrawn, idleId: 0};
+        // Mutter emits `shown` once the window draws; `first-frame` does not
+        // come on Wayland.
+        const retry = () => {
+            wait.idleId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                wait.idleId = 0;
+                this._clearDrawWait();
+                if (item.mapped && !this._previewItem && !this._previewOpenId &&
+                    !this._previewSwitchId && this.hoverAction === HOVER_ACTION.SHOW_PREVIEWS &&
+                    this._pointerIsOnItem(item))
+                    this.show(item);
+                return GLib.SOURCE_REMOVE;
+            });
+        };
+        for (const window of undrawn)
+            window.connectObject('shown', retry, 'unmanaged', () => this._clearDrawWait(), wait);
+        item.connectObject('destroy', () => this._clearDrawWait(), wait);
+        this._drawWait = wait;
+    }
+
+    _clearDrawWait() {
+        const wait = this._drawWait;
+        if (!wait)
+            return;
+
+        this._drawWait = null;
+        if (wait.idleId)
+            GLib.Source.remove(wait.idleId);
+        for (const window of wait.windows)
+            window.disconnectObject(wait);
+        wait.item.disconnectObject(wait);
     }
 
     scheduleTooltip(item) {
@@ -822,6 +869,7 @@ export class WindowPreviewController {
             this._deactivateMediaStrips();
             mediaRow.destroy();
             menu.destroy();
+            this._waitForFirstDraw(item, windows);
             return;
         }
 
@@ -1429,6 +1477,7 @@ export class WindowPreviewController {
         this._clearTimeout('_previewCloseId');
         this._peekController.cancel();
         this._clearSwitch();
+        this._clearDrawWait();
         if (this._previewRefreshId)
             GLib.Source.remove(this._previewRefreshId);
         this._previewRefreshId = 0;
