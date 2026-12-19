@@ -175,9 +175,7 @@ export class TaskbarHoverAnimationCloneController {
             return null;
 
         const icon = this._cloneActorRect(entry, item._taskbarIconContainer ?? entry.source);
-        const highlights = includeHighlight
-            ? [item._taskbarGlass, item._taskbarClassicHover, item._taskbarClassicFocus]
-            : [];
+        const highlights = includeHighlight ? [item._taskbarGlass] : [];
         for (const highlight of highlights) {
             if (!highlight?.mapped)
                 continue;

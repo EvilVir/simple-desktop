@@ -193,11 +193,11 @@
     </key>
     <key name="classic-highlight-appicon-hover-background-color" type="s">
       <default>'rgba(238, 238, 236, 0.1)'</default>
-      <summary>Hover highlight color</summary>
+      <summary>Hover highlight color (retired, reset on start)</summary>
     </key>
     <key name="classic-highlight-appicon-pressed-background-color" type="s">
       <default>'rgba(238, 238, 236, 0.18)'</default>
-      <summary>Pressed highlight color</summary>
+      <summary>Pressed highlight color (retired, reset on start)</summary>
     </key>
     <key name="classic-highlight-appicon-hover-border-radius" type="i">
       <range min="0" max="10"/>
@@ -214,7 +214,7 @@
     </key>
     <key name="classic-focus-highlight-color" type="s">
       <default>'#EEEEEE'</default>
-      <summary>Focused application highlight color</summary>
+      <summary>Focused application highlight color (retired, reset on start)</summary>
     </key>
     <key name="glass-highlight-hover-color" type="s">
       <default>'rgba(255, 255, 255, 0.16)'</default>
@@ -231,22 +231,22 @@
     <key name="classic-highlight-appicon-hover-opacity" type="i">
       <range min="5" max="800"/>
       <default>100</default>
-      <summary>Hover highlight strength</summary>
+      <summary>Hover highlight strength (retired, reset on start)</summary>
     </key>
     <key name="classic-highlight-appicon-pressed-opacity" type="i">
       <range min="5" max="800"/>
       <default>100</default>
-      <summary>Pressed highlight strength</summary>
+      <summary>Pressed highlight strength (retired, reset on start)</summary>
     </key>
     <key name="classic-focus-highlight-opacity" type="i">
       <range min="1" max="200"/>
       <default>25</default>
-      <summary>Focused application highlight opacity</summary>
+      <summary>Focused application highlight opacity (retired, reset on start)</summary>
     </key>
     <key name="glass-focus-highlight-opacity" type="i">
       <range min="5" max="800"/>
       <default>100</default>
-      <summary>Glass focus highlight strength</summary>
+      <summary>Glass focus highlight strength (retired, reset on start)</summary>
       <description>Percentage of the normal Glass focus highlight strength</description>
     </key>
     <key name="animate-appicon-hover-animation-type" type="s">

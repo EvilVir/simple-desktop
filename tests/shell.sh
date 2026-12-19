@@ -2935,6 +2935,17 @@ check "$glass_targets
     ext._settings.set_string(\"taskbar-highlight-style\", \"classic\");
     return names.every(name => result[name] === 0) || JSON.stringify(result);"
 sleep 0.4
+# A leftover Classic value has no drawing of its own any more: the app
+# buttons, the Start button and the other panel buttons keep their None
+# layers, and no Classic layer is left.
+check "$glass_targets
+    const start = ext._core.startButtonController;
+    const layers = [state.editor._taskbarGlassHost, start._highlightHost, entry.item]
+        .flatMap(host => host.get_children());
+    const result = [state.editor._taskbarGlass.visible, start._hover.visible, entry.glass.visible,
+        layers.some(layer => [\"simple-taskbar-classic-hover\", \"simple-taskbar-classic-focus\",
+            \"simple-taskbar-start-classic-hover\"].some(name => layer.has_style_class_name?.(name)))];
+    return JSON.stringify(result) === JSON.stringify([true, true, true, false]) || JSON.stringify(result);"
 # A leftover Classic value draws the other elements as None.
 check "$glass_targets
     hover(true);
@@ -3712,6 +3723,60 @@ echo "$result"
 # A focused button draws the highlight of the settings, and the blur of its
 # state style (Active, or Pressed while focused) goes on the layer that draws
 # that state, mode included.
+# The hover, pressed and focus highlight strengths are retired: a value
+# still stored under their keys no longer scales the highlight, which draws
+# at 100 % (layer opacity 255, no inline stock colours of a strength above
+# 100).
+echo "Check that a stored hover or focus highlight strength no longer scales the highlight"
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings.mainSettings;
+    const item = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && !actor._taskbarFocused);
+    if (!item)
+        return "no unfocused app button";
+    const look = async strength => {
+        settings.set_int("classic-highlight-appicon-hover-opacity", strength);
+        item.set_hover(true);
+        await sleep(200);
+        const shown = [item._taskbarGlass.opacity,
+            /background-gradient-start/.test(item._taskbarGlass.get_style() ?? "")];
+        item.set_hover(false);
+        await sleep(100);
+        return shown;
+    };
+    const hovered = [await look(50), await look(300)];
+    settings.reset("classic-highlight-appicon-hover-opacity");
+    const window = global.display.get_tab_list(0, null)[0];
+    if (!window)
+        return "no window to focus";
+    Main.activateWindow(window);
+    await sleep(300);
+    const focused = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarFocused);
+    if (!focused)
+        return "no focused app button";
+    const focusLook = async strength => {
+        settings.set_int("glass-focus-highlight-opacity", strength);
+        ext._core.taskbarController._appearanceController.syncClassicHighlight(focused);
+        await sleep(100);
+        return [focused._taskbarGlass.opacity,
+            /background-gradient-start/.test(focused._taskbarGlass.get_style() ?? "")];
+    };
+    const focus = [await focusLook(50), await focusLook(300)];
+    settings.reset("glass-focus-highlight-opacity");
+    const result = JSON.stringify({hovered, focus});
+    return result === JSON.stringify({hovered: [[255, false], [255, false]],
+        focus: [[255, false], [255, false]]}) || result;
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
 echo "Check that a focused button takes the blur of its state style"
 result=$(shell_eval '(async () => {
     const {Clutter, GLib} = imports.gi;

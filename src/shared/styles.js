@@ -10,7 +10,14 @@ import {RENAMED_PARTS, SPLIT_PARTS} from './styleGroupData.js';
 import {parentStyleId} from './styleInheritance.js';
 import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
-import {currentOptionValue, isOptionKey, normalizeOptions, optionStyleId, validOptionValue} from './styleOptions.js';
+import {
+    RETIRED_HIGHLIGHT_KEYS,
+    currentOptionValue,
+    isOptionKey,
+    normalizeOptions,
+    optionStyleId,
+    validOptionValue,
+} from './styleOptions.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {STYLE_PLACE_IDS, isShapeOnlyStyle} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
@@ -103,6 +110,8 @@ const UNCARRIED_KEYS = new Set([
     ...Object.values(RETIRED_ATTENTION_SETTINGS),
     // Drop this retired option from older set snapshots as well.
     'app-folder-icon-depth',
+    // Read only to reset them (styleOptionMigration.js).
+    ...RETIRED_HIGHLIGHT_KEYS,
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 

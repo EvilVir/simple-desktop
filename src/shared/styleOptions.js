@@ -205,6 +205,23 @@ const SPLIT_OPTIONS = Object.freeze({
     'window-preview-miniature-max-size': ['window-preview-miniature-max-height', 'window-preview-miniature-max-width'],
 });
 
+// The highlight strengths of the retired Classic effect, hover and pressed
+// (None drew with them too), the Classic focus opacity, the Focus Highlight
+// Strength and the Classic hover, pressed and focus colours, with their
+// default-panel twins. The transparency and colours of the styles replaced
+// them (user decisions 2026-12-19), so highlights draw at 100 %. The schemas keep them
+// only so that styleOptionMigration.js can reset a stored value; sets drop
+// them (styles.js:UNCARRIED_KEYS, normalizeOptions keeps known options only).
+export const RETIRED_HIGHLIGHT_KEYS = Object.freeze([
+    'classic-highlight-appicon-hover-opacity',
+    'classic-highlight-appicon-pressed-opacity',
+    'classic-focus-highlight-opacity',
+    'glass-focus-highlight-opacity',
+    'classic-highlight-appicon-hover-background-color',
+    'classic-highlight-appicon-pressed-background-color',
+    'classic-focus-highlight-color',
+].flatMap(key => [key, `default-panel-window-${key}`]));
+
 // Values that were renamed: 'glass' named the effect that is None now, and
 // the retired Classic effect is None too
 // (classicHighlightSettings.js:TASKBAR_HIGHLIGHT_STYLE).

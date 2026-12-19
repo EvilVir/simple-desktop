@@ -132,16 +132,6 @@ export class TaskbarAppItemFactory {
         });
         visual.set_pivot_point(0.5, 0.5);
         const glassHost = createFixedHost(glassWidth, panelHeight);
-        const classicHover = new St.Widget({
-            style_class: 'simple-taskbar-classic-hover',
-            visible: false,
-        });
-        classicHover.set_pivot_point(0, 0);
-        const classicFocus = new St.Widget({
-            style_class: 'simple-taskbar-classic-focus',
-            visible: false,
-        });
-        classicFocus.set_pivot_point(0, 0);
         const glass = new St.Widget({
             style_class: 'simple-taskbar-app-glass',
             x: glassInset,
@@ -169,8 +159,6 @@ export class TaskbarAppItemFactory {
         glassTexture.set_style(
             `background-size: ${glassContentWidth}px ${glassContentHeight}px;`
         );
-        glassHost.add_child(classicHover);
-        glassHost.add_child(classicFocus);
         glassHost.add_child(glass);
         glassHost.add_child(glassTexture);
         glassHost.add_child(glassBorder);
@@ -209,7 +197,7 @@ export class TaskbarAppItemFactory {
         attentionHost.add_child(attentionMotion);
         const highlightBlur = new HighlightBlur({
             settings: highlightSettings,
-            targets: [glass, classicHover, classicFocus, attentionMark],
+            targets: [glass, attentionMark],
         });
         highlightBlur.setTargetOverride(attentionMark, NO_ATTENTION_BLUR);
         highlightBlur.enable();
@@ -398,12 +386,10 @@ export class TaskbarAppItemFactory {
             _taskbarVisual: visual,
             _taskbarGlassHost: glassHost,
             _taskbarGlassMirror: glassMirror,
-            _taskbarClassicHover: classicHover,
-            _taskbarClassicFocus: classicFocus,
             _taskbarClassicRenderScale: 1,
             _taskbarHighlightTheme: null,
             _taskbarGlass: glass,
-            _taskbarHighlightLayers: [glass, classicHover, classicFocus],
+            _taskbarHighlightLayers: [glass],
             _taskbarHighlightBlur: highlightBlur,
             _taskbarGlassTexture: glassTexture,
             _taskbarGlassBorder: glassBorder,
@@ -429,7 +415,6 @@ export class TaskbarAppItemFactory {
             this._syncClassicHighlight(item);
         });
         // A panel theme switch or a move into a folder popup changes the
-        // stock palette that a strength above 100% draws inline, and the
         // values of the custom colors.
         item.connect('style-changed', () => {
             if (item._taskbarHighlightTheme !== highlightTheme(item)) {
