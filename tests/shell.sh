@@ -3360,6 +3360,92 @@ if not all(checks):
     sys.exit(f'The pointer and wallpaper effect drew {checks}: {[left.getpixel(p) for p in ((237, 190), (317, 190), (210, 220), (150, 120))]}')
 PY
 
+# Reveal light follows the pointer: the brightest point of a shown
+# highlight is next to the pointer wherever it moves, a highlight at rest
+# within reach lights its edge while one out of reach draws nothing, and
+# nothing redraws while the pointer stands still.
+echo "Check that Reveal light follows the pointer and lights neighbours within reach"
+check 'const {Clutter, Gio, GLib, St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testReveal = {};
+    const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
+    interfaceSettings.set_boolean("enable-hot-corners", false);
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    state.move(700, 360);
+    state.cover = new St.Widget({x: 0, y: 0, width: 800, height: 300, style: "background-color: rgb(40,40,40);"});
+    state.layers = [[100, 200], [310, 120], [600, 120]].map(([x, width]) => {
+        const layer = new St.Widget({x, y: 100, width, height: 60, style: "border-radius: 12px;"});
+        state.cover.add_child(layer);
+        return layer;
+    });
+    Main.layoutManager.uiGroup.add_child(state.cover);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
+        state.paint = paint;
+        state.definition = effects.highlightEffect("reveal");
+        state.layers.forEach((layer, index) =>
+            paint.syncHighlightEffect(layer, {definition: state.definition}, {active: index === 0}));
+        state.effects = state.layers.map(layer => paint.highlightEffectOn(layer));
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testReveal;
+    state.move(120, 130);
+    return (!state.error && state.effects[0].strength === 1) || JSON.stringify([state.error]);'
+sleep 0.5
+screenshot reveal-left >/dev/null
+check 'const state = global.testReveal;
+    state.move(280, 130);
+    return true;'
+sleep 0.5
+screenshot reveal-right >/dev/null
+# The pointer stands still: nothing redraws (a screenshot paints the stage).
+check 'const state = global.testReveal;
+    state.paints = state.effects.map(effect => effect.paints);
+    const near = state.effects.map(effect => effect.near);
+    return JSON.stringify(near) === "[true,true,false]" || JSON.stringify(near);'
+sleep 1
+check 'const state = global.testReveal;
+    const paints = state.effects.map((effect, index) => effect.paints - state.paints[index]);
+    state.layers.forEach(layer => state.paint.syncHighlightEffect(layer, null));
+    state.cover.destroy();
+    state.move(700, 360);
+    new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testReveal;
+    return JSON.stringify(paints) === "[0,0,0]" || JSON.stringify(paints);'
+# The shown layer is at 100,100, 200 by 60; at rest one 10 px to its right
+# (within reach of the pointer at 280,130) and one at 600 (out of reach),
+# on rgb(40,40,40). The cursor sprite below and right of the pointer is
+# left out.
+python3 -I - "$OUT_DIR/reveal-left.png" "$OUT_DIR/reveal-right.png" <<'PY' || exit 1
+import sys
+from PIL import Image
+left, right = (Image.open(path).convert('L') for path in sys.argv[1:3])
+def brightest(image, pointer):
+    px, py = pointer
+    return max(((image.getpixel((x, y)), x, y) for x in range(100, 300) for y in range(100, 160)
+                if not (px - 2 <= x <= px + 32 and py - 2 <= y <= py + 40)))
+def edge(image, x0, width):
+    ring = [(x, y) for x in range(x0, x0 + width) for y in (100, 101, 158, 159)] + \
+        [(x, y) for y in range(100, 160) for x in (x0, x0 + 1, x0 + width - 2, x0 + width - 1)]
+    return max(image.getpixel(point) for point in ring)
+spots = [brightest(left, (120, 130)), brightest(right, (280, 130))]
+near, far = edge(right, 310, 120), edge(right, 600, 120)
+print(f'Brightest {spots}, edge within reach {near}, out of reach {far}')
+problems = [f'brightest {spot} not at the pointer {pointer}' for spot, pointer in zip(spots, ((120, 130), (280, 130)))
+            if spot[0] < 70 or abs(spot[1] - pointer[0]) > 24 or abs(spot[2] - pointer[1]) > 32]
+if near < 55 or far > 42:
+    problems.append(f'edge within reach {near}, out of reach {far}')
+if problems:
+    sys.exit('Reveal light: ' + '; '.join(problems))
+PY
+
 # Every registered Hover and Focus Effect (highlightEffects/index.js; a new
 # one needs no change here): it can be chosen, it paints under the
 # highlight of each place kind while hovered (with its rim, if any, before

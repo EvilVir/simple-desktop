@@ -151,6 +151,7 @@
         <choice value="liquid-glass"/>
         <choice value="classic"/>
         <choice value="glass"/>
+        <choice value="reveal"/>
       </choices>
       <default>'none'</default>
       <summary>Application hover and focus effect</summary>
@@ -164,6 +165,21 @@
       <range min="0" max="100"/>
       <default>50</default>
       <summary>How far Glass splits the colors at its edge, in percent; 0 splits none</summary>
+    </key>
+    <key name="taskbar-reveal-light-strength" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How bright the Reveal light is inside the highlight, in percent</summary>
+    </key>
+    <key name="taskbar-reveal-light-size" type="i">
+      <range min="16" max="96"/>
+      <default>56</default>
+      <summary>Radius of the Reveal light around the pointer, in pixels</summary>
+    </key>
+    <key name="taskbar-reveal-border-glow" type="i">
+      <range min="0" max="100"/>
+      <default>60</default>
+      <summary>How bright the Reveal light lights the edges near the pointer, in percent</summary>
     </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>

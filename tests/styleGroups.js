@@ -494,10 +494,15 @@ await wait(100);
 const effectRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
     widget.title === 'Hover and Focus Effect');
 const effectBefore = effectRow.selected;
-// Classic is retired: the effects are None and Glass.
+// Classic is retired: the effects are None, Glass and the others of the
+// registry, in its order.
+const {HIGHLIGHT_EFFECT_CHOICES} = await import('../src/shared/highlightEffects/index.js');
 const effectChoices = Array.from({length: effectRow.model.get_n_items()}, (_unused, i) =>
     effectRow.model.get_string?.(i) ?? effectRow.model.get_item(i)?.string);
-if (JSON.stringify(effectChoices) !== JSON.stringify(['None', 'Glass']))
+const expectedChoices = HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title);
+if (JSON.stringify(effectChoices) !== JSON.stringify(expectedChoices) ||
+    JSON.stringify(effectChoices.slice(0, 2)) !== JSON.stringify(['None', 'Glass']) ||
+    effectChoices.includes('Classic'))
     throw new Error(`The Hover and Focus Effect offers ${JSON.stringify(effectChoices)}`);
 effectRow.selected = 0;
 await wait(400);
@@ -519,6 +524,19 @@ const chroma = slider('Chromatic aberration')?.get_adjustment();
 if (!slider('Chromatic aberration')?.visible || chroma.get_lower() !== 0 || chroma.get_upper() !== 100 ||
     chroma.get_value() !== 50)
     throw new Error(`Chromatic aberration with Glass: ${slider('Chromatic aberration')?.visible} ${chroma?.get_lower()} ${chroma?.get_upper()} ${chroma?.get_value()}`);
+// Reveal light shows its own options, and not those of Glass.
+if (slider('Light strength')?.visible !== false)
+    throw new Error('Light strength shows without Reveal light');
+effectRow.selected = expectedChoices.indexOf('Reveal light');
+await wait(400);
+const revealRows = ['Light strength', 'Light size', 'Border glow'].map(title => {
+    const adjustment = slider(title)?.get_adjustment();
+    return [slider(title)?.visible, adjustment?.get_lower(), adjustment?.get_upper(), adjustment?.get_value()];
+});
+if (JSON.stringify(revealRows) !== JSON.stringify([[true, 0, 100, 50], [true, 16, 96, 56], [true, 0, 100, 60]]) ||
+    slider('Refraction width')?.visible !== false ||
+    effectRow.subtitle !== 'A light follows the pointer inside the highlight and along its edge')
+    throw new Error(`Reveal light options: ${JSON.stringify(revealRows)} ${effectRow.subtitle}`);
 effectRow.selected = effectBefore;
 await wait(400);
 navigation.pop();
