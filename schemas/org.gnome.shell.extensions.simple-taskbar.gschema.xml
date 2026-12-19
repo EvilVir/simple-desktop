@@ -152,6 +152,7 @@
         <choice value="frosted"/>
         <choice value="classic"/>
         <choice value="glass"/>
+        <choice value="mica"/>
       </choices>
       <default>'none'</default>
       <summary>Application hover and focus effect</summary>
@@ -180,6 +181,16 @@
       <range min="0" max="8"/>
       <default>3</default>
       <summary>Blur radius of the Frosted highlight effect, in pixels; 0 draws sharp ripples</summary>
+    </key>
+    <key name="taskbar-mica-tint-strength" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How strongly Mica tints the highlight with the desktop wallpaper, in percent</summary>
+    </key>
+    <key name="taskbar-mica-wallpaper-blur" type="i">
+      <range min="0" max="48"/>
+      <default>24</default>
+      <summary>Blur radius of the desktop wallpaper behind Mica, in framebuffer pixels</summary>
     </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>

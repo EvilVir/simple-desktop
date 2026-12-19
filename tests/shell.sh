@@ -3664,6 +3664,76 @@ if default_spread <= 4.0 or flat_spread > 0.5 or frame_diff > 0:
     sys.exit(f'Frosted signature check failed: default={default_spread:.2f}, flat={flat_spread:.2f}, frame_diff={frame_diff}')
 PY
 
+# Mica picks up the desktop wallpaper under the highlight even when a window
+# covers it, and moves further toward the wallpaper colour as Tint strength
+# rises.
+echo "Check that Mica tints the highlight from the desktop wallpaper over a covering window"
+check 'const {Gio, St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testMica = {};
+    const background = state.backgroundSettings = new Gio.Settings({schema_id: "org.gnome.desktop.background"});
+    state.background = ["picture-uri", "picture-uri-dark", "primary-color", "color-shading-type", "picture-options"]
+        .map(key => [key, background.get_value(key)]);
+    background.set_string("picture-uri", "");
+    background.set_string("picture-uri-dark", "");
+    background.set_string("primary-color", "#1a66cc");
+    background.set_string("color-shading-type", "solid");
+    background.set_string("picture-options", "none");
+    state.cover = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: rgb(255,0,0);"});
+    state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
+    state.cover.add_child(state.layer);
+    Main.layoutManager.uiGroup.add_child(state.cover);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
+        state.module = module;
+        state.definition = effects.highlightEffect("mica");
+        module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testMica;
+    const effect = state.layer.get_effect("simple-taskbar-mica-material");
+    return (!state.error && effect?.strength === 1 && effect.options.tintStrength === 50 &&
+        effect.options.wallpaperBlur === 24) || JSON.stringify([state.error, effect?.options]);'
+screenshot mica-wallpaper-default >/dev/null
+check 'const state = global.testMica;
+    state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {tintStrength: 100}},
+        {active: true});
+    return true;'
+sleep 0.4
+screenshot mica-wallpaper-strong >/dev/null
+check 'const state = global.testMica;
+    state.module.syncHighlightEffect(state.layer, null);
+    return true;'
+sleep 0.4
+screenshot mica-wallpaper-none >/dev/null
+check 'const state = global.testMica;
+    state.cover.destroy();
+    for (const [key, value] of state.background)
+        state.backgroundSettings.set_value(key, value);
+    delete global.testMica;
+    return true;'
+# The cover sits at 80,80 (240x140) and the layer at 140,126 (120x48):
+# check its centre (200,150) against the red cover outside (100,100).
+python3 -I - "$OUT_DIR/mica-wallpaper-none.png" "$OUT_DIR/mica-wallpaper-default.png" "$OUT_DIR/mica-wallpaper-strong.png" <<'PY' || exit 1
+import sys
+from PIL import Image
+none_img, default_img, strong_img = (Image.open(path).convert('RGB') for path in sys.argv[1:4])
+outside = default_img.getpixel((100, 100))
+none_px = none_img.getpixel((200, 150))
+default_px = default_img.getpixel((200, 150))
+strong_px = strong_img.getpixel((200, 150))
+print(f'Mica wallpaper tint over red cover: outside={outside} none={none_px} default={default_px} strong={strong_px}')
+if outside[0] < 250 or outside[2] > 4 or none_px[0] < 250 or none_px[2] > 4:
+    sys.exit(f'Cover or None was not solid red: outside={outside} none={none_px}')
+if default_px[2] < 55 or default_px[0] > 200:
+    sys.exit(f'Mica default did not move toward the blue wallpaper: {default_px}')
+if strong_px[2] < default_px[2] + 30 or strong_px[0] > default_px[0] - 30:
+    sys.exit(f'Mica tintStrength=100 did not strengthen the wallpaper tint: default={default_px} strong={strong_px}')
+PY
+
 echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
 gnome-text-editor --new-window >/dev/null 2>&1 &
 for ((attempt=0; attempt<100; attempt++)); do

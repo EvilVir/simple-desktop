@@ -185,6 +185,7 @@
         <choice value="liquid-glass"/>
         <choice value="frosted"/>
         <choice value="classic"/>
+        <choice value="mica"/>
       </choices>
       <default>'none'</default>
       <summary>Dock hover and focus effect</summary>
@@ -213,6 +214,16 @@
       <range min="0" max="8"/>
       <default>3</default>
       <summary>Blur radius of the Frosted highlight effect of the Dock, in pixels; 0 draws sharp ripples</summary>
+    </key>
+    <key name="dock-mica-tint-strength" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How strongly Mica of the Dock tints the highlight with the desktop wallpaper, in percent</summary>
+    </key>
+    <key name="dock-mica-wallpaper-blur" type="i">
+      <range min="0" max="48"/>
+      <default>24</default>
+      <summary>Blur radius of the desktop wallpaper behind Mica of the Dock, in framebuffer pixels</summary>
     </key>
     <key name="dock-panel-group-spacing" type="i">
       <range min="-1" max="96"/>
