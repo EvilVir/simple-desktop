@@ -305,6 +305,23 @@ check 'ext._settings.set_boolean("tray-overflow-enabled", true);
 toggle DisableExtension 2
 
 echo "Check panel and overflow tray hit areas"
+# Under load the indicator, the overflow cell and the pointer motion can
+# all lag a fixed wait, so each step waits until its actor is laid out or
+# hovered before the next move or click.
+wait_tray() {
+    for ((attempt=0; attempt<100; attempt++)); do
+        [[ $(shell_eval "(() => {
+            const ext = Main.extensionManager.lookup('$UUID').stateObj;
+            const state = global.testTrayHit;
+            const cell = () => ext._trayOverflowController._stashed.get('appindicator-hit-test')?.cell;
+            return Boolean($1);
+        })()") == "(true, 'true')" ]] && return
+        sleep 0.05
+    done
+    echo "Tray hit areas: timed out waiting for $1" >&2
+    exit 1
+}
+laid_out='a => a?.mapped && a.has_allocation() && a.width > 0'
 toggle EnableExtension 1
 check 'const {Clutter, GLib, St} = imports.gi;
     const tray = ext._trayOverflowController;
@@ -336,10 +353,12 @@ check 'const {Clutter, GLib, St} = imports.gi;
     };
     return true;'
 sleep 0.4
+wait_tray "($laid_out)(state.indicator) && ($laid_out)(state.icon)"
 check 'const state = global.testTrayHit;
     state.move(state.indicator);
     return true;'
 sleep 0.2
+wait_tray 'state.indicator.hover'
 check 'const state = global.testTrayHit;
     state.click();
     return state.indicator.hover;'
@@ -362,12 +381,14 @@ check 'const tray = ext._trayOverflowController;
     tray._toggleMenuFrom(tray._button);
     return tray._menu.isOpen;'
 sleep 0.4
+wait_tray "($laid_out)(cell()) && ($laid_out)(state.icon)"
 check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
     const {St} = imports.gi;
     const node = cell.get_theme_node();
     global.testTrayHit.move(cell);
     return node.get_padding(St.Side.LEFT) === 12 && node.get_border_width(St.Side.LEFT) === 3;'
 sleep 0.2
+wait_tray 'cell().has_style_pseudo_class("hover")'
 check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
     global.testTrayHit.click();
     return cell.has_style_pseudo_class("hover");'
@@ -377,6 +398,7 @@ check 'const state = global.testTrayHit;
     state.move(cell, 1);
     return state.clicks === 2;'
 sleep 0.2
+wait_tray 'cell().has_style_pseudo_class("hover")'
 check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
     global.testTrayHit.click();
     return cell.has_style_pseudo_class("hover");'
