@@ -537,7 +537,7 @@ await wait(100);
     // Classic is retired: the effects are None and the registered ones, in
     // registry order.
     if (JSON.stringify(titles) !== JSON.stringify(HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title)) ||
-        JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light']))
+        JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light', 'Aurora']))
         throw new Error(`The Surface effect offers ${JSON.stringify(titles)}`);
     const hoverStyle = () => library().builtinSets.midnight?.styles['appButtons-buttons-hover'];
     dropDown.selected = 0;
@@ -590,6 +590,17 @@ await wait(100);
         row.subtitle !== 'A light follows the pointer inside the highlight and along its edge' ||
         hoverStyle()?.highlightEffect?.id !== 'reveal')
         throw new Error(`Reveal light shows ${JSON.stringify(revealRows)} ${row.subtitle}`);
+    // Aurora: speed 0 to 100 %, 30 by default, border width 1 to 8 px, 2 by
+    // default, and glow 0 to 100 %, 50 by default.
+    dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'aurora');
+    await wait(400);
+    const auroraRows = optionRows().map(option => [option.title, option.get_adjustment().get_lower(),
+        option.get_adjustment().get_upper(), option.get_adjustment().get_value()]);
+    if (JSON.stringify(auroraRows) !== JSON.stringify([['Speed', 0, 100, 30], ['Border width', 1, 8, 2],
+        ['Glow', 0, 100, 50]]) ||
+        row.subtitle !== 'A rotating aurora gradient glows along the highlight border' ||
+        hoverStyle()?.highlightEffect?.id !== 'aurora')
+        throw new Error(`Aurora shows ${JSON.stringify(auroraRows)} ${row.subtitle}`);
     find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
         widget.title === 'Restore original').emit('activated');
     await wait(100);
