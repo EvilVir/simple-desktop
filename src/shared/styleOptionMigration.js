@@ -104,13 +104,19 @@ function editSetInUse(settings, change) {
 }
 
 // A stored value with a new name (styleOptions.js:currentOptionValue) gets
-// it, here the Glass effect of before, which is None now (the default).
+// it, here the Glass effect of before and the retired Classic, which are
+// None now (the default), on the taskbar, its default-panel twin and the
+// dock.
 function renameStoredValues(settings) {
-    for (const key of ['taskbar-highlight-style', defaultPanelWindowSettingKey('taskbar-highlight-style')]) {
+    for (const [key, option] of [
+        ['taskbar-highlight-style', 'taskbar-highlight-style'],
+        [defaultPanelWindowSettingKey('taskbar-highlight-style'), 'taskbar-highlight-style'],
+        ['dock-highlight-style', 'dock-highlight-style'],
+    ]) {
         const value = settings.get_user_value(key)?.deepUnpack();
-        if (typeof value !== 'string' || currentOptionValue('taskbar-highlight-style', value) === value)
+        if (typeof value !== 'string' || currentOptionValue(option, value) === value)
             continue;
-        settings.set_string(key, currentOptionValue('taskbar-highlight-style', value));
+        settings.set_string(key, currentOptionValue(option, value));
     }
 }
 

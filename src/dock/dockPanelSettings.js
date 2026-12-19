@@ -69,6 +69,7 @@ const DOCK_SETTING_KEYS = new Map([
     ['taskbar-highlight-edge-gap', 'dock-highlight-edge-gap'],
     ['taskbar-highlight-style', 'dock-highlight-style'],
     ['taskbar-glass-refraction-width', 'dock-glass-refraction-width'],
+    ['taskbar-glass-chromatic-aberration', 'dock-glass-chromatic-aberration'],
     ['panel-group-spacing', 'dock-panel-group-spacing'],
     ['locations-spacing', 'dock-locations-spacing'],
     ['multi-monitor-panels', 'dock-multi-monitor-panels'],

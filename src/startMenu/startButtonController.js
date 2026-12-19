@@ -982,12 +982,14 @@ export class StartButtonController {
             this._settings.get_string('taskbar-highlight-style') === TASKBAR_HIGHLIGHT_STYLE.GLASS;
         // The settings of the bar route the width to the dock's key.
         const refractionWidth = this._settings.get_int('taskbar-glass-refraction-width');
-        syncGlassMaterial(this._hover, glass && showLegacy, {active, fade, refractionWidth});
+        const chromaticAberration = this._settings.get_int('taskbar-glass-chromatic-aberration');
+        syncGlassMaterial(this._hover, glass && showLegacy, {active, fade, refractionWidth, chromaticAberration});
         syncGlassMaterial(this._elementLayer, glass && !showLegacy, {
             active: hovered || pressed,
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
             refractionWidth,
+            chromaticAberration,
         });
         if (windowsXpTheme)
             return;

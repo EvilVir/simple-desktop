@@ -17,6 +17,7 @@ import {
     TASKBAR_HIGHLIGHT_STYLE,
     BAR_HIGHLIGHT_STYLE_KEYS,
     glassMaterialEnabled,
+    glassChromaticAberration,
     glassRefractionWidth,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     HIGHLIGHT_SCOPE_SETTING_KEYS,
@@ -395,12 +396,16 @@ class PanelButtonHighlightLayer extends St.Widget {
             (hoverShown || focusShown || elementShown || effectShown || materialActive), fade);
         syncButtonStateLayer(elementLayer, highlightBlur, surface, radiusStyle, {fade});
         const refractionWidth = glassRefractionWidth(settings);
-        syncGlassMaterial(glass, material && showLegacy, {active: materialActive, fade, refractionWidth});
+        const chromaticAberration = glassChromaticAberration(settings);
+        syncGlassMaterial(glass, material && showLegacy, {
+            active: materialActive, fade, refractionWidth, chromaticAberration,
+        });
         syncGlassMaterial(elementLayer, material && !showLegacy, {
             active: materialActive,
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
             refractionWidth,
+            chromaticAberration,
         });
         const effectLayer = surface?.custom ? elementLayer
             : !classic ? glass : focusShown && !hoverShown ? classicFocus : classicHover;

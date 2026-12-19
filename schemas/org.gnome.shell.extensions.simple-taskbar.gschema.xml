@@ -156,9 +156,14 @@
       <summary>Application hover and focus effect</summary>
     </key>
     <key name="taskbar-glass-refraction-width" type="i">
-      <range min="1" max="35"/>
+      <range min="4" max="96"/>
       <default>28</default>
       <summary>Width of the band at the edge where Glass bends what is behind it, in framebuffer pixels; 28 draws the original band</summary>
+    </key>
+    <key name="taskbar-glass-chromatic-aberration" type="i">
+      <range min="0" max="100"/>
+      <default>50</default>
+      <summary>How far Glass splits the colors at its edge, in percent; 0 splits none</summary>
     </key>
     <key name="taskbar-highlight-size-follow-icon" type="b">
       <default>false</default>

@@ -487,23 +487,33 @@ await wait(400);
 const thinIcon = setStyles()['appButtons-buttons-normal']?.options['icon-size'];
 if (thinIcon !== MIN_ICON_SIZE)
     throw new Error(`The thinnest bar left icons of ${thinIcon} px`);
-// The refraction width is an option of Glass only, 1 to 35 px, 28 by
+// The refraction width is an option of Glass only, 4 to 96 px, 28 by
 // default.
 section('Hover and Focus Effect');
 await wait(100);
 const effectRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
     widget.title === 'Hover and Focus Effect');
 const effectBefore = effectRow.selected;
+// Classic is retired: the effects are None and Glass.
+const effectChoices = Array.from({length: effectRow.model.get_n_items()}, (_unused, i) =>
+    effectRow.model.get_string?.(i) ?? effectRow.model.get_item(i)?.string);
+if (JSON.stringify(effectChoices) !== JSON.stringify(['None', 'Glass']))
+    throw new Error(`The Hover and Focus Effect offers ${JSON.stringify(effectChoices)}`);
 effectRow.selected = 0;
 await wait(400);
-if (slider('Refraction width')?.visible !== false)
-    throw new Error('Refraction width shows without Glass');
+if (slider('Refraction width')?.visible !== false || slider('Chromatic aberration')?.visible !== false)
+    throw new Error('Refraction width or Chromatic aberration shows without Glass');
 effectRow.selected = 1;
 await wait(400);
 const refraction = slider('Refraction width')?.get_adjustment();
-if (!slider('Refraction width')?.visible || refraction.get_lower() !== 1 || refraction.get_upper() !== 35 ||
+if (!slider('Refraction width')?.visible || refraction.get_lower() !== 4 || refraction.get_upper() !== 96 ||
     refraction.get_value() !== 28)
     throw new Error(`Refraction width with Glass: ${slider('Refraction width')?.visible} ${refraction?.get_lower()} ${refraction?.get_upper()} ${refraction?.get_value()}`);
+// Chromatic aberration, also Glass only: 0 to 100 %, 50 by default.
+const chroma = slider('Chromatic aberration')?.get_adjustment();
+if (!slider('Chromatic aberration')?.visible || chroma.get_lower() !== 0 || chroma.get_upper() !== 100 ||
+    chroma.get_value() !== 50)
+    throw new Error(`Chromatic aberration with Glass: ${slider('Chromatic aberration')?.visible} ${chroma?.get_lower()} ${chroma?.get_upper()} ${chroma?.get_value()}`);
 effectRow.selected = effectBefore;
 await wait(400);
 navigation.pop();

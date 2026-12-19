@@ -24,7 +24,7 @@ export const WINDOWS_10_INDICATOR_SIZE = 2;
 export const WINDOWS_10_UNFOCUSED_INDICATOR_INSET = 4;
 
 const LOCKED_SETTINGS = [
-    ['taskbar-highlight-style', 's', TASKBAR_HIGHLIGHT_STYLE.CLASSIC],
+    ['taskbar-highlight-style', 's', TASKBAR_HIGHLIGHT_STYLE.NONE],
     [CLASSIC_HIGHLIGHT_SETTINGS.borderRadius, 'i', 0],
     [HIGHLIGHT_SIZE_SETTINGS.enabled, 'b', true],
     [HIGHLIGHT_SIZE_SETTINGS.size, 'i', 176],
