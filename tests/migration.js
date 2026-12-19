@@ -24,7 +24,7 @@ import {styleFieldValue, stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
 import {POPUP_EFFECT_KEYS, iconShadowCss, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
-import {optionStyleId} from '../src/shared/styleOptions.js';
+import {RETIRED_STRENGTH_KEYS, optionStyleId} from '../src/shared/styleOptions.js';
 import {ATTENTION_PLACE_KEYS, RETIRED_ATTENTION_SETTINGS} from '../src/shared/windowAttentionSettings.js';
 
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
@@ -1330,6 +1330,42 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         main.reset(key);
     twin.reset('default-panel-window-taskbar-highlight-style');
     dock.reset('dock-highlight-style');
+}
+
+// The hover and pressed highlight strengths and the Classic focus opacity
+// are retired (highlights draw at 100 %): a stored value is reset on the
+// desktop, on its default-panel twin and when it comes from the legacy
+// schema, and a set drops them, as options of a style or as settings it
+// carries. The built-in sets hold none.
+{
+    const twin = main.get_child('default-panel');
+    main.set_int('classic-highlight-appicon-hover-opacity', 95);
+    main.set_int('classic-highlight-appicon-pressed-opacity', 140);
+    main.set_int('classic-focus-highlight-opacity', 50);
+    twin.set_int('default-panel-window-classic-highlight-appicon-hover-opacity', 60);
+    twin.set_int('default-panel-window-classic-highlight-appicon-pressed-opacity', 200);
+    legacy.set_int('default-panel-window-classic-focus-highlight-opacity', 30);
+    createRoutedSettings(main, legacy).destroy();
+    const stored = [...RETIRED_STRENGTH_KEYS.filter(key =>
+        (key.startsWith('default-panel-') ? twin : main).get_user_value(key)),
+    ...legacy.get_user_value('default-panel-window-classic-focus-highlight-opacity') ? ['legacy'] : []];
+    const set = normalizeSet({partsRevision: SET_PARTS_REVISION,
+        styles: {'appButtons-buttons-normal': {options: {'classic-highlight-appicon-hover-opacity': 95,
+            'classic-highlight-appicon-pressed-opacity': 140, 'icon-spacing': 8}}},
+        settings: {'classic-highlight-appicon-hover-opacity': '95',
+            'default-panel-window-classic-highlight-appicon-pressed-opacity': '140',
+            'classic-focus-highlight-opacity': '50'}});
+    const result = {
+        stored,
+        kept: [...Object.keys(set.styles['appButtons-buttons-normal'].options), ...Object.keys(set.settings)],
+        carried: RETIRED_STRENGTH_KEYS.filter(isCarriedKey),
+        builtin: RETIRED_STRENGTH_KEYS.filter(key => JSON.stringify(BUILTIN_SETS).includes(`"${key}"`)),
+    };
+    const expected = {stored: [], kept: ['icon-spacing'], carried: [], builtin: []};
+    if (JSON.stringify(result) !== JSON.stringify(expected))
+        throw new Error(`The retired highlight strengths gave ${JSON.stringify(result)}`);
+    for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
 }
 
 // The Hover and Focus Effect moved from the app buttons to the bars, and

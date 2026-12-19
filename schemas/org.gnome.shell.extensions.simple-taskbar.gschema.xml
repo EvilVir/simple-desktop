@@ -231,17 +231,17 @@
     <key name="classic-highlight-appicon-hover-opacity" type="i">
       <range min="5" max="800"/>
       <default>100</default>
-      <summary>Hover highlight strength</summary>
+      <summary>Hover highlight strength (retired, reset on start)</summary>
     </key>
     <key name="classic-highlight-appicon-pressed-opacity" type="i">
       <range min="5" max="800"/>
       <default>100</default>
-      <summary>Pressed highlight strength</summary>
+      <summary>Pressed highlight strength (retired, reset on start)</summary>
     </key>
     <key name="classic-focus-highlight-opacity" type="i">
       <range min="1" max="200"/>
       <default>25</default>
-      <summary>Focused application highlight opacity</summary>
+      <summary>Focused application highlight opacity (retired, reset on start)</summary>
     </key>
     <key name="glass-focus-highlight-opacity" type="i">
       <range min="5" max="800"/>

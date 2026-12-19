@@ -210,17 +210,17 @@
     <key name="default-panel-window-classic-highlight-appicon-hover-opacity" type="i">
       <range min="5" max="800" />
       <default>100</default>
-      <summary>Default panel windows: Hover highlight strength</summary>
+      <summary>Default panel windows: Hover highlight strength (retired, reset on start)</summary>
     </key>
     <key name="default-panel-window-classic-highlight-appicon-pressed-opacity" type="i">
       <range min="5" max="800" />
       <default>100</default>
-      <summary>Default panel windows: Pressed highlight strength</summary>
+      <summary>Default panel windows: Pressed highlight strength (retired, reset on start)</summary>
     </key>
     <key name="default-panel-window-classic-focus-highlight-opacity" type="i">
       <range min="1" max="200" />
       <default>25</default>
-      <summary>Default panel windows: Focused application highlight opacity</summary>
+      <summary>Default panel windows: Focused application highlight opacity (retired, reset on start)</summary>
     </key>
     <key name="default-panel-window-glass-focus-highlight-opacity" type="i">
       <range min="5" max="800"/>

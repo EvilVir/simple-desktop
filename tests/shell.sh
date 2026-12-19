@@ -3723,6 +3723,39 @@ echo "$result"
 # A focused button draws the highlight of the settings, and the blur of its
 # state style (Active, or Pressed while focused) goes on the layer that draws
 # that state, mode included.
+# The hover and pressed highlight strengths are retired: a value still
+# stored under their keys no longer scales the highlight, which draws at
+# 100 % (layer opacity 255, no inline stock colours of a strength above 100).
+echo "Check that a stored hover highlight strength no longer scales the highlight"
+result=$(shell_eval '(async () => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const settings = ext._settings.mainSettings;
+    const item = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && !actor._taskbarFocused);
+    if (!item)
+        return "no unfocused app button";
+    const look = async strength => {
+        settings.set_int("classic-highlight-appicon-hover-opacity", strength);
+        item.set_hover(true);
+        await sleep(200);
+        const shown = [item._taskbarGlass.opacity,
+            /background-gradient-start/.test(item._taskbarGlass.get_style() ?? "")];
+        item.set_hover(false);
+        await sleep(100);
+        return shown;
+    };
+    const result = JSON.stringify([await look(50), await look(300)]);
+    settings.reset("classic-highlight-appicon-hover-opacity");
+    return result === JSON.stringify([[255, false], [255, false]]) || result;
+})()')
+echo "$result"
+[[ $result == "(true, 'true')" ]]
+
 echo "Check that a focused button takes the blur of its state style"
 result=$(shell_eval '(async () => {
     const {Clutter, GLib} = imports.gi;

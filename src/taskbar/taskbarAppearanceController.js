@@ -553,8 +553,9 @@ export class TaskbarAppearanceController {
         const focusShown = item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
             settings.get_boolean(keys.focusEnabled);
         const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
-        const strengthKey = pressed ? keys.pressedOpacity
-            : focusShown ? keys.glassFocusOpacity : hovered ? keys.hoverOpacity : null;
+        // Only the focus highlight has a strength; hover and pressed draw at
+        // 100 %.
+        const strengthKey = focusShown && !pressed ? keys.glassFocusOpacity : null;
         const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
         const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
         const dominant = this._highlightDominant(item, settings, pressed, hovered);

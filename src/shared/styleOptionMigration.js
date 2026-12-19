@@ -11,7 +11,14 @@ import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {setInUse} from './stylePartMigration.js';
 import {RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
-import {OPTION_KEYS, THEME_LOCKED_KEYS, currentOptionValue, optionStyleId, validOptionValue} from './styleOptions.js';
+import {
+    OPTION_KEYS,
+    RETIRED_STRENGTH_KEYS,
+    THEME_LOCKED_KEYS,
+    currentOptionValue,
+    optionStyleId,
+    validOptionValue,
+} from './styleOptions.js';
 import {
     FOLDER_HIGHLIGHT_KEY,
     STYLE_ASSIGNMENTS_KEY,
@@ -40,7 +47,7 @@ export const RETIRED_FOLLOW_HIGHLIGHT_KEYS = Object.freeze([
 
 export function migrateStyleOptions(settings) {
     migrateFolderHighlight(settings);
-    for (const key of RETIRED_FOLLOW_HIGHLIGHT_KEYS) {
+    for (const key of [...RETIRED_FOLLOW_HIGHLIGHT_KEYS, ...RETIRED_STRENGTH_KEYS]) {
         if (settings.get_user_value(key))
             settings.reset(key);
     }

@@ -48,17 +48,9 @@ export const PAGES = {
             ]},
         ]},
         {id: 'highlight', title: N_('Highlight'), groups: [
-            // How strongly a highlight without a color of the style shows.
-            // The hover and pressed keys are named after Classic, the
-            // retired effect that showed their rows; None draws with them
-            // too and sets store them, so they stay options, unshown.
+            // How strongly the focus highlight without a color of the style
+            // shows.
             {title: N_('Focus highlight'), options: [
-                sliderOption({key: 'classic-highlight-appicon-hover-opacity', title: N_('Hover Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%',
-                    visible: () => false}),
-                sliderOption({key: 'classic-highlight-appicon-pressed-opacity', title: N_('Pressed Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%',
-                    visible: () => false}),
                 sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
             ]},

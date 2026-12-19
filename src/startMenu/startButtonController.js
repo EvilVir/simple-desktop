@@ -56,9 +56,7 @@ import {
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
     TASKBAR_HIGHLIGHT_STYLE,
     customGlassHighlight,
-    customHighlightShown,
     highlightFades,
-    highlightLayerOpacity,
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
@@ -892,10 +890,6 @@ export class StartButtonController {
         this._hover.visible = !windowsXpTheme;
         const pressed = this.actor.pressed || this.actor.checked;
         const open = this.actor.checked && !this.actor.pressed;
-        const opacityKey = pressed
-            ? CLASSIC_HIGHLIGHT_SETTINGS.pressedOpacity
-            : CLASSIC_HIGHLIGHT_SETTINGS.hoverOpacity;
-        const strength = this._settings.get_int(opacityKey);
         const theme = highlightTheme(this.actor);
         this._highlightTheme = theme;
         const hovered = this.actor.hover ||
@@ -930,7 +924,6 @@ export class StartButtonController {
             hovered,
             focused: false,
             pressed,
-            strength,
             theme,
             panelButton: true,
             open,
@@ -942,12 +935,9 @@ export class StartButtonController {
             highlightCss(this._hover, glassHighlight) + borderOverride + fadeStyle,
             glassHighlight.opaque
         );
-        const custom = customHighlightShown(highlightSettings, null, theme);
-        const activeOpacity = highlightLayerOpacity(highlightSettings, opacityKey,
-            custom || glassHighlight.exact);
         const active = showLegacy && hoverEnabled && (hovered || pressed);
         const idleGlassOpacity = !elementFade && !hovered && !pressed ? 255 : 0;
-        setHighlightLayerOpacity(this._hover, active ? activeOpacity : idleGlassOpacity, fade);
+        setHighlightLayerOpacity(this._hover, active ? 255 : idleGlassOpacity, fade);
         // The Glass material shows below the hover, pressed and open looks,
         // on the layer that draws them.
         const glass = !windowsXpTheme &&

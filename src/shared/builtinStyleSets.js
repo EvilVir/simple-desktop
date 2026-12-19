@@ -147,8 +147,6 @@ const MIDNIGHT_STYLES = {
             left: 4,
         },
         options: {
-            'classic-highlight-appicon-hover-opacity': 95,
-            'classic-highlight-appicon-pressed-opacity': 140,
             'dock-min-icon-size': 24,
             'icon-spacing': 8,
             'show-start-button-separator': true,
@@ -655,8 +653,6 @@ const MIDDAY_STYLES = {
             left: 4,
         },
         options: {
-            'classic-highlight-appicon-hover-opacity': 95,
-            'classic-highlight-appicon-pressed-opacity': 140,
             'dock-min-icon-size': 24,
             'icon-spacing': 8,
             'show-start-button-separator': true,

@@ -95,12 +95,9 @@ export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     hoverColor: 'classic-highlight-appicon-hover-background-color',
     pressedColor: 'classic-highlight-appicon-pressed-background-color',
     borderRadius: 'classic-highlight-appicon-hover-border-radius',
-    hoverOpacity: 'classic-highlight-appicon-hover-opacity',
-    pressedOpacity: 'classic-highlight-appicon-pressed-opacity',
     focusEnabled: 'classic-focus-highlight',
     focusDominant: 'classic-focus-highlight-dominant',
     focusColor: 'classic-focus-highlight-color',
-    focusOpacity: 'classic-focus-highlight-opacity',
     glassFocusOpacity: 'glass-focus-highlight-opacity',
 });
 

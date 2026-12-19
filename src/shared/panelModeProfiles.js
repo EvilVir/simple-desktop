@@ -27,6 +27,7 @@ import {
     withThemedProfileValues,
     withThemedSiblings,
 } from './themedKeys.js';
+import {RETIRED_STRENGTH_KEYS} from './styleOptions.js';
 import {RETIRED_ATTENTION_SETTINGS, WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
@@ -192,6 +193,7 @@ const MODE_SETTING_KEYS = new Set([
     // One display-wide hook serves every panel, so these are not per mode.
     ...WINDOW_ATTENTION_SETTING_KEYS,
     ...Object.values(RETIRED_ATTENTION_SETTINGS),
+    ...RETIRED_STRENGTH_KEYS,
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
