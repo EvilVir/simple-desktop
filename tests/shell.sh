@@ -305,6 +305,23 @@ check 'ext._settings.set_boolean("tray-overflow-enabled", true);
 toggle DisableExtension 2
 
 echo "Check panel and overflow tray hit areas"
+# Under load the indicator, the overflow cell and the pointer motion can
+# all lag a fixed wait, so each step waits until its actor is laid out or
+# hovered before the next move or click.
+wait_tray() {
+    for ((attempt=0; attempt<100; attempt++)); do
+        [[ $(shell_eval "(() => {
+            const ext = Main.extensionManager.lookup('$UUID').stateObj;
+            const state = global.testTrayHit;
+            const cell = () => ext._trayOverflowController._stashed.get('appindicator-hit-test')?.cell;
+            return Boolean($1);
+        })()") == "(true, 'true')" ]] && return
+        sleep 0.05
+    done
+    echo "Tray hit areas: timed out waiting for $1" >&2
+    exit 1
+}
+laid_out='a => a?.mapped && a.has_allocation() && a.width > 0'
 toggle EnableExtension 1
 check 'const {Clutter, GLib, St} = imports.gi;
     const tray = ext._trayOverflowController;
@@ -336,10 +353,12 @@ check 'const {Clutter, GLib, St} = imports.gi;
     };
     return true;'
 sleep 0.4
+wait_tray "($laid_out)(state.indicator) && ($laid_out)(state.icon)"
 check 'const state = global.testTrayHit;
     state.move(state.indicator);
     return true;'
 sleep 0.2
+wait_tray 'state.indicator.hover'
 check 'const state = global.testTrayHit;
     state.click();
     return state.indicator.hover;'
@@ -362,12 +381,14 @@ check 'const tray = ext._trayOverflowController;
     tray._toggleMenuFrom(tray._button);
     return tray._menu.isOpen;'
 sleep 0.4
+wait_tray "($laid_out)(cell()) && ($laid_out)(state.icon)"
 check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
     const {St} = imports.gi;
     const node = cell.get_theme_node();
     global.testTrayHit.move(cell);
     return node.get_padding(St.Side.LEFT) === 12 && node.get_border_width(St.Side.LEFT) === 3;'
 sleep 0.2
+wait_tray 'cell().has_style_pseudo_class("hover")'
 check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
     global.testTrayHit.click();
     return cell.has_style_pseudo_class("hover");'
@@ -377,6 +398,7 @@ check 'const state = global.testTrayHit;
     state.move(cell, 1);
     return state.clicks === 2;'
 sleep 0.2
+wait_tray 'cell().has_style_pseudo_class("hover")'
 check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
     global.testTrayHit.click();
     return cell.has_style_pseudo_class("hover");'
@@ -395,6 +417,42 @@ check 'const state = global.testTrayHit;
 toggle DisableExtension 2
 
 echo "Check clock alignment in horizontal and vertical panels"
+# A panel position change rebuilds the extension from an idle, and the new
+# clock controller lays the clock out again after the next stage update.
+# Under load both can come after any fixed wait, so wait until neither is
+# pending and a frame has been painted since.
+wait_clock_settled() {
+    local result
+    result=$(shell_eval '(async () => {
+        const {GLib} = imports.gi;
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const painted = () => new Promise(resolve => {
+            let timeoutId = 0;
+            const paintId = global.stage.connect("after-paint", () => {
+                global.stage.disconnect(paintId);
+                GLib.source_remove(timeoutId);
+                resolve();
+            });
+            timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+                global.stage.disconnect(paintId);
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            });
+            global.stage.queue_redraw();
+        });
+        const deadline = GLib.get_monotonic_time() + 5000000;
+        while (GLib.get_monotonic_time() < deadline) {
+            await painted();
+            const clock = ext._primaryPanelController?._clockController;
+            if (!ext._rebuildId && clock && !clock._clockAfterUpdateId) {
+                await painted();
+                return true;
+            }
+        }
+        return false;
+    })()')
+    [[ $result == "(true, 'true')" ]] || { echo "The clock did not settle: $result" >&2; exit 1; }
+}
 toggle EnableExtension 1
 check 'ext._settings.set_int("panel-height", 100);
     ext._settings.set_string("clock-style", "windows");
@@ -402,6 +460,7 @@ check 'ext._settings.set_int("panel-height", 100);
 for position in bottom left; do
     check "ext._settings.set_string('panel-position', '$position'); return true;"
     sleep 0.6
+    wait_clock_settled
     for alignment in left center right; do
         check "ext._settings.set_string('clock-custom-alignment', '$alignment'); return true;"
         sleep 0.2
@@ -421,11 +480,13 @@ check 'ext._settings.set_string("panel-position", "bottom");
     ext._settings.set_string("clock-custom-alignment", "right");
     return true;'
 sleep 0.6
+wait_clock_settled
 check 'const dateMenu = Main.panel.statusArea.dateMenu;
     const clock = dateMenu._clockDisplay.clutter_text;
     const {Clutter, Pango} = imports.gi;
     return clock.text === dateMenu._clock.clock && clock.x_align === Clutter.ActorAlign.END &&
-        clock.get_layout().get_alignment() === Pango.Alignment.RIGHT;'
+        clock.get_layout().get_alignment() === Pango.Alignment.RIGHT ||
+        [clock.text, dateMenu._clock.clock, clock.x_align, clock.get_layout().get_alignment()];'
 check 'for (const key of ["panel-position", "panel-height", "clock-style", "clock-custom-alignment"])
         ext._settings.reset(key);
     return true;'
