@@ -2978,6 +2978,23 @@ check "$glass_targets
         button[6] === 65.8 && bands.every(band => band.join() === [6, 6, 5].join())) ||
         JSON.stringify({bands, button});"
 sleep 0.4
+# The chromatic aberration reaches every material of the bar: 50 % by
+# default.
+check "$glass_targets
+    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+        .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
+    const values = effects.map(effect => effect._chroma);
+    ext._settings.set_int(\"taskbar-glass-chromatic-aberration\", 0);
+    return (effects.length === names.length + 1 && values.every(value => value === 50)) || JSON.stringify(values);"
+sleep 0.4
+check "$glass_targets
+    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+        .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
+    const values = effects.map(effect => [effect._chroma, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
+    ext._settings.reset(\"taskbar-glass-chromatic-aberration\");
+    return (effects.length === names.length + 1 && values.every(value => value.join() === [0, 0, 0].join())) ||
+        JSON.stringify(values);"
+sleep 0.4
 # A copy that draws a layer in its place (the hover zoom of an app button)
 # takes the new width of the layer at once, not at its next move.
 check 'const {St} = imports.gi;
@@ -2988,9 +3005,9 @@ check 'const {St} = imports.gi;
         const copy = new St.Widget();
         module.syncGlassMaterial(layer, true, {refractionWidth: 28, blurRadius: 4});
         module.mirrorGlassMaterial(layer, copy);
-        module.syncGlassMaterial(layer, true, {refractionWidth: 60, blurRadius: 8});
+        module.syncGlassMaterial(layer, true, {refractionWidth: 60, blurRadius: 8, chromaticAberration: 20});
         const effect = copy.get_effect("simple-taskbar-glass-material");
-        state.result = [effect?._refractionWidth, effect?._blurRadius];
+        state.result = [effect?._refractionWidth, effect?._blurRadius, effect?._chroma];
         module.syncGlassMaterial(copy, false);
         module.syncGlassMaterial(layer, false);
         layer.destroy();
@@ -3002,7 +3019,7 @@ check 'const {St} = imports.gi;
 sleep 0.3
 check 'const result = JSON.stringify(global.testGlassMirror.result);
     delete global.testGlassMirror;
-    return result === "[60,8]" || result;'
+    return result === "[60,8,20]" || result;'
 # A window preview menu closes the Start menu, so it is checked on its own.
 check 'const state = global.testGlassAll;
     state.menu.close(false);
@@ -3141,6 +3158,53 @@ check 'const state = global.testGlassDock;
         ext._settings.reset(key);
     return taskbar === null || taskbar.strength;'
 sleep 2
+
+# Chromatic aberration splits the colours of the rim also over an even
+# backdrop, where splitting the copy of the backdrop shows nothing: at the
+# default the red and blue of the rim part, at 0 the rim stays white.
+echo "Check that Glass chromatic aberration splits the rim colours over an even backdrop"
+check 'const {St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testGlassChroma = {};
+    state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #303030;"});
+    state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
+    state.backdrop.add_child(state.layer);
+    Main.layoutManager.uiGroup.add_child(state.backdrop);
+    import(extension.dir.get_child("src/shared/glassMaterialPaint.js").get_uri()).then(module => {
+        state.module = module;
+        module.syncGlassMaterial(state.layer, true, {active: true});
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const state = global.testGlassChroma;
+    const effect = state.layer.get_effect("simple-taskbar-glass-material");
+    return (!state.error && effect?.strength === 1 && effect._chroma === 50) || JSON.stringify([state.error, effect?._chroma]);'
+screenshot glass-chroma-default >/dev/null
+check 'const state = global.testGlassChroma;
+    state.module.syncGlassMaterial(state.layer, true, {active: true, chromaticAberration: 0});
+    return true;'
+sleep 0.4
+screenshot glass-chroma-none >/dev/null
+check 'const state = global.testGlassChroma;
+    state.module.syncGlassMaterial(state.layer, false);
+    state.backdrop.destroy();
+    delete global.testGlassChroma;
+    return true;'
+# The layer is at 140,126, 120 by 48: the top and bottom edges of its middle.
+python3 -I - "$OUT_DIR/glass-chroma-default.png" "$OUT_DIR/glass-chroma-none.png" <<'PY' || exit 1
+import sys
+from PIL import Image
+def split(path):
+    image = Image.open(path).convert('RGB')
+    rows = [*range(124, 136), *range(164, 176)]
+    return max(abs(image.getpixel((x, y))[0] - image.getpixel((x, y))[2]) for x in range(170, 230) for y in rows)
+default, none = map(split, sys.argv[1:3])
+print(f'Rim red and blue apart by {default} at the default, {none} at 0')
+if default < 60 or none > 4:
+    sys.exit(f'Chromatic aberration split the rim by {default} at the default and {none} at 0')
+PY
 
 echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
 gnome-text-editor --new-window >/dev/null 2>&1 &

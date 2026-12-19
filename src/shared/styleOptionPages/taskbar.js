@@ -42,6 +42,12 @@ const BAR_PAGES = [
                     visible: value => value('taskbar-highlight-style') === 'liquid-glass',
                     dock: {key: 'dock-glass-refraction-width',
                         visible: value => value('dock-highlight-style') === 'liquid-glass'}},
+                {key: 'taskbar-glass-chromatic-aberration', title: N_('Chromatic aberration'),
+                    subtitle: N_('How far the colors split at the edge'),
+                    kind: 'int', lower: 0, upper: 100, unit: '%',
+                    visible: value => value('taskbar-highlight-style') === 'liquid-glass',
+                    dock: {key: 'dock-glass-chromatic-aberration',
+                        visible: value => value('dock-highlight-style') === 'liquid-glass'}},
             ]},
         ]},
         {id: 'blur', title: N_('Blur'), bars: true, look: 'effects', groups: [

@@ -693,8 +693,9 @@ export class TaskbarAppearanceController {
             active: glassActive,
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
-            // The settings of the bar route the width to the dock's key.
+            // The settings of the bar route these to the dock's keys.
             refractionWidth: this._settings.get_int('taskbar-glass-refraction-width'),
+            chromaticAberration: this._settings.get_int('taskbar-glass-chromatic-aberration'),
         });
         const renderScale = item._taskbarClassicRenderScale ?? 1;
         const radius = this.highlightCornerRadius(item) * renderScale;

@@ -37,9 +37,10 @@ export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
 });
 
 // The keys that pick the Hover and Focus Effect of the bar in use and the
-// refraction width of its Glass.
+// refraction width and chromatic aberration of its Glass.
 export const BAR_HIGHLIGHT_STYLE_KEYS = Object.freeze(['taskbar-highlight-style', 'dock-highlight-style', 'dock-mode',
-    'taskbar-glass-refraction-width', 'dock-glass-refraction-width']);
+    'taskbar-glass-refraction-width', 'dock-glass-refraction-width',
+    'taskbar-glass-chromatic-aberration', 'dock-glass-chromatic-aberration']);
 
 // The Hover and Focus Effect of the bar in use: the dock's while the dock
 // mode is on. An element of one bar reads the key through that bar's
@@ -60,6 +61,13 @@ export function glassMaterialEnabled(settings) {
 export function glassRefractionWidth(settings) {
     return settings.get_int(settings.get_boolean('dock-mode')
         ? 'dock-glass-refraction-width' : 'taskbar-glass-refraction-width');
+}
+
+// How far the Glass material of the bar in use splits the colours at its
+// edge, in percent.
+export function glassChromaticAberration(settings) {
+    return settings.get_int(settings.get_boolean('dock-mode')
+        ? 'dock-glass-chromatic-aberration' : 'taskbar-glass-chromatic-aberration');
 }
 
 export const HIGHLIGHT_SIZE_SETTINGS = Object.freeze({
@@ -712,6 +720,7 @@ export const HIGHLIGHT_SCOPE_SETTING_KEYS = Object.freeze(withThemedSiblings(
 export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'taskbar-highlight-style',
     'taskbar-glass-refraction-width',
+    'taskbar-glass-chromatic-aberration',
     ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
     ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
     ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),

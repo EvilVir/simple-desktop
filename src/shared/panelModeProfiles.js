@@ -138,6 +138,7 @@ const MODE_SETTING_KEYS = new Set([
     'dock-highlight-edge-gap',
     'dock-highlight-style',
     'dock-glass-refraction-width',
+    'dock-glass-chromatic-aberration',
     'dock-panel-group-spacing',
     'dock-locations-spacing',
     'dock-transparency-enabled',

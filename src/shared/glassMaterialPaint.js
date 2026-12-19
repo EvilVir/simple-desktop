@@ -26,8 +26,13 @@ import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 const EFFECT_NAME = 'simple-taskbar-glass-material';
 const RIM_EFFECT_NAME = 'simple-taskbar-glass-rim';
 const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
-// Chromatic aberration: how much further the red and less far the blue bend.
-const DISPERSION = 0.35;
+// Chromatic aberration at 100 %: how much further the red and less far the
+// blue bend (0.35 at the default 50 %, as before the option)...
+const MAX_DISPERSION = 0.7;
+// ...and how far apart, in framebuffer pixels, the edge brightens in red,
+// green and blue, so the colours split also over an even backdrop.
+const MAX_FRINGE = 4;
+export const DEFAULT_CHROMATIC_ABERRATION = 50;
 const MAX_BLUR = 8;
 // The widest refraction band by default, in framebuffer pixels: the band
 // grows with the shape up to it.
@@ -47,6 +52,15 @@ const DECLARATIONS = `
     uniform float glass_blur;
     uniform float glass_opacity;
     uniform float glass_rim;
+    uniform float glass_fringe;
+    uniform float glass_chroma;
+
+    // A line of light of one colour along the edge, depth into the shape,
+    // centred offset in.
+    float glass_fringe_line(float depth, float offset) {
+        float width = glass_rim + glass_fringe * 0.5;
+        return 1.0 - smoothstep(0.0, width, abs(depth - offset));
+    }
 
     float glass_edge(vec2 position, vec2 half_size) {
         float radius = position.y < 0.0
@@ -93,6 +107,16 @@ const FRAGMENT = `
         glass_blurred(point + bend).g,
         glass_blurred(point + bend * (1.0 - glass_dispersion)).b);
     color += vec3(0.06) * depth * depth;
+    // Chromatic aberration also splits the light at the edge: blue just
+    // inside the specular rim, green and red further in, as through the
+    // edge of a prism. It shows over an even backdrop too, under the look
+    // of the layer and its content.
+    float lit = 0.4 + 0.9 * pow(max(dot(normal, normalize(vec2(-0.5, -0.85))), 0.0), 3.0) +
+        0.4 * pow(max(dot(normal, normalize(vec2(0.5, 0.85))), 0.0), 3.0);
+    color += glass_chroma * lit * vec3(
+        glass_fringe_line(-edge, glass_rim + glass_fringe),
+        glass_fringe_line(-edge, glass_rim + 0.5 * glass_fringe),
+        glass_fringe_line(-edge, glass_rim));
     float alpha = inside * glass_opacity;
     cogl_color_out = vec4(min(color, 1.0) * alpha, alpha);
 `;
@@ -167,6 +191,7 @@ class GlassMaterialEffect extends Clutter.Effect {
         super();
         this._blurRadius = 0;
         this._refractionWidth = DEFAULT_REFRACTION_WIDTH;
+        this._chroma = DEFAULT_CHROMATIC_ABERRATION;
         // How much of the material shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
@@ -201,6 +226,13 @@ class GlassMaterialEffect extends Clutter.Effect {
         if (width === this._refractionWidth)
             return;
         this._refractionWidth = width;
+        this.queue_repaint();
+    }
+
+    setChromaticAberration(percent) {
+        if (percent === this._chroma)
+            return;
+        this._chroma = percent;
         this.queue_repaint();
     }
 
@@ -250,11 +282,14 @@ class GlassMaterialEffect extends Clutter.Effect {
         const blur = Math.min(this._blurRadius / 4, MAX_BLUR);
         const width = this._refractionWidth;
         const share = BAND_SHARE * width / DEFAULT_REFRACTION_WIDTH;
+        const chroma = this._chroma / 100;
         return {
             bend,
             band: Math.min(Math.max(side * share, Math.min(5, width)), width),
             blur,
-            margin: Math.ceil(bend * (1 + DISPERSION) + blur + 2),
+            dispersion: MAX_DISPERSION * chroma,
+            fringe: MAX_FRINGE * chroma,
+            margin: Math.ceil(bend * (1 + MAX_DISPERSION * chroma) + blur + 2),
         };
     }
 
@@ -346,10 +381,12 @@ class GlassMaterialEffect extends Clutter.Effect {
             glass_radii: CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
             glass_bend: [metrics.bend / scale],
             glass_band: [metrics.band / scale],
-            glass_dispersion: [DISPERSION],
+            glass_dispersion: [metrics.dispersion],
             glass_blur: [metrics.blur / scale],
             glass_opacity: [actor.get_paint_opacity() / 255 * this.strength],
             glass_rim: [1.5 / scale],
+            glass_fringe: [metrics.fringe / scale],
+            glass_chroma: [this._chroma / 100],
         };
         const box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
         const material = template('material', FRAGMENT, true).copy();
@@ -495,9 +532,12 @@ function removeMaterial(layer) {
 // blurRadius is the blur of the style the layer draws, 0 for none.
 // content is the actor the rim of a layer with children goes before, when
 // it is not the first shown child. refractionWidth caps the band at the
-// edge that bends (glassRefractionWidth of classicHighlightSettings.js).
+// edge that bends (glassRefractionWidth of classicHighlightSettings.js),
+// chromaticAberration how far its colours split, in percent
+// (glassChromaticAberration).
 export function syncGlassMaterial(layer, enabled, {
     active = false, fade = false, blurRadius = 0, content = null, refractionWidth = DEFAULT_REFRACTION_WIDTH,
+    chromaticAberration = DEFAULT_CHROMATIC_ABERRATION,
 } = {}) {
     if (!enabled) {
         removeMaterial(layer);
@@ -524,6 +564,7 @@ export function syncGlassMaterial(layer, enabled, {
     syncRims(layer, material);
     material.effect.setBlur(blurRadius);
     material.effect.setRefractionWidth(refractionWidth);
+    material.effect.setChromaticAberration(chromaticAberration);
     material.effect.setActive(active, fade);
     syncHolds(layer, material);
     // The copies that draw the layer elsewhere take its new values now:
@@ -536,6 +577,7 @@ export function syncGlassMaterial(layer, enabled, {
         }
         mirrored.setBlur(blurRadius);
         mirrored.setRefractionWidth(refractionWidth);
+        mirrored.setChromaticAberration(chromaticAberration);
     }
 }
 
@@ -548,6 +590,7 @@ export function mirrorGlassMaterial(layer, copy) {
         active: effect?._target === 1,
         blurRadius: effect?._blurRadius ?? 0,
         refractionWidth: effect?._refractionWidth ?? DEFAULT_REFRACTION_WIDTH,
+        chromaticAberration: effect?._chroma ?? DEFAULT_CHROMATIC_ABERRATION,
     });
     if (effect)
         material.mirrors.add(copy);
