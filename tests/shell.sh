@@ -6741,6 +6741,9 @@ still_frames "pointer resting on an app button"
 # The Glass backdrop copy changes size in every frame of a Magnify zoom.
 # Its texture grows in steps and is kept while the copy fits, instead of a
 # new texture and framebuffer in each frame (about 10 per hover before).
+# The blur surface of a highlight is parked when the highlight hides and
+# shown again by its next hover, through the new clone (a new surface with
+# its actors, effects and about 25 signal connections in every hover before).
 check 'const {GLib} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const state = global.testStill;
@@ -6750,8 +6753,18 @@ check 'const {GLib} = imports.gi;
         return GLib.SOURCE_REMOVE;
     }));
     state.hovers = {done: false, count: 0};
-    import(extension.dir.get_child("src/shared/highlightEffectPaint.js").get_uri()).then(async paint => {
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/panel/highlightBlurSurface.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(async ([paint, blur]) => {
         state.textures = paint.backdropTextureCount();
+        // The blur surfaces the highlights make (not those of tooltips and
+        // previews, which the hovers open too).
+        const prototype = blur.HighlightBlurSurface.prototype;
+        const enable = prototype.enable;
+        state.surfaces = 0;
+        prototype.enable = function () {
+            state.surfaces++;
+            return enable.call(this);
+        };
         for (let hover = 0; hover < 50; hover++) {
             const item = items[hover % items.length];
             const [x, y] = item.get_transformed_position();
@@ -6761,6 +6774,7 @@ check 'const {GLib} = imports.gi;
             state.hovers.count++;
         }
         state.textures = paint.backdropTextureCount() - state.textures;
+        prototype.enable = enable;
         state.hovers.done = true;
     }).catch(error => {
         state.error = String(error);
@@ -6772,11 +6786,26 @@ for ((attempt=0; attempt<600; attempt++)); do
     sleep 0.1
 done
 echo "Backdrop textures made in 50 hovers: $(shell_eval 'global.testStill.textures')"
+echo "Blur surfaces made in 50 hovers: $(shell_eval 'global.testStill.surfaces')"
 check 'const state = global.testStill;
-    return (!state.error && state.hovers.count === 50 && state.textures <= 100) ||
-        JSON.stringify([state.error, state.hovers.count, state.textures]);'
+    return (!state.error && state.hovers.count === 50 && state.textures <= 100 && state.surfaces <= 8) ||
+        JSON.stringify([state.error, state.hovers.count, state.textures, state.surfaces]);'
+# A parked surface is out of the stage and holds no repairs, so the stage
+# stays still, and it goes after 10 s unused.
+parked_surfaces='const parked = ext._core.taskbarController.getOrderedApplicationItems()
+        .flatMap(item => [...item._taskbarHighlightBlur?._parked?.keys() ?? []]);'
+check 'global.testStill.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
+    return true;'
+sleep 1
+check "$parked_surfaces
+    return (parked.length > 0 && parked.every(surface => !surface.actor.get_parent() &&
+        !surface._clipEffect && !surface._damageEffect)) ||
+        JSON.stringify(parked.map(surface => [Boolean(surface.actor.get_parent()), Boolean(surface._clipEffect)]));"
+still_frames "pointer away, blur surfaces parked"
+sleep 8
+check "$parked_surfaces
+    return parked.length === 0 || parked.length;"
 check 'const state = global.testStill;
-    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
     const settings = ext._settings;
     for (const key of state.styles.carriedKeys(settings)) {
         if (settings.get_user_value(key))

@@ -56,14 +56,21 @@ function releaseRedirects(held) {
         releaseCachingRedirect(actor);
 }
 
+// How long a surface is kept parked after its highlight hid, in ms.
+const PARK_TIME = 10000;
+
 export function highlightBlurEnabled(settings, keys = HIGHLIGHT_BLUR_SETTINGS) {
     return settings.get_boolean(keys.enabled) &&
         settings.get_int(keys.radius) > 0 &&
         !settings.get_boolean('windows-xp-theme-enabled');
 }
 
-// Owns a blur surface below each given highlight and keeps one only while
-// that highlight is shown, so an idle taskbar carries no blur effect at all.
+// Owns a blur surface below each given highlight and shows one only while
+// that highlight is shown. A surface whose highlight hides is parked (out
+// of the stage, see NativeBlurSurface.park) for the next showing, so a hover
+// does not build and tear down a blur each time; it goes when it stays
+// unused for PARK_TIME, the settings change or the blur is destroyed, so an
+// idle taskbar carries no blur effect at all.
 export class HighlightBlur {
     constructor({settings, targets, keys = HIGHLIGHT_BLUR_SETTINGS, transparencyKey = null}) {
         this._settings = settings;
@@ -76,14 +83,21 @@ export class HighlightBlur {
         this._syncLaterId = 0;
         this._waiting = new Set();
         this._afterUpdateId = 0;
+        // Parked surfaces: {target, time} by surface.
+        this._parked = new Map();
+        this._expireId = 0;
     }
 
     enable() {
         const watchedKeys = [this._keys.enabled, this._keys.radius, 'windows-xp-theme-enabled'];
         if (this._transparencyKey)
             watchedKeys.push(this._transparencyKey);
-        for (const key of watchedKeys)
-            this._settings.connectObject(`changed::${key}`, () => this._queueSync(), this);
+        for (const key of watchedKeys) {
+            this._settings.connectObject(`changed::${key}`, () => {
+                this._destroyParked();
+                this._queueSync();
+            }, this);
+        }
         for (const target of this._surfaces.keys()) {
             target.connectObject(
                 'notify::mapped', () => this._queueSync(),
@@ -98,7 +112,7 @@ export class HighlightBlur {
             if (removed) {
                 for (const [target, surface] of this._surfaces) {
                     if (surface?.cloneEntry?.source === source)
-                        this._destroySurface(target, surface);
+                        this._parkSurface(target, surface);
                 }
             }
             this._queueSync();
@@ -137,6 +151,7 @@ export class HighlightBlur {
         }
         disconnectHighlightCloneChanged(this);
         this._settings.disconnectObject(this);
+        this._destroyParked(targetsDestroyed);
         for (const [target, surface] of this._surfaces) {
             target.disconnectObject(this);
             this._destroySurface(target, surface, targetsDestroyed);
@@ -145,6 +160,7 @@ export class HighlightBlur {
         this._overrides = null;
         this._appliedOptions = null;
         this._waiting = null;
+        this._parked = null;
         this._held = null;
         this._settings = null;
     }
@@ -192,7 +208,7 @@ export class HighlightBlur {
         for (const [target, surface] of this._surfaces) {
             const options = this._visibleOptions(target, fallback, xpTheme);
             if (!options || (surface && (surface.cloneEntry ?? null) !== findHighlightClone(target)))
-                this._destroySurface(target, surface);
+                this._parkSurface(target, surface);
         }
         for (const [target, surface] of this._surfaces) {
             const options = this._visibleOptions(target, fallback, xpTheme);
@@ -204,7 +220,7 @@ export class HighlightBlur {
             const applied = this._appliedOptions.get(target);
             if (!surface) {
                 if (target.has_allocation() && target.get_width())
-                    this._createSurface(target, options);
+                    this._showSurface(target, options);
                 else
                     this._waitForAllocation(target);
             } else if (applied.radius !== options.radius || applied.mode !== options.mode) {
@@ -214,20 +230,83 @@ export class HighlightBlur {
         }
     }
 
-    _createSurface(target, blurOptions) {
+    _showSurface(target, blurOptions) {
         const cloneEntry = findHighlightClone(target);
-        const options = {
-            target,
-            getMonitorIndex: () => Math.max(0, Main.layoutManager.findIndexForActor(target)),
-        };
-        const created = cloneEntry
-            ? new ClonedHighlightBlurSurface({...options, cloneEntry})
-            : new HighlightBlurSurface(options);
-        created.enable();
-        created.update(blurOptions);
-        this._surfaces.set(target, created);
+        let surface = this._takeParked(target, Boolean(cloneEntry));
+        if (surface) {
+            surface.unpark(cloneEntry);
+        } else {
+            const options = {
+                target,
+                getMonitorIndex: () => Math.max(0, Main.layoutManager.findIndexForActor(target)),
+            };
+            surface = cloneEntry
+                ? new ClonedHighlightBlurSurface({...options, cloneEntry})
+                : new HighlightBlurSurface(options);
+            surface.enable();
+        }
+        surface.update(blurOptions);
+        this._surfaces.set(target, surface);
         this._appliedOptions.set(target, blurOptions);
-        this._held.set(target, holdRedirects(created.actor));
+        this._held.set(target, holdRedirects(surface.actor));
+    }
+
+    // The parked surface of a target for a highlight shown through a clone
+    // or in place.
+    _takeParked(target, cloned) {
+        for (const [surface, parked] of this._parked) {
+            if (parked.target === target && (surface instanceof ClonedHighlightBlurSurface) === cloned) {
+                this._parked.delete(surface);
+                return surface;
+            }
+        }
+        return null;
+    }
+
+    _parkSurface(target, surface) {
+        if (!surface)
+            return;
+
+        releaseRedirects(this._held.get(target));
+        this._held.delete(target);
+        surface.park();
+        this._surfaces.set(target, null);
+        this._appliedOptions.delete(target);
+        this._parked.set(surface, {target, time: GLib.get_monotonic_time()});
+        this._queueExpiry();
+    }
+
+    _queueExpiry(delay = PARK_TIME) {
+        if (this._expireId)
+            return;
+
+        this._expireId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+            this._expireId = 0;
+            const now = GLib.get_monotonic_time();
+            let next = Infinity;
+            for (const [surface, {time}] of this._parked) {
+                const left = PARK_TIME - (now - time) / 1000;
+                if (left > 0) {
+                    next = Math.min(next, left);
+                } else {
+                    this._parked.delete(surface);
+                    surface.destroy();
+                }
+            }
+            if (this._parked.size)
+                this._queueExpiry(Math.ceil(next));
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _destroyParked(targetsDestroyed = false) {
+        if (this._expireId) {
+            GLib.source_remove(this._expireId);
+            this._expireId = 0;
+        }
+        for (const surface of this._parked.keys())
+            surface.destroy({actorsDestroyed: targetsDestroyed});
+        this._parked.clear();
     }
 
     // A relayout that leaves the box of a target as it was reports no
