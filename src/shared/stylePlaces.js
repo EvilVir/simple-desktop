@@ -15,6 +15,8 @@ import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {MARGIN_KEYS, marginText} from './styleMargin.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
+import {highlightEffectText} from './highlightEffects/index.js';
+import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
 
 // The places that take a style, and the setting keys each one draws with.
 // The keys are not stored: their values come from the style the place uses
@@ -263,6 +265,8 @@ function place(id, title, entries,
         entries = [...entries, [MARGIN_KEYS[id], 'margin']];
     if (STYLE_EFFECT_KEYS[id])
         entries = [...entries, ...Object.entries(STYLE_EFFECT_KEYS[id]).map(([field, key]) => [key, field])];
+    if (SURFACE_EFFECT_KEYS[id])
+        entries = [...entries, [SURFACE_EFFECT_KEYS[id], 'highlightEffect']];
     entries = entries.flatMap(entry => {
         const [key, field] = entry;
         return field === 'direction'
@@ -572,12 +576,14 @@ export function drawnPlaceStyle(placeId, style) {
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors
 // swapped for a gradient that runs from the bottom or the right.
-// A style that only gives its place corners, padding, margins, shadows or
-// options leaves the place its look otherwise, as if it had no style.
+// A style that only gives its place corners, padding, margins, shadows, a
+// surface effect or options leaves the place its look otherwise, as if it
+// had no style.
 export function isShapeOnlyStyle(style) {
     const {background, border, text, blur, font, radius, padding, margin, options, textHalign, textValign} = style;
     if ((radius === null || radius === undefined) && !padding && !margin &&
-        !EFFECT_FIELDS.some(field => style[field]) && !Object.keys(options ?? {}).length)
+        !EFFECT_FIELDS.some(field => style[field]) && !Object.keys(options ?? {}).length &&
+        !style.highlightEffect)
         return false;
 
     return background.source === 'theme' && !background.transparency &&
@@ -712,6 +718,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'iconShadow':
     case 'textShadow':
         return style[field] ? effectText(style[field]) : fallback;
+    case 'highlightEffect':
+        return highlightEffectText(style.highlightEffect);
     default:
         return fallback;
     }

@@ -13,7 +13,7 @@
 const N_ = text => text;
 
 // The parts revision the styles below are written in (styles.js).
-const PARTS_REVISION = 8;
+const PARTS_REVISION = 9;
 
 // The settings the sets carry besides their styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.
@@ -110,7 +110,6 @@ const MIDNIGHT_STYLES = {
             'panel-height': 45,
             'panel-height-follow-icon-size': true,
             'panel-theme-follow-system': false,
-            'taskbar-highlight-style': 'liquid-glass',
         },
         shadow: {
             color: 'rgb(0,0,0)',
@@ -134,9 +133,6 @@ const MIDNIGHT_STYLES = {
         border: {
             source: 'accent',
             width: 0,
-        },
-        options: {
-            'dock-highlight-style': 'liquid-glass',
         },
     },
     'appButtons-buttons-normal': {
@@ -166,11 +162,25 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 85,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
     },
     'appButtons-buttons-pressed': {
         background: {
             source: 'custom',
             transparency: 70,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
     },
     'appButtons-buttons-active': {
@@ -187,6 +197,13 @@ const MIDNIGHT_STYLES = {
         border: {
             source: 'custom',
             transparency: 95,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
     },
     'appButtons-buttons-attention': {
@@ -294,6 +311,13 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 85,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
     'otherButtons-buttons-pressed': {
@@ -309,6 +333,13 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 85,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
     'otherButtons-buttons-active': {
@@ -320,6 +351,13 @@ const MIDNIGHT_STYLES = {
         border: {
             source: 'custom',
             transparency: 85,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
         inherit: ['blur', 'radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
@@ -388,6 +426,13 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 85,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['radius', 'shadow', 'glow', 'iconShadow'],
     },
     'appPopups-items-pressed': {
@@ -399,6 +444,13 @@ const MIDNIGHT_STYLES = {
         border: {
             source: 'custom',
             transparency: 85,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
         inherit: ['blur', 'radius'],
     },
@@ -416,6 +468,13 @@ const MIDNIGHT_STYLES = {
         border: {
             source: 'custom',
             transparency: 95,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
     },
     'trayPopups-popups-normal': {
@@ -517,6 +576,23 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 85,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
+    },
+    'windowPopups-cards-pressed': {
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'altTab-popups-normal': {
         name: N_('Popup'),
@@ -557,7 +633,24 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 85,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['blur'],
+    },
+    'altTab-cards-pressed': {
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'tooltips-tooltips-normal': {
         name: N_('Popup'),
@@ -611,7 +704,6 @@ const MIDDAY_STYLES = {
             'panel-height': 45,
             'panel-height-follow-icon-size': true,
             'panel-theme-follow-system': false,
-            'taskbar-highlight-style': 'liquid-glass',
             'panel-theme': 'light',
         },
         shadow: {
@@ -639,7 +731,6 @@ const MIDDAY_STYLES = {
             width: 0,
         },
         options: {
-            'dock-highlight-style': 'liquid-glass',
             'dock-panel-theme': 'light',
             'dock-panel-theme-follow-system': false,
         },
@@ -673,12 +764,26 @@ const MIDDAY_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 80,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
     },
     'appButtons-buttons-pressed': {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 61,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
     },
     'appButtons-buttons-active': {
@@ -695,6 +800,13 @@ const MIDDAY_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 92,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
     },
     'appButtons-buttons-attention': {
@@ -802,6 +914,13 @@ const MIDDAY_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 80,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
     'otherButtons-buttons-pressed': {
@@ -819,6 +938,13 @@ const MIDDAY_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 80,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
     'otherButtons-buttons-active': {
@@ -830,6 +956,13 @@ const MIDDAY_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 80,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
         inherit: ['blur', 'radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
@@ -902,6 +1035,13 @@ const MIDDAY_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 80,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['radius', 'shadow', 'glow', 'iconShadow'],
     },
     'appPopups-items-pressed': {
@@ -915,6 +1055,13 @@ const MIDDAY_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 80,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
         inherit: ['blur', 'radius'],
     },
@@ -932,6 +1079,13 @@ const MIDDAY_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 92,
+        },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
         },
     },
     'trayPopups-popups-normal': {
@@ -1039,6 +1193,23 @@ const MIDDAY_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 80,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
+    },
+    'windowPopups-cards-pressed': {
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'altTab-popups-normal': {
         name: N_('Popup'),
@@ -1081,7 +1252,24 @@ const MIDDAY_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 80,
         },
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
         inherit: ['blur'],
+    },
+    'altTab-cards-pressed': {
+        highlightEffect: {
+            id: 'liquid-glass',
+            options: {
+                refractionWidth: 28,
+                chromaticAberration: 50,
+            },
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'tooltips-tooltips-normal': {
         name: N_('Popup'),

@@ -9,6 +9,8 @@ import St from 'gi://St';
 
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {syncStateEffect} from '../shared/highlightEffectPaint.js';
+import {placeSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
 import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {highlightBlurEnabled} from '../panel/highlightBlur.js';
 import {HIGHLIGHT_FADE_DURATION} from '../shared/highlightFadeDuration.js';
@@ -317,6 +319,7 @@ export class TaskbarWindowAttentionController {
         this._appearanceController.syncAttentionLabelStyle(item, null);
         const mark = item._taskbarAttentionMark;
         hideAttentionLayer(mark, fade, () => item._taskbarHighlightBlur.setTargetOverride(mark, NO_ATTENTION_BLUR));
+        syncStateEffect(mark, null, {fade});
         hideAttentionLayer(item._taskbarAttentionBorder, fade);
         this._syncOverlay(item);
     }
@@ -447,6 +450,13 @@ export class TaskbarWindowAttentionController {
             this._settings.get_int(WINDOW_ATTENTION_SETTINGS.highlightOpacity) * 2.55
         );
         showAttentionLayer(mark, opacity);
+        // The surface effect of the Attention style, below the mark; the
+        // Windows XP theme draws none.
+        syncStateEffect(mark, this._settings.get_boolean('windows-xp-theme-enabled') ? null
+            : placeSurfaceEffect(this._settings, place), {
+            fade,
+            blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+        });
         this._syncOverlay(item);
 
         if (!spark) {

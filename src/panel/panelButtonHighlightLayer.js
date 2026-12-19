@@ -14,8 +14,6 @@ import {highlightCss} from '../shared/gradientPaint.js';
 import {
     CLASSIC_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
-    BAR_HIGHLIGHT_STYLE_KEYS,
-    barHighlightEffect,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     HIGHLIGHT_SCOPE_SETTING_KEYS,
     HIGHLIGHT_STATE_SETTING_KEYS,
@@ -24,7 +22,8 @@ import {
     highlightTheme,
     setHighlightLayerStyle,
 } from '../shared/classicHighlightSettings.js';
-import {syncHighlightEffect} from '../shared/highlightEffectPaint.js';
+import {syncStateEffect} from '../shared/highlightEffectPaint.js';
+import {stateSurfaceEffect, surfaceEffectKeys} from '../shared/surfaceEffectPlaces.js';
 import {HighlightBlur} from './highlightBlur.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
@@ -57,7 +56,8 @@ const WATCHED_KEYS = [
     'taskbar-highlight-edge-gap',
     'icon-edge-padding',
     APP_BUTTON_PADDING_KEY,
-    ...BAR_HIGHLIGHT_STYLE_KEYS,
+    ...surfaceEffectKeys('otherButtons'),
+    'windows-10-theme-enabled',
     'windows-xp-theme-enabled',
     CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
     CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
@@ -355,13 +355,14 @@ class PanelButtonHighlightLayer extends St.Widget {
         const surface = elementAssigned ? elementSurface(this._settings, place) : null;
         const elementShown = Boolean(surface?.custom || surface?.border);
         const showLegacy = !surface?.custom;
-        // The Hover and Focus Effect shows below the hover, pressed and open
-        // looks, on the layer that draws them.
-        const effect = barHighlightEffect(settings);
-        const materialActive = Boolean(effect) && (hovered || pressed || focusShown);
-        // An effect that paints at rest near the pointer (Reveal light)
+        // The surface effect of the state shows below its look, on the
+        // layer that draws it; an open menu without its focus highlight
+        // draws the effect of the pointer only. An effect that paints at
+        // rest near the pointer (Reveal light, stateSurfaceEffect rest)
         // needs the item shown at rest; its layer then draws nothing else.
-        const effectReaches = Boolean(effect?.definition.needs?.pointer?.reach);
+        const effect = open && !focusShown && !hovered && !pressed ? null
+            : stateSurfaceEffect(this._settings, place);
+        const materialActive = Boolean(effect);
         this._syncButtonText(entry, surface?.text);
         // The shadow and glow take the shape of the layer that draws the
         // state, and show also while it is faded out.
@@ -370,11 +371,10 @@ class PanelButtonHighlightLayer extends St.Widget {
         // Keep both renderers available so an inherited look can fade
         // into a state style and back again.
         this._setItemShown(entry, button.mapped &&
-            (hoverShown || focusShown || elementShown || effectShown || materialActive || effectReaches), fade);
+            (hoverShown || focusShown || elementShown || effectShown || materialActive), fade);
         syncButtonStateLayer(elementLayer, highlightBlur, surface, radiusStyle, {fade});
-        syncHighlightEffect(glass, showLegacy ? effect : null, {active: materialActive, fade});
-        syncHighlightEffect(elementLayer, showLegacy ? null : effect, {
-            active: materialActive,
+        syncStateEffect(glass, showLegacy ? effect : null, {fade});
+        syncStateEffect(elementLayer, showLegacy ? null : effect, {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
         });

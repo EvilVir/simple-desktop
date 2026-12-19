@@ -20,6 +20,8 @@ import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 import {panelLookSettings, syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
 import {BAR_EFFECT_KEYS, BAR_TOUCHED_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {syncHighlightEffect, syncStateEffect} from '../shared/highlightEffectPaint.js';
+import {placeSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './panelPaintRedirects.js';
 
 const BORDER_WIDTHS = [1, 2];
@@ -28,6 +30,7 @@ const shadowPaintStates = new WeakMap();
 
 export function clearPanelSurfaceEffects(actor) {
     syncStyleEffects(actor);
+    syncHighlightEffect(actor, null);
     const state = shadowPaintStates.get(actor);
     if (!state)
         return;
@@ -56,6 +59,11 @@ export function syncPanelSurfaceEffects(actor, settings, touched = false) {
         clearPanelSurfaceEffects(actor);
     }
     syncStyleEffects(actor, {shadow, glow});
+    // The surface effect of the bar, under its whole background. The
+    // settings of the dock route the key to the dock's.
+    syncStateEffect(actor, placeSurfaceEffect(settings, 'taskbar'), {
+        blurRadius: settings.get_boolean('native-blur-enabled') ? settings.get_int('native-blur-radius') : 0,
+    });
 }
 
 export function syncDynamicPanelSurface(actor, settings, touched) {

@@ -17,6 +17,7 @@ import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS} from './stylePadding.js';
 import {STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {MARGIN_KEYS} from './styleMargin.js';
+import {ALL_SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read
 // only while a style is assigned to the state.
@@ -670,6 +671,7 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ...Object.values(PADDING_KEYS).map(key => [key, ['s', '']]),
     ...Object.values(MARGIN_KEYS).map(key => [key, ['s', '']]),
     ...Object.values(STYLE_EFFECT_KEYS).flatMap(keys => Object.values(keys)).map(key => [key, ['s', '']]),
+    ...ALL_SURFACE_EFFECT_KEYS.map(key => [key, ['s', '']]),
     // Where the colors of a highlight come from.
     ...[
         'highlight-',

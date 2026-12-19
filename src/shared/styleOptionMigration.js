@@ -11,11 +11,11 @@ import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {setInUse} from './stylePartMigration.js';
 import {RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
+import {LEGACY_EFFECT_KEYS, LEGACY_EFFECT_SETTING_KEYS, legacyHighlightEffect} from './legacyHighlightEffect.js';
 import {
     OPTION_KEYS,
     RETIRED_HIGHLIGHT_KEYS,
     THEME_LOCKED_KEYS,
-    currentOptionValue,
     optionStyleId,
     validOptionValue,
 } from './styleOptions.js';
@@ -24,6 +24,7 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
+    giveStatesEffect,
     hideFolderHighlights,
     librarySet,
     migrateAttentionValues,
@@ -51,9 +52,9 @@ export function migrateStyleOptions(settings) {
         if (settings.get_user_value(key))
             settings.reset(key);
     }
-    renameStoredValues(settings);
-    migrateRetiredAttention(settings);
     const done = new Set(settings.get_strv(STYLE_OPTIONS_MIGRATED_KEY));
+    migrateRetiredEffect(settings, done);
+    migrateRetiredAttention(settings);
     // Under the Windows XP and macOS Dock themes their settings are the
     // theme's; they move once the theme is off.
     const locked = SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key));
@@ -110,21 +111,25 @@ function editSetInUse(settings, change) {
     writeAssignments(settings, assignments);
 }
 
-// A stored value with a new name (styleOptions.js:currentOptionValue) gets
-// it, here the Glass effect of before and the retired Classic, which are
-// None now (the default), on the taskbar, its default-panel twin and the
-// dock.
-function renameStoredValues(settings) {
-    for (const [key, option] of [
-        ['taskbar-highlight-style', 'taskbar-highlight-style'],
-        [defaultPanelWindowSettingKey('taskbar-highlight-style'), 'taskbar-highlight-style'],
-        ['dock-highlight-style', 'dock-highlight-style'],
-    ]) {
-        const value = settings.get_user_value(key)?.deepUnpack();
-        if (typeof value !== 'string' || currentOptionValue(option, value) === value)
-            continue;
-        settings.set_string(key, currentOptionValue(option, value));
-    }
+// The Hover and Focus Effect of before (legacyHighlightEffect.js) stored on
+// the desktop: the value of the bar in use, with its options, goes to the
+// states of the set in use that drew it; then every key of before is
+// reset. A value that already moved into the set as an option of its bar
+// (STYLE_OPTIONS_MIGRATED_KEY) is the set's, which converts when it is
+// read (styles.js:normalizeSet), so the desktop key is only reset.
+function migrateRetiredEffect(settings, done) {
+    const keys = LEGACY_EFFECT_SETTING_KEYS
+        .filter(key => settings.settings_schema.has_key(key) && settings.get_user_value(key));
+    if (!keys.length)
+        return;
+    const moved = Object.values(LEGACY_EFFECT_KEYS).some(key => done.has(key));
+    const bars = settings.get_boolean('dock-mode') ? ['dock', 'taskbar'] : ['taskbar', 'dock'];
+    const effect = moved ? null
+        : legacyHighlightEffect(key => keys.includes(key) ? settings.get_user_value(key).deepUnpack() : undefined, bars);
+    if (effect)
+        editSetInUse(settings, styles => giveStatesEffect(styles, effect));
+    for (const key of keys)
+        settings.reset(key);
 }
 
 // A desktop that turned the retired Highlight Items switch off before it

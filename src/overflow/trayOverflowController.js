@@ -34,7 +34,6 @@ import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from '../startMenu/menuItemStyle.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 import {TrayIconSizer} from './trayIconSizer.js';
-import {connectHighlightMaterial, syncHighlightMaterial} from '../shared/highlightMaterial.js';
 
 export const TRAY_OVERFLOW_ROLE = 'simple-taskbar-tray-overflow';
 const TRAY_ROLE_PREFIXES = ['appindicator-', 'ubuntu-appindicator-'];
@@ -188,10 +187,6 @@ export class TrayOverflowController {
             global.stage, event => this._handleItemRelease(event)
         );
         connectElementStyles(this._settings, TRAY_ITEM_PLACES, () => {
-            for (const entry of this._stashed.values())
-                this._syncItemStyle(entry);
-        }, this);
-        connectHighlightMaterial(this._settings, () => {
             for (const entry of this._stashed.values())
                 this._syncItemStyle(entry);
         }, this);
@@ -738,8 +733,6 @@ export class TrayOverflowController {
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(cell, effects);
         syncContentShadows(indicator, {iconShadow: effects.iconShadow});
-        // The Glass material shows below the hovered, pressed and open looks.
-        syncHighlightMaterial(cell, this._settings, cell.hover || pressed || indicator.menu.isOpen, surface);
         const text = (surface ? surfaceTextCss(surface) : '') + textShadowCss(effects.textShadow);
         if (!text) {
             this._restoreItemLabels(entry);

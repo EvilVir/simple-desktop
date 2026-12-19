@@ -1,26 +1,32 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The Hover and Focus Effects: what draws under the highlight of a hovered,
-// pressed, focused or open element besides its own look. Each effect is a
-// module of this folder and one line of HIGHLIGHT_EFFECTS; everything else
-// (the combo, its option rows, the setting keys of the taskbar and the
-// dock, the drawing on every highlight) comes from the list. The modules
-// hold only data, GLSL and plain functions, so the preferences load them
-// too; highlightEffectPaint.js draws them in the Shell.
+// The surface effects (once the Hover and Focus Effects): what draws under
+// the look of a surface (the bar, a popup) or of an element in one state
+// (an application button while hovered, a window card) besides that look.
+// Each effect is a module of this folder and one line of HIGHLIGHT_EFFECTS;
+// everything else (the choices of the style editor, its option rows, the
+// stored values in the styles, the drawing at every place) comes from the
+// list. The modules hold only data, GLSL and plain functions, so the
+// preferences load them too; highlightEffectPaint.js draws them in the
+// Shell.
+//
+// A style chooses one in its field highlightEffect: null for none, or
+// {id, options: {<option name>: value}} (normalizeHighlightEffect). The
+// places that draw one (surfaceEffectPlaces.js) take it from the style of
+// the place, so each place and state keeps its own effect and options.
 //
 // A module's default export:
-//   id        the stored value of taskbar-highlight-style/dock-highlight-style
+//   id        the stored id (kebab case)
 //   name      a short name for the Clutter effects
 //             (simple-taskbar-<name>-material and -rim)
-//   title     the combo label (N_)
+//   title     the label of its choice (N_)
 //   description
-//             the combo subtitle while the effect is chosen (N_, sentence
-//             case)
-//   options   [{name, key, dockKey, title, subtitle, kind ('int', 'bool',
-//             'choice' with choices, 'color'), lower, upper, unit,
-//             default}]: name is the field of `options` the paint gets, key
-//             and dockKey the taskbar and dock settings
+//             the subtitle of the choice while the effect is chosen (N_,
+//             sentence case)
+//   options   [{name, title, subtitle, kind ('int', 'bool', 'choice' with
+//             choices, 'color'), lower, upper, unit, default}]: name is the
+//             field of `options` the style stores and the paint gets
 //   needs     {backdrop, pointer, wallpaper, clock}: what the base provides
 //             (highlightEffectGlsl.js lists the uniforms and helpers each
 //             gives); pointer may be {reach} to paint also at rest while
@@ -63,7 +69,7 @@ export function highlightEffect(id) {
     return BY_ID.get(id) ?? null;
 }
 
-// The choices of the Hover and Focus Effect combo.
+// The choices of the Surface effect row of the style editor.
 export const HIGHLIGHT_EFFECT_CHOICES = Object.freeze([
     [NO_HIGHLIGHT_EFFECT, N_('None')],
     ...HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect.title]),
@@ -77,56 +83,65 @@ export function effectDescription(id) {
     return highlightEffect(id)?.description ?? NONE_DESCRIPTION;
 }
 
-// The subtitle of the combo of styleKey: the description of the chosen
-// effect (styleOptionRows.js shows a subtitle function of the values).
-export function effectSubtitle(styleKey) {
-    return value => effectDescription(value(styleKey));
-}
-
-// The setting keys of the options of every effect, on the taskbar and on
-// the dock.
-export const TASKBAR_EFFECT_OPTION_KEYS = Object.freeze(
-    HIGHLIGHT_EFFECTS.flatMap(effect => effect.options.map(option => option.key)));
-export const DOCK_EFFECT_OPTION_KEYS = Object.freeze(
-    HIGHLIGHT_EFFECTS.flatMap(effect => effect.options.map(option => option.dockKey)));
-// [taskbar key, dock key] of each option.
-export const EFFECT_OPTION_KEY_PAIRS = Object.freeze(TASKBAR_EFFECT_OPTION_KEYS.map(
-    (key, index) => Object.freeze([key, DOCK_EFFECT_OPTION_KEYS[index]])));
-
 // The default value of each option of an effect, by name.
 export function effectDefaults(effect) {
     return Object.fromEntries(effect.options.map(option => [option.name, option.default]));
 }
 
-function readOption(settings, key, kind) {
-    switch (kind) {
+const COLOR_PATTERN = /^(#[0-9a-fA-F]{6}|rgba?\([\d\s.,]+\))$/;
+
+// A stored value of an option, or its default when it is not valid.
+function optionValue(option, value) {
+    switch (option.kind) {
     case 'int':
-        return settings.get_int(key);
+        return Number.isInteger(value) ? Math.min(Math.max(value, option.lower), option.upper) : option.default;
     case 'bool':
-        return settings.get_boolean(key);
+        return typeof value === 'boolean' ? value : option.default;
+    case 'choice':
+        return option.choices.some(([choice]) => choice === value) ? value : option.default;
     default:
-        return settings.get_string(key);
+        return typeof value === 'string' && COLOR_PATTERN.test(value) ? value : option.default;
     }
 }
 
-// The values of the options of an effect, by name, from the taskbar keys,
-// or the dock keys with dock.
-export function effectOptionValues(effect, settings, dock = false) {
-    return Object.fromEntries(effect.options.map(option =>
-        [option.name, readOption(settings, dock ? option.dockKey : option.key, option.kind)]));
+// The effect of a style (its field highlightEffect) holding only valid
+// values: {id, options} with every option of the effect, or null for None
+// and for an id no effect has (one of a newer or older version).
+export function normalizeHighlightEffect(raw) {
+    const effect = raw && typeof raw === 'object' ? highlightEffect(raw.id) : null;
+    if (!effect)
+        return null;
+    const options = raw.options && typeof raw.options === 'object' ? raw.options : {};
+    return {
+        id: effect.id,
+        options: Object.fromEntries(effect.options.map(option =>
+            [option.name, optionValue(option, options[option.name])])),
+    };
 }
 
-// The option rows of every effect for the Hover and Focus Effect page
-// (styleOptionPages/taskbar.js): each shows only while its effect is
-// chosen.
-const ROW_FIELDS = ['title', 'subtitle', 'kind', 'lower', 'upper', 'unit', 'choices'];
+// A new value of the field for the effect of an id, with its default
+// options, or null for None.
+export function chosenHighlightEffect(id) {
+    return normalizeHighlightEffect({id});
+}
 
-export function effectOptionRows() {
-    const chosen = (key, id) => value => value(key) === id;
-    return HIGHLIGHT_EFFECTS.flatMap(effect => effect.options.map(option => ({
-        key: option.key,
-        ...Object.fromEntries(ROW_FIELDS.filter(field => field in option).map(field => [field, option[field]])),
-        visible: chosen('taskbar-highlight-style', effect.id),
-        dock: {key: option.dockKey, visible: chosen('dock-highlight-style', effect.id)},
-    })));
+// The value of the style key of a place for the effect of its style.
+export function highlightEffectText(value) {
+    const effect = normalizeHighlightEffect(value);
+    return effect ? JSON.stringify(effect) : '';
+}
+
+// The effect a style key holds, as highlightEffectPaint.js:syncHighlightEffect
+// takes it ({definition, options}), or null.
+export function readHighlightEffect(text) {
+    if (!text)
+        return null;
+    let raw;
+    try {
+        raw = JSON.parse(text);
+    } catch {
+        return null;
+    }
+    const value = normalizeHighlightEffect(raw);
+    return value ? {definition: highlightEffect(value.id), options: value.options} : null;
 }

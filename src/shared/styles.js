@@ -12,13 +12,14 @@ import {MAX_PADDING} from './stylePadding.js';
 import {MAX_MARGIN} from './styleMargin.js';
 import {
     RETIRED_HIGHLIGHT_KEYS,
-    currentOptionValue,
     isOptionKey,
     normalizeOptions,
     optionStyleId,
     validOptionValue,
 } from './styleOptions.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
+import {normalizeHighlightEffect} from './highlightEffects/index.js';
+import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
 import {STYLE_PLACE_IDS, isShapeOnlyStyle} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
@@ -112,6 +113,8 @@ const UNCARRIED_KEYS = new Set([
     'app-folder-icon-depth',
     // Read only to reset them (styleOptionMigration.js).
     ...RETIRED_HIGHLIGHT_KEYS,
+    // Read only to move them into the styles (legacyHighlightEffect.js).
+    ...LEGACY_EFFECT_SETTING_KEYS,
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 
@@ -167,6 +170,10 @@ export function newStyle(name = '') {
         glow: null,
         iconShadow: null,
         textShadow: null,
+        // The surface effect (highlightEffects/index.js) drawn under the
+        // look, {id, options}, or null for none. Only the places of
+        // surfaceEffectPlaces.js draw it.
+        highlightEffect: null,
     };
 }
 
@@ -174,7 +181,7 @@ export function newStyle(name = '') {
 // (styleInheritance.js), one per row of the editor; an option key is one
 // too. A style lists those it takes in inherit, and holds the rest itself.
 export const INHERIT_FIELDS = Object.freeze(['background', 'blur', 'border', 'text', 'font', 'textAlign',
-    'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow']);
+    'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect']);
 const FIELD_PROPERTIES = Object.freeze({textAlign: ['textHalign', 'textValign']});
 
 // The value of an inherit field of a style: its properties, or an option.
@@ -292,6 +299,7 @@ export function normalizeStyle(raw) {
     };
     style.textHalign = choice(raw.textHalign, TEXT_HALIGNS, null);
     style.textValign = choice(raw.textValign, TEXT_VALIGNS, null);
+    style.highlightEffect = normalizeHighlightEffect(raw.highlightEffect);
     // An inherited field keeps the default value; the state it inherits
     // from gives it.
     const inherit = inheritList(raw.inherit);
@@ -373,7 +381,6 @@ function withSettingOptions(set, rawSettings) {
         } catch {
             continue;
         }
-        value = currentOptionValue(key, value);
         const style = styles[id] ?? newStyle('');
         if (key in style.options || !validOptionValue(key, value))
             continue;
@@ -432,24 +439,64 @@ const WINDOW_POPUP_PARITY_REVISION = 6;
 const MINIATURE_MARGIN_REVISION = 7;
 // Revision 4 gave the new Alt-Tab title states a copy of the Normal look,
 // which they now inherit (styleInheritance.js).
-// Until this revision the Hover and Focus Effect of the taskbar drew the
-// dock too.
-const DOCK_EFFECT_REVISION = 8;
+// Until this revision the Hover and Focus Effect was a value of the taskbar
+// and one of the dock (legacyHighlightEffect.js), not a field of the styles.
+const SURFACE_EFFECT_REVISION = 9;
 
-// A set stored while the dock drew the taskbar's Hover and Focus Effect
-// gives the dock that value, once: a dock value cleared later stays
-// cleared.
-function copyDockEffect(set, revision) {
-    const [from, to] = ['taskbar-highlight-style', 'dock-highlight-style'];
-    const value = set.styles[optionStyleId(from)]?.options[from];
-    const id = optionStyleId(to);
-    if (revision >= DOCK_EFFECT_REVISION || value === undefined || to in (set.styles[id]?.options ?? {}))
-        return set;
-    const style = set.styles[id] ?? newStyle('');
-    return {...set, styles: {...set.styles, [id]: {...style, options: {...style.options, [to]: value}}}};
+// The value of a key of before in a raw set: an option of one of its
+// styles, or a setting it carried.
+function legacySetValue(raw, key) {
+    for (const style of Object.values(object(raw.styles))) {
+        const options = object(object(style).options);
+        if (key in options)
+            return options[key];
+    }
+    const text = object(raw.settings)[key];
+    if (typeof text !== 'string')
+        return undefined;
+    try {
+        return GLib.Variant.parse(null, text, null, null).deepUnpack();
+    } catch {
+        return undefined;
+    }
 }
 
-export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, DOCK_EFFECT_REVISION,
+// Gives the states that drew the Hover and Focus Effect of before
+// (legacyHighlightEffect.js) that effect, where a state does not have one
+// of its own: a state without a style gets one that inherits every other
+// field, so its look stays.
+export function giveStatesEffect(styles, effect, ids = LEGACY_EFFECT_STATES) {
+    for (const id of ids) {
+        const style = styles[id] ?? newStateStyle(id);
+        const inherits = style.inherit?.includes('highlightEffect') ?? false;
+        if (style.highlightEffect && !inherits)
+            continue;
+        const inherit = (style.inherit ?? []).filter(field => field !== 'highlightEffect');
+        const changed = {...style, highlightEffect: {id: effect.id, options: {...effect.options}}};
+        if (inherit.length)
+            changed.inherit = inherit;
+        else
+            delete changed.inherit;
+        styles[id] = changed;
+    }
+}
+
+// A style stored before the surface effect that inherited every field
+// inherits the effect too, so it stays empty; the effect of before goes to
+// the states that drew it.
+function moveLegacyEffect(raw, styles) {
+    const older = INHERIT_FIELDS.filter(field => field !== 'highlightEffect');
+    for (const style of Object.values(styles)) {
+        if (style.inherit && older.every(field => style.inherit.includes(field)) &&
+            !style.inherit.includes('highlightEffect'))
+            style.inherit = [...style.inherit, 'highlightEffect'];
+    }
+    const effect = legacyHighlightEffect(key => legacySetValue(raw, key));
+    if (effect)
+        giveStatesEffect(styles, effect);
+}
+
+export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
     ...SPLIT_PARTS.map(split => split.revision));
 
 // The window miniature has no margins any more: the margin of each state
@@ -752,6 +799,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
         relocateOptions(styles);
         if (revision < TOUCHING_SWITCH_REVISION)
             retireTouchingSwitch(raw, styles, rawElements);
+        if (revision < SURFACE_EFFECT_REVISION)
+            moveLegacyEffect(raw, styles);
     }
     // Only a state that inherits from another takes fields from it.
     for (const [id, style] of Object.entries(styles)) {
@@ -773,7 +822,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
         settings: normalizeSettings(raw.settings, {keepOptions: !groups}),
         partsRevision: groups ? SET_PARTS_REVISION : revision,
     };
-    return groups ? toGroupSet(copyDockEffect(withSettingOptions(toGroupSet(set), raw.settings), revision)) : set;
+    return groups ? toGroupSet(withSettingOptions(toGroupSet(set), raw.settings)) : set;
 }
 
 export function newSet(name) {

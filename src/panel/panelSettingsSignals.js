@@ -7,6 +7,7 @@ import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {TOUCHED_PANEL_LOOK_KEYS} from '../shared/panelTouchedKeys.js';
 import {BAR_EFFECT_KEYS, BAR_TOUCHED_EFFECT_KEYS} from '../shared/styleEffects.js';
+import {SURFACE_EFFECT_KEYS} from '../shared/surfaceEffectPlaces.js';
 import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
 
 const PANEL_LAYOUT_KEYS = [
@@ -51,7 +52,8 @@ const PANEL_BACKGROUND_KEYS = withThemedSiblings([
     'custom-panel-gradient-midpoint',
 ]);
 
-const BAR_APPEARANCE_KEYS = [BAR_MARGIN_KEY, ...Object.values(BAR_EFFECT_KEYS), ...Object.values(BAR_TOUCHED_EFFECT_KEYS)];
+const BAR_APPEARANCE_KEYS = [BAR_MARGIN_KEY, ...Object.values(BAR_EFFECT_KEYS), ...Object.values(BAR_TOUCHED_EFFECT_KEYS),
+    SURFACE_EFFECT_KEYS.taskbar];
 
 const PANEL_BORDER_KEYS = [
     'panel-border-enabled',

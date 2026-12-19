@@ -5,7 +5,6 @@ import GLib from 'gi://GLib';
 
 import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHideSettings.js';
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
-import {DOCK_EFFECT_OPTION_KEYS} from './highlightEffects/index.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styles.js';
@@ -29,6 +28,7 @@ import {
     withThemedSiblings,
 } from './themedKeys.js';
 import {RETIRED_HIGHLIGHT_KEYS} from './styleOptions.js';
+import {LEGACY_EFFECT_SETTING_KEYS} from './legacyHighlightEffect.js';
 import {RETIRED_ATTENTION_SETTINGS, WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
@@ -138,8 +138,6 @@ const MODE_SETTING_KEYS = new Set([
     'dock-side-padding',
     'dock-full-width-side-padding',
     'dock-highlight-edge-gap',
-    'dock-highlight-style',
-    ...DOCK_EFFECT_OPTION_KEYS,
     'dock-panel-group-spacing',
     'dock-locations-spacing',
     'dock-transparency-enabled',
@@ -194,6 +192,8 @@ const MODE_SETTING_KEYS = new Set([
     ...WINDOW_ATTENTION_SETTING_KEYS,
     ...Object.values(RETIRED_ATTENTION_SETTINGS),
     ...RETIRED_HIGHLIGHT_KEYS,
+    // Read only to move them into the styles.
+    ...LEGACY_EFFECT_SETTING_KEYS,
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
@@ -280,7 +280,7 @@ export const PANEL_PROFILE_STATE_KEYS = Object.freeze([
 const DOCK_LAYOUT_SETTING_KEYS = new Set([
     ...[...MODE_SETTING_KEYS].filter(key =>
         key.startsWith('dock-') && key !== 'dock-mode' &&
-        !PANEL_PROFILE_STATE_KEYS.includes(key)),
+        !PANEL_PROFILE_STATE_KEYS.includes(key) && !LEGACY_EFFECT_SETTING_KEYS.includes(key)),
     'active-dock-axis',
     'dock-axis-profiles-initialized',
     'dock-mode-initialized',

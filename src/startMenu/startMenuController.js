@@ -58,7 +58,8 @@ import {
 } from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
 import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
-import {popupEffects, popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupEffects, popupPadding, resolvePopupStyle, syncPopupSurfaceEffect} from '../panel/popupSurfaceStyle.js';
+import {SURFACE_EFFECT_KEYS} from '../shared/surfaceEffectPlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
@@ -163,7 +164,8 @@ export class StartMenuController {
         if (this._spotlight) {
             connectElementStyles(settings, ['spotlightPopup'], () => this.queueTransparencySync(), this);
             settings.connectObject(`changed::${SPOTLIGHT_RADIUS_KEY}`, () => this.queueTransparencySync(),
-                `changed::${SPOTLIGHT_PADDING_KEY}`, () => this.queueTransparencySync(), this);
+                `changed::${SPOTLIGHT_PADDING_KEY}`, () => this.queueTransparencySync(),
+                `changed::${SURFACE_EFFECT_KEYS.spotlightPopup}`, () => this.queueTransparencySync(), this);
         }
     }
 
@@ -648,6 +650,11 @@ export class StartMenuController {
                 stylePaddingCss(this._settings, SPOTLIGHT_PADDING_KEY) + textShadowCss(effects.textShadow)
             : '';
         syncStyleEffects(box, effects);
+        // The surface effect of the popup or of Spotlight, under the whole
+        // background; none while Blur My Shell owns the background.
+        syncPopupSurfaceEffect(box, this._settings,
+            thirdPartyBlur ? null : this._spotlight ? 'spotlightPopup' : 'startMenuPopup',
+            (spotlight ?? popupStyle.surface)?.blur);
         if (spotlight?.custom) {
             this._menu.box.set_style((corners ?? '') + style +
                 (spotlight.translucent ? 'box-shadow: none;' : '') + spotlightShape);

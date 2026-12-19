@@ -709,6 +709,9 @@ export function diffStyleFromNew(style) {
             diff[field] = style[field];
     }
 
+    if (style.highlightEffect)
+        diff.highlightEffect = style.highlightEffect;
+
     if (style.inherit?.length)
         diff.inherit = style.inherit;
 
