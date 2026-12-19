@@ -10,8 +10,16 @@ import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
-import {effectGlsl} from './highlightEffectGlsl.js';
+import {WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
 import {effectDefaults} from './highlightEffects/index.js';
+import {
+    addWallpaperNodes,
+    clearSources,
+    followPointer,
+    pointerDistance,
+    pointerIn,
+    useWallpaper,
+} from './highlightEffectSources.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 
 // Draws the Hover and Focus Effect of a highlight layer
@@ -45,7 +53,8 @@ function linearLayer(pipeline, layer) {
 }
 
 // The pipeline of a pass ('material' or 'rim') of an effect: the backdrop
-// copy (material with needs.backdrop) or a white texture on layer 0.
+// copy (material with needs.backdrop) or a white texture on layer 0, the
+// wallpaper on its own layer.
 function template(definition, pass) {
     const name = `${definition.name}:${pass}`;
     if (templates.has(name))
@@ -56,6 +65,8 @@ function template(definition, pass) {
         linearLayer(pipeline, 0);
     else
         pipeline.set_layer_texture(0, whiteTexture());
+    if (needs.wallpaper)
+        linearLayer(pipeline, WALLPAPER_LAYER);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
     pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT,
         effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
@@ -94,12 +105,14 @@ function framebufferPoint(framebuffer, x, y) {
 }
 
 // A texture to draw into, kept while its size stays.
-function offscreen(current, width, height) {
+function offscreen(current, width, height, projected = false) {
     if (current?.width === width && current?.height === height)
         return current;
     const texture = Cogl.Texture2D.new_with_size(cogl(), width, height);
     const framebuffer = Cogl.Offscreen.new_with_texture(texture);
     framebuffer.allocate();
+    if (projected)
+        framebuffer.orthographic(0, 0, width, height, -1, 100);
     return {texture, framebuffer, pipeline: Cogl.Pipeline.new(cogl()), width, height};
 }
 
@@ -118,9 +131,17 @@ class HighlightEffect extends Clutter.Effect {
         // How much of the effect shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
+        // Whether the pointer is within the reach of an effect that paints
+        // at rest near it (needs.pointer.reach).
+        this.near = false;
+        // How many paints drew the effect (for tests).
+        this.paints = 0;
         this._timeline = null;
+        this._clock = null;
         this._scale = 1;
         this._texture = null;
+        this._wallpaper = null;
+        this._usesWallpaper = false;
         this._repairId = 0;
         this._extents = new Mtk.Rectangle();
         // The actor before whose content the rim of a layer with children
@@ -194,6 +215,62 @@ class HighlightEffect extends Clutter.Effect {
         return this.strength > 0 || Boolean(this._timeline);
     }
 
+    // Whether the effect paints: while it shows, or near the pointer.
+    get painting() {
+        return this.busy || this.near;
+    }
+
+    get clockRunning() {
+        return Boolean(this._clock);
+    }
+
+    get reach() {
+        return this.needs.pointer?.reach ?? 0;
+    }
+
+    // Starts and stops what the effect follows while it paints: the clock
+    // and the wallpaper, and the pointer (always while mapped for an
+    // effect that paints near it at rest).
+    syncSources(actor, shown) {
+        if (this.needs.pointer)
+            followPointer(this, Boolean(actor?.mapped) && (shown || this.reach > 0));
+        if (!shown && this.near)
+            this.near = false;
+        const wallpaper = Boolean(this.needs.wallpaper) && shown;
+        if (wallpaper !== this._usesWallpaper) {
+            this._usesWallpaper = wallpaper;
+            useWallpaper(this, wallpaper);
+            if (!wallpaper)
+                this._wallpaper = null;
+        }
+        const clock = Boolean(this.needs.clock) && shown && Boolean(actor?.mapped);
+        if (clock && !this._clock) {
+            this._clock = new Clutter.Timeline({actor, duration: 1000, repeat_count: -1});
+            this._clock.connect('new-frame', () => this.queue_repaint());
+            this._clock.start();
+        } else if (!clock && this._clock) {
+            this._clock.stop();
+            this._clock = null;
+        }
+    }
+
+    pointerMoved() {
+        const actor = this.get_actor();
+        if (!actor)
+            return;
+        if (this.reach > 0) {
+            const near = actor.mapped && pointerDistance(actor) <= this.reach;
+            if (near !== this.near) {
+                this.near = near;
+                this.changed?.();
+                this.queue_repaint();
+                return;
+            }
+        }
+        if (this.painting)
+            this.queue_repaint();
+    }
+
     // In framebuffer pixels, from the smaller side of the shape.
     _metrics(side) {
         return this.definition.metrics?.({side, blurRadius: this._blurRadius, options: this.options}) ??
@@ -203,7 +280,7 @@ class HighlightEffect extends Clutter.Effect {
     // The copy reaches past the shape by the margin, so damage there
     // redraws the layer.
     vfunc_modify_paint_volume(volume) {
-        if (!this.busy)
+        if (!this.painting)
             return true;
         const [width, height] = this.get_actor().get_size();
         const margin = this._metrics(Math.min(width, height) * this._scale).margin / this._scale;
@@ -262,6 +339,27 @@ class HighlightEffect extends Clutter.Effect {
         return copy.texture;
     }
 
+    // Draws the desktop background below the layer and the margin into a
+    // texture.
+    _addWallpaper(node, actor, width, height, margin, scale, values) {
+        const corners = [[-margin, -margin], [width + margin, height + margin]].map(([x, y]) =>
+            actor.apply_transform_to_point(new Graphene.Point3D({x, y, z: 0})));
+        const rect = [corners[0].x, corners[0].y, corners[1].x - corners[0].x, corners[1].y - corners[0].y];
+        if (!(rect[2] > 0) || !(rect[3] > 0))
+            return null;
+        const target = this._wallpaper = offscreen(this._wallpaper,
+            Math.max(Math.ceil((width + 2 * margin) * scale), 1),
+            Math.max(Math.ceil((height + 2 * margin) * scale), 1), true);
+        target.framebuffer.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
+        const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, target.pipeline);
+        if (!addWallpaperNodes(layer, target.framebuffer, rect, target.width, target.height))
+            return null;
+        node.add_child(layer);
+        values.effect_wallpaper_map = [1 / (width + 2 * margin), 1 / (height + 2 * margin),
+            margin / (width + 2 * margin), margin / (height + 2 * margin)];
+        return target.texture;
+    }
+
     vfunc_paint_node(node, paintContext, flags) {
         const actor = this.get_actor();
         const [width, height] = actor.get_size();
@@ -270,11 +368,12 @@ class HighlightEffect extends Clutter.Effect {
         const start = framebufferPoint(framebuffer, 0, 0);
         const end = framebufferPoint(framebuffer, width, height);
         const scale = width > 0 ? (end[0] - start[0]) / width : 0;
-        if (!(this.strength > 0) || !(scale > 0) || !(height > 0)) {
+        if (!(this.strength > 0 || this.near) || !(scale > 0) || !(height > 0)) {
             super.vfunc_paint_node(node, paintContext, flags);
             return;
         }
         this._scale = scale;
+        this.paints++;
         const {definition, needs} = this;
         const metrics = this._metrics(Math.min(width, height) * scale);
         const margin = metrics.margin ?? 0;
@@ -292,6 +391,18 @@ class HighlightEffect extends Clutter.Effect {
         const textures = [];
         if (needs.backdrop)
             textures.push([0, this._addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale, values)]);
+        if (needs.pointer)
+            values.effect_pointer = pointerIn(actor);
+        if (needs.clock)
+            values.effect_time = [GLib.get_monotonic_time() / 1e6 % 3600];
+        const rimTextures = [];
+        if (needs.wallpaper) {
+            const wallpaper = this._addWallpaper(node, actor, width, height, margin / scale, scale, values);
+            if (wallpaper) {
+                textures.push([WALLPAPER_LAYER, wallpaper]);
+                rimTextures.push([WALLPAPER_LAYER, wallpaper]);
+            }
+        }
 
         const box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
         node.add_child(passNode(definition, 'material', values, box, textures));
@@ -301,7 +412,7 @@ class HighlightEffect extends Clutter.Effect {
         if (actor.get_n_children() > 0) {
             const content = definition.rim ? this._contentActor(actor) : null;
             // The children paint after this returns, when the nodes do.
-            this._pendingRim = content ? {layer: actor, owner: content, values} : null;
+            this._pendingRim = content ? {layer: actor, owner: content, values, textures: rimTextures} : null;
             this.rimOwner = null;
             super.vfunc_paint_node(node, paintContext, flags);
             return;
@@ -311,7 +422,7 @@ class HighlightEffect extends Clutter.Effect {
         if (!definition.rim)
             return;
         this.rimOwner = actor;
-        node.add_child(passNode(definition, 'rim', values, box, []));
+        node.add_child(passNode(definition, 'rim', values, box, rimTextures));
     }
 
     vfunc_set_actor(actor) {
@@ -325,6 +436,7 @@ class HighlightEffect extends Clutter.Effect {
         }
         this._timeline?.stop();
         this._timeline = null;
+        this.syncSources(null, false);
     }
 }
 
@@ -351,7 +463,7 @@ class HighlightRimEffect extends Clutter.Effect {
             });
             node.add_child(passNode(this._material.definition, 'rim', pending.values, new Clutter.ActorBox({
                 x1: corners[0][0], y1: corners[0][1], x2: corners[1][0], y2: corners[1][1],
-            }), []));
+            }), pending.textures));
             this._material.rimOwner = actor;
         }
         super.vfunc_paint_node(node, paintContext, flags);
@@ -394,7 +506,9 @@ const materials = new Map();
 
 function syncShown(layer, material) {
     const {effect} = material;
-    const hold = layer.mapped && layer.opacity > 0 && effect.busy && Boolean(effect.needs.backdrop);
+    const shown = layer.mapped && layer.opacity > 0 && effect.painting;
+    effect.syncSources(layer, shown);
+    const hold = shown && Boolean(effect.needs.backdrop);
     if (hold && !material.held) {
         material.held = [];
         for (let actor = layer.get_parent(); actor; actor = actor.get_parent()) {
@@ -415,6 +529,7 @@ function removeMaterial(layer) {
     layer.disconnectObject(material);
     material.effect.changed = null;
     material.held?.forEach(releaseCachingRedirect);
+    material.effect.syncSources(null, false);
     syncRims(layer, material, false);
     // A destroyed actor already let go of its effects.
     if (material.effect.get_actor() === layer)
@@ -497,4 +612,5 @@ export function clearHighlightEffects() {
     for (const layer of [...materials.keys()])
         removeMaterial(layer);
     templates.clear();
+    clearSources();
 }

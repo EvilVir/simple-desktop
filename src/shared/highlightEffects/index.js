@@ -18,8 +18,10 @@
 //             'choice' with choices, 'color'), lower, upper, unit,
 //             default}]: name is the field of `options` the paint gets, key
 //             and dockKey the taskbar and dock settings
-//   needs     {backdrop}: what the base provides (highlightEffectGlsl.js
-//             lists the uniforms and helpers each gives)
+//   needs     {backdrop, pointer, wallpaper, clock}: what the base provides
+//             (highlightEffectGlsl.js lists the uniforms and helpers each
+//             gives); pointer may be {reach} to paint also at rest while
+//             the pointer is within reach logical pixels of the layer
 //   declarations, material, rim
 //             GLSL: uniforms and functions of the effect, the body that
 //             draws below the layer's look, and an optional body that

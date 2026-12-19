@@ -17,6 +17,12 @@
 // needs.backdrop (material pass only):
 //   effect_sample(point), effect_blurred(point, radius): what is behind the
 //   layer, read up to the margin of metrics past its shape.
+// needs.pointer: effect_pointer, the pointer in layer pixels (far away
+//   while it is on no monitor).
+// needs.clock: effect_time, seconds (wraps every hour); the base redraws
+//   each frame while the effect shows and stops when it does not.
+// needs.wallpaper: effect_wallpaper(point), the desktop background (not
+//   the windows) under a point of the layer, up to the margin past it.
 
 const BASE = `
     uniform vec2 effect_size;
@@ -66,6 +72,30 @@ const BACKDROP = `
     }
 `;
 
+const POINTER = `
+    uniform vec2 effect_pointer;
+`;
+
+const CLOCK = `
+    uniform float effect_time;
+`;
+
+const WALLPAPER = `
+    uniform vec4 effect_wallpaper_map;
+
+    vec3 effect_wallpaper(vec2 point) {
+        vec2 uv = clamp(point * effect_wallpaper_map.xy + effect_wallpaper_map.zw, vec2(0.0), vec2(1.0));
+        return texture2D(cogl_sampler1, uv).rgb;
+    }
+`;
+
+// The texture layer of the wallpaper; layer 0 holds the backdrop copy.
+export const WALLPAPER_LAYER = 1;
+
 export function effectGlsl(needs) {
-    return BASE + (needs.backdrop ? BACKDROP : '');
+    return BASE +
+        (needs.backdrop ? BACKDROP : '') +
+        (needs.pointer ? POINTER : '') +
+        (needs.clock ? CLOCK : '') +
+        (needs.wallpaper ? WALLPAPER : '');
 }
