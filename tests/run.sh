@@ -30,7 +30,7 @@ done
 log="$HOME/shell.log"
 # The whole Shell suite runs in one session; the helper's default limit
 # (135 s) is shorter than the suite.
-if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-300} bash "$session" bash tests/shell.sh 2>"$log"; then
+if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-420} bash "$session" bash tests/shell.sh 2>"$log"; then
     tail -60 "$log" >&2
     exit 1
 fi

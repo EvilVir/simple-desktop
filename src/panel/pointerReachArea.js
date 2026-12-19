@@ -8,6 +8,10 @@ import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+// Sub-pixel epsilon so 32-bit float projection in Clutter's pick stack does
+// not drop an integer boundary pixel between an item and its reach rectangle.
+const PICK_EPSILON = 0.01;
+
 // An invisible chrome area that gives the pointer to other actors over
 // rectangles of the stage. Its pick names the target of each rectangle, so
 // a hover, press or click there reaches the target through the target's
@@ -49,10 +53,10 @@ class PointerReachArea extends Clutter.Actor {
             if (rect.width <= 0 || rect.height <= 0 || !target.mapped || !target.reactive)
                 continue;
             pickContext.log_pick(new Clutter.ActorBox({
-                x1: rect.x - x,
-                y1: rect.y - y,
-                x2: rect.x - x + rect.width,
-                y2: rect.y - y + rect.height,
+                x1: rect.x - x - PICK_EPSILON,
+                y1: rect.y - y - PICK_EPSILON,
+                x2: rect.x - x + rect.width + PICK_EPSILON,
+                y2: rect.y - y + rect.height + PICK_EPSILON,
             }), target);
         }
     }
