@@ -52,11 +52,12 @@ const BASE = `
 
 const BACKDROP = `
     uniform vec2 effect_texture_size;
+    uniform vec4 effect_texture_bounds;
     uniform vec2 effect_origin;
 
     vec3 effect_sample(vec2 point) {
-        vec2 uv = clamp((point + effect_origin) / effect_texture_size, vec2(0.0), vec2(1.0));
-        return texture2D(cogl_sampler0, uv).rgb;
+        vec2 position = clamp(point + effect_origin, effect_texture_bounds.xy, effect_texture_bounds.zw);
+        return texture2D(cogl_sampler0, position / effect_texture_size).rgb;
     }
 
     vec3 effect_blurred(vec2 point, float radius) {

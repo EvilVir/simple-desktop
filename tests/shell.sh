@@ -3429,6 +3429,54 @@ if center - max(top, left) < 10 or min(right, bottom) - center < 10:
 print(f'PASS Emboss inner bevel reverses: raised {raised}, inset {inset}')
 PY
 
+# A redraw of a part of the area the Glass backdrop copies (here a small
+# actor in its margin above the layer) leaves the rest of the framebuffer
+# from the frame before, so it is followed by one redraw of all of it, and
+# then the stage stays still: the frame of that repair is not repaired again.
+echo "Check that a partial redraw over the Glass backdrop is repaired once"
+check 'const {St} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testGlassRepair = {};
+    state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #303030;"});
+    state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
+    state.spot = new St.Widget({x: 110, y: 32, width: 10, height: 8, style: "background-color: #505050;"});
+    state.backdrop.add_child(state.layer);
+    state.backdrop.add_child(state.spot);
+    Main.layoutManager.uiGroup.add_child(state.backdrop);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
+        state.module = module;
+        module.syncHighlightEffect(state.layer, {definition: effects.highlightEffect("liquid-glass")}, {active: true});
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 1
+check 'const state = global.testGlassRepair;
+    const effect = state.layer.get_effect("simple-taskbar-glass-material");
+    if (state.error || effect?.strength !== 1 || effect._metrics(48).margin < 20)
+        return JSON.stringify([state.error, effect?.strength, effect?._metrics(48)]);
+    state.effect = effect;
+    state.repairs = effect.repairs;
+    state.paints = effect.paints;
+    state.frames = 0;
+    state.paintId = global.stage.connect("after-paint", () => state.frames++);
+    state.spot.set_style("background-color: #707070;");
+    return true;'
+sleep 1
+check 'const state = global.testGlassRepair;
+    const result = [state.effect.repairs - state.repairs, state.effect.paints - state.paints, state.frames];
+    state.frames = 0;
+    return (result[0] === 1 && result[1] >= 2 && result[2] <= 4) || JSON.stringify(result);'
+sleep 1
+check 'const state = global.testGlassRepair;
+    global.stage.disconnect(state.paintId);
+    const frames = state.frames;
+    state.module.syncHighlightEffect(state.layer, null);
+    state.backdrop.destroy();
+    delete global.testGlassRepair;
+    return frames === 0 || frames;'
+
 # Acrylic lays a fine grain over the blurred backdrop that shows also over
 # an even one, and stays the same from frame to frame (no shimmer): at the
 # default the inside of the shape varies, after a repaint every pixel is
@@ -6524,6 +6572,185 @@ check 'const {Gio} = imports.gi;
     return true;'
 kill "$player" "$editor"
 wait "$player" "$editor" 2>/dev/null || :
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+# With Midnight Glass a focused app button draws Glass over the blur of the
+# bar. The Glass repair of partial redraws and the blur shapes' repair set
+# each other off, so the stage was redrawn in every frame (135 frames in 3 s)
+# while nothing changed. The repairs are now redrawn together and ignore the
+# frames they cause (src/shared/partialRedrawRepair.js).
+echo "Check that Midnight Glass leaves the stage still while nothing changes"
+toggle EnableExtension 1
+gnome-text-editor >/dev/null 2>&1 &
+editor=$!
+wait_for_drawn_window
+check 'const {Clutter, Gio, GLib} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const state = global.testStill = {desktop, hotCorners: desktop.get_boolean("enable-hot-corners"),
+        blink: desktop.get_boolean("cursor-blink"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    desktop.set_boolean("enable-hot-corners", false);
+    desktop.set_boolean("cursor-blink", false);
+    Main.overview.hide();
+    state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
+    import(extension.dir.get_child("src/shared/styles.js").get_uri()).then(styles => {
+        state.styles = styles;
+        const ref = styles.builtinSetRef("midnight");
+        const library = styles.parseLibrary(ext._settings.get_string("style-library"));
+        styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
+        state.applied = true;
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 1
+check 'const state = global.testStill;
+    global.display.get_tab_list(0, null)[0]?.activate(global.get_current_time());
+    return state.applied === true || String(state.error);'
+sleep 2
+# Counts the frames the stage paints in 3 s.
+still_frames() {
+    check 'const state = global.testStill;
+        state.frames = 0;
+        state.paintId = global.stage.connect("after-paint", () => state.frames++);
+        return true;'
+    sleep 3
+    check 'const state = global.testStill;
+        global.stage.disconnect(state.paintId);
+        return true;'
+    local frames
+    frames=$(shell_eval 'global.testStill.frames')
+    echo "Frames painted in 3 s, $1: $frames"
+    [[ $frames =~ \'([0-9]+)\' ]] && ((BASH_REMATCH[1] <= 5)) ||
+        { echo "Failed: the stage kept redrawing, $1: $frames" >&2; exit 1; }
+}
+check "$glass_materials
+    return (global.display.focus_window && materials.some(effect => effect.strength === 1)) ||
+        JSON.stringify([String(global.display.focus_window), materials.map(effect => effect.strength)]);"
+still_frames "focused window, pointer away"
+# Magnify sweeps over the bar keep the blur shapes redrawn in full in every
+# frame: no shape is drawn from a partial redraw (the frame before shows in
+# the blur as jumping lines).
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testStill;
+    import(extension.dir.get_child("src/panel/nativeBlurClipEffect.js").get_uri()).then(module => {
+        state.clip = module;
+    }).catch(error => {
+        state.error = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const {GLib} = imports.gi;
+    const state = global.testStill;
+    if (!state.clip)
+        return String(state.error);
+    const items = ext._core.taskbarController.getOrderedApplicationItems().filter(item => item.mapped);
+    const [left, top] = items[0].get_transformed_position();
+    const [last] = items[items.length - 1].get_transformed_position();
+    const [width, height] = items[items.length - 1].get_transformed_size();
+    const y = top + height / 2;
+    const from = left + 1;
+    const to = last + width - 1;
+    state.partial = state.clip.partialShapeRedraws();
+    state.sweep = {done: false, steps: 0};
+    const step = (index, total, start, end) => new Promise(resolve => {
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), start + (end - start) * index / total, y);
+        state.sweep.steps++;
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        });
+    });
+    (async () => {
+        for (const [start, end] of [[from, to], [to, from]]) {
+            for (let index = 0; index <= 90; index++)
+                await step(index, 90, start, end);
+        }
+        state.sweep.done = true;
+    })();
+    return items.length >= 2 || items.length;'
+for ((attempt=0; attempt<150; attempt++)); do
+    [[ $(shell_eval 'global.testStill.sweep.done') == "(true, 'true')" ]] && break
+    sleep 0.1
+done
+sleep 0.6
+check 'const state = global.testStill;
+    const partial = state.clip.partialShapeRedraws() - state.partial;
+    return (state.sweep.done && state.sweep.steps === 182 && partial === 0) ||
+        JSON.stringify([state.sweep, partial]);'
+# The pointer resting on an app button keeps its Magnify clone, whose host
+# holds the blur of the clone's highlight: the repair of that blur used to
+# count as a change of the clones and hold the repairs forever.
+check 'const {GLib} = imports.gi;
+    const state = global.testStill;
+    const item = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped)[0];
+    const [x, y] = item.get_transformed_position();
+    const [width, height] = item.get_transformed_size();
+    state.item = item;
+    for (let i = 0; i < 4; i++)
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2 + i, y + height / 2);
+    return true;'
+sleep 2.5
+check 'const {pointer, item} = global.testStill;
+    const [x, y] = global.get_pointer();
+    const [left, top] = item.get_transformed_position();
+    return (item.hover && x >= left && y >= top) || JSON.stringify([item.hover, x, y, left, top]);'
+still_frames "pointer resting on an app button"
+# The Glass backdrop copy changes size in every frame of a Magnify zoom.
+# Its texture grows in steps and is kept while the copy fits, instead of a
+# new texture and framebuffer in each frame (about 10 per hover before).
+check 'const {GLib} = imports.gi;
+    const extension = Main.extensionManager.lookup("'"$UUID"'");
+    const state = global.testStill;
+    const items = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped);
+    const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    state.hovers = {done: false, count: 0};
+    import(extension.dir.get_child("src/shared/highlightEffectPaint.js").get_uri()).then(async paint => {
+        state.textures = paint.backdropTextureCount();
+        for (let hover = 0; hover < 50; hover++) {
+            const item = items[hover % items.length];
+            const [x, y] = item.get_transformed_position();
+            const [width, height] = item.get_transformed_size();
+            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+            await wait(350);
+            state.hovers.count++;
+        }
+        state.textures = paint.backdropTextureCount() - state.textures;
+        state.hovers.done = true;
+    }).catch(error => {
+        state.error = String(error);
+        state.hovers.done = true;
+    });
+    return items.length >= 2 || items.length;'
+for ((attempt=0; attempt<600; attempt++)); do
+    [[ $(shell_eval 'global.testStill.hovers.done') == "(true, 'true')" ]] && break
+    sleep 0.1
+done
+echo "Backdrop textures made in 50 hovers: $(shell_eval 'global.testStill.textures')"
+check 'const state = global.testStill;
+    return (!state.error && state.hovers.count === 50 && state.textures <= 100) ||
+        JSON.stringify([state.error, state.hovers.count, state.textures]);'
+check 'const state = global.testStill;
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
+    const settings = ext._settings;
+    for (const key of state.styles.carriedKeys(settings)) {
+        if (settings.get_user_value(key))
+            settings.reset(key);
+    }
+    for (const key of ["style-library", "style-assignments"])
+        settings.reset(key);
+    state.desktop.set_boolean("enable-hot-corners", state.hotCorners);
+    state.desktop.set_boolean("cursor-blink", state.blink);
+    delete global.testStill;
+    return true;'
+kill "$editor"
+wait "$editor" 2>/dev/null || :
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 

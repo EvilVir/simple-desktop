@@ -21,6 +21,7 @@ import {
     useWallpaper,
 } from './highlightEffectSources.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
+import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
 
 // Draws the surface effect of a layer (a highlight layer, an element, a bar
 // or a popup; highlightEffects/index.js) below its own look: the base part
@@ -104,16 +105,51 @@ function framebufferPoint(framebuffer, x, y) {
     ];
 }
 
+// The pipeline the layer nodes that draw into a texture take; they draw
+// nothing with it.
+let layerPipeline = null;
+
+function framebufferPipeline() {
+    layerPipeline ??= Cogl.Pipeline.new(cogl());
+    return layerPipeline;
+}
+
+function newOffscreen(width, height) {
+    const texture = Cogl.Texture2D.new_with_size(cogl(), width, height);
+    const framebuffer = Cogl.Offscreen.new_with_texture(texture);
+    framebuffer.allocate();
+    return {texture, framebuffer, width, height};
+}
+
 // A texture to draw into, kept while its size stays.
 function offscreen(current, width, height, projected = false) {
     if (current?.width === width && current?.height === height)
         return current;
-    const texture = Cogl.Texture2D.new_with_size(cogl(), width, height);
-    const framebuffer = Cogl.Offscreen.new_with_texture(texture);
-    framebuffer.allocate();
+    const target = newOffscreen(width, height);
     if (projected)
-        framebuffer.orthographic(0, 0, width, height, -1, 100);
-    return {texture, framebuffer, pipeline: Cogl.Pipeline.new(cogl()), width, height};
+        target.framebuffer.orthographic(0, 0, width, height, -1, 100);
+    return target;
+}
+
+// The backdrop copy changes size in every frame of a zoom, so its texture
+// grows in steps with room to spare and is kept while the copy fits; the
+// copy takes its top left corner (effect_texture_bounds).
+const BACKDROP_STEP = 32;
+const BACKDROP_ROOM = 1.25;
+// How many backdrop textures were made (for tests).
+let backdropTextures = 0;
+
+export function backdropTextureCount() {
+    return backdropTextures;
+}
+
+function backdropOffscreen(current, width, height) {
+    if (current && current.width >= width && current.height >= height)
+        return current;
+    const size = (needed, kept = 0) =>
+        Math.ceil(Math.max(needed * BACKDROP_ROOM, kept) / BACKDROP_STEP) * BACKDROP_STEP;
+    backdropTextures++;
+    return newOffscreen(size(width, current?.width), size(height, current?.height));
 }
 
 class HighlightEffect extends Clutter.Effect {
@@ -134,8 +170,10 @@ class HighlightEffect extends Clutter.Effect {
         // Whether the pointer is within the reach of an effect that paints
         // at rest near it (needs.pointer.reach).
         this.near = false;
-        // How many paints drew the effect (for tests).
+        // How many paints drew the effect, and how many partial redraws of
+        // its backdrop it repaired (for tests).
         this.paints = 0;
+        this.repairs = 0;
         this._timeline = null;
         this._clock = null;
         this._scale = 1;
@@ -236,6 +274,9 @@ class HighlightEffect extends Clutter.Effect {
             followPointer(this, Boolean(actor?.mapped) && (shown || this.reach > 0));
         if (!shown && this.near)
             this.near = false;
+        // A hidden effect lets its backdrop copy go.
+        if (!shown)
+            this._texture = null;
         const wallpaper = Boolean(this.needs.wallpaper) && shown;
         if (wallpaper !== this._usesWallpaper) {
             this._usesWallpaper = wallpaper;
@@ -295,23 +336,42 @@ class HighlightEffect extends Clutter.Effect {
 
     // The framebuffer outside the redraw clip still holds the effect of
     // the last frame, which a copy must not read back, so a frame that
-    // redraws a part of the copied area is followed by a redraw of all of it.
+    // redraws a part of the copied area is followed by a redraw of all of it,
+    // together with the other effects that read the framebuffer
+    // (partialRedrawRepair.js). A frame a repair caused already redrew the
+    // layer in full, as far as its ancestors let it be drawn: its partial
+    // clip is no reason for another repair.
     _repairPartialRedraw(actor, paintContext, margin) {
         const clip = paintContext.get_redraw_clip();
-        if (!clip || this._repairId)
+        if (!clip || this._repairId || isOwnFrame())
             return;
         const [x, y] = actor.get_transformed_position();
         const [width, height] = actor.get_transformed_size();
         const rect = this._extents;
         rect.x = Math.floor(x - margin);
         rect.y = Math.floor(y - margin);
-        rect.width = Math.ceil(width + 2 * margin);
-        rect.height = Math.ceil(height + 2 * margin);
+        rect.width = Math.ceil(x + width + margin) - rect.x;
+        rect.height = Math.ceil(y + height + margin) - rect.y;
+        // The clip ends at the edges of the monitor (the view) being
+        // painted, so the copied area is cut to them: past them it is never
+        // contained, and each repair would ask for the next.
+        const display = global.display;
+        const monitor = display.get_monitor_geometry(display.get_monitor_index_for_rect(rect));
+        const right = Math.min(rect.x + rect.width, monitor.x + monitor.width);
+        const bottom = Math.min(rect.y + rect.height, monitor.y + monitor.height);
+        rect.x = Math.max(rect.x, monitor.x);
+        rect.y = Math.max(rect.y, monitor.y);
+        rect.width = right - rect.x;
+        rect.height = bottom - rect.y;
+        if (rect.width <= 0 || rect.height <= 0)
+            return;
         if (clip.contains_rectangle(rect) !== Mtk.RegionOverlap.PART)
             return;
+        this.repairs++;
         this._repairId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._repairId = 0;
             this.get_actor()?.queue_redraw();
+            repairAll();
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -321,13 +381,14 @@ class HighlightEffect extends Clutter.Effect {
         this._repairPartialRedraw(actor, paintContext, margin / scale);
         const x = Math.floor(start[0]) - margin;
         const y = Math.floor(start[1]) - margin;
-        const copy = this._texture = offscreen(this._texture,
-            Math.ceil(end[0]) + margin - x, Math.ceil(end[1]) + margin - y);
+        const width = Math.ceil(end[0]) + margin - x;
+        const height = Math.ceil(end[1]) + margin - y;
+        const copy = this._texture = backdropOffscreen(this._texture, width, height);
         const left = Math.max(x, 0);
         const top = Math.max(y, 0);
-        const right = Math.min(x + copy.width, framebuffer.get_width());
-        const bottom = Math.min(y + copy.height, framebuffer.get_height());
-        const layer = Clutter.LayerNode.new_to_framebuffer(copy.framebuffer, copy.pipeline);
+        const right = Math.min(x + width, framebuffer.get_width());
+        const bottom = Math.min(y + height, framebuffer.get_height());
+        const layer = Clutter.LayerNode.new_to_framebuffer(copy.framebuffer, framebufferPipeline());
         node.add_child(layer);
         if (right > left && bottom > top) {
             const blit = Clutter.BlitNode.new(framebuffer);
@@ -335,6 +396,9 @@ class HighlightEffect extends Clutter.Effect {
             layer.add_child(blit);
         }
         values.effect_texture_size = [copy.width / scale, copy.height / scale];
+        // The centres of the outer texels of the copy, as a texture of its
+        // own size clamped to its edges would read them.
+        values.effect_texture_bounds = [0.5 / scale, 0.5 / scale, (width - 0.5) / scale, (height - 0.5) / scale];
         values.effect_origin = [(start[0] - x) / scale, (start[1] - y) / scale];
         return copy.texture;
     }
@@ -351,7 +415,7 @@ class HighlightEffect extends Clutter.Effect {
             Math.max(Math.ceil((width + 2 * margin) * scale), 1),
             Math.max(Math.ceil((height + 2 * margin) * scale), 1), true);
         target.framebuffer.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
-        const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, target.pipeline);
+        const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, framebufferPipeline());
         if (!addWallpaperNodes(layer, target.framebuffer, rect, target.width, target.height))
             return null;
         node.add_child(layer);
@@ -430,6 +494,7 @@ class HighlightEffect extends Clutter.Effect {
         if (actor)
             return;
         this._pendingRim = null;
+        leaveRepairs(this);
         if (this._repairId) {
             GLib.source_remove(this._repairId);
             this._repairId = 0;
@@ -515,6 +580,10 @@ function syncShown(layer, material) {
     const shown = layer.mapped && layer.opacity > 0 && effect.painting;
     effect.syncSources(layer, shown);
     const hold = shown && Boolean(effect.needs.backdrop);
+    if (hold)
+        joinRepairs(effect);
+    else
+        leaveRepairs(effect);
     if (hold && !material.held) {
         material.held = [];
         // The layer itself too: a surface (a floating bar, a popup) may
@@ -536,6 +605,7 @@ function removeMaterial(layer) {
     materials.delete(layer);
     layer.disconnectObject(material);
     material.effect.changed = null;
+    leaveRepairs(material.effect);
     material.held?.forEach(releaseCachingRedirect);
     material.effect.syncSources(null, false);
     syncRims(layer, material, false);
@@ -640,5 +710,6 @@ export function clearHighlightEffects() {
     for (const layer of [...materials.keys()])
         removeMaterial(layer);
     templates.clear();
+    layerPipeline = null;
     clearSources();
 }

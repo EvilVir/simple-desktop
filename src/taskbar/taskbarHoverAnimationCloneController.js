@@ -8,7 +8,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
+import {holdShapeRedraws, holdShapeRedrawsForDamage} from '../panel/nativeBlurClipEffect.js';
 import {NativeBlurDamageEffect} from '../panel/nativeBlurDamageEffect.js';
 import {
     registerHighlightClone,
@@ -23,6 +23,20 @@ import {
     applySmoothedProperties,
     MAGNIFY_EPSILON,
 } from './taskbarHoverAnimationUtils.js';
+
+// Where the clones of a host and what they hold are drawn, and how opaque.
+function cloneGeometry(host) {
+    const values = [];
+    const add = actor => {
+        values.push(...actor.get_transformed_position(), ...actor.get_transformed_size(),
+            actor.get_paint_opacity());
+    };
+    for (const child of host.get_children()) {
+        add(child);
+        child.get_children().forEach(add);
+    }
+    return values.join();
+}
 
 const HoverAnimationCloneHost = GObject.registerClass(
 class HoverAnimationCloneHost extends Clutter.Actor {
@@ -83,9 +97,17 @@ export class TaskbarHoverAnimationCloneController {
             reactive: false,
         });
         // The clones change over the blur shapes without being a part of them,
-        // so their damage is a reason to redraw the shapes in full that the
-        // redraws of the shapes themselves never cause.
-        host.add_effect(new NativeBlurDamageEffect(holdShapeRedraws));
+        // so their damage is a reason to redraw the shapes in full. The host
+        // also holds what a repair of the shapes redraws (the blur of a
+        // clone's highlight, the surface effect copies), so in a frame of a
+        // repair only a clone that moved, changed size or faded counts.
+        let geometry = '';
+        host.add_effect(new NativeBlurDamageEffect(() => {
+            const next = cloneGeometry(host);
+            const moved = next !== geometry;
+            geometry = next;
+            holdShapeRedrawsForDamage(moved);
+        }));
         Main.uiGroup.add_child(host);
         this._clipHost(host);
         return host;
@@ -575,6 +597,9 @@ export class TaskbarHoverAnimationCloneController {
         const target = entry.base + translation;
         if (entry.actor[property] === target)
             return true;
+
+        // The item moves over the blur shapes of the bar.
+        holdShapeRedraws();
 
         if (magnify) {
             const settled = applySmoothedProperties(
