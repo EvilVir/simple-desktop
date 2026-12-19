@@ -3446,6 +3446,79 @@ if problems:
     sys.exit('Reveal light: ' + '; '.join(problems))
 PY
 
+# The other panel buttons hide their highlight at rest, so a neighbour of
+# the pointer could not light its edge. An effect with a pointer reach
+# (Reveal light) keeps it shown at rest: the edge of the Quick Settings
+# button lights up with the pointer beside it, while None and Glass still
+# hide the button at rest.
+echo "Check that Reveal light lights the edge of a panel button beside the pointer"
+check 'const {Clutter, Gio, GLib} = imports.gi;
+    const state = global.testRevealPanel = {};
+    const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
+    interfaceSettings.set_boolean("enable-hot-corners", false);
+    state.pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const qs = Main.panel.statusArea.quickSettings;
+    state.entry = ext._primaryPanelController._buttonPaddingController._highlightLayer._entries.get(qs);
+    const [x, y] = qs.get_transformed_position();
+    const [width, height] = qs.get_transformed_size();
+    state.point = [x - 10, y + height / 2];
+    state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...state.point);
+    state.shown = {};
+    return Boolean(state.entry);'
+for effect in none liquid-glass reveal; do
+    check 'const state = global.testRevealPanel;
+        ext._settings.set_string("taskbar-highlight-style", "'"$effect"'");
+        return true;'
+    sleep 0.6
+    # The base sees the pointer near only once it moves.
+    check 'const state = global.testRevealPanel;
+        state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.point[0], state.point[1] + 1);
+        state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), ...state.point);
+        return true;'
+    sleep 0.6
+    check 'const state = global.testRevealPanel;
+        state.shown["'"$effect"'"] = [state.entry.item.visible, Boolean(state.entry.button.hover),
+            state.entry.glass.get_effect("simple-taskbar-reveal-material")?.near ?? null];
+        // The glass layer of the button, which may sit inside its box.
+        const [x, y] = state.entry.glass.get_transformed_position();
+        const [width, height] = state.entry.glass.get_transformed_size();
+        state.rect = state.entry.item.visible ? [x, y, width, height].map(Math.round).join(" ") : state.rect;
+        return true;'
+    screenshot "reveal-panel-$effect" >/dev/null
+done
+shell_eval '(() => {
+    const {entry} = global.testRevealPanel;
+    const effect = entry.glass.get_effect("simple-taskbar-reveal-material");
+    return JSON.stringify({opacity: [entry.item.opacity, entry.glass.opacity], mapped: entry.glass.mapped,
+        paints: effect?.paints, strength: effect?.strength, near: effect?.near, rect: global.testRevealPanel.rect});
+})()'
+panel_rect=$(shell_eval 'global.testRevealPanel.rect')
+[[ $panel_rect =~ ([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+) ]] || { echo "No Quick Settings button: $panel_rect" >&2; exit 1; }
+panel_rect=${BASH_REMATCH[1]}
+check 'const state = global.testRevealPanel;
+    const shown = JSON.stringify(state.shown);
+    ext._settings.reset("taskbar-highlight-style");
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 600, 360);
+    new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+        .set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testRevealPanel;
+    return shown === JSON.stringify({none: [false, false, null], "liquid-glass": [false, false, null],
+        reveal: [true, false, true]}) || shown;'
+python3 -I - "$OUT_DIR"/reveal-panel-{none,reveal}.png $panel_rect <<'PY' || exit 1
+import sys
+from PIL import Image, ImageChops
+none, reveal = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
+x, y, width, height = map(int, sys.argv[3:])
+box = (x, y, x + width, y + height)
+difference = ImageChops.difference(none.crop(box), reveal.crop(box))
+lit = max(high for _, high in difference.getextrema())
+print(f'Reveal light lights the edge of Quick Settings at rest by {lit} in {difference.getbbox()} of {box}')
+if lit < 24:
+    sys.exit(f'Reveal light lit the edge of Quick Settings at rest by {lit} in {box}')
+PY
+
 # Every registered Hover and Focus Effect (highlightEffects/index.js; a new
 # one needs no change here): it can be chosen, it paints under the
 # highlight of each place kind while hovered (with its rim, if any, before
