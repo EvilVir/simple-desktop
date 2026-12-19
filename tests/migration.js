@@ -1291,11 +1291,45 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         effect(JSON.parse(JSON.stringify(normalizeSet({styles: {'appButtons-buttons-normal': {
             options: {'taskbar-highlight-style': 'liquid-glass'}}}})))),
     ];
-    if (JSON.stringify(values) !== JSON.stringify(['none', 'liquid-glass', 'classic', 'none', 'liquid-glass']))
+    if (JSON.stringify(values) !== JSON.stringify(['none', 'liquid-glass', 'none', 'none', 'liquid-glass']))
         throw new Error(`The highlight effect options gave ${JSON.stringify(values)}`);
     for (const key of ['taskbar-highlight-style', 'style-library', 'style-assignments', 'style-options-migrated'])
         main.reset(key);
     twin.reset('default-panel-window-taskbar-highlight-style');
+}
+
+// Classic is retired: a stored 'classic' becomes 'none' on the desktop (the
+// taskbar, its default-panel twin and the dock) and in the sets, as an
+// option of a style or a setting a set carries, for the taskbar and the dock.
+{
+    const twin = main.get_child('default-panel');
+    main.set_string('taskbar-highlight-style', 'classic');
+    twin.set_string('default-panel-window-taskbar-highlight-style', 'classic');
+    dock.set_string('dock-highlight-style', 'classic');
+    createRoutedSettings(main, legacy).destroy();
+    const desktop = [
+        main.get_string('taskbar-highlight-style'),
+        twin.get_string('default-panel-window-taskbar-highlight-style'),
+        dock.get_string('dock-highlight-style'),
+    ];
+    if (JSON.stringify(desktop) !== JSON.stringify(['none', 'none', 'none']))
+        throw new Error(`A stored Classic effect gave ${JSON.stringify(desktop)}`);
+    const effect = (raw, key) => normalizeSet(raw).styles[optionStyleId(key)]?.options[key];
+    const partsRevision = SET_PARTS_REVISION;
+    const values = [
+        effect({partsRevision, styles: {'taskbar-bar-normal': {options: {'taskbar-highlight-style': 'classic'}}}},
+            'taskbar-highlight-style'),
+        effect({partsRevision, styles: {'dock-bar-normal': {options: {'dock-highlight-style': 'classic'}}}},
+            'dock-highlight-style'),
+        effect({partsRevision, settings: {'taskbar-highlight-style': "'classic'"}}, 'taskbar-highlight-style'),
+        effect({partsRevision, settings: {'dock-highlight-style': "'classic'"}}, 'dock-highlight-style'),
+    ];
+    if (JSON.stringify(values) !== JSON.stringify(['none', 'none', 'none', 'none']))
+        throw new Error(`A Classic effect in a set gave ${JSON.stringify(values)}`);
+    for (const key of ['taskbar-highlight-style', 'style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    twin.reset('default-panel-window-taskbar-highlight-style');
+    dock.reset('dock-highlight-style');
 }
 
 // The Hover and Focus Effect moved from the app buttons to the bars, and
@@ -1322,8 +1356,9 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     const cleared = both(JSON.parse(JSON.stringify(copied)));
     const results = {stored, carried, own, cleared,
         owners: [optionStyleId('taskbar-highlight-style'), optionStyleId('dock-highlight-style')]};
-    const expected = {stored: ['liquid-glass', 'liquid-glass'], carried: ['classic', 'classic'],
-        own: ['liquid-glass', 'classic'], cleared: ['liquid-glass', null],
+    // A retired Classic, carried or the dock's own, arrives as None.
+    const expected = {stored: ['liquid-glass', 'liquid-glass'], carried: ['none', 'none'],
+        own: ['liquid-glass', 'none'], cleared: ['liquid-glass', null],
         owners: ['taskbar-bar-normal', 'dock-bar-normal']};
     if (JSON.stringify(results) !== JSON.stringify(expected))
         throw new Error(`Moving the Hover and Focus Effect to the bars gave ${JSON.stringify(results)}`);

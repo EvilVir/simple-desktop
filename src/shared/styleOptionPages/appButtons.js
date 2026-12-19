@@ -7,7 +7,6 @@
 import {FOLDER_ICON_STYLE_CHOICES} from '../folderIconStyles.js';
 import {MAX_HIGHLIGHT_LENGTH, MAX_HIGHLIGHT_SIZE, MAX_ICON_SIZE, MIN_HIGHLIGHT_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
 import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
-import {barHighlightStyle} from '../styleOptionBars.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
 import {attentionPage} from './attention.js';
@@ -50,15 +49,16 @@ export const PAGES = {
         ]},
         {id: 'highlight', title: N_('Highlight'), groups: [
             // How strongly a highlight without a color of the style shows.
-            {title: N_('Classic'), visible: value => barHighlightStyle(value) === 'classic', options: [
+            // The hover and pressed keys are named after Classic, the
+            // retired effect that showed their rows; None draws with them
+            // too and sets store them, so they stay options, unshown.
+            {title: N_('Focus highlight'), options: [
                 sliderOption({key: 'classic-highlight-appicon-hover-opacity', title: N_('Hover Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%',
+                    visible: () => false}),
                 sliderOption({key: 'classic-highlight-appicon-pressed-opacity', title: N_('Pressed Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
-                sliderOption({key: 'classic-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
-                    subtitle: N_('100% is the normal highlight'), lower: 4, upper: 800, step: 4, scale: 4, unit: '%'}),
-            ]},
-            {title: N_('Focus highlight'), visible: value => barHighlightStyle(value) !== 'classic', options: [
+                    subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%',
+                    visible: () => false}),
                 sliderOption({key: 'glass-focus-highlight-opacity', title: N_('Focus Highlight Strength'),
                     subtitle: N_('100% is the normal highlight'), lower: 5, upper: 800, step: 5, unit: '%'}),
             ]},

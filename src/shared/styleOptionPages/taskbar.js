@@ -34,7 +34,7 @@ const BAR_PAGES = [
             {title: N_('Hover and Focus Effect'), options: [
                 {key: 'taskbar-highlight-style', title: N_('Hover and Focus Effect'),
                     subtitle: N_('Glass bends what is behind the highlight at its edge'), kind: 'choice',
-                    choices: [['none', N_('None')], ['liquid-glass', N_('Glass')], ['classic', N_('Classic')]],
+                    choices: [['none', N_('None')], ['liquid-glass', N_('Glass')]],
                     dock: {key: 'dock-highlight-style'}},
                 {key: 'taskbar-glass-refraction-width', title: N_('Refraction width'),
                     subtitle: N_('Width of the band at the edge that bends what is behind'),

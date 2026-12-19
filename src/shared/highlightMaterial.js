@@ -5,7 +5,7 @@
 // own style on the element: tray items, window previews, Alt-Tab cards and
 // Start menu items. It follows the Hover and Focus Effect of the bar in use
 // and shows only while the element is hovered, pressed, focused or open;
-// Classic is a look of buttons, so these elements draw None for it.
+// with a leftover Classic value these elements draw None.
 
 import {
     BAR_HIGHLIGHT_STYLE_KEYS,

@@ -205,10 +205,12 @@ const SPLIT_OPTIONS = Object.freeze({
     'window-preview-miniature-max-size': ['window-preview-miniature-max-height', 'window-preview-miniature-max-width'],
 });
 
-// Values that were renamed: 'glass' named the effect that is None now
+// Values that were renamed: 'glass' named the effect that is None now, and
+// the retired Classic effect is None too
 // (classicHighlightSettings.js:TASKBAR_HIGHLIGHT_STYLE).
 const RENAMED_VALUES = Object.freeze({
-    'taskbar-highlight-style': {glass: 'none'},
+    'taskbar-highlight-style': {glass: 'none', classic: 'none'},
+    'dock-highlight-style': {classic: 'none'},
 });
 
 export function currentOptionValue(key, value) {

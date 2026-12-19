@@ -28,7 +28,9 @@ import {themedKey, withThemedSiblings} from './themedKeys.js';
 // None draws the look of the state as it is (and the glass gradient of the
 // theme without a style); Glass adds the Liquid Glass material of
 // glassMaterialPaint.js over it. Before Glass became a material, 'glass'
-// named what None draws now, so a stored 'glass' reads as None.
+// named what None draws now, so a stored 'glass' reads as None. Classic is
+// retired: it is no choice any more and a stored 'classic' reads as None
+// (styleOptions.js:currentOptionValue, styleOptionMigration.js).
 export const TASKBAR_HIGHLIGHT_STYLE = Object.freeze({
     NONE: 'none',
     GLASS: 'liquid-glass',

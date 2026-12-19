@@ -2843,7 +2843,8 @@ check 'const icon = globalThis.altTabIcon;
     return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
 # Glass is the material of every highlight of the bar in use: the other
 # panel buttons, tray items, Start menu items, window previews and Alt-Tab
-# cards show it while hovered; Classic draws them as None, and disable takes
+# cards show it while hovered; a leftover Classic value (retired, migrated
+# to None at start) draws them as None, and disable takes
 # it away. In dock mode they follow the dock's value.
 echo "Check that Glass draws its material under the highlights of the bar in use"
 check 'const {Clutter, GLib, St} = imports.gi;
@@ -2934,7 +2935,7 @@ check "$glass_targets
     ext._settings.set_string(\"taskbar-highlight-style\", \"classic\");
     return names.every(name => result[name] === 0) || JSON.stringify(result);"
 sleep 0.4
-# Classic is a look of buttons: the other elements draw None.
+# A leftover Classic value draws the other elements as None.
 check "$glass_targets
     hover(true);
     const result = Object.fromEntries(names.map(name => [name, strength(name)]));
