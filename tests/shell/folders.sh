@@ -6,6 +6,10 @@ folder_popup_animations() {
     test "Check folder popup hover and click animations"
     toggle EnableExtension 1
     check_async "$(js folder_popup_animations_1)"
+    # The click launched the Calculator; its window goes with the unit.
+    check 'const app = imports.gi.Shell.AppSystem.get_default().lookup_app("org.gnome.Calculator.desktop");
+        app.get_windows().forEach(window => window.delete(global.get_current_time()));
+        return true;'
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

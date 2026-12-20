@@ -51,28 +51,47 @@ settings_changes() {
     grep -Fxv -f <(echo "$1") <<<"$2" | sed 's/^/  now: /' || :
 }
 
+# The windows a unit opened and has not closed, as "class: title (pid)".
+windows_left='const start = new Set(global.testUnitWindows);
+    return global.get_window_actors().map(actor => actor.meta_window).filter(window => !start.has(window.get_id()))
+        .map(window => `${window.get_wm_class()}: ${window.get_title()} (pid ${window.get_pid()})`);'
+
 # run_unit <function>...: runs the groups of tests in order. A unit is what
 # runs from one enable of the extension to its disable, so its parts share
 # that state (and a test window). With FILTER (an extended regex) set, only the
 # units with a matching test title run, each as a whole.
-# Every unit starts from the settings of a fresh install: a unit sets what it
-# relies on, and once it has disabled the extension its settings go back to
-# their defaults, the extension's own records of them (profiles, migrations)
-# included, and the favourites to what they were. A unit that leaves the
-# extension on, or anything that writes the settings after the reset, fails
-# here. So a filtered run starts each unit from the settings of the full run.
-# SETTINGS_LEAKS=report also lists what each unit changed.
+# Every unit starts from the settings of a fresh install and with the windows
+# the unit before it found: a unit sets what it relies on and opens the
+# windows it needs, and closes every window it opened. Once it has disabled
+# the extension, its settings go back to their defaults, the extension's own
+# records of them (profiles, migrations) included, and the favourites to what
+# they were. A unit that leaves a window open or the extension on, or
+# anything that writes the settings after the reset, fails here. So a
+# filtered run starts each unit as the full run does. LEAKS=report lists what
+# each unit changed, and the windows it left open (leaving them, as a run
+# without the check would) instead of failing.
 run_unit() {
     if [[ -n ${FILTER:-} ]]; then
         declare -f "$@" | sed -n 's/^ *test "\(.*\)";*$/\1/p' | grep -Eq -- "$FILTER" || return 0
     fi
-    local part schema before after favorites
+    local part schema before after favorites left
     before=$(settings_dump)
     favorites=$(gsettings get org.gnome.shell favorite-apps)
+    shell_eval 'global.testUnitWindows = global.get_window_actors().map(actor => actor.meta_window.get_id()); true' >/dev/null
     for part; do
         "$part"
     done
-    if [[ ${SETTINGS_LEAKS:-} == report ]]; then
+    # A window closes over a few frames after its client quits.
+    if ! poll "(() => { $windows_left })().length === 0" 5; then
+        left=$(shell_eval "JSON.stringify((() => { $windows_left })())")
+        if [[ ${LEAKS:-} != report ]]; then
+            echo "Windows left open by $*: $left" >&2
+            exit 1
+        fi
+        echo "Windows left open by $*: $left"
+    fi
+    shell_eval 'delete global.testUnitWindows; true' >/dev/null
+    if [[ ${LEAKS:-} == report ]]; then
         after=$(settings_dump)
         [[ $after == "$before" ]] || settings_changes "$before" "$after" "Settings changed by $*:"
     fi

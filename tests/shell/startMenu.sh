@@ -155,7 +155,15 @@ start_menu_footer_widened() {
 tooltip_and_start_menu_styles() {
     test "Check tooltip shadow shape, content shadow size, and Start menu style fixes"
     toggle EnableExtension 1
+    # Without favourites the bar shows the running apps: the tooltip goes on
+    # this one.
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    wait_until 'return ext._core.taskbarController.getOrderedApplicationItems()
+        .some(item => item.mapped && item._taskbarApp?.get_n_windows() > 0);' 20
     check_async "$(js tooltip_and_start_menu_styles_1)"
+    kill "$calculator"
+    wait "$calculator" || true
     toggle DisableExtension 2
     check 'let outlines = 0;
         const walk = actor => {

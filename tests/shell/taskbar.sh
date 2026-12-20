@@ -50,13 +50,7 @@ preferences_icon_overlays() {
                 return 'Preferences taskbar icon not found';
             $1"
     }
-    # The pressure autohide is the one window_scans used to leave on for this
-    # unit: with the Calculator window folder_popup_animations leaves open,
-    # the raised badge of the offset checks below shows only with it.
     check 'const settings = ext._settings;
-        settings.set_boolean("panel-autohide-enabled", true);
-        settings.set_int("panel-autohide-pressure-threshold", 111);
-        settings.set_string("panel-autohide-reveal-mode", "pressure");
         settings.set_boolean("show-progress-bars", true);
         settings.set_boolean("show-notification-badges", true);
         settings.set_boolean("window-attention-spark-enabled", true);
