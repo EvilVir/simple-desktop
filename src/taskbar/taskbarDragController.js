@@ -211,6 +211,11 @@ export class TaskbarDragController {
             _taskbarItem: item,
             _taskbarDropTarget: null,
             _clearTaskbarDropTarget: () => {},
+            // Set while a folder popup member is dragged: the popup cancels
+            // the drag, and takes the motion over the panel and the exit.
+            _taskbarDragCancelled: false,
+            _taskbarPopupMotion: null,
+            _taskbarPopupExit: null,
             getDragActor: () => this._createDragActor(item, app),
             getDragActorSource: () => icon,
         };

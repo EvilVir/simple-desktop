@@ -151,6 +151,9 @@ export class TaskbarController {
         this._isSecondary = isSecondary;
         this._alignmentActor = null;
         this._appSignals = new Map();
+        // The copies above previews whose primary press a click action used,
+        // so their release does not activate the item.
+        this._consumedCopyPresses = new WeakSet();
         this._appWindows = new Map();
         this._appButtons = new Map();
         this._auxiliaryItems = new Set();
@@ -401,6 +404,7 @@ export class TaskbarController {
     _createItemFactory() {
         this._appItemFactory = new TaskbarAppItemFactory({
             activateItem: item => this.activateItem(item),
+            hoverCloneItem: actor => this.hoverCloneItem(actor),
             getButtonContentHeight: () => this._buttonContentHeight(),
             getButtonWidth: (window, isCombined) => this._buttonWidth(
                 window,
@@ -521,22 +525,29 @@ export class TaskbarController {
         switch (event.type()) {
         case Clutter.EventType.BUTTON_PRESS: {
             const result = this._handleCloneButtonPress(item, event);
-            if (event.get_button() === Clutter.BUTTON_PRIMARY)
-                clone._taskbarPressConsumed = result === Clutter.EVENT_STOP;
+            if (event.get_button() === Clutter.BUTTON_PRIMARY && result === Clutter.EVENT_STOP)
+                this._consumedCopyPresses.add(clone);
+            else if (event.get_button() === Clutter.BUTTON_PRIMARY)
+                this._consumedCopyPresses.delete(clone);
             return result;
         }
         case Clutter.EventType.BUTTON_RELEASE:
             if (event.get_button() !== Clutter.BUTTON_PRIMARY || this.isDragging)
                 return Clutter.EVENT_PROPAGATE;
 
-            if (!clone._taskbarPressConsumed)
+            if (!this._consumedCopyPresses.has(clone))
                 this.activateItem(item);
-            clone._taskbarPressConsumed = false;
+            this._consumedCopyPresses.delete(clone);
             return Clutter.EVENT_STOP;
         case Clutter.EventType.SCROLL:
             return this._handleCloneScroll(item, event);
         }
         return Clutter.EVENT_PROPAGATE;
+    }
+
+    // The item whose hover animation clone actor is, if it is one.
+    hoverCloneItem(actor) {
+        return this._iconHoverAnimationController?.hoverCloneItem(actor) ?? null;
     }
 
     getHoverAnimationCloneHost() {

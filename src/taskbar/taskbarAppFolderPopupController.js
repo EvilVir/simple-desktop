@@ -122,6 +122,9 @@ export class TaskbarAppFolderPopupController {
         this._raisedLaterId = 0;
         this._reopening = false;
         this._hoverHold = null;
+        // The copies above member previews whose primary press a click
+        // action used, so their release does not activate the member.
+        this._consumedCopyPresses = new WeakSet();
     }
 
     get isOpen() {
@@ -1891,15 +1894,17 @@ export class TaskbarAppFolderPopupController {
                     this._taskbarController.handleItemMiddleClick(item, shifted),
                 secondaryClick: () => this._taskbarController.popupItemMenu(item),
             });
-            if (event.get_button() === Clutter.BUTTON_PRIMARY)
-                clone._taskbarPressConsumed = result === Clutter.EVENT_STOP;
+            if (event.get_button() === Clutter.BUTTON_PRIMARY && result === Clutter.EVENT_STOP)
+                this._consumedCopyPresses.add(clone);
+            else if (event.get_button() === Clutter.BUTTON_PRIMARY)
+                this._consumedCopyPresses.delete(clone);
             return result;
         }
         case Clutter.EventType.BUTTON_RELEASE:
             if (event.get_button() === Clutter.BUTTON_PRIMARY &&
-                !clone._taskbarPressConsumed && !surface.dragging)
+                !this._consumedCopyPresses.has(clone) && !surface.dragging)
                 this._taskbarController.activateItem(item);
-            clone._taskbarPressConsumed = false;
+            this._consumedCopyPresses.delete(clone);
             return Clutter.EVENT_STOP;
         case Clutter.EventType.SCROLL:
             surface.scrollView.event(event, false);
@@ -1916,12 +1921,9 @@ export class TaskbarAppFolderPopupController {
             return;
 
         const signals = this._connectMemberDrag(surface, item, draggable);
-        clone._taskbarIsDragging = () =>
-            this._taskbarController?.isItemCloneDragging(clone) ?? false;
         const ended = draggable.connect('drag-end', () => {
             this._taskbarController.releaseItemCloneDraggable(clone, true);
-            if (clone._taskbarDestroyOnDragEnd)
-                clone.destroy();
+            this._getPreviewController?.()?.copyDragEnded(clone);
         });
         clone.connect('destroy', () => {
             if (!this._taskbarController)

@@ -5228,23 +5228,32 @@ check 'const Container = global.testItemFields;
     const undeclared = [...new Set(items.flatMap(fields))].filter(key => !declared.has(key));
     return (apps.length >= 2 && undeclared.length === 0) || JSON.stringify({apps: apps.length, undeclared});'
 
-echo "Check that open previews and app menus keep their state off the actors"
+echo "Check that open previews, their icon copies and app menus keep their state off the actors"
 check 'Main.overview.hide();
     const item = ext._core.taskbarController.getOrderedApplicationItems()
         .find(actor => actor.mapped && actor._taskbarApp?.get_n_windows());
     if (!item)
         return "No taskbar item with windows";
-    global.testOwnedMenus = {item};
+    // With a preview distance the icon is copied above the preview.
+    global.testOwnedMenus = {item, offset: ext._settings.get_boolean("window-preview-offset-enabled")};
+    ext._settings.set_boolean("window-preview-offset-enabled", true);
     ext._core.windowPreviews.show(item);
     return true;'
 sleep 1
 check 'const state = global.testOwnedMenus;
+    // Fields other actors still carry until they get owners of their own.
+    const pending = new Set(["_taskbarSeparatorExtent", "_taskbarIsPinnedSeparator",
+        "_taskbarAttentionFadingOut", "_taskbarHighlightLayers", "_taskbarApp", "_taskbarWindow",
+        "_taskbarIsLauncher", "_taskbarIsShowDesktop", "_taskbarButton", "_taskbarDraggable", "_taskbarProgress"]);
+    // Taskbar items declare their fields; any other actor carries none.
     const stray = () => {
         const keys = new Set();
         const walk = actor => {
-            for (const key of Object.keys(actor)) {
-                if (/^_taskbar(Preview|Menu|BaseStyle)/.test(key))
-                    keys.add(key);
+            if (typeof actor._declareTaskbarState !== "function") {
+                for (const key of Object.keys(actor)) {
+                    if (key.startsWith("_taskbar") && !pending.has(key))
+                        keys.add(key);
+                }
             }
             actor.get_children().forEach(walk);
         };
@@ -5253,8 +5262,9 @@ check 'const state = global.testOwnedMenus;
     };
     const preview = ext._core.windowPreviews.previewMenu(state.item._taskbarButton);
     state.preview = {open: Boolean(preview?.isOpen), box: Boolean(preview?.previewBox),
-        top: Boolean(preview && "previewTop" in preview), stray: stray()};
+        top: Boolean(preview?.previewTop), stray: stray()};
     ext._core.windowPreviews.hide();
+    ext._settings.set_boolean("window-preview-offset-enabled", state.offset);
     ext._core.taskbarController.popupItemMenu(state.item);
     state.stray = stray;
     return true;'

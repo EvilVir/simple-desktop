@@ -323,6 +323,10 @@ export class TaskbarIconHoverAnimationController {
         return this._cloneController.host;
     }
 
+    hoverCloneItem(actor) {
+        return this._cloneController.cloneItem(actor);
+    }
+
     getEnlargedIconRect(item, includeHighlight = false) {
         return this._cloneController.getIconRect(item, includeHighlight);
     }

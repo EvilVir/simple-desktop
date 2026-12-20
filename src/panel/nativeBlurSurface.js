@@ -26,7 +26,7 @@ const CORNERS = Object.freeze({
 // the blur where it is until the changes have stopped for a moment.
 const GEOMETRY_THRESHOLD = 2;
 const GEOMETRY_SETTLE_TIME = 100;
-const FADE_ACTOR_FLAG = '_taskbarBlurFadeActor';
+const FADE_ACTOR_CLASS = 'simple-taskbar-blur-fade';
 
 function createBlurEffect(mode) {
     return new Shell.BlurEffect({mode, brightness: 1});
@@ -35,9 +35,10 @@ function createBlurEffect(mode) {
 // Shell draws a background blur at full strength whatever the opacity it is
 // painted with, so it would stay behind while a popup fades out around it.
 // The background blurs in and next to an actor marked here thin out with the
-// opacity of that actor instead.
+// opacity of that actor instead. The mark is a style class that no style
+// rule uses, so the actor carries no field of ours.
 export function fadeBlursWith(actor) {
-    actor[FADE_ACTOR_FLAG] = true;
+    actor.add_style_class_name(FADE_ACTOR_CLASS);
 }
 
 function setBlurRadius(effect, radius) {
@@ -99,7 +100,7 @@ export class NativeBlurSurface {
 
     _findFadeActor() {
         for (let actor = this._mirrorSource(); actor; actor = actor.get_parent()) {
-            if (actor[FADE_ACTOR_FLAG])
+            if (actor.has_style_class_name?.(FADE_ACTOR_CLASS))
                 return actor;
         }
         return null;

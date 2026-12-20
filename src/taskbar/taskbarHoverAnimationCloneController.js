@@ -74,6 +74,9 @@ export class TaskbarHoverAnimationCloneController {
         this._onCloneActivate = onCloneActivate;
         this._onCloneScroll = onCloneScroll;
         this._clones = new Map();
+        // The item each reactive clone stands for, for the code that finds
+        // the item under the pointer.
+        this._cloneItems = new WeakMap();
         this._attention = new Set();
         this._attentionClones = new Map();
         this._hiddenSources = new Map();
@@ -841,21 +844,28 @@ export class TaskbarHoverAnimationCloneController {
         host.set_clip(geometry.x, geometry.y, geometry.width, geometry.height);
     }
 
+    cloneItem(actor) {
+        return this._cloneItems.get(actor) ?? null;
+    }
+
     _connectInput(item, clone) {
-        clone._taskbarHoverCloneItem = item;
+        this._cloneItems.set(clone, item);
+        // A primary press that a click action used does not activate the
+        // item on release.
+        let primaryPressConsumed = false;
         const signalIds = [];
         signalIds.push(clone.connect('button-press-event', (_actor, event) => {
             const result = this._onCloneButtonPress(item, event);
             if (event.get_button() === Clutter.BUTTON_PRIMARY)
-                clone._taskbarPrimaryPressConsumed = result === Clutter.EVENT_STOP;
+                primaryPressConsumed = result === Clutter.EVENT_STOP;
             return result;
         }));
         signalIds.push(clone.connect('button-release-event', (_actor, event) => {
             if (event.get_button() !== 1 || this._isDragging())
                 return Clutter.EVENT_PROPAGATE;
 
-            if (clone._taskbarPrimaryPressConsumed) {
-                clone._taskbarPrimaryPressConsumed = false;
+            if (primaryPressConsumed) {
+                primaryPressConsumed = false;
                 return Clutter.EVENT_STOP;
             }
             this._onCloneActivate(item);

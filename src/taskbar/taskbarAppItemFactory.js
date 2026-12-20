@@ -31,6 +31,7 @@ function createFixedHost(width, height) {
 export class TaskbarAppItemFactory {
     constructor({
         activateItem,
+        hoverCloneItem,
         getButtonContentHeight,
         getButtonWidth,
         getHighlightHeight,
@@ -58,6 +59,7 @@ export class TaskbarAppItemFactory {
         updateItemGeometry,
     }) {
         this._activateItem = activateItem;
+        this._hoverCloneItem = hoverCloneItem;
         this._activationSources = new Set();
         this._getButtonContentHeight = getButtonContentHeight;
         this._getButtonWidth = getButtonWidth;
@@ -462,7 +464,7 @@ export class TaskbarAppItemFactory {
             primaryPressed = false;
             const target = global.stage.get_event_actor(event);
             if (pressed && event.get_button() === Clutter.BUTTON_PRIMARY &&
-                target?._taskbarHoverCloneItem === item && !button.contains(target)) {
+                target && this._hoverCloneItem?.(target) === item && !button.contains(target)) {
                 this._queueActivation(item);
             }
             return Clutter.EVENT_PROPAGATE;
@@ -557,5 +559,6 @@ export class TaskbarAppItemFactory {
         this._getButtonWidth = null;
         this._getButtonContentHeight = null;
         this._activateItem = null;
+        this._hoverCloneItem = null;
     }
 }

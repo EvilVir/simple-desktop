@@ -1127,7 +1127,7 @@ export class WindowPreviewController {
         menu.previewTopLaterId = global.compositor.get_laters().add(
             Meta.LaterType.BEFORE_REDRAW,
             () => {
-                if (item.mapped && !top._taskbarIsDragging?.()) {
+                if (item.mapped && !this._copyIsDragging(top)) {
                     this._syncTopClone(menu, item, this._enlargedIconRect(item));
                     this._syncClosingTopOpacity(top, item);
                 }
@@ -1165,9 +1165,8 @@ export class WindowPreviewController {
         menu.destroy();
         anchor?.destroy();
         // A copy being dragged lives until the drag ends.
-        if (top?._taskbarIsDragging?.()) {
+        if (top && this._copyIsDragging(top)) {
             top.hide();
-            top._taskbarDestroyOnDragEnd = true;
             this._draggedCopies.add(top);
             top.connect('destroy', () => this._draggedCopies?.delete(top));
         } else {
@@ -1257,11 +1256,9 @@ export class WindowPreviewController {
         if (!draggable)
             return;
 
-        clone._taskbarIsDragging = () => this._itemCopy?.isDragging(clone) ?? false;
         const ended = draggable.connect('drag-end', () => {
             this._itemCopy?.release(clone);
-            if (clone._taskbarDestroyOnDragEnd)
-                clone.destroy();
+            this.copyDragEnded(clone);
         });
         clone.connect('destroy', () => {
             if (!this._itemCopy)
@@ -1269,6 +1266,17 @@ export class WindowPreviewController {
             draggable.disconnect(ended);
             this._itemCopy.release(clone);
         });
+    }
+
+    _copyIsDragging(clone) {
+        return this._itemCopy?.isDragging(clone) ?? false;
+    }
+
+    // A copy above a preview that closed while it was dragged goes once the
+    // drag ends.
+    copyDragEnded(clone) {
+        if (this._draggedCopies?.has(clone))
+            clone.destroy();
     }
 
     _syncAnchor(menu, item) {
@@ -1620,8 +1628,9 @@ export class WindowPreviewController {
         const cloneItem = this._topCloneItems.get(actor);
         if (cloneItem?.mapped)
             return cloneItem;
-        if (actor?._taskbarHoverCloneItem?.mapped)
-            return actor._taskbarHoverCloneItem;
+        const hoverItem = this._itemCopy?.hoverCloneItem(actor);
+        if (hoverItem?.mapped)
+            return hoverItem;
 
         for (const item of this._getTaskbarItems()) {
             if (item.mapped && item.contains(actor))
