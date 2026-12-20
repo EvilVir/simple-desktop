@@ -111,7 +111,7 @@ function pointAt(pieces, distance) {
 // The border effect of the attention mark: a spark that runs one lap
 // clockwise around the border of the mark, leaving a trail of light that
 // fades out behind it, or a still border while animations are off. It is
-// drawn inside the glass rectangle of the mark, so nothing clips it.
+// drawn inside the highlight rectangle of the mark, so nothing clips it.
 export const AttentionBorder = GObject.registerClass(
 class AttentionBorder extends St.DrawingArea {
     constructor(params) {

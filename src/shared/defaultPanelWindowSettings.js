@@ -4,11 +4,11 @@
 import {defaultPanelWindowsEnabled} from './panelApplicationVisibility.js';
 import {APP_ICON_HOVER_ANIMATION_SETTINGS} from './applicationAnimations.js';
 import {
-    CLASSIC_HIGHLIGHT_SETTING_KEYS,
+    APP_HIGHLIGHT_SETTING_KEYS,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     HIGHLIGHT_BLUR_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
-} from './classicHighlightSettings.js';
+} from './highlightSettings.js';
 import {highlightStateKeys} from './highlightStyleScopes.js';
 import {NOTIFICATION_BADGE_SETTINGS, NOTIFICATION_BADGE_SETTING_KEYS} from './iconOverlaySettings.js';
 import {CachedSettings, RemappedSettings} from './remappedSettings.js';
@@ -41,7 +41,7 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     ...RUNNING_INDICATOR_APPEARANCE_KEYS,
     ...RUNNING_INDICATOR_RESERVE_SETTING_KEYS,
     ...HIGHLIGHT_SIZE_SETTING_KEYS,
-    ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
+    ...APP_HIGHLIGHT_SETTING_KEYS,
     ...Object.values(HIGHLIGHT_BLUR_SETTINGS),
     ...withThemedSiblings(HIGHLIGHT_APPEARANCE_SETTING_KEYS),
     'highlight-color-source',

@@ -205,7 +205,7 @@ check 'const settings = ext._settings;
         };
         const highlights = [...buttons._highlightLayer._entries.values()]
             .filter(entry => entry.item.mapped).map(entry => entry.item);
-        const actors = [item, item._taskbarGlassHost, startButtonController.actor,
+        const actors = [item, item._taskbarHighlightHost, startButtonController.actor,
             startButtonController._highlightHost, ext._showDesktopButton,
             ...buttons._panelBoxes.flatMap(box => box.get_children().filter(actor => actor.mapped)),
             ...highlights];
@@ -1297,7 +1297,7 @@ result=$(shell_eval '(async () => {
     const item = taskbar.getOrderedApplicationItems().find(entry => entry._taskbarApp?.get_id() === apps[1]);
     const look = () => ({
         red: (item._taskbarLabel.get_style() ?? "").includes("200, 10, 10"),
-        width: item._taskbarGlass.width,
+        width: item._taskbarHighlight.width,
         icon: item._taskbarAppliedIconSize,
     });
     const rest = look();
@@ -1395,9 +1395,9 @@ result=$(shell_eval '(async () => {
     const attention = {lapped, width: border._borderWidth, size: border._sparkSize, trail: border._sparkTrail};
     // The focused look of a member, drawn from the Active style.
     other._taskbarFocused = true;
-    taskbar._appearanceController.syncClassicHighlight(other);
+    taskbar._appearanceController.syncHighlight(other);
     await sleep(300);
-    const glass = other._taskbarGlass;
+    const glass = other._taskbarHighlight;
     const active = {
         align: other._taskbarFolderLabel?.x_align === Clutter.ActorAlign.END,
         blurMode: other._taskbarHighlightBlur._overrides.get(glass)?.mode ?? null,
@@ -2030,7 +2030,7 @@ echo "Check that highlight layers restyle after a theme change"
 result=$(shell_eval '(async () => {
     const {GLib, Gio, St} = imports.gi;
     const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
-    const {setHighlightLayerStyle} = await import("file://" + path + "/src/shared/classicHighlightSettings.js");
+    const {setHighlightLayerStyle} = await import("file://" + path + "/src/shared/highlightSettings.js");
     const layer = new St.Widget({width: 20, height: 20});
     global.stage.add_child(layer);
     setHighlightLayerStyle(layer, "background-color: rgb(255, 0, 0); transition-duration: 200ms;");
@@ -3078,7 +3078,7 @@ glass_targets='const state = global.testGlassAll;
     const entry = layer._entries.get(qs);
     const previewMenu = state.editor._taskbarButton._taskbarPreviewMenu;
     const targets = {
-        panel: [qs, [entry?.glass, entry?.elementLayer]],
+        panel: [qs, [entry?.highlightLayer, entry?.elementLayer]],
         tray: [ext._trayOverflowController._stashed.get("appindicator-glass-test")?.cell],
         start: [[...state.menu._itemStyles._items.values()].find(item => item.button.mapped)?.button],
         preview: [previewMenu?.isOpen ? state.find(previewMenu.box, actor =>
@@ -3141,9 +3141,9 @@ sleep 0.4
 # keep their layers, and no Classic layer is left.
 check "$glass_targets
     const start = ext._core.startButtonController;
-    const layers = [state.editor._taskbarGlassHost, start._highlightHost, entry.item]
+    const layers = [state.editor._taskbarHighlightHost, start._highlightHost, entry.item]
         .flatMap(host => host.get_children());
-    const result = [state.editor._taskbarGlass.visible, start._hover.visible, entry.glass.visible,
+    const result = [state.editor._taskbarHighlight.visible, start._hover.visible, entry.highlightLayer.visible,
         layers.some(layer => [\"simple-taskbar-classic-hover\", \"simple-taskbar-classic-focus\",
             \"simple-taskbar-start-classic-hover\"].some(name => layer.has_style_class_name?.(name)))];
     return JSON.stringify(result) === JSON.stringify([true, true, true, false]) || JSON.stringify(result);"
@@ -3170,7 +3170,7 @@ sleep 0.4
 # Wider values keep widening the band of small shapes, past half the side
 # (a dome lens) up to 96.
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band,
         effect._metrics(20).band, effect._metrics(5).band]);
@@ -3179,7 +3179,7 @@ check "$glass_targets
         bands.every(band => band.join() === [28, 28, 8, 5].join())) || JSON.stringify(bands);"
 sleep 0.4
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
     global.surfaceEffect(ext._settings, \"liquid-glass\");
@@ -3198,14 +3198,14 @@ sleep 0.4
 # The chromatic aberration reaches every material of the bar: 50 % by
 # default.
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const values = effects.map(effect => effect.options.chromaticAberration);
     global.surfaceEffect(ext._settings, \"liquid-glass\", undefined, {chromaticAberration: 0});
     return (effects.length === names.length + 1 && values.every(value => value === 50)) || JSON.stringify(values);"
 sleep 0.4
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const values = effects.map(effect => [effect.options.chromaticAberration, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
     global.surfaceEffect(ext._settings, \"liquid-glass\");
@@ -3836,18 +3836,18 @@ for effect in none liquid-glass reveal; do
     sleep 0.6
     check 'const state = global.testRevealPanel;
         state.shown["'"$effect"'"] = [state.entry.item.visible, Boolean(state.entry.button.hover),
-            state.entry.glass.get_effect("simple-taskbar-reveal-material")?.near ?? null];
+            state.entry.highlightLayer.get_effect("simple-taskbar-reveal-material")?.near ?? null];
         // The glass layer of the button, which may sit inside its box.
-        const [x, y] = state.entry.glass.get_transformed_position();
-        const [width, height] = state.entry.glass.get_transformed_size();
+        const [x, y] = state.entry.highlightLayer.get_transformed_position();
+        const [width, height] = state.entry.highlightLayer.get_transformed_size();
         state.rect = state.entry.item.visible ? [x, y, width, height].map(Math.round).join(" ") : state.rect;
         return true;'
     screenshot "reveal-panel-$effect" >/dev/null
 done
 shell_eval '(() => {
     const {entry} = global.testRevealPanel;
-    const effect = entry.glass.get_effect("simple-taskbar-reveal-material");
-    return JSON.stringify({opacity: [entry.item.opacity, entry.glass.opacity], mapped: entry.glass.mapped,
+    const effect = entry.highlightLayer.get_effect("simple-taskbar-reveal-material");
+    return JSON.stringify({opacity: [entry.item.opacity, entry.highlightLayer.opacity], mapped: entry.highlightLayer.mapped,
         paints: effect?.paints, strength: effect?.strength, near: effect?.near, rect: global.testRevealPanel.rect});
 })()'
 panel_rect=$(shell_eval 'global.testRevealPanel.rect')
@@ -4034,9 +4034,9 @@ effect_targets='const state = global.testEffects;
     const preview = previewMenu?.isOpen ? state.find(previewMenu.box, actor =>
         actor.has_style_class_name?.("simple-taskbar-preview-item")) : null;
     const targets = {
-        app: [state.editor, [state.editor._taskbarGlass]],
+        app: [state.editor, [state.editor._taskbarHighlight]],
         startButton: [start.actor, [start._hover, start._elementLayer]],
-        panel: [qs, [entry?.glass, entry?.elementLayer]],
+        panel: [qs, [entry?.highlightLayer, entry?.elementLayer]],
         tray: [cell, [cell]],
         startItem: [startItem?.button, [startItem?.surface]],
         altTab: [card, [card]],
@@ -4225,7 +4225,7 @@ result=$(shell_eval '(async () => {
     }
     if (!item)
         return "no focused app button";
-    const strength = () => item._taskbarGlass.get_effect("simple-taskbar-glass-material")?.strength ?? 0;
+    const strength = () => item._taskbarHighlight.get_effect("simple-taskbar-glass-material")?.strength ?? 0;
     const look = async state => {
         global.surfaceEffect(settings, "liquid-glass", [state]);
         await sleep(500);
@@ -5379,8 +5379,8 @@ result=$(shell_eval '(async () => {
         settings.set_int("classic-highlight-appicon-hover-opacity", strength);
         item.set_hover(true);
         await sleep(200);
-        const shown = [item._taskbarGlass.opacity,
-            /background-gradient-start/.test(item._taskbarGlass.get_style() ?? "")];
+        const shown = [item._taskbarHighlight.opacity,
+            /background-gradient-start/.test(item._taskbarHighlight.get_style() ?? "")];
         item.set_hover(false);
         await sleep(100);
         return shown;
@@ -5398,10 +5398,10 @@ result=$(shell_eval '(async () => {
         return "no focused app button";
     const focusLook = async strength => {
         settings.set_int("glass-focus-highlight-opacity", strength);
-        ext._core.taskbarController._appearanceController.syncClassicHighlight(focused);
+        ext._core.taskbarController._appearanceController.syncHighlight(focused);
         await sleep(100);
-        return [focused._taskbarGlass.opacity,
-            /background-gradient-start/.test(focused._taskbarGlass.get_style() ?? "")];
+        return [focused._taskbarHighlight.opacity,
+            /background-gradient-start/.test(focused._taskbarHighlight.get_style() ?? "")];
     };
     const focus = [await focusLook(50), await focusLook(300)];
     settings.reset("glass-focus-highlight-opacity");
@@ -5438,7 +5438,7 @@ result=$(shell_eval '(async () => {
     if (!item?._taskbarFocused)
         return "the editor button is not focused";
     const blur = () => {
-        const options = item._taskbarHighlightBlur._overrides.get(item._taskbarGlass);
+        const options = item._taskbarHighlightBlur._overrides.get(item._taskbarHighlight);
         return options ? `${options.enabled} ${options.radius} ${options.mode}` : null;
     };
     const active = blur();

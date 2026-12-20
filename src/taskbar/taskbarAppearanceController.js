@@ -13,14 +13,14 @@ import {iconStateStylesAssigned, iconStylePlace, iconSurfaceCss} from './taskbar
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
-    CLASSIC_HIGHLIGHT_SETTINGS,
+    APP_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_THEME,
-    customGlassHighlight,
+    customHighlightLook,
     highlightFadeStyle,
     highlightFades,
     highlightTheme,
     setHighlightLayerStyle,
-} from '../shared/classicHighlightSettings.js';
+} from '../shared/highlightSettings.js';
 import {
     MAX_RUNNING_INDICATORS,
     RUNNING_INDICATOR_LENGTH_RATIO,
@@ -43,8 +43,8 @@ import {
     appFolderMemberExtent,
     iconEdgePadding,
     taskbarCrossAxisParityOffset,
-    taskbarGlassCrossOffset,
-    taskbarGlassHeight,
+    taskbarHighlightCrossOffset,
+    taskbarHighlightHeight,
     taskbarHighlightLength,
     taskbarIconButtonWidth,
     taskbarPanelHeight,
@@ -93,7 +93,7 @@ export class TaskbarAppearanceController {
         getIconSize,
         getPanelHeight,
         showAppLabels,
-        onGlassGeometry = () => {},
+        onHighlightGeometry = () => {},
         onItemIconSizeChanged = () => {},
         onItemSizeChanged = () => {},
     }) {
@@ -105,10 +105,10 @@ export class TaskbarAppearanceController {
         this._getIconSize = getIconSize;
         this._getPanelHeight = getPanelHeight;
         this._showAppLabels = showAppLabels;
-        this._onGlassGeometry = onGlassGeometry;
+        this._onHighlightGeometry = onHighlightGeometry;
         this._onItemIconSizeChanged = onItemIconSizeChanged;
         this._onItemSizeChanged = onItemSizeChanged;
-        this._updatingGlassGeometry = false;
+        this._updatingHighlightGeometry = false;
         this._iconColors = new IconDominantColorCache();
     }
 
@@ -178,7 +178,7 @@ export class TaskbarAppearanceController {
         return this.itemMetrics(item, baseIconSize).iconSize;
     }
 
-    updateGlassGeometry(item) {
+    updateHighlightGeometry(item) {
         const folderMember = Boolean(item._taskbarAppFolderId);
         const metrics = this.itemMetrics(item);
         item._taskbarMetricsKey =
@@ -190,7 +190,7 @@ export class TaskbarAppearanceController {
         const folderExtent = folderMember
             ? appFolderMemberExtent(this._getIconSize())
             : 0;
-        const glassWidth = folderMember
+        const highlightWidth = folderMember
             ? folderExtent
             : this.itemButtonWidth(item);
         const slotWidth = folderMember
@@ -198,14 +198,14 @@ export class TaskbarAppearanceController {
             : this.itemSlotWidthFor(item);
         const panelHeight = this._getPanelHeight();
         const visualPanelHeight = this.visualPanelHeight();
-        const glassHeight = folderMember
+        const highlightHeight = folderMember
             ? folderExtent
-            : this.glassHeight(visualPanelHeight);
+            : this.highlightHeight(visualPanelHeight);
         const vertical = !folderMember && panelIsVertical(this._settings);
         const slotHeight = folderMember
             ? folderExtent
             : vertical ? slotWidth : visualPanelHeight;
-        const itemWidth = vertical ? visualPanelHeight : glassWidth;
+        const itemWidth = vertical ? visualPanelHeight : highlightWidth;
         const itemHeight = folderMember
             ? folderExtent
             : vertical
@@ -287,77 +287,77 @@ export class TaskbarAppearanceController {
             slotHeight
         );
         item._taskbarVisual.set_size(itemWidth, itemHeight);
-        item._taskbarGlassHost.set_size(itemWidth, itemHeight);
+        item._taskbarHighlightHost.set_size(itemWidth, itemHeight);
         item._taskbarAttentionHost.set_size(itemWidth, itemHeight);
         item._taskbarIndicatorHost.set_size(itemWidth, itemHeight);
-        const glassInset = this.glassInset();
-        const glassOuterWidth = vertical ? glassHeight : glassWidth;
-        const glassOuterHeight = vertical ? itemHeight : glassHeight;
-        const glassCrossOffset = folderMember
+        const highlightInset = this.highlightInset();
+        const highlightOuterWidth = vertical ? highlightHeight : highlightWidth;
+        const highlightOuterHeight = vertical ? itemHeight : highlightHeight;
+        const highlightCrossOffset = folderMember
             ? 0
-            : this.glassY(visualPanelHeight);
-        const glassX = vertical ? glassCrossOffset : 0;
-        const glassY = vertical ? 0 : glassCrossOffset;
-        const glassContentWidth = glassOuterWidth - glassInset * 2;
-        const glassContentHeight = glassOuterHeight - glassInset * 2;
+            : this.highlightY(visualPanelHeight);
+        const highlightX = vertical ? highlightCrossOffset : 0;
+        const highlightY = vertical ? 0 : highlightCrossOffset;
+        const highlightContentWidth = highlightOuterWidth - highlightInset * 2;
+        const highlightContentHeight = highlightOuterHeight - highlightInset * 2;
         const windowsXpTheme = this._settings.get_boolean(
             'windows-xp-theme-enabled'
         );
         const renderScale = hoverRenderScale(this._settings);
         const inverseRenderScale = 1 / renderScale;
-        item._taskbarGlass.set_position(
-            glassX + glassInset,
-            glassY + glassInset
+        item._taskbarHighlight.set_position(
+            highlightX + highlightInset,
+            highlightY + highlightInset
         );
-        item._taskbarGlass.set_size(
-            glassContentWidth * renderScale,
-            glassContentHeight * renderScale
+        item._taskbarHighlight.set_size(
+            highlightContentWidth * renderScale,
+            highlightContentHeight * renderScale
         );
-        item._taskbarGlass.set_scale(
+        item._taskbarHighlight.set_scale(
             inverseRenderScale,
             inverseRenderScale
         );
-        item._taskbarGlassTexture.set_position(
-            glassX + glassInset,
-            glassY + glassInset
+        item._taskbarHighlightTexture.set_position(
+            highlightX + highlightInset,
+            highlightY + highlightInset
         );
-        item._taskbarGlassTexture.set_size(
-            glassContentWidth * renderScale,
-            glassContentHeight * renderScale
+        item._taskbarHighlightTexture.set_size(
+            highlightContentWidth * renderScale,
+            highlightContentHeight * renderScale
         );
-        item._taskbarGlassTexture.set_scale(
+        item._taskbarHighlightTexture.set_scale(
             inverseRenderScale,
             inverseRenderScale
         );
-        item._taskbarGlassTexture.set_style(
-            `background-size: ${glassContentWidth * renderScale}px ` +
-                `${glassContentHeight * renderScale}px;`
+        item._taskbarHighlightTexture.set_style(
+            `background-size: ${highlightContentWidth * renderScale}px ` +
+                `${highlightContentHeight * renderScale}px;`
         );
-        item._taskbarGlassBorder.set_position(
-            glassX,
-            glassY
+        item._taskbarHighlightBorder.set_position(
+            highlightX,
+            highlightY
         );
-        item._taskbarGlassBorder.set_size(
-            glassOuterWidth * renderScale,
-            glassOuterHeight * renderScale
+        item._taskbarHighlightBorder.set_size(
+            highlightOuterWidth * renderScale,
+            highlightOuterHeight * renderScale
         );
-        item._taskbarGlassBorder.set_scale(
+        item._taskbarHighlightBorder.set_scale(
             inverseRenderScale,
             inverseRenderScale
         );
-        item._taskbarGlassBorder.set_style(
+        item._taskbarHighlightBorder.set_style(
             windowsXpTheme && renderScale !== 1
                 ? `border-width: ${
                     WINDOWS_XP_BUTTON_BORDER_WIDTH * renderScale
                 }px;`
                 : null
         );
-        item._taskbarClassicRenderScale = renderScale;
-        this._updatingGlassGeometry = true;
+        item._taskbarHighlightRenderScale = renderScale;
+        this._updatingHighlightGeometry = true;
         try {
-            this.syncClassicHighlight(item);
+            this.syncHighlight(item);
         } finally {
-            this._updatingGlassGeometry = false;
+            this._updatingHighlightGeometry = false;
         }
         item._taskbarLabel.set_width(
             this.labelWidthForButton(
@@ -367,12 +367,12 @@ export class TaskbarAppearanceController {
             )
         );
         this.updateIndicatorGeometry(item, false, {
-            x: glassX,
-            y: glassY,
-            width: glassOuterWidth,
-            height: glassOuterHeight,
+            x: highlightX,
+            y: highlightY,
+            width: highlightOuterWidth,
+            height: highlightOuterHeight,
         });
-        this._onGlassGeometry(item);
+        this._onHighlightGeometry(item);
     }
 
     indicatorThickness() {
@@ -406,11 +406,11 @@ export class TaskbarAppearanceController {
         );
     }
 
-    glassHeight(panelHeight = this.visualPanelHeight()) {
+    highlightHeight(panelHeight = this.visualPanelHeight()) {
         if (this.fullCrossHighlight && !this._settings.get_boolean('windows-xp-theme-enabled'))
             return panelHeight;
 
-        return taskbarGlassHeight(
+        return taskbarHighlightHeight(
             this._settings,
             panelHeight,
             this._settings.get_boolean('windows-xp-theme-enabled'),
@@ -418,24 +418,24 @@ export class TaskbarAppearanceController {
         );
     }
 
-    glassY(panelHeight = this.visualPanelHeight()) {
+    highlightY(panelHeight = this.visualPanelHeight()) {
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             return WINDOWS_XP_BUTTON_Y;
 
-        return taskbarGlassCrossOffset(
+        return taskbarHighlightCrossOffset(
             panelHeight,
-            this.glassHeight(panelHeight),
+            this.highlightHeight(panelHeight),
             this.crossAxisParityOffset()
         );
     }
 
-    glassInset() {
+    highlightInset() {
         return this._settings.get_boolean('windows-xp-theme-enabled')
             ? WINDOWS_XP_BUTTON_BORDER_WIDTH
             : 0;
     }
 
-    glassRect(item) {
+    highlightRect(item) {
         if (item._taskbarAppFolderId) {
             const extent = appFolderMemberExtent(this._getIconSize());
             return {
@@ -446,56 +446,56 @@ export class TaskbarAppearanceController {
             };
         }
 
-        const glassWidth = this.itemButtonWidth(item);
+        const highlightWidth = this.itemButtonWidth(item);
         const vertical = panelIsVertical(this._settings);
         const visualPanelHeight = this.visualPanelHeight();
-        const glassCrossOffset = this.glassY(visualPanelHeight);
+        const highlightCrossOffset = this.highlightY(visualPanelHeight);
         return {
-            x: vertical ? glassCrossOffset : 0,
-            y: vertical ? 0 : glassCrossOffset,
+            x: vertical ? highlightCrossOffset : 0,
+            y: vertical ? 0 : highlightCrossOffset,
             width: vertical
-                ? this.glassHeight(visualPanelHeight)
-                : glassWidth,
+                ? this.highlightHeight(visualPanelHeight)
+                : highlightWidth,
             height: vertical
                 ? this.verticalItemExtent(this._getIconSize(), item)
-                : this.glassHeight(visualPanelHeight),
+                : this.highlightHeight(visualPanelHeight),
         };
     }
 
     updateIndicatorGeometry(item, animate = false, rect = null) {
-        const glass = rect ?? this.glassRect(item);
+        const box = rect ?? this.highlightRect(item);
         const position = this.indicatorPosition();
         const style = this.indicatorStyle();
         const horizontal = runningIndicatorPositionIsHorizontal(position);
-        const glassLength = horizontal ? glass.width : glass.height;
+        const boxLength = horizontal ? box.width : box.height;
         const thickness = Math.min(
             this.indicatorThickness(),
-            horizontal ? glass.height : glass.width
+            horizontal ? box.height : box.width
         );
         let inset = 0;
         if (this._settings.get_boolean('windows-10-theme-enabled')) {
             inset = item._taskbarFocused
                 ? 0
-                : windows10IndicatorInset(glassLength);
+                : windows10IndicatorInset(boxLength);
         } else if (runningIndicatorFillsLength(style) &&
             !this._settings.get_boolean('running-indicator-full-length')) {
             inset = Math.round(
-                glassLength * (1 - RUNNING_INDICATOR_LENGTH_RATIO) / 2
+                boxLength * (1 - RUNNING_INDICATOR_LENGTH_RATIO) / 2
             );
         }
-        const length = Math.max(1, glassLength - inset * 2);
+        const length = Math.max(1, boxLength - inset * 2);
         // Negative values move the indicator up or left, positive down or right.
         const offset = this._settings.get_int('running-indicator-offset');
         item._taskbarIndicator.update({
             x: (position === 'right'
-                ? glass.x + glass.width - thickness
-                : glass.x + (horizontal ? inset : 0)) + (horizontal ? 0 : offset),
+                ? box.x + box.width - thickness
+                : box.x + (horizontal ? inset : 0)) + (horizontal ? 0 : offset),
             y: (position === 'bottom'
-                ? glass.y + glass.height - thickness
-                : glass.y + (horizontal ? 0 : inset)) + (horizontal ? offset : 0),
+                ? box.y + box.height - thickness
+                : box.y + (horizontal ? 0 : inset)) + (horizontal ? offset : 0),
             length,
             inset,
-            cross: horizontal ? glass.height : glass.width,
+            cross: horizontal ? box.height : box.width,
             thickness,
             position,
             style,
@@ -518,7 +518,7 @@ export class TaskbarAppearanceController {
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             return null;
 
-        const radius = this._settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
+        const radius = this._settings.get_int(APP_HIGHLIGHT_SETTINGS.borderRadius);
         return item
             ? placeRadius(this._settings, iconStylePlace(item, this._settings).place, radius)
             : styledRadius(this._settings, APP_BUTTON_RADIUS_KEY, radius);
@@ -535,7 +535,7 @@ export class TaskbarAppearanceController {
 
         const renderScale = hoverRenderScale(this._settings);
         const radius = `border-radius: ${this.highlightCornerRadius() * renderScale}px;`;
-        const look = customGlassHighlight(this._settings, {hovered: !focused, focused, theme, renderScale}, tint);
+        const look = customHighlightLook(this._settings, {hovered: !focused, focused, theme, renderScale}, tint);
         return {
             ...look,
             styleClass: 'simple-taskbar-app-glass',
@@ -543,9 +543,9 @@ export class TaskbarAppearanceController {
         };
     }
 
-    _syncGlassHighlightState(item, geometryStyle, theme, stateFadeDuration) {
+    _syncHighlightState(item, geometryStyle, theme, stateFadeDuration) {
         const settings = item._taskbarHighlightSettings ?? this._settings;
-        const keys = CLASSIC_HIGHLIGHT_SETTINGS;
+        const keys = APP_HIGHLIGHT_SETTINGS;
         const hovered = !item._taskbarHoverHighlightHidden &&
             (item.hover || item.has_style_pseudo_class('hover'));
         const hoverEnabled = settings.get_boolean(keys.hoverEnabled);
@@ -555,7 +555,7 @@ export class TaskbarAppearanceController {
         const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
         const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
         const dominant = this._highlightDominant(item, settings, pressed, hovered);
-        const highlight = customGlassHighlight(settings, {
+        const highlight = customHighlightLook(settings, {
             hovered: hovered && (hoverEnabled || focusShown),
             focused: focusShown,
             pressed: pressed && (hoverEnabled || focusShown),
@@ -564,21 +564,21 @@ export class TaskbarAppearanceController {
             useCustom: !useDominant,
             dominant,
             stateFadeDuration,
-            renderScale: item._taskbarClassicRenderScale ?? 1,
+            renderScale: item._taskbarHighlightRenderScale ?? 1,
         }, tint);
-        setHighlightLayerStyle(item._taskbarGlass, geometryStyle + highlightCss(item._taskbarGlass, highlight), highlight.opaque);
+        setHighlightLayerStyle(item._taskbarHighlight, geometryStyle + highlightCss(item._taskbarHighlight, highlight), highlight.opaque);
         const opacity = (hovered || pressed) && !hoverEnabled && !focusShown ? 0 : 255;
-        setHighlightLayerOpacity(item._taskbarGlass, opacity, highlightFades(settings, theme, stateFadeDuration));
+        setHighlightLayerOpacity(item._taskbarHighlight, opacity, highlightFades(settings, theme, stateFadeDuration));
         return opacity;
     }
 
-    syncClassicHighlight(item) {
-        if (!this._updatingGlassGeometry && !item._taskbarAppFolderId && item._taskbarMetricsKey !== undefined) {
+    syncHighlight(item) {
+        if (!this._updatingHighlightGeometry && !item._taskbarAppFolderId && item._taskbarMetricsKey !== undefined) {
             const metrics = this.itemMetrics(item);
             const metricsKey =
                 `${metrics.iconSize}|${metrics.crossStart}|${metrics.crossEnd}|${metrics.alongStart}|${metrics.alongEnd}`;
             if (metricsKey !== item._taskbarMetricsKey) {
-                this.updateGlassGeometry(item);
+                this.updateHighlightGeometry(item);
                 this._taskbarActor.queue_relayout();
                 this._onItemSizeChanged(item);
                 return;
@@ -600,7 +600,7 @@ export class TaskbarAppearanceController {
         if (!item._taskbarHighlightSuppressed)
             return;
 
-        setHighlightLayerOpacity(item._taskbarGlass, 0, false);
+        setHighlightLayerOpacity(item._taskbarHighlight, 0, false);
     }
 
     // The shadow and glow of the state go on the layer that draws the
@@ -610,10 +610,10 @@ export class TaskbarAppearanceController {
             ? NO_EFFECTS
             : elementEffects(this._settings, place);
         item._taskbarStateEffects = effects;
-        const target = item._taskbarGlass;
+        const target = item._taskbarHighlight;
         // The host of the layers paints them in the shape of the layer of the
         // state, so they show also while that layer is faded out at rest.
-        syncStyleEffects(item._taskbarGlassHost, effects, target);
+        syncStyleEffects(item._taskbarHighlightHost, effects, target);
         if (item._taskbarIcon)
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
         if (item._taskbarIcon instanceof TaskbarAppFolderIcon)
@@ -631,29 +631,29 @@ export class TaskbarAppearanceController {
         // The look behind each application of a folder popup, below its
         // highlight.
         if (item._taskbarAppFolderId) {
-            const host = item._taskbarGlassHost;
+            const host = item._taskbarHighlightHost;
             const cell = folderPopupCellSurface(this._settings);
             const painted = syncSurfaceGradient(host, cell);
             host.set_style(folderPopupCellStyle(cell, this.highlightCornerRadius(item), painted));
         }
-        item._taskbarGlassTexture.visible = !surface?.custom;
-        item._taskbarGlassBorder.visible = !surface?.custom;
+        item._taskbarHighlightTexture.visible = !surface?.custom;
+        item._taskbarHighlightBorder.visible = !surface?.custom;
         // The surface effect of the state shows below its look, unless the
         // hover or the focus highlight is hidden; the Windows XP theme
         // draws none.
         const pointed = item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed;
         const hidden = pointed ? item._taskbarHoverHighlightHidden
             : item._taskbarFocused && (item._taskbarFocusHighlightHidden ||
-                !settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled));
-        syncStateEffect(item._taskbarGlass,
+                !settings.get_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled));
+        syncStateEffect(item._taskbarHighlight,
             windowsXpTheme || hidden ? null : stateSurfaceEffect(this._settings, place), {
                 fade,
                 blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
             });
-        const renderScale = item._taskbarClassicRenderScale ?? 1;
+        const renderScale = item._taskbarHighlightRenderScale ?? 1;
         const radius = this.highlightCornerRadius(item) * renderScale;
         const radiusStyle = `border-radius: ${radius}px;`;
-        const target = item._taskbarGlass;
+        const target = item._taskbarHighlight;
         if (surface?.custom) {
             const fadeStyle = highlightFadeStyle(settings, theme, stateFadeDuration);
             setHighlightLayerStyle(target, radiusStyle + fadeStyle + iconSurfaceCss(surface, renderScale,
@@ -664,14 +664,14 @@ export class TaskbarAppearanceController {
         }
         if (windowsXpTheme) {
             const fadeStyle = stateFadeDuration ? highlightFadeStyle(settings, theme, stateFadeDuration) : '';
-            syncSurfaceGradient(item._taskbarGlass, null);
-            setHighlightLayerStyle(item._taskbarGlass, fadeStyle || null);
-            setHighlightLayerOpacity(item._taskbarGlass, 255, Boolean(stateFadeDuration));
+            syncSurfaceGradient(item._taskbarHighlight, null);
+            setHighlightLayerStyle(item._taskbarHighlight, fadeStyle || null);
+            setHighlightLayerOpacity(item._taskbarHighlight, 255, Boolean(stateFadeDuration));
             this._applyIconStateBorder(target, surface, radiusStyle, renderScale, true, fadeStyle);
             return;
         }
-        const glassStyle = radiusStyle + `border-width: ${renderScale}px;`;
-        const opacity = this._syncGlassHighlightState(item, glassStyle, theme, stateFadeDuration);
+        const shapeStyle = radiusStyle + `border-width: ${renderScale}px;`;
+        const opacity = this._syncHighlightState(item, shapeStyle, theme, stateFadeDuration);
         this._applyIconStateBorder(target, surface, radiusStyle, renderScale, opacity > 0,
             highlightFadeStyle(settings, theme, stateFadeDuration));
     }
@@ -970,7 +970,7 @@ export class TaskbarAppearanceController {
 
     applyCurrentButtonWidths() {
         for (const item of this._getAppItems())
-            this.updateGlassGeometry(item);
+            this.updateHighlightGeometry(item);
         this._taskbarActor.queue_relayout();
     }
 
@@ -1012,7 +1012,7 @@ export class TaskbarAppearanceController {
             return;
 
         item._taskbarAttentionShown = shown;
-        this.syncClassicHighlight(item);
+        this.syncHighlight(item);
     }
 
     syncAttentionLabelStyle(item, surface) {
@@ -1067,7 +1067,7 @@ export class TaskbarAppearanceController {
         this._iconColors = null;
         this._onItemIconSizeChanged = null;
         this._onItemSizeChanged = null;
-        this._onGlassGeometry = null;
+        this._onHighlightGeometry = null;
         this._getAppItems = null;
         this._showAppLabels = null;
         this._getPanelHeight = null;

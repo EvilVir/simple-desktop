@@ -197,7 +197,7 @@ export class TaskbarHoverAnimationCloneController {
             return null;
 
         const icon = this._cloneActorRect(entry, item._taskbarIconContainer ?? entry.source);
-        const highlights = includeHighlight ? [item._taskbarGlass] : [];
+        const highlights = includeHighlight ? [item._taskbarHighlight] : [];
         for (const highlight of highlights) {
             if (!highlight?.mapped)
                 continue;
@@ -652,7 +652,7 @@ export class TaskbarHoverAnimationCloneController {
     }
 
     // A clone of the icon container paints only the icon, so the attention
-    // mark, which sits in the glass host, is drawn by a second clone below it
+    // mark, which sits in the highlight host, is drawn by a second clone below it
     // that repeats the transform of the first. The running indicators are
     // drawn the same way while the attention animation plays, so that they
     // move with the icon, but they stay where the hover animation leaves

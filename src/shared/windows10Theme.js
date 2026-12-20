@@ -2,10 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import {
-    CLASSIC_HIGHLIGHT_SETTINGS,
+    APP_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_LENGTH_SETTINGS,
     HIGHLIGHT_SIZE_SETTINGS,
-} from './classicHighlightSettings.js';
+} from './highlightSettings.js';
 import {
     setBoolean,
     setInteger,
@@ -23,7 +23,7 @@ const WINDOWS_10_INDICATOR_SIZE = 2;
 const WINDOWS_10_UNFOCUSED_INDICATOR_INSET = 4;
 
 const LOCKED_SETTINGS = [
-    [CLASSIC_HIGHLIGHT_SETTINGS.borderRadius, 'i', 0],
+    [APP_HIGHLIGHT_SETTINGS.borderRadius, 'i', 0],
     [HIGHLIGHT_SIZE_SETTINGS.enabled, 'b', true],
     [HIGHLIGHT_SIZE_SETTINGS.size, 'i', 176],
     [HIGHLIGHT_LENGTH_SETTINGS.enabled, 'b', true],

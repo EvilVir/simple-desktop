@@ -7,7 +7,7 @@ import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import {nodePaint} from '../shared/classicHighlightSettings.js';
+import {nodePaint} from '../shared/highlightSettings.js';
 import {mirrorSurfaceGradient} from '../shared/gradientPaint.js';
 import {mirrorHighlightEffect} from '../shared/highlightEffectPaint.js';
 import {mirrorStyleEffects, syncStyleEffects} from '../shared/styleEffectPaint.js';
@@ -324,7 +324,7 @@ export class TaskbarCloneHighlight {
                 chain.every(actor => actor.visible);
             copy.visible = shown;
             // The clone still paints the layer, unseen while the copy shows
-            // it. A hidden ancestor, such as the glass host that the attention
+            // it. A hidden ancestor, such as the highlight host that the attention
             // animation replaces with a moving clone of it, leaves the layer
             // to that clone.
             layer.set_opacity_override(shown ? 0 : -1);

@@ -7,7 +7,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {HighlightBlur} from '../panel/highlightBlur.js';
-import {highlightTheme} from '../shared/classicHighlightSettings.js';
+import {highlightTheme} from '../shared/highlightSettings.js';
 import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {AttentionBorder} from './attentionBorder.js';
 import {NotificationBadge} from './notificationBadge.js';
@@ -33,9 +33,9 @@ export class TaskbarAppItemFactory {
         activateItem,
         getButtonContentHeight,
         getButtonWidth,
-        getGlassHeight,
-        getGlassInset,
-        getGlassY,
+        getHighlightHeight,
+        getHighlightInset,
+        getHighlightY,
         getIconSize,
         getLabelWidth,
         getPanelHeight,
@@ -51,7 +51,7 @@ export class TaskbarAppItemFactory {
         queueIconGeometryUpdate,
         settings,
         showAppLabels,
-        syncClassicHighlight,
+        syncHighlight,
         syncItemLabel,
         syncLauncherIconPosition,
         syncThemeColors,
@@ -61,9 +61,9 @@ export class TaskbarAppItemFactory {
         this._activationSources = new Set();
         this._getButtonContentHeight = getButtonContentHeight;
         this._getButtonWidth = getButtonWidth;
-        this._getGlassHeight = getGlassHeight;
-        this._getGlassInset = getGlassInset;
-        this._getGlassY = getGlassY;
+        this._getHighlightHeight = getHighlightHeight;
+        this._getHighlightInset = getHighlightInset;
+        this._getHighlightY = getHighlightY;
         this._getIconSize = getIconSize;
         this._getLabelWidth = getLabelWidth;
         this._getPanelHeight = getPanelHeight;
@@ -79,7 +79,7 @@ export class TaskbarAppItemFactory {
         this._queueIconGeometryUpdate = queueIconGeometryUpdate;
         this._settings = settings;
         this._showAppLabels = showAppLabels;
-        this._syncClassicHighlight = syncClassicHighlight;
+        this._syncHighlight = syncHighlight;
         this._syncItemLabel = syncItemLabel;
         this._syncLauncherIconPosition = syncLauncherIconPosition;
         this._syncThemeColors = syncThemeColors;
@@ -94,11 +94,11 @@ export class TaskbarAppItemFactory {
         isPinnedPrimary = false,
         highlightSettings = this._settings
     ) {
-        const glassWidth = this._getButtonWidth(window, isCombined);
+        const highlightWidth = this._getButtonWidth(window, isCombined);
         const slotWidth = this._getSlotWidth(window, isLauncher, isCombined);
-        const glassHeight = this._getGlassHeight();
-        const glassInset = this._getGlassInset();
-        const glassY = this._getGlassY();
+        const highlightHeight = this._getHighlightHeight();
+        const highlightInset = this._getHighlightInset();
+        const highlightY = this._getHighlightY();
         const panelHeight = this._getPanelHeight();
         const item = new TaskbarItemContainer();
         item.setPreserveNaturalWidth(this._getPreserveItemWidths());
@@ -125,15 +125,15 @@ export class TaskbarAppItemFactory {
             x_expand: false,
             y_align: Clutter.ActorAlign.FILL,
             y_expand: true,
-            width: glassWidth,
+            width: highlightWidth,
             height: panelHeight,
             clip_to_allocation: false,
         });
         visual.set_pivot_point(0.5, 0.5);
         const {
-            glassHost, glass, glassBorder, glassTexture, attentionMark,
+            highlightHost, highlightLayer, highlightBorder, highlightTexture, attentionMark,
             attentionBorder, attentionHost, attentionMotion, highlightBlur,
-        } = this._buildHighlightLayers(glassWidth, glassHeight, glassInset, glassY,
+        } = this._buildHighlightLayers(highlightWidth, highlightHeight, highlightInset, highlightY,
             panelHeight, highlightSettings);
         const layout = new St.Widget({
             layout_manager: new Clutter.BoxLayout({
@@ -251,14 +251,14 @@ export class TaskbarAppItemFactory {
             x_expand: true,
             y_align: Clutter.ActorAlign.FILL,
             y_expand: true,
-            width: glassWidth,
+            width: highlightWidth,
             accessible_name: app.get_name(),
             child: layout,
         });
-        const indicatorHost = createFixedHost(glassWidth, panelHeight);
+        const indicatorHost = createFixedHost(highlightWidth, panelHeight);
         const indicator = new RunningIndicator(
             'simple-taskbar-running-indicator',
-            glass
+            highlightLayer
         );
         // The running indicators move with the icon through this actor while
         // the attention animation plays.
@@ -271,22 +271,22 @@ export class TaskbarAppItemFactory {
             source: indicatorHost,
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
-        // The mirror of the glass moves here rather than with the mark, because
-        // a hover animation carries the mark with the icon but leaves the glass
+        // The mirror of the highlight layer moves here rather than with the mark, because
+        // a hover animation carries the mark with the icon but leaves the highlight layer
         // in its slot.
-        const glassMirror = new Clutter.Clone({
-            source: glassHost,
+        const highlightMirror = new Clutter.Clone({
+            source: highlightHost,
             reactive: false,
             visible: false,
         });
-        indicatorMotion.add_child(glassMirror);
+        indicatorMotion.add_child(highlightMirror);
         indicatorMotion.add_child(indicator);
         indicatorHost.add_child(indicatorMotion);
         layout.add_child(topSpacer);
         layout.add_child(content);
         layout.add_child(bottomSpacer);
-        visual.add_child(glassHost);
-        // Beside the glass host, so that the glass can be hidden while the
+        visual.add_child(highlightHost);
+        // Beside the highlight host, so that the highlight layer can be hidden while the
         // mark that replaces it moves with the icon.
         visual.add_child(attentionHost);
         visual.add_child(indicatorHost);
@@ -318,15 +318,15 @@ export class TaskbarAppItemFactory {
             _taskbarTopSpacer: topSpacer,
             _taskbarBottomSpacer: bottomSpacer,
             _taskbarVisual: visual,
-            _taskbarGlassHost: glassHost,
-            _taskbarGlassMirror: glassMirror,
-            _taskbarClassicRenderScale: 1,
+            _taskbarHighlightHost: highlightHost,
+            _taskbarHighlightMirror: highlightMirror,
+            _taskbarHighlightRenderScale: 1,
             _taskbarHighlightTheme: null,
-            _taskbarGlass: glass,
-            _taskbarHighlightLayers: [glass],
+            _taskbarHighlight: highlightLayer,
+            _taskbarHighlightLayers: [highlightLayer],
             _taskbarHighlightBlur: highlightBlur,
-            _taskbarGlassTexture: glassTexture,
-            _taskbarGlassBorder: glassBorder,
+            _taskbarHighlightTexture: highlightTexture,
+            _taskbarHighlightBorder: highlightBorder,
             _taskbarAttentionMark: attentionMark,
             _taskbarAttentionHost: attentionHost,
             _taskbarAttentionMotion: attentionMotion,
@@ -347,40 +347,40 @@ export class TaskbarAppItemFactory {
         return item;
     }
 
-    _buildHighlightLayers(glassWidth, glassHeight, glassInset, glassY, panelHeight, highlightSettings) {
-        const glassContentWidth = glassWidth - glassInset * 2;
-        const glassContentHeight = glassHeight - glassInset * 2;
-        const glassHost = createFixedHost(glassWidth, panelHeight);
-        const glass = new St.Widget({
+    _buildHighlightLayers(highlightWidth, highlightHeight, highlightInset, highlightY, panelHeight, highlightSettings) {
+        const highlightContentWidth = highlightWidth - highlightInset * 2;
+        const highlightContentHeight = highlightHeight - highlightInset * 2;
+        const highlightHost = createFixedHost(highlightWidth, panelHeight);
+        const highlightLayer = new St.Widget({
             style_class: 'simple-taskbar-app-glass',
-            x: glassInset,
-            y: glassY + glassInset,
-            width: glassContentWidth,
-            height: glassContentHeight,
+            x: highlightInset,
+            y: highlightY + highlightInset,
+            width: highlightContentWidth,
+            height: highlightContentHeight,
         });
-        glass.set_pivot_point(0, 0);
-        const glassBorder = new St.Widget({
+        highlightLayer.set_pivot_point(0, 0);
+        const highlightBorder = new St.Widget({
             style_class: 'simple-taskbar-app-glass-border',
             x: 0,
-            y: glassY,
-            width: glassWidth,
-            height: glassHeight,
+            y: highlightY,
+            width: highlightWidth,
+            height: highlightHeight,
         });
-        glassBorder.set_pivot_point(0, 0);
-        const glassTexture = new St.Widget({
+        highlightBorder.set_pivot_point(0, 0);
+        const highlightTexture = new St.Widget({
             style_class: 'simple-taskbar-app-glass-texture',
-            x: glassInset,
-            y: glassY + glassInset,
-            width: glassContentWidth,
-            height: glassContentHeight,
+            x: highlightInset,
+            y: highlightY + highlightInset,
+            width: highlightContentWidth,
+            height: highlightContentHeight,
         });
-        glassTexture.set_pivot_point(0, 0);
-        glassTexture.set_style(
-            `background-size: ${glassContentWidth}px ${glassContentHeight}px;`
+        highlightTexture.set_pivot_point(0, 0);
+        highlightTexture.set_style(
+            `background-size: ${highlightContentWidth}px ${highlightContentHeight}px;`
         );
-        glassHost.add_child(glass);
-        glassHost.add_child(glassTexture);
-        glassHost.add_child(glassBorder);
+        highlightHost.add_child(highlightLayer);
+        highlightHost.add_child(highlightTexture);
+        highlightHost.add_child(highlightBorder);
         const attentionMark = new St.Widget({
             style_class: 'simple-taskbar-attention-mark',
             visible: false,
@@ -395,7 +395,7 @@ export class TaskbarAppItemFactory {
         attentionBorder.set_pivot_point(0, 0);
         // A clone paints the opacity of its source itself, so the mark is
         // mirrored through this holder to keep its own opacity.
-        const attentionHost = createFixedHost(glassWidth, panelHeight);
+        const attentionHost = createFixedHost(highlightWidth, panelHeight);
         attentionHost.reactive = false;
         // The mark moves with the icon through this actor, which the attention
         // animation transforms about the center of the icon. It is styled as
@@ -407,7 +407,7 @@ export class TaskbarAppItemFactory {
             clip_to_allocation: false,
         });
         attentionMotion.add_constraint(new Clutter.BindConstraint({
-            source: glassHost,
+            source: highlightHost,
             coordinate: Clutter.BindCoordinate.SIZE,
         }));
         attentionMotion.add_style_pseudo_class('hover');
@@ -416,12 +416,12 @@ export class TaskbarAppItemFactory {
         attentionHost.add_child(attentionMotion);
         const highlightBlur = new HighlightBlur({
             settings: highlightSettings,
-            targets: [glass, attentionMark],
+            targets: [highlightLayer, attentionMark],
         });
         highlightBlur.setTargetOverride(attentionMark, NO_ATTENTION_BLUR);
         highlightBlur.enable();
         return {
-            glassHost, glass, glassBorder, glassTexture, attentionMark,
+            highlightHost, highlightLayer, highlightBorder, highlightTexture, attentionMark,
             attentionBorder, attentionHost, attentionMotion, highlightBlur,
         };
     }
@@ -429,16 +429,16 @@ export class TaskbarAppItemFactory {
     _connectItemSignals(item) {
         item.connect('notify::hover', () => {
             this._handleHover(item, item.hover);
-            this._syncClassicHighlight(item);
+            this._syncHighlight(item);
         });
         item.connect('notify::pseudo-class', () => {
-            this._syncClassicHighlight(item);
+            this._syncHighlight(item);
         });
         // A panel theme switch or a move into a folder popup changes the
         // values of the custom colors.
         item.connect('style-changed', () => {
             if (item._taskbarHighlightTheme !== highlightTheme(item)) {
-                this._syncClassicHighlight(item);
+                this._syncHighlight(item);
                 this._syncThemeColors(item);
             }
         });
@@ -468,10 +468,10 @@ export class TaskbarAppItemFactory {
             return Clutter.EVENT_PROPAGATE;
         }, item);
         button.connectObject('notify::pressed', () => {
-            this._syncClassicHighlight(item);
+            this._syncHighlight(item);
         }, item);
         for (const signal of ['key-focus-in', 'key-focus-out'])
-            button.connectObject(signal, () => this._syncClassicHighlight(item), item);
+            button.connectObject(signal, () => this._syncHighlight(item), item);
         button.connectObject('button-press-event', (_actor, event) =>
             dispatchItemButtonPress(event, {
                 modifierClick: actionKey => this._handleModifierClick(item, actionKey),
@@ -540,7 +540,7 @@ export class TaskbarAppItemFactory {
         this._settings = null;
         this._popupMenu = null;
         this._makeDraggable = null;
-        this._syncClassicHighlight = null;
+        this._syncHighlight = null;
         this._handleModifierClick = null;
         this._handlePrimaryPress = null;
         this._handleSecondaryClick = null;
@@ -551,9 +551,9 @@ export class TaskbarAppItemFactory {
         this._getPanelHeight = null;
         this._getLabelWidth = null;
         this._getIconSize = null;
-        this._getGlassY = null;
-        this._getGlassInset = null;
-        this._getGlassHeight = null;
+        this._getHighlightY = null;
+        this._getHighlightInset = null;
+        this._getHighlightHeight = null;
         this._getButtonWidth = null;
         this._getButtonContentHeight = null;
         this._activateItem = null;

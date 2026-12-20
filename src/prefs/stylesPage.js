@@ -58,7 +58,7 @@ import {
     readPreview,
     startPreview,
 } from '../shared/styleSetState.js';
-import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js';
+import {APP_HIGHLIGHT_SETTINGS} from '../shared/highlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {MAX_MARGIN, MAX_PADDING} from '../shared/stylePadding.js';
 import {barShows, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
@@ -965,7 +965,7 @@ function unstyledRadius(settings, placeId) {
         return settings.get_boolean('window-preview-enhanced-style') ? 12 : 0;
     if (key === 'bar-corner-radius')
         return settings.get_int(placeId.startsWith('dock') ? 'dock-corner-radius' : 'taskbar-corner-radius');
-    return UNSTYLED_RADIUS[key] ?? settings.get_int(CLASSIC_HIGHLIGHT_SETTINGS.borderRadius);
+    return UNSTYLED_RADIUS[key] ?? settings.get_int(APP_HIGHLIGHT_SETTINGS.borderRadius);
 }
 
 // The corners of a state. Until the state has corners of its own it draws

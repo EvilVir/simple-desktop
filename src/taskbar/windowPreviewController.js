@@ -33,7 +33,7 @@ import {
 import {
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightLook,
-} from '../shared/classicHighlightSettings.js';
+} from '../shared/highlightSettings.js';
 import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';

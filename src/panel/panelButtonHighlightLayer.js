@@ -12,16 +12,16 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {highlightCss} from '../shared/gradientPaint.js';
 import {
-    CLASSIC_HIGHLIGHT_SETTINGS,
+    APP_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
     HIGHLIGHT_APPEARANCE_SETTING_KEYS,
     HIGHLIGHT_SCOPE_SETTING_KEYS,
     HIGHLIGHT_STATE_SETTING_KEYS,
-    customGlassHighlight,
+    customHighlightLook,
     highlightFades,
     highlightTheme,
     setHighlightLayerStyle,
-} from '../shared/classicHighlightSettings.js';
+} from '../shared/highlightSettings.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
 import {stateSurfaceEffect, surfaceEffectKeys} from '../shared/surfaceEffectPlaces.js';
 import {HighlightBlur} from './highlightBlur.js';
@@ -31,7 +31,7 @@ import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {EFFECT_FIELDS} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
-import {taskbarGlassCrossRect} from '../shared/panelSizing.js';
+import {taskbarHighlightCrossRect} from '../shared/panelSizing.js';
 import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
@@ -59,10 +59,10 @@ const WATCHED_KEYS = [
     ...surfaceEffectKeys('otherButtons'),
     'windows-10-theme-enabled',
     'windows-xp-theme-enabled',
-    CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled,
-    CLASSIC_HIGHLIGHT_SETTINGS.borderRadius,
+    APP_HIGHLIGHT_SETTINGS.hoverEnabled,
+    APP_HIGHLIGHT_SETTINGS.borderRadius,
     ...radiusKeysOf(PANEL_BUTTON_RADIUS_KEY),
-    CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled,
+    APP_HIGHLIGHT_SETTINGS.focusEnabled,
     ...withThemedSiblings(HIGHLIGHT_APPEARANCE_SETTING_KEYS),
     ...HIGHLIGHT_STATE_SETTING_KEYS,
     ...HIGHLIGHT_SCOPE_SETTING_KEYS,
@@ -186,25 +186,25 @@ class PanelButtonHighlightLayer extends St.Widget {
             actor = actor.get_parent();
         }
         chain.push(actor);
-        const glass = new St.Widget({style_class: 'simple-taskbar-app-glass', x_expand: true, y_expand: true});
+        const highlightLayer = new St.Widget({style_class: 'simple-taskbar-app-glass', x_expand: true, y_expand: true});
         const item = new St.Widget({
             style_class: 'simple-taskbar-app-item simple-taskbar-panel-button-glass',
             layout_manager: new Clutter.BinLayout(),
             visible: false,
         });
         const elementLayer = new St.Widget({x_expand: true, y_expand: true, opacity: 0});
-        item.add_child(glass);
+        item.add_child(highlightLayer);
         item.add_child(elementLayer);
         this.add_child(item);
         const scope = buttonHighlightScope(button);
         const settings = scope ? new HighlightScopeSettings(this._settings, scope) : this._settings;
         const highlightBlur = new HighlightBlur({
             settings,
-            targets: [glass, elementLayer],
+            targets: [highlightLayer, elementLayer],
         });
         highlightBlur.enable();
         const entry = {
-            button, target, chain, item, glass, elementLayer, highlightBlur, settings,
+            button, target, chain, item, highlightLayer, elementLayer, highlightBlur, settings,
             scope,
             styledLabels: new Map(),
             hideId: 0,
@@ -291,7 +291,7 @@ class PanelButtonHighlightLayer extends St.Widget {
     vfunc_allocate(box) {
         this.set_allocation(box);
         const vertical = panelIsVertical(this._settings);
-        const [glassStart, glassExtent, visualHeight] = taskbarGlassCrossRect(
+        const [highlightStart, highlightExtent, visualHeight] = taskbarHighlightCrossRect(
             this._settings,
             this._getPanelHeight(),
             this._getIconSize()
@@ -313,10 +313,10 @@ class PanelButtonHighlightLayer extends St.Widget {
             const mainEnd = (vertical ? y + height : x + width) - trailingGap;
             const boxThickness = vertical ? panelBox.get_width() : panelBox.get_height();
             const styled = entry.button.has_style_class_name(STYLED_BUTTON_CLASS);
-            const crossExtent = styled ? boxThickness : Math.min(boxThickness, glassExtent);
+            const crossExtent = styled ? boxThickness : Math.min(boxThickness, highlightExtent);
             const crossStart = (vertical ? panelBox.x1 : panelBox.y1) + (styled ? 0
                 : Math.min(boxThickness - crossExtent,
-                    Math.max(0, Math.floor((boxThickness - visualHeight) / 2)) + glassStart));
+                    Math.max(0, Math.floor((boxThickness - visualHeight) / 2)) + highlightStart));
             const itemBox = vertical
                 ? Clutter.ActorBox.new(crossStart, mainStart, crossStart + crossExtent, mainEnd)
                 : Clutter.ActorBox.new(mainStart, crossStart, mainEnd, crossStart + crossExtent);
@@ -331,8 +331,8 @@ class PanelButtonHighlightLayer extends St.Widget {
     }
 
     _syncState(entry) {
-        const {button, item, glass, elementLayer, highlightBlur, settings} = entry;
-        const keys = CLASSIC_HIGHLIGHT_SETTINGS;
+        const {button, item, highlightLayer, elementLayer, highlightBlur, settings} = entry;
+        const keys = APP_HIGHLIGHT_SETTINGS;
         const hovered = HOVER_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
         const pressed = button instanceof St.Button && button.pressed;
         const open = OPEN_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
@@ -373,12 +373,12 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._setItemShown(entry, button.mapped &&
             (hoverShown || focusShown || elementShown || effectShown || materialActive), fade);
         syncButtonStateLayer(elementLayer, highlightBlur, surface, radiusStyle, {fade});
-        syncStateEffect(glass, showLegacy ? effect : null, {fade});
+        syncStateEffect(highlightLayer, showLegacy ? effect : null, {fade});
         syncStateEffect(elementLayer, showLegacy ? null : effect, {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
         });
-        const effectLayer = surface?.custom ? elementLayer : glass;
+        const effectLayer = surface?.custom ? elementLayer : highlightLayer;
         syncStyleEffects(item, effects, effectLayer);
         syncContentShadows(entry.target, effects);
 
@@ -386,7 +386,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         const fadeStyle = panelButtonFadeStyle(elementFade);
         setStylePseudoClass(item, 'hover', hovered && (hoverEnabled || focusShown));
         setStyleClass(item, 'simple-taskbar-panel-button-open', focusShown || (pressed && hoverEnabled));
-        const highlight = customGlassHighlight(settings, {
+        const highlight = customHighlightLook(settings, {
             hovered: hovered && (hoverEnabled || focusShown),
             focused: focusShown,
             pressed: pressed && hoverEnabled,
@@ -396,19 +396,19 @@ class PanelButtonHighlightLayer extends St.Widget {
             // style while the menu is open.
             openState: 'pressed',
         });
-        setHighlightLayerStyle(glass, radiusStyle + highlightCss(glass, highlight) + borderOverride + fadeStyle, highlight.opaque);
-        // Glass hover only shown when followHighlight is on; when tracking for
-        // element effects only, suppress the glass to avoid unexpected hover fx.
-        const showGlass = followHighlight && showLegacy && (!elementFade || hoverShown || focusShown);
-        if (!showGlass && effect && showLegacy) {
+        setHighlightLayerStyle(highlightLayer, radiusStyle + highlightCss(highlightLayer, highlight) + borderOverride + fadeStyle, highlight.opaque);
+        // The highlight hover only shows when followHighlight is on; when tracking for
+        // element effects only, suppress the highlight layer to avoid unexpected hover fx.
+        const showHighlight = followHighlight && showLegacy && (!elementFade || hoverShown || focusShown);
+        if (!showHighlight && effect && showLegacy) {
             // Without the look of its own the layer only carries the
             // effect, which fades by itself.
-            setHighlightLayerStyle(glass, radiusStyle + highlightCss(glass, null) + fadeStyle +
+            setHighlightLayerStyle(highlightLayer, radiusStyle + highlightCss(highlightLayer, null) + fadeStyle +
                 'background-color: transparent; background-image: none; border-color: transparent; box-shadow: none;');
-            setHighlightLayerOpacity(glass, 255, false);
+            setHighlightLayerOpacity(highlightLayer, 255, false);
             return;
         }
-        setHighlightLayerOpacity(glass, showGlass ? 255 : 0, fade);
+        setHighlightLayerOpacity(highlightLayer, showHighlight ? 255 : 0, fade);
     }
 
     _elementPlace(button, {pressed, hovered, open, menu, enabled}) {

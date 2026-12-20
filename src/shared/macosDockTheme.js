@@ -7,7 +7,7 @@ import {
     WINDOW_MINIMIZE_EFFECT,
 } from './applicationAnimations.js';
 import {HOVER_ACTION} from './interactionActions.js';
-import {CLASSIC_HIGHLIGHT_SETTINGS} from './classicHighlightSettings.js';
+import {APP_HIGHLIGHT_SETTINGS} from './highlightSettings.js';
 
 export function applyMacosDockDefaults(settings) {
     settings.set_int('icon-size', 48);
@@ -33,8 +33,8 @@ export function applyMacosDockDefaults(settings) {
     settings.set_boolean('match-icon-color', false);
     settings.set_string('focused-indicator-color-light', '#000000');
     settings.set_string('unfocused-indicator-color-light', '#000000');
-    settings.set_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled, false);
-    settings.set_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled, false);
+    settings.set_boolean(APP_HIGHLIGHT_SETTINGS.hoverEnabled, false);
+    settings.set_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled, false);
     settings.set_boolean('dock-panel-theme-follow-system', false);
     settings.set_string('dock-panel-theme', 'light');
     settings.set_boolean('dock-panel-mode', false);

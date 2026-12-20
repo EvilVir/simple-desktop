@@ -7,7 +7,7 @@ import {
     APP_ICON_HOVER_ANIMATION,
     APP_ICON_HOVER_ANIMATION_SETTINGS,
 } from '../shared/applicationAnimations.js';
-import {taskbarItemHighlightTest} from '../shared/classicHighlightSettings.js';
+import {taskbarItemHighlightTest} from '../shared/highlightSettings.js';
 import {
     TaskbarHoverAnimationAnimator,
 } from './taskbarHoverAnimationAnimator.js';
