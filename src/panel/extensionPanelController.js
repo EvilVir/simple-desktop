@@ -143,65 +143,10 @@ export class ExtensionPanelController {
         const iconSize = panelTaskbarIconSize(settings, configuredIconSize);
         this._basePanelHeight = this._contentHeight = this._panelHeight = taskbarPanelHeight(settings, iconSize);
 
-        this._panelBox = new St.Widget({
-            name: isDock ? DOCK_BOX_NAME : 'panelBox',
-            clip_to_allocation: true,
-        });
-        this._panelBox._simpleTaskbarPanelBox = isDock ? 'dock' : 'panel';
-        this._panelBox._simpleTaskbarMonitorIndex = monitor.index;
-        this.actor = new ExtensionPanelActor();
-        this._panelBox.add_child(this.actor);
-        this._leftBox = this.actor.leftBox;
-        this._centerBox = this.actor.centerBox;
-        this._rightBox = this.actor.rightBox;
-        this._groupSpacing = new PanelGroupSpacing(settings,
-            [this._leftBox, this._centerBox, this._rightBox],
-            () => this._panelLayoutUpdater.queue());
-        this._core = new PanelTaskbarCore({
-            extensionDir,
-            settings,
-            appSystem,
-            tracker,
-            favorites,
-            overlayModel,
-            attentionModel,
-            spreadAppWindows,
-            openPreferences,
-            getMonitor: () => this._monitor,
-            getPositionActor: () => this._panelBox,
-            boxes: [this._leftBox, this._centerBox, this._rightBox],
-            getPanelEdgeGap: () => this._geometrySource()?.getPanelEdgeGap() ?? 0,
-            panelHeight: this._panelHeight,
-            iconSize,
-            maximumIconSize: configuredIconSize,
-            getConfiguredIconSize: isDock
-                ? () => settings.getConfiguredIconSize()
-                : () => settings.get_int('icon-size'),
-            isAdaptive: () => panelIconSizeIsAdaptive(settings, this._core.taskbarController),
-            prepareEveryChange: isDock,
-            beforeIconSizeApply: nextIconSize => this._beforeIconSizeApply(nextIconSize),
-            afterIconSizeApply: () => this._afterIconSizeApply(),
-            syncVerticalItems: () => this._verticalItemsController.sync(),
-            syncPanelHeight: solving => this._syncPanelHeight(!solving || !dynamicTaskbarEnabled(this._settings)),
-            isPanelMenuOpen: () => this._folderMenuController.menuIsOpen ||
-                this._trayOverflowController?.menuIsOpen ||
-                this._menuManager.activeMenu?.isOpen,
-            isAutoHideHidden: () => this._autoHideController.hidden ||
-                Boolean(this._overviewVisibilityController?.slidOut),
-            onHoverAnimationReserveChanged: () => this._magnifyController.onReserveChanged(),
-            onHoverAnimationExtentsChanged: (before, after) => this._magnifyController.onExtentsChanged(before, after),
-            onRedisplay: () => this._panelLayoutUpdater.update(),
-            onStartMenuOpenChanged: open => this._autoHideController.setMenuOpen(open),
-            taskbarOptions: {
-                ignoreTaskbarLock: isDock,
-                locationScope: isDock ? 'dock' : 'taskbar',
-                isSecondary: this._isSecondaryMonitor,
-                onShowDesktopClicked: (isDock ? null : toggleDesktop) ??
-                    (() => this._core.windowController.toggleDesktop()),
-                onShowDesktopModeChanged: () => this._applyLayout(),
-            },
-            toggleDesktop: isDock ? null : toggleDesktop,
-            startButtonOptions: {manageKeybindings: false},
+        this._createPanelActors(settings, isDock, monitor);
+        this._createPanelCore({
+            extensionDir, settings, appSystem, tracker, favorites, overlayModel, attentionModel,
+            spreadAppWindows, openPreferences, iconSize, configuredIconSize, isDock, toggleDesktop,
         });
         this._folderMenuController = new FolderMenuController(settings);
         this._focusedAppController = new FocusedAppController(settings);
@@ -226,33 +171,7 @@ export class ExtensionPanelController {
         this._trayOverflowButton =
             this._trayOverflowController?.createSecondaryButton() ?? null;
         this._hoverRepair = new PanelHoverRepair(this.actor);
-        this._magnifyController = new PanelMagnifyController({
-            actor: this.actor,
-            panelBox: this._panelBox,
-            getMonitor: () => this._monitor,
-            getVertical: () => panelIsVertical(this._settings),
-            getReserve: () => this._core.taskbarController.getHoverAnimationReserve(),
-            isEnabled: () => Boolean(this._dockController) || dynamicTaskbarEnabled(this._settings),
-            isDynamic: () => this._dockController
-                ? !this._settings.get_boolean('dock-panel-mode')
-                : dynamicTaskbarEnabled(this._settings),
-            getBaseLength: () => {
-                const geometrySource = this._geometrySource();
-                return geometrySource ? geometrySource.getBaseLength() : null;
-            },
-            updateWidth: () => this._panelLayoutUpdater.update(),
-            onGeometryChanged: (geometry, centerOffset) => {
-                this.actor.set_position(geometry.x, geometry.y);
-                this.actor.set_size(geometry.width, geometry.height);
-                this.actor.centerOffset = centerOffset;
-                if (dynamicTaskbarEnabled(this._settings)) {
-                    this.actor.dynamicContent = {
-                        start: this._magnifyController.contentStart,
-                        length: this._magnifyController.contentLength,
-                    };
-                }
-            },
-        });
+        this._createMagnifyController();
         if (!isDock) {
             this._windowDragController =
                 new SecondaryPanelWindowDragController({
@@ -300,6 +219,109 @@ export class ExtensionPanelController {
             () => this._contentHeight,
             () => this._effectiveButtonPadding()
         );
+        this._createDockController(settings, monitor, mainPanelSettings, isDock);
+    }
+
+    _createPanelActors(settings, isDock, monitor) {
+        this._panelBox = new St.Widget({
+            name: isDock ? DOCK_BOX_NAME : 'panelBox',
+            clip_to_allocation: true,
+        });
+        this._panelBox._simpleTaskbarPanelBox = isDock ? 'dock' : 'panel';
+        this._panelBox._simpleTaskbarMonitorIndex = monitor.index;
+        this.actor = new ExtensionPanelActor();
+        this._panelBox.add_child(this.actor);
+        this._leftBox = this.actor.leftBox;
+        this._centerBox = this.actor.centerBox;
+        this._rightBox = this.actor.rightBox;
+        this._groupSpacing = new PanelGroupSpacing(settings,
+            [this._leftBox, this._centerBox, this._rightBox],
+            () => this._panelLayoutUpdater.queue());
+    }
+
+    _createPanelCore({
+        extensionDir, settings, appSystem, tracker, favorites, overlayModel, attentionModel,
+        spreadAppWindows, openPreferences, iconSize, configuredIconSize, isDock, toggleDesktop,
+    }) {
+        this._core = new PanelTaskbarCore({
+            extensionDir,
+            settings,
+            appSystem,
+            tracker,
+            favorites,
+            overlayModel,
+            attentionModel,
+            spreadAppWindows,
+            openPreferences,
+            getMonitor: () => this._monitor,
+            getPositionActor: () => this._panelBox,
+            boxes: [this._leftBox, this._centerBox, this._rightBox],
+            getPanelEdgeGap: () => this._geometrySource()?.getPanelEdgeGap() ?? 0,
+            panelHeight: this._panelHeight,
+            iconSize,
+            maximumIconSize: configuredIconSize,
+            getConfiguredIconSize: isDock
+                ? () => settings.getConfiguredIconSize()
+                : () => settings.get_int('icon-size'),
+            isAdaptive: () => panelIconSizeIsAdaptive(settings, this._core.taskbarController),
+            prepareEveryChange: isDock,
+            beforeIconSizeApply: nextIconSize => this._beforeIconSizeApply(nextIconSize),
+            afterIconSizeApply: () => this._afterIconSizeApply(),
+            syncVerticalItems: () => this._verticalItemsController.sync(),
+            syncPanelHeight: solving => this._syncPanelHeight(!solving || !dynamicTaskbarEnabled(this._settings)),
+            isPanelMenuOpen: () => this._folderMenuController.menuIsOpen ||
+                this._trayOverflowController?.menuIsOpen ||
+                this._menuManager.activeMenu?.isOpen,
+            isAutoHideHidden: () => this._autoHideController.hidden ||
+                Boolean(this._overviewVisibilityController?.slidOut),
+            onHoverAnimationReserveChanged: () => this._magnifyController.onReserveChanged(),
+            onHoverAnimationExtentsChanged: (before, after) => this._magnifyController.onExtentsChanged(before, after),
+            onRedisplay: () => this._panelLayoutUpdater.update(),
+            onStartMenuOpenChanged: open => this._autoHideController.setMenuOpen(open),
+            taskbarOptions: {
+                ignoreTaskbarLock: isDock,
+                locationScope: isDock ? 'dock' : 'taskbar',
+                isSecondary: this._isSecondaryMonitor,
+                onShowDesktopClicked: (isDock ? null : toggleDesktop) ??
+                    (() => this._core.windowController.toggleDesktop()),
+                onShowDesktopModeChanged: () => this._applyLayout(),
+            },
+            toggleDesktop: isDock ? null : toggleDesktop,
+            startButtonOptions: {manageKeybindings: false},
+        });
+    }
+
+    _createMagnifyController() {
+        this._magnifyController = new PanelMagnifyController({
+            actor: this.actor,
+            panelBox: this._panelBox,
+            getMonitor: () => this._monitor,
+            getVertical: () => panelIsVertical(this._settings),
+            getReserve: () => this._core.taskbarController.getHoverAnimationReserve(),
+            isEnabled: () => Boolean(this._dockController) || dynamicTaskbarEnabled(this._settings),
+            isDynamic: () => this._dockController
+                ? !this._settings.get_boolean('dock-panel-mode')
+                : dynamicTaskbarEnabled(this._settings),
+            getBaseLength: () => {
+                const geometrySource = this._geometrySource();
+                return geometrySource ? geometrySource.getBaseLength() : null;
+            },
+            updateWidth: () => this._panelLayoutUpdater.update(),
+            onGeometryChanged: (geometry, centerOffset) => {
+                this.actor.set_position(geometry.x, geometry.y);
+                this.actor.set_size(geometry.width, geometry.height);
+                this.actor.centerOffset = centerOffset;
+                if (dynamicTaskbarEnabled(this._settings)) {
+                    this.actor.dynamicContent = {
+                        start: this._magnifyController.contentStart,
+                        length: this._magnifyController.contentLength,
+                    };
+                }
+            },
+        });
+    }
+
+    _createDockController(settings, monitor, mainPanelSettings, isDock) {
         if (isDock) {
             this._dockController = new DockController({
                 settings,
