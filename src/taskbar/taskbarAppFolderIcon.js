@@ -19,7 +19,7 @@ import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
-import {EXTRA_FOLDER_LAYOUTS} from './taskbarAppFolderLayouts.js';
+import {EXTRA_FOLDER_LAYOUTS} from '../shared/taskbarAppFolderLayouts.js';
 
 export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-style',

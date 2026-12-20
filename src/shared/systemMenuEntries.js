@@ -3,8 +3,8 @@
 
 import GLib from 'gi://GLib';
 
-import {controlAvailableForShell, controlKey} from '../integration/systemMenuControls/api.js';
-import {CONTROL_CATEGORIES} from '../integration/systemMenuControls/index.js';
+import {controlAvailableForShell, controlKey} from './systemMenuControls/api.js';
+import {CONTROL_CATEGORIES} from './systemMenuControls/index.js';
 import {normalizeQuickSettingsItemOrder} from './panelItemOrder.js';
 import {QUICK_SETTINGS_ITEMS} from './quickSettingsItems.js';
 import {

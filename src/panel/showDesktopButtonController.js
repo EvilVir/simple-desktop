@@ -15,8 +15,7 @@ import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurfa
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
-import {SHOW_DESKTOP_MARGIN_KEY, readMargin} from '../shared/styleMargin.js';
-import {placePadding} from '../shared/stylePadding.js';
+import {placePadding, readMargin, SHOW_DESKTOP_MARGIN_KEY} from '../shared/stylePadding.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 import {

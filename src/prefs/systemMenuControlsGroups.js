@@ -9,8 +9,8 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {
     controlAvailableForShell,
     controlKey,
-} from '../integration/systemMenuControls/api.js';
-import {CONTROL_CATEGORIES} from '../integration/systemMenuControls/index.js';
+} from '../shared/systemMenuControls/api.js';
+import {CONTROL_CATEGORIES} from '../shared/systemMenuControls/index.js';
 import {
     CONTROLS_KEY,
     customItemId,

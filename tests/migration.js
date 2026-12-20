@@ -1665,4 +1665,26 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     };
     for (const path of graph.keys())
         visit(path, []);
+
+    // The preferences load only `src/prefs` and `src/shared`, and `src/shared`
+    // reaches into no Shell-side folder, so a file's folder tells where it runs.
+    const relative = file => root.get_relative_path(Gio.File.new_for_path(file)) ?? file;
+    const shared = path => path.startsWith('src/shared/');
+    const reached = new Set();
+    const reach = path => {
+        if (reached.has(path))
+            return;
+        reached.add(path);
+        for (const next of graph.get(path) ?? [])
+            reach(next);
+    };
+    reach(root.get_child('prefs.js').get_path());
+    const outside = [...reached].map(relative)
+        .filter(path => path !== 'prefs.js' && !path.startsWith('src/prefs/') && !shared(path));
+    for (const [path, imports] of graph) {
+        if (shared(relative(path)))
+            outside.push(...imports.map(relative).filter(next => !shared(next)).map(next => `${relative(path)} → ${next}`));
+    }
+    if (outside.length)
+        throw new Error(`Imports outside the preferences boundary: ${outside.join(', ')}`);
 }

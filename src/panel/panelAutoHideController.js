@@ -8,7 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
 import {panelGeometry} from './panelGeometry.js';
-import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {BAR_MARGIN_KEY} from '../shared/stylePadding.js';
 import {PanelFullscreenRevealController} from './panelFullscreenRevealController.js';
 import {EdgePressureBarrier, panelPressureBarrierEdge, pressureBarriersSupported} from './edgePressureBarrier.js';
 import {panelIsMinimumEdge, panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';

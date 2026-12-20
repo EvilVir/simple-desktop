@@ -12,8 +12,9 @@ import {MINIMUM_HOVER_INSET, panelButtonHoverInset, taskbarHeightFollowsIcons} f
 import {appendStyle} from '../shared/styleUtils.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {barPadding, barSides} from '../shared/barShape.js';
-import {BAR_PADDING_KEY, OTHER_BUTTON_PADDING_KEY, paddingKeysOf, placePadding} from '../shared/stylePadding.js';
-import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {
+    BAR_MARGIN_KEY, BAR_PADDING_KEY, OTHER_BUTTON_PADDING_KEY, paddingKeysOf, placePadding,
+} from '../shared/stylePadding.js';
 import {floatingPanelEndGaps} from './panelGeometry.js';
 import {clampPaddingPair} from '../shared/appButtonShape.js';
 import {setBarCrossPadding} from './panelLayout.js';

@@ -25,11 +25,8 @@ import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
 import {placeRadiusCss} from '../shared/cornerRadius.js';
 import {
-    readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
-} from '../shared/styleMargin.js';
-import {
-    paddingKeysOf, placePaddingCss, readPadding, WINDOW_CARD_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY,
-    WINDOW_TITLE_PADDING_KEY,
+    paddingKeysOf, placePaddingCss, readMargin, readPadding, styleMarginCss, WINDOW_CARD_MARGIN_KEY,
+    WINDOW_CARD_PADDING_KEY, WINDOW_MINIATURE_PADDING_KEY, WINDOW_POPUP_MARGIN_KEY, WINDOW_TITLE_PADDING_KEY,
 } from '../shared/stylePadding.js';
 import {PreviewHighlightBlurSettings} from '../shared/highlightScopeSettings.js';
 import {

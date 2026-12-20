@@ -29,13 +29,9 @@ import {
     radiusKeysOf,
 } from '../shared/cornerRadius.js';
 import {
-    ALT_TAB_CARD_PADDING_KEY,
-    ALT_TAB_ICON_PADDING_KEY,
-    ALT_TAB_MINIATURE_PADDING_KEY,
-    ALT_TAB_TITLE_PADDING_KEY,
-    paddingKeysOf,
-    placePadding,
-    placePaddingCss,
+    ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_CARD_PADDING_KEY, ALT_TAB_ICON_PADDING_KEY, ALT_TAB_MINIATURE_PADDING_KEY,
+    ALT_TAB_POPUP_MARGIN_KEY, ALT_TAB_TITLE_PADDING_KEY, paddingKeysOf, placePadding, placePaddingCss, readMargin,
+    styleMarginCss,
 } from '../shared/stylePadding.js';
 import {
     ALT_TAB_CLOSE_BUTTON_KEYS,
@@ -48,9 +44,6 @@ import {
     ALT_TAB_MAX_WIDTH_KEY,
 } from '../shared/styleOptionPages/windowPopups.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
-import {
-    ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_POPUP_MARGIN_KEY, readMargin, styleMarginCss,
-} from '../shared/styleMargin.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {parseTextAlign} from '../shared/textAlign.js';

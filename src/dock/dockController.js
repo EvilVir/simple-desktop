@@ -42,8 +42,7 @@ import {panelNativeBlurEnabled} from '../panel/panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from '../panel/panelSettingsSignals.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 import {dynamicTransparencyStyle} from '../panel/dynamicTransparency.js';
-import {BAR_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
-import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {BAR_MARGIN_KEY, BAR_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
 
 const EXTERNAL_DOCK_STYLES = new Set(BLUR_MY_SHELL_DOCK_STYLES);
 const DOCK_BACKGROUND_CLASS = 'dash-background';

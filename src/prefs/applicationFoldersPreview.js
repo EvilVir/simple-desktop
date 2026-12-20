@@ -18,7 +18,7 @@ import {folderIconContentExtent} from '../shared/folderIconStyles.js';
 import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {POPUP_SPACING_KEYS, popupLength} from '../shared/popupSpacing.js';
 import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
-import {EXTRA_FOLDER_LAYOUTS} from '../taskbar/taskbarAppFolderLayouts.js';
+import {EXTRA_FOLDER_LAYOUTS} from '../shared/taskbarAppFolderLayouts.js';
 import {fillRoundedRectangle, roundedRectangle, setColor} from './choiceCards.js';
 import {previewBarThickness, previewIconSize, previewStripCornerRadius} from './barAppearancePreview.js';
 import {addFeaturePreview, drawPreviewFolder, drawPreviewPointer, PREVIEW_SELECTED} from './featurePreview.js';
