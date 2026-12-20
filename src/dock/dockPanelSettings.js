@@ -10,101 +10,32 @@ import {CachedSettings} from '../shared/remappedSettings.js';
 import {PANEL_LOOK_KEYS, touchedKey} from '../shared/panelTouchedKeys.js';
 import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 
+// Dock keys named `dock-` and the key of the taskbar.
+const DOCK_TWIN_KEYS = [
+    'panel-height', 'panel-height-follow-icon-size', 'transparency-enabled', 'transparency-level',
+    'transparency-on-unmaximized', 'transparency-dynamic-behavior', 'transparency-dynamic-distance',
+    'transparency-dynamic-level', 'transparency-dynamic-animation-time', 'native-blur-enabled', 'native-blur-mode',
+    'native-blur-radius', 'custom-panel-color-enabled', 'custom-panel-color', 'custom-panel-color-light',
+    'panel-theme-follow-system', 'panel-theme', 'panel-border-enabled', 'panel-border-light-enabled',
+    'panel-border-color', 'panel-border-width', 'panel-border-transparency', 'panel-border-light-color',
+    'panel-border-light-transparency', 'edge-reveal-enabled', 'panel-group-spacing', 'locations-spacing',
+    'multi-monitor-panels', 'workspace-scroll-action', 'workspace-scroll-delay', 'custom-panel-gradient-enabled',
+    'custom-panel-gradient-enabled-light', 'custom-panel-gradient-color', 'custom-panel-gradient-color-light',
+    'custom-panel-gradient-direction', 'custom-panel-gradient-direction-light',
+];
+
+// Dock keys that replace the `panel-` or `taskbar-` of the key with `dock-`.
+const DOCK_RENAMED_KEYS = [
+    'panel-position', 'panel-autohide-enabled', 'panel-show-in-overview', 'panel-show-in-app-grid',
+    'taskbar-floating-gap', 'taskbar-floating-snap-to-edge', 'taskbar-floating-window-gap', 'taskbar-side-padding',
+    'taskbar-full-width-side-padding', 'taskbar-highlight-edge-gap', 'taskbar-surface-effect', 'panel-item-order',
+    'panel-dodge-windows-enabled', 'panel-stop-windows-enabled', 'panel-dodge-windows-mode',
+    'panel-dodge-pointer-reveal-enabled',
+];
+
 const DOCK_SETTING_KEYS = new Map([
-    ['panel-position', 'dock-position'],
-    ['panel-height', 'dock-panel-height'],
-    [
-        'panel-height-follow-icon-size',
-        'dock-panel-height-follow-icon-size',
-    ],
-    ['transparency-enabled', 'dock-transparency-enabled'],
-    ['transparency-level', 'dock-transparency-level'],
-    [
-        'transparency-on-unmaximized',
-        'dock-transparency-on-unmaximized',
-    ],
-    [
-        'transparency-dynamic-behavior',
-        'dock-transparency-dynamic-behavior',
-    ],
-    [
-        'transparency-dynamic-distance',
-        'dock-transparency-dynamic-distance',
-    ],
-    [
-        'transparency-dynamic-level',
-        'dock-transparency-dynamic-level',
-    ],
-    [
-        'transparency-dynamic-animation-time',
-        'dock-transparency-dynamic-animation-time',
-    ],
-    ['native-blur-enabled', 'dock-native-blur-enabled'],
-    ['native-blur-mode', 'dock-native-blur-mode'],
-    ['native-blur-radius', 'dock-native-blur-radius'],
-    ['custom-panel-color-enabled', 'dock-custom-panel-color-enabled'],
-    ['custom-panel-color', 'dock-custom-panel-color'],
-    ['custom-panel-color-light', 'dock-custom-panel-color-light'],
-    ['panel-theme-follow-system', 'dock-panel-theme-follow-system'],
-    ['panel-theme', 'dock-panel-theme'],
-    ['panel-border-enabled', 'dock-panel-border-enabled'],
-    ['panel-border-light-enabled', 'dock-panel-border-light-enabled'],
-    ['panel-border-color', 'dock-panel-border-color'],
-    ['panel-border-width', 'dock-panel-border-width'],
-    ['panel-border-transparency', 'dock-panel-border-transparency'],
-    ['panel-border-light-color', 'dock-panel-border-light-color'],
-    [
-        'panel-border-light-transparency',
-        'dock-panel-border-light-transparency',
-    ],
-    ['panel-autohide-enabled', 'dock-autohide-enabled'],
-    ['panel-show-in-overview', 'dock-show-in-overview'],
-    ['panel-show-in-app-grid', 'dock-show-in-app-grid'],
-    ['edge-reveal-enabled', 'dock-edge-reveal-enabled'],
-    ['taskbar-floating-gap', 'dock-floating-gap'],
-    ['taskbar-floating-snap-to-edge', 'dock-floating-snap-to-edge'],
-    ['taskbar-floating-window-gap', 'dock-floating-window-gap'],
-    ['taskbar-side-padding', 'dock-side-padding'],
-    ['taskbar-full-width-side-padding', 'dock-full-width-side-padding'],
-    ['taskbar-highlight-edge-gap', 'dock-highlight-edge-gap'],
-    ['taskbar-surface-effect', 'dock-surface-effect'],
-    ['panel-group-spacing', 'dock-panel-group-spacing'],
-    ['locations-spacing', 'dock-locations-spacing'],
-    ['multi-monitor-panels', 'dock-multi-monitor-panels'],
-    ['workspace-scroll-action', 'dock-workspace-scroll-action'],
-    ['workspace-scroll-delay', 'dock-workspace-scroll-delay'],
-    ['panel-item-order', 'dock-item-order'],
-    ['panel-dodge-windows-enabled', 'dock-dodge-windows-enabled'],
-    ['panel-stop-windows-enabled', 'dock-stop-windows-enabled'],
-    ['panel-dodge-windows-mode', 'dock-dodge-windows-mode'],
-    [
-        'custom-panel-gradient-enabled',
-        'dock-custom-panel-gradient-enabled',
-    ],
-    [
-        'custom-panel-gradient-enabled-light',
-        'dock-custom-panel-gradient-enabled-light',
-    ],
-    [
-        'custom-panel-gradient-color',
-        'dock-custom-panel-gradient-color',
-    ],
-    [
-        'custom-panel-gradient-color-light',
-        'dock-custom-panel-gradient-color-light',
-    ],
-    [
-        'custom-panel-gradient-direction',
-        'dock-custom-panel-gradient-direction',
-    ],
-    [
-        'custom-panel-gradient-direction-light',
-        'dock-custom-panel-gradient-direction-light',
-    ],
-    [
-        'panel-dodge-pointer-reveal-enabled',
-        'dock-dodge-pointer-reveal-enabled',
-    ],
+    ...DOCK_TWIN_KEYS.map(key => [key, `dock-${key}`]),
+    ...DOCK_RENAMED_KEYS.map(key => [key, key.replace(/^(panel|taskbar)-/, 'dock-')]),
     ...Object.keys(AUTO_HIDE_SETTINGS).map(name =>
         [AUTO_HIDE_SETTINGS[name], DOCK_AUTO_HIDE_SETTINGS[name]]),
     ...PANEL_LOOK_KEYS.filter(key => /gradient-(angle|midpoint)/.test(key))

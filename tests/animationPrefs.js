@@ -1,33 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Adw from 'gi://Adw';
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import Gtk from 'gi://Gtk?version=4.0';
+import {findAll, openPreferences, wait} from './prefsWindow.js';
 
-Gio.resources_register(Gio.Resource.load(
-    '/usr/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource'));
-const {ExtensionPreferences} = await import('resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js');
-const {default: Preferences} = await import('../prefs.js');
 const {folderHoverTargets} = await import('../src/shared/folderHoverAnimation.js');
 
 function check(condition, message) {
     if (!condition)
         throw new Error(message);
-}
-
-function findAll(widget, matches, found = []) {
-    if (matches(widget))
-        found.push(widget);
-    for (let child = widget.get_first_child(); child; child = child.get_next_sibling())
-        findAll(child, matches, found);
-    return found;
-}
-
-function wait(ms) {
-    return new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
-        resolve();
-        return GLib.SOURCE_REMOVE;
-    }));
 }
 
 // The hover animations of the folder popup, on a row of three and a 3×3 grid.
@@ -59,17 +38,7 @@ check([...away.values()].every(target => target.scale === 1 && !target.translati
 const none = folderHoverTargets('none', {}, row, {pointer: {x: 80, y: 0}, hovered: 1, position: 'bottom'});
 check([...none.values()].every(target => target.scale === 1), 'None animates nothing');
 
-Adw.init();
-Gtk.Settings.get_default().gtk_enable_animations = false;
-const path = GLib.get_current_dir();
-const dir = Gio.File.new_for_path(path);
-const [, data] = dir.get_child('metadata.json').load_contents(null);
-const prefs = new Preferences({...JSON.parse(new TextDecoder().decode(data)), dir, path});
-prefs.initTranslations();
-ExtensionPreferences.lookupByURL = () => prefs;
-const window = new Adw.PreferencesWindow();
-prefs.fillPreferencesWindow(window);
-window.present();
+const window = openPreferences();
 await wait(100);
 const settings = window._settings;
 const expanders = title => findAll(window, widget => widget instanceof Adw.ExpanderRow && widget.title === title);
