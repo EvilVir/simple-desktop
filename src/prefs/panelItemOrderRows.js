@@ -14,6 +14,16 @@ export function addItemOrderGroups(page) {
     ]);
 }
 
+// Each row of an order (ids, first first) moves only where it has a
+// neighbour to swap with.
+export function syncMoveButtons(rows, ids) {
+    for (const [index, id] of ids.entries()) {
+        const controls = rows.get(id);
+        controls.upButton.sensitive = index > 0;
+        controls.downButton.sensitive = index < ids.length - 1;
+    }
+}
+
 export function connectItemMoveButtons(rows, moveItem) {
     for (const [id, controls] of rows) {
         controls.upButton.connect('clicked', () => moveItem(id, -1));

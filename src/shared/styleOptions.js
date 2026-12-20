@@ -42,7 +42,6 @@ import {barOption, barShows} from './styleOptionBars.js';
 import {PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
 import {PAGES as APP_POPUP_PAGES} from './styleOptionPages/appPopups.js';
 import {PAGES as OTHER_BUTTON_PAGES} from './styleOptionPages/otherButtons.js';
-import {PAGES as SHOW_DESKTOP_PAGES} from './styleOptionPages/showDesktop.js';
 import {PAGES as START_MENU_PAGES} from './styleOptionPages/startMenu.js';
 import {PAGES as TASKBAR_PAGES} from './styleOptionPages/taskbar.js';
 import {PAGES as WINDOW_POPUP_PAGES} from './styleOptionPages/windowPopups.js';
@@ -53,7 +52,6 @@ const PART_PAGES = Object.freeze({
     ...TASKBAR_PAGES,
     ...APP_BUTTON_PAGES,
     ...OTHER_BUTTON_PAGES,
-    ...SHOW_DESKTOP_PAGES,
     ...APP_POPUP_PAGES,
     ...START_MENU_PAGES,
     ...WINDOW_POPUP_PAGES,
@@ -87,7 +85,7 @@ export function partOptionPages(groupId, partId) {
 
 // The place whose style holds the options of a state of a part: the first
 // place of the state.
-export function optionPlace(groupId, partId, state) {
+function optionPlace(groupId, partId, state) {
     return partOf(groupId, partId)?.states[state]?.[0] ?? null;
 }
 

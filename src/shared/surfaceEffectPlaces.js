@@ -15,7 +15,7 @@ const appStatePlaces = prefix => ['Rest', 'Hover', 'Pressed'].flatMap(pointer =>
 const pointerPlaces = prefix => ['Rest', 'Hover', 'Pressed'].map(pointer => `${prefix}${pointer}`);
 const highlightPlaces = id => [id, `${id}Hover`, `${id}Pressed`];
 
-export const SURFACE_EFFECT_PLACES = Object.freeze({
+const SURFACE_EFFECT_PLACES = Object.freeze({
     // The bars and the popups, under their whole background.
     surfaces: Object.freeze(['taskbar', 'dock', 'gridAltTabPopup', 'startMenuPopup', 'spotlightPopup',
         'folderPopupPopup', 'trayPopup', 'overflowPopup']),

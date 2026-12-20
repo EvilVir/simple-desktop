@@ -6,7 +6,7 @@ import {FOLDER_FALLBACK} from './interactionActions.js';
 
 export const PINNED_FOLDER_PREFIX = 'simple-taskbar-folder:';
 
-export const APP_FOLDER_ICON_STYLES = Object.freeze(FOLDER_ICON_STYLE_CHOICES.map(([value]) => value));
+const APP_FOLDER_ICON_STYLES = Object.freeze(FOLDER_ICON_STYLE_CHOICES.map(([value]) => value));
 
 // An unknown style, such as one written by another version, is ignored by
 // the readers rather than making the whole folder invalid.
@@ -19,7 +19,7 @@ export function knownFolderFallback(fallback) {
     return Object.values(FOLDER_FALLBACK).includes(fallback) ? fallback : '';
 }
 
-export const APP_FOLDER_POPUP_LAYOUTS = Object.freeze(['grid', 'list']);
+const APP_FOLDER_POPUP_LAYOUTS = Object.freeze(['grid', 'list']);
 
 // A folder without a known layout uses the popup layout of the settings.
 export function knownFolderLayout(layout) {

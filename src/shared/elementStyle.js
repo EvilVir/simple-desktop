@@ -32,7 +32,7 @@ export function elementEffects(settings, placeId) {
 export const NO_EFFECTS = Object.freeze(Object.fromEntries(EFFECT_FIELDS.map(name => [name, null])));
 
 // Every key of the places, for change handlers.
-export function elementStyleKeys(placeIds) {
+function elementStyleKeys(placeIds) {
     return placeIds.flatMap(placeId =>
         Object.keys(ELEMENT_STYLE_FIELDS).map(name => elementStyleKey(placeId, name)));
 }

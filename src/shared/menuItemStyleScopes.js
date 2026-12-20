@@ -17,10 +17,6 @@ export const MENU_ITEM_STYLE_SCOPES = Object.freeze({
     clockNotificationsHighlight: 'clock-menu-notifications-highlight',
 });
 
-export const SYSTEM_MENU_ITEM_PLACES = Object.freeze([
-    'systemButtons', 'systemButtonsHighlight', 'systemSliders', 'systemSlidersHighlight',
-]);
-
 export const MENU_ITEM_STYLE_DEFAULTS = Object.freeze(
     Object.values(MENU_ITEM_STYLE_SCOPES).flatMap(plainStyleKeyDefaults)
 );

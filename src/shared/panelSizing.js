@@ -10,8 +10,6 @@ import {
 } from './appButtonShape.js';
 import {
     runningIndicatorBottomReserve,
-    runningIndicatorLeftReserve,
-    runningIndicatorRightReserve,
     runningIndicatorTopReserve,
 } from './runningIndicatorSettings.js';
 import {setInteger} from './settingsUtils.js';
@@ -30,11 +28,9 @@ const REGULAR_HOVER_INSET = 6;
 export const MAX_PANEL_HEIGHT = 350;
 export const MIN_ICON_SIZE = 6;
 export const MAX_ICON_SIZE = 256;
-export const MIN_ICON_EDGE_PADDING = 3;
-export const MAX_ICON_EDGE_PADDING = 20;
-export const DEFAULT_ICON_EDGE_PADDING = 7;
-export const RUNNING_INDICATOR_CLEARANCE = 5;
-export const GLASS_VERTICAL_INSET = 3;
+const DEFAULT_ICON_EDGE_PADDING = 7;
+const RUNNING_INDICATOR_CLEARANCE = 5;
+const GLASS_VERTICAL_INSET = 3;
 
 export const MIN_HIGHLIGHT_SIZE = 8;
 
@@ -42,20 +38,12 @@ export const MAX_HIGHLIGHT_SIZE = 352;
 
 export const MAX_HIGHLIGHT_LENGTH = 512;
 
-export function matchHighlightSizeParity(size, iconSize) {
+function matchHighlightSizeParity(size, iconSize) {
     return size - Math.abs(size - iconSize) % 2;
 }
 
 function raiseToIconParity(extent, iconSize) {
     return extent + Math.abs(extent - iconSize) % 2;
-}
-
-export function highlightSizeLowerBound(iconSize) {
-    return raiseToIconParity(MIN_HIGHLIGHT_SIZE, iconSize);
-}
-
-export function highlightSizeUpperBound(iconSize) {
-    return matchHighlightSizeParity(MAX_HIGHLIGHT_SIZE, iconSize);
 }
 
 export function taskbarAppLabelsVisible(settings) {
@@ -78,30 +66,7 @@ export function taskbarHighlightLength(settings, iconSize) {
     );
 }
 
-function highlightMainAxisReserve(settings) {
-    const position = settings.get_string('running-indicator-position');
-    if (panelIsVertical(settings)) {
-        return runningIndicatorTopReserve(settings, position) +
-            runningIndicatorBottomReserve(settings, position);
-    }
-
-    return runningIndicatorLeftReserve(settings, position) +
-        runningIndicatorRightReserve(settings, position);
-}
-
-export function highlightLengthLowerBound(settings, iconSize) {
-    const [alongStart, alongEnd] = appButtonAlongSides(settings);
-    return raiseToIconParity(
-        taskbarIconButtonWidth(iconSize, alongStart + alongEnd) + highlightMainAxisReserve(settings),
-        iconSize
-    );
-}
-
-export function highlightLengthUpperBound(iconSize) {
-    return matchHighlightSizeParity(MAX_HIGHLIGHT_LENGTH, iconSize);
-}
-
-export function iconCrossPaddingSides(settings, placeId = NORMAL_APP_BUTTON_PLACE, dock = Boolean(settings.isDock)) {
+function iconCrossPaddingSides(settings, placeId = NORMAL_APP_BUTTON_PLACE, dock = Boolean(settings.isDock)) {
     if (settings.get_boolean('windows-xp-theme-enabled'))
         return [DEFAULT_ICON_EDGE_PADDING, DEFAULT_ICON_EDGE_PADDING];
 
@@ -149,7 +114,7 @@ export function iconEdgeReserve(settings, dock = Boolean(settings.isDock)) {
     return start + end + RUNNING_INDICATOR_CLEARANCE;
 }
 
-export function defaultPanelWindowMaxEdgePadding(settings) {
+function defaultPanelWindowMaxEdgePadding(settings) {
     return Math.floor(
         (settings.get_int('panel-height') - MIN_ICON_SIZE -
             RUNNING_INDICATOR_CLEARANCE) / 2
@@ -170,7 +135,7 @@ export function standardMinimumPanelHeight(settings) {
     );
 }
 
-export function highlightEdgeGap(settings) {
+function highlightEdgeGap(settings) {
     if (settings.isDock) {
         return settings.get_boolean('dock-panel-mode')
             ? 0 : settings.get_int('taskbar-highlight-edge-gap');
@@ -290,20 +255,6 @@ export function taskbarPanelHeight(settings, iconSize) {
         return settings.get_int('panel-height');
 
     return panelHeightForIconSize(settings, iconSize) + highlightEdgeGap(settings) * 2;
-}
-
-export function highlightFitToIconHasEffect(settings) {
-    if (settings.isDefaultPanelWindows)
-        return true;
-
-    if (settings.isDock || settings.get_boolean('dock-mode')) {
-        return settings.get_boolean('dock-panel-mode') &&
-            !settings.get_boolean('dock-panel-height-follow-icon-size');
-    }
-
-    return settings.get_boolean('default-gnome-panel') ||
-        !settings.get_boolean('panel-height-follow-icon-size') &&
-        !dynamicTaskbarEnabled(settings);
 }
 
 export function dockPanelModeHeight(settings, iconSize) {

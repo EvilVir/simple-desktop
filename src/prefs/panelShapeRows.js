@@ -105,7 +105,7 @@ export function addCardGroup(page, params = {}) {
 
 // A card that hides while none of its rows shows, for cards whose rows come
 // from several builders or hide on their own.
-export function addAutoHidingCard(page, params) {
+function addAutoHidingCard(page, params) {
     const card = addCardGroup(page, params);
     const rows = [];
     const sync = () => {

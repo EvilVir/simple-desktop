@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-export const OVERVIEW_VISIBILITY_SETTINGS = Object.freeze({
+const OVERVIEW_VISIBILITY_SETTINGS = Object.freeze({
     overview: 'panel-show-in-overview',
     appGrid: 'panel-show-in-app-grid',
 });

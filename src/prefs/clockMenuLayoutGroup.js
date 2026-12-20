@@ -6,7 +6,7 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {connectItemMoveButtons, syncItemOrderRows} from './panelItemOrderRows.js';
+import {connectItemMoveButtons, syncItemOrderRows, syncMoveButtons} from './panelItemOrderRows.js';
 import {
     addToggleChoiceRow,
     createItemMoveButtons,
@@ -24,7 +24,9 @@ import {swapItemOrderNeighbour} from '../shared/panelItemOrder.js';
 const ORDER_KEY = 'clock-menu-order';
 const HIDDEN_KEY = 'clock-menu-hidden';
 
-export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
+// The visibility of the parts of the menu. A part cannot hide while it is
+// the last one shown.
+function clockMenuVisibility(settings) {
     const hiddenItems = () => new Set(settings.get_strv(HIDDEN_KEY));
     const setHidden = (id, hide) => {
         const hidden = hiddenItems();
@@ -40,12 +42,12 @@ export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
         set: visible => setHidden(id, !visible),
         changedKeys: [HIDDEN_KEY],
     });
+    return {hiddenItems, visibleState};
+}
 
-    const group = addGroup({
-        title: _('Menu Layout'),
-        description: _('Hide or reorder the parts of the clock menu. Parts that are not set up in GNOME stay hidden.'),
-    });
-
+// The Notifications row, which stays first: its column and the parts of the
+// notification list.
+function addNotificationsRow(group, settings, connectSettings, visibleState) {
     const notificationsRow = createSwitchExpanderRow(settings, {
         title: _('Notifications'),
         subtitle: _('Notification list and media controls'),
@@ -88,7 +90,11 @@ export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
         sync();
         notificationsRows.add(row);
     }
+}
 
+// The rows of the ordered parts by id. The Events, World Clocks and Weather
+// row unfolds the parts it holds.
+function createOrderRows(settings, connectSettings, visibleState) {
     const displaysRow = createSwitchExpanderRow(settings, {
         title: _('Events, World Clocks and Weather'),
         state: visibleState('displays'),
@@ -131,15 +137,12 @@ export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
             visibleState: visibleState(id),
         }, connectSettings));
     }
+    return {rows, displaysRow};
+}
 
-    // The ordered rows follow the Notifications row, which stays first.
-    const groups = new Map([
-        ['column', group],
-        ['displays', {
-            add: row => displaysRow.add_row(row),
-            remove: row => displaysRow.remove(row),
-        }],
-    ]);
+// Keeps the rows in the stored order, and their move and hide controls
+// usable only where they change something.
+function connectOrderRows(settings, connectSettings, {rows, groups, hiddenItems}) {
     const syncOrder = () => {
         const positionOrders = syncItemOrderRows(settings, {
             key: ORDER_KEY,
@@ -148,16 +151,8 @@ export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
             groups,
             getPosition: clockMenuItemGroup,
         });
-        if (!positionOrders)
-            return;
-
-        for (const positionOrder of positionOrders.values()) {
-            for (const [index, id] of positionOrder.entries()) {
-                const controls = rows.get(id);
-                controls.upButton.sensitive = index > 0;
-                controls.downButton.sensitive = index < positionOrder.length - 1;
-            }
-        }
+        for (const positionOrder of positionOrders?.values() ?? [])
+            syncMoveButtons(rows, positionOrder);
     };
     // A switch that would leave the menu empty cannot be turned off.
     const syncLastVisible = () => {
@@ -183,5 +178,24 @@ export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
     connectSettings(settings, `changed::${HIDDEN_KEY}`, syncLastVisible);
     syncOrder();
     syncLastVisible();
+}
+
+export function addClockMenuLayoutGroup({settings, addGroup, connectSettings}) {
+    const {hiddenItems, visibleState} = clockMenuVisibility(settings);
+    const group = addGroup({
+        title: _('Menu Layout'),
+        description: _('Hide or reorder the parts of the clock menu. Parts that are not set up in GNOME stay hidden.'),
+    });
+    addNotificationsRow(group, settings, connectSettings, visibleState);
+    const {rows, displaysRow} = createOrderRows(settings, connectSettings, visibleState);
+    // The ordered rows follow the Notifications row, which stays first.
+    const groups = new Map([
+        ['column', group],
+        ['displays', {
+            add: row => displaysRow.add_row(row),
+            remove: row => displaysRow.remove(row),
+        }],
+    ]);
+    connectOrderRows(settings, connectSettings, {rows, groups, hiddenItems});
     return group;
 }

@@ -79,20 +79,8 @@ function applyMode(settings, mode) {
         settings.set_boolean('dock-mode', false);
 }
 
-export function addModesPage({
-    window,
-    settings,
-    createSettings,
-    connectSettings,
-}) {
-    const modesPage = new SettingsPage(_('Modes'));
-    const {page} = modesPage;
-    window._preferencesLayout.addSection({
-        title: page.title,
-        iconName: 'preferences-system-symbolic',
-        page,
-    });
-
+// The cards of the modes. Choosing one applies it in one batch of writes.
+function addModeCards(modesPage, {settings, createSettings, connectSettings}) {
     const modes = [
         {
             value: PANEL_MODE_TASKBAR,
@@ -144,7 +132,7 @@ export function addModesPage({
         icons: createAppIconPainter(area, connectSettings).paint,
         images: createStartImagePainter(area),
     });
-    const modeCards = addChoiceCards(modesPage.addGroup({
+    return addChoiceCards(modesPage.addGroup({
         title: _('Mode'),
         description: _('Choose your desktop layout'),
     }), {
@@ -154,9 +142,12 @@ export function addModesPage({
         connectSettings,
         createPainters,
     });
+}
 
+// The Overview rows of the taskbar and of the Dock; each bar shows its own.
+function addOverviewRows(modesPage, settings, connectSettings) {
     const overviewCard = addCardGroup(modesPage, {title: _('Overview')});
-    const overviewRows = [false, true].map(dock => {
+    return [false, true].map(dock => {
         const prefix = dock ? 'dock-' : '';
         const hideDashRow = addCardSwitch(overviewCard, settings, {
             key: `${prefix}hide-dash-enabled`,
@@ -176,7 +167,9 @@ export function addModesPage({
         });
         return {dock, rows: [hideDashRow, launchToDesktopRow]};
     });
+}
 
+function addRunningWindowsCard(modesPage, settings) {
     const windowsCard = addCardGroup(modesPage, {title: _('Running Windows')});
     const windowsRow = createSwitchRow(settings, {
         key: 'default-panel-show-running-windows',
@@ -184,7 +177,11 @@ export function addModesPage({
     });
     windowsRow.tooltip_text = _('Show running windows with labels on horizontal default panels; their options are on the Apps pages');
     windowsCard.add(addIcon(windowsRow, 'focus-windows-symbolic'));
+    return windowsCard;
+}
 
+// The switches of the vertical profiles, one per mode that has one.
+function addOrientationCard(modesPage, settings, connectSettings) {
     const profilesCard = addCardGroup(modesPage, {title: _('Orientation')});
     const profileRows = new Map();
     for (const mode of [PANEL_MODE_TASKBAR, PANEL_MODE_DOCK, PANEL_MODE_DEFAULT]) {
@@ -208,24 +205,48 @@ export function addModesPage({
         profileRows.set(mode, row);
     }
     profileRows.get(PANEL_MODE_DOCK).title = _('Separate Dock Settings When Vertical');
+    return {profilesCard, profileRows};
+}
 
-    const syncModes = () => {
-        const current = activeMode(settings);
-        const dockMode = DOCK_MODES.includes(current);
-        modeCards.setActive(current);
-        for (const {dock, rows} of overviewRows) {
-            for (const row of rows)
-                row.visible = dock === dockMode;
-        }
-        const panelWindows = current === PANEL_MODE_DEFAULT || dockMode;
-        windowsCard.group.visible = panelWindows && settings.get_boolean('default-gnome-panel') && !panelIsVertical(settings);
-        windowsCard.group.title = dockMode ? _('GNOME Panel') : _('Running Windows');
-        profileRows.get(PANEL_MODE_TASKBAR).visible = current === PANEL_MODE_TASKBAR;
-        profileRows.get(PANEL_MODE_DOCK).visible = current === PANEL_MODE_DOCK;
-        const defaultProfileRow = profileRows.get(PANEL_MODE_DEFAULT);
-        defaultProfileRow.visible = panelWindows;
-        defaultProfileRow.title = dockMode ? _('Separate Panel Settings When Vertical') : _('Separate Settings When Vertical');
-        profilesCard.group.visible = [...profileRows.values()].some(row => row.visible);
+// Marks the active mode and shows the rows of its bar.
+function syncModes(settings, {modeCards, overviewRows, windowsCard, profilesCard, profileRows}) {
+    const current = activeMode(settings);
+    const dockMode = DOCK_MODES.includes(current);
+    modeCards.setActive(current);
+    for (const {dock, rows} of overviewRows) {
+        for (const row of rows)
+            row.visible = dock === dockMode;
+    }
+    const panelWindows = current === PANEL_MODE_DEFAULT || dockMode;
+    windowsCard.group.visible = panelWindows && settings.get_boolean('default-gnome-panel') && !panelIsVertical(settings);
+    windowsCard.group.title = dockMode ? _('GNOME Panel') : _('Running Windows');
+    profileRows.get(PANEL_MODE_TASKBAR).visible = current === PANEL_MODE_TASKBAR;
+    profileRows.get(PANEL_MODE_DOCK).visible = current === PANEL_MODE_DOCK;
+    const defaultProfileRow = profileRows.get(PANEL_MODE_DEFAULT);
+    defaultProfileRow.visible = panelWindows;
+    defaultProfileRow.title = dockMode ? _('Separate Panel Settings When Vertical') : _('Separate Settings When Vertical');
+    profilesCard.group.visible = [...profileRows.values()].some(row => row.visible);
+}
+
+export function addModesPage({
+    window,
+    settings,
+    createSettings,
+    connectSettings,
+}) {
+    const modesPage = new SettingsPage(_('Modes'));
+    const {page} = modesPage;
+    window._preferencesLayout.addSection({
+        title: page.title,
+        iconName: 'preferences-system-symbolic',
+        page,
+    });
+
+    const cards = {
+        modeCards: addModeCards(modesPage, {settings, createSettings, connectSettings}),
+        overviewRows: addOverviewRows(modesPage, settings, connectSettings),
+        windowsCard: addRunningWindowsCard(modesPage, settings),
+        ...addOrientationCard(modesPage, settings, connectSettings),
     };
     for (const key of [
         'default-gnome-panel',
@@ -236,7 +257,7 @@ export function addModesPage({
         'default-panel-show-running-windows',
         'panel-position',
     ])
-        connectSettings(settings, `changed::${key}`, syncModes);
-    syncModes();
+        connectSettings(settings, `changed::${key}`, () => syncModes(settings, cards));
+    syncModes(settings, cards);
     return page;
 }

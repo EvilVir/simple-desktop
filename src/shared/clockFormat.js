@@ -15,7 +15,7 @@ const CLOCK_ESCAPES = {
     '\\': '\\',
 };
 
-export function expandClockEscapes(pattern) {
+function expandClockEscapes(pattern) {
     return pattern.replace(/\\([nt\\])/g, (_match, code) => CLOCK_ESCAPES[code]);
 }
 
