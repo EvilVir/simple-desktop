@@ -76,6 +76,8 @@ import {Windows10ThemeController} from './src/panel/windows10ThemeController.js'
 import {CLICK_ACTION} from './src/shared/interactionActions.js';
 import {clearStyleEffects, watchContentShadowOutlines} from './src/shared/styleEffectPaint.js';
 import {clearHighlightEffects} from './src/shared/highlightEffectPaint.js';
+import {clearFragmentSnippets} from './src/shared/fragmentSnippets.js';
+import {clearGradientPaint} from './src/shared/gradientPaint.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from './src/shared/styles.js';
 import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
@@ -437,6 +439,11 @@ export default class SimpleTaskbarExtension extends Extension {
             this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         clearStyleEffects();
         clearHighlightEffects();
+        clearGradientPaint();
+        // A rebuild (a changed setting) keeps the snippets, so the shaders
+        // are not compiled again while the extension stays enabled.
+        if (!rebuilding)
+            clearFragmentSnippets();
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;

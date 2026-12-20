@@ -6834,19 +6834,47 @@ still_frames "pointer away, blur surfaces parked"
 sleep 8
 check "$parked_surfaces
     return parked.length === 0 || parked.length;"
-# Cogl finds a program by its snippet objects: effects made again after
-# the extension was disabled and enabled (at each screen unlock) with new
+# Cogl finds a program by its snippet objects: effects made again with new
 # snippets of the same GLSL compiled it again, and each time counted as one
-# more program (Cogl warned of over 50 programs in the suite).
-toggle DisableExtension 2
-toggle EnableExtension 1
-sleep 1
-check 'const {GLib} = imports.gi;
+# more program (Cogl warned of over 50 programs in the suite). A source keeps
+# its snippet while the extension is enabled; disabling it lets go of what
+# enabling made: the snippets, the effects with their pipelines and the
+# parked blur surfaces.
+hover_first='const {GLib} = imports.gi;
     const item = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped)[0];
     const [x, y] = item.get_transformed_position();
     const [width, height] = item.get_transformed_size();
     global.testStill.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
     return true;'
+check "$hover_first"
+sleep 1
+check 'global.testStill.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
+    return true;'
+sleep 1
+check "$parked_surfaces
+    global.testStill.parked = parked;
+    return parked.length > 0 || parked.length;"
+toggle DisableExtension 2
+check 'const state = global.testStill;
+    const counts = [...state.snippets.values()];
+    state.enabledSnippets = new Map(state.snippets);
+    state.snippets.clear();
+    const effects = [];
+    const visit = actor => {
+        for (const effect of actor.get_effects()) {
+            if (effect.get_name()?.startsWith("simple-taskbar"))
+                effects.push(effect.get_name());
+        }
+        actor.get_children().forEach(visit);
+    };
+    visit(global.stage);
+    const parked = state.parked.filter(surface => surface.actor !== null).length;
+    delete state.parked;
+    return (counts.length > 0 && counts.every(count => count === 1) && !effects.length && !parked) ||
+        JSON.stringify([counts, effects, parked]);'
+toggle EnableExtension 1
+sleep 1
+check "$hover_first"
 sleep 1
 check "$glass_materials
     const {Cogl, GLib} = imports.gi;
@@ -6854,8 +6882,10 @@ check "$glass_materials
     state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
     Cogl.Snippet.new = state.snippetNew;
     const counts = [...state.snippets.values()];
-    return (materials.some(effect => effect.paints > 0) && counts.every(count => count === 1)) ||
-        JSON.stringify([materials.map(effect => effect.paints), counts]);"
+    const again = [...state.snippets.keys()].every(key => state.enabledSnippets.has(key));
+    return (materials.some(effect => effect.paints > 0) && counts.length > 0 && again &&
+        counts.every(count => count === 1)) ||
+        JSON.stringify([materials.map(effect => effect.paints), counts, again]);"
 check 'const state = global.testStill;
     const settings = ext._settings;
     for (const key of state.styles.carriedKeys(settings)) {

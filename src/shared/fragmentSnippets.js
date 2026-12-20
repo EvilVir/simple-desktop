@@ -5,11 +5,10 @@ import Cogl from 'gi://Cogl';
 
 // Cogl finds the GLSL program of a pipeline in its program cache by the
 // snippet objects, not by their source. A pipeline made again with a new
-// snippet of the same source (the effect templates are dropped when the
-// extension is disabled and made again when it is enabled, at each screen
-// unlock) compiled and linked the same shader again and counted as one more
-// program ("Over 50 separate programs have been generated"). So a source
-// keeps its snippet for the session; Cogl's cache holds it as long anyway.
+// snippet of the same source compiled and linked the same shader again and
+// counted as one more program ("Over 50 separate programs have been
+// generated"). So a source keeps its snippet while the extension is
+// enabled; disabling it lets them go (clearFragmentSnippets).
 const snippets = new Map();
 
 export function fragmentSnippet(declarations, source) {
@@ -20,4 +19,9 @@ export function fragmentSnippet(declarations, source) {
         snippets.set(key, snippet);
     }
     return snippet;
+}
+
+// Lets every snippet go, when the extension is disabled.
+export function clearFragmentSnippets() {
+    snippets.clear();
 }
