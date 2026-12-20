@@ -10,9 +10,8 @@ import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES, TEXT_ALIGN_SCOPES} from './popu
 import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
-import {PADDING_KEYS, paddingText} from './stylePadding.js';
+import {MARGIN_KEYS, PADDING_KEYS, paddingText} from './stylePadding.js';
 import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
-import {MARGIN_KEYS, marginText} from './styleMargin.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
 import {highlightEffectText} from './highlightEffects/index.js';
@@ -712,7 +711,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'padding':
         return style.padding ? paddingText(style.padding) : fallback;
     case 'margin':
-        return style.margin ? marginText(style.margin) : fallback;
+        return style.margin ? paddingText(style.margin) : fallback;
     case 'shadow':
     case 'glow':
     case 'iconShadow':

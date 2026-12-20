@@ -3,14 +3,13 @@
 
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
-import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import {fragmentSnippet} from './fragmentSnippets.js';
+import {GeneratedStylesheet} from './generatedStylesheet.js';
+import {StyleChangedHook} from './styleChangedHook.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {setUniforms} from './pipelineUniforms.js';
 import {
@@ -270,47 +269,11 @@ const SHADOW_CLASS_PREFIX = 'simple-taskbar-content-shadow-';
 const shadowRules = new Map();
 let stylesheet = null;
 
-function stylesheetFile() {
-    // The directory of the extension is three levels up.
-    const uuid = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_parent().get_basename();
-    return Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_runtime_dir(), uuid, 'content-shadows.css']));
-}
-
-function theme() {
-    return St.ThemeContext.get_for_stage(global.stage).get_theme();
-}
-
-function unloadStylesheet() {
-    if (!stylesheet)
-        return;
-
-    theme().unload_stylesheet(stylesheet);
-    try {
-        stylesheet.delete(null);
-    } catch (error) {
-        logError(error, 'Simple Taskbar: could not remove the shadow stylesheet');
-    }
-    stylesheet = null;
-}
-
 function writeStylesheet() {
-    unloadStylesheet();
-    const css = [...shadowRules].map(([className, {icon, text}]) =>
+    stylesheet ??= new GeneratedStylesheet('content-shadows.css');
+    stylesheet.update([...shadowRules].map(([className, {icon, text}]) =>
         (text ? `.${className}, .${className} StLabel { ${text} }\n` : '') +
-        (icon ? `StIcon.${className}, .${className} StIcon { ${icon} }\n` : '')).join('');
-    if (!css)
-        return;
-
-    const file = stylesheetFile();
-    try {
-        file.get_parent().make_directory_with_parents(null);
-    } catch (error) {
-        if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS))
-            throw error;
-    }
-    file.replace_contents(new TextEncoder().encode(css), null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
-    theme().load_stylesheet(file);
-    stylesheet = file;
+        (icon ? `StIcon.${className}, .${className} StIcon { ${icon} }\n` : '')).join(''));
 }
 
 function shadowClass(icon, text) {
@@ -343,7 +306,7 @@ export function syncContentShadows(actor, {iconShadow = null, textShadow = null}
         actor.add_style_class_name(className);
         shadowClasses.set(actor, className);
         if (iconShadow?.size > 0 || textShadow?.size > 0)
-            ensureOutlineHook();
+            outlineHook?.start();
     } else {
         shadowClasses.delete(actor);
     }
@@ -624,13 +587,7 @@ export function syncLayerShadow(actor, effect, scale = 1) {
     });
 }
 
-let outlineSettings = null;
-let outlineSettingsId = 0;
-let outlineHook = 0;
-let outlineLaterId = 0;
-let outlineSignal = 0;
-const outlinePending = new Map();
-const outlineWidgets = new Map();
+let outlineHook = null;
 
 function isContentShadowWidget(actor) {
     return actor instanceof St.Label || actor instanceof St.Entry || actor instanceof St.Icon;
@@ -654,127 +611,61 @@ function resolveIconShadowOutline(widget) {
     return hasOutline && outline && outline.spread > 0 ? outline : null;
 }
 
-function restoreContentOutline(widget, {target, destroyId, heldRedirect}) {
-    outlineWidgets.delete(widget);
-    widget.disconnect(destroyId);
-    const effect = target.get_effect(CONTENT_OUTLINE_EFFECT);
-    if (effect) {
-        effect._pipeline = null;
-        target.remove_effect(effect);
-    }
-    if (heldRedirect)
-        releaseCachingRedirect(widget);
-}
-
-function applyContentOutline(widget) {
-    const isIcon = widget instanceof St.Icon;
-    const target = isIcon ? widget : widget.clutter_text;
-    const shadow = target ? (isIcon ? resolveIconShadowOutline(widget) : resolveTextShadowOutline(widget)) : null;
-    let state = outlineWidgets.get(widget);
-    if (!shadow) {
-        if (state)
-            restoreContentOutline(widget, state);
-        return;
+// Draws the Weight of icon and text shadows (the outline St cannot) on the
+// labels, entries and icons whose style asks for it, while some style does.
+class ContentOutlineHook extends StyleChangedHook {
+    constructor(settings) {
+        super(settings, {walkStage: true});
     }
 
-    if (!state) {
-        const heldRedirect = holdCachingRedirect(widget);
-        const destroyId = widget.connect('destroy', () => outlineWidgets.delete(widget));
-        state = {target, destroyId, heldRedirect};
-        outlineWidgets.set(widget, state);
+    _isActive() {
+        return OUTLINE_KEYS.some(key => (readEffect(this._settings.get_string(key))?.size ?? 0) > 0);
     }
-    const existing = target.get_effect(CONTENT_OUTLINE_EFFECT);
-    const painter = existing ?? (isIcon && ICON_TEXTURES ? new IconShadowEffect() : new ContentShadowEffect());
-    if (!existing)
-        target.add_effect_with_name(CONTENT_OUTLINE_EFFECT, painter);
-    painter.sync(shadow);
-}
 
-function queueContentOutline(widget) {
-    if (outlinePending.has(widget))
-        return;
-
-    const destroyId = widget.connect('destroy', () => outlinePending.delete(widget));
-    outlinePending.set(widget, destroyId);
-    if (!outlineLaterId) {
-        outlineLaterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
-            for (const [candidate, id] of outlinePending) {
-                if (candidate.get_stage())
-                    applyContentOutline(candidate);
-                candidate.disconnect(id);
-            }
-            outlinePending.clear();
-            outlineLaterId = 0;
-            return false;
-        });
+    _accepts(widget) {
+        return isContentShadowWidget(widget);
     }
-}
 
-function walkStageContent(actor) {
-    if (isContentShadowWidget(actor))
-        queueContentOutline(actor);
-    for (const child of actor.get_children())
-        walkStageContent(child);
-}
+    _apply(widget) {
+        const isIcon = widget instanceof St.Icon;
+        const target = isIcon ? widget : widget.clutter_text;
+        const shadow = target ? (isIcon ? resolveIconShadowOutline(widget) : resolveTextShadowOutline(widget)) : null;
+        const state = this._stateOf(widget);
+        if (!shadow) {
+            if (state)
+                this._forget(widget, state);
+            return;
+        }
 
-function ensureOutlineHook() {
-    if (outlineHook)
-        return;
-
-    outlineSignal ||= GObject.signal_lookup('style-changed', St.Widget.$gtype);
-    outlineHook = GObject.signal_add_emission_hook(outlineSignal, 0, (_hint, [widget]) => {
-        if (isContentShadowWidget(widget))
-            queueContentOutline(widget);
-        return true;
-    });
-    walkStageContent(global.stage);
-}
-
-function clearOutlineHook() {
-    if (outlineHook) {
-        GObject.signal_remove_emission_hook(outlineSignal, outlineHook);
-        outlineHook = 0;
+        if (!state)
+            this._track(widget, {target, heldRedirect: holdCachingRedirect(widget)});
+        const existing = target.get_effect(CONTENT_OUTLINE_EFFECT);
+        const painter = existing ?? (isIcon && ICON_TEXTURES ? new IconShadowEffect() : new ContentShadowEffect());
+        if (!existing)
+            target.add_effect_with_name(CONTENT_OUTLINE_EFFECT, painter);
+        painter.sync(shadow);
     }
-    if (outlineLaterId) {
-        global.compositor.get_laters().remove(outlineLaterId);
-        outlineLaterId = 0;
+
+    _restore(widget, {target, heldRedirect}) {
+        const effect = target.get_effect(CONTENT_OUTLINE_EFFECT);
+        if (effect) {
+            effect._pipeline = null;
+            target.remove_effect(effect);
+        }
+        if (heldRedirect)
+            releaseCachingRedirect(widget);
     }
-    for (const [widget, id] of outlinePending)
-        widget.disconnect(id);
-    outlinePending.clear();
-    for (const [widget, state] of [...outlineWidgets])
-        restoreContentOutline(widget, state);
-}
-
-function syncOutlineHook() {
-    if (!outlineSettings)
-        return;
-
-    const active = OUTLINE_KEYS.some(key => (readEffect(outlineSettings.get_string(key))?.size ?? 0) > 0);
-    if (active)
-        ensureOutlineHook();
-    else if (outlineHook)
-        clearOutlineHook();
 }
 
 export function watchContentShadowOutlines(settings) {
-    if (outlineSettings && outlineSettingsId)
-        outlineSettings.disconnect(outlineSettingsId);
-    outlineSettings = settings;
-    outlineSettingsId = settings.connect('change-event', () => {
-        syncOutlineHook();
-        return false;
-    });
-    syncOutlineHook();
+    outlineHook?.destroy();
+    outlineHook = new ContentOutlineHook(settings);
 }
 
 // Takes every effect and shadow back, when the extension is disabled.
 export function clearStyleEffects() {
-    if (outlineSettings && outlineSettingsId)
-        outlineSettings.disconnect(outlineSettingsId);
-    outlineSettings = null;
-    outlineSettingsId = 0;
-    clearOutlineHook();
+    outlineHook?.destroy();
+    outlineHook = null;
     for (const actor of [...layerShadows.keys()])
         removeLayerShadow(actor);
     for (const actor of shadowRedirects)
@@ -794,7 +685,8 @@ export function clearStyleEffects() {
     touched.clear();
     shadowClasses.clear();
     shadowRules.clear();
-    unloadStylesheet();
+    stylesheet?.unload();
+    stylesheet = null;
     template = null;
     contentTemplate = null;
     iconTemplate = null;

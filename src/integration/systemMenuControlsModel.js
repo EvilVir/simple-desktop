@@ -19,7 +19,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
-import {controlKey, nowSeconds} from './systemMenuControls/api.js';
+import {controlKey, nowSeconds} from '../shared/systemMenuControls/api.js';
 import {commandArgv, parseFirstNumber, runCommand} from './systemMenuCommands.js';
 import {
     addedSystemMenuItems,

@@ -18,7 +18,7 @@ import {SafeInjectionManager} from '../injectionManager.js';
 import {V_SHELL_UUID, extensionIsActive, extensionWillBeActive} from './extensionState.js';
 import {panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
 import {barMargin} from '../shared/barShape.js';
-import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {BAR_MARGIN_KEY} from '../shared/stylePadding.js';
 import {
     dockPanelModeHeight,
     panelHeightForIconSize,

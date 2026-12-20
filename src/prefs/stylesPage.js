@@ -60,8 +60,7 @@ import {
 } from '../shared/styleSetState.js';
 import {CLASSIC_HIGHLIGHT_SETTINGS} from '../shared/classicHighlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
-import {MAX_PADDING} from '../shared/stylePadding.js';
-import {MAX_MARGIN} from '../shared/styleMargin.js';
+import {MAX_MARGIN, MAX_PADDING} from '../shared/stylePadding.js';
 import {barShows, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
 import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
 import {dockFloatingEnabled, floatingTaskbarEnabled, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';

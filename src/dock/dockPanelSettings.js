@@ -7,21 +7,18 @@ import {
 } from '../shared/panelSizing.js';
 import {AUTO_HIDE_SETTINGS, DOCK_AUTO_HIDE_SETTINGS} from '../shared/autoHideSettings.js';
 import {CachedSettings} from '../shared/remappedSettings.js';
-import {PANEL_LOOK_KEYS, touchedKey} from '../shared/panelTouchedKeys.js';
+import {PANEL_LOOK_KEYS, PANEL_TEXT_LOOK_KEYS, touchedKey} from '../shared/panelTouchedKeys.js';
 import {APP_BUTTON_PADDING_KEY} from '../shared/stylePadding.js';
 
-// Dock keys named `dock-` and the key of the taskbar.
+// Dock keys named `dock-` and the key of the taskbar: the panel look but its
+// text, which the Dock reads from its own keys (panelTextStylesheet.js).
 const DOCK_TWIN_KEYS = [
     'panel-height', 'panel-height-follow-icon-size', 'transparency-enabled', 'transparency-level',
     'transparency-on-unmaximized', 'transparency-dynamic-behavior', 'transparency-dynamic-distance',
-    'transparency-dynamic-level', 'transparency-dynamic-animation-time', 'native-blur-enabled', 'native-blur-mode',
-    'native-blur-radius', 'custom-panel-color-enabled', 'custom-panel-color', 'custom-panel-color-light',
-    'panel-theme-follow-system', 'panel-theme', 'panel-border-enabled', 'panel-border-light-enabled',
-    'panel-border-color', 'panel-border-width', 'panel-border-transparency', 'panel-border-light-color',
-    'panel-border-light-transparency', 'edge-reveal-enabled', 'panel-group-spacing', 'locations-spacing',
-    'multi-monitor-panels', 'workspace-scroll-action', 'workspace-scroll-delay', 'custom-panel-gradient-enabled',
-    'custom-panel-gradient-enabled-light', 'custom-panel-gradient-color', 'custom-panel-gradient-color-light',
-    'custom-panel-gradient-direction', 'custom-panel-gradient-direction-light',
+    'transparency-dynamic-level', 'transparency-dynamic-animation-time', 'panel-theme-follow-system', 'panel-theme',
+    'edge-reveal-enabled', 'panel-group-spacing', 'locations-spacing', 'multi-monitor-panels',
+    'workspace-scroll-action', 'workspace-scroll-delay',
+    ...PANEL_LOOK_KEYS.filter(key => !PANEL_TEXT_LOOK_KEYS.includes(key)),
 ];
 
 // Dock keys that replace the `panel-` or `taskbar-` of the key with `dock-`.
@@ -38,8 +35,6 @@ const DOCK_SETTING_KEYS = new Map([
     ...DOCK_RENAMED_KEYS.map(key => [key, key.replace(/^(panel|taskbar)-/, 'dock-')]),
     ...Object.keys(AUTO_HIDE_SETTINGS).map(name =>
         [AUTO_HIDE_SETTINGS[name], DOCK_AUTO_HIDE_SETTINGS[name]]),
-    ...PANEL_LOOK_KEYS.filter(key => /gradient-(angle|midpoint)/.test(key))
-        .map(key => [key, `dock-${key}`]),
     ...PANEL_LOOK_KEYS.map(key => [touchedKey(key), `dock-${touchedKey(key)}`]),
 ]);
 

@@ -2,18 +2,18 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {MINIMUM_HOVER_INSET, panelButtonHoverInset, taskbarHeightFollowsIcons} from '../shared/panelSizing.js';
+import {GeneratedStylesheet} from '../shared/generatedStylesheet.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {barPadding, barSides} from '../shared/barShape.js';
-import {BAR_PADDING_KEY, OTHER_BUTTON_PADDING_KEY, paddingKeysOf, placePadding} from '../shared/stylePadding.js';
-import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {
+    BAR_MARGIN_KEY, BAR_PADDING_KEY, OTHER_BUTTON_PADDING_KEY, paddingKeysOf, placePadding,
+} from '../shared/stylePadding.js';
 import {floatingPanelEndGaps} from './panelGeometry.js';
 import {clampPaddingPair} from '../shared/appButtonShape.js';
 import {setBarCrossPadding} from './panelLayout.js';
@@ -53,12 +53,6 @@ let paddingStylesheetId = 0;
 
 function shapePaddingKey(sp) {
     return sp ? `${sp.top},${sp.right},${sp.bottom},${sp.left}` : '';
-}
-
-function iconSizeStylesheetPath() {
-    const uuid = Gio.File.new_for_uri(import.meta.url)
-        .get_parent().get_parent().get_parent().get_basename();
-    return GLib.build_filenamev([GLib.get_user_runtime_dir(), uuid, 'panel-button-icon-size.css']);
 }
 
 function panelEdgeSides(box, vertical) {
@@ -139,9 +133,7 @@ export class PanelButtonPaddingController {
         this._shapeClass = `simple-taskbar-other-button-padding-${++paddingStylesheetId}`;
         this._shapes = new Map();
         this._shapeActors = new Map();
-        this._iconSizeFile = null;
-        this._iconSizeTheme = null;
-        this._iconSizeCss = '';
+        this._iconSizeStylesheet = new GeneratedStylesheet('panel-button-icon-size.css');
     }
 
     enable() {
@@ -216,7 +208,7 @@ export class PanelButtonPaddingController {
         this._restoreAll();
         for (const actor of this._shapeActors.keys())
             this._forgetShapeActor(actor);
-        this._unloadIconSizeStylesheet();
+        this._iconSizeStylesheet.unload();
         for (const [box, style] of this._edgeBoxStyles)
             box.set_style(style);
         this._edgeBoxStyles.clear();
@@ -339,46 +331,9 @@ export class PanelButtonPaddingController {
 
     _syncIconSizeStylesheet() {
         const size = this._settings.get_int(OTHER_BUTTON_ICON_SIZE_KEY);
-        const css = size > 0
+        this._iconSizeStylesheet.update(size > 0
             ? `#panel .panel-button .${STATUS_ICON_CLASS} { icon-size: ${size}px !important; }\n`
-            : '';
-        if (css === this._iconSizeCss)
-            return;
-
-        this._unloadIconSizeStylesheet();
-        if (!css) {
-            this._iconSizeCss = '';
-            return;
-        }
-
-        const file = Gio.File.new_for_path(iconSizeStylesheetPath());
-        try {
-            file.get_parent().make_directory_with_parents(null);
-        } catch (error) {
-            if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS))
-                throw error;
-        }
-        file.replace_contents(new TextEncoder().encode(css), null, false,
-            Gio.FileCreateFlags.REPLACE_DESTINATION, null);
-        const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
-        theme.load_stylesheet(file);
-        this._iconSizeTheme = theme;
-        this._iconSizeFile = file;
-        this._iconSizeCss = css;
-    }
-
-    _unloadIconSizeStylesheet() {
-        if (this._iconSizeFile) {
-            this._iconSizeTheme?.unload_stylesheet(this._iconSizeFile);
-            try {
-                this._iconSizeFile.delete(null);
-            } catch {
-                // The file may already be gone.
-            }
-        }
-        this._iconSizeFile = null;
-        this._iconSizeTheme = null;
-        this._iconSizeCss = '';
+            : '');
     }
 
     _trackShapeActor(actor) {

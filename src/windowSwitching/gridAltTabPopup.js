@@ -13,10 +13,8 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {
-    blurMyShellStylesPopups,
-    getPopupBlur,
-} from '../integration/blurMyShellRuntime.js';
+import {blurMyShellStylesPopups} from '../integration/blurMyShellRuntime.js';
+import {popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {HighlightBlur} from '../panel/highlightBlur.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
@@ -29,13 +27,9 @@ import {
     radiusKeysOf,
 } from '../shared/cornerRadius.js';
 import {
-    ALT_TAB_CARD_PADDING_KEY,
-    ALT_TAB_ICON_PADDING_KEY,
-    ALT_TAB_MINIATURE_PADDING_KEY,
-    ALT_TAB_TITLE_PADDING_KEY,
-    paddingKeysOf,
-    placePadding,
-    placePaddingCss,
+    ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_CARD_PADDING_KEY, ALT_TAB_ICON_PADDING_KEY, ALT_TAB_MINIATURE_PADDING_KEY,
+    ALT_TAB_POPUP_MARGIN_KEY, ALT_TAB_TITLE_PADDING_KEY, paddingKeysOf, placePadding, placePaddingCss, readMargin,
+    styleMarginCss,
 } from '../shared/stylePadding.js';
 import {
     ALT_TAB_CLOSE_BUTTON_KEYS,
@@ -48,9 +42,6 @@ import {
     ALT_TAB_MAX_WIDTH_KEY,
 } from '../shared/styleOptionPages/windowPopups.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
-import {
-    ALT_TAB_CARD_MARGIN_KEY, ALT_TAB_POPUP_MARGIN_KEY, readMargin, styleMarginCss,
-} from '../shared/styleMargin.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {parseTextAlign} from '../shared/textAlign.js';
@@ -881,14 +872,11 @@ const GridAltTabList = GObject.registerClass({
     }
 
     _syncPopupStyle(settings, light) {
-        const {style, blur, shape} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
-            actor: this,
-            important: blurMyShellStylesPopups(),
-        });
+        const {css, blur} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, this);
         const enhanced = settings.get_boolean(ALT_TAB_ENHANCED_KEY) &&
             !popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab) ? `padding: ${ENHANCED_PADDING}px; ` : '';
-        this.set_style((style ?? '') + shape + enhanced + styleMarginCss(settings, ALT_TAB_POPUP_MARGIN_KEY) || null);
-        this.popupBlur = getPopupBlur() ? null : blur;
+        this.set_style(css + enhanced + styleMarginCss(settings, ALT_TAB_POPUP_MARGIN_KEY) || null);
+        this.popupBlur = blur;
     }
 
     _syncCardStyle(card) {

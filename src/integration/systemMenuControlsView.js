@@ -16,7 +16,7 @@ import {
 } from 'resource:///org/gnome/shell/ui/quickSettings.js';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
-import {controlKey} from './systemMenuControls/api.js';
+import {controlKey} from '../shared/systemMenuControls/api.js';
 import {
     acquireSystemMenuControls,
     releaseSystemMenuControls,

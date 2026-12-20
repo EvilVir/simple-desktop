@@ -19,7 +19,7 @@ import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
-import {EXTRA_FOLDER_LAYOUTS} from './taskbarAppFolderLayouts.js';
+import {fanSlotsAt, folderIconLayouts} from '../shared/taskbarAppFolderLayouts.js';
 
 export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-style',
@@ -62,31 +62,17 @@ const GAP_VISIBLE_TOLERANCE = 0.01;
 const GAP_MINIMUM_SCALE = 0.5;
 const HOVER_DURATION = 200;
 
-function slot(app, x, y, size, rotationZ = 0) {
-    return {app, x, y, size, rotationZ};
-}
-
 // Rear icons of a fan are moved further from the front one until enough of
 // their opaque pixels stay uncovered, so full-bleed round icons stay visible
 // while icons with transparent margins keep the compact fan.
 function fanSlots(count, masks) {
     if (count < 2)
-        return [slot(0, 0, 0, 1)];
+        return fanSlotsAt(count, 1);
 
-    const build = spread => count < 3
-        ? [
-            slot(1, 0, 0, 1, -10),
-            slot(0, 0.2 * spread, 0.14 * spread, 1, 10),
-        ]
-        : [
-            slot(2, 0.31 * spread, -0.23 * spread, 0.82, 10),
-            slot(1, -0.13 * spread, -0.23 * spread, 0.82, -10),
-            slot(0, 0, 0, 1),
-        ];
     let best = null;
     let bestVisible = -1;
     for (let step = 0; step < FAN_SPREAD_STEPS; step++) {
-        const slots = build(1 + step * FAN_SPREAD_STEP);
+        const slots = fanSlotsAt(count, 1 + step * FAN_SPREAD_STEP);
         let visible = 1;
         for (let index = 0; index < slots.length - 1; index++)
             visible = Math.min(visible, visibleFraction(slots, index, masks));
@@ -100,75 +86,7 @@ function fanSlots(count, masks) {
     return best;
 }
 
-const GRID_POSITIONS = [[0.1, 0.1], [0.53, 0.1], [0.1, 0.53], [0.53, 0.53]];
-const GRID_PAIR_POSITIONS = [[0.1, 0.315], [0.53, 0.315]];
-
-// Slots are listed in paint order, so the front icon comes last. Positions
-// and sizes are fractions of the tile, which keeps every style independent
-// of the icon size and of the hover render scale.
-const STYLE_LAYOUTS = {
-    grid: {
-        maxApps: 4,
-        slots: count => (count === 2 ? GRID_PAIR_POSITIONS : GRID_POSITIONS)
-            .slice(0, count)
-            .map(([x, y], app) => slot(app, x, y, 0.37)),
-    },
-    stack: {
-        overlaps: true,
-        maxApps: 4,
-        slots: count => {
-            const slots = [];
-            for (let depth = count - 1; depth >= 0; depth--) {
-                const position = 0.3 * (count - 1 - depth);
-                slots.push(slot(depth, position, position, 1));
-            }
-            return slots;
-        },
-    },
-    fan: {
-        overlaps: true,
-        maxApps: 3,
-        slots: fanSlots,
-    },
-    'fan-pair': {
-        overlaps: true,
-        maxApps: 2,
-        slots: (count, masks) => fanSlots(count, masks),
-    },
-    duo: {
-        overlaps: true,
-        maxApps: 2,
-        slots: count => [
-            slot(1, 0, 0, 1),
-            slot(0, 0.5, 0.5, 1),
-        ].slice(2 - count),
-    },
-    center: {
-        overlaps: true,
-        maxApps: 5,
-        slots: count => [
-            slot(4, 0.25, 0.56, 0.5),
-            slot(3, 0.25, -0.06, 0.5),
-            slot(2, 0.62, 0.42, 0.5),
-            slot(1, -0.12, 0.08, 0.5),
-            slot(0, 0.15, 0.15, 0.7),
-        ].slice(5 - count),
-    },
-    lead: {
-        maxApps: 1,
-        badge: true,
-        slots: () => [slot(0, 0, 0, 1)],
-    },
-    first: {
-        maxApps: 1,
-        slots: () => [slot(0, 0, 0, 1)],
-    },
-    custom: {
-        maxApps: 1,
-        slots: () => [slot(0, 0, 0, 1)],
-    },
-    ...EXTRA_FOLDER_LAYOUTS,
-};
+const STYLE_LAYOUTS = folderIconLayouts(fanSlots);
 
 // A folder's own icon is an icon name of the theme or the path of an image.
 function customIconGicon(icon) {

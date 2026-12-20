@@ -41,7 +41,7 @@ Last verified: 2026-12-13
 
 - `src/panel/folderMenuController.js:FolderMenuController._enumerationFailed` closes an owned enumerator, then shows the error only while its generation is current.
 
-- `src/integration/systemMenuControls/system.js:watchLogind` guards the current logind refresh for sleep, firmware setup and boot entry controls. Each control still decides availability and performs its own action.
+- `src/shared/systemMenuControls/system.js:watchLogind` guards the current logind refresh for sleep, firmware setup and boot entry controls. Each control still decides availability and performs its own action.
 - `src/integration/systemMenuControlsView.js:SliderControlWidget._followSlider` binds the shared slider link used by the tile and menu entry.
 
 - `src/integration/extensionState.js:watchBooleanSetting` supplies both the initial setting and future boolean changes to the integration. Each feature releases its own Shell input or focus signals in `destroy`.

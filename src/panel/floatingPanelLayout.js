@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {floatingPanelMargins, panelGeometry} from './panelGeometry.js';
 import {barSides} from '../shared/barShape.js';
-import {BAR_MARGIN_KEY} from '../shared/styleMargin.js';
+import {BAR_MARGIN_KEY} from '../shared/stylePadding.js';
 import {panelIsMinimumEdge, panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {FloatingPanelWindowTracker} from './floatingPanelWindowTracker.js';
 import {panelContentLength} from './panelLayout.js';

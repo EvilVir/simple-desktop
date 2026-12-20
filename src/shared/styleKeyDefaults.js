@@ -14,9 +14,8 @@ import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
 import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './elementStylePlaces.js';
 import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE, STYLE_PLACES} from './stylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
-import {PADDING_KEYS} from './stylePadding.js';
+import {MARGIN_KEYS, PADDING_KEYS} from './stylePadding.js';
 import {STYLE_EFFECT_KEYS} from './styleEffects.js';
-import {MARGIN_KEYS} from './styleMargin.js';
 import {ALL_SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
 
 // The keys of the hover and pressed styles of a highlight. They are read

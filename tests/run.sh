@@ -9,6 +9,7 @@ export HOME
 HOME=$(mktemp -d)
 trap 'rm -r -- "$HOME"' EXIT
 export OUT_DIR="$HOME/out" UUID=simple-taskbar@sultech
+python3 tools/generate-schemas.py schemas
 glib-compile-schemas --strict schemas
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/migration.js
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/builtinSets.js
@@ -34,6 +35,6 @@ if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-720} bash "$session" bash tests/shell.sh
     tail -60 "$log" >&2
     exit 1
 fi
-if grep -E 'JS ERROR|Gjs-CRITICAL|ClutterKeyController.*not attached|Overwriting existing binding of keysym ff09' "$log" >&2; then
+if grep -E 'JS ERROR|Gjs-CRITICAL|clutter_actor_get_stage|ClutterKeyController.*not attached|Overwriting existing binding of keysym ff09' "$log" >&2; then
     exit 1
 fi

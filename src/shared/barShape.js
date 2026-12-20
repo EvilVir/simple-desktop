@@ -2,8 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {dockFloatingEnabled, taskbarGeometryEnabled} from './panelModeSettings.js';
-import {placePadding} from './stylePadding.js';
-import {BAR_MARGIN_KEY, readMargin} from './styleMargin.js';
+import {BAR_MARGIN_KEY, placePadding, readMargin} from './stylePadding.js';
 
 // The padding and the margins of the taskbar and dock bar, by screen side.
 //

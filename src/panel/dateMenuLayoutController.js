@@ -34,6 +34,11 @@ export class DateMenuLayoutController {
     constructor({settings, dateMenu}) {
         this._settings = settings;
         this._dateMenu = dateMenu;
+        this._resetLayoutState();
+    }
+
+    // The menu parts and moves of a layout this controller took over.
+    _resetLayoutState() {
         this._actors = null;
         this._snapshot = null;
         this._calendarArea = null;
@@ -111,14 +116,7 @@ export class DateMenuLayoutController {
             this._calendarArea.remove_style_class_name(NOTIFICATIONS_END_CLASS);
             this._restoreLayout();
         }
-        this._injectionManager = null;
-        this._actors = null;
-        this._snapshot = null;
-        this._calendarArea = null;
-        this._column = null;
-        this._displaysBox = null;
-        this._messageView = null;
-        this._stash = null;
+        this._resetLayoutState();
         this._settings = null;
         this._dateMenu = null;
     }

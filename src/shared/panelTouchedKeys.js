@@ -3,6 +3,15 @@
 
 import {RemappedSettings} from './remappedSettings.js';
 
+// The text color and font of the look of the taskbar. The Dock has its own
+// `dock-` copies, which panelTextStylesheet.js reads directly.
+export const PANEL_TEXT_LOOK_KEYS = Object.freeze([
+    'panel-text-color-enabled',
+    'panel-text-color',
+    'panel-theme-text-transparency',
+    'panel-font',
+]);
+
 // The keys of the look of the taskbar; the Dock has the same keys with
 // "dock-" in front. With Dynamic Transparency, a panel a window touches is
 // drawn from the same keys with TOUCHED_PREFIX in front, which hold the
@@ -28,10 +37,7 @@ export const PANEL_LOOK_KEYS = Object.freeze([
     'panel-border-transparency',
     'panel-border-light-transparency',
     'panel-border-width',
-    'panel-text-color-enabled',
-    'panel-text-color',
-    'panel-theme-text-transparency',
-    'panel-font',
+    ...PANEL_TEXT_LOOK_KEYS,
     'native-blur-enabled',
     'native-blur-mode',
     'native-blur-radius',

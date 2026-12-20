@@ -6,8 +6,7 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
-import {MAX_PADDING} from './stylePadding.js';
-import {MAX_MARGIN} from './styleMargin.js';
+import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
     RETIRED_HIGHLIGHT_KEYS,
     isOptionKey,

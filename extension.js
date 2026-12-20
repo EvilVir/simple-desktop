@@ -244,8 +244,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._folderMenuController.enable();
         this._themeTextOpacity = new ThemeTextOpacity(this._settings);
         this._labelTextAlign = new LabelTextAlign(this._settings);
-        this._panelTextStylesheet = new PanelTextStylesheet(this._settings, this.uuid);
-        this._shellMenuItemStylesheet = new ShellMenuItemStylesheet(this._settings, this.uuid);
+        this._panelTextStylesheet = new PanelTextStylesheet(this._settings);
+        this._shellMenuItemStylesheet = new ShellMenuItemStylesheet(this._settings);
         this._trayOverflowController = new TrayOverflowController(
             this._settings
         );

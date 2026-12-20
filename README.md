@@ -464,7 +464,8 @@ For runtime problems, use Looking Glass or the journal:
 
 ### Build a package
 
-Building requires <code>msgfmt</code> from GNU gettext,
+Building requires <code>msgfmt</code> from GNU gettext, Python 3 (which
+writes the Dock and default panel schemas from their sources),
 <code>glib-compile-schemas</code> and <code>gnome-extensions</code>:
 
     ./package.sh
