@@ -69,6 +69,7 @@ export class NativeBlurSurface {
         this._settleId = 0;
         this._geometryLaterId = 0;
         this._fadeActor = null;
+        this._parked = false;
         this.actor = null;
     }
 
@@ -116,6 +117,37 @@ export class NativeBlurSurface {
         return this._target;
     }
 
+    // A parked surface keeps its actor, content and connections for when it
+    // shows again, but is out of the stage: it paints nothing, holds no
+    // partial redraw repairs and follows no changes of its target.
+    park() {
+        if (this._parked)
+            return;
+
+        this._parked = true;
+        this._clearSettle();
+        this._removeLaters();
+        this._removeClipEffect();
+        this.actor.get_parent()?.remove_child(this.actor);
+        this._parent.disconnectObject(this);
+        this._parent = null;
+    }
+
+    // Puts a parked surface back where a new one would go; update() then
+    // syncs it as it does a new one.
+    unpark() {
+        if (!this._parked)
+            return;
+
+        this._parked = false;
+        const {parent, sibling} = this._attachment();
+        this._parent = parent;
+        parent.connectObject('notify::allocation', () => this._queueGeometry(), this);
+        parent.insert_child_below(this.actor, sibling);
+        this._appliedGeometry = null;
+        this._blurEffect?.queue_repaint();
+    }
+
     update({mode, radius}) {
         this._mode = mode;
         this._radius = radius;
@@ -123,8 +155,7 @@ export class NativeBlurSurface {
         this._syncGeometry(true);
     }
 
-    destroy({actorsDestroyed = false} = {}) {
-        this._clearSettle();
+    _removeLaters() {
         if (this._geometryLaterId) {
             global.compositor.get_laters().remove(this._geometryLaterId);
             this._geometryLaterId = 0;
@@ -133,16 +164,22 @@ export class NativeBlurSurface {
             global.compositor.get_laters().remove(this._syncLaterId);
             this._syncLaterId = 0;
         }
+    }
+
+    destroy({actorsDestroyed = false} = {}) {
+        this._clearSettle();
+        this._removeLaters();
         Main.layoutManager.disconnectObject(this);
         this._fadeActor?.disconnectObject(this);
         this._fadeActor = null;
         this._target.disconnectObject(this);
-        this._parent.disconnectObject(this);
+        this._parent?.disconnectObject(this);
         this.actor.disconnectObject(this);
         for (const binding of this._bindings)
             binding.unbind();
         this._bindings = null;
-        if (!actorsDestroyed) {
+        // A parked actor is out of the stage, so nothing destroys it along.
+        if (!actorsDestroyed || this._parked) {
             this._destroyContent();
             this.actor.destroy();
         }
@@ -153,7 +190,7 @@ export class NativeBlurSurface {
     }
 
     _queueSync() {
-        if (this._syncLaterId)
+        if (this._syncLaterId || this._parked)
             return;
 
         this._syncLaterId = global.compositor.get_laters().add(
@@ -202,7 +239,7 @@ export class NativeBlurSurface {
     // blur. The dynamic blur has to stay on the stage, so its corners are cut
     // with clips and its effect also watches for partial redraws.
     _syncCornerRadius() {
-        if (!this._content)
+        if (!this._content || this._parked)
             return;
 
         const dynamic = this._contentMode === 'dynamic';
@@ -293,7 +330,7 @@ export class NativeBlurSurface {
     // waiting for an allocation, which they are then asked to update their
     // stage views in, so the change is applied just before the next redraw.
     _queueGeometry() {
-        if (this._geometryLaterId)
+        if (this._geometryLaterId || this._parked)
             return;
 
         this._geometryLaterId = global.compositor.get_laters().add(
@@ -318,7 +355,7 @@ export class NativeBlurSurface {
     // it, so a target that jitters never leaves the blur more than the
     // threshold away and one that stops is matched exactly.
     _syncGeometry(exact = false) {
-        if (!this._content)
+        if (!this._content || this._parked)
             return;
 
         const rect = this._targetRect();

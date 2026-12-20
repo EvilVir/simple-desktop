@@ -10,7 +10,9 @@ import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {fragmentSnippet} from './fragmentSnippets.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
+import {setUniforms} from './pipelineUniforms.js';
 import {
     ICON_SHADOW_OUTLINE_PROPERTY,
     TEXT_SHADOW_OUTLINE_PROPERTY,
@@ -77,13 +79,8 @@ function createPipeline() {
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
     pipeline.set_layer_texture(0, Cogl.Texture2D.new_from_data(
         context, 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255])));
-    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, DECLARATIONS, FRAGMENT));
+    pipeline.add_snippet(fragmentSnippet(DECLARATIONS, FRAGMENT));
     return pipeline;
-}
-
-function uniforms(pipeline, values) {
-    for (const [name, value] of Object.entries(values))
-        pipeline.set_uniform_float(pipeline.get_uniform_location(name), value.length, 1, value);
 }
 
 function themeScale() {
@@ -155,9 +152,12 @@ class StyleEffect extends Clutter.Effect {
     _node(effect, inside, {x, y, width, height}, reach, radii, opacity) {
         const scale = themeScale();
         template ??= createPipeline();
-        const pipeline = template.copy();
+        // A copy of the template for the shadow and one for the glow, kept
+        // and given the uniforms of each paint.
+        this._pipelines ??= {};
+        const pipeline = this._pipelines[inside] ??= template.copy();
         const [red, green, blue, alpha] = effect.color;
-        uniforms(pipeline, {
+        setUniforms(pipeline, {
             effect_rect: [width + 2 * reach, height + 2 * reach],
             effect_size: [width, height],
             effect_origin: [-reach, -reach],
@@ -168,7 +168,7 @@ class StyleEffect extends Clutter.Effect {
             effect_offset: inside ? [0, 0] : this._shadowOffset.map(value => value * scale),
             effect_inside: [inside ? 1 : 0],
             effect_opacity: [opacity],
-        });
+        }, template);
         const node = Clutter.PipelineNode.new(pipeline);
         node.add_texture_rectangle(new Clutter.ActorBox({
             x1: x - reach, y1: y - reach, x2: x + width + reach, y2: y + height + reach,
@@ -403,7 +403,7 @@ function createContentPipeline() {
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
     pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
     pipeline.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
-    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, CONTENT_DECLARATIONS, CONTENT_FRAGMENT));
+    pipeline.add_snippet(fragmentSnippet(CONTENT_DECLARATIONS, CONTENT_FRAGMENT));
     return pipeline;
 }
 
@@ -464,19 +464,21 @@ class ContentShadowEffect extends Clutter.OffscreenEffect {
             return;
 
         contentTemplate ??= createContentPipeline();
-        const pipeline = contentTemplate.copy();
+        // A copy of the template, kept and given the texture and uniforms of
+        // each paint.
+        const pipeline = this._pipeline ??= contentTemplate.copy();
         pipeline.set_layer_texture(0, texture);
         const scaleX = texWidth / width;
         const scaleY = texHeight / height;
         const reach = this._reach();
-        uniforms(pipeline, {
+        setUniforms(pipeline, {
             tex_step: [1 / texWidth, 1 / texHeight],
             shadow_offset: [outline.dx * scaleX, outline.dy * scaleY],
             shadow_size: [outline.size * scaleX],
             shadow_blur: [outline.blur * scaleX],
             shadow_color: outline.color,
             actor_opacity: [this.get_actor().get_paint_opacity() / 255],
-        });
+        }, contentTemplate);
         const paintNode = Clutter.PipelineNode.new(pipeline);
         paintNode.add_texture_rectangle(new Clutter.ActorBox({
             x1: x - reach, y1: y - reach, x2: x + width + reach, y2: y + height + reach,

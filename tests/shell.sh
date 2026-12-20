@@ -90,6 +90,45 @@ check 'const backend = ext._settings._styleKeys;
     backend._emit("changed::test", "test");
     return count === 3;'
 
+# A highlight that waits for a width (it is shown, but laid out anew) and
+# loses its blur meanwhile, as an item collapsed into the overflow does,
+# stops waiting: the stage handler goes with the last waiting highlight
+# instead of running on every stage update until the blur is destroyed.
+echo "Check that a highlight losing its blur while it waits for a width leaves no stage handler"
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    global.testWaiting = {};
+    import(extension.dir.get_child("src/panel/highlightBlur.js").get_uri()).then(module => {
+        const target = new imports.gi.St.Widget({width: 40, height: 40,
+            style: "background-color: rgba(255, 0, 0, 0.5);"});
+        Main.uiGroup.add_child(target);
+        const blur = new module.HighlightBlur({settings: ext._settings, targets: [target]});
+        blur.setTargetOverride(target, {enabled: false, radius: 8, mode: "dynamic"});
+        blur.enable();
+        Object.assign(global.testWaiting, {target, blur});
+    }).catch(error => {
+        global.testWaiting.error = String(error);
+    });
+    return true;'
+sleep 0.5
+check 'const {target, blur, error} = global.testWaiting;
+    if (error)
+        return error;
+    target.width = 0;
+    blur.setTargetOverride(target, {enabled: true, radius: 8, mode: "dynamic"});
+    blur._sync();
+    const waited = blur._waiting.has(target) && blur._afterUpdateId !== 0;
+    blur.setTargetOverride(target, {enabled: false, radius: 8, mode: "dynamic"});
+    blur._sync();
+    global.testWaiting.waited = waited;
+    return waited || "the highlight did not wait";'
+sleep 0.3
+check 'const {target, blur, waited} = global.testWaiting;
+    const result = [waited, blur._waiting.size, blur._afterUpdateId, target.width];
+    blur.destroy();
+    target.destroy();
+    delete global.testWaiting;
+    return (waited && result[1] === 0 && result[2] === 0) || JSON.stringify(result);'
+
 echo "Check taskbar bar padding around every button"
 check 'const settings = ext._settings;
     global.barPaddingSaved = global.settings.get_strv("favorite-apps");
@@ -6593,10 +6632,20 @@ toggle EnableExtension 1
 gnome-text-editor >/dev/null 2>&1 &
 editor=$!
 wait_for_drawn_window
-check 'const {Clutter, Gio, GLib} = imports.gi;
+check 'const {Clutter, Cogl, Gio, GLib} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    // The GLSL snippets made from here on, by source (see the check of
+    // enabling again at the end).
+    const snippetNew = Cogl.Snippet.new;
+    const snippets = new Map();
+    Cogl.Snippet.new = (hook, declarations, source) => {
+        const key = `${declarations}${source}`;
+        snippets.set(key, (snippets.get(key) ?? 0) + 1);
+        return snippetNew.call(Cogl.Snippet, hook, declarations, source);
+    };
     const state = global.testStill = {desktop, hotCorners: desktop.get_boolean("enable-hot-corners"),
+        snippetNew, snippets,
         blink: desktop.get_boolean("cursor-blink"),
         pointer: global.stage.context.get_backend().get_default_seat()
             .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
@@ -6710,7 +6759,12 @@ still_frames "pointer resting on an app button"
 # The Glass backdrop copy changes size in every frame of a Magnify zoom.
 # Its texture grows in steps and is kept while the copy fits, instead of a
 # new texture and framebuffer in each frame (about 10 per hover before).
-check 'const {GLib} = imports.gi;
+# The blur surface of a highlight is parked when the highlight hides and
+# shown again by its next hover, through the new clone (a new surface with
+# its actors, effects and about 25 signal connections in every hover before).
+# The effects keep a pipeline for each pass instead of copying one in every
+# paint (about 45 copies per hover before).
+check 'const {Cogl, GLib} = imports.gi;
     const extension = Main.extensionManager.lookup("'"$UUID"'");
     const state = global.testStill;
     const items = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped);
@@ -6719,8 +6773,24 @@ check 'const {GLib} = imports.gi;
         return GLib.SOURCE_REMOVE;
     }));
     state.hovers = {done: false, count: 0};
-    import(extension.dir.get_child("src/shared/highlightEffectPaint.js").get_uri()).then(async paint => {
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/panel/highlightBlurSurface.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(async ([paint, blur]) => {
         state.textures = paint.backdropTextureCount();
+        // The blur surfaces the highlights make (not those of tooltips and
+        // previews, which the hovers open too).
+        const prototype = blur.HighlightBlurSurface.prototype;
+        const enable = prototype.enable;
+        state.surfaces = 0;
+        prototype.enable = function () {
+            state.surfaces++;
+            return enable.call(this);
+        };
+        const copy = Cogl.Pipeline.prototype.copy;
+        state.copies = 0;
+        Cogl.Pipeline.prototype.copy = function () {
+            state.copies++;
+            return copy.call(this);
+        };
         for (let hover = 0; hover < 50; hover++) {
             const item = items[hover % items.length];
             const [x, y] = item.get_transformed_position();
@@ -6730,6 +6800,8 @@ check 'const {GLib} = imports.gi;
             state.hovers.count++;
         }
         state.textures = paint.backdropTextureCount() - state.textures;
+        prototype.enable = enable;
+        Cogl.Pipeline.prototype.copy = copy;
         state.hovers.done = true;
     }).catch(error => {
         state.error = String(error);
@@ -6741,11 +6813,50 @@ for ((attempt=0; attempt<600; attempt++)); do
     sleep 0.1
 done
 echo "Backdrop textures made in 50 hovers: $(shell_eval 'global.testStill.textures')"
+echo "Blur surfaces made in 50 hovers: $(shell_eval 'global.testStill.surfaces')"
+echo "Pipelines copied in 50 hovers: $(shell_eval 'global.testStill.copies')"
 check 'const state = global.testStill;
-    return (!state.error && state.hovers.count === 50 && state.textures <= 100) ||
-        JSON.stringify([state.error, state.hovers.count, state.textures]);'
+    return (!state.error && state.hovers.count === 50 && state.textures <= 100 && state.surfaces <= 8 &&
+        state.copies <= 250) ||
+        JSON.stringify([state.error, state.hovers.count, state.textures, state.surfaces, state.copies]);'
+# A parked surface is out of the stage and holds no repairs, so the stage
+# stays still, and it goes after 10 s unused.
+parked_surfaces='const parked = ext._core.taskbarController.getOrderedApplicationItems()
+        .flatMap(item => [...item._taskbarHighlightBlur?._parked?.keys() ?? []]);'
+check 'global.testStill.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
+    return true;'
+sleep 1
+check "$parked_surfaces
+    return (parked.length > 0 && parked.every(surface => !surface.actor.get_parent() &&
+        !surface._clipEffect && !surface._damageEffect)) ||
+        JSON.stringify(parked.map(surface => [Boolean(surface.actor.get_parent()), Boolean(surface._clipEffect)]));"
+still_frames "pointer away, blur surfaces parked"
+sleep 8
+check "$parked_surfaces
+    return parked.length === 0 || parked.length;"
+# Cogl finds a program by its snippet objects: effects made again after
+# the extension was disabled and enabled (at each screen unlock) with new
+# snippets of the same GLSL compiled it again, and each time counted as one
+# more program (Cogl warned of over 50 programs in the suite).
+toggle DisableExtension 2
+toggle EnableExtension 1
+sleep 1
+check 'const {GLib} = imports.gi;
+    const item = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped)[0];
+    const [x, y] = item.get_transformed_position();
+    const [width, height] = item.get_transformed_size();
+    global.testStill.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
+    return true;'
+sleep 1
+check "$glass_materials
+    const {Cogl, GLib} = imports.gi;
+    const state = global.testStill;
+    state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
+    Cogl.Snippet.new = state.snippetNew;
+    const counts = [...state.snippets.values()];
+    return (materials.some(effect => effect.paints > 0) && counts.every(count => count === 1)) ||
+        JSON.stringify([materials.map(effect => effect.paints), counts]);"
 check 'const state = global.testStill;
-    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
     const settings = ext._settings;
     for (const key of state.styles.carriedKeys(settings)) {
         if (settings.get_user_value(key))

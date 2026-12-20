@@ -6,7 +6,9 @@ import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {fragmentSnippet} from './fragmentSnippets.js';
 import {gradientAxis} from './gradientAngle.js';
+import {setUniforms} from './pipelineUniforms.js';
 import {needsGradientPaint, surfaceCss, withAlpha} from './surfaceStyle.js';
 
 const EFFECT_NAME = 'simple-taskbar-gradient';
@@ -57,16 +59,11 @@ function createPipeline() {
     // A texture layer keeps the normalized coordinates in the rectangle.
     result.set_layer_texture(0, Cogl.Texture2D.new_from_data(
         context, 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255])));
-    result.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, DECLARATIONS, FRAGMENT));
+    result.add_snippet(fragmentSnippet(DECLARATIONS, FRAGMENT));
     return result;
 }
 
 let template;
-
-function uniforms(pipeline, values) {
-    for (const [name, value] of Object.entries(values))
-        pipeline.set_uniform_float(pipeline.get_uniform_location(name), value.length, 1, value);
-}
 
 function rgba(color, scale) {
     const [red, green, blue, alpha] = withAlpha(color, scale);
@@ -105,14 +102,16 @@ class GradientEffect extends Clutter.Effect {
             const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
             const radii = CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2));
             template ??= createPipeline();
-            const pipeline = template.copy();
-            uniforms(pipeline, {
+            // A copy of the template, kept and given the uniforms of each
+            // paint.
+            const pipeline = this._pipeline ??= template.copy();
+            setUniforms(pipeline, {
                 ...this._colors,
                 gradient_size: [width, height],
                 gradient_radii: radii,
                 gradient_border_width: [this.surface.insetBorder ? this.surface.borderWidth * themeScale : 0],
                 gradient_opacity: [actor.get_paint_opacity() / 255],
-            });
+            }, template);
             const fill = Clutter.PipelineNode.new(pipeline);
             fill.add_texture_rectangle(new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height}), 0, 0, 1, 1);
             node.add_child(fill);

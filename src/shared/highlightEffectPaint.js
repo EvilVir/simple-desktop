@@ -9,6 +9,7 @@ import Graphene from 'gi://Graphene';
 import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 
+import {fragmentSnippet} from './fragmentSnippets.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
 import {WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
 import {effectDefaults} from './highlightEffects/index.js';
@@ -22,6 +23,7 @@ import {
 } from './highlightEffectSources.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
+import {setUniforms} from './pipelineUniforms.js';
 
 // Draws the surface effect of a layer (a highlight layer, an element, a bar
 // or a popup; highlightEffects/index.js) below its own look: the base part
@@ -69,22 +71,27 @@ function template(definition, pass) {
     if (needs.wallpaper)
         linearLayer(pipeline, WALLPAPER_LAYER);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
-    pipeline.add_snippet(Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT,
-        effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
+    pipeline.add_snippet(fragmentSnippet(effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
     templates.set(name, pipeline);
     return pipeline;
 }
 
-function uniforms(pipeline, values) {
-    for (const [name, value] of Object.entries(values))
-        pipeline.set_uniform_float(pipeline.get_uniform_location(name), value.length, 1, value);
-}
-
-function passNode(definition, pass, values, box, textures) {
-    const pipeline = template(definition, pass).copy();
+// The effect keeps a copy of the template for each pass and gives it the
+// textures and uniforms of each paint, instead of a copy in every paint.
+// Each set of textured layers has its own copy, so a layer a paint leaves
+// out (the wallpaper while there is none) is as in the template, and so are
+// the uniforms only such a paint sets.
+function passNode(effect, pass, values, box, textures) {
+    const passTemplate = template(effect.definition, pass);
+    const key = `${pass}:${textures.map(([layer]) => layer).join()}`;
+    let pipeline = effect.pipelines.get(key);
+    if (!pipeline) {
+        pipeline = passTemplate.copy();
+        effect.pipelines.set(key, pipeline);
+    }
     for (const [layer, texture] of textures)
         pipeline.set_layer_texture(layer, texture);
-    uniforms(pipeline, values);
+    setUniforms(pipeline, values, passTemplate);
     const node = Clutter.PipelineNode.new(pipeline);
     node.add_texture_rectangle(box, 0, 0, 1, 1);
     return node;
@@ -189,6 +196,8 @@ class HighlightEffect extends Clutter.Effect {
         // went before, or null.
         this.rimOwner = null;
         this._pendingRim = null;
+        // The pipelines of the passes (passNode).
+        this.pipelines = new Map();
     }
 
     get rimEffectName() {
@@ -274,9 +283,12 @@ class HighlightEffect extends Clutter.Effect {
             followPointer(this, Boolean(actor?.mapped) && (shown || this.reach > 0));
         if (!shown && this.near)
             this.near = false;
-        // A hidden effect lets its backdrop copy go.
-        if (!shown)
+        // A hidden effect lets its backdrop copy go, also from the pipelines
+        // that drew it.
+        if (!shown) {
             this._texture = null;
+            this.pipelines.clear();
+        }
         const wallpaper = Boolean(this.needs.wallpaper) && shown;
         if (wallpaper !== this._usesWallpaper) {
             this._usesWallpaper = wallpaper;
@@ -469,7 +481,7 @@ class HighlightEffect extends Clutter.Effect {
         }
 
         const box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
-        node.add_child(passNode(definition, 'material', values, box, textures));
+        node.add_child(passNode(this, 'material', values, box, textures));
 
         // A layer with content: the rim goes after its look and before
         // the content, as on the childless layers below the content.
@@ -486,7 +498,7 @@ class HighlightEffect extends Clutter.Effect {
         if (!definition.rim)
             return;
         this.rimOwner = actor;
-        node.add_child(passNode(definition, 'rim', values, box, rimTextures));
+        node.add_child(passNode(this, 'rim', values, box, rimTextures));
     }
 
     vfunc_set_actor(actor) {
@@ -526,7 +538,7 @@ class HighlightRimEffect extends Clutter.Effect {
                 const [, localX, localY] = actor.transform_stage_point(point.x, point.y);
                 return [localX, localY];
             });
-            node.add_child(passNode(this._material.definition, 'rim', pending.values, new Clutter.ActorBox({
+            node.add_child(passNode(this._material, 'rim', pending.values, new Clutter.ActorBox({
                 x1: corners[0][0], y1: corners[0][1], x2: corners[1][0], y2: corners[1][1],
             }), pending.textures));
             this._material.rimOwner = actor;

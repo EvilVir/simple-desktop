@@ -24,7 +24,7 @@ export class HighlightBlurSurface extends NativeBlurSurface {
     // A blur texture cannot have no size.
     _syncGeometry(exact = false) {
         super._syncGeometry(exact);
-        if (!this._content)
+        if (!this._content || this._parked)
             return;
 
         const {width, height} = this._appliedGeometry ?? {width: 0, height: 0};
@@ -58,6 +58,23 @@ export class ClonedHighlightBlurSurface extends HighlightBlurSurface {
 
     enable() {
         super.enable();
+        this._bindClone();
+    }
+
+    // A parked surface lets its clone go; the next clone of its target
+    // takes it back.
+    park() {
+        super.park();
+        this._unbindClone();
+    }
+
+    unpark(cloneEntry) {
+        this.cloneEntry = cloneEntry;
+        this._bindClone();
+        super.unpark();
+    }
+
+    _bindClone() {
         const {clone, cloneContainer} = this.cloneEntry;
         for (const actor of [clone, cloneContainer]) {
             actor.connectObject(
@@ -74,11 +91,18 @@ export class ClonedHighlightBlurSurface extends HighlightBlurSurface {
         cloneContainer.connectObject('parent-set', () => this._reattach(), this);
     }
 
-    destroy(options) {
+    _unbindClone() {
+        if (!this.cloneEntry)
+            return;
+
         const {clone, cloneContainer} = this.cloneEntry;
         clone.disconnectObject(this);
         cloneContainer.disconnectObject(this);
         this.cloneEntry = null;
+    }
+
+    destroy(options) {
+        this._unbindClone();
         super.destroy(options);
     }
 
