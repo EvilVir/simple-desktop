@@ -33,6 +33,7 @@ import {addStyleSets} from './src/prefs/stylesPage.js';
 import {ThemedSettings} from './src/prefs/themedSettings.js';
 import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
+import {adoptSettings} from './src/shared/settingsRegistry.js';
 import {setPanelPosition} from './src/shared/panelModeProfiles.js';
 
 // The Panel tab of the Shape and Position page. The look of the taskbar is
@@ -237,8 +238,8 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         window._settingsSearch = new SettingsSearchController(window);
         window._barPageTabs = [];
         window._preferencesLayout.addHeaderButton(window._settingsSearch.createButton());
-        const createSettings = () => createRoutedSettings(this.getSettings(),
-            this.getSettings(`${this.metadata['settings-schema']}.legacy`));
+        const createSettings = () => createRoutedSettings(adoptSettings(this.getSettings()),
+            adoptSettings(this.getSettings(`${this.metadata['settings-schema']}.legacy`)));
         window._settings = createSettings();
         const settings = window._settings;
         const {connectSettings, ...themed} = trackWindowSettings(window, settings);

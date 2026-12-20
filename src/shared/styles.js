@@ -5,6 +5,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
+import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
@@ -1087,7 +1088,7 @@ function batched(settings, write) {
         return;
     }
     const copy = settings instanceof Gio.Settings
-        ? new Gio.Settings({settings_schema: settings.settings_schema, path: settings.path}) : null;
+        ? newSettings({settings_schema: settings.settings_schema, path: settings.path}) : null;
     if (!copy) {
         write(settings);
         return;
@@ -1097,6 +1098,7 @@ function batched(settings, write) {
         write(copy);
     } finally {
         copy.apply();
+        releaseSettings(copy);
     }
 }
 

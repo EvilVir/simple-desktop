@@ -1688,3 +1688,39 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (outside.length)
         throw new Error(`Imports outside the preferences boundary: ${outside.join(', ')}`);
 }
+
+// Every Gio.Settings the extension makes goes through src/shared/settingsRegistry.js,
+// which disposes them on disable: one the garbage collector finalizes could
+// hang Shell (the GJS toggle queue and settings backend locks, see
+// .agents/knowledge/shell.md). Children (get_child) are checked in Shell.
+{
+    const root = Gio.File.new_for_path(GLib.get_current_dir());
+    const offenders = [];
+    const read = file => {
+        const path = root.get_relative_path(file);
+        if (path === 'src/shared/settingsRegistry.js')
+            return;
+        const text = new TextDecoder().decode(file.load_contents(null)[1]);
+        if (/new\s+Gio\.Settings\b|Gio\.Settings\.new/.test(text))
+            offenders.push(`${path}: constructs Gio.Settings`);
+        const fetched = text.match(/\bgetSettings\(/g)?.length ?? 0;
+        const adopted = text.match(/\badoptSettings\(this\.getSettings\(/g)?.length ?? 0;
+        if (fetched !== adopted)
+            offenders.push(`${path}: getSettings() outside adoptSettings()`);
+    };
+    const scan = dir => {
+        const children = dir.enumerate_children('standard::name,standard::type', Gio.FileQueryInfoFlags.NONE, null);
+        for (let info; (info = children.next_file(null));) {
+            const child = dir.get_child(info.get_name());
+            if (info.get_file_type() === Gio.FileType.DIRECTORY)
+                scan(child);
+            else if (info.get_name().endsWith('.js'))
+                read(child);
+        }
+    };
+    scan(root.get_child('src'));
+    read(root.get_child('extension.js'));
+    read(root.get_child('prefs.js'));
+    if (offenders.length)
+        throw new Error(`Settings made outside the registry: ${offenders.join(', ')}`);
+}

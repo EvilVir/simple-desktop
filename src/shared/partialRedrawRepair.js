@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import GLib from 'gi://GLib';
-
 // The effects that read the framebuffer around themselves: the dynamic blur
 // shapes (panel/nativeBlurClipEffect.js) and the backdrop copies of the
 // surface effects (highlightEffectPaint.js). Outside the redraw clip the
@@ -19,7 +17,6 @@ const stageOwner = {};
 let frame = 0;
 let inUpdate = false;
 let ownRedrawFrame = -1;
-let ownRedrawTime = 0;
 
 function syncStage() {
     const wanted = members.size > 0 || beforeUpdateHooks.size > 0;
@@ -76,20 +73,25 @@ export function removeBeforeUpdateHook(hook) {
 // the redraw is in the coming frame, which is the repair's own. Queued
 // during an update, the redraw is in this frame or the next, and the next
 // is the repair's own either way: a redraw queued while a frame is
-// dispatched schedules another one.
+// dispatched schedules another one. A repair of members none of which is
+// shown queues no redraw and so has no frame of its own: the next one comes
+// from other damage, however late, and needs repairing. How long a frame
+// takes to come says nothing: under load each one comes late, and a repair
+// that took its own frame for a new change repaired in every frame.
 export function repairAll() {
-    ownRedrawFrame = inUpdate ? frame + 1 : frame;
-    ownRedrawTime = GLib.get_monotonic_time();
-    for (const member of members)
-        member.get_actor()?.queue_redraw();
+    let queued = false;
+    for (const member of members) {
+        const actor = member.get_actor();
+        if (actor?.mapped) {
+            actor.queue_redraw();
+            queued = true;
+        }
+    }
+    if (queued)
+        ownRedrawFrame = inUpdate ? frame + 1 : frame;
 }
 
 // Whether the frame being painted is one a repair caused.
 export function isOwnFrame() {
     return frame <= ownRedrawFrame;
-}
-
-// When the last repair was asked for, in monotonic microseconds.
-export function lastRepairTime() {
-    return ownRedrawTime;
 }

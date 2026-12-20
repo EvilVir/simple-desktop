@@ -147,6 +147,9 @@ export class TaskbarIconHoverAnimationController {
             'motion-event', (_actor, event) => this._onMotionEvent(event),
             'leave-event', actor => this._onLeaveEvent(actor),
             'notify::allocation', () => this._updateCloneGeometry(),
+            // Shell shutdown destroys the bar while the extension stays
+            // enabled, and its last main loop still runs the Magnify frames.
+            'destroy', () => this._removeLaterSources(),
             this
         );
         this._cursorTracker.connectObject(

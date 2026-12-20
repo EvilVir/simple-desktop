@@ -20,6 +20,7 @@ import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
 import {controlKey, nowSeconds} from '../shared/systemMenuControls/api.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 import {commandArgv, parseFirstNumber, runCommand} from './systemMenuCommands.js';
 import {
     addedSystemMenuItems,
@@ -609,7 +610,7 @@ class SystemMenuControlsModel extends Signals.EventEmitter {
             // A relocatable schema needs a path and a fixed one can't take one.
             const relocatable = schema && !schema.get_path();
             settings = schema && relocatable === Boolean(path)
-                ? new Gio.Settings({settings_schema: schema, ...path ? {path} : {}})
+                ? newSettings({settings_schema: schema, ...path ? {path} : {}})
                 : null;
             this._schemaSettings.set(cacheKey, settings);
         }

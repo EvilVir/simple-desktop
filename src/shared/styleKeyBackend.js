@@ -5,6 +5,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
+import {newSettings} from './settingsRegistry.js';
 import {inheritedStyleRefs, libraryEffectiveStyle} from './styleInheritance.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
 import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from './styleOptions.js';
@@ -51,7 +52,7 @@ function touching(assignments, keys) {
 // The accent color of GNOME, where the system has one.
 function interfaceSettings() {
     const schema = Gio.SettingsSchemaSource.get_default()?.lookup(INTERFACE_SCHEMA, true);
-    return schema?.has_key('accent-color') ? new Gio.Settings({settings_schema: schema}) : null;
+    return schema?.has_key('accent-color') ? newSettings({settings_schema: schema}) : null;
 }
 
 // Answers the keys the style places draw with, like a Gio.Settings that

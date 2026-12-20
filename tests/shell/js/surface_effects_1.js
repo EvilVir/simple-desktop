@@ -26,6 +26,11 @@ ext => {
         const monitor = Main.layoutManager.primaryMonitor;
         state.popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
             {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        // Owned by the controller like a popup it opens, so the disable closes it.
+        grid._popup = state.popup;
+        state.popup.connect("destroy", () => {
+            state.popup = null;
+        });
     }).catch(error => {
         state.error = String(error);
     });

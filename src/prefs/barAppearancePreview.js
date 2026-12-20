@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
@@ -19,6 +18,7 @@ import {
     gnomeClockText,
     windowsClockEnabled,
 } from '../shared/panelModeSettings.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 
 export const BAR_PREVIEW_BACKDROP = [0.12, 0.1, 0.14];
 
@@ -122,7 +122,7 @@ export function usesLightAppearance(settings, prefix, interfaceSettings) {
 
 export function createBarPreviewTheme(settings, connectSettings, {dock, blurActive}) {
     const prefix = dock ? 'dock-' : '';
-    const desktopSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const desktopSettings = newSettings({schema_id: 'org.gnome.desktop.interface'});
     const getBoolean = key => settings.get_boolean(prefix + key);
     const getString = key => settings.get_string(prefix + key);
     const redraws = [];

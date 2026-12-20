@@ -126,3 +126,35 @@ style_shadows_disable() {
     check 'return Main.panel.statusArea.dateMenu._clockDisplay.clutter_text.opacity === 255;'
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+settings_disposal() {
+    # A Gio.Settings the extension dropped was finalized by the garbage
+    # collector, often on a GJS helper thread, whose dispose took the settings
+    # backend lock under the GJS toggle queue lock; the dconf worker takes them
+    # in the other order, and Shell hung for good. Disabling the extension now
+    # disposes every settings object it made, on the main thread, so none is
+    # left to the collector with its watch on the backend.
+    test "Check that disabling the extension disposes every settings object it made"
+    check "$(js settings_disposal_1)"
+    toggle EnableExtension 1
+    check_async "$(js settings_disposal_2)"
+    toggle DisableExtension 2
+    check "$(js settings_disposal_3)"
+}
+
+shutdown_enabled() {
+    # Shell shutdown (a logout) destroys the panel and the chrome while the
+    # extension stays enabled, then runs a last main loop, which still ran
+    # the extension's queued idles, laters and Magnify frames: they reached
+    # the disposed panel, tooltip and taskbar and logged Gjs-CRITICAL, and a
+    # window preview closed by its destroyed button destroyed its anchor
+    # again. This runs last and leaves the extension enabled with Midnight
+    # Glass, a tooltip and a window preview shown, so the shutdown that ends
+    # the session goes through that teardown; tests/run.sh fails on any
+    # CRITICAL it logs. The editor goes with the session.
+    test "Check that Shell shutting down with the extension enabled leaves it nothing queued on destroyed actors"
+    toggle EnableExtension 1
+    gnome-text-editor >/dev/null 2>&1 &
+    wait_for_drawn_window
+    check_async "$(js shutdown_enabled_1)"
+}

@@ -2,7 +2,6 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
-import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import Cairo from 'cairo';
@@ -46,6 +45,7 @@ import {
     paintLabel,
     resolveLook,
 } from './stylePreviewPaint.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 
 // The preview at the top of a style group page: a small mock of the desktop
 // objects of the group, each part drawn in its states with the styles of the
@@ -602,7 +602,7 @@ export class GroupPreview {
         this._pressed = false;
         this._signals = [];
         this._places = new Map(GROUP_STYLES.map(entry => [entry.id, entry.places[0]]));
-        this._desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._desktop = newSettings({schema_id: 'org.gnome.desktop.interface'});
         this.area = createPreviewArea(_(group.title), PREVIEW_HEIGHT);
         this.area._groupPreview = this;
         this.widget = new Adw.PreferencesGroup();

@@ -949,7 +949,7 @@ export class WindowPreviewController {
         Main.uiGroup.add_child(menu.actor);
         menu.previewOffset = this._settings.get_boolean(PREVIEW_OFFSET_ENABLED_KEY);
         if (menu.previewOffset) {
-            menu.previewAnchor = this._createAnchor();
+            menu.previewAnchor = this._createAnchor(menu);
             this._syncAnchor(menu, item);
             this._applyPreviewOffset(menu);
         }
@@ -1177,8 +1177,14 @@ export class WindowPreviewController {
     // With a custom distance the box is positioned against an invisible actor
     // that mirrors the live extents of the enlarged icon, which a plain icon
     // actor does not report while a hover animation draws a clone of it.
-    _createAnchor() {
+    _createAnchor(menu) {
         const anchor = new St.Widget({opacity: 0, reactive: false});
+        // Shell shutdown destroys the chrome, the anchor with it, while the
+        // extension stays enabled, and hides the preview only after that.
+        anchor.connect('destroy', () => {
+            if (menu.previewAnchor === anchor)
+                menu.previewAnchor = null;
+        });
         Main.uiGroup.add_child(anchor);
         // It must not be the topmost actor under the pointer.
         Main.uiGroup.set_child_below_sibling(anchor, null);
@@ -1417,7 +1423,7 @@ export class WindowPreviewController {
         const source = dynamicTaskbarEnabled(this._settings) ? item : item._taskbarButton;
         const [x, y] = source.get_transformed_position();
         const [width, height] = source.get_transformed_size();
-        const anchor = this._createAnchor();
+        const anchor = this._createAnchor(menu);
         anchor.set_position(x, y);
         anchor.set_size(width, height);
         anchor.allocate_preferred_size(x, y);

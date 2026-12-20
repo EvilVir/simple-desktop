@@ -4,12 +4,13 @@
 import Gio from 'gi://Gio';
 
 import {isThemedKey, themedKey, themedSettingKeys} from '../shared/themedKeys.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 
 let systemSettings = null;
 
 function lookupSettings(schemaId, key) {
     const schema = Gio.SettingsSchemaSource.get_default()?.lookup(schemaId, true);
-    return schema?.has_key(key) ? new Gio.Settings({settings_schema: schema}) : null;
+    return schema?.has_key(key) ? newSettings({settings_schema: schema}) : null;
 }
 
 function getSystemSettings() {

@@ -285,11 +285,12 @@ surface_effects() {
         const result = Object.fromEntries(names.map(name => [name, strength(name)]));
         return (names.every(name => result[name] === 1) && materials.length >= names.length) ||
             JSON.stringify([result, materials.length]);"
-    # Alt-Tab and the Start menu keep the popup open over the disable: the
-    # extension takes every material away.
+    # The disable closes the open Alt-Tab popup and takes every material
+    # away, also from the Start menu kept open over it.
     toggle DisableExtension 2
     check "$glass_count
-        return materials.length === 0 || materials.length;"
+        return (materials.length === 0 && global.testGlassAll.popup === null) ||
+            JSON.stringify([materials.length, Boolean(global.testGlassAll.popup)]);"
     toggle EnableExtension 1
     check 'const state = global.testGlassAll;
         for (const cleanup of [() => state.popup?.destroy(), () => state.indicator.destroy()]) {

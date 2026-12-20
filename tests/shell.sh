@@ -12,6 +12,7 @@ done
 # Let the freshly started Shell settle before the first measurement.
 sleep 2
 run_unit allocation_owners
+run_unit settings_disposal
 run_unit style_subscriptions bar_padding popup_dismissal
 run_unit tray_teardown
 run_unit tray_hit_areas
@@ -52,3 +53,8 @@ run_unit still_stage
 run_unit preview_heading
 run_unit undrawn_windows
 run_unit preferences
+# Last, and outside a unit: it leaves the extension enabled for the Shell
+# shutdown that ends the session.
+if selected shutdown_enabled; then
+    shutdown_enabled
+fi

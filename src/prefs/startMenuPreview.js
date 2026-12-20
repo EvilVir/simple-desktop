@@ -12,6 +12,7 @@ import {startButtonInDock, startButtonPlaced} from '../shared/startButtonLocatio
 import {BAR_PREVIEW_BACKDROP, usesLightAppearance} from './barAppearancePreview.js';
 import {fillRoundedRectangle, roundedRectangle, setColor} from './choiceCards.js';
 import {PREVIEW_SELECTED, addFeaturePreview, createAppIconPainter, createPreviewArea, drawPreviewFolder, drawPreviewText} from './featurePreview.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 
 const DARK = {menu: [0.16, 0.16, 0.18], surface: [0.24, 0.24, 0.27], line: [0.36, 0.36, 0.39], text: [1, 1, 1]};
 const LIGHT = {menu: [0.95, 0.95, 0.97], surface: [0.86, 0.86, 0.89], line: [0.7, 0.7, 0.73], text: [0, 0, 0]};
@@ -217,7 +218,7 @@ function previewColors(settings, desktopSettings) {
 }
 
 export function addStartMenuPreview(page, settings, connectSettings) {
-    const desktopSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const desktopSettings = newSettings({schema_id: 'org.gnome.desktop.interface'});
     const preview = addFeaturePreview(page, settings, connectSettings, {
         label: _('Preview of the Start Menu'),
         height: 260,
@@ -288,7 +289,7 @@ function createFeatureTile(settings, connectSettings, desktopSettings, {key, tit
 }
 
 export function addStartMenuFeatureTiles(page, settings, connectSettings) {
-    const desktopSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const desktopSettings = newSettings({schema_id: 'org.gnome.desktop.interface'});
     const eleven = createFeatureTile(settings, connectSettings, desktopSettings, {
         key: 'windows-start-menu-enabled',
         title: _('Eleven Start Menu'),

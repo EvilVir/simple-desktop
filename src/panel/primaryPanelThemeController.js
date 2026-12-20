@@ -70,6 +70,7 @@ export class PrimaryPanelThemeController {
         this._blurMyShellPanelSettings = null;
         this._transparencyRepairId = 0;
         this._blurMyShellSyncId = 0;
+        this._panelDestroyed = false;
         this._applyingTransparency = false;
         this._themeContext = St.ThemeContext.get_for_stage(global.stage);
         this._stSettings = St.Settings.get();
@@ -77,6 +78,12 @@ export class PrimaryPanelThemeController {
 
     connectSignals(onWindowsXpThemeChanged) {
         Main.panel.connectObject(
+            // Shell shutdown destroys the panel while the extension stays
+            // enabled, and its last main loop still runs the queued idles.
+            'destroy', () => {
+                this._panelDestroyed = true;
+                this._removeIdles();
+            },
             'notify::style-class', () => this.applyTransparency(),
             // The Blur My Shell border turns transparent in the Overview.
             'notify::pseudo-class', () => this.applyTransparency(),
@@ -218,7 +225,7 @@ export class PrimaryPanelThemeController {
     }
 
     queueBlurMyShellSync() {
-        if (this._blurMyShellSyncId)
+        if (this._blurMyShellSyncId || this._panelDestroyed)
             return;
 
         this._blurMyShellSyncId = GLib.idle_add(
@@ -256,7 +263,7 @@ export class PrimaryPanelThemeController {
         Main.panel.set_style(this._oldPanelStyle ?? '');
     }
 
-    destroy() {
+    _removeIdles() {
         if (this._transparencyRepairId) {
             GLib.Source.remove(this._transparencyRepairId);
             this._transparencyRepairId = 0;
@@ -265,6 +272,10 @@ export class PrimaryPanelThemeController {
             GLib.Source.remove(this._blurMyShellSyncId);
             this._blurMyShellSyncId = 0;
         }
+    }
+
+    destroy() {
+        this._removeIdles();
         Main.panel.disconnectObject(this);
         Main.extensionManager.disconnectObject(this);
         if (this._blurMyShellPanelSettings)
@@ -288,7 +299,7 @@ export class PrimaryPanelThemeController {
     }
 
     _queueTransparencyRepair() {
-        if (this._applyingTransparency || this._transparencyRepairId)
+        if (this._applyingTransparency || this._transparencyRepairId || this._panelDestroyed)
             return;
 
         this._transparencyRepairId = GLib.idle_add(
