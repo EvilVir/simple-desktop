@@ -87,7 +87,7 @@ export function partOptionPages(groupId, partId) {
 
 // The place whose style holds the options of a state of a part: the first
 // place of the state.
-export function optionPlace(groupId, partId, state) {
+function optionPlace(groupId, partId, state) {
     return partOf(groupId, partId)?.states[state]?.[0] ?? null;
 }
 

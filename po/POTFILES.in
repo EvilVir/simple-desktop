@@ -85,7 +85,6 @@ src/prefs/folderIconChooser.js
 src/prefs/applicationFoldersPreview.js
 src/prefs/choiceCards.js
 src/prefs/clockMenuLayoutGroup.js
-src/prefs/fontRows.js
 src/prefs/settingsSearchController.js
 src/prefs/startMenuAppearanceGroup.js
 src/prefs/startMenuFoldersGroup.js

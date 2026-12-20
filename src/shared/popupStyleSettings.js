@@ -29,7 +29,7 @@ const TEXT_ALIGN_PREFIXES = new Set(TEXT_ALIGN_SCOPES.map(scope => POPUP_STYLE_S
 
 export const SYSTEM_POPUP_PREFIXES = new Set(SYSTEM_POPUP_SCOPES.map(scope => POPUP_STYLE_SCOPES[scope]));
 
-export const POPUP_STYLE_FIELDS = Object.freeze([
+const POPUP_STYLE_FIELDS = Object.freeze([
     'custom-color-enabled',
     'color',
     'gradient-enabled',
@@ -62,7 +62,7 @@ export function popupStyleOverrideKeys(scope) {
 
 // The corner and padding keys a popup of the scope reads (see
 // popupShapeCss).
-export function popupShapeKeys(scope) {
+function popupShapeKeys(scope) {
     if (SYSTEM_POPUP_PREFIXES.has(scope))
         return [];
     const effectKeys = scope => POPUP_EFFECT_FIELDS.map(field => popupEffectKey(scope, field));
@@ -124,7 +124,7 @@ function globalSurfaceKeys(scheme) {
     });
 }
 
-export const GLOBAL_POPUP_SURFACE_KEYS = Object.freeze({
+const GLOBAL_POPUP_SURFACE_KEYS = Object.freeze({
     dark: globalSurfaceKeys('dark'),
     light: globalSurfaceKeys('light'),
 });

@@ -44,8 +44,8 @@ export const STYLE_LIBRARY_KEY = 'style-library';
 export const STYLE_PREVIEW_KEY = 'style-preview';
 export const STYLE_APP_BUTTON_SAMPLE_KEY = 'style-app-button-sample';
 export const STYLE_ASSIGNMENTS_KEY = 'style-assignments';
-export const STYLE_SET_FORMAT = 'simple-taskbar-style-set';
-export const STYLE_SET_FORMAT_VERSION = 2;
+const STYLE_SET_FORMAT = 'simple-taskbar-style-set';
+const STYLE_SET_FORMAT_VERSION = 2;
 
 const BUILTIN = 'builtin:';
 const USER = 'user:';
@@ -320,7 +320,7 @@ export function newStateStyle(styleId) {
     return style;
 }
 
-export function newId() {
+function newId() {
     return `${Date.now().toString(36)}${Math.floor(Math.random() * 0x10000).toString(36)}`;
 }
 
@@ -332,7 +332,7 @@ export function builtinSetRef(id) {
     return `${BUILTIN}${id}`;
 }
 
-export function userSetRef(id) {
+function userSetRef(id) {
     return `${USER}${id}`;
 }
 

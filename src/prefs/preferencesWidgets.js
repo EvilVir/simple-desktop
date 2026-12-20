@@ -2,9 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
-import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
-import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -169,61 +167,7 @@ export function addSpinRow(group, settings, {
     return row;
 }
 
-export function addAutoSpinRow(group, settings, {
-    getKey,
-    changedKeys,
-    title,
-    autoLabel,
-    upper,
-    customValue,
-    sizeGroup,
-}, connectSettings) {
-    const row = new Adw.ActionRow({title});
-    const spin = Gtk.SpinButton.new_with_range(0, upper, 1);
-    spin.valign = Gtk.Align.CENTER;
-    const box = new Gtk.Box({valign: Gtk.Align.CENTER, homogeneous: true, css_classes: ['linked']});
-    sizeGroup.add_widget(box);
-    const autoButton = new Gtk.ToggleButton({label: autoLabel});
-    const customButton = new Gtk.ToggleButton({label: _('Custom'), group: autoButton});
-    box.append(autoButton);
-    box.append(customButton);
-    row.add_suffix(spin);
-    row.add_suffix(box);
-    let syncing = false;
-    let lastCustom = customValue;
-    const sync = () => {
-        const value = settings.get_int(getKey());
-        const custom = value >= 0;
-        syncing = true;
-        (custom ? customButton : autoButton).active = true;
-        spin.visible = custom;
-        if (custom) {
-            lastCustom = value;
-            spin.set_value(value);
-        }
-        syncing = false;
-    };
-    autoButton.connect('toggled', () => {
-        if (!syncing && autoButton.active)
-            settings.set_int(getKey(), -1);
-    });
-    customButton.connect('toggled', () => {
-        if (!syncing && customButton.active)
-            settings.set_int(getKey(), lastCustom);
-    });
-    spin.connect('value-changed', () => {
-        const value = spin.get_value_as_int();
-        if (!syncing && value !== settings.get_int(getKey()))
-            settings.set_int(getKey(), value);
-    });
-    for (const key of changedKeys)
-        connectSettings(settings, `changed::${key}`, sync);
-    sync();
-    group.add(row);
-    return row;
-}
-
-export function createChoiceModel(choices) {
+function createChoiceModel(choices) {
     const model = new Gtk.StringList();
     for (const choice of choices)
         model.append(choice.label);
@@ -462,42 +406,6 @@ export function addComboRow(group, settings, {
     return row;
 }
 
-export function createColorButton(settings, key, title, connectSettings) {
-    const dialog = new Gtk.ColorDialog({title});
-    const button = new Gtk.ColorDialogButton({
-        dialog,
-        valign: Gtk.Align.CENTER,
-    });
-    let syncing = false;
-    const syncColor = () => {
-        const color = new Gdk.RGBA();
-        color.parse(settings.get_string(key));
-        syncing = true;
-        button.rgba = color;
-        syncing = false;
-    };
-    button.connect('notify::rgba', () => {
-        if (!syncing)
-            settings.set_string(key, button.rgba.to_string());
-    });
-    connectSettings(settings, `changed::${key}`, syncColor);
-    syncColor();
-    return button;
-}
-
-export function addColorRow(group, settings, {
-    key,
-    title,
-}, connectSettings) {
-    const button = createColorButton(settings, key, title, connectSettings);
-    const row = new Adw.ActionRow({title});
-    row.bind_property('title', button.dialog, 'title', GObject.BindingFlags.SYNC_CREATE);
-    row.add_suffix(button);
-    row.activatable_widget = button;
-    group.add(row);
-    return row;
-}
-
 export function addToggleButtons(row, choices, onSelected, {homogeneous = false} = {}) {
     const box = new Gtk.Box({valign: Gtk.Align.CENTER, homogeneous, css_classes: ['linked']});
     const buttons = new Map();
@@ -555,25 +463,6 @@ export function addToggleChoiceRow(group, settings, {
     sync();
     group.add(row);
     return row;
-}
-
-export function addSwitchRow(group, settings, {
-    key,
-    title,
-    subtitle = '',
-    addSuffix = () => {},
-}) {
-    const toggle = new Gtk.Switch({
-        valign: Gtk.Align.CENTER,
-        active: settings.get_boolean(key),
-    });
-    const row = new Adw.ActionRow({title, subtitle});
-    addSuffix(row);
-    row.add_suffix(toggle);
-    row.activatable_widget = toggle;
-    group.add(row);
-    settings.bind(key, toggle, 'active', Gio.SettingsBindFlags.DEFAULT);
-    return {row, toggle};
 }
 
 export function createItemMoveButtons() {

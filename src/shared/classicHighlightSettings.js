@@ -52,7 +52,7 @@ export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
     focusDominant: 'classic-focus-highlight-dominant',
 });
 
-export const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({
+const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({
     customEnabled: 'highlight-custom-color-enabled',
     color: 'highlight-color',
     gradientEnabled: 'highlight-gradient-enabled',
@@ -69,10 +69,6 @@ export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
     enabled: 'highlight-blur-enabled',
     radius: 'highlight-blur-radius',
 });
-
-export const HIGHLIGHT_BLUR_SETTING_KEYS = Object.freeze(
-    Object.values(HIGHLIGHT_BLUR_SETTINGS)
-);
 
 export const HIGHLIGHT_THEME = Object.freeze({
     DARK: 'dark',
@@ -448,7 +444,7 @@ function glassLook(
     return stockLook(border ? `border-color: ${border}; ${width}` : '');
 }
 
-export const PREVIEW_HIGHLIGHT_SETTING_KEYS = Object.freeze(
+const PREVIEW_HIGHLIGHT_SETTING_KEYS = Object.freeze(
     Object.values(SURFACE_KEYS.previewHighlight)
 );
 
@@ -516,11 +512,3 @@ export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...HIGHLIGHT_SCOPE_SETTING_KEYS,
     ...FOLDER_POPUP_CELL_KEYS,
 ]));
-
-export const HIGHLIGHT_DIALOG_SETTING_KEYS = Object.freeze([
-    ...HIGHLIGHT_SIZE_SETTING_KEYS,
-    ...HIGHLIGHT_LENGTH_SETTING_KEYS,
-    ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
-    ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,
-    ...HIGHLIGHT_BLUR_SETTING_KEYS,
-]);

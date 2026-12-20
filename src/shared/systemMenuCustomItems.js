@@ -11,7 +11,7 @@ export const VALUE_PLACEHOLDER = '{value}';
 const CUSTOM_TYPES = [CUSTOM_BUTTON, CUSTOM_SLIDER];
 const TOKEN_PATTERN = /^[A-Za-z0-9-]+$/;
 
-export function newCustomItemToken() {
+function newCustomItemToken() {
     return GLib.uuid_string_random().slice(0, 8);
 }
 

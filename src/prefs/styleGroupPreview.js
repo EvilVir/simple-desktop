@@ -462,7 +462,7 @@ function windowCard(ctx, state, card, inner, app, name, miniature, iconKeys) {
 }
 
 // The pickable element on a point, the last on top; its index or -1.
-export function hitIndex(elements, x, y) {
+function hitIndex(elements, x, y) {
     for (let index = elements.length - 1; index >= 0; index--) {
         const {part, rect, hit} = elements[index];
         if (part && contains(hit ?? rect, x, y))

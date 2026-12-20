@@ -92,7 +92,7 @@ export function isEmptyStyle(style) {
 }
 
 // The places each style of a group set draws.
-export function groupElements(styles) {
+function groupElements(styles) {
     const elements = {};
     for (const {id, places} of GROUP_STYLES) {
         if (!styles[id] || isEmptyStyle(styles[id]))
@@ -104,7 +104,7 @@ export function groupElements(styles) {
     return elements;
 }
 
-export function isGroupSet(set) {
+function isGroupSet(set) {
     return Object.keys(set.styles).every(id => GROUP_STYLE_IDS.has(id));
 }
 

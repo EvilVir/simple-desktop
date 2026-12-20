@@ -10,7 +10,7 @@ import {addBarPreview, addCardGroup, addCardSwitch, addIcon} from './panelShapeR
 import {addSliderRow} from './sliderRow.js';
 import {setUnavailableReason} from './availabilityNotices.js';
 
-export function windowDodgeModeChoices() {
+function windowDodgeModeChoices() {
     return [
         {
             value: DODGE_WINDOW_MODE.ALL_WINDOWS,

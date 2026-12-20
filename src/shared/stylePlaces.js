@@ -242,7 +242,7 @@ function showDesktopEntries() {
 }
 
 // What a place shows while it uses no style of its own.
-export const PLACE_DEFAULT = Object.freeze({
+const PLACE_DEFAULT = Object.freeze({
     THEME: 'theme',
     POPUPS: 'popups',
     HIGHLIGHT: 'highlight',
@@ -309,7 +309,7 @@ const POPUP_TITLES = {
     gridAltTab: N_('Alt-Tab Switcher'),
 };
 
-export function highlightPlaceId(scope) {
+function highlightPlaceId(scope) {
     return `${scope}Highlight`;
 }
 

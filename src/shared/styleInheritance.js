@@ -13,7 +13,7 @@ import {
 
 // The state each state of a part inherits from: the pointer states follow
 // one another, and the lasting states branch off Running or Normal.
-export const STATE_PARENTS = Object.freeze({
+const STATE_PARENTS = Object.freeze({
     running: 'normal',
     hover: 'running',
     pressed: 'hover',

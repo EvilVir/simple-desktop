@@ -53,7 +53,7 @@ export const PANEL_TOUCHED_CLASS = 'simple-taskbar-window-touched';
 export const PANEL_UNTOUCHED_CLASS = 'simple-taskbar-window-untouched';
 
 // The settings of a panel, with the look of a touching window.
-export class TouchedPanelSettings extends RemappedSettings {
+class TouchedPanelSettings extends RemappedSettings {
     _settingKey(key) {
         return LOOK_KEYS.has(key) ? touchedKey(key) : key;
     }

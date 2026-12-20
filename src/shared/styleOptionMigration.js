@@ -36,12 +36,12 @@ import {
     writeAssignments,
 } from './styles.js';
 
-export const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
+const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
 
 // The retired Match Application Highlight switch: the other buttons of the
 // panel follow the application highlight as by its default
 // (panelButtonStateStyle.js:panelButtonsFollowAppHighlight).
-export const RETIRED_FOLLOW_HIGHLIGHT_KEYS = Object.freeze([
+const RETIRED_FOLLOW_HIGHLIGHT_KEYS = Object.freeze([
     'panel-buttons-follow-app-highlight',
     'default-panel-buttons-follow-app-highlight',
 ]);
