@@ -212,6 +212,12 @@ function pointInTriangle([px, py], [ax, ay], [bx, by], [cx, cy]) {
     return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
 
+// A window joins the tab list before it draws, with a 0×0 actor that gives
+// no preview.
+function windowIsUndrawn(window) {
+    return !window.get_compositor_private()?.get_size().every(size => size > 0);
+}
+
 function currentPointer() {
     const [x, y] = global.get_pointer();
     return [x, y];
@@ -257,6 +263,7 @@ export class WindowPreviewController {
         this._pointerTrail = [];
         this._pointerTrailId = 0;
         this._drawWait = null;
+        this._undrawnWatch = null;
         this._previewRefreshId = 0;
         this._refreshDeferred = false;
         this._anchorLaterId = 0;
@@ -664,8 +671,7 @@ export class WindowPreviewController {
     // the icon and nothing else opened meanwhile.
     _waitForFirstDraw(item, windows) {
         this._clearDrawWait();
-        const undrawn = windows.filter(window =>
-            !window.get_compositor_private()?.get_size().every(size => size > 0));
+        const undrawn = windows.filter(windowIsUndrawn);
         if (undrawn.length === 0)
             return;
 
@@ -687,6 +693,37 @@ export class WindowPreviewController {
             window.connectObject('shown', retry, 'unmanaged', () => this._clearDrawWait(), wait);
         item.connectObject('destroy', () => this._clearDrawWait(), wait);
         this._drawWait = wait;
+    }
+
+    // The open preview leaves out the windows that have not drawn yet; each
+    // joins it once it draws. The watch ends with the preview.
+    _watchUndrawn(item, windows) {
+        this._clearUndrawnWatch();
+        const undrawn = windows.filter(windowIsUndrawn);
+        if (undrawn.length === 0)
+            return;
+
+        const watch = {windows: new Set(undrawn)};
+        for (const window of undrawn) {
+            window.connectObject(
+                'shown', () => this._queueRefresh(item._taskbarApp),
+                'unmanaged', () => {
+                    window.disconnectObject(watch);
+                    watch.windows.delete(window);
+                },
+                watch);
+        }
+        this._undrawnWatch = watch;
+    }
+
+    _clearUndrawnWatch() {
+        const watch = this._undrawnWatch;
+        if (!watch)
+            return;
+
+        this._undrawnWatch = null;
+        for (const window of watch.windows)
+            window.disconnectObject(watch);
     }
 
     _clearDrawWait() {
@@ -998,6 +1035,7 @@ export class WindowPreviewController {
         if (!item._taskbarAppFolderPopupActor)
             this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
         this._startPointerTrail();
+        this._watchUndrawn(item, windows);
     }
 
     hide(animate = false) {
@@ -1007,6 +1045,7 @@ export class WindowPreviewController {
 
     _hidePreview(animate) {
         this._stopPointerTrail();
+        this._clearUndrawnWatch();
         this._refreshDeferred = false;
         this._clearAnchorFollow();
         this._setHoverAnimationPreviewLock(null, null);
@@ -1690,6 +1729,7 @@ export class WindowPreviewController {
         const menuActor = button._taskbarPreviewMenu.actor;
         this._populatePreviews(item, windows, menuActor, previewBox, this._previewMediaRow);
         menuActor.queue_relayout();
+        this._watchUndrawn(item, windows);
     }
 
     _syncMediaWatcher() {

@@ -7101,6 +7101,48 @@ for ((attempt=0; ; attempt++)); do
     ((attempt < 40)) || { echo "Failed: no preview opened after the window drew: $result" >&2; exit 1; }
     sleep 0.1
 done
+# A window of the app that has not drawn yet joins the open preview once it
+# draws (src/taskbar/windowPreviewController.js:_watchUndrawn).
+echo "Check that an open preview adds a new window of its app once it draws"
+second_release="$HOME/undrawn-window-release-2"
+rm -f "$second_release"
+gjs -m tests/fixtures/undrawnWindow.js "$second_release" &
+second_undrawn=$!
+for ((attempt=0; ; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).filter(window =>
+        imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id() === "simple-taskbar-test-01.desktop")
+        .length') == "(true, '2')" ]] && break
+    ((attempt < 100)) || { echo "The second undrawn test window did not appear" >&2; exit 1; }
+    sleep 0.1
+done
+# Whether the preview of the test window is open with $1 cards while $2 of
+# its windows have not drawn; the state otherwise.
+preview_cards() {
+    shell_eval '(() => {
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const item = global.testUndrawn.item;
+        const button = item._taskbarButton;
+        const undrawn = global.display.get_tab_list(0, null).filter(window =>
+            imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id() === "simple-taskbar-test-01.desktop" &&
+            (window.get_compositor_private()?.get_size().some(size => size <= 0) ?? true)).length;
+        const state = {open: ext._core.windowPreviews._previewItem === item && Boolean(button._taskbarPreviewMenu?.isOpen),
+            cards: button._taskbarPreviewBox?.get_n_children() ?? 0, undrawn};
+        return (state.open && state.cards === '"$1"' && state.undrawn === '"$2"') || JSON.stringify(state);
+    })()'
+}
+sleep 0.6
+result=$(preview_cards 1 1)
+echo "Open preview before the new window drew: $result"
+[[ $result == "(true, 'true')" ]] ||
+    { echo "Failed: the preview was not open with one card beside the undrawn window" >&2; exit 1; }
+touch "$second_release"
+for ((attempt=0; ; attempt++)); do
+    result=$(preview_cards 2 0)
+    [[ $result == "(true, 'true')" ]] && break
+    ((attempt < 40)) || { echo "Failed: the open preview did not add the window once it drew: $result" >&2; exit 1; }
+    sleep 0.1
+done
+echo "Open preview after the new window drew: $result"
 check 'const state = global.testUndrawn;
     ext._core.windowPreviews.hide();
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);
@@ -7109,9 +7151,9 @@ check 'const state = global.testUndrawn;
     state.desktop.set_boolean("enable-hot-corners", state.hotCorners);
     delete global.testUndrawn;
     return true;'
-kill "$undrawn"
-wait "$undrawn" 2>/dev/null || :
-rm -f "$release"
+kill "$undrawn" "$second_undrawn"
+wait "$undrawn" "$second_undrawn" 2>/dev/null || :
+rm -f "$release" "$second_release"
 for ((attempt=0; attempt<100; attempt++)); do
     [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '0')" ]] && break
     sleep 0.1
