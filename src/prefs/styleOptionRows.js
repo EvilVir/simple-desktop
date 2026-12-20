@@ -28,101 +28,70 @@ const THEME_CHOICES = [['system', N_('System')], ['light', N_('Light')], ['dark'
 // writeAll({key: value}) and connectSettings.
 const CUSTOM_KINDS = {...BAR_KINDS, ...POPUP_KINDS};
 
-export function optionRow(style, option, context) {
-    const {connectSettings, queueSave, revert, storedSettings} = context;
-    const {key, kind, enabledKey, followKey} = option;
-    const keys = optionKeys(option);
-    const stored = name => storedSettings.get_value(name).deepUnpack();
-    const shownOf = name => style.options[name] ?? stored(name);
-    const shown = () => shownOf(key);
-    const title = _(option.title);
-    let syncing = false;
-    let row;
-    // The keys of an option are kept together.
-    const writeAll = values => {
-        if (syncing)
-            return;
-        for (const name of keys)
-            style.options[name] = values[name] ?? shownOf(name);
-        queueSave();
-        option.fit?.(context.view?.(context.bar), Object.keys(values));
-    };
-    const write = value => writeAll({[key]: value});
-    let show;
-    let adjustment = null;
-    let children = [];
-    // The rows inside an unfolding row, each with the keys it sets, so each
-    // can be put back on its own.
-    let parts = [];
-    switch (kind) {
-    case 'bool': {
-        row = new Adw.SwitchRow({title, active: shown()});
+// The rows of the kinds every option page can use, with the shape of
+// CUSTOM_KINDS; their context also has bar and childRow(option), the row of
+// an option folded inside.
+const BUILT_IN_KINDS = {
+    bool: (option, {title, shown, write}) => {
+        const row = new Adw.SwitchRow({title, active: shown()});
         row.connect('notify::active', () => write(row.active));
-        show = () => {
+        return {row, show: () => {
             row.active = shown();
-        };
-        break;
-    }
-    case 'switch': {
-        row = switchFoldRow({title, enable_expansion: shown()});
-        children = (option.children ?? []).filter(child => barShows(child, context.bar ?? 'taskbar'))
-            .map(child => optionRow(style, barOption(child, context.bar ?? 'taskbar'), context));
+        }};
+    },
+    switch: (option, {title, shown, write, bar, childRow}) => {
+        const row = switchFoldRow({title, enable_expansion: shown()});
+        const children = (option.children ?? []).filter(child => barShows(child, bar)).map(childRow);
         children.forEach(child => row.add_row(child));
         row.connect('notify::enable-expansion', () => write(row.enable_expansion));
-        show = () => {
+        return {row, show: () => {
             row.enable_expansion = shown();
-        };
-        break;
-    }
-    case 'switch-int': {
-        row = switchFoldRow({title, enable_expansion: shownOf(enabledKey)});
+        }};
+    },
+    'switch-int': (option, {title, shown, shownOf, write, writeAll, connectSettings}) => {
+        const {key, enabledKey} = option;
+        const row = switchFoldRow({title, enable_expansion: shownOf(enabledKey)});
         const slider = sliderRow(title, shown(), write, connectSettings,
             {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
         row.add_row(slider);
-        parts = [[slider, [key]]];
         row.connect('notify::enable-expansion', () => writeAll({[enabledKey]: row.enable_expansion}));
-        show = () => {
+        return {row, parts: [[slider, [key]]], show: () => {
             slider.set_value(shown());
             row.enable_expansion = shownOf(enabledKey);
-        };
-        break;
-    }
-    case 'theme': {
+        }};
+    },
+    theme: (option, {title, shown, shownOf, writeAll}) => {
+        const {key, followKey} = option;
         const current = () => shownOf(followKey) ? 'system' : shown();
-        row = comboRow(title, THEME_CHOICES, current(), value => writeAll(value === 'system'
+        const row = comboRow(title, THEME_CHOICES, current(), value => writeAll(value === 'system'
             ? {[followKey]: true}
             : {[key]: value, [followKey]: false}));
-        show = () => selectChoice(row, THEME_CHOICES, current());
-        break;
-    }
-    case 'choice': {
-        row = comboRow(title, option.choices, shown(), write);
-        show = value => selectChoice(row, option.choices, value);
-        break;
-    }
-    case 'folder-icon-image': {
-        row = new Adw.ActionRow({title});
-        show = addFolderIconChooser(row, {browseLabel: _('Browse…'), write});
+        return {row, show: () => selectChoice(row, THEME_CHOICES, current())};
+    },
+    choice: (option, {title, shown, write}) => {
+        const row = comboRow(title, option.choices, shown(), write);
+        return {row, show: value => selectChoice(row, option.choices, value)};
+    },
+    'folder-icon-image': (option, {title, shown, write}) => {
+        const row = new Adw.ActionRow({title});
+        const show = addFolderIconChooser(row, {browseLabel: _('Browse…'), write});
         show(shown());
-        break;
-    }
-    case 'int': {
-        row = sliderRow(title, shown(), write, connectSettings,
+        return {row, show};
+    },
+    int: (option, {title, shown, write, connectSettings}) => {
+        const row = sliderRow(title, shown(), write, connectSettings,
             {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
-        show = value => row.set_value(value);
-        adjustment = row.get_adjustment();
-        break;
-    }
-    case 'color': {
+        return {row, show: value => row.set_value(value), adjustment: row.get_adjustment()};
+    },
+    color: (option, {title, shown, write}) => {
         const automatic = '';
-        row = switchFoldRow({title});
+        const row = switchFoldRow({title});
         const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
         const colorRow = new Adw.ActionRow({title: _('Color')});
         colorRow.add_suffix(button);
         colorRow.activatable_widget = button;
         row.add_row(colorRow);
-        parts = [[colorRow, [key]]];
-        show = value => {
+        const show = value => {
             if (value) {
                 const color = new Gdk.RGBA();
                 color.parse(value);
@@ -133,28 +102,21 @@ export function optionRow(style, option, context) {
         row.enable_expansion = shown() !== automatic;
         row.connect('notify::enable-expansion',
             () => write(row.enable_expansion ? button.rgba.to_string() : automatic));
-        break;
-    }
-    case 'auto-int': {
-        // The leftmost position is the automatic value.
+        return {row, show, parts: [[colorRow, [option.key]]]};
+    },
+    // The leftmost position is the automatic value.
+    'auto-int': (option, {title, shown, write, connectSettings}) => {
         const slider = defaultSliderRow(title, shown(), write, connectSettings, {
             lower: option.lower, upper: option.upper, unit: option.unit, step: option.step,
             fallback: option.auto, label: option.autoLabel ?? N_('Default'),
         });
-        row = slider.row;
-        show = slider.show;
-        break;
-    }
-    default: {
-        const build = CUSTOM_KINDS[kind];
-        if (!build)
-            throw new Error(`Unknown option kind ${kind}`);
-        ({row, show, adjustment = null, parts = []} =
-            build(option, {title, shown, shownOf, write, writeAll, connectSettings}));
-    }
-    }
-    // A subtitle function of the values follows them (the Hover and Focus
-    // Effect describes the chosen effect).
+        return {row: slider.row, show: slider.show};
+    },
+};
+
+// A subtitle function of the values follows them (the Hover and Focus
+// Effect describes the chosen effect).
+function setOptionSubtitle(row, option, context) {
     if (typeof option.subtitle === 'function') {
         const subtitle = () => {
             const text = option.subtitle(context.value);
@@ -165,32 +127,68 @@ export function optionRow(style, option, context) {
     } else {
         row.subtitle = option.subtitle ? _(option.subtitle) : '';
     }
-    context.track?.(row, option.visible);
-    // Shows the value again after another option changed it.
-    const resync = () => {
-        syncing = true;
-        show(shown());
-        syncing = false;
-    };
-    for (const name of keys)
-        context.onWritten?.(name, resync);
-    // range(settings view) narrows the slider by other values; with clamp a
-    // value left outside is written back inside.
-    if (option.range && adjustment) {
-        context.onRefresh?.(() => {
-            const {lower = option.lower, upper = option.upper} = option.range(context.view(context.bar));
-            syncing = true;
+}
+
+// range(settings view) narrows the slider by other values; with clamp a
+// value left outside is written back inside.
+function connectOptionRange(option, adjustment, context, {shown, write, resync, quietly}) {
+    context.onRefresh?.(() => {
+        const {lower = option.lower, upper = option.upper} = option.range(context.view(context.bar));
+        quietly(() => {
             adjustment.set_lower(lower);
             adjustment.set_upper(Math.max(lower, upper));
-            syncing = false;
-            const value = shown();
-            const inside = Math.min(Math.max(value, lower), Math.max(lower, upper));
-            if (option.clamp && inside !== value)
-                write(inside);
-            else if (Math.round(adjustment.get_value()) !== inside)
-                resync();
         });
-    }
+        const value = shown();
+        const inside = Math.min(Math.max(value, lower), Math.max(lower, upper));
+        if (option.clamp && inside !== value)
+            write(inside);
+        else if (Math.round(adjustment.get_value()) !== inside)
+            resync();
+    });
+}
+
+export function optionRow(style, option, context) {
+    const {connectSettings, queueSave, revert, storedSettings} = context;
+    const {key, kind} = option;
+    const keys = optionKeys(option);
+    const stored = name => storedSettings.get_value(name).deepUnpack();
+    const shownOf = name => style.options[name] ?? stored(name);
+    const shown = () => shownOf(key);
+    const title = _(option.title);
+    let syncing = false;
+    const quietly = change => {
+        syncing = true;
+        change();
+        syncing = false;
+    };
+    // The keys of an option are kept together.
+    const writeAll = values => {
+        if (syncing)
+            return;
+        for (const name of keys)
+            style.options[name] = values[name] ?? shownOf(name);
+        queueSave();
+        option.fit?.(context.view?.(context.bar), Object.keys(values));
+    };
+    const write = value => writeAll({[key]: value});
+    const build = BUILT_IN_KINDS[kind] ?? CUSTOM_KINDS[kind];
+    if (!build)
+        throw new Error(`Unknown option kind ${kind}`);
+    const bar = context.bar ?? 'taskbar';
+    // parts: the rows inside an unfolding row, each with the keys it sets,
+    // so each can be put back on its own.
+    const {row, show, adjustment = null, parts = []} = build(option, {
+        title, shown, shownOf, write, writeAll, connectSettings, bar,
+        childRow: child => optionRow(style, barOption(child, bar), context),
+    });
+    setOptionSubtitle(row, option, context);
+    context.track?.(row, option.visible);
+    // Shows the value again after another option changed it.
+    const resync = () => quietly(() => show(shown()));
+    for (const name of keys)
+        context.onWritten?.(name, resync);
+    if (option.range && adjustment)
+        connectOptionRange(option, adjustment, context, {shown, write, resync, quietly});
     const changed = names => before => names.some(name => style.options[name] !== before.options?.[name]);
     const restore = names => before => {
         for (const name of names) {
@@ -199,9 +197,7 @@ export function optionRow(style, option, context) {
             else
                 delete style.options[name];
         }
-        syncing = true;
-        show(shown());
-        syncing = false;
+        resync();
         queueSave();
     };
     revert(row, changed(keys), restore(keys));

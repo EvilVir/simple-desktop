@@ -531,15 +531,10 @@ function withCopyPaste(widget, copyFields, acceptFields, doPaste) {
     };
 }
 
-// The controls of the style of one state, in the groups of sink
-// (styleEditorRows.js:rowGroups): the given sections of its look, or the
-// rows of an option page. Only the fields the places of the state draw with
-// are shown. onEdit runs after each change. onPaste is called after a paste
-// to rebuild the style UI. Returns a flush of the pending save.
-function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
-    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
-    marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
-    onPaste = null, inheritance = null, lookTitles = {}}) {
+// What the sections of the editor of one style share: saving, reverting,
+// pasting and the marks of inherited fields.
+function createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
+    inheritance}) {
     const sources = fields.has('noDominant')
         ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
         : COLOR_SOURCES;
@@ -598,231 +593,266 @@ function addStyleSections(sink, {connectSettings, style, original, fields, onCha
         // For tests.
         row._styleInherit = {field, inherited: () => inheritance.inherits(field), reset};
     };
+    const colorOptions = {sources, revert, queueSave};
+    const addGroup = (title, options) => sink.group(title, options);
+    return {connectSettings, style, fields, sources, flush, queueSave, revert, edit, forcePaste, markInherit,
+        colorOptions, addGroup};
+}
+
+function addSurfaceEffectSection({connectSettings, style, queueSave, revert, forcePaste, markInherit, addGroup}) {
+    const row = surfaceEffectRow(style, {connectSettings, queueSave, revert});
+    markInherit(row, 'highlightEffect');
+    if (forcePaste) {
+        withCopyPaste(row,
+            () => ({highlightEffect: JSON.parse(JSON.stringify(style.highlightEffect))}),
+            ['highlightEffect'],
+            clipFields => forcePaste(() => {
+                if ('highlightEffect' in clipFields)
+                    style.highlightEffect = clipFields.highlightEffect;
+            }));
+    }
+    addGroup(null).add(row);
+}
+
+function addBackgroundSection({connectSettings, style, fields, sources, queueSave, revert, edit, forcePaste,
+    markInherit, colorOptions, addGroup}) {
+    const transparency = draws(fields, 'transparency', 'opacity', 'bgAlpha')
+        ? revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
+            style.background.transparency = value;
+            queueSave();
+        }, connectSettings), () => style.background.transparency, before => before.background.transparency)
+        : null;
+    let background;
+    if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource')) {
+        // The theme background is drawn as the theme has it, so its
+        // transparency goes with the rows of an own colour.
+        let kept = style.background.transparency;
+        const fold = colorSwitchRow(_('Background'), _('Background Color'), style, target => target.background,
+            edit(target => target.background), {...colorOptions,
+                off: () => {
+                    kept = style.background.transparency;
+                    transparency?.set_value(0);
+                },
+                on: () => transparency?.set_value(kept),
+            });
+        background = addGroup(null, {row: fold.row});
+        background.add(fold.colorRow);
+        markInherit(fold.row, 'background');
+        if (forcePaste) {
+            withCopyPaste(fold.row,
+                () => ({background: JSON.parse(JSON.stringify(style.background))}),
+                ['background'],
+                clipFields => forcePaste(() => {
+                    if ('background' in clipFields) mergeStyleField(style, 'background', clipFields.background);
+                }));
+        }
+    } else {
+        background = addGroup(null);
+        if (transparency)
+            markInherit(transparency, 'background');
+    }
+    if (transparency)
+        background.add(transparency);
+    if (draws(fields, 'hasGradient'))
+        background.add(gradientRow(style, {connectSettings, queueSave, revert, edit, sources}));
+}
+
+function addBorderSection({connectSettings, style, fields, queueSave, revert, edit, forcePaste, markInherit,
+    colorOptions, addGroup}) {
+    const fold = colorSwitchRow(_('Border'), _('Border Color'), style, target => target.border,
+        edit(target => target.border), colorOptions);
+    const border = addGroup(null, {row: fold.row});
+    border.add(fold.colorRow);
+    markInherit(fold.row, 'border');
+    if (draws(fields, 'borderWidth')) {
+        border.add(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
+            style.border.width = value;
+            queueSave();
+        }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}),
+        () => style.border.width, before => before.border.width));
+    }
+    if (draws(fields, 'borderTransparency', 'borderAlpha')) {
+        border.add(revertSlider(revert, sliderRow(_('Border Transparency'), style.border.transparency, value => {
+            style.border.transparency = value;
+            queueSave();
+        }, connectSettings), () => style.border.transparency, before => before.border.transparency));
+    }
+    if (forcePaste) {
+        withCopyPaste(fold.row,
+            () => ({border: JSON.parse(JSON.stringify(style.border))}),
+            ['border'],
+            clipFields => forcePaste(() => {
+                if ('border' in clipFields) mergeStyleField(style, 'border', clipFields.border);
+            }));
+    }
+}
+
+function addShadowsSection({connectSettings, style, fields, queueSave, revert, forcePaste, markInherit,
+    addGroup}) {
+    const shadows = addGroup(null);
+    const effOpts = {connectSettings, queueSave, revert};
+    if (draws(fields, 'shadow')) {
+        const row = effectRow(style, 'shadow', _('Shadow'),
+            _('Drawn outside the background of each state'), {...effOpts, offset: true});
+        if (forcePaste) {
+            withCopyPaste(row,
+                () => ({shadow: style.shadow}),
+                ['shadow'],
+                clipFields => forcePaste(() => { if ('shadow' in clipFields) style.shadow = clipFields.shadow; }));
+        }
+        markInherit(row, 'shadow');
+        shadows.add(row);
+    }
+    if (draws(fields, 'glow')) {
+        const row = effectRow(style, 'glow', _('Glow'), _('Drawn inside the edge of each state'), effOpts);
+        if (forcePaste) {
+            withCopyPaste(row,
+                () => ({glow: style.glow}),
+                ['glow'],
+                clipFields => forcePaste(() => { if ('glow' in clipFields) style.glow = clipFields.glow; }));
+        }
+        markInherit(row, 'glow');
+        shadows.add(row);
+    }
+    if (draws(fields, 'iconShadow')) {
+        const row = effectRow(style, 'iconShadow', _('Icon shadow'), '', {...effOpts, offset: true});
+        if (forcePaste) {
+            withCopyPaste(row,
+                () => ({iconShadow: style.iconShadow}),
+                ['iconShadow'],
+                clipFields => forcePaste(() => {
+                    if ('iconShadow' in clipFields) style.iconShadow = clipFields.iconShadow;
+                }));
+        }
+        markInherit(row, 'iconShadow');
+        shadows.add(row);
+    }
+}
+
+function addBlurSection({connectSettings, style, fields, queueSave, revert, forcePaste, markInherit, addGroup}) {
+    const row = blurRow(style, {connectSettings, queueSave, revert,
+        mode: draws(fields, 'blurMode')});
+    if (forcePaste) {
+        withCopyPaste(row,
+            () => ({blur: JSON.parse(JSON.stringify(style.blur))}),
+            ['blur'],
+            clipFields => forcePaste(() => {
+                if ('blur' in clipFields) mergeStyleField(style, 'blur', clipFields.blur);
+            }));
+    }
+    markInherit(row, 'blur');
+    addGroup(null).add(row);
+}
+
+function addShapeSections({connectSettings, style, fields, queueSave, revert, forcePaste, markInherit, addGroup},
+    {want, inherited, radiusShown, marginShown, paddingSides}) {
+    const shapeOptions = {connectSettings, queueSave, revert, inherited, forcePaste};
+    const shapeRow = (field, row) => {
+        markInherit(row, field);
+        addGroup(null).add(row);
+    };
+    // A bar draws corners only while it floats or fits its contents.
+    if (want('cornerRadius') && draws(fields, 'radius') && radiusShown)
+        shapeRow('radius', radiusRow(style, shapeOptions));
+    if (want('padding') && draws(fields, 'padding'))
+        shapeRow('padding', sidesRow(style, 'padding', {...shapeOptions, shownSides: paddingSides}));
+    // Margins are the space a floating bar keeps around it.
+    if (want('margin') && draws(fields, 'margin') && marginShown)
+        shapeRow('margin', sidesRow(style, 'margin', shapeOptions));
+}
+
+function addTextSection({connectSettings, style, fields, queueSave, revert, edit, forcePaste, markInherit,
+    colorOptions, addGroup}, {lookTitles, fontSizeShown, textAxes}) {
+    const text = addGroup(null);
+    if (draws(fields, 'text', 'hasText')) {
+        const textTitle = lookTitles.textColor ? _(lookTitles.textColor) : _('Text Color');
+        const fold = colorSwitchRow(textTitle, _('Color'), style, target => target.text,
+            edit(target => target.text), colorOptions);
+        addGroup(null, {row: fold.row}).add(fold.colorRow);
+        markInherit(fold.row, 'text');
+        if (forcePaste) {
+            withCopyPaste(fold.row,
+                () => ({text: JSON.parse(JSON.stringify(style.text))}),
+                ['text'],
+                clipFields => forcePaste(() => {
+                    if ('text' in clipFields) mergeStyleField(style, 'text', clipFields.text);
+                }));
+        }
+        // Text drawn in the theme colour fades too.
+        const transparencyTitle = lookTitles.textTransparency
+            ? _(lookTitles.textTransparency) : _('Text Transparency');
+        text.add(revertSlider(revert, sliderRow(transparencyTitle, style.text.transparency, value => {
+            style.text.transparency = value;
+            queueSave();
+        }, connectSettings), () => style.text.transparency, before => before.text.transparency));
+    }
+    if (draws(fields, 'font', 'fontFace', 'fontSize')) {
+        const font = new Adw.ExpanderRow({
+            title: _('Font'),
+            subtitle: _('Parts left at Theme keep the font of the theme'),
+        });
+        addFontRows(font, style, queueSave, revert, fontSizeShown);
+        if (forcePaste) {
+            withCopyPaste(font,
+                () => ({font: JSON.parse(JSON.stringify(style.font))}),
+                ['font'],
+                clipFields => forcePaste(() => {
+                    if ('font' in clipFields) mergeStyleField(style, 'font', clipFields.font);
+                }));
+        }
+        markInherit(font, 'font');
+        text.add(font);
+    }
+    if (draws(fields, 'textAlign'))
+        addTextAlignRows(text, style, fields, queueSave, revert, textAxes).forEach(row => markInherit(row, 'textAlign'));
+    if (draws(fields, 'textShadow')) {
+        const row = effectRow(style, 'textShadow', _('Text shadow'), '',
+            {connectSettings, queueSave, revert, offset: true});
+        if (forcePaste) {
+            withCopyPaste(row,
+                () => ({textShadow: style.textShadow}),
+                ['textShadow'],
+                clipFields => forcePaste(() => {
+                    if ('textShadow' in clipFields) style.textShadow = clipFields.textShadow;
+                }));
+        }
+        markInherit(row, 'textShadow');
+        text.add(row);
+    }
+}
+
+// The controls of the style of one state, in the groups of sink
+// (styleEditorRows.js:rowGroups): the given sections of its look, or the
+// rows of an option page. Only the fields the places of the state draw with
+// are shown. onEdit runs after each change. onPaste is called after a paste
+// to rebuild the style UI. Returns a flush of the pending save.
+function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
+    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
+    marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
+    onPaste = null, inheritance = null, lookTitles = {}}) {
+    const editing = createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
+        inheritance});
+    const {flush, queueSave, revert} = editing;
     if (optionPage) {
         addOptionPage(sink, optionPage,
             {style, bar, connectSettings, queueSave, revert, storedSettings, setValue, ownsKey, writeOption});
         return {flush};
     }
     const want = section => !sections || sections.includes(section);
-    const addGroup = (title, options) => sink.group(title, options);
-
-    if (want('surfaceEffect') && draws(fields, 'highlightEffect')) {
-        const row = surfaceEffectRow(style, {connectSettings, queueSave, revert});
-        markInherit(row, 'highlightEffect');
-        if (forcePaste) {
-            withCopyPaste(row,
-                () => ({highlightEffect: JSON.parse(JSON.stringify(style.highlightEffect))}),
-                ['highlightEffect'],
-                clipFields => forcePaste(() => {
-                    if ('highlightEffect' in clipFields)
-                        style.highlightEffect = clipFields.highlightEffect;
-                }));
-        }
-        addGroup(null).add(row);
-    }
-
-    const colorOptions = {sources, revert, queueSave};
-    if (want('background') && draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity')) {
-        const transparency = draws(fields, 'transparency', 'opacity', 'bgAlpha')
-            ? revertSlider(revert, sliderRow(_('Transparency'), style.background.transparency, value => {
-                style.background.transparency = value;
-                queueSave();
-            }, connectSettings), () => style.background.transparency, before => before.background.transparency)
-            : null;
-        let background;
-        if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource')) {
-            // The theme background is drawn as the theme has it, so its
-            // transparency goes with the rows of an own colour.
-            let kept = style.background.transparency;
-            const fold = colorSwitchRow(_('Background'), _('Background Color'), style, target => target.background,
-                edit(target => target.background), {...colorOptions,
-                    off: () => {
-                        kept = style.background.transparency;
-                        transparency?.set_value(0);
-                    },
-                    on: () => transparency?.set_value(kept),
-                });
-            background = addGroup(null, {row: fold.row});
-            background.add(fold.colorRow);
-            markInherit(fold.row, 'background');
-            if (forcePaste) {
-                withCopyPaste(fold.row,
-                    () => ({background: JSON.parse(JSON.stringify(style.background))}),
-                    ['background'],
-                    clipFields => forcePaste(() => {
-                        if ('background' in clipFields) mergeStyleField(style, 'background', clipFields.background);
-                    }));
-            }
-        } else {
-            background = addGroup(null);
-            if (transparency)
-                markInherit(transparency, 'background');
-        }
-        if (transparency)
-            background.add(transparency);
-        if (draws(fields, 'hasGradient'))
-            background.add(gradientRow(style, {connectSettings, queueSave, revert, edit, sources}));
-    }
-
-    if (want('border') && draws(fields, 'border', 'hasBorder', 'borderWidth')) {
-        const fold = colorSwitchRow(_('Border'), _('Border Color'), style, target => target.border,
-            edit(target => target.border), colorOptions);
-        const border = addGroup(null, {row: fold.row});
-        border.add(fold.colorRow);
-        markInherit(fold.row, 'border');
-        if (draws(fields, 'borderWidth')) {
-            border.add(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
-                style.border.width = value;
-                queueSave();
-            }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}),
-            () => style.border.width, before => before.border.width));
-        }
-        if (draws(fields, 'borderTransparency', 'borderAlpha')) {
-            border.add(revertSlider(revert, sliderRow(_('Border Transparency'), style.border.transparency, value => {
-                style.border.transparency = value;
-                queueSave();
-            }, connectSettings), () => style.border.transparency, before => before.border.transparency));
-        }
-        if (forcePaste) {
-            withCopyPaste(fold.row,
-                () => ({border: JSON.parse(JSON.stringify(style.border))}),
-                ['border'],
-                clipFields => forcePaste(() => {
-                    if ('border' in clipFields) mergeStyleField(style, 'border', clipFields.border);
-                }));
-        }
-    }
-
-    if (want('shadows') && draws(fields, 'shadow', 'glow', 'iconShadow')) {
-        const shadows = addGroup(null);
-        const effOpts = {connectSettings, queueSave, revert};
-        if (draws(fields, 'shadow')) {
-            const row = effectRow(style, 'shadow', _('Shadow'),
-                _('Drawn outside the background of each state'), {...effOpts, offset: true});
-            if (forcePaste) {
-                withCopyPaste(row,
-                    () => ({shadow: style.shadow}),
-                    ['shadow'],
-                    clipFields => forcePaste(() => { if ('shadow' in clipFields) style.shadow = clipFields.shadow; }));
-            }
-            markInherit(row, 'shadow');
-            shadows.add(row);
-        }
-        if (draws(fields, 'glow')) {
-            const row = effectRow(style, 'glow', _('Glow'), _('Drawn inside the edge of each state'), effOpts);
-            if (forcePaste) {
-                withCopyPaste(row,
-                    () => ({glow: style.glow}),
-                    ['glow'],
-                    clipFields => forcePaste(() => { if ('glow' in clipFields) style.glow = clipFields.glow; }));
-            }
-            markInherit(row, 'glow');
-            shadows.add(row);
-        }
-        if (draws(fields, 'iconShadow')) {
-            const row = effectRow(style, 'iconShadow', _('Icon shadow'), '', {...effOpts, offset: true});
-            if (forcePaste) {
-                withCopyPaste(row,
-                    () => ({iconShadow: style.iconShadow}),
-                    ['iconShadow'],
-                    clipFields => forcePaste(() => {
-                        if ('iconShadow' in clipFields) style.iconShadow = clipFields.iconShadow;
-                    }));
-            }
-            markInherit(row, 'iconShadow');
-            shadows.add(row);
-        }
-    }
-
-    if (want('blur') && draws(fields, 'blurEnabled')) {
-        const row = blurRow(style, {connectSettings, queueSave, revert,
-            mode: draws(fields, 'blurMode')});
-        if (forcePaste) {
-            withCopyPaste(row,
-                () => ({blur: JSON.parse(JSON.stringify(style.blur))}),
-                ['blur'],
-                clipFields => forcePaste(() => {
-                    if ('blur' in clipFields) mergeStyleField(style, 'blur', clipFields.blur);
-                }));
-        }
-        markInherit(row, 'blur');
-        addGroup(null).add(row);
-    }
-
-    if (draws(fields, 'radius', 'padding', 'margin')) {
-        const shapeOptions = {connectSettings, queueSave, revert, inherited, forcePaste};
-        const shapeRow = (field, row) => {
-            markInherit(row, field);
-            addGroup(null).add(row);
-        };
-        // A bar draws corners only while it floats or fits its contents.
-        if (want('cornerRadius') && draws(fields, 'radius') && radiusShown)
-            shapeRow('radius', radiusRow(style, shapeOptions));
-        if (want('padding') && draws(fields, 'padding'))
-            shapeRow('padding', sidesRow(style, 'padding', {...shapeOptions, shownSides: paddingSides}));
-        // Margins are the space a floating bar keeps around it.
-        if (want('margin') && draws(fields, 'margin') && marginShown)
-            shapeRow('margin', sidesRow(style, 'margin', shapeOptions));
-    }
-
-    if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign')) {
-        const text = addGroup(null);
-        if (draws(fields, 'text', 'hasText')) {
-            const textTitle = lookTitles.textColor ? _(lookTitles.textColor) : _('Text Color');
-            const fold = colorSwitchRow(textTitle, _('Color'), style, target => target.text,
-                edit(target => target.text), colorOptions);
-            addGroup(null, {row: fold.row}).add(fold.colorRow);
-            markInherit(fold.row, 'text');
-            if (forcePaste) {
-                withCopyPaste(fold.row,
-                    () => ({text: JSON.parse(JSON.stringify(style.text))}),
-                    ['text'],
-                    clipFields => forcePaste(() => {
-                        if ('text' in clipFields) mergeStyleField(style, 'text', clipFields.text);
-                    }));
-            }
-            // Text drawn in the theme colour fades too.
-            const transparencyTitle = lookTitles.textTransparency
-                ? _(lookTitles.textTransparency) : _('Text Transparency');
-            text.add(revertSlider(revert, sliderRow(transparencyTitle, style.text.transparency, value => {
-                style.text.transparency = value;
-                queueSave();
-            }, connectSettings), () => style.text.transparency, before => before.text.transparency));
-        }
-        if (draws(fields, 'font', 'fontFace', 'fontSize')) {
-            const font = new Adw.ExpanderRow({
-                title: _('Font'),
-                subtitle: _('Parts left at Theme keep the font of the theme'),
-            });
-            addFontRows(font, style, queueSave, revert, fontSizeShown);
-            if (forcePaste) {
-                withCopyPaste(font,
-                    () => ({font: JSON.parse(JSON.stringify(style.font))}),
-                    ['font'],
-                    clipFields => forcePaste(() => {
-                        if ('font' in clipFields) mergeStyleField(style, 'font', clipFields.font);
-                    }));
-            }
-            markInherit(font, 'font');
-            text.add(font);
-        }
-        if (draws(fields, 'textAlign'))
-            addTextAlignRows(text, style, fields, queueSave, revert, textAxes).forEach(row => markInherit(row, 'textAlign'));
-        if (draws(fields, 'textShadow')) {
-            const row = effectRow(style, 'textShadow', _('Text shadow'), '',
-                {connectSettings, queueSave, revert, offset: true});
-            if (forcePaste) {
-                withCopyPaste(row,
-                    () => ({textShadow: style.textShadow}),
-                    ['textShadow'],
-                    clipFields => forcePaste(() => {
-                        if ('textShadow' in clipFields) style.textShadow = clipFields.textShadow;
-                    }));
-            }
-            markInherit(row, 'textShadow');
-            text.add(row);
-        }
-    }
+    if (want('surfaceEffect') && draws(fields, 'highlightEffect'))
+        addSurfaceEffectSection(editing);
+    if (want('background') && draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource', 'transparency', 'opacity'))
+        addBackgroundSection(editing);
+    if (want('border') && draws(fields, 'border', 'hasBorder', 'borderWidth'))
+        addBorderSection(editing);
+    if (want('shadows') && draws(fields, 'shadow', 'glow', 'iconShadow'))
+        addShadowsSection(editing);
+    if (want('blur') && draws(fields, 'blurEnabled'))
+        addBlurSection(editing);
+    if (draws(fields, 'radius', 'padding', 'margin'))
+        addShapeSections(editing, {want, inherited, radiusShown, marginShown, paddingSides});
+    if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign'))
+        addTextSection(editing, {lookTitles, fontSizeShown, textAxes});
     return {flush};
 }
 

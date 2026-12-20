@@ -31,32 +31,9 @@ function windowDodgeModeChoices() {
     ];
 }
 
-export function addWindowDodgeGroup(
-    page,
-    settings,
-    {
-        enabledKey,
-        modeKey,
-        pointerRevealKey,
-        autohideKey,
-        stopWindowsKey,
-        stopWindowsTitle,
-        stopWindowsTooltip,
-        autoHideKeys: keys,
-        positionKey,
-        visibilityDescription,
-        visibilityTooltip,
-        modeSubtitle,
-        pointerRevealSubtitle,
-        timingDescriptions,
-        edgeReveal,
-        dock,
-        previewTheme,
-        isAvailable = () => true,
-        availabilityKeys = [],
-        connectSettings,
-    }
-) {
+// Auto-hide and Dodge Windows exclude each other: turning one on turns the
+// other off.
+function connectCompetingModes(settings, connectSettings, enabledKey, autohideKey) {
     const disableCompetingMode = (selectedKey, competingKey) => {
         if (settings.get_boolean(selectedKey) && settings.get_boolean(competingKey))
             settings.set_boolean(competingKey, false);
@@ -64,12 +41,11 @@ export function addWindowDodgeGroup(
     connectSettings(settings, `changed::${enabledKey}`, () => disableCompetingMode(enabledKey, autohideKey));
     connectSettings(settings, `changed::${autohideKey}`, () => disableCompetingMode(autohideKey, enabledKey));
     disableCompetingMode(enabledKey, autohideKey);
+}
 
-    addBarPreview(page, settings, connectSettings, {
-        dock,
-        previewTheme,
-        visibility: {autoHideKey: autohideKey, dodgeKey: enabledKey, pointerRevealKey},
-    });
+// The Hiding card: the visibility of the bar, the windows it dodges and
+// whether windows stop at it.
+function addHidingCard(page, settings, connectSettings, {enabledKey, modeKey, autohideKey, stopWindowsKey}) {
     const visibilityCard = addCardGroup(page, {title: _('Hiding')});
     const visibilityRow = addComboRow(visibilityCard, settings, {
         key: autohideKey,
@@ -103,7 +79,11 @@ export function addWindowDodgeGroup(
         tooltip: '',
         iconName: 'window-restore-symbolic',
     });
+    return {visibilityCard, visibilityRow, modeRow, stopWindowsRow};
+}
 
+// The Reveal and Hide card: how the hidden bar comes back and when it goes.
+function addRevealCard(page, settings, connectSettings, {pointerRevealKey, autoHideKeys: keys, edgeReveal}) {
     const reveal = addCardGroup(page, {title: _('Reveal and Hide')});
     const pointerRevealRow = addCardSwitch(reveal, settings, {
         key: pointerRevealKey,
@@ -170,28 +150,82 @@ export function addWindowDodgeGroup(
         step: 50,
     }, connectSettings);
     addIcon(hideDelayRow, 'preferences-system-time-symbolic');
+    return {reveal, pointerRevealRow, revealModeRow, delayRow, pressureRow, fullscreenRow, edgeRevealRow, overviewRow,
+        hideDelayRow};
+}
 
+// The texts that name the taskbar or the panel, whichever the bar is.
+function bindDodgeLabels(settings, connectSettings, rows, labels) {
     bindPanelLabels(settings, connectSettings, [
-        [visibilityCard.group, 'tooltip_text', visibilityDescription],
-        [visibilityRow, 'tooltip_text', visibilityTooltip],
-        [modeRow, 'tooltip_text', modeSubtitle],
-        [stopWindowsRow, 'title', stopWindowsTitle],
-        [stopWindowsRow, 'tooltip_text', stopWindowsTooltip],
-        [reveal.group, 'tooltip_text', timingDescriptions.reveal],
-        [pointerRevealRow, 'tooltip_text', pointerRevealSubtitle],
-        [revealModeRow, 'tooltip_text', timingDescriptions.revealMode],
-        [edgeRevealRow, 'title', edgeReveal.title],
-        [edgeRevealRow, 'tooltip_text', edgeReveal.subtitle],
-        [hideDelayRow, 'tooltip_text', timingDescriptions.hideDelay],
-        [overviewRow, 'tooltip_text', [
+        [rows.visibilityCard.group, 'tooltip_text', labels.visibilityDescription],
+        [rows.visibilityRow, 'tooltip_text', labels.visibilityTooltip],
+        [rows.modeRow, 'tooltip_text', labels.modeSubtitle],
+        [rows.stopWindowsRow, 'title', labels.stopWindowsTitle],
+        [rows.stopWindowsRow, 'tooltip_text', labels.stopWindowsTooltip],
+        [rows.reveal.group, 'tooltip_text', labels.timingDescriptions.reveal],
+        [rows.pointerRevealRow, 'tooltip_text', labels.pointerRevealSubtitle],
+        [rows.revealModeRow, 'tooltip_text', labels.timingDescriptions.revealMode],
+        [rows.edgeRevealRow, 'title', labels.edgeReveal.title],
+        [rows.edgeRevealRow, 'tooltip_text', labels.edgeReveal.subtitle],
+        [rows.hideDelayRow, 'tooltip_text', labels.timingDescriptions.hideDelay],
+        [rows.overviewRow, 'tooltip_text', [
             _('Show the auto-hidden taskbar or Dock while the Overview is open'),
             _('Show the auto-hidden panel or Dock while the Overview is open'),
         ]],
-        [fullscreenRow, 'tooltip_text', [
+        [rows.fullscreenRow, 'tooltip_text', [
             _('Allow the pointer to reveal the taskbar or Dock over fullscreen applications'),
             _('Allow the pointer to reveal the panel or Dock over fullscreen applications'),
         ]],
     ]);
+}
+
+// Shows the rows that apply to the chosen visibility and reveal.
+function syncDodgeRows(settings, rows, {enabledKey, pointerRevealKey, autohideKey, autoHideKeys: keys, edgeReveal,
+    isAvailable}) {
+    const autohide = settings.get_boolean(autohideKey);
+    const dodge = settings.get_boolean(enabledKey);
+    const revealable = (autohide || dodge) && settings.get_boolean(pointerRevealKey);
+    const mode = settings.get_string(keys.revealMode);
+    rows.visibilityCard.group.sensitive = isAvailable();
+    rows.reveal.group.sensitive = isAvailable();
+    rows.modeRow.visible = dodge;
+    rows.stopWindowsRow.visible = !autohide && !dodge;
+    rows.reveal.group.visible = autohide || dodge;
+    for (const row of [rows.revealModeRow, rows.fullscreenRow])
+        row.visible = revealable;
+    rows.delayRow.visible = revealable && mode === AUTO_HIDE_REVEAL_MODE.DELAY;
+    rows.pressureRow.visible = revealable && mode === AUTO_HIDE_REVEAL_MODE.PRESSURE;
+    rows.edgeRevealRow.visible = revealable;
+    setUnavailableReason(rows.edgeRevealRow, edgeReveal.isAvailable() ? '' : _('Needs the Fit to Contents shape or Floating'));
+    rows.overviewRow.visible = autohide;
+}
+
+export function addWindowDodgeGroup(page, settings, options) {
+    const {
+        enabledKey,
+        pointerRevealKey,
+        autohideKey,
+        autoHideKeys: keys,
+        positionKey,
+        edgeReveal,
+        dock,
+        previewTheme,
+        availabilityKeys = [],
+        connectSettings,
+    } = options;
+    const rowOptions = {...options, isAvailable: options.isAvailable ?? (() => true)};
+    connectCompetingModes(settings, connectSettings, enabledKey, autohideKey);
+
+    addBarPreview(page, settings, connectSettings, {
+        dock,
+        previewTheme,
+        visibility: {autoHideKey: autohideKey, dodgeKey: enabledKey, pointerRevealKey},
+    });
+    const rows = {
+        ...addHidingCard(page, settings, connectSettings, rowOptions),
+        ...addRevealCard(page, settings, connectSettings, rowOptions),
+    };
+    bindDodgeLabels(settings, connectSettings, rows, rowOptions);
 
     const disableHotEdgeWithPressure = () => {
         if (pressureRevealAtBottom(settings, keys.revealMode, positionKey))
@@ -200,24 +234,7 @@ export function addWindowDodgeGroup(
     connectSettings(settings, `changed::${keys.revealMode}`, disableHotEdgeWithPressure);
     disableHotEdgeWithPressure();
 
-    const sync = () => {
-        const autohide = settings.get_boolean(autohideKey);
-        const dodge = settings.get_boolean(enabledKey);
-        const revealable = (autohide || dodge) && settings.get_boolean(pointerRevealKey);
-        const mode = settings.get_string(keys.revealMode);
-        visibilityCard.group.sensitive = isAvailable();
-        reveal.group.sensitive = isAvailable();
-        modeRow.visible = dodge;
-        stopWindowsRow.visible = !autohide && !dodge;
-        reveal.group.visible = autohide || dodge;
-        for (const row of [revealModeRow, fullscreenRow])
-            row.visible = revealable;
-        delayRow.visible = revealable && mode === AUTO_HIDE_REVEAL_MODE.DELAY;
-        pressureRow.visible = revealable && mode === AUTO_HIDE_REVEAL_MODE.PRESSURE;
-        edgeRevealRow.visible = revealable;
-        setUnavailableReason(edgeRevealRow, edgeReveal.isAvailable() ? '' : _('Needs the Fit to Contents shape or Floating'));
-        overviewRow.visible = autohide;
-    };
+    const sync = () => syncDodgeRows(settings, rows, rowOptions);
     for (const key of [autohideKey, enabledKey, pointerRevealKey, keys.revealMode, ...edgeReveal.changedKeys, ...availabilityKeys])
         connectSettings(settings, `changed::${key}`, sync);
     sync();

@@ -281,15 +281,7 @@ export function createPanelOrderRow(settings, {
     for (const changedKey of [...position ? position.changedKeys : [], ...visibility ? visibility.changedKeys : []])
         connectSettings(settings, `changed::${changedKey}`, rebuild);
 
-    const upButton = new Gtk.Button({tooltip_text: _('Move Up'), valign: Gtk.Align.CENTER});
-    const downButton = new Gtk.Button({tooltip_text: _('Move Down'), valign: Gtk.Align.CENTER});
-    setButtonIcon(upButton, 'go-up-symbolic');
-    setButtonIcon(downButton, 'go-down-symbolic');
-    upButton.add_css_class('flat');
-    downButton.add_css_class('flat');
-    const moveBox = new Gtk.Box({orientation: Gtk.Orientation.HORIZONTAL, spacing: 2, valign: Gtk.Align.CENTER});
-    moveBox.append(upButton);
-    moveBox.append(downButton);
+    const {moveBox, upButton, downButton} = createItemMoveButtons();
 
     const row = addOptions
         ? new Adw.ExpanderRow({title, subtitle})
