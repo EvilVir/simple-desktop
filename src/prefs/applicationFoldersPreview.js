@@ -18,7 +18,7 @@ import {folderIconContentExtent} from '../shared/folderIconStyles.js';
 import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {POPUP_SPACING_KEYS, popupLength} from '../shared/popupSpacing.js';
 import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
-import {EXTRA_FOLDER_LAYOUTS} from '../shared/taskbarAppFolderLayouts.js';
+import {fanSlotsAt, folderIconLayouts} from '../shared/taskbarAppFolderLayouts.js';
 import {fillRoundedRectangle, roundedRectangle, setColor} from './choiceCards.js';
 import {previewBarThickness, previewIconSize, previewStripCornerRadius} from './barAppearancePreview.js';
 import {addFeaturePreview, drawPreviewFolder, drawPreviewPointer, PREVIEW_SELECTED} from './featurePreview.js';
@@ -52,69 +52,14 @@ const POPUP = Object.freeze({
     light: {background: [0.98, 0.98, 0.98], foreground: [0.141, 0.141, 0.153], border: [0, 0, 0], borderAlpha: 0.12},
 });
 
-function slot(app, x, y, size, rotation = 0) {
-    return {app, x, y, size, rotation};
-}
-
-const GRID_POSITIONS = [[0.1, 0.1], [0.53, 0.1], [0.1, 0.53], [0.53, 0.53]];
-const GRID_PAIR_POSITIONS = [[0.1, 0.315], [0.53, 0.315]];
-
 // The shell widens a fan until enough of the rear icons shows; the preview
 // uses a typical spread.
 const FAN_SPREAD = 1.5;
 
-function fanSlots(count) {
-    const spread = FAN_SPREAD;
-    if (count < 2)
-        return [slot(0, 0, 0, 1)];
-    return count < 3
-        ? [slot(1, 0, 0, 1, -10), slot(0, 0.2 * spread, 0.14 * spread, 1, 10)]
-        : [
-            slot(2, 0.31 * spread, -0.23 * spread, 0.82, 10),
-            slot(1, -0.13 * spread, -0.23 * spread, 0.82, -10),
-            slot(0, 0, 0, 1),
-        ];
-}
+const STYLE_LAYOUTS = folderIconLayouts(count => fanSlotsAt(count, FAN_SPREAD));
 
-// A simplified copy of the folder icon layouts of the shell: slots are tile
-// fractions listed in paint order, so the front icon comes last.
-const STYLE_LAYOUTS = {
-    grid: {
-        maxApps: 4,
-        slots: count => (count === 2 ? GRID_PAIR_POSITIONS : GRID_POSITIONS)
-            .slice(0, count).map(([x, y], app) => slot(app, x, y, 0.37)),
-    },
-    stack: {
-        maxApps: 4,
-        slots: count => Array.from({length: count}, (_unused, index) => {
-            const depth = count - 1 - index;
-            const position = 0.3 * index;
-            return slot(depth, position, position, 1);
-        }),
-    },
-    fan: {maxApps: 3, slots: fanSlots},
-    'fan-pair': {maxApps: 2, slots: fanSlots},
-    duo: {
-        maxApps: 2,
-        slots: count => [slot(1, 0, 0, 1), slot(0, 0.5, 0.5, 1)].slice(2 - count),
-    },
-    center: {
-        maxApps: 5,
-        slots: count => [
-            slot(4, 0.25, 0.56, 0.5),
-            slot(3, 0.25, -0.06, 0.5),
-            slot(2, 0.62, 0.42, 0.5),
-            slot(1, -0.12, 0.08, 0.5),
-            slot(0, 0.15, 0.15, 0.7),
-        ].slice(5 - count),
-    },
-    lead: {maxApps: 1, badge: true, slots: () => [slot(0, 0, 0, 1)]},
-    first: {maxApps: 1, slots: () => [slot(0, 0, 0, 1)]},
-    custom: {maxApps: 1, slots: () => [slot(0, 0, 0, 1)]},
-};
-
-function slotCorners({x, y, size, rotation = 0}) {
-    const angle = rotation * Math.PI / 180;
+function slotCorners({x, y, size, rotationZ = 0}) {
+    const angle = rotationZ * Math.PI / 180;
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
     const [centerX, centerY] = [x + size / 2, y + size / 2];
     return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => {
@@ -196,7 +141,7 @@ function drawBadge(cr, text, tile) {
 
 function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
     const style = settings.get_string('app-folder-icon-style');
-    const layout = STYLE_LAYOUTS[style] ?? EXTRA_FOLDER_LAYOUTS[style] ?? STYLE_LAYOUTS.grid;
+    const layout = STYLE_LAYOUTS[style] ?? STYLE_LAYOUTS.grid;
     if (style === 'custom') {
         const inset = tile.size * 0.1;
         drawPreviewFolder(cr, tile.x + inset, tile.y + inset * 1.2, tile.size - 2 * inset, accent);
@@ -221,7 +166,7 @@ function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
         const size = item.size * tile.size;
         const pattern = paintIconPattern(cr, lookupIcon(member.app, size), {
             x: tile.x + item.x * tile.size, y: tile.y + item.y * tile.size, size,
-            rotation: item.rotation, clip: item.clip, brightness: item.brightness,
+            rotation: item.rotationZ, clip: item.clip, brightness: item.brightness,
         });
         if (cutout && index > 0) {
             // Cut a transparent outline around the icon out of the icons behind it.

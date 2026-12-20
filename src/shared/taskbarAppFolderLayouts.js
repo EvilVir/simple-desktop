@@ -1,6 +1,32 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+function slot(app, x, y, size, rotationZ = 0) {
+    return {app, x, y, size, rotationZ};
+}
+
+// The slots of a fan, its rear icons moved from the front one by spread
+// (1 = the compact fan). The Shell widens it until enough of the rear icons
+// shows; the preferences draw a typical spread.
+export function fanSlotsAt(count, spread) {
+    if (count < 2)
+        return [slot(0, 0, 0, 1)];
+
+    return count < 3
+        ? [
+            slot(1, 0, 0, 1, -10),
+            slot(0, 0.2 * spread, 0.14 * spread, 1, 10),
+        ]
+        : [
+            slot(2, 0.31 * spread, -0.23 * spread, 0.82, 10),
+            slot(1, -0.13 * spread, -0.23 * spread, 0.82, -10),
+            slot(0, 0, 0, 1),
+        ];
+}
+
+const GRID_POSITIONS = [[0.1, 0.1], [0.53, 0.1], [0.1, 0.53], [0.53, 0.53]];
+const GRID_PAIR_POSITIONS = [[0.1, 0.315], [0.53, 0.315]];
+
 // Keep the primary slot and fill the remaining slots in order. The returned
 // order is still the paint order, including for partly filled folders.
 function arrangement(positions, {primary = null, overlaps = false} = {}) {
@@ -24,7 +50,7 @@ function arrangement(positions, {primary = null, overlaps = false} = {}) {
     };
 }
 
-export const EXTRA_FOLDER_LAYOUTS = {
+const EXTRA_FOLDER_LAYOUTS = {
     row: arrangement([[0, 0.32, 0.34], [0.33, 0.32, 0.34], [0.66, 0.32, 0.34]], {overlaps: true}),
     column: arrangement([[0.32, 0, 0.34], [0.32, 0.33, 0.34], [0.32, 0.66, 0.34]], {overlaps: true}),
     triangle: arrangement([[0.30, 0.04, 0.42], [0.04, 0.54, 0.42], [0.54, 0.54, 0.42]]),
@@ -60,3 +86,74 @@ export const EXTRA_FOLDER_LAYOUTS = {
         [0, 0, 0.62], [0.68, 0.04, 0.30], [0.68, 0.36, 0.30], [0.68, 0.68, 0.30], [0.36, 0.68, 0.30],
     ], {primary: 0}),
 };
+
+// The folder icon arrangements by style. Slots are listed in paint order, so
+// the front icon comes last. Positions and sizes are fractions of the tile,
+// which keeps every style independent of the icon size and of the hover
+// render scale. fanSlots(count, masks) gives the slots of the fans; each
+// renderer fits the slots into its tile itself.
+export function folderIconLayouts(fanSlots) {
+    return {
+        grid: {
+            maxApps: 4,
+            slots: count => (count === 2 ? GRID_PAIR_POSITIONS : GRID_POSITIONS)
+                .slice(0, count)
+                .map(([x, y], app) => slot(app, x, y, 0.37)),
+        },
+        stack: {
+            overlaps: true,
+            maxApps: 4,
+            slots: count => {
+                const slots = [];
+                for (let depth = count - 1; depth >= 0; depth--) {
+                    const position = 0.3 * (count - 1 - depth);
+                    slots.push(slot(depth, position, position, 1));
+                }
+                return slots;
+            },
+        },
+        fan: {
+            overlaps: true,
+            maxApps: 3,
+            slots: fanSlots,
+        },
+        'fan-pair': {
+            overlaps: true,
+            maxApps: 2,
+            slots: (count, masks) => fanSlots(count, masks),
+        },
+        duo: {
+            overlaps: true,
+            maxApps: 2,
+            slots: count => [
+                slot(1, 0, 0, 1),
+                slot(0, 0.5, 0.5, 1),
+            ].slice(2 - count),
+        },
+        center: {
+            overlaps: true,
+            maxApps: 5,
+            slots: count => [
+                slot(4, 0.25, 0.56, 0.5),
+                slot(3, 0.25, -0.06, 0.5),
+                slot(2, 0.62, 0.42, 0.5),
+                slot(1, -0.12, 0.08, 0.5),
+                slot(0, 0.15, 0.15, 0.7),
+            ].slice(5 - count),
+        },
+        lead: {
+            maxApps: 1,
+            badge: true,
+            slots: () => [slot(0, 0, 0, 1)],
+        },
+        first: {
+            maxApps: 1,
+            slots: () => [slot(0, 0, 0, 1)],
+        },
+        custom: {
+            maxApps: 1,
+            slots: () => [slot(0, 0, 0, 1)],
+        },
+        ...EXTRA_FOLDER_LAYOUTS,
+    };
+}

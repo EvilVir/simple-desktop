@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import St from 'gi://St';
-
 import {DOCK_BOX_NAME} from '../integration/blurMyShellRuntime.js';
+import {GeneratedStylesheet} from '../shared/generatedStylesheet.js';
 import {themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {PANEL_TOUCHED_CLASS, PANEL_UNTOUCHED_CLASS, TOUCHED_PREFIX} from '../shared/panelTouchedKeys.js';
@@ -55,13 +52,9 @@ function panelTextRule(settings, {prefix, box}, {keyPrefix, selector}) {
 }
 
 export class PanelTextStylesheet {
-    constructor(settings, uuid) {
+    constructor(settings) {
         this._settings = settings;
-        this._file = Gio.File.new_for_path(GLib.build_filenamev([
-            GLib.get_user_runtime_dir(), uuid, 'panel-text.css',
-        ]));
-        this._css = '';
-        this._loaded = false;
+        this._stylesheet = new GeneratedStylesheet('panel-text.css');
         for (const key of PANEL_TEXT_KEYS)
             this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
         this._sync();
@@ -69,48 +62,12 @@ export class PanelTextStylesheet {
 
     destroy() {
         this._settings.disconnectObject(this);
-        this._unload();
+        this._stylesheet.unload();
         this._settings = null;
     }
 
-    _theme() {
-        return St.ThemeContext.get_for_stage(global.stage).get_theme();
-    }
-
     _sync() {
-        const css = PANELS.flatMap(panel =>
-            LOOKS.map(look => panelTextRule(this._settings, panel, look))).join('');
-        if (css === this._css)
-            return;
-
-        this._unload();
-        this._css = css;
-        if (!css)
-            return;
-
-        try {
-            this._file.get_parent().make_directory_with_parents(null);
-        } catch (error) {
-            if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS))
-                throw error;
-        }
-        this._file.replace_contents(new TextEncoder().encode(css), null, false,
-            Gio.FileCreateFlags.REPLACE_DESTINATION, null);
-        this._theme().load_stylesheet(this._file);
-        this._loaded = true;
-    }
-
-    _unload() {
-        this._css = '';
-        if (!this._loaded)
-            return;
-
-        this._loaded = false;
-        this._theme().unload_stylesheet(this._file);
-        try {
-            this._file.delete(null);
-        } catch (error) {
-            logError(error, 'Simple Taskbar: could not remove the panel text stylesheet');
-        }
+        this._stylesheet.update(PANELS.flatMap(panel =>
+            LOOKS.map(look => panelTextRule(this._settings, panel, look))).join(''));
     }
 }

@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {GeneratedStylesheet} from '../shared/generatedStylesheet.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 
 import {MENU_ITEM_STYLE_KEYS, MENU_ITEM_STYLE_SCOPES} from '../shared/menuItemStyleScopes.js';
@@ -181,13 +180,9 @@ export function shellMenuItemCss(settings) {
 // by a stylesheet loaded on the theme rather than per actor. Items whose
 // place has no style keep the look of the theme.
 export class ShellMenuItemStylesheet {
-    constructor(settings, uuid) {
+    constructor(settings) {
         this._settings = settings;
-        this._file = Gio.File.new_for_path(GLib.build_filenamev([
-            GLib.get_user_runtime_dir(), uuid, 'menu-items.css',
-        ]));
-        this._css = '';
-        this._theme = null;
+        this._stylesheet = new GeneratedStylesheet('menu-items.css');
         this._gradientActors = new Set();
         for (const key of MENU_ITEM_STYLE_KEYS)
             this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
@@ -195,11 +190,10 @@ export class ShellMenuItemStylesheet {
         // a stylesheet also reports a change, of the same theme.
         const context = St.ThemeContext.get_for_stage(global.stage);
         context.connectObject('changed', () => {
-            if (!this._theme || context.get_theme() === this._theme)
+            if (!this._stylesheet.theme || context.get_theme() === this._stylesheet.theme)
                 return;
 
-            this._theme = null;
-            this._css = '';
+            this._stylesheet.forget();
             this._sync();
         }, this);
         this._sync();
@@ -214,24 +208,11 @@ export class ShellMenuItemStylesheet {
 
     _sync() {
         const css = shellMenuItemCss(this._settings);
-        if (css === this._css)
+        if (css === this._stylesheet.css)
             return;
 
         this._unload();
-        this._css = css;
-        if (!css)
-            return;
-
-        try {
-            this._file.get_parent().make_directory_with_parents(null);
-        } catch (error) {
-            if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.EXISTS))
-                throw error;
-        }
-        this._file.replace_contents(new TextEncoder().encode(css), null, false,
-            Gio.FileCreateFlags.REPLACE_DESTINATION, null);
-        this._theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
-        this._theme.load_stylesheet(this._file);
+        this._stylesheet.update(css);
         if (css.includes(GRADIENT_MIDPOINT)) {
             for (const name of ['quickSettings', 'dateMenu']) {
                 const box = Main.panel.statusArea[name]?.menu?.box;
@@ -288,17 +269,6 @@ export class ShellMenuItemStylesheet {
                 syncSurfaceGradient(actor, null);
         }
         this._gradientActors.clear();
-        this._css = '';
-        if (!this._theme)
-            return;
-
-        this._theme.unload_stylesheet(this._file);
-        this._theme = null;
-        try {
-            this._file.delete(null);
-        } catch (error) {
-            if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
-                logError(error, 'Simple Taskbar: could not remove the menu item stylesheet');
-        }
+        this._stylesheet.unload();
     }
 }
