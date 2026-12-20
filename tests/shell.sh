@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # The Shell tests, run by tests/run.sh inside the headless session. The area
 # files under tests/shell/ define the groups of titled tests; this list runs
-# them in the order the suite has always run them, because a unit can find
-# settings an earlier one left. FILTER=<regex> runs the units with a matching
-# test title (tests/shell/lib.sh:run_unit).
+# them in units, each from the settings of a fresh install. FILTER=<regex>
+# runs the units with a matching test title (tests/shell/lib.sh:run_unit).
 set -eEuo pipefail
 source tests/shell/lib.sh
 for area in lifecycle panel edge tray integration startMenu taskbar folders previews alttab effects idle prefs; do

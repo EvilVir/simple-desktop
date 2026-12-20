@@ -76,7 +76,10 @@ export class TaskbarItemInteractionController {
         this._folderHoverItem = null;
         // The app menu of each button and the manager that grabs for it.
         // A menu that Shell destroys after the controller still finds it.
-        this._appMenus = new WeakMap();
+        // destroy() releases the menus of buttons that went without
+        // destroyButton (destroyed outside the taskbar), so the map is not
+        // weak.
+        this._appMenus = new Map();
     }
 
     // The app menu of a taskbar button, if it has one.
@@ -587,6 +590,8 @@ export class TaskbarItemInteractionController {
     }
 
     destroy() {
+        for (const button of [...this._appMenus.keys()])
+            this._destroyMenu(button);
         this._endLongPress();
         if (this._longPressClearId)
             GLib.Source.remove(this._longPressClearId);

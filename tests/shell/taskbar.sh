@@ -50,7 +50,13 @@ preferences_icon_overlays() {
                 return 'Preferences taskbar icon not found';
             $1"
     }
+    # The pressure autohide is the one window_scans used to leave on for this
+    # unit: with the Calculator window folder_popup_animations leaves open,
+    # the raised badge of the offset checks below shows only with it.
     check 'const settings = ext._settings;
+        settings.set_boolean("panel-autohide-enabled", true);
+        settings.set_int("panel-autohide-pressure-threshold", 111);
+        settings.set_string("panel-autohide-reveal-mode", "pressure");
         settings.set_boolean("show-progress-bars", true);
         settings.set_boolean("show-notification-badges", true);
         settings.set_boolean("window-attention-spark-enabled", true);
@@ -136,6 +142,18 @@ item_state() {
     # and returns to the clone host when the preview closes.
     test "Check that a taskbar badge stays visible above an open window preview"
     toggle EnableExtension 1
+    # Every app menu this unit opens is recorded, to check that disabling
+    # destroys each one (see the end of the unit).
+    check 'const controller = ext._core.taskbarController._itemInteractionController;
+        const menus = global.testAppMenus = [];
+        const install = controller._installMenu;
+        controller._installMenu = function (button, menu, item) {
+            const entry = {app: item?._taskbarApp?.get_id?.() ?? null, destroyed: false};
+            menu.connect("destroy", () => (entry.destroyed = true));
+            menus.push(entry);
+            return install.call(this, button, menu, item);
+        };
+        return true;'
     gnome-text-editor >/dev/null 2>&1 &
     editor=$!
     for ((attempt=0; attempt<200; attempt++)); do
@@ -501,6 +519,13 @@ item_state() {
     wait "$editor" || true
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+    # An app menu that outlives its controller answers later changes of its
+    # app with "this._getInterestingWindows is not a function".
+    test "Check that disabling destroys every app menu, of buttons destroyed outside the taskbar too"
+    check 'const menus = global.testAppMenus;
+        delete global.testAppMenus;
+        const left = menus.filter(entry => !entry.destroyed).map(entry => entry.app);
+        return (menus.length > 0 && left.length === 0) || JSON.stringify({opened: menus.length, left});'
 }
 
 badge_and_icon_shadows() {

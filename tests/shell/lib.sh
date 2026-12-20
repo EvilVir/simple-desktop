@@ -27,20 +27,64 @@ test() {
     echo "$1"
 }
 
+# The values of the extension's four schemas and the Shell favourites (which
+# the tests also change), as gsettings sees them once Shell has written its
+# pending changes.
+settings_schemas=(org.gnome.shell.extensions.simple-taskbar org.gnome.shell.extensions.simple-taskbar.legacy
+    org.gnome.shell.extensions.simple-taskbar.default-panel org.gnome.shell.extensions.simple-taskbar.dock)
+settings_gsettings() {
+    gsettings --schemadir "$HOME/.local/share/gnome-shell/extensions/$UUID/schemas" "$@"
+}
+settings_dump() {
+    local schema
+    shell_eval 'imports.gi.Gio.Settings.sync(); true' >/dev/null
+    for schema in "${settings_schemas[@]}"; do
+        settings_gsettings list-recursively "$schema"
+    done
+    echo "org.gnome.shell favorite-apps $(gsettings get org.gnome.shell favorite-apps)"
+}
+
+# settings_changes <before> <after> <title>: the settings that differ.
+settings_changes() {
+    echo "$3"
+    grep -Fxv -f <(echo "$2") <<<"$1" | sed 's/^/  was: /' || :
+    grep -Fxv -f <(echo "$1") <<<"$2" | sed 's/^/  now: /' || :
+}
+
 # run_unit <function>...: runs the groups of tests in order. A unit is what
 # runs from one enable of the extension to its disable, so its parts share
 # that state (and a test window). With FILTER (an extended regex) set, only the
-# units with a matching test title run, each as a whole. A unit still finds the
-# settings the units before it left, so a filtered run can differ from a full
-# one.
+# units with a matching test title run, each as a whole.
+# Every unit starts from the settings of a fresh install: a unit sets what it
+# relies on, and once it has disabled the extension its settings go back to
+# their defaults, the extension's own records of them (profiles, migrations)
+# included, and the favourites to what they were. A unit that leaves the
+# extension on, or anything that writes the settings after the reset, fails
+# here. So a filtered run starts each unit from the settings of the full run.
+# SETTINGS_LEAKS=report also lists what each unit changed.
 run_unit() {
     if [[ -n ${FILTER:-} ]]; then
         declare -f "$@" | sed -n 's/^ *test "\(.*\)";*$/\1/p' | grep -Eq -- "$FILTER" || return 0
     fi
-    local part
+    local part schema before after favorites
+    before=$(settings_dump)
+    favorites=$(gsettings get org.gnome.shell favorite-apps)
     for part; do
         "$part"
     done
+    if [[ ${SETTINGS_LEAKS:-} == report ]]; then
+        after=$(settings_dump)
+        [[ $after == "$before" ]] || settings_changes "$before" "$after" "Settings changed by $*:"
+    fi
+    for schema in "${settings_schemas[@]}"; do
+        settings_gsettings reset-recursively "$schema"
+    done
+    gsettings set org.gnome.shell favorite-apps "$favorites"
+    after=$(settings_dump)
+    if [[ $after != "$before" ]]; then
+        settings_changes "$before" "$after" "Settings not back to the start of $* after its reset:" >&2
+        exit 1
+    fi
 }
 
 # check '<js body>': runs the body in Shell with `ext` bound to the extension
