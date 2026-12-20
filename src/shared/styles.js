@@ -379,12 +379,20 @@ function withSettingOptions(set, rawSettings) {
         } catch {
             continue;
         }
-        const style = styles[id] ?? newStyle('');
-        if (key in style.options || !validOptionValue(key, value))
-            continue;
-        styles[id] = {...style, options: {...style.options, [key]: value}};
+        if (validOptionValue(key, value))
+            giveOption(styles, key, value);
     }
     return {...set, styles};
+}
+
+// Gives the style that holds an option (optionStyleId) the value, unless
+// that style sets the option itself. Only the map of styles changes: the
+// style takes a copy.
+export function giveOption(styles, key, value) {
+    const id = optionStyleId(key);
+    const style = styles[id] ?? newStyle('');
+    if (!(key in style.options))
+        styles[id] = {...style, options: {...style.options, [key]: value}};
 }
 
 // A set as a group set (see styleGroups.js); with groups false, as it was
@@ -396,12 +404,8 @@ const RETIRED_STYLE_IDS = Object.freeze(['menus-popups-normal']);
 function retireStyles(styles) {
     for (const id of RETIRED_STYLE_IDS.filter(retired => retired in styles)) {
         for (const [key, value] of Object.entries(styles[id].options)) {
-            const owner = optionStyleId(key);
-            if (!owner)
-                continue;
-            styles[owner] ??= newStyle('');
-            if (!(key in styles[owner].options))
-                styles[owner].options[key] = value;
+            if (optionStyleId(key))
+                giveOption(styles, key, value);
         }
         delete styles[id];
     }
@@ -643,19 +647,23 @@ function moveAltTabText(styles) {
     }
 }
 
+// A style that took another id: it moves there unless a style has that id
+// already, and the places that used it use the new id.
+function renameStyle(styles, elements, from, to) {
+    if (!(to in styles))
+        styles[to] = styles[from];
+    delete styles[from];
+    for (const [elementId, styleId] of Object.entries(elements)) {
+        if (styleId === from)
+            elements[elementId] = to;
+    }
+}
+
 // Styles of parts that moved to another group take the new id.
 function renameParts(styles, elements) {
     for (const [from, to] of RENAMED_PARTS) {
-        for (const id of Object.keys(styles).filter(styleId => styleId.startsWith(`${from}-`))) {
-            const target = `${to}${id.slice(from.length)}`;
-            if (!(target in styles))
-                styles[target] = styles[id];
-            delete styles[id];
-            for (const [elementId, styleId] of Object.entries(elements)) {
-                if (styleId === id)
-                    elements[elementId] = target;
-            }
-        }
+        for (const id of Object.keys(styles).filter(styleId => styleId.startsWith(`${from}-`)))
+            renameStyle(styles, elements, id, `${to}${id.slice(from.length)}`);
     }
 }
 
@@ -665,14 +673,8 @@ const OLD_ATTENTION_STYLE = 'appButtons-attention-normal';
 const ATTENTION_STYLE = 'appButtons-buttons-attention';
 
 function moveAttentionStyle(styles, elements) {
-    if (!(OLD_ATTENTION_STYLE in styles))
-        return;
-    styles[ATTENTION_STYLE] ??= styles[OLD_ATTENTION_STYLE];
-    delete styles[OLD_ATTENTION_STYLE];
-    for (const [elementId, styleId] of Object.entries(elements)) {
-        if (styleId === OLD_ATTENTION_STYLE)
-            elements[elementId] = ATTENTION_STYLE;
-    }
+    if (OLD_ATTENTION_STYLE in styles)
+        renameStyle(styles, elements, OLD_ATTENTION_STYLE, ATTENTION_STYLE);
 }
 
 // The Attention styles of the icons, with their option keys.
@@ -757,15 +759,13 @@ function retiredHighlightOff(raw) {
 // An option kept by a style that no longer holds it (its row moved to
 // another part or state) moves to the style that does.
 function relocateOptions(styles) {
-    for (const [id, style] of Object.entries(styles)) {
-        for (const [key, value] of Object.entries(style.options)) {
+    for (const id of Object.keys(styles)) {
+        for (const [key, value] of Object.entries(styles[id].options)) {
             const owner = optionStyleId(key);
             if (!owner || owner === id)
                 continue;
-            styles[owner] ??= newStyle('');
-            if (!(key in styles[owner].options))
-                styles[owner].options[key] = value;
-            delete style.options[key];
+            giveOption(styles, key, value);
+            delete styles[id].options[key];
         }
     }
 }

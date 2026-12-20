@@ -16,7 +16,6 @@ import {
     OPTION_KEYS,
     RETIRED_HIGHLIGHT_KEYS,
     THEME_LOCKED_KEYS,
-    optionStyleId,
     validOptionValue,
 } from './styleOptions.js';
 import {
@@ -24,11 +23,11 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
+    giveOption,
     giveStatesEffect,
     hideFolderHighlights,
     librarySet,
     migrateAttentionValues,
-    newStyle,
     parseLibrary,
     putSet,
     serializeLibrary,
@@ -74,12 +73,8 @@ export function migrateStyleOptions(settings) {
 
     if (Object.keys(moved).length) {
         editSetInUse(settings, styles => {
-            for (const [key, value] of Object.entries(moved)) {
-                const id = optionStyleId(key);
-                const style = styles[id] ?? newStyle('');
-                if (!(key in style.options))
-                    styles[id] = {...style, options: {...style.options, [key]: value}};
-            }
+            for (const [key, value] of Object.entries(moved))
+                giveOption(styles, key, value);
         });
     }
 
