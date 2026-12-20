@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {STYLE_GROUPS} from './styleGroupData.js';
+import {STYLE_GROUPS, parentState, parentStyleId} from './styleGroupData.js';
 import {
     inheritableValue,
     librarySet,
@@ -11,44 +11,7 @@ import {
     splitStyleRef,
 } from './styles.js';
 
-// The state each state of a part inherits from: the pointer states follow
-// one another, and the lasting states branch off Running or Normal.
-export const STATE_PARENTS = Object.freeze({
-    running: 'normal',
-    hover: 'running',
-    pressed: 'hover',
-    active: 'running',
-    attention: 'running',
-    touched: 'normal',
-});
-
-// The nearest state of a part the state inherits from, or null. In a part
-// without Running, such as menu buttons, Active is a menu held open, so it
-// follows Pressed.
-export function parentState({states, inheritFromNormal}, state) {
-    if (inheritFromNormal)
-        return state === 'normal' ? null : 'normal';
-    if (state === 'active' && !('running' in states) && 'pressed' in states)
-        return 'pressed';
-    for (let parent = STATE_PARENTS[state]; parent; parent = STATE_PARENTS[parent]) {
-        if (parent in states)
-            return parent;
-    }
-    return null;
-}
-
-// Each state style of the style groups by id: the id prefix of its part,
-// its state and the states of its part.
-const STYLE_STATES = new Map(STYLE_GROUPS.flatMap(group => group.parts.flatMap(part =>
-    Object.keys(part.states).map(state =>
-        [`${group.id}-${part.id}-${state}`, {prefix: `${group.id}-${part.id}`, state, part}]))));
-
-// The style id of the state a state style inherits from, or null.
-export function parentStyleId(styleId) {
-    const info = STYLE_STATES.get(styleId);
-    const parent = info ? parentState(info.part, info.state) : null;
-    return parent ? `${info.prefix}-${parent}` : null;
-}
+export {parentState, parentStyleId};
 
 // The style a state of a set draws, from the normalized styles of the set:
 // its own fields over the style of the state it inherits from, whose root

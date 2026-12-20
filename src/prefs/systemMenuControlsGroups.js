@@ -94,7 +94,7 @@ export function addControlCategoryRows(group, settings, shellVersion, connectSet
 }
 
 // Why a custom item isn't in the menu, or null when it is.
-export function customItemProblemText(item) {
+function customItemProblemText(item) {
     switch (customItemProblem(item)) {
     case 'name':
         return _('Not shown in the menu: enter a name');
@@ -136,7 +136,7 @@ function updateCustomItem(settings, id, changes) {
     settings.set_strv(CUSTOM_ITEMS_KEY, values);
 }
 
-export function removeCustomItem(settings, id) {
+function removeCustomItem(settings, id) {
     settings.set_strv(CUSTOM_ITEMS_KEY, settings.get_strv(CUSTOM_ITEMS_KEY)
         .filter(value => parseCustomItems([value])[0]?.id !== id));
     const orderId = customItemId(id);

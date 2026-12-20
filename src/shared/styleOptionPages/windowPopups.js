@@ -14,7 +14,7 @@ const GRID_ALT_TAB = {requires: ['grid-alt-tab-enabled', true, N_('Needs Grid Al
 
 export const WINDOW_MINIATURE_HEIGHT_KEY = 'window-preview-miniature-max-height';
 export const WINDOW_MINIATURE_WIDTH_KEY = 'window-preview-miniature-max-width';
-export const ALT_TAB_MAX_HEIGHT_KEY = 'grid-alt-tab-max-card-size';
+const ALT_TAB_MAX_HEIGHT_KEY = 'grid-alt-tab-max-card-size';
 export const ALT_TAB_MAX_WIDTH_KEY = 'grid-alt-tab-max-card-width';
 export const ALT_TAB_ENHANCED_KEY = 'grid-alt-tab-enhanced-style';
 export const ALT_TAB_ICON_VISIBLE_KEY = 'grid-alt-tab-icon-visible';

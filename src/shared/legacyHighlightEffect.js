@@ -23,7 +23,7 @@ export const LEGACY_EFFECT_KEYS = Object.freeze({
 const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
 
 // The key an option of an effect had on a bar.
-export function legacyOptionKey(definition, option, bar) {
+function legacyOptionKey(definition, option, bar) {
     return `${bar}-${definition.name}-${kebab(option.name)}`;
 }
 

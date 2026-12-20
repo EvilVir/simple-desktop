@@ -13,18 +13,18 @@ export const PANEL_BUTTON_RADIUS_KEY = 'panel-button-highlight-corner-radius';
 export const FOLDER_ITEM_RADIUS_KEY = 'app-folder-popup-item-corner-radius';
 export const SPOTLIGHT_RADIUS_KEY = 'spotlight-corner-radius';
 export const START_MENU_APP_RADIUS_KEY = 'start-menu-app-corner-radius';
-export const START_MENU_BUTTON_RADIUS_KEY = 'start-menu-button-corner-radius';
-export const START_MENU_SEARCH_RADIUS_KEY = 'start-menu-search-corner-radius';
+const START_MENU_BUTTON_RADIUS_KEY = 'start-menu-button-corner-radius';
+const START_MENU_SEARCH_RADIUS_KEY = 'start-menu-search-corner-radius';
 export const START_MENU_HEADING_RADIUS_KEY = 'start-menu-heading-corner-radius';
-export const START_MENU_FOOTER_RADIUS_KEY = 'start-menu-footer-corner-radius';
+const START_MENU_FOOTER_RADIUS_KEY = 'start-menu-footer-corner-radius';
 export const FOLDER_TITLE_RADIUS_KEY = 'folder-popup-title-corner-radius';
-export const WINDOW_TITLE_RADIUS_KEY = 'window-title-corner-radius';
-export const WINDOW_MINIATURE_RADIUS_KEY = 'window-miniature-corner-radius';
-export const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
+const WINDOW_TITLE_RADIUS_KEY = 'window-title-corner-radius';
+const WINDOW_MINIATURE_RADIUS_KEY = 'window-miniature-corner-radius';
+const WINDOW_CARD_RADIUS_KEY = 'window-card-corner-radius';
 export const ALT_TAB_TITLE_RADIUS_KEY = 'alt-tab-title-corner-radius';
 export const ALT_TAB_CARD_RADIUS_KEY = 'alt-tab-card-corner-radius';
 export const ALT_TAB_MINIATURE_RADIUS_KEY = 'alt-tab-miniature-corner-radius';
-export const TRAY_ITEM_RADIUS_KEY = 'tray-item-corner-radius';
+const TRAY_ITEM_RADIUS_KEY = 'tray-item-corner-radius';
 // The taskbar and the dock share the radius of the Bar style; without one
 // each keeps its stored radius.
 export const BAR_RADIUS_KEY = 'bar-corner-radius';

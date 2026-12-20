@@ -255,3 +255,60 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'separators', title: N_('Separators'), parts: []},
 ]);
+
+export function groupStyleId(groupId, partId, state) {
+    return `${groupId}-${partId}-${state}`;
+}
+
+// Every state of every part: {id, group, part, state, places}.
+export const GROUP_STYLES = Object.freeze(STYLE_GROUPS.flatMap(group => group.parts.flatMap(part =>
+    Object.entries(part.states).map(([state, places]) => Object.freeze({
+        id: groupStyleId(group.id, part.id, state),
+        group,
+        part,
+        state,
+        places: Object.freeze([...places]),
+    })))));
+
+export function groupStyle(id) {
+    return GROUP_STYLES.find(entry => entry.id === id) ?? null;
+}
+
+// The state each state of a part inherits from: the pointer states follow
+// one another, and the lasting states branch off Running or Normal.
+const STATE_PARENTS = Object.freeze({
+    running: 'normal',
+    hover: 'running',
+    pressed: 'hover',
+    active: 'running',
+    attention: 'running',
+    touched: 'normal',
+});
+
+// The nearest state of a part the state inherits from, or null. In a part
+// without Running, such as menu buttons, Active is a menu held open, so it
+// follows Pressed.
+export function parentState({states, inheritFromNormal}, state) {
+    if (inheritFromNormal)
+        return state === 'normal' ? null : 'normal';
+    if (state === 'active' && !('running' in states) && 'pressed' in states)
+        return 'pressed';
+    for (let parent = STATE_PARENTS[state]; parent; parent = STATE_PARENTS[parent]) {
+        if (parent in states)
+            return parent;
+    }
+    return null;
+}
+
+// Each state style of the style groups by id: the id prefix of its part,
+// its state and the states of its part.
+const STATE_STYLES = new Map(STYLE_GROUPS.flatMap(group => group.parts.flatMap(part =>
+    Object.keys(part.states).map(state =>
+        [`${group.id}-${part.id}-${state}`, {prefix: `${group.id}-${part.id}`, state, part}]))));
+
+// The style id of the state a state style inherits from, or null.
+export function parentStyleId(styleId) {
+    const info = STATE_STYLES.get(styleId);
+    const parent = info ? parentState(info.part, info.state) : null;
+    return parent ? `${info.prefix}-${parent}` : null;
+}

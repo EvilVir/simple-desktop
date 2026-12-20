@@ -5,12 +5,13 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
-import {groupStyle, isEmptyStyle} from './styleGroups.js';
+import {groupStyle} from './styleGroups.js';
 import {SETTING_OVERRIDE_LOCKS, STYLE_PLACES} from './stylePlaces.js';
 import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
+    isEmptyStyle,
     librarySet,
     listSets,
     parseLibrary,

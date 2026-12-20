@@ -171,35 +171,6 @@ export function themedSettingKeys(light) {
     return [...(light ? DARK_TO_LIGHT.values() : DARK_TO_LIGHT.keys())];
 }
 
-// The Dock sections of the preferences show the keys of the Dock and these
-// shared keys. The taskbar sections show every key but those of the Dock.
-const DOCK_SECTION_SHARED_KEYS = new Set([
-    ...POPUP_FIELDS.map(field => `popup-dark-${field}`),
-    ...[
-        ...[
-            POPUP_STYLE_SCOPES.folderPopup,
-            POPUP_STYLE_SCOPES.preview,
-            POPUP_STYLE_SCOPES.startMenu,
-        ].flatMap(scopeBlocks),
-        ...highlightScopeBlocks(HIGHLIGHT_STYLE_SCOPES.folderPopup),
-        ...applicationBlocks(''),
-        WINDOW_PREVIEW_HIGHLIGHT_BLOCK,
-        WINDOW_PREVIEW_HIGHLIGHT_BORDER_BLOCK,
-        FOLDER_ICON_BLOCK,
-    ].flatMap(block => block.keys),
-]);
-
-const START_MENU_KEYS = new Set(scopeBlocks(POPUP_STYLE_SCOPES.startMenu).flatMap(block => block.keys));
-
-// The dark keys whose values the taskbar or the Dock sections of the
-// preferences show, each telling whether the Start menu theme of the
-// section shows it.
-export function themedSectionKeys(dock) {
-    return themedSettingKeys(false)
-        .filter(key => key.startsWith('dock-') ? dock : !dock || DOCK_SECTION_SHARED_KEYS.has(key))
-        .map(key => ({key, startMenu: START_MENU_KEYS.has(key)}));
-}
-
 // The keys with the keys of both themes, for lists of change signals.
 export function withThemedSiblings(keys) {
     return [...new Set(keys.flatMap(key => {

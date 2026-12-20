@@ -17,7 +17,7 @@ export const EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'iconShadow', 'tex
 export const MAX_SHADOW_SIZE = 80;
 export const MAX_SHADOW_SPREAD = 80;
 export const MAX_SHADOW_OFFSET = 40;
-export const DEFAULT_SHADOW_ANGLE = 180;
+const DEFAULT_SHADOW_ANGLE = 180;
 export const TEXT_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-text-shadow';
 export const ICON_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-icon-shadow';
 
@@ -26,7 +26,7 @@ export const ICON_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-icon-shadow';
 export const POPUP_EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'textShadow']);
 // The popups without a style of their own take these, as they take the
 // global popup style.
-export const GLOBAL_POPUP_EFFECT_PREFIX = 'popup';
+const GLOBAL_POPUP_EFFECT_PREFIX = 'popup';
 const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
 
 // The key of an effect of a popup scope, or of the global popup style for a

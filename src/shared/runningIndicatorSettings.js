@@ -4,24 +4,6 @@
 import {panelApplicationsEnabled} from './panelApplicationVisibility.js';
 import {positionIsVertical} from './panelPositionUtils.js';
 
-export const RUNNING_INDICATOR_STYLES = [
-    'rounded',
-    'dots',
-    'squares',
-    'dashes',
-    'segmented',
-    'solid',
-    'ciliora',
-    'metro',
-];
-
-export const RUNNING_INDICATOR_POSITIONS = [
-    'top',
-    'bottom',
-    'left',
-    'right',
-];
-
 export const RUNNING_INDICATOR_APPEARANCE_KEYS = Object.freeze([
     'running-indicator-position',
     'running-indicator-style',
@@ -37,7 +19,7 @@ export const RUNNING_INDICATOR_APPEARANCE_KEYS = Object.freeze([
     'unfocused-indicator-color-light',
 ]);
 
-export const RUNNING_INDICATOR_RESERVE_SETTINGS = Object.freeze({
+const RUNNING_INDICATOR_RESERVE_SETTINGS = Object.freeze({
     enabled: 'running-indicator-reserve-enabled',
     symmetrical: 'running-indicator-reserve-symmetrical',
     size: 'running-indicator-reserve-size',

@@ -16,7 +16,6 @@ import {
     OPTION_KEYS,
     RETIRED_HIGHLIGHT_KEYS,
     THEME_LOCKED_KEYS,
-    optionStyleId,
     validOptionValue,
 } from './styleOptions.js';
 import {
@@ -24,11 +23,11 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
+    giveOption,
     giveStatesEffect,
     hideFolderHighlights,
     librarySet,
     migrateAttentionValues,
-    newStyle,
     parseLibrary,
     putSet,
     serializeLibrary,
@@ -36,12 +35,12 @@ import {
     writeAssignments,
 } from './styles.js';
 
-export const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
+const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
 
 // The retired Match Application Highlight switch: the other buttons of the
 // panel follow the application highlight as by its default
 // (panelButtonStateStyle.js:panelButtonsFollowAppHighlight).
-export const RETIRED_FOLLOW_HIGHLIGHT_KEYS = Object.freeze([
+const RETIRED_FOLLOW_HIGHLIGHT_KEYS = Object.freeze([
     'panel-buttons-follow-app-highlight',
     'default-panel-buttons-follow-app-highlight',
 ]);
@@ -74,12 +73,8 @@ export function migrateStyleOptions(settings) {
 
     if (Object.keys(moved).length) {
         editSetInUse(settings, styles => {
-            for (const [key, value] of Object.entries(moved)) {
-                const id = optionStyleId(key);
-                const style = styles[id] ?? newStyle('');
-                if (!(key in style.options))
-                    styles[id] = {...style, options: {...style.options, [key]: value}};
-            }
+            for (const [key, value] of Object.entries(moved))
+                giveOption(styles, key, value);
         });
     }
 

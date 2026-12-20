@@ -6,7 +6,7 @@ import {
     DEFAULT_QUICK_SETTINGS_ITEM_ORDER,
 } from './quickSettingsItems.js';
 
-export const PANEL_BOX_ITEMS = Object.freeze([
+const PANEL_BOX_ITEMS = Object.freeze([
     Object.freeze({id: 'left-box', position: 'left'}),
     Object.freeze({id: 'center-box', position: 'center'}),
     Object.freeze({id: 'right-box', position: 'right'}),
@@ -109,7 +109,7 @@ export function getWindowsXpPanelItemOrder(order, activitiesPosition) {
     return xpOrder;
 }
 
-export function orderPanelItems(items, order) {
+function orderPanelItems(items, order) {
     const itemsById = new Map(items.map(item => [item.id, item]));
     return normalizePanelItemOrder(order)
         .map(id => itemsById.get(id))

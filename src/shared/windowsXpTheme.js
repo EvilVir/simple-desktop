@@ -18,11 +18,11 @@ import {setElementStyle} from './styles.js';
 export const WINDOWS_XP_PANEL_HEIGHT = 30;
 export const WINDOWS_XP_ICON_SIZE = 16;
 export const WINDOWS_XP_ICON_SPACING = -5;
-export const WINDOWS_XP_ALIGNMENT = 'left';
-export const WINDOWS_XP_COMBINE_MODE = 'when-full';
-export const WINDOWS_XP_PANEL_POSITION = 'bottom';
-export const WINDOWS_XP_CLOCK_POSITION = 'right';
-export const WINDOWS_XP_SYSTEM_MENU_POSITION = 'right';
+const WINDOWS_XP_ALIGNMENT = 'left';
+const WINDOWS_XP_COMBINE_MODE = 'when-full';
+const WINDOWS_XP_PANEL_POSITION = 'bottom';
+const WINDOWS_XP_CLOCK_POSITION = 'right';
+const WINDOWS_XP_SYSTEM_MENU_POSITION = 'right';
 
 export function applyWindowsXpThemeAppearance(settings) {
     setBoolean(settings, 'panel-theme-follow-system', false);

@@ -46,21 +46,8 @@ import {
     createSwitchRow,
 } from './preferencesWidgets.js';
 
-export function addPanelItemsPage({
-    window,
-    settings,
-    themedSettings,
-    connectSettings,
-    page,
-    panelPositions,
-    followAppAlignmentSwitch,
-    previewTheme,
-}) {
-    addPanelItemsPreview(page, settings, connectSettings, {
-        previewTheme,
-        getItems: () => previewItems(),
-    });
-    addStyleBanner(page.page, settings, connectSettings, {windowsXp: true});
+// The Buttons card, hidden under the Windows XP theme.
+function addButtonsGroup(page, settings, connectSettings) {
     const panelGroup = addCardGroup(page, {title: _('Buttons')});
 
     const subtleScreenIndicatorsSwitch = createSwitchRow(settings, {
@@ -76,8 +63,10 @@ export function addPanelItemsPage({
     };
     connectSettings(settings, 'changed::windows-xp-theme-enabled', syncButtons);
     syncButtons();
+}
 
-    const moduleLabels = {
+function moduleLabels() {
+    return {
         'tray-overflow': {
             title: _('Tray Icon Arrow'),
             tooltip: _('Gather application tray icons behind a taskbar arrow'),
@@ -91,10 +80,14 @@ export function addPanelItemsPage({
             tooltip: _('Selected folder shortcuts'),
         },
     };
+}
+
+// The Modules card. Returns the rows other cards follow.
+function addModulesGroup(page, settings, connectSettings, window, labels) {
     const modules = addCardGroup(page, {title: _('Modules')});
     const trayModuleRow = addCardSwitch(modules, settings, {
         key: 'tray-overflow-enabled',
-        ...moduleLabels['tray-overflow'],
+        ...labels['tray-overflow'],
         iconName: 'pan-up-symbolic',
     });
     addCardSwitch(modules, settings, {
@@ -105,12 +98,12 @@ export function addPanelItemsPage({
     });
     const focusedAppModuleRow = addCardSwitch(modules, settings, {
         key: 'focused-app-visible',
-        ...moduleLabels['focused-app'],
+        ...labels['focused-app'],
         iconName: 'focus-windows-symbolic',
     });
     const folderMenuRow = addCardSwitchExpander(modules, settings, {
         key: 'folder-menu-enabled',
-        ...moduleLabels['folder-menu'],
+        ...labels['folder-menu'],
         iconName: 'folder-symbolic',
     }, connectSettings);
 
@@ -142,9 +135,11 @@ export function addPanelItemsPage({
     });
     connectSettings(settings, 'changed::folder-menu-uri', updateFolderMenuRow);
     updateFolderMenuRow();
+    return {trayModuleRow, focusedAppModuleRow};
+}
 
-    const applicationsAreVisible = () => panelApplicationsVisible(settings, false);
-    const startButtonVisibility = {
+function startButtonVisibility(settings) {
+    return {
         get: () => startButtonVisible(settings),
         set: visible => settings.set_boolean(
             'gnome-start-button-visible',
@@ -157,8 +152,11 @@ export function addPanelItemsPage({
             START_BUTTON_LOCATION_KEY,
         ],
     };
-    const applicationsVisibility = {
-        get: applicationsAreVisible,
+}
+
+function applicationsVisibility(settings) {
+    return {
+        get: () => panelApplicationsVisible(settings, false),
         set: visible => {
             if (settings.get_boolean('default-gnome-panel')) {
                 settings.set_boolean('default-panel-show-running-windows', visible);
@@ -176,7 +174,10 @@ export function addPanelItemsPage({
             'hide-unpinned-taskbar-apps',
         ],
     };
-    const systemMenuVisibility = {
+}
+
+function systemMenuVisibility(settings) {
+    return {
         get: () => settings.get_boolean('system-menu-visible') &&
             !settings.get_boolean('windows-xp-theme-enabled'),
         set: visible => settings.set_boolean('system-menu-visible', visible),
@@ -185,10 +186,11 @@ export function addPanelItemsPage({
             'windows-xp-theme-enabled',
         ],
     };
-    const initialPositions = axisPanelPositions(settings.get_string('panel-position'), panelPositions);
-    const panelOrderGroups = addItemOrderGroups(page);
-    const optionSettings = themedSettings ?? settings;
-    const panelOrderDefinitions = new Map([
+}
+
+// The rows of the item order cards, by item id.
+function createPanelOrderDefinitions(settings, connectSettings, {window, initialPositions, labels, optionSettings}) {
+    return new Map([
         ['left-box', {
             title: _('Left Box'),
             tooltip: _('Other GNOME Shell and extension items'),
@@ -215,7 +217,7 @@ export function addPanelItemsPage({
                 changedKeys: ['start-button-position', 'default-panel-start-button-position',
                     START_BUTTON_LOCATION_KEY, 'default-gnome-panel'],
             },
-            visibleState: startButtonVisibility,
+            visibleState: startButtonVisibility(settings),
             title: _('Start Button'),
             tooltip: _('Opens the Start menu or the GNOME app grid'),
             choices: initialPositions,
@@ -236,7 +238,7 @@ export function addPanelItemsPage({
                 changedKeys: ['taskbar-dynamic', 'app-alignment', 'default-panel-window-app-alignment',
                     'default-gnome-panel', 'default-panel-show-running-windows', 'panel-position'],
             },
-            visibleState: applicationsVisibility,
+            visibleState: applicationsVisibility(settings),
             title: _('Applications and Folders'),
             tooltip: _('Taskbar applications'),
             choices: initialPositions.slice(0, 2),
@@ -244,26 +246,26 @@ export function addPanelItemsPage({
         ['focused-app', {
             key: 'focused-app-position',
             visibleKey: 'focused-app-visible',
-            ...moduleLabels['focused-app'],
+            ...labels['focused-app'],
             choices: initialPositions,
             addOptions: rows => addFocusedAppOptionRows(rows, settings, connectSettings),
         }],
         ['folder-menu', {
             key: 'folder-menu-position',
             visibleKey: 'folder-menu-enabled',
-            ...moduleLabels['folder-menu'],
+            ...labels['folder-menu'],
             choices: initialPositions,
             addOptions: rows => addPanelMenuOptionRows(rows, optionSettings, connectSettings),
         }],
         ['tray-overflow', {
             key: 'tray-overflow-position',
             visibleKey: 'tray-overflow-enabled',
-            ...moduleLabels['tray-overflow'],
+            ...labels['tray-overflow'],
             choices: initialPositions,
         }],
         ['system-menu', {
             key: 'system-menu-position',
-            visibleState: systemMenuVisibility,
+            visibleState: systemMenuVisibility(settings),
             title: _('System Menu'),
             tooltip: _('Quick Settings, volume, network, and power'),
             choices: initialPositions,
@@ -287,221 +289,275 @@ export function addPanelItemsPage({
             addOptions: rows => addShowDesktopOptionRows(rows, optionSettings, connectSettings),
         }],
     ]);
-    const panelOrderRows = new Map();
-    for (const id of DEFAULT_PANEL_ITEM_ORDER) {
-        const controls = createPanelOrderRow(
-            settings,
-            panelOrderDefinitions.get(id),
-            connectSettings
-        );
-        panelOrderRows.set(id, controls);
+}
+
+// The titles and position choices of the item rows follow the axis of the
+// panel.
+function syncPanelAxis({settings, rows: panelOrderRows, groups: panelOrderGroups}, panelPositions) {
+    const positions = axisPanelPositions(settings.get_string('panel-position'), panelPositions);
+    const vertical = panelIsVertical(settings);
+    const groupTitles = vertical
+        ? [_('Top Items'), _('Middle Items'), _('Bottom Items')]
+        : [_('Left Items'), _('Center Items'), _('Right Items')];
+    const boxTitles = vertical
+        ? [_('Top Box'), _('Middle Box'), _('Bottom Box')]
+        : [_('Left Box'), _('Center Box'), _('Right Box')];
+    for (const [index, position] of [
+        'left',
+        'center',
+        'right',
+    ].entries()) {
+        panelOrderGroups.get(position).group.title = groupTitles[index];
+        panelOrderRows.get(`${position}-box`).row.title = boxTitles[index];
+        panelOrderRows.get(`${position}-box`).setChoices([
+            positions[index],
+        ]);
     }
-    bindPanelLabels(settings, connectSettings, [
-        [trayModuleRow, 'tooltip_text', [_('Gather application tray icons behind a taskbar arrow'), _('Gather application tray icons behind a panel arrow')]],
-        [panelOrderRows.get('tray-overflow').row, 'tooltip_text', [
-            _('Gather application tray icons behind a taskbar arrow'),
-            _('Gather application tray icons behind a panel arrow'),
-        ]],
-        [panelOrderRows.get('applications').row, 'tooltip_text', [_('Taskbar applications'), _('Panel applications')]],
-    ]);
-    const syncPanelAxis = () => {
-        const positions = axisPanelPositions(settings.get_string('panel-position'), panelPositions);
-        const vertical = panelIsVertical(settings);
-        const groupTitles = vertical
-            ? [_('Top Items'), _('Middle Items'), _('Bottom Items')]
-            : [_('Left Items'), _('Center Items'), _('Right Items')];
-        const boxTitles = vertical
-            ? [_('Top Box'), _('Middle Box'), _('Bottom Box')]
-            : [_('Left Box'), _('Center Box'), _('Right Box')];
-        for (const [index, position] of [
-            'left',
-            'center',
-            'right',
-        ].entries()) {
-            panelOrderGroups.get(position).group.title = groupTitles[index];
-            panelOrderRows.get(`${position}-box`).row.title = boxTitles[index];
-            panelOrderRows.get(`${position}-box`).setChoices([
-                positions[index],
-            ]);
-        }
-        panelOrderRows.get('start-button').setChoices(positions);
-        panelOrderRows.get('applications').setChoices(
-            positions.slice(0, 2)
-        );
-        panelOrderRows.get('show-desktop').setChoices(
-            positions.filter(position => position.value !== 'center')
-        );
-        const activitiesPositions = settings.get_boolean(
-            'windows-xp-theme-enabled'
-        )
-            ? positions.filter(position => position.value !== 'center')
-            : positions;
-        panelOrderRows.get('activities').setChoices(activitiesPositions);
-        for (const id of [
-            'focused-app',
-            'folder-menu',
-            'tray-overflow',
-            'system-menu',
-            'clock',
-        ])
-            panelOrderRows.get(id).setChoices(positions);
-    };
-    const syncShowDesktopOptionsButton = () => {
-        panelOrderRows.get('show-desktop').setOptionsAvailable(
-            !settings.get_boolean('windows-xp-theme-enabled') &&
-            settings.get_boolean('show-desktop-button-visible'));
-    };
+    panelOrderRows.get('start-button').setChoices(positions);
+    panelOrderRows.get('applications').setChoices(
+        positions.slice(0, 2)
+    );
+    panelOrderRows.get('show-desktop').setChoices(
+        positions.filter(position => position.value !== 'center')
+    );
+    const activitiesPositions = settings.get_boolean(
+        'windows-xp-theme-enabled'
+    )
+        ? positions.filter(position => position.value !== 'center')
+        : positions;
+    panelOrderRows.get('activities').setChoices(activitiesPositions);
+    for (const id of [
+        'focused-app',
+        'folder-menu',
+        'tray-overflow',
+        'system-menu',
+        'clock',
+    ])
+        panelOrderRows.get(id).setChoices(positions);
+}
+
+function syncShowDesktopOptionsButton({settings, rows: panelOrderRows}) {
+    panelOrderRows.get('show-desktop').setOptionsAvailable(
+        !settings.get_boolean('windows-xp-theme-enabled') &&
+        settings.get_boolean('show-desktop-button-visible'));
+}
+
+function connectPanelAxis(state, connectSettings, panelPositions) {
+    const {settings} = state;
+    const syncAxis = () => syncPanelAxis(state, panelPositions);
+    const syncShowDesktop = () => syncShowDesktopOptionsButton(state);
     connectSettings(
         settings,
         'changed::windows-xp-theme-enabled',
-        syncPanelAxis
+        syncAxis
     );
     connectSettings(
         settings,
         'changed::windows-xp-theme-enabled',
-        syncShowDesktopOptionsButton
+        syncShowDesktop
     );
     connectSettings(
         settings,
         'changed::show-desktop-button-visible',
-        syncShowDesktopOptionsButton
+        syncShowDesktop
     );
     connectSettings(
         settings,
         'changed::panel-position',
-        syncPanelAxis
+        syncAxis
     );
-    syncPanelAxis();
-    syncShowDesktopOptionsButton();
+    syncAxis();
+    syncShowDesktop();
+}
 
-    const getPanelItemPosition = id => {
-        if (dynamicTaskbarEnabled(settings) &&
-            (id === 'applications' || id === 'start-button')) {
-            return 'center';
-        }
-        const definition = panelOrderDefinitions.get(id);
-        if (definition.fixedPosition)
-            return definition.fixedPosition;
+function getPanelItemPosition(state, id) {
+    const {settings, definitions: panelOrderDefinitions} = state;
+    if (dynamicTaskbarEnabled(settings) &&
+        (id === 'applications' || id === 'start-button')) {
+        return 'center';
+    }
+    const definition = panelOrderDefinitions.get(id);
+    if (definition.fixedPosition)
+        return definition.fixedPosition;
 
-        if (id === 'start-button' &&
-            startButtonFollowsApplications(settings)) {
-            return getPanelItemPosition('applications');
-        }
+    if (id === 'start-button' &&
+        startButtonFollowsApplications(settings)) {
+        return getPanelItemPosition(state, 'applications');
+    }
 
-        return definition.positionState
-            ? definition.positionState.get()
-            : settings.get_string(definition.key);
-    };
-    const isPanelItemLocked = id => {
-        if (settings.get_boolean('windows-xp-theme-enabled')) {
-            return [
-                'right-box',
-                'start-button',
-                'activities',
-                'applications',
-                'show-desktop',
-                'tray-overflow',
-                'system-menu',
-                'clock',
-            ].includes(id);
-        }
-        if (id === 'applications' && defaultPanelWindowsEnabled(settings))
-            return false;
-        if (id === 'start-button' && startButtonInPanel(settings))
-            return false;
-        if (settings.get_boolean('dock-mode'))
-            return id === 'start-button' || id === 'applications';
-        if (isDefaultPanelWithoutDock(settings))
-            return id === 'start-button' || id === 'applications';
+    return definition.positionState
+        ? definition.positionState.get()
+        : settings.get_string(definition.key);
+}
+
+function isPanelItemLocked(settings, id) {
+    if (settings.get_boolean('windows-xp-theme-enabled')) {
+        return [
+            'right-box',
+            'start-button',
+            'activities',
+            'applications',
+            'show-desktop',
+            'tray-overflow',
+            'system-menu',
+            'clock',
+        ].includes(id);
+    }
+    if (id === 'applications' && defaultPanelWindowsEnabled(settings))
         return false;
-    };
-    const getMovablePositionOrder = positionOrder => {
-        if (!settings.get_boolean('dock-mode') &&
-            !settings.get_boolean('default-gnome-panel')) {
-            return positionOrder;
+    if (id === 'start-button' && startButtonInPanel(settings))
+        return false;
+    if (settings.get_boolean('dock-mode'))
+        return id === 'start-button' || id === 'applications';
+    if (isDefaultPanelWithoutDock(settings))
+        return id === 'start-button' || id === 'applications';
+    return false;
+}
+
+function getMovablePositionOrder(settings, positionOrder) {
+    if (!settings.get_boolean('dock-mode') &&
+        !settings.get_boolean('default-gnome-panel')) {
+        return positionOrder;
+    }
+
+    return positionOrder.filter(id => !isPanelItemLocked(settings, id));
+}
+
+function itemShown({settings, definitions: panelOrderDefinitions, rows: panelOrderRows}, id) {
+    const definition = panelOrderDefinitions.get(id);
+    if (definition.fixedPosition || !panelOrderRows.get(id).row.visible)
+        return false;
+    if (definition.visibleState)
+        return definition.visibleState.get();
+    return definition.visibleKey ? settings.get_boolean(definition.visibleKey) : true;
+}
+
+// The shown items of each box, in order, for the preview.
+function panelPreviewItems(state) {
+    const {settings} = state;
+    const items = {left: [], center: [], right: []};
+    for (const id of normalizePanelItemOrder(settings.get_strv('panel-item-order'))) {
+        if (itemShown(state, id))
+            items[getPanelItemPosition(state, id)].push(id);
+    }
+    return items;
+}
+
+function syncPanelItemOrder(state) {
+    const {settings, rows: panelOrderRows, groups: panelOrderGroups, previewTheme} = state;
+    const positionOrders = syncItemOrderRows(settings, {
+        key: 'panel-item-order',
+        normalizeOrder: normalizePanelItemOrder,
+        rows: panelOrderRows,
+        groups: panelOrderGroups,
+        getPosition: id => getPanelItemPosition(state, id),
+        syncPosition: (controls, position) => controls.syncPosition(position),
+    });
+    previewTheme.refresh();
+    if (!positionOrders)
+        return;
+
+    for (const positionOrder of positionOrders.values()) {
+        const movablePositionOrder =
+            getMovablePositionOrder(settings, positionOrder);
+        for (const [index, id] of movablePositionOrder.entries()) {
+            const controls = panelOrderRows.get(id);
+            const previousId = movablePositionOrder[index - 1];
+            const nextId = movablePositionOrder[index + 1];
+            controls.upButton.sensitive =
+                index > 0 &&
+                !isPanelItemLocked(settings, id) &&
+                !isPanelItemLocked(settings, previousId);
+            controls.downButton.sensitive =
+                index < movablePositionOrder.length - 1 &&
+                !isPanelItemLocked(settings, id) &&
+                !isPanelItemLocked(settings, nextId);
         }
+        for (const id of positionOrder) {
+            if (!isPanelItemLocked(settings, id))
+                continue;
 
-        return positionOrder.filter(id => !isPanelItemLocked(id));
-    };
-    const itemShown = id => {
-        const definition = panelOrderDefinitions.get(id);
-        if (definition.fixedPosition || !panelOrderRows.get(id).row.visible)
-            return false;
-        if (definition.visibleState)
-            return definition.visibleState.get();
-        return definition.visibleKey ? settings.get_boolean(definition.visibleKey) : true;
-    };
-    const previewItems = () => {
-        const items = {left: [], center: [], right: []};
-        for (const id of normalizePanelItemOrder(settings.get_strv('panel-item-order'))) {
-            if (itemShown(id))
-                items[getPanelItemPosition(id)].push(id);
+            const controls = panelOrderRows.get(id);
+            controls.upButton.sensitive = false;
+            controls.downButton.sensitive = false;
         }
-        return items;
-    };
-    previewTheme.setItems(previewItems);
-    const syncPanelItemOrder = () => {
-        const positionOrders = syncItemOrderRows(settings, {
-            key: 'panel-item-order',
-            normalizeOrder: normalizePanelItemOrder,
-            rows: panelOrderRows,
-            groups: panelOrderGroups,
-            getPosition: getPanelItemPosition,
-            syncPosition: (controls, position) => controls.syncPosition(position),
-        });
-        previewTheme.refresh();
-        if (!positionOrders)
-            return;
+    }
+}
 
-        for (const positionOrder of positionOrders.values()) {
-            const movablePositionOrder =
-                getMovablePositionOrder(positionOrder);
-            for (const [index, id] of movablePositionOrder.entries()) {
-                const controls = panelOrderRows.get(id);
-                const previousId = movablePositionOrder[index - 1];
-                const nextId = movablePositionOrder[index + 1];
-                controls.upButton.sensitive =
-                    index > 0 &&
-                    !isPanelItemLocked(id) &&
-                    !isPanelItemLocked(previousId);
-                controls.downButton.sensitive =
-                    index < movablePositionOrder.length - 1 &&
-                    !isPanelItemLocked(id) &&
-                    !isPanelItemLocked(nextId);
-            }
-            for (const id of positionOrder) {
-                if (!isPanelItemLocked(id))
-                    continue;
+function movePanelItem(state, id, offset) {
+    const {settings} = state;
+    if (isPanelItemLocked(settings, id))
+        return;
 
-                const controls = panelOrderRows.get(id);
-                controls.upButton.sensitive = false;
-                controls.downButton.sensitive = false;
-            }
-        }
-    };
-    const movePanelItem = (id, offset) => {
-        if (isPanelItemLocked(id))
-            return;
+    const order = normalizePanelItemOrder(
+        settings.get_strv('panel-item-order')
+    );
+    const position = getPanelItemPosition(state, id);
+    const positionOrder = getMovablePositionOrder(settings,
+        order.filter(
+            candidate => getPanelItemPosition(state, candidate) === position
+        )
+    );
+    const swapped = swapItemOrderNeighbour(order, positionOrder, id, offset,
+        otherId => !isPanelItemLocked(settings, otherId));
+    if (swapped)
+        settings.set_strv('panel-item-order', swapped);
+}
 
-        const order = normalizePanelItemOrder(
-            settings.get_strv('panel-item-order')
-        );
-        const position = getPanelItemPosition(id);
-        const positionOrder = getMovablePositionOrder(
-            order.filter(
-                candidate => getPanelItemPosition(candidate) === position
-            )
-        );
-        const swapped = swapItemOrderNeighbour(order, positionOrder, id, offset,
-            otherId => !isPanelItemLocked(otherId));
-        if (swapped)
-            settings.set_strv('panel-item-order', swapped);
-    };
-    connectItemMoveButtons(panelOrderRows, movePanelItem);
+// Which item rows may move, hide and show options in the current panel mode.
+function syncPanelPositionSensitivity(state, focusedAppModuleRow) {
+    const {settings, rows: panelOrderRows, previewTheme} = state;
+    const defaultPanel = isDefaultPanelWithoutDock(settings);
+    const dockMode = settings.get_boolean('dock-mode');
+    const windowsXpTheme = settings.get_boolean(
+        'windows-xp-theme-enabled'
+    );
+    const runningWindows = defaultPanelWindowsEnabled(settings);
+    const startInPanel = startButtonInPanel(settings);
+    panelOrderRows.get('start-button').row.visible = !dockMode || startInPanel;
+    panelOrderRows.get('applications').row.visible = !dockMode || runningWindows;
+    const rows = id => panelOrderRows.get(id);
+    rows('start-button').setPositionLocked(!((startInPanel || !defaultPanel) && !windowsXpTheme &&
+        !dynamicTaskbarEnabled(settings) && !startButtonFollowsApplications(settings)));
+    rows('applications').setPositionLocked(!((!defaultPanel || runningWindows) && !windowsXpTheme &&
+        !dynamicTaskbarEnabled(settings)));
+    rows('system-menu').setPositionLocked(windowsXpTheme);
+    rows('start-button').setOptionsAvailable(!windowsXpTheme);
+    rows('clock').setPositionLocked(windowsXpTheme);
+    // The Windows XP theme keeps the clock: its GNOME clock settings and
+    // calendar menu styles still apply, the rest turns insensitive.
+    rows('clock').setOptionsAvailable(settings.get_boolean('clock-visible'));
+    rows('start-button').setHideable((startInPanel || (!dockMode && !defaultPanel)) &&
+        !settings.get_boolean('windows-start-menu-enabled'));
+    rows('applications').setHideable((runningWindows || (!dockMode && !defaultPanel)) && !windowsXpTheme);
+    rows('system-menu').setHideable(!windowsXpTheme);
+    rows('clock').setHideable(!windowsXpTheme);
+    rows('folder-menu').setPositionLocked(windowsXpTheme);
+    rows('folder-menu').setOptionsAvailable(settings.get_boolean('folder-menu-enabled'));
+    // The Windows XP theme keeps Quick Settings in the notification area.
+    rows('system-menu').setOptionsAvailable(
+        windowsXpTheme || settings.get_boolean('system-menu-visible'));
+    const focusedAppAvailable = !windowsXpTheme && !panelIsVertical(settings);
+    focusedAppModuleRow.visible = !windowsXpTheme;
+    setUnavailableReason(focusedAppModuleRow, focusedAppAvailable || windowsXpTheme ? '' : _('Needs the top or bottom position'));
+    rows('focused-app').setHideable(focusedAppAvailable);
+    rows('focused-app').setPositionLocked(!focusedAppAvailable);
+    rows('focused-app').setOptionsAvailable(focusedAppAvailable && settings.get_boolean('focused-app-visible'));
+    rows('tray-overflow').setPositionLocked(windowsXpTheme);
+    rows('show-desktop').setPositionLocked(windowsXpTheme);
+    syncShowDesktopOptionsButton(state);
+    previewTheme.refresh();
+}
+
+function connectPanelItemOrder(state, connectSettings, followAppAlignmentSwitch, focusedAppModuleRow) {
+    const {settings, definitions: panelOrderDefinitions, rows: panelOrderRows} = state;
+    const syncOrder = () => syncPanelItemOrder(state);
+    const syncSensitivity = () => syncPanelPositionSensitivity(state, focusedAppModuleRow);
+    connectItemMoveButtons(panelOrderRows, (id, offset) => movePanelItem(state, id, offset));
     connectSettings(
         settings,
         'changed::panel-item-order',
-        syncPanelItemOrder
+        syncOrder
     );
     for (const definition of panelOrderDefinitions.values()) {
         if (definition.fixedPosition)
@@ -510,61 +566,19 @@ export function addPanelItemsPage({
         connectSettings(
             settings,
             `changed::${definition.key}`,
-            syncPanelItemOrder
+            syncOrder
         );
     }
 
-    const syncPanelPositionSensitivity = () => {
-        const defaultPanel = isDefaultPanelWithoutDock(settings);
-        const dockMode = settings.get_boolean('dock-mode');
-        const windowsXpTheme = settings.get_boolean(
-            'windows-xp-theme-enabled'
-        );
-        const runningWindows = defaultPanelWindowsEnabled(settings);
-        const startInPanel = startButtonInPanel(settings);
-        panelOrderRows.get('start-button').row.visible = !dockMode || startInPanel;
-        panelOrderRows.get('applications').row.visible = !dockMode || runningWindows;
-        const rows = id => panelOrderRows.get(id);
-        rows('start-button').setPositionLocked(!((startInPanel || !defaultPanel) && !windowsXpTheme &&
-            !dynamicTaskbarEnabled(settings) && !startButtonFollowsApplications(settings)));
-        rows('applications').setPositionLocked(!((!defaultPanel || runningWindows) && !windowsXpTheme &&
-            !dynamicTaskbarEnabled(settings)));
-        rows('system-menu').setPositionLocked(windowsXpTheme);
-        rows('start-button').setOptionsAvailable(!windowsXpTheme);
-        rows('clock').setPositionLocked(windowsXpTheme);
-        // The Windows XP theme keeps the clock: its GNOME clock settings and
-        // calendar menu styles still apply, the rest turns insensitive.
-        rows('clock').setOptionsAvailable(settings.get_boolean('clock-visible'));
-        rows('start-button').setHideable((startInPanel || (!dockMode && !defaultPanel)) &&
-            !settings.get_boolean('windows-start-menu-enabled'));
-        rows('applications').setHideable((runningWindows || (!dockMode && !defaultPanel)) && !windowsXpTheme);
-        rows('system-menu').setHideable(!windowsXpTheme);
-        rows('clock').setHideable(!windowsXpTheme);
-        rows('folder-menu').setPositionLocked(windowsXpTheme);
-        rows('folder-menu').setOptionsAvailable(settings.get_boolean('folder-menu-enabled'));
-        // The Windows XP theme keeps Quick Settings in the notification area.
-        rows('system-menu').setOptionsAvailable(
-            windowsXpTheme || settings.get_boolean('system-menu-visible'));
-        const focusedAppAvailable = !windowsXpTheme && !panelIsVertical(settings);
-        focusedAppModuleRow.visible = !windowsXpTheme;
-        setUnavailableReason(focusedAppModuleRow, focusedAppAvailable || windowsXpTheme ? '' : _('Needs the top or bottom position'));
-        rows('focused-app').setHideable(focusedAppAvailable);
-        rows('focused-app').setPositionLocked(!focusedAppAvailable);
-        rows('focused-app').setOptionsAvailable(focusedAppAvailable && settings.get_boolean('focused-app-visible'));
-        rows('tray-overflow').setPositionLocked(windowsXpTheme);
-        rows('show-desktop').setPositionLocked(windowsXpTheme);
-        syncShowDesktopOptionsButton();
-        previewTheme.refresh();
-    };
     connectSettings(settings, 'changed::taskbar-dynamic', () => {
-        syncPanelPositionSensitivity();
-        syncPanelItemOrder();
+        syncSensitivity();
+        syncOrder();
     });
     followAppAlignmentSwitch.connect(
         'notify::active',
         () => {
-            syncPanelPositionSensitivity();
-            syncPanelItemOrder();
+            syncSensitivity();
+            syncOrder();
         }
     );
     for (const key of [
@@ -583,7 +597,7 @@ export function addPanelItemsPage({
         connectSettings(
             settings,
             `changed::${key}`,
-            syncPanelPositionSensitivity
+            syncSensitivity
         );
     }
     for (const key of [
@@ -594,34 +608,81 @@ export function addPanelItemsPage({
         'default-panel-start-button-position',
     ]) {
         connectSettings(settings, `changed::${key}`, () => {
-            syncPanelItemOrder();
-            syncPanelPositionSensitivity();
+            syncOrder();
+            syncSensitivity();
         });
     }
     connectSettings(
         settings,
         'changed::default-gnome-panel',
         () => {
-            syncPanelItemOrder();
-            syncPanelPositionSensitivity();
+            syncOrder();
+            syncSensitivity();
         }
     );
     connectSettings(
         settings,
         'changed::dock-mode',
         () => {
-            syncPanelItemOrder();
-            syncPanelPositionSensitivity();
+            syncOrder();
+            syncSensitivity();
         }
     );
     connectSettings(
         settings,
         'changed::windows-xp-theme-enabled',
         () => {
-            syncPanelItemOrder();
-            syncPanelPositionSensitivity();
+            syncOrder();
+            syncSensitivity();
         }
     );
-    syncPanelItemOrder();
-    syncPanelPositionSensitivity();
+    syncOrder();
+    syncSensitivity();
+}
+
+export function addPanelItemsPage({
+    window,
+    settings,
+    themedSettings,
+    connectSettings,
+    page,
+    panelPositions,
+    followAppAlignmentSwitch,
+    previewTheme,
+}) {
+    addPanelItemsPreview(page, settings, connectSettings, {
+        previewTheme,
+        getItems: () => previewItems(),
+    });
+    addStyleBanner(page.page, settings, connectSettings, {windowsXp: true});
+    addButtonsGroup(page, settings, connectSettings);
+    const labels = moduleLabels();
+    const {trayModuleRow, focusedAppModuleRow} = addModulesGroup(page, settings, connectSettings, window, labels);
+    const initialPositions = axisPanelPositions(settings.get_string('panel-position'), panelPositions);
+    const panelOrderGroups = addItemOrderGroups(page);
+    const panelOrderDefinitions = createPanelOrderDefinitions(settings, connectSettings,
+        {window, initialPositions, labels, optionSettings: themedSettings ?? settings});
+    const panelOrderRows = new Map();
+    for (const id of DEFAULT_PANEL_ITEM_ORDER) {
+        const controls = createPanelOrderRow(
+            settings,
+            panelOrderDefinitions.get(id),
+            connectSettings
+        );
+        panelOrderRows.set(id, controls);
+    }
+    bindPanelLabels(settings, connectSettings, [
+        [trayModuleRow, 'tooltip_text', [_('Gather application tray icons behind a taskbar arrow'), _('Gather application tray icons behind a panel arrow')]],
+        [panelOrderRows.get('tray-overflow').row, 'tooltip_text', [
+            _('Gather application tray icons behind a taskbar arrow'),
+            _('Gather application tray icons behind a panel arrow'),
+        ]],
+        [panelOrderRows.get('applications').row, 'tooltip_text', [_('Taskbar applications'), _('Panel applications')]],
+    ]);
+    const state = {settings, definitions: panelOrderDefinitions, rows: panelOrderRows, groups: panelOrderGroups,
+        previewTheme};
+    connectPanelAxis(state, connectSettings, panelPositions);
+    const previewItems = () => panelPreviewItems(state);
+    previewTheme.setItems(previewItems);
+    connectPanelItemOrder(state, connectSettings, followAppAlignmentSwitch, focusedAppModuleRow);
 }

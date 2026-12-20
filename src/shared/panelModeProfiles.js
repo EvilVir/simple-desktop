@@ -733,7 +733,7 @@ export function setPanelAxisProfilesEnabled(settings, mode, enabled) {
     settings.set_boolean(key, enabled);
 }
 
-export function initializePanelAxisProfiles(settings) {
+function initializePanelAxisProfiles(settings) {
     if (settings.get_boolean('panel-axis-profiles-initialized')) {
         synchronizePanelPosition(settings);
         return;

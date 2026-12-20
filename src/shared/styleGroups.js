@@ -2,12 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import {
-    INHERIT_FIELDS,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
+    isGroupSet,
     librarySet,
-    newStyle,
-    normalizeStyle,
     parseLibrary,
     SET_PARTS_REVISION,
     serializeLibrary,
@@ -17,29 +15,17 @@ import {
 } from './styles.js';
 import {stylePlace} from './stylePlaces.js';
 import {placeOptions} from './styleOptions.js';
-import {STYLE_GROUPS, STYLE_STATES, groupShown, stateTitle} from './styleGroupData.js';
+import {
+    GROUP_STYLES,
+    STYLE_GROUPS,
+    STYLE_STATES,
+    groupShown,
+    groupStyle,
+    groupStyleId,
+    stateTitle,
+} from './styleGroupData.js';
 
-export {STYLE_GROUPS, STYLE_STATES, groupShown, stateTitle};
-
-export function groupStyleId(groupId, partId, state) {
-    return `${groupId}-${partId}-${state}`;
-}
-
-// Every state of every part: {id, group, part, state, places}.
-export const GROUP_STYLES = Object.freeze(STYLE_GROUPS.flatMap(group => group.parts.flatMap(part =>
-    Object.entries(part.states).map(([state, places]) => Object.freeze({
-        id: groupStyleId(group.id, part.id, state),
-        group,
-        part,
-        state,
-        places: Object.freeze([...places]),
-    })))));
-
-const GROUP_STYLE_IDS = new Set(GROUP_STYLES.map(entry => entry.id));
-
-export function groupStyle(id) {
-    return GROUP_STYLES.find(entry => entry.id === id) ?? null;
-}
+export {GROUP_STYLES, STYLE_GROUPS, STYLE_STATES, groupShown, groupStyle, groupStyleId, stateTitle};
 
 // The parts that show no application icon, so Icon Dominant means nothing
 // there.
@@ -80,53 +66,6 @@ export function groupStyleFields(id) {
     for (const field of entry?.part.hiddenFields ?? [])
         fields.delete(field);
     return fields;
-}
-
-// Whether a style looks like a new one, whatever its name, or takes every
-// field from the state it inherits from and holds no option of its own.
-export function isEmptyStyle(style) {
-    const {inherit, ...own} = normalizeStyle(style);
-    if (inherit)
-        return INHERIT_FIELDS.every(field => inherit.includes(field)) && !Object.keys(own.options).length;
-    return JSON.stringify({...own, name: ''}) === JSON.stringify(newStyle(''));
-}
-
-// The places each style of a group set draws.
-export function groupElements(styles) {
-    const elements = {};
-    for (const {id, places} of GROUP_STYLES) {
-        if (!styles[id] || isEmptyStyle(styles[id]))
-            continue;
-
-        for (const placeId of places)
-            elements[placeId] = id;
-    }
-    return elements;
-}
-
-export function isGroupSet(set) {
-    return Object.keys(set.styles).every(id => GROUP_STYLE_IDS.has(id));
-}
-
-// A set made of styles of its own choosing, turned into a group set: each
-// state takes the style its first place had. A group set is returned as it
-// is, with its places made to match its styles.
-export function toGroupSet(set) {
-    const styles = {};
-    if (isGroupSet(set)) {
-        for (const id of Object.keys(set.styles)) {
-            if (!isEmptyStyle(set.styles[id]))
-                styles[id] = set.styles[id];
-        }
-    } else {
-        for (const {id, places} of GROUP_STYLES) {
-            const placeId = places.find(candidate => set.elements[candidate] in set.styles);
-            if (placeId)
-                styles[id] = {...set.styles[set.elements[placeId]], name: ''};
-        }
-    }
-    const order = GROUP_STYLES.map(entry => entry.id).filter(id => id in styles);
-    return {...set, styles, order, elements: groupElements(styles)};
 }
 
 // Turns the stored sets into group sets, once. The elements then use the

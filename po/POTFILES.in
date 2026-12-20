@@ -2,7 +2,6 @@ extension.js
 prefs.js
 src/prefs/aboutPage.js
 src/prefs/applicationActionRows.js
-src/prefs/applicationLabelRows.js
 src/prefs/applicationGroupingPreview.js
 src/prefs/applicationGroupingRows.js
 src/prefs/availabilityNotices.js
@@ -16,7 +15,6 @@ src/prefs/barItems.js
 src/prefs/bottomHotEdgeGroup.js
 src/prefs/locationsGroup.js
 src/prefs/locationsPreview.js
-src/prefs/panelAppearancePage.js
 src/prefs/panelPositionChoices.js
 src/prefs/panelItemOrderRows.js
 src/prefs/panelItemsPage.js
@@ -85,10 +83,8 @@ src/prefs/folderIconChooser.js
 src/prefs/applicationFoldersPreview.js
 src/prefs/choiceCards.js
 src/prefs/clockMenuLayoutGroup.js
-src/prefs/fontRows.js
 src/prefs/settingsSearchController.js
 src/prefs/startMenuAppearanceGroup.js
-src/prefs/startMenuFoldersGroup.js
 src/prefs/startMenuKeybindingsGroup.js
 src/prefs/styleGroupPreview.js
 src/prefs/styleNames.js
@@ -125,7 +121,6 @@ src/shared/styleOptionPages/appButtons.js
 src/shared/styleOptionPages/appPopups.js
 src/shared/styleOptionPages/attention.js
 src/shared/styleOptionPages/otherButtons.js
-src/shared/styleOptionPages/showDesktop.js
 src/shared/styleOptionPages/startMenu.js
 src/shared/styleOptionPages/taskbar.js
 src/shared/highlightEffects/index.js

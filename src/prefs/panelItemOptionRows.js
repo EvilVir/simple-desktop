@@ -319,7 +319,7 @@ export function startButtonFollowReason(settings) {
         : _('Needs Show Running Windows');
 }
 
-export function startButtonPlacedReason(settings) {
+function startButtonPlacedReason(settings) {
     return startButtonPlaced(settings) ? '' : _('Needs Location set to Panel');
 }
 

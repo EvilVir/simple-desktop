@@ -19,13 +19,6 @@ export function setUnavailableReason(widget, reason = '') {
         widget.subtitle = reason;
 }
 
-// A row that does nothing while a switch is off says which one it needs.
-export function requireSwitch(row, settings, connectSettings, key, reason) {
-    const sync = () => setUnavailableReason(row, settings.get_boolean(key) ? '' : reason);
-    connectSettings(settings, `changed::${key}`, sync);
-    sync();
-}
-
 // A widget that several conditions hide shows only while none of them does.
 export function setHiddenBy(widget, condition, hidden) {
     widget._hiddenBy ??= new Set();

@@ -5,6 +5,7 @@
 - Match lower camel case file names and named imports for controllers — `extension.js:16-21`.
 - Keep preferences imports separate from the Shell entry point — `prefs.js:32`, `extension.js:63`.
 - Guard asynchronous result updates by request identity and report current request failures — `src/startMenu/startMenuSearchController.js:89-125`.
+- No import cycles: data several style modules read lives in a leaf such as `src/shared/styleGroupData.js` (`GROUP_STYLES`, `parentStyleId`), and `tests/migration.js` fails on any cycle among `src/`, `extension.js` and `prefs.js`.
 
 Last verified: 2026-12-12
 

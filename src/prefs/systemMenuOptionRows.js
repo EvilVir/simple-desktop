@@ -29,7 +29,7 @@ import {
     systemMenuItemSection,
 } from '../shared/systemMenuEntries.js';
 import {CUSTOM_ITEMS_KEY} from '../shared/systemMenuCustomItems.js';
-import {connectItemMoveButtons} from './panelItemOrderRows.js';
+import {connectItemMoveButtons, syncMoveButtons} from './panelItemOrderRows.js';
 import {
     addControlCategoryRows,
     addCustomControlRows,
@@ -95,15 +95,14 @@ function addItemOrderRows(settings, {
         const order = normalizeOrder(settings.get_strv(key));
         for (const [group, preferencesGroup] of groups) {
             const ids = groupOrder(order, group);
-            for (const [index, id] of ids.entries()) {
+            for (const id of ids) {
                 const controls = rows.get(id);
                 if (controls.group)
                     controls.group.remove(controls.row);
                 preferencesGroup.add(controls.row);
                 controls.group = preferencesGroup;
-                controls.upButton.sensitive = index > 0;
-                controls.downButton.sensitive = index < ids.length - 1;
             }
+            syncMoveButtons(rows, ids);
         }
     };
     connectItemMoveButtons(rows, (id, offset) => {
@@ -198,15 +197,14 @@ function addSystemMenuItemRows(settings, {rows, groups}, connectSettings) {
         const shown = shownRows();
         for (const [section, group] of groups) {
             const ids = sectionOrder(order, section, shown);
-            for (const [index, id] of ids.entries()) {
+            for (const id of ids) {
                 const controls = shown.get(id);
                 if (controls.group)
                     controls.group.remove(controls.row);
                 group.add(controls.row);
                 controls.group = group;
-                controls.upButton.sensitive = index > 0;
-                controls.downButton.sensitive = index < ids.length - 1;
             }
+            syncMoveButtons(shown, ids);
             const separatorRow = separatorRows.get(section);
             group.remove(separatorRow);
             group.add(separatorRow);

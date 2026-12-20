@@ -1625,3 +1625,44 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (JSON.stringify(routedValues) !== JSON.stringify([false, false, true, false, false, true]))
         throw new Error(`Window touching followed the windows as ${JSON.stringify(routedValues)}`);
 }
+
+// No module of the extension imports itself through others: an import cycle
+// works only while every use waits for a function call, and a value computed
+// at load time on the cycle would find the other module not yet run.
+{
+    const root = Gio.File.new_for_path(GLib.get_current_dir());
+    const graph = new Map();
+    const read = file => {
+        const text = new TextDecoder().decode(file.load_contents(null)[1]);
+        graph.set(file.get_path(), [...text.matchAll(/^(?:import\s*|(?:import|export)\b[^;]*?\bfrom\s*)['"](\.[^'"]+)['"]/gms)]
+            .map(([, path]) => file.get_parent().resolve_relative_path(path).get_path()));
+    };
+    const scan = dir => {
+        const children = dir.enumerate_children('standard::name,standard::type', Gio.FileQueryInfoFlags.NONE, null);
+        for (let info; (info = children.next_file(null));) {
+            const child = dir.get_child(info.get_name());
+            if (info.get_file_type() === Gio.FileType.DIRECTORY)
+                scan(child);
+            else if (info.get_name().endsWith('.js'))
+                read(child);
+        }
+    };
+    scan(root.get_child('src'));
+    read(root.get_child('extension.js'));
+    read(root.get_child('prefs.js'));
+    const done = new Set();
+    const visit = (path, trail) => {
+        const start = trail.indexOf(path);
+        if (start >= 0) {
+            const cycle = [...trail.slice(start), path].map(file => root.get_relative_path(Gio.File.new_for_path(file)));
+            throw new Error(`Import cycle: ${cycle.join(' → ')}`);
+        }
+        if (done.has(path) || !graph.has(path))
+            return;
+        for (const next of graph.get(path))
+            visit(next, [...trail, path]);
+        done.add(path);
+    };
+    for (const path of graph.keys())
+        visit(path, []);
+}
