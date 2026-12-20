@@ -106,10 +106,23 @@ export default class SimpleTaskbarExtension extends Extension {
             styleSettings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         }
         this._styleSetCapture = new StyleSetCapture(styleSettings);
+        this._runStartupMigrations();
+        this._enableWindowIntegrations();
+        this._createPrimaryTaskbarCore();
+
+        this._enablePrimaryPanel();
+        this._enableAdditionalPanelsAndSwitching();
+        this._finishEnabling();
+    }
+
+    _runStartupMigrations() {
         restoreOverlayKey(this._settings);
         restoreInputSourceShortcut(this._settings);
         clearInterruptedProfileTransition(this._settings);
         migrateSubtleScreenIndicators(this._settings);
+    }
+
+    _enableWindowIntegrations() {
         this._switcherKeybindings = new SwitcherKeybindingRouter();
         this._extensionConflictController =
             new ExtensionConflictController(this._settings);
@@ -141,6 +154,9 @@ export default class SimpleTaskbarExtension extends Extension {
             },
         });
         this._panelModeController.applyInitialSettings();
+    }
+
+    _createPrimaryTaskbarCore() {
         this._applicationSettings = cachedPanelApplicationSettings(this._settings);
         const maximumIconSize = this._applicationSettings.get_int('icon-size');
         const iconSize = panelTaskbarIconSize(this._applicationSettings, maximumIconSize);
@@ -220,7 +236,9 @@ export default class SimpleTaskbarExtension extends Extension {
         this._applicationKeybindings.enable();
         this._windowMinimizeEffectController =
             new WindowMinimizeEffectController(this._settings);
+    }
 
+    _enablePrimaryPanel() {
         this._createShowDesktopButton();
         this._folderMenuController = new FolderMenuController(this._settings);
         this._folderMenuController.enable();
@@ -275,6 +293,9 @@ export default class SimpleTaskbarExtension extends Extension {
             Main.panel.statusArea.quickSettings.menu,
             POPUP_STYLE_SCOPES.system
         );
+    }
+
+    _enableAdditionalPanelsAndSwitching() {
         const panelManagerOptions = {
             extensionDir: this.dir,
             settings: this._settings,
@@ -305,6 +326,9 @@ export default class SimpleTaskbarExtension extends Extension {
                 this._settings
             );
         this._gridAltTabController.enable();
+    }
+
+    _finishEnabling() {
         this._applyTaskbarAppearance();
         this._overviewIntegration.enable();
         this._panelModeController.enable();
