@@ -38,8 +38,10 @@ export class TaskbarDragController {
         usePinnedAppLaunchers,
         hidePinned,
         appFolderModel,
+        closeItemMenu,
     }) {
         this._settings = settings;
+        this._closeItemMenu = closeItemMenu;
         this._hidePinned = hidePinned;
         this._appFolderModel = appFolderModel;
         this._favorites = favorites;
@@ -110,6 +112,7 @@ export class TaskbarDragController {
     destroy() {
         DND.removeDragMonitor(this._dragMonitor);
         this._dragMonitor = null;
+        this._closeItemMenu = null;
         this._draggingClone = null;
         for (const clone of [...this._cloneDraggables.keys()])
             this.releaseCloneDraggable(clone);
@@ -237,7 +240,7 @@ export class TaskbarDragController {
         entry.beginId = draggable.connect('drag-begin', () => {
             dragSource._taskbarDropAccepted = false;
             this.begin(item);
-            button._taskbarMenu?.close();
+            this._closeItemMenu(button);
         });
         entry.endId = draggable.connect('drag-end', () => this.finish(item));
     }
@@ -260,7 +263,7 @@ export class TaskbarDragController {
                 dragSource._taskbarDropAccepted = false;
                 this._draggingClone = clone;
                 this.begin(item);
-                button._taskbarMenu?.close();
+                this._closeItemMenu(button);
             }),
             endId: draggable.connect('drag-end', () => {
                 this._draggingClone = null;

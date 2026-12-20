@@ -322,7 +322,7 @@ export class TaskbarAppFolderPopupController {
         if (!surface.hoverOpened || previews.tooltipItem === surface.sourceItem)
             previews.hideTooltip(false);
         for (const {item} of surface.members) {
-            const menu = item._taskbarButton._taskbarMenu;
+            const menu = this._taskbarController.appMenu(item._taskbarButton);
             if (menu?.isOpen)
                 closePopupMenu(menu, false);
         }
@@ -595,7 +595,7 @@ export class TaskbarAppFolderPopupController {
     }
 
     _memberMenuOpen(surface) {
-        return surface.members.some(({item}) => item._taskbarButton._taskbarMenu?.isOpen);
+        return surface.members.some(({item}) => this._taskbarController.appMenu(item._taskbarButton)?.isOpen);
     }
 
     // After the menu of a member closes, a popup opened by hovering closes
@@ -664,10 +664,14 @@ export class TaskbarAppFolderPopupController {
             return true;
 
         for (const {item} of surface.members) {
-            if (taskbarItemMenusContain(item._taskbarButton, target, true))
+            if (taskbarItemMenusContain(this._itemMenus(item._taskbarButton), target, true))
                 return true;
         }
         return false;
+    }
+
+    _itemMenus(button) {
+        return [this._taskbarController.appMenu(button), this._taskbarController.previewMenu(button)];
     }
 
     _buildSurface(surface) {

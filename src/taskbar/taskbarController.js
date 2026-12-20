@@ -327,6 +327,7 @@ export class TaskbarController {
             usePinnedAppLaunchers: () => this._usePinnedAppLaunchers(),
             hidePinned: () => this._entryModel.hidePinned(),
             appFolderModel: this._appFolderModel,
+            closeItemMenu: button => this.appMenu(button)?.close(),
         });
         this._showDesktopController = new TaskbarShowDesktopController({
             settings: this._settings,
@@ -655,7 +656,7 @@ export class TaskbarController {
     hasOpenMenu(includeFolderPopup = true) {
         return includeFolderPopup && this._appFolderPopupController.isOpen ||
             this.getItems().some(item =>
-                item._taskbarButton._taskbarMenu?.isOpen
+                this.appMenu(item._taskbarButton)?.isOpen
             );
     }
 
@@ -1453,6 +1454,16 @@ export class TaskbarController {
         this._itemInteractionController.popupMenu(item, button);
     }
 
+    // The app menu of a taskbar button, if it has one.
+    appMenu(button) {
+        return this._itemInteractionController?.appMenu(button) ?? null;
+    }
+
+    // The window preview of a taskbar button, if it has one.
+    previewMenu(button) {
+        return this._getPreviews?.()?.previewMenu(button) ?? null;
+    }
+
     handleItemHover(item, hovering, styleItem = item, retainForPreview = true) {
         if (hovering && this._appFolderPopupController.isOpen &&
             !this._appFolderPopupController.isHoverOpened &&
@@ -1961,7 +1972,7 @@ export class TaskbarController {
             if (item._taskbarApp && (item._taskbarApp._simpleTaskbarLocation ||
                 item._taskbarApp._simpleTaskbarAppFolder))
                 continue;
-            item._taskbarButton._taskbarMenu?.syncWindowScope();
+            this.appMenu(item._taskbarButton)?.syncWindowScope();
         }
         this._queueRedisplay();
     }

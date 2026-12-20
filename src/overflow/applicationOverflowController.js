@@ -539,7 +539,11 @@ export class ApplicationOverflowController {
 
     _eventInAuxiliaryMenu(target) {
         for (const {auxiliaryItem} of this._itemController.records) {
-            if (taskbarItemMenusContain(auxiliaryItem, target))
+            const menus = [
+                this._taskbarController.appMenu(auxiliaryItem),
+                this._taskbarController.previewMenu(auxiliaryItem),
+            ];
+            if (taskbarItemMenusContain(menus, target))
                 return true;
         }
         return false;
@@ -547,7 +551,7 @@ export class ApplicationOverflowController {
 
     _closeAuxiliaryMenus() {
         for (const {auxiliaryItem} of this._itemController.records) {
-            const menu = auxiliaryItem._taskbarMenu;
+            const menu = this._taskbarController.appMenu(auxiliaryItem);
             if (menu)
                 closePopupMenu(menu, false);
         }

@@ -101,7 +101,7 @@ function volumeIconName(value) {
 
 export const PreviewMediaStrip = GObject.registerClass(
 class PreviewMediaStrip extends St.BoxLayout {
-    constructor({player, app, width, onVolumePopoverChanged}) {
+    constructor({player, app, width, onVolumePopoverChanged, getTrackSurface}) {
         super({
             style_class: 'simple-taskbar-preview-media',
             orientation: Clutter.Orientation.VERTICAL,
@@ -150,7 +150,7 @@ class PreviewMediaStrip extends St.BoxLayout {
             return Clutter.EVENT_STOP;
         });
         this._volumePopover = new PreviewVolumePopover(this._volumeButton, () =>
-            this._onVolumePopoverChanged(this, false));
+            this._onVolumePopoverChanged(this, false), getTrackSurface);
         this._slider = this._volumePopover.slider;
 
         const buttons = new St.BoxLayout({

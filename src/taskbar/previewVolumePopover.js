@@ -55,7 +55,7 @@ class VerticalSliderBox extends St.Widget {
 
 export const PreviewVolumePopover = GObject.registerClass(
 class PreviewVolumePopover extends BoxPointer {
-    constructor(button, onClosed) {
+    constructor(button, onClosed, getTrackSurface) {
         super(St.Side.BOTTOM);
         this.add_style_class_name('popup-menu');
         this.add_style_class_name('popup-menu-boxpointer');
@@ -66,6 +66,7 @@ class PreviewVolumePopover extends BoxPointer {
 
         this._button = button;
         this._onClosed = onClosed;
+        this._getTrackSurface = getTrackSurface;
         this._closeId = 0;
         this._openedFromKeyboard = false;
         this._dragging = false;
@@ -113,6 +114,7 @@ class PreviewVolumePopover extends BoxPointer {
             this._button = null;
             this._track = null;
             this._onClosed = null;
+            this._getTrackSurface = null;
         });
     }
 
@@ -141,7 +143,7 @@ class PreviewVolumePopover extends BoxPointer {
         const light = preview?.has_style_class_name('simple-taskbar-preview-light');
         this.remove_style_class_name(light ? 'simple-taskbar-preview-dark' : 'simple-taskbar-preview-light');
         this.add_style_class_name(light ? 'simple-taskbar-preview-light' : 'simple-taskbar-preview-dark');
-        const surface = preview?._taskbarPreviewTrackSurface;
+        const surface = this._getTrackSurface?.();
         if (!surface)
             syncSurfaceGradient(this._track, null);
         this._track.set_style(surface ? paintSurfaceCss(this._track, surface) : null);
