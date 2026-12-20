@@ -2,7 +2,6 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {cssRgba} from '../shared/surfaceStyle.js';
@@ -57,28 +56,25 @@ export function syncButtonStateLayer(layer, blur, surface, radiusStyle, {fade, s
     }
 }
 
-// Menus can grab the pointer on button-down and consume the release. Read
-// the button mask until that press ends, even if the stage sees no release.
+// Menus can grab the pointer on button-down and consume the release. Watch
+// the primary release through a stage event filter so it still clears the
+// pressed state even when a grab keeps captured-event from seeing it.
 export class PanelButtonPointerTracker {
     constructor(findButton, changed) {
         this._changed = changed;
         this._pressed = null;
-        this._releaseWatchId = 0;
+        this._releaseFilterId = 0;
         this._openHover = new Map();
         this._cursorTracker = global.backend.get_cursor_tracker();
         this._cursorChangedId = 0;
         global.stage.connectObject('captured-event', (_stage, event) => {
-            const type = event.type();
-            if (type === Clutter.EventType.BUTTON_PRESS && event.get_button() === Clutter.BUTTON_PRIMARY) {
+            if (event.type() === Clutter.EventType.BUTTON_PRESS &&
+                event.get_button() === Clutter.BUTTON_PRIMARY) {
                 const button = findButton(global.stage.get_event_actor(event));
                 if (button) {
                     this._setPressed(button);
                     this._watchRelease();
                 }
-            } else if (type === Clutter.EventType.BUTTON_RELEASE &&
-                event.get_button() === Clutter.BUTTON_PRIMARY && this._pressed) {
-                this._stopReleaseWatch();
-                this._setPressed(null);
             }
             return Clutter.EVENT_PROPAGATE;
         }, this);
@@ -145,25 +141,25 @@ export class PanelButtonPointerTracker {
     }
 
     _watchRelease() {
-        if (this._releaseWatchId)
+        if (this._releaseFilterId)
             return;
 
-        this._releaseWatchId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-            if (global.get_pointer()[2] & Clutter.ModifierType.BUTTON1_MASK)
-                return GLib.SOURCE_CONTINUE;
-
-            this._releaseWatchId = 0;
-            this._setPressed(null);
-            return GLib.SOURCE_REMOVE;
+        this._releaseFilterId = Clutter.event_add_filter(global.stage, event => {
+            if (event.type() === Clutter.EventType.BUTTON_RELEASE &&
+                event.get_button() === Clutter.BUTTON_PRIMARY) {
+                this._stopReleaseWatch();
+                this._setPressed(null);
+            }
+            return Clutter.EVENT_PROPAGATE;
         });
     }
 
     _stopReleaseWatch() {
-        if (!this._releaseWatchId)
+        if (!this._releaseFilterId)
             return;
 
-        GLib.Source.remove(this._releaseWatchId);
-        this._releaseWatchId = 0;
+        Clutter.event_remove_filter(this._releaseFilterId);
+        this._releaseFilterId = 0;
     }
 
     _setPressed(button) {

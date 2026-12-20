@@ -357,7 +357,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridEmptyClick = null;
         this._appGridHorizontalScroll.destroy();
         this._appGridHorizontalScroll = null;
-        this._appGridPinnedApps.destroy();
+        this._appGridPinnedApps.destroy({rebuilding});
         this._appGridPinnedApps = null;
         this._appGridLayout.destroy();
         this._appGridLayout = null;
