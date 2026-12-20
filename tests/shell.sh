@@ -5247,52 +5247,85 @@ check 'const Container = global.testItemFields;
     const undeclared = [...new Set(items.flatMap(fields))].filter(key => !declared.has(key));
     return (apps.length >= 2 && undeclared.length === 0) || JSON.stringify({apps: apps.length, undeclared});'
 
-echo "Check that open previews, their icon copies and app menus keep their state off the actors"
+echo "Check that open previews, icon copies, app menus and overflow stand-ins keep their state off the actors"
 check 'Main.overview.hide();
     const item = ext._core.taskbarController.getOrderedApplicationItems()
         .find(actor => actor.mapped && actor._taskbarApp?.get_n_windows());
     if (!item)
         return "No taskbar item with windows";
-    // With a preview distance the icon is copied above the preview.
-    global.testOwnedMenus = {item, offset: ext._settings.get_boolean("window-preview-offset-enabled")};
-    ext._settings.set_boolean("window-preview-offset-enabled", true);
-    ext._core.windowPreviews.show(item);
-    return true;'
-sleep 1
-check 'const state = global.testOwnedMenus;
-    // Taskbar actors declare their fields in _declareTaskbarState; any other
-    // actor carries none. The overflow stand-ins for items are their own
-    // button and still carry item fields.
-    const stray = () => {
+    // Taskbar actors declare their _taskbar fields in _declareTaskbarState,
+    // which a fresh actor of the same class shows; any other actor carries
+    // none.
+    const declared = new Map();
+    global.testOwnedMenus = {item, offset: ext._settings.get_boolean("window-preview-offset-enabled"), stray: () => {
         const keys = new Set();
         const walk = actor => {
-            if (typeof actor._declareTaskbarState !== "function" && actor._taskbarButton !== actor) {
-                for (const key of Object.keys(actor)) {
-                    if (key.startsWith("_taskbar"))
-                        keys.add(key);
+            const own = Object.keys(actor).filter(key => key.startsWith("_taskbar"));
+            if (own.length) {
+                const type = actor.constructor;
+                if (typeof actor._declareTaskbarState === "function" && !declared.has(type)) {
+                    const fresh = new type();
+                    declared.set(type, new Set(Object.keys(fresh)));
+                    fresh.destroy();
+                }
+                for (const key of own) {
+                    if (!declared.get(type)?.has(key))
+                        keys.add(`${type.name}.${key}`);
                 }
             }
             actor.get_children().forEach(walk);
         };
         walk(global.stage);
-        return [...keys];
-    };
+        return [...keys].sort();
+    }};
+    // With a preview distance the icon is copied above the preview.
+    ext._settings.set_boolean("window-preview-offset-enabled", true);
+    ext._core.windowPreviews.show(item);
+    return true;'
+sleep 1
+check 'const state = global.testOwnedMenus;
     const preview = ext._core.windowPreviews.previewMenu(state.item._taskbarButton);
     state.preview = {open: Boolean(preview?.isOpen), box: Boolean(preview?.previewBox),
-        top: Boolean(preview?.previewTop), stray: stray()};
+        top: Boolean(preview?.previewTop), stray: state.stray()};
     ext._core.windowPreviews.hide();
     ext._settings.set_boolean("window-preview-offset-enabled", state.offset);
     ext._core.taskbarController.popupItemMenu(state.item);
-    state.stray = stray;
+    return true;'
+sleep 1
+check 'const state = global.testOwnedMenus;
+    const menu = ext._core.taskbarController.appMenu(state.item._taskbarButton);
+    state.menu = {open: Boolean(menu?.isOpen), stray: state.stray()};
+    menu?.close();
+    // The application overflow stands in for items with buttons of its own,
+    // in both of its styles; hovering one runs the item code on it.
+    state.sources = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped);
+    state.popup = ext._core.overflowController._popupController;
+    state.popup._applyOverflowItems(state.sources, "taskbar", "test-taskbar");
+    state.standIn = () => ext._core.overflowController._itemController.records[0];
+    const {auxiliaryItem, styleItem} = state.standIn();
+    ext._core.taskbarController.handleItemHover(auxiliaryItem, true, styleItem, false);
+    return true;'
+sleep 1
+check 'const state = global.testOwnedMenus;
+    let record = state.standIn();
+    ext._core.taskbarController.handleItemHover(record.auxiliaryItem, false, record.styleItem, false);
+    state.taskbar = {standIns: ext._core.overflowController._itemController.records.length, stray: state.stray()};
+    state.popup._applyOverflowItems(state.sources, "list", "test-list");
+    record = state.standIn();
+    ext._core.taskbarController.handleItemHover(record.auxiliaryItem, true, record.styleItem, false);
     return true;'
 sleep 1
 check 'const state = global.testOwnedMenus;
     delete global.testOwnedMenus;
-    const menu = ext._core.taskbarController.appMenu(state.item._taskbarButton);
-    const result = {...state.preview, menu: Boolean(menu?.isOpen), menuStray: state.stray()};
-    menu?.close();
-    return JSON.stringify(result) === JSON.stringify({open: true, box: true, top: true, stray: [],
-        menu: true, menuStray: []}) || JSON.stringify(result);'
+    const record = state.standIn();
+    ext._core.taskbarController.handleItemHover(record.auxiliaryItem, false, record.styleItem, false);
+    const list = {standIns: ext._core.overflowController._itemController.records.length, stray: state.stray()};
+    state.popup.clear();
+    const sources = state.sources.length;
+    const result = {preview: state.preview, menu: state.menu, taskbar: state.taskbar, list};
+    const expected = {preview: {open: true, box: true, top: true, stray: []}, menu: {open: true, stray: []},
+        taskbar: {standIns: sources, stray: []}, list: {standIns: sources, stray: []}};
+    return sources >= 2 && JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);'
 sleep 0.5
 
 echo "Check that folder popup Magnify moves smoothly every frame like the taskbar's"

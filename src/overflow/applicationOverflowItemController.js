@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
@@ -12,6 +13,29 @@ import {closePopupMenu} from '../popupMenuUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+
+// A button in the application overflow that stands in for a taskbar item.
+// The taskbar code takes it for the item (getItems), so it declares the item
+// fields it carries, like TaskbarItemContainer.
+const OverflowStandInButton = GObject.registerClass(
+class OverflowStandInButton extends St.Button {
+    constructor(params) {
+        super(params);
+        this._declareTaskbarState();
+    }
+
+    _declareTaskbarState() {
+        // Copied from the item it stands for (_configure).
+        this._taskbarApp = undefined;
+        this._taskbarWindow = undefined;
+        this._taskbarIsLauncher = undefined;
+        this._taskbarIsShowDesktop = undefined;
+        // The stand-in is its own button.
+        this._taskbarButton = undefined;
+        // Set while it can be dragged (_makeDraggable).
+        this._taskbarDraggable = undefined;
+    }
+});
 
 export class ApplicationOverflowItemController {
     constructor(settings, taskbarController, menu, section) {
@@ -35,7 +59,7 @@ export class ApplicationOverflowItemController {
             ? item.child
             : item._taskbarSlot;
         const clone = new Clutter.Clone({source});
-        const button = new St.Button({
+        const button = new OverflowStandInButton({
             style_class: 'simple-taskbar-app-item simple-taskbar-application-overflow-taskbar-item',
             reactive: true,
             can_focus: true,
@@ -144,7 +168,7 @@ export class ApplicationOverflowItemController {
         });
         content.add_child(leadingActor);
         content.add_child(label);
-        return new St.Button({
+        return new OverflowStandInButton({
             style_class: 'simple-taskbar-application-overflow-list-item',
             reactive: true,
             can_focus: true,
