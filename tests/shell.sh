@@ -3286,16 +3286,7 @@ sleep 0.5
 check "$glass_targets
     return targets.preview[1][0].get_effect(\"simple-taskbar-glass-material\").rimOwner === null;"
 screenshot glass-close-no-rim >/dev/null
-python3 -I - "$OUT_DIR/glass-close-rim.png" "$OUT_DIR/glass-close-no-rim.png" $close_box <<'PY' || exit 1
-import sys
-from PIL import Image
-rim, plain = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
-x, y, width, height = map(int, sys.argv[3:])
-changed = [(px, py) for px in range(x, x + width) for py in range(y, y + height)
-           if max(abs(a - b) for a, b in zip(rim.getpixel((px, py)), plain.getpixel((px, py)))) > 2]
-if changed:
-    sys.exit(f'The Glass rim changed {len(changed)} close button pixels, first {changed[:5]}')
-PY
+python3 -I tests/shell/screenshots.py glass-close-rim "$OUT_DIR/glass-close-rim.png" "$OUT_DIR/glass-close-no-rim.png" $close_box || exit 1
 # None and Glass again give the card its rim back.
 check "$glass_targets
     hover(false);
@@ -3418,19 +3409,7 @@ check 'const state = global.testGlassChroma;
     state.backdrop.destroy();
     delete global.testGlassChroma;
     return true;'
-# The layer is at 140,126, 120 by 48: the top and bottom edges of its middle.
-python3 -I - "$OUT_DIR/glass-chroma-default.png" "$OUT_DIR/glass-chroma-none.png" <<'PY' || exit 1
-import sys
-from PIL import Image
-def split(path):
-    image = Image.open(path).convert('RGB')
-    rows = [*range(124, 136), *range(164, 176)]
-    return max(abs(image.getpixel((x, y))[0] - image.getpixel((x, y))[2]) for x in range(170, 230) for y in rows)
-default, none = map(split, sys.argv[1:3])
-print(f'Rim red and blue apart by {default} at the default, {none} at 0')
-if default < 60 or none > 4:
-    sys.exit(f'Chromatic aberration split the rim by {default} at the default and {none} at 0')
-PY
+python3 -I tests/shell/screenshots.py glass-chroma "$OUT_DIR/glass-chroma-default.png" "$OUT_DIR/glass-chroma-none.png" || exit 1
 
 # A flat, opaque surface makes the inner bevel and its reversal measurable.
 echo "Check that Emboss reverses its inner lighting for the pressed look"
@@ -3456,25 +3435,7 @@ screenshot emboss-raised >/dev/null
 check 'global.testEmboss.show(true); return true;'
 screenshot emboss-inset >/dev/null
 check 'global.testEmboss.layer.destroy(); delete global.testEmboss; return true;'
-python3 -I - "$OUT_DIR/emboss-raised.png" "$OUT_DIR/emboss-inset.png" <<'PY' || exit 1
-import sys
-from PIL import Image
-
-def samples(path):
-    with Image.open(path) as image:
-        image = image.convert('RGB')
-        return [image.getpixel(point)[0] for point in
-                [(200, 128), (142, 150), (200, 150), (257, 150), (200, 171)]]
-
-raised, inset = map(samples, sys.argv[1:])
-top, left, center, right, bottom = raised
-if min(top, left) - center < 10 or center - max(right, bottom) < 10:
-    sys.exit(f'Emboss raised bevel top/left/center/right/bottom: {raised}')
-top, left, center, right, bottom = inset
-if center - max(top, left) < 10 or min(right, bottom) - center < 10:
-    sys.exit(f'Emboss inset bevel top/left/center/right/bottom: {inset}')
-print(f'PASS Emboss inner bevel reverses: raised {raised}, inset {inset}')
-PY
+python3 -I tests/shell/screenshots.py emboss "$OUT_DIR/emboss-raised.png" "$OUT_DIR/emboss-inset.png" || exit 1
 
 # A redraw of a part of the area the Glass backdrop copies (here a small
 # actor in its margin above the layer) leaves the rest of the framebuffer
@@ -3572,28 +3533,7 @@ check 'const state = global.testAcrylicGrain;
     state.backdrop.destroy();
     delete global.testAcrylicGrain;
     return true;'
-# The layer is at 140,126, 120 by 48: its inside, clear of the corners.
-python3 -I - "$OUT_DIR"/acrylic-grain-{first,second,none}.png <<'PY' || exit 1
-import statistics, sys
-from PIL import Image
-def pixels(path):
-    image = Image.open(path).convert('RGB')
-    return [image.getpixel((x, y)) for x in range(156, 244) for y in range(132, 168)]
-first, second, none = map(pixels, sys.argv[1:4])
-spread = lambda values: statistics.pstdev(sum(pixel) / 3 for pixel in values)
-default, flat = spread(first), spread(none)
-changed = sum(a != b for a, b in zip(first, second))
-print(f'Grain spread {default:.2f} at the default, {flat:.2f} at 0; {changed} pixels changed between frames')
-if default < 1.5 or flat > 0.3 or changed:
-    sys.exit(f'Acrylic grain spread {default:.2f} at the default and {flat:.2f} at 0, {changed} pixels changed')
-# The backdrop #183060: brightness 46.4, blue 72 over red.
-luma = lambda pixel: 0.2126 * pixel[0] + 0.7152 * pixel[1] + 0.0722 * pixel[2]
-brightness = statistics.fmean(map(luma, none))
-tint = statistics.fmean(pixel[2] - pixel[0] for pixel in none)
-print(f'Luminosity keeps brightness {brightness:.1f} of 46.4, blue over red {tint:.1f} of 72')
-if abs(brightness - 46.4) > 2 or not 10 < tint < 50:
-    sys.exit(f'Acrylic luminosity drew brightness {brightness:.1f} and blue over red {tint:.1f}')
-PY
+python3 -I tests/shell/screenshots.py acrylic-grain "$OUT_DIR"/acrylic-grain-{first,second,none}.png || exit 1
 
 # The base gives an effect that asks for them the pointer, a clock and the
 # desktop background (a synthetic effect here, as no registered effect asks
@@ -3696,21 +3636,7 @@ check 'const state = global.testEffectSources;
 # The layer is at 200,150 on a red cover: a white spot where the pointer
 # was (left of the pointer, clear of the cursor), the wallpaper (#336699)
 # elsewhere in it, red outside.
-python3 -I - "$OUT_DIR/effect-sources-left.png" "$OUT_DIR/effect-sources-right.png" <<'PY' || exit 1
-import sys
-from PIL import Image
-left, right = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
-def near(pixel, color, tolerance=6):
-    return max(abs(a - b) for a, b in zip(pixel, color)) <= tolerance
-white, wallpaper, red = (255, 255, 255), (51, 102, 153), (255, 0, 0)
-checks = [
-    near(left.getpixel((237, 190)), white), near(left.getpixel((317, 190)), wallpaper),
-    near(right.getpixel((317, 190)), white), near(right.getpixel((237, 190)), wallpaper),
-    near(left.getpixel((210, 220)), wallpaper), near(left.getpixel((150, 120)), red),
-]
-if not all(checks):
-    sys.exit(f'The pointer and wallpaper effect drew {checks}: {[left.getpixel(p) for p in ((237, 190), (317, 190), (210, 220), (150, 120))]}')
-PY
+python3 -I tests/shell/screenshots.py effect-sources "$OUT_DIR/effect-sources-left.png" "$OUT_DIR/effect-sources-right.png" || exit 1
 
 # Reveal light follows the pointer: the brightest point of a shown
 # highlight is next to the pointer wherever it moves, a highlight at rest
@@ -3775,28 +3701,7 @@ check 'const state = global.testReveal;
 # (within reach of the pointer at 280,130) and one at 600 (out of reach),
 # on rgb(40,40,40). The cursor sprite below and right of the pointer is
 # left out.
-python3 -I - "$OUT_DIR/reveal-left.png" "$OUT_DIR/reveal-right.png" <<'PY' || exit 1
-import sys
-from PIL import Image
-left, right = (Image.open(path).convert('L') for path in sys.argv[1:3])
-def brightest(image, pointer):
-    px, py = pointer
-    return max(((image.getpixel((x, y)), x, y) for x in range(100, 300) for y in range(100, 160)
-                if not (px - 2 <= x <= px + 32 and py - 2 <= y <= py + 40)))
-def edge(image, x0, width):
-    ring = [(x, y) for x in range(x0, x0 + width) for y in (100, 101, 158, 159)] + \
-        [(x, y) for y in range(100, 160) for x in (x0, x0 + 1, x0 + width - 2, x0 + width - 1)]
-    return max(image.getpixel(point) for point in ring)
-spots = [brightest(left, (120, 130)), brightest(right, (280, 130))]
-near, far = edge(right, 310, 120), edge(right, 600, 120)
-print(f'Brightest {spots}, edge within reach {near}, out of reach {far}')
-problems = [f'brightest {spot} not at the pointer {pointer}' for spot, pointer in zip(spots, ((120, 130), (280, 130)))
-            if spot[0] < 70 or abs(spot[1] - pointer[0]) > 24 or abs(spot[2] - pointer[1]) > 32]
-if near < 55 or far > 42:
-    problems.append(f'edge within reach {near}, out of reach {far}')
-if problems:
-    sys.exit('Reveal light: ' + '; '.join(problems))
-PY
+python3 -I tests/shell/screenshots.py reveal "$OUT_DIR/reveal-left.png" "$OUT_DIR/reveal-right.png" || exit 1
 
 # The other panel buttons hide their highlight at rest, so a neighbour of
 # the pointer could not light its edge. An effect with a pointer reach
@@ -3863,18 +3768,7 @@ check 'const state = global.testRevealPanel;
     delete global.testRevealPanel;
     return shown === JSON.stringify({none: [false, false, null], "liquid-glass": [false, false, null],
         reveal: [true, false, true]}) || shown;'
-python3 -I - "$OUT_DIR"/reveal-panel-{none,reveal}.png $panel_rect <<'PY' || exit 1
-import sys
-from PIL import Image, ImageChops
-none, reveal = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
-x, y, width, height = map(int, sys.argv[3:])
-box = (x, y, x + width, y + height)
-difference = ImageChops.difference(none.crop(box), reveal.crop(box))
-lit = max(high for _, high in difference.getextrema())
-print(f'Reveal light lights the edge of Quick Settings at rest by {lit} in {difference.getbbox()} of {box}')
-if lit < 24:
-    sys.exit(f'Reveal light lit the edge of Quick Settings at rest by {lit} in {box}')
-PY
+python3 -I tests/shell/screenshots.py reveal-panel "$OUT_DIR"/reveal-panel-{none,reveal}.png $panel_rect || exit 1
 
 # Iridescent lays a rainbow over the highlight whose hues follow the
 # pointer: the shown highlight holds several distinct hues, the hue of a
@@ -3935,30 +3829,7 @@ check 'const state = global.testIridescent;
 # The layer is at 100,100, 240 by 60, on rgb(40,40,40). The cursor sprite
 # below and right of each pointer (120,130 and 320,130) is left out; the
 # fixed pixels are above it, in the middle of the top half.
-python3 -I - "$OUT_DIR/iridescent-left.png" "$OUT_DIR/iridescent-right.png" <<'PY' || exit 1
-import colorsys, sys
-from PIL import Image
-left, right = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
-def hsv(pixel):
-    return colorsys.rgb_to_hsv(*(channel / 255 for channel in pixel))
-def cursor(x, y):
-    return any(px - 2 <= x <= px + 32 and py - 2 <= y <= py + 40 for px, py in ((120, 130), (320, 130)))
-inside = [(x, y) for x in range(106, 334) for y in range(106, 154) if not cursor(x, y)]
-buckets = {}
-for point in inside:
-    h, s, v = hsv(left.getpixel(point))
-    if s > 0.15:
-        buckets[int(h * 6) % 6] = buckets.get(int(h * 6) % 6, 0) + 1
-hues = sorted(bucket for bucket, count in buckets.items() if count >= 40)
-def turn(a, b):
-    d = abs(a - b) % 1
-    return min(d, 1 - d) * 360
-fixed = [(x, 112) for x in range(200, 241, 10)]
-shifts = [turn(hsv(left.getpixel(point))[0], hsv(right.getpixel(point))[0]) for point in fixed]
-print(f'Iridescent hues {hues} ({buckets}), fixed pixels turn by {[round(s) for s in shifts]} degrees')
-if len(hues) < 3 or min(shifts) < 30:
-    sys.exit(f'Iridescent showed hues {hues} and turned the fixed pixels by {shifts}')
-PY
+python3 -I tests/shell/screenshots.py iridescent "$OUT_DIR/iridescent-left.png" "$OUT_DIR/iridescent-right.png" || exit 1
 
 # Every registered surface effect (highlightEffects/index.js; a new one
 # needs no change here): it can be chosen, it paints under the highlight of
@@ -4188,17 +4059,7 @@ screenshot effect-none-after >/dev/null
 check 'global.testEffects.editor.set_hover(false);
     delete global.testEffects;
     return true;'
-python3 -I - "$OUT_DIR/effect-none-before.png" "$OUT_DIR/effect-none-after.png" $none_rect <<'PY' || exit 1
-import sys
-from PIL import Image, ImageChops
-before, after = (Image.open(path).convert('RGB') for path in sys.argv[1:3])
-x, y, width, height = map(int, sys.argv[3:])
-box = (x - 8, y - 8, x + width + 8, y + height + 8)
-difference = ImageChops.difference(before.crop(box), after.crop(box))
-largest = max(high for _, high in difference.getextrema())
-if largest > 0:
-    sys.exit(f'None drew the hovered app button differently after the effects: {largest} at {difference.getbbox()}')
-PY
+python3 -I tests/shell/screenshots.py effect-none "$OUT_DIR/effect-none-before.png" "$OUT_DIR/effect-none-after.png" $none_rect || exit 1
 
 # Each state of an element draws the effect of its own style: Glass on the
 # Hover state alone paints while the focused app button is hovered and not
@@ -4408,32 +4269,7 @@ check 'const state = global.testFrostedEdge;
     state.backdrop.destroy();
     delete global.testFrostedEdge;
     return true;'
-python3 -I - "$OUT_DIR/frosted-edge-default-1.png" "$OUT_DIR/frosted-edge-default-2.png" "$OUT_DIR/frosted-edge-flat.png" <<'PY' || exit 1
-import sys
-from PIL import Image, ImageChops
-first, second, flat = (Image.open(path).convert('RGB') for path in sys.argv[1:4])
-def edge_cols(image):
-    cols = []
-    for y in range(120, 180):
-        for x in range(170, 230):
-            l0 = sum(image.getpixel((x, y))) / 3.0
-            l1 = sum(image.getpixel((x + 1, y))) / 3.0
-            if l0 < 128.0 <= l1:
-                cols.append(x + (128.0 - l0) / max(l1 - l0, 1e-6))
-                break
-    return cols
-default_cols = edge_cols(first)
-flat_cols = edge_cols(flat)
-if len(default_cols) != 60 or len(flat_cols) != 60:
-    sys.exit(f'Frosted edge missing rows: default={len(default_cols)}, flat={len(flat_cols)}')
-default_spread = max(default_cols) - min(default_cols)
-flat_spread = max(flat_cols) - min(flat_cols)
-box = (130, 110, 270, 190)
-frame_diff = max(high for _, high in ImageChops.difference(first.crop(box), second.crop(box)).getextrema())
-print(f'Frosted edge spread {default_spread:.2f} px at default, {flat_spread:.2f} px at Distortion 0, frame diff {frame_diff}')
-if default_spread <= 4.0 or flat_spread > 0.5 or frame_diff > 0:
-    sys.exit(f'Frosted signature check failed: default={default_spread:.2f}, flat={flat_spread:.2f}, frame_diff={frame_diff}')
-PY
+python3 -I tests/shell/screenshots.py frosted-edge "$OUT_DIR/frosted-edge-default-1.png" "$OUT_DIR/frosted-edge-default-2.png" "$OUT_DIR/frosted-edge-flat.png" || exit 1
 
 # Mica picks up the desktop wallpaper under the highlight even when a window
 # covers it, and moves further toward the wallpaper colour as Tint strength
@@ -4486,24 +4322,7 @@ check 'const state = global.testMica;
         state.backgroundSettings.set_value(key, value);
     delete global.testMica;
     return true;'
-# The cover sits at 80,80 (240x140) and the layer at 140,126 (120x48):
-# check its centre (200,150) against the red cover outside (100,100).
-python3 -I - "$OUT_DIR/mica-wallpaper-none.png" "$OUT_DIR/mica-wallpaper-default.png" "$OUT_DIR/mica-wallpaper-strong.png" <<'PY' || exit 1
-import sys
-from PIL import Image
-none_img, default_img, strong_img = (Image.open(path).convert('RGB') for path in sys.argv[1:4])
-outside = default_img.getpixel((100, 100))
-none_px = none_img.getpixel((200, 150))
-default_px = default_img.getpixel((200, 150))
-strong_px = strong_img.getpixel((200, 150))
-print(f'Mica wallpaper tint over red cover: outside={outside} none={none_px} default={default_px} strong={strong_px}')
-if outside[0] < 250 or outside[2] > 4 or none_px[0] < 250 or none_px[2] > 4:
-    sys.exit(f'Cover or None was not solid red: outside={outside} none={none_px}')
-if default_px[2] < 55 or default_px[0] > 200:
-    sys.exit(f'Mica default did not move toward the blue wallpaper: {default_px}')
-if strong_px[2] < default_px[2] + 30 or strong_px[0] > default_px[0] - 30:
-    sys.exit(f'Mica tintStrength=100 did not strengthen the wallpaper tint: default={default_px} strong={strong_px}')
-PY
+python3 -I tests/shell/screenshots.py mica-wallpaper "$OUT_DIR/mica-wallpaper-none.png" "$OUT_DIR/mica-wallpaper-default.png" "$OUT_DIR/mica-wallpaper-strong.png" || exit 1
 
 # Aurora rotates a conic colour gradient around the border using the base
 # clock, adds a soft inner glow controlled by Glow, and stops scheduling
@@ -4556,35 +4375,7 @@ check 'const state = global.testAurora;
     state.backdrop.destroy();
     delete global.testAurora;
     return gone;'
-# Backdrop sits at 80,80 (240x140); layer sits at 130,110 (140x80).
-python3 -I - "$OUT_DIR/aurora-t1.png" "$OUT_DIR/aurora-t2.png" "$OUT_DIR/aurora-glow0.png" <<'PY' || exit 1
-import sys
-from PIL import Image
-t1, t2, glow0 = (Image.open(path).convert('RGB') for path in sys.argv[1:4])
-outside = t1.getpixel((100, 100))
-points = [(200, 111), (200, 188), (131, 150), (268, 150)]
-c1 = [t1.getpixel(p) for p in points]
-c2 = [t2.getpixel(p) for p in points]
-def max_diff(a, b):
-    return max(abs(x - y) for x, y in zip(a, b))
-ring_spread = max(max_diff(a, b) for i, a in enumerate(c1) for b in c1[i + 1:])
-time_shift = max(max_diff(a, b) for a, b in zip(c1, c2))
-border_lift = min(max_diff(p, outside) for p in c1)
-inner_default = t1.getpixel((200, 117))
-inner_glow0 = glow0.getpixel((200, 117))
-glow_delta = max_diff(inner_default, inner_glow0)
-print(f'Aurora border lift={border_lift} ring_spread={ring_spread} time_shift={time_shift} glow_delta={glow_delta} t1={c1} t2={c2}')
-if max_diff(outside, (20, 20, 24)) > 4:
-    sys.exit(f'Aurora backdrop was not #141418: {outside}')
-if border_lift < 50:
-    sys.exit(f'Aurora border did not light up above dark backdrop: lift={border_lift} c1={c1}')
-if ring_spread < 35:
-    sys.exit(f'Aurora border did not vary in color around the perimeter: ring_spread={ring_spread} c1={c1}')
-if time_shift < 25:
-    sys.exit(f'Aurora border color did not rotate over time: time_shift={time_shift} t1={c1} t2={c2}')
-if glow_delta < 12 or max_diff(inner_glow0, outside) > 4:
-    sys.exit(f'Aurora glow check failed: inner_default={inner_default} inner_glow0={inner_glow0} outside={outside}')
-PY
+python3 -I tests/shell/screenshots.py aurora "$OUT_DIR/aurora-t1.png" "$OUT_DIR/aurora-t2.png" "$OUT_DIR/aurora-glow0.png" || exit 1
 
 echo "Check that the Alt-Tab close button removes one window and leaves the switcher open"
 gnome-text-editor --new-window >/dev/null 2>&1 &
@@ -6573,28 +6364,7 @@ sharp_shot weight1 1 75
 [[ $sharp_box == "$plain_box" ]] || { echo "Magnify moved: $plain_box, $sharp_box" >&2; exit 1; }
 sharp_shot weight0 0 75
 [[ $sharp_box == "$plain_box" ]] || { echo "Magnify moved: $plain_box, $sharp_box" >&2; exit 1; }
-python3 -I - "$OUT_DIR" $plain_box <<'PY' || exit 1
-import sys
-from PIL import Image
-out = sys.argv[1]
-x1, y1, x2, y2 = map(int, sys.argv[2:])
-plain = Image.open(f'{out}/sharp-plain.png').convert('RGB')
-# The middle half of the zoomed Calculator icon is its opaque body, full of
-# sharp key edges; the shadow lies below it and never shows there.
-inset = (x2 - x1) // 4
-inner = [(x, y) for x in range(x1 + inset, x2 - inset) for y in range(y1 + inset, y2 - inset)]
-# Just outside the icon box, above the bar, the shadow darkens the wallpaper.
-ring = [(x, y) for x in range(x1, x2) for y in range(y1 - 6, y1 - 1)]
-diff = lambda a, b, p: max(abs(c - d) for c, d in zip(a.getpixel(p), b.getpixel(p)))
-for name in ('weight1', 'weight0'):
-    shadowed = Image.open(f'{out}/sharp-{name}.png').convert('RGB')
-    inside = [diff(plain, shadowed, p) for p in inner]
-    worst, mean = max(inside), sum(inside) / len(inside)
-    shown = sum(diff(plain, shadowed, p) for p in ring) / len(ring)
-    print(f'{name}: inside the icon max {worst}, mean {mean:.2f}; shadow beside it {shown:.2f}')
-    if worst > 6 or shown < 1:
-        sys.exit(f'The {name} shadow changed the zoomed icon (max {worst}, mean {mean:.2f}) or did not show ({shown:.2f})')
-PY
+python3 -I tests/shell/screenshots.py sharp-shadow "$OUT_DIR" $plain_box || exit 1
 check 'const {Gio} = imports.gi;
     const state = global.testSharp;
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
@@ -6664,24 +6434,7 @@ for style in $folder_styles; do
     folder_boxes+=("$style ${BASH_REMATCH[1]}")
     screenshot "folder-shadow-$style" >/dev/null
 done
-python3 -I - "$OUT_DIR" "${folder_boxes[@]}" <<'PY' || exit 1
-import sys
-from PIL import Image
-failed = []
-for entry in sys.argv[2:]:
-    style, *box = entry.split()
-    x1, y1, x2, y2 = map(int, box)
-    image = Image.open(f'{sys.argv[1]}/folder-shadow-{style}.png').convert('RGB')
-    # Red shadow pixels in and up to 5 px around the folder icon; the member
-    # icons (Calculator, Text Editor, the test apps) have no pure red.
-    red = sum(1 for x in range(x1 - 5, x2 + 5) for y in range(y1 - 5, y2 + 5)
-              if (lambda r, g, b: r > 170 and g < 70 and b < 70)(*image.getpixel((x, y))))
-    print(f'{style}: {red} shadow pixels')
-    if red < 40:
-        failed.append(f'{style} ({red})')
-if failed:
-    sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
-PY
+python3 -I tests/shell/screenshots.py folder-shadow "$OUT_DIR" "${folder_boxes[@]}" || exit 1
 check 'const state = global.testFolderShadow;
     ext._core.taskbarController.getAppFolderModel().removeFolder(state.id);
     for (const key of ["app-folder-icon-cutout", "app-folder-icon-style", "style-library", "style-assignments"])

@@ -1,0 +1,288 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Pixel checks on the screenshots the Shell tests take.
+
+Run as `python3 -I tests/shell/screenshots.py <case> <args...>`: each case
+loads its screenshots, prints what it measured and exits non-zero with a
+message when the drawing is wrong.
+"""
+import colorsys
+import statistics
+import sys
+
+from PIL import Image, ImageChops
+
+
+def rgb(path):
+    return Image.open(path).convert('RGB')
+
+
+def channel_diff(a, b):
+    """The largest difference between two pixels in any channel."""
+    return max(abs(x - y) for x, y in zip(a, b))
+
+
+def box_diff(a, b, box):
+    """The largest channel difference between two images inside a box."""
+    return max(high for _, high in ImageChops.difference(a.crop(box), b.crop(box)).getextrema())
+
+
+def glass_close_rim(rim_path, plain_path, *close_box):
+    rim, plain = rgb(rim_path), rgb(plain_path)
+    x, y, width, height = map(int, close_box)
+    changed = [(px, py) for px in range(x, x + width) for py in range(y, y + height)
+               if channel_diff(rim.getpixel((px, py)), plain.getpixel((px, py))) > 2]
+    if changed:
+        sys.exit(f'The Glass rim changed {len(changed)} close button pixels, first {changed[:5]}')
+
+
+def glass_chroma(*paths):
+    # The layer is at 140,126, 120 by 48: the top and bottom edges of its middle.
+    def split(path):
+        image = rgb(path)
+        rows = [*range(124, 136), *range(164, 176)]
+        return max(abs(image.getpixel((x, y))[0] - image.getpixel((x, y))[2]) for x in range(170, 230) for y in rows)
+    default, none = map(split, paths)
+    print(f'Rim red and blue apart by {default} at the default, {none} at 0')
+    if default < 60 or none > 4:
+        sys.exit(f'Chromatic aberration split the rim by {default} at the default and {none} at 0')
+
+
+def emboss(*paths):
+    def samples(path):
+        image = rgb(path)
+        return [image.getpixel(point)[0] for point in
+                [(200, 128), (142, 150), (200, 150), (257, 150), (200, 171)]]
+    raised, inset = map(samples, paths)
+    top, left, center, right, bottom = raised
+    if min(top, left) - center < 10 or center - max(right, bottom) < 10:
+        sys.exit(f'Emboss raised bevel top/left/center/right/bottom: {raised}')
+    top, left, center, right, bottom = inset
+    if center - max(top, left) < 10 or min(right, bottom) - center < 10:
+        sys.exit(f'Emboss inset bevel top/left/center/right/bottom: {inset}')
+    print(f'PASS Emboss inner bevel reverses: raised {raised}, inset {inset}')
+
+
+def acrylic_grain(*paths):
+    # The layer is at 140,126, 120 by 48: its inside, clear of the corners.
+    def pixels(path):
+        image = rgb(path)
+        return [image.getpixel((x, y)) for x in range(156, 244) for y in range(132, 168)]
+    first, second, none = map(pixels, paths)
+    spread = lambda values: statistics.pstdev(sum(pixel) / 3 for pixel in values)
+    default, flat = spread(first), spread(none)
+    changed = sum(a != b for a, b in zip(first, second))
+    print(f'Grain spread {default:.2f} at the default, {flat:.2f} at 0; {changed} pixels changed between frames')
+    if default < 1.5 or flat > 0.3 or changed:
+        sys.exit(f'Acrylic grain spread {default:.2f} at the default and {flat:.2f} at 0, {changed} pixels changed')
+    # The backdrop #183060: brightness 46.4, blue 72 over red.
+    luma = lambda pixel: 0.2126 * pixel[0] + 0.7152 * pixel[1] + 0.0722 * pixel[2]
+    brightness = statistics.fmean(map(luma, none))
+    tint = statistics.fmean(pixel[2] - pixel[0] for pixel in none)
+    print(f'Luminosity keeps brightness {brightness:.1f} of 46.4, blue over red {tint:.1f} of 72')
+    if abs(brightness - 46.4) > 2 or not 10 < tint < 50:
+        sys.exit(f'Acrylic luminosity drew brightness {brightness:.1f} and blue over red {tint:.1f}')
+
+
+def effect_sources(*paths):
+    left, right = map(rgb, paths)
+    near = lambda pixel, color: channel_diff(pixel, color) <= 6
+    white, wallpaper, red = (255, 255, 255), (51, 102, 153), (255, 0, 0)
+    checks = [
+        near(left.getpixel((237, 190)), white), near(left.getpixel((317, 190)), wallpaper),
+        near(right.getpixel((317, 190)), white), near(right.getpixel((237, 190)), wallpaper),
+        near(left.getpixel((210, 220)), wallpaper), near(left.getpixel((150, 120)), red),
+    ]
+    if not all(checks):
+        sys.exit(f'The pointer and wallpaper effect drew {checks}: {[left.getpixel(p) for p in ((237, 190), (317, 190), (210, 220), (150, 120))]}')
+
+
+def reveal(*paths):
+    left, right = (Image.open(path).convert('L') for path in paths)
+    def brightest(image, pointer):
+        px, py = pointer
+        return max(((image.getpixel((x, y)), x, y) for x in range(100, 300) for y in range(100, 160)
+                    if not (px - 2 <= x <= px + 32 and py - 2 <= y <= py + 40)))
+    def edge(image, x0, width):
+        ring = [(x, y) for x in range(x0, x0 + width) for y in (100, 101, 158, 159)] + \
+            [(x, y) for y in range(100, 160) for x in (x0, x0 + 1, x0 + width - 2, x0 + width - 1)]
+        return max(image.getpixel(point) for point in ring)
+    spots = [brightest(left, (120, 130)), brightest(right, (280, 130))]
+    near, far = edge(right, 310, 120), edge(right, 600, 120)
+    print(f'Brightest {spots}, edge within reach {near}, out of reach {far}')
+    problems = [f'brightest {spot} not at the pointer {pointer}' for spot, pointer in zip(spots, ((120, 130), (280, 130)))
+                if spot[0] < 70 or abs(spot[1] - pointer[0]) > 24 or abs(spot[2] - pointer[1]) > 32]
+    if near < 55 or far > 42:
+        problems.append(f'edge within reach {near}, out of reach {far}')
+    if problems:
+        sys.exit('Reveal light: ' + '; '.join(problems))
+
+
+def reveal_panel(none_path, reveal_path, *rect):
+    none, lit_image = rgb(none_path), rgb(reveal_path)
+    x, y, width, height = map(int, rect)
+    box = (x, y, x + width, y + height)
+    difference = ImageChops.difference(none.crop(box), lit_image.crop(box))
+    lit = max(high for _, high in difference.getextrema())
+    print(f'Reveal light lights the edge of Quick Settings at rest by {lit} in {difference.getbbox()} of {box}')
+    if lit < 24:
+        sys.exit(f'Reveal light lit the edge of Quick Settings at rest by {lit} in {box}')
+
+
+def iridescent(*paths):
+    left, right = map(rgb, paths)
+    def hsv(pixel):
+        return colorsys.rgb_to_hsv(*(channel / 255 for channel in pixel))
+    def cursor(x, y):
+        return any(px - 2 <= x <= px + 32 and py - 2 <= y <= py + 40 for px, py in ((120, 130), (320, 130)))
+    inside = [(x, y) for x in range(106, 334) for y in range(106, 154) if not cursor(x, y)]
+    buckets = {}
+    for point in inside:
+        h, s, v = hsv(left.getpixel(point))
+        if s > 0.15:
+            buckets[int(h * 6) % 6] = buckets.get(int(h * 6) % 6, 0) + 1
+    hues = sorted(bucket for bucket, count in buckets.items() if count >= 40)
+    def turn(a, b):
+        d = abs(a - b) % 1
+        return min(d, 1 - d) * 360
+    fixed = [(x, 112) for x in range(200, 241, 10)]
+    shifts = [turn(hsv(left.getpixel(point))[0], hsv(right.getpixel(point))[0]) for point in fixed]
+    print(f'Iridescent hues {hues} ({buckets}), fixed pixels turn by {[round(s) for s in shifts]} degrees')
+    if len(hues) < 3 or min(shifts) < 30:
+        sys.exit(f'Iridescent showed hues {hues} and turned the fixed pixels by {shifts}')
+
+
+def effect_none(before_path, after_path, *rect):
+    before, after = rgb(before_path), rgb(after_path)
+    x, y, width, height = map(int, rect)
+    box = (x - 8, y - 8, x + width + 8, y + height + 8)
+    difference = ImageChops.difference(before.crop(box), after.crop(box))
+    largest = max(high for _, high in difference.getextrema())
+    if largest > 0:
+        sys.exit(f'None drew the hovered app button differently after the effects: {largest} at {difference.getbbox()}')
+
+
+def frosted_edge(*paths):
+    first, second, flat = map(rgb, paths)
+    def edge_cols(image):
+        cols = []
+        for y in range(120, 180):
+            for x in range(170, 230):
+                l0 = sum(image.getpixel((x, y))) / 3.0
+                l1 = sum(image.getpixel((x + 1, y))) / 3.0
+                if l0 < 128.0 <= l1:
+                    cols.append(x + (128.0 - l0) / max(l1 - l0, 1e-6))
+                    break
+        return cols
+    default_cols = edge_cols(first)
+    flat_cols = edge_cols(flat)
+    if len(default_cols) != 60 or len(flat_cols) != 60:
+        sys.exit(f'Frosted edge missing rows: default={len(default_cols)}, flat={len(flat_cols)}')
+    default_spread = max(default_cols) - min(default_cols)
+    flat_spread = max(flat_cols) - min(flat_cols)
+    frame_diff = box_diff(first, second, (130, 110, 270, 190))
+    print(f'Frosted edge spread {default_spread:.2f} px at default, {flat_spread:.2f} px at Distortion 0, frame diff {frame_diff}')
+    if default_spread <= 4.0 or flat_spread > 0.5 or frame_diff > 0:
+        sys.exit(f'Frosted signature check failed: default={default_spread:.2f}, flat={flat_spread:.2f}, frame_diff={frame_diff}')
+
+
+def mica_wallpaper(*paths):
+    # The cover sits at 80,80 (240x140) and the layer at 140,126 (120x48):
+    # check its centre (200,150) against the red cover outside (100,100).
+    none_img, default_img, strong_img = map(rgb, paths)
+    outside = default_img.getpixel((100, 100))
+    none_px = none_img.getpixel((200, 150))
+    default_px = default_img.getpixel((200, 150))
+    strong_px = strong_img.getpixel((200, 150))
+    print(f'Mica wallpaper tint over red cover: outside={outside} none={none_px} default={default_px} strong={strong_px}')
+    if outside[0] < 250 or outside[2] > 4 or none_px[0] < 250 or none_px[2] > 4:
+        sys.exit(f'Cover or None was not solid red: outside={outside} none={none_px}')
+    if default_px[2] < 55 or default_px[0] > 200:
+        sys.exit(f'Mica default did not move toward the blue wallpaper: {default_px}')
+    if strong_px[2] < default_px[2] + 30 or strong_px[0] > default_px[0] - 30:
+        sys.exit(f'Mica tintStrength=100 did not strengthen the wallpaper tint: default={default_px} strong={strong_px}')
+
+
+def aurora(*paths):
+    # Backdrop sits at 80,80 (240x140); layer sits at 130,110 (140x80).
+    t1, t2, glow0 = map(rgb, paths)
+    outside = t1.getpixel((100, 100))
+    points = [(200, 111), (200, 188), (131, 150), (268, 150)]
+    c1 = [t1.getpixel(p) for p in points]
+    c2 = [t2.getpixel(p) for p in points]
+    ring_spread = max(channel_diff(a, b) for i, a in enumerate(c1) for b in c1[i + 1:])
+    time_shift = max(channel_diff(a, b) for a, b in zip(c1, c2))
+    border_lift = min(channel_diff(p, outside) for p in c1)
+    inner_default = t1.getpixel((200, 117))
+    inner_glow0 = glow0.getpixel((200, 117))
+    glow_delta = channel_diff(inner_default, inner_glow0)
+    print(f'Aurora border lift={border_lift} ring_spread={ring_spread} time_shift={time_shift} glow_delta={glow_delta} t1={c1} t2={c2}')
+    if channel_diff(outside, (20, 20, 24)) > 4:
+        sys.exit(f'Aurora backdrop was not #141418: {outside}')
+    if border_lift < 50:
+        sys.exit(f'Aurora border did not light up above dark backdrop: lift={border_lift} c1={c1}')
+    if ring_spread < 35:
+        sys.exit(f'Aurora border did not vary in color around the perimeter: ring_spread={ring_spread} c1={c1}')
+    if time_shift < 25:
+        sys.exit(f'Aurora border color did not rotate over time: time_shift={time_shift} t1={c1} t2={c2}')
+    if glow_delta < 12 or channel_diff(inner_glow0, outside) > 4:
+        sys.exit(f'Aurora glow check failed: inner_default={inner_default} inner_glow0={inner_glow0} outside={outside}')
+
+
+def sharp_shadow(out, *plain_box):
+    x1, y1, x2, y2 = map(int, plain_box)
+    plain = rgb(f'{out}/sharp-plain.png')
+    # The middle half of the zoomed Calculator icon is its opaque body, full of
+    # sharp key edges; the shadow lies below it and never shows there.
+    inset = (x2 - x1) // 4
+    inner = [(x, y) for x in range(x1 + inset, x2 - inset) for y in range(y1 + inset, y2 - inset)]
+    # Just outside the icon box, above the bar, the shadow darkens the wallpaper.
+    ring = [(x, y) for x in range(x1, x2) for y in range(y1 - 6, y1 - 1)]
+    diff = lambda a, b, p: channel_diff(a.getpixel(p), b.getpixel(p))
+    for name in ('weight1', 'weight0'):
+        shadowed = rgb(f'{out}/sharp-{name}.png')
+        inside = [diff(plain, shadowed, p) for p in inner]
+        worst, mean = max(inside), sum(inside) / len(inside)
+        shown = sum(diff(plain, shadowed, p) for p in ring) / len(ring)
+        print(f'{name}: inside the icon max {worst}, mean {mean:.2f}; shadow beside it {shown:.2f}')
+        if worst > 6 or shown < 1:
+            sys.exit(f'The {name} shadow changed the zoomed icon (max {worst}, mean {mean:.2f}) or did not show ({shown:.2f})')
+
+
+def folder_shadow(out, *entries):
+    failed = []
+    for entry in entries:
+        style, *box = entry.split()
+        x1, y1, x2, y2 = map(int, box)
+        image = rgb(f'{out}/folder-shadow-{style}.png')
+        # Red shadow pixels in and up to 5 px around the folder icon; the member
+        # icons (Calculator, Text Editor, the test apps) have no pure red.
+        red = sum(1 for x in range(x1 - 5, x2 + 5) for y in range(y1 - 5, y2 + 5)
+                  if (lambda r, g, b: r > 170 and g < 70 and b < 70)(*image.getpixel((x, y))))
+        print(f'{style}: {red} shadow pixels')
+        if red < 40:
+            failed.append(f'{style} ({red})')
+    if failed:
+        sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
+
+
+CASES = {
+    'glass-close-rim': glass_close_rim,
+    'glass-chroma': glass_chroma,
+    'emboss': emboss,
+    'acrylic-grain': acrylic_grain,
+    'effect-sources': effect_sources,
+    'reveal': reveal,
+    'reveal-panel': reveal_panel,
+    'iridescent': iridescent,
+    'effect-none': effect_none,
+    'frosted-edge': frosted_edge,
+    'mica-wallpaper': mica_wallpaper,
+    'aurora': aurora,
+    'sharp-shadow': sharp_shadow,
+    'folder-shadow': folder_shadow,
+}
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2 or sys.argv[1] not in CASES:
+        sys.exit(f'Usage: screenshots.py <{"|".join(CASES)}> <args...>')
+    CASES[sys.argv[1]](*sys.argv[2:])
