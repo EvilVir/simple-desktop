@@ -7,3 +7,7 @@
 - Guard asynchronous result updates by request identity and report current request failures — `src/startMenu/startMenuSearchController.js:89-125`.
 
 Last verified: 2026-12-12
+
+- Use `connectObject(..., owner)` for a Shell signal on an actor or object whose lifetime differs from its listener, and plain `connect` only for signals on the listener's own actor. For example, `src/startMenu/startMenuContextMenuController.js:StartMenuContextMenuController._addHandler` gives the borrowed buttons' signals to the cursor actor.
+
+- Shell code logs unexpected failures with `logError(error, context)` (keeps the stack) and expected, recoverable ones (an unknown clock menu layout, an invalid System menu control definition) with `console.warn`. An empty `catch` says in a comment why the failure is fine, as `src/panel/panelButtonPaddingController.js:_unloadIconSizeStylesheet` does.

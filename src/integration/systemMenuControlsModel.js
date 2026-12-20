@@ -60,7 +60,7 @@ const RUNTIME_MODULES = Object.freeze({
 });
 
 function logControlError(id, error) {
-    console.error(`Simple Taskbar: System menu control ${id}:`, error);
+    logError(error, `Simple Taskbar: System menu control ${id}`);
 }
 
 function busFor(bus) {

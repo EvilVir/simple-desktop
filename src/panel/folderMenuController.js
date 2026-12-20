@@ -200,10 +200,7 @@ export class FolderMenuController {
                 try {
                     enumerator = source.enumerate_children_finish(result);
                 } catch (error) {
-                    if (generation === this._enumerationGeneration) {
-                        this._enumerationCancellable = null;
-                        this._showMessage(error.message);
-                    }
+                    this._enumerationFailed(generation, error);
                     return;
                 }
                 if (generation !== this._enumerationGeneration) {
@@ -231,11 +228,7 @@ export class FolderMenuController {
                 try {
                     infos = source.next_files_finish(result);
                 } catch (error) {
-                    this._closeEnumerator(enumerator);
-                    if (generation === this._enumerationGeneration) {
-                        this._enumerationCancellable = null;
-                        this._showMessage(error.message);
-                    }
+                    this._enumerationFailed(generation, error, enumerator);
                     return;
                 }
 
@@ -314,10 +307,16 @@ export class FolderMenuController {
                 global.create_app_launch_context(0, -1)
             );
         } catch (error) {
-            console.error(
-                `Simple Taskbar could not open ${file.get_uri()}: ` +
-                error.message
-            );
+            logError(error, `Simple Taskbar could not open ${file.get_uri()}`);
+        }
+    }
+
+    _enumerationFailed(generation, error, enumerator = null) {
+        if (enumerator)
+            this._closeEnumerator(enumerator);
+        if (generation === this._enumerationGeneration) {
+            this._enumerationCancellable = null;
+            this._showMessage(error.message);
         }
     }
 

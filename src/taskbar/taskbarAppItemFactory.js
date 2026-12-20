@@ -445,19 +445,19 @@ export class TaskbarAppItemFactory {
     }
 
     _connectButtonSignals(item, button) {
-        button.connect('clicked', () => {
+        button.connectObject('clicked', () => {
             this._activateItem(item);
-        });
+        }, item);
         // The magnified clone of the icon can come up under the pointer
         // between the press on the button and the release. The release still
         // goes to the button, which takes it for one outside itself, so the
         // click is finished here, once the button let go of it.
         let primaryPressed = false;
-        button.connect('button-press-event', (_actor, event) => {
+        button.connectObject('button-press-event', (_actor, event) => {
             primaryPressed = event.get_button() === Clutter.BUTTON_PRIMARY;
             return Clutter.EVENT_PROPAGATE;
-        });
-        button.connect('button-release-event', (_actor, event) => {
+        }, item);
+        button.connectObject('button-release-event', (_actor, event) => {
             const pressed = primaryPressed;
             primaryPressed = false;
             const target = global.stage.get_event_actor(event);
@@ -466,22 +466,22 @@ export class TaskbarAppItemFactory {
                 this._queueActivation(item);
             }
             return Clutter.EVENT_PROPAGATE;
-        });
-        button.connect('notify::pressed', () => {
+        }, item);
+        button.connectObject('notify::pressed', () => {
             this._syncClassicHighlight(item);
-        });
+        }, item);
         for (const signal of ['key-focus-in', 'key-focus-out'])
-            button.connect(signal, () => this._syncClassicHighlight(item));
-        button.connect('button-press-event', (_actor, event) =>
+            button.connectObject(signal, () => this._syncClassicHighlight(item), item);
+        button.connectObject('button-press-event', (_actor, event) =>
             dispatchItemButtonPress(event, {
                 modifierClick: actionKey => this._handleModifierClick(item, actionKey),
                 middleClick: shifted => this._handleMiddleClick(item, shifted),
                 secondaryClick: () => this._handleSecondaryClick(item, button),
                 primaryPress: event => this._handlePrimaryPress(item, event),
-            }));
+            }), item);
         // The folder menu toggles itself on Enter and Space before the button
         // can emit its click, so the key is handled here first.
-        button.connect('captured-event', (_actor, event) => {
+        button.connectObject('captured-event', (_actor, event) => {
             if (event.type() !== Clutter.EventType.KEY_PRESS ||
                 !item._taskbarApp._simpleTaskbarAppFolder)
                 return Clutter.EVENT_PROPAGATE;
@@ -494,11 +494,11 @@ export class TaskbarAppItemFactory {
 
             this._activateItem(item);
             return Clutter.EVENT_STOP;
-        });
-        button.connect('popup-menu', () => {
+        }, item);
+        button.connectObject('popup-menu', () => {
             this._popupMenu(item, button);
             return Clutter.EVENT_STOP;
-        });
+        }, item);
     }
 
     _queueActivation(item) {

@@ -38,3 +38,5 @@ Last verified: 2026-12-13
 - `extension.js:SimpleTaskbarExtension.enable` runs `_runStartupMigrations`, `_enableWindowIntegrations`, `_createPrimaryTaskbarCore`, `_enablePrimaryPanel`, `_enableAdditionalPanelsAndSwitching` and `_finishEnabling` in this order; later steps use the controllers the earlier ones made.
 
 - `src/panel/extensionPanelController.js:ExtensionPanelController` constructor runs `_createPanelActors`, `_createPanelCore`, the button controllers, `_createMagnifyController` and `_createDockController` in this order.
+
+- `src/panel/folderMenuController.js:FolderMenuController._enumerationFailed` closes an owned enumerator, then shows the error only while its generation is current.

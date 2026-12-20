@@ -19,7 +19,7 @@ const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // A broken definition is logged and left out, so that one mistake doesn't
 // stop the extension or the preferences from loading.
 function invalid(message) {
-    console.error(`Simple Taskbar: System menu controls: ${message}`);
+    console.warn(`Simple Taskbar: System menu controls: ${message}`);
     return null;
 }
 

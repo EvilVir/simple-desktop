@@ -63,18 +63,18 @@ export class StartMenuContextMenuController {
     }
 
     _addHandler(button, open) {
-        button.connect('button-press-event', (_actor, event) => {
+        button.connectObject('button-press-event', (_actor, event) => {
             if (event.get_button() !== Clutter.BUTTON_SECONDARY)
                 return Clutter.EVENT_PROPAGATE;
 
             const [x, y] = event.get_coords();
             open({x, y});
             return Clutter.EVENT_STOP;
-        });
-        button.connect('popup-menu', () => {
+        }, this._cursor);
+        button.connectObject('popup-menu', () => {
             open(null);
             return Clutter.EVENT_STOP;
-        });
+        }, this._cursor);
     }
 
     open(sourceButton, app, {

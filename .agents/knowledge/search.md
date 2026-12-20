@@ -14,3 +14,5 @@
 - `src/startMenu/startMenuController.js:_syncShadowRoom` moves the scroll padding into its child and reserves the largest application shadow reach across states. The list keeps its original padding while no shadow is set. `src/startMenu/startMenuItemStyles.js:setPopupText` carries the popup colour past the default Start menu rules, with the part colour taking precedence.
 
 Last verified: 2026-12-12
+
+- `src/startMenu/startButtonController.js:StartButtonController` constructor runs `_createButtonActors` and `_connectButtonSignals` before the menu controller and keybindings. `_connectStateSignals` connects `_connectMenuModeSignals`, `_connectButtonStyleSignals`, `_connectMenuContentSignals`, `_connectVisibilityAndKeybindingSignals` and `_connectMenuThemeSignals`.
