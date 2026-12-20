@@ -5,7 +5,12 @@ import {DOCK_BOX_NAME} from '../integration/blurMyShellRuntime.js';
 import {GeneratedStylesheet} from '../shared/generatedStylesheet.js';
 import {themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
-import {PANEL_TOUCHED_CLASS, PANEL_UNTOUCHED_CLASS, TOUCHED_PREFIX} from '../shared/panelTouchedKeys.js';
+import {
+    PANEL_TEXT_LOOK_KEYS,
+    PANEL_TOUCHED_CLASS,
+    PANEL_UNTOUCHED_CLASS,
+    TOUCHED_PREFIX,
+} from '../shared/panelTouchedKeys.js';
 
 // The text color and font of the style of the taskbar and of the Dock. The
 // stylesheet rules of the panel buttons set their own color and font, so the
@@ -18,8 +23,6 @@ const PANELS = Object.freeze([
     {prefix: 'dock-', box: DOCK_BOX_NAME},
 ]);
 
-const FIELDS = ['panel-text-color-enabled', 'panel-text-color', 'panel-theme-text-transparency', 'panel-font'];
-
 // A panel a window touches takes the text of the style for a touching
 // window. Each rule reaches the panels in one state only, so a text color or
 // font the style for a touching window leaves to the theme is not the one of
@@ -31,7 +34,7 @@ const LOOKS = Object.freeze([
 
 export const PANEL_TEXT_KEYS = Object.freeze(
     PANELS.flatMap(({prefix}) => LOOKS.flatMap(({keyPrefix}) =>
-        FIELDS.map(field => `${prefix}${keyPrefix}${field}`)))
+        PANEL_TEXT_LOOK_KEYS.map(field => `${prefix}${keyPrefix}${field}`)))
 );
 
 function panelTextRule(settings, {prefix, box}, {keyPrefix, selector}) {

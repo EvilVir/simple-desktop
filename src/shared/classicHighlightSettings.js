@@ -95,7 +95,7 @@ export function taskbarItemHighlightTest(settings) {
     return item => hover || focus && Boolean(item._taskbarFocused);
 }
 
-const CLASSIC_HIGHLIGHT_SETTING_KEYS = Object.freeze(
+export const CLASSIC_HIGHLIGHT_SETTING_KEYS = Object.freeze(
     Object.values(CLASSIC_HIGHLIGHT_SETTINGS)
 );
 

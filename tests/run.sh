@@ -9,6 +9,7 @@ export HOME
 HOME=$(mktemp -d)
 trap 'rm -r -- "$HOME"' EXIT
 export OUT_DIR="$HOME/out" UUID=simple-taskbar@sultech
+python3 tools/generate-schemas.py schemas
 glib-compile-schemas --strict schemas
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/migration.js
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/builtinSets.js
