@@ -7202,6 +7202,330 @@ check 'const {GLib} = imports.gi;
 toggle DisableExtension 2
 [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 
+# Moving diagonally from an icon to its open preview crosses the neighbour
+# icon. The switch waits while the pointer heads into the box
+# (src/taskbar/windowPreviewController.js:scheduleSwitch, upstream 767c2c2e);
+# before, the neighbour took over at once or, without windows, closed the
+# preview. Resting on the neighbour or moving along the bar still switches or
+# closes at once.
+echo "Check that window previews stay open while the pointer heads for them"
+toggle EnableExtension 1
+gnome-text-editor >/dev/null 2>&1 &
+editor=$!
+gnome-calculator >/dev/null 2>&1 &
+calculator=$!
+# The editor may bring back more than one window from earlier tests.
+for ((attempt=0; ; attempt++)); do
+    drawn=$(shell_eval 'JSON.stringify(global.display.get_tab_list(0, null).filter(window => !window.is_hidden() &&
+        window.get_compositor_private()?.get_size().every(size => size > 0))
+        .map(window => imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id()))')
+    [[ $drawn == *org.gnome.TextEditor.desktop*org.gnome.Calculator.desktop* ||
+        $drawn == *org.gnome.Calculator.desktop*org.gnome.TextEditor.desktop* ]] && break
+    ((attempt < 200)) || { echo "The editor and calculator did not draw within 20 s: $drawn" >&2; exit 1; }
+    sleep 0.1
+done
+check 'const {Clutter, Gio, GLib} = imports.gi;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const settings = ext._settings;
+    const state = global.testHeading = {desktop, hotCorners: desktop.get_boolean("enable-hot-corners"),
+        favorites: global.settings.get_strv("favorite-apps"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    desktop.set_boolean("enable-hot-corners", false);
+    global.settings.set_strv("favorite-apps",
+        ["org.gnome.Nautilus.desktop", "org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop"]);
+    settings.set_int("show-window-previews-timeout", 100);
+    settings.set_string("animate-appicon-hover-animation-type", "none");
+    Main.overview.hide();
+    const previews = () => ext._core.windowPreviews;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const move = ([x, y]) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    const rect = actor => {
+        const box = actor.get_transformed_extents();
+        return {x1: box.get_x(), y1: box.get_y(),
+            x2: box.get_x() + box.get_width(), y2: box.get_y() + box.get_height()};
+    };
+    const centre = (r, axis) => (r[axis + "1"] + r[axis + "2"]) / 2;
+    const inTriangle = ([px, py], [ax, ay], [bx, by], [cx, cy]) => {
+        const side = (x1, y1, x2, y2) => (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+        const d = [side(ax, ay, bx, by), side(bx, by, cx, cy), side(cx, cy, ax, ay)];
+        return !(d.some(value => value < 0) && d.some(value => value > 0));
+    };
+    state.sleep = sleep;
+    state.move = move;
+    state.rect = rect;
+    state.owner = () => previews()._previewItem?._taskbarApp?.get_id() ?? null;
+    state.item = id => ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === id);
+    // Opens the preview of the editor from its centre and lets the box settle.
+    state.open = async () => {
+        previews().hide();
+        move([640, 360]);
+        await sleep(80);
+        const editor = state.item("org.gnome.TextEditor.desktop");
+        const r = rect(editor);
+        move([Math.round(centre(r, "x")), Math.round(centre(r, "y"))]);
+        const shown = () => previews()._previewItem === editor &&
+            editor._taskbarButton._taskbarPreviewMenu?.isOpen &&
+            editor._taskbarButton._taskbarPreviewMenu.box.mapped;
+        for (let waited = 0; !shown() && waited < 2000; waited += 50)
+            await sleep(50);
+        // The box stops growing once its open animation ends.
+        await sleep(400);
+        return shown() ? editor : null;
+    };
+    // S lies on the editor next to the neighbour and T inside the box. When
+    // heading, the line from S to T crosses the neighbour at C; otherwise C
+    // lies on the neighbour level with S. `areas` gives the actors that take
+    // the hover of folder popup members, their cells.
+    state.path = (editor, neighbour, heading, areas = {}) => {
+        const e = rect(areas.editor ?? editor), n = rect(areas.neighbour ?? neighbour);
+        const box = rect(editor._taskbarButton._taskbarPreviewMenu.box);
+        const vertical = Math.abs(centre(n, "y") - centre(e, "y")) > Math.abs(centre(n, "x") - centre(e, "x"));
+        const [a, c] = vertical ? ["y", "x"] : ["x", "y"];
+        const u = Math.sign(centre(n, a) - centre(e, a));
+        const v = Math.sign(centre(box, c) - centre(e, c));
+        const near = u > 0 ? n[a + "1"] : n[a + "2"];
+        const edge = v > 0 ? box[c + "1"] : box[c + "2"];
+        const at = (along, across) => vertical
+            ? [Math.round(across), Math.round(along)] : [Math.round(along), Math.round(across)];
+        const sAlong = (u > 0 ? e[a + "2"] : e[a + "1"]) - u * 3;
+        const crossAlong = near + u * 5;
+        // Far enough along that the line is still on the neighbour at C,
+        // a quarter of its width towards the box, within the box.
+        const tAcross = edge + v * 12;
+        const reach = Math.abs(crossAlong - sAlong) * Math.abs(tAcross - centre(e, c)) /
+            ((n[c + "2"] - n[c + "1"]) / 4);
+        const tAlong = Math.min(box[a + "2"] - 8, Math.max(box[a + "1"] + 8,
+            sAlong + u * Math.max(Math.abs(crossAlong - sAlong) + 10, reach)));
+        const s = at(sAlong, centre(e, c));
+        const t = at(tAlong, tAcross);
+        const cross = at(crossAlong, centre(e, c) + (heading
+            ? (tAcross - centre(e, c)) * (crossAlong - sAlong) / (tAlong - sAlong) : 0));
+        const corners = vertical ? [[edge, box.y1], [edge, box.y2]] : [[box.x1, edge], [box.x2, edge]];
+        const contains = ([x, y], r) => x >= r.x1 && x < r.x2 && y >= r.y1 && y < r.y2;
+        return {s, cross, t, box: [box.x1, box.y1, box.x2, box.y2].map(Math.round),
+            valid: inTriangle(cross, s, ...corners) && contains(cross, n) && contains(s, e) && contains(t, box)};
+    };
+    // Moves in steps of at most 8 px, 16 ms apart, and records the owner of
+    // the preview after each step.
+    state.walk = async (from, to, owners) => {
+        const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 8));
+        for (let i = 1; i <= steps; i++) {
+            move([Math.round(from[0] + (to[0] - from[0]) * i / steps),
+                Math.round(from[1] + (to[1] - from[1]) * i / steps)]);
+            await sleep(16);
+            owners.push(state.owner());
+        }
+    };
+    return true;'
+heading_eval() {
+    local result
+    result=$(shell_eval '(async () => {
+        const state = global.testHeading;
+        const editor = await state.open();
+        if (!editor)
+            return "The editor preview did not open";
+        const neighbour = state.item("'"$2"'");
+        const areas = {};
+        '"$3"'
+    })()')
+    echo "$1: $result"
+    [[ $result == "(true, 'true')" ]] || { echo "Failed: $1" >&2; exit 1; }
+}
+heading_across='const {s, cross, t, box, valid} = state.path(editor, neighbour, true, areas);
+        if (!valid)
+            return `The path ${s} ${cross} ${t} does not cross the neighbour towards the box ${box}`;
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        await state.walk(cross, t, owners);
+        await state.sleep(400);
+        return (owners.every(owner => owner === "org.gnome.TextEditor.desktop") &&
+            state.owner() === "org.gnome.TextEditor.desktop") || JSON.stringify(owners);'
+for position in bottom left top right; do
+    check 'ext._settings.set_string("panel-position", "'"$position"'"); return true;'
+    sleep 1.2
+    heading_eval "Heading for the preview across a windowed icon on a $position bar" \
+        org.gnome.Calculator.desktop "$heading_across"
+done
+check 'ext._settings.set_string("panel-position", "bottom"); return true;'
+sleep 1.2
+heading_eval "Heading for the preview across a window-less icon" org.gnome.Nautilus.desktop "$heading_across"
+# The corridor leads to the box at its custom distance.
+check 'ext._settings.set_boolean("window-preview-offset-enabled", true);
+    ext._settings.set_int("window-preview-offset", 40);
+    return true;'
+heading_eval "Heading for a preview at a custom distance" org.gnome.Calculator.desktop "$heading_across"
+check 'ext._settings.reset("window-preview-offset-enabled");
+    ext._settings.reset("window-preview-offset");
+    return true;'
+# The previews of folder popup members follow the same corridor.
+result=$(shell_eval '(async () => {
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const state = global.testHeading;
+    const taskbar = ext._core.taskbarController;
+    const model = taskbar.getAppFolderModel();
+    ext._core.windowPreviews.hide();
+    ext._settings.set_string("app-folder-popup-appicon-hover-animation-type", "none");
+    state.folder = model.createFolder("org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop");
+    await state.sleep(800);
+    const folders = [];
+    const walk = actor => {
+        if (actor._taskbarApp?._simpleTaskbarAppFolder)
+            folders.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    taskbar.toggleAppFolderPopup(folders[0], folders[0]);
+    await state.sleep(500);
+    const members = taskbar._appFolderPopupController._surface.members;
+    const member = id => members.find(({item}) => item._taskbarApp?.get_id() === id);
+    const {item: editor, cell: editorCell} = member("org.gnome.TextEditor.desktop");
+    const {item: neighbour, cell: neighbourCell} = member("org.gnome.Calculator.desktop");
+    const areas = {editor: editorCell, neighbour: neighbourCell};
+    const r = state.rect(editorCell);
+    state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2) + 1]);
+    await state.sleep(40);
+    state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2)]);
+    await state.sleep(700);
+    if (state.owner() !== "org.gnome.TextEditor.desktop" || !editor._taskbarButton._taskbarPreviewMenu?.box.mapped)
+        return `The preview of the editor member did not open: ${state.owner()}`;
+    '"$heading_across"'
+})()')
+echo "Heading for the preview of a folder popup member: $result"
+[[ $result == "(true, 'true')" ]] || { echo "Failed: Heading for the preview of a folder popup member" >&2; exit 1; }
+check 'const state = global.testHeading;
+    ext._core.windowPreviews.hide();
+    ext._core.taskbarController._appFolderPopupController.close(false);
+    return true;'
+sleep 0.3
+check 'ext._core.taskbarController.getAppFolderModel().removeFolder(global.testHeading.folder);
+    ext._settings.reset("app-folder-popup-appicon-hover-animation-type");
+    return true;'
+sleep 0.8
+heading_eval "Resting on the neighbour after heading for the preview" org.gnome.Calculator.desktop \
+    'const {s, cross} = state.path(editor, neighbour, true);
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        await state.sleep(150);
+        return state.owner() === "org.gnome.Calculator.desktop" || JSON.stringify([...owners, state.owner()]);'
+heading_eval "Moving along the bar onto a windowed icon" org.gnome.Calculator.desktop \
+    'const {s, cross} = state.path(editor, neighbour, false);
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        return owners.at(-1) === "org.gnome.Calculator.desktop" || JSON.stringify(owners);'
+heading_eval "Moving along the bar onto a window-less icon" org.gnome.Nautilus.desktop \
+    'const {s, cross} = state.path(editor, neighbour, false);
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        return owners.at(-1) === null || JSON.stringify(owners);'
+check 'const state = global.testHeading;
+    ext._core.windowPreviews.hide();
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);
+    for (const key of ["show-window-previews-timeout", "animate-appicon-hover-animation-type", "panel-position"])
+        ext._settings.reset(key);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    state.desktop.set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testHeading;
+    return true;'
+kill "$editor" "$calculator"
+wait "$editor" "$calculator" 2>/dev/null || :
+for ((attempt=0; attempt<100; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '0')" ]] && break
+    sleep 0.1
+done
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
+# A Wayland window joins the tab list before it draws, with a 0×0 actor that
+# gives no preview. Hovering its icon then opened nothing until the pointer
+# entered again; the preview now opens once the window draws
+# (src/taskbar/windowPreviewController.js:_waitForFirstDraw).
+echo "Check that hovering the icon of a window that has not drawn opens its preview once it draws"
+toggle EnableExtension 1
+release="$HOME/undrawn-window-release"
+rm -f "$release"
+gjs -m tests/fixtures/undrawnWindow.js "$release" &
+undrawn=$!
+for ((attempt=0; ; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).some(window =>
+        imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id() === "simple-taskbar-test-01.desktop")') == "(true, 'true')" ]] && break
+    ((attempt < 100)) || { echo "The undrawn test window did not appear" >&2; exit 1; }
+    sleep 0.1
+done
+result=$(shell_eval '(async () => {
+    const {Clutter, Gio, GLib} = imports.gi;
+    const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const state = global.testUndrawn = {desktop, hotCorners: desktop.get_boolean("enable-hot-corners"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    desktop.set_boolean("enable-hot-corners", false);
+    ext._settings.set_int("show-window-previews-timeout", 100);
+    ext._settings.set_string("animate-appicon-hover-animation-type", "none");
+    Main.overview.hide();
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    move(640, 360);
+    await sleep(80);
+    move(640, 361);
+    await sleep(300);
+    const item = state.item = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "simple-taskbar-test-01.desktop");
+    if (!item)
+        return "The icon of the undrawn window is missing";
+    const [x, y] = item.get_transformed_position();
+    const [width, height] = item.get_transformed_size();
+    move(Math.round(x + width / 2), Math.round(y + height / 2));
+    await sleep(600);
+    const window = global.display.get_tab_list(0, null).find(candidate =>
+        imports.gi.Shell.WindowTracker.get_default().get_window_app(candidate)?.get_id() === "simple-taskbar-test-01.desktop");
+    const undrawn = window.get_compositor_private()?.get_size().some(size => size <= 0) ?? true;
+    return (item.hover && undrawn && !ext._core.windowPreviews._previewItem) ||
+        JSON.stringify({hover: item.hover, undrawn, owner: Boolean(ext._core.windowPreviews._previewItem)});
+})()')
+echo "Hovered before the window drew: $result"
+[[ $result == "(true, 'true')" ]] || { echo "Failed: the undrawn window was not hovered as expected" >&2; exit 1; }
+touch "$release"
+for ((attempt=0; ; attempt++)); do
+    result=$(shell_eval '(() => {
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const item = global.testUndrawn.item;
+        const menu = item._taskbarButton._taskbarPreviewMenu;
+        return ext._core.windowPreviews._previewItem === item && Boolean(menu?.isOpen);
+    })()')
+    [[ $result == "(true, 'true')" ]] && break
+    ((attempt < 40)) || { echo "Failed: no preview opened after the window drew: $result" >&2; exit 1; }
+    sleep 0.1
+done
+check 'const state = global.testUndrawn;
+    ext._core.windowPreviews.hide();
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);
+    for (const key of ["show-window-previews-timeout", "animate-appicon-hover-animation-type"])
+        ext._settings.reset(key);
+    state.desktop.set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testUndrawn;
+    return true;'
+kill "$undrawn"
+wait "$undrawn" 2>/dev/null || :
+rm -f "$release"
+for ((attempt=0; attempt<100; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '0')" ]] && break
+    sleep 0.1
+done
+toggle DisableExtension 2
+[[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+
 echo "Check typing, saving and leaving the Set Name entry"
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \

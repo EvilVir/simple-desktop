@@ -114,6 +114,11 @@ const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
 const PREVIEW_CLOSE_RECHECK_INTERVAL = 50;
 const PREVIEW_REPOSITION_DURATION = 150;
+const PREVIEW_SWITCH_SAMPLE_INTERVAL = 40;
+const PREVIEW_SWITCH_MAX_DELAY = 300;
+// Pointer motions older than this do not tell where the pointer is heading.
+const POINTER_TRAIL_AGE = 100;
+const POINTER_TRAIL_LENGTH = 4;
 const ANCHOR_STABLE_FRAMES = 8;
 const MEDIA_STRIP_MIN_WIDTH = 190;
 const MEDIA_ENABLED_KEY = 'window-preview-media-controls-enabled';
@@ -199,6 +204,19 @@ function placeCloseButtonInHighlight(bin, preview, corner) {
     bin.translation_y = y - layerRect.y1 + corner.offsetY;
 }
 
+function pointInTriangle([px, py], [ax, ay], [bx, by], [cx, cy]) {
+    const side = (x1, y1, x2, y2) => (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+    const d1 = side(ax, ay, bx, by);
+    const d2 = side(bx, by, cx, cy);
+    const d3 = side(cx, cy, ax, ay);
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+function currentPointer() {
+    const [x, y] = global.get_pointer();
+    return [x, y];
+}
+
 export class WindowPreviewController {
     constructor(
         getTaskbarItems,
@@ -232,6 +250,12 @@ export class WindowPreviewController {
         this._previewSwitchId = 0;
         this._previewSwitchItem = null;
         this._previewSwitchItemDestroyId = 0;
+        this._previewSwitchShows = true;
+        this._previewSwitchPointer = null;
+        this._previewSwitchStart = 0;
+        this._pointerTrail = [];
+        this._pointerTrailId = 0;
+        this._drawWait = null;
         this._previewRefreshId = 0;
         this._refreshDeferred = false;
         this._anchorLaterId = 0;
@@ -393,6 +417,8 @@ export class WindowPreviewController {
             this._clearTimeout('_previewOpenId');
         if (this._previewSwitchItem === item)
             this._clearSwitch();
+        if (this._drawWait?.item === item)
+            this._clearDrawWait();
         if (this._previewHoverItem === item)
             this._previewHoverItem = null;
         if (this._tooltipController.item === item)
@@ -458,6 +484,7 @@ export class WindowPreviewController {
 
     scheduleClose(delay = this._settings.get_int('leave-timeout')) {
         this._clearTimeout('_previewOpenId');
+        this._clearDrawWait();
         if (!this._previewItem || this._previewCloseId)
             return;
         this._previewCloseId = GLib.timeout_add(
@@ -483,7 +510,12 @@ export class WindowPreviewController {
         );
     }
 
-    scheduleSwitch(item) {
+    // The pointer reached another icon while a preview is open: show its
+    // previews, or close the open one when `withPreview` is false (an icon
+    // without windows). Both happen at once unless the pointer is only
+    // crossing the icon on its way into the open preview; then they wait
+    // until it stops heading there, at most PREVIEW_SWITCH_MAX_DELAY.
+    scheduleSwitch(item, withPreview = true) {
         this._clearTimeout('_previewOpenId');
         this._clearTimeout('_previewCloseId');
         if (this.hoverAction !== HOVER_ACTION.SHOW_PREVIEWS) {
@@ -497,16 +529,173 @@ export class WindowPreviewController {
         if (this._previewSwitchItem === item)
             return;
 
+        const held = this._previewSwitchPointer !== null;
+        const start = held ? this._previewSwitchStart : GLib.get_monotonic_time();
         this._clearSwitch();
+        const pointer = currentPointer();
+        const from = this._previousPointer(pointer);
+        if (!from || !this._movingTowardPreview(from, pointer)) {
+            if (!withPreview) {
+                this.hide(true);
+                return;
+            }
+            this._setPreviewSwitchItem(item);
+            this._previewSwitchId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
+                this._previewSwitchId = 0;
+                const target = this._previewSwitchItem;
+                this._setPreviewSwitchItem(null);
+                if (target && target.mapped)
+                    this.show(target);
+                return GLib.SOURCE_REMOVE;
+            });
+            return;
+        }
+
         this._setPreviewSwitchItem(item);
-        this._previewSwitchId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
-            this._previewSwitchId = 0;
-            const target = this._previewSwitchItem;
-            this._setPreviewSwitchItem(null);
-            if (target && target.mapped)
-                this.show(target);
+        this._previewSwitchShows = withPreview;
+        this._previewSwitchPointer = pointer;
+        this._previewSwitchStart = start;
+        this._previewSwitchId = GLib.timeout_add(
+            GLib.PRIORITY_DEFAULT,
+            PREVIEW_SWITCH_SAMPLE_INTERVAL,
+            () => this._checkSwitch()
+        );
+    }
+
+    _checkSwitch() {
+        const pointer = currentPointer();
+        const from = this._previewSwitchPointer;
+        this._previewSwitchPointer = pointer;
+        const waited = GLib.get_monotonic_time() - this._previewSwitchStart >=
+            PREVIEW_SWITCH_MAX_DELAY * 1000;
+        if (!waited && this._movingTowardPreview(from, pointer))
+            return GLib.SOURCE_CONTINUE;
+
+        this._previewSwitchId = 0;
+        const target = this._previewSwitchItem;
+        const shows = this._previewSwitchShows;
+        this._clearSwitch();
+        // Only an icon the pointer stopped on takes over. Anywhere else, the
+        // motion over the preview or the leave of the icon decides.
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (!target?.mapped || !this._pointerIsOnItem(target) ||
+            (menu && this._pointerIsInsideBox(menu)))
             return GLib.SOURCE_REMOVE;
+
+        if (shows)
+            this.show(target);
+        else
+            this.hide(true);
+        return GLib.SOURCE_REMOVE;
+    }
+
+    // The pointer moved from `from` into the triangle spanned by `from` and
+    // the near side of the open preview's box, the box the user sees at its
+    // custom distance.
+    _movingTowardPreview([fromX, fromY], [x, y]) {
+        const menu = this._previewItem?._taskbarButton._taskbarPreviewMenu;
+        if (!menu?.isOpen || !menu.box.mapped || (x === fromX && y === fromY))
+            return false;
+
+        const {x1: left, y1: top, x2: right, y2: bottom} = extentsRect(menu.box);
+        let corners;
+        if (fromY >= bottom)
+            corners = [[left, bottom], [right, bottom]];
+        else if (fromY <= top)
+            corners = [[left, top], [right, top]];
+        else if (fromX <= left)
+            corners = [[left, top], [left, bottom]];
+        else if (fromX >= right)
+            corners = [[right, top], [right, bottom]];
+        else
+            return false;
+        return pointInTriangle([x, y], [fromX, fromY], ...corners);
+    }
+
+    // While a preview is open, the last pointer motions tell where the
+    // pointer heads when it reaches another icon.
+    _startPointerTrail() {
+        this._pointerTrail = [{point: currentPointer(), time: GLib.get_monotonic_time()}];
+        if (this._pointerTrailId)
+            return;
+
+        this._pointerTrailId = global.stage.connect('captured-event', (_stage, event) => {
+            if (event.type() !== Clutter.EventType.MOTION)
+                return Clutter.EVENT_PROPAGATE;
+
+            this._pointerTrail.push({point: event.get_coords(), time: GLib.get_monotonic_time()});
+            if (this._pointerTrail.length > POINTER_TRAIL_LENGTH)
+                this._pointerTrail.shift();
+            return Clutter.EVENT_PROPAGATE;
         });
+    }
+
+    _stopPointerTrail() {
+        if (this._pointerTrailId)
+            global.stage.disconnect(this._pointerTrailId);
+        this._pointerTrailId = 0;
+        this._pointerTrail = [];
+    }
+
+    // The latest recent pointer position other than the current one. Motion
+    // coordinates can be fractional, so a pixel apart counts as the same.
+    _previousPointer([x, y]) {
+        const since = GLib.get_monotonic_time() - POINTER_TRAIL_AGE * 1000;
+        for (let i = this._pointerTrail.length - 1; i >= 0; i--) {
+            const {point, time} = this._pointerTrail[i];
+            if (time < since)
+                return null;
+            if (Math.abs(point[0] - x) > 1 || Math.abs(point[1] - y) > 1)
+                return point;
+        }
+        return null;
+    }
+
+    _pointerIsOnItem(item) {
+        return item.hover || this._taskbarItemAtPointer() === item;
+    }
+
+    // A window joins the tab list before it draws, and its 0×0 actor gives
+    // no preview. Show the previews once it draws, if the pointer is still on
+    // the icon and nothing else opened meanwhile.
+    _waitForFirstDraw(item, windows) {
+        this._clearDrawWait();
+        const undrawn = windows.filter(window =>
+            !window.get_compositor_private()?.get_size().every(size => size > 0));
+        if (undrawn.length === 0)
+            return;
+
+        const wait = {item, windows: undrawn, idleId: 0};
+        // Mutter emits `shown` once the window draws; `first-frame` does not
+        // come on Wayland.
+        const retry = () => {
+            wait.idleId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                wait.idleId = 0;
+                this._clearDrawWait();
+                if (item.mapped && !this._previewItem && !this._previewOpenId &&
+                    !this._previewSwitchId && this.hoverAction === HOVER_ACTION.SHOW_PREVIEWS &&
+                    this._pointerIsOnItem(item))
+                    this.show(item);
+                return GLib.SOURCE_REMOVE;
+            });
+        };
+        for (const window of undrawn)
+            window.connectObject('shown', retry, 'unmanaged', () => this._clearDrawWait(), wait);
+        item.connectObject('destroy', () => this._clearDrawWait(), wait);
+        this._drawWait = wait;
+    }
+
+    _clearDrawWait() {
+        const wait = this._drawWait;
+        if (!wait)
+            return;
+
+        this._drawWait = null;
+        if (wait.idleId)
+            GLib.Source.remove(wait.idleId);
+        for (const window of wait.windows)
+            window.disconnectObject(wait);
+        wait.item.disconnectObject(wait);
     }
 
     scheduleTooltip(item) {
@@ -680,6 +869,7 @@ export class WindowPreviewController {
             this._deactivateMediaStrips();
             mediaRow.destroy();
             menu.destroy();
+            this._waitForFirstDraw(item, windows);
             return;
         }
 
@@ -803,6 +993,7 @@ export class WindowPreviewController {
         }
         if (!item._taskbarAppFolderPopupActor)
             this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
+        this._startPointerTrail();
     }
 
     hide(animate = false) {
@@ -811,6 +1002,7 @@ export class WindowPreviewController {
     }
 
     _hidePreview(animate) {
+        this._stopPointerTrail();
         this._refreshDeferred = false;
         this._clearAnchorFollow();
         this._setHoverAnimationPreviewLock(null, null);
@@ -1285,6 +1477,7 @@ export class WindowPreviewController {
         this._clearTimeout('_previewCloseId');
         this._peekController.cancel();
         this._clearSwitch();
+        this._clearDrawWait();
         if (this._previewRefreshId)
             GLib.Source.remove(this._previewRefreshId);
         this._previewRefreshId = 0;
@@ -1294,6 +1487,7 @@ export class WindowPreviewController {
         if (this._previewSwitchId)
             GLib.Source.remove(this._previewSwitchId);
         this._previewSwitchId = 0;
+        this._previewSwitchPointer = null;
         this._setPreviewSwitchItem(null);
     }
 
