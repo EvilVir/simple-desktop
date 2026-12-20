@@ -33,6 +33,48 @@ app_grid_empty_click() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+app_grid_layout_redisplay() {
+    # Each AppDisplay._redisplay() makes Shell drop and later finalize its own
+    # folder and swipe settings, which GJS can deadlock on (shell.md), so the
+    # sort and folder options redisplay only when they change the grid: never
+    # while off, not over a rebuild or a disable and enable on the lock screen,
+    # once on a change and on a plain disable or enable.
+    test "Check that the app grid layout redisplays only when it changes the grid"
+    toggle EnableExtension 1
+    check "$(js app_grid_layout_redisplay_1)"
+    for ((i=0; i<2; i++)); do
+        toggle DisableExtension 2
+        toggle EnableExtension 1
+    done
+    check 'const view = JSON.stringify(global.testLayoutGrid.view());
+        ext._settings.set_boolean("app-grid-sort-alphabetically", true);
+        ext._settings.set_boolean("app-grid-folders-enabled", false);
+        const applied = JSON.stringify(global.testLayoutGrid.view());
+        global.testLayoutGrid.prevController = ext._appGridLayout;
+        ext._queueRebuild();
+        return (view === "[0,true,false]" && applied === "[2,false,true]") || `off ${view}, on ${applied}`;'
+    wait_until 'return Boolean(ext._appGridLayout) && ext._appGridLayout !== global.testLayoutGrid.prevController;'
+    check 'const view = JSON.stringify(global.testLayoutGrid.view());
+        Main.sessionMode.isLocked = true;
+        return view === "[2,false,true]" || `rebuilt ${view}`;'
+    toggle DisableExtension 2
+    shell_eval 'Main.sessionMode.isLocked = false' >/dev/null
+    toggle EnableExtension 1
+    check 'const view = JSON.stringify(global.testLayoutGrid.view());
+        return view === "[2,false,true]" || `unlocked ${view}`;'
+    toggle DisableExtension 2
+    # Disable releases every injection and gives the grid back to Shell.
+    check 'const state = global.testLayoutGrid;
+        const proto = Object.getPrototypeOf(Main.overview._overview.controls._appDisplay);
+        const view = JSON.stringify(state.view());
+        return (view.startsWith("[3,true,") && proto._loadApps === state.loadApps &&
+            proto._compareItems === state.compareItems) || `disabled ${view}`;'
+    toggle EnableExtension 1
+    check "$(js app_grid_layout_redisplay_2)"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 app_grid_scroll() {
     # A sideways scroll turns the pages of the app grid and of an open folder
     # while the option is on; with it off only the vertical wheel turns them.

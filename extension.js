@@ -388,7 +388,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridHorizontalScroll = null;
         this._appGridPinnedApps.destroy({rebuilding});
         this._appGridPinnedApps = null;
-        this._appGridLayout.destroy();
+        this._appGridLayout.destroy({rebuilding});
         this._appGridLayout = null;
         this._core.taskbarController.disableHoverAnimations();
         this._windows10ThemeController.destroy();
