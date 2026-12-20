@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+folder_popup_animations() {
+    # A member of a folder popup takes the popup's own hover animation, and a
+    # click plays the click animation before the popup closes. The window the
+    # click focuses used to close the popup at once.
+    test "Check folder popup hover and click animations"
+    toggle EnableExtension 1
+    check_async "$(js folder_popup_animations_1)"
+    # The click launched the Calculator; its window goes with the unit.
+    check 'const app = imports.gi.Shell.AppSystem.get_default().lookup_app("org.gnome.Calculator.desktop");
+        app.get_windows().forEach(window => window.delete(global.get_current_time()));
+        return true;'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+folder_item_attention() {
+    test "Check the folder item Attention options and the focused folder item alignment and blur"
+    toggle EnableExtension 1
+    check_async "$(js folder_item_attention_1)"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+folder_member_neighbour() {
+    # With a large hover zoom the enlarged member holds the hover, and the pointer
+    # hands it straight to the neighbour it reaches. The leave of the old member
+    # came after the enter of a member earlier in the grid and cancelled the
+    # preview waiting to open there.
+    test "Check that a folder member reached from its neighbour schedules its preview"
+    toggle EnableExtension 1
+    check_async "$(js folder_member_neighbour_1)"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+grid_folder_spin() {
+    test "Check that a grid folder spins on hover and offers every icon arrangement"
+    toggle EnableExtension 1
+    check_async "$(js grid_folder_spin_1)"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

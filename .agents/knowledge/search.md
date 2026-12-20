@@ -9,7 +9,7 @@
 - `src/startMenu/startMenuController.js:StartMenuController.open` positions the popup on demand. Restore its original source before destroying the Shell key controller.
 - `src/startMenu/startMenuController.js:_connectMenuSignals` cancels searches when Shell dismisses a popup directly.
 
-- `src/locations/locationApp.js:_runVolumeAction` returns false for superseded actions and leaves the replacement alone. `tests/shell.sh` checks this and late provider completion after destruction.
+- `src/locations/locationApp.js:_runVolumeAction` returns false for superseded actions and leaves the replacement alone. `tests/shell/integration.sh` checks this and late provider completion after destruction.
 
 - `src/startMenu/startMenuController.js:_syncShadowRoom` moves the scroll padding into its child and reserves the largest application shadow reach across states. The list keeps its original padding while no shadow is set. `src/startMenu/startMenuItemStyles.js:setPopupText` carries the popup colour past the default Start menu rules, with the part colour taking precedence.
 

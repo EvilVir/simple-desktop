@@ -25,7 +25,7 @@ class TaskbarItemContainer extends Dash.DashItemContainer {
     // Every field the taskbar keeps on an application, folder or Show
     // desktop item, grouped by the module that writes it. They live and go
     // with the item; nothing else may add a _taskbar field to it
-    // (tests/shell.sh checks the items against this list).
+    // (tests/shell/taskbar.sh checks the items against this list).
     _declareTaskbarState() {
         // taskbarAppItemFactory.js: what the item shows and its actors.
         this._taskbarApp = undefined;

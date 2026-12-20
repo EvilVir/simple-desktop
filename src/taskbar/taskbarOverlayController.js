@@ -668,6 +668,10 @@ export class TaskbarOverlayController {
         const overlay = previewSibling?.get_parent() ?? this._getBadgeOverlay(item);
         const hasSource = badge.mapped && badge.has_allocation() && overlay?.mapped &&
             bin.get_parent()?.get_paint_opacity() > 0;
+        // A badge restyled for this frame is laid out after this update, which
+        // must then run once more: nothing else may draw another frame.
+        if (!hasSource && badge.mapped && !badge.has_allocation())
+            global.stage.queue_redraw();
         // A hover or attention clone already carries the badge when it
         // hides the source. Keep that badge on the animated icon.
         bin.opacity = hasSource ? 0 : 255;

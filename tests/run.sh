@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Run only in the isolated GNOME test container with the headless session helper.
+# FILTER=<extended regex> runs only the Shell test groups with a matching test
+# title (tests/shell/lib.sh:run_unit); the unit tests above them always run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 session=${GNOME_SESSION_HELPER:-/s/gnome-session.sh}

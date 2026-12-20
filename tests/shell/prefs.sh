@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+preferences() {
+    test "Check typing, saving and leaving the Set Name entry"
+    shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/setName.js
+
+    test "Check that editing the set in use reaches the desktop"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/styleGroups.js
+
+    test "Check the animation folds of the folder popup and the taskbar"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/animationPrefs.js
+}
