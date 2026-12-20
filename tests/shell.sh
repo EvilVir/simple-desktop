@@ -5200,6 +5200,25 @@ folder_smooth_sweep() {
 
 # Taskbar items are TaskbarItemContainer, which declares every _taskbar
 # field the modules keep on an item (src/taskbar/taskbarItemContainer.js).
+echo "Check that the folder popup builds its surface in its own module"
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    Promise.all(["taskbarAppFolderPopupSurface", "taskbarAppFolderPopupController"].map(name =>
+        import(extension.dir.get_child(`src/taskbar/${name}.js`).get_uri()))).then(([surface, popup]) => {
+        const exported = ["buildSurface", "arrangeGrid", "syncStyle", "destroyBlur"]
+            .filter(name => typeof surface[name] === "function");
+        const methods = ["_buildSurface", "_createCell", "_arrangeGrid", "_syncStyle", "_destroyBlur"]
+            .filter(name => name in popup.TaskbarAppFolderPopupController.prototype);
+        global.testFolderSurface = exported.length === 4 && methods.length === 0 ||
+            JSON.stringify({exported, methods});
+    }).catch(error => {
+        global.testFolderSurface = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const result = global.testFolderSurface;
+    delete global.testFolderSurface;
+    return result;'
+
 echo "Check that taskbar items carry only the fields their class declares"
 check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
     import(extension.dir.get_child("src/taskbar/taskbarItemContainer.js").get_uri()).then(module => {

@@ -5,7 +5,6 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
-import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -21,7 +20,6 @@ import {
     taskbarItemMenusContain,
 } from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
-import {knownFolderLayout} from '../shared/pinnedItemFormat.js';
 import {
     GLOBAL_POPUP_STYLE_KEYS,
     POPUP_STYLE_SCOPES,
@@ -33,28 +31,16 @@ import {
     unregisterHighlightClone,
 } from '../panel/highlightCloneRegistry.js';
 import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
-import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
-import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
-import {defaultPopupStyle, popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {FOLDER_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
-import {FOLDER_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
-import {syncTitleStyle} from '../windowSwitching/windowThumbnailStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
-import {
-    connectPanelThemeChanged,
-    disconnectPanelThemeChanged,
-    panelUsesLightTheme,
-} from '../themeUtils.js';
-import {gridSpacing, POPUP_SPACING_KEYS, popupLengthStyle, spacingStyle} from '../shared/popupSpacing.js';
-import {appendStyle} from '../shared/styleUtils.js';
+import {connectPanelThemeChanged, disconnectPanelThemeChanged} from '../themeUtils.js';
+import {POPUP_SPACING_KEYS} from '../shared/popupSpacing.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 import {
     APP_ICON_HOVER_ANIMATION,
     FOLDER_HOVER_ANIMATION_SETTINGS,
     FOLDER_HOVER_ANIMATION_TYPE_KEY,
-    hoverAnimationProfile,
 } from '../shared/applicationAnimations.js';
 import {folderHoverTargets} from '../shared/folderHoverAnimation.js';
 import {
@@ -62,6 +48,13 @@ import {
     MAGNIFY_EPSILON,
     TaskbarHoverAnimationSmoothing,
 } from './taskbarHoverAnimationUtils.js';
+import {
+    FOLDER_TITLE_PLACE,
+    arrangeGrid,
+    buildSurface,
+    destroyBlur,
+    syncStyle,
+} from './taskbarAppFolderPopupSurface.js';
 
 // The timeline only paces the frames; it repeats until Magnify settles.
 const HOVER_FRAMES_DURATION = 1000;
@@ -84,12 +77,7 @@ const STYLE_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
     ...GLOBAL_POPUP_STYLE_KEYS,
 ]));
-const FOLDER_TITLE_PLACE = 'folderPopupTitle';
 const POPUP_MARGIN = 8;
-const GRID_MAX_COLUMNS = 4;
-const GRID_CELL_MIN_WIDTH = 84;
-const GRID_CELL_PADDING = 16;
-const LIST_MIN_WIDTH = 220;
 const SCROLL_MIN_HEIGHT = 48;
 const HOVER_CLOSE_DELAY = 300;
 
@@ -229,7 +217,7 @@ export class TaskbarAppFolderPopupController {
         };
         this._surface = surface;
         this._syncIconHighlight(surface);
-        this._buildSurface(surface);
+        buildSurface(this, surface);
         this._positionSurface(surface);
         this._followAnchor(surface);
         this._syncIconTop(surface);
@@ -410,7 +398,7 @@ export class TaskbarAppFolderPopupController {
                 this
             );
         }
-        connectPanelThemeChanged(this._settings, () => this._syncStyle(surface), this);
+        connectPanelThemeChanged(this._settings, () => syncStyle(this, surface), this);
         this._settings.connectObject(
             'changed::app-folder-keep-icon-highlight',
             () => this._syncIconHighlight(surface),
@@ -419,11 +407,11 @@ export class TaskbarAppFolderPopupController {
         for (const key of STYLE_SETTING_KEYS) {
             this._settings.connectObject(
                 `changed::${key}`,
-                () => this._syncStyle(surface),
+                () => syncStyle(this, surface),
                 this
             );
         }
-        connectElementStyles(this._settings, [FOLDER_TITLE_PLACE], () => this._syncStyle(surface), this);
+        connectElementStyles(this._settings, [FOLDER_TITLE_PLACE], () => syncStyle(this, surface), this);
     }
 
     _disconnectOpenSignals(surface) {
@@ -677,339 +665,6 @@ export class TaskbarAppFolderPopupController {
         return [this._taskbarController.appMenu(button), this._taskbarController.previewMenu(button)];
     }
 
-    _buildSurface(surface) {
-        const folderApp = surface.folderApp;
-        // A folder can have its own layout, which overrides the setting.
-        const layout = knownFolderLayout(this._taskbarController.getAppFolderModel()
-            .getFolder(folderApp.folderId)?.layout) ||
-            this._settings.get_string('app-folder-popup-layout');
-        surface.layout = layout;
-        surface.hoverType = this._settings.get_string(FOLDER_HOVER_ANIMATION_TYPE_KEY);
-        surface.hoverProfile = hoverAnimationProfile(this._settings,
-            FOLDER_HOVER_ANIMATION_SETTINGS, surface.hoverType);
-        surface.iconScale =
-            this._settings.get_int('app-folder-popup-icon-size') / 100;
-        surface.showAppNames = this._settings.get_boolean(
-            'app-folder-popup-show-app-names'
-        );
-        surface.wrapper = new St.Widget({
-            style_class: 'simple-taskbar-app-folder-popup',
-            layout_manager: new Clutter.BinLayout(),
-            reactive: true,
-            accessible_name: folderApp.get_name(),
-        });
-        surface.content = new St.BoxLayout({
-            style_class: 'simple-taskbar-app-folder-popup-content ' +
-                `simple-taskbar-app-folder-popup-${layout}`,
-            orientation: Clutter.Orientation.VERTICAL,
-            x_expand: true,
-            y_expand: true,
-        });
-        if (!surface.showAppNames) {
-            surface.content.add_style_class_name(
-                'simple-taskbar-app-folder-popup-names-hidden'
-            );
-        }
-        if (this._settings.get_boolean('app-folder-popup-show-folder-name')) {
-            const header = new St.Label({
-                style_class: 'simple-taskbar-app-folder-popup-header',
-                text: folderApp.get_name(),
-                x_align: layout === 'grid'
-                    ? Clutter.ActorAlign.CENTER
-                    : Clutter.ActorAlign.START,
-            });
-            header.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-            surface.content.add_child(header);
-            surface.header = header;
-        }
-        const spacing = gridSpacing(this._settings, POPUP_SPACING_KEYS.folderPopup);
-        const list = new St.BoxLayout({
-            style_class: 'simple-taskbar-app-folder-popup-list',
-            style: spacingStyle(layout === 'grid' ? spacing.vertical : spacing.horizontal),
-            orientation: Clutter.Orientation.VERTICAL,
-        });
-        surface.scrollView = new St.ScrollView({
-            style_class: 'simple-taskbar-app-folder-popup-scroll',
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.AUTOMATIC,
-            overlay_scrollbars: true,
-            enable_mouse_scrolling: true,
-            child: list,
-        });
-        surface.content.add_child(surface.scrollView);
-        surface.wrapper.add_child(surface.content);
-        // A hovered application is drawn here, above the scroll view's clip
-        // and above its neighbours.
-        surface.overlay = new Clutter.Actor({
-            layout_manager: new Clutter.FixedLayout(),
-            x_expand: true,
-            y_expand: true,
-            reactive: false,
-        });
-        surface.wrapper.add_child(surface.overlay);
-        surface.wrapper._delegate = {
-            acceptDrop: source => this._acceptMemberDrop(surface, source),
-        };
-        fadeBlursWith(surface.wrapper);
-        Main.uiGroup.add_child(surface.wrapper);
-        this._syncStyle(surface);
-
-        const apps = folderApp.getMemberApps();
-        for (const app of apps) {
-            const item = this._taskbarController.createAppFolderMemberItem(
-                app,
-                folderApp
-            );
-            item.show(false);
-            this._scaleMemberIcon(surface, item);
-            item._taskbarAppFolderPopupActor = () => surface.wrapper;
-            item._taskbarAppFolderBadgeOverlay = surface.overlay;
-            item._taskbarAppFolderAttachCopy = clone =>
-                this._attachMemberCopy(surface, item, clone);
-            item._taskbarAppFolderIconRect = () =>
-                this._memberIconRect(surface, item);
-            item._taskbarAppFolderTopSource = () => {
-                const entry = surface.raised.get(item);
-                // The raised clone already shows the icon in the overlay; a
-                // separate top clone would duplicate it.
-                if (entry)
-                    return null;
-
-                const source = item._taskbarIconContainer;
-                return surface === this._surface && source?.get_stage() ? source : null;
-            };
-            item._taskbarAppFolderTooltipRect = () =>
-                this._memberTooltipRect(surface, item);
-            item._taskbarAppFolderReleaseHover = () => {
-                const member = surface.members.find(entry => entry.item === item);
-                if (member)
-                    this._syncHoverAnimation(surface);
-            };
-            const cell = this._createCell(surface, item, app);
-            surface.members.push({
-                item,
-                cell,
-                dragSignals: this._connectMemberDrag(surface, item),
-            });
-        }
-        this._taskbarController.syncAppFolderMemberOverlays();
-        this._layoutCells(surface, list);
-        const queueRaisedSync = () => this._queueRaisedSync(surface);
-        for (const actor of [surface.content, surface.scrollView, list])
-            actor.connect('notify::allocation', queueRaisedSync);
-        for (const adjustment of [surface.scrollView.hadjustment, surface.scrollView.vadjustment])
-            adjustment.connectObject('notify::value', queueRaisedSync, surface.wrapper);
-        for (const {item, cell} of surface.members) {
-            for (let actor = item._taskbarSlot; actor && actor !== cell; actor = actor.get_parent())
-                actor.connect('notify::allocation', queueRaisedSync);
-            cell.connect('notify::allocation', queueRaisedSync);
-        }
-        surface.wrapper.connectObject('notify::allocation', () => {
-            queueRaisedSync();
-            const box = surface.wrapper.allocation;
-            const size = `${Math.round(box.get_width())}x` +
-                `${Math.round(box.get_height())}`;
-            if (surface.lastSize !== null && surface.lastSize !== size)
-                this._queuePosition();
-            surface.lastSize = size;
-        }, this);
-    }
-
-    _createCell(surface, item, app) {
-        const grid = surface.layout === 'grid';
-        const cell = new St.BoxLayout({
-            style_class: grid
-                ? 'simple-taskbar-app-folder-popup-cell'
-                : 'simple-taskbar-app-folder-popup-row',
-            orientation: grid
-                ? Clutter.Orientation.VERTICAL
-                : Clutter.Orientation.HORIZONTAL,
-            reactive: true,
-            track_hover: true,
-            x_expand: !grid,
-        });
-        const content = this._memberContent(surface, item);
-        content.x_align = Clutter.ActorAlign.CENTER;
-        content.y_align = Clutter.ActorAlign.CENTER;
-        cell.add_child(content);
-        if (surface.showAppNames) {
-            const label = new St.Label({
-                style_class: 'simple-taskbar-app-folder-popup-label',
-                style: (item._taskbarAttentionTextCss ?? item._taskbarStateTextCss) || null,
-                text: app.get_name(),
-                x_align: grid
-                    ? Clutter.ActorAlign.CENTER
-                    : Clutter.ActorAlign.START,
-                y_align: Clutter.ActorAlign.CENTER,
-                x_expand: true,
-            });
-            label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
-            cell.add_child(label);
-            item._taskbarFolderLabel = label;
-        }
-
-        let pressed = false;
-        cell.connect('button-press-event', (_actor, event) => {
-            if (item.contains(global.stage.get_event_actor(event)))
-                return Clutter.EVENT_PROPAGATE;
-
-            const result = dispatchItemButtonPress(event, {
-                modifierClick: actionKey =>
-                    this._taskbarController.handleItemModifierClick(
-                        item,
-                        actionKey
-                    ),
-                middleClick: shifted =>
-                    this._taskbarController.handleItemMiddleClick(
-                        item,
-                        shifted
-                    ),
-                secondaryClick: () =>
-                    this._taskbarController.popupItemMenu(item),
-            });
-            pressed = result === Clutter.EVENT_PROPAGATE &&
-                event.get_button() === Clutter.BUTTON_PRIMARY;
-            if (pressed) {
-                item._taskbarFolderCellPressed = true;
-                this._taskbarController.syncAppFolderMemberHighlight(item);
-            }
-            return pressed ? Clutter.EVENT_STOP : result;
-        });
-        cell.connect('button-release-event', (_actor, event) => {
-            if (!pressed || event.get_button() !== Clutter.BUTTON_PRIMARY)
-                return Clutter.EVENT_PROPAGATE;
-
-            pressed = false;
-            item._taskbarFolderCellPressed = false;
-            this._taskbarController.syncAppFolderMemberHighlight(item);
-            if (cell.hover)
-                this._taskbarController.activateItem(item);
-            return Clutter.EVENT_STOP;
-        });
-        // The whole cell counts as the item's hover area, so moving onto the
-        // label keeps its tooltip or preview. A list row is highlighted as a
-        // whole, so its icon does not get a highlight of its own.
-        item.track_hover = false;
-        item._taskbarHoverHighlightHidden = !grid;
-        item._taskbarFocusHighlightHidden = false;
-        this._taskbarController.syncAppFolderMemberHighlight(item);
-        cell.connect('notify::hover', () => {
-            item._taskbarFolderCellPressed = pressed && cell.hover;
-            this._syncMemberPointer(surface, item);
-        });
-        return cell;
-    }
-
-    _layoutCells(surface, list) {
-        const cells = surface.members.map(({cell}) => cell);
-        surface.list = list;
-        if (surface.layout !== 'grid') {
-            for (const cell of cells)
-                list.add_child(cell);
-            this._sizeMemberHolders(surface);
-            if (surface.showAppNames)
-                surface.scrollView.set_style(`min-width: ${LIST_MIN_WIDTH}px;`);
-            return;
-        }
-
-        const customColumns = this._settings.get_int('app-folder-popup-columns');
-        this._arrangeGrid(surface, customColumns > 0
-            ? Math.min(customColumns, cells.length)
-            : Math.min(GRID_MAX_COLUMNS, Math.ceil(Math.sqrt(cells.length))));
-        this._sizeMemberHolders(surface);
-        if (!surface.showAppNames)
-            return;
-
-        const itemWidth = Math.max(
-            0,
-            ...surface.members.map(({cell}) =>
-                cell.get_first_child().get_preferred_width(-1)[1])
-        );
-        const cellWidth = Math.max(
-            GRID_CELL_MIN_WIDTH,
-            Math.ceil(itemWidth + GRID_CELL_PADDING)
-        );
-        for (const cell of cells)
-            cell.width = cellWidth;
-    }
-
-    _arrangeGrid(surface, columns) {
-        const list = surface.list;
-        for (const row of list.get_children()) {
-            for (const cell of row.get_children())
-                row.remove_child(cell);
-            row.destroy();
-        }
-        surface.columns = columns;
-        const style = spacingStyle(gridSpacing(this._settings, POPUP_SPACING_KEYS.folderPopup).horizontal);
-        let row = null;
-        surface.members.forEach(({cell}, index) => {
-            if (index % columns === 0) {
-                row = new St.BoxLayout({
-                    style_class: 'simple-taskbar-app-folder-popup-grid-row',
-                    style,
-                });
-                row.connect('notify::allocation', () => this._queueRaisedSync(surface));
-                list.add_child(row);
-            }
-            row.add_child(cell);
-        });
-    }
-
-    _syncStyle(surface) {
-        const light = panelUsesLightTheme(this._settings);
-        const scope = POPUP_STYLE_SCOPES.folderPopup;
-        let resolved = resolvePopupStyle(this._settings, scope, light, {actor: surface.content});
-        if (!resolved.style)
-            resolved = defaultPopupStyle(this._settings, scope, light, {actor: surface.content});
-        this._syncTheme(surface, light, (resolved.style ?? '') + resolved.shape);
-        this._syncBlur(surface, resolved.blur);
-        if (surface.header) {
-            syncTitleStyle(this._settings, surface.header, FOLDER_TITLE_PLACE,
-                {radiusKey: FOLDER_TITLE_RADIUS_KEY, paddingKey: FOLDER_TITLE_PADDING_KEY});
-        }
-    }
-
-    _syncTheme(surface, light, css) {
-        surface.wrapper.remove_style_class_name(
-            light
-                ? 'simple-taskbar-app-folder-popup-dark'
-                : 'simple-taskbar-app-folder-popup-light'
-        );
-        surface.wrapper.add_style_class_name(
-            light
-                ? 'simple-taskbar-app-folder-popup-light'
-                : 'simple-taskbar-app-folder-popup-dark'
-        );
-        // Without a custom border colour the stylesheet keeps the theme border.
-        // The padding of a style part, already in the CSS, wins.
-        const padding = popupPadding(this._settings, POPUP_STYLE_SCOPES.folderPopup)
-            ? ''
-            : popupLengthStyle(this._settings, POPUP_SPACING_KEYS.folderPopup.padding, 'padding');
-        surface.content.set_style(padding ? appendStyle(css, padding) : css);
-    }
-
-    _syncBlur(surface, blur) {
-        if (!blur) {
-            this._destroyBlur(surface);
-            return;
-        }
-
-        if (!surface.blur) {
-            surface.blur = new PopupBlurSurface({
-                target: surface.content,
-                getMonitorIndex: () => surface.monitor.index,
-            });
-            surface.blur.enable();
-        }
-        surface.blur.update(blur);
-    }
-
-    _destroyBlur(surface) {
-        surface.blur?.destroy();
-        surface.blur = null;
-    }
-
     _positionSurface(surface) {
         const wrapper = surface.wrapper;
         const rect = surface.anchorRect;
@@ -1049,7 +704,7 @@ export class TaskbarAppFolderPopupController {
                     node.get_border_width(St.Side.RIGHT), 0);
             while (surface.columns > 1 &&
                 surface.list.get_preferred_width(-1)[1] + chrome > maxWidth)
-                this._arrangeGrid(surface, surface.columns - 1);
+                arrangeGrid(this, surface, surface.columns - 1);
         }
         const [, naturalHeight] = wrapper.get_preferred_height(-1);
         if (naturalHeight > maxHeight) {
@@ -2060,7 +1715,7 @@ export class TaskbarAppFolderPopupController {
 
     _applyMemberOrder(surface) {
         if (surface.layout === 'grid') {
-            this._arrangeGrid(surface, surface.columns);
+            arrangeGrid(this, surface, surface.columns);
         } else {
             surface.members.forEach(({cell}, index) =>
                 surface.list.set_child_at_index(cell, index));
@@ -2193,7 +1848,7 @@ export class TaskbarAppFolderPopupController {
         surface.members = [];
         surface.dragOrder = null;
         surface.dragItem = null;
-        this._destroyBlur(surface);
+        destroyBlur(this, surface);
         surface.wrapper._delegate = null;
         surface.wrapper.destroy();
         surface.wrapper = null;
