@@ -28,9 +28,9 @@ for i in $(seq -w 1 40); do
     printf '[Desktop Entry]\nType=Application\nName=Test App %s\nExec=true\nIcon=application-x-executable\n' "$i" >"$apps/simple-taskbar-test-$i.desktop"
 done
 log="$HOME/shell.log"
-# The whole Shell suite runs in one session; the helper's default limit
-# (135 s) is shorter than the suite.
-if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-540} bash "$session" bash tests/shell.sh 2>"$log"; then
+# Keep one session for Shell and the GTK preferences tests at the end.
+# The full run takes about nine minutes on the headless harness.
+if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-720} bash "$session" bash tests/shell.sh 2>"$log"; then
     tail -60 "$log" >&2
     exit 1
 fi
