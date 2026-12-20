@@ -66,11 +66,14 @@ export class AppGridLayout {
         this._syncContents();
     }
 
-    destroy() {
+    destroy({rebuilding = false} = {}) {
         this._settings.disconnectObject(this);
         Main.extensionManager.disconnectObject(this);
         this._restore();
-        this._removeContentInjections();
+        // A rebuild enables again with the same settings, and the lock screen
+        // hides the grid until the unlock enables again, so the grid keeps
+        // the extension's layout and enable() finds it already in place.
+        this._removeContentInjections(rebuilding || Main.sessionMode.isLocked);
         this._settings = null;
     }
 
@@ -123,17 +126,40 @@ export class AppGridLayout {
             return contents.folders && original.call(this, source);
         });
         this._contentsInjected = true;
-        this._appDisplay()._redisplay();
+        if (this._gridNeedsRedisplay())
+            this._appDisplay()._redisplay();
     }
 
-    _removeContentInjections() {
+    // Each AppDisplay._redisplay() makes Shell drop and later finalize its own
+    // folder and swipe settings, which GJS can deadlock on (shell.md), so
+    // enable() skips it when the grid already shows what _loadApps() and
+    // _getItemPosition() above would give: no folder icons without folders,
+    // and items packed in compareItems order when sorted.
+    _gridNeedsRedisplay() {
+        const appDisplay = this._appDisplay();
+        const items = appDisplay._orderedItems.filter(icon => icon !== appDisplay._placeholder);
+        if (!this._contents.folders && items.some(icon => icon instanceof AppDisplay.FolderIcon))
+            return true;
+        if (!this._contents.sorted)
+            return false;
+
+        const {itemsPerPage} = appDisplay._grid;
+        return items.some((icon, index) => {
+            const [page, position] = appDisplay._grid.getItemPosition(icon);
+            return (index > 0 && compareItems(items[index - 1], icon) > 0) ||
+                page !== Math.floor(index / itemsPerPage) || position !== index % itemsPerPage;
+        });
+    }
+
+    _removeContentInjections(skipRedisplay = false) {
         if (!this._contentsInjected)
             return;
 
         this._injectionManager.clear();
         this._contents.positions.clear();
         this._contentsInjected = false;
-        this._appDisplay()._redisplay();
+        if (!skipRedisplay)
+            this._appDisplay()._redisplay();
     }
 
     _sync() {
