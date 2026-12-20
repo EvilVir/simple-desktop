@@ -85,8 +85,9 @@ export class PanelFullscreenRevealController {
     startWatch() {
         this._fullscreenReleasePending = false;
         if (!this._eventFilterId) {
+            // For every stage, as trayOverflowController.js explains.
             this._eventFilterId = Clutter.event_add_filter(
-                global.stage,
+                null,
                 event => this._handleEvent(event)
             );
         }

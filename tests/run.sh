@@ -35,6 +35,6 @@ if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-720} bash "$session" bash tests/shell.sh
     tail -60 "$log" >&2
     exit 1
 fi
-if grep -E 'JS ERROR|Gjs-CRITICAL|ClutterKeyController.*not attached|Overwriting existing binding of keysym ff09' "$log" >&2; then
+if grep -E 'JS ERROR|Gjs-CRITICAL|clutter_actor_get_stage|ClutterKeyController.*not attached|Overwriting existing binding of keysym ff09' "$log" >&2; then
     exit 1
 fi

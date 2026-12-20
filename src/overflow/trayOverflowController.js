@@ -184,8 +184,12 @@ export class TrayOverflowController {
         );
         this._button.connectObject('destroy', () => this._onActorDestroyed(), this);
         // The submenu can grab the release before the tray or stage gets it.
+        // A filter for every stage (Shell has one): one for global.stage
+        // makes Clutter look up the stage of events without an actor, such
+        // as a new input device, which logs a clutter_actor_get_stage
+        // CRITICAL.
         this._inputFilterId = Clutter.event_add_filter(
-            global.stage, event => this._handleItemRelease(event)
+            null, event => this._handleItemRelease(event)
         );
         connectElementStyles(this._settings, TRAY_ITEM_PLACES, () => {
             for (const entry of this._stashed.values())

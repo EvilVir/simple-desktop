@@ -14,15 +14,11 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {highlightCss} from '../shared/gradientPaint.js';
-import {
-    blurMyShellStylesPopups,
-    getPopupBlur,
-} from '../integration/blurMyShellRuntime.js';
 import {HighlightBlur} from '../panel/highlightBlur.js';
-import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
+import {applyPopupCss, MenuPopupBlur, popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
-import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupPadding} from '../panel/popupSurfaceStyle.js';
 import {placeRadiusCss} from '../shared/cornerRadius.js';
 import {
     paddingKeysOf, placePaddingCss, readMargin, readPadding, styleMarginCss, WINDOW_CARD_MARGIN_KEY,
@@ -1442,23 +1438,15 @@ export class WindowPreviewController {
         // The visible box uses margin inside the BoxPointer's outer
         // allocation, so the usual anchoring and screen-edge clamp apply.
         const margin = styleMarginCss(this._settings, WINDOW_POPUP_MARGIN_KEY);
-        const important = blurMyShellStylesPopups();
-        const {style: surfaceStyle, blur, surface, shape} = resolvePopupStyle(
-            this._settings,
-            POPUP_STYLE_SCOPES.preview,
-            menu._taskbarPreviewLight,
-            {actor: menu.box, important}
-        );
-        const style = (surfaceStyle ?? '') + shape + margin;
-        if (style || menu._taskbarPreviewStyled) {
-            menu.box.set_style(style
-                ? appendStyle(menu._taskbarPreviewBoxStyle, style)
-                : menu._taskbarPreviewBoxStyle);
+        const {css, blur, surface} = popupSurfaceStyle(
+            this._settings, POPUP_STYLE_SCOPES.preview, menu._taskbarPreviewLight, menu.box);
+        const style = css + margin;
+        if (applyPopupCss(menu.box, menu._taskbarPreviewBoxStyle, [style], menu._taskbarPreviewStyled)) {
             menu._taskbarPreviewStyled = Boolean(style);
             menu.actor._taskbarPreviewTrackSurface = surface ? {...surface, border: null} : null;
             this._volumeStrip?.volumePopover.syncTheme();
         }
-        return blur && !getPopupBlur() ? blur : null;
+        return blur;
     }
 
     _syncPreviewStyle() {

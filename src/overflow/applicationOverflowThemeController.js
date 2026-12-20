@@ -7,8 +7,7 @@ import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {getPopupBlur} from '../integration/blurMyShellRuntime.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
-import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
-import {resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {MenuPopupBlur, popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 
 const LIGHT_MENU_CLASS = 'simple-taskbar-application-overflow-light';
@@ -61,8 +60,9 @@ export class ApplicationOverflowThemeController {
 
         // Without a style of its own the overflow follows the global one.
         const popupBlurEnabled = Boolean(getPopupBlur());
-        const popupStyle = resolvePopupStyle(this._settings, POPUP_STYLE_SCOPES.overflow, light, {actor: this._menu.box, important: true});
-        this._blur.sync(popupBlurEnabled ? null : popupStyle.blur);
+        const popupStyle = popupSurfaceStyle(this._settings, POPUP_STYLE_SCOPES.overflow, light, this._menu.box,
+            {important: true});
+        this._blur.sync(popupStyle.blur);
         this._partShape = popupStyle.shape;
         const corners = popupStyle.shape
             ? (radiusDeclaration ? `${radiusDeclaration}; ` : '') + popupStyle.shape

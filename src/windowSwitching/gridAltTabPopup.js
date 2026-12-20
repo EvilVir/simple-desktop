@@ -13,10 +13,8 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {
-    blurMyShellStylesPopups,
-    getPopupBlur,
-} from '../integration/blurMyShellRuntime.js';
+import {blurMyShellStylesPopups} from '../integration/blurMyShellRuntime.js';
+import {popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {HighlightBlur} from '../panel/highlightBlur.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
@@ -874,14 +872,11 @@ const GridAltTabList = GObject.registerClass({
     }
 
     _syncPopupStyle(settings, light) {
-        const {style, blur, shape} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
-            actor: this,
-            important: blurMyShellStylesPopups(),
-        });
+        const {css, blur} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, this);
         const enhanced = settings.get_boolean(ALT_TAB_ENHANCED_KEY) &&
             !popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab) ? `padding: ${ENHANCED_PADDING}px; ` : '';
-        this.set_style((style ?? '') + shape + enhanced + styleMarginCss(settings, ALT_TAB_POPUP_MARGIN_KEY) || null);
-        this.popupBlur = getPopupBlur() ? null : blur;
+        this.set_style(css + enhanced + styleMarginCss(settings, ALT_TAB_POPUP_MARGIN_KEY) || null);
+        this.popupBlur = blur;
     }
 
     _syncCardStyle(card) {

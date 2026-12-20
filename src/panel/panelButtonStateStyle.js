@@ -144,7 +144,8 @@ export class PanelButtonPointerTracker {
         if (this._releaseFilterId)
             return;
 
-        this._releaseFilterId = Clutter.event_add_filter(global.stage, event => {
+        // For every stage, as trayOverflowController.js explains.
+        this._releaseFilterId = Clutter.event_add_filter(null, event => {
             if (event.type() === Clutter.EventType.BUTTON_RELEASE &&
                 event.get_button() === Clutter.BUTTON_PRIMARY) {
                 this._stopReleaseWatch();

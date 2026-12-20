@@ -19,6 +19,29 @@ import {withThemedSiblings} from '../shared/themedKeys.js';
 import {MenuBlurSurface} from './menuBlurSurface.js';
 import {resolvePopupStyle} from './popupSurfaceStyle.js';
 
+// The style of a popup scope for the actor that draws it: the CSS of its
+// surface and shape, and the blur it asks for unless Blur My Shell blurs
+// the popups.
+export function popupSurfaceStyle(settings, scope, light, actor, {important = blurMyShellStylesPopups()} = {}) {
+    const resolved = resolvePopupStyle(settings, scope, light, {actor, important});
+    return {
+        ...resolved,
+        css: (resolved.style ?? '') + resolved.shape,
+        blur: resolved.blur && !getPopupBlur() ? resolved.blur : null,
+    };
+}
+
+// Gives an actor the style it had with each CSS piece appended in turn, or
+// the style it had alone once no piece is left. Nothing is written while the
+// actor is not styled and no piece is set. Returns whether it wrote.
+export function applyPopupCss(actor, originalStyle, pieces, styled) {
+    const set = pieces.filter(Boolean);
+    if (!set.length && !styled)
+        return false;
+    actor.set_style(set.reduce((style, piece) => appendStyle(style, piece), originalStyle));
+    return true;
+}
+
 // Keeps the blur of a menu from the moment it opens until its close animation
 // has finished.
 export class MenuPopupBlur {
@@ -145,23 +168,10 @@ export class MenuPopupStyler {
     }
 
     _apply() {
-        const {style: surfaceStyle, blur, shape} = resolvePopupStyle(
-            this._settings,
-            this._scope,
-            this._isLight(),
-            {actor: this._menu.box, important: blurMyShellStylesPopups()}
-        );
-        const style = surfaceStyle || shape ? (surfaceStyle ?? '') + shape : null;
+        const {css, blur} = popupSurfaceStyle(this._settings, this._scope, this._isLight(), this._menu.box);
         const layout = this._layoutStyle?.() ?? '';
-        if (style || layout || this._styled) {
-            let boxStyle = this._originalStyle;
-            if (layout)
-                boxStyle = appendStyle(boxStyle, layout);
-            if (style)
-                boxStyle = appendStyle(boxStyle, style);
-            this._menu.box.set_style(boxStyle);
-            this._styled = Boolean(style || layout);
-        }
-        this._blur.sync(blur && !getPopupBlur() ? blur : null);
+        if (applyPopupCss(this._menu.box, this._originalStyle, [layout, css], this._styled))
+            this._styled = Boolean(css || layout);
+        this._blur.sync(blur);
     }
 }
