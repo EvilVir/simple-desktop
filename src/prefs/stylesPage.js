@@ -30,6 +30,7 @@ import {
     inheritableValue,
     isBuiltinRef,
     isBuiltinSetChanged,
+    isEmptyStyle,
     isSetInUse,
     librarySet,
     listSets,
@@ -73,7 +74,6 @@ import {
     STYLE_STATES,
     groupStyleFields,
     groupStyleId,
-    isEmptyStyle,
     groupShown,
     stateTitle,
 } from '../shared/styleGroups.js';
