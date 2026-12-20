@@ -17,7 +17,7 @@ import {addDockBehaviorGroup} from './src/prefs/dockBehaviorGroup.js';
 import {addTaskbarBehaviorGroup} from './src/prefs/taskbarBehaviorGroup.js';
 import {createBarPreviewTheme} from './src/prefs/barAppearancePreview.js';
 import {createBlurMyShellState} from './src/prefs/blurMyShellState.js';
-import {addPanelAppearancePage} from './src/prefs/panelAppearancePage.js';
+import {addBarLayoutRows, addShapeSizeRows} from './src/prefs/panelShapeRows.js';
 import {addPanelItemsPage} from './src/prefs/panelItemsPage.js';
 import {addDockItemsPage} from './src/prefs/dockItemsPage.js';
 import {addLocationsGroup} from './src/prefs/locationsGroup.js';
@@ -33,6 +33,30 @@ import {addStyleSets} from './src/prefs/stylesPage.js';
 import {ThemedSettings} from './src/prefs/themedSettings.js';
 import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
+import {setPanelPosition} from './src/shared/panelModeProfiles.js';
+
+// The Panel tab of the Shape and Position page. The look of the taskbar is
+// in the options of its style.
+function addPanelAppearancePage({
+    sizePage,
+    settings,
+    connectSettings,
+    createSettings,
+    previewTheme,
+}) {
+    const barLayout = addBarLayoutRows(sizePage, settings, connectSettings, {
+        dock: false,
+        previewTheme,
+        setPosition: position => {
+            const positionSettings = createSettings();
+            positionSettings.delay();
+            setPanelPosition(positionSettings, position);
+            positionSettings.apply();
+        },
+    });
+    addShapeSizeRows(sizePage, barLayout.size, settings, connectSettings, {dock: false});
+}
+
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         Gtk.IconTheme.get_for_display(window.get_display()).add_search_path(

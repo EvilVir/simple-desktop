@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {COMMON_FOLDERS} from '../shared/commonFolders.js';
 import {panelApplicationSettings} from '../shared/defaultPanelWindowSettings.js';
 import {
     START_BUTTON_LOCATION_KEY,
@@ -41,7 +42,7 @@ import {addSliderRow} from './sliderRow.js';
 import {addStartMenuKeybindingRows} from './startMenuKeybindingsGroup.js';
 import {createStartButtonAlignmentRow, startButtonFollowReason, startButtonPositionReason} from './panelItemOptionRows.js';
 import {addPageBanner, setUnavailableReason} from './availabilityNotices.js';
-import {createStartMenuFolderRows} from './startMenuFoldersGroup.js';
+import {commonFolderSwitchOptions} from './locationsGroup.js';
 import {addStartMenuFeatureTiles, addStartMenuPreview} from './startMenuPreview.js';
 
 const START_BUTTON_POSITION_KEYS = [
@@ -57,6 +58,15 @@ const START_BUTTON_POSITION_KEYS = [
     'default-gnome-panel',
     START_BUTTON_LOCATION_KEY,
 ];
+
+function createStartMenuFolderRows(settings) {
+    return commonFolderSwitchOptions('start-menu').map(({subtitle, ...option}, index) => createCheckRow(settings, {
+        ...option,
+        tooltip: subtitle,
+        iconName: `${COMMON_FOLDERS[index].iconName}-symbolic`,
+        indented: true,
+    }));
+}
 
 function effectiveStartButtonPosition(settings) {
     return panelStartButtonPosition(startButtonInPanel(settings) ? panelApplicationSettings(settings) : settings);
