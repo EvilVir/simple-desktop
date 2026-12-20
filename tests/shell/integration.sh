@@ -7,7 +7,7 @@ window_scans() {
         ext._settings.set_boolean("panel-autohide-enabled", true);
         ext._settings.set_string("panel-autohide-reveal-mode", "pressure");
         return true;'
-    sleep 2
+    sleep 2  # settle
     check 'const auto = ext._primaryPanelController._autoHideController;
         const original = auto._edgePressureBarrier;
         auto._syncPressureBarrier();
@@ -189,7 +189,7 @@ app_grid_scroll() {
             `simple-taskbar-test-${String(i + 1).padStart(2, "0")}.desktop`));
         folders.set_strv("folder-children", [...globalThis.testScroll.children, "SimpleTaskbarScroll"]);
         return true;'
-    sleep 1.5
+    sleep 1.5  # settle
     scroll_step() {
         shell_eval '(async () => {
             const {Clutter, GLib} = imports.gi;

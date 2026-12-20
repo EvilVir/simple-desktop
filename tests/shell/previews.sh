@@ -121,7 +121,7 @@ window_preview_styles() {
     [[ $result == "(true, 'true')" ]]
 
     test "Check that Alt-Tab cards and titles take corners apart from the hover previews"
-    check 'const settings = ext._settings;
+    check_async 'const settings = ext._settings;
         settings.set_string("style-library", JSON.stringify({version: 2, sets: {r: {name: "R", partsRevision: 1, styles: {
             "windowPopups-cards-normal": {radius: 4},
             "windowPopups-titles-normal": {radius: 3},
@@ -134,27 +134,19 @@ window_preview_styles() {
             altTabItemRest: "user:r/altTab-cards-normal",
             altTabTitle: "user:r/altTab-titles-normal",
         }));
-        globalThis.altTabCorners = null;
         const grid = ext._gridAltTabController;
         const extension = Main.extensionManager.lookup("'"$UUID"'");
-        import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
-            const monitor = Main.layoutManager.primaryMonitor;
-            const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 300,
-                {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-            Main.uiGroup.add_child(popup);
-            popup.add_child(popup._switcherList);
-            const card = popup._switcherList.cards[0];
-            globalThis.altTabCorners = [card.get_theme_node().get_border_radius(0),
-                card._title.get_theme_node().get_border_radius(0),
-                settings.get_int("window-card-corner-radius"), settings.get_int("window-title-corner-radius")];
-            popup.destroy();
-        }).catch(error => {
-            globalThis.altTabCorners = String(error);
-        });
-        return true;'
-    sleep 1
-    check 'const corners = globalThis.altTabCorners;
-        delete globalThis.altTabCorners;
+        const module = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+        const monitor = Main.layoutManager.primaryMonitor;
+        const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 300,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        Main.uiGroup.add_child(popup);
+        popup.add_child(popup._switcherList);
+        const card = popup._switcherList.cards[0];
+        const corners = [card.get_theme_node().get_border_radius(0),
+            card._title.get_theme_node().get_border_radius(0),
+            settings.get_int("window-card-corner-radius"), settings.get_int("window-title-corner-radius")];
+        popup.destroy();
         ext._settings.reset("style-library");
         ext._settings.reset("style-assignments");
         return JSON.stringify(corners) === "[22,7,4,3]" || corners;'
@@ -162,35 +154,27 @@ window_preview_styles() {
     # Alt-Tab previews take a height below the old 120 px floor and a width
     # limit from the miniature style.
     test "Check the Alt-Tab preview height and width limits"
-    check 'const settings = ext._settings;
+    check_async 'const settings = ext._settings;
         settings.set_string("style-library", JSON.stringify({version: 2, sets: {s: {name: "S", partsRevision: 2, styles: {
             "altTab-miniatures-normal": {options: {"grid-alt-tab-max-card-width": 80}},
         }}}}));
         settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {
             altTabMiniature: "user:s/altTab-miniatures-normal",
         }));
-        globalThis.altTabSizes = null;
         const grid = ext._gridAltTabController;
         const extension = Main.extensionManager.lookup("'"$UUID"'");
-        import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
-            const monitor = Main.layoutManager.primaryMonitor;
-            const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 60,
-                {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-            Main.uiGroup.add_child(popup);
-            popup.add_child(popup._switcherList);
-            const find = (actor, css) => actor.has_style_class_name?.(css) ? actor :
-                actor.get_children().map(child => find(child, css)).find(Boolean);
-            const preview = find(popup._switcherList.cards[0], "simple-taskbar-grid-alt-tab-preview");
-            globalThis.altTabSizes = [grid._styleSettings.get_int("grid-alt-tab-max-card-width"),
-                preview.height, preview.width <= 80, preview.width > 0];
-            popup.destroy();
-        }).catch(error => {
-            globalThis.altTabSizes = String(error);
-        });
-        return true;'
-    sleep 1
-    check 'const sizes = globalThis.altTabSizes;
-        delete globalThis.altTabSizes;
+        const module = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+        const monitor = Main.layoutManager.primaryMonitor;
+        const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 60,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        Main.uiGroup.add_child(popup);
+        popup.add_child(popup._switcherList);
+        const find = (actor, css) => actor.has_style_class_name?.(css) ? actor :
+            actor.get_children().map(child => find(child, css)).find(Boolean);
+        const preview = find(popup._switcherList.cards[0], "simple-taskbar-grid-alt-tab-preview");
+        const sizes = [grid._styleSettings.get_int("grid-alt-tab-max-card-width"),
+            preview.height, preview.width <= 80, preview.width > 0];
+        popup.destroy();
         ext._settings.reset("style-library");
         ext._settings.reset("style-assignments");
         return JSON.stringify(sizes) === "[80,60,true,true]" || sizes;'
@@ -277,7 +261,7 @@ window_preview_styles() {
         };
         globalThis.alignMeasure = measure;
         return true;'
-    sleep 0.6
+    sleep 0.6  # settle
     check 'globalThis.alignMeasure().then(value => {
             globalThis.alignBefore = value;
         }, error => {
@@ -305,7 +289,7 @@ window_preview_styles() {
             altTabTitle: style("altTab-titles-normal"),
         }));
         return Boolean(globalThis.alignBefore);'
-    sleep 0.6
+    sleep 0.6  # settle
     check 'globalThis.alignMeasure().then(value => {
             globalThis.alignAfter = value;
         }, error => {
@@ -316,7 +300,7 @@ window_preview_styles() {
     check 'ext._settings.reset("style-assignments");
         ext._settings.reset("style-library");
         return true;'
-    sleep 0.6
+    sleep 0.6  # settle
     check 'globalThis.alignMeasure().then(value => {
             globalThis.alignRestored = value;
         }, error => {
@@ -548,16 +532,16 @@ window_preview_styles() {
             globalThis.altTabParts = String(error);
         });
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'globalThis.altTabParts.popup._switcherList.highlight(0);
         return true;'
-    sleep 0.3
+    sleep 0.3  # settle
     check 'const list = globalThis.altTabParts.popup._switcherList;
         const card = list.cards[0];
         const surface = card._blur._surfaces.get(card);
         list.highlight(-1);
         return surface?.actor.get_parent() === card.get_parent();'
-    sleep 0.3
+    sleep 0.3  # settle
     check 'return (async () => {
         const {popup} = globalThis.altTabParts;
         const list = popup._switcherList;
@@ -623,28 +607,20 @@ window_preview_styles() {
         return JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);
     })()'
     # Hidden, the icon is not made at all.
-    check 'const settings = ext._settings;
+    check_async 'const settings = ext._settings;
         settings.set_string("style-library", JSON.stringify({version: 2, sets: {a: {name: "A", partsRevision: 4, styles: {
             "altTab-icons-normal": {options: {"grid-alt-tab-icon-visible": false}},
         }}}}));
         settings.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {altTabIcon: "user:a/altTab-icons-normal"}));
-        globalThis.altTabIcon = null;
         const grid = ext._gridAltTabController;
         const extension = Main.extensionManager.lookup("'"$UUID"'");
-        import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
-            const monitor = Main.layoutManager.primaryMonitor;
-            const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
-                {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-            const card = popup._switcherList.cards[0];
-            globalThis.altTabIcon = [card._icon, card._title.get_parent().get_n_children()];
-            popup.destroy();
-        }).catch(error => {
-            globalThis.altTabIcon = String(error);
-        });
-        return true;'
-    sleep 1
-    check 'const icon = globalThis.altTabIcon;
-        delete globalThis.altTabIcon;
+        const module = await import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri());
+        const monitor = Main.layoutManager.primaryMonitor;
+        const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
+            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
+        const card = popup._switcherList.cards[0];
+        const icon = [card._icon, card._title.get_parent().get_n_children()];
+        popup.destroy();
         ext._settings.reset("style-library");
         ext._settings.reset("style-assignments");
         return JSON.stringify(icon) === "[null,1]" || JSON.stringify(icon);'
@@ -680,7 +656,7 @@ preview_volume() {
         settings.set_int("show-window-previews-timeout", 100);
         settings.set_string("animate-appicon-hover-animation-type", "none");
         return true;'
-    sleep 0.6
+    sleep 0.6  # settle
 
     # Opens the editor folder popup by a click, or by hovering its icon.
     volume_folder() {
@@ -689,7 +665,7 @@ preview_volume() {
             global.testVolume.folder = ext._core.taskbarController.getAppFolderModel()
                 .createFolder(apps[0], apps[1]);
             return true;'
-        sleep 0.8
+        sleep 0.8  # settle
         check 'const {GLib} = imports.gi;
             const state = global.testVolume;
             const taskbar = ext._core.taskbarController;
@@ -706,7 +682,7 @@ preview_volume() {
                 taskbar.toggleAppFolderPopup(folder, folder);
             }
             return true;'
-        sleep 0.8
+        sleep 0.8  # settle
         check 'const surface = ext._core.taskbarController._appFolderPopupController._surface;
             if (!surface || Boolean(surface.hoverOpened) !== '"$1"')
                 return "folder popup: " + surface?.hoverOpened;
@@ -768,13 +744,13 @@ preview_volume() {
             const [width, height] = button.get_transformed_size();
             state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
             return true;'
-        sleep 0.3
+        sleep 0.3  # settle
         check 'const {Clutter, GLib} = imports.gi;
             const {pointer} = global.testVolume;
             pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
             pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
             return true;'
-        sleep 0.3
+        sleep 0.3  # settle
         # With the popup opened by hovering, the pointer rests on the part of the
         # bubble beyond the preview box, past every leave delay.
         if [[ ${1:-} == beyond ]]; then
@@ -792,7 +768,7 @@ preview_volume() {
                     return "no part of the bubble lies beyond the preview box";
                 state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
                 return true;'
-            sleep 0.9
+            sleep 0.9  # settle
             check 'const state = global.testVolume;
                 const previews = ext._core.windowPreviews;
                 const result = {popup: Boolean(ext._core.taskbarController._appFolderPopupController._surface),
@@ -814,14 +790,14 @@ preview_volume() {
                 box.get_y() + box.get_height() * (state.before > 0.5 ? 0.8 : 0.2));
             return true;'
         # Long enough for a popup that closes after the pointer leaves it.
-        sleep 0.8
+        sleep 0.8  # settle
         check 'const {Clutter, GLib} = imports.gi;
             const state = global.testVolume;
             if (!state.popover.visible)
                 return "the volume bubble closed under the pointer";
             state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
             return true;'
-        sleep 0.3
+        sleep 0.3  # settle
         check 'const {Clutter, GLib} = imports.gi;
             const state = global.testVolume;
             const open = state.popover.visible;
@@ -829,7 +805,7 @@ preview_volume() {
             state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
             return (open && Math.abs(value - state.before) > 0.2) ||
                 JSON.stringify({open, value, before: state.before});'
-        sleep 0.3
+        sleep 0.3  # settle
         check 'const state = global.testVolume;
             const open = state.popover.visible;
             ext._core.windowPreviews.hide();
@@ -841,7 +817,7 @@ preview_volume() {
         check 'ext._core.taskbarController._appFolderPopupController.close(false);
             return true;'
         # The closed popup goes away in an idle, before its folder may.
-        sleep 0.3
+        sleep 0.3  # settle
         check 'const state = global.testVolume;
             if (state.folder)
                 ext._core.taskbarController.getAppFolderModel().removeFolder(state.folder);
@@ -854,7 +830,7 @@ preview_volume() {
             delete state.folder;
             delete state.member;
             return true;'
-        sleep 0.5
+        sleep 0.5  # settle
     }
 
     echo "Bar item"
@@ -1066,12 +1042,12 @@ preview_heading() {
                 state.owner() === "org.gnome.TextEditor.desktop") || JSON.stringify(owners);'
     for position in bottom left top right; do
         check 'ext._settings.set_string("panel-position", "'"$position"'"); return true;'
-        sleep 1.2
+        sleep 1.2  # settle
         heading_eval "Heading for the preview across a windowed icon on a $position bar" \
             org.gnome.Calculator.desktop "$heading_across"
     done
     check 'ext._settings.set_string("panel-position", "bottom"); return true;'
-    sleep 1.2
+    sleep 1.2  # settle
     heading_eval "Heading for the preview across a window-less icon" org.gnome.Nautilus.desktop "$heading_across"
     # The corridor leads to the box at its custom distance.
     check 'ext._settings.set_boolean("window-preview-offset-enabled", true);
@@ -1120,11 +1096,11 @@ preview_heading() {
         ext._core.windowPreviews.hide();
         ext._core.taskbarController._appFolderPopupController.close(false);
         return true;'
-    sleep 0.3
+    sleep 0.3  # settle
     check 'ext._core.taskbarController.getAppFolderModel().removeFolder(global.testHeading.folder);
         ext._settings.reset("app-folder-popup-appicon-hover-animation-type");
         return true;'
-    sleep 0.8
+    sleep 0.8  # settle
     heading_eval "Resting on the neighbour after heading for the preview" org.gnome.Calculator.desktop \
         'const {s, cross} = state.path(editor, neighbour, true);
             const owners = [];
@@ -1153,7 +1129,7 @@ preview_heading() {
         state.barFolder = ext._core.taskbarController.getAppFolderModel()
             .createFolder("org.gnome.Nautilus.desktop", "org.gnome.Calculator.desktop");
         return Boolean(state.barFolder);'
-    sleep 0.8
+    sleep 0.8  # settle
     heading_eval "Heading for the preview across a folder icon" folder "$heading_across"
     heading_eval "Resting on a folder icon after heading for the preview" folder \
         'const {s, cross} = state.path(editor, neighbour, true);
@@ -1172,7 +1148,7 @@ preview_heading() {
         ext._core.windowPreviews.hide();
         ext._core.taskbarController.getAppFolderModel().removeFolder(state.barFolder);
         return true;'
-    sleep 0.3
+    sleep 0.3  # settle
     check 'const state = global.testHeading;
         ext._core.windowPreviews.hide();
         state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);
@@ -1286,7 +1262,7 @@ undrawn_windows() {
             return (state.open && state.cards === '"$1"' && state.undrawn === '"$2"') || JSON.stringify(state);
         })()'
     }
-    sleep 0.6
+    sleep 0.6  # settle
     result=$(preview_cards 1 1)
     echo "Open preview before the new window drew: $result"
     [[ $result == "(true, 'true')" ]] ||

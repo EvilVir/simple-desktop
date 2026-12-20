@@ -41,18 +41,18 @@ still_stage() {
             state.error = String(error);
         });
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testStill;
         global.display.get_tab_list(0, null)[0]?.activate(global.get_current_time());
         return state.applied === true || String(state.error);'
-    sleep 2
+    sleep 2  # frames
     # Counts the frames the stage paints in 3 s.
     still_frames() {
         check 'const state = global.testStill;
             state.frames = 0;
             state.paintId = global.stage.connect("after-paint", () => state.frames++);
             return true;'
-        sleep 3
+        sleep 3  # frames
         check 'const state = global.testStill;
             global.stage.disconnect(state.paintId);
             return true;'
@@ -69,19 +69,11 @@ still_stage() {
     # Magnify sweeps over the bar keep the blur shapes redrawn in full in every
     # frame: no shape is drawn from a partial redraw (the frame before shows in
     # the blur as jumping lines).
-    check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testStill;
-        import(extension.dir.get_child("src/panel/nativeBlurClipEffect.js").get_uri()).then(module => {
-            state.clip = module;
-        }).catch(error => {
-            state.error = String(error);
-        });
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        global.testStill.clip = await import(extension.dir.get_child("src/panel/nativeBlurClipEffect.js").get_uri());
         return true;'
-    sleep 0.3
     check 'const {GLib} = imports.gi;
         const state = global.testStill;
-        if (!state.clip)
-            return String(state.error);
         const items = ext._core.taskbarController.getOrderedApplicationItems().filter(item => item.mapped);
         const [left, top] = items[0].get_transformed_position();
         const [last] = items[items.length - 1].get_transformed_position();
@@ -111,7 +103,7 @@ still_stage() {
         [[ $(shell_eval 'global.testStill.sweep.done') == "(true, 'true')" ]] && break
         sleep 0.1
     done
-    sleep 0.6
+    sleep 0.6  # settle
     check 'const state = global.testStill;
         const partial = state.clip.partialShapeRedraws() - state.partial;
         return (state.sweep.done && state.sweep.steps === 182 && partial === 0) ||
@@ -128,7 +120,7 @@ still_stage() {
         for (let i = 0; i < 4; i++)
             state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2 + i, y + height / 2);
         return true;'
-    sleep 2.5
+    sleep 2.5  # timers
     check 'const {pointer, item} = global.testStill;
         const [x, y] = global.get_pointer();
         const [left, top] = item.get_transformed_position();
@@ -203,13 +195,13 @@ still_stage() {
             .flatMap(item => [...item._taskbarHighlightBlur?._parked?.keys() ?? []]);'
     check 'global.testStill.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
         return true;'
-    sleep 1
+    sleep 1  # settle
     check "$parked_surfaces
         return (parked.length > 0 && parked.every(surface => !surface.actor.get_parent() &&
             !surface._clipEffect && !surface._damageEffect)) ||
             JSON.stringify(parked.map(surface => [Boolean(surface.actor.get_parent()), Boolean(surface._clipEffect)]));"
     still_frames "pointer away, blur surfaces parked"
-    sleep 8
+    sleep 8  # timers
     check "$parked_surfaces
         return parked.length === 0 || parked.length;"
     # Cogl finds a program by its snippet objects: effects made again with new
@@ -225,10 +217,10 @@ still_stage() {
         global.testStill.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
         return true;'
     check "$hover_first"
-    sleep 1
+    sleep 1  # settle
     check 'global.testStill.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
         return true;'
-    sleep 1
+    sleep 1  # settle
     check "$parked_surfaces
         global.testStill.parked = parked;
         return parked.length > 0 || parked.length;"
@@ -251,9 +243,9 @@ still_stage() {
         return (counts.length > 0 && counts.every(count => count === 1) && !effects.length && !parked) ||
             JSON.stringify([counts, effects, parked]);'
     toggle EnableExtension 1
-    sleep 1
+    sleep 1  # settle
     check "$hover_first"
-    sleep 1
+    sleep 1  # settle
     check "$glass_materials
         const {Cogl, GLib} = imports.gi;
         const state = global.testStill;
@@ -328,7 +320,7 @@ still_stage() {
         state.prevController = ext._appGridPinnedApps;
         ext._queueRebuild();
         return (afterAlways[0] === 1 && afterAlways[1]) || JSON.stringify(afterAlways);'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testPinnedGrid;
         const rebuilt = ext._appGridPinnedApps && ext._appGridPinnedApps !== state.prevController;
         const afterRebuild = [rebuilt, state.redisplays - state.beforeRebuild, state.shownInGrid(state.appId)];
@@ -402,7 +394,7 @@ still_stage() {
         ext._settings.set_boolean("panel-autohide-enabled", false);
         ext._settings.set_string("combine-app-buttons-mode", "always");
         return true;'
-    sleep 0.3
+    sleep 0.3  # timers
     check 'const state = global.testPolling;
         const [bx, by] = state.button.get_transformed_position();
         const [bw, bh] = state.button.get_transformed_size();
@@ -410,12 +402,12 @@ still_stage() {
         state.by = by + bh / 2;
         state.moveTo(state.bx, state.by);
         return true;'
-    sleep 0.2
+    sleep 0.2  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
         return true;'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const state = global.testPolling;
         const tracker = ext._primaryPanelController._buttonPaddingController._highlightLayer._pointerTracker;
         const pressedAfterDown = tracker.isPressed(state.button);
@@ -423,12 +415,12 @@ still_stage() {
         state.moveTo(640, 360);
         return (pressedAfterDown && timersWhileHeld === 0) ||
             JSON.stringify({pressedAfterDown, timersWhileHeld});'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
         return true;'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         const tracker = ext._primaryPanelController._buttonPaddingController._highlightLayer._pointerTracker;
@@ -437,19 +429,19 @@ still_stage() {
         state.moveTo(state.bx, state.by);
         return (!pressedAfterOutsideRelease && state.counts.button === 0) ||
             JSON.stringify({pressedAfterOutsideRelease, buttonTimers: state.counts.button});'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
         return true;'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         const tracker = ext._primaryPanelController._buttonPaddingController._highlightLayer._pointerTracker;
         const pressedSecondDown = tracker.isPressed(state.button);
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
         return pressedSecondDown || "Button not pressed on second down";'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const state = global.testPolling;
         const tracker = ext._primaryPanelController._buttonPaddingController._highlightLayer._pointerTracker;
         const pressedAfterInsideRelease = tracker.isPressed(state.button);
@@ -480,7 +472,7 @@ still_stage() {
     done
     check 'ext._core.startButtonController.toggleStartMenu();
         return true;'
-    sleep 0.3
+    sleep 0.3  # timers
     check 'const state = global.testPolling;
         const autoHide = ext._primaryPanelController._autoHideController;
         const fs = autoHide._fullscreenRevealController;
@@ -491,17 +483,17 @@ still_stage() {
         state.moveTo(100, 200);
         return (menuOpen && held && visible && timersWhileBlocked === 0) ||
             JSON.stringify({menuOpen, held, visible, timersWhileBlocked});'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
         return true;'
-    sleep 0.1
+    sleep 0.1  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
         return true;'
-    sleep 0.4
+    sleep 0.4  # timers
     check 'const state = global.testPolling;
         const autoHide = ext._primaryPanelController._autoHideController;
         const fs = autoHide._fullscreenRevealController;
@@ -515,7 +507,7 @@ still_stage() {
         ext._core.startButtonController.toggleStartMenu();
         return (!afterOutside.menuOpen && !afterOutside.held && !afterOutside.visible &&
             afterOutside.timers === 0) || JSON.stringify(afterOutside);'
-    sleep 0.3
+    sleep 0.3  # timers
     check 'const state = global.testPolling;
         const fs = ext._primaryPanelController._autoHideController._fullscreenRevealController;
         const timersWhileMenuOpen = state.counts.fullscreen;
@@ -528,17 +520,17 @@ still_stage() {
         state.moveTo(100, 200);
         return (timersWhileMenuOpen === 0 && stillHeld && watchStoppedWhileBlocked) ||
             JSON.stringify({timersWhileMenuOpen, stillHeld, watchStoppedWhileBlocked});'
-    sleep 0.15
+    sleep 0.15  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
         return true;'
-    sleep 0.1
+    sleep 0.1  # timers
     check 'const {Clutter, GLib} = imports.gi;
         const state = global.testPolling;
         state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
         return true;'
-    sleep 0.3
+    sleep 0.3  # timers
     check 'const state = global.testPolling;
         const fs = ext._primaryPanelController._autoHideController._fullscreenRevealController;
         const hidden = !fs.visibilityHeld && !Main.layoutManager.panelBox.visible && fs._fullscreenWatchId === 0;
@@ -582,7 +574,7 @@ still_stage() {
         const visibleAtRest = Boolean(tooltips._appTooltip?.visible);
         return (inMagnify && atPointer && visibleAtRest && timersAtRest === 0) ||
             JSON.stringify({inMagnify, atPointer, visibleAtRest, timersAtRest});'
-    sleep 0.5
+    sleep 0.5  # timers
     check 'const state = global.testPolling;
         const tooltips = ext._core.windowPreviews._tooltipController;
         const stillVisible = Boolean(tooltips._appTooltip?.visible) && tooltips.item === state.item;
@@ -590,7 +582,7 @@ still_stage() {
         state.moveTo(640, 360);
         return (stillVisible && timersAfterWait === 0) ||
             JSON.stringify({stillVisible, timersAfterWait});'
-    sleep 0.6
+    sleep 0.6  # timers
     check 'const {GLib} = imports.gi;
         const state = global.testPolling;
         const tooltips = ext._core.windowPreviews._tooltipController;

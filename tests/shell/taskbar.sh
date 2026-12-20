@@ -327,7 +327,7 @@ preferences_icon_overlays() {
         return JSON.stringify(border._sparkColor) === "[255,32,64,1]" &&
             JSON.stringify(border._color) !== "[255,32,64]";'
     check 'return ext._settings.set_string("style-app-button-sample", "");'
-    sleep 0.3
+    sleep 0.3  # settle
     sample_check 'return !item._taskbarProgressBar.visible && !item._taskbarNotificationBadge.visible &&
         !item._taskbarAttentionMark.visible;'
     check 'const {GLib} = imports.gi;
@@ -384,7 +384,7 @@ preferences_icon_overlays() {
                 'notification-badge-offset-x': $x, 'notification-badge-offset-y': $((-x)),
             };
             return ext._settings.set_string('style-library', JSON.stringify(lib));"
-        sleep 0.3
+        sleep 0.3  # settle
         sample_check "const bin = item._taskbarNotificationBadgeBin;
             const clone = ext._core.taskbarController._overlayController._raisedBadges.get(item);
             return bin.translation_x === global.badgeOrigin[0] + $x &&
@@ -736,37 +736,19 @@ item_state() {
     # Taskbar items are TaskbarItemContainer, which declares every _taskbar
     # field the modules keep on an item (src/taskbar/taskbarItemContainer.js).
     test "Check that the folder popup builds its surface in its own module"
-    check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
-        Promise.all(["taskbarAppFolderPopupSurface", "taskbarAppFolderPopupController"].map(name =>
-            import(extension.dir.get_child(`src/taskbar/${name}.js`).get_uri()))).then(([surface, popup]) => {
-            const exported = ["buildSurface", "arrangeGrid", "syncStyle", "destroyBlur"]
-                .filter(name => typeof surface[name] === "function");
-            const methods = ["_buildSurface", "_createCell", "_arrangeGrid", "_syncStyle", "_destroyBlur"]
-                .filter(name => name in popup.TaskbarAppFolderPopupController.prototype);
-            global.testFolderSurface = exported.length === 4 && methods.length === 0 ||
-                JSON.stringify({exported, methods});
-        }).catch(error => {
-            global.testFolderSurface = String(error);
-        });
-        return true;'
-    sleep 0.3
-    check 'const result = global.testFolderSurface;
-        delete global.testFolderSurface;
-        return result;'
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const [surface, popup] = await Promise.all(["taskbarAppFolderPopupSurface", "taskbarAppFolderPopupController"]
+            .map(name => import(extension.dir.get_child(`src/taskbar/${name}.js`).get_uri())));
+        const exported = ["buildSurface", "arrangeGrid", "syncStyle", "destroyBlur"]
+            .filter(name => typeof surface[name] === "function");
+        const methods = ["_buildSurface", "_createCell", "_arrangeGrid", "_syncStyle", "_destroyBlur"]
+            .filter(name => name in popup.TaskbarAppFolderPopupController.prototype);
+        return exported.length === 4 && methods.length === 0 || JSON.stringify({exported, methods});'
 
     test "Check that taskbar items carry only the fields their class declares"
-    check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
-        import(extension.dir.get_child("src/taskbar/taskbarItemContainer.js").get_uri()).then(module => {
-            global.testItemFields = module.TaskbarItemContainer;
-        }).catch(error => {
-            global.testItemFields = String(error);
-        });
-        return true;'
-    sleep 0.3
-    check 'const Container = global.testItemFields;
-        delete global.testItemFields;
-        if (typeof Container !== "function")
-            return String(Container);
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const {TaskbarItemContainer: Container} =
+            await import(extension.dir.get_child("src/taskbar/taskbarItemContainer.js").get_uri());
         const fields = actor => Object.keys(actor).filter(key => key.startsWith("_taskbar"));
         const fresh = new Container();
         const declared = new Set(fields(fresh));
@@ -817,7 +799,7 @@ item_state() {
         ext._settings.set_boolean("window-preview-offset-enabled", true);
         ext._core.windowPreviews.show(item);
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testOwnedMenus;
         const preview = ext._core.windowPreviews.previewMenu(state.item._taskbarButton);
         state.preview = {open: Boolean(preview?.isOpen), box: Boolean(preview?.previewBox),
@@ -826,7 +808,7 @@ item_state() {
         ext._settings.set_boolean("window-preview-offset-enabled", state.offset);
         ext._core.taskbarController.popupItemMenu(state.item);
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testOwnedMenus;
         const menu = ext._core.taskbarController.appMenu(state.item._taskbarButton);
         state.menu = {open: Boolean(menu?.isOpen), stray: state.stray()};
@@ -840,7 +822,7 @@ item_state() {
         const {auxiliaryItem, styleItem} = state.standIn();
         ext._core.taskbarController.handleItemHover(auxiliaryItem, true, styleItem, false);
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testOwnedMenus;
         let record = state.standIn();
         ext._core.taskbarController.handleItemHover(record.auxiliaryItem, false, record.styleItem, false);
@@ -849,7 +831,7 @@ item_state() {
         record = state.standIn();
         ext._core.taskbarController.handleItemHover(record.auxiliaryItem, true, record.styleItem, false);
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testOwnedMenus;
         delete global.testOwnedMenus;
         const record = state.standIn();
@@ -861,7 +843,7 @@ item_state() {
         const expected = {preview: {open: true, box: true, top: true, stray: []}, menu: {open: true, stray: []},
             taskbar: {standIns: sources, stray: []}, list: {standIns: sources, stray: []}};
         return sources >= 2 && JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);'
-    sleep 0.5
+    sleep 0.5  # settle
 
     test "Check that folder popup Magnify moves smoothly every frame like the taskbar's"
     folder_smooth_step 'const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
@@ -1276,7 +1258,7 @@ badge_and_icon_shadows() {
             {"count": new GLib.Variant("x", 5), "count-visible": new GLib.Variant("b", true)},
         ]));
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     result=$(shell_eval '(async () => {
         const {GLib} = imports.gi;
         const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -1454,7 +1436,7 @@ badge_and_icon_shadows() {
         new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", state.hotCorners);
         delete global.testBadgeBorder;
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
 
     # The Weight shadow of an icon (styleEffectPaint.js:IconShadowEffect) samples
     # the icon's own texture, which the hover render scale makes twice the icon's
@@ -1474,7 +1456,7 @@ badge_and_icon_shadows() {
         global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop"]);
         ext._settings.set_string("animate-appicon-hover-animation-type", "magnify");
         return true;'
-    sleep 0.8
+    sleep 0.8  # frames
     sharp_shot() {
         local box
         check 'const {GLib} = imports.gi;
@@ -1488,7 +1470,7 @@ badge_and_icon_shadows() {
                 iconRestIdle: "user:sharp/appButtons-buttons-normal",
                 iconRestRunning: "user:sharp/appButtons-buttons-normal"}));
             return true;'
-        sleep 0.8
+        sleep 0.8  # settle
         box=$(shell_eval "(async () => {
             const {GLib, Graphene} = imports.gi;
             const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -1542,7 +1524,7 @@ badge_and_icon_shadows() {
         new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", state.hotCorners);
         delete global.testSharp;
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
 
     # A folder icon shows the icon shadow of its state like an app icon, in
     # every arrangement. With overlapping icons outlined (Midnight Glass: Fan),
@@ -1563,11 +1545,11 @@ badge_and_icon_shadows() {
             iconRestIdle: "user:folder/appButtons-buttons-normal",
             iconRestRunning: "user:folder/appButtons-buttons-normal"}));
         return true;'
-    sleep 0.6
+    sleep 0.6  # settle
     check 'global.testFolderShadow.id = ext._core.taskbarController.getAppFolderModel().createFolder(
             "org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop");
         return Boolean(global.testFolderShadow.id);'
-    sleep 0.4
+    sleep 0.4  # settle
     check 'const model = ext._core.taskbarController.getAppFolderModel();
         for (const app of ["simple-taskbar-test-01.desktop", "simple-taskbar-test-02.desktop", "simple-taskbar-test-03.desktop"])
             model.addApp(global.testFolderShadow.id, app);
@@ -1610,5 +1592,5 @@ badge_and_icon_shadows() {
         global.settings.set_strv("favorite-apps", state.favorites);
         delete global.testFolderShadow;
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
 }

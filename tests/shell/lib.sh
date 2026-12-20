@@ -3,6 +3,17 @@
 # files. shell_eval, screenshot and extension_call come from the headless
 # session helper.
 
+# Waiting: wait_until polls for the state a step needs and check_async waits
+# for a promise. A fixed sleep stays only where time itself has to pass, with
+# a tag that says why:
+#   # settle  the idles, relayouts, hover delays and fades a change starts,
+#             before a check that also acts (so it cannot be polled), that
+#             must see nothing more happen, or that later checks rely on
+#             having seen everything happen;
+#   # frames  painted frames, before a screenshot or a frame count;
+#   # timers  the time under test (timeouts, held buttons, a clock that runs).
+# The intervals of polling loops carry no tag.
+
 CURRENT_TEST=
 # Name the running test on any failure: a check, an assertion that stops the
 # script under set -e, or an exit from a helper. Command substitutions run in
@@ -102,27 +113,79 @@ load_helpers() {
     # global.surfaceEffect(settings, id, styleIds, options) gives the same
     # effect to each style (by default the states that drew the Hover and Focus
     # Effect of before).
-    check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testEffectHelper = {};
-        Promise.all(["src/shared/styles.js", "src/shared/legacyHighlightEffect.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([styles, legacy]) => {
-            global.effectSet = (settings, effects) => {
-                const raw = Object.fromEntries(Object.entries(effects).filter(([, effect]) => effect)
-                    .map(([id, effect]) => [id, {highlightEffect: effect}]));
-                const set = styles.normalizeSet({name: "FX", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
-                settings.set_string("style-library", JSON.stringify({version: 2, sets: {fx: set}}));
-                settings.set_value("style-assignments",
-                    new imports.gi.GLib.Variant("a{ss}", styles.setAssignments("user:fx", set)));
-            };
-            global.surfaceEffect = (settings, id, ids = legacy.LEGACY_EFFECT_STATES, options = {}) =>
-                global.effectSet(settings, Object.fromEntries(ids.map(styleId => [styleId, id && {id, options}])));
-            state.done = true;
-        }).catch(error => {
-            state.error = String(error);
-        });
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const [styles, legacy] = await Promise.all(["src/shared/styles.js", "src/shared/legacyHighlightEffect.js"]
+            .map(path => import(extension.dir.get_child(path).get_uri())));
+        global.effectSet = (settings, effects) => {
+            const raw = Object.fromEntries(Object.entries(effects).filter(([, effect]) => effect)
+                .map(([id, effect]) => [id, {highlightEffect: effect}]));
+            const set = styles.normalizeSet({name: "FX", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
+            settings.set_string("style-library", JSON.stringify({version: 2, sets: {fx: set}}));
+            settings.set_value("style-assignments",
+                new imports.gi.GLib.Variant("a{ss}", styles.setAssignments("user:fx", set)));
+        };
+        global.surfaceEffect = (settings, id, ids = legacy.LEGACY_EFFECT_STATES, options = {}) =>
+            global.effectSet(settings, Object.fromEntries(ids.map(styleId => [styleId, id && {id, options}])));
         return true;'
-    sleep 0.3
-    check 'const state = global.testEffectHelper;
-        delete global.testEffectHelper;
-        return state.done === true || String(state.error);'
+}
+
+last_poll=
+# poll '<js expression>' <whole seconds>: true once the expression is true in Shell
+# (polled every 50 ms; an expression that throws counts as false), false at
+# the timeout. `last_poll` keeps the last answer.
+poll() {
+    local end=$(( ${EPOCHREALTIME/./} + $2 * 1000000 ))
+    while :; do
+        last_poll=$(shell_eval "$1") || :
+        [[ $last_poll == "(true, 'true')" ]] && return 0
+        (( ${EPOCHREALTIME/./} < end )) || return 1
+        sleep 0.05
+    done
+}
+
+# wait_until '<js body>' [whole seconds]: waits until the body (as for check) returns
+# true and prints the result as check does. A converted fixed sleep so waits
+# for its condition instead of a guess at how long it takes. Fails with the
+# last result after the timeout, 10 s by default.
+wait_until() {
+    if ! poll "(() => {
+        const ext = Main.extensionManager.lookup('$UUID').stateObj;
+        $1
+    })()" "${2:-10}"; then
+        echo "$last_poll" >&2
+        echo "Timed out in \"$CURRENT_TEST\": $1" >&2
+        exit 1
+    fi
+    echo "$last_poll"
+}
+
+# check_async '<js body>' [whole seconds]: runs the body as an async function with
+# `ext` bound and passes when its promise resolves to true. Shell Eval answers
+# before a promise settles, so the outcome waits in global.shellTestResults
+# under a generated key until a poll collects it.
+async_checks=0
+check_async() {
+    local key=r$((++async_checks)) result
+    if shell_eval "(() => {
+        const ext = Main.extensionManager.lookup('$UUID').stateObj;
+        const results = global.shellTestResults ??= {};
+        (async () => {
+            $1
+        })().then(value => {
+            results.$key = {value};
+        }, error => {
+            results.$key = {value: String(error) + (error?.stack ? ' ' + error.stack : '')};
+        });
+        return true;
+    })()" >/dev/null && poll "'$key' in (global.shellTestResults ?? {})" "${2:-10}"; then
+        result=$(shell_eval "(() => {
+            const {value} = global.shellTestResults.$key;
+            delete global.shellTestResults.$key;
+            return value;
+        })()") || :
+    else
+        result="No result: $last_poll"
+    fi
+    echo "$result"
+    [[ $result == "(true, 'true')" ]] || { echo "Failed in \"$CURRENT_TEST\": $1" >&2; exit 1; }
 }

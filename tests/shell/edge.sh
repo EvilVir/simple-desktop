@@ -27,7 +27,7 @@ edge_hover() {
             .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
         state.from = global.get_pointer();
         return true;'
-    sleep 1
+    sleep 1  # settle
     edge_targets='const state = global.testEdge;
         const {Clutter, GLib} = imports.gi;
         const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -82,12 +82,12 @@ edge_hover() {
     for position in bottom top left right; do
         check 'ext._settings.set_string("panel-position", "'"$position"'");
             return true;'
-        sleep 1.2
+        sleep 1.2  # settle
         # Each axis keeps its own settings: the tray item stays on the bar.
         check 'ext._settings.set_boolean("tray-overflow-enabled", false);
             ext._settings.set_boolean("taskbar-floating", false);
             return true;'
-        sleep 0.5
+        sleep 0.5  # settle
         # Hover and pick from the edge, with the items unchanged.
         edge_check 'const result = {};
             // The bar moved to another edge: wait until its items rest.
@@ -142,7 +142,7 @@ edge_hover() {
     check 'ext._settings.set_string("panel-position", "bottom");
         ext._settings.set_boolean("taskbar-floating", true);
         return true;'
-    sleep 1.2
+    sleep 1.2  # settle
     edge_check 'const result = {};
         for (const [name, actor] of Object.entries(targets)) {
             const point = edgePoint(actor);
@@ -166,7 +166,7 @@ edge_hover() {
         state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.from[0], state.from[1]);
         delete global.testEdge;
         return true;'
-    sleep 1
+    sleep 1  # settle
     toggle DisableExtension 2
     check 'let areas = 0;
         const walk = actor => {
@@ -223,11 +223,11 @@ edge_reach() {
             .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
         state.from = global.get_pointer();
         return true;'
-    sleep 0.8
+    sleep 0.8  # settle
     check 'const model = ext._core.taskbarController.getAppFolderModel();
         global.testEdgeMag.folderId = model.createFolder("simple-taskbar-test-01.desktop", "simple-taskbar-test-02.desktop");
         return Boolean(global.testEdgeMag.folderId);'
-    sleep 0.6
+    sleep 0.6  # settle
     edge_mag_helpers='const state = global.testEdgeMag;
         const {Clutter, GLib} = imports.gi;
         const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -311,7 +311,7 @@ edge_reach() {
             const s = ext._settings;
             s.set_string("panel-position", "'"$position"'");
             return true;'
-        sleep 0.6
+        sleep 0.6  # settle
         check 'const {GLib} = imports.gi;
             const s = ext._settings;
             s.set_boolean("tray-overflow-enabled", false);
@@ -324,7 +324,7 @@ edge_reach() {
             s.set_string("app-folder-hover-action", "none");
             s.set_string("app-folder-left-click-action", "open-popup");
             return true;'
-        sleep 0.3
+        sleep 0.3  # settle
         # 1. Pick, every row between item and screen edge, hover and unchanged size
         # for all item kinds while Magnify is active.
         edge_mag_check 'const result = {};
@@ -525,7 +525,7 @@ edge_reach() {
         ext._settings.set_boolean("taskbar-floating", true);
         ext._settings.set_boolean("show-desktop-button-extend-to-corner", true);
         return true;'
-    sleep 1.0
+    sleep 1.0  # settle
     edge_mag_check 'await away();
         await sleep(200);
         const barBlocked = reaches().length === 0;
@@ -576,7 +576,7 @@ edge_reach() {
         state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.from[0], state.from[1]);
         delete global.testEdgeMag;
         return true;'
-    sleep 0.8
+    sleep 0.8  # settle
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

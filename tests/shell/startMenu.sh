@@ -4,7 +4,7 @@ start_menu_footer() {
     toggle EnableExtension 1
     check 'ext._settings.set_boolean("windows-start-menu-enabled", true);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
         menu.open();
         const settings = ext._settings;
@@ -22,8 +22,7 @@ start_menu_footer() {
             startMenuFooterBar: "user:footer/startMenu-footer-normal",
         }));
         return menu.isOpen;'
-    sleep 0.5
-    check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const style = footer.actor.get_style() ?? "";
         const text = footer._userNameLabel.get_style() ?? "";
         return style.includes("24, 80, 100") && style.includes("255, 190, 80") &&
@@ -34,8 +33,7 @@ start_menu_footer() {
         ext._settings.reset("style-library");
         menu.close();
         return true;'
-    sleep 0.5
-    check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         return !footer.actor.get_style() && !footer._userNameLabel.get_style() &&
             !footer.actor.get_effect("simple-taskbar-style-effects");'
     test "Check Start menu footer text shadow without a surface"
@@ -51,8 +49,7 @@ start_menu_footer() {
             startMenuFooterBar: "user:fshadow/startMenu-footer-normal",
         }));
         return menu.isOpen;'
-    sleep 0.5
-    check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const style = footer._userNameLabel.get_style() ?? "";
         return style.includes("-simple-taskbar-text-shadow:") && style.includes("246, 30, 173") &&
             Boolean(footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline"));'
@@ -70,8 +67,7 @@ start_menu_footer() {
             startMenuFooterRest: "user:fshadow/startMenu-buttons-normal",
         }));
         return true;'
-    sleep 0.5
-    check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const style = footer._userNameLabel.get_style() ?? "";
         return style.includes("text-shadow:") && style.includes("10, 242, 65") &&
             !style.includes("-simple-taskbar-text-shadow:") &&
@@ -81,15 +77,14 @@ start_menu_footer() {
         ext._settings.reset("style-library");
         menu.close();
         return true;'
-    sleep 0.5
-    check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         return !footer._userNameLabel.get_style() &&
             !footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
     test "Check Start menu footer horizontal text alignment"
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
         menu.open();
         return menu.isOpen;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
@@ -102,7 +97,7 @@ start_menu_footer() {
             startMenuFooterBar: "user:fhalign/startMenu-footer-normal",
         }));
         return button.x_align === Clutter.ActorAlign.START;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
@@ -114,8 +109,7 @@ start_menu_footer() {
             "startMenu-footer-normal": {textHalign: "center"},
         }}}}));
         return true;'
-    sleep 0.5
-    check 'const Clutter = imports.gi.Clutter;
+    wait_until 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
         const centerX = footer._userNameLabel.get_transformed_position()[0];
@@ -132,8 +126,7 @@ start_menu_footer() {
             startMenuFooterRest: "user:fhalign/startMenu-buttons-normal",
         }));
         return true;'
-    sleep 0.5
-    check 'const Clutter = imports.gi.Clutter;
+    wait_until 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
         const x = footer._userNameLabel.get_transformed_position()[0];
@@ -144,7 +137,7 @@ start_menu_footer() {
         menu.close();
         delete global.testFooterHalign;
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         return footer.actor.get_first_child().x_align === Clutter.ActorAlign.START;'
@@ -157,7 +150,7 @@ start_menu_footer_widened() {
     toggle EnableExtension 1
     check 'ext._settings.set_boolean("windows-start-menu-enabled", true);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
         menu.open();
         const settings = ext._settings;
@@ -174,8 +167,7 @@ start_menu_footer_widened() {
             startMenuFooterBar: "user:wide/startMenu-footer-normal",
         }));
         return menu.isOpen;'
-    sleep 0.5
-    check 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
+    wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const St = imports.gi.St;
         const node = footer.actor.get_theme_node();
         const shadow = footer.actor.get_effect("simple-taskbar-style-effects")?._shadow;

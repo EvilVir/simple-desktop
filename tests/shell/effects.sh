@@ -6,7 +6,7 @@ glass_hovered() {
         global.surfaceEffect(ext._settings, "liquid-glass");
         ext._core.startButtonController.actor.set_hover(true);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     # The backdrop is read below the panel, so its caching redirect is held.
     check 'const {ALWAYS, ON_IDLE} = imports.gi.Clutter.OffscreenRedirect;
         const effect = ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material");
@@ -14,37 +14,28 @@ glass_hovered() {
             JSON.stringify([effect?.strength, Main.panel.offscreen_redirect]);'
     # Glass draws through the base every Hover and Focus Effect shares: the
     # layer's effect is the base's, drawing the Glass module of the registry.
-    check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testGlassBase = {};
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
-            const layer = ext._core.startButtonController._hover;
-            const effect = paint.highlightEffectOn(layer);
-            state.result = (effect?.definition === effects.highlightEffect("liquid-glass") &&
-                effect === layer.get_effect("simple-taskbar-glass-material")) || String(effect?.definition?.id);
-        }).catch(error => {
-            state.result = String(error);
-        });
-        return true;'
-    sleep 0.3
-    check 'const result = global.testGlassBase.result;
-        delete global.testGlassBase;
-        return result === true || String(result);'
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const [paint, effects] = await Promise.all(["src/shared/highlightEffectPaint.js",
+            "src/shared/highlightEffects/index.js"].map(path => import(extension.dir.get_child(path).get_uri())));
+        const layer = ext._core.startButtonController._hover;
+        const effect = paint.highlightEffectOn(layer);
+        return (effect?.definition === effects.highlightEffect("liquid-glass") &&
+            effect === layer.get_effect("simple-taskbar-glass-material")) || String(effect?.definition?.id);'
     check 'ext._core.startButtonController.actor.set_hover(false);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     # The Normal state has no effect: the material fades out and is taken away.
     check 'return !ext._core.startButtonController._hover.get_effect("simple-taskbar-glass-material") &&
         Main.panel.offscreen_redirect === global.glassRedirect;'
     check 'global.surfaceEffect(ext._settings, null);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check "$glass_materials
         return materials.length === 0 || materials.length;"
     check 'global.surfaceEffect(ext._settings, "liquid-glass");
         ext._core.startButtonController.actor.set_hover(true);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     toggle DisableExtension 2
     check "$glass_materials
         return (materials.length === 0 && Main.panel.offscreen_redirect === global.glassRedirect) || materials.length;"
@@ -122,7 +113,7 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 1
+    sleep 1  # settle
     glass_targets='const state = global.testGlassAll;
         const qs = Main.panel.statusArea.quickSettings;
         const layer = ext._primaryPanelController._buttonPaddingController._highlightLayer;
@@ -173,7 +164,7 @@ surface_effects() {
                 Main.overview.visible, Boolean(previewMenu), previewMenu?.isOpen, state.menu.isOpen]);
         hover(true);
         return true;"
-    sleep 0.6
+    sleep 0.6  # settle
     check "$glass_targets
         const result = Object.fromEntries(names.map(name => [name, strength(name)]));
         const below = names.filter(rimBelowContent);
@@ -181,13 +172,13 @@ surface_effects() {
         hover(false);
         return (names.every(name => result[name] === 1) && below.length === names.length && !drawn.length) ||
             JSON.stringify([result, below, drawn]);"
-    sleep 0.6
+    sleep 0.6  # settle
     check "$glass_targets
         const result = Object.fromEntries(names.map(name => [name, strength(name)]));
         global.surfaceEffect(ext._settings, null);
         // Unhovered, the Normal state has no effect: faded out and taken away.
         return names.every(name => result[name] === null) || JSON.stringify(result);"
-    sleep 0.4
+    sleep 0.4  # settle
     # With None the app buttons, the Start button and the other panel buttons
     # keep their layers, and no Classic layer is left.
     check "$glass_targets
@@ -204,18 +195,18 @@ surface_effects() {
         const result = Object.fromEntries(names.map(name => [name, strength(name)]));
         global.surfaceEffect(ext._settings, null);
         return names.every(name => result[name] === null) || JSON.stringify(result);"
-    sleep 0.4
+    sleep 0.4  # settle
     check "$glass_targets
         const result = Object.fromEntries(names.map(name => [name, strength(name)]));
         global.surfaceEffect(ext._settings, \"liquid-glass\");
         return names.every(name => result[name] === null) || JSON.stringify(result);"
-    sleep 0.6
+    sleep 0.6  # settle
     }
     glass_phases
     # The editor button draws the material of its Hover state too.
     check 'global.testGlassAll.editor.set_hover(true);
         return true;'
-    sleep 0.4
+    sleep 0.4  # settle
     # The refraction width sets the band of every material of the bar: 28 by
     # default, which is the band of before (0.4 of the smaller side, 5 to 28).
     # Wider values keep widening the band of small shapes, past half the side
@@ -228,7 +219,7 @@ surface_effects() {
         global.surfaceEffect(ext._settings, \"liquid-glass\", undefined, {refractionWidth: 6});
         return (effects.length === names.length + 1 &&
             bands.every(band => band.join() === [28, 28, 8, 5].join())) || JSON.stringify(bands);"
-    sleep 0.4
+    sleep 0.4  # settle
     check "$glass_targets
         const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
             .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
@@ -245,7 +236,7 @@ surface_effects() {
         return (effects.length === names.length + 1 && rising && button[0] === 4 && button[2] === 19.2 &&
             button[6] === 65.8 && bands.every(band => band.join() === [6, 6, 5].join())) ||
             JSON.stringify({bands, button});"
-    sleep 0.4
+    sleep 0.4  # settle
     # The chromatic aberration reaches every material of the bar: 50 % by
     # default.
     check "$glass_targets
@@ -254,7 +245,7 @@ surface_effects() {
         const values = effects.map(effect => effect.options.chromaticAberration);
         global.surfaceEffect(ext._settings, \"liquid-glass\", undefined, {chromaticAberration: 0});
         return (effects.length === names.length + 1 && values.every(value => value === 50)) || JSON.stringify(values);"
-    sleep 0.4
+    sleep 0.4  # settle
     check "$glass_targets
         const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
             .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
@@ -263,34 +254,27 @@ surface_effects() {
         state.editor.set_hover(false);
         return (effects.length === names.length + 1 && values.every(value => value.join() === [0, 0, 0].join())) ||
             JSON.stringify(values);"
-    sleep 0.4
+    sleep 0.4  # settle
     # A copy that draws a layer in its place (the hover zoom of an app button)
     # takes the new width of the layer at once, not at its next move.
-    check 'const {St} = imports.gi;
+    check_async 'const {St} = imports.gi;
         const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testGlassMirror = {};
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
-            const layer = new St.Widget();
-            const copy = new St.Widget();
-            const definition = effects.highlightEffect("liquid-glass");
-            module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 28}}, {blurRadius: 4});
-            module.mirrorHighlightEffect(layer, copy);
-            module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 60, chromaticAberration: 20}},
-                {blurRadius: 8});
-            const effect = copy.get_effect("simple-taskbar-glass-material");
-            state.result = [effect?.options.refractionWidth, effect?._blurRadius, effect?.options.chromaticAberration];
-            module.syncHighlightEffect(copy, null);
-            module.syncHighlightEffect(layer, null);
-            layer.destroy();
-            copy.destroy();
-        }).catch(error => {
-            state.result = String(error);
-        });
-        return true;'
-    sleep 0.3
-    check 'const result = JSON.stringify(global.testGlassMirror.result);
-        delete global.testGlassMirror;
+        const [module, effects] = await Promise.all(["src/shared/highlightEffectPaint.js",
+            "src/shared/highlightEffects/index.js"].map(path => import(extension.dir.get_child(path).get_uri())));
+        const layer = new St.Widget();
+        const copy = new St.Widget();
+        const definition = effects.highlightEffect("liquid-glass");
+        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 28}}, {blurRadius: 4});
+        module.mirrorHighlightEffect(layer, copy);
+        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 60, chromaticAberration: 20}},
+            {blurRadius: 8});
+        const effect = copy.get_effect("simple-taskbar-glass-material");
+        const result = JSON.stringify([effect?.options.refractionWidth, effect?._blurRadius,
+            effect?.options.chromaticAberration]);
+        module.syncHighlightEffect(copy, null);
+        module.syncHighlightEffect(layer, null);
+        layer.destroy();
+        copy.destroy();
         return result === "[60,8,20]" || result;'
     # A window preview menu closes the Start menu, so it is checked on its own.
     check 'const state = global.testGlassAll;
@@ -298,12 +282,12 @@ surface_effects() {
         state.names = ["preview"];
         state.without = [];
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testGlassAll;
         Main.overview.hide();
         ext._core.windowPreviews.show(state.editor);
         return true;'
-    sleep 1
+    sleep 1  # settle
     glass_phases
     # The rim leaves every pixel of the close button, which overlaps the edge of
     # the hovered card, as the card draws it without the rim. (The material
@@ -311,7 +295,7 @@ surface_effects() {
     check "$glass_targets
         hover(true);
         return true;"
-    sleep 0.8
+    sleep 0.8  # settle
     close_box=$(shell_eval "(() => {
         const ext = Main.extensionManager.lookup('$UUID').stateObj;
         $glass_targets
@@ -333,7 +317,7 @@ surface_effects() {
         effect.rimOwner.remove_effect_by_name(\"simple-taskbar-glass-rim\");
         targets.preview[0].queue_redraw();
         return true;"
-    sleep 0.5
+    sleep 0.5  # settle
     check "$glass_targets
         return targets.preview[1][0].get_effect(\"simple-taskbar-glass-material\").rimOwner === null;"
     screenshot glass-close-no-rim >/dev/null
@@ -343,18 +327,18 @@ surface_effects() {
         hover(false);
         global.surfaceEffect(ext._settings, null);
         return true;"
-    sleep 0.4
+    sleep 0.4  # settle
     check "$glass_targets
         global.surfaceEffect(ext._settings, \"liquid-glass\");
         return true;"
-    sleep 0.4
+    sleep 0.4  # settle
     check 'const state = global.testGlassAll;
         ext._core.windowPreviews.hide();
         state.menu.open();
         state.names = ["panel", "altTab"];
         state.without = ["tray", "start"];
         return true;'
-    sleep 1
+    sleep 1  # settle
     glass_count='const materials = [];
         const walk = actor => {
             if (actor.get_effect?.("simple-taskbar-glass-material"))
@@ -365,7 +349,7 @@ surface_effects() {
     check "$glass_targets
         hover(true);
         return true;"
-    sleep 0.6
+    sleep 0.6  # settle
     check "$glass_targets
         $glass_count
         const result = Object.fromEntries(names.map(name => [name, strength(name)]));
@@ -387,13 +371,13 @@ surface_effects() {
         for (const key of ["tray-overflow-enabled", "style-library", "style-assignments"])
             ext._settings.reset(key);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     # In dock mode the elements keep the effect of their own styles: an Alt-Tab
     # card draws the Glass of its Hover style, and None takes it away.
     check 'global.surfaceEffect(ext._settings, "liquid-glass", ["altTab-cards-hover"]);
         ext._settings.set_boolean("dock-mode", true);
         return true;'
-    sleep 2
+    sleep 2  # settle
     check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
         const state = global.testGlassDock = {};
         import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
@@ -406,13 +390,13 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.6
+    sleep 0.6  # settle
     check 'const state = global.testGlassDock;
         const card = state.popup?._switcherList.cards[0];
         const dock = card?.get_effect("simple-taskbar-glass-material")?.strength;
         global.surfaceEffect(ext._settings, null);
         return dock === 1 || JSON.stringify([state.error, dock]);'
-    sleep 0.6
+    sleep 0.6  # settle
     check 'const state = global.testGlassDock;
         const card = state.popup._switcherList.cards[0];
         const none = card.get_effect("simple-taskbar-glass-material");
@@ -421,7 +405,7 @@ surface_effects() {
         for (const key of ["dock-mode", "style-library", "style-assignments"])
             ext._settings.reset(key);
         return none === null || none.strength;'
-    sleep 2
+    sleep 2  # settle
 
     # Chromatic aberration splits the colours of the rim also over an even
     # backdrop, where splitting the copy of the backdrop shows nothing: at the
@@ -443,7 +427,7 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testGlassChroma;
         const effect = state.layer.get_effect("simple-taskbar-glass-material");
         return (!state.error && effect?.strength === 1 && effect.options.chromaticAberration === 50) ||
@@ -453,7 +437,7 @@ surface_effects() {
         state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {chromaticAberration: 0}},
             {active: true});
         return true;'
-    sleep 0.4
+    sleep 0.4  # frames
     screenshot glass-chroma-none >/dev/null
     check 'const state = global.testGlassChroma;
         state.module.syncHighlightEffect(state.layer, null);
@@ -480,7 +464,7 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.4
+    sleep 0.4  # settle
     check 'return Boolean(global.testEmboss.show) || global.testEmboss.error;'
     screenshot emboss-raised >/dev/null
     check 'global.testEmboss.show(true); return true;'
@@ -510,7 +494,7 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testGlassRepair;
         const effect = state.layer.get_effect("simple-taskbar-glass-material");
         if (state.error || effect?.strength !== 1 || effect._metrics(48).margin < 20)
@@ -522,12 +506,12 @@ surface_effects() {
         state.paintId = global.stage.connect("after-paint", () => state.frames++);
         state.spot.set_style("background-color: #707070;");
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testGlassRepair;
         const result = [state.effect.repairs - state.repairs, state.effect.paints - state.paints, state.frames];
         state.frames = 0;
         return (result[0] === 1 && result[1] >= 2 && result[2] <= 4) || JSON.stringify(result);'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testGlassRepair;
         global.stage.disconnect(state.paintId);
         const frames = state.frames;
@@ -558,7 +542,7 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testAcrylicGrain;
         const effect = state.layer.get_effect("simple-taskbar-acrylic-material");
         return (!state.error && effect?.strength === 1 && effect.options.grain === 30) ||
@@ -568,7 +552,7 @@ surface_effects() {
         state.paints = state.layer.get_effect("simple-taskbar-acrylic-material").paints;
         state.layer.queue_redraw();
         return true;'
-    sleep 0.4
+    sleep 0.4  # settle
     check 'const state = global.testAcrylicGrain;
         const paints = state.layer.get_effect("simple-taskbar-acrylic-material").paints;
         return paints > state.paints || `No repaint: ${paints}`;'
@@ -577,7 +561,7 @@ surface_effects() {
         state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {grain: 0}},
             {active: true});
         return true;'
-    sleep 0.4
+    sleep 0.4  # frames
     screenshot acrylic-grain-none >/dev/null
     check 'const state = global.testAcrylicGrain;
         state.module.syncHighlightEffect(state.layer, null);
@@ -633,18 +617,18 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testEffectSources;
         state.move(240, 190);
         return (!state.error && state.effect?.clockRunning && state.sources.pointerFollowed() &&
             state.sources.wallpaperCount() === 1) || JSON.stringify([state.error, state.effect?.clockRunning]);'
-    sleep 0.5
+    sleep 0.5  # frames
     screenshot effect-sources-left >/dev/null
     check 'const state = global.testEffectSources;
         state.move(320, 190);
         state.paints = state.effect.paints;
         return true;'
-    sleep 0.5
+    sleep 0.5  # frames
     screenshot effect-sources-right >/dev/null
     # The clock redraws the effect each frame while it shows, and stops when the
     # layer hides or the effect leaves.
@@ -659,19 +643,19 @@ surface_effects() {
         state.paint.syncHighlightEffect(state.layer, {definition: state.definition}, {active: false});
         return (running && !state.effect.clockRunning && state.effect.strength === 0) ||
             JSON.stringify([running, state.effect.clockRunning]);'
-    sleep 0.3
+    sleep 0.3  # settle
     # At rest it paints only while the pointer is within its reach.
     check 'const state = global.testEffectSources;
         const far = [state.effect.near, state.effect.clockRunning];
         state.paints = state.effect.paints;
         state.move(180, 190);
         return JSON.stringify(far) === "[false,false]" || JSON.stringify(far);'
-    sleep 0.3
+    sleep 0.3  # settle
     check 'const state = global.testEffectSources;
         const near = [state.effect.near, state.effect.paints > state.paints];
         state.move(600, 360);
         return JSON.stringify(near) === "[true,true]" || JSON.stringify(near);'
-    sleep 0.3
+    sleep 0.3  # settle
     check 'const state = global.testEffectSources;
         const near = state.effect.near;
         state.paint.syncHighlightEffect(state.layer, null);
@@ -722,23 +706,23 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testReveal;
         state.move(120, 130);
         return (!state.error && state.effects[0].strength === 1) || JSON.stringify([state.error]);'
-    sleep 0.5
+    sleep 0.5  # frames
     screenshot reveal-left >/dev/null
     check 'const state = global.testReveal;
         state.move(280, 130);
         return true;'
-    sleep 0.5
+    sleep 0.5  # frames
     screenshot reveal-right >/dev/null
     # The pointer stands still: nothing redraws (a screenshot paints the stage).
     check 'const state = global.testReveal;
         state.paints = state.effects.map(effect => effect.paints);
         const near = state.effects.map(effect => effect.near);
         return JSON.stringify(near) === "[true,true,false]" || JSON.stringify(near);'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testReveal;
         const paints = state.effects.map((effect, index) => effect.paints - state.paints[index]);
         state.layers.forEach(layer => state.paint.syncHighlightEffect(layer, null));
@@ -783,13 +767,13 @@ surface_effects() {
             global.surfaceEffect(ext._settings, effect === "none" ? null : effect,
                 ["otherButtons-buttons-hover"]);
             return true;'
-        sleep 0.6
+        sleep 0.6  # settle
         # The base sees the pointer near only once it moves.
         check 'const state = global.testRevealPanel;
             state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.point[0], state.point[1] + 1);
             state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), ...state.point);
             return true;'
-        sleep 0.6
+        sleep 0.6  # settle
         check 'const state = global.testRevealPanel;
             state.shown["'"$effect"'"] = [state.entry.item.visible, Boolean(state.entry.button.hover),
                 state.entry.highlightLayer.get_effect("simple-taskbar-reveal-material")?.near ?? null];
@@ -851,23 +835,23 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testIridescent;
         state.move(120, 130);
         return (!state.error && state.effect.strength === 1 && state.effect.options.strength === 100) ||
             JSON.stringify([state.error, state.effect?.strength]);'
-    sleep 0.5
+    sleep 0.5  # frames
     screenshot iridescent-left >/dev/null
     check 'const state = global.testIridescent;
         state.move(320, 130);
         return true;'
-    sleep 0.5
+    sleep 0.5  # frames
     screenshot iridescent-right >/dev/null
     # The pointer stands still: nothing redraws (a screenshot paints the stage).
     check 'const state = global.testIridescent;
         state.paints = state.effect.paints;
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const state = global.testIridescent;
         const paints = state.effect.paints - state.paints;
         state.paint.syncHighlightEffect(state.layer, null);
@@ -888,23 +872,13 @@ surface_effects() {
     # Start menu items) (with its rim, if any, before
     # the content), it fades and stops its clock when it leaves, and choosing
     # None again takes it away and draws the hovered app button as before.
-    check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testEffects = {};
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js",
-            "src/windowSwitching/gridAltTabPopup.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([paint, effects, altTab]) => {
-            state.paint = paint;
-            state.effects = effects;
-            state.altTab = altTab;
-        }).catch(error => {
-            state.error = String(error);
-        });
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const [paint, effects, altTab] = await Promise.all(["src/shared/highlightEffectPaint.js",
+            "src/shared/highlightEffects/index.js", "src/windowSwitching/gridAltTabPopup.js"].map(path =>
+            import(extension.dir.get_child(path).get_uri())));
+        global.testEffects = {paint, effects, altTab};
         return true;'
-    sleep 0.3
-    effect_ids=$(shell_eval '(() => {
-        const state = global.testEffects;
-        return state.error ?? state.effects.HIGHLIGHT_EFFECTS.map(effect => effect.id).join(" ");
-    })()')
+    effect_ids=$(shell_eval 'global.testEffects.effects.HIGHLIGHT_EFFECTS.map(effect => effect.id).join(" ")')
     [[ $effect_ids =~ ^\(true,\ \'\"([a-z0-9\ -]+)\"\'\)$ ]] || { echo "No effects: $effect_ids" >&2; exit 1; }
     effect_ids=${BASH_REMATCH[1]}
     check 'const state = global.testEffects;
@@ -917,7 +891,7 @@ surface_effects() {
         const [width, height] = state.editor.get_transformed_size();
         state.rect = [x, y, width, height].map(Math.round).join(" ");
         return true;'
-    sleep 0.6
+    sleep 0.6  # settle
     none_rect=$(shell_eval 'global.testEffects.rect')
     [[ $none_rect =~ ([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+) ]] || { echo "No app button: $none_rect" >&2; exit 1; }
     none_rect=${BASH_REMATCH[1]}
@@ -943,7 +917,7 @@ surface_effects() {
         // The tray items and Start menu items draw no effect.
         state.without = ["tray", "startItem"];
         return true;'
-    sleep 1
+    sleep 1  # settle
     effect_targets='const state = global.testEffects;
         const {paint} = state;
         const qs = Main.panel.statusArea.quickSettings;
@@ -989,7 +963,7 @@ surface_effects() {
             global.surfaceEffect(ext._settings, \"$effect\");
             hover(true);
             return true;"
-        sleep 0.6
+        sleep 0.6  # settle
         # Shown under the highlight of each place, painted while mapped.
         check "$effect_targets
             const wrong = names.filter(name => {
@@ -1002,12 +976,12 @@ surface_effects() {
             hover(false);
             return wrong.length === 0 || JSON.stringify(wrong.map(name => [name, effectsOf(name).map(effect =>
                 [effect.definition.id, effect.strength, effect.paints, effect.get_actor().mapped])]));"
-        sleep 0.6
+        sleep 0.6  # settle
         check "$effect_targets
             const left = names.filter(name => effectsOf(name).some(effect => effect.strength !== 0 || effect.clockRunning));
             global.surfaceEffect(ext._settings, null);
             return left.length === 0 || JSON.stringify(left);"
-        sleep 0.4
+        sleep 0.4  # settle
         check "$effect_targets
             const left = names.filter(name => effectsOf(name).length > 0);
             return left.length === 0 || JSON.stringify(left);"
@@ -1028,7 +1002,7 @@ surface_effects() {
             const fadeIn = [effect.strength < 1, Boolean(effect._timeline)];
             state.definition = definition;
             return JSON.stringify(fadeIn) === "[true,true]" || JSON.stringify(fadeIn);'
-        sleep 0.6
+        sleep 0.6  # settle
         check 'const state = global.testEffects;
             const effect = state.paint.highlightEffectOn(state.layer);
             const clock = Boolean(state.definition.needs?.clock);
@@ -1040,7 +1014,7 @@ surface_effects() {
             const fadeOut = [effect.strength, Boolean(effect._timeline)];
             return JSON.stringify([shown, hidden, fadeOut]) === "[[1,true],true,[1,true]]" ||
                 JSON.stringify([shown, hidden, fadeOut]);'
-        sleep 0.6
+        sleep 0.6  # settle
         check 'const {St} = imports.gi;
             const state = global.testEffects;
             const effect = state.paint.highlightEffectOn(state.layer);
@@ -1093,7 +1067,7 @@ surface_effects() {
         state.names = ["preview", "startButton"];
         state.without = [];
         return true;'
-    sleep 1
+    sleep 1  # settle
     for effect in $effect_ids; do
         test "Check the Hover and Focus Effect $effect on window previews"
         effect_phases "$effect"
@@ -1105,7 +1079,7 @@ surface_effects() {
             ext._settings.reset(key);
         state.editor.set_hover(true);
         return true;'
-    sleep 0.6
+    sleep 0.6  # frames
     screenshot effect-none-after >/dev/null
     check 'global.testEffects.editor.set_hover(false);
         delete global.testEffects;
@@ -1177,7 +1151,7 @@ surface_effects() {
         global.settings.set_strv("favorite-apps", apps);
         state.folder = ext._core.taskbarController.getAppFolderModel().createFolder(apps[0], apps[1]);
         return true;'
-    sleep 0.8
+    sleep 0.8  # settle
     surface_check() {
         local style=$1
         result=$(shell_eval '(async () => {
@@ -1276,7 +1250,7 @@ surface_effects() {
         for (const key of ["tray-overflow-enabled", "style-library", "style-assignments"])
             ext._settings.reset(key);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
 
     # Frosted ripples a straight high-contrast edge behind the highlight using a
     # stable procedural normal map: wavy at the default Distortion, straight at 0,
@@ -1300,20 +1274,20 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testFrostedEdge;
         const effect = state.layer.get_effect("simple-taskbar-frosted-material");
         return (!state.error && effect?.strength === 1 && effect.options.distortion === 50) ||
             JSON.stringify([state.error, effect?.options]);'
     screenshot frosted-edge-default-1 >/dev/null
     check 'global.testFrostedEdge.layer.queue_redraw(); return true;'
-    sleep 0.3
+    sleep 0.3  # frames
     screenshot frosted-edge-default-2 >/dev/null
     check 'const state = global.testFrostedEdge;
         state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {distortion: 0}},
             {active: true});
         return true;'
-    sleep 0.4
+    sleep 0.4  # frames
     screenshot frosted-edge-flat >/dev/null
     check 'const state = global.testFrostedEdge;
         state.module.syncHighlightEffect(state.layer, null);
@@ -1350,7 +1324,7 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testMica;
         const effect = state.layer.get_effect("simple-taskbar-mica-material");
         return (!state.error && effect?.strength === 1 && effect.options.tintStrength === 50 &&
@@ -1360,12 +1334,12 @@ surface_effects() {
         state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {tintStrength: 100}},
             {active: true});
         return true;'
-    sleep 0.4
+    sleep 0.4  # frames
     screenshot mica-wallpaper-strong >/dev/null
     check 'const state = global.testMica;
         state.module.syncHighlightEffect(state.layer, null);
         return true;'
-    sleep 0.4
+    sleep 0.4  # frames
     screenshot mica-wallpaper-none >/dev/null
     check 'const state = global.testMica;
         state.cover.destroy();
@@ -1395,21 +1369,21 @@ surface_effects() {
             state.error = String(error);
         });
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testAurora;
         const effect = state.layer.get_effect("simple-taskbar-aurora-material");
         return (!state.error && effect?.strength === 1 && effect.clockRunning &&
             effect.options.speed === 30 && effect.options.borderWidth === 2 && effect.options.glow === 50) ||
             JSON.stringify([state.error, effect?.strength, effect?.clockRunning, effect?.options]);'
     screenshot aurora-t1 >/dev/null
-    sleep 1.0
+    sleep 1.0  # timers
     screenshot aurora-t2 >/dev/null
     check 'const state = global.testAurora;
         const effect = state.layer.get_effect("simple-taskbar-aurora-material");
         state.layer.hide();
         state.paintsAfterHide = effect.paints;
         return !effect.clockRunning;'
-    sleep 0.4
+    sleep 0.4  # settle
     check 'const state = global.testAurora;
         const effect = state.layer.get_effect("simple-taskbar-aurora-material");
         const stopped = !effect.clockRunning && effect.paints === state.paintsAfterHide;
@@ -1418,7 +1392,7 @@ surface_effects() {
             {active: true});
         return (stopped && effect.clockRunning) ||
             JSON.stringify([stopped, effect.clockRunning, effect.paints, state.paintsAfterHide]);'
-    sleep 0.4
+    sleep 0.4  # frames
     screenshot aurora-glow0 >/dev/null
     check 'const state = global.testAurora;
         state.module.syncHighlightEffect(state.layer, null);

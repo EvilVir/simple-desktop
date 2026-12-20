@@ -17,13 +17,12 @@ allocation_owners() {
             return true;'
         if ((i == 0)); then
             check 'ext._queueRebuild(); return true;'
-            sleep 0.4
-            check 'return !!ext._primaryPanelController &&
+            wait_until 'return !!ext._primaryPanelController &&
                 ext._primaryPanelController !== global.testOwners[0].deref();'
         fi
         toggle DisableExtension 2
     done
-    sleep 0.5
+    sleep 0.5  # settle
     for pass in 1 2 3; do
         shell_eval '(imports.system.gc(), true)'
     done
@@ -58,24 +57,20 @@ style_subscriptions() {
     # stops waiting: the stage handler goes with the last waiting highlight
     # instead of running on every stage update until the blur is destroyed.
     test "Check that a highlight losing its blur while it waits for a width leaves no stage handler"
-    check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
-        global.testWaiting = {};
-        import(extension.dir.get_child("src/panel/highlightBlur.js").get_uri()).then(module => {
-            const target = new imports.gi.St.Widget({width: 40, height: 40,
-                style: "background-color: rgba(255, 0, 0, 0.5);"});
-            Main.uiGroup.add_child(target);
-            const blur = new module.HighlightBlur({settings: ext._settings, targets: [target]});
-            blur.setTargetOverride(target, {enabled: false, radius: 8, mode: "dynamic"});
-            blur.enable();
-            Object.assign(global.testWaiting, {target, blur});
-        }).catch(error => {
-            global.testWaiting.error = String(error);
-        });
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const module = await import(extension.dir.get_child("src/panel/highlightBlur.js").get_uri());
+        const target = new imports.gi.St.Widget({width: 40, height: 40,
+            style: "background-color: rgba(255, 0, 0, 0.5);"});
+        Main.uiGroup.add_child(target);
+        const blur = new module.HighlightBlur({settings: ext._settings, targets: [target]});
+        blur.setTargetOverride(target, {enabled: false, radius: 8, mode: "dynamic"});
+        blur.enable();
+        global.testWaiting = {target, blur};
         return true;'
-    sleep 0.5
-    check 'const {target, blur, error} = global.testWaiting;
-        if (error)
-            return error;
+    # The target is laid out (and the sync blur.enable queued has run) before it
+    # is laid out anew.
+    wait_until 'return global.testWaiting.target.has_allocation();'
+    check 'const {target, blur} = global.testWaiting;
         target.width = 0;
         blur.setTargetOverride(target, {enabled: true, radius: 8, mode: "dynamic"});
         blur._sync();
@@ -84,7 +79,8 @@ style_subscriptions() {
         blur._sync();
         global.testWaiting.waited = waited;
         return waited || "the highlight did not wait";'
-    sleep 0.3
+    # Stage updates pass: a handler left behind would still be connected.
+    sleep 0.3  # settle
     check 'const {target, blur, waited} = global.testWaiting;
         const result = [waited, blur._waiting.size, blur._afterUpdateId, target.width];
         blur.destroy();
@@ -116,11 +112,11 @@ style_shadows_disable() {
             plainButtonHover: "user:fx/otherButtons-buttons-hover",
         }));
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'Main.panel.statusArea.dateMenu.set_hover(true);
         Main.panel.statusArea.quickSettings.menu.open(false);
         return true;'
-    sleep 1
+    sleep 1  # settle
     count_styled='const counts = {effects: 0, shadows: 0, inline: 0};
         const walk = actor => {
             if (actor.get_effect("simple-taskbar-style-effects"))

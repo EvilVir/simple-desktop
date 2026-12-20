@@ -10,7 +10,7 @@ bar_padding() {
         settings.set_int("panel-height", 48);
         settings.set_boolean("show-desktop-button-visible", true);
         return true;'
-    sleep 1
+    sleep 1  # settle
     if [[ -n ${BAR_PADDING_SCREENSHOTS:-} ]]; then
         screenshot unstyled-rest
         for target in app clock system start; do
@@ -33,7 +33,7 @@ bar_padding() {
                 }
                 return true;
             })()"
-            sleep 0.4
+            sleep 0.4  # frames
             screenshot "unstyled-$target"
         done
         shell_eval '(global.barPaddingPointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 600, 300),
@@ -100,36 +100,36 @@ bar_padding() {
             settings.set_string("style-library", JSON.stringify(library));
         };
         return true;'
-    sleep 0.5
+    sleep 0.5  # frames
     [[ -z ${BAR_PADDING_SCREENSHOTS:-} ]] || screenshot styled-zero
     check 'global.zeroBarPadding = global.measureBarPadding(); return true;'
     check 'global.setBarPadding(6); return true;'
-    sleep 0.5
+    sleep 0.5  # frames
     [[ -z ${BAR_PADDING_SCREENSHOTS:-} ]] || screenshot styled-fixed
     check 'global.fixedBarPadding = global.measureBarPadding();
         ext._settings.set_boolean("panel-height-follow-icon-size", true);
         global.setBarPadding(0);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'global.followZeroBarPadding = global.measureBarPadding();
         global.setBarPadding(6);
         return true;'
-    sleep 0.5
+    sleep 0.5  # frames
     [[ -z ${BAR_PADDING_SCREENSHOTS:-} ]] || screenshot styled-follow
     check 'global.followBarPadding = global.measureBarPadding();
         ext._primaryPanelController._buttonPaddingController.setTouched(true);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'global.touchedBarPadding = global.measureBarPadding();
         ext._primaryPanelController._buttonPaddingController.setTouched(false);
         ext._settings.set_boolean("panel-height-follow-icon-size", false);
         ext._settings.set_int("panel-height", global.followZeroBarPadding.height);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'global.equalHeightBarPadding = global.measureBarPadding();
         ext._settings.set_boolean("panel-height-follow-icon-size", true);
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const zero = global.zeroBarPadding;
         const fixed = global.fixedBarPadding;
         const followZero = global.followZeroBarPadding;
@@ -162,7 +162,7 @@ bar_padding() {
             "setBarPadding", "measureBarPadding"])
             delete global[key];
         return valid || numbers;'
-    sleep 0.5
+    sleep 0.5  # settle
 }
 
 clock_alignment() {
@@ -209,11 +209,10 @@ clock_alignment() {
         return true;'
     for position in bottom left; do
         check "ext._settings.set_string('panel-position', '$position'); return true;"
-        sleep 0.6
         wait_clock_settled
         for alignment in left center right; do
             check "ext._settings.set_string('clock-custom-alignment', '$alignment'); return true;"
-            sleep 0.2
+            sleep 0.2  # settle
             check "const {Clutter, Pango} = imports.gi;
                 const clock = Main.panel.statusArea.dateMenu._clockDisplay.clutter_text;
                 const alignment = '$alignment';
@@ -229,7 +228,6 @@ clock_alignment() {
         ext._settings.set_string("clock-style", "gnome");
         ext._settings.set_string("clock-custom-alignment", "right");
         return true;'
-    sleep 0.6
     wait_clock_settled
     check 'const dateMenu = Main.panel.statusArea.dateMenu;
         const clock = dateMenu._clockDisplay.clutter_text;
@@ -257,7 +255,7 @@ other_buttons() {
             plainButtonRest: "user:t/otherButtons-buttons-normal",
         }));
         return true;'
-    sleep 1
+    sleep 1  # settle
     check 'const counts = {effects: 0, shadows: 0};
         const walk = actor => {
             if (actor.get_effect("simple-taskbar-style-effects")) counts.effects++;
@@ -276,11 +274,11 @@ other_buttons() {
         settings.set_string("style-library", JSON.stringify(library));
         settings.set_int("other-button-icon-size", 24);
         return true;'
-    sleep 1
-    check 'const qs = Main.panel.statusArea.quickSettings;
+    wait_until 'const qs = Main.panel.statusArea.quickSettings;
         const style = qs.get_style() ?? "";
         return style.includes("natural-hpadding: 20px") || style;'
-    check 'const icons = [];
+    # The icon size comes in a stylesheet of its own.
+    wait_until 'const icons = [];
         const walk = actor => {
             if (actor.is_mapped() && actor.has_style_class_name?.("system-status-icon"))
                 icons.push(actor);
@@ -558,7 +556,7 @@ show_desktop_corner() {
         check 'ext._settings.set_string("panel-position", "'"$position"'");
             ext._settings.set_boolean("taskbar-floating", true);
             return true;'
-        sleep 1
+        sleep 1  # settle
         result=$(shell_eval '(async () => {
             const {Clutter, GLib} = imports.gi;
             const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -649,7 +647,7 @@ show_desktop_corner() {
         global.testCorner.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), x, y);
         delete global.testCorner;
         return true;'
-    sleep 0.5
+    sleep 0.5  # settle
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

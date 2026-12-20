@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 popup_dismissal() {
     test "Check popup dismissal and pending tray hides"
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
         global.testQueries = 0;
         menu._searchController._getProviders = () => [{
@@ -13,7 +13,7 @@ popup_dismissal() {
         const pending = menu.isOpen && menu._searchController._searchTimeoutId;
         menu._menu.close({animate: false});
         return !!pending && !menu.isOpen;'
-    sleep 0.35
+    sleep 0.35  # settle
     check 'const role = "appindicator-test";
         const tray = ext._trayOverflowController;
         const container = new imports.gi.St.Widget({visible: true});
@@ -110,17 +110,15 @@ tray_hit_areas() {
             state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
         };
         return true;'
-    sleep 0.4
     wait_tray "($laid_out)(state.indicator) && ($laid_out)(state.icon)"
     check 'const state = global.testTrayHit;
         state.move(state.indicator);
         return true;'
-    sleep 0.2
     wait_tray 'state.indicator.hover'
     check 'const state = global.testTrayHit;
         state.click();
         return state.indicator.hover;'
-    sleep 0.2
+    sleep 0.2  # settle
     check 'const settings = ext._settings;
         const {GLib} = imports.gi;
         settings.set_string("style-library", JSON.stringify({version: 2, sets: {tray: {name: "Tray", styles: {
@@ -134,33 +132,30 @@ tray_hit_areas() {
         }));
         settings.set_boolean("tray-overflow-enabled", true);
         return global.testTrayHit.clicks === 1;'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const tray = ext._trayOverflowController;
         tray._toggleMenuFrom(tray._button);
         return tray._menu.isOpen;'
-    sleep 0.4
     wait_tray "($laid_out)(cell()) && ($laid_out)(state.icon)"
     check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
         const {St} = imports.gi;
         const node = cell.get_theme_node();
         global.testTrayHit.move(cell);
         return node.get_padding(St.Side.LEFT) === 12 && node.get_border_width(St.Side.LEFT) === 3;'
-    sleep 0.2
     wait_tray 'cell().has_style_pseudo_class("hover")'
     check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
         global.testTrayHit.click();
         return cell.has_style_pseudo_class("hover");'
-    sleep 0.5
+    sleep 0.5  # settle
     check 'const state = global.testTrayHit;
         const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
         state.move(cell, 1);
         return state.clicks === 2;'
-    sleep 0.2
     wait_tray 'cell().has_style_pseudo_class("hover")'
     check 'const {cell} = ext._trayOverflowController._stashed.get("appindicator-hit-test");
         global.testTrayHit.click();
         return cell.has_style_pseudo_class("hover");'
-    sleep 0.2
+    sleep 0.2  # settle
     check 'const state = global.testTrayHit;
         const clicked = state.clicks === 3;
         const settings = ext._settings;
