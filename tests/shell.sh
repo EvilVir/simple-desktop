@@ -7288,8 +7288,20 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
     state.move = move;
     state.rect = rect;
     state.owner = () => previews()._previewItem?._taskbarApp?.get_id() ?? null;
-    state.item = id => ext._core.taskbarController.getOrderedApplicationItems()
-        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === id);
+    // "folder" stands for the icon of the folder on the bar.
+    state.item = id => {
+        if (id !== "folder")
+            return ext._core.taskbarController.getOrderedApplicationItems()
+                .find(actor => actor.mapped && actor._taskbarApp?.get_id() === id);
+        const folders = [];
+        const walk = actor => {
+            if (actor.mapped && actor._taskbarApp?._simpleTaskbarAppFolder)
+                folders.push(actor);
+            actor.get_children().forEach(walk);
+        };
+        walk(global.stage);
+        return folders[0];
+    };
     // Opens the preview of the editor from its centre and lets the box settle.
     state.open = async () => {
         previews().hide();
@@ -7456,6 +7468,35 @@ heading_eval "Moving along the bar onto a window-less icon" org.gnome.Nautilus.d
         await state.walk(s, s, owners);
         await state.walk(s, cross, owners);
         return owners.at(-1) === null || JSON.stringify(owners);'
+# A folder icon on the bar shows no previews: crossing it on the way into the
+# preview holds the preview like any icon, while resting on it or moving
+# along the bar onto it closes the preview at once
+# (src/taskbar/taskbarItemInteractionController.js:hover).
+check 'const state = global.testHeading;
+    ext._core.windowPreviews.hide();
+    state.barFolder = ext._core.taskbarController.getAppFolderModel()
+        .createFolder("org.gnome.Nautilus.desktop", "org.gnome.Calculator.desktop");
+    return Boolean(state.barFolder);'
+sleep 0.8
+heading_eval "Heading for the preview across a folder icon" folder "$heading_across"
+heading_eval "Resting on a folder icon after heading for the preview" folder \
+    'const {s, cross} = state.path(editor, neighbour, true);
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        await state.sleep(150);
+        return state.owner() === null || JSON.stringify([...owners, state.owner()]);'
+heading_eval "Moving along the bar onto a folder icon" folder \
+    'const {s, cross} = state.path(editor, neighbour, false);
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        return owners.at(-1) === null || JSON.stringify(owners);'
+check 'const state = global.testHeading;
+    ext._core.windowPreviews.hide();
+    ext._core.taskbarController.getAppFolderModel().removeFolder(state.barFolder);
+    return true;'
+sleep 0.3
 check 'const state = global.testHeading;
     ext._core.windowPreviews.hide();
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);
@@ -7538,6 +7579,48 @@ for ((attempt=0; ; attempt++)); do
     ((attempt < 40)) || { echo "Failed: no preview opened after the window drew: $result" >&2; exit 1; }
     sleep 0.1
 done
+# A window of the app that has not drawn yet joins the open preview once it
+# draws (src/taskbar/windowPreviewController.js:_watchUndrawn).
+echo "Check that an open preview adds a new window of its app once it draws"
+second_release="$HOME/undrawn-window-release-2"
+rm -f "$second_release"
+gjs -m tests/fixtures/undrawnWindow.js "$second_release" &
+second_undrawn=$!
+for ((attempt=0; ; attempt++)); do
+    [[ $(shell_eval 'global.display.get_tab_list(0, null).filter(window =>
+        imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id() === "simple-taskbar-test-01.desktop")
+        .length') == "(true, '2')" ]] && break
+    ((attempt < 100)) || { echo "The second undrawn test window did not appear" >&2; exit 1; }
+    sleep 0.1
+done
+# Whether the preview of the test window is open with $1 cards while $2 of
+# its windows have not drawn; the state otherwise.
+preview_cards() {
+    shell_eval '(() => {
+        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
+        const item = global.testUndrawn.item;
+        const button = item._taskbarButton;
+        const undrawn = global.display.get_tab_list(0, null).filter(window =>
+            imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id() === "simple-taskbar-test-01.desktop" &&
+            (window.get_compositor_private()?.get_size().some(size => size <= 0) ?? true)).length;
+        const state = {open: ext._core.windowPreviews._previewItem === item && Boolean(button._taskbarPreviewMenu?.isOpen),
+            cards: button._taskbarPreviewBox?.get_n_children() ?? 0, undrawn};
+        return (state.open && state.cards === '"$1"' && state.undrawn === '"$2"') || JSON.stringify(state);
+    })()'
+}
+sleep 0.6
+result=$(preview_cards 1 1)
+echo "Open preview before the new window drew: $result"
+[[ $result == "(true, 'true')" ]] ||
+    { echo "Failed: the preview was not open with one card beside the undrawn window" >&2; exit 1; }
+touch "$second_release"
+for ((attempt=0; ; attempt++)); do
+    result=$(preview_cards 2 0)
+    [[ $result == "(true, 'true')" ]] && break
+    ((attempt < 40)) || { echo "Failed: the open preview did not add the window once it drew: $result" >&2; exit 1; }
+    sleep 0.1
+done
+echo "Open preview after the new window drew: $result"
 check 'const state = global.testUndrawn;
     ext._core.windowPreviews.hide();
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);
@@ -7546,9 +7629,9 @@ check 'const state = global.testUndrawn;
     state.desktop.set_boolean("enable-hot-corners", state.hotCorners);
     delete global.testUndrawn;
     return true;'
-kill "$undrawn"
-wait "$undrawn" 2>/dev/null || :
-rm -f "$release"
+kill "$undrawn" "$second_undrawn"
+wait "$undrawn" "$second_undrawn" 2>/dev/null || :
+rm -f "$release" "$second_release"
 for ((attempt=0; attempt<100; attempt++)); do
     [[ $(shell_eval 'global.display.get_tab_list(0, null).length') == "(true, '0')" ]] && break
     sleep 0.1

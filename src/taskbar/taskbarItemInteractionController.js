@@ -196,16 +196,23 @@ export class TaskbarItemInteractionController {
                     previews.hide();
                 return;
             }
+            const otherPreviewOpen = previews.currentItem && previews.currentItem !== item;
             if (hoverAction === HOVER_ACTION.SHOW_TOOLTIP ||
                 item._taskbarApp._simpleTaskbarAppFolder) {
-                previews.hide();
+                // A folder shows no previews; it closes the open one at
+                // once, unless the pointer only crosses it on its way into
+                // that preview.
+                if (hoverAction === HOVER_ACTION.SHOW_PREVIEWS && otherPreviewOpen)
+                    previews.scheduleSwitch(item, false, false);
+                else
+                    previews.hide();
                 previews.scheduleTooltip(item);
                 return;
             }
             const windowCount = item._taskbarIsLauncher
                 ? 0
                 : this._windowsForItem(item).length;
-            if (previews.currentItem && previews.currentItem !== item) {
+            if (otherPreviewOpen) {
                 // An icon without windows closes the open preview as
                 // promptly as a switch, unless the pointer only crosses it
                 // on its way into the preview.
