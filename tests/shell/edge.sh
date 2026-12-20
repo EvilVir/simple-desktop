@@ -6,27 +6,7 @@ edge_hover() {
     # items keep their size. A floating bar does not.
     test "Check that bar items take hover and clicks from the screen edge"
     toggle EnableExtension 1
-    check 'const {Clutter, Gio, GLib, St} = imports.gi;
-        const settings = ext._settings;
-        const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
-        const state = global.testEdge = {hotCorners: desktop.get_boolean("enable-hot-corners"),
-            favorites: global.settings.get_strv("favorite-apps")};
-        desktop.set_boolean("enable-hot-corners", false);
-        global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop"]);
-        settings.set_boolean("panel-autohide-enabled", false);
-        settings.set_boolean("tray-overflow-enabled", false);
-        const pad = {top: 8, right: 8, bottom: 8, left: 8};
-        settings.set_string("style-library", JSON.stringify({version: 2, sets: {edge: {name: "Edge", partsRevision: 6,
-            styles: {"taskbar-bar-normal": {padding: pad}}}}}));
-        settings.set_value("style-assignments", new GLib.Variant("a{ss}", {taskbar: "user:edge/taskbar-bar-normal"}));
-        const tray = ext._trayOverflowController;
-        state.indicator = new tray._button.constructor(0.5, "Edge tray indicator", true);
-        state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
-        Main.panel.addToStatusArea("appindicator-edge-test", state.indicator);
-        state.pointer = global.stage.context.get_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        state.from = global.get_pointer();
-        return true;'
+    check "$(js edge_hover_1)"
     sleep 1  # settle
     edge_targets='const state = global.testEdge;
         const {Clutter, GLib} = imports.gi;
@@ -188,41 +168,7 @@ edge_reach() {
     # all four orientations, both docked and floating.
     test "Check edge reach with margin, padding and magnify, and Show desktop extend to corner"
     toggle EnableExtension 1
-    check 'const {Clutter, Gio, GLib, St} = imports.gi;
-        const settings = ext._settings;
-        const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
-        const state = global.testEdgeMag = {
-            hotCorners: desktop.get_boolean("enable-hot-corners"),
-            favorites: global.settings.get_strv("favorite-apps"),
-            folders: settings.get_strv("taskbar-app-folders"),
-        };
-        desktop.set_boolean("enable-hot-corners", false);
-        Main.overview.hide();
-        settings.set_boolean("panel-autohide-enabled", false);
-        settings.set_boolean("windows-start-menu-enabled", true);
-        settings.set_int("icon-edge-padding", 8);
-        settings.set_int("panel-button-padding", 8);
-        settings.set_boolean("show-desktop-peek", true);
-        const pad = {top: 4, right: 6, bottom: 4, left: 16};
-        const margin = {top: 1, right: 1, bottom: 1, left: 1};
-        settings.set_string("style-library", JSON.stringify({version: 2, sets: {edgemag: {name: "EdgeMag", partsRevision: 8,
-            styles: {"taskbar-bar-normal": {padding: pad, margin}}}}}));
-        settings.set_value("style-assignments", new GLib.Variant("a{ss}", {taskbar: "user:edgemag/taskbar-bar-normal"}));
-        global.settings.set_strv("favorite-apps", [
-            "simple-taskbar-test-01.desktop",
-            "simple-taskbar-test-02.desktop",
-            "simple-taskbar-test-03.desktop",
-            "simple-taskbar-test-04.desktop",
-        ]);
-        const tray = ext._trayOverflowController;
-        state.indicator = new tray._button.constructor(0.5, "EdgeMag tray", false);
-        state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
-        state.indicator.menu.addAction("EdgeMag Item", () => {});
-        Main.panel.addToStatusArea("appindicator-edgemag-test", state.indicator);
-        state.pointer = global.stage.context.get_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        state.from = global.get_pointer();
-        return true;'
+    check "$(js edge_reach_1)"
     sleep 0.8  # settle
     check 'const model = ext._core.taskbarController.getAppFolderModel();
         global.testEdgeMag.folderId = model.createFolder("simple-taskbar-test-01.desktop", "simple-taskbar-test-02.desktop");
@@ -552,30 +498,7 @@ edge_reach() {
         await away();
         return (barBlocked && appIgnored && cornerPicked && cornerHover && cornerClicks === 1) ||
             JSON.stringify({barBlocked, appIgnored, cornerPicked, cornerHover, cornerClicks});' "floating+corner"
-    check 'const {Gio} = imports.gi;
-        const state = global.testEdgeMag;
-        const settings = ext._settings;
-        state.indicator.destroy();
-        const keys = [
-            "panel-position", "taskbar-floating", "panel-autohide-enabled", "tray-overflow-enabled",
-            "show-desktop-button-visible", "show-desktop-button-extend-to-corner", "show-desktop-peek",
-            "start-button-follow-app-alignment", "windows-start-menu-enabled", "icon-edge-padding", "panel-button-padding",
-            "animate-appicon-hover-animation-type", "animate-appicon-hover-animation-zoom",
-            "animate-appicon-hover-animation-travel", "app-folder-hover-action", "app-folder-left-click-action",
-            "style-library", "style-assignments",
-        ];
-        settings.set_string("panel-position", "left");
-        for (const key of keys)
-            settings.reset(key);
-        settings.set_string("panel-position", "bottom");
-        for (const key of keys)
-            settings.reset(key);
-        settings.set_strv("taskbar-app-folders", state.folders);
-        global.settings.set_strv("favorite-apps", state.favorites);
-        new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", state.hotCorners);
-        state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), state.from[0], state.from[1]);
-        delete global.testEdgeMag;
-        return true;'
+    check "$(js edge_reach_2)"
     sleep 0.8  # settle
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]

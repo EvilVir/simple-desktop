@@ -8,90 +8,19 @@ window_scans() {
         ext._settings.set_string("panel-autohide-reveal-mode", "pressure");
         return true;'
     sleep 2  # settle
-    check 'const auto = ext._primaryPanelController._autoHideController;
-        const original = auto._edgePressureBarrier;
-        auto._syncPressureBarrier();
-        const reused = !!original && original === auto._edgePressureBarrier;
-        ext._settings.set_int("panel-autohide-pressure-threshold", 111);
-        const changed = !!auto._edgePressureBarrier && original !== auto._edgePressureBarrier;
-
-        const taskbar = Object.create(ext._core.taskbarController);
-        let reads = 0;
-        const windows = Array.from({length: 100}, () => ({
-            get skip_taskbar() { reads++; return false; },
-            get_title: () => "test",
-        }));
-        const app = {get_windows: () => windows};
-        taskbar._appButtons = windows.map(window => ({
-            _taskbarApp: app,
-            _taskbarWindow: window,
-            _taskbarButton: {remove_style_pseudo_class() {}},
-            _taskbarStateKey: "false|true|true|1|false|test|",
-            set_style_class_name() {},
-        }));
-        taskbar.syncButtonStates();
-        const first = reads;
-        taskbar.syncButtonStates();
-        return (reused && changed && first === 100 && reads === 200) ||
-            {reused, changed, first, reads};'
+    check "$(js window_scans_1)"
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
 volume_actions() {
     test "Check superseded volume actions and late search results"
-    result=$(shell_eval '(async () => {
-        const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
-        const {LocationApp} = await import("file://" + path + "/src/locations/locationApp.js");
-        const replacement = new imports.gi.Gio.Cancellable();
-        const action = {
-            get_actions: () => [{id: "mount", label: "Mount"}],
-            _volume: {
-                get_drive: () => null,
-                mount() { action._actionCancellable = replacement; },
-            },
-        };
-        const mounted = await LocationApp.prototype._runVolumeAction.call(action, "mount");
-        if (mounted !== false || action._actionCancellable !== replacement)
-            return false;
-
-        const {StartMenuSearchController} = await import("file://" + path + "/src/startMenu/startMenuSearchController.js");
-        const search = new StartMenuSearchController();
-        let updates = 0;
-        const provider = {getInitialResultSet: async () => [], filterResults: ids => ids};
-        const group = {provider, results: [], complete: false};
-        const pending = search._queryProvider(group, ["test"], null, new imports.gi.Gio.Cancellable(),
-            search._generation, [group], () => updates++);
-        search.destroy();
-        await pending;
-        return updates === 0 && !group.complete;
-    })()')
-    echo "$result"
-    [[ $result == "(true, 'true')" ]]
+    check_async "$(js volume_actions_1)"
 }
 
 command_deadlines() {
     test "Check command deadlines with inherited pipes"
-    result=$(shell_eval '(async () => {
-        const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
-        const {runCommand} = await import("file://" + path + "/src/integration/systemMenuCommands.js");
-        const {GLib, Gio} = imports.gi;
-        const cancellable = new Gio.Cancellable();
-        const start = GLib.get_monotonic_time();
-        const timed = await runCommand(["sh", "-c", "sleep 2 &"], {timeout: 100, stdout: true, cancellable});
-        const elapsed = GLib.get_monotonic_time() - start;
-        const normal = await runCommand(["printf", "ok"], {timeout: 1000, stdout: true, cancellable});
-        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
-            cancellable.cancel();
-            return GLib.SOURCE_REMOVE;
-        });
-        const stopped = await runCommand(["sleep", "2"], {timeout: 1000, cancellable});
-        return (!timed.ok && timed.status === -1 && elapsed < 1500000 &&
-            normal.ok && normal.stdout === "ok" && !stopped.ok && !stopped.message) ||
-            {timed, elapsed, normal, stopped};
-    })()')
-    echo "$result"
-    [[ $result == "(true, 'true')" ]]
+    check_async "$(js command_deadlines_1)"
 }
 
 app_grid_empty_click() {
@@ -99,72 +28,7 @@ app_grid_empty_click() {
     # the search entry keeps its click.
     test "Check that a click in empty space closes the app grid"
     toggle EnableExtension 1
-    result=$(shell_eval '(async () => {
-        const {Clutter, GLib} = imports.gi;
-        const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
-            resolve();
-            return GLib.SOURCE_REMOVE;
-        }));
-        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
-        const settings = ext._settings;
-        const controls = Main.overview._overview._controls;
-        const pointer = global.stage.context.get_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        const click = async (x, y) => {
-            // The first motions of a new virtual pointer can stop short.
-            for (let attempt = 0; attempt < 20; attempt++) {
-                pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
-                await sleep(100);
-                const [px, py] = global.get_pointer();
-                if (Math.abs(px - x) < 2 && Math.abs(py - y) < 2)
-                    break;
-            }
-            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
-            await sleep(30);
-            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
-            await sleep(700);
-        };
-        const openGrid = async () => {
-            Main.overview.showApps();
-            for (let wait = 0; wait < 50 && (Main.overview.animationInProgress ||
-                controls._stateAdjustment.value !== 2); wait++)
-                await sleep(100);
-            await sleep(300);
-        };
-        settings.set_boolean("app-grid-close-on-empty-click", true);
-        await openGrid();
-        // An empty spot of the grid: a point of the grid area with no icon.
-        const [ax, ay] = controls._appDisplay.get_transformed_position();
-        const [aw, ah] = controls._appDisplay.get_transformed_size();
-        let empty = null;
-        for (let row = 0.95; row > 0.05 && !empty; row -= 0.05) {
-            for (let column = 0.05; column < 0.95 && !empty; column += 0.05) {
-                const x = Math.round(ax + aw * column), y = Math.round(ay + ah * row);
-                const actor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
-                if (ext._appGridEmptyClick._isEmpty(actor))
-                    empty = [x, y];
-            }
-        }
-        const [ex, ey] = controls._searchEntryBin.get_transformed_position();
-        const [ew, eh] = controls._searchEntryBin.get_transformed_size();
-        await click(Math.round(ex + ew / 2), Math.round(ey + eh / 2));
-        const afterEntry = Main.overview.visible;
-        Main.overview._overview._controls._searchEntry.set_text("");
-        await openGrid();
-        await click(...empty);
-        const afterEmpty = Main.overview.visible;
-        settings.set_boolean("app-grid-close-on-empty-click", false);
-        await openGrid();
-        await click(...empty);
-        const whenOff = Main.overview.visible;
-        Main.overview.hide();
-        await sleep(500);
-        settings.reset("app-grid-close-on-empty-click");
-        const result = JSON.stringify({found: Boolean(empty), afterEntry, afterEmpty, whenOff});
-        return result === JSON.stringify({found: true, afterEntry: true, afterEmpty: false, whenOff: true}) || result;
-    })()')
-    echo "$result"
-    [[ $result == "(true, 'true')" ]]
+    check_async "$(js app_grid_empty_click_1)"
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

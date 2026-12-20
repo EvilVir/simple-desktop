@@ -51,32 +51,7 @@ highlight_restyle() {
     # St disposes every theme node when the theme changes. A highlight layer that
     # kept its node warned on each later restyle, which run.sh fails on.
     test "Check that highlight layers restyle after a theme change"
-    result=$(shell_eval '(async () => {
-        const {GLib, Gio, St} = imports.gi;
-        const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
-        const {setHighlightLayerStyle} = await import("file://" + path + "/src/shared/highlightSettings.js");
-        const layer = new St.Widget({width: 20, height: 20});
-        global.stage.add_child(layer);
-        setHighlightLayerStyle(layer, "background-color: rgb(255, 0, 0); transition-duration: 200ms;");
-        // The next look counts from the frame after this one, while the red one
-        // still fades in.
-        await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
-            resolve();
-            return GLib.SOURCE_REMOVE;
-        }));
-        const file = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_tmp_dir(), "simple-taskbar-theme-change.css"]));
-        file.replace_contents(new TextEncoder().encode(".simple-taskbar-theme-change {}"), null, false, 0, null);
-        const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
-        theme.load_stylesheet(file);
-        theme.unload_stylesheet(file);
-        file.delete(null);
-        setHighlightLayerStyle(layer, "background-color: rgb(0, 0, 255); transition-duration: 200ms;");
-        const previous = layer._highlightPreviousPaint?.background;
-        layer.destroy();
-        return JSON.stringify(previous) === "[255,0,0,255]" || previous;
-    })()')
-    echo "$result"
-    [[ $result == "(true, 'true')" ]]
+    check_async "$(js highlight_restyle_1)"
 }
 
 surface_effects() {
@@ -85,34 +60,7 @@ surface_effects() {
     # hovered, the tray items and Start menu items draw no effect, None takes
     # it away, and so does disable. In dock mode the elements keep their own.
     test "Check that Glass draws its material under the highlights of the bar in use"
-    check 'const {Clutter, GLib, St} = imports.gi;
-        const settings = ext._settings;
-        const tray = ext._trayOverflowController;
-        const indicator = new tray._button.constructor(0.5, "Glass tray indicator", true);
-        indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
-        Main.panel.addToStatusArea("appindicator-glass-test", indicator);
-        settings.set_boolean("tray-overflow-enabled", true);
-        global.surfaceEffect(settings, "liquid-glass");
-        const find = (actor, test) => test(actor) ? actor :
-            actor.get_children().map(child => find(child, test)).find(Boolean) ?? null;
-        const state = global.testGlassAll = {indicator, find};
-        state.editor = ext._core.taskbarController.getOrderedApplicationItems()
-            .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
-        state.names = ["panel", "altTab"];
-        state.without = ["tray", "start"];
-        const menu = ext._core.startButtonController._menuController.startMenu;
-        menu.open();
-        state.menu = menu;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        import(extension.dir.get_child("src/windowSwitching/gridAltTabPopup.js").get_uri()).then(module => {
-            const grid = ext._gridAltTabController;
-            const monitor = Main.layoutManager.primaryMonitor;
-            state.popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
-                {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_1)"
     sleep 1  # settle
     glass_targets='const state = global.testGlassAll;
         const qs = Main.panel.statusArea.quickSettings;
@@ -257,25 +205,7 @@ surface_effects() {
     sleep 0.4  # settle
     # A copy that draws a layer in its place (the hover zoom of an app button)
     # takes the new width of the layer at once, not at its next move.
-    check_async 'const {St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const [module, effects] = await Promise.all(["src/shared/highlightEffectPaint.js",
-            "src/shared/highlightEffects/index.js"].map(path => import(extension.dir.get_child(path).get_uri())));
-        const layer = new St.Widget();
-        const copy = new St.Widget();
-        const definition = effects.highlightEffect("liquid-glass");
-        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 28}}, {blurRadius: 4});
-        module.mirrorHighlightEffect(layer, copy);
-        module.syncHighlightEffect(layer, {definition, options: {refractionWidth: 60, chromaticAberration: 20}},
-            {blurRadius: 8});
-        const effect = copy.get_effect("simple-taskbar-glass-material");
-        const result = JSON.stringify([effect?.options.refractionWidth, effect?._blurRadius,
-            effect?.options.chromaticAberration]);
-        module.syncHighlightEffect(copy, null);
-        module.syncHighlightEffect(layer, null);
-        layer.destroy();
-        copy.destroy();
-        return result === "[60,8,20]" || result;'
+    check_async "$(js surface_effects_2)"
     # A window preview menu closes the Start menu, so it is checked on its own.
     check 'const state = global.testGlassAll;
         state.menu.close(false);
@@ -411,22 +341,7 @@ surface_effects() {
     # backdrop, where splitting the copy of the backdrop shows nothing: at the
     # default the red and blue of the rim part, at 0 the rim stays white.
     test "Check that Glass chromatic aberration splits the rim colours over an even backdrop"
-    check 'const {St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testGlassChroma = {};
-        state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #303030;"});
-        state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
-        state.backdrop.add_child(state.layer);
-        Main.layoutManager.uiGroup.add_child(state.backdrop);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
-            state.module = module;
-            state.definition = effects.highlightEffect("liquid-glass");
-            module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_3)"
     sleep 0.5  # settle
     check 'const state = global.testGlassChroma;
         const effect = state.layer.get_effect("simple-taskbar-glass-material");
@@ -448,22 +363,7 @@ surface_effects() {
 
     # A flat, opaque surface makes the inner bevel and its reversal measurable.
     test "Check that Emboss reverses its inner lighting for the pressed look"
-    check 'const {St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testEmboss = {};
-        state.layer = new St.Widget({x: 140, y: 126, width: 120, height: 48,
-            style: "background-color: #606060; border-radius: 12px;"});
-        Main.layoutManager.uiGroup.add_child(state.layer);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
-            const definition = effects.highlightEffect("emboss");
-            state.show = inset => paint.syncHighlightEffect(state.layer,
-                definition ? {definition, options: {inset}} : null, {active: true});
-            state.show(false);
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_4)"
     sleep 0.4  # settle
     check 'return Boolean(global.testEmboss.show) || global.testEmboss.error;'
     screenshot emboss-raised >/dev/null
@@ -477,23 +377,7 @@ surface_effects() {
     # from the frame before, so it is followed by one redraw of all of it, and
     # then the stage stays still: the frame of that repair is not repaired again.
     test "Check that a partial redraw over the Glass backdrop is repaired once"
-    check 'const {St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testGlassRepair = {};
-        state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #303030;"});
-        state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
-        state.spot = new St.Widget({x: 110, y: 32, width: 10, height: 8, style: "background-color: #505050;"});
-        state.backdrop.add_child(state.layer);
-        state.backdrop.add_child(state.spot);
-        Main.layoutManager.uiGroup.add_child(state.backdrop);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
-            state.module = module;
-            module.syncHighlightEffect(state.layer, {definition: effects.highlightEffect("liquid-glass")}, {active: true});
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_5)"
     sleep 1  # settle
     check 'const state = global.testGlassRepair;
         const effect = state.layer.get_effect("simple-taskbar-glass-material");
@@ -526,22 +410,7 @@ surface_effects() {
     # the same, and at Grain 0 it is even. Luminosity draws the colour of a
     # dark blue backdrop toward grey and keeps its brightness.
     test "Check that Acrylic grain shows over an even backdrop and stays the same between frames"
-    check 'const {St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testAcrylicGrain = {};
-        state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #183060;"});
-        state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
-        state.backdrop.add_child(state.layer);
-        Main.layoutManager.uiGroup.add_child(state.backdrop);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
-            state.module = module;
-            state.definition = effects.highlightEffect("acrylic");
-            module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_6)"
     sleep 0.5  # settle
     check 'const state = global.testAcrylicGrain;
         const effect = state.layer.get_effect("simple-taskbar-acrylic-material");
@@ -577,46 +446,7 @@ surface_effects() {
     # while the effect shows; and the wallpaper, not what covers it, below the
     # layer.
     test "Check the pointer, clock and wallpaper a Hover and Focus Effect can ask for"
-    check 'const {Clutter, Gio, GLib, St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testEffectSources = {};
-        const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
-        state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
-        interfaceSettings.set_boolean("enable-hot-corners", false);
-        const background = state.backgroundSettings = new Gio.Settings({schema_id: "org.gnome.desktop.background"});
-        state.background = ["picture-uri", "picture-uri-dark", "primary-color", "color-shading-type", "picture-options"]
-            .map(key => [key, background.get_value(key)]);
-        background.set_string("picture-uri", "");
-        background.set_string("picture-uri-dark", "");
-        background.set_string("primary-color", "#336699");
-        background.set_string("color-shading-type", "solid");
-        background.set_string("picture-options", "none");
-        state.pointer = global.stage.context.get_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
-        state.move(600, 360);
-        state.cover = new St.Widget({x: 0, y: 0, width: 640, height: 400, style: "background-color: rgb(255,0,0);"});
-        state.layer = new St.Widget({x: 200, y: 150, width: 160, height: 80});
-        state.cover.add_child(state.layer);
-        Main.layoutManager.uiGroup.add_child(state.cover);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffectSources.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([paint, sources]) => {
-            state.paint = paint;
-            state.sources = sources;
-            // White within 6 px of the pointer, the wallpaper elsewhere.
-            state.definition = {id: "test-sources", name: "test-sources", title: "", options: [],
-                needs: {pointer: {reach: 40}, clock: true, wallpaper: true},
-                material: `
-                    vec2 point = cogl_tex_coord0_in.st * effect_size;
-                    float spot = 1.0 - step(6.0, length(point - effect_pointer));
-                    vec3 color = mix(effect_wallpaper(point), vec3(1.0), spot);
-                    cogl_color_out = vec4(color * effect_opacity, effect_opacity);`};
-            paint.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
-            state.effect = paint.highlightEffectOn(state.layer);
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_7)"
     sleep 0.5  # settle
     check 'const state = global.testEffectSources;
         state.move(240, 190);
@@ -678,34 +508,7 @@ surface_effects() {
     # within reach lights its edge while one out of reach draws nothing, and
     # nothing redraws while the pointer stands still.
     test "Check that Reveal light follows the pointer and lights neighbours within reach"
-    check 'const {Clutter, Gio, GLib, St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testReveal = {};
-        const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
-        state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
-        interfaceSettings.set_boolean("enable-hot-corners", false);
-        state.pointer = global.stage.context.get_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
-        state.move(700, 360);
-        state.cover = new St.Widget({x: 0, y: 0, width: 800, height: 300, style: "background-color: rgb(40,40,40);"});
-        state.layers = [[100, 200], [310, 120], [600, 120]].map(([x, width]) => {
-            const layer = new St.Widget({x, y: 100, width, height: 60, style: "border-radius: 12px;"});
-            state.cover.add_child(layer);
-            return layer;
-        });
-        Main.layoutManager.uiGroup.add_child(state.cover);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
-            state.paint = paint;
-            state.definition = effects.highlightEffect("reveal");
-            state.layers.forEach((layer, index) =>
-                paint.syncHighlightEffect(layer, {definition: state.definition}, {active: index === 0}));
-            state.effects = state.layers.map(layer => paint.highlightEffectOn(layer));
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_8)"
     sleep 0.5  # settle
     check 'const state = global.testReveal;
         state.move(120, 130);
@@ -810,31 +613,7 @@ surface_effects() {
     # fixed pixel changes when the pointer moves across it, and nothing
     # redraws while the pointer stands still.
     test "Check that Iridescent shifts its rainbow hues with the pointer"
-    check 'const {Clutter, Gio, GLib, St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testIridescent = {};
-        const interfaceSettings = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
-        state.hotCorners = interfaceSettings.get_boolean("enable-hot-corners");
-        interfaceSettings.set_boolean("enable-hot-corners", false);
-        state.pointer = global.stage.context.get_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
-        state.move(700, 360);
-        state.cover = new St.Widget({x: 0, y: 0, width: 800, height: 300, style: "background-color: rgb(40,40,40);"});
-        state.layer = new St.Widget({x: 100, y: 100, width: 240, height: 60, style: "border-radius: 12px;"});
-        state.cover.add_child(state.layer);
-        Main.layoutManager.uiGroup.add_child(state.cover);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
-            state.paint = paint;
-            const definition = effects.highlightEffect("iridescent");
-            paint.syncHighlightEffect(state.layer,
-                {definition, options: {...effects.effectDefaults(definition), strength: 100}}, {active: true});
-            state.effect = paint.highlightEffectOn(state.layer);
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_9)"
     sleep 0.5  # settle
     check 'const state = global.testIridescent;
         state.move(120, 130);
@@ -896,27 +675,7 @@ surface_effects() {
     [[ $none_rect =~ ([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+) ]] || { echo "No app button: $none_rect" >&2; exit 1; }
     none_rect=${BASH_REMATCH[1]}
     screenshot effect-none-before >/dev/null
-    check 'const {St} = imports.gi;
-        const settings = ext._settings;
-        const state = global.testEffects;
-        state.editor.set_hover(false);
-        const tray = ext._trayOverflowController;
-        state.indicator = new tray._button.constructor(0.5, "Effect tray indicator", true);
-        state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
-        Main.panel.addToStatusArea("appindicator-effect-test", state.indicator);
-        settings.set_boolean("tray-overflow-enabled", true);
-        state.menu = ext._core.startButtonController._menuController.startMenu;
-        state.menu.open();
-        const grid = ext._gridAltTabController;
-        const monitor = Main.layoutManager.primaryMonitor;
-        state.popup = new state.altTab.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
-            {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-        // The open Start menu keeps the Start button in its open state, so it
-        // is checked with the previews.
-        state.names = ["app", "panel", "altTab"];
-        // The tray items and Start menu items draw no effect.
-        state.without = ["tray", "startItem"];
-        return true;'
+    check "$(js surface_effects_10)"
     sleep 1  # settle
     effect_targets='const state = global.testEffects;
         const {paint} = state;
@@ -1091,44 +850,7 @@ surface_effects() {
     # while it is only focused, and Glass on the Focused state alone the other
     # way round.
     test "Check that each state of an app button draws its own surface effect"
-    result=$(shell_eval '(async () => {
-        const {GLib} = imports.gi;
-        const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
-            resolve();
-            return GLib.SOURCE_REMOVE;
-        }));
-        const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
-        const settings = ext._settings;
-        const window = global.display.get_tab_list(0, null)[0];
-        if (!window)
-            return "no window to focus";
-        Main.activateWindow(window);
-        let item = null;
-        for (let wait = 0; wait < 20 && !item; wait++) {
-            await sleep(100);
-            item = ext._core.taskbarController.getOrderedApplicationItems()
-                .find(actor => actor.mapped && actor._taskbarFocused);
-        }
-        if (!item)
-            return "no focused app button";
-        const strength = () => item._taskbarHighlight.get_effect("simple-taskbar-glass-material")?.strength ?? 0;
-        const look = async state => {
-            global.surfaceEffect(settings, "liquid-glass", [state]);
-            await sleep(500);
-            const focused = strength();
-            item.set_hover(true);
-            await sleep(500);
-            const hovered = strength();
-            item.set_hover(false);
-            return [focused, hovered];
-        };
-        const result = {hover: await look("appButtons-buttons-hover"), active: await look("appButtons-buttons-active")};
-        for (const key of ["style-library", "style-assignments"])
-            settings.reset(key);
-        return JSON.stringify(result) === JSON.stringify({hover: [0, 1], active: [1, 0]}) || JSON.stringify(result);
-    })()')
-    echo "$result"
-    [[ $result == "(true, 'true')" ]]
+    check_async "$(js surface_effects_11)"
 
     # The surfaces draw the effect of their style under their whole background,
     # each only its own: Glass on one of the bar, the Start menu, Alt-Tab, the
@@ -1256,24 +978,7 @@ surface_effects() {
     # stable procedural normal map: wavy at the default Distortion, straight at 0,
     # and pixel-identical between frames.
     test "Check that Frosted ripples a straight edge stably and flattens at Distortion 0"
-    check 'const {St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testFrostedEdge = {};
-        state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #101010;"});
-        state.rightHalf = new St.Widget({x: 120, y: 0, width: 120, height: 140, style: "background-color: #f0f0f0;"});
-        state.layer = new St.Widget({x: 50, y: 30, width: 140, height: 80, style: "border-radius: 12px;"});
-        state.backdrop.add_child(state.rightHalf);
-        state.backdrop.add_child(state.layer);
-        Main.layoutManager.uiGroup.add_child(state.backdrop);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
-            state.module = module;
-            state.definition = effects.highlightEffect("frosted");
-            module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_12)"
     sleep 0.5  # settle
     check 'const state = global.testFrostedEdge;
         const effect = state.layer.get_effect("simple-taskbar-frosted-material");
@@ -1300,30 +1005,7 @@ surface_effects() {
     # covers it, and moves further toward the wallpaper colour as Tint strength
     # rises.
     test "Check that Mica tints the highlight from the desktop wallpaper over a covering window"
-    check 'const {Gio, St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testMica = {};
-        const background = state.backgroundSettings = new Gio.Settings({schema_id: "org.gnome.desktop.background"});
-        state.background = ["picture-uri", "picture-uri-dark", "primary-color", "color-shading-type", "picture-options"]
-            .map(key => [key, background.get_value(key)]);
-        background.set_string("picture-uri", "");
-        background.set_string("picture-uri-dark", "");
-        background.set_string("primary-color", "#1a66cc");
-        background.set_string("color-shading-type", "solid");
-        background.set_string("picture-options", "none");
-        state.cover = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: rgb(255,0,0);"});
-        state.layer = new St.Widget({x: 60, y: 46, width: 120, height: 48, style: "border-radius: 12px;"});
-        state.cover.add_child(state.layer);
-        Main.layoutManager.uiGroup.add_child(state.cover);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
-            state.module = module;
-            state.definition = effects.highlightEffect("mica");
-            module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_13)"
     sleep 0.5  # settle
     check 'const state = global.testMica;
         const effect = state.layer.get_effect("simple-taskbar-mica-material");
@@ -1353,22 +1035,7 @@ surface_effects() {
     # clock, adds a soft inner glow controlled by Glow, and stops scheduling
     # frames once no Aurora layer is visible.
     test "Check that Aurora rotates its border colors over time and stops its clock when hidden"
-    check 'const {St} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testAurora = {};
-        state.backdrop = new St.Widget({x: 80, y: 80, width: 240, height: 140, style: "background-color: #141418;"});
-        state.layer = new St.Widget({x: 50, y: 30, width: 140, height: 80, style: "border-radius: 14px;"});
-        state.backdrop.add_child(state.layer);
-        Main.layoutManager.uiGroup.add_child(state.backdrop);
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
-            state.module = module;
-            state.definition = effects.highlightEffect("aurora");
-            module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js surface_effects_14)"
     sleep 0.5  # settle
     check 'const state = global.testAurora;
         const effect = state.layer.get_effect("simple-taskbar-aurora-material");

@@ -55,6 +55,14 @@ check() {
     [[ $result == "(true, 'true')" ]] || { echo "Failed in \"$CURRENT_TEST\": $1" >&2; exit 1; }
 }
 
+# Inlines the check fixture tests/shell/js/<name>.js, a function of the
+# extension, as a check body.
+js() {
+    local source
+    source=$(< "tests/shell/js/$1.js")
+    printf 'return (%s)(ext);' "${source%;}"
+}
+
 toggle() {
     local result
     result=$(extension_call "$UUID" "$1")

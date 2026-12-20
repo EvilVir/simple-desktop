@@ -10,37 +10,7 @@ still_stage() {
     gnome-text-editor >/dev/null 2>&1 &
     editor=$!
     wait_for_drawn_window
-    check 'const {Clutter, Cogl, Gio, GLib} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
-        // The GLSL snippets made from here on, by source (see the check of
-        // enabling again at the end).
-        const snippetNew = Cogl.Snippet.new;
-        const snippets = new Map();
-        Cogl.Snippet.new = (hook, declarations, source) => {
-            const key = `${declarations}${source}`;
-            snippets.set(key, (snippets.get(key) ?? 0) + 1);
-            return snippetNew.call(Cogl.Snippet, hook, declarations, source);
-        };
-        const state = global.testStill = {desktop, hotCorners: desktop.get_boolean("enable-hot-corners"),
-            snippetNew, snippets,
-            blink: desktop.get_boolean("cursor-blink"),
-            pointer: global.stage.context.get_backend().get_default_seat()
-                .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
-        desktop.set_boolean("enable-hot-corners", false);
-        desktop.set_boolean("cursor-blink", false);
-        Main.overview.hide();
-        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
-        import(extension.dir.get_child("src/shared/styles.js").get_uri()).then(styles => {
-            state.styles = styles;
-            const ref = styles.builtinSetRef("midnight");
-            const library = styles.parseLibrary(ext._settings.get_string("style-library"));
-            styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
-            state.applied = true;
-        }).catch(error => {
-            state.error = String(error);
-        });
-        return true;'
+    check "$(js still_stage_1)"
     sleep 1  # settle
     check 'const state = global.testStill;
         global.display.get_tab_list(0, null)[0]?.activate(global.get_current_time());
@@ -72,33 +42,7 @@ still_stage() {
     check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
         global.testStill.clip = await import(extension.dir.get_child("src/panel/nativeBlurClipEffect.js").get_uri());
         return true;'
-    check 'const {GLib} = imports.gi;
-        const state = global.testStill;
-        const items = ext._core.taskbarController.getOrderedApplicationItems().filter(item => item.mapped);
-        const [left, top] = items[0].get_transformed_position();
-        const [last] = items[items.length - 1].get_transformed_position();
-        const [width, height] = items[items.length - 1].get_transformed_size();
-        const y = top + height / 2;
-        const from = left + 1;
-        const to = last + width - 1;
-        state.partial = state.clip.partialShapeRedraws();
-        state.sweep = {done: false, steps: 0};
-        const step = (index, total, start, end) => new Promise(resolve => {
-            state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), start + (end - start) * index / total, y);
-            state.sweep.steps++;
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
-                resolve();
-                return GLib.SOURCE_REMOVE;
-            });
-        });
-        (async () => {
-            for (const [start, end] of [[from, to], [to, from]]) {
-                for (let index = 0; index <= 90; index++)
-                    await step(index, 90, start, end);
-            }
-            state.sweep.done = true;
-        })();
-        return items.length >= 2 || items.length;'
+    check "$(js still_stage_2)"
     for ((attempt=0; attempt<150; attempt++)); do
         [[ $(shell_eval 'global.testStill.sweep.done') == "(true, 'true')" ]] && break
         sleep 0.1
@@ -134,50 +78,7 @@ still_stage() {
     # its actors, effects and about 25 signal connections in every hover before).
     # The effects keep a pipeline for each pass instead of copying one in every
     # paint (about 45 copies per hover before).
-    check 'const {Cogl, GLib} = imports.gi;
-        const extension = Main.extensionManager.lookup("'"$UUID"'");
-        const state = global.testStill;
-        const items = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped);
-        const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
-            resolve();
-            return GLib.SOURCE_REMOVE;
-        }));
-        state.hovers = {done: false, count: 0};
-        Promise.all(["src/shared/highlightEffectPaint.js", "src/panel/highlightBlurSurface.js"].map(path =>
-            import(extension.dir.get_child(path).get_uri()))).then(async ([paint, blur]) => {
-            state.textures = paint.backdropTextureCount();
-            // The blur surfaces the highlights make (not those of tooltips and
-            // previews, which the hovers open too).
-            const prototype = blur.HighlightBlurSurface.prototype;
-            const enable = prototype.enable;
-            state.surfaces = 0;
-            prototype.enable = function () {
-                state.surfaces++;
-                return enable.call(this);
-            };
-            const copy = Cogl.Pipeline.prototype.copy;
-            state.copies = 0;
-            Cogl.Pipeline.prototype.copy = function () {
-                state.copies++;
-                return copy.call(this);
-            };
-            for (let hover = 0; hover < 50; hover++) {
-                const item = items[hover % items.length];
-                const [x, y] = item.get_transformed_position();
-                const [width, height] = item.get_transformed_size();
-                state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2, y + height / 2);
-                await wait(350);
-                state.hovers.count++;
-            }
-            state.textures = paint.backdropTextureCount() - state.textures;
-            prototype.enable = enable;
-            Cogl.Pipeline.prototype.copy = copy;
-            state.hovers.done = true;
-        }).catch(error => {
-            state.error = String(error);
-            state.hovers.done = true;
-        });
-        return items.length >= 2 || items.length;'
+    check "$(js still_stage_3)"
     for ((attempt=0; attempt<600; attempt++)); do
         [[ $(shell_eval 'global.testStill.hovers.done') == "(true, 'true')" ]] && break
         sleep 0.1
@@ -225,23 +126,7 @@ still_stage() {
         global.testStill.parked = parked;
         return parked.length > 0 || parked.length;"
     toggle DisableExtension 2
-    check 'const state = global.testStill;
-        const counts = [...state.snippets.values()];
-        state.enabledSnippets = new Map(state.snippets);
-        state.snippets.clear();
-        const effects = [];
-        const visit = actor => {
-            for (const effect of actor.get_effects()) {
-                if (effect.get_name()?.startsWith("simple-taskbar"))
-                    effects.push(effect.get_name());
-            }
-            actor.get_children().forEach(visit);
-        };
-        visit(global.stage);
-        const parked = state.parked.filter(surface => surface.actor !== null).length;
-        delete state.parked;
-        return (counts.length > 0 && counts.every(count => count === 1) && !effects.length && !parked) ||
-            JSON.stringify([counts, effects, parked]);'
+    check "$(js still_stage_4)"
     toggle EnableExtension 1
     sleep 1  # settle
     check "$hover_first"
@@ -272,40 +157,7 @@ still_stage() {
     wait "$editor" 2>/dev/null || :
 
     test "Check that app grid pinned apps redisplays only when the filter changes the grid"
-    check 'const {Shell} = imports.gi;
-        const appDisplay = Main.overview._overview.controls._appDisplay;
-        if (!appDisplay._appInfoList)
-            appDisplay._redisplay();
-        const appInfo = Shell.AppSystem.get_default().get_installed().find(info =>
-            info.should_show() &&
-            (!appDisplay._parentalControlsManager || appDisplay._parentalControlsManager.shouldShowApp(info))
-        );
-        if (!appInfo)
-            return "No installed visible app";
-        const appId = appInfo.get_id();
-        const savedFavorites = global.settings.get_strv("favorite-apps");
-        const savedMode = ext._settings.get_string("app-grid-pinned-apps-mode");
-        const savedFolders = ext._settings.get_strv("taskbar-app-folders");
-        const origRedisplay = appDisplay._redisplay.bind(appDisplay);
-        const state = global.testPinnedGrid = {
-            appId,
-            savedFavorites,
-            savedMode,
-            savedFolders,
-            origRedisplay,
-            redisplays: 0,
-            shownInGrid: id => appDisplay._items.has(id) ||
-                (appDisplay._folderIcons ?? []).some(icon => icon.getAppIds().includes(id)),
-        };
-        appDisplay._redisplay = function (...args) {
-            state.redisplays++;
-            return origRedisplay(...args);
-        };
-        ext._settings.set_strv("taskbar-app-folders", []);
-        ext._settings.set_string("app-grid-pinned-apps-mode", "folders");
-        global.settings.set_strv("favorite-apps", [appId]);
-        state.redisplays = 0;
-        return !state.shownInGrid(appId) || "Pinned app already shown in empty folders mode";'
+    check "$(js still_stage_5)"
     for ((i=0; i<3; i++)); do
         toggle DisableExtension 2
         toggle EnableExtension 1
@@ -321,22 +173,7 @@ still_stage() {
         ext._queueRebuild();
         return (afterAlways[0] === 1 && afterAlways[1]) || JSON.stringify(afterAlways);'
     sleep 0.5  # settle
-    check 'const state = global.testPinnedGrid;
-        const rebuilt = ext._appGridPinnedApps && ext._appGridPinnedApps !== state.prevController;
-        const afterRebuild = [rebuilt, state.redisplays - state.beforeRebuild, state.shownInGrid(state.appId)];
-        ext._settings.set_string("app-grid-pinned-apps-mode", "never");
-        const afterNever = [state.redisplays - state.beforeRebuild, state.shownInGrid(state.appId)];
-        const folder = "simple-taskbar-folder:" + JSON.stringify({id: "f6-test", name: "Test", apps: [state.appId]});
-        ext._settings.set_strv("taskbar-app-folders", [folder]);
-        ext._settings.set_string("app-grid-pinned-apps-mode", "folders");
-        const afterFolderOn = state.shownInGrid(state.appId);
-        ext._settings.set_strv("taskbar-app-folders", []);
-        const afterFolderOff = state.shownInGrid(state.appId);
-        ext._settings.set_string("app-grid-pinned-apps-mode", "always");
-        const beforeDisable = state.shownInGrid(state.appId);
-        return (afterRebuild[0] && afterRebuild[1] === 0 && afterRebuild[2] &&
-            afterNever[0] === 1 && !afterNever[1] && afterFolderOn && !afterFolderOff && beforeDisable) ||
-            JSON.stringify({afterRebuild, afterNever, afterFolderOn, afterFolderOff, beforeDisable});'
+    check "$(js still_stage_6)"
     toggle DisableExtension 2
     shell_eval '(() => {
         const state = global.testPinnedGrid;
@@ -354,46 +191,7 @@ still_stage() {
         return restoredOnEnable || "Pinned app not restored on re-enable";'
 
     test "Check button release, fullscreen reveal and tooltip without polling timers"
-    check 'const {Clutter, Gio, GLib} = imports.gi;
-        const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
-        const pointer = global.stage.context.get_backend().get_default_seat()
-            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-        const origTimeout = GLib.timeout_add;
-        const counts = {button: 0, fullscreen: 0, tooltip: 0};
-        GLib.timeout_add = function (...args) {
-            const stack = new Error().stack ?? "";
-            if (stack.includes("panelButtonStateStyle.js"))
-                counts.button++;
-            if (stack.includes("panelFullscreenRevealController.js"))
-                counts.fullscreen++;
-            if (stack.includes("taskbarTooltipController.js"))
-                counts.tooltip++;
-            return origTimeout.apply(GLib, args);
-        };
-        const moveTo = (tx, ty) => {
-            for (let i = 0; i < 6; i++)
-                pointer.notify_absolute_motion(GLib.get_monotonic_time(), tx, ty);
-        };
-        const button = Main.panel.statusArea.dateMenu;
-        global.testPolling = {
-            desktop,
-            hotCorners: desktop.get_boolean("enable-hot-corners"),
-            savedAutohide: ext._settings.get_boolean("panel-autohide-enabled"),
-            savedStart: ext._settings.get_boolean("windows-start-menu-enabled"),
-            savedHover: ext._settings.get_string("application-hover-action"),
-            savedAnim: ext._settings.get_string("animate-appicon-hover-animation-type"),
-            savedCombine: ext._settings.get_string("combine-app-buttons-mode"),
-            savedFavs: global.settings.get_strv("favorite-apps"),
-            pointer,
-            origTimeout,
-            counts,
-            moveTo,
-            button,
-        };
-        desktop.set_boolean("enable-hot-corners", false);
-        ext._settings.set_boolean("panel-autohide-enabled", false);
-        ext._settings.set_string("combine-app-buttons-mode", "always");
-        return true;'
+    check "$(js still_stage_7)"
     sleep 0.3  # timers
     check 'const state = global.testPolling;
         const [bx, by] = state.button.get_transformed_position();
