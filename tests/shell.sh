@@ -6367,6 +6367,200 @@ check 'const {Gio} = imports.gi;
     return true;'
 sleep 0.5
 
+# The Weight shadow of an icon (styleEffectPaint.js:IconShadowEffect) samples
+# the icon's own texture, which the hover render scale makes twice the icon's
+# size, and lets the icon paint itself. An offscreen copy at the icon's rest
+# size was blown up by Magnify, so the zoomed icon came out soft and jagged
+# (35 px copy of a 64 px texture shown at about 72 px). Inside the icon the
+# zoomed picture is the same with and without the shadow, at Weight 1 (the
+# user's values) and at Weight 0 (St's own icon-shadow).
+echo "Check that a shadowed icon stays as sharp as a plain one under Magnify"
+check 'const {Clutter, Gio} = imports.gi;
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    global.testSharp = {hotCorners: desktop.get_boolean("enable-hot-corners"),
+        favorites: global.settings.get_strv("favorite-apps"),
+        pointer: global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE)};
+    desktop.set_boolean("enable-hot-corners", false);
+    global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop"]);
+    ext._settings.set_string("animate-appicon-hover-animation-type", "magnify");
+    return true;'
+sleep 0.8
+sharp_shot() {
+    local box
+    check 'const {GLib} = imports.gi;
+        const settings = ext._settings;
+        global.testSharp.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
+        // The plain icon has the same style with an invisible St shadow.
+        const fx = {color: "rgb(0,0,0)", transparency: '"$3"', size: '"$2"', spread: 16, offset: 0, angle: 180};
+        settings.set_string("style-library", JSON.stringify({version: 2, sets: {sharp: {name: "Sharp",
+            partsRevision: 8, styles: {"appButtons-buttons-normal": {iconShadow: fx}}}}}));
+        settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+            iconRestIdle: "user:sharp/appButtons-buttons-normal",
+            iconRestRunning: "user:sharp/appButtons-buttons-normal"}));
+        return true;'
+    sleep 0.8
+    box=$(shell_eval "(async () => {
+        const {GLib, Graphene} = imports.gi;
+        const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        }));
+        const ext = Main.extensionManager.lookup('$UUID').stateObj;
+        const taskbar = ext._core.taskbarController;
+        const item = taskbar.getItems().find(entry => entry.mapped &&
+            entry._taskbarApp?.get_id?.() === 'org.gnome.Calculator.desktop');
+        const [x, y] = item._taskbarButton.get_transformed_position();
+        const [width, height] = item._taskbarButton.get_transformed_size();
+        const clones = taskbar._iconHoverAnimationController._cloneController;
+        let last = '';
+        for (let step = 0; step < 40; step++) {
+            global.testSharp.pointer.notify_absolute_motion(GLib.get_monotonic_time(),
+                Math.round(x + width / 2), Math.round(y + height / 2) + step % 2);
+            await sleep(60);
+            const entry = clones.get(item);
+            if (!entry)
+                continue;
+            const icon = item._taskbarIcon;
+            const corner = (px, py) => entry.clone.apply_transform_to_point(icon.apply_relative_transform_to_point(
+                entry.source, new Graphene.Point3D({x: px, y: py, z: 0})));
+            const start = corner(0, 0);
+            const end = corner(icon.width, icon.height);
+            const box = [start.x, start.y, end.x, end.y].map(Math.round).join(' ');
+            if (box === last && step > 8)
+                return box;
+            last = box;
+        }
+        return 'unsettled ' + last;
+    })()")
+    [[ $box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "No magnified icon: $box" >&2; exit 1; }
+    sharp_box=${BASH_REMATCH[1]}
+    screenshot "sharp-$1" >/dev/null
+}
+sharp_shot plain 0 100
+plain_box=$sharp_box
+sharp_shot weight1 1 75
+[[ $sharp_box == "$plain_box" ]] || { echo "Magnify moved: $plain_box, $sharp_box" >&2; exit 1; }
+sharp_shot weight0 0 75
+[[ $sharp_box == "$plain_box" ]] || { echo "Magnify moved: $plain_box, $sharp_box" >&2; exit 1; }
+python3 -I - "$OUT_DIR" $plain_box <<'PY' || exit 1
+import sys
+from PIL import Image
+out = sys.argv[1]
+x1, y1, x2, y2 = map(int, sys.argv[2:])
+plain = Image.open(f'{out}/sharp-plain.png').convert('RGB')
+# The middle half of the zoomed Calculator icon is its opaque body, full of
+# sharp key edges; the shadow lies below it and never shows there.
+inset = (x2 - x1) // 4
+inner = [(x, y) for x in range(x1 + inset, x2 - inset) for y in range(y1 + inset, y2 - inset)]
+# Just outside the icon box, above the bar, the shadow darkens the wallpaper.
+ring = [(x, y) for x in range(x1, x2) for y in range(y1 - 6, y1 - 1)]
+diff = lambda a, b, p: max(abs(c - d) for c, d in zip(a.getpixel(p), b.getpixel(p)))
+for name in ('weight1', 'weight0'):
+    shadowed = Image.open(f'{out}/sharp-{name}.png').convert('RGB')
+    inside = [diff(plain, shadowed, p) for p in inner]
+    worst, mean = max(inside), sum(inside) / len(inside)
+    shown = sum(diff(plain, shadowed, p) for p in ring) / len(ring)
+    print(f'{name}: inside the icon max {worst}, mean {mean:.2f}; shadow beside it {shown:.2f}')
+    if worst > 6 or shown < 1:
+        sys.exit(f'The {name} shadow changed the zoomed icon (max {worst}, mean {mean:.2f}) or did not show ({shown:.2f})')
+PY
+check 'const {Gio} = imports.gi;
+    const state = global.testSharp;
+    state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 300);
+    for (const key of ["animate-appicon-hover-animation-type", "style-library", "style-assignments"])
+        ext._settings.reset(key);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", state.hotCorners);
+    delete global.testSharp;
+    return true;'
+sleep 0.5
+
+# A folder icon shows the icon shadow of its state like an app icon, in
+# every arrangement. With overlapping icons outlined (Midnight Glass: Fan),
+# the folder hides its icons and draws them as one picture on a drawing
+# area, which no icon-shadow rule reaches; the layer takes the shadow
+# around the whole picture (taskbarAppFolderIcon.js:setIconShadow).
+echo "Check that a folder icon shows the icon shadow in every arrangement"
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    global.testFolderShadow = {favorites: global.settings.get_strv("favorite-apps")};
+    global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop",
+        "simple-taskbar-test-01.desktop", "simple-taskbar-test-02.desktop", "simple-taskbar-test-03.desktop"]);
+    settings.set_boolean("app-folder-icon-cutout", true);
+    const fx = {color: "rgb(255,0,0)", transparency: 0, size: 2, spread: 3, offset: 0, angle: 180};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {folder: {name: "Folder",
+        partsRevision: 8, styles: {"appButtons-buttons-normal": {iconShadow: fx}}}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        iconRestIdle: "user:folder/appButtons-buttons-normal",
+        iconRestRunning: "user:folder/appButtons-buttons-normal"}));
+    return true;'
+sleep 0.6
+check 'global.testFolderShadow.id = ext._core.taskbarController.getAppFolderModel().createFolder(
+        "org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop");
+    return Boolean(global.testFolderShadow.id);'
+sleep 0.4
+check 'const model = ext._core.taskbarController.getAppFolderModel();
+    for (const app of ["simple-taskbar-test-01.desktop", "simple-taskbar-test-02.desktop", "simple-taskbar-test-03.desktop"])
+        model.addApp(global.testFolderShadow.id, app);
+    return true;'
+folder_styles=$(sed -n '/<key name="app-folder-icon-style"/,/<\/choices>/s/.*<choice value="\([a-z-]*\)".*/\1/p' \
+    schemas/org.gnome.shell.extensions.simple-taskbar.gschema.xml)
+folder_boxes=()
+for style in $folder_styles; do
+    # Each arrangement rebuilds the folder icon; the outline layer draws
+    # once its picture is rendered in an idle.
+    box=$(shell_eval "(async () => {
+        const {GLib} = imports.gi;
+        const ext = Main.extensionManager.lookup('$UUID').stateObj;
+        ext._settings.set_string('app-folder-icon-style', '$style');
+        for (let wait = 0; wait < 40; wait++) {
+            await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            }));
+            const item = ext._core.taskbarController.getItems().find(entry => entry.mapped &&
+                entry._taskbarApp?._simpleTaskbarAppFolder);
+            const icon = item?._taskbarIcon;
+            if (wait < 3 || !icon || icon._cutoutIdleId || (icon._cutoutLayer && !icon._cutoutSurface))
+                continue;
+            const [x, y] = icon.get_transformed_position();
+            const [width, height] = icon.get_transformed_size();
+            return [x, y, x + width, y + height].map(Math.round).join(' ');
+        }
+        return 'unsettled';
+    })()")
+    [[ $box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "No folder icon ($style): $box" >&2; exit 1; }
+    folder_boxes+=("$style ${BASH_REMATCH[1]}")
+    screenshot "folder-shadow-$style" >/dev/null
+done
+python3 -I - "$OUT_DIR" "${folder_boxes[@]}" <<'PY' || exit 1
+import sys
+from PIL import Image
+failed = []
+for entry in sys.argv[2:]:
+    style, *box = entry.split()
+    x1, y1, x2, y2 = map(int, box)
+    image = Image.open(f'{sys.argv[1]}/folder-shadow-{style}.png').convert('RGB')
+    # Red shadow pixels in and up to 5 px around the folder icon; the member
+    # icons (Calculator, Text Editor, the test apps) have no pure red.
+    red = sum(1 for x in range(x1 - 5, x2 + 5) for y in range(y1 - 5, y2 + 5)
+              if (lambda r, g, b: r > 170 and g < 70 and b < 70)(*image.getpixel((x, y))))
+    print(f'{style}: {red} shadow pixels')
+    if red < 40:
+        failed.append(f'{style} ({red})')
+if failed:
+    sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
+PY
+check 'const state = global.testFolderShadow;
+    ext._core.taskbarController.getAppFolderModel().removeFolder(state.id);
+    for (const key of ["app-folder-icon-cutout", "app-folder-icon-style", "style-library", "style-assignments"])
+        ext._settings.reset(key);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    delete global.testFolderShadow;
+    return true;'
+sleep 0.5
+
 # The volume bubble of a preview media strip opens from its button, and a press
 # on its slider changes the volume and leaves it open. The bubble lies outside
 # the preview menu, so a folder popup whose member owns the preview took the
