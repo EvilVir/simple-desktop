@@ -5,7 +5,7 @@ import Clutter from 'gi://Clutter';
 
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {cssRgba} from '../shared/surfaceStyle.js';
-import {setHighlightLayerStyle} from '../shared/classicHighlightSettings.js';
+import {setHighlightLayerStyle} from '../shared/highlightSettings.js';
 import {setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 

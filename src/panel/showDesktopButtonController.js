@@ -10,7 +10,7 @@ import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {HIGHLIGHT_THEME, highlightTheme} from '../shared/classicHighlightSettings.js';
+import {HIGHLIGHT_THEME, highlightTheme} from '../shared/highlightSettings.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
@@ -236,7 +236,7 @@ export class ShowDesktopButtonController {
             y_align: Clutter.ActorAlign.CENTER,
         });
         icon.translation_y = 1;
-        const glass = new St.Widget({
+        const highlightLayer = new St.Widget({
             style_class: 'simple-taskbar-show-desktop-glass',
             x: 2,
             y: 5,
@@ -275,7 +275,7 @@ export class ShowDesktopButtonController {
             height: WINDOWS_XP_PANEL_HEIGHT,
             clip_to_allocation: false,
         });
-        this._visual.add_child(glass);
+        this._visual.add_child(highlightLayer);
         this._visual.add_child(texture);
         this._visual.add_child(border);
         this._visual.add_child(iconHost);

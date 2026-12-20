@@ -112,6 +112,7 @@ export class PanelTaskbarCore {
                     this.taskbarController.makeItemCloneDraggable(item, clone),
                 isDragging: clone => this.taskbarController.isItemCloneDragging(clone),
                 release: clone => this.taskbarController.releaseItemCloneDraggable(clone, true),
+                hoverCloneItem: actor => this.taskbarController.hoverCloneItem(actor),
             }
         );
         this.startButtonController = new StartButtonController({

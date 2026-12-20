@@ -156,7 +156,7 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'otherButtons', title: N_('Taskbar other buttons'), parts: [
         // A button is as long as its label along the bar, so its text moves
-        // only across the bar (textAlignAxes, see stylesPage.js).
+        // only across the bar (textAlignAxes, see styleGroupPage.js).
         {id: 'buttons', title: N_('Buttons'), textAlignAxes: 'across', states: joinStates(
             pointerStates('menuButton', 'plainButton'),
             {active: openStates('menuButton')},

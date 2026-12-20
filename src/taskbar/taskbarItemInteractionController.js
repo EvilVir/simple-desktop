@@ -74,6 +74,14 @@ export class TaskbarItemInteractionController {
         this._longPressClearId = 0;
         this._folderHoverId = 0;
         this._folderHoverItem = null;
+        // The app menu of each button and the manager that grabs for it.
+        // A menu that Shell destroys after the controller still finds it.
+        this._appMenus = new WeakMap();
+    }
+
+    // The app menu of a taskbar button, if it has one.
+    appMenu(button) {
+        return this._appMenus.get(button)?.menu ?? null;
     }
 
     activate(item, interactionItem = item) {
@@ -498,7 +506,7 @@ export class TaskbarItemInteractionController {
         previews.hideTooltip();
         previews.hide();
         if (item._taskbarApp._simpleTaskbarAppFolder) {
-            if (button._taskbarMenu)
+            if (this._appMenus.has(button))
                 this._destroyMenu(button);
             this._installMenu(button, new TaskbarAppFolderMenu(
                 button,
@@ -515,21 +523,21 @@ export class TaskbarItemInteractionController {
                     appMenuSettings: this._settings,
                 }
             ), item);
-            this._openMenu(button._taskbarMenu, item, button);
+            this._openMenu(this.appMenu(button), item, button);
             return;
         }
         if (item._taskbarApp._simpleTaskbarLocation) {
-            if (button._taskbarMenu)
+            if (this._appMenus.has(button))
                 this._destroyMenu(button);
             this._createLocationMenu(button, item._taskbarApp, item);
-            const locationMenu = button._taskbarMenu;
+            const locationMenu = this.appMenu(button);
             this._openMenu(locationMenu, item, button);
             return;
         }
-        if (!button._taskbarMenu)
+        if (!this._appMenus.has(button))
             this._createMenu(button, item._taskbarApp, item);
 
-        const menu = button._taskbarMenu;
+        const menu = this.appMenu(button);
         this._openMenu(menu, item, button);
     }
 
@@ -556,7 +564,7 @@ export class TaskbarItemInteractionController {
             if (item._taskbarApp && (item._taskbarApp._simpleTaskbarLocation ||
                 item._taskbarApp._simpleTaskbarAppFolder))
                 continue;
-            item._taskbarButton._taskbarMenu
+            this.appMenu(item._taskbarButton)
                 ?.setFileManagerPlacesEnabled(enabled);
         }
     }
@@ -573,9 +581,9 @@ export class TaskbarItemInteractionController {
     }
 
     _destroyMenu(button) {
-        button._taskbarMenu?.destroy();
-        button._taskbarMenu = null;
-        button._taskbarMenuManager = null;
+        const entry = this._appMenus.get(button);
+        this._appMenus.delete(button);
+        entry?.menu.destroy();
     }
 
     destroy() {
@@ -652,17 +660,14 @@ export class TaskbarItemInteractionController {
         // Shell destroys the menu with its actor when it shuts down, so the
         // button forgets it instead of destroying it a second time.
         menu.connect('destroy', () => {
-            if (button._taskbarMenu !== menu)
-                return;
-            button._taskbarMenu = null;
-            button._taskbarMenuManager = null;
+            if (this._appMenus.get(button)?.menu === menu)
+                this._appMenus.delete(button);
         });
         menu.actor.hide();
         Main.uiGroup.add_child(menu.actor);
         menuManager.addMenu(menu);
 
-        button._taskbarMenu = menu;
-        button._taskbarMenuManager = menuManager;
+        this._appMenus.set(button, {menu, manager: menuManager});
     }
 
     _shouldKeepPreviewOpen(item, action) {

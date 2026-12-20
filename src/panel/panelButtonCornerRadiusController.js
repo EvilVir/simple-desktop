@@ -134,7 +134,7 @@ export class PanelButtonCornerRadiusController {
         }
         // Track for element effects (shadows, blur, icon/text shadows) even when
         // the app-icon-style hover highlight is off. The highlight layer applies
-        // effects to tracked buttons; the glass hover is suppressed separately.
+        // effects to tracked buttons; the highlight hover is suppressed separately.
         return this._elementEffects ? PANEL_BUTTON_HIGHLIGHT_CLASS : null;
     }
 

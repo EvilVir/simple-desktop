@@ -102,6 +102,24 @@ for (const groupId of ['windowPopups', 'altTab']) {
 }
 
 const window = openPreferences();
+
+// The Styles page is split along its seams, and each piece imports only the
+// pieces below it: rows, then the group page, the set list and the page.
+const stylesModules = [
+    ['styleSectionRows.js', ['addStyleSections', 'delayedSave', 'iconButton', 'separateList'], []],
+    ['styleGroupPage.js', ['GroupPage', 'syncAppButtonSample'], ['styleSectionRows.js']],
+    ['stylesSetList.js', ['createSetsGroup'], ['styleSectionRows.js', 'styleGroupPage.js']],
+    ['stylesPage.js', ['addStyleSets'], ['styleGroupPage.js', 'stylesSetList.js']],
+];
+for (const [file, names, siblings] of stylesModules) {
+    const module = await import(`../src/prefs/${file}`);
+    const missing = names.filter(name => typeof module[name] !== 'function');
+    const [, data] = Gio.File.new_for_path(`src/prefs/${file}`).load_contents(null);
+    const imported = [...new TextDecoder().decode(data).matchAll(/from '\.\/(style\w+\.js)'/g)]
+        .map(match => match[1]).filter(name => stylesModules.some(([sibling]) => sibling === name));
+    if (missing.length || imported.sort().join() !== [...siblings].sort().join())
+        throw new Error(`${file}: missing ${missing}, imports ${imported}`);
+}
 const settings = window._settings;
 const {applySet, librarySet, parseLibrary} = await import('../src/shared/styles.js');
 const library = () => parseLibrary(settings.get_string('style-library'));
@@ -655,7 +673,7 @@ settings.reset('clock-style');
 navigation.pop();
 await wait(100);
 
-// A row shows only where its element gives it room (stylesPage.js:
+// A row shows only where its element gives it room (styleGroupPage.js:
 // GroupPage._shapeShown). The other buttons are as long as their labels
 // along the taskbar, so their text aligns across it, and the Show desktop
 // button pads along it; both follow the taskbar position while the editor

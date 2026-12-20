@@ -43,8 +43,8 @@ export function roundedRectangle(cr, x, y, width, height, radius) {
     cr.closePath();
 }
 
-function clipToGlass(cr, horizontal, position, glass, size, radius, cross) {
-    const limit = Math.min(radius, cross / 2, glass.length / 2);
+function clipToHighlight(cr, horizontal, position, highlight, size, radius, cross) {
+    const limit = Math.min(radius, cross / 2, highlight.length / 2);
     if (limit <= 0)
         return;
 
@@ -53,10 +53,10 @@ function clipToGlass(cr, horizontal, position, glass, size, radius, cross) {
         : 0;
     roundedRectangle(
         cr,
-        horizontal ? glass.start : crossStart,
-        horizontal ? crossStart : glass.start,
-        horizontal ? glass.length : cross,
-        horizontal ? cross : glass.length,
+        horizontal ? highlight.start : crossStart,
+        horizontal ? crossStart : highlight.start,
+        horizontal ? highlight.length : cross,
+        horizontal ? cross : highlight.length,
         limit
     );
     cr.clip();
@@ -67,7 +67,7 @@ function colorAt(colors, index) {
 }
 
 function drawRunningIndicator(area, state, colors) {
-    const {count, style, position, focused, radius, cross, glass} = state;
+    const {count, style, position, focused, radius, cross, highlight} = state;
     const number = Math.min(count, MAX_RUNNING_INDICATORS);
     if (number < 1)
         return;
@@ -81,7 +81,7 @@ function drawRunningIndicator(area, state, colors) {
     const size = horizontal ? areaHeight : areaWidth;
     const cr = area.get_context();
 
-    clipToGlass(cr, horizontal, position, glass, size, radius, cross);
+    clipToHighlight(cr, horizontal, position, highlight, size, radius, cross);
 
     drawRunningIndicatorMarks(cr, {
         style, horizontal, length: areaSize, size, number, focused, colorCount: colors.length,
@@ -498,7 +498,7 @@ class RunningIndicator extends St.Widget {
             position: this._position,
             radius: this._cornerRadius() * scale,
             cross: this._cross * scale,
-            glass: {
+            highlight: {
                 start: -this._inset * scale,
                 length: (this._length + this._inset * 2) * scale,
             },

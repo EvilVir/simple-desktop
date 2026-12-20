@@ -86,9 +86,10 @@ src/prefs/clockMenuLayoutGroup.js
 src/prefs/settingsSearchController.js
 src/prefs/startMenuAppearanceGroup.js
 src/prefs/startMenuKeybindingsGroup.js
+src/prefs/styleGroupPage.js
 src/prefs/styleGroupPreview.js
 src/prefs/styleNames.js
-src/prefs/stylesPage.js
+src/prefs/stylesSetList.js
 src/prefs/surfaceEffectRow.js
 src/prefs/symbolicIconChooser.js
 src/prefs/systemMenuControlsGroups.js
@@ -116,6 +117,7 @@ src/taskbar/previewVolumePopover.js
 src/shared/elementStylePlaces.js
 src/prefs/styleEditorRows.js
 src/prefs/styleOptionRows.js
+src/prefs/styleSectionRows.js
 src/shared/folderIconStyles.js
 src/shared/styleOptionPages/appButtons.js
 src/shared/styleOptionPages/appPopups.js

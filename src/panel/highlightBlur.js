@@ -7,7 +7,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {BeforeRedraw} from './panelLayoutUpdater.js';
-import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
+import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/highlightSettings.js';
 import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './panelPaintRedirects.js';
 import {
@@ -16,7 +16,7 @@ import {
     findHighlightClone,
 } from './highlightCloneRegistry.js';
 
-// Glass highlights are always present and only get a colour from the style of
+// Highlight layers are always present and only get a colour from the style of
 // their item, so a highlight counts as shown only while it paints something
 // on a monitor. A blur has no texture to sample outside every monitor.
 function highlightIsPainted(target, paintTransparent) {

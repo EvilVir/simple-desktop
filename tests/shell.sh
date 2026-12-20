@@ -205,7 +205,7 @@ check 'const settings = ext._settings;
         };
         const highlights = [...buttons._highlightLayer._entries.values()]
             .filter(entry => entry.item.mapped).map(entry => entry.item);
-        const actors = [item, item._taskbarGlassHost, startButtonController.actor,
+        const actors = [item, item._taskbarHighlightHost, startButtonController.actor,
             startButtonController._highlightHost, ext._showDesktopButton,
             ...buttons._panelBoxes.flatMap(box => box.get_children().filter(actor => actor.mapped)),
             ...highlights];
@@ -1297,7 +1297,7 @@ result=$(shell_eval '(async () => {
     const item = taskbar.getOrderedApplicationItems().find(entry => entry._taskbarApp?.get_id() === apps[1]);
     const look = () => ({
         red: (item._taskbarLabel.get_style() ?? "").includes("200, 10, 10"),
-        width: item._taskbarGlass.width,
+        width: item._taskbarHighlight.width,
         icon: item._taskbarAppliedIconSize,
     });
     const rest = look();
@@ -1395,9 +1395,9 @@ result=$(shell_eval '(async () => {
     const attention = {lapped, width: border._borderWidth, size: border._sparkSize, trail: border._sparkTrail};
     // The focused look of a member, drawn from the Active style.
     other._taskbarFocused = true;
-    taskbar._appearanceController.syncClassicHighlight(other);
+    taskbar._appearanceController.syncHighlight(other);
     await sleep(300);
-    const glass = other._taskbarGlass;
+    const glass = other._taskbarHighlight;
     const active = {
         align: other._taskbarFolderLabel?.x_align === Clutter.ActorAlign.END,
         blurMode: other._taskbarHighlightBlur._overrides.get(glass)?.mode ?? null,
@@ -1557,7 +1557,7 @@ result=$(shell_eval '(async () => {
         await sleep(40);
     }
     await sleep(800);
-    const menu = item._taskbarButton._taskbarMenu;
+    const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.taskbarController.appMenu(item._taskbarButton);
     const rect = enlarged();
     const box = menu?.box.get_transformed_extents();
     // The menu opens beyond the enlarged icon on the bottom panel.
@@ -1644,7 +1644,7 @@ result=$(shell_eval '(async () => {
         pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_SECONDARY, state);
         await sleep(40);
     }
-    const menu = folder._taskbarButton._taskbarMenu;
+    const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.taskbarController.appMenu(folder._taskbarButton);
     const expected = ["", ...FOLDER_ICON_STYLE_CHOICES.map(([value]) => value)];
     const listed = menu?._folderParts.styleItems.filter(({item}) => item.visible).map(({value}) => value);
     const complete = menu?.isOpen && JSON.stringify(listed) === JSON.stringify(expected);
@@ -2030,7 +2030,7 @@ echo "Check that highlight layers restyle after a theme change"
 result=$(shell_eval '(async () => {
     const {GLib, Gio, St} = imports.gi;
     const {path} = Main.extensionManager.lookup("simple-taskbar@sultech");
-    const {setHighlightLayerStyle} = await import("file://" + path + "/src/shared/classicHighlightSettings.js");
+    const {setHighlightLayerStyle} = await import("file://" + path + "/src/shared/highlightSettings.js");
     const layer = new St.Widget({width: 20, height: 20});
     global.stage.add_child(layer);
     setHighlightLayerStyle(layer, "background-color: rgb(255, 0, 0); transition-duration: 200ms;");
@@ -2451,7 +2451,7 @@ result=$(shell_eval '(async () => {
         await wait(80);
         move(x + width / 2, y + height / 2);
         await wait(900);
-        const menu = item._taskbarButton._taskbarPreviewMenu;
+        const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(item._taskbarButton);
         if (!menu?.isOpen)
             return "Hover did not open a preview";
         const find = (actor, css) => actor.has_style_class_name?.(css) ? actor :
@@ -2644,7 +2644,7 @@ check 'const {GLib, St} = imports.gi;
         ext._core.windowPreviews.show(editor);
         await wait(800);
         const windowTitle = editor._taskbarApp.get_windows()[0].get_title();
-        const previewMenu = editor._taskbarButton._taskbarPreviewMenu;
+        const previewMenu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton);
         const title = previewMenu?.isOpen ? find(previewMenu.box, actor => actor instanceof St.Label &&
             actor.text === windowTitle) : null;
         const preview = title?.clutter_text.line_alignment ?? "no preview title";
@@ -2848,11 +2848,11 @@ result=$(shell_eval '(async () => {
     Main.overview.hide();
     await wait(300);
     try {
-        for (let attempt = 0; attempt < 10 && !editor._taskbarButton._taskbarPreviewMenu?.isOpen; attempt++) {
+        for (let attempt = 0; attempt < 10 && !Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton)?.isOpen; attempt++) {
             ext._core.windowPreviews.show(editor);
             await wait(300);
         }
-        const menu = editor._taskbarButton._taskbarPreviewMenu;
+        const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton);
         const label = find(menu.box, actor => actor.has_style_class_name?.("simple-taskbar-preview-title"));
         label.text = "Hi";
         await wait(100);
@@ -3076,9 +3076,9 @@ glass_targets='const state = global.testGlassAll;
     const qs = Main.panel.statusArea.quickSettings;
     const layer = ext._primaryPanelController._buttonPaddingController._highlightLayer;
     const entry = layer._entries.get(qs);
-    const previewMenu = state.editor._taskbarButton._taskbarPreviewMenu;
+    const previewMenu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(state.editor._taskbarButton);
     const targets = {
-        panel: [qs, [entry?.glass, entry?.elementLayer]],
+        panel: [qs, [entry?.highlightLayer, entry?.elementLayer]],
         tray: [ext._trayOverflowController._stashed.get("appindicator-glass-test")?.cell],
         start: [[...state.menu._itemStyles._items.values()].find(item => item.button.mapped)?.button],
         preview: [previewMenu?.isOpen ? state.find(previewMenu.box, actor =>
@@ -3141,9 +3141,9 @@ sleep 0.4
 # keep their layers, and no Classic layer is left.
 check "$glass_targets
     const start = ext._core.startButtonController;
-    const layers = [state.editor._taskbarGlassHost, start._highlightHost, entry.item]
+    const layers = [state.editor._taskbarHighlightHost, start._highlightHost, entry.item]
         .flatMap(host => host.get_children());
-    const result = [state.editor._taskbarGlass.visible, start._hover.visible, entry.glass.visible,
+    const result = [state.editor._taskbarHighlight.visible, start._hover.visible, entry.highlightLayer.visible,
         layers.some(layer => [\"simple-taskbar-classic-hover\", \"simple-taskbar-classic-focus\",
             \"simple-taskbar-start-classic-hover\"].some(name => layer.has_style_class_name?.(name)))];
     return JSON.stringify(result) === JSON.stringify([true, true, true, false]) || JSON.stringify(result);"
@@ -3170,7 +3170,7 @@ sleep 0.4
 # Wider values keep widening the band of small shapes, past half the side
 # (a dome lens) up to 96.
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band,
         effect._metrics(20).band, effect._metrics(5).band]);
@@ -3179,7 +3179,7 @@ check "$glass_targets
         bands.every(band => band.join() === [28, 28, 8, 5].join())) || JSON.stringify(bands);"
 sleep 0.4
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
     global.surfaceEffect(ext._settings, \"liquid-glass\");
@@ -3198,14 +3198,14 @@ sleep 0.4
 # The chromatic aberration reaches every material of the bar: 50 % by
 # default.
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const values = effects.map(effect => effect.options.chromaticAberration);
     global.surfaceEffect(ext._settings, \"liquid-glass\", undefined, {chromaticAberration: 0});
     return (effects.length === names.length + 1 && values.every(value => value === 50)) || JSON.stringify(values);"
 sleep 0.4
 check "$glass_targets
-    const effects = [state.editor._taskbarGlass, ...names.flatMap(name => targets[name][1])]
+    const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
         .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
     const values = effects.map(effect => [effect.options.chromaticAberration, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
     global.surfaceEffect(ext._settings, \"liquid-glass\");
@@ -3836,18 +3836,18 @@ for effect in none liquid-glass reveal; do
     sleep 0.6
     check 'const state = global.testRevealPanel;
         state.shown["'"$effect"'"] = [state.entry.item.visible, Boolean(state.entry.button.hover),
-            state.entry.glass.get_effect("simple-taskbar-reveal-material")?.near ?? null];
+            state.entry.highlightLayer.get_effect("simple-taskbar-reveal-material")?.near ?? null];
         // The glass layer of the button, which may sit inside its box.
-        const [x, y] = state.entry.glass.get_transformed_position();
-        const [width, height] = state.entry.glass.get_transformed_size();
+        const [x, y] = state.entry.highlightLayer.get_transformed_position();
+        const [width, height] = state.entry.highlightLayer.get_transformed_size();
         state.rect = state.entry.item.visible ? [x, y, width, height].map(Math.round).join(" ") : state.rect;
         return true;'
     screenshot "reveal-panel-$effect" >/dev/null
 done
 shell_eval '(() => {
     const {entry} = global.testRevealPanel;
-    const effect = entry.glass.get_effect("simple-taskbar-reveal-material");
-    return JSON.stringify({opacity: [entry.item.opacity, entry.glass.opacity], mapped: entry.glass.mapped,
+    const effect = entry.highlightLayer.get_effect("simple-taskbar-reveal-material");
+    return JSON.stringify({opacity: [entry.item.opacity, entry.highlightLayer.opacity], mapped: entry.highlightLayer.mapped,
         paints: effect?.paints, strength: effect?.strength, near: effect?.near, rect: global.testRevealPanel.rect});
 })()'
 panel_rect=$(shell_eval 'global.testRevealPanel.rect')
@@ -4030,13 +4030,13 @@ effect_targets='const state = global.testEffects;
     const startItem = [...state.menu._itemStyles._items.values()].find(item => item.button.mapped);
     const cell = ext._trayOverflowController._stashed.get("appindicator-effect-test")?.cell;
     const card = state.popup?._switcherList.cards[0];
-    const previewMenu = state.editor._taskbarButton._taskbarPreviewMenu;
+    const previewMenu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(state.editor._taskbarButton);
     const preview = previewMenu?.isOpen ? state.find(previewMenu.box, actor =>
         actor.has_style_class_name?.("simple-taskbar-preview-item")) : null;
     const targets = {
-        app: [state.editor, [state.editor._taskbarGlass]],
+        app: [state.editor, [state.editor._taskbarHighlight]],
         startButton: [start.actor, [start._hover, start._elementLayer]],
-        panel: [qs, [entry?.glass, entry?.elementLayer]],
+        panel: [qs, [entry?.highlightLayer, entry?.elementLayer]],
         tray: [cell, [cell]],
         startItem: [startItem?.button, [startItem?.surface]],
         altTab: [card, [card]],
@@ -4225,7 +4225,7 @@ result=$(shell_eval '(async () => {
     }
     if (!item)
         return "no focused app button";
-    const strength = () => item._taskbarGlass.get_effect("simple-taskbar-glass-material")?.strength ?? 0;
+    const strength = () => item._taskbarHighlight.get_effect("simple-taskbar-glass-material")?.strength ?? 0;
     const look = async state => {
         global.surfaceEffect(settings, "liquid-glass", [state]);
         await sleep(500);
@@ -4937,7 +4937,7 @@ result=$(shell_eval '(async () => {
         const [iw, ih] = item.get_transformed_size();
         await move(Math.round(ix + iw / 2), Math.round(iy + ih / 2));
         await sleep(450);
-        const menu = item._taskbarButton._taskbarPreviewMenu;
+        const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(item._taskbarButton);
         if (!menu?.isOpen || !menu.box.mapped)
             return "preview did not open";
         const [bx, by] = menu.box.get_transformed_position();
@@ -4945,7 +4945,7 @@ result=$(shell_eval '(async () => {
         await move(Math.round(bx + bw / 2), Math.round(by + bh / 2));
         await sleep(350);
         const raised = ext._core.taskbarController._overlayController._raisedBadges.get(item);
-        const top = menu._taskbarPreviewTop;
+        const top = menu.previewTop;
         const ui = Main.uiGroup.get_children();
         const menuIdx = ui.indexOf(menu.actor);
         const topIdx = top ? ui.indexOf(top) : -1;
@@ -5044,12 +5044,12 @@ result=$(shell_eval '(async () => {
         const [mw, mh] = member.item._taskbarSlot.get_transformed_size();
         await move(Math.round(mx + mw / 2), Math.round(my + mh / 2));
         await sleep(500);
-        const menu = member.item._taskbarButton._taskbarPreviewMenu;
+        const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(member.item._taskbarButton);
         if (!menu?.isOpen)
             return "folder member preview did not open";
         const countDrawers = () => {
             const raised = surface.raised.get(member.item);
-            const top = menu._taskbarPreviewTop;
+            const top = menu.previewTop;
             const raisedClone = Boolean(raised?.clone?.mapped && raised.clone.visible && raised.clone.opacity > 0);
             const slotVisible = Boolean(member.item._taskbarSlot.mapped &&
                 member.item._taskbarSlot.visible && member.item._taskbarSlot.opacity > 0);
@@ -5197,6 +5197,136 @@ folder_smooth_sweep() {
         (state.sweeps[kind] ??= []).push({frames, reregistered: state.reregistered});
         return true;"
 }
+
+# Taskbar items are TaskbarItemContainer, which declares every _taskbar
+# field the modules keep on an item (src/taskbar/taskbarItemContainer.js).
+echo "Check that the folder popup builds its surface in its own module"
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    Promise.all(["taskbarAppFolderPopupSurface", "taskbarAppFolderPopupController"].map(name =>
+        import(extension.dir.get_child(`src/taskbar/${name}.js`).get_uri()))).then(([surface, popup]) => {
+        const exported = ["buildSurface", "arrangeGrid", "syncStyle", "destroyBlur"]
+            .filter(name => typeof surface[name] === "function");
+        const methods = ["_buildSurface", "_createCell", "_arrangeGrid", "_syncStyle", "_destroyBlur"]
+            .filter(name => name in popup.TaskbarAppFolderPopupController.prototype);
+        global.testFolderSurface = exported.length === 4 && methods.length === 0 ||
+            JSON.stringify({exported, methods});
+    }).catch(error => {
+        global.testFolderSurface = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const result = global.testFolderSurface;
+    delete global.testFolderSurface;
+    return result;'
+
+echo "Check that taskbar items carry only the fields their class declares"
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    import(extension.dir.get_child("src/taskbar/taskbarItemContainer.js").get_uri()).then(module => {
+        global.testItemFields = module.TaskbarItemContainer;
+    }).catch(error => {
+        global.testItemFields = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const Container = global.testItemFields;
+    delete global.testItemFields;
+    if (typeof Container !== "function")
+        return String(Container);
+    const fields = actor => Object.keys(actor).filter(key => key.startsWith("_taskbar"));
+    const fresh = new Container();
+    const declared = new Set(fields(fresh));
+    fresh.destroy();
+    const items = [];
+    const walk = actor => {
+        if (actor instanceof Container)
+            items.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    const apps = items.filter(item => item._taskbarApp);
+    const undeclared = [...new Set(items.flatMap(fields))].filter(key => !declared.has(key));
+    return (apps.length >= 2 && undeclared.length === 0) || JSON.stringify({apps: apps.length, undeclared});'
+
+echo "Check that open previews, icon copies, app menus and overflow stand-ins keep their state off the actors"
+check 'Main.overview.hide();
+    const item = ext._core.taskbarController.getOrderedApplicationItems()
+        .find(actor => actor.mapped && actor._taskbarApp?.get_n_windows());
+    if (!item)
+        return "No taskbar item with windows";
+    // Taskbar actors declare their _taskbar fields in _declareTaskbarState,
+    // which a fresh actor of the same class shows; any other actor carries
+    // none.
+    const declared = new Map();
+    global.testOwnedMenus = {item, offset: ext._settings.get_boolean("window-preview-offset-enabled"), stray: () => {
+        const keys = new Set();
+        const walk = actor => {
+            const own = Object.keys(actor).filter(key => key.startsWith("_taskbar"));
+            if (own.length) {
+                const type = actor.constructor;
+                if (typeof actor._declareTaskbarState === "function" && !declared.has(type)) {
+                    const fresh = new type();
+                    declared.set(type, new Set(Object.keys(fresh)));
+                    fresh.destroy();
+                }
+                for (const key of own) {
+                    if (!declared.get(type)?.has(key))
+                        keys.add(`${type.name}.${key}`);
+                }
+            }
+            actor.get_children().forEach(walk);
+        };
+        walk(global.stage);
+        return [...keys].sort();
+    }};
+    // With a preview distance the icon is copied above the preview.
+    ext._settings.set_boolean("window-preview-offset-enabled", true);
+    ext._core.windowPreviews.show(item);
+    return true;'
+sleep 1
+check 'const state = global.testOwnedMenus;
+    const preview = ext._core.windowPreviews.previewMenu(state.item._taskbarButton);
+    state.preview = {open: Boolean(preview?.isOpen), box: Boolean(preview?.previewBox),
+        top: Boolean(preview?.previewTop), stray: state.stray()};
+    ext._core.windowPreviews.hide();
+    ext._settings.set_boolean("window-preview-offset-enabled", state.offset);
+    ext._core.taskbarController.popupItemMenu(state.item);
+    return true;'
+sleep 1
+check 'const state = global.testOwnedMenus;
+    const menu = ext._core.taskbarController.appMenu(state.item._taskbarButton);
+    state.menu = {open: Boolean(menu?.isOpen), stray: state.stray()};
+    menu?.close();
+    // The application overflow stands in for items with buttons of its own,
+    // in both of its styles; hovering one runs the item code on it.
+    state.sources = ext._core.taskbarController.getOrderedApplicationItems().filter(actor => actor.mapped);
+    state.popup = ext._core.overflowController._popupController;
+    state.popup._applyOverflowItems(state.sources, "taskbar", "test-taskbar");
+    state.standIn = () => ext._core.overflowController._itemController.records[0];
+    const {auxiliaryItem, styleItem} = state.standIn();
+    ext._core.taskbarController.handleItemHover(auxiliaryItem, true, styleItem, false);
+    return true;'
+sleep 1
+check 'const state = global.testOwnedMenus;
+    let record = state.standIn();
+    ext._core.taskbarController.handleItemHover(record.auxiliaryItem, false, record.styleItem, false);
+    state.taskbar = {standIns: ext._core.overflowController._itemController.records.length, stray: state.stray()};
+    state.popup._applyOverflowItems(state.sources, "list", "test-list");
+    record = state.standIn();
+    ext._core.taskbarController.handleItemHover(record.auxiliaryItem, true, record.styleItem, false);
+    return true;'
+sleep 1
+check 'const state = global.testOwnedMenus;
+    delete global.testOwnedMenus;
+    const record = state.standIn();
+    ext._core.taskbarController.handleItemHover(record.auxiliaryItem, false, record.styleItem, false);
+    const list = {standIns: ext._core.overflowController._itemController.records.length, stray: state.stray()};
+    state.popup.clear();
+    const sources = state.sources.length;
+    const result = {preview: state.preview, menu: state.menu, taskbar: state.taskbar, list};
+    const expected = {preview: {open: true, box: true, top: true, stray: []}, menu: {open: true, stray: []},
+        taskbar: {standIns: sources, stray: []}, list: {standIns: sources, stray: []}};
+    return sources >= 2 && JSON.stringify(result) === JSON.stringify(expected) || JSON.stringify(result);'
+sleep 0.5
 
 echo "Check that folder popup Magnify moves smoothly every frame like the taskbar's"
 folder_smooth_step 'const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
@@ -5379,8 +5509,8 @@ result=$(shell_eval '(async () => {
         settings.set_int("classic-highlight-appicon-hover-opacity", strength);
         item.set_hover(true);
         await sleep(200);
-        const shown = [item._taskbarGlass.opacity,
-            /background-gradient-start/.test(item._taskbarGlass.get_style() ?? "")];
+        const shown = [item._taskbarHighlight.opacity,
+            /background-gradient-start/.test(item._taskbarHighlight.get_style() ?? "")];
         item.set_hover(false);
         await sleep(100);
         return shown;
@@ -5398,10 +5528,10 @@ result=$(shell_eval '(async () => {
         return "no focused app button";
     const focusLook = async strength => {
         settings.set_int("glass-focus-highlight-opacity", strength);
-        ext._core.taskbarController._appearanceController.syncClassicHighlight(focused);
+        ext._core.taskbarController._appearanceController.syncHighlight(focused);
         await sleep(100);
-        return [focused._taskbarGlass.opacity,
-            /background-gradient-start/.test(focused._taskbarGlass.get_style() ?? "")];
+        return [focused._taskbarHighlight.opacity,
+            /background-gradient-start/.test(focused._taskbarHighlight.get_style() ?? "")];
     };
     const focus = [await focusLook(50), await focusLook(300)];
     settings.reset("glass-focus-highlight-opacity");
@@ -5438,7 +5568,7 @@ result=$(shell_eval '(async () => {
     if (!item?._taskbarFocused)
         return "the editor button is not focused";
     const blur = () => {
-        const options = item._taskbarHighlightBlur._overrides.get(item._taskbarGlass);
+        const options = item._taskbarHighlightBlur._overrides.get(item._taskbarHighlight);
         return options ? `${options.enabled} ${options.radius} ${options.mode}` : null;
     };
     const active = blur();
@@ -6651,7 +6781,7 @@ volume_press() {
             return "editor item not found";
         const [x, y] = item.get_transformed_position();
         const [width, height] = item.get_transformed_size();
-        const menu = () => item._taskbarButton._taskbarPreviewMenu;
+        const menu = () => Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(item._taskbarButton);
         // A member is reached from the open folder popup, a bar item from above.
         for (let tries = 0; tries < 3 && !menu()?.isOpen; tries++) {
             if (!state.member)
@@ -6671,7 +6801,7 @@ volume_press() {
             .find(actor => actor.mapped && actor._taskbarApp?.get_id() === "org.gnome.TextEditor.desktop");
         const find = actor => actor.has_style_class_name?.("simple-taskbar-preview-media-volume-button")
             ? actor : actor.get_children().map(find).find(Boolean);
-        const button = find(item._taskbarButton._taskbarPreviewMenu.box);
+        const button = find(Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(item._taskbarButton).box);
         if (!button?.mapped)
             return "no volume button";
         const [x, y] = button.get_transformed_position();
@@ -6691,7 +6821,7 @@ volume_press() {
         check 'const {GLib} = imports.gi;
             const state = global.testVolume;
             const popover = ext._core.windowPreviews._volumeStrip?.volumePopover;
-            const box = state.member._taskbarButton._taskbarPreviewMenu.box.get_transformed_extents();
+            const box = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(state.member._taskbarButton).box.get_transformed_extents();
             const bubble = popover?.get_transformed_extents();
             if (!bubble)
                 return "the volume bubble did not open";
@@ -6706,7 +6836,7 @@ volume_press() {
         check 'const state = global.testVolume;
             const previews = ext._core.windowPreviews;
             const result = {popup: Boolean(ext._core.taskbarController._appFolderPopupController._surface),
-                preview: state.member._taskbarButton._taskbarPreviewMenu?.isOpen === true,
+                preview: Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(state.member._taskbarButton)?.isOpen === true,
                 bubble: previews._volumeStrip?.volumePopover.visible === true,
                 lock: previews.isPointerInMemberPreview()};
             return Object.values(result).every(Boolean) || JSON.stringify(result);'
@@ -7505,8 +7635,8 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
         const r = rect(editor);
         move([Math.round(centre(r, "x")), Math.round(centre(r, "y"))]);
         const shown = () => previews()._previewItem === editor &&
-            editor._taskbarButton._taskbarPreviewMenu?.isOpen &&
-            editor._taskbarButton._taskbarPreviewMenu.box.mapped;
+            Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton)?.isOpen &&
+            Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton).box.mapped;
         for (let waited = 0; !shown() && waited < 2000; waited += 50)
             await sleep(50);
         // The box stops growing once its open animation ends.
@@ -7519,7 +7649,7 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
     // the hover of folder popup members, their cells.
     state.path = (editor, neighbour, heading, areas = {}) => {
         const e = rect(areas.editor ?? editor), n = rect(areas.neighbour ?? neighbour);
-        const box = rect(editor._taskbarButton._taskbarPreviewMenu.box);
+        const box = rect(Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton).box);
         const vertical = Math.abs(centre(n, "y") - centre(e, "y")) > Math.abs(centre(n, "x") - centre(e, "x"));
         const [a, c] = vertical ? ["y", "x"] : ["x", "y"];
         const u = Math.sign(centre(n, a) - centre(e, a));
@@ -7628,7 +7758,7 @@ result=$(shell_eval '(async () => {
     await state.sleep(40);
     state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2)]);
     await state.sleep(700);
-    if (state.owner() !== "org.gnome.TextEditor.desktop" || !editor._taskbarButton._taskbarPreviewMenu?.box.mapped)
+    if (state.owner() !== "org.gnome.TextEditor.desktop" || !Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton)?.box.mapped)
         return `The preview of the editor member did not open: ${state.owner()}`;
     '"$heading_across"'
 })()')
@@ -7766,7 +7896,7 @@ for ((attempt=0; ; attempt++)); do
     result=$(shell_eval '(() => {
         const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
         const item = global.testUndrawn.item;
-        const menu = item._taskbarButton._taskbarPreviewMenu;
+        const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(item._taskbarButton);
         return ext._core.windowPreviews._previewItem === item && Boolean(menu?.isOpen);
     })()')
     [[ $result == "(true, 'true')" ]] && break
@@ -7797,8 +7927,8 @@ preview_cards() {
         const undrawn = global.display.get_tab_list(0, null).filter(window =>
             imports.gi.Shell.WindowTracker.get_default().get_window_app(window)?.get_id() === "simple-taskbar-test-01.desktop" &&
             (window.get_compositor_private()?.get_size().some(size => size <= 0) ?? true)).length;
-        const state = {open: ext._core.windowPreviews._previewItem === item && Boolean(button._taskbarPreviewMenu?.isOpen),
-            cards: button._taskbarPreviewBox?.get_n_children() ?? 0, undrawn};
+        const state = {open: ext._core.windowPreviews._previewItem === item && Boolean(ext._core.windowPreviews.previewMenu(button)?.isOpen),
+            cards: ext._core.windowPreviews.previewMenu(button)?.previewBox.get_n_children() ?? 0, undrawn};
         return (state.open && state.cards === '"$1"' && state.undrawn === '"$2"') || JSON.stringify(state);
     })()'
 }

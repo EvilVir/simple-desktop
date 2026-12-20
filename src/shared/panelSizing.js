@@ -16,7 +16,7 @@ import {setInteger} from './settingsUtils.js';
 import {
     HIGHLIGHT_LENGTH_SETTINGS,
     HIGHLIGHT_SIZE_SETTINGS,
-} from './classicHighlightSettings.js';
+} from './highlightSettings.js';
 import {panelIsVertical, positionIsVertical} from './panelPositionUtils.js';
 import {dynamicTaskbarEnabled} from './panelModeSettings.js';
 
@@ -163,7 +163,7 @@ export function taskbarVisualPanelHeight(
     return iconSize + dockFloatingPanelReserve(settings);
 }
 
-export function taskbarGlassHeight(
+export function taskbarHighlightHeight(
     settings,
     panelHeight,
     windowsXpTheme,
@@ -196,18 +196,18 @@ export function taskbarGlassHeight(
         : requested;
 }
 
-export function taskbarGlassCrossOffset(panelHeight, glassExtent, parityOffset) {
-    const centred = Math.floor((panelHeight - glassExtent) / 2) + parityOffset;
-    return Math.max(0, Math.min(centred, panelHeight - glassExtent));
+export function taskbarHighlightCrossOffset(panelHeight, highlightExtent, parityOffset) {
+    const centred = Math.floor((panelHeight - highlightExtent) / 2) + parityOffset;
+    return Math.max(0, Math.min(centred, panelHeight - highlightExtent));
 }
 
-export function taskbarGlassCrossRect(settings, panelHeight, iconSize) {
+export function taskbarHighlightCrossRect(settings, panelHeight, iconSize) {
     const visualHeight = taskbarVisualPanelHeight(settings, panelHeight, iconSize,
         settings.isDock && !settings.get_boolean('dock-panel-mode'));
-    const extent = taskbarGlassHeight(settings, visualHeight, false, iconSize);
+    const extent = taskbarHighlightHeight(settings, visualHeight, false, iconSize);
     const parityOffset = panelIsVertical(settings)
         ? taskbarCrossAxisParityOffset(settings, visualHeight, iconSize) : 0;
-    return [taskbarGlassCrossOffset(visualHeight, extent, parityOffset), extent, visualHeight];
+    return [taskbarHighlightCrossOffset(visualHeight, extent, parityOffset), extent, visualHeight];
 }
 
 export function taskbarIconButtonWidth(iconSize, sidePadding = UNSTYLED_BUTTON_SIDE_PADDING * 2) {

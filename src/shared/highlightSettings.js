@@ -45,7 +45,7 @@ export const HIGHLIGHT_LENGTH_SETTING_KEYS = Object.freeze(
     Object.values(HIGHLIGHT_LENGTH_SETTINGS)
 );
 
-export const CLASSIC_HIGHLIGHT_SETTINGS = Object.freeze({
+export const APP_HIGHLIGHT_SETTINGS = Object.freeze({
     hoverEnabled: 'classic-highlight-appicon-hover',
     borderRadius: 'classic-highlight-appicon-hover-border-radius',
     focusEnabled: 'classic-focus-highlight',
@@ -90,13 +90,13 @@ export function highlightTheme(actor) {
 }
 
 export function taskbarItemHighlightTest(settings) {
-    const hover = settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.hoverEnabled);
-    const focus = settings.get_boolean(CLASSIC_HIGHLIGHT_SETTINGS.focusEnabled);
+    const hover = settings.get_boolean(APP_HIGHLIGHT_SETTINGS.hoverEnabled);
+    const focus = settings.get_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled);
     return item => hover || focus && Boolean(item._taskbarFocused);
 }
 
-export const CLASSIC_HIGHLIGHT_SETTING_KEYS = Object.freeze(
-    Object.values(CLASSIC_HIGHLIGHT_SETTINGS)
+export const APP_HIGHLIGHT_SETTING_KEYS = Object.freeze(
+    Object.values(APP_HIGHLIGHT_SETTINGS)
 );
 
 export const HIGHLIGHT_APPEARANCE_SETTING_KEYS = Object.freeze(
@@ -104,9 +104,9 @@ export const HIGHLIGHT_APPEARANCE_SETTING_KEYS = Object.freeze(
 );
 
 // Alpha of the gradient start, gradient end and border as multiples of the
-// hover alpha, taken from the stock glass highlight (0.16, 0.09 and 0.12 at
+// hover alpha, taken from the stock highlight (0.16, 0.09 and 0.12 at
 // the stock 0.1).
-const GLASS_LEVELS = Object.freeze({
+const HIGHLIGHT_LEVELS = Object.freeze({
     hover: [1.6, 0.9, 1.2],
     pressed: [2.8, 1.2, 2.2],
     focus: [2.8, 1.2, 2.2],
@@ -118,16 +118,16 @@ const GLASS_LEVELS = Object.freeze({
 // and a gradient keeps the two stops it was given. The factors are the
 // gradient starts of the stock looks against their hover: 0.28 and 0.34
 // against 0.16.
-const GLASS_STATE_SCALE = Object.freeze({
+const HIGHLIGHT_STATE_SCALE = Object.freeze({
     hover: 1,
     pressed: 1.75,
     focus: 1.75,
     focusHover: 2.125,
 });
 
-// A custom Glass highlight without a border color of its own is edged in its
+// A custom highlight without a border color of its own is edged in its
 // start color, at the border to fill ratio of the stock look (0.12 to 0.16).
-const GLASS_BORDER_LEVEL = 0.75;
+const HIGHLIGHT_BORDER_LEVEL = 0.75;
 
 // How strong a tint color is drawn, where the hover highlight of the stock
 // look has an alpha of 0.1.
@@ -376,7 +376,7 @@ function stockLook(style) {
     return {style, opaque: false};
 }
 
-function glassStyle(highlight, [start, end, border], borderOverride) {
+function tintStyle(highlight, [start, end, border], borderOverride) {
     const {color, opacity} = highlight;
     return `background-gradient-start: ${rgba(color, opacity * start)}; ` +
         `background-gradient-end: ${rgba(color, opacity * end)}; ` +
@@ -386,13 +386,13 @@ function glassStyle(highlight, [start, end, border], borderOverride) {
 // An open panel button looks the same with and without hover, as in the
 // stock look. A border color of the style comes with its width, and the
 // border of the stock look keeps the width of the layer.
-function customGlassStyle(surface, state, panelButton, renderScale) {
-    const scale = GLASS_STATE_SCALE[panelButton && state === 'focusHover' ? 'focus' : state];
+function customHighlightStyle(surface, state, panelButton, renderScale) {
+    const scale = HIGHLIGHT_STATE_SCALE[panelButton && state === 'focusHover' ? 'focus' : state];
     const width = surface.border ? `border-width: ${surface.borderWidth * renderScale}px; ` : '';
     return {
         style: surfaceCss({
             ...surface,
-            border: surface.border ?? withAlpha(surface.start, GLASS_BORDER_LEVEL),
+            border: surface.border ?? withAlpha(surface.start, HIGHLIGHT_BORDER_LEVEL),
         }, {scale, painted: needsGradientPaint(surface)}) + width,
         surface,
         scale,
@@ -400,16 +400,16 @@ function customGlassStyle(surface, state, panelButton, renderScale) {
     };
 }
 
-// The inline style of a Glass highlight layer, whether the custom color
+// The inline style of a highlight layer, whether the custom color
 // fills the layer opaquely, and whether a hover or pressed style draws it as
 // it is, at full layer opacity. Pressing takes the pressed style, hovering
 // the hover style, and an open panel button the style of its open state,
 // hover unless the caller asks for pressed.
-export function customGlassHighlight(settings, options, tint = null) {
-    return withFade(settings, options, glassLook(settings, options, tint));
+export function customHighlightLook(settings, options, tint = null) {
+    return withFade(settings, options, highlightLook(settings, options, tint));
 }
 
-function glassLook(
+function highlightLook(
     settings,
     {hovered, focused, pressed = false, theme = HIGHLIGHT_THEME.DARK,
         panelButton = false, open = panelButton && focused, openState = 'hover', tintOpacity,
@@ -426,12 +426,12 @@ function glassLook(
     const own = (custom || dominant) && visualState
         ? stateHighlight(settings, visualState, light, dominant) : null;
     if (own?.surface && (custom || own.surface.dominant))
-        return {...customGlassStyle(own.surface, 'hover', false, renderScale), exact: true};
+        return {...customHighlightStyle(own.surface, 'hover', false, renderScale), exact: true};
 
     const surface = (custom || dominant) && (!own || !custom)
         ? customHighlightSurface(settings, light, dominant) : null;
     if (surface && (custom || surface.dominant)) {
-        const look = customGlassStyle(surface, state, panelButton, renderScale);
+        const look = customHighlightStyle(surface, state, panelButton, renderScale);
         return surface.dominant ? {...look, dominant: true} : look;
     }
 
@@ -439,7 +439,7 @@ function glassLook(
     const width = border ? `border-width: ${customBorderWidth(settings, renderScale)}px; ` : '';
     const highlight = tint ? tintHighlight(tint, tintOpacity) : null;
     if (highlight)
-        return stockLook(glassStyle(highlight, GLASS_LEVELS[state], border) + width);
+        return stockLook(tintStyle(highlight, HIGHLIGHT_LEVELS[state], border) + width);
 
     return stockLook(border ? `border-color: ${border}; ${width}` : '');
 }
@@ -502,7 +502,7 @@ export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     // and of the folder items.
     ...surfaceEffectKeys('appButtons'),
     ...surfaceEffectKeys('folderItems'),
-    ...CLASSIC_HIGHLIGHT_SETTING_KEYS,
+    ...APP_HIGHLIGHT_SETTING_KEYS,
     ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
     ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,

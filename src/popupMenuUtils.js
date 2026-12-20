@@ -114,13 +114,11 @@ export function popupActorContains(actor, target) {
     return Boolean(actor && target && (actor === target || actor.contains(target)));
 }
 
-export function taskbarItemMenusContain(menuOwner, target, includePreviewTop = false) {
-    const menu = menuOwner._taskbarMenu;
-    const preview = menuOwner._taskbarPreviewMenu;
-    return popupActorContains(menu?.actor, target) ||
-        (includePreviewTop && popupActorContains(menu?._taskbarPreviewTop, target)) ||
-        popupActorContains(preview?.actor, target) ||
-        (includePreviewTop && popupActorContains(preview?._taskbarPreviewTop, target));
+// The menus of a taskbar item are its app menu and its window preview, with
+// the copy of its icon above the preview when includePreviewTop is set.
+export function taskbarItemMenusContain(menus, target, includePreviewTop = false) {
+    return menus.some(menu => popupActorContains(menu?.actor, target) ||
+        (includePreviewTop && popupActorContains(menu?.previewTop, target)));
 }
 
 function flattenedMenuItems(menu) {

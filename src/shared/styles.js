@@ -58,7 +58,7 @@ const COLOR_SOURCES = Object.values(COLOR_SOURCE);
 const GRADIENT_SOURCES = [COLOR_SOURCE.CUSTOM, COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT];
 const BLUR_MODES = ['static', 'dynamic'];
 
-// The ends of the Look sliders of the style editor (stylesPage.js) and of
+// The ends of the Look sliders of the style editor (styleSectionRows.js) and of
 // the clamps that keep a stored value inside them. They are not bounds of
 // any page of the preferences outside Appearance.
 export const MAX_BORDER_WIDTH = 20;

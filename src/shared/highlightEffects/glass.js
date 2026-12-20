@@ -92,6 +92,8 @@ const RIM = `
 
 export default Object.freeze({
     id: 'liquid-glass',
+    // Also names the retired taskbar-glass-* option keys that
+    // legacyHighlightEffect.js migrates, so it stays 'glass'.
     name: 'glass',
     title: N_('Glass'),
     description: N_('Glass bends what is behind the highlight at its edge'),

@@ -21,7 +21,7 @@ import {
     highlightTheme,
     setHighlightLayerStyle,
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
-} from '../shared/classicHighlightSettings.js';
+} from '../shared/highlightSettings.js';
 import {placeRadius} from '../shared/cornerRadius.js';
 import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
 import {parseColor} from '../shared/surfaceStyle.js';
@@ -76,7 +76,7 @@ function restActor(actor) {
 
 // The mark and the running indicators move with the icon, so they are
 // transformed about the center of the icon, which is not the center of the
-// glass they are drawn in.
+// box they are drawn in.
 function restMotions(item) {
     const [iconWidth, iconHeight] = item._taskbarIconContainer.get_size();
     const center = item._taskbarIconContainer.apply_transform_to_point(
@@ -419,7 +419,7 @@ export class TaskbarWindowAttentionController {
         const [red, green, blue] = surface?.border ??
             this._appearanceController.resolvedIndicatorColor(item);
         const renderScale = hoverRenderScale(this._settings);
-        const glass = this._appearanceController.glassRect(item);
+        const box = this._appearanceController.highlightRect(item);
         const radius = placeRadius(this._settings, place,
             this._appearanceController.highlightCornerRadius(item) ?? 0);
         const look = this._appearanceController.highlightLook(
@@ -440,8 +440,8 @@ export class TaskbarWindowAttentionController {
         if (drawn)
             style += iconSurfaceCss(drawn, renderScale,
                 drawn.custom && syncSurfaceGradient(mark, drawn));
-        mark.set_position(glass.x, glass.y);
-        mark.set_size(glass.width * renderScale, glass.height * renderScale);
+        mark.set_position(box.x, box.y);
+        mark.set_size(box.width * renderScale, box.height * renderScale);
         mark.set_scale(1 / renderScale, 1 / renderScale);
         const fadeStyle = fade ? highlightFadeStyle(this._settings, theme, HIGHLIGHT_FADE_DURATION) : '';
         setHighlightLayerStyle(mark, fadeStyle + style, Boolean(surface?.custom && !surface.translucent));
@@ -466,8 +466,8 @@ export class TaskbarWindowAttentionController {
 
         // The spark is shown only while it runs its lap, and the border
         // stands still while animations are off.
-        border.set_position(glass.x, glass.y);
-        border.set_size(glass.width * renderScale, glass.height * renderScale);
+        border.set_position(box.x, box.y);
+        border.set_size(box.width * renderScale, box.height * renderScale);
         border.set_scale(1 / renderScale, 1 / renderScale);
         // St scales the lengths in the style of the mark by the theme
         // scale factor, so the border does the same.
@@ -581,9 +581,9 @@ export class TaskbarWindowAttentionController {
             )));
         state.playing = true;
         const markShown = item._taskbarAttentionMark.visible;
-        const hideGlass = animateHighlight &&
+        const hideHighlight = animateHighlight &&
             (markShown || !highlightBlurEnabled(this._settings));
-        this._setGlassHidden(item, hideGlass);
+        this._setHighlightHidden(item, hideHighlight);
         this._syncOverlay(item);
         let index = 0;
         let ended = false;
@@ -591,7 +591,7 @@ export class TaskbarWindowAttentionController {
             ended = true;
             this._releaseBindings(state);
             state.playing = false;
-            this._setGlassHidden(item, false);
+            this._setHighlightHidden(item, false);
             this._syncOverlay(item);
             partDone();
         };
@@ -709,10 +709,10 @@ export class TaskbarWindowAttentionController {
         });
     }
 
-    _setGlassHidden(item, hidden) {
+    _setHighlightHidden(item, hidden) {
         // The mark substitutes for the icon highlight while it moves.
-        item._taskbarGlassMirror.visible = hidden && !item._taskbarAttentionMark.visible;
-        item._taskbarGlassHost.opacity = hidden ? 0 : 255;
+        item._taskbarHighlightMirror.visible = hidden && !item._taskbarAttentionMark.visible;
+        item._taskbarHighlightHost.opacity = hidden ? 0 : 255;
     }
 
     _releaseBindings(state) {
@@ -739,7 +739,7 @@ export class TaskbarWindowAttentionController {
             return;
 
         state.playing = false;
-        this._setGlassHidden(item, false);
+        this._setHighlightHidden(item, false);
         this._syncOverlay(item);
         this._releaseBindings(state);
         const actor = item._taskbarIconClickTarget;

@@ -21,15 +21,35 @@ function setAttentionLayerOpacity(layer, opacity, fade) {
 
     // Syncing the mark again during a fade must not restart it.
     const fading = Boolean(layer.get_transition('opacity'));
-    if (fading ? layer._attentionFadeTarget === opacity : layer.opacity === opacity)
+    if (fading ? layer._taskbarAttentionFadeTarget === opacity : layer.opacity === opacity)
         return;
 
-    layer._attentionFadeTarget = opacity;
+    layer._taskbarAttentionFadeTarget = opacity;
     layer.ease({
         opacity,
         duration: MARK_FADE_DURATION,
         mode: Clutter.AnimationMode.EASE_OUT_QUAD,
     });
+}
+
+// The mark of an item that wants attention. It fades in and out like the
+// border, and declares the fields that fade keeps on it.
+export const AttentionMark = GObject.registerClass(
+class AttentionMark extends St.Widget {
+    constructor(params) {
+        super(params);
+        this._declareTaskbarState();
+    }
+
+    _declareTaskbarState() {
+        declareAttentionFade(this);
+    }
+});
+
+// The opacity a fading layer goes to, and whether it fades out to hide.
+function declareAttentionFade(layer) {
+    layer._taskbarAttentionFadeTarget = undefined;
+    layer._taskbarAttentionFadingOut = false;
 }
 
 export function showAttentionLayer(layer, opacity) {
@@ -111,11 +131,12 @@ function pointAt(pieces, distance) {
 // The border effect of the attention mark: a spark that runs one lap
 // clockwise around the border of the mark, leaving a trail of light that
 // fades out behind it, or a still border while animations are off. It is
-// drawn inside the glass rectangle of the mark, so nothing clips it.
+// drawn inside the highlight rectangle of the mark, so nothing clips it.
 export const AttentionBorder = GObject.registerClass(
 class AttentionBorder extends St.DrawingArea {
     constructor(params) {
         super(params);
+        this._declareTaskbarState();
 
         this._radius = 0;
         this._renderScale = 1;
@@ -127,6 +148,10 @@ class AttentionBorder extends St.DrawingArea {
         this._lapDuration = 0;
         this._elapsed = 0;
         this.connect('destroy', () => this._stopTimeline());
+    }
+
+    _declareTaskbarState() {
+        declareAttentionFade(this);
     }
 
     // It is redrawn only when the look changes, since the mark is synced

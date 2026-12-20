@@ -5,7 +5,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {taskbarItemHighlightTest} from '../shared/classicHighlightSettings.js';
+import {taskbarItemHighlightTest} from '../shared/highlightSettings.js';
 import {panelIsTop, panelPosition, positionIsVertical} from '../shared/panelPositionUtils.js';
 import {connectTooltipStyles, TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
