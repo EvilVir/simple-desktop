@@ -137,6 +137,11 @@ export function syncSurfaceGradient(actor, surface, scale = 1) {
     return true;
 }
 
+// Lets the template go, when the extension is disabled.
+export function clearGradientPaint() {
+    template = null;
+}
+
 export function paintSurfaceCss(actor, surface, options = {}) {
     const painted = syncSurfaceGradient(actor, surface, options.scale);
     return surfaceCss(surface, {...options, painted});

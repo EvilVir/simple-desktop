@@ -521,8 +521,10 @@ function restoreContentOutline(widget, {target, destroyId, heldRedirect}) {
     outlineWidgets.delete(widget);
     widget.disconnect(destroyId);
     const effect = target.get_effect(CONTENT_OUTLINE_EFFECT);
-    if (effect)
+    if (effect) {
+        effect._pipeline = null;
         target.remove_effect(effect);
+    }
     if (heldRedirect)
         releaseCachingRedirect(widget);
 }
@@ -642,8 +644,10 @@ export function clearStyleEffects() {
     for (const [actor, destroyId] of [...touched]) {
         actor.disconnect(destroyId);
         const effect = actor.get_effect(EFFECT_NAME);
-        if (effect)
+        if (effect) {
+            effect._pipelines = null;
             actor.remove_effect(effect);
+        }
         const className = shadowClasses.get(actor);
         if (className)
             actor.remove_style_class_name(className);
