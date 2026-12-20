@@ -5241,17 +5241,15 @@ check 'Main.overview.hide();
     return true;'
 sleep 1
 check 'const state = global.testOwnedMenus;
-    // Fields other actors still carry until they get owners of their own.
-    const pending = new Set(["_taskbarSeparatorExtent", "_taskbarIsPinnedSeparator",
-        "_taskbarAttentionFadingOut", "_taskbarHighlightLayers", "_taskbarApp", "_taskbarWindow",
-        "_taskbarIsLauncher", "_taskbarIsShowDesktop", "_taskbarButton", "_taskbarDraggable", "_taskbarProgress"]);
-    // Taskbar items declare their fields; any other actor carries none.
+    // Taskbar actors declare their fields in _declareTaskbarState; any other
+    // actor carries none. The overflow stand-ins for items are their own
+    // button and still carry item fields.
     const stray = () => {
         const keys = new Set();
         const walk = actor => {
-            if (typeof actor._declareTaskbarState !== "function") {
+            if (typeof actor._declareTaskbarState !== "function" && actor._taskbarButton !== actor) {
                 for (const key of Object.keys(actor)) {
-                    if (key.startsWith("_taskbar") && !pending.has(key))
+                    if (key.startsWith("_taskbar"))
                         keys.add(key);
                 }
             }

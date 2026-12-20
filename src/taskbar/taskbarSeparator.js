@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -22,8 +23,27 @@ export function groupSeparatorExtent(settings, showLine) {
     return Math.max(showLine ? TASKBAR_SEPARATOR_LINE_SIZE : 0, spacing * scale);
 }
 
+// A separator between groups of taskbar items, with the fields the taskbar
+// keeps on it.
+const TaskbarSeparatorActor = GObject.registerClass(
+class TaskbarSeparatorActor extends St.Widget {
+    constructor(params) {
+        super(params);
+        this._declareTaskbarState();
+    }
+
+    _declareTaskbarState() {
+        // Whether the separator is shown, or animates to be.
+        this._targetVisible = false;
+        // Its length along the bar while shown.
+        this._taskbarSeparatorExtent = TASKBAR_SEPARATOR_EXTENT;
+        // Set on the separator between pinned and running apps.
+        this._taskbarIsPinnedSeparator = false;
+    }
+});
+
 export function createTaskbarSeparator() {
-    const separator = new St.Widget({
+    const separator = new TaskbarSeparatorActor({
         layout_manager: new Clutter.BinLayout(),
         x_align: Clutter.ActorAlign.CENTER,
         y_align: Clutter.ActorAlign.CENTER,
@@ -37,8 +57,6 @@ export function createTaskbarSeparator() {
         reactive: false,
     });
     separator.add_child(line);
-    separator._targetVisible = false;
-    separator._taskbarSeparatorExtent = TASKBAR_SEPARATOR_EXTENT;
     return {separator, line};
 }
 

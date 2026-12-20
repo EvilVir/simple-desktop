@@ -7,6 +7,7 @@ import {APP_BUTTON_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -126,6 +127,22 @@ class WindowsXpStartButton {
         this.actor = null;
     }
 }
+
+// The Start button on the bar. The hover animation treats it like a taskbar
+// item, so it declares the field that animation reads.
+const StartButtonActor = GObject.registerClass(
+class StartButtonActor extends St.Button {
+    constructor(params) {
+        super(params);
+        this._declareTaskbarState();
+    }
+
+    _declareTaskbarState() {
+        // The layers the hover animation redraws when it magnifies the
+        // button.
+        this._taskbarHighlightLayers = [];
+    }
+});
 
 export class StartButtonController {
     constructor({
@@ -253,7 +270,7 @@ export class StartButtonController {
         this._highlightHost.add_child(this._elementLayer);
         this._content.add_child(this._highlightHost);
         this._content.add_child(this._icon);
-        this.actor = new St.Button({
+        this.actor = new StartButtonActor({
             style_class: 'panel-button simple-taskbar-start',
             reactive: true,
             can_focus: true,

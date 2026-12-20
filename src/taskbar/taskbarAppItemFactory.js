@@ -9,7 +9,7 @@ import St from 'gi://St';
 import {HighlightBlur} from '../panel/highlightBlur.js';
 import {highlightTheme} from '../shared/highlightSettings.js';
 import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
-import {AttentionBorder} from './attentionBorder.js';
+import {AttentionBorder, AttentionMark} from './attentionBorder.js';
 import {NotificationBadge} from './notificationBadge.js';
 import {RunningIndicator} from './runningIndicator.js';
 import {NO_ATTENTION_BLUR} from './taskbarIconStyles.js';
@@ -383,7 +383,7 @@ export class TaskbarAppItemFactory {
         highlightHost.add_child(highlightLayer);
         highlightHost.add_child(highlightTexture);
         highlightHost.add_child(highlightBorder);
-        const attentionMark = new St.Widget({
+        const attentionMark = new AttentionMark({
             style_class: 'simple-taskbar-attention-mark',
             visible: false,
             reactive: false,
