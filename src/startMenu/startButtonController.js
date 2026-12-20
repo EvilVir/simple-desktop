@@ -15,7 +15,6 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import {highlightCss} from '../shared/gradientPaint.js';
 import {StartMenuKeybindings} from './startMenuKeybindings.js';
 import {StartButtonMenuController} from './startButtonMenuController.js';
-import {WindowsXpStartButton} from './windowsXpStartButton.js';
 import {clickCameFromKeyboard, isPrimaryPressOrTouch} from '../inputUtils.js';
 import {TaskbarItemContainer} from '../taskbar/taskbarItemContainer.js';
 import {
@@ -104,6 +103,30 @@ const START_BUTTON_ELEMENT_PLACES = [
     'startButtonOpenPressed',
 ];
 
+const XP_START_BUTTON_WIDTH = 100;
+const XP_START_BUTTON_HEIGHT = 32;
+
+class WindowsXpStartButton {
+    constructor() {
+        this.actor = new St.Widget({
+            style_class: 'simple-taskbar-xp-start-content',
+            reactive: false,
+            y_expand: true,
+        });
+        this.actor.set_width(XP_START_BUTTON_WIDTH);
+        this.actor.set_height(XP_START_BUTTON_HEIGHT);
+    }
+
+    get width() {
+        return XP_START_BUTTON_WIDTH;
+    }
+
+    destroy() {
+        this.actor.destroy();
+        this.actor = null;
+    }
+}
+
 export class StartButtonController {
     constructor({
         extensionDir,
@@ -138,6 +161,45 @@ export class StartButtonController {
         this._applyingAppearance = false;
         this._appliedMetricsKey = null;
 
+        this._createButtonActors(extensionDir, iconSize);
+        this._connectButtonSignals();
+        this._syncWindowsXpStartButton();
+        this._syncVisibility();
+
+        this._menuController = new StartButtonMenuController({
+            settings,
+            actor: this.actor,
+            previewController,
+            openPreferences,
+            openFileManager: () => this._openFileManager(),
+            closeApp,
+            getInterestingWindows,
+            getPanelEdgeGap,
+            getMonitor,
+            getPanelHeight: () => taskbarPanelHeight(this._settings, this._iconSize),
+            toggleFromShortcut,
+            toggleDesktop,
+            onMenuOpenStateChanged: open => {
+                this._syncClassicHighlight();
+                onMenuOpenStateChanged(open);
+            },
+            powerGIcon: this._powerGIcon,
+            settingsGIcon: this._settingsGIcon,
+        });
+        this._keybindings = manageKeybindings
+            ? new StartMenuKeybindings(
+                keybindingSettings,
+                () => this._menuController.toggleApplicationsFromShortcut(),
+                toggleOverviewFromShortcut ?? (() => this.toggleOverview()),
+                () => this._openFileManager(),
+                toggleSpotlightFromShortcut ?? (() => this.toggleSpotlight()),
+                switcherKeybindings
+            )
+            : null;
+        this.applyAppearance(iconSize, settings.get_int('start-button-padding'));
+    }
+
+    _createButtonActors(extensionDir, iconSize) {
         this._powerGIcon = new Gio.FileIcon({
             file: extensionDir
                 .get_child('icons')
@@ -213,6 +275,9 @@ export class StartButtonController {
         });
         this.panelActor.add_child(this.actor);
         this.panelActor.add_child(this._separator);
+    }
+
+    _connectButtonSignals() {
         this.panelActor.connectObject(
             'notify::allocation', () => this._animatePosition(),
             this
@@ -233,40 +298,6 @@ export class StartButtonController {
             },
             this
         );
-        this._syncWindowsXpStartButton();
-        this._syncVisibility();
-
-        this._menuController = new StartButtonMenuController({
-            settings,
-            actor: this.actor,
-            previewController,
-            openPreferences,
-            openFileManager: () => this._openFileManager(),
-            closeApp,
-            getInterestingWindows,
-            getPanelEdgeGap,
-            getMonitor,
-            getPanelHeight: () => taskbarPanelHeight(this._settings, this._iconSize),
-            toggleFromShortcut,
-            toggleDesktop,
-            onMenuOpenStateChanged: open => {
-                this._syncClassicHighlight();
-                onMenuOpenStateChanged(open);
-            },
-            powerGIcon: this._powerGIcon,
-            settingsGIcon: this._settingsGIcon,
-        });
-        this._keybindings = manageKeybindings
-            ? new StartMenuKeybindings(
-                keybindingSettings,
-                () => this._menuController.toggleApplicationsFromShortcut(),
-                toggleOverviewFromShortcut ?? (() => this.toggleOverview()),
-                () => this._openFileManager(),
-                toggleSpotlightFromShortcut ?? (() => this.toggleSpotlight()),
-                switcherKeybindings
-            )
-            : null;
-        this.applyAppearance(iconSize, settings.get_int('start-button-padding'));
     }
 
     enable() {
@@ -656,6 +687,23 @@ export class StartButtonController {
     }
 
     _connectStateSignals() {
+        this._connectMenuModeSignals();
+        const syncAppearance = () => this.applyAppearance(
+            this._iconSize,
+            this._settings.get_int('start-button-padding')
+        );
+        this._connectButtonStyleSignals(syncAppearance);
+        this._connectMenuContentSignals();
+        this._settings.connectObject(
+            'changed::animate-appicon-hover-animation-type', syncAppearance,
+            'changed::application-click-animation', syncAppearance,
+            this
+        );
+        this._connectVisibilityAndKeybindingSignals();
+        this._connectMenuThemeSignals();
+    }
+
+    _connectMenuModeSignals() {
         this._settings.connectObject('changed::windows-start-menu-enabled', () => {
             this._menuController.startMenu?.close();
             if (this._menuController.windowsModeEnabled)
@@ -680,10 +728,9 @@ export class StartButtonController {
             this._menuController.syncState();
             this._menuController.notifyMenuOpenStateChanged();
         }, this);
-        const syncAppearance = () => this.applyAppearance(
-            this._iconSize,
-            this._settings.get_int('start-button-padding')
-        );
+    }
+
+    _connectButtonStyleSignals(syncAppearance) {
         this._settings.connectObject(
             'changed::app-alignment', syncAppearance,
             'changed::start-button-position', syncAppearance,
@@ -732,6 +779,9 @@ export class StartButtonController {
             () => this._syncSeparator(true),
             this
         );
+    }
+
+    _connectMenuContentSignals() {
         for (const key of [
             'start-menu-recommended-apps',
             'start-menu-hide-pinned-app-titles',
@@ -758,11 +808,9 @@ export class StartButtonController {
             () => this._menuController.startMenu?.refreshDefaultView(),
             this
         );
-        this._settings.connectObject(
-            'changed::animate-appicon-hover-animation-type', syncAppearance,
-            'changed::application-click-animation', syncAppearance,
-            this
-        );
+    }
+
+    _connectVisibilityAndKeybindingSignals() {
         this._settings.connectObject('changed::start-button-custom-icon', () => {
             this._icon.gicon = this._currentGIcon();
         }, this);
@@ -795,6 +843,9 @@ export class StartButtonController {
                 this._keybindings?.customAcceleratorChanged(key);
             }, this);
         }
+    }
+
+    _connectMenuThemeSignals() {
         const syncStartMenuTheme = () => {
             this._forEachMenu(menu => menu.syncTheme());
         };

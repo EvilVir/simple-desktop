@@ -76,18 +76,8 @@ export class ClonedHighlightBlurSurface extends HighlightBlurSurface {
 
     _bindClone() {
         const {clone, cloneContainer} = this.cloneEntry;
-        for (const actor of [clone, cloneContainer]) {
-            actor.connectObject(
-                'notify::allocation', () => this._queueGeometry(),
-                'notify::scale-x', () => this._queueGeometry(),
-                'notify::scale-y', () => this._queueGeometry(),
-                'notify::translation-x', () => this._queueGeometry(),
-                'notify::translation-y', () => this._queueGeometry(),
-                'notify::pivot-point', () => this._queueGeometry(),
-                'notify::position', () => this._queueGeometry(),
-                this
-            );
-        }
+        for (const actor of [clone, cloneContainer])
+            this._watchGeometry(actor, true);
         cloneContainer.connectObject('parent-set', () => this._reattach(), this);
     }
 

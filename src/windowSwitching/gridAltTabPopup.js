@@ -25,7 +25,6 @@ import {
     ALT_TAB_CARD_RADIUS_KEY,
     ALT_TAB_MINIATURE_RADIUS_KEY,
     ALT_TAB_TITLE_RADIUS_KEY,
-    placeRadius,
     placeRadiusCss,
     radiusKeysOf,
 } from '../shared/cornerRadius.js';
@@ -66,12 +65,11 @@ import {
     surfaceTextCss,
 } from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
-import {clipPreviewThumbnail} from '../taskbar/previewThumbnailClip.js';
 import {
     alignCloseButton,
     closeButtonCorner,
     stateFadeCss,
-    syncMiniatureBorder,
+    syncMiniatureStyle,
     syncTitleStyle,
     thumbnailEffects,
     thumbnailPlace,
@@ -131,7 +129,6 @@ const ICON_ALIGN = {
     center: Clutter.ActorAlign.CENTER,
     end: Clutter.ActorAlign.END,
 };
-const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
 // The border width the stylesheet gives the switcher.
 const LIST_BORDER_WIDTH = 1;
 // The padding of the list in the stylesheet.
@@ -708,25 +705,8 @@ class GridAltTabCard extends St.Button {
     // in it (of the preview for a window shown by its icon). Without a style
     // it adds nothing to the preview.
     _syncMiniature(settings, place, dominant) {
-        const radius = placeRadius(settings, place,
-            settings.get_boolean(ALT_TAB_ENHANCED_KEY) ? ENHANCED_MINIATURE_RADIUS : 0);
-        const shape = this._window ?? this._preview;
-        const boxStyle = placePaddingCss(settings, place);
-        if ((this._miniature.get_style() || null) !== (boxStyle || null))
-            this._miniature.set_style(boxStyle || null);
-        const corners = `border-radius: ${radius}px;`;
-        if (shape.get_style() !== corners)
-            shape.set_style(corners);
-        syncStyleEffects(this._miniature, elementEffects(settings, place), shape);
-        syncMiniatureBorder(settings, shape, place, radius, dominant);
-        const [width, height] = shape.get_size();
-        const clip = radius ? `${radius} ${width} ${height}` : null;
-        if (clip === this._clip)
-            return;
-        this._clip = clip;
-        shape.remove_effect_by_name(MINIATURE_CLIP_EFFECT);
-        if (radius)
-            clipPreviewThumbnail(shape, width, height, radius);
+        syncMiniatureStyle(settings, this._miniature, this._window ?? this._preview, place,
+            settings.get_boolean(ALT_TAB_ENHANCED_KEY) ? ENHANCED_MINIATURE_RADIUS : 0, dominant, true);
     }
 
     destroy() {

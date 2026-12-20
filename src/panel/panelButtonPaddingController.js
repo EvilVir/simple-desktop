@@ -370,7 +370,11 @@ export class PanelButtonPaddingController {
     _unloadIconSizeStylesheet() {
         if (this._iconSizeFile) {
             this._iconSizeTheme?.unload_stylesheet(this._iconSizeFile);
-            try { this._iconSizeFile.delete(null); } catch {}
+            try {
+                this._iconSizeFile.delete(null);
+            } catch {
+                // The file may already be gone.
+            }
         }
         this._iconSizeFile = null;
         this._iconSizeTheme = null;

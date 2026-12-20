@@ -51,7 +51,6 @@ import {StartMenuPowerController} from './startMenuPowerController.js';
 import {StartMenuSearchController} from './startMenuSearchController.js';
 import {PASSIVE_SEARCH_CLASS, StartMenuSearchView} from './startMenuSearchView.js';
 import {StartMenuTooltipController} from './startMenuTooltipController.js';
-import {SourcePressGuard} from './sourcePressGuard.js';
 import {
     panelUsesLightTheme,
     shellMenusUseLightTheme,
@@ -98,6 +97,45 @@ const SPOTLIGHT_TOP_RATIO = 0.22;
 const SPOTLIGHT_CLASS = 'simple-taskbar-spotlight';
 const BLURRED_CLASS =
     'simple-taskbar-windows-start-blurred';
+
+class SourcePressGuard {
+    constructor() {
+        this._pressedWhileOpen = false;
+        this._resetId = 0;
+    }
+
+    mark() {
+        this._pressedWhileOpen = true;
+        if (this._resetId)
+            GLib.Source.remove(this._resetId);
+        this._resetId = GLib.idle_add(
+            GLib.PRIORITY_DEFAULT_IDLE,
+            () => {
+                this._resetId = 0;
+                this._pressedWhileOpen = false;
+                return GLib.SOURCE_REMOVE;
+            }
+        );
+    }
+
+    consume() {
+        const pressedWhileOpen = this._pressedWhileOpen;
+        this._pressedWhileOpen = false;
+        return pressedWhileOpen;
+    }
+
+    clear() {
+        this._pressedWhileOpen = false;
+    }
+
+    destroy() {
+        if (this._resetId) {
+            GLib.Source.remove(this._resetId);
+            this._resetId = 0;
+        }
+        this._pressedWhileOpen = false;
+    }
+}
 
 export class StartMenuController {
     constructor(sourceActor, settings, params = {}) {

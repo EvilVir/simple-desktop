@@ -315,7 +315,7 @@ export class WindowAttentionController extends EventEmitter {
                 (_name, index) => before[index] > after[index]
             );
         } catch (e) {
-            console.error(`Simple Taskbar: could not take over the window attention handler: ${e.message}`);
+            logError(e, 'Simple Taskbar: could not take over the window attention handler');
         }
     }
 
@@ -338,7 +338,7 @@ export class WindowAttentionController extends EventEmitter {
                 );
             }
         } catch (e) {
-            console.error(`Simple Taskbar: could not restore the window attention handler: ${e.message}`);
+            logError(e, 'Simple Taskbar: could not restore the window attention handler');
         }
     }
 

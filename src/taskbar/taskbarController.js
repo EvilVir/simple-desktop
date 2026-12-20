@@ -170,6 +170,16 @@ export class TaskbarController {
         this._appLabelWidth = APP_LABEL_WIDTH;
         this._startupSettling = Main.layoutManager._startingUp;
         this._startupSettleId = 0;
+        this._createLayout(locationScope);
+        this._createEntryModelsAndAppearance();
+        this._createOverlays(overlayModel, attentionModel);
+        this._createDragControllers();
+        this._createItemInteractions();
+        this._createItemFactory();
+        this._createHoverAnimationController();
+    }
+
+    _createLayout(locationScope) {
         this._locationController = new LocationsController({
             settings: this._settings,
             scope: locationScope,
@@ -214,6 +224,9 @@ export class TaskbarController {
             this.actor,
             () => this.redisplay()
         );
+    }
+
+    _createEntryModelsAndAppearance() {
         this._appFolderMemberItems = new Set();
         this._appFolderModel = new TaskbarAppFolderModel({
             settings: this._settings,
@@ -255,6 +268,9 @@ export class TaskbarController {
             getParityOffset: () => this._appearanceController.crossAxisParityOffset(),
             getShowDesktopItem: () => this._showDesktopItem,
         });
+    }
+
+    _createOverlays(overlayModel, attentionModel) {
         this._overlayController = new TaskbarOverlayController({
             settings: this._settings,
             overlayModel,
@@ -285,6 +301,9 @@ export class TaskbarController {
                     this._iconHoverAnimationController?.setAttentionPlaying(item, playing);
             },
         });
+    }
+
+    _createDragControllers() {
         this._dragHoverActivator = new TaskbarDragHoverActivator({
             taskbarActor: this.actor,
             getInterestingWindows: app => this._getInterestingWindows(app),
@@ -326,6 +345,9 @@ export class TaskbarController {
         this._dragController.setShowDesktopController(
             this._showDesktopController
         );
+    }
+
+    _createItemInteractions() {
         this._itemInteractionController =
             new TaskbarItemInteractionController({
                 settings: this._settings,
@@ -373,6 +395,9 @@ export class TaskbarController {
             taskbarController: this,
             getPreviewController: () => this._getPreviews(),
         });
+    }
+
+    _createItemFactory() {
         this._appItemFactory = new TaskbarAppItemFactory({
             activateItem: item => this.activateItem(item),
             getButtonContentHeight: () => this._buttonContentHeight(),
@@ -428,6 +453,9 @@ export class TaskbarController {
                     this._queueRedisplay();
             },
         });
+    }
+
+    _createHoverAnimationController() {
         this._iconHoverAnimationController =
             new TaskbarIconHoverAnimationController({
                 settings: this._settings,

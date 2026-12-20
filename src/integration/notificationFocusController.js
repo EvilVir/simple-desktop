@@ -6,6 +6,8 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
+import {watchBooleanSetting} from './extensionState.js';
+
 const KEY = 'clear-notifications-on-focus';
 
 // The application of a notification source. The sources of the
@@ -30,8 +32,7 @@ export class NotificationFocusController {
     }
 
     enable() {
-        this._settings.connectObject(`changed::${KEY}`, () => this._sync(), this);
-        this._sync();
+        watchBooleanSetting(this._settings, KEY, this, enabled => this._sync(enabled));
     }
 
     destroy() {
@@ -41,8 +42,7 @@ export class NotificationFocusController {
         this._tracker = null;
     }
 
-    _sync() {
-        const enabled = this._settings.get_boolean(KEY);
+    _sync(enabled) {
         if (enabled === this._connected)
             return;
 

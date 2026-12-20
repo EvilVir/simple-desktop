@@ -10,7 +10,7 @@ import * as ShellEntry from 'resource:///org/gnome/shell/ui/shellEntry.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {FOLDER_ICON_STYLE_CHOICES} from '../shared/folderIconStyles.js';
-import {closePopupMenu, extentsRect} from '../popupMenuUtils.js';
+import {closePopupMenu, extentsRect, watchPopupMenuWorkspaces, watchTaskbarAppMenuOptions} from '../popupMenuUtils.js';
 import {FOLDER_FALLBACK} from '../shared/interactionActions.js';
 import {knownFolderFallback, knownFolderLayout, knownFolderStyle} from '../shared/pinnedItemFormat.js';
 import {PopupSeparatorNormalizer} from './popupSeparatorNormalizer.js';
@@ -75,23 +75,12 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
 
         this._separators = new PopupSeparatorNormalizer(this);
-        this._appMenuSettings.connectObject(
-            'changed::app-menu-window-management-enabled',
-            () => this._refreshWhileOpen(),
-            'changed::app-menu-kill-process-enabled',
-            () => this._refreshWhileOpen(),
-            this
-        );
+        watchTaskbarAppMenuOptions(this._appMenuSettings, this, () => this._refreshWhileOpen());
         this._app.connectObject(
             'windows-changed', () => this._refreshWhileOpen(),
             this
         );
-        global.workspace_manager.connectObject(
-            'workspace-added', () => this._refreshWhileOpen(),
-            'workspace-removed', () => this._refreshWhileOpen(),
-            'notify::n-workspaces', () => this._refreshWhileOpen(),
-            this
-        );
+        watchPopupMenuWorkspaces(this, () => this._refreshWhileOpen());
     }
 
     _buildFolderItems(menu) {

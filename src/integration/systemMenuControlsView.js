@@ -290,11 +290,9 @@ class ChoiceMenuItemWidget extends ControlWidget {
     }
 }
 
-class SliderMenuItemWidget extends ControlWidget {
-    constructor(view, instance) {
-        super(view, instance);
-        this.actor = new ControlSliderItem(instance.title, instance.control.icon);
-        this._link = linkSlider(this.actor.slider, instance);
+class SliderControlWidget extends ControlWidget {
+    _followSlider() {
+        this._link = linkSlider(this.actor.slider, this.instance);
         this._follow();
     }
 
@@ -306,6 +304,14 @@ class SliderMenuItemWidget extends ControlWidget {
     destroy() {
         this._link.destroy();
         super.destroy();
+    }
+}
+
+class SliderMenuItemWidget extends SliderControlWidget {
+    constructor(view, instance) {
+        super(view, instance);
+        this.actor = new ControlSliderItem(instance.title, instance.control.icon);
+        this._followSlider();
     }
 }
 
@@ -380,24 +386,13 @@ class MenuTileWidget extends ControlWidget {
     }
 }
 
-class SliderTileWidget extends ControlWidget {
+class SliderTileWidget extends SliderControlWidget {
     constructor(view, instance) {
         super(view, instance);
         this.columnSpan = FULL_WIDTH;
         this.actor = new QuickSlider({iconName: instance.control.icon});
         this.actor.slider.accessible_name = instance.title;
-        this._link = linkSlider(this.actor.slider, instance);
-        this._follow();
-    }
-
-    sync() {
-        super.sync();
-        this._link.setValue(this.instance.value);
-    }
-
-    destroy() {
-        this._link.destroy();
-        super.destroy();
+        this._followSlider();
     }
 }
 

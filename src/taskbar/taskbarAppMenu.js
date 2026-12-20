@@ -10,6 +10,7 @@ import {
     FileManagerPlacesSection,
     supportsFileManagerPlaces,
 } from '../integration/fileManagerPlacesSection.js';
+import {watchPopupMenuWorkspaces, watchTaskbarAppMenuOptions} from '../popupMenuUtils.js';
 import {PopupSeparatorNormalizer} from './popupSeparatorNormalizer.js';
 import {
     WindowManagementMenuItem,
@@ -84,21 +85,9 @@ export class TaskbarAppMenu extends AppMenu {
             this._addWindowManagementItems();
             this._addKillProcessItem();
             this._updateDetailsVisibility();
-            this._appMenuSettings.connectObject(
-                'changed::app-menu-window-management-enabled',
-                () => this._refreshWhileOpen(),
-                'changed::app-menu-kill-process-enabled',
-                () => this._refreshWhileOpen(),
-                'changed::app-menu-app-details-enabled',
-                () => this._refreshWhileOpen(),
-                this
-            );
-            global.workspace_manager.connectObject(
-                'workspace-added', () => this._refreshWhileOpen(),
-                'workspace-removed', () => this._refreshWhileOpen(),
-                'notify::n-workspaces', () => this._refreshWhileOpen(),
-                this
-            );
+            watchTaskbarAppMenuOptions(this._appMenuSettings, this, () => this._refreshWhileOpen(),
+                'app-menu-app-details-enabled');
+            watchPopupMenuWorkspaces(this, () => this._refreshWhileOpen());
         }
     }
 
