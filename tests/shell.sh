@@ -6476,6 +6476,91 @@ check 'const {Gio} = imports.gi;
     return true;'
 sleep 0.5
 
+# A folder icon shows the icon shadow of its state like an app icon, in
+# every arrangement. With overlapping icons outlined (Midnight Glass: Fan),
+# the folder hides its icons and draws them as one picture on a drawing
+# area, which no icon-shadow rule reaches; the layer takes the shadow
+# around the whole picture (taskbarAppFolderIcon.js:setIconShadow).
+echo "Check that a folder icon shows the icon shadow in every arrangement"
+check 'const {GLib} = imports.gi;
+    const settings = ext._settings;
+    global.testFolderShadow = {favorites: global.settings.get_strv("favorite-apps")};
+    global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop",
+        "simple-taskbar-test-01.desktop", "simple-taskbar-test-02.desktop", "simple-taskbar-test-03.desktop"]);
+    settings.set_boolean("app-folder-icon-cutout", true);
+    const fx = {color: "rgb(255,0,0)", transparency: 0, size: 2, spread: 3, offset: 0, angle: 180};
+    settings.set_string("style-library", JSON.stringify({version: 2, sets: {folder: {name: "Folder",
+        partsRevision: 8, styles: {"appButtons-buttons-normal": {iconShadow: fx}}}}}));
+    settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        iconRestIdle: "user:folder/appButtons-buttons-normal",
+        iconRestRunning: "user:folder/appButtons-buttons-normal"}));
+    return true;'
+sleep 0.6
+check 'global.testFolderShadow.id = ext._core.taskbarController.getAppFolderModel().createFolder(
+        "org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop");
+    return Boolean(global.testFolderShadow.id);'
+sleep 0.4
+check 'const model = ext._core.taskbarController.getAppFolderModel();
+    for (const app of ["simple-taskbar-test-01.desktop", "simple-taskbar-test-02.desktop", "simple-taskbar-test-03.desktop"])
+        model.addApp(global.testFolderShadow.id, app);
+    return true;'
+folder_styles=$(sed -n '/<key name="app-folder-icon-style"/,/<\/choices>/s/.*<choice value="\([a-z-]*\)".*/\1/p' \
+    schemas/org.gnome.shell.extensions.simple-taskbar.gschema.xml)
+folder_boxes=()
+for style in $folder_styles; do
+    # Each arrangement rebuilds the folder icon; the outline layer draws
+    # once its picture is rendered in an idle.
+    box=$(shell_eval "(async () => {
+        const {GLib} = imports.gi;
+        const ext = Main.extensionManager.lookup('$UUID').stateObj;
+        ext._settings.set_string('app-folder-icon-style', '$style');
+        for (let wait = 0; wait < 40; wait++) {
+            await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            }));
+            const item = ext._core.taskbarController.getItems().find(entry => entry.mapped &&
+                entry._taskbarApp?._simpleTaskbarAppFolder);
+            const icon = item?._taskbarIcon;
+            if (wait < 3 || !icon || icon._cutoutIdleId || (icon._cutoutLayer && !icon._cutoutSurface))
+                continue;
+            const [x, y] = icon.get_transformed_position();
+            const [width, height] = icon.get_transformed_size();
+            return [x, y, x + width, y + height].map(Math.round).join(' ');
+        }
+        return 'unsettled';
+    })()")
+    [[ $box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "No folder icon ($style): $box" >&2; exit 1; }
+    folder_boxes+=("$style ${BASH_REMATCH[1]}")
+    screenshot "folder-shadow-$style" >/dev/null
+done
+python3 -I - "$OUT_DIR" "${folder_boxes[@]}" <<'PY' || exit 1
+import sys
+from PIL import Image
+failed = []
+for entry in sys.argv[2:]:
+    style, *box = entry.split()
+    x1, y1, x2, y2 = map(int, box)
+    image = Image.open(f'{sys.argv[1]}/folder-shadow-{style}.png').convert('RGB')
+    # Red shadow pixels in and up to 5 px around the folder icon; the member
+    # icons (Calculator, Text Editor, the test apps) have no pure red.
+    red = sum(1 for x in range(x1 - 5, x2 + 5) for y in range(y1 - 5, y2 + 5)
+              if (lambda r, g, b: r > 170 and g < 70 and b < 70)(*image.getpixel((x, y))))
+    print(f'{style}: {red} shadow pixels')
+    if red < 40:
+        failed.append(f'{style} ({red})')
+if failed:
+    sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
+PY
+check 'const state = global.testFolderShadow;
+    ext._core.taskbarController.getAppFolderModel().removeFolder(state.id);
+    for (const key of ["app-folder-icon-cutout", "app-folder-icon-style", "style-library", "style-assignments"])
+        ext._settings.reset(key);
+    global.settings.set_strv("favorite-apps", state.favorites);
+    delete global.testFolderShadow;
+    return true;'
+sleep 0.5
+
 # The volume bubble of a preview media strip opens from its button, and a press
 # on its slider changes the volume and leaves it open. The bubble lies outside
 # the preview menu, so a folder popup whose member owns the preview took the

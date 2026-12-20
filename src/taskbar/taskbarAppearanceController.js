@@ -8,6 +8,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {IconDominantColorCache} from './iconDominantColor.js';
+import {TaskbarAppFolderIcon} from './taskbarAppFolderIcon.js';
 import {iconStateStylesAssigned, iconStylePlace, iconSurfaceCss} from './taskbarIconStyles.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -615,6 +616,8 @@ export class TaskbarAppearanceController {
         syncStyleEffects(item._taskbarGlassHost, effects, target);
         if (item._taskbarIcon)
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
+        if (item._taskbarIcon instanceof TaskbarAppFolderIcon)
+            item._taskbarIcon.setIconShadow(effects.iconShadow);
     }
 
     _syncHighlightLayers(item, surface, stateFadeDuration, place) {

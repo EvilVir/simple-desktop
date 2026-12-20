@@ -14,6 +14,7 @@ import St from 'gi://St';
 
 import {folderIconContentExtent} from '../shared/folderIconStyles.js';
 import {readGradient} from '../shared/gradientAngle.js';
+import {syncLayerShadow} from '../shared/styleEffectPaint.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
@@ -671,6 +672,8 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._cutoutIdleId = 0;
         this._styleSize = 0;
         this._styleLaterId = 0;
+        this._iconShadow = null;
+        this._iconShadowKey = '';
         this.connectObject(
             'resource-scale-changed', () => this._queueCutout(),
             'notify::mapped', () => this._syncHoverButton(),
@@ -743,6 +746,25 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this._queueCutout();
         if (motionChanged)
             this._syncHoverButton();
+    }
+
+    // The icon shadow of the button's state (styleEffects.js:readEffect),
+    // or null. The member icons take it from the style class the button
+    // gives the folder icon; the outline layer, which draws them as one
+    // picture while they are hidden, takes it around that picture.
+    setIconShadow(shadow) {
+        const key = shadow ? JSON.stringify(shadow) : '';
+        if (key === this._iconShadowKey)
+            return;
+
+        this._iconShadowKey = key;
+        this._iconShadow = shadow;
+        this._syncLayerShadow();
+    }
+
+    _syncLayerShadow() {
+        if (this._cutoutLayer)
+            syncLayerShadow(this._cutoutLayer, this._iconShadow, this._cutoutZoom);
     }
 
     setInactiveApps(apps) {
@@ -849,8 +871,11 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             }));
             this._cutoutOrigin = {x1: offsetX, y1: offsetY};
             if (size !== this._cutoutSize || zoom !== this._cutoutZoom) {
+                if (zoom !== this._cutoutZoom) {
+                    this._cutoutZoom = zoom;
+                    this._syncLayerShadow();
+                }
                 this._cutoutSize = size;
-                this._cutoutZoom = zoom;
                 this._queueCutout();
             }
         }
@@ -954,6 +979,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             this._cutoutLayer = new St.DrawingArea();
             this._cutoutLayer.connect('repaint', area => this._paintCutout(area));
             this.add_child(this._cutoutLayer);
+            this._syncLayerShadow();
         }
 
         if (layout.badge && this._apps.length > 1) {

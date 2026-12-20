@@ -578,6 +578,52 @@ class IconShadowEffect extends Clutter.Effect {
     }
 }
 
+// A layer that draws a picture of icons, such as the outlined folder icon,
+// takes the icon shadow of its element as a whole, at the scale it is drawn
+// at (the layer is drawn larger and scaled down for the hover zoom).
+const LAYER_SHADOW_EFFECT = 'simple-taskbar-layer-icon-shadow';
+const layerShadows = new Map();
+
+function removeLayerShadow(actor) {
+    const destroyId = layerShadows.get(actor);
+    if (destroyId === undefined)
+        return;
+
+    layerShadows.delete(actor);
+    actor.disconnect(destroyId);
+    const effect = actor.get_effect(LAYER_SHADOW_EFFECT);
+    if (effect) {
+        effect._pipeline = null;
+        actor.remove_effect(effect);
+    }
+}
+
+// The effect is a style effect (styleEffects.js:readEffect) or null.
+export function syncLayerShadow(actor, effect, scale = 1) {
+    if (!effect) {
+        removeLayerShadow(actor);
+        return;
+    }
+
+    if (!layerShadows.has(actor))
+        layerShadows.set(actor, actor.connect('destroy', () => layerShadows.delete(actor)));
+    const factor = themeScale() * scale;
+    const [dx, dy] = shadowOffset(effect);
+    const [red, green, blue, alpha] = effect.color;
+    let painter = actor.get_effect(LAYER_SHADOW_EFFECT);
+    if (!painter) {
+        painter = new ContentShadowEffect();
+        actor.add_effect_with_name(LAYER_SHADOW_EFFECT, painter);
+    }
+    painter.syncOutline({
+        dx: dx * factor,
+        dy: dy * factor,
+        blur: effect.spread * factor,
+        size: effect.size * factor,
+        color: [red / 255, green / 255, blue / 255, alpha],
+    });
+}
+
 let outlineSettings = null;
 let outlineSettingsId = 0;
 let outlineHook = 0;
@@ -729,6 +775,8 @@ export function clearStyleEffects() {
     outlineSettings = null;
     outlineSettingsId = 0;
     clearOutlineHook();
+    for (const actor of [...layerShadows.keys()])
+        removeLayerShadow(actor);
     for (const actor of shadowRedirects)
         releaseCachingRedirect(actor);
     shadowRedirects.clear();
