@@ -5198,6 +5198,36 @@ folder_smooth_sweep() {
         return true;"
 }
 
+# Taskbar items are TaskbarItemContainer, which declares every _taskbar
+# field the modules keep on an item (src/taskbar/taskbarItemContainer.js).
+echo "Check that taskbar items carry only the fields their class declares"
+check 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+    import(extension.dir.get_child("src/taskbar/taskbarItemContainer.js").get_uri()).then(module => {
+        global.testItemFields = module.TaskbarItemContainer;
+    }).catch(error => {
+        global.testItemFields = String(error);
+    });
+    return true;'
+sleep 0.3
+check 'const Container = global.testItemFields;
+    delete global.testItemFields;
+    if (typeof Container !== "function")
+        return String(Container);
+    const fields = actor => Object.keys(actor).filter(key => key.startsWith("_taskbar"));
+    const fresh = new Container();
+    const declared = new Set(fields(fresh));
+    fresh.destroy();
+    const items = [];
+    const walk = actor => {
+        if (actor instanceof Container)
+            items.push(actor);
+        actor.get_children().forEach(walk);
+    };
+    walk(global.stage);
+    const apps = items.filter(item => item._taskbarApp);
+    const undeclared = [...new Set(items.flatMap(fields))].filter(key => !declared.has(key));
+    return (apps.length >= 2 && undeclared.length === 0) || JSON.stringify({apps: apps.length, undeclared});'
+
 echo "Check that folder popup Magnify moves smoothly every frame like the taskbar's"
 folder_smooth_step 'const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
     state.hotCorners = desktop.get_boolean("enable-hot-corners");
