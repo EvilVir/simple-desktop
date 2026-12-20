@@ -15,7 +15,6 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import {highlightCss} from '../shared/gradientPaint.js';
 import {StartMenuKeybindings} from './startMenuKeybindings.js';
 import {StartButtonMenuController} from './startButtonMenuController.js';
-import {WindowsXpStartButton} from './windowsXpStartButton.js';
 import {clickCameFromKeyboard, isPrimaryPressOrTouch} from '../inputUtils.js';
 import {TaskbarItemContainer} from '../taskbar/taskbarItemContainer.js';
 import {
@@ -103,6 +102,30 @@ const START_BUTTON_ELEMENT_PLACES = [
     'startButtonOpenHover',
     'startButtonOpenPressed',
 ];
+
+const XP_START_BUTTON_WIDTH = 100;
+const XP_START_BUTTON_HEIGHT = 32;
+
+class WindowsXpStartButton {
+    constructor() {
+        this.actor = new St.Widget({
+            style_class: 'simple-taskbar-xp-start-content',
+            reactive: false,
+            y_expand: true,
+        });
+        this.actor.set_width(XP_START_BUTTON_WIDTH);
+        this.actor.set_height(XP_START_BUTTON_HEIGHT);
+    }
+
+    get width() {
+        return XP_START_BUTTON_WIDTH;
+    }
+
+    destroy() {
+        this.actor.destroy();
+        this.actor = null;
+    }
+}
 
 export class StartButtonController {
     constructor({

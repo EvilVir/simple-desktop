@@ -40,3 +40,11 @@ Last verified: 2026-12-13
 - `src/panel/extensionPanelController.js:ExtensionPanelController` constructor runs `_createPanelActors`, `_createPanelCore`, the button controllers, `_createMagnifyController` and `_createDockController` in this order.
 
 - `src/panel/folderMenuController.js:FolderMenuController._enumerationFailed` closes an owned enumerator, then shows the error only while its generation is current.
+
+- `src/integration/systemMenuControls/system.js:watchLogind` guards the current logind refresh for sleep, firmware setup and boot entry controls. Each control still decides availability and performs its own action.
+- `src/integration/systemMenuControlsView.js:SliderControlWidget._followSlider` binds the shared slider link used by the tile and menu entry.
+
+- `src/integration/extensionState.js:watchBooleanSetting` supplies both the initial setting and future boolean changes to the integration. Each feature releases its own Shell input or focus signals in `destroy`.
+
+- `src/panel/primaryPanelController.js:DynamicPanelBoxLayout` allocates the native panel within its dynamic box and gives other children their preferred size.
+- `src/startMenu/startButtonController.js:WindowsXpStartButton` owns the dedicated XP Start actor. `XP_START_BUTTON_WIDTH` and `XP_START_BUTTON_HEIGHT` keep its dimensions.

@@ -9,6 +9,16 @@ import {
 } from '../shared/applicationAnimations.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 
+function heartbeatFrame(expanded) {
+    const scale = expanded ? 1.15 : 1;
+    return {
+        scale_x: scale,
+        scale_y: scale,
+        duration: 100,
+        mode: expanded ? Clutter.AnimationMode.EASE_OUT_QUAD : Clutter.AnimationMode.EASE_IN_QUAD,
+    };
+}
+
 const EFFECT_FRAMES = {
     [APPLICATION_CLICK_ANIMATION.BOUNCE]: [
         {
@@ -67,30 +77,10 @@ const EFFECT_FRAMES = {
         },
     ],
     [APPLICATION_CLICK_ANIMATION.HEARTBEAT]: [
-        {
-            scale_x: 1.15,
-            scale_y: 1.15,
-            duration: 100,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        },
-        {
-            scale_x: 1,
-            scale_y: 1,
-            duration: 100,
-            mode: Clutter.AnimationMode.EASE_IN_QUAD,
-        },
-        {
-            scale_x: 1.15,
-            scale_y: 1.15,
-            duration: 100,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-        },
-        {
-            scale_x: 1,
-            scale_y: 1,
-            duration: 100,
-            mode: Clutter.AnimationMode.EASE_IN_QUAD,
-        },
+        heartbeatFrame(true),
+        heartbeatFrame(false),
+        heartbeatFrame(true),
+        heartbeatFrame(false),
     ],
     [APPLICATION_CLICK_ANIMATION.SQUISH]: [
         {

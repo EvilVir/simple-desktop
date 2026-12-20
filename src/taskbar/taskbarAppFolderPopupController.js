@@ -16,7 +16,9 @@ import {dispatchItemButtonPress} from '../inputUtils.js';
 import {
     closePopupMenu,
     pinnedPopupSource,
+    popupActorContains,
     restingStagePosition,
+    taskbarItemMenusContain,
 } from '../popupMenuUtils.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {knownFolderLayout} from '../shared/pinnedItemFormat.js';
@@ -656,22 +658,14 @@ export class TaskbarAppFolderPopupController {
         if (!target)
             return false;
 
-        const contains = actor => actor &&
-            (actor === target || actor.contains(target));
         // The volume bubble of a member preview opens outside its menu.
-        if (contains(surface.wrapper) || isOnItem(surface.sourceItem, target) ||
+        if (popupActorContains(surface.wrapper, target) || isOnItem(surface.sourceItem, target) ||
             this._getPreviewController().volumePopoverContains(target))
             return true;
 
         for (const {item} of surface.members) {
-            const button = item._taskbarButton;
-            for (const menu of [
-                button._taskbarMenu,
-                button._taskbarPreviewMenu,
-            ]) {
-                if (menu && (contains(menu.actor) || contains(menu._taskbarPreviewTop)))
-                    return true;
-            }
+            if (taskbarItemMenusContain(item._taskbarButton, target, true))
+                return true;
         }
         return false;
     }

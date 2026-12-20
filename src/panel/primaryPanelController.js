@@ -28,7 +28,6 @@ import {connectPanelSettingsSignals} from './panelSettingsSignals.js';
 import {panelGeometry} from './panelGeometry.js';
 import {PanelMagnifyController} from './panelMagnifyController.js';
 import {PanelNativeBlurController} from './panelNativeBlurController.js';
-import {DynamicPanelBoxLayout} from './dynamicPanelBoxLayout.js';
 import {PanelGeometryController, syncPanelGeometryController} from './panelGeometryController.js';
 import {
     dynamicTaskbarEnabled,
@@ -69,6 +68,37 @@ import {showDesktopPanelCorner} from './showDesktopButtonController.js';
 const JUST_PERFECTION_UUID = 'just-perfection-desktop@just-perfection';
 const DASH_TO_PANEL_UUID = 'dash-to-panel@jderose9.github.com';
 const GNOME_PANEL_SIZE = 32;
+
+const DynamicPanelBoxLayout = GObject.registerClass(
+class DynamicPanelBoxLayout extends Clutter.BoxLayout {
+    constructor(panel, geometry) {
+        super();
+        this._panel = panel;
+        this._panelGeometry = geometry;
+    }
+
+    setPanelGeometry(geometry) {
+        this._panelGeometry = geometry;
+        this.layout_changed();
+    }
+
+    vfunc_allocate(container, _box) {
+        const {x, y, width, height} = this._panelGeometry;
+        const allocation = new Clutter.ActorBox({
+            x1: x,
+            y1: y,
+            x2: x + width,
+            y2: y + height,
+        });
+        for (const child of container.get_children()) {
+            if (child === this._panel) {
+                child.allocate(allocation);
+            } else {
+                child.allocate_preferred_size(child.fixed_x, child.fixed_y);
+            }
+        }
+    }
+});
 
 export class PrimaryPanelController {
     constructor({

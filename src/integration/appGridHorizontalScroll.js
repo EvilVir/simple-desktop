@@ -5,6 +5,8 @@ import Clutter from 'gi://Clutter';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {watchBooleanSetting} from './extensionState.js';
+
 const KEY = 'app-grid-horizontal-scroll';
 
 // Turns the pages of the app grid and of its folders with horizontal
@@ -24,8 +26,7 @@ export class AppGridHorizontalScroll {
     }
 
     enable() {
-        this._settings.connectObject(`changed::${KEY}`, () => this._sync(), this);
-        this._sync();
+        watchBooleanSetting(this._settings, KEY, this, enabled => this._sync(enabled));
     }
 
     destroy() {
@@ -34,8 +35,8 @@ export class AppGridHorizontalScroll {
         this._settings = null;
     }
 
-    _sync() {
-        if (this._settings.get_boolean(KEY) && 'ScrollController' in Clutter)
+    _sync(enabled) {
+        if (enabled && 'ScrollController' in Clutter)
             this._take();
         else
             this._release();

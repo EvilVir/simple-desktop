@@ -227,31 +227,6 @@ export function actionButton({activate, available = null, ...control}) {
     });
 }
 
-// A switch for a boolean D-Bus property. The control is available while the
-// service owns the name and has the property.
-export function dbusPropertyToggle({bus, name, path, iface, property, invert = false, ...control}) {
-    return defineControl({
-        ...control,
-        type: 'toggle',
-        async create(ctx) {
-            const sync = proxy => {
-                const value = ctx.dbusGet(proxy, property);
-                ctx.setAvailable(typeof value === 'boolean');
-                if (typeof value === 'boolean')
-                    ctx.setValue(value !== invert);
-            };
-            const proxy = await ctx.dbusProxy({bus, name, path, iface, onChanged: sync});
-            if (!proxy)
-                return null;
-
-            sync(proxy);
-            return {
-                set: value => ctx.dbusSet(proxy, property, new GLib.Variant('b', value !== invert)),
-            };
-        },
-    });
-}
-
 // Seconds since the epoch.
 export function nowSeconds() {
     return Math.floor(GLib.get_real_time() / 1000000);
