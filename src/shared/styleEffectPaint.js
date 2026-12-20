@@ -369,9 +369,10 @@ const CONTENT_DECLARATIONS = `
         return texture2D(cogl_sampler0, uv);
     }
 `;
-const CONTENT_FRAGMENT = `
+// The shadow of the alpha in sampler 0, in sh; tex_step is the texture
+// coordinate step of one unit of the shadow's sizes.
+const CONTENT_SHADOW = `
     vec2 uv = cogl_tex_coord0_in.st;
-    vec4 fg = sample_tex(uv);
     vec2 base = uv - shadow_offset * tex_step;
     float blur = max(shadow_blur, 1.0);
     float total = shadow_size + blur;
@@ -392,57 +393,89 @@ const CONTENT_FRAGMENT = `
     }
     float sa = alpha * shadow_color.a;
     vec4 sh = vec4(shadow_color.rgb * sa, sa);
+`;
+// The offscreen copy of a label with its shadow below it.
+const CONTENT_FRAGMENT = `${CONTENT_SHADOW}
+    vec4 fg = sample_tex(uv);
     cogl_color_out = (fg + sh * (1.0 - fg.a)) * actor_opacity;
+`;
+// The shadow alone, below an icon that paints itself.
+const ICON_FRAGMENT = `${CONTENT_SHADOW}
+    cogl_color_out = sh * actor_opacity;
 `;
 
 let contentTemplate = null;
+let iconTemplate = null;
 
-function createContentPipeline() {
+function createContentPipeline(fragment = CONTENT_FRAGMENT) {
     const context = (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
     const pipeline = Cogl.Pipeline.new(context);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
     pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
     pipeline.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
-    pipeline.add_snippet(fragmentSnippet(CONTENT_DECLARATIONS, CONTENT_FRAGMENT));
+    pipeline.add_snippet(fragmentSnippet(CONTENT_DECLARATIONS, fragment));
     return pipeline;
 }
 
+// The outline of an St shadow parsed from the outline properties, where the
+// blur holds the style's spread and the spread its weight.
+function shadowOutline(shadow) {
+    const {red, green, blue, alpha} = shadow.color;
+    return {
+        dx: shadow.xoffset,
+        dy: shadow.yoffset,
+        blur: shadow.blur,
+        size: shadow.spread,
+        color: [red / 255, green / 255, blue / 255, alpha / 255],
+    };
+}
+
+function outlineReach(outline) {
+    if (!outline)
+        return 0;
+    return outline.size + outline.blur + Math.max(Math.abs(outline.dx), Math.abs(outline.dy)) + 2;
+}
+
+function growPaintVolume(volume, reach) {
+    if (reach > 0) {
+        const origin = volume.get_origin();
+        origin.x -= reach;
+        origin.y -= reach;
+        volume.set_origin(origin);
+        volume.set_width(volume.get_width() + 2 * reach);
+        volume.set_height(volume.get_height() + 2 * reach);
+    }
+    return true;
+}
+
+// A rectangle of the shadow pipeline over the box, grown by the reach, with
+// the texture spread over the box.
+function shadowRectangle(pipeline, x, y, width, height, reach) {
+    const paintNode = Clutter.PipelineNode.new(pipeline);
+    paintNode.add_texture_rectangle(new Clutter.ActorBox({
+        x1: x - reach, y1: y - reach, x2: x + width + reach, y2: y + height + reach,
+    }), -reach / width, -reach / height, 1 + reach / width, 1 + reach / height);
+    return paintNode;
+}
+
+// The shadow of a label, drawn from an offscreen copy of its glyphs.
 class ContentShadowEffect extends Clutter.OffscreenEffect {
     static {
         GObject.registerClass(this);
     }
 
     sync(shadow) {
-        const {red, green, blue, alpha} = shadow.color;
-        this._outline = {
-            dx: shadow.xoffset,
-            dy: shadow.yoffset,
-            blur: shadow.blur,
-            size: shadow.spread,
-            color: [red / 255, green / 255, blue / 255, alpha / 255],
-        };
+        this.syncOutline(shadowOutline(shadow));
+    }
+
+    syncOutline(outline) {
+        this._outline = outline;
         this.get_actor()?.queue_redraw();
         this.queue_repaint();
     }
 
-    _reach() {
-        const outline = this._outline;
-        if (!outline)
-            return 0;
-        return outline.size + outline.blur + Math.max(Math.abs(outline.dx), Math.abs(outline.dy)) + 2;
-    }
-
     vfunc_modify_paint_volume(volume) {
-        const reach = this._reach();
-        if (reach > 0) {
-            const origin = volume.get_origin();
-            origin.x -= reach;
-            origin.y -= reach;
-            volume.set_origin(origin);
-            volume.set_width(volume.get_width() + 2 * reach);
-            volume.set_height(volume.get_height() + 2 * reach);
-        }
-        return true;
+        return growPaintVolume(volume, outlineReach(this._outline));
     }
 
     vfunc_paint_target(node, paintContext) {
@@ -470,7 +503,6 @@ class ContentShadowEffect extends Clutter.OffscreenEffect {
         pipeline.set_layer_texture(0, texture);
         const scaleX = texWidth / width;
         const scaleY = texHeight / height;
-        const reach = this._reach();
         setUniforms(pipeline, {
             tex_step: [1 / texWidth, 1 / texHeight],
             shadow_offset: [outline.dx * scaleX, outline.dy * scaleY],
@@ -479,11 +511,70 @@ class ContentShadowEffect extends Clutter.OffscreenEffect {
             shadow_color: outline.color,
             actor_opacity: [this.get_actor().get_paint_opacity() / 255],
         }, contentTemplate);
-        const paintNode = Clutter.PipelineNode.new(pipeline);
-        paintNode.add_texture_rectangle(new Clutter.ActorBox({
-            x1: x - reach, y1: y - reach, x2: x + width + reach, y2: y + height + reach,
-        }), -reach / width, -reach / height, 1 + reach / width, 1 + reach / height);
-        node.add_child(paintNode);
+        node.add_child(shadowRectangle(pipeline, x, y, width, height, outlineReach(outline)));
+    }
+}
+
+// Shell 48 to 51 give an icon's image its texture; the label effect stands
+// in where they would not.
+const ICON_TEXTURES = typeof St.ImageContent?.prototype.get_texture === 'function';
+
+// The shadow of an icon, drawn from the icon's own texture below the icon,
+// which then paints itself. An offscreen copy has the size of the icon at
+// rest, so a hover zoom or a clone blew it up blurred and jagged; the
+// texture is as large as the hover render scale makes it, as the icon
+// itself is.
+class IconShadowEffect extends Clutter.Effect {
+    static {
+        GObject.registerClass(this);
+    }
+
+    sync(shadow) {
+        this._outline = shadowOutline(shadow);
+        this.get_actor()?.queue_redraw();
+        this.queue_repaint();
+    }
+
+    vfunc_modify_paint_volume(volume) {
+        return growPaintVolume(volume, outlineReach(this._outline));
+    }
+
+    _shadowNode() {
+        const icon = this.get_actor();
+        const image = icon.get_first_child();
+        const content = image?.get_content();
+        const texture = content instanceof St.ImageContent ? content.get_texture() : null;
+        const outline = this._outline;
+        if (!texture || !outline)
+            return null;
+
+        const allocation = image.get_allocation_box();
+        const box = image.get_content_box();
+        const width = box.get_width();
+        const height = box.get_height();
+        if (width <= 0 || height <= 0)
+            return null;
+
+        iconTemplate ??= createContentPipeline(ICON_FRAGMENT);
+        const pipeline = this._pipeline ??= iconTemplate.copy();
+        pipeline.set_layer_texture(0, texture);
+        setUniforms(pipeline, {
+            tex_step: [1 / width, 1 / height],
+            shadow_offset: [outline.dx, outline.dy],
+            shadow_size: [outline.size],
+            shadow_blur: [outline.blur],
+            shadow_color: outline.color,
+            actor_opacity: [icon.get_paint_opacity() / 255],
+        }, iconTemplate);
+        return shadowRectangle(pipeline, allocation.x1 + box.x1, allocation.y1 + box.y1, width, height,
+            outlineReach(outline));
+    }
+
+    vfunc_paint_node(node, paintContext, flags) {
+        const shadow = this._shadowNode();
+        if (shadow)
+            node.add_child(shadow);
+        super.vfunc_paint_node(node, paintContext, flags);
     }
 }
 
@@ -547,7 +638,7 @@ function applyContentOutline(widget) {
         outlineWidgets.set(widget, state);
     }
     const existing = target.get_effect(CONTENT_OUTLINE_EFFECT);
-    const painter = existing ?? new ContentShadowEffect();
+    const painter = existing ?? (isIcon && ICON_TEXTURES ? new IconShadowEffect() : new ContentShadowEffect());
     if (!existing)
         target.add_effect_with_name(CONTENT_OUTLINE_EFFECT, painter);
     painter.sync(shadow);
@@ -658,4 +749,5 @@ export function clearStyleEffects() {
     unloadStylesheet();
     template = null;
     contentTemplate = null;
+    iconTemplate = null;
 }
