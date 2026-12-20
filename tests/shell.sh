@@ -6810,8 +6810,20 @@ check 'const {Clutter, Gio, GLib} = imports.gi;
     state.move = move;
     state.rect = rect;
     state.owner = () => previews()._previewItem?._taskbarApp?.get_id() ?? null;
-    state.item = id => ext._core.taskbarController.getOrderedApplicationItems()
-        .find(actor => actor.mapped && actor._taskbarApp?.get_id() === id);
+    // "folder" stands for the icon of the folder on the bar.
+    state.item = id => {
+        if (id !== "folder")
+            return ext._core.taskbarController.getOrderedApplicationItems()
+                .find(actor => actor.mapped && actor._taskbarApp?.get_id() === id);
+        const folders = [];
+        const walk = actor => {
+            if (actor.mapped && actor._taskbarApp?._simpleTaskbarAppFolder)
+                folders.push(actor);
+            actor.get_children().forEach(walk);
+        };
+        walk(global.stage);
+        return folders[0];
+    };
     // Opens the preview of the editor from its centre and lets the box settle.
     state.open = async () => {
         previews().hide();
@@ -6978,6 +6990,35 @@ heading_eval "Moving along the bar onto a window-less icon" org.gnome.Nautilus.d
         await state.walk(s, s, owners);
         await state.walk(s, cross, owners);
         return owners.at(-1) === null || JSON.stringify(owners);'
+# A folder icon on the bar shows no previews: crossing it on the way into the
+# preview holds the preview like any icon, while resting on it or moving
+# along the bar onto it closes the preview at once
+# (src/taskbar/taskbarItemInteractionController.js:hover).
+check 'const state = global.testHeading;
+    ext._core.windowPreviews.hide();
+    state.barFolder = ext._core.taskbarController.getAppFolderModel()
+        .createFolder("org.gnome.Nautilus.desktop", "org.gnome.Calculator.desktop");
+    return Boolean(state.barFolder);'
+sleep 0.8
+heading_eval "Heading for the preview across a folder icon" folder "$heading_across"
+heading_eval "Resting on a folder icon after heading for the preview" folder \
+    'const {s, cross} = state.path(editor, neighbour, true);
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        await state.sleep(150);
+        return state.owner() === null || JSON.stringify([...owners, state.owner()]);'
+heading_eval "Moving along the bar onto a folder icon" folder \
+    'const {s, cross} = state.path(editor, neighbour, false);
+        const owners = [];
+        await state.walk(s, s, owners);
+        await state.walk(s, cross, owners);
+        return owners.at(-1) === null || JSON.stringify(owners);'
+check 'const state = global.testHeading;
+    ext._core.windowPreviews.hide();
+    ext._core.taskbarController.getAppFolderModel().removeFolder(state.barFolder);
+    return true;'
+sleep 0.3
 check 'const state = global.testHeading;
     ext._core.windowPreviews.hide();
     state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);

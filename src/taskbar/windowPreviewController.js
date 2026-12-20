@@ -251,6 +251,7 @@ export class WindowPreviewController {
         this._previewSwitchItem = null;
         this._previewSwitchItemDestroyId = 0;
         this._previewSwitchShows = true;
+        this._previewSwitchAnimate = true;
         this._previewSwitchPointer = null;
         this._previewSwitchStart = 0;
         this._pointerTrail = [];
@@ -512,10 +513,11 @@ export class WindowPreviewController {
 
     // The pointer reached another icon while a preview is open: show its
     // previews, or close the open one when `withPreview` is false (an icon
-    // without windows). Both happen at once unless the pointer is only
-    // crossing the icon on its way into the open preview; then they wait
-    // until it stops heading there, at most PREVIEW_SWITCH_MAX_DELAY.
-    scheduleSwitch(item, withPreview = true) {
+    // without windows or a folder), animated as `animateClose` says. Both
+    // happen at once unless the pointer is only crossing the icon on its way
+    // into the open preview; then they wait until it stops heading there, at
+    // most PREVIEW_SWITCH_MAX_DELAY.
+    scheduleSwitch(item, withPreview = true, animateClose = true) {
         this._clearTimeout('_previewOpenId');
         this._clearTimeout('_previewCloseId');
         if (this.hoverAction !== HOVER_ACTION.SHOW_PREVIEWS) {
@@ -536,7 +538,7 @@ export class WindowPreviewController {
         const from = this._previousPointer(pointer);
         if (!from || !this._movingTowardPreview(from, pointer)) {
             if (!withPreview) {
-                this.hide(true);
+                this.hide(animateClose);
                 return;
             }
             this._setPreviewSwitchItem(item);
@@ -553,6 +555,7 @@ export class WindowPreviewController {
 
         this._setPreviewSwitchItem(item);
         this._previewSwitchShows = withPreview;
+        this._previewSwitchAnimate = animateClose;
         this._previewSwitchPointer = pointer;
         this._previewSwitchStart = start;
         this._previewSwitchId = GLib.timeout_add(
@@ -574,6 +577,7 @@ export class WindowPreviewController {
         this._previewSwitchId = 0;
         const target = this._previewSwitchItem;
         const shows = this._previewSwitchShows;
+        const animate = this._previewSwitchAnimate;
         this._clearSwitch();
         // Only an icon the pointer stopped on takes over. Anywhere else, the
         // motion over the preview or the leave of the icon decides.
@@ -585,7 +589,7 @@ export class WindowPreviewController {
         if (shows)
             this.show(target);
         else
-            this.hide(true);
+            this.hide(animate);
         return GLib.SOURCE_REMOVE;
     }
 
