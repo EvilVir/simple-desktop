@@ -18,18 +18,8 @@ export class MenuBlurSurface extends PopupBlurSurface {
 
     enable() {
         super.enable();
-        for (const actor of [this._boxPointer, this._boxPointer.bin]) {
-            actor.connectObject(
-                'notify::allocation', () => this._queueGeometry(),
-                'notify::scale-x', () => this._queueGeometry(),
-                'notify::scale-y', () => this._queueGeometry(),
-                'notify::translation-x', () => this._queueGeometry(),
-                'notify::translation-y', () => this._queueGeometry(),
-                'notify::pivot-point', () => this._queueGeometry(),
-                'notify::position', () => this._queueGeometry(),
-                this
-            );
-        }
+        for (const actor of [this._boxPointer, this._boxPointer.bin])
+            this._watchGeometry(actor, true);
     }
 
     // A menu raises its box pointer after it announces that it opens, so the

@@ -23,7 +23,7 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {placeRadius, placeRadiusCss} from '../shared/cornerRadius.js';
+import {placeRadiusCss} from '../shared/cornerRadius.js';
 import {
     readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
 } from '../shared/styleMargin.js';
@@ -78,14 +78,13 @@ import {
     PreviewMediaStrip,
 } from './previewMediaControls.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
-import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
     alignCloseButton,
     closeButtonCorner,
     stateFadeCss,
-    syncMiniatureBorder,
+    syncMiniatureStyle,
     syncTitleStyle,
     thumbnailEffects,
     thumbnailIcon,
@@ -108,7 +107,6 @@ const PREVIEW_ICON_PLACE = 'previewIcon';
 const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.previewHighlight;
 const PREVIEW_MINIATURE_PLACES = windowPartPlaces('previewMiniature');
 const PREVIEW_CLOSE_BUTTON_PLACES = closeButtonPlaces('preview');
-const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
 const ENHANCED_THUMBNAIL_RADIUS = 12;
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
@@ -1876,21 +1874,6 @@ export class WindowPreviewController {
         this._mediaStrips = [];
     }
 
-    _syncMiniatureStyle(miniature, thumbnail, place, enhanced, dominant) {
-        const padding = placePaddingCss(this._settings, place);
-        const radius = placeRadius(this._settings, place, enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0);
-        miniature.set_style(`border-radius: ${radius}px; ${padding}`);
-        syncStyleEffects(miniature, elementEffects(this._settings, place));
-        syncMiniatureBorder(this._settings, thumbnail, place, radius, dominant);
-        if (thumbnail._miniatureRadius === radius)
-            return;
-
-        thumbnail._miniatureRadius = radius;
-        thumbnail.remove_effect_by_name(MINIATURE_CLIP_EFFECT);
-        if (radius)
-            clipPreviewThumbnail(thumbnail, thumbnail.width, thumbnail.height, radius);
-    }
-
     _createWindowPreview(window, app, enhanced, menuActor) {
         const source = window.get_compositor_private();
         if (!source)
@@ -2054,7 +2037,8 @@ export class WindowPreviewController {
                 fallbackEffects: effects,
                 minHeight: this._titleAlignHeight(titlePlace, surface),
             });
-            this._syncMiniatureStyle(miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName], enhanced,
+            syncMiniatureStyle(this._settings, miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName],
+                enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0,
                 () => app ? this._iconColors.getColor(app) : null);
         };
         previewButton.connect('key-focus-in', () => {

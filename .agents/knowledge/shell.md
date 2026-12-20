@@ -48,3 +48,5 @@ Last verified: 2026-12-13
 
 - `src/panel/primaryPanelController.js:DynamicPanelBoxLayout` allocates the native panel within its dynamic box and gives other children their preferred size.
 - `src/startMenu/startButtonController.js:WindowsXpStartButton` owns the dedicated XP Start actor. `XP_START_BUTTON_WIDTH` and `XP_START_BUTTON_HEIGHT` keep its dimensions.
+
+- `src/panel/panelLayoutUpdater.js:BeforeRedraw` cancels on the compositor queue which accepted the callback. `src/panel/nativeBlurSurface.js:NativeBlurSurface._watchGeometry` watches transforms for popups and clones, plus allocation where the caller requests it.

@@ -2,11 +2,11 @@
 // Copyright (C) 2026 sultech
 
 import GLib from 'gi://GLib';
-import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {BeforeRedraw} from './panelLayoutUpdater.js';
 import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/classicHighlightSettings.js';
 import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './panelPaintRedirects.js';
@@ -80,7 +80,7 @@ export class HighlightBlur {
         this._held = new Map();
         this._overrides = new Map();
         this._appliedOptions = new Map();
-        this._syncLaterId = 0;
+        this._syncBeforeRedraw = new BeforeRedraw(() => this._sync());
         this._waiting = new Set();
         this._afterUpdateId = 0;
         // Parked surfaces: {target, time} by surface.
@@ -142,9 +142,7 @@ export class HighlightBlur {
         if (!this._surfaces)
             return;
 
-        if (this._syncLaterId)
-            global.compositor.get_laters().remove(this._syncLaterId);
-        this._syncLaterId = 0;
+        this._syncBeforeRedraw.cancel();
         if (this._afterUpdateId) {
             global.stage.disconnect(this._afterUpdateId);
             this._afterUpdateId = 0;
@@ -166,17 +164,7 @@ export class HighlightBlur {
     }
 
     _queueSync() {
-        if (this._syncLaterId)
-            return;
-
-        this._syncLaterId = global.compositor.get_laters().add(
-            Meta.LaterType.BEFORE_REDRAW,
-            () => {
-                this._syncLaterId = 0;
-                this._sync();
-                return GLib.SOURCE_REMOVE;
-            }
-        );
+        this._syncBeforeRedraw.queue();
     }
 
     // A surface goes away in the frame its highlight does and comes in the

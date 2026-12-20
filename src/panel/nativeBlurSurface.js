@@ -4,13 +4,13 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
-import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Background from 'resource:///org/gnome/shell/ui/background.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {BeforeRedraw} from './panelLayoutUpdater.js';
 import {NativeBlurClipEffect} from './nativeBlurClipEffect.js';
 import {NativeBlurMaskEffect} from './nativeBlurMaskEffect.js';
 import {NativeBlurDamageEffect} from './nativeBlurDamageEffect.js';
@@ -55,7 +55,7 @@ export class NativeBlurSurface {
         this._bindings = null;
         this._mode = null;
         this._radius = 0;
-        this._syncLaterId = 0;
+        this._syncBeforeRedraw = new BeforeRedraw(() => this._sync());
         this._contentMode = null;
         this._monitor = null;
         this._content = null;
@@ -67,7 +67,7 @@ export class NativeBlurSurface {
         this._cornerRadii = {topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0};
         this._appliedGeometry = null;
         this._settleId = 0;
-        this._geometryLaterId = 0;
+        this._geometryBeforeRedraw = new BeforeRedraw(() => this._syncGeometry());
         this._fadeActor = null;
         this._parked = false;
         this.actor = null;
@@ -156,14 +156,8 @@ export class NativeBlurSurface {
     }
 
     _removeLaters() {
-        if (this._geometryLaterId) {
-            global.compositor.get_laters().remove(this._geometryLaterId);
-            this._geometryLaterId = 0;
-        }
-        if (this._syncLaterId) {
-            global.compositor.get_laters().remove(this._syncLaterId);
-            this._syncLaterId = 0;
-        }
+        this._geometryBeforeRedraw.cancel();
+        this._syncBeforeRedraw.cancel();
     }
 
     destroy({actorsDestroyed = false} = {}) {
@@ -190,17 +184,10 @@ export class NativeBlurSurface {
     }
 
     _queueSync() {
-        if (this._syncLaterId || this._parked)
+        if (this._parked)
             return;
 
-        this._syncLaterId = global.compositor.get_laters().add(
-            Meta.LaterType.BEFORE_REDRAW,
-            () => {
-                this._syncLaterId = 0;
-                this._sync();
-                return GLib.SOURCE_REMOVE;
-            }
-        );
+        this._syncBeforeRedraw.queue();
     }
 
     _sync() {
@@ -326,21 +313,29 @@ export class NativeBlurSurface {
         return {x: box.x1, y: box.y1, width: box.get_width(), height: box.get_height(), scale: 1};
     }
 
+    _watchGeometry(actor, includeAllocation = false) {
+        const queue = () => this._queueGeometry();
+        if (includeAllocation)
+            actor.connectObject('notify::allocation', queue, this);
+        actor.connectObject(
+            'notify::scale-x', queue,
+            'notify::scale-y', queue,
+            'notify::translation-x', queue,
+            'notify::translation-y', queue,
+            'notify::pivot-point', queue,
+            'notify::position', queue,
+            this
+        );
+    }
+
     // Resizing the content while Clutter allocates leaves the actors around it
     // waiting for an allocation, which they are then asked to update their
     // stage views in, so the change is applied just before the next redraw.
     _queueGeometry() {
-        if (this._geometryLaterId || this._parked)
+        if (this._parked)
             return;
 
-        this._geometryLaterId = global.compositor.get_laters().add(
-            Meta.LaterType.BEFORE_REDRAW,
-            () => {
-                this._geometryLaterId = 0;
-                this._syncGeometry();
-                return GLib.SOURCE_REMOVE;
-            }
-        );
+        this._geometryBeforeRedraw.queue();
     }
 
     _clearSettle() {

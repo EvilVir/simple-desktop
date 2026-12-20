@@ -80,3 +80,5 @@ A surface effect is one module; the base (`src/shared/highlightEffectPaint.js`) 
 
 - `src/popupMenuUtils.js:taskbarItemMenusContain` tells whether an event target is in a taskbar item's app menu or preview menu (with `includePreviewTop` also their raised top layers, which the folder popup grab needs); the application overflow, folder popup and tray overflow (`popupActorContains`) use it to keep presses in those menus inside their grab.
 - `src/popupMenuUtils.js:watchTaskbarAppMenuOptions` and `watchPopupMenuWorkspaces` connect the refreshes the app menu and the folder menu share.
+
+- `src/windowSwitching/windowThumbnailStyle.js:syncMiniatureStyle` draws both thumbnail variants. The Alt-Tab frame takes radius and a size-sensitive clip on the window itself, while the hover preview puts radius on the miniature host and clips the fixed-size thumbnail.

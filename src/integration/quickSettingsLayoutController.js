@@ -2,11 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
-import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {BeforeRedraw} from '../panel/panelLayoutUpdater.js';
 import {normalizeQuickSettingsIndicatorOrder} from '../shared/panelItemOrder.js';
 import {
     DEFAULT_QUICK_SETTINGS_INDICATOR_ORDER,
@@ -240,7 +239,7 @@ export class QuickSettingsLayoutController {
         this._grid = null;
         this._indicators = null;
         this._systemButtons = null;
-        this._syncLaterId = 0;
+        this._syncBeforeRedraw = new BeforeRedraw(() => this._sync());
     }
 
     enable() {
@@ -280,9 +279,7 @@ export class QuickSettingsLayoutController {
     destroy() {
         this._settings.disconnectObject(this);
         this._controlsView.onChanged = null;
-        if (this._syncLaterId)
-            global.compositor.get_laters().remove(this._syncLaterId);
-        this._syncLaterId = 0;
+        this._syncBeforeRedraw.cancel();
         this._systemButtons?.destroy();
         this._systemButtons = null;
         this._indicators.destroy();
@@ -299,17 +296,7 @@ export class QuickSettingsLayoutController {
     }
 
     _queueSync() {
-        if (this._syncLaterId)
-            return;
-
-        this._syncLaterId = global.compositor.get_laters().add(
-            Meta.LaterType.BEFORE_REDRAW,
-            () => {
-                this._syncLaterId = 0;
-                this._sync();
-                return GLib.SOURCE_REMOVE;
-            }
-        );
+        this._syncBeforeRedraw.queue();
     }
 
     _sync() {
