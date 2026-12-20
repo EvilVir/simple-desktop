@@ -11,7 +11,6 @@ import {
     addBeforeUpdateHook,
     isOwnFrame,
     joinRepairs,
-    lastRepairTime,
     leaveRepairs,
     removeBeforeUpdateHook,
     repairAll,
@@ -25,9 +24,6 @@ const REPAIR_TIME = 150000;
 const REPAIR_TIME_MAX = 1200000;
 const REPAIR_RETRIGGER_TIME = 100000;
 const HOLD_TIME = 100000;
-// The frame that follows a redraw of the shapes is theirs only if it comes
-// right after it.
-const OWN_FRAME_TIME = 50000;
 
 function tangentExtent(halfWidth, halfHeight, radius, angle) {
     return (halfWidth - radius) * Math.abs(Math.cos(angle)) +
@@ -51,8 +47,7 @@ export function partialShapeRedraws() {
 // The damage that the repairs cause around the shapes is not a change that
 // needs another one, or they would never stop.
 function expandDamage() {
-    const now = GLib.get_monotonic_time();
-    if (!isOwnFrame() || now < holdUntil || now - lastRepairTime() > OWN_FRAME_TIME)
+    if (!isOwnFrame() || GLib.get_monotonic_time() < holdUntil)
         repairAll();
 }
 

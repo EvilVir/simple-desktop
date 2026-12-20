@@ -8,6 +8,8 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {newSettings, sharedSettings} from '../shared/settingsRegistry.js';
+
 const SWITCHER_BINDINGS = [
     'switch-applications',
     'switch-applications-backward',
@@ -70,9 +72,7 @@ export class SwitcherKeybindingRouter {
         this._handlerModes = Shell.ActionMode.NONE;
         this._runtimeHandler = this._handleBinding.bind(this);
         this._defaultHandler = Main.wm._startSwitcher.bind(Main.wm);
-        this._wmKeybindingSettings = new Gio.Settings({
-            schema_id: 'org.gnome.desktop.wm.keybindings',
-        });
+        this._wmKeybindingSettings = sharedSettings('org.gnome.desktop.wm.keybindings');
     }
 
     setGridHandler(handler) {
@@ -123,7 +123,7 @@ export class SwitcherKeybindingRouter {
         if (accelerators.length === 0)
             return Meta.KeyBindingAction.NONE;
 
-        const subset = new Gio.Settings({
+        const subset = newSettings({
             settings_schema: settings.settings_schema,
             path: settings.path,
             backend: Gio.memory_settings_backend_new(),

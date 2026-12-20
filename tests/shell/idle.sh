@@ -70,6 +70,18 @@ still_stage() {
         const [left, top] = item.get_transformed_position();
         return (item.hover && x >= left && y >= top) || JSON.stringify([item.hover, x, y, left, top]);'
     still_frames "pointer resting on an app button"
+    # Under load the frames come more than 50 ms apart. The blur shapes counted
+    # the frame their repair caused as a new change once 50 ms had passed and
+    # repaired again, so the stage redrew in every frame for good (38 frames in
+    # 3 s in a loaded gate run). Each paint is held up here to slow the frames.
+    check 'const state = global.testStill;
+        state.slowId = global.stage.connect("after-paint", () => imports.gi.GLib.usleep(70000));
+        Main.panel.queue_redraw();
+        return true;'
+    sleep 1  # frames
+    still_frames "frames 70 ms apart, pointer resting on an app button"
+    check 'global.stage.disconnect(global.testStill.slowId);
+        return true;'
     # The Glass backdrop copy changes size in every frame of a Magnify zoom.
     # Its texture grows in steps and is kept while the copy fits, instead of a
     # new texture and framebuffer in each frame (about 10 per hover before).

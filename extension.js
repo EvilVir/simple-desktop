@@ -12,6 +12,7 @@ import {cachedPanelApplicationSettings} from './src/shared/defaultPanelWindowSet
 import {panelApplicationsEnabled} from './src/shared/panelApplicationVisibility.js';
 import {taskbarPanelHeight} from './src/shared/panelSizing.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
+import {SettingsRegistry, adoptSettings} from './src/shared/settingsRegistry.js';
 import {ThemeTextOpacity} from './src/shared/themeTextOpacity.js';
 import {LabelTextAlign} from './src/shared/labelTextAlign.js';
 
@@ -91,8 +92,10 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appSystem = Shell.AppSystem.get_default();
         this._tracker = Shell.WindowTracker.get_default();
         this._favorites = AppFavorites.getAppFavorites();
-        this._settings = createRoutedSettings(this.getSettings(),
-            this.getSettings(`${this.metadata['settings-schema']}.legacy`));
+        // First, so every settings object the extension makes is in it.
+        this._settingsRegistry = new SettingsRegistry();
+        this._settings = createRoutedSettings(adoptSettings(this.getSettings()),
+            adoptSettings(this.getSettings(`${this.metadata['settings-schema']}.legacy`)));
         watchContentShadowOutlines(this._settings);
         const syncFadeDuration = () =>
             setHighlightFadeDuration(this._settings.get_int(HIGHLIGHT_FADE_DURATION_KEY));
@@ -100,7 +103,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._fadeDurationId = this._settings.connect(`changed::${HIGHLIGHT_FADE_DURATION_KEY}`,
             syncFadeDuration);
         // A preview the preferences left behind when they were killed.
-        const styleSettings = this.getSettings();
+        const styleSettings = adoptSettings(this.getSettings());
         if (this._findPrefsWindow()?.title !== this.metadata.name) {
             endPreview(styleSettings);
             styleSettings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
@@ -471,6 +474,9 @@ export default class SimpleTaskbarExtension extends Extension {
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;
+        // Last, once nothing uses the settings any more.
+        this._settingsRegistry.destroy();
+        this._settingsRegistry = null;
     }
 
     _queueRebuild() {

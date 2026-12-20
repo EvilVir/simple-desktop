@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gio from 'gi://Gio';
-
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {fillRoundedRectangle, setColor} from './choiceCards.js';
@@ -11,6 +9,7 @@ import {addCardGroup, addIcon} from './panelShapeRows.js';
 import {addSpinRow, addToggleChoiceRow, createSwitchRow} from './preferencesWidgets.js';
 import {extensionEnabled} from '../shared/settingsUtils.js';
 import {addPageBanner, setUnavailableReason} from './availabilityNotices.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 
 const V_SHELL_UUID = 'vertical-workspaces@G-dH.github.com';
 const AUTOMATIC_GRID = {columns: 8, rows: 3};
@@ -127,7 +126,7 @@ export function addAppGridGroup(page, settings, connectSettings) {
     }, connectSettings);
     horizontalScrollRow.tooltip_text = _('The thumb wheel or tilt wheel of a mouse turns the pages of the app grid and of its folders');
     card.add(addIcon(horizontalScrollRow, 'object-flip-horizontal-symbolic'));
-    const shellSettings = new Gio.Settings({schema_id: 'org.gnome.shell'});
+    const shellSettings = newSettings({schema_id: 'org.gnome.shell'});
     const syncRows = () => {
         const available = !extensionEnabled(shellSettings, V_SHELL_UUID);
         const custom = settings.get_string('app-grid-layout') === 'custom';

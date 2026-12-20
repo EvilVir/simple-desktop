@@ -34,6 +34,9 @@ log="$HOME/shell.log"
 # Keep one session for Shell and the GTK preferences tests at the end.
 # The full run takes about nine minutes on the headless harness.
 if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-720} bash "$session" bash tests/shell.sh 2>"$log"; then
+    # What Shell logs while it stops after a failure can push the failure
+    # itself out of the tail.
+    grep -E '^(Failed|FAILED|Error)' "$log" >&2 || :
     tail -60 "$log" >&2
     exit 1
 fi

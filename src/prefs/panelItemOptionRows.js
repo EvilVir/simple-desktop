@@ -2,7 +2,6 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
@@ -20,9 +19,10 @@ import {setUnavailableReason} from './availabilityNotices.js';
 import {isDefaultPanelWithoutDock} from '../shared/panelModeProfiles.js';
 import {addSliderRow} from './sliderRow.js';
 import {addClockMenuLayoutGroup} from './clockMenuLayoutGroup.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 
 export function addClockOptionRows(rows, settings, connectSettings) {
-    const desktopSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const desktopSettings = newSettings({schema_id: 'org.gnome.desktop.interface'});
     const gnomeTooltip = _('This GNOME setting also changes the clock on the lock screen');
     for (const [key, title, iconName] of [
         ['clock-show-date', _('Show Date'), 'x-office-calendar-symbolic'],

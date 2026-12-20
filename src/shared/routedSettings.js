@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gio from 'gi://Gio';
-
 import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
+import {childSettings, newSettings, releaseSettings} from './settingsRegistry.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
 import {migrateStyleGroups} from './styleGroups.js';
 import {migrateStyleParts} from './stylePartMigration.js';
@@ -31,7 +30,7 @@ function moveLegacyValues(legacySettings, routedSettings) {
 export function createRoutedSettings(mainSettings, legacySettings) {
     const routes = SETTINGS_ROUTES.map(route => ({
         ...route,
-        settings: mainSettings.get_child(route.schema),
+        settings: childSettings(mainSettings, route.schema),
     }));
     const styleKeys = new StyleKeyBackend();
     const routedSettings = new RoutedSettings(mainSettings, routes, styleKeys);
@@ -180,15 +179,16 @@ class RoutedSettings {
     // leaves delay mode, so the batch writes through settings objects of its
     // own and this one keeps saving each change at once.
     batch(write) {
-        const main = new Gio.Settings({settings_schema: this.mainSettings.settings_schema,
+        const main = newSettings({settings_schema: this.mainSettings.settings_schema,
             path: this.mainSettings.path});
-        const routes = this._routes.map(route => ({...route, settings: main.get_child(route.schema)}));
+        const routes = this._routes.map(route => ({...route, settings: childSettings(main, route.schema)}));
         const copy = new RoutedSettings(main, routes, this._styleKeys);
         copy.delay();
         try {
             write(copy);
         } finally {
             copy.apply();
+            releaseSettings(main);
         }
     }
 

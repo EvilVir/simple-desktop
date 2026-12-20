@@ -56,6 +56,12 @@ windows_left='const start = new Set(global.testUnitWindows);
     return global.get_window_actors().map(actor => actor.meta_window).filter(window => !start.has(window.get_id()))
         .map(window => `${window.get_wm_class()}: ${window.get_title()} (pid ${window.get_pid()})`);'
 
+# Whether FILTER (unset: all) matches a test title in the given functions.
+selected() {
+    [[ -z ${FILTER:-} ]] ||
+        declare -f "$@" | sed -n 's/^ *test "\(.*\)";*$/\1/p' | grep -Eq -- "$FILTER"
+}
+
 # run_unit <function>...: runs the groups of tests in order. A unit is what
 # runs from one enable of the extension to its disable, so its parts share
 # that state (and a test window). With FILTER (an extended regex) set, only the
@@ -71,9 +77,7 @@ windows_left='const start = new Set(global.testUnitWindows);
 # each unit changed, and the windows it left open (leaving them, as a run
 # without the check would) instead of failing.
 run_unit() {
-    if [[ -n ${FILTER:-} ]]; then
-        declare -f "$@" | sed -n 's/^ *test "\(.*\)";*$/\1/p' | grep -Eq -- "$FILTER" || return 0
-    fi
+    selected "$@" || return 0
     local part schema before after favorites left
     before=$(settings_dump)
     favorites=$(gsettings get org.gnome.shell favorite-apps)

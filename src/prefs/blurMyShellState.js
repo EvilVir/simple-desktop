@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gio from 'gi://Gio';
-
 import {extensionEnabled} from '../shared/settingsUtils.js';
 
 import {
@@ -11,11 +9,12 @@ import {
     getBlurMyShellChildSettings,
     getBlurMyShellSettings,
 } from '../shared/blurMyShellUtils.js';
+import {newSettings} from '../shared/settingsRegistry.js';
 
 const GNOME_SHELL_SCHEMA = 'org.gnome.shell';
 
 export function createBlurMyShellState(settings, connectSettings) {
-    const shellSettings = new Gio.Settings({
+    const shellSettings = newSettings({
         schema_id: GNOME_SHELL_SCHEMA,
     });
     const blurMyShellSettings = getBlurMyShellSettings();

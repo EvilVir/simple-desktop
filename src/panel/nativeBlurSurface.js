@@ -71,6 +71,7 @@ export class NativeBlurSurface {
         this._geometryBeforeRedraw = new BeforeRedraw(() => this._syncGeometry());
         this._fadeActor = null;
         this._parked = false;
+        this._targetDestroyed = false;
         this.actor = null;
     }
 
@@ -86,6 +87,7 @@ export class NativeBlurSurface {
             'notify::allocation', () => this._queueGeometry(),
             'notify::mapped', () => this._queueSync(),
             'style-changed', () => this._syncCornerRadius(),
+            'destroy', () => this._onTargetDestroyed(),
             this
         );
         this._parent.connectObject('notify::allocation', () => this._queueGeometry(), this);
@@ -184,8 +186,17 @@ export class NativeBlurSurface {
         this._getMonitorIndex = null;
     }
 
+    // Shell shutdown destroys the target from C while the extension stays
+    // enabled, and its last main loop still runs the queued laters, which
+    // then reached the disposed target. The surface stops following it.
+    _onTargetDestroyed() {
+        this._targetDestroyed = true;
+        this._clearSettle();
+        this._removeLaters();
+    }
+
     _queueSync() {
-        if (this._parked)
+        if (this._parked || this._targetDestroyed)
             return;
 
         this._syncBeforeRedraw.queue();
@@ -255,7 +266,8 @@ export class NativeBlurSurface {
             return;
 
         if (this._damageEffect) {
-            this._target.remove_effect(this._damageEffect);
+            if (!this._targetDestroyed)
+                this._target.remove_effect(this._damageEffect);
             this._damageEffect = null;
         }
         this.actor.remove_effect(this._clipEffect);
@@ -333,7 +345,7 @@ export class NativeBlurSurface {
     // waiting for an allocation, which they are then asked to update their
     // stage views in, so the change is applied just before the next redraw.
     _queueGeometry() {
-        if (this._parked)
+        if (this._parked || this._targetDestroyed)
             return;
 
         this._geometryBeforeRedraw.queue();
