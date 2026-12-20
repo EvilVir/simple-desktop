@@ -3,7 +3,7 @@
 
 import {normalizeItemOrder} from './panelItemOrder.js';
 
-export const CLOCK_MENU_COLUMN_ITEMS = Object.freeze([
+const CLOCK_MENU_COLUMN_ITEMS = Object.freeze([
     'today',
     'calendar',
     'displays',

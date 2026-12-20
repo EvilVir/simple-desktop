@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import GLib from 'gi://GLib';
-import Meta from 'gi://Meta';
-
 import {
     SURFACE_KEYS,
     customPanelColorLight,
     resolveSurface,
 } from '../shared/surfaceStyle.js';
+import {BeforeRedraw} from './panelLayoutUpdater.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {TOUCHED_PANEL_LOOK_KEYS, panelLookSettings} from '../shared/panelTouchedKeys.js';
 import {panelDynamicTransparencyOpacity} from './dynamicTransparency.js';
@@ -51,7 +49,7 @@ export class PanelNativeBlurController {
         this._target = target;
         this._getMonitorIndex = getMonitorIndex;
         this._surface = null;
-        this._syncLaterId = 0;
+        this._syncBeforeRedraw = new BeforeRedraw(() => this._sync());
         this._touched = false;
     }
 
@@ -72,10 +70,7 @@ export class PanelNativeBlurController {
     }
 
     destroy() {
-        if (this._syncLaterId) {
-            global.compositor.get_laters().remove(this._syncLaterId);
-            this._syncLaterId = 0;
-        }
+        this._syncBeforeRedraw.cancel();
         this._settings.disconnectObject(this);
         this._destroySurface();
         this._getMonitorIndex = null;
@@ -84,17 +79,7 @@ export class PanelNativeBlurController {
     }
 
     queueSync() {
-        if (this._syncLaterId)
-            return;
-
-        this._syncLaterId = global.compositor.get_laters().add(
-            Meta.LaterType.BEFORE_REDRAW,
-            () => {
-                this._syncLaterId = 0;
-                this._sync();
-                return GLib.SOURCE_REMOVE;
-            }
-        );
+        this._syncBeforeRedraw.queue();
     }
 
     _sync() {

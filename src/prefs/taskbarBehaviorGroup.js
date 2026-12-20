@@ -19,14 +19,8 @@ import {addWindowDodgeGroup} from './windowDodgeGroup.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 
-export function addTaskbarBehaviorGroup({
-    visibilityPage,
-    behaviorPage,
-    settings,
-    connectSettings,
-    isolateMonitorsSwitch,
-    previewTheme,
-}) {
+// The Auto-hide and Dodge page of the taskbar.
+function addTaskbarDodgeGroup(visibilityPage, settings, connectSettings, previewTheme) {
     addWindowDodgeGroup(
         visibilityPage,
         settings,
@@ -71,22 +65,11 @@ export function addTaskbarBehaviorGroup({
             connectSettings,
         }
     );
+}
 
-    const menus = addCardGroup(behaviorPage, {title: _('Menus and Notifications')});
-    const panelMenuClickOnlySwitch = createSwitchRow(settings, {
-        key: 'panel-menu-click-only',
-        title: _('Menus Require Click'),
-    });
-    panelMenuClickOnlySwitch.tooltip_text = _('Switch between clock, system, and tray menus only when clicked');
-    menus.add(addIcon(panelMenuClickOnlySwitch, 'open-menu-symbolic'));
-
-    const notificationBannerSwitch = createSwitchRow(settings, {
-        key: 'notification-banner-bottom-end',
-        title: _('Align Notifications with the Taskbar'),
-    });
-    notificationBannerSwitch.tooltip_text = _('Follow the taskbar edge and the clock position');
-    menus.add(addIcon(notificationBannerSwitch, 'preferences-system-notifications-symbolic'));
-
+// The application the taskbar context menu opens as task manager: any
+// installed one, else the automatic fallback.
+function addTaskManagerRow(menus, settings, connectSettings) {
     const allTaskManagerApps = Gio.AppInfo.get_all();
     const taskManagerApps = allTaskManagerApps
         .filter(app => app.should_show() && app.get_id())
@@ -137,7 +120,29 @@ export function addTaskbarBehaviorGroup({
     );
     taskManagerRow.tooltip_text = _('Application opened from the taskbar context menu');
     addIcon(taskManagerRow, 'preferences-system-symbolic');
+    return taskManagerRow;
+}
 
+function addMenusCard(behaviorPage, settings, connectSettings) {
+    const menus = addCardGroup(behaviorPage, {title: _('Menus and Notifications')});
+    const panelMenuClickOnlySwitch = createSwitchRow(settings, {
+        key: 'panel-menu-click-only',
+        title: _('Menus Require Click'),
+    });
+    panelMenuClickOnlySwitch.tooltip_text = _('Switch between clock, system, and tray menus only when clicked');
+    menus.add(addIcon(panelMenuClickOnlySwitch, 'open-menu-symbolic'));
+
+    const notificationBannerSwitch = createSwitchRow(settings, {
+        key: 'notification-banner-bottom-end',
+        title: _('Align Notifications with the Taskbar'),
+    });
+    notificationBannerSwitch.tooltip_text = _('Follow the taskbar edge and the clock position');
+    menus.add(addIcon(notificationBannerSwitch, 'preferences-system-notifications-symbolic'));
+    const taskManagerRow = addTaskManagerRow(menus, settings, connectSettings);
+    return {notificationBannerSwitch, taskManagerRow};
+}
+
+function addOverviewCard(behaviorPage, settings) {
     const overview = addCardGroup(behaviorPage, {title: _('Overview')});
     const overviewSwitch = addCardSwitch(overview, settings, {
         key: 'panel-show-in-overview',
@@ -151,15 +156,12 @@ export function addTaskbarBehaviorGroup({
         tooltip: _('When off, the taskbar slides to its screen edge while the Apps Grid is open'),
         iconName: 'view-app-grid-symbolic',
     });
+    return {overviewSwitch, appGridSwitch};
+}
 
-    const monitors = addCardGroup(behaviorPage, {title: _('Monitors')});
-    const multiMonitorPanelsSwitch = addCardSwitchExpander(monitors, settings, {
-        key: 'multi-monitor-panels',
-        title: _('Show Taskbar on All Monitors'),
-        tooltip: _('Show Activities, applications, clock, and system menu on every monitor'),
-        iconName: 'video-joined-displays-symbolic',
-    }, connectSettings);
-    const secondaryLabels = {
+// The names of the items the taskbar can show on secondary monitors.
+function secondaryItemLabels() {
+    return {
         'left-box': {
             title: _('Left Box'),
             subtitle: _('Show items assigned to the left section'),
@@ -212,14 +214,41 @@ export function addTaskbarBehaviorGroup({
             title: _('Show Desktop Button'),
             subtitle: _('Show the desktop button on secondary monitors'),
         },
+    
     };
-    // Each item the taskbar shows on secondary monitors; the keys store
-    // which ones are hidden there.
+}
+
+// Show Taskbar on All Monitors, which unfolds the items the taskbar shows
+// on secondary monitors; the keys store which ones are hidden there.
+function addMonitorsCard(behaviorPage, settings, connectSettings) {
+    const monitors = addCardGroup(behaviorPage, {title: _('Monitors')});
+    const multiMonitorPanelsSwitch = addCardSwitchExpander(monitors, settings, {
+        key: 'multi-monitor-panels',
+        title: _('Show Taskbar on All Monitors'),
+        tooltip: _('Show Activities, applications, clock, and system menu on every monitor'),
+        iconName: 'video-joined-displays-symbolic',
+    }, connectSettings);
+    const secondaryLabels = secondaryItemLabels();
     const secondaryRows = expanderRows(multiMonitorPanelsSwitch);
     for (const item of SECONDARY_PANEL_ITEMS) {
         const {title, subtitle} = secondaryLabels[item.id];
         secondaryRows.add(createCheckRow(settings, {key: item.key, title, tooltip: subtitle, inverted: true}));
     }
+    return multiMonitorPanelsSwitch;
+}
+
+export function addTaskbarBehaviorGroup({
+    visibilityPage,
+    behaviorPage,
+    settings,
+    connectSettings,
+    isolateMonitorsSwitch,
+    previewTheme,
+}) {
+    addTaskbarDodgeGroup(visibilityPage, settings, connectSettings, previewTheme);
+    const {notificationBannerSwitch, taskManagerRow} = addMenusCard(behaviorPage, settings, connectSettings);
+    const {overviewSwitch, appGridSwitch} = addOverviewCard(behaviorPage, settings);
+    const multiMonitorPanelsSwitch = addMonitorsCard(behaviorPage, settings, connectSettings);
     bindPanelLabels(settings, connectSettings, [
         [notificationBannerSwitch, 'title', [_('Align Notifications with the Taskbar'), _('Align Notifications with the Panel')]],
         [notificationBannerSwitch, 'tooltip_text', [

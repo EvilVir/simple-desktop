@@ -18,6 +18,7 @@ import {
     closePopupMenu,
     openPanelPopupMenu,
     openPopupMenu,
+    popupActorContains,
 } from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {gridSpacing, POPUP_SPACING_KEYS, popupLengthStyle, spacingStyle} from '../shared/popupSpacing.js';
@@ -540,7 +541,7 @@ export class TrayOverflowController {
 
         for (const {indicator} of this._stashed.values()) {
             const menuActor = indicator.menu.actor;
-            if (menuActor === target || menuActor.contains(target))
+            if (popupActorContains(menuActor, target))
                 return true;
         }
         return false;

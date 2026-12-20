@@ -5,7 +5,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
-import {placeRadiusCss, radiusCss} from '../shared/cornerRadius.js';
+import {placeRadius, placeRadiusCss, radiusCss} from '../shared/cornerRadius.js';
 import {
     connectElementStyles, elementBorder, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS,
 } from '../shared/elementStyle.js';
@@ -14,7 +14,9 @@ import {textShadowCss} from '../shared/styleEffects.js';
 import {placePaddingCss, stylePaddingCss} from '../shared/stylePadding.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {clipPreviewThumbnail} from '../taskbar/previewThumbnailClip.js';
 
+const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
 const ICON_ALIGN = {start: Clutter.ActorAlign.START, center: Clutter.ActorAlign.CENTER, end: Clutter.ActorAlign.END};
 
 export function thumbnailIcon(settings, keys, app) {
@@ -109,9 +111,41 @@ export function watchThumbnailPress(button, onChanged, owner) {
     }, owner);
 }
 
+// Styles a window miniature: padding, corners, effects, border and the
+// rounded clip of the window. Alt-Tab (frameShape) pads the host and rounds
+// the window frame inside it, whose size follows the window, so its clip is
+// renewed on a new size too. The hover preview rounds the host and its
+// thumbnail has a fixed size, so only a new radius renews the clip.
+export function syncMiniatureStyle(settings, host, shape, place, fallbackRadius, dominant, frameShape = false) {
+    const radius = placeRadius(settings, place, fallbackRadius);
+    const padding = placePaddingCss(settings, place);
+    const corners = `border-radius: ${radius}px;`;
+    if (frameShape) {
+        if ((host.get_style() || null) !== (padding || null))
+            host.set_style(padding || null);
+        if (shape.get_style() !== corners)
+            shape.set_style(corners);
+        syncStyleEffects(host, elementEffects(settings, place), shape);
+    } else {
+        host.set_style(`${corners} ${padding}`);
+        syncStyleEffects(host, elementEffects(settings, place));
+    }
+    syncMiniatureBorder(settings, shape, place, radius, dominant);
+
+    const [width, height] = shape.get_size();
+    const clip = frameShape && radius ? `${radius} ${width} ${height}` : radius;
+    if (clip === shape._miniatureClip)
+        return;
+
+    shape._miniatureClip = clip;
+    shape.remove_effect_by_name(MINIATURE_CLIP_EFFECT);
+    if (radius)
+        clipPreviewThumbnail(shape, width, height, radius);
+}
+
 // Draw above the clone so the border is visible even at zero padding.
 // The border stays inside the clipped image and leaves its allocation alone.
-export function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
+function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
     const border = elementBorder(settings, placeId, dominant);
     if (!border) {
         thumbnail._miniatureBorder?.destroy();

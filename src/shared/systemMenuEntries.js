@@ -30,7 +30,7 @@ const CATEGORY_PREFIX = 'category:';
 const CUSTOM_PREFIX = 'custom:';
 const SEPARATOR_PATTERN = /^separator:(full|toggles):[A-Za-z0-9-]+$/;
 
-export function categoryItemId(categoryId) {
+function categoryItemId(categoryId) {
     return `${CATEGORY_PREFIX}${categoryId}`;
 }
 
@@ -42,13 +42,13 @@ export function newSeparatorItemId(section) {
     return `separator:${section}:${GLib.uuid_string_random().slice(0, 8)}`;
 }
 
-export function isSeparatorItem(id) {
+function isSeparatorItem(id) {
     return SEPARATOR_PATTERN.test(id);
 }
 
 // The controls the user shows, per category, in the order of the catalog.
 // Only categories with at least one such control are listed.
-export function shownCategoryControls(enabledIds, shellVersion) {
+function shownCategoryControls(enabledIds, shellVersion) {
     const enabled = new Set(enabledIds);
     const shown = new Map();
     for (const category of CONTROL_CATEGORIES) {

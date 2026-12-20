@@ -166,10 +166,10 @@ export class StartMenuSearchView {
             for (const result of group.results) {
                 const button =
                     this._listViewBuilder.createSearchResultButton(result);
-                button.connect('notify::hover', () => {
+                button.connectObject('notify::hover', () => {
                     if (button.hover)
                         this._setSearchSelection(result, button);
-                });
+                }, this._searchEntry);
                 this._selectedSearchButton ??= button;
                 this._searchResultButtons.set(
                     searchResultKey(result),

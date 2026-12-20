@@ -303,7 +303,7 @@ export class StartMenuAppMenu extends TaskbarAppMenu {
                 : _('Create Desktop Shortcut');
         } catch (error) {
             if (!error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                console.error(`Failed to inspect desktop shortcut: ${error}`);
+                logError(error, 'Failed to inspect desktop shortcut');
         } finally {
             if (this._shortcutQueryCancellable === cancellable)
                 this._shortcutQueryCancellable = null;
@@ -339,7 +339,7 @@ export class StartMenuAppMenu extends TaskbarAppMenu {
                 );
             }
         } catch (error) {
-            console.error(`Failed to update desktop shortcut: ${error}`);
+            logError(error, 'Failed to update desktop shortcut');
         }
     }
 }

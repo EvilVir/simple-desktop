@@ -6,13 +6,20 @@ import Adw from 'gi://Adw';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {positionIsVertical} from '../shared/panelPositionUtils.js';
-import {addApplicationLabelRows} from './applicationLabelRows.js';
 import {addGroupingPreview} from './applicationGroupingPreview.js';
 import {addCardGroup, addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
-import {addComboRow} from './preferencesWidgets.js';
+import {addComboRow, createSwitchRow} from './preferencesWidgets.js';
 
 const COMBINE_KEY = 'combine-app-buttons-mode';
 const XP_KEY = 'windows-xp-theme-enabled';
+
+// The width and the font of the labels are in the options and the text of
+// the Buttons style of the apps.
+function addApplicationLabelRows(settings, connectSettings, {rows}) {
+    const hideLabels = createSwitchRow(settings, {key: 'hide-app-labels', title: _('Hide App Labels')});
+    hideLabels.tooltip_text = _('Hide window titles beside application icons');
+    rows.add(addIcon(hideLabels, 'view-conceal-symbolic'));
+}
 
 function addPinnedApps(page, settings, connectSettings, dock) {
     const card = addCardGroup(page, {title: _('Pinned Apps')});

@@ -23,7 +23,7 @@ import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
 import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
-import {placeRadius, placeRadiusCss} from '../shared/cornerRadius.js';
+import {placeRadiusCss} from '../shared/cornerRadius.js';
 import {
     readMargin, styleMarginCss, WINDOW_CARD_MARGIN_KEY, WINDOW_POPUP_MARGIN_KEY,
 } from '../shared/styleMargin.js';
@@ -78,14 +78,13 @@ import {
     PreviewMediaStrip,
 } from './previewMediaControls.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
-import {clipPreviewThumbnail} from './previewThumbnailClip.js';
 import {WindowPeekController} from './windowPeekController.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
     alignCloseButton,
     closeButtonCorner,
     stateFadeCss,
-    syncMiniatureBorder,
+    syncMiniatureStyle,
     syncTitleStyle,
     thumbnailEffects,
     thumbnailIcon,
@@ -108,7 +107,6 @@ const PREVIEW_ICON_PLACE = 'previewIcon';
 const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.previewHighlight;
 const PREVIEW_MINIATURE_PLACES = windowPartPlaces('previewMiniature');
 const PREVIEW_CLOSE_BUTTON_PLACES = closeButtonPlaces('preview');
-const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
 const ENHANCED_THUMBNAIL_RADIUS = 12;
 const PREVIEW_WIDTH = 260;
 const PREVIEW_HEIGHT = 146;
@@ -959,6 +957,16 @@ export class WindowPreviewController {
         this._setPreviewItem(item);
         this._setHoverItem(item);
 
+        this._connectMenuInteraction(menu, item, button, scrollPreviews);
+
+        this._openPreview(menu, item, monitor, blur);
+        if (!item._taskbarAppFolderPopupActor)
+            this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
+        this._startPointerTrail();
+        this._watchUndrawn(item, windows);
+    }
+
+    _connectMenuInteraction(menu, item, button, scrollPreviews) {
         menu.actor.connect('notify::hover', actor => {
             if (this._previewItem !== item)
                 return;
@@ -1011,7 +1019,9 @@ export class WindowPreviewController {
                 button._taskbarPreviewMenu === menu)
                 this.scheduleClose();
         });
+    }
 
+    _openPreview(menu, item, monitor, blur) {
         const animation = this._settings.get_string(ANIMATION_KEY);
         openPopupMenu(menu, animation === 'default');
         if (menu._taskbarPreviewOffset)
@@ -1032,10 +1042,6 @@ export class WindowPreviewController {
             this._stackPreview(menu, item);
             this._queueAnchorFollow();
         }
-        if (!item._taskbarAppFolderPopupActor)
-            this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
-        this._startPointerTrail();
-        this._watchUndrawn(item, windows);
     }
 
     hide(animate = false) {
@@ -1868,21 +1874,6 @@ export class WindowPreviewController {
         this._mediaStrips = [];
     }
 
-    _syncMiniatureStyle(miniature, thumbnail, place, enhanced, dominant) {
-        const padding = placePaddingCss(this._settings, place);
-        const radius = placeRadius(this._settings, place, enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0);
-        miniature.set_style(`border-radius: ${radius}px; ${padding}`);
-        syncStyleEffects(miniature, elementEffects(this._settings, place));
-        syncMiniatureBorder(this._settings, thumbnail, place, radius, dominant);
-        if (thumbnail._miniatureRadius === radius)
-            return;
-
-        thumbnail._miniatureRadius = radius;
-        thumbnail.remove_effect_by_name(MINIATURE_CLIP_EFFECT);
-        if (radius)
-            clipPreviewThumbnail(thumbnail, thumbnail.width, thumbnail.height, radius);
-    }
-
     _createWindowPreview(window, app, enhanced, menuActor) {
         const source = window.get_compositor_private();
         if (!source)
@@ -2046,7 +2037,8 @@ export class WindowPreviewController {
                 fallbackEffects: effects,
                 minHeight: this._titleAlignHeight(titlePlace, surface),
             });
-            this._syncMiniatureStyle(miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName], enhanced,
+            syncMiniatureStyle(this._settings, miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName],
+                enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0,
                 () => app ? this._iconColors.getColor(app) : null);
         };
         previewButton.connect('key-focus-in', () => {
@@ -2079,6 +2071,18 @@ export class WindowPreviewController {
             }
         });
 
+        this._addCloseButton(preview, window, enhanced, menuActor);
+
+        // The blur of the highlight is added beside the preview, which in
+        // the box of previews would take a place of its own and push the
+        // preview aside, so the preview gets a parent of its own.
+        const slot = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        slot._taskbarPreviewWidth = previewWidth;
+        slot.add_child(preview);
+        return slot;
+    }
+
+    _addCloseButton(preview, window, enhanced, menuActor) {
         if (this._settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible) && window.can_close()) {
             const corner = closeButtonCorner(this._settings, WINDOW_CLOSE_BUTTON_KEYS);
             const closeButton = new St.Button({
@@ -2165,13 +2169,5 @@ export class WindowPreviewController {
                 preview.add_child(closeButtonBin);
             }
         }
-
-        // The blur of the highlight is added beside the preview, which in
-        // the box of previews would take a place of its own and push the
-        // preview aside, so the preview gets a parent of its own.
-        const slot = new St.Widget({layout_manager: new Clutter.BinLayout()});
-        slot._taskbarPreviewWidth = previewWidth;
-        slot.add_child(preview);
-        return slot;
     }
 }

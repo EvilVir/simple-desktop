@@ -33,7 +33,7 @@ function systemUsesLightTheme() {
 // stops following the system. With startMenu, a Start menu theme chosen
 // without the panel theme counts, and the GNOME Shell one is the system
 // theme, as the Shell draws its menus in it.
-export function prefsUsesLightTheme(settings, {keyPrefix = '', textColor = false, startMenu = false} = {}) {
+function prefsUsesLightTheme(settings, {keyPrefix = '', textColor = false, startMenu = false} = {}) {
     if (startMenu && !settings.get_boolean('start-menu-follow-panel-theme')) {
         const theme = settings.get_string('start-menu-theme');
         return theme === 'shell' ? systemUsesLightTheme() : theme === 'light';

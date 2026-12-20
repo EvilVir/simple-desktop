@@ -13,14 +13,14 @@ import {
 } from './settingsUtils.js';
 import {setElementStyle} from './styles.js';
 
-export const WINDOWS_10_PANEL_HEIGHT = 44;
-export const WINDOWS_10_ICON_SIZE = 24;
-export const WINDOWS_10_ICON_SPACING = 1;
-export const WINDOWS_10_ICON_EDGE_PADDING = 5;
-export const WINDOWS_10_ALIGNMENT = 'left';
-export const WINDOWS_10_BUTTON_LENGTH = 48;
-export const WINDOWS_10_INDICATOR_SIZE = 2;
-export const WINDOWS_10_UNFOCUSED_INDICATOR_INSET = 4;
+const WINDOWS_10_PANEL_HEIGHT = 44;
+const WINDOWS_10_ICON_SIZE = 24;
+const WINDOWS_10_ICON_SPACING = 1;
+const WINDOWS_10_ICON_EDGE_PADDING = 5;
+const WINDOWS_10_ALIGNMENT = 'left';
+const WINDOWS_10_BUTTON_LENGTH = 48;
+const WINDOWS_10_INDICATOR_SIZE = 2;
+const WINDOWS_10_UNFOCUSED_INDICATOR_INSET = 4;
 
 const LOCKED_SETTINGS = [
     [CLASSIC_HIGHLIGHT_SETTINGS.borderRadius, 'i', 0],

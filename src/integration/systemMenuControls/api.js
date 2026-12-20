@@ -19,7 +19,7 @@ const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // A broken definition is logged and left out, so that one mistake doesn't
 // stop the extension or the preferences from loading.
 function invalid(message) {
-    console.error(`Simple Taskbar: System menu controls: ${message}`);
+    console.warn(`Simple Taskbar: System menu controls: ${message}`);
     return null;
 }
 
@@ -223,31 +223,6 @@ export function actionButton({activate, available = null, ...control}) {
             if (available && !available(ctx))
                 return null;
             return {activate: () => activate(ctx)};
-        },
-    });
-}
-
-// A switch for a boolean D-Bus property. The control is available while the
-// service owns the name and has the property.
-export function dbusPropertyToggle({bus, name, path, iface, property, invert = false, ...control}) {
-    return defineControl({
-        ...control,
-        type: 'toggle',
-        async create(ctx) {
-            const sync = proxy => {
-                const value = ctx.dbusGet(proxy, property);
-                ctx.setAvailable(typeof value === 'boolean');
-                if (typeof value === 'boolean')
-                    ctx.setValue(value !== invert);
-            };
-            const proxy = await ctx.dbusProxy({bus, name, path, iface, onChanged: sync});
-            if (!proxy)
-                return null;
-
-            sync(proxy);
-            return {
-                set: value => ctx.dbusSet(proxy, property, new GLib.Variant('b', value !== invert)),
-            };
         },
     });
 }

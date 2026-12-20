@@ -109,6 +109,31 @@ async function triggerReboot(ctx, title) {
         ctx.notify(ctx.gettext(title), reboot.message);
 }
 
+// The control context owns the proxy. Its refreshes can overlap when logind
+// changes ownership or announces properties while an availability call runs.
+async function watchLogind(ctx, update) {
+    let seq = 0;
+    let proxy = null;
+    const sync = () => {
+        const currentSeq = ++seq;
+        return update(proxy, () => !ctx.destroyed && currentSeq === seq);
+    };
+
+    proxy = await ctx.dbusProxy({
+        bus: 'system',
+        name: LOGIN1_NAME,
+        path: LOGIN1_PATH,
+        iface: LOGIN1_MANAGER_IFACE,
+        flags: Gio.DBusProxyFlags.DO_NOT_AUTO_START,
+        onChanged: () => sync(),
+    });
+    if (!proxy || ctx.destroyed)
+        return null;
+
+    await sync();
+    return sync;
+}
+
 function createLoginSleepButton({id, title, prefsTitle, icon, canMethod, actionMethod}) {
     return defineControl({
         id,
@@ -117,33 +142,16 @@ function createLoginSleepButton({id, title, prefsTitle, icon, canMethod, actionM
         ...(prefsTitle ? {prefsTitle} : {}),
         icon,
         async create(ctx) {
-            let seq = 0;
-            let proxy = null;
-
-            const sync = async () => {
-                const currentSeq = ++seq;
+            const sync = await watchLogind(ctx, async (proxy, isCurrent) => {
                 if (!proxy?.g_name_owner) {
                     ctx.setAvailable(false);
                     return;
                 }
                 const allowed = await canLoginAction(ctx, canMethod);
-                if (!ctx.destroyed && currentSeq === seq)
+                if (isCurrent())
                     ctx.setAvailable(Boolean(proxy?.g_name_owner) && allowed);
-            };
-
-            proxy = await ctx.dbusProxy({
-                bus: 'system',
-                name: LOGIN1_NAME,
-                path: LOGIN1_PATH,
-                iface: LOGIN1_MANAGER_IFACE,
-                flags: Gio.DBusProxyFlags.DO_NOT_AUTO_START,
-                onChanged: () => sync(),
             });
-            if (!proxy || ctx.destroyed)
-                return null;
-
-            await sync();
-            if (ctx.destroyed)
+            if (!sync || ctx.destroyed)
                 return null;
 
             return {
@@ -330,11 +338,7 @@ const firmwareSetup = defineControl({
     prefsTitle: N_('Restart into Firmware Setup'),
     icon: 'system-reboot-symbolic',
     async create(ctx) {
-        let seq = 0;
-        let proxy = null;
-
-        const sync = async () => {
-            const currentSeq = ++seq;
+        const sync = await watchLogind(ctx, async (proxy, isCurrent) => {
             if (!proxy?.g_name_owner) {
                 ctx.setAvailable(false);
                 return;
@@ -343,23 +347,10 @@ const firmwareSetup = defineControl({
                 canLoginAction(ctx, 'CanRebootToFirmwareSetup'),
                 canLoginAction(ctx, 'CanReboot'),
             ]);
-            if (!ctx.destroyed && currentSeq === seq)
+            if (isCurrent())
                 ctx.setAvailable(Boolean(proxy?.g_name_owner) && canFirmware && canReboot);
-        };
-
-        proxy = await ctx.dbusProxy({
-            bus: 'system',
-            name: LOGIN1_NAME,
-            path: LOGIN1_PATH,
-            iface: LOGIN1_MANAGER_IFACE,
-            flags: Gio.DBusProxyFlags.DO_NOT_AUTO_START,
-            onChanged: () => sync(),
         });
-        if (!proxy || ctx.destroyed)
-            return null;
-
-        await sync();
-        if (ctx.destroyed)
+        if (!sync || ctx.destroyed)
             return null;
 
         return {
@@ -390,11 +381,7 @@ const bootEntry = defineControl({
     prefsTitle: N_('Restart into Another Boot Entry'),
     icon: 'drive-harddisk-system-symbolic',
     async create(ctx) {
-        let seq = 0;
-        let proxy = null;
-
-        const sync = async () => {
-            const currentSeq = ++seq;
+        const sync = await watchLogind(ctx, async (proxy, isCurrent) => {
             const entries = ctx.dbusGet(proxy, 'BootLoaderEntries');
             if (!proxy?.g_name_owner || !Array.isArray(entries) || entries.length === 0) {
                 ctx.setChoices([]);
@@ -406,7 +393,7 @@ const bootEntry = defineControl({
                 canLoginAction(ctx, 'CanRebootToBootLoaderEntry'),
                 canLoginAction(ctx, 'CanReboot'),
             ]);
-            if (ctx.destroyed || currentSeq !== seq)
+            if (!isCurrent())
                 return;
 
             const latest = ctx.dbusGet(proxy, 'BootLoaderEntries');
@@ -414,21 +401,8 @@ const bootEntry = defineControl({
             const available = Boolean(proxy?.g_name_owner) && canEntry && canReboot && validEntries.length > 0;
             ctx.setChoices(validEntries.map(entry => ({id: entry, label: entry, action: true})));
             ctx.setAvailable(available);
-        };
-
-        proxy = await ctx.dbusProxy({
-            bus: 'system',
-            name: LOGIN1_NAME,
-            path: LOGIN1_PATH,
-            iface: LOGIN1_MANAGER_IFACE,
-            flags: Gio.DBusProxyFlags.DO_NOT_AUTO_START,
-            onChanged: () => sync(),
         });
-        if (!proxy || ctx.destroyed)
-            return null;
-
-        await sync();
-        if (ctx.destroyed)
+        if (!sync || ctx.destroyed)
             return null;
 
         return {

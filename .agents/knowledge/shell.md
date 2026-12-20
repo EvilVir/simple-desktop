@@ -34,3 +34,19 @@ Last verified: 2026-12-13
 - Blur My Shell 80 moved the panel style to a `contrast-panel` switch, renumbered the dock style and tints through pipelines (upstream b55ae3ef): `src/shared/blurMyShellUtils.js:blurMyShellPanelStyle`, `blurMyShellPanelStyleIsTransparent` and `blurMyShellDockStyle` take `src/integration/blurMyShellRuntime.js:blurMyShellTintsWithPipelines()`; a caller that passes nothing reads the pre-80 keys. The runtime helper uses `global`/`Main`, so preferences cannot call it.
 - Windows XP look: do not change how it draws (user decision 2026-12-19). It is a distinct look the main drawing code cannot produce, so it keeps its own code (`src/shared/windowsXpTheme.js`, the XP branches of `src/panel/primaryPanelThemeController.js` and `src/panel/extensionPanelController.js:syncTheme`, the XP icon controllers in `src/integration/quickSettingsIntegrations.js`). Performance and code-quality fixes there are fine if the pixels stay the same. Secondary panels under XP copy `Main.panel.get_style()`; upstream 4bc9b461's own-style half for them was not taken for that reason.
 - Pointer release, fullscreen reveal and tooltip close avoid polling while idle/blocked: `src/panel/panelButtonStateStyle.js:PanelButtonPointerTracker._watchRelease` uses `Clutter.event_add_filter` while primary button is held; `src/panel/panelFullscreenRevealController.js:PanelFullscreenRevealController.startWatch` uses `Clutter.event_add_filter` while blocked (no 20 ms timer while a menu is open) and `syncWatch()` (also called from `panelAutoHideController.js:setMenuOpen(false)`) starts the 20 ms poll only while unblocked (clicks on a Wayland fullscreen window without a Shell grab bypass `Clutter.event_add_filter`); `src/taskbar/taskbarTooltipController.js:TaskbarTooltipController.scheduleClose` watches `cursorTracker::position-invalidated` and arms a single-shot 300 ms close timer only after leaving Magnify bounds or the tooltip item. Guarded by `tests/shell.sh` "Check button release, fullscreen reveal and tooltip without polling timers".
+
+- `extension.js:SimpleTaskbarExtension.enable` runs `_runStartupMigrations`, `_enableWindowIntegrations`, `_createPrimaryTaskbarCore`, `_enablePrimaryPanel`, `_enableAdditionalPanelsAndSwitching` and `_finishEnabling` in this order; later steps use the controllers the earlier ones made.
+
+- `src/panel/extensionPanelController.js:ExtensionPanelController` constructor runs `_createPanelActors`, `_createPanelCore`, the button controllers, `_createMagnifyController` and `_createDockController` in this order.
+
+- `src/panel/folderMenuController.js:FolderMenuController._enumerationFailed` closes an owned enumerator, then shows the error only while its generation is current.
+
+- `src/integration/systemMenuControls/system.js:watchLogind` guards the current logind refresh for sleep, firmware setup and boot entry controls. Each control still decides availability and performs its own action.
+- `src/integration/systemMenuControlsView.js:SliderControlWidget._followSlider` binds the shared slider link used by the tile and menu entry.
+
+- `src/integration/extensionState.js:watchBooleanSetting` supplies both the initial setting and future boolean changes to the integration. Each feature releases its own Shell input or focus signals in `destroy`.
+
+- `src/panel/primaryPanelController.js:DynamicPanelBoxLayout` allocates the native panel within its dynamic box and gives other children their preferred size.
+- `src/startMenu/startButtonController.js:WindowsXpStartButton` owns the dedicated XP Start actor. `XP_START_BUTTON_WIDTH` and `XP_START_BUTTON_HEIGHT` keep its dimensions.
+
+- `src/panel/panelLayoutUpdater.js:BeforeRedraw` cancels on the compositor queue which accepted the callback. `src/panel/nativeBlurSurface.js:NativeBlurSurface._watchGeometry` watches transforms for popups and clones, plus allocation where the caller requests it.

@@ -15,7 +15,7 @@ export const CLICK_ACTION = {
     KILL_PROCESS: 'kill-process',
 };
 
-export const LEGACY_MIDDLE_CLICK_ACTION = {
+const LEGACY_MIDDLE_CLICK_ACTION = {
     OPEN_NEW_WINDOW: 'open-new-window',
     CLOSE_APPLICATIONS: 'close-applications',
 };

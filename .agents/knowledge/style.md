@@ -5,5 +5,10 @@
 - Match lower camel case file names and named imports for controllers — `extension.js:16-21`.
 - Keep preferences imports separate from the Shell entry point — `prefs.js:32`, `extension.js:63`.
 - Guard asynchronous result updates by request identity and report current request failures — `src/startMenu/startMenuSearchController.js:89-125`.
+- No import cycles: data several style modules read lives in a leaf such as `src/shared/styleGroupData.js` (`GROUP_STYLES`, `parentStyleId`), and `tests/migration.js` fails on any cycle among `src/`, `extension.js` and `prefs.js`.
 
 Last verified: 2026-12-12
+
+- Use `connectObject(..., owner)` for a Shell signal on an actor or object whose lifetime differs from its listener, and plain `connect` only for signals on the listener's own actor. For example, `src/startMenu/startMenuContextMenuController.js:StartMenuContextMenuController._addHandler` gives the borrowed buttons' signals to the cursor actor.
+
+- Shell code logs unexpected failures with `logError(error, context)` (keeps the stack) and expected, recoverable ones (an unknown clock menu layout, an invalid System menu control definition) with `console.warn`. An empty `catch` says in a comment why the failure is fine, as `src/panel/panelButtonPaddingController.js:_unloadIconSizeStylesheet` does.

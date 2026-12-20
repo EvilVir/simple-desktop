@@ -52,7 +52,7 @@ const SliderArea = GObject.registerClass({
     }
 });
 
-export const SliderRow = GObject.registerClass(
+const SliderRow = GObject.registerClass(
 class SliderRow extends Adw.ActionRow {
     constructor({title, subtitle = '', lower, upper, step = 1, digits = 0, unit = '', format = null, width = SLIDER_WIDTH, curve = 1}) {
         super({title, subtitle});

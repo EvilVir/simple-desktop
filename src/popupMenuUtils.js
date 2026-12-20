@@ -96,6 +96,33 @@ export function closePopupMenu(menu, animate = true) {
     return menu.close(popupAnimation(animate));
 }
 
+export function watchTaskbarAppMenuOptions(settings, owner, refresh, ...extraKeys) {
+    const keys = ['app-menu-window-management-enabled', 'app-menu-kill-process-enabled', ...extraKeys];
+    settings.connectObject(...keys.flatMap(key => [`changed::${key}`, refresh]), owner);
+}
+
+export function watchPopupMenuWorkspaces(owner, refresh) {
+    global.workspace_manager.connectObject(
+        'workspace-added', refresh,
+        'workspace-removed', refresh,
+        'notify::n-workspaces', refresh,
+        owner
+    );
+}
+
+export function popupActorContains(actor, target) {
+    return Boolean(actor && target && (actor === target || actor.contains(target)));
+}
+
+export function taskbarItemMenusContain(menuOwner, target, includePreviewTop = false) {
+    const menu = menuOwner._taskbarMenu;
+    const preview = menuOwner._taskbarPreviewMenu;
+    return popupActorContains(menu?.actor, target) ||
+        (includePreviewTop && popupActorContains(menu?._taskbarPreviewTop, target)) ||
+        popupActorContains(preview?.actor, target) ||
+        (includePreviewTop && popupActorContains(preview?._taskbarPreviewTop, target));
+}
+
 function flattenedMenuItems(menu) {
     return menu._getMenuItems().flatMap(item => {
         if (!(item instanceof PopupMenu.PopupMenuSection))

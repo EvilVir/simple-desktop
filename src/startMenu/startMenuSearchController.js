@@ -113,9 +113,7 @@ export class StartMenuSearchController {
             group.results = this._normalizeResults(provider, metas, terms);
         } catch (error) {
             if (this._isCurrent(cancellable, generation)) {
-                console.error(
-                    `Start menu search provider ${group.provider.id} failed: ${error}`
-                );
+                logError(error, `Start menu search provider ${group.provider.id} failed`);
             }
         }
 

@@ -17,17 +17,8 @@ const PIXEL_EPSILON = 0.01;
 export class PopupBlurSurface extends NativeBlurSurface {
     enable() {
         super.enable();
-        for (let actor = this._parent; actor; actor = actor.get_parent()) {
-            actor.connectObject(
-                'notify::scale-x', () => this._queueGeometry(),
-                'notify::scale-y', () => this._queueGeometry(),
-                'notify::translation-x', () => this._queueGeometry(),
-                'notify::translation-y', () => this._queueGeometry(),
-                'notify::pivot-point', () => this._queueGeometry(),
-                'notify::position', () => this._queueGeometry(),
-                this
-            );
-        }
+        for (let actor = this._parent; actor; actor = actor.get_parent())
+            this._watchGeometry(actor);
     }
 
     destroy(options) {

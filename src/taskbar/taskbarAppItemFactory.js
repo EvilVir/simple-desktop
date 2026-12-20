@@ -58,6 +58,7 @@ export class TaskbarAppItemFactory {
         updateItemGeometry,
     }) {
         this._activateItem = activateItem;
+        this._activationSources = new Set();
         this._getButtonContentHeight = getButtonContentHeight;
         this._getButtonWidth = getButtonWidth;
         this._getGlassHeight = getGlassHeight;
@@ -97,8 +98,6 @@ export class TaskbarAppItemFactory {
         const slotWidth = this._getSlotWidth(window, isLauncher, isCombined);
         const glassHeight = this._getGlassHeight();
         const glassInset = this._getGlassInset();
-        const glassContentWidth = glassWidth - glassInset * 2;
-        const glassContentHeight = glassHeight - glassInset * 2;
         const glassY = this._getGlassY();
         const panelHeight = this._getPanelHeight();
         const item = new TaskbarItemContainer();
@@ -131,76 +130,11 @@ export class TaskbarAppItemFactory {
             clip_to_allocation: false,
         });
         visual.set_pivot_point(0.5, 0.5);
-        const glassHost = createFixedHost(glassWidth, panelHeight);
-        const glass = new St.Widget({
-            style_class: 'simple-taskbar-app-glass',
-            x: glassInset,
-            y: glassY + glassInset,
-            width: glassContentWidth,
-            height: glassContentHeight,
-        });
-        glass.set_pivot_point(0, 0);
-        const glassBorder = new St.Widget({
-            style_class: 'simple-taskbar-app-glass-border',
-            x: 0,
-            y: glassY,
-            width: glassWidth,
-            height: glassHeight,
-        });
-        glassBorder.set_pivot_point(0, 0);
-        const glassTexture = new St.Widget({
-            style_class: 'simple-taskbar-app-glass-texture',
-            x: glassInset,
-            y: glassY + glassInset,
-            width: glassContentWidth,
-            height: glassContentHeight,
-        });
-        glassTexture.set_pivot_point(0, 0);
-        glassTexture.set_style(
-            `background-size: ${glassContentWidth}px ${glassContentHeight}px;`
-        );
-        glassHost.add_child(glass);
-        glassHost.add_child(glassTexture);
-        glassHost.add_child(glassBorder);
-        const attentionMark = new St.Widget({
-            style_class: 'simple-taskbar-attention-mark',
-            visible: false,
-            reactive: false,
-        });
-        attentionMark.set_pivot_point(0, 0);
-        const attentionBorder = new AttentionBorder({
-            style_class: 'simple-taskbar-attention-border',
-            visible: false,
-            reactive: false,
-        });
-        attentionBorder.set_pivot_point(0, 0);
-        // A clone paints the opacity of its source itself, so the mark is
-        // mirrored through this holder to keep its own opacity.
-        const attentionHost = createFixedHost(glassWidth, panelHeight);
-        attentionHost.reactive = false;
-        // The mark moves with the icon through this actor, which the attention
-        // animation transforms about the center of the icon. It is styled as
-        // a hovered item so that the mark can borrow the hover highlight.
-        const attentionMotion = new St.Widget({
-            style_class: 'simple-taskbar-app-item simple-taskbar-attention-scope',
-            layout_manager: new Clutter.FixedLayout(),
-            reactive: false,
-            clip_to_allocation: false,
-        });
-        attentionMotion.add_constraint(new Clutter.BindConstraint({
-            source: glassHost,
-            coordinate: Clutter.BindCoordinate.SIZE,
-        }));
-        attentionMotion.add_style_pseudo_class('hover');
-        attentionMotion.add_child(attentionMark);
-        attentionMotion.add_child(attentionBorder);
-        attentionHost.add_child(attentionMotion);
-        const highlightBlur = new HighlightBlur({
-            settings: highlightSettings,
-            targets: [glass, attentionMark],
-        });
-        highlightBlur.setTargetOverride(attentionMark, NO_ATTENTION_BLUR);
-        highlightBlur.enable();
+        const {
+            glassHost, glass, glassBorder, glassTexture, attentionMark,
+            attentionBorder, attentionHost, attentionMotion, highlightBlur,
+        } = this._buildHighlightLayers(glassWidth, glassHeight, glassInset, glassY,
+            panelHeight, highlightSettings);
         const layout = new St.Widget({
             layout_manager: new Clutter.BoxLayout({
                 orientation: Clutter.Orientation.VERTICAL,
@@ -407,6 +341,92 @@ export class TaskbarAppItemFactory {
         this.bindWindow(item, window);
         this._syncLauncherIconPosition(item);
 
+        this._connectItemSignals(item);
+        this._makeDraggable(item, button, icon, app);
+        this._connectButtonSignals(item, button);
+        return item;
+    }
+
+    _buildHighlightLayers(glassWidth, glassHeight, glassInset, glassY, panelHeight, highlightSettings) {
+        const glassContentWidth = glassWidth - glassInset * 2;
+        const glassContentHeight = glassHeight - glassInset * 2;
+        const glassHost = createFixedHost(glassWidth, panelHeight);
+        const glass = new St.Widget({
+            style_class: 'simple-taskbar-app-glass',
+            x: glassInset,
+            y: glassY + glassInset,
+            width: glassContentWidth,
+            height: glassContentHeight,
+        });
+        glass.set_pivot_point(0, 0);
+        const glassBorder = new St.Widget({
+            style_class: 'simple-taskbar-app-glass-border',
+            x: 0,
+            y: glassY,
+            width: glassWidth,
+            height: glassHeight,
+        });
+        glassBorder.set_pivot_point(0, 0);
+        const glassTexture = new St.Widget({
+            style_class: 'simple-taskbar-app-glass-texture',
+            x: glassInset,
+            y: glassY + glassInset,
+            width: glassContentWidth,
+            height: glassContentHeight,
+        });
+        glassTexture.set_pivot_point(0, 0);
+        glassTexture.set_style(
+            `background-size: ${glassContentWidth}px ${glassContentHeight}px;`
+        );
+        glassHost.add_child(glass);
+        glassHost.add_child(glassTexture);
+        glassHost.add_child(glassBorder);
+        const attentionMark = new St.Widget({
+            style_class: 'simple-taskbar-attention-mark',
+            visible: false,
+            reactive: false,
+        });
+        attentionMark.set_pivot_point(0, 0);
+        const attentionBorder = new AttentionBorder({
+            style_class: 'simple-taskbar-attention-border',
+            visible: false,
+            reactive: false,
+        });
+        attentionBorder.set_pivot_point(0, 0);
+        // A clone paints the opacity of its source itself, so the mark is
+        // mirrored through this holder to keep its own opacity.
+        const attentionHost = createFixedHost(glassWidth, panelHeight);
+        attentionHost.reactive = false;
+        // The mark moves with the icon through this actor, which the attention
+        // animation transforms about the center of the icon. It is styled as
+        // a hovered item so that the mark can borrow the hover highlight.
+        const attentionMotion = new St.Widget({
+            style_class: 'simple-taskbar-app-item simple-taskbar-attention-scope',
+            layout_manager: new Clutter.FixedLayout(),
+            reactive: false,
+            clip_to_allocation: false,
+        });
+        attentionMotion.add_constraint(new Clutter.BindConstraint({
+            source: glassHost,
+            coordinate: Clutter.BindCoordinate.SIZE,
+        }));
+        attentionMotion.add_style_pseudo_class('hover');
+        attentionMotion.add_child(attentionMark);
+        attentionMotion.add_child(attentionBorder);
+        attentionHost.add_child(attentionMotion);
+        const highlightBlur = new HighlightBlur({
+            settings: highlightSettings,
+            targets: [glass, attentionMark],
+        });
+        highlightBlur.setTargetOverride(attentionMark, NO_ATTENTION_BLUR);
+        highlightBlur.enable();
+        return {
+            glassHost, glass, glassBorder, glassTexture, attentionMark,
+            attentionBorder, attentionHost, attentionMotion, highlightBlur,
+        };
+    }
+
+    _connectItemSignals(item) {
         item.connect('notify::hover', () => {
             this._handleHover(item, item.hover);
             this._syncClassicHighlight(item);
@@ -422,49 +442,46 @@ export class TaskbarAppItemFactory {
                 this._syncThemeColors(item);
             }
         });
+    }
 
-        this._makeDraggable(item, button, icon, app);
-        button.connect('clicked', () => {
+    _connectButtonSignals(item, button) {
+        button.connectObject('clicked', () => {
             this._activateItem(item);
-        });
+        }, item);
         // The magnified clone of the icon can come up under the pointer
         // between the press on the button and the release. The release still
         // goes to the button, which takes it for one outside itself, so the
         // click is finished here, once the button let go of it.
         let primaryPressed = false;
-        button.connect('button-press-event', (_actor, event) => {
+        button.connectObject('button-press-event', (_actor, event) => {
             primaryPressed = event.get_button() === Clutter.BUTTON_PRIMARY;
             return Clutter.EVENT_PROPAGATE;
-        });
-        button.connect('button-release-event', (_actor, event) => {
+        }, item);
+        button.connectObject('button-release-event', (_actor, event) => {
             const pressed = primaryPressed;
             primaryPressed = false;
             const target = global.stage.get_event_actor(event);
             if (pressed && event.get_button() === Clutter.BUTTON_PRIMARY &&
                 target?._taskbarHoverCloneItem === item && !button.contains(target)) {
-                GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-                    if (this._activateItem && item.get_stage())
-                        this._activateItem(item);
-                    return GLib.SOURCE_REMOVE;
-                });
+                this._queueActivation(item);
             }
             return Clutter.EVENT_PROPAGATE;
-        });
-        button.connect('notify::pressed', () => {
+        }, item);
+        button.connectObject('notify::pressed', () => {
             this._syncClassicHighlight(item);
-        });
+        }, item);
         for (const signal of ['key-focus-in', 'key-focus-out'])
-            button.connect(signal, () => this._syncClassicHighlight(item));
-        button.connect('button-press-event', (_actor, event) =>
+            button.connectObject(signal, () => this._syncClassicHighlight(item), item);
+        button.connectObject('button-press-event', (_actor, event) =>
             dispatchItemButtonPress(event, {
                 modifierClick: actionKey => this._handleModifierClick(item, actionKey),
                 middleClick: shifted => this._handleMiddleClick(item, shifted),
                 secondaryClick: () => this._handleSecondaryClick(item, button),
                 primaryPress: event => this._handlePrimaryPress(item, event),
-            }));
+            }), item);
         // The folder menu toggles itself on Enter and Space before the button
         // can emit its click, so the key is handled here first.
-        button.connect('captured-event', (_actor, event) => {
+        button.connectObject('captured-event', (_actor, event) => {
             if (event.type() !== Clutter.EventType.KEY_PRESS ||
                 !item._taskbarApp._simpleTaskbarAppFolder)
                 return Clutter.EVENT_PROPAGATE;
@@ -477,13 +494,21 @@ export class TaskbarAppItemFactory {
 
             this._activateItem(item);
             return Clutter.EVENT_STOP;
-        });
-        button.connect('popup-menu', () => {
+        }, item);
+        button.connectObject('popup-menu', () => {
             this._popupMenu(item, button);
             return Clutter.EVENT_STOP;
-        });
+        }, item);
+    }
 
-        return item;
+    _queueActivation(item) {
+        const id = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._activationSources.delete(id);
+            if (item.get_stage())
+                this._activateItem(item);
+            return GLib.SOURCE_REMOVE;
+        });
+        this._activationSources.add(id);
     }
 
     bindWindow(item, window) {
@@ -502,6 +527,10 @@ export class TaskbarAppItemFactory {
     }
 
     destroy() {
+        for (const id of this._activationSources)
+            GLib.Source.remove(id);
+        this._activationSources.clear();
+
         this._syncLauncherIconPosition = null;
         this._updateItemGeometry = null;
         this._syncThemeColors = null;

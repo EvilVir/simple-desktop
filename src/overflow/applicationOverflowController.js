@@ -49,7 +49,7 @@ import {
     ApplicationOverflowPopupController,
     TASKBAR_SCROLLBAR_CLASS,
 } from './applicationOverflowPopupController.js';
-import {closePopupMenu, togglePopupMenu} from '../popupMenuUtils.js';
+import {closePopupMenu, popupActorContains, taskbarItemMenusContain, togglePopupMenu} from '../popupMenuUtils.js';
 
 const POPUP_MARGIN = 32;
 const OVERFLOW_BUTTON_ANIMATION_TIME = 150;
@@ -527,8 +527,8 @@ export class ApplicationOverflowController {
         }
 
         const target = global.stage.get_event_actor(event);
-        if (this._button === target || this._button.contains(target) ||
-            this._menu.actor === target || this._menu.actor.contains(target) ||
+        if (popupActorContains(this._button, target) ||
+            popupActorContains(this._menu.actor, target) ||
             this._eventInAuxiliaryMenu(target)) {
             return Clutter.EVENT_PROPAGATE;
         }
@@ -539,15 +539,8 @@ export class ApplicationOverflowController {
 
     _eventInAuxiliaryMenu(target) {
         for (const {auxiliaryItem} of this._itemController.records) {
-            for (const menu of [
-                auxiliaryItem._taskbarMenu,
-                auxiliaryItem._taskbarPreviewMenu,
-            ]) {
-                if (menu &&
-                    (menu.actor === target || menu.actor.contains(target))) {
-                    return true;
-                }
-            }
+            if (taskbarItemMenusContain(auxiliaryItem, target))
+                return true;
         }
         return false;
     }

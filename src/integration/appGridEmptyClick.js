@@ -7,6 +7,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
+import {watchBooleanSetting} from './extensionState.js';
+
 const KEY = 'app-grid-close-on-empty-click';
 // A press that moves further than this before its release is a drag.
 const CLICK_DISTANCE = 8;
@@ -24,8 +26,7 @@ export class AppGridEmptyClick {
     }
 
     enable() {
-        this._settings.connectObject(`changed::${KEY}`, () => this._sync(), this);
-        this._sync();
+        watchBooleanSetting(this._settings, KEY, this, enabled => this._sync(enabled));
     }
 
     destroy() {
@@ -34,8 +35,8 @@ export class AppGridEmptyClick {
         this._settings = null;
     }
 
-    _sync() {
-        if (this._settings.get_boolean(KEY))
+    _sync(enabled) {
+        if (enabled)
             this._connect();
         else
             this._disconnect();
